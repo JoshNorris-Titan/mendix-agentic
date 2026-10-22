@@ -39,7 +39,7 @@ End-to-end tests are left out of the starter on purpose.
 - **L6:** widget-to-browser reference ships trimmed to the general rules, stamped with the Mendix
   version, and rechecked against the installed version by the setup skill.
 - **L8 gates:** 1 Understand → 2 Plan (stop; when nothing is open, plan and build share one
-  approval) → 3 Build in the mirror (stop; only with the mirror add-on) → 4 Build in the model → 5
+  approval) → 3 Build in the mirror (stop; skipped when the change has nothing to show) → 4 Build in the model → 5
   Review → 6 Tests → 7 Ticket summary. "One ticket per session" is softened to "usually".
 - **`/design-options` skill (new):** during the plan, it takes the UI element being discussed, has
   3–5 agents each design a different take on it, and builds one local comparison page to choose
@@ -91,7 +91,7 @@ layers page (marked "Workflow upgrades review" in each item's source column):
   with the reviewer's list and with git after the save, and ends with one process lesson and where
   it now lives. Memory that becomes policy moves into the rulebook; every session starts in the
   workspace root.
-- **Mirror add-on:** after Josh's F5, Claude compares the real screen with the approved Gate 3
+- **Mirror (day one since the nine-angle review):** after Josh's F5, Claude compares the real screen with the approved Gate 3
   screenshot. Loops with a turn cap are allowed in the mirror and for low-level review fixes, never
   over model writes. `/design-options` and level 4–5 review are saved workflows.
 
@@ -143,11 +143,23 @@ individually reviewed and are not decided.
 
 **Skipped:** moving the Gate 5 fix loop to L8 and resolving its wording.
 
-**Still open:** defer the mirror add-on until a second app has screens (reverses "built now").
+**Mirror timing (decided after the review):** the mirror is part of day-one setup, not an add-on
+and not deferred. A new app gets a mirror from the beginning, generated from **its own** model and
+compiled theme (layouts, sign-in, first pages), so iteration can start at once. Only Titan Time's
+generic machinery carries over (model-to-mirror translator, page renderer, flow generator, sync and
+freshness checks, port tool). Titan Time's pages, sample data, behaviour overrides and divergence
+list are **not** copied; each app builds its own. New skill `scaffold-mirror` runs after
+`scaffold-theme`. Building the starter therefore includes extracting the generic tooling from
+`Titan Time/ui` and separating it from what is Titan Time-specific.
 
 ## Skills to build (when unparked)
 
 Entry skill `new-mendix-project` runs scaffold-workspace, scaffold-guardrails, studio-pro-authoring,
-scaffold-model-structure, scaffold-security, scaffold-core-module, scaffold-theme,
-scaffold-verification and scaffold-gates in order. Add-ons: add-ui-mirror (built now), add-token-links
-(needs add-email), add-email, add-sso.
+scaffold-model-structure, scaffold-security, scaffold-core-module, scaffold-theme, scaffold-mirror,
+scaffold-verification and scaffold-gates in order. Add-ons: add-email, add-token-links (needs
+add-email), add-sso.
+
+Build order for the starter itself (nine-angle review): workspace and guardrails, then authoring,
+then gates (usable on Titan Time, WebCoQuote and the Demo App straight away), then the model setup,
+then extracting the generic mirror tooling from Titan Time into scaffold-mirror, then the entry
+skill.
