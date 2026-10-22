@@ -49,6 +49,15 @@ End-to-end tests are left out of the starter on purpose.
   is dropped. The add-on is **built now**, alongside the day-one skills, and tested against Titan
   Time.
 
+## Mendix practices we never follow
+
+Normal Mendix practice that these projects never do. The list is growing; it lives on the layers
+page under "Mendix practices we never follow".
+
+- **Atlas UI styling.** No Atlas classes, design properties, building blocks, page templates or
+  Atlas layouts. Every style comes from the project's own theme module and tokens. (Titan Time
+  builds on Atlas and overrides its variables; the starter does not.)
+
 ## Workflow upgrades (adopted 2026-10-22)
 
 Three research agents compared the workflow with late-2026 top practice; the findings and sources

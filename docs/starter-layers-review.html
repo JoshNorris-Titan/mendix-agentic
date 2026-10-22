@@ -103,6 +103,10 @@ section.layer { display: grid; gap: 12px; scroll-margin-top: 16px; }
 
 .excluded { border: 1px dashed var(--drop); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; background: var(--surface); }
 .excluded h3 { margin: 0; font-size: 16px; color: var(--drop); }
+.never { display: grid; gap: 8px; }
+.never .row { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--drop); border-radius: 8px; padding: 12px 16px; display: grid; gap: 4px; }
+.never .row b { font-size: 16px; }
+.never .row p { margin: 0; color: var(--muted); max-width: 78ch; }
 .excluded ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
 
 .skills-table { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
@@ -271,6 +275,10 @@ const LAYERS = [
 ]},
 ];
 
+// Normal Mendix practice that these projects never follow: [what Mendix projects usually do, what we do instead]
+const NEVER = [
+  ["Atlas UI styling", "No Atlas classes, design properties, building blocks, page templates or Atlas layouts on any page. Every style comes from the project's own theme module and its tokens (L6). Titan Time built on top of Atlas and overrode its variables; the starter does not."],
+];
 const EXCLUDED = ["The e2e suite repo, its runner and credentials", "/e2e-autofix and the e2e-local wrapper", "Titan Time Gate 5's e2e sweep and Gate 6's e2e PR description", "e2e-specific settings (gh run/workflow allowlist, tests repo git rules)"];
 
 const SKILLS = [
@@ -328,6 +336,10 @@ function render() {
         <textarea id="note-${L.id}" data-layer="${L.id}" placeholder="Anything to add, change or explain">${esc((state.n && state.n[L.id]) || "")}</textarea>
       </div>
     </section>`).join("") + `
+    <section class="layer" id="never">
+      <div class="layer-head"><span class="num">✕</span><h2>Mendix practices we never follow</h2><p>Things Mendix projects normally do that these projects never do. Not up for a per-project vote, so no switches.</p></div>
+      <div class="never">${NEVER.map(n => `<div class="row"><b>${esc(n[0])}</b><p>${esc(n[1])}</p></div>`).join("")}</div>
+    </section>
     <section class="layer" id="skills">
       <div class="layer-head"><span class="num">→</span><h2>Proposed skill set</h2><p>How the layers turn into the starter's skills. One entry skill that runs the rest in order.</p></div>
       <div class="skills-table"><table><thead><tr><th>Skill</th><th>What it sets up</th></tr></thead><tbody>
