@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Which unit tests touch the things a change touched? Reads every test microflow over the
+// Studio Pro connection (read-only) and searches each one's full definition for the names given.
+// This replaces mxcli's callers/refs sweep; the live model is the source.
+//
+//   node find-affected-tests.mjs [--port 7790] [--module Core] [--folder "995. Unit Tests"]
+//                                [--literal <text>]... <QualifiedName> [<QualifiedName> ...]
+//
+// Names are qualified: flows (Main.SUB_Order_Recalculate), entities (Main.Order), attributes
+// (Main.Order.Status), associations, enumerations (Main.OrderStatus), constants.
+// --all reads every microflow in the folder, not only UT_/TEST_/Setup/TearDown.
+// --literal (one flag; several values comma-separated)
+// lists tests whose definition contains that exact text: the BLIND-test check for a literal
+// (a cutoff, an offset, a threshold) that appears in the changed flow.
+//
+// Prints, per name, the tests that mention it, then the tests that mention none.
+// Matches are leads: read each hit with ped_read_document before giving it a verdict.
+
+import { connect, listMicroflows } from "./lib/mcp.mjs";
+import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
+
+const { opts, rest } = parseArgs(process.argv.slice(2), ["all"]);
+const project = readProject(findWorkspace());
+const port = Number(opts.port || project.mcpPort);
+if (!port) { console.log("usage: find-affected-tests.mjs --port <mcp port> <QualifiedName>..."); process.exit(2); }
+const moduleName = opts.module || "Core";
+const folder = opts.folder !== undefined && opts.folder !== true ? opts.folder : "995. Unit Tests";
+const literals = typeof opts.literal === "string" ? opts.literal.split(",").map((s) => s.trim()).filter(Boolean) : [];
+if (!rest.length && !literals.length) { console.log("give at least one qualified name or --literal"); process.exit(2); }
+
+const client = await connect(port);
+let flows;
+try {
+  flows = (await listMicroflows(client, moduleName, folder)).filter((f) => (opts.all ? true : /^(ut_|test_)/i.test(f.name) || /^(setup|teardown)$/i.test(f.name)));
+} catch (e) {
+  console.log(`could not list ${moduleName} / ${folder}: ${e.message}`);
+  process.exit(2);
+}
+console.log(`SOURCE   live model over the connection on port ${port}; ${flows.length} test microflows under ${moduleName} / ${folder}`);
+
+const bodies = new Map();
+for (const f of flows) {
+  const text = await client.call("ped_read_document", { documentType: "Microflows$Microflow", documentName: f.qualifiedName, depth: 8 });
+  if (/"\$stub":\s*true/.test(text)) console.log(`WARNING  ${f.qualifiedName} was not fully read at depth 8; read its stubs by path before trusting a miss`);
+  bodies.set(f.qualifiedName, text);
+}
+
+// A name matches as a whole qualified name: Main.Order must not match Main.OrderLine.
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const touched = new Set();
+for (const name of rest) {
+  const rx = new RegExp(`(^|[^A-Za-z0-9_.])${escape(name)}($|[^A-Za-z0-9_])`);
+  const hits = [...bodies].filter(([, body]) => rx.test(body)).map(([q]) => q);
+  hits.forEach((h) => touched.add(h));
+  console.log(`\n${name}: ${hits.length ? hits.length + " test(s)" : "no test mentions it (MISSING unless the change ships uncovered on purpose)"}`);
+  for (const h of hits) console.log(`  ${h}`);
+}
+for (const lit of literals) {
+  const hits = [...bodies].filter(([, body]) => body.includes(lit)).map(([q]) => q);
+  console.log(`\nliteral "${lit}": ${hits.length ? hits.length + " test(s) contain it (possible BLIND: check the test calls the flow rather than restating the value)" : "no test contains it"}`);
+  for (const h of hits) console.log(`  ${h}`);
+}
+if (rest.length) console.log(`\n${flows.length - touched.size} test(s) mention none of the names.`);

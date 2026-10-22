@@ -1,0 +1,39 @@
+// =============================================================================
+// custom-variables.scss: the Atlas Sass names, compile-time half.
+//
+// Atlas Core and every Marketplace module that styles itself (Data Widgets,
+// Feedback, Web Actions, Nanoflow Commons …) @import this file to get Atlas's
+// Sass variables. So it must keep compiling and must end with Atlas's own
+// _variables import. It holds NO rules and no :root block: the runtime values
+// come from the theme module's _atlas-bridge.scss, which points the Atlas CSS
+// custom properties at the project's tokens.
+//
+// Values come from the theme module's _palette.scss, the one place literal
+// values live, so the compile-time fallbacks (var(--brand-primary, $brand-primary))
+// match what the bridge sets at runtime.
+// =============================================================================
+
+@import "../../themesource/{{THEME_FOLDER}}/web/palette";
+
+// Atlas derives everything from CSS custom properties (Atlas 4 mode), so a
+// change in the theme's tokens reaches Marketplace widgets without a recompile.
+$use-css-variables: true;
+
+// No Atlas font download, no Atlas logo.
+$font-family-import: false;
+$brand-logo: false;
+$font-family-base: ${{PREFIX}}-raw-font-sans;
+
+// Brand and status bases (Sass fallbacks for Marketplace stylesheets)
+$brand-primary: ${{PREFIX}}-raw-brand-600;
+$brand-success: ${{PREFIX}}-raw-green-700;
+$brand-warning: ${{PREFIX}}-raw-amber-700;
+$brand-danger: ${{PREFIX}}-raw-red-700;
+$gray: ${{PREFIX}}-raw-gray-500;
+
+// Breakpoints Marketplace stylesheets read ($screen-md, $screen-lg)
+$screen-md: ${{PREFIX}}-bp-md;
+$screen-lg: ${{PREFIX}}-bp-lg;
+
+// MUST STAY LAST: Atlas fills every other name it defines with !default.
+@import "../../themesource/atlas_core/web/variables";

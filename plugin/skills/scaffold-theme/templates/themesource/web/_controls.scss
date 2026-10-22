@@ -1,0 +1,107 @@
+// =============================================================================
+// _controls.scss: the core Mendix widgets, re-pointed at the tokens.
+//
+// Atlas's widget styling is switched off, so what is left underneath is
+// Bootstrap 3 and the client's base styles. Each block answers those at equal
+// or slightly higher weight, on source order (the theme module compiles last),
+// without !important. Selectors follow reference/widget-dom.md: the Class you
+// type on an input lands on its .form-group wrapper, never on the <input>.
+// =============================================================================
+
+// ---- Buttons (ActionButton, render type Button) ------------------------------
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--{{PREFIX}}-space-2);
+    min-height: var(--{{PREFIX}}-control-height); min-width: var(--{{PREFIX}}-target);
+    padding: 0 var(--{{PREFIX}}-space-4);
+    font: inherit; font-weight: var(--{{PREFIX}}-weight-strong);
+    border: 1px solid var(--{{PREFIX}}-border-control); border-radius: var(--{{PREFIX}}-radius);
+    background: var(--{{PREFIX}}-surface); color: var(--{{PREFIX}}-text);
+    box-shadow: none;
+    transition: background-color var(--{{PREFIX}}-motion-fast) var(--{{PREFIX}}-ease-out);
+}
+.btn:hover { background: var(--{{PREFIX}}-surface-muted); color: var(--{{PREFIX}}-text); }
+.btn-primary { background: var(--{{PREFIX}}-brand); border-color: var(--{{PREFIX}}-brand); color: var(--{{PREFIX}}-text-on-brand); }
+.btn-primary:hover { background: var(--{{PREFIX}}-brand-hover); border-color: var(--{{PREFIX}}-brand-hover); color: var(--{{PREFIX}}-text-on-brand); }
+.btn-danger { background: var(--{{PREFIX}}-error); border-color: var(--{{PREFIX}}-error); color: var(--{{PREFIX}}-text-on-brand); }
+.btn-danger:hover { background: var(--{{PREFIX}}-error); color: var(--{{PREFIX}}-text-on-brand); filter: brightness(0.92); }
+.btn[disabled], .btn[aria-disabled="true"] {
+    background: var(--{{PREFIX}}-disabled-surface); border-color: var(--{{PREFIX}}-disabled-surface);
+    color: var(--{{PREFIX}}-disabled-text); opacity: 1; cursor: not-allowed;
+}
+// Link-style buttons still get a 24px target.
+.mx-link { display: inline-flex; align-items: center; min-height: var(--{{PREFIX}}-target); }
+
+// ---- Inputs (TextBox, TextArea, DatePicker, Combobox, inside .form-group) -----
+.form-group { display: flex; flex-direction: column; gap: var(--{{PREFIX}}-space-1); margin: 0; }
+.control-label { margin: 0; font-weight: var(--{{PREFIX}}-weight-strong); color: var(--{{PREFIX}}-text); }
+.form-control {
+    min-height: var(--{{PREFIX}}-control-height); box-sizing: border-box;
+    padding: var(--{{PREFIX}}-space-2) var(--{{PREFIX}}-space-3);
+    font: inherit; color: var(--{{PREFIX}}-text); background: var(--{{PREFIX}}-surface);
+    border: 1px solid var(--{{PREFIX}}-border-control); border-radius: var(--{{PREFIX}}-radius);
+    box-shadow: none;
+}
+.form-control:focus { border-color: var(--{{PREFIX}}-focus); box-shadow: none; }
+.form-control[disabled], .form-control[readonly] {
+    background: var(--{{PREFIX}}-disabled-surface); color: var(--{{PREFIX}}-disabled-text);
+}
+.form-control-static { padding: var(--{{PREFIX}}-space-2) 0; min-height: 0; }
+.form-control::placeholder { color: var(--{{PREFIX}}-text-muted); opacity: 1; }
+
+// Validation: the message names the problem; colour is never the only signal.
+.has-error .form-control { border-color: var(--{{PREFIX}}-error); border-width: 2px; }
+.has-error .control-label { color: var(--{{PREFIX}}-error); }
+.mx-validation-message, .alert-danger {
+    margin: 0; padding: var(--{{PREFIX}}-space-2) var(--{{PREFIX}}-space-3);
+    color: var(--{{PREFIX}}-error); background: var(--{{PREFIX}}-error-surface);
+    border: 1px solid var(--{{PREFIX}}-error); border-radius: var(--{{PREFIX}}-radius);
+}
+
+// Check boxes and radio buttons: 24px targets.
+.mx-checkbox input[type="checkbox"], .mx-radiogroup input[type="radio"] {
+    width: 18px; height: 18px; margin: 3px; accent-color: var(--{{PREFIX}}-brand);
+}
+.mx-radiogroup .radio { display: flex; align-items: center; gap: var(--{{PREFIX}}-space-2); min-height: var(--{{PREFIX}}-target); margin: 0; }
+
+// ---- Data view and list view: no chrome of their own --------------------------
+.mx-dataview-controls { display: flex; justify-content: flex-end; gap: var(--{{PREFIX}}-space-2); padding: 0; border: 0; background: none; }
+.mx-listview > ul { margin: 0; padding: 0; list-style: none; }
+.mx-listview > ul > li { padding: 0; border: 0; background: none; }
+.mx-listview-empty { display: none; } // the page shows its own empty state (_states.scss)
+
+// ---- Tab container --------------------------------------------------------------
+.mx-tabcontainer-tabs { display: flex; gap: var(--{{PREFIX}}-space-4); border-bottom: 1px solid var(--{{PREFIX}}-border); }
+.mx-tabcontainer-tabs > li > a {
+    display: flex; align-items: center; min-height: var(--{{PREFIX}}-control-height);
+    margin: 0; padding: 0 var(--{{PREFIX}}-space-1); border: 0; border-radius: 0;
+    color: var(--{{PREFIX}}-text-muted); background: none;
+    border-bottom: 2px solid transparent;
+}
+.mx-tabcontainer-tabs > li.active > a,
+.mx-tabcontainer-tabs > li.active > a:hover,
+.mx-tabcontainer-tabs > li.active > a:focus { color: var(--{{PREFIX}}-text); border: 0; border-bottom: 2px solid var(--{{PREFIX}}-brand); background: none; }
+.mx-tabcontainer-content { padding-top: var(--{{PREFIX}}-space-4); }
+
+// ---- Menu bar (the layout's navigation; MenuBar renders .mx-navbar) -------------
+.mx-navbar { min-height: 0; margin: 0; border: 0; background: none; }
+.mx-navbar .navbar-nav { display: flex; flex-wrap: wrap; gap: var(--{{PREFIX}}-space-1); margin: 0; float: none; }
+.mx-navbar .navbar-nav > .mx-navbar-item { float: none; }
+.mx-navbar .navbar-nav > .mx-navbar-item > a {
+    display: flex; align-items: center; min-height: var(--{{PREFIX}}-control-height);
+    padding: 0 var(--{{PREFIX}}-space-3); color: var(--{{PREFIX}}-text); text-decoration: none;
+    border-radius: var(--{{PREFIX}}-radius);
+}
+.mx-navbar .navbar-nav > .mx-navbar-item > a:hover { background: var(--{{PREFIX}}-surface-muted); }
+.mx-navbar .navbar-nav > .mx-navbar-item.active > a { color: var(--{{PREFIX}}-brand); background: var(--{{PREFIX}}-surface-brand); }
+.mx-navbar-submenu {
+    padding: var(--{{PREFIX}}-space-1); background: var(--{{PREFIX}}-surface);
+    border: 1px solid var(--{{PREFIX}}-border); border-radius: var(--{{PREFIX}}-radius);
+}
+.mx-navbar-subitem > a { display: block; padding: var(--{{PREFIX}}-space-2) var(--{{PREFIX}}-space-3); color: var(--{{PREFIX}}-text); }
+
+// ---- Popups: the runtime's window around a popup-layout page --------------------
+.mx-window { border: 1px solid var(--{{PREFIX}}-border); border-radius: var(--{{PREFIX}}-radius); box-shadow: var(--{{PREFIX}}-shadow); }
+.mx-window-header { padding: var(--{{PREFIX}}-space-4); border-bottom: 1px solid var(--{{PREFIX}}-border); background: var(--{{PREFIX}}-surface); }
+.mx-window-header h4 { margin: 0; font-size: var(--{{PREFIX}}-text-lg); }
+.mx-window-body { padding: var(--{{PREFIX}}-space-4); background: var(--{{PREFIX}}-surface); }
+.mx-underlay { background: var(--{{PREFIX}}-scrim); }

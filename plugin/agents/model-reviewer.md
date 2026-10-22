@@ -66,7 +66,10 @@ path that answers the question.
 - Anonymous access only through the token-link pattern.
 
 **Logic**
-- Starter naming: ACT_, SUB_, DS_, VAL_, NAV_, SCE_, ASU_, WFS_/WFA_, UT_; no ACO_/BCO_/CAL_.
+- Starter naming and placement: every rule in the plugin's `rules/naming.json` (read it). The
+  write-time hook already enforces the rules marked `hook: true`; check the rest yourself (page
+  suffixes, `shared_` containers, unit-test names and placement, constants in 998, numbered
+  folders, nanoflow prefixes).
 - No attribute defaults, entity validation rules (except a business key's unique and required),
   event handlers or calculated attributes.
 - Data changes go through ACT_ flows; every write path (pages, published APIs, imports) does.

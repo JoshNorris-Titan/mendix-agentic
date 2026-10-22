@@ -29,7 +29,8 @@ the plan asks; the general ChangeLog in Core covers status history.
 ## How the starter uses it
 
 - **Users.** Core holds one minimal Account entity that generalizes `System.User`: email as the
-  identifier, the few profile fields the app needs, nothing else. All app data associates to
+  identifier and sign-in fields only; profile data lives on `Core.AccountProfile` with its own
+  access rules (`scaffold-security`). All app data associates to
   `Core.Account`, never to `System.User` directly, so SSO can be added later. Password handling
   stays in Core's flows.
 - **Files.** Each kind of file gets its own entity in its own module that generalizes

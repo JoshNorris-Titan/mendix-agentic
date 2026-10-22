@@ -1,0 +1,28 @@
+// =============================================================================
+// _screens.scss: the sign-in page (login.html), the entry page and the
+// in-app not-found page. The static error pages (public/error_page/*.html) are
+// served when the app may be stopped, so they carry their own inline styles.
+// =============================================================================
+
+// ---- login.html (Atlas's login styling is switched off) ----------------------
+.{{PREFIX}}-signin {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: var(--{{PREFIX}}-space-4); box-sizing: border-box;
+    background: var(--{{PREFIX}}-surface-muted);
+}
+.{{PREFIX}}-signin-card {
+    width: 100%; max-width: 400px; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: var(--{{PREFIX}}-space-4);
+    padding: var(--{{PREFIX}}-space-8) var(--{{PREFIX}}-space-6);
+    background: var(--{{PREFIX}}-surface);
+    border: 1px solid var(--{{PREFIX}}-border); border-radius: var(--{{PREFIX}}-radius);
+}
+.{{PREFIX}}-signin-card form { display: flex; flex-direction: column; gap: var(--{{PREFIX}}-space-4); }
+.{{PREFIX}}-signin-card .btn { width: 100%; }
+// login.js shows and hides the message by setting style.display.
+#loginMessage { display: none; }
+.{{PREFIX}}-password-row { display: flex; gap: var(--{{PREFIX}}-space-2); }
+.{{PREFIX}}-password-row .form-control { flex: 1 1 auto; min-width: 0; }
+
+// ---- Entry and not-found pages (built over the connection on Layout_Main) ----
+.{{PREFIX}}-entry, .{{PREFIX}}-notfound { max-width: 640px; }

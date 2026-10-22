@@ -47,6 +47,38 @@ this project differs from them.
 <!-- /section: authoring -->
 
 <!-- section: model (scaffold-model-structure, scaffold-security, scaffold-core-module) -->
+## Model
+- Modules: Main (the business), Core (platform), the theme module. Marketplace modules are never
+  edited; a needed change goes in the patch register.
+- Folders are `<n>. <Name>` with Flows / Pages / Popups. Main: 100–400 one per role, 500–800 one
+  per business object. Core: 900 Administrator, 901 Account, 903 Password, 993 Change Log,
+  994 Migrations, 995 Unit Tests, 996 Test Utilities, 997 Scheduled Events, 998 Configuration.
+  Numbers are recorded in docs/model-structure.md. Every create sends its folderPath; no empty
+  folders, no placeholder documents.
+- Naming and placement: the plugin's rules/naming.json. A hook refuses a flow, enumeration,
+  constant or boolean-attribute name that breaks it; the reviewer checks the rest.
+- No attribute defaults, entity validation rules (except a business key's unique and required),
+  event handlers or calculated attributes. Data changes go through ACT_ flows.
+- Each list screen has an <Object>Selection holder and each dashboard a <Role>Helper; tables page
+  through a DS_ flow.
+- Every tunable value is a CONST_ in Core 998. Secrets ship blank and are set in the Portal.
+- Explanations live in each element's Documentation. Stored entities state their expected size;
+  past ~10k rows they get indexes on what they are filtered and sorted by.
+- A business key only on entities whose rows leave the app.
+- Pages use their own module's data, except Core's account and configuration entities.
+- Unit tests live in Core 995 and may call Main's flows; otherwise Core never depends on Main.
+
+## Security
+- Production level, strict mode on (checked, never set), demo users and guest access off, MxAdmin
+  renamed, passwords length 15 with no character-mix rules.
+- One module role per user role; Administrator has no Main role.
+- Every access rule: row constraint, no create or delete, defaultMemberAccessRights "None" sent
+  explicitly, attribute-level rights; status attributes and the change log read-only. Add rules
+  with their own add, then read them back.
+- Flows called from a page have their roles; sub-flows have none.
+- Accounts: Core.Account (email is the identifier) with profile data on Core.AccountProfile; data
+  links to Core.Account; password handling only in Core 903.
+- docs/security.md lists the roles and every accepted exception.
 <!-- /section: model -->
 
 <!-- section: gates (scaffold-gates) -->

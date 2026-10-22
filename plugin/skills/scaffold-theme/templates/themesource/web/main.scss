@@ -1,0 +1,16 @@
+// {{THEME_MODULE}}: the project's own theme. Imports only; every rule lives in a
+// partial. Order matters: tokens first, the Atlas bridge right after them, then
+// base, layout, controls, states, tables, screens. The module must be LAST in
+// App Settings > Theme module order, so its rules win over Atlas and Bootstrap.
+//
+// A web font, if setup chose one, is a plain @import url(...) on the line above
+// the first @import below (browsers ignore a CSS @import after any rule).
+
+@import "tokens";
+@import "atlas-bridge";
+@import "base";
+@import "layout";
+@import "controls";
+@import "states";
+@import "tables";
+@import "screens";

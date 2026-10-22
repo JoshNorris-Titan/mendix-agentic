@@ -18,8 +18,17 @@ if (!event) process.exit(0);
 const dir = projectDir(event);
 const now = Date.now();
 
+// A write the naming check refuses never reaches Studio Pro, so it must not leave an
+// unchecked ledger entry behind (the naming hook runs separately and denies it).
+let refusedByNaming = false;
 try {
-  const docs = documentsWritten(event.tool_name || "", event.tool_input);
+  const { checkNaming, loadRules } = await import("./naming-check.mjs");
+  const rules = loadProject(dir) ? loadRules() : null;
+  refusedByNaming = !!rules && checkNaming(String(event.tool_name || ""), event.tool_input, rules).length > 0;
+} catch {}
+
+try {
+  const docs = refusedByNaming ? [] : documentsWritten(event.tool_name || "", event.tool_input);
   if (docs.length) {
     const ledger = loadLedger(dir);
     for (const d of docs) {
@@ -44,7 +53,7 @@ try {
 // handlers change nothing in the checkout.
 const isHandler = String(event.tool_name || "").endsWith("execute_handler");
 const isInstall = isHandler && String((event.tool_input && event.tool_input.name) || "").toLowerCase() === "install_marketplace_module";
-const project = isHandler && !isInstall ? null : loadProject(dir);
+const project = (isHandler && !isInstall) || refusedByNaming ? null : loadProject(dir);
 if (project) {
   let line;
   try {

@@ -1,0 +1,106 @@
+/**
+ * THE MIRROR'S SIGN-INS — who you can log into the mirror as, and the fake password that lets you.
+ * Read by the mirror's stand-in for the `SignIn` JavaScript action (src/flows/overrides/).
+ *
+ * ⚠ THE PASSWORD IS FAKE AND LOCAL-ONLY. There is no server here and nothing is authenticated:
+ * `signIn` compares two strings against this file. The value below is deliberately not a password
+ * shape anyone would use anywhere. **Never put a real environment's password in this file** — `ui/`
+ * is a pushed GitHub repo and `fixtures/data/sample.json` is committed.
+ *
+ * EVERY ACCOUNT WITH A ROLE CAN SIGN IN (Josh, 2026-09-17: "any accounts that operate as a PM by
+ * their role, doesn't have to be just one account"). Nothing is special-cased and nothing is
+ * invented: the list is every `Administration.Account` in `fixtures/data/sample.json` that holds a
+ * user role, the username is the account's own `Name`, and the role is read off the account. So the
+ * table cannot drift from the data, and a role with three accounts gives you three people to be —
+ * which is the point: Nadia Foster and Aaron Blake are both project managers and their dashboards
+ * are not the same, because the data follows the viewer (DIVERGENCES E6).
+ *
+ * The `demo_*` accounts get no special treatment. They are simply four of the nine, and the
+ * `users` map in `sample.json` — the `$currentUser` for a page opened COLD with `?role=…`, which is
+ * what every `shot` and every test uses — is left exactly as it is. Signing in overrides it; it
+ * remains the answer when nobody has.
+ *
+ * ONE ROLE EACH. The mirror views one role at a time (DIVERGENCES C8), so an account holding two
+ * would have to choose, and choosing silently is how a page ends up gated wrong with nobody the
+ * wiser. Such an account is refused at module load rather than guessed at.
+ */
+import type { UserRole } from "../context.ts";
+import { SAMPLE_DATA } from "./dataset.ts";
+
+/** One sign-in the mirror accepts. */
+export interface MirrorLogin {
+  /** The username typed on `Core.Login` — the account's own `Name`. */
+  readonly username: string;
+  /** Fake. See the header. */
+  readonly password: string;
+  /** The account's `$id` in the dataset — what `$currentUser` becomes. */
+  readonly account: string;
+  /** The account's single user role — what the role gates and the menu filter read. */
+  readonly role: UserRole;
+  /** For showing who you are, and who you could be. */
+  readonly fullName: string;
+}
+
+/**
+ * The one fake password, shared by every sign-in. One value, because the mirror authenticates
+ * nothing and nine different fake passwords would only be nine things to look up.
+ */
+export const MIRROR_PASSWORD = "mirror-only-not-a-real-password";
+
+const ROLE_OF_USER_ROLE_ID: Readonly<Record<string, UserRole>> = Object.fromEntries(
+  (SAMPLE_DATA.objects["System.UserRole"] ?? []).map((r) => [r.$id, r.Name as UserRole]),
+);
+
+function build(): readonly MirrorLogin[] {
+  const out: MirrorLogin[] = [];
+  for (const account of SAMPLE_DATA.objects["Administration.Account"] ?? []) {
+    const roleIds = (account["System.UserRoles"] as readonly string[] | undefined) ?? [];
+    if (roleIds.length === 0) continue; // an account with no role cannot be signed in as
+    if (roleIds.length > 1) {
+      throw new Error(`accounts: ${String(account.Name)} (${account.$id}) holds ${roleIds.length} user roles; the mirror signs in as exactly one (DIVERGENCES C8)`);
+    }
+    const role = ROLE_OF_USER_ROLE_ID[roleIds[0]!];
+    if (!role) throw new Error(`accounts: ${String(account.Name)} holds user role ${roleIds[0]}, which is not a System.UserRole in the dataset`);
+    const username = String(account.Name ?? "");
+    if (username === "") throw new Error(`accounts: ${account.$id} has no Name, so there is nothing to type on the login page`);
+    out.push({ username, password: MIRROR_PASSWORD, account: account.$id, role, fullName: String(account.FullName ?? username) });
+  }
+  const seen = new Set<string>();
+  for (const l of out) {
+    const key = l.username.toLowerCase();
+    if (seen.has(key)) throw new Error(`accounts: two accounts are named "${l.username}"; a username has to say which one you are`);
+    seen.add(key);
+  }
+  return out;
+}
+
+/** Every sign-in the mirror accepts, in the dataset's own order. */
+export const MIRROR_LOGINS: readonly MirrorLogin[] = build();
+
+/** The sign-ins for one role — several, where several accounts hold it. */
+export function loginsForRole(role: UserRole): readonly MirrorLogin[] {
+  return MIRROR_LOGINS.filter((l) => l.role === role);
+}
+
+/** The sign-in for a username and password, or undefined — which is "Invalid Credentials". */
+export function findLogin(username: string, password: string): MirrorLogin | undefined {
+  // Mendix matches the user name case-insensitively and the password exactly. Same here.
+  const name = username.trim().toLowerCase();
+  return MIRROR_LOGINS.find((l) => l.username.toLowerCase() === name && l.password === password);
+}
+
+/**
+ * The sign-in for a username, WITHOUT a password — what `?user=` names (src/data/signin.ts). There
+ * is no password to check: the mirror authenticates nothing, and a URL that names a person is the
+ * person naming themselves. The login page still asks for one, because the login page is a mirrored
+ * page of the app and must behave like it.
+ */
+export function loginForUsername(username: string): MirrorLogin | undefined {
+  const name = username.trim().toLowerCase();
+  return MIRROR_LOGINS.find((l) => l.username.toLowerCase() === name);
+}
+
+/** The sign-in for an account id — how a restored session knows who it is. */
+export function loginForAccount(account: string): MirrorLogin | undefined {
+  return MIRROR_LOGINS.find((l) => l.account === account);
+}

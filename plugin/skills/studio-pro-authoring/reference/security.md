@@ -60,15 +60,14 @@ defaults to `None`, but the constructor used when adding defaults it to `ReadWri
 - View entities have their own rules, which replace the sources' rules (`view-entities-oql.md`).
 - Sensitive attributes (email, phone, tokens, file contents) get `None` unless a screen needs them.
 
-## Removing access: the one-way trap
+## Removing access
 
-Over MCP, access could be added but never reduced: lowering a member right, removing a role from
-a rule or deleting a rule did not take effect `(seen on 11.12.2; re-check)`. Until the 11.15
-re-test says otherwise:
+On 11.15.0 access can be reduced over the connection: removing a module role and removing an
+access rule both took effect and read back correctly (`tested-limits.md`). On 11.12.2 they did
+not; there, hand Josh the exact change to make in Studio Pro.
 
-- Get access right the first time: write the rule complete and minimal in one call.
-- If access must shrink, stop and hand Josh the exact change to make in Studio Pro (entity,
-  rule, member, new right). Then read it back to confirm.
+- Get access right the first time anyway: write the rule complete and minimal, then read it back.
+- To shrink access, remove or narrow the rule itself, then read it back.
 - Never "fix" a too-wide rule by adding a stricter one beside it; rules combine with OR.
 
 ## Flows and pages

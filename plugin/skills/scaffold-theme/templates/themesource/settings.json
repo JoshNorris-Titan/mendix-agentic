@@ -1,0 +1,17 @@
+{
+    "excludes": {
+        "Atlas_Core": {
+            "layouts": true,
+            "pageTemplates": true,
+            "buildingBlocks": true,
+            "designProperties": true
+        },
+        "Atlas_Web_Content": {
+            "layouts": true,
+            "pageTemplates": true,
+            "buildingBlocks": true,
+            "designProperties": true,
+            "styling": true
+        }
+    }
+}

@@ -1,0 +1,57 @@
+{
+  "app": "Orion",
+  "eyebrow": "Mendix Cloud · Acceptance → Production",
+  "range": [
+    { "k": "From", "v": "4f2a91c (Production today, 1.0.0.12)" },
+    { "k": "To", "v": "b81d07e (origin/main, 23 commits)" },
+    { "k": "Runtime", "v": "11.15.0" },
+    { "k": "Built", "v": "2026-11-03" }
+  ],
+  "envs": [
+    { "key": "a", "label": "ACC", "name": "Acceptance" },
+    { "key": "p", "label": "PROD", "name": "Production" }
+  ],
+  "callouts": [
+    "The first startup rewrites every order's status. <strong>Back up Production first.</strong>"
+  ],
+  "phases": [
+    { "n": "1", "title": "Fix in the model", "when": "before commit", "steps": [
+      { "id": "testenv-default", "env": "ap", "tags": [["crit", "Can wipe data"], ["where", "Studio Pro"]],
+        "title": "Set the model default of Core.CONST_IsTestEnv back to false",
+        "detail": "It was left <code>true</code> in commit 9c1e2aa. The register says false everywhere except Test.",
+        "ev": "Register row Core.CONST_IsTestEnv; ped_read_document Core.CONST_IsTestEnv." }
+    ]},
+    { "n": "2", "title": "Prepare the environments", "when": "before deploy", "steps": [
+      { "id": "backup", "env": "p", "tags": [["crit", "Data loss"], ["where", "Portal → Backups"]],
+        "title": "Create an on-demand backup of Production",
+        "detail": "Core.SUB_Migrate_OrderStatus_V2 is marked destructive. The backup is kept three months and is restored only into Production." },
+      { "id": "const-lifetime", "env": "ap", "tags": [["where", "Portal → Model Options"], ["ok", "Default is fine"]],
+        "title": "Set Core.CONST_OrderLinkLifetimeHours to 72 (new constant)",
+        "detail": "New in this release; register row added in workspace commit e3d4f10." }
+    ]},
+    { "n": "3", "title": "Deploy", "when": "deploy", "steps": [
+      { "id": "deploy", "env": "ap", "tags": [["where", "Portal → Deploy"]],
+        "title": "Build b81d07e and deploy it", "detail": "The error check over the whole app is clean." }
+    ]},
+    { "n": "4", "title": "Check the first startup", "when": "after first startup", "steps": [
+      { "id": "log", "env": "ap", "tags": [["where", "Runtime logs"]],
+        "title": "Find the migration line in the startup log",
+        "detail": "Expect <code>Orion.Migration</code> INFO <code>OrderStatus V2 applied: N order(s)</code> and no CRITICAL line on <code>Orion.*</code>." }
+    ]},
+    { "n": "5", "title": "Scheduled events", "when": "after first startup", "steps": [
+      { "id": "se-digest", "env": "ap", "tags": [["warn", "New event starts off"], ["where", "Portal → Model Options"]],
+        "title": "Switch Main.SE_OrderDigest on", "detail": "New events start disabled on Cloud. Register: on in Acceptance and Production." }
+    ]},
+    { "n": "6", "title": "Smoke test", "when": "after deploy", "steps": [
+      { "id": "st-signin", "env": "ap", "tags": [["where", "App"]],
+        "title": "Sign in as each role and open its home page", "detail": "Roles: Administrator, Manager, User." }
+    ]},
+    { "n": "7", "title": "Tell people", "when": "at deploy", "steps": [
+      { "id": "tell", "env": "p", "tags": [["where", "Client contacts"]],
+        "title": "Tell the client's operations lead that order statuses were renamed", "detail": "From environments.md → People." }
+    ]}
+  ],
+  "open": ["Does Acceptance hold real data? environments.md says no; confirm before restoring anything there."],
+  "checked": ["Runtime version unchanged: 11.15.0 at both commits.", "Security level, guest access and demo users: unchanged."],
+  "footer": "Compiled on 2026-11-03 from committed history 4f2a91c → b81d07e and read-only Portal reads."
+}

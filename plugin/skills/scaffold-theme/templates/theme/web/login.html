@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+    <head>
+        <meta charset="utf-8" />
+        <title>Sign in - {{APP_NAME}}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {{themecss}} {{appicons}} {{manifest}} {{startupimages}}
+    </head>
+    <!--
+        The project's sign-in page (scaffold-theme). Served by the runtime when no
+        anonymous users are allowed. The runtime's js/login.js needs these ids:
+        loginForm, loginHeader, loginMessage, usernameLabel, usernameInput,
+        passwordLabel, passwordInput, loginButton (goHomeButton is optional).
+        Labels and the button text are replaced from login_i18n.js in the
+        user's language. Styles: the theme module's _screens.scss.
+    -->
+    <body>
+        <main class="{{PREFIX}}-signin">
+            <div class="{{PREFIX}}-signin-card">
+                <h1 id="loginHeader">Sign in</h1>
+                <form id="loginForm" novalidate>
+                    <div id="loginMessage" class="alert alert-danger" role="alert"></div>
+                    <div class="form-group">
+                        <label class="control-label" id="usernameLabel" for="usernameInput">Email</label>
+                        <input id="usernameInput" class="form-control" type="text" name="username"
+                               autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label" id="passwordLabel" for="passwordInput">Password</label>
+                        <div class="{{PREFIX}}-password-row">
+                            <input id="passwordInput" class="form-control" type="password" name="password"
+                                   autocomplete="current-password" required />
+                            <button id="passwordToggle" class="btn" type="button" aria-pressed="false"
+                                    aria-controls="passwordInput">Show</button>
+                        </div>
+                    </div>
+                    <button id="loginButton" type="submit" class="btn btn-primary">Sign in</button>
+                </form>
+            </div>
+        </main>
+        <script src="js/login_i18n.js?{{cachebust}}"></script>
+        <script src="js/login.js?{{cachebust}}"></script>
+        <script>
+            (function () {
+                var input = document.getElementById("passwordInput");
+                var toggle = document.getElementById("passwordToggle");
+                toggle.addEventListener("click", function () {
+                    var show = input.type === "password";
+                    input.type = show ? "text" : "password";
+                    toggle.setAttribute("aria-pressed", String(show));
+                    toggle.textContent = show ? "Hide" : "Show";
+                });
+            })();
+        </script>
+    </body>
+</html>

@@ -1,0 +1,103 @@
+// =============================================================================
+// _layout.scss: flex and grid only. Containers (Pages$DivContainer) carry these
+// classes; no layout grid, group box, table widget or scroll container is used
+// to arrange things.
+//
+// Utilities are a small fixed set. A new one is added only when a page needs it
+// and nothing here does the job; a utility nothing uses is deleted.
+// =============================================================================
+
+@import "palette";
+
+// ---- Utilities ---------------------------------------------------------------
+.{{PREFIX}}-row     { display: flex; flex-direction: row; align-items: center; min-width: 0; }
+.{{PREFIX}}-stack   { display: flex; flex-direction: column; min-width: 0; }
+.{{PREFIX}}-wrap    { flex-wrap: wrap; }
+.{{PREFIX}}-grow    { flex: 1 1 auto; min-width: 0; }
+.{{PREFIX}}-end     { margin-left: auto; }
+.{{PREFIX}}-between { justify-content: space-between; }
+.{{PREFIX}}-top     { align-items: flex-start; }
+
+.{{PREFIX}}-gap-1 { gap: var(--{{PREFIX}}-space-1); }
+.{{PREFIX}}-gap-2 { gap: var(--{{PREFIX}}-space-2); }
+.{{PREFIX}}-gap-3 { gap: var(--{{PREFIX}}-space-3); }
+.{{PREFIX}}-gap-4 { gap: var(--{{PREFIX}}-space-4); }
+.{{PREFIX}}-gap-6 { gap: var(--{{PREFIX}}-space-6); }
+.{{PREFIX}}-gap-8 { gap: var(--{{PREFIX}}-space-8); }
+
+// Auto-fitting card grid: as many columns of at least 280px as fit.
+.{{PREFIX}}-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: var(--{{PREFIX}}-space-4);
+}
+
+// A row that becomes a stack on narrow screens (forms side by side, filters).
+.{{PREFIX}}-row-md { display: flex; flex-direction: column; gap: var(--{{PREFIX}}-space-4); }
+@media (min-width: ${{PREFIX}}-bp-md) {
+    .{{PREFIX}}-row-md { flex-direction: row; align-items: flex-start; }
+}
+
+// A page's content column.
+.{{PREFIX}}-page {
+    display: flex; flex-direction: column; gap: var(--{{PREFIX}}-space-6);
+    width: 100%; max-width: var(--{{PREFIX}}-content-max);
+    margin: 0 auto; padding: var(--{{PREFIX}}-space-6) var(--{{PREFIX}}-space-4);
+    box-sizing: border-box;
+}
+
+.{{PREFIX}}-card {
+    background: var(--{{PREFIX}}-surface);
+    border: 1px solid var(--{{PREFIX}}-border);
+    border-radius: var(--{{PREFIX}}-radius);
+    padding: var(--{{PREFIX}}-space-4);
+}
+
+// ---- The project's layouts (built in Studio Pro; see reference/layouts-and-pages.md)
+// Layout_Main:  cntShell > [btnSkipToMain] cntHeader(Header) > cntNav(Nav) + cntMain(Main) > Main placeholder
+.{{PREFIX}}-shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.{{PREFIX}}-header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: var(--{{PREFIX}}-space-4);
+    min-height: var(--{{PREFIX}}-header-height);
+    padding: 0 var(--{{PREFIX}}-space-4);
+    background: var(--{{PREFIX}}-surface);
+    border-bottom: 1px solid var(--{{PREFIX}}-border);
+    box-sizing: border-box;
+}
+.{{PREFIX}}-app-title { font-size: var(--{{PREFIX}}-text-lg); font-weight: var(--{{PREFIX}}-weight-strong); }
+
+.{{PREFIX}}-nav { display: flex; align-items: center; min-width: 0; }
+.{{PREFIX}}-main { flex: 1 1 auto; min-width: 0; }
+.{{PREFIX}}-main:focus { outline: none; } // focused only by the skip link
+
+// Skip link: first focusable thing on every page, visible only when focused.
+.{{PREFIX}}-skip-link {
+    position: absolute; left: var(--{{PREFIX}}-space-2); top: -100px; z-index: 100;
+    padding: var(--{{PREFIX}}-space-2) var(--{{PREFIX}}-space-4);
+    background: var(--{{PREFIX}}-surface); color: var(--{{PREFIX}}-link);
+    border: 1px solid var(--{{PREFIX}}-border-control); border-radius: var(--{{PREFIX}}-radius);
+}
+.{{PREFIX}}-skip-link:focus, .{{PREFIX}}-skip-link:focus-visible { top: var(--{{PREFIX}}-space-2); }
+
+// Layout_Plain (sign-in page when anonymous users are on, error pages in the app)
+.{{PREFIX}}-plain {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: var(--{{PREFIX}}-space-4); box-sizing: border-box;
+    background: var(--{{PREFIX}}-surface-muted);
+}
+
+// Popups: the runtime wraps the page in .modal-dialog.mx-window; the layout's
+// own container carries this class.
+.{{PREFIX}}-popup { display: flex; flex-direction: column; gap: var(--{{PREFIX}}-space-4); }
+.{{PREFIX}}-popup-footer {
+    display: flex; justify-content: flex-end; gap: var(--{{PREFIX}}-space-2);
+    padding-top: var(--{{PREFIX}}-space-4); border-top: 1px solid var(--{{PREFIX}}-border);
+}
+
+// Narrow screens: the nav wraps under the header content.
+@media (max-width: ${{PREFIX}}-bp-md - 1px) {
+    .{{PREFIX}}-header { flex-wrap: wrap; padding: var(--{{PREFIX}}-space-2) var(--{{PREFIX}}-space-4); }
+    .{{PREFIX}}-nav { order: 3; width: 100%; overflow-x: auto; }
+}

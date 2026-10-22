@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Release Runbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one runbook column, phase by phase; each step carries a tick per environment; a sticky progress bar on top. */
+:root {
+  --bg: #f7f8f7;
+  --surface: #ffffff;
+  --fg: #18201f;
+  --muted: #5d6866;
+  --line: #dfe4e2;
+  --accent: #1d6b63;
+  --crit: #b3261e;
+  --crit-soft: #fbe7e5;
+  --warn: #855600;
+  --warn-soft: #fbf0d9;
+  --ok: #2f6b2f;
+  --ok-soft: #e4f1e2;
+  --code-bg: #eef1f0;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121716; --surface: #1a2120; --fg: #e8eeec; --muted: #9aa8a5; --line: #2c3533;
+  --accent: #5fbcb0; --crit: #f08a82; --crit-soft: #3d2120; --warn: #e8b85a; --warn-soft: #3a2f17;
+  --ok: #8cc98a; --ok-soft: #1e3320; --code-bg: #232c2a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121716; --surface: #1a2120; --fg: #e8eeec; --muted: #9aa8a5; --line: #2c3533;
+  --accent: #5fbcb0; --crit: #f08a82; --crit-soft: #3d2120; --warn: #e8b85a; --warn-soft: #3a2f17;
+  --ok: #8cc98a; --ok-soft: #1e3320; --code-bg: #232c2a; color-scheme: dark }
+
+* { box-sizing: border-box; }
+html { padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1rem/1.55 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 32px 64px; display: grid; gap: 28px; }
+code { font-family: var(--font-mono); font-size: .84em; background: var(--code-bg); padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+
+header.top { display: grid; gap: 10px; }
+.eyebrow { font: 600 .74rem/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); font-weight: 800; letter-spacing: -.01em; }
+.lede { color: var(--muted); max-width: 65ch; margin: 0; }
+.range { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 400 .82rem/1.4 var(--font-mono); color: var(--muted); }
+.range b { color: var(--fg); font-weight: 600; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding-block: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.prog { display: grid; gap: 4px; min-width: 130px; flex: 1 1 130px; }
+.prog .lbl { display: flex; justify-content: space-between; font: 600 .78rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+.prog.last .fill { background: var(--fg); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters button, .reset { font: 600 .8rem/1 var(--font-body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 7px 11px; border-radius: 6px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.reset { color: var(--muted); }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.callout { border: 1px solid var(--crit); background: var(--crit-soft); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; }
+.callout h2 { font-size: 1rem; color: var(--crit); }
+.callout ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+
+section.phase { display: grid; gap: 10px; }
+.phase-head { display: flex; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--fg); padding-bottom: 6px; }
+.phase-head .n { font: 600 .8rem/1 var(--font-mono); color: var(--accent); }
+.phase-head h2 { font-size: 1.25rem; font-weight: 700; }
+.phase-head .when { margin-left: auto; font: 400 .76rem/1 var(--font-mono); color: var(--muted); white-space: nowrap; }
+
+.step { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: 0; }
+.ticks { display: flex; align-items: start; gap: 6px; padding-top: 2px; }
+.tick { display: grid; justify-items: center; align-content: start; gap: 4px; font: 600 .66rem/1 var(--font-mono); color: var(--muted); }
+.tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.tick.na { visibility: hidden; }
+.body { min-width: 0; display: grid; gap: 6px; }
+.title { font-weight: 600; font-size: 1.02rem; line-height: 1.4; }
+.step.done .title { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { font: 600 .68rem/1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; padding: 4px 6px; border-radius: 4px; background: var(--code-bg); color: var(--muted); }
+.tag.crit { background: var(--crit-soft); color: var(--crit); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.where { background: transparent; border: 1px solid var(--line); }
+.detail { color: var(--fg); margin: 0; max-width: 68ch; }
+.detail ul { margin: 4px 0 0; padding-left: 1.1em; display: grid; gap: 3px; }
+details.ev summary { cursor: pointer; font: 400 .78rem/1.4 var(--font-mono); color: var(--muted); }
+details.ev p { margin: 6px 0 0; font: 400 .8rem/1.5 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.panel h3 { font-size: 1rem; }
+.panel ul { margin: 0; padding-left: 1.1em; display: grid; gap: 5px; font-size: .93rem; }
+footer { color: var(--muted); font-size: .85rem; max-width: 70ch; }
+.hidden-by-filter { display: none; }
+@media (max-width: 520px) { .phase-head .when { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="h1"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="range" id="range"></div>
+  </header>
+
+  <div class="bar" role="region" aria-label="Progress">
+    <div id="progs" style="display:contents"></div>
+    <div class="filters" role="group" aria-label="Show steps for" id="filters"></div>
+    <button type="button" class="reset" id="reset">Clear ticks</button>
+  </div>
+
+  <div class="callout" id="callout" hidden>
+    <h2>Hard to undo: read before you start</h2>
+    <ul id="callouts"></ul>
+  </div>
+
+  <main id="list"></main>
+
+  <div class="two">
+    <div class="panel" id="open-panel"><h3>Still open</h3><ul id="open"></ul></div>
+    <div class="panel" id="checked-panel"><h3>Checked, needs nothing</h3><ul id="checked"></ul></div>
+  </div>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+// Every string below was escaped by write-runbook.mjs before it was embedded.
+const D = /*RUNBOOK_DATA*/null;
+const $ = (id) => document.getElementById(id);
+$("eyebrow").innerHTML = D.eyebrow;
+$("h1").innerHTML = D.app + " Release Runbook";
+$("lede").innerHTML = D.lede;
+$("range").innerHTML = D.range.map(r => `<span>${r.k} <b>${r.v}</b></span>`).join("");
+if (D.callouts.length) { $("callout").hidden = false; $("callouts").innerHTML = D.callouts.map(c => `<li>${c}</li>`).join(""); }
+$("open").innerHTML = D.open.map(c => `<li>${c}</li>`).join("") || "<li>Nothing.</li>";
+$("checked").innerHTML = D.checked.map(c => `<li>${c}</li>`).join("") || "<li>Nothing recorded.</li>";
+$("footer").innerHTML = D.footer + (D.footer ? " " : "") + "Ticks are saved in this browser only.";
+
+$("progs").innerHTML = D.envs.map((e, i) => `<div class="prog${i === D.envs.length - 1 ? " last" : ""}"><div class="lbl"><span>${e.name}</span><span id="p-${e.key}">0 / 0</span></div><div class="track"><div class="fill" id="f-${e.key}"></div></div></div>`).join("");
+$("filters").innerHTML = [`<button type="button" data-f="all" aria-pressed="true">All</button>`]
+  .concat(D.envs.map(e => `<button type="button" data-f="${e.key}" aria-pressed="false">${e.name}</button>`))
+  .concat([`<button type="button" data-f="open" aria-pressed="false">Not done</button>`]).join("");
+
+const KEY = "runbook:" + D.storageKey;
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+let filter = "all";
+try { filter = localStorage.getItem(KEY + ":f") || "all"; } catch (e) {}
+
+function tick(step, env) {
+  const on = step.env.includes(env.key);
+  const id = `${step.id}-${env.key}`;
+  return `<label class="tick${on ? "" : " na"}" for="${id}">${env.label}<input type="checkbox" id="${id}" data-env="${env.key}" ${on ? "" : "disabled tabindex=\"-1\""} ${state[id] ? "checked" : ""}></label>`;
+}
+$("list").innerHTML = D.phases.map(ph => `
+  <section class="phase">
+    <div class="phase-head"><span class="n">${ph.n}</span><h2>${ph.title}</h2><span class="when">${ph.when}</span></div>
+    ${ph.steps.map(s => `
+      <div class="step" data-env="${s.env}">
+        <div class="ticks">${D.envs.map(e => tick(s, e)).join("")}</div>
+        <div class="body">
+          <div class="title">${s.title}</div>
+          <div class="tags">${s.tags.map(([k, t]) => `<span class="tag ${k}">${t}</span>`).join("")}</div>
+          ${s.detail ? `<div class="detail">${s.detail}</div>` : ""}
+          ${s.ev ? `<details class="ev"><summary>Evidence</summary><p>${s.ev}</p></details>` : ""}
+        </div>
+      </div>`).join("")}
+  </section>`).join("");
+
+const stepDone = (el) => [...el.querySelectorAll("input:not([disabled])")].every(i => i.checked);
+function refresh() {
+  const tot = {}, done = {};
+  D.envs.forEach(e => { tot[e.key] = 0; done[e.key] = 0; });
+  document.querySelectorAll(".step").forEach(el => {
+    const env = el.dataset.env;
+    D.envs.forEach(e => {
+      if (!env.includes(e.key)) return;
+      tot[e.key]++;
+      if (el.querySelector(`input[data-env="${e.key}"]`).checked) done[e.key]++;
+    });
+    el.classList.toggle("done", stepDone(el));
+    let show = true;
+    if (filter === "open") show = !stepDone(el);
+    else if (filter !== "all") show = env.includes(filter);
+    el.classList.toggle("hidden-by-filter", !show);
+  });
+  document.querySelectorAll(".phase").forEach(ph => ph.classList.toggle("hidden-by-filter", !ph.querySelector(".step:not(.hidden-by-filter)")));
+  D.envs.forEach(e => {
+    $("p-" + e.key).textContent = `${done[e.key]} / ${tot[e.key]}`;
+    $("f-" + e.key).style.width = (tot[e.key] ? done[e.key] / tot[e.key] * 100 : 0) + "%";
+  });
+  document.querySelectorAll(".filters button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filter)));
+}
+$("list").addEventListener("change", e => {
+  const i = e.target;
+  if (!i.matches("input[type=checkbox]")) return;
+  state[i.id] = i.checked; save(); refresh();
+});
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f; try { localStorage.setItem(KEY + ":f", filter); } catch (er) {}
+  refresh();
+});
+let armed = false;
+const resetBtn = $("reset");
+resetBtn.addEventListener("click", () => {
+  if (!armed) { armed = true; resetBtn.textContent = "Click again to clear"; setTimeout(() => { armed = false; resetBtn.textContent = "Clear ticks"; }, 3000); return; }
+  state = {}; save(); document.querySelectorAll(".step input").forEach(i => i.checked = false);
+  armed = false; resetBtn.textContent = "Clear ticks"; refresh();
+});
+refresh();
+</script>
+</body>
+</html>

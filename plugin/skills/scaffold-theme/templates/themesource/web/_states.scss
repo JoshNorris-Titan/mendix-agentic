@@ -1,0 +1,46 @@
+// =============================================================================
+// _states.scss: empty, loading and error states. Atlas used to style these;
+// without it they fall back to bare browser defaults, so each has a class.
+//
+//   Empty    every list has a named container (cnt<Thing>Empty) with a sentence
+//            and, where sensible, the first action; visible when the holder's
+//            TotalCount = 0. Class: {{PREFIX}}-state {{PREFIX}}-state-empty
+//   Loading  any action over about a second shows progress: the microflow's
+//            progress bar (NonBlocking for lists, Blocking for commits). For a
+//            region that loads on its own, a container with
+//            {{PREFIX}}-state {{PREFIX}}-state-loading and a sentence ("Loading orders").
+//   Error    the message names the field and how to fix it; shown in a cntError
+//            container bound to the holder's error text:
+//            {{PREFIX}}-state {{PREFIX}}-state-error. Field errors use the
+//            input's own validation message (_controls.scss).
+//   Success  a short confirmation after a save that does not close the page:
+//            {{PREFIX}}-state {{PREFIX}}-state-success.
+// =============================================================================
+
+.{{PREFIX}}-state {
+    display: flex; flex-direction: column; gap: var(--{{PREFIX}}-space-2);
+    padding: var(--{{PREFIX}}-space-4);
+    border: 1px solid var(--{{PREFIX}}-border); border-radius: var(--{{PREFIX}}-radius);
+    background: var(--{{PREFIX}}-surface);
+    color: var(--{{PREFIX}}-text);
+}
+.{{PREFIX}}-state-empty {
+    align-items: center; text-align: center;
+    padding: var(--{{PREFIX}}-space-8) var(--{{PREFIX}}-space-4);
+    background: var(--{{PREFIX}}-surface-muted); border-style: dashed;
+    color: var(--{{PREFIX}}-text-muted);
+}
+.{{PREFIX}}-state-loading { color: var(--{{PREFIX}}-text-muted); }
+.{{PREFIX}}-state-loading::before {
+    content: ""; width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid var(--{{PREFIX}}-border); border-top-color: var(--{{PREFIX}}-brand);
+    animation: {{PREFIX}}-spin 800ms linear infinite;
+}
+.{{PREFIX}}-state-error { border-color: var(--{{PREFIX}}-error); background: var(--{{PREFIX}}-error-surface); color: var(--{{PREFIX}}-error); }
+.{{PREFIX}}-state-success { border-color: var(--{{PREFIX}}-success); background: var(--{{PREFIX}}-success-surface); color: var(--{{PREFIX}}-success); }
+.{{PREFIX}}-state-warning { border-color: var(--{{PREFIX}}-warning); background: var(--{{PREFIX}}-warning-surface); color: var(--{{PREFIX}}-warning); }
+
+// The state's heading line: status is never colour alone, so it carries a word.
+.{{PREFIX}}-state-title { font-weight: var(--{{PREFIX}}-weight-strong); }
+
+@keyframes {{PREFIX}}-spin { to { transform: rotate(360deg); } }

@@ -93,6 +93,8 @@
     --{{PREFIX}}-control-height: 40px;
     --{{PREFIX}}-header-height: 56px; // the sticky header; scroll-padding reads it
     --{{PREFIX}}-content-max: 1200px;
+    --{{PREFIX}}-shadow: 0 8px 24px rgb(0 0 0 / 16%); // popups only
+    --{{PREFIX}}-scrim: rgb(0 0 0 / 40%);             // behind a modal popup
 
     // Motion: one set of timings. Reduced motion is handled in _base.scss.
     --{{PREFIX}}-motion-fast: 120ms;

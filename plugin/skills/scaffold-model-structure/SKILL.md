@@ -55,8 +55,8 @@ The tree and its numbers: `reference/folders.md`. In short: Main 100–400 one f
   (optional, **manual**). Creating a `Projects$Folder` as a document is untested; do not try it
   without his approval of a write test (unverified on 11.15).
 
-The setup steps fill Core's folders as they go: this step 998, `scaffold-security` 900, 901,
-903 and 996, `scaffold-core-module` 993, 994 and 997, `scaffold-verification` 995.
+The setup steps fill Core's folders as they go: this step 998, `scaffold-security` 900, 901 and
+903, `scaffold-core-module` 993, 994, 996 and 997, `scaffold-verification` 995.
 
 ## 4. The test switch
 

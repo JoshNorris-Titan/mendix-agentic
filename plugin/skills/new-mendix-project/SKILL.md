@@ -20,6 +20,7 @@ workspace (created in step 1), so a cleared session resumes where it stopped.
 | 4 | `mendix-starter:scaffold-security` | roles' names, admin account; any manual Studio Pro steps it lists | its checks pass; no Mendix security recommendations left |
 | 5 | `mendix-starter:scaffold-core-module` | the business time zone; retention periods | its checks pass |
 | 6 | `mendix-starter:scaffold-theme` | brand colours and fonts; building the layouts in Studio Pro (manual) | its checks pass |
+| 6b | `mendix-starter:scaffold-security`, pages part | deleting the Administration module and `MyFirstModule` afterwards | the account and password pages exist on the project's own layouts; role home flows check for a required password change |
 | 7 | `mendix-starter:scaffold-mirror` | approving the mirror's private repo | the mirror runs and renders the app's pages |
 | 8 | `mendix-starter:scaffold-verification` | installing the Unit Testing module if the connection cannot | a first test runs through the remote API |
 | 9 | `mendix-starter:scaffold-environments` | the Cloud environments and who gets alerts | the environment docs exist |
