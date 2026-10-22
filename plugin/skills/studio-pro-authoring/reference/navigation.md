@@ -63,8 +63,8 @@ creates the holder and shows the page.
   content first: Ctrl+Z in Studio Pro does not undo a connection write.
 - Finish with `ped_check_errors` filtered to `documentType: "Navigation$NavigationDocument"`.
 
-Writes to the navigation document were done on 11.12.2 through MDL only; writing it over the
-connection is not yet proven on 11.15 (unverified). If the update is refused, stop and hand Josh the
+Reading is confirmed; writing the navigation document over the connection has not been tested on
+11.15 yet (unverified). If the update is refused, stop and hand Josh the
 exact change to make in Studio Pro.
 
 ## Home pages, sign-in and not-found

@@ -10,12 +10,10 @@ for the starter.
 
 - `ped_find_document` with `documentType: "Microflows$Microflow"` in the target module before
   every create. If the name exists, read it and update it; never create a second one.
-- Read before every update (`ped_read_document`, depth 2-4, then deeper paths). Update what is
-  there, not what the plan remembers.
-- Prefer updating over deleting and recreating. A recreated flow is a new document, and every
-  button, page and caller that pointed at the old one breaks.
-- `ped_get_schema` for every type you are about to send. Never shape a payload from memory or
-  from an older version.
+- Read before every update, and `ped_get_schema` for every type you send. Never shape a payload
+  from memory or from an older version.
+- Prefer updating over recreating: a recreated flow is a new document, and every button, page
+  and caller that pointed at the old one breaks.
 
 ## The 11.15 create sequence (proven by schema read on 11.15, writes not yet tried)
 
@@ -45,21 +43,13 @@ Traps in the two shapes:
   says index shifting is now handled. Either way, re-read after every add or remove
   `(seen on 11.12.2; re-check)`.
 
-A minimal 11.15 create, showing where the starter's placement goes:
+Where the starter's placement goes in a create (the rest of `documentContent` per the schema):
 
 ```json
 {"documents": [{"documentType": "Microflows$Microflow", "moduleName": "Main",
   "documentName": "SUB_Order_RecalculateTotal", "folderPath": "500. Order/Flows",
   "documentContent": {"$Type": "Microflows$Microflow", "name": "SUB_Order_RecalculateTotal",
-    "returnType": "Void",
-    "objects": [
-      {"$Type": "Microflows$StartEvent", "x": 100, "y": 200},
-      {"$Type": "Microflows$MicroflowParameterObject", "x": 100, "y": 100,
-       "name": "Order", "type": "Object", "entity": "Main.Order"},
-      {"$Type": "Microflows$EndEvent", "x": 300, "y": 200}],
-    "flows": [{"$Type": "Microflows$SequenceFlow", "originId": "$id(/objects/0)",
-      "destinationId": "$id(/objects/2)", "originConnectionSide": "Right",
-      "destinationConnectionSide": "Left"}]}}]}
+    "returnType": "Void", "objects": [...], "flows": [...]}}]}
 ```
 
 ## Naming: the starter's prefixes win
