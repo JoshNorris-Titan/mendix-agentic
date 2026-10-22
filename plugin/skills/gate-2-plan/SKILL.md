@@ -37,6 +37,16 @@ before showing it. Hand it the plan file's path and nothing else. Put its findin
 under **Review → Plan critique**, each with your verdict (accepted and changed, or rejected and
 why). Josh then reads one document, not two.
 
+## Screen decisions: /design-options
+
+When the plan has an open question about how a screen element should look or behave, and words
+will not settle it, offer `/design-options` (or run it when Josh asks). It runs the
+`mendix-starter:design-options` workflow (3–5 genuinely different designs), builds a local
+comparison page in `work/design-options/` and opens it. Josh's pick goes in the **Decision log**
+like any other decision, with the other options and the page path under Alternatives, and any
+holder attributes, flows or theme classes it adds go into Requirements and Documents. Do not ask
+for plan approval while a design pick is still open.
+
 ## Large changes: segment
 
 For anything a single session would struggle to hold, fill **Segments**: each segment's scope (the

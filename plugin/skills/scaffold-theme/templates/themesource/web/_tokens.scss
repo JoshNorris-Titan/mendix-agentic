@@ -1,0 +1,124 @@
+// =============================================================================
+// _tokens.scss: every design token, as CSS custom properties on :root.
+//
+// Tier 1 (--{{PREFIX}}-raw-*) mirrors _palette.scss and is read ONLY by tier 2.
+// Tier 2 (purpose names) is what every rule in every file uses. A rule that
+// reads a --{{PREFIX}}-raw-* token, or a literal colour, is a bug.
+//
+// Dark mode: see the decision in the workspace's docs/theme.md. The default is
+// light only, with every colour going through a purpose token, so a dark set
+// later is one extra block that re-points tier 2 and touches no rule.
+//
+// Contrast: every text/surface and control/surface pair is listed with an
+// @contrast line: foreground, background, required minimum, measured value.
+// check-theme.mjs recomputes them from _palette.scss and fails if one drops
+// below its minimum or the measured value is stale. Update the numbers it prints.
+// =============================================================================
+
+@import "palette";
+
+:root {
+    // ---- Tier 1: raw ----------------------------------------------------------
+    --{{PREFIX}}-raw-white: #{${{PREFIX}}-raw-white};
+    --{{PREFIX}}-raw-gray-50: #{${{PREFIX}}-raw-gray-50};
+    --{{PREFIX}}-raw-gray-100: #{${{PREFIX}}-raw-gray-100};
+    --{{PREFIX}}-raw-gray-300: #{${{PREFIX}}-raw-gray-300};
+    --{{PREFIX}}-raw-gray-500: #{${{PREFIX}}-raw-gray-500};
+    --{{PREFIX}}-raw-gray-600: #{${{PREFIX}}-raw-gray-600};
+    --{{PREFIX}}-raw-gray-700: #{${{PREFIX}}-raw-gray-700};
+    --{{PREFIX}}-raw-gray-900: #{${{PREFIX}}-raw-gray-900};
+    --{{PREFIX}}-raw-brand-50: #{${{PREFIX}}-raw-brand-50};
+    --{{PREFIX}}-raw-brand-600: #{${{PREFIX}}-raw-brand-600};
+    --{{PREFIX}}-raw-brand-700: #{${{PREFIX}}-raw-brand-700};
+    --{{PREFIX}}-raw-red-50: #{${{PREFIX}}-raw-red-50};
+    --{{PREFIX}}-raw-red-700: #{${{PREFIX}}-raw-red-700};
+    --{{PREFIX}}-raw-green-50: #{${{PREFIX}}-raw-green-50};
+    --{{PREFIX}}-raw-green-700: #{${{PREFIX}}-raw-green-700};
+    --{{PREFIX}}-raw-amber-50: #{${{PREFIX}}-raw-amber-50};
+    --{{PREFIX}}-raw-amber-700: #{${{PREFIX}}-raw-amber-700};
+
+    // ---- Tier 2: purpose --------------------------------------------------------
+    // Surfaces
+    --{{PREFIX}}-surface: var(--{{PREFIX}}-raw-white);
+    --{{PREFIX}}-surface-muted: var(--{{PREFIX}}-raw-gray-50);
+    --{{PREFIX}}-surface-brand: var(--{{PREFIX}}-raw-brand-50);
+    // Text
+    --{{PREFIX}}-text: var(--{{PREFIX}}-raw-gray-900);
+    --{{PREFIX}}-text-muted: var(--{{PREFIX}}-raw-gray-700);
+    --{{PREFIX}}-text-on-brand: var(--{{PREFIX}}-raw-white);
+    --{{PREFIX}}-link: var(--{{PREFIX}}-raw-brand-600);
+    // Borders: decorative hairlines need no contrast; control boundaries need 3:1
+    --{{PREFIX}}-border: var(--{{PREFIX}}-raw-gray-300);
+    --{{PREFIX}}-border-control: var(--{{PREFIX}}-raw-gray-500);
+    // Brand / primary action
+    --{{PREFIX}}-brand: var(--{{PREFIX}}-raw-brand-600);
+    --{{PREFIX}}-brand-hover: var(--{{PREFIX}}-raw-brand-700);
+    // Focus: one ring everywhere, never removed
+    --{{PREFIX}}-focus: var(--{{PREFIX}}-raw-brand-600);
+    --{{PREFIX}}-focus-width: 2px;
+    --{{PREFIX}}-focus-offset: 2px;
+    // Status
+    --{{PREFIX}}-error: var(--{{PREFIX}}-raw-red-700);
+    --{{PREFIX}}-error-surface: var(--{{PREFIX}}-raw-red-50);
+    --{{PREFIX}}-success: var(--{{PREFIX}}-raw-green-700);
+    --{{PREFIX}}-success-surface: var(--{{PREFIX}}-raw-green-50);
+    --{{PREFIX}}-warning: var(--{{PREFIX}}-raw-amber-700);
+    --{{PREFIX}}-warning-surface: var(--{{PREFIX}}-raw-amber-50);
+    // Disabled (WCAG exempts inactive controls from contrast; kept readable anyway)
+    --{{PREFIX}}-disabled-text: var(--{{PREFIX}}-raw-gray-600);
+    --{{PREFIX}}-disabled-surface: var(--{{PREFIX}}-raw-gray-100);
+
+    // Spacing: a 4px scale. Gap and padding classes use these steps only.
+    --{{PREFIX}}-space-1: 4px;
+    --{{PREFIX}}-space-2: 8px;
+    --{{PREFIX}}-space-3: 12px;
+    --{{PREFIX}}-space-4: 16px;
+    --{{PREFIX}}-space-6: 24px;
+    --{{PREFIX}}-space-8: 32px;
+
+    // Type
+    --{{PREFIX}}-font: #{${{PREFIX}}-raw-font-sans};
+    --{{PREFIX}}-font-mono: #{${{PREFIX}}-raw-font-mono};
+    --{{PREFIX}}-text-sm: 0.875rem;
+    --{{PREFIX}}-text-md: 1rem;
+    --{{PREFIX}}-text-lg: 1.25rem;
+    --{{PREFIX}}-text-xl: 1.5rem;
+    --{{PREFIX}}-line: 1.5;
+    --{{PREFIX}}-weight-normal: 400;
+    --{{PREFIX}}-weight-strong: 600;
+
+    // Shape and size
+    --{{PREFIX}}-radius: 6px;
+    --{{PREFIX}}-target: 24px;      // WCAG 2.5.8 minimum pointer target
+    --{{PREFIX}}-control-height: 40px;
+    --{{PREFIX}}-header-height: 56px; // the sticky header; scroll-padding reads it
+    --{{PREFIX}}-content-max: 1200px;
+
+    // Motion: one set of timings. Reduced motion is handled in _base.scss.
+    --{{PREFIX}}-motion-fast: 120ms;
+    --{{PREFIX}}-motion-base: 200ms;
+    --{{PREFIX}}-motion-slow: 320ms;
+    --{{PREFIX}}-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --{{PREFIX}}-ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+// ---- Contrast pairs (checked by check-theme.mjs) -----------------------------
+// @contrast text            surface            4.5  15.80
+// @contrast text            surface-muted      4.5  14.84
+// @contrast text-muted      surface            4.5  6.11
+// @contrast text-muted      surface-muted      4.5  5.74
+// @contrast link            surface            4.5  6.67
+// @contrast text-on-brand   brand              4.5  6.67
+// @contrast text-on-brand   brand-hover        4.5  8.86
+// @contrast brand           surface-brand      4.5  6.07
+// @contrast error           surface            4.5  6.57
+// @contrast error           error-surface      4.5  6.05
+// @contrast success         surface            4.5  5.08
+// @contrast success         success-surface    4.5  4.77
+// @contrast warning         surface            4.5  5.93
+// @contrast warning         warning-surface    4.5  5.59
+// @contrast border-control  surface            3.0  3.45
+// @contrast border-control  surface-muted      3.0  3.24
+// @contrast focus           surface            3.0  6.67
+// @contrast focus           surface-muted      3.0  6.27
+// @contrast disabled-text   disabled-surface   0    3.90

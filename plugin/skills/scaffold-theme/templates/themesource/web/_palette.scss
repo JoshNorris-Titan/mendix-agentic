@@ -1,0 +1,48 @@
+// =============================================================================
+// _palette.scss: tier 1, the raw values. The ONLY file in the app that holds a
+// literal colour, font stack or pixel size.
+//
+// Two readers:
+//   - _tokens.scss turns each one into a --{{PREFIX}}-raw-* custom property and
+//     names its purpose (tier 2). Rules use the purpose names, never these.
+//   - /theme/web/custom-variables.scss imports this file so the few Atlas Sass
+//     variables that Marketplace stylesheets still read at compile time get the
+//     same values (see _atlas-bridge.scss for the runtime half).
+//
+// Sass variables only: this file emits no CSS, so importing it into every
+// module's compile scope (custom-variables.scss is imported by each module)
+// costs nothing. Change a value here, then run the contrast check
+// (scaffold-theme/scripts/check-theme.mjs) before anything else.
+// =============================================================================
+
+// Neutrals
+${{PREFIX}}-raw-white: #ffffff;
+${{PREFIX}}-raw-gray-50: #f6f8fa;
+${{PREFIX}}-raw-gray-100: #eaeef2;
+${{PREFIX}}-raw-gray-300: #d1d9e0;
+${{PREFIX}}-raw-gray-500: #818b98;
+${{PREFIX}}-raw-gray-600: #6e7781;
+${{PREFIX}}-raw-gray-700: #59636e;
+${{PREFIX}}-raw-gray-900: #1f2328;
+
+// Brand (asked at setup; these are the starter's neutral blue)
+${{PREFIX}}-raw-brand-50: #eef5fc;
+${{PREFIX}}-raw-brand-600: #0b5cad;
+${{PREFIX}}-raw-brand-700: #094a8c;
+
+// Status
+${{PREFIX}}-raw-red-50: #fef3f2;
+${{PREFIX}}-raw-red-700: #b42318;
+${{PREFIX}}-raw-green-50: #effbf1;
+${{PREFIX}}-raw-green-700: #1a7f37;
+${{PREFIX}}-raw-amber-50: #fff8e5;
+${{PREFIX}}-raw-amber-700: #8a5a00;
+
+// Type (asked at setup). A system stack needs no download; a web font is
+// loaded with a plain @import url(...) on the FIRST line of main.scss.
+${{PREFIX}}-raw-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+${{PREFIX}}-raw-font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+// Breakpoints (Sass only: media queries cannot read custom properties)
+${{PREFIX}}-bp-md: 768px;
+${{PREFIX}}-bp-lg: 1024px;

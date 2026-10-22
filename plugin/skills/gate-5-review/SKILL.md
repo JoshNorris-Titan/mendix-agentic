@@ -18,8 +18,11 @@ at the level the plan set, with no stop to ask.
 | 4 | 2, each owning an angle the plan named | inherit |
 | 5 | 3, each owning an angle, exhaustively | inherit |
 
-Every reviewer is the `mendix-starter:model-reviewer` agent. Launch levels 4–5 in one message so
-they run in parallel. Each prompt carries, as flat facts:
+Every reviewer is the `mendix-starter:model-reviewer` agent. At levels 1–3 launch the one
+reviewer with the Agent tool. At levels 4–5 run the saved workflow `mendix-starter:model-review`
+with `{"mode":"review","ticket":…,"planPath":…,"tier":…,"level":4|5,"angles":[the plan's 2 or 3
+angles],"manualChanges":…}`; it runs one reviewer per angle in parallel and returns each report
+as written. If it lists a `missing` angle, rerun before judging. Each reviewer gets, as flat facts:
 
 - the ticket and the plan file's path: the reviewer reads the **Gate 1 wording, Requirements,
   Out of scope and Documents** sections, and nothing else in it;
@@ -39,8 +42,9 @@ Show every finding as the reviewer wrote it, unsoftened, with your verdict besid
 - **Refute it** with the exact live read that shows it is wrong (quote it); or
 - **Escalate it** to Josh under `# Questions`.
 
-Never mark a finding "not real" on your own say-so. At levels 4–5, a finding you dispute goes to
-one `mendix-starter:adjudicator` agent, handed the finding, the reviewer's evidence and your
-refutation, and nothing else. Its ruling stands unless Josh overrules it.
+Never mark a finding "not real" on your own say-so. At levels 4–5, findings you dispute go to
+the same workflow with `{"mode":"adjudicate","ticket":…,"disputes":[{"id":…,"finding":…,
+"reviewerEvidence":…,"refutation":…}]}`: one `mendix-starter:adjudicator` per finding, handed
+those three things and nothing else. Its ruling stands unless Josh overrules it.
 
 Then go to Gate 6. Update the plan's **Status**.

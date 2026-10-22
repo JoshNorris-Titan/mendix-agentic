@@ -1,0 +1,59 @@
+// =============================================================================
+// _atlas-bridge.scss: the Atlas variable names Marketplace stylesheets read,
+// pointed at this theme's tokens. Runtime half (CSS custom properties).
+//
+// Why it exists: Atlas Core stays installed but its styling is switched off
+// (/theme/web/exclusion-variables.scss). Marketplace modules still style their
+// own widgets with Atlas names, e.g. Data Widgets'
+//     color: var(--brand-primary, $brand-primary);
+// The compile-time half ($brand-primary and friends) is set in
+// /theme/web/custom-variables.scss from _palette.scss. This block wins at
+// runtime because the theme module is last in the theme module order.
+//
+// Only names an installed module actually reads are here. check-theme.mjs lists
+// Atlas names that installed modules read and this block does not set; add the
+// ones it reports after installing a Marketplace module. Never add a rule here:
+// :root custom properties only, so its position cannot reorder anything.
+//
+// Atlas derives the shade scales (--brand-primary-50 … -900, --gray-50 …) from
+// the base names with color-mix(), so setting the base names is enough.
+// =============================================================================
+
+:root {
+    // Brand and status bases
+    --brand-primary: var(--{{PREFIX}}-brand);
+    --brand-success: var(--{{PREFIX}}-success);
+    --brand-warning: var(--{{PREFIX}}-warning);
+    --brand-danger: var(--{{PREFIX}}-error);
+    --gray: var(--{{PREFIX}}-border-control);
+    --color-base: var(--{{PREFIX}}-surface);
+    --color-contrast: var(--{{PREFIX}}-text);
+    --color-primary-lighter: var(--{{PREFIX}}-surface-brand);
+    --color-primary-light: var(--{{PREFIX}}-surface-brand);
+
+    // Text, links, surfaces, borders
+    --font-family-base: var(--{{PREFIX}}-font);
+    --font-color-default: var(--{{PREFIX}}-text);
+    --font-color-detail: var(--{{PREFIX}}-text-muted);
+    --font-color-header: var(--{{PREFIX}}-text);
+    --header-text-color: var(--{{PREFIX}}-text);
+    --link-color: var(--{{PREFIX}}-link);
+    --bg-color: var(--{{PREFIX}}-surface-muted);
+    --bg-color-secondary: var(--{{PREFIX}}-surface);
+    --gray-lighter: var(--{{PREFIX}}-surface-muted);
+    --border-color-default: var(--{{PREFIX}}-border);
+    --grid-border-color: var(--{{PREFIX}}-border);
+    --form-input-border-color: var(--{{PREFIX}}-border-control);
+    --grid-bg-hover: var(--{{PREFIX}}-surface-muted);
+    --grid-bg-striped: var(--{{PREFIX}}-surface-muted);
+    --border-radius-default: var(--{{PREFIX}}-radius);
+
+    // Spacing
+    --spacing-smallest: calc(var(--{{PREFIX}}-space-1) / 2);
+    --spacing-smaller: var(--{{PREFIX}}-space-1);
+    --spacing-small: var(--{{PREFIX}}-space-2);
+    --spacing-medium: var(--{{PREFIX}}-space-4);
+    --spacing-large: var(--{{PREFIX}}-space-6);
+    --spacing-larger: var(--{{PREFIX}}-space-8);
+    --gutter-size: var(--{{PREFIX}}-space-2);
+}

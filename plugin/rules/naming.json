@@ -1,0 +1,145 @@
+{
+  "_comment": [
+    "The starter's naming and placement rules, in one file. Three readers: the write-time hook",
+    "(hooks/naming-check.mjs) applies the rules with \"hook\": true to each write's payload and refuses",
+    "a break; the Gate 5 reviewer applies every rule; the workspace manual's model section points here.",
+    "Start with the simple prefix rules in the hook (decision scope.6); promote a rule to \"hook\": true",
+    "only after the reviewer has caught it twice in real work. Change this file, not the hook.",
+    "Targets the hook can see today: microflow, enumeration, constant, booleanAttribute, page.",
+    "It never sees nanoflows (the connection cannot address them) or widget names inside a page patch."
+  ],
+  "version": 1,
+  "scope": {
+    "modules": ["Main", "Core"],
+    "_comment": "Rules apply to the starter's own modules only. The theme module, Marketplace modules and System are exempt; a Marketplace change goes through the patch register instead."
+  },
+  "rules": [
+    {
+      "id": "NAME-FLOW-PREFIX",
+      "target": "microflow",
+      "hook": true,
+      "requirePrefix": ["ACT_", "SUB_", "DS_", "NAV_", "VAL_", "SCE_", "ASU_", "WFS_", "WFA_", "UT_", "NACT_", "NSUB_", "NDS_", "NOCH_"],
+      "meaning": {
+        "ACT_": "user action, called from a page",
+        "SUB_": "sub-flow, called from other flows",
+        "DS_": "data source of a page widget",
+        "NAV_": "menu or home-page entry",
+        "VAL_": "validation; returns whether the object is valid and shows the messages",
+        "SCE_": "scheduled event (the schedule points at its _Guarded wrapper)",
+        "ASU_": "after startup",
+        "WFS_": "workflow step (user task or system activity)",
+        "WFA_": "workflow action (start, complete, withdraw)",
+        "UT_": "unit test, Core > 995. Unit Tests only"
+      },
+      "message": "Microflow names start with a purpose prefix. The four nanoflow prefixes are accepted on microflows because a new nanoflow is first created as a microflow under its final name (mendix-nanoflows skill)."
+    },
+    {
+      "id": "NAME-FLOW-FORBIDDEN",
+      "target": "microflow",
+      "hook": true,
+      "forbidPrefix": ["ACO_", "BCO_", "CAL_"],
+      "message": "No event-handler or calculated-attribute flows: the starter never wires flows to entity events and never uses calculated attributes. Call a SUB_ flow explicitly where the change happens."
+    },
+    {
+      "id": "NAME-NANOFLOW-PREFIX",
+      "target": "nanoflow",
+      "hook": false,
+      "requirePrefix": ["NACT_", "NSUB_", "NDS_", "NOCH_"],
+      "meaning": {
+        "NACT_": "client-side user action",
+        "NSUB_": "client-side sub-flow",
+        "NDS_": "client-side data source",
+        "NOCH_": "on-change handler of an input widget"
+      },
+      "message": "Nanoflows hold client-side work only; any rule or calculation lives in a microflow they call."
+    },
+    {
+      "id": "NAME-ENUM-PREFIX",
+      "target": "enumeration",
+      "hook": true,
+      "requirePrefix": ["ENUM_"],
+      "message": "Enumeration names start with ENUM_ so they never read as entities."
+    },
+    {
+      "id": "NAME-CONST-PREFIX",
+      "target": "constant",
+      "hook": true,
+      "requirePrefix": ["CONST_"],
+      "message": "Constant names start with CONST_."
+    },
+    {
+      "id": "NAME-BOOLEAN-PREFIX",
+      "target": "booleanAttribute",
+      "hook": true,
+      "requirePrefix": ["Is", "Has", "Can", "Should", "Was", "Will"],
+      "nextCharUpper": true,
+      "message": "Boolean attributes read as a yes/no question: IsActive, HasChildren, CanEdit, ShouldNotify, WasSent, WillExpire."
+    },
+    {
+      "id": "NAME-PAGE-SUFFIX",
+      "target": "page",
+      "hook": false,
+      "requireSuffix": ["_NewEdit", "_View", "_Overview", "_Select", "_Details", "_Dashboard"],
+      "exempt": [],
+      "message": "Page names end with their kind. Popups use the same suffixes. Exemptions (the sign-in, entry and error pages the theme step ships) are listed in 'exempt' by name when they exist. Reviewer only until promoted."
+    },
+    {
+      "id": "NAME-SHARED-CONTAINER",
+      "target": "widgetName",
+      "hook": false,
+      "requirePrefix": ["shared_"],
+      "appliesWhen": "a section is copied onto more than one page",
+      "message": "Every copy of a copied section has the same shared_ container name. Before editing one copy, search for the others and change them together. The starter uses no snippets."
+    },
+    {
+      "id": "NAME-UNIT-TEST",
+      "target": "microflow",
+      "hook": false,
+      "appliesWhen": "name starts with UT_",
+      "pattern": "^UT_[A-Z]+_[A-Za-z0-9]+_[A-Za-z0-9_]+$",
+      "message": "UT_<prefix of the flow under test>_<Target>_<Behaviour>, for example UT_ACT_Order_Save_RejectsEmptyCustomer. No parameters, returns nothing."
+    },
+    {
+      "id": "PLACE-UNIT-TEST",
+      "target": "microflow",
+      "hook": false,
+      "appliesWhen": "name starts with UT_",
+      "module": "Core",
+      "folderPrefix": "995. Unit Tests",
+      "message": "Unit tests live only in Core > 995. Unit Tests, in a subfolder that mirrors the folder of the flow under test. Nothing else goes in 995."
+    },
+    {
+      "id": "PLACE-CONSTANT",
+      "target": "constant",
+      "hook": false,
+      "module": "Core",
+      "folderPrefix": "998. Configuration",
+      "message": "Every tunable value is a CONST_ in Core > 998. Configuration. Credential constants ship blank and are set in the Portal."
+    },
+    {
+      "id": "PLACE-NUMBERED-FOLDER",
+      "target": "document",
+      "hook": false,
+      "message": "Every document in Main or Core sits inside a numbered folder from the tree below, in its Flows, Pages or Popups subfolder. Nothing at the module root except the module's singletons."
+    }
+  ],
+  "folders": {
+    "_comment": "Folder names are '<number>. <Name>'. Each numbered folder holds Flows, Pages and Popups subfolders as they are needed. Main's role and object names are the app's own, asked at setup.",
+    "subfolders": ["Flows", "Pages", "Popups"],
+    "Main": {
+      "roles": { "range": [100, 400], "step": 100, "holds": "one folder per user role, the screens and actions that role works in (dashboards, own overviews)" },
+      "objects": { "range": [500, 800], "step": 100, "holds": "one folder per main business object, its pages, flows, enumerations and validations" }
+    },
+    "Core": {
+      "900": "Administrator",
+      "901": "Account",
+      "903": "Password",
+      "993": "Change Log",
+      "994": "Migrations",
+      "995": "Unit Tests",
+      "996": "Test Utilities",
+      "997": "Scheduled Events",
+      "998": "Configuration"
+    }
+  }
+}

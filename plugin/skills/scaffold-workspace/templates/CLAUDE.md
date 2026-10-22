@@ -67,6 +67,8 @@ the answer.
 | 6 Prove | Error check, unit tests, each changed screen as each role, with evidence | No | `mendix-starter:gate-6-verify` |
 | 7 Summary | Ticket summary, reconciled; one process lesson; posted only as approved | Yes | `mendix-starter:gate-7-summary` |
 
+- Screen questions at Gate 2: `/design-options` puts 3–5 designs on one local page; the pick goes
+  in the decision log.
 - A change with no model document skips Gates 4–5 rather than scaling them down.
 - While building, write to Josh only as `# Questions` (blocked on his decision), `# Next Steps`
   (blocked on anything else) or one finished line.

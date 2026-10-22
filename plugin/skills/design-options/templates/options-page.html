@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of option plates (or a sideways row of them, by toggle). Each plate
+   frames a working mockup in the app's own fixed look, with Good / Watch out / Size beneath it. */
+:root{
+  --bg:#f5f4f6; --surface:#ffffff; --fg:#1c1a1f; --muted:#625c68; --line:#e2dee6;
+  --accent:#7a3b69; --accent-soft:#f4e8f0; --good:#2b6e46; --good-soft:#e3f1e8;
+  --warn:#8a5300; --warn-soft:#fbf0db;
+  --font-ui:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#151317; --surface:#1f1c22; --fg:#eeeaf1; --muted:#a9a1b0; --line:#38323d;
+  --accent:#e2a6d2; --accent-soft:#3a2436; --good:#86c9a0; --good-soft:#1c3226;
+  --warn:#f0c27a; --warn-soft:#3a2d16; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151317; --surface:#1f1c22; --fg:#eeeaf1; --muted:#a9a1b0; --line:#38323d;
+  --accent:#e2a6d2; --accent-soft:#3a2436; --good:#86c9a0; --good-soft:#1c3226;
+  --warn:#f0c27a; --warn-soft:#3a2d16; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+.wrap.wide{max-width:none}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:600}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);font-size:1.05rem}
+header.top{display:flex;flex-direction:column;gap:12px}
+
+.brief{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.brief>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.label{font-size:.75rem;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500}
+ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+nav.jump{display:flex;flex-wrap:wrap;gap:8px}
+nav.jump a{font-size:.85rem;text-decoration:none;color:var(--fg);border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px}
+nav.jump a b{font-family:var(--font-mono);color:var(--accent);margin-right:6px}
+nav.jump a:hover,nav.jump a:focus-visible{border-color:var(--accent);color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:.85rem;border:0;background:none;color:var(--muted);padding:6px 12px;cursor:pointer;min-height:32px}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.plates{display:flex;flex-direction:column;gap:40px}
+.plates.side{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(440px,1fr);gap:24px;overflow-x:auto;padding-bottom:12px;align-items:start}
+.plate{display:flex;flex-direction:column;gap:14px;scroll-margin-top:20px;min-width:0}
+.plates.side .plate{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.plates:not(.side) .plate+.plate{border-top:1px solid var(--line);padding-top:36px}
+.plate-head{display:flex;gap:14px;align-items:baseline}
+.letter{font-family:var(--font-mono);font-size:1.6rem;font-weight:500;color:var(--accent);min-width:1.4em}
+.plate-head .t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.plate-head p{color:var(--muted)}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:4px;vertical-align:middle;margin-left:8px}
+.tag.ok{background:var(--good-soft);color:var(--good)}
+.tag.issues{background:var(--warn-soft);color:var(--warn)}
+.tag.base{background:var(--accent-soft);color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plates.side .notes{grid-template-columns:1fr}
+.notes>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.notes ul,.notes p{font-size:.92rem}
+.rules{background:var(--warn-soft);color:var(--fg);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.rules .label{color:var(--warn)}
+details{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details summary{cursor:pointer;padding:8px 12px;font-size:.9rem;font-weight:500}
+details .body{padding:4px 14px 14px;display:flex;flex-direction:column;gap:10px;font-size:.92rem}
+code{font-family:var(--font-mono);font-size:.85em}
+.err{font-family:var(--font-mono);font-size:.8rem;color:var(--warn)}
+
+/* Mockup frame: the app's own look, fixed; app tokens are scoped to .app-screen */
+.screen-scroll{overflow-x:auto;border-radius:10px;border:1px solid var(--line);max-width:100%}
+.app-screen{background:var(--app-surface,#ffffff);color:var(--app-text,#1f2328);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.4;padding:18px 20px;color-scheme:light}
+
+.cmp-sec{display:flex;flex-direction:column;gap:12px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.cmp{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem;background:var(--surface)}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.cmp th{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+table.cmp td:first-child{font-family:var(--font-mono);color:var(--accent);font-weight:500}
+table.cmp td.num{font-variant-numeric:tabular-nums}
+
+.pick{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.pick fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pick legend{margin-bottom:8px}
+.pick label.opt{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:36px}
+.pick label.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pick textarea{font:inherit;width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--fg)}
+.pick .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pick button.copy{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 16px;background:var(--accent);color:var(--surface);cursor:pointer;min-height:36px}
+.pick .status{color:var(--muted);font-size:.9rem}
+.foot{color:var(--muted);font-size:.85rem}
+
+@media (max-width:760px){
+  .brief,.notes{grid-template-columns:1fr}
+  h1{font-size:1.6rem}
+  .plates.side{display:flex;flex-direction:column;overflow-x:visible}
+  .seg{display:none}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<style id="app-tokens">/*__APP_TOKENS__*/</style>
+
+<div class="wrap" id="wrap">
+  <header class="top">
+    <span class="eyebrow" id="eyebrow"></span>
+    <h1 id="heading"></h1>
+    <p class="lede" id="lede"></p>
+  </header>
+  <section class="brief" id="brief" aria-label="The brief"></section>
+  <div class="bar">
+    <nav class="jump" id="jump" aria-label="Options"></nav>
+    <div class="seg" role="group" aria-label="Layout">
+      <button type="button" id="v-stack" aria-pressed="true">Stacked</button>
+      <button type="button" id="v-side" aria-pressed="false">Side by side</button>
+    </div>
+  </div>
+  <div class="plates" id="plates"></div>
+  <section class="cmp-sec" aria-labelledby="cmp-h">
+    <h2 id="cmp-h">At a glance</h2>
+    <div class="tbl"><table class="cmp" id="cmp"></table></div>
+  </section>
+  <section class="pick" aria-labelledby="pick-h">
+    <h2 id="pick-h">Your pick</h2>
+    <p>Choose one, or mix them in the note. Copy the text and paste it back into the chat; Claude puts it in the plan's decision log.</p>
+    <fieldset id="pick-set"><legend class="label">Option</legend></fieldset>
+    <label class="label" for="pick-note">Note (mix, changes, why)</label>
+    <textarea id="pick-note" placeholder="For example: B, but with the count from C. Keep the wording short."></textarea>
+    <div class="row">
+      <button type="button" class="copy" id="pick-copy">Copy my pick</button>
+      <span class="status" id="pick-status" role="status"></span>
+    </div>
+    <textarea id="pick-out" readonly aria-label="Text to paste" hidden></textarea>
+  </section>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+(function(){
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ul = xs => (xs && xs.length) ? '<ul>' + xs.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p>None noted.</p>';
+  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+  const key = 'design-options:' + (D.ticket || '') + ':' + D.element;
+
+  $('eyebrow').textContent = [D.ticket, 'design options', 'Gate 2'].filter(Boolean).join(' · ');
+  $('heading').textContent = D.heading || D.element;
+  $('lede').textContent = D.lede || '';
+  if ((D.problem || []).length || (D.mustDo || []).length) {
+    $('brief').innerHTML =
+      '<div><h3 class="label">Why it needs work</h3>' + ul(D.problem) + '</div>' +
+      '<div><h3 class="label">What a good design must do</h3>' + ul(D.mustDo) + '</div>';
+  } else { $('brief').hidden = true; }
+
+  const plates = [];
+  if (D.today) plates.push({ id: 'today', letter: '0', design: D.today, base: true, lint: [] });
+  (D.options || []).forEach(o => plates.push({ id: o.id.toLowerCase(), letter: o.id, design: o.design, check: o.check, lint: (D.lint || {})[o.id] || [] }));
+
+  $('jump').innerHTML = plates.map(p => '<a href="#' + p.id + '"><b>' + esc(p.letter) + '</b>' + esc(p.design.title) + '</a>').join('');
+
+  const host = $('plates');
+  plates.forEach(p => {
+    const d = p.design, issues = (p.check && p.check.issues) || [];
+    let tag = '';
+    if (p.base) tag = '<span class="tag base">today</span>';
+    else if (p.check && p.check.verdict === 'ok' && !p.lint.length) tag = '<span class="tag ok">rules ok</span>';
+    else if (issues.length || p.lint.length) tag = '<span class="tag issues">' + (issues.length + p.lint.length) + ' rule notes</span>';
+    const sec = document.createElement('section');
+    sec.className = 'plate'; sec.id = p.id;
+    sec.setAttribute('aria-labelledby', p.id + '-h');
+    sec.innerHTML =
+      '<div class="plate-head"><span class="letter">' + esc(p.letter) + '</span><div class="t">' +
+        '<h2 id="' + p.id + '-h">' + esc(d.title) + tag + '</h2><p>' + esc(d.summary) + '</p></div></div>' +
+      '<div class="screen-scroll"><div class="app-screen opt-' + p.id + '"></div></div>' +
+      '<div class="notes">' +
+        '<div><h3 class="label">' + (p.base ? 'Works now' : 'Good') + '</h3>' + ul(d.good) + '</div>' +
+        '<div><h3 class="label">' + (p.base ? 'Wrong now' : 'Watch out') + '</h3>' + ul(d.watchOut) + '</div>' +
+        '<div><h3 class="label">Size</h3><p>' + esc(d.size) + '</p></div>' +
+      '</div>' +
+      ((issues.length || p.lint.length) ? '<div class="rules"><span class="label">Screen-rule notes</span><ul>' +
+        issues.map(i => '<li><b>' + esc(i.rule) + ':</b> ' + esc(i.detail) + '</li>').join('') +
+        p.lint.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></div>' : '') +
+      (p.base ? '' : '<details><summary>How it would be built</summary><div class="body">' +
+        '<div><span class="label">Build</span>' + ul(d.buildNotes) + '</div>' +
+        '<div><span class="label">New theme classes</span><p>' + ((d.newClasses || []).length ? d.newClasses.map(c => '<code>' + esc(c) + '</code>').join(', ') : 'None.') + '</p></div>' +
+        '<div><span class="label">Accessibility</span>' + ul(d.a11y) + '</div></div></details>');
+    host.appendChild(sec);
+    const st = document.createElement('style');
+    st.textContent = d.css || '';
+    document.head.appendChild(st);
+    const root = sec.querySelector('.app-screen');
+    root.innerHTML = d.markup || '';
+    root.querySelectorAll('script').forEach(s => s.remove());
+    if (d.script && d.script.trim()) {
+      try { new Function('root', d.script)(root); }
+      catch (e) { const n = document.createElement('p'); n.className = 'err'; n.textContent = 'This mockup’s script failed: ' + e.message; sec.querySelector('.screen-scroll').after(n); }
+    }
+  });
+
+  $('cmp').innerHTML = '<thead><tr><th scope="col">Option</th><th scope="col">What it is</th><th scope="col">Size</th><th scope="col">Watch-outs</th><th scope="col">Rule notes</th></tr></thead><tbody>' +
+    (D.options || []).map(o => '<tr><td>' + esc(o.id) + '</td><td><b>' + esc(o.design.title) + '</b><br>' + esc(o.design.summary) + '</td><td>' + esc((o.design.size || '').split(/[.–—-]/)[0]) + '</td><td class="num">' + (o.design.watchOut || []).length + '</td><td class="num">' +
+      (((o.check && o.check.issues) || []).length + ((D.lint || {})[o.id] || []).length) + '</td></tr>').join('') + '</tbody>';
+
+  const set = $('pick-set');
+  (D.options || []).forEach(o => {
+    const l = document.createElement('label'); l.className = 'opt';
+    l.innerHTML = '<input type="radio" name="pick" id="pick-' + esc(o.id) + '" value="' + esc(o.id) + '"> <b>' + esc(o.id) + '</b> ' + esc(o.design.title);
+    set.appendChild(l);
+  });
+  const saved = store.get(key);
+  if (saved) { try { const s = JSON.parse(saved); const r = document.getElementById('pick-' + s.id); if (r) r.checked = true; $('pick-note').value = s.note || ''; } catch(e){} }
+  const remember = () => { const r = set.querySelector('input:checked'); store.set(key, JSON.stringify({ id: r ? r.value : '', note: $('pick-note').value })); };
+  set.addEventListener('change', remember); $('pick-note').addEventListener('input', remember);
+  $('pick-copy').addEventListener('click', () => {
+    const r = set.querySelector('input:checked'), note = $('pick-note').value.trim();
+    if (!r && !note) { $('pick-status').textContent = 'Choose an option or write a note first.'; return; }
+    const o = r ? D.options.find(x => x.id === r.value) : null;
+    const text = 'Design pick' + (D.ticket ? ' for ' + D.ticket : '') + ', ' + D.element + ': ' +
+      (o ? 'Option ' + o.id + ' (' + o.design.title + ')' : 'a mix') + (note ? '. Note: ' + note : '') + '. Page: ' + (D.pagePath || '');
+    const out = $('pick-out'); out.value = text;
+    const fallback = () => { out.hidden = false; out.focus(); out.select(); $('pick-status').textContent = 'Copy did not work here; the text is selected below.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => { $('pick-status').textContent = 'Copied. Paste it into the chat.'; out.hidden = false; }, fallback);
+    } else fallback();
+  });
+
+  const setView = side => {
+    $('plates').classList.toggle('side', side); $('wrap').classList.toggle('wide', side);
+    $('v-side').setAttribute('aria-pressed', String(side)); $('v-stack').setAttribute('aria-pressed', String(!side));
+    store.set('design-options:view', side ? 'side' : 'stack');
+  };
+  $('v-side').addEventListener('click', () => setView(true));
+  $('v-stack').addEventListener('click', () => setView(false));
+  if (store.get('design-options:view') === 'side') setView(true);
+
+  $('foot').textContent = 'Made ' + (D.date || '') + ' by /design-options. Mockups show the app’s own look and are a sketch of the idea, not the finished screen.';
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+})();
+</script>

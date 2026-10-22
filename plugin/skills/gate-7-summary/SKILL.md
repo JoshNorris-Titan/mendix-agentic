@@ -56,5 +56,5 @@ the summary stays in chat; that is a complete outcome.
 
 ## 5. Retire the plan
 
-Once the summary is approved, delete `work/plans/<TICKET>.md`. Git history keeps it; the workspace
-stays small.
+Once the summary is approved, delete `work/plans/<TICKET>.md` and the ticket's files under
+`work/design-options/`. Git history keeps them; the workspace stays small.
