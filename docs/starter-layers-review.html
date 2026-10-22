@@ -238,22 +238,24 @@ const LAYERS = [
   blurb: "The gated workflow, review levels and how Claude reports. This is what makes the rest hold up across sessions.",
   items: [
   ["Gate 1: reflect back in plain language, then stop", "Every request enters here. No technical words, describes the person using the app, waits for an explicit yes. Already a global skill.", "~/.claude/skills/gate-1", "keep"],
-  ["Gate 2 as a decision log", "Every judgment call written as Decision / Why / Alternatives / Reversibility. A bug leads with one hypothesis, its evidence, what would disprove it, and a confidence.", "main/CLAUDE.md → Gate 2", "keep"],
-  ["Gate 3 port with a decision report", "Every choice the build forced, with how to reverse it, plus any deviation from what you approved. Nothing silent.", "Gate 3, model-porter agent", "keep"],
-  ["Gate 4 review levels 1–5 by blast radius", "Cosmetic → 1–2, logic → 2–3, security/scheduled/money → 4–5. Fresh-context reviewer agent, given the facts of the change but never the builder's reasoning. It checks the naming and security rules in L3 and L4 from a written checklist, since there is no automated checker.", "model-code-review + model-code-reviewer agent", "keep"],
-  ["Gate 5 tests, honestly reported", "Error check after every write, unit tests after your run. Anything not run is said to be not run.", "Gate 5", "keep"],
-  ["Gate 6 ticket summary", "Gate 1 wording, then one block per changed element, your note copied word for word at the top, posted only after you approve that exact text. Jira project and site become per-project settings.", "Gate 6 + ticket-change-summary", "keep"],
-  ["Skip gates that have nothing to act on", "A change with no model document skips porting and review rather than scaling them down.", "When the model change-set is empty", "keep"],
+  ["Gate 2: plan, then stop", "How it will be done, kept short: the approach, the parts of the app it touches, a decision log (Decision / Why / Alternatives / Reversibility for each genuinely open call), and how a large change is split up. A bug leads with one hypothesis, its evidence, what would disprove it, and a confidence. For a small change with nothing open, Claude says so and goes straight to building, with one approval covering both.", "Titan Time's pre-2026-09-16 plan gate + Gate 2 decision log", "keep"],
+  ["design-options skill during the plan", "When you call /design-options on a screen element under discussion, Claude spins up 3 to 5 agents, each designing a different take on it, and puts them side by side on one local page for you to pick from. The pick goes into the plan's decision log.", "New skill; page modelled on the TT-788 options page", "keep"],
+  ["Gate 3: build in the mirror, then stop", "Only when the mirror add-on is installed and the change has something to show: built and handed over as a running app, with screenshots, a before/after comparison and what the mirror cannot show. Without the mirror this gate does not exist.", "Titan Time Gate 2 (build half)", "keep"],
+  ["Gate 4: build in the model, with a decision report", "Every choice the build forced, with how to reverse it, plus any deviation from what you approved. Nothing silent. No stop.", "Titan Time Gate 3, model-porter agent", "keep"],
+  ["Gate 5 review levels 1–5 by blast radius", "Cosmetic → 1–2, logic → 2–3, security/scheduled/money → 4–5. Fresh-context reviewer agent, given the facts of the change but never the builder's reasoning. It checks the naming and security rules in L3 and L4 from a written checklist, since there is no automated checker.", "model-code-review + model-code-reviewer agent", "keep"],
+  ["Gate 6 tests, honestly reported", "Error check after every write, unit tests after your run. Anything not run is said to be not run.", "Titan Time Gate 5", "keep"],
+  ["Gate 7 ticket summary", "Gate 1 wording, then one block per changed element, your note copied word for word at the top, posted only after you approve that exact text. Jira project and site become per-project settings.", "Titan Time Gate 6 + ticket-change-summary", "keep"],
+  ["Skip gates that have nothing to act on", "A change with no model document skips building in the model and review rather than scaling them down.", "When the model change-set is empty", "keep"],
   ["Fixed shapes for being blocked", "# Questions (all at once, options and a recommendation) and # Next Steps; finished is one line.", "Reporting while you build", "keep"],
   ["Subagent rules", "No nesting; every prompt carries the non-negotiables; reviewers are read-only; implementers write only the documents they own.", "Subagent rules", "keep"],
-  ["Segment and delegate large changes", "Scope, handoff prompt and dependencies per segment; parallel only when ownership is disjoint, otherwise sequence.", "Gate 2 → Large changes", "keep"],
+  ["Segment and delegate large changes", "Scope, handoff prompt and dependencies per segment; parallel only when ownership is disjoint, otherwise sequence.", "Titan Time Gate 2 → Large changes; part of the plan here", "keep"],
   ["One piece of work per session, usually", "Usually one ticket per session, with /clear between unrelated tickets. A batch of quick untracked tasks, or a longer untracked setup job, can share a session; when the work changes subject, Claude suggests a fresh session rather than insisting on one. After two failed corrections, restart with what was learned.", "Session hygiene", "keep"],
   ["Docs folder kept small", "A doc leaves when its work lands; no dated filenames for lasting docs; one doc per open question.", "docs/README.md", "keep"],
 ]},
 { id: "L9", name: "UI mirror (optional add-on)", skill: "add-ui-mirror (later)",
   blurb: "The React copy of the app where changes are designed and approved before touching the model. The biggest productivity gain in Titan Time and also the heaviest piece to stand up.",
   items: [
-  ["Mirror as the Gate 2 surface", "Pages rendered from model fixtures with the real compiled theme; behaviour proposals as flow overrides; you review a running app instead of a plan. Needs a model with pages first, so it cannot be part of a day-one scaffold.", "Titan Time/ui", "talk"],
+  ["Mirror as the Gate 3 surface", "Pages rendered from model fixtures with the real compiled theme; behaviour proposals as flow overrides; you review a running app instead of a plan. Needs a model with pages first, so it cannot be part of a day-one scaffold.", "Titan Time/ui", "talk"],
   ["Page port tool with pre-flight refusals", "Ports approved page edits back to the model and refuses the cases that would silently lose data.", "ui/docs/port-procedure.md", "talk"],
   ["Styling fast lane with reach and pixel diff", "SCSS-only changes skip the gates, protected by a reach check before the edit and a screenshot diff after.", "ui/CLAUDE.md → styling fast lane", "talk"],
   ["Design loop: show first, check after", "Iterate with you looking at the page; all checking happens once the idea is settled.", "ui/CLAUDE.md → design loop", "talk"],
@@ -261,7 +263,7 @@ const LAYERS = [
 ]},
 ];
 
-const EXCLUDED = ["The e2e suite repo, its runner and credentials", "/e2e-autofix and the e2e-local wrapper", "Gate 5's e2e sweep and Gate 6's e2e PR description", "e2e-specific settings (gh run/workflow allowlist, tests repo git rules)"];
+const EXCLUDED = ["The e2e suite repo, its runner and credentials", "/e2e-autofix and the e2e-local wrapper", "Titan Time Gate 5's e2e sweep and Gate 6's e2e PR description", "e2e-specific settings (gh run/workflow allowlist, tests repo git rules)"];
 
 const SKILLS = [
   ["new-mendix-project", "Entry point. Asks the few questions that change the setup (outside users? sends email? SSO? mirror later?) and runs the scaffolds below in order."],
@@ -273,7 +275,7 @@ const SKILLS = [
   ["scaffold-core-module", "L5: migrations, guarded scheduled events, constants, test utilities, patch register."],
   ["scaffold-theme", "L6: theme module, tokens, utility classes, grid-table recipe."],
   ["scaffold-verification", "L7: unit-test folder and first tests, pre-commit-check, check-logs."],
-  ["scaffold-gates", "L8: the project manual with the six gates, review agent and skill, ticket summary settings."],
+  ["scaffold-gates", "L8: the project manual with the seven gates (Gate 3 only with the mirror), review agent and skill, design-options skill, ticket summary settings."],
 ];
 
 const KEY = "mendix-starter-review-v1";
