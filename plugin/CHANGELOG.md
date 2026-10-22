@@ -1,21 +1,6 @@
 # Changelog
 
-## 0.6.0 (2026-10-22)
-
-- **screen-demo** skill (from WebCoQuote's mirror-only version, generalised): when Gate 5 closes,
-  a headless browser signs in to the **local run of the real app** as each role the change
-  touches (Core 996 test accounts, password from `MX_TEST_PASSWORD`), follows the plan's Demo
-  path and records a captioned .webm to `Desktop\artifacts\recordings\<project>\<ticket>\`.
-  Localhost only; paths from the workspace; Playwright from the mirror. Every sign-in is paired
-  with a sign-out: measured on 11.15 (Ameristar Orion X), the local run allows 5 sessions at once,
-  a browser closed without signing out keeps its seat, signing out frees it, and a restart frees
-  all. Tests in `plugin/test/screen-demo.test.mjs`.
-- **gate-5-review** closes by recording the demo; **gate-6-verify** takes its changed-screen look
-  from the recording instead of signing in again; **gate-7-summary** lists the local video path
-  (never posted); the **plan template** and **gate-2-plan** gain a Demo line; the workspace
-  manual's gate table and **test-utilities** say how the password reaches Claude.
-
-## Unreleased
+## 0.7.0 (2026-10-22)
 
 - **new-mendix-project runs unattended.** One kickoff line (`/new-mendix-project <App> — <purpose>;
   overrides`) resolves every setting from the new `defaults.md`; nothing is asked mid-run. Josh's
@@ -71,6 +56,21 @@
   refused with a 404). First real run: 17 tests ran and passed, proven by the endpoint.
 - **tested-limits** (11.15.0): Java actions cannot be created or changed over the connection; user
   roles cannot be renamed; same-call adds land reversed; Update security has no tool.
+
+## 0.6.0 (2026-10-22)
+
+- **screen-demo** skill (from WebCoQuote's mirror-only version, generalised): when Gate 5 closes,
+  a headless browser signs in to the **local run of the real app** as each role the change
+  touches (Core 996 test accounts, password from `MX_TEST_PASSWORD`), follows the plan's Demo
+  path and records a captioned .webm to `Desktop\artifacts\recordings\<project>\<ticket>\`.
+  Localhost only; paths from the workspace; Playwright from the mirror. Every sign-in is paired
+  with a sign-out: measured on 11.15 (Ameristar Orion X), the local run allows 5 sessions at once,
+  a browser closed without signing out keeps its seat, signing out frees it, and a restart frees
+  all. Tests in `plugin/test/screen-demo.test.mjs`.
+- **gate-5-review** closes by recording the demo; **gate-6-verify** takes its changed-screen look
+  from the recording instead of signing in again; **gate-7-summary** lists the local video path
+  (never posted); the **plan template** and **gate-2-plan** gain a Demo line; the workspace
+  manual's gate table and **test-utilities** say how the password reaches Claude.
 
 ## 0.5.1 (2026-10-22)
 
