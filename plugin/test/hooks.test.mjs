@@ -164,6 +164,31 @@ test("handler guard: commit and push denied; run/stop follow allowRunApp; status
   } finally { w.done(); }
 });
 
+test("reviewer guard: review agents write only to their memory folder", () => {
+  const w = workspace();
+  try {
+    const ev = (agent_type, file_path) => ({ hook_event_name: "PreToolUse", tool_name: "Write", agent_type, tool_input: { file_path, content: "x" } });
+    const mem = path.join(w.ws, ".claude", "agent-memory", "model-reviewer", "MEMORY.md");
+    assert.equal(decision(run("guard-reviewers.mjs", ev("mendix-starter:model-reviewer", path.join(w.ws, "CLAUDE.md")), w.env)), "deny");
+    assert.equal(decision(run("guard-reviewers.mjs", ev("plan-critic", path.join(w.ws, "work", "plans", "X.md")), w.env)), "deny");
+    assert.equal(run("guard-reviewers.mjs", ev("mendix-starter:model-reviewer", mem), w.env), null);
+    assert.equal(run("guard-reviewers.mjs", ev("general-purpose", path.join(w.ws, "CLAUDE.md")), w.env), null);
+    assert.equal(run("guard-reviewers.mjs", { hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: path.join(w.ws, "x") } }, w.env), null);
+  } finally { w.done(); }
+});
+
+test("session start mentions parked plans", () => {
+  const w = workspace();
+  try {
+    fs.mkdirSync(path.join(w.ws, "work", "plans"), { recursive: true });
+    fs.writeFileSync(path.join(w.ws, "work", "plans", "ORX-12.md"), "# ORX-12 — x\n\n**Status:** Gate 4, building · **Updated:** 2026-10-22\n");
+    fs.writeFileSync(path.join(w.ws, "work", "plans", "ORX-9.md"), "# ORX-9 — y\n\n**Status:** done · **Updated:** 2026-10-21\n");
+    const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "startup" }), encoding: "utf8", env: { ...process.env, ...w.env } });
+    assert.match(r.stdout, /ORX-12\.md \(Gate 4, building\)/);
+    assert.doesNotMatch(r.stdout, /ORX-9/);
+  } finally { w.done(); }
+});
+
 test("error gate: a subagent is held only for its own writes", () => {
   const w = workspace();
   try {

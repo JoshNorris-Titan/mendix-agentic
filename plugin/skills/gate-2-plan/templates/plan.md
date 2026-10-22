@@ -1,0 +1,60 @@
+# {{TICKET}} — {{TITLE}}
+
+**Status:** Gate 2, awaiting approval · **Updated:** {{DATE}}
+
+## What Josh approved at Gate 1
+
+{{GATE_1_WORDING}}
+
+## Requirements
+
+What has to be true when this is done, one line each, numbered so review and the summary can
+point at them.
+
+1.
+
+## Out of scope
+
+## Documents this touches
+
+One row per model document or file. Kind: microflow, page, domain model, security, constant,
+scheduled event, file, … Change: new / modified / deleted.
+
+| Document | Module | Kind | Change |
+|---|---|---|---|
+
+## Approach
+
+A few sentences. For a bug: the one hypothesis, the specific evidence for it (quoted, not
+paraphrased), what would disprove it, and a confidence.
+
+## Decision log
+
+One entry per call that was genuinely open. A decision with no alternative is not a decision.
+
+- **Decision:**
+  **Why:**
+  **Alternatives:**
+  **Reversibility:**
+
+## How we'll know it worked
+
+- **Claude checks:** error check clean on every document above; …
+- **Claude runs:** unit tests …; the changed screens as …
+- **Needs Josh:** …
+
+## Review
+
+**Tier:** cosmetic | logic | risk surface — {{why}}
+**Level:** 1–5 — {{why}}; at 4–5, the angles.
+**Plan critique:** not needed | done (findings below)
+
+## Segments
+
+Only for large changes: scope (documents owned), handoff prompt, dependencies, and whether the
+segments run in parallel or one after another.
+
+## Status
+
+Where the work stands, for a session that picks it up later: gate reached, what is done, what
+is next, anything waiting on Josh. Updated by `/handoff` and at every gate.

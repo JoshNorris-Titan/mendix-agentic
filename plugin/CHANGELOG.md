@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (2026-10-22)
+
+Third build step: the gates.
+
+- Skills `gate-2-plan` (plan file in `work/plans/` with requirements, documents, decision log,
+  checks, review tier and level; plan critique for risk-surface changes; the "nothing open"
+  shortcut still writes the file), `gate-4-build` (decision report; speak only when blocked; runs
+  straight into review), `gate-5-review` (levels 1–5 from the plan; reviewers get the contract,
+  never the reasoning; dismissing a finding needs evidence; adjudicator at 4–5), `gate-6-verify`
+  (evidence or NOT RUN; Claude runs unit tests and looks at each changed screen as each role; no
+  blind tests), `gate-7-summary` (three-way change-list reconciliation, one process lesson, post
+  only the approved text, paste when no ticket system), and `handoff`. Gate 1 stays the global
+  `gate-1` skill; Gate 3 arrives with the mirror.
+- Agents `model-reviewer` (Titan Time's review checklist updated for 11.15 and the starter's
+  rules; checks the build against the plan's requirements and documents; keeps project memory of
+  recurring findings), `plan-critic` and `adjudicator`.
+- Hook `guard-reviewers`: the three review agents can write only to their memory folder.
+- Session start lists parked plans (Status not done).
+- The workspace manual's gates section (87-line manual).
+
 ## 0.2.0 (2026-10-22)
 
 Second build step: authoring.

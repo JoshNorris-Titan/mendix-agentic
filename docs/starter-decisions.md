@@ -13,6 +13,12 @@ chapters, the 11.15 handler guard, and the two helper skills. The connection re-
 the POC (Josh approved tests 1–5, declined the Undo test); results are in
 `plugin/skills/studio-pro-authoring/reference/tested-limits.md`.
 
+Step 3 (gates) is built as plugin 0.3.0: gate skills 2, 4, 5, 6, 7 and handoff, the
+model-reviewer, plan-critic and adjudicator agents, and the manual's gates section. Not yet run on
+a real ticket. Still to build from L8: `/design-options` and the saved workflows for it and for
+level 4–5 review. Next steps after that: model setup (L3–L6, including the Unit Testing module and
+its remote API so Gate 6 can run tests), then the mirror, then the entry skill.
+
 **Studio Pro 11.15 changed the rules (found 2026-10-22):**
 - **Writes save themselves.** Every connection write is on disk at once; "Josh is the save" and
   "disk is stale" no longer hold. The manual's golden rules now say: changes save themselves,

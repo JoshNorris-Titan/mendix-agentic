@@ -8,6 +8,12 @@
         ]
       },
       {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-reviewers.mjs\"", "onFailure": "block", "timeout": 30 }
+        ]
+      },
+      {
         "matcher": "mcp__mendix__execute_handler",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 30 }

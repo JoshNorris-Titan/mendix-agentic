@@ -50,6 +50,31 @@ this project differs from them.
 <!-- /section: model -->
 
 <!-- section: gates (scaffold-gates) -->
+## How work runs
+
+Every request that changes something enters at Gate 1. Don't skip a gate, merge two, or start the
+next one "while waiting". Josh can opt out ("skip gates", "just do it", or naming a gate) and
+then work starts there. Questions stop at Gate 1: if nothing needs changing, the explanation is
+the answer.
+
+| Gate | What happens | Stop? | Skill |
+|---|---|---|---|
+| 1 Understand | Say back what will change, plain language, no technical terms | Yes | `/gate-1` |
+| 2 Plan | Plan file in `work/plans/`: requirements, documents, decisions, checks, review level; risky changes critiqued first | Yes | `mendix-starter:gate-2-plan` |
+| 3 Mirror | Build it in the UI mirror (once the mirror exists; skipped when nothing to show) | Yes | (mirror step) |
+| 4 Build | Build in the app; decision report; speak only when blocked | No | `mendix-starter:gate-4-build` |
+| 5 Review | Fresh reviewers check the build against the plan | No | `mendix-starter:gate-5-review` |
+| 6 Prove | Error check, unit tests, each changed screen as each role, with evidence | No | `mendix-starter:gate-6-verify` |
+| 7 Summary | Ticket summary, reconciled; one process lesson; posted only as approved | Yes | `mendix-starter:gate-7-summary` |
+
+- A change with no model document skips Gates 4–5 rather than scaling them down.
+- While building, write to Josh only as `# Questions` (blocked on his decision), `# Next Steps`
+  (blocked on anything else) or one finished line.
+- Parking mid-ticket: `mendix-starter:handoff` writes the plan's Status; a new session resumes
+  from it.
+- **Subagents** never launch subagents (switched off by setting). Reviewers are read-only;
+  implementers write only the documents their segment owns and finish on a clean error check.
+  A handoff describes the job; the standing rules are in each agent's definition.
 <!-- /section: gates -->
 
 ## Working style
