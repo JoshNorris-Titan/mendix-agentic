@@ -277,7 +277,7 @@ const LAYERS = [
 
 // Normal Mendix practice that these projects never follow: [what Mendix projects usually do, what we do instead]
 const NEVER = [
-  ["Atlas UI styling", "No Atlas classes, design properties, building blocks, page templates or Atlas layouts on any page. Every style comes from the project's own theme module and its tokens (L6). Titan Time built on top of Atlas and overrode its variables; the starter does not."],
+  ["Atlas UI styling", "No Atlas classes, design properties, building blocks, page templates or Atlas layouts on any page. Atlas's stylesheet is not loaded at all: the project's own theme module is the only stylesheet, with its own reset, base styles and tokens (L6). The setup skill checks what still depends on Atlas in the installed Mendix version (Marketplace widgets, default layouts) and reports it before removing anything. Titan Time built on top of Atlas and overrode its variables; the starter does not."],
 ];
 const EXCLUDED = ["The e2e suite repo, its runner and credentials", "/e2e-autofix and the e2e-local wrapper", "Titan Time Gate 5's e2e sweep and Gate 6's e2e PR description", "e2e-specific settings (gh run/workflow allowlist, tests repo git rules)"];
 
@@ -289,7 +289,7 @@ const SKILLS = [
   ["scaffold-model-structure", "L3: create the modules, folder tree, naming conventions and the first holder objects."],
   ["scaffold-security", "L4: roles, mappings, strict mode, constrained access rules, local accounts built ready for SSO."],
   ["scaffold-core-module", "L5: migrations, guarded scheduled events, constants, test utilities, patch register, status-change log."],
-  ["scaffold-theme", "L6: theme module, tokens, utility classes, grid-table recipe, widget-to-browser reference checked against the installed Mendix version."],
+  ["scaffold-theme", "L6: theme module as the only stylesheet (Atlas styling removed after a dependency check), its own reset and base styles, tokens, utility classes, grid-table recipe, widget-to-browser reference checked against the installed Mendix version."],
   ["scaffold-verification", "L7: unit-test folder and first tests, pre-commit-check, check-logs."],
   ["scaffold-gates", "L8: the project manual with the seven gates (Gate 3 only with the mirror), review agent and skill, design-options skill, ticket summary settings."],
   ["add-ui-mirror", "Add-on, built now: the React mirror, page port tool, styling fast lane with a reach check, and the design loop. Run once a project has screens; tested against Titan Time."],

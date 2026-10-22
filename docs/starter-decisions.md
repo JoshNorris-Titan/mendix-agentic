@@ -55,8 +55,11 @@ Normal Mendix practice that these projects never do. The list is growing; it liv
 page under "Mendix practices we never follow".
 
 - **Atlas UI styling.** No Atlas classes, design properties, building blocks, page templates or
-  Atlas layouts. Every style comes from the project's own theme module and tokens. (Titan Time
-  builds on Atlas and overrides its variables; the starter does not.)
+  Atlas layouts, and Atlas's stylesheet is not loaded at all: the project's own theme module is the
+  only stylesheet, with its own reset, base styles and tokens. The setup skill checks what still
+  depends on Atlas in the installed Mendix version (Marketplace widgets, default layouts) and
+  reports it before removing anything. (Titan Time builds on Atlas and overrides its variables;
+  the starter does not.)
 
 ## Workflow upgrades (adopted 2026-10-22)
 
