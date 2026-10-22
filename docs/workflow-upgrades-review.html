@@ -1,0 +1,377 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starter Workflow Upgrades</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: companion to the layers review. Sticky section rail on the left, one column of themed sections on the right; each suggestion is a card with an Adopt / Discuss / Skip switch and a strip of facts (cost, what it touches, how many of the three reviews raised it). */
+:root {
+  --bg: #f5f6f9;
+  --surface: #ffffff;
+  --ink: #1b2030;
+  --muted: #5c6378;
+  --line: #dde1ea;
+  --accent: #3346c7;
+  --accent-soft: #e7eafb;
+  --keep: #1f7a4d;   --keep-soft: #e2f3ea;
+  --drop: #b3362c;   --drop-soft: #f9e4e2;
+  --talk: #9a6400;   --talk-soft: #f8eed8;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151d; --surface: #1a1e29; --ink: #e6e8ef; --muted: #9aa1b5; --line: #2c3242;
+  --accent: #8b98f5; --accent-soft: #252b4a;
+  --keep: #5cc994; --keep-soft: #183326; --drop: #f08a80; --drop-soft: #3a1d1b; --talk: #e3b356; --talk-soft: #3a2e15;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151d; --surface: #1a1e29; --ink: #e6e8ef; --muted: #9aa1b5; --line: #2c3242;
+  --accent: #8b98f5; --accent-soft: #252b4a;
+  --keep: #5cc994; --keep-soft: #183326; --drop: #f08a80; --drop-soft: #3a1d1b; --talk: #e3b356; --talk-soft: #3a2e15;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } .rail { position: static !important; } }
+
+header.top { max-width: 1180px; margin: 0 auto 28px; display: grid; gap: 10px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; margin: 0; text-wrap: balance; }
+.lede { max-width: 68ch; color: var(--muted); margin: 0; }
+.lede strong { color: var(--ink); }
+
+.verdict { max-width: 1180px; margin: 0 auto 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 860px) { .verdict { grid-template-columns: minmax(0, 1fr); } }
+.verdict > div { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 14px 16px; }
+.verdict b { display: block; font-family: var(--font-display); font-size: 18px; margin-bottom: 4px; }
+.verdict p { margin: 0; color: var(--muted); font-size: 15px; }
+
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; display: grid; gap: 16px; }
+.toc { display: flex; flex-direction: column; gap: 4px; }
+.toc a { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px;
+  color: var(--ink); text-decoration: none; font-size: 14px; border: 1px solid var(--line); background: var(--surface); }
+.toc a:hover, .toc a:focus-visible { border-color: var(--accent); outline: none; }
+.toc .c { font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toc-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tally div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px; text-align: center; }
+.tally b { display: block; font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.tally span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.tally .k b { color: var(--keep); } .tally .t b { color: var(--talk); } .tally .d b { color: var(--drop); }
+
+main { display: grid; gap: 40px; min-width: 0; }
+section.theme { display: grid; gap: 14px; scroll-margin-top: 16px; }
+section.theme > header { display: grid; gap: 4px; }
+section.theme h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin: 0; line-height: 1.15; }
+section.theme .blurb { color: var(--muted); margin: 0; max-width: 70ch; }
+
+.item { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 10px; }
+.item[data-v="keep"] { border-left-color: var(--keep); }
+.item[data-v="drop"] { border-left-color: var(--drop); }
+.item[data-v="talk"] { border-left-color: var(--talk); }
+.item .head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: start; }
+@media (max-width: 600px) { .item .head { grid-template-columns: minmax(0,1fr); } }
+.item h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 500; }
+.facts .agree { color: var(--accent); }
+.item p { margin: 0; max-width: 78ch; }
+.item .why { color: var(--muted); font-size: 15px; }
+.item .why b { color: var(--ink); font-weight: 600; }
+.item .src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.item .src a { color: var(--accent); text-decoration: none; }
+.item .src a:hover { text-decoration: underline; }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: 600 13px var(--font-body); padding: 6px 12px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seg button[aria-pressed="true"][data-v="keep"] { background: var(--keep-soft); color: var(--keep); }
+.seg button[aria-pressed="true"][data-v="drop"] { background: var(--drop-soft); color: var(--drop); }
+.seg button[aria-pressed="true"][data-v="talk"] { background: var(--talk-soft); color: var(--talk); }
+
+.plain { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; }
+.plain h2 { font-family: var(--font-display); font-weight: 700; font-size: 22px; margin: 0; }
+.plain ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.plain li { max-width: 78ch; }
+.plain li b { font-weight: 600; }
+.plain .note { color: var(--muted); margin: 0; font-size: 15px; max-width: 70ch; }
+
+ol.sources { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 14px; }
+ol.sources li { max-width: 90ch; overflow-wrap: anywhere; }
+ol.sources a { color: var(--accent); text-decoration: none; }
+ol.sources a:hover { text-decoration: underline; }
+ol.sources span { color: var(--muted); }
+
+textarea { width: 100%; min-height: 64px; font: 15px var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; resize: vertical; }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.btn { font: 600 14px var(--font-body); padding: 9px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.export { display: grid; gap: 10px; }
+.export .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.export .ok { font-size: 14px; color: var(--keep); }
+.export pre { margin: 0; white-space: pre-wrap; font: 13px var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px; max-height: 320px; overflow: auto; }
+@media (prefers-reduced-motion: no-preference) { .seg button { transition: background .12s, color .12s; } }
+</style>
+
+<header class="top">
+  <div class="eyebrow">Mendix starter · L8 working process · three independent reviews</div>
+  <h1>What the top 0.1% do that this workflow doesn't yet</h1>
+  <p class="lede">Three fresh-context agents each read the starter decisions, the L8 layer and Titan Time's gate manual, then researched what leading agentic developers and Anthropic's own guidance say in 2026. <strong>Their shared verdict: the gate structure is already at or above published practice.</strong> The gaps are in enforcement and in what gets written down. Set each suggestion to Adopt, Discuss or Skip; the switches start on my recommendation.</p>
+</header>
+
+<div class="verdict">
+  <div><b>The rulebook is three times too long</b><p>Anthropic's current target is under 200 lines per manual. Titan Time's is 629, and most of it is step-by-step procedure that belongs in skills. Rules are already being lost: memory notes correct behaviour the manual already forbids.</p></div>
+  <div><b>The plan lives only in chat</b><p>No written definition of done, no record that survives a cleared session, and the reviewer is never handed what you approved. Top practice writes the plan to a file that ends with how success will be checked.</p></div>
+  <div><b>The checks are advisory</b><p>With mxcli gone, the one mechanical check left is the model's own error check, and nothing forces it to run. Top practice puts the must-dos in hooks that cannot be skipped, with the reviewer on top of them.</p></div>
+</div>
+
+<div class="wrap">
+  <aside class="rail">
+    <div class="toc-label">Sections</div>
+    <nav class="toc" id="toc"></nav>
+    <div class="toc-label">Your picks</div>
+    <div class="tally"><div class="k"><b id="t-keep">0</b><span>Adopt</span></div><div class="t"><b id="t-talk">0</b><span>Discuss</span></div><div class="d"><b id="t-drop">0</b><span>Skip</span></div></div>
+    <button class="btn" id="copy-top" type="button">Copy my picks</button>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<script>
+// Each item: [title, what changes, why (top practice), cost, affects, raised-by count (of 3), source numbers, default pick]
+const THEMES = [
+{ id: "rulebook", name: "The rulebook", blurb: "What Claude reads at the start of every session, and how much of it it actually follows.", items: [
+  ["Cut the manual to under 200 lines; each gate becomes a skill",
+   "The root manual keeps only what is true every session: what the app is, the golden rules (marked where a hook enforces them), the seven gates as one line each with a pointer to their skill, the reporting shapes, session hygiene and subagent rules. The step-by-step for each gate moves into a skill that loads only when that gate runs, the way gate-1 already works. Dated history and retired things (mxcli, the old multi-checkout setup, the mirrored-regions checker) leave. The setup skill runs Claude Code's prompt audit to find stale or contradictory lines.",
+   "Anthropic now gives a number: target under 200 lines; longer files reduce adherence, and if Claude keeps doing something you have a rule against, the file is probably too long. A 2026 study found context files raise cost by about 20% and only help for non-standard conventions. Titan Time's auto-memory already contains corrections of behaviour the manual forbids, which is the symptom.",
+   "Medium", "L0 root manual, L8 scaffold-gates", 2, [1,2,3], "keep"],
+  ["Stop loading the mirror's manual into model-only sessions",
+   "The root router stops importing the mirror's manual. It either loads on its own when a mirror file is read, or becomes a path-scoped rule that applies only under the mirror folder. Model-only sessions stop paying for 22 KB of mirror rules they never use.",
+   "Imports load at launch and do not reduce context cost. Path-scoped rules are the documented way to attach instructions to one part of a workspace.",
+   "Trivial", "L0 root manual", 1, [1], "keep"],
+  ["One authoring skill as a router over a pruned reference set",
+   "The 46 flat reference files become one skill: a short front page holding the authoring contract and the trap list, pointing at roughly 15 reference chapters that load only when named. The pre-commit-check skill is split so no file passes 500 lines, with the must-haves at the top.",
+   "This is progressive disclosure as Anthropic describes it: one description costs one line per session; 46 separate skills would cost 46. Skill bodies are capped after compaction and truncation keeps the start of the file.",
+   "Medium", "L2 studio-pro-authoring, L7 pre-commit sweep", 1, [4,5], "keep"],
+]},
+{ id: "planning", name: "Planning", blurb: "Gate 2 and what it leaves behind.", items: [
+  ["Gate 2 writes the plan to a file, ending with a definition of done",
+   "The plan is a file in the workspace repo, one per ticket: approach, decision log, the list of documents it will touch, what is out of scope, and the checks that will prove it worked, split into checks Claude can run itself (error check, mirror tests) and checks that need your save or run (unit tests, F5). Approving Gate 2 approves that file. Gates 5 to 7 read from it, and a second session can pick it up.",
+   "Anthropic: the most useful specs name what is in and out of scope and end with a verification step that proves the feature works; once the spec is complete, start a fresh session to execute it. Anthropic's long-running harness has the builder and evaluator agree a definition of done before each sprint. The auto-pushed workspace repo keeps the file for free.",
+   "Low", "Gate 2, Gate 5, Gate 6, Gate 7", 2, [2,6,7], "keep"],
+  ["Decide the review level in the plan, not after the build",
+   "The plan names the blast-radius tier and the review level. You override it when you approve Gate 2. The build then runs straight into review with no extra stop.",
+   "The tier depends on which documents change, and that list is in the plan. Titan Time's separate stop after the build is a round trip that buys nothing.",
+   "Trivial", "Gate 2, Gate 5", 1, [2], "keep"],
+  ["A fresh agent picks holes in the plan, for risky changes only",
+   "When the tier is security, scheduled events, money or cross-module, a read-only agent critiques the plan file (missing cases, security, reversibility) before you read it. Its findings go into the plan with Claude's verdict on each.",
+   "A plan error becomes hundreds of lines of wrong build; reviewing plans has more leverage than reviewing code. Anthropic's power-user guidance: have a second Claude review the plan. Today you are the only plan reviewer.",
+   "Low", "Gate 2", 2, [2,8,9], "keep"],
+  ["A fixed handoff note for parked work",
+   "A /handoff skill writes a one-page note before a session is cleared mid-ticket: gate reached, decisions so far, documents written and still unsaved, next step. The next session reads it first. The starter-decisions file is the template.",
+   "Finished work already has a shape (the ticket summary). Unfinished work has none, so you retell it. Anthropic's guidance for long-running agents is a progress file read at the start of every fresh context.",
+   "Low", "L8 session hygiene", 1, [10], "keep"],
+]},
+{ id: "enforce", name: "Building: make the must-dos impossible to skip", blurb: "Rules that are true every single time belong in hooks and settings, not in prose.", items: [
+  ["Claude cannot end its turn after a model write until the error check has run",
+   "A hook records every model write; another clears the record when the error check runs. A Stop hook refuses to let the turn end while a write is unchecked, with the reason in the message. The post-write reminder becomes enforcement.",
+   "All three reviews raised this. Anthropic's ladder is: ask in the prompt, then a goal, then a Stop hook that blocks the turn from ending until the check passes. The error check is the only check that sees unsaved work, so it is the one place a deterministic gate exists here.",
+   "Low", "L1 guardrails, L7 error check", 3, [2,11], "keep"],
+  ["Naming and placement rules are checked the moment a write is sent",
+   "A hook reads the write payload (document name, module, folder, entity and attribute names) and applies the naming and placement rules before the write reaches Studio Pro. A broken rule refuses the write and says which rule. Rules that need judgment (data ownership, the business-key exception, security grants) stay on the reviewer checklist.",
+   "Top practice is a hybrid: deterministic checks for anything with a known answer, the reviewer for judgment. Anthropic's own review template tells the reviewer not to report what CI already enforces, so it assumes a mechanical layer underneath. Dropping mxcli was right (it reads the last save, misreads the 11.12 format, and can corrupt files); dropping all mechanical checking is not what leading teams do. This restores it on the live write call: no disk read, no staleness, fails closed.",
+   "Low to medium", "L1 guardrails, L3 and L4 rules, Gate 5", 1, [2,12,13], "keep"],
+  ["The other enforceable rules become settings",
+   "Four small changes: nested subagents are switched off by setting rather than by prompt; after a context compaction a hook re-prints the instance marker and the list of documents written since your last save, with one line in the manual telling compaction to preserve them; the git guard runs only on git calls instead of every shell call; the repeated post-write reminder becomes a short ledger (writes since last save, last error-check result).",
+   "Each is documented Claude Code behaviour: a spawn-depth setting, a session-start hook with a compact matcher, a hook condition, and additional context from hooks. Re-injecting state after compaction is the recommended fix for long sessions forgetting what is unsaved.",
+   "Low", "L1 guardrails, L8 subagent rules", 1, [11,14,15], "keep"],
+]},
+{ id: "review", name: "Review", blurb: "Gate 5: what the fresh-context reviewer is given, and who judges its findings.", items: [
+  ["Hand the reviewer the contract, not the reasoning",
+   "The reviewer's brief gains the approved Gate 1 wording and the plan file's requirement list and document list, plus one instruction: every approved requirement is present, nothing outside the approved list changed, and report only gaps that affect correctness or the stated requirements. It still never sees the decision log's reasoning or any verification claims.",
+   "Anthropic's recommended reviewer prompt reviews the diff against the plan file. Withholding the builder's reasoning is right; withholding the contract means the reviewer can only find breakage, not a promised thing that is missing or a change outside scope, which are the two failures a solo developer is worst at catching in his own work. Anthropic also warns a reviewer told to find gaps will find some even in sound work, hence the correctness-only line.",
+   "Trivial", "Gate 5", 2, [2], "keep"],
+  ["Dismissing a reviewer finding costs evidence",
+   "Claude may fix a finding, refute it with the exact live read that shows it is wrong, or escalate it to you. It may not mark a finding 'not real' on its own say-so. At levels 4 and 5, disputed findings go to one more fresh read-only agent whose only job is to adjudicate.",
+   "Today the session that wrote the change is also the judge of its reviewer. Research on adversarial review names false consensus as the main failure mode, and an LLM judge anchors badly when it sees another model's verdict. The adjudicator runs only on disputes, so it costs nothing on cosmetic tiers.",
+   "Low", "Gate 5", 1, [16,17], "keep"],
+  ["Lean subagent briefs; the reviewer keeps its own notes",
+   "The non-negotiables live in each agent's definition file rather than being restated in every prompt, so a hand-off only describes the job. The reviewer definition preloads the review skill and gets its own project memory, so recurring findings (a flow with no roles, an unconstrained access rule) accumulate across tickets.",
+   "Custom subagents do load the project manual at startup; only the built-in explore and plan agents skip it. Preloading skills and giving an agent persistent memory are both documented agent-definition options.",
+   "Low", "L8 subagent rules", 1, [14], "keep"],
+]},
+{ id: "closing", name: "Closing the ticket, and learning from it", blurb: "Gates 6 and 7: proof instead of claims, and a place for lessons to go.", items: [
+  ["Every 'passed' carries its proof, and a test does not count until it could fail",
+   "A result is reported as the call that ran plus what it returned (error count, the unit-test readout), or as 'not run, needs your save'. Before a new unit test is listed, Claude re-reads it and confirms it calls the flow under test, has an assertion outside any error handler, and reports a step before it. The 'unproven or shown red' field is required, never blank.",
+   "A September 2026 study of 5,851 sessions found agent self-reports mention about one action in eleven and drift toward the plan when execution diverged. Another found 80% of agent-written test patches have a weak or missing check. Anthropic: show evidence rather than asserting success.",
+   "Low", "Gate 6, L7 no blind tests", 1, [2,18,19], "keep"],
+  ["Gate 7 reconciles three change lists",
+   "The ticket summary's list of changed elements is checked against the reviewer's independently found list and, after your save, against what git says changed. Anything in either of those and missing from the summary is a blocker line at the top, not a footnote.",
+   "The summary is your main oversight surface and it is written by the party being overseen, from its own memory of the session. The reviewer already produces the second list; it is just never compared.",
+   "Low", "Gate 7, Gate 5 output", 1, [18], "keep"],
+  ["One lesson line at Gate 7, and memory that becomes policy moves into the rulebook",
+   "After the ticket summary: 'Process lesson: one line, goes to: hook / reviewer checklist / skill / none.' Claude proposes the edit, you approve, the workspace auto-push keeps it. Two companion rules: every session starts in the workspace root so there is one memory folder (Titan Time has four, two of them identical), and when a memory note turns into a standing rule it moves to the manual or a skill and the note is deleted.",
+   "Claude Code's creator adds a rule every time Claude errs; the 'compound engineering' practice treats half of every feature as the lesson. Titan Time captured its lessons as prose accretion, which is how the manual reached 629 lines. Anthropic's split is manual for rules, auto memory for learnings, with a prompt audit to catch contradictions.",
+   "Trivial", "Gate 7, L0 session home, L8 session hygiene", 2, [1,20,21], "keep"],
+]},
+{ id: "mirror", name: "Only with the mirror add-on", blurb: "These need a running copy of the app, so they belong to the add-on, not day-one setup.", items: [
+  ["See it running after your F5",
+   "After you run the app, Claude opens the changed screen in the browser with a throwaway local account and lists where it differs from the screenshot you approved at Gate 3. The fast lane's screenshot diff stays dropped; this is a one-time comparison per ticket, not a check on every style edit.",
+   "With e2e and the pixel diff both dropped, nothing after your F5 compares the real screen to what you approved. Anthropic's top-ranked recommendation is a check Claude can run, and a screenshot comparison is its example. Needs a safe local login and the Gate 3 screenshots kept.",
+   "Medium", "Gate 6, L9", 1, [2], "talk"],
+  ["Let loops close themselves where a check exists, never over the model",
+   "In the mirror, the Gate 3 build runs under a goal (mirror checks pass, flow check green, stop after N turns) before hand-over. At Gate 5, review, fix and re-review loop up to twice without a stop when the level is 2 or below and the error check is clean. Model writes are never looped.",
+   "Anthropic: loops that write code need loops that check it, and a goal with a turn cap is the mechanism. The exclusion matters: a loop over unsaved Studio Pro writes, where a timeout still lands the write and undo does not undo it, is the worst case the guardrails exist to prevent.",
+   "Low to medium", "Gate 3, Gate 5, L9", 1, [2,22,23], "talk"],
+  ["Build design-options and level 4 to 5 review as saved workflows",
+   "The 3-to-5-agent fan-out behind /design-options, and the 2-to-3 parallel reviewers at levels 4 and 5, are written as saved workflow scripts rather than orchestrated turn by turn. Each returns one result, keeps its working-out out of your conversation, and can be resumed.",
+   "Workflows are Claude Code's 2026 mechanism for fan-out: independent agents can review each other's findings before reporting, and the script is a reusable command. This is an implementation choice for skills you have already asked for, not a new practice.",
+   "Medium", "L8 design-options, Gate 5", 1, [24], "talk"],
+]},
+];
+
+const MATCHES = [
+  ["Gate 1's plain-language reflection with no technical words", "stricter than anything published; a real differentiator for someone reviewing his own work."],
+  ["Gate 2's decision log and 'nothing open, go straight to building'", "Anthropic: if you could describe the diff in one sentence, skip the plan."],
+  ["Build-is-the-proposal in the mirror, with before/after screenshots", "ahead of most published workflows; Anthropic's own harness has the evaluator drive the live app."],
+  ["Fresh-context reviewer that never sees the builder's reasoning, read-only, no nesting", "almost word for word Anthropic's adversarial review step."],
+  ["Review level by blast radius, with 2 to 3 reviewers split by angle at the top levels", "more disciplined than anything the reviews found published."],
+  ["'Treat the handoff as a claim, not evidence' and 'anything not run is said to be not run'", "the correct response to the self-reporting failures the 2026 studies measure."],
+  ["'No blind tests: if editing a literal would not turn it red, it is not a test'", "mutation-testing thinking by hand; few workflows state it this crisply."],
+  ["Guardrails as hooks that fail closed, with comments recording why a permission was removed", "Anthropic: manual instructions are advisory, hooks are deterministic."],
+  ["One piece of work per session; after two failed corrections, restart", "verbatim Anthropic guidance."],
+  ["Segment and delegate with per-document ownership, parallel only when disjoint", "the recommended shape, with a correct Mendix refinement (a domain model is one document)."],
+  ["Reference material read one file at a time; the starter-decisions handoff file", "progressive disclosure in spirit, and a textbook handoff document."],
+];
+
+const AVOID = [
+  ["Autonomous loops over the Mendix model", "a timeout still lands the write, undo does not undo it, access can be added but never reduced, and the only revert is git with Studio Pro closed. Loops belong in the mirror and the workspace repo only."],
+  ["Auto mode or any permission skipping for model writes", "the auto-mode classifier judges shell and file risk; it has no idea what a domain-model write means. Every write tool keeps asking."],
+  ["Parallel sessions, worktrees or agent teams on the model", "one Studio Pro, one checkout, one MCP port, one lock file. Titan Time already retired its extra checkouts. Disjoint-ownership subagents are the safe parallelism."],
+  ["Dropping the plan gate again because 'the build is the proposal'", "that was right only because the mirror existed. With Gate 3 optional, Gate 2 has to stand on its own."],
+  ["Heavyweight spec frameworks (Spec Kit, BMAD and the rest)", "they assume text diffs, CI and pull requests. A Mendix model has no reviewable diff; the plan file plus decision log is the right-sized version."],
+  ["Multi-model juries and majority voting on review", "only the Claude session's MCP tools can read the model, and repeated runs of one model agree on the same wrong answer. Split-by-angle reviewers are the right shape."],
+  ["Anthropic Code Review, Ultrareview and similar PR-based review", "they read a diff on GitHub without running the code. The model is a binary with no diff and no PR."],
+  ["Cloud scheduled routines for anything touching the model", "they run on a fresh clone in the cloud with no path to a local Studio Pro. A daily log check is the only candidate and not worth automating for one person."],
+  ["Auto memory as a source of policy on the model repo, or third-party memory plugins", "notes about MCP behaviour are safety-critical and must be curated. The Gate 7 lesson line is the only route from memory into the rulebook."],
+  ["Reintroducing mxcli lint as a blocking gate", "blocking on a stale, format-misreading disk read is worse than no gate."],
+  ["Letting reviewers fix what they find", "every source that tried it reports the fix rationalising the finding. Reviewers stay read-only."],
+  ["Splitting the 46 reference files into 46 skills, or AGENTS.md symlinks", "each description loads every session; git on Windows checks a symlink out as a text file."],
+];
+
+const SOURCES = [
+  ["https://code.claude.com/docs/en/memory", "CLAUDE.md and auto memory: 'target under 200 lines', imports load at launch, path-scoped rules, prompt audit"],
+  ["https://code.claude.com/docs/en/best-practices", "Anthropic Claude Code best practices 2026: verify first, adversarial review step, spec then fresh session, Stop hook as a gate, failure patterns"],
+  ["https://arxiv.org/abs/2602.11988", "ETH Zurich / LogicStar: context files raise cost ~20% and only help for non-standard conventions"],
+  ["https://code.claude.com/docs/en/skills", "Skills: progressive disclosure, SKILL.md under 500 lines, supporting files"],
+  ["https://code.claude.com/docs/en/context-window", "What loads before you type; what survives compaction; truncation keeps the start"],
+  ["https://www.anthropic.com/engineering/harness-design-long-running-apps", "Anthropic Labs: planner/generator/evaluator, agents skew positive grading their own work, negotiated definition of done"],
+  ["https://addyosmani.com/blog/agent-harness-engineering/", "Osmani: done-condition first, test ratchet, every rule traceable to a failure"],
+  ["https://support.claude.com/en/articles/14554000-claude-code-power-user-tips", "Verification as the top tip; have a second Claude review the plan"],
+  ["https://github.com/humanlayer/advanced-context-engineering-for-coding-agents/blob/main/ace-fca.md", "HumanLayer: review plans not code; intentional compaction into files"],
+  ["https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents", "Progress file plus git as the handoff between context windows"],
+  ["https://code.claude.com/docs/en/hooks", "Hooks reference: Stop blocks the turn, PostToolUse context, MCP tool matchers, the if field, session-start compact matcher"],
+  ["https://code.claude.com/docs/en/code-review-customize", "Anthropic's review checklist template: 'do not report anything CI already enforces'"],
+  ["https://github.com/ako/mxcli", "mxcli: 11.6-only validation, staleness and corruption warnings"],
+  ["https://code.claude.com/docs/en/sub-agents", "Subagents: what loads at startup, skills preload, project memory, spawn-depth setting"],
+  ["https://code.claude.com/docs/en/hooks-guide", "Re-inject context after compaction; Stop hook block cap"],
+  ["https://arxiv.org/abs/2608.18167", "Adversarial Review (ICML DL4C 2026): reviewer plus critic; false consensus as the main failure"],
+  ["https://pypi.org/project/empanel/", "Isolated reviewers; anchoring when one model sees another's verdict"],
+  ["https://arxiv.org/abs/2609.12205", "'Plans They Abandon, Reports They Author': self-reports cover ~1 action in 11 and drift toward the plan"],
+  ["https://arxiv.org/abs/2606.18168", "'All Smoke, No Alarm': 80% of agent-written test patches have a weak or missing check"],
+  ["https://getpushtoprod.substack.com/p/how-the-creator-of-claude-code-actually", "Boris Cherny's practice: plan mode first, add a rule on every error"],
+  ["https://render.com/blog/half-the-feature-is-the-lesson-how-kieran-klaassen-runs-cora-without-touching-the-code", "Compound engineering: plan, work, review, compound"],
+  ["https://claude.com/blog/getting-started-with-loops", "Claude Code team: loops that write code need loops that check it; turn caps"],
+  ["https://code.claude.com/docs/en/goal", "Goals: condition-driven loop with stall detection; does not change permission mode"],
+  ["https://code.claude.com/docs/en/workflows", "Dynamic workflows: script-held fan-out, adversarial verification, saved commands"],
+];
+
+const KEY = "mendix-starter-workflow-upgrades-v1";
+let state; try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LABEL = { keep: "Adopt", talk: "Discuss", drop: "Skip" };
+function pick(T, i) { const k = T.id + "." + i; return (state.v && state.v[k]) || T.items[i][7]; }
+
+function render() {
+  const main = document.getElementById("main");
+  let html = "";
+  html += `<section class="plain" id="matches"><h2>Already at or above top practice</h2><p class="note">All three reviews agreed on these. Nothing to change; listed so the suggestions below are read as additions, not replacements.</p><ul>` +
+    MATCHES.map(m => `<li><b>${esc(m[0])}</b>: ${esc(m[1])}</li>`).join("") + `</ul></section>`;
+  for (const T of THEMES) {
+    html += `<section class="theme" id="${T.id}"><header><h2>${esc(T.name)}</h2><p class="blurb">${esc(T.blurb)}</p></header>`;
+    T.items.forEach((it, i) => {
+      const v = pick(T, i), k = T.id + "." + i;
+      html += `<article class="item" data-k="${k}" data-v="${v}">
+        <div class="head"><h3>${esc(it[0])}</h3>
+          <div class="seg" role="group" aria-label="Decision">${["keep","talk","drop"].map(o => `<button type="button" data-v="${o}" aria-pressed="${o===v}">${LABEL[o]}</button>`).join("")}</div></div>
+        <div class="facts"><span>Cost <b>${esc(it[3])}</b></span><span>Touches <b>${esc(it[4])}</b></span><span class="agree">Raised by <b>${it[5]} of 3</b> reviews</span></div>
+        <p>${esc(it[1])}</p>
+        <p class="why"><b>Why.</b> ${esc(it[2])}</p>
+        <p class="src">Sources ${it[6].map(n => `<a href="#sources">[${n}]</a>`).join(" ")}</p>
+      </article>`;
+    });
+    html += `<textarea id="note-${T.id}" data-theme-id="${T.id}" placeholder="Anything to add, change or explain for this section">${esc((state.n && state.n[T.id]) || "")}</textarea></section>`;
+  }
+  html += `<section class="plain" id="avoid"><h2>Deliberately not adopting</h2><p class="note">Popular in 2026, and wrong for one developer editing an in-memory Mendix model that only he can save, run or commit.</p><ul>` +
+    AVOID.map(a => `<li><b>${esc(a[0])}</b>: ${esc(a[1])}</li>`).join("") + `</ul></section>`;
+  html += `<section class="plain" id="sources"><h2>Sources</h2><ol class="sources">` +
+    SOURCES.map(s => `<li><a href="${esc(s[0])}" target="_blank" rel="noopener">${esc(s[0].replace(/^https?:\/\//,""))}</a> <span>${esc(s[1])}</span></li>`).join("") + `</ol></section>`;
+  html += `<section class="plain export" id="export"><h2>Copy my picks</h2><p class="note">Paste the result back to Claude. It lists every suggestion with your choice and your section notes.</p><div class="row"><button class="btn" id="copy-bottom" type="button">Copy my picks</button><span class="ok" id="copied" hidden>Copied.</span></div><pre id="preview"></pre></section>`;
+  main.innerHTML = html;
+  document.getElementById("toc").innerHTML =
+    `<a href="#matches"><span>Already matches</span><span class="c">${MATCHES.length}</span></a>` +
+    THEMES.map(T => `<a href="#${T.id}"><span>${esc(T.name)}</span><span class="c">${T.items.length}</span></a>`).join("") +
+    `<a href="#avoid"><span>Not adopting</span><span class="c">${AVOID.length}</span></a><a href="#sources"><span>Sources</span><span class="c">${SOURCES.length}</span></a>`;
+  refresh();
+}
+
+function picksText() {
+  let out = "Workflow upgrade picks\n";
+  for (const T of THEMES) {
+    out += `\n## ${T.name}\n`;
+    T.items.forEach((it, i) => { out += `- [${LABEL[pick(T, i)]}] ${it[0]}\n`; });
+    const n = state.n && state.n[T.id];
+    if (n && n.trim()) out += `  Notes: ${n.trim().replace(/\n/g, "\n  ")}\n`;
+  }
+  return out;
+}
+
+function refresh() {
+  const c = { keep: 0, talk: 0, drop: 0 };
+  for (const T of THEMES) T.items.forEach((_, i) => c[pick(T, i)]++);
+  document.getElementById("t-keep").textContent = c.keep;
+  document.getElementById("t-talk").textContent = c.talk;
+  document.getElementById("t-drop").textContent = c.drop;
+  document.getElementById("preview").textContent = picksText();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".seg button");
+  if (b) {
+    const row = b.closest(".item");
+    state.v = state.v || {};
+    state.v[row.dataset.k] = b.dataset.v;
+    row.dataset.v = b.dataset.v;
+    row.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    save(); refresh(); return;
+  }
+  if (e.target.id === "copy-top" || e.target.id === "copy-bottom") {
+    const text = picksText();
+    const done = () => { const ok = document.getElementById("copied"); ok.hidden = false; setTimeout(() => ok.hidden = true, 2000); };
+    const fallback = () => { const pre = document.getElementById("preview"); const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); pre.scrollIntoView({ block: "nearest" }); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+});
+document.addEventListener("input", e => {
+  if (e.target.matches("textarea[data-theme-id]")) { state.n = state.n || {}; state.n[e.target.dataset.themeId] = e.target.value; save(); refresh(); }
+});
+render();
+</script>
