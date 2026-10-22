@@ -1,0 +1,222 @@
+// Runs each hook as Claude Code would: one JSON event on stdin, answer on stdout.
+// Every test builds its own throwaway workspace and Mendix checkout (git repos) under the
+// OS temp folder and removes it afterwards. Run with: node --test plugin/test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
+
+function run(hook, event, env = {}, args = []) {
+  const r = spawnSync("node", [path.join(HOOKS, hook), ...args], {
+    input: JSON.stringify(event),
+    encoding: "utf8",
+    env: { ...process.env, ...env },
+  });
+  assert.equal(r.status, 0, `${hook} exited ${r.status}: ${r.stderr}`);
+  return r.stdout ? JSON.parse(r.stdout) : null;
+}
+
+const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8" }).trim();
+
+function workspace() {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-ws-"));
+  git(ws, "init", "-q", "-b", "main");
+  git(ws, "config", "user.email", "t@example.com");
+  git(ws, "config", "user.name", "Test");
+  fs.writeFileSync(path.join(ws, ".gitignore"), "app/\n.claude/state/\n");
+  const app = path.join(ws, "app");
+  fs.mkdirSync(app);
+  git(app, "init", "-q", "-b", "main");
+  git(app, "config", "user.email", "t@example.com");
+  git(app, "config", "user.name", "Test");
+  fs.writeFileSync(path.join(app, "Demo.mpr"), "index");
+  fs.mkdirSync(path.join(app, "mprcontents"));
+  fs.writeFileSync(path.join(app, "mprcontents", "a.mxunit"), "unit");
+  git(app, "add", "-A");
+  git(app, "commit", "-q", "-m", "init");
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr" }));
+  return { ws, app, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+}
+
+const decision = (out) => out && out.hookSpecificOutput && out.hookSpecificOutput.permissionDecision;
+const bash = (command, cwd) => ({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, cwd });
+const ps = (command, cwd) => ({ hook_event_name: "PreToolUse", tool_name: "PowerShell", tool_input: { command }, cwd });
+
+test("git guard: read-only git passes, model repo changes are denied, other changes ask", () => {
+  const w = workspace();
+  try {
+    assert.equal(run("guard-git.mjs", bash("git status", w.app), w.env), null);
+    assert.equal(run("guard-git.mjs", bash("git log --oneline -5", w.ws), w.env), null);
+    assert.equal(decision(run("guard-git.mjs", bash("git commit -m x", w.app), w.env)), "deny");
+    assert.equal(decision(run("guard-git.mjs", bash("git -C app commit -m x", w.ws), w.env)), "deny");
+    assert.equal(decision(run("guard-git.mjs", bash("cd app && git push", w.ws), w.env)), "deny");
+    assert.equal(decision(run("guard-git.mjs", bash("git add -A", w.app), w.env)), "deny");
+    assert.equal(decision(run("guard-git.mjs", bash("git commit -m 'workspace notes'", w.ws), w.env)), "ask");
+    assert.equal(decision(run("guard-git.mjs", bash("git branch -D old", w.ws), w.env)), "ask");
+    assert.equal(run("guard-git.mjs", bash("git branch", w.ws), w.env), null);
+  } finally { w.done(); }
+});
+
+test("git guard: destructive forms are denied in every repo", () => {
+  const w = workspace();
+  try {
+    for (const c of ["git reset --hard", "git clean -fd", "git checkout -- .", "git restore .", "git stash drop"]) {
+      assert.equal(decision(run("guard-git.mjs", bash(c, w.ws), w.env)), "deny", c);
+    }
+  } finally { w.done(); }
+});
+
+test("git guard: hidden or unparseable git is denied, mentions of git are not", () => {
+  const w = workspace();
+  try {
+    assert.equal(decision(run("guard-git.mjs", bash('bash -c "git commit -m x"', w.ws), w.env)), "deny");
+    assert.equal(decision(run("guard-git.mjs", bash('git commit -m "unbalanced', w.ws), w.env)), "deny");
+    assert.equal(decision(run("guard-git.mjs", bash("git -C $REPO commit -m x", w.ws), w.env)), "deny");
+    assert.equal(run("guard-git.mjs", bash('echo "remember to git commit later"', w.ws), w.env), null);
+    assert.equal(run("guard-git.mjs", bash("grep -r gitignore docs", w.ws), w.env), null);
+  } finally { w.done(); }
+});
+
+test("git guard: PowerShell paths and the call operator", () => {
+  const w = workspace();
+  try {
+    assert.equal(decision(run("guard-git.mjs", ps(`& "C:\\Program Files\\Git\\cmd\\git.exe" commit -m x`, w.app), w.env)), "deny");
+    assert.equal(decision(run("guard-git.mjs", ps(`git -C "${w.app}" commit -m x`, w.ws), w.env)), "deny");
+    assert.equal(run("guard-git.mjs", ps(`git -C "${w.app}" status`, w.ws), w.env), null);
+  } finally { w.done(); }
+});
+
+const write = (tool, input, extra = {}) => ({ hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: input, ...extra });
+const check = (names, text = "No errors found.") => ({
+  hook_event_name: "PostToolUse",
+  tool_name: "mcp__mendix__ped_check_errors",
+  tool_input: { documents: names.map((n) => ({ documentType: "x", documentName: n })) },
+  tool_response: [{ type: "text", text }],
+});
+const ledger = (ws) => JSON.parse(fs.readFileSync(path.join(ws, ".claude", "state", "ledger.json"), "utf8"));
+
+test("error gate: a write blocks the stop until a clean error check of that document", () => {
+  const w = workspace();
+  try {
+    run("before-write.mjs", write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" }] }), w.env);
+    run("before-write.mjs", write("ped_update_document", { documentType: "DomainModels$DomainModel", documentName: "Main", operations: [] }), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main", "main.act_save"]);
+    assert.match(fs.readFileSync(path.join(w.ws, ".claude", "state", "checkpoints.log"), "utf8"), /ped_create_document/);
+
+    const blocked = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env);
+    assert.equal(blocked.decision, "block");
+    assert.match(blocked.reason, /Main\.ACT_Save/);
+
+    // Stopping again with nothing cleared lets the turn end, with a warning.
+    const second = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: true }, w.env);
+    assert.equal(second.decision, undefined);
+    assert.match(second.systemMessage, /never passed the error check/);
+
+    // An error check that finds problems clears nothing.
+    run("after-tool.mjs", check(["Main.ACT_Save"], "1 error: something"), w.env);
+    assert.equal(Object.keys(ledger(w.ws).pending).length, 2);
+
+    run("after-tool.mjs", check(["Main.ACT_Save", "Main"]), w.env);
+    assert.deepEqual(ledger(w.ws).pending, {});
+    assert.equal(run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env), null);
+  } finally { w.done(); }
+});
+
+test("error gate: a subagent is held only for its own writes", () => {
+  const w = workspace();
+  try {
+    run("before-write.mjs", write("pg_patch_page", { moduleName: "Main", pageName: "Order_View", patches: [] }, { agent_id: "porter" }), w.env);
+    assert.equal(run("error-gate.mjs", { hook_event_name: "SubagentStop", agent_id: "reviewer" }, w.env), null);
+    assert.equal(run("error-gate.mjs", { hook_event_name: "SubagentStop", agent_id: "porter" }, w.env).decision, "block");
+  } finally { w.done(); }
+});
+
+test("after a failed write, Claude is told it may still have landed", () => {
+  const w = workspace();
+  try {
+    run("before-write.mjs", write("ped_update_document", { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] }), w.env);
+    const out = run("after-tool.mjs", { hook_event_name: "PostToolUseFailure", tool_name: "mcp__mendix__ped_update_document", tool_input: {} }, w.env);
+    assert.match(out.hookSpecificOutput.additionalContext, /can still land/);
+    assert.match(out.hookSpecificOutput.additionalContext, /Main\.ACT_Save/);
+  } finally { w.done(); }
+});
+
+test("session start re-states unchecked and unsaved documents", () => {
+  const w = workspace();
+  try {
+    // The last save happened in the past; a write after it counts as unsaved.
+    const past = new Date(Date.now() - 60000);
+    fs.utimesSync(path.join(w.app, "Demo.mpr"), past, past);
+    run("before-write.mjs", write("ped_update_document", { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] }), w.env);
+    const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "compact" }), encoding: "utf8", env: { ...process.env, ...w.env } });
+    assert.match(r.stdout, /not yet through a clean ped_check_errors: Main\.ACT_Save/);
+    assert.match(r.stdout, /since Josh's last save.*Main\.ACT_Save/);
+  } finally { w.done(); }
+});
+
+test("auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo", () => {
+  const w = workspace();
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), "mx-remote-"));
+  try {
+    execFileSync("git", ["init", "-q", "--bare", remote]);
+    git(w.ws, "remote", "add", "origin", remote);
+    fs.writeFileSync(path.join(w.ws, "CLAUDE.md"), "# Demo\n");
+    // Built at runtime so this test file itself doesn't look like it holds a secret.
+    fs.writeFileSync(path.join(w.ws, "notes.md"), ["api", "_key"].join("") + ' = "abcdefghijklmnopqrstuvwxyz"\n');
+    fs.writeFileSync(path.join(w.ws, ".env"), "X=1\n");
+    const out = run("auto-push.mjs", { hook_event_name: "Stop" }, w.env);
+    const committed = git(w.ws, "show", "--name-only", "--format=", "HEAD").split("\n");
+    assert.ok(committed.includes("CLAUDE.md"));
+    assert.ok(!committed.includes("notes.md") && !committed.includes(".env"));
+    assert.match(out.systemMessage, /notes\.md/);
+    assert.equal(git(remote, "rev-parse", "main"), git(w.ws, "rev-parse", "HEAD"));
+
+    // A modified tracked file listed first (status " M") keeps its full path.
+    fs.writeFileSync(path.join(w.ws, ".gitignore"), "app/\n.claude/state/\n# changed\n");
+    run("auto-push.mjs", { hook_event_name: "Stop" }, w.env);
+    assert.deepEqual(git(w.ws, "show", "--name-only", "--format=", "HEAD").split("\n"), [".gitignore"]);
+    assert.equal(git(w.ws, "status", "--porcelain", "--", ".gitignore"), "");
+
+    // Pointed at the Mendix checkout itself, it refuses.
+    fs.mkdirSync(path.join(w.app, ".claude"));
+    fs.writeFileSync(path.join(w.app, ".claude", "mendix-project.json"), "{}");
+    const refused = run("auto-push.mjs", { hook_event_name: "Stop" }, { CLAUDE_PROJECT_DIR: w.app });
+    assert.match(refused.systemMessage, /refused/);
+    assert.equal(git(w.app, "rev-list", "--count", "HEAD"), "1");
+  } finally { w.done(); fs.rmSync(remote, { recursive: true, force: true }); }
+});
+
+test("auto-push: without a .gitignore it still never records the checkout, a nested repo or its state", () => {
+  const w = workspace();
+  try {
+    fs.rmSync(path.join(w.ws, ".gitignore"));
+    const mirror = path.join(w.ws, "mirror");
+    fs.mkdirSync(mirror);
+    git(mirror, "init", "-q");
+    fs.mkdirSync(path.join(w.ws, ".claude", "state"), { recursive: true });
+    fs.writeFileSync(path.join(w.ws, ".claude", "state", "ledger.json"), "{}");
+    fs.writeFileSync(path.join(w.ws, "CLAUDE.md"), "# Demo\n");
+    const out = run("auto-push.mjs", { hook_event_name: "Stop" }, w.env);
+    const tracked = git(w.ws, "ls-files").split("\n");
+    assert.ok(tracked.includes("CLAUDE.md"));
+    assert.ok(!tracked.some((t) => t === "app" || t.startsWith("app/") || t === "mirror" || t.startsWith(".claude/state")), tracked.join(","));
+    assert.match(out.systemMessage, /mirror.*separate git repo/);
+  } finally { w.done(); }
+});
+
+test("hooks stay silent outside a starter workspace", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-plain-"));
+  try {
+    git(dir, "init", "-q");
+    fs.writeFileSync(path.join(dir, "x.txt"), "x");
+    assert.equal(run("auto-push.mjs", { hook_event_name: "Stop" }, { CLAUDE_PROJECT_DIR: dir }), null);
+    assert.equal(git(dir, "status", "--porcelain"), "?? x.txt");
+    assert.equal(run("error-gate.mjs", { hook_event_name: "Stop" }, { CLAUDE_PROJECT_DIR: dir }), null);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

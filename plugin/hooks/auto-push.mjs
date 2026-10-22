@@ -28,7 +28,8 @@ const dir = projectDir(event);
 const enabled = process.argv.includes("--enabled") || fs.existsSync(path.join(dir, ".claude", "mendix-project.json"));
 if (!enabled) process.exit(0);
 
-const git = (...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout: 60000 }).trim();
+const gitRaw = (...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout: 60000 });
+const git = (...args) => gitRaw(...args).trim();
 const notes = [];
 
 try {
@@ -39,7 +40,8 @@ try {
   }
 
   // Paths with changes (porcelain -z: "XY path\0", renames carry a second path).
-  const raw = git("status", "--porcelain", "-z", "--untracked-files=all");
+  // Not trimmed: the first entry's status can start with a space (" M path").
+  const raw = gitRaw("status", "--porcelain", "-z", "--untracked-files=all");
   const entries = raw.split("\0").filter(Boolean);
   const changed = [];
   for (let i = 0; i < entries.length; i++) {

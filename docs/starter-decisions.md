@@ -3,8 +3,16 @@
 **Build status (2026-10-22): unparked.** Step 1 (workspace and guardrails) is built as plugin
 version 0.1.0 in `plugin/` (see `plugin/CHANGELOG.md`; tests: `node --test
 plugin/test/hooks.test.mjs`). Not yet tried on a real Mendix app or installed in any workspace;
-Titan Time keeps its own checks until Josh approves switching it over. Next step: the authoring
-skill.
+Next step: the authoring skill.
+
+**Titan Time is out of scope for this project (2026-10-22).** Leave it exactly as it is: no
+switching it to the shared checks, no fixes, no tickets. Another agent handles Titan Time.
+
+**Studio Pro version rule (2026-10-22):** new apps use the newest released Studio Pro unless
+Josh names a version, and the version is checked, never assumed (the setup skill reads Mendix's
+release notes and compares with what is installed). As of 2026-10-22 that is **11.15.0**
+(released 2026-09-30); this machine has up to 11.12.2 installed, so 11.15 needs installing before
+the authoring step tests the Studio Pro connection.
 
 Status (2026-10-22): layer review finished, every item decided. **Parked before building.** Josh may
 add more items first; don't start building skills until he says so.

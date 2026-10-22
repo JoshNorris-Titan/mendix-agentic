@@ -34,8 +34,13 @@ Ask in one message, with a default for each:
 - **Where the app comes from**: a new app he creates in Studio Pro, or an existing Team Server
   app he downloads. Either way he does that step in Studio Pro (step 4); Claude never clones
   or moves a Mendix checkout.
-- **Studio Pro version** (`{{STUDIO_PRO_VERSION}}`): default the newest installed under
-  `C:\Program Files\Mendix\`.
+- **Studio Pro version** (`{{STUDIO_PRO_VERSION}}`): unless Josh names one, the **newest
+  released** version. Check it, don't assume it: read the Studio Pro release notes index
+  (`https://docs.mendix.com/releasenotes/studio-pro/`) and the newest version's page for its
+  latest patch, then compare with what is installed under `C:\Program Files\Mendix\`. If the
+  newest release is not installed, say so and give Josh the Marketplace download link
+  (`https://marketplace.mendix.com/link/studiopro/`) before going on; the app must be created
+  on that version.
 - **Connection port** (`{{PORT}}`): default the first free port from 7790 up that no other
   workspace's `.claude/mendix-project.json` or `.mcp.json` uses. Studio Pro's port is one
   global preference shared by every open Studio Pro, and from 11.13 it picks a free port by
