@@ -152,7 +152,7 @@ const LAYERS = [
   ["Workspace folder around one Mendix checkout", "One Mendix checkout, always on main, inside an outer workspace folder that holds everything that is not the app: the mirror, the manual, skills, hooks and tools. Claude never commits to the Mendix repo. Replaces Titan Time's multi-checkout sync, which stopped being practical once the mirror existed.", "Titan Time parent folder (the multi-instance sync part is dropped)", "keep"],
   ["Folder bound to the right Claude account", "The project folder pinned to the work account so a plain claude in it gets the Mendix MCP, Jira and skills.", "claude-account bind", "keep"],
   ["Quiet mode as the workspace default", "No running commentary while working; finish with Changes and Next steps. Gate deliverables still go out in full.", "Titan Time/CLAUDE.md → Quiet mode", "keep"],
-  ["Automatic backup of the agent config", "A separate repo holding hooks, settings and skills, with a restore script for a fresh download. A hook saves and pushes it at the end of every turn, so it never goes stale. It pushes only the backup repo, never the Mendix repo.", "titan-agentic-config + restore.ps1, plus an auto-push hook", "keep"],
+  ["Workspace folder is its own backup repo", "The outer workspace folder is a private git repo holding the manual, skills, hooks and tools, with the Mendix checkout gitignored. A hook commits and pushes it at the end of every turn, so it never goes stale. Recovery after a re-download is cloning the workspace again. No separate backup repo or backup script. It pushes only the workspace repo, never the Mendix repo. Open question: whether the mirror lives in this repo or its own.", "Replaces titan-agentic-config + backup.ps1/restore.ps1", "keep"],
 ]},
 { id: "L1", name: "Guardrails", skill: "scaffold-guardrails",
   blurb: "Hooks and permissions that make the dangerous things impossible instead of relying on memory.",
@@ -268,7 +268,7 @@ const EXCLUDED = ["The e2e suite repo, its runner and credentials", "/e2e-autofi
 
 const SKILLS = [
   ["new-mendix-project", "Entry point. Asks the few questions that change the setup (outside users? sends email? SSO? mirror later?) and runs the scaffolds below in order."],
-  ["scaffold-workspace", "L0: folders, instances.json, instance script, marker file, open-instance skill, account binding, root manual."],
+  ["scaffold-workspace", "L0: workspace folder as a private auto-pushed repo around one Mendix checkout on main, instances.json, instance script, marker file, open-instance skill, account binding, root manual."],
   ["scaffold-guardrails", "L1: hooks and settings.json."],
   ["studio-pro-authoring", "L2: the authoring contract and traps, plus the pruned MCP-native reference skills."],
   ["scaffold-model-structure", "L3: create the modules, folder tree, naming conventions and the first holder objects."],
