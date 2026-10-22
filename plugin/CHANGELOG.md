@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.1.0 (2026-10-22)
+
+First build step: the workspace and the safety checks.
+
+- **Git guard** (Bash and PowerShell): read-only git passes; any change to a Mendix checkout is
+  denied; forms that destroy uncommitted work are denied everywhere; every other git change
+  asks. Fails closed. Ported from Titan Time's guard-git.py to Node (Python through the pyenv
+  shim cost 1.4 to 1.8 s per shell call on this machine).
+- **Restore point before every model write**: `git stash create` of the checkout, logged to
+  `.claude/state/checkpoints.log`.
+- **Error-check gate**: each write's documents are recorded before the write is sent, cleared
+  only by a clean `ped_check_errors` on those documents, and the end of a turn is held while
+  any remain. Subagents are held only for their own writes. Blocks once per set of documents,
+  then lets the turn end with a warning.
+- **Write ledger**: after each write, one line on what is unchecked and unsaved; after a failed
+  write, a reminder that a timed-out write can still land. Re-stated at session start and after
+  compaction.
+- **Workspace auto-backup**: commits and pushes the workspace at the end of every turn, in the
+  background; skips files that look like secrets or are over 5 MB; never records the Mendix
+  checkout, a nested repo or its own state even if the .gitignore is missing; refuses to run in
+  a Mendix checkout.
+- Verified in a real headless session with the plugin loaded: a `git commit` aimed at the
+  checkout was blocked and the checkout was untouched.
+- **scaffold-workspace** skill and its templates.

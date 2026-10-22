@@ -1,0 +1,9 @@
+# This machine checks files out with Windows line endings (core.autocrlf=true). Hook
+# scripts with Windows line endings fail silently, so scripts and config are pinned to LF.
+*.sh    text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.py    text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+plugin/skills/scaffold-workspace/templates/* text eol=lf

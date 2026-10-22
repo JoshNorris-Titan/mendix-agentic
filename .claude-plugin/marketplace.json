@@ -1,0 +1,14 @@
+{
+  "name": "mendix-starter",
+  "description": "Josh's Mendix starter: the shared safety checks and setup skills for new Mendix apps.",
+  "owner": {
+    "name": "Joshua Norris"
+  },
+  "plugins": [
+    {
+      "name": "mendix-starter",
+      "source": "./plugin",
+      "description": "Safety checks and setup skills for Mendix apps built with Claude Code over the Studio Pro connection."
+    }
+  ]
+}

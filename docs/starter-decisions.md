@@ -1,5 +1,11 @@
 # Mendix starter: decisions
 
+**Build status (2026-10-22): unparked.** Step 1 (workspace and guardrails) is built as plugin
+version 0.1.0 in `plugin/` (see `plugin/CHANGELOG.md`; tests: `node --test
+plugin/test/hooks.test.mjs`). Not yet tried on a real Mendix app or installed in any workspace;
+Titan Time keeps its own checks until Josh approves switching it over. Next step: the authoring
+skill.
+
 Status (2026-10-22): layer review finished, every item decided. **Parked before building.** Josh may
 add more items first; don't start building skills until he says so.
 

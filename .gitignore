@@ -2,3 +2,4 @@
 .claude/scheduled_tasks.lock
 __pycache__/
 node_modules/
+.claude/state/

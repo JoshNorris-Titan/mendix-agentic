@@ -1,0 +1,9 @@
+{
+  "_comment": "Project facts the mendix-starter hooks and skills read. The checkout path is relative to the workspace root.",
+  "name": "{{NAME}}",
+  "checkout": "{{CHECKOUT}}",
+  "mpr": "{{MPR}}",
+  "mcpPort": {{PORT}},
+  "studioProVersion": "{{STUDIO_PRO_VERSION}}",
+  "jira": { "site": "", "project": "" }
+}

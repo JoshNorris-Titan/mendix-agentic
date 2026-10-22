@@ -1,10 +1,10 @@
 {
-  "_comment": "Mendix starter. The Stop hook commits and pushes every change to the private GitHub repo (JoshNorris-Titan/mendix-starter) at the end of each turn.",
+  "_comment": "Mendix starter repo. This repo is the plugin's source, not a Mendix workspace, so the plugin is not enabled here; only its auto-backup runs, called directly with --enabled. It commits and pushes every change to the private GitHub repo (JoshNorris-Titan/mendix-starter) at the end of each turn, in the background.",
   "hooks": {
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/auto-push.sh\"" }
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/plugin/hooks/auto-push.mjs\" --enabled", "async": true, "timeout": 120 }
         ]
       }
     ]

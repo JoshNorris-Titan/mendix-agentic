@@ -1,0 +1,9 @@
+# This machine checks files out with Windows line endings (core.autocrlf=true). A hook
+# script with Windows line endings fails silently, and the recovery path for a workspace
+# is a fresh clone, so scripts and config are pinned to LF.
+*.sh    text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.py    text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
