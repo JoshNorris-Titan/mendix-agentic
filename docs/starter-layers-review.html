@@ -1,0 +1,394 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mendix Starter Layers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky layer rail on the left (the stack, bottom-up), one column of layer sections on the right; each principle is a row with a Keep / Drop / Discuss switch. */
+:root {
+  --bg: #f5f6f9;
+  --surface: #ffffff;
+  --ink: #1b2030;
+  --muted: #5c6378;
+  --line: #dde1ea;
+  --accent: #3346c7;
+  --accent-soft: #e7eafb;
+  --keep: #1f7a4d;   --keep-soft: #e2f3ea;
+  --drop: #b3362c;   --drop-soft: #f9e4e2;
+  --talk: #9a6400;   --talk-soft: #f8eed8;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151d; --surface: #1a1e29; --ink: #e6e8ef; --muted: #9aa1b5; --line: #2c3242;
+  --accent: #8b98f5; --accent-soft: #252b4a;
+  --keep: #5cc994; --keep-soft: #183326; --drop: #f08a80; --drop-soft: #3a1d1b; --talk: #e3b356; --talk-soft: #3a2e15;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151d; --surface: #1a1e29; --ink: #e6e8ef; --muted: #9aa1b5; --line: #2c3242;
+  --accent: #8b98f5; --accent-soft: #252b4a;
+  --keep: #5cc994; --keep-soft: #183326; --drop: #f08a80; --drop-soft: #3a1d1b; --talk: #e3b356; --talk-soft: #3a2e15;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } .rail { position: static !important; } }
+
+header.top { max-width: 1180px; margin: 0 auto 28px; display: grid; gap: 10px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; margin: 0; text-wrap: balance; }
+.lede { max-width: 68ch; color: var(--muted); margin: 0; }
+.lede strong { color: var(--ink); }
+
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; display: grid; gap: 16px; }
+.stack { display: flex; flex-direction: column-reverse; gap: 4px; }
+.stack a { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px;
+  color: var(--ink); text-decoration: none; font-size: 14px; border: 1px solid var(--line); background: var(--surface); }
+.stack a:hover, .stack a:focus-visible { border-color: var(--accent); outline: none; }
+.stack .n { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.stack .c { font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stack-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; display: flex; justify-content: space-between; }
+
+.tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tally div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px; text-align: center; }
+.tally b { display: block; font-family: var(--font-display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.tally span { font-size: 12px; color: var(--muted); }
+.tally .k b { color: var(--keep); } .tally .d b { color: var(--drop); } .tally .t b { color: var(--talk); }
+.btn { font: 600 14px var(--font-body); padding: 9px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--surface); cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.btns { display: grid; gap: 6px; }
+.toast { font-size: 13px; color: var(--keep); min-height: 1.2em; }
+
+main { display: grid; gap: 40px; min-width: 0; }
+section.layer { display: grid; gap: 12px; scroll-margin-top: 16px; }
+.layer-head { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 14px; align-items: baseline; }
+.layer-head .num { font-family: var(--font-mono); font-size: 13px; color: var(--accent); grid-row: span 2; padding-top: 6px; }
+.layer-head h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; margin: 0; text-wrap: balance; }
+.layer-head p { margin: 0; color: var(--muted); max-width: 70ch; }
+.skill-tag { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.skill-tag code { color: var(--ink); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; }
+
+.items { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 20px; padding: 14px 16px; border-top: 1px solid var(--line); border-left: 3px solid transparent; }
+.item:first-child { border-top: 0; }
+.item[data-v="keep"] { border-left-color: var(--keep); }
+.item[data-v="drop"] { border-left-color: var(--drop); background: color-mix(in srgb, var(--drop-soft) 40%, var(--surface)); }
+.item[data-v="drop"] h3 { text-decoration: line-through; text-decoration-color: var(--drop); }
+.item[data-v="talk"] { border-left-color: var(--talk); }
+.item h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.item p { margin: 0; color: var(--muted); font-size: 15px; max-width: 72ch; }
+.item .src { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; }
+.item .why { color: var(--ink); font-size: 14px; }
+.item .why b { font-weight: 600; }
+.body { display: grid; gap: 4px; min-width: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; align-self: start; }
+.seg button { font: 600 13px var(--font-body); border: 0; background: transparent; color: var(--muted); padding: 6px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seg button[aria-pressed="true"][data-v="keep"] { background: var(--keep-soft); color: var(--keep); }
+.seg button[aria-pressed="true"][data-v="drop"] { background: var(--drop-soft); color: var(--drop); }
+.seg button[aria-pressed="true"][data-v="talk"] { background: var(--talk-soft); color: var(--talk); }
+@media (max-width: 560px) { .item { grid-template-columns: minmax(0,1fr); } }
+
+.notes label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+.notes textarea { width: 100%; min-height: 54px; resize: vertical; font: 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.notes textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+
+.excluded { border: 1px dashed var(--drop); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; background: var(--surface); }
+.excluded h3 { margin: 0; font-size: 16px; color: var(--drop); }
+.excluded ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; }
+
+.skills-table { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.skills-table table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+.skills-table th, .skills-table td { text-align: left; padding: 9px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+.skills-table th { border-top: 0; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.skills-table td:first-child { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+
+#out { width: 100%; min-height: 160px; font: 12.5px var(--font-mono); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="top">
+  <div class="eyebrow">Titan Time → reusable starter · review draft</div>
+  <h1>What carries over to every new Mendix project</h1>
+  <p class="lede">Every technique and rule from the Titan Time setup that I think should be in the starter, grouped into layers from the workspace up to the working process. Each one is marked with my recommendation. <strong>Flip anything you disagree with</strong>, add notes per layer, then use <strong>Copy my picks</strong> and paste the result back to me. The end-to-end test suite is left out, as you asked.</p>
+</header>
+
+<div class="wrap">
+  <aside class="rail" aria-label="Layers">
+    <div class="stack-label"><span>The stack</span><span>bottom → top</span></div>
+    <nav class="stack" id="stack"></nav>
+    <div class="tally" aria-live="polite">
+      <div class="k"><b id="tk">0</b><span>Keep</span></div>
+      <div class="t"><b id="tt">0</b><span>Discuss</span></div>
+      <div class="d"><b id="td">0</b><span>Drop</span></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="copy" type="button">Copy my picks</button>
+      <button class="btn ghost" id="reset" type="button">Reset to recommendations</button>
+      <div class="toast" id="toast"></div>
+    </div>
+  </aside>
+
+  <main id="main"></main>
+</div>
+
+<script>
+const LAYERS = [
+{ id: "L0", name: "Workspace and accounts", skill: "scaffold-workspace",
+  blurb: "How the folders, repos, Studio Pro instance and Claude account fit together before any model work starts.",
+  items: [
+  ["Root router manual that imports each repo's manual", "One CLAUDE.md at the workspace root that pulls in the model manual (and the mirror's, if used). Without it, a session doing pure Studio Pro work never reads the rules, because nested manuals only load when a file under them is read.", "Titan Time/CLAUDE.md (TT-734 follow-ups were built without the rules for exactly this reason)", "keep"],
+  ["instances.json as the one source of truth", "Checkout path, branch and MCP port per instance, with a script that generates each checkout's .mcp.json and runs launch / new / doctor. Starter default is a single instance.", "instances.json + tt-instance.ps1", "keep"],
+  ["Instance marker file in the theme", "A one-line SCSS file naming the instance, read over MCP before the first write, so a session can prove which checkout it is editing. Listing modules alone does not prove it.", "theme/web/_instance-id.scss", "keep"],
+  ["Open-instance skill per project", "A /<project> skill that opens the checkout in Studio Pro, handles the shared global MCP port preference, checks RAM and confirms ownership through the lock file.", "~/.claude/skills/open-instance, /main", "keep"],
+  ["Shared config tier synced into checkouts", "A shared/ folder holding the manual, skills and hooks, copied or junctioned into each checkout. Worth it with several checkouts; with one it is an extra place to edit.", "Titan Time/shared + tt-instance.ps1 sync", "talk"],
+  ["Folder bound to the right Claude account", "The project folder pinned to the work account so a plain claude in it gets the Mendix MCP, Jira and skills.", "claude-account bind", "keep"],
+  ["Quiet mode as the workspace default", "No running commentary while working; finish with Changes and Next steps. Gate deliverables still go out in full.", "Titan Time/CLAUDE.md → Quiet mode", "keep"],
+  ["Durable backup of the agent config", "A separate repo holding hooks, settings and skills, with a restore script for a fresh download.", "titan-agentic-config + restore.ps1", "talk"],
+]},
+{ id: "L1", name: "Guardrails", skill: "scaffold-guardrails",
+  blurb: "Hooks and permissions that make the dangerous things impossible instead of relying on memory.",
+  items: [
+  ["Model repo is read-only for git", "Commit and push are blocked in any repo whose git root holds a .mpr, decided from the resolved target and not the flag shape. You commit from Studio Pro, because a CLI commit loses metadata and can break Mendix Cloud deploys.", ".claude/hooks/guard-git.py", "keep"],
+  ["Work-destroying git forms blocked everywhere", "reset --hard, checkout -- ., restore ., clean -fd, stash drop/clear are refused in every repo. Fails closed on git it cannot parse.", "guard-git.py", "keep"],
+  ["mxcli disk writes blocked", "exec, rename, widget init, docker and -c DDL are refused, because mxcli writes produce a model Studio Pro refuses to load.", ".claude/hooks/guard-exec.sh", "keep"],
+  ["Checkpoint before every model write", "A git stash create snapshot of the .mpr and mprcontents before each mutating MCP call, so there is always a way back.", ".claude/hooks/pre-write-checkpoint.sh", "keep"],
+  ["Reminder after every model write", "After a write, restates: unsaved, run the error check, disk reads are now stale.", ".claude/hooks/post-write-remind.sh", "keep"],
+  ["Read-only MCP calls auto-approved", "Read tools pass without a prompt (including plan mode); every write tool still asks.", ".claude/settings.json PreToolUse matcher", "keep"],
+  ["Permission allowlist with comments that explain removals", "acceptEdits default, a read-mostly allowlist, and _comment keys recording why something was taken out (e.g. checkout/stash were removed after they destroyed work).", ".claude/settings.json", "keep"],
+]},
+{ id: "L2", name: "How the model gets edited", skill: "studio-pro-authoring (+ existing mendix-microflow-format, mendix-nanoflows)",
+  blurb: "The authoring contract for Studio Pro over MCP, and the traps that cost real time on Titan Time.",
+  items: [
+  ["Studio Pro MCP is the only authoring path", "Read the server's system prompt before the first call, fetch the schema before writing a document type, finish every write with an error check.", ".ai-context/skills/studio-pro-mcp.md", "keep"],
+  ["Claude never saves and never runs", "No Ctrl+S, no F5, no faking a save through write_file. A finished ticket is live in Studio Pro and unsaved; you are the save.", "main/CLAUDE.md → Golden rules 4 and 7", "keep"],
+  ["Disk is stale, and there are two clocks", "Every disk read reflects your last save; anything built from deployment/ reflects your last run. Every report names which clock its evidence came from.", "Golden rule 5, ui/CLAUDE.md → two clocks", "keep"],
+  ["Undo does not undo an MCP write", "Ctrl+Z leaves MCP edits in place. Record the before-value, and revert through git with Studio Pro closed.", "tools/PAGE-EDIT-SAFETY.md §2", "keep"],
+  ["A timeout is not a failure", "The MCP server gives up at 30 s but the write still lands. Re-read and classify; never re-send.", "main/CLAUDE.md → Gate 3", "keep"],
+  ["Decide the snippet policy on day one", "MCP cannot read or write snippets or layouts, so a screen in a snippet cannot be edited by an agent. Titan Time inlined them and then needed a mirrored-regions register and a checker to stop the copies drifting.", "tools/MIRRORED-REGIONS.md, check_mirrors.py", "talk"],
+  ["Name every widget explicitly", "Auto names like textBox1 renumber as pages change. Explicit names keep CSS, any future tests and tooling stable. Kept even without e2e.", "main/CLAUDE.md → Tests (selectors)", "keep"],
+  ["Microflow canvas auto-layout after every edit", "Positions, widths, lanes and merge routing computed instead of hand-placed.", "~/.claude/skills/mendix-microflow-format", "keep"],
+  ["Nanoflows through the convert round-trip", "MCP cannot touch nanoflows, so author a microflow and convert it in Studio Pro, with a pre-flight for flows that must never be converted.", "~/.claude/skills/mendix-nanoflows", "keep"],
+  ["Reference skills read one at a time", "The vendored .ai-context skills keep their Mendix guidance but their mxcli write commands are translated to MCP calls. Read at most one before acting. The starter would ship a pruned, MCP-native set.", "main/CLAUDE.md → Skills", "keep"],
+]},
+{ id: "L3", name: "Model architecture", skill: "scaffold-model-structure",
+  blurb: "Module split, folder numbering and naming, the part you called the main template.",
+  items: [
+  ["Three custom modules plus untouched Marketplace", "An app module (Main) for the business, a Core module for platform concerns (accounts, passwords, configuration, scheduled events, migrations, unit tests, test utilities) and a theme module. Marketplace modules are never edited except through the patch register.", "Main / Core / Titan_Theme", "keep"],
+  ["Numbered folders: people first, then things", "App module: 100–400 per role (Consultant, Manager, HR, Customer), 500–800 per business object (Project, Assignment, Timesheet, Email). Core: 900 Administrator, 901 Account, 903 Password, 995 Unit Tests, 996 Test Utilities, 997 Scheduled Events, 998 Configuration. Each with Flows / Pages / Popups subfolders.", "Main + Core folder tree", "keep"],
+  ["Microflow and nanoflow prefixes", "ACT_ (user action), SUB_ (sub-flow), DS_ (data source), NAV_ (menu), VAL_ (validation), SCE_ (scheduled), CAL_ (calculation), ACO_/BCO_ (after/before commit), ASU_ (after startup), WFS_/WFA_ (workflow), UT_ (unit test); nanoflows NACT_ / NSUB_ / NDS_ / NOCH_.", "~764 microflows follow it", "keep"],
+  ["Element naming rules", "ENUM_ enumerations, SNIPPET_ snippets, CONST_ constants, booleans start with Is/Has/Can/Should/Was/Will, page names end _NewEdit / _View / _Overview / _Select / _Details / _Dashboard.", "lint CONV001, 003, 004, 005", "keep"],
+  ["Non-persistent holder objects for screens", "Each list screen gets a …Selection object holding filters, sort and paging; each dashboard a …Helper. The data source flow reads it. Keeps screen state out of business entities.", "Main.*Selection, Main.*Helper (25 of 48 entities)", "keep"],
+  ["Explicit logic instead of implicit entity behaviour", "No attribute defaults (set them in a flow), no entity validation rules (VAL_ flows), no event handlers wired to the entity, no calculated attributes (stored and updated explicitly). Titan Time adopted these late and still has exceptions; a new project can hold them from the first entity.", "lint CONV002, 015, 016, 017", "keep"],
+  ["Data changes go through flows", "Pages call ACT_ flows to save and delete rather than default Save buttons, so validation always runs.", "lint data_change_microflows", "keep"],
+  ["Configuration lives in Core constants", "Every tunable value is a CONST_ in Core → 998 Configuration, including an IsTestEnv flag. Reviewers flag hard-coded values that belong there.", "Core constants, review checklist", "keep"],
+  ["Documentation lives on the element", "Per-element explanation goes in the model's Documentation property, not a separate doc that drifts.", "docs/README.md rule 2", "keep"],
+  ["Pages use only their own module's data", "Cross-module data reaches a page through a flow or view entity.", "lint cross_module_data", "talk"],
+  ["Business key on every persistent entity", "A unique, required attribute for identifying a row across systems.", "lint entity_business_key", "talk"],
+]},
+{ id: "L4", name: "Security", skill: "scaffold-security",
+  blurb: "Roles and access rules set up so the linter is green from the start instead of fixed afterwards.",
+  items: [
+  ["One module role per user role", "Each module role maps to exactly one user role.", "lint CONV008", "keep"],
+  ["No create or delete rights on access rules", "Only read and write are granted; creating and deleting go through flows.", "lint CONV006", "keep"],
+  ["Every access rule has a row constraint", "Unconstrained read means a role sees every row, which is rarely intended, and is the anonymous-data leak pattern when guest access is on.", "lint CONV007, SEC007, SEC008", "keep"],
+  ["Strict mode on from the first build", "Titan Time could not turn it on without a full regression pass. A new project gets it free.", "lint SEC005 (open item in Titan Time)", "keep"],
+  ["Every new flow called from a screen gets its roles", "A new microflow ships with no allowed roles and fails for every non-admin. First item on the review checklist.", "model-code-review → Security", "keep"],
+  ["Know the one-way limit of MCP", "MCP can add access but never reduce it. Any reduction is a manual Studio Pro step and is reported as such.", "lint README → open items", "keep"],
+  ["Token-link access for people without accounts", "The emailed approval link: a token entity with no access rules, read by a flow with entity access off, guest access on, and every anonymous rule row-constrained. Only if the new app has outside users.", "Main.ApprovalToken, DS_Project_ByToken", "talk"],
+  ["Local accounts with forced password reset", "Forms login, accounts created by an admin flow, welcome email, reset tokens and a forced reset after N days. The alternative is SSO from the start.", "Core 901 Account, 903 Password", "talk"],
+]},
+{ id: "L5", name: "Runtime patterns", skill: "scaffold-core-module",
+  blurb: "Reusable mechanisms that Titan Time had to invent. Each one ships ready in Core.",
+  items: [
+  ["Self-running data migrations", "One row per applied migration in Core.AppliedMigration, HasRun / MarkApplied helpers, called from the after-startup flow. Idempotent work, marker written last, errors logged Critical and the app still boots.", "docs/reference/DATA-MIGRATIONS.md", "keep"],
+  ["Guarded scheduled events", "The schedule points at a thin _Guarded wrapper that logs failure, so a run that throws says so instead of rolling back silently.", "docs/reference/SCHEDULED-EVENTS.md → Failure reporting", "keep"],
+  ["Scheduled-event time zone doc from day one", "In Mendix Cloud 'Server' means UTC and date tokens resolve in UTC inside scheduled events. One doc listing every event and its real local time.", "SCHEDULED-EVENTS.md → The UTC trap", "keep"],
+  ["Marketplace patch register", "Any change inside a Marketplace module's code is marked with a project comment and listed in one doc, because updating the module silently removes it.", "docs/reference/marketplace-patches.md", "keep"],
+  ["Test utilities module area", "Core → 996 Test Utilities: admin-only pages and flows for seeding and resetting test data, gated by the IsTestEnv constant.", "Core 996", "keep"],
+  ["Email wording in database templates, with a catalog", "Email Connector templates looked up by name, plus one catalog doc of every email, who gets it and what triggers it. Only if the app sends mail.", "docs/reference/EMAIL-CATALOG.md", "talk"],
+  ["Status-change audit log", "A ChangeLog row on every status move: who, what, when.", "Main.ChangeLog", "talk"],
+  ["AI assistant connection for end users", "The MCP Server Marketplace module with per-user tokens, so users can connect an assistant to their account.", "Core 904 MCP", "drop"],
+]},
+{ id: "L6", name: "Theme and screens", skill: "scaffold-theme",
+  blurb: "How screens are laid out and styled.",
+  items: [
+  ["Own theme module with design tokens", "A project theme module holding colour, spacing and type tokens, design-properties.json and a small set of prefixed utility classes (row, stack, gap-*).", "themesource/titan_theme (shadcn tokens)", "keep"],
+  ["Layout with flexbox and grid only", "Plain containers with flex or grid classes; no layout grid, group box, table or scroll container to arrange things unless the job cannot be done otherwise.", "ui/CLAUDE.md → Building a change", "keep"],
+  ["Tables built by hand on a CSS grid", "A header row plus a list view of rows sharing one grid template; sorting, filtering and paging held on the screen's holder object. Never Data grid 2.", "docs/reference/css-grid-tables.md", "keep"],
+  ["Widget-to-browser reference", "What each widget becomes in the browser, so CSS targets something stable.", "docs/reference/widget-dom-contract.md", "talk"],
+]},
+{ id: "L7", name: "Verification", skill: "scaffold-verification",
+  blurb: "What proves a change is right, without the end-to-end suite.",
+  items: [
+  ["Error check after every write", "ped_check_errors is the only check that sees an unsaved edit. Clean, every time.", "Gate 5 step 1", "keep"],
+  ["Starlark lint rules shipped with the starter", "The CONV and SEC rule set, run with --exclude System. Disable a rule by renaming to .star.off with a header saying why; accepted findings listed in the README.", ".claude/lint-rules + README.md", "keep"],
+  ["The fast-catalog lint trap", "A stale catalog makes lint build in fast mode, where every access-rule check silently reports zero. Check the second output line; force a full build first.", "lint-rules/README.md", "keep"],
+  ["Unit tests in Core → 995 Unit Tests", "UT_<prefix>_<Target>_<Behaviour>, folder mirrors the flow's folder, no parameters, returns nothing.", "pre-commit-check → D2", "keep"],
+  ["No blind tests", "A test must call the flow; if editing a literal in the flow would not turn it red, it is not a test. ReportStep before every assertion, never assert inside an error handler.", "pre-commit-check → D3, D4", "keep"],
+  ["Pre-commit sweep", "Before you save and commit: which unit tests and docs the change made wrong, then write the missing tests. The e2e half removed.", ".claude/skills/pre-commit-check", "keep"],
+  ["Cloud log health check", "Pull recent runtime logs through the Deploy API and report errors, restarts and the deployed build. Read-only.", ".claude/skills/check-logs", "keep"],
+]},
+{ id: "L8", name: "Working process", skill: "scaffold-gates",
+  blurb: "The gated workflow, review levels and how Claude reports. This is what makes the rest hold up across sessions.",
+  items: [
+  ["Gate 1: reflect back in plain language, then stop", "Every request enters here. No technical words, describes the person using the app, waits for an explicit yes. Already a global skill.", "~/.claude/skills/gate-1", "keep"],
+  ["Gate 2 as a decision log", "Every judgment call written as Decision / Why / Alternatives / Reversibility. A bug leads with one hypothesis, its evidence, what would disprove it, and a confidence.", "main/CLAUDE.md → Gate 2", "keep"],
+  ["Gate 3 port with a decision report", "Every choice the build forced, with how to reverse it, plus any deviation from what you approved. Nothing silent.", "Gate 3, model-porter agent", "keep"],
+  ["Gate 4 review levels 1–5 by blast radius", "Cosmetic → 1–2, logic → 2–3, security/scheduled/money → 4–5. Fresh-context reviewer agent, given the facts of the change but never the builder's reasoning.", "model-code-review + model-code-reviewer agent", "keep"],
+  ["Gate 5 tests and lint, honestly reported", "Error check, lint after your save, unit tests after your run. Anything not run is said to be not run.", "Gate 5", "keep"],
+  ["Gate 6 ticket summary", "Gate 1 wording, then one block per changed element, your note copied word for word at the top, posted only after you approve that exact text. Jira project and site become per-project settings.", "Gate 6 + ticket-change-summary", "keep"],
+  ["Skip gates that have nothing to act on", "A change with no model document skips porting and review rather than scaling them down.", "When the model change-set is empty", "keep"],
+  ["Fixed shapes for being blocked", "# Questions (all at once, options and a recommendation) and # Next Steps; finished is one line.", "Reporting while you build", "keep"],
+  ["Subagent rules", "No nesting; every prompt carries the non-negotiables; reviewers are read-only; implementers write only the documents they own.", "Subagent rules", "keep"],
+  ["Segment and delegate large changes", "Scope, handoff prompt and dependencies per segment; parallel only when ownership is disjoint, otherwise sequence.", "Gate 2 → Large changes", "keep"],
+  ["One ticket per session", "/clear between unrelated tickets; after two failed corrections, restart with what was learned.", "Session hygiene", "keep"],
+  ["Docs folder kept small", "A doc leaves when its work lands; no dated filenames for lasting docs; one doc per open question.", "docs/README.md", "keep"],
+]},
+{ id: "L9", name: "UI mirror (optional add-on)", skill: "add-ui-mirror (later)",
+  blurb: "The React copy of the app where changes are designed and approved before touching the model. The biggest productivity gain in Titan Time and also the heaviest piece to stand up.",
+  items: [
+  ["Mirror as the Gate 2 surface", "Pages rendered from model fixtures with the real compiled theme; behaviour proposals as flow overrides; you review a running app instead of a plan. Needs a model with pages first, so it cannot be part of a day-one scaffold.", "Titan Time/ui", "talk"],
+  ["Page port tool with pre-flight refusals", "Ports approved page edits back to the model and refuses the cases that would silently lose data.", "ui/docs/port-procedure.md", "talk"],
+  ["Styling fast lane with reach and pixel diff", "SCSS-only changes skip the gates, protected by a reach check before the edit and a screenshot diff after.", "ui/CLAUDE.md → styling fast lane", "talk"],
+  ["Design loop: show first, check after", "Iterate with you looking at the page; all checking happens once the idea is settled.", "ui/CLAUDE.md → design loop", "talk"],
+  ["Style-guide research decision pages", "The ST-## research-to-decision workflow.", ".claude/skills/ui-research", "drop"],
+]},
+];
+
+const EXCLUDED = ["The e2e suite repo, its runner and credentials", "/e2e-autofix and the e2e-local wrapper", "Gate 5's e2e sweep and Gate 6's e2e PR description", "e2e-specific settings (gh run/workflow allowlist, tests repo git rules)"];
+
+const SKILLS = [
+  ["new-mendix-project", "Entry point. Asks the few questions that change the setup (outside users? sends email? SSO? mirror later?) and runs the scaffolds below in order."],
+  ["scaffold-workspace", "L0: folders, instances.json, instance script, marker file, open-instance skill, account binding, root manual."],
+  ["scaffold-guardrails", "L1: hooks and settings.json."],
+  ["studio-pro-authoring", "L2: the authoring contract and traps, plus the pruned MCP-native reference skills."],
+  ["scaffold-model-structure", "L3: create the modules, folder tree, naming conventions and the first holder objects."],
+  ["scaffold-security", "L4: roles, mappings, strict mode, constrained access rules."],
+  ["scaffold-core-module", "L5: migrations, guarded scheduled events, constants, test utilities, patch register."],
+  ["scaffold-theme", "L6: theme module, tokens, utility classes, grid-table recipe."],
+  ["scaffold-verification", "L7: lint rules, unit-test folder and first tests, pre-commit-check, check-logs."],
+  ["scaffold-gates", "L8: the project manual with the six gates, review agent and skill, ticket summary settings."],
+];
+
+const KEY = "mendix-starter-review-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const LABEL = { keep: "Keep", talk: "Discuss", drop: "Drop" };
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function pick(L, i) { const k = L.id + "." + i; return (state.v && state.v[k]) || L.items[i][3]; }
+
+function render() {
+  const main = document.getElementById("main");
+  main.innerHTML = LAYERS.map(L => `
+    <section class="layer" id="${L.id}">
+      <div class="layer-head">
+        <span class="num">${L.id}</span>
+        <h2>${esc(L.name)}</h2>
+        <p>${esc(L.blurb)}</p>
+      </div>
+      <div class="skill-tag">Lands in skill: <code>${esc(L.skill)}</code></div>
+      <div class="items">
+        ${L.items.map((it, i) => { const v = pick(L, i); return `
+        <div class="item" data-v="${v}" data-k="${L.id}.${i}">
+          <div class="body">
+            <h3>${esc(it[0])}</h3>
+            <p>${esc(it[1])}</p>
+            <div class="src">from: ${esc(it[2])}${v !== it[3] ? ` · <span class="why">my rec: <b>${LABEL[it[3]]}</b></span>` : ""}</div>
+          </div>
+          <div class="seg" role="group" aria-label="Decision for ${esc(it[0])}">
+            ${["keep", "talk", "drop"].map(o => `<button type="button" data-v="${o}" aria-pressed="${o === v}">${LABEL[o]}</button>`).join("")}
+          </div>
+        </div>`; }).join("")}
+      </div>
+      ${L.id === "L7" ? `<div class="excluded"><h3>Left out on purpose: end-to-end tests</h3><ul>${EXCLUDED.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}
+      <div class="notes">
+        <label for="note-${L.id}">Your notes on ${esc(L.name.toLowerCase())}</label>
+        <textarea id="note-${L.id}" data-layer="${L.id}" placeholder="Anything to add, change or explain">${esc((state.n && state.n[L.id]) || "")}</textarea>
+      </div>
+    </section>`).join("") + `
+    <section class="layer" id="skills">
+      <div class="layer-head"><span class="num">→</span><h2>Proposed skill set</h2><p>How the layers turn into the starter's skills. One entry skill that runs the rest in order.</p></div>
+      <div class="skills-table"><table><thead><tr><th>Skill</th><th>What it sets up</th></tr></thead><tbody>
+        ${SKILLS.map(s => `<tr><td>${s[0]}</td><td>${esc(s[1])}</td></tr>`).join("")}
+      </tbody></table></div>
+    </section>
+    <section class="layer" id="export">
+      <div class="layer-head"><span class="num">↩</span><h2>Your picks</h2><p>Copy this and paste it back into the session. If copying is blocked, select the text below.</p></div>
+      <textarea id="out" readonly></textarea>
+    </section>`;
+  tally();
+}
+
+function tally() {
+  const c = { keep: 0, talk: 0, drop: 0 };
+  LAYERS.forEach(L => L.items.forEach((_, i) => c[pick(L, i)]++));
+  document.getElementById("tk").textContent = c.keep;
+  document.getElementById("tt").textContent = c.talk;
+  document.getElementById("td").textContent = c.drop;
+  document.getElementById("stack").innerHTML = LAYERS.map(L => {
+    const k = L.items.filter((_, i) => pick(L, i) === "keep").length;
+    return `<a href="#${L.id}"><span class="n">${L.id}</span><span>${esc(L.name)}</span><span class="c">${k}/${L.items.length}</span></a>`;
+  }).join("");
+  const out = document.getElementById("out");
+  if (out) out.value = summary();
+}
+
+function summary() {
+  const lines = ["Mendix starter review picks", ""];
+  LAYERS.forEach(L => {
+    lines.push(`## ${L.id} ${L.name}`);
+    L.items.forEach((it, i) => {
+      const v = pick(L, i), changed = v !== it[3];
+      lines.push(`- [${LABEL[v]}] ${it[0]}${changed ? ` (changed from ${LABEL[it[3]]})` : ""}`);
+    });
+    const n = state.n && state.n[L.id];
+    if (n && n.trim()) lines.push(`  Notes: ${n.trim()}`);
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest(".seg button");
+  if (!b) return;
+  const row = b.closest(".item");
+  state.v = state.v || {};
+  state.v[row.dataset.k] = b.dataset.v;
+  save();
+  const [lid, idx] = row.dataset.k.split(".");
+  const L = LAYERS.find(x => x.id === lid), it = L.items[+idx], v = b.dataset.v;
+  row.dataset.v = v;
+  row.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === v));
+  row.querySelector(".src").innerHTML = `from: ${esc(it[2])}${v !== it[3] ? ` · <span class="why">my rec: <b>${LABEL[it[3]]}</b></span>` : ""}`;
+  tally();
+});
+document.addEventListener("input", e => {
+  if (!e.target.matches(".notes textarea")) return;
+  state.n = state.n || {};
+  state.n[e.target.dataset.layer] = e.target.value;
+  save();
+  const out = document.getElementById("out"); if (out) out.value = summary();
+});
+document.getElementById("copy").addEventListener("click", () => {
+  const text = summary(), t = document.getElementById("toast");
+  const fallback = () => { const o = document.getElementById("out"); o.value = text; o.focus(); o.select(); t.textContent = "Copy blocked. The text is selected at the bottom of the page."; };
+  try { navigator.clipboard.writeText(text).then(() => { t.textContent = "Copied. Paste it back into the session."; }, fallback); } catch (e) { fallback(); }
+});
+document.getElementById("reset").addEventListener("click", () => {
+  const t = document.getElementById("toast");
+  if (t.dataset.armed !== "1") { t.dataset.armed = "1"; t.style.color = "var(--drop)"; t.textContent = "Click reset again to clear your picks and notes."; return; }
+  t.dataset.armed = ""; t.style.color = ""; state = {}; save(); render(); t.textContent = "Back to my recommendations.";
+});
+render();
+</script>
