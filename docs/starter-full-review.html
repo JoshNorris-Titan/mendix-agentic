@@ -109,6 +109,8 @@ textarea { width: 100%; min-height: 64px; font: 15px var(--font-body); color: va
 textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 .btn { font: 600 14px var(--font-body); padding: 9px 14px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.ghost { background: var(--surface); color: var(--accent); }
+.shortnote { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0; max-width: 78ch; }
 .export .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .export .ok { font-size: 14px; color: var(--keep); }
 .export pre { margin: 0; white-space: pre-wrap; font: 13px var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 12px; max-height: 320px; overflow: auto; }
@@ -127,6 +129,7 @@ textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px;
     <nav class="toc" id="toc"></nav>
     <div class="toc-label">Your picks</div>
     <div class="tally"><div class="k"><b id="t-keep">0</b><span>Adopt</span></div><div class="t"><b id="t-talk">0</b><span>Discuss</span></div><div class="d"><b id="t-drop">0</b><span>Skip</span></div></div>
+    <button class="btn ghost" id="toggle-short" type="button" aria-pressed="true">Show all suggestions</button>
     <button class="btn" id="copy-top" type="button">Copy my picks</button>
   </aside>
   <main id="main"></main>
@@ -446,19 +449,26 @@ const THEMES = [
 ]},
 ];
 
+// Claude's shortlist: the suggestions that most change what gets built, fix a wrong fact, or prevent real damage.
+const SHORT = ["corrections.0","corrections.6","corrections.8","consistency.0","security.0","security.2","security.3","performance.0","performance.3","screens.0","testing.0","testing.2","operations.0","operations.1","claudecode.0","claudecode.3","claudecode.4","scope.0","scope.3"];
 const KEY = "mendix-starter-full-review-v1";
 let state; try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LABEL = { keep: "Adopt", talk: "Discuss", drop: "Skip" };
+const shortOnly = () => !(state.f === false);
+const shown = (T, i) => !shortOnly() || SHORT.includes(T.id + "." + i);
 const pick = (T, i) => (state.v && state.v[T.id + "." + i]) || T.items[i][6];
 
 function render() {
   let html = `<section class="titan" id="titan"><h2>Fix in Titan Time, separately</h2><p>Found while reading Titan Time for grounding. These are live issues in the running app, not starter decisions, so they have no switches. The first three are worth a ticket soon.</p><ol>` +
     TITAN.map(t => `<li><b>${esc(t[0])}.</b> <span class="w">${esc(t[1])}</span></li>`).join("") + `</ol></section>`;
+  if (shortOnly()) html += `<p class="shortnote"><b>Shortlist: ${SHORT.length} of ${THEMES.reduce((n, T) => n + T.items.length, 0)}.</b> The ones that change what gets built, fix a fact the starter has wrong, or prevent real damage to a client app. Everything else keeps its default when you copy your picks; the toggle on the left shows the full list.</p>`;
   for (const T of THEMES) {
+    if (!T.items.some((_, i) => shown(T, i))) continue;
     html += `<section class="theme" id="${T.id}"><header><h2>${esc(T.name)}</h2><p class="blurb">${esc(T.blurb)}</p></header>`;
     T.items.forEach((it, i) => {
+      if (!shown(T, i)) return;
       const v = pick(T, i), k = T.id + "." + i;
       html += `<article class="item" data-k="${k}" data-v="${v}">
         <div class="head"><h3>${esc(it[0])}</h3>
@@ -474,15 +484,19 @@ function render() {
   html += `<section class="plain export" id="export"><h2>Copy my picks</h2><p class="note">Paste the result back to Claude. It lists every suggestion with your choice and your section notes.</p><div class="row"><button class="btn" id="copy-bottom" type="button">Copy my picks</button><span class="ok" id="copied" hidden>Copied.</span></div><pre id="preview"></pre></section>`;
   document.getElementById("main").innerHTML = html;
   document.getElementById("toc").innerHTML = `<a class="urgent" href="#titan"><span>Fix in Titan Time</span><span class="c">${TITAN.length}</span></a>` +
-    THEMES.map(T => `<a href="#${T.id}"><span>${esc(T.name)}</span><span class="c">${T.items.length}</span></a>`).join("");
+    THEMES.filter(T => T.items.some((_, i) => shown(T, i))).map(T => `<a href="#${T.id}"><span>${esc(T.name)}</span><span class="c">${T.items.filter((_, i) => shown(T, i)).length}</span></a>`).join("");
+  const tg = document.getElementById("toggle-short");
+  tg.setAttribute("aria-pressed", String(shortOnly()));
+  tg.textContent = shortOnly() ? "Show all suggestions" : "Show the shortlist only";
   refresh();
 }
 
 function picksText() {
-  let out = "Nine-angle review picks\n";
+  let out = shortOnly() ? "Nine-angle review picks (shortlist; everything else at its default)\n" : "Nine-angle review picks\n";
   for (const T of THEMES) {
     out += `\n## ${T.name}\n`;
-    T.items.forEach((it, i) => { out += `- [${LABEL[pick(T, i)]}] ${it[0]}\n`; });
+    if (!T.items.some((_, i) => shown(T, i))) continue;
+    T.items.forEach((it, i) => { if (shown(T, i)) out += `- [${LABEL[pick(T, i)]}] ${it[0]}\n`; });
     const n = state.n && state.n[T.id];
     if (n && n.trim()) out += `  Notes: ${n.trim().replace(/\n/g, "\n  ")}\n`;
   }
@@ -491,7 +505,7 @@ function picksText() {
 
 function refresh() {
   const c = { keep: 0, talk: 0, drop: 0 };
-  for (const T of THEMES) T.items.forEach((_, i) => c[pick(T, i)]++);
+  for (const T of THEMES) T.items.forEach((_, i) => { if (shown(T, i)) c[pick(T, i)]++; });
   document.getElementById("t-keep").textContent = c.keep;
   document.getElementById("t-talk").textContent = c.talk;
   document.getElementById("t-drop").textContent = c.drop;
@@ -508,6 +522,7 @@ document.addEventListener("click", e => {
     row.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
     save(); refresh(); return;
   }
+  if (e.target.id === "toggle-short") { state.f = !shortOnly(); save(); render(); return; }
   if (e.target.id === "copy-top" || e.target.id === "copy-bottom") {
     const text = picksText();
     const done = () => { const ok = document.getElementById("copied"); ok.hidden = false; setTimeout(() => ok.hidden = true, 2000); };
