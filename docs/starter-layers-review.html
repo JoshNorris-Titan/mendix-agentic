@@ -252,13 +252,13 @@ const LAYERS = [
   ["One piece of work per session, usually", "Usually one ticket per session, with /clear between unrelated tickets. A batch of quick untracked tasks, or a longer untracked setup job, can share a session; when the work changes subject, Claude suggests a fresh session rather than insisting on one. After two failed corrections, restart with what was learned.", "Session hygiene", "keep"],
   ["Docs folder kept small", "A doc leaves when its work lands; no dated filenames for lasting docs; one doc per open question.", "docs/README.md", "keep"],
 ]},
-{ id: "L9", name: "UI mirror (optional add-on)", skill: "add-ui-mirror (later)",
+{ id: "L9", name: "UI mirror (optional add-on)", skill: "add-ui-mirror (built now, with the day-one skills)",
   blurb: "The React copy of the app where changes are designed and approved before touching the model. The biggest productivity gain in Titan Time and also the heaviest piece to stand up.",
   items: [
-  ["Mirror as the Gate 3 surface", "Pages rendered from model fixtures with the real compiled theme; behaviour proposals as flow overrides; you review a running app instead of a plan. Needs a model with pages first, so it cannot be part of a day-one scaffold.", "Titan Time/ui", "talk"],
-  ["Page port tool with pre-flight refusals", "Ports approved page edits back to the model and refuses the cases that would silently lose data.", "ui/docs/port-procedure.md", "talk"],
-  ["Styling fast lane with reach and pixel diff", "SCSS-only changes skip the gates, protected by a reach check before the edit and a screenshot diff after.", "ui/CLAUDE.md → styling fast lane", "talk"],
-  ["Design loop: show first, check after", "Iterate with you looking at the page; all checking happens once the idea is settled.", "ui/CLAUDE.md → design loop", "talk"],
+  ["Mirror as the Gate 3 surface", "Pages rendered from model fixtures with the real compiled theme; behaviour proposals as flow overrides; you review a running app instead of a plan. Needs a model with pages first, so a project runs it once it has screens; the add-on itself is built now, alongside the day-one skills.", "Titan Time/ui", "keep"],
+  ["Page port tool with pre-flight refusals", "Ports approved page edits back to the model and refuses the cases that would silently lose data.", "ui/docs/port-procedure.md", "keep"],
+  ["Styling fast lane with a reach check", "SCSS-only changes skip the gates. Before the edit, Claude reports which screens the rule reaches. No screenshot comparison; it can be added later if styling side effects start to bite.", "ui/CLAUDE.md → styling fast lane (pixel diff dropped)", "keep"],
+  ["Design loop: show first, check after", "Iterate with you looking at the page; all checking happens once the idea is settled.", "ui/CLAUDE.md → design loop", "keep"],
   ["Style-guide research decision pages", "The ST-## research-to-decision workflow.", ".claude/skills/ui-research", "drop"],
 ]},
 ];
@@ -266,16 +266,20 @@ const LAYERS = [
 const EXCLUDED = ["The e2e suite repo, its runner and credentials", "/e2e-autofix and the e2e-local wrapper", "Titan Time Gate 5's e2e sweep and Gate 6's e2e PR description", "e2e-specific settings (gh run/workflow allowlist, tests repo git rules)"];
 
 const SKILLS = [
-  ["new-mendix-project", "Entry point. Asks the few questions that change the setup (outside users? sends email? SSO? mirror later?) and runs the scaffolds below in order."],
+  ["new-mendix-project", "Entry point. Runs the day-one scaffolds below in order, then names the add-ons available for later."],
   ["scaffold-workspace", "L0: workspace folder as a private auto-pushed repo around one Mendix checkout on main, instances.json, instance script, marker file, open-instance skill, account binding, root manual."],
   ["scaffold-guardrails", "L1: hooks and settings.json."],
   ["studio-pro-authoring", "L2: the authoring contract and traps, plus the pruned MCP-native reference skills."],
   ["scaffold-model-structure", "L3: create the modules, folder tree, naming conventions and the first holder objects."],
-  ["scaffold-security", "L4: roles, mappings, strict mode, constrained access rules."],
-  ["scaffold-core-module", "L5: migrations, guarded scheduled events, constants, test utilities, patch register."],
-  ["scaffold-theme", "L6: theme module, tokens, utility classes, grid-table recipe."],
+  ["scaffold-security", "L4: roles, mappings, strict mode, constrained access rules, local accounts built ready for SSO."],
+  ["scaffold-core-module", "L5: migrations, guarded scheduled events, constants, test utilities, patch register, status-change log."],
+  ["scaffold-theme", "L6: theme module, tokens, utility classes, grid-table recipe, widget-to-browser reference checked against the installed Mendix version."],
   ["scaffold-verification", "L7: unit-test folder and first tests, pre-commit-check, check-logs."],
   ["scaffold-gates", "L8: the project manual with the seven gates (Gate 3 only with the mirror), review agent and skill, design-options skill, ticket summary settings."],
+  ["add-ui-mirror", "Add-on, built now: the React mirror, page port tool, styling fast lane with a reach check, and the design loop. Run once a project has screens; tested against Titan Time."],
+  ["add-token-links", "Add-on: emailed links that let people without accounts act on one record."],
+  ["add-email", "Add-on: Email Connector, database templates and the email catalog, plus welcome and reset emails for local accounts."],
+  ["add-sso", "Add-on: the SSO Marketplace module and setup checklist, kept light until a project needs it."],
 ];
 
 const KEY = "mendix-starter-review-v1";
