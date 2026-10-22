@@ -3,7 +3,10 @@
 **Build status (2026-10-22): unparked.** Step 1 (workspace and guardrails) is built as plugin
 version 0.1.0 in `plugin/` (see `plugin/CHANGELOG.md`; tests: `node --test
 plugin/test/hooks.test.mjs`). Not yet tried on a real Mendix app or installed in any workspace;
-Next step: the authoring skill.
+First real use: the **Ameristar Orion X** POC workspace (`C:\Users\Josh\Mendix\Ameristar Orion
+X`, app in `main`, Studio Pro 11.15.0, connection on 7790, repo
+JoshNorris-Titan/ameristar-orion-x), set up 2026-10-22 with scaffold-workspace; all four setup
+checks passed. It is the test app for the authoring step. Next step: the authoring skill.
 
 **Titan Time is out of scope for this project (2026-10-22).** Leave it exactly as it is: no
 switching it to the shared checks, no fixes, no tickets. Another agent handles Titan Time.
