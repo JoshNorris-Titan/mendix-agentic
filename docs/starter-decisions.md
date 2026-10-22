@@ -25,9 +25,9 @@ the POC (Josh approved tests 1–5, declined the Undo test); results are in
 - Studio Pro serves 21 Mendix skill files over the connection; starter chapters point at those
   for mechanics.
 
-**Open decision:** unit tests live in Core but call Main's flows, which makes Core depend on
-Main; the unreviewed "Core never depends on Main" suggestion conflicts. Needs Josh before the
-model-setup step.
+**Unit tests stay in Core (Josh, 2026-10-22).** Tests in Core → 995 Unit Tests call Main's
+flows, so Core depends on Main for its tests; that is accepted. The unreviewed "Core never
+depends on Main" suggestion applies to everything except the unit tests.
 
 **Titan Time is out of scope for this project (2026-10-22).** Leave it exactly as it is: no
 switching it to the shared checks, no fixes, no tickets. Another agent handles Titan Time.
