@@ -159,7 +159,6 @@ const LAYERS = [
   items: [
   ["Model repo is read-only for git", "Commit and push are blocked in any repo whose git root holds a .mpr, decided from the resolved target and not the flag shape. You commit from Studio Pro, because a CLI commit loses metadata and can break Mendix Cloud deploys.", ".claude/hooks/guard-git.py", "keep"],
   ["Work-destroying git forms blocked everywhere", "reset --hard, checkout -- ., restore ., clean -fd, stash drop/clear are refused in every repo. Fails closed on git it cannot parse.", "guard-git.py", "keep"],
-  ["mxcli disk writes blocked", "exec, rename, widget init, docker and -c DDL are refused, because mxcli writes produce a model Studio Pro refuses to load.", ".claude/hooks/guard-exec.sh", "keep"],
   ["Checkpoint before every model write", "A git stash create snapshot of the .mpr and mprcontents before each mutating MCP call, so there is always a way back.", ".claude/hooks/pre-write-checkpoint.sh", "keep"],
   ["Reminder after every model write", "After a write, restates: unsaved, run the error check, disk reads are now stale.", ".claude/hooks/post-write-remind.sh", "keep"],
   ["Read-only MCP calls auto-approved", "Read tools pass without a prompt (including plan mode); every write tool still asks.", ".claude/settings.json PreToolUse matcher", "keep"],
@@ -177,7 +176,7 @@ const LAYERS = [
   ["Name every widget explicitly", "Auto names like textBox1 renumber as pages change. Explicit names keep CSS, any future tests and tooling stable. Kept even without e2e.", "main/CLAUDE.md → Tests (selectors)", "keep"],
   ["Microflow canvas auto-layout after every edit", "Positions, widths, lanes and merge routing computed instead of hand-placed.", "~/.claude/skills/mendix-microflow-format", "keep"],
   ["Nanoflows through the convert round-trip", "MCP cannot touch nanoflows, so author a microflow and convert it in Studio Pro, with a pre-flight for flows that must never be converted.", "~/.claude/skills/mendix-nanoflows", "keep"],
-  ["Reference skills read one at a time", "The vendored .ai-context skills keep their Mendix guidance but their mxcli write commands are translated to MCP calls. Read at most one before acting. The starter would ship a pruned, MCP-native set.", "main/CLAUDE.md → Skills", "keep"],
+  ["Reference skills read one at a time", "A pruned set of Mendix guidance skills written for the Studio Pro MCP. Read at most one before acting.", "main/CLAUDE.md → Skills", "keep"],
 ]},
 { id: "L3", name: "Model architecture", skill: "scaffold-model-structure",
   blurb: "Module split, folder numbering and naming, the part you called the main template.",
