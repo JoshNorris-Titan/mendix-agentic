@@ -128,6 +128,34 @@ test("error gate: a write blocks the stop until a clean error check of that docu
   } finally { w.done(); }
 });
 
+test("error gate on 11.15: a filtered check clears only what its filter covers", () => {
+  const w = workspace();
+  try {
+    run("before-write.mjs", write("ped_create_document", { documents: [
+      { documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" },
+      { documentType: "Microflows$Microflow", moduleName: "Core", documentName: "SUB_Log" },
+    ] }), w.env);
+    const check15 = (filters, text = "No errors found.") => ({ hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters }, tool_response: [{ type: "text", text }] });
+    run("after-tool.mjs", check15({ documentNamePrefix: "Main.ACT_Save" }), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["core.sub_log"]);
+    run("after-tool.mjs", check15({ documentNamePrefix: "Core" }, "Core.SUB_Log: 1 error"), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["core.sub_log"]);
+    run("after-tool.mjs", check15({}), w.env);
+    assert.deepEqual(ledger(w.ws).pending, {});
+  } finally { w.done(); }
+});
+
+test("handler guard: Studio Pro commit and push are denied, running the app asks, status passes", () => {
+  const h = (name, payload = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload } });
+  assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }))), "deny");
+  assert.equal(decision(run("guard-handlers.mjs", h("vc_push"))), "deny");
+  assert.equal(decision(run("guard-handlers.mjs", h("mendix_app", { action: "run" }))), "ask");
+  assert.equal(decision(run("guard-handlers.mjs", h("mendix_app", { action: "stop" }))), "ask");
+  assert.equal(run("guard-handlers.mjs", h("mendix_app", { action: "status" })), null);
+  assert.equal(run("guard-handlers.mjs", h("search_mendix_knowledge_base", { query: "x" })), null);
+  assert.equal(decision(run("guard-handlers.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: {} })), "deny");
+});
+
 test("error gate: a subagent is held only for its own writes", () => {
   const w = workspace();
   try {

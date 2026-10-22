@@ -40,7 +40,11 @@ try {
   process.stderr.write(`before-write: ledger not updated (${e.message})\n`);
 }
 
-const project = loadProject(dir);
+// execute_handler is matched only so a Marketplace install gets a restore point; other
+// handlers change nothing in the checkout.
+const isHandler = String(event.tool_name || "").endsWith("execute_handler");
+const isInstall = isHandler && String((event.tool_input && event.tool_input.name) || "").toLowerCase() === "install_marketplace_module";
+const project = isHandler && !isInstall ? null : loadProject(dir);
 if (project) {
   let line;
   try {

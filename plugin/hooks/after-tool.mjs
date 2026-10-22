@@ -19,12 +19,21 @@ if (tool === "ped_check_errors") {
   const result = JSON.stringify(event.tool_response ?? "");
   const clean = /No errors found\./.test(result);
   const ledger = loadLedger(dir);
-  const checked = (event.tool_input && event.tool_input.documents) || [];
+  const input = event.tool_input || {};
   if (clean) {
-    if (checked.length === 0) {
-      ledger.pending = {};
+    if (Array.isArray(input.documents) && input.documents.length) {
+      // Studio Pro 11.12: an explicit list of documents.
+      for (const d of input.documents) delete ledger.pending[docKey(d.documentName)];
     } else {
-      for (const d of checked) delete ledger.pending[docKey(d.documentName)];
+      // Studio Pro 11.15: optional filters. A name prefix covers every document whose
+      // qualified name starts with it (a module name covers the module's domain model and
+      // documents); a type covers documents of that type; no filter covers everything.
+      const f = input.filters || {};
+      const prefix = f.documentNamePrefix ? docKey(f.documentNamePrefix) : null;
+      const type = f.documentType || null;
+      for (const [k, p] of Object.entries(ledger.pending)) {
+        if ((!prefix || k.startsWith(prefix)) && (!type || p.type === type)) delete ledger.pending[k];
+      }
     }
     ledger.lastBlock = null;
     saveLedger(dir, ledger);

@@ -35,7 +35,7 @@ reply({
   decision: "block",
   reason:
     `These model documents were written but have not passed ped_check_errors: ${names.join(", ")}. ` +
-    "Run ped_check_errors on them (pass each in documents[] as documentName) and fix anything it reports before finishing. " +
+    "Run ped_check_errors on each (filters.documentNamePrefix set to the document's qualified name, or the module name for a domain model) and fix anything it reports before finishing. " +
     "If Studio Pro is unreachable, say so plainly to Josh instead.",
 });
 process.exit(0);
