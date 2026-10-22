@@ -6,7 +6,21 @@ plugin/test/hooks.test.mjs`). Not yet tried on a real Mendix app or installed in
 First real use: the **Ameristar Orion X** POC workspace (`C:\Users\Josh\Mendix\Ameristar Orion
 X`, app in `main`, Studio Pro 11.15.0, connection on 7790, repo
 JoshNorris-Titan/ameristar-orion-x), set up 2026-10-22 with scaffold-workspace; all four setup
-checks passed. It is the test app for the authoring step. Next step: the authoring skill.
+checks passed. It is the test app for the authoring step.
+
+Step 2 (authoring) is built as plugin 0.2.0: the `studio-pro-authoring` skill with 16
+chapters, the 11.15 handler guard, and the two helper skills. Its write tests on the POC are
+waiting for Josh's approval; results go in
+`plugin/skills/studio-pro-authoring/reference/tested-limits.md`.
+
+**Studio Pro 11.15 changed the rules (found 2026-10-22):** the connection can now run the app
+(`mendix_app`) and commit/push it (`vc_commit`, `vc_push`) through `execute_handler`. Commit
+and push are blocked; run/stop asks Josh each time until he decides otherwise. It also serves
+21 Mendix skill files over the connection, so starter chapters point at those for mechanics.
+
+**Open decision:** unit tests live in Core but call Main's flows, which makes Core depend on
+Main; the unreviewed "Core never depends on Main" suggestion conflicts. Needs Josh before the
+model-setup step.
 
 **Titan Time is out of scope for this project (2026-10-22).** Leave it exactly as it is: no
 switching it to the shared checks, no fixes, no tickets. Another agent handles Titan Time.

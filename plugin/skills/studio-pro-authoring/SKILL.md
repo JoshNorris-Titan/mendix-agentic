@@ -1,0 +1,91 @@
+---
+name: studio-pro-authoring
+description: How to change a Mendix app through the Studio Pro connection (the mendix MCP server) in a mendix-starter workspace — the rules before and after every write, the traps, the 11.15 handlers Claude must not use, and which reference chapter or Studio Pro skill to open for each kind of change. Read this before the first ped_*/pg_* write of a session, and whenever a write, an error check or a connection call behaves unexpectedly.
+---
+
+# Changing a Mendix app over the Studio Pro connection
+
+Front page only. Read it whole; open **one** reference chapter or Studio Pro skill for the
+change in hand, not several. Facts marked with a version were tested on that version; the
+current record is `reference/tested-limits.md`.
+
+## Before the first write
+
+1. **Prove which app you are connected to.** `list_modules` and compare with
+   `.claude/mendix-project.json`. A Studio Pro left open on another app answers on the same
+   kind of port.
+2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over
+   the connection: `read_file /skills/<name>/SKILL.md`. The chapter table below names the right
+   one. Mendix's skills teach the mechanics; this skill's chapters say where the starter differs.
+3. **Find before you create.** `ped_find_document` for the name; if it exists, read and update
+   it instead.
+4. **Get the schema, every time.** `ped_get_schema` for each type you will create or add, in one
+   call. Never shape a payload from memory or from an older read.
+
+## Every write
+
+- **Read before you update**, and update against what is there.
+- **Send defaults explicitly where they matter.** Omitted properties take the *constructor*
+  default, which can differ from what a read reports. A new access rule omitted
+  `defaultMemberAccessRights` grants **ReadWrite** (11.15.0 constructor); always send `"None"`
+  and read it back.
+- **After the last write to a document, check it:** `ped_check_errors` with
+  `filters.documentNamePrefix` set to that document's qualified name (the module name for a
+  domain model). Detailed errors only come back for a single document. You get one fix attempt
+  after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
+  written document is unchecked.*
+- **A timeout is not a failure.** A write that times out can still land. Re-read the document
+  and classify what happened; never re-send blindly.
+- **Format microflows** after structural edits with the `mendix-microflow-format` skill.
+
+## Never
+
+- **Never save, commit or push the app.** 11.15 exposes `vc_commit` and `vc_push` through
+  `execute_handler`; they are blocked. Josh saves and commits from Studio Pro.
+- **Never run or stop the app without Josh's yes.** The `mendix_app` handler asks first;
+  `status` is fine. Runtime logs are readable at `/app-logs/app.log` when it runs.
+- **Never fake a save** by writing model files with `write_file` or anything else.
+- **Never create snippets, layouts or nanoflows over the connection.** Snippets and nanoflows
+  are not addressable on 11.15.0 and layouts have no API. Snippets: the starter uses none.
+  Nanoflows: the `mendix-nanoflows` skill. Layouts: a manual Studio Pro step for Josh.
+- **Never trust disk for the live model.** Files under the checkout reflect Josh's last save.
+  `/version-control/changes.json` over the connection shows what is changed but uncommitted.
+
+## Traps
+
+| Trap | What to do |
+|---|---|
+| Undo does not undo a connection write (11.12.2; re-check) | A restore point of the last saved state is taken before every write; reverting is Josh's step with Studio Pro closed. Record before-values of anything you change. |
+| Access can be added but not reduced (11.12.2; re-check) | Report any needed reduction as a manual Studio Pro step. |
+| 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
+| `parameters` on a read microflow are URL parameters | The real parameters are in `objectCollection/objects`. |
+| Index arithmetic in `ped_update_document` | Indexes refer to the array as last read; the server reorders same-path operations. Never compensate by hand. |
+| Mendix's skills assume Atlas, auto-add menu items and rewrite placeholder home pages | The starter overrides all three; see `pages.md`, `navigation.md`, `styling.md`. |
+
+## Which chapter, which Studio Pro skill
+
+| Change | Studio Pro skill (`/skills/…`) | Starter chapter (`reference/…`) |
+|---|---|---|
+| Microflow logic | `microflow-common`, `microflow-expressions` | `microflows.md`, `expressions-and-errors.md` |
+| Validation, CRUD, batch jobs | `validation-microflow` | `validation-and-patterns.md` |
+| XPath | `microflow-xpath` | `xpath.md` |
+| Unit tests | `microflow-unit-testing` | `unit-tests.md` |
+| Java / JavaScript actions | `javascript-action` | `java-actions.md` |
+| Entities, attributes, associations, indexes | | `domain-model.md` |
+| View entities, OQL | `oql-select` | `view-entities-oql.md` |
+| Security, roles, access rules | | `security.md` |
+| System module | | `system-module.md` |
+| REST, JSON, mappings, imports | `data-importer-common`, `database-connector-common` | `integrations.md` |
+| Pages, widgets | `page-gen-common`, `design-properties`, `glyph-icons` | `pages.md` |
+| Tables | `page-gen-common` | `grid-tables.md` |
+| Navigation | `navigation` | `navigation.md` |
+| App settings | | `app-settings.md` |
+| Styling | `theming` | `styling.md` |
+| Folders | `folder-structure` | the workspace manual's folder rules |
+
+## When the connection itself is the question
+
+`scripts/mcp-call.mjs <port> tools` lists the tools and their schemas;
+`scripts/probe-readonly.mjs <port> <module>` re-runs the read-only part of the connection test.
+After a Studio Pro upgrade, re-run the test and update `reference/tested-limits.md` before
+trusting any version-tagged fact above.

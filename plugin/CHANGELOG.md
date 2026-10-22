@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.0 (2026-10-22)
+
+Second build step: authoring.
+
+- **studio-pro-authoring** skill: a 91-line front page (rules before and after every write, the
+  never-list, traps, and a table of which Studio Pro skill and which starter chapter to open),
+  16 reference chapters written against the live 11.15.0 schemas, and `tested-limits.md`
+  recording what was tested on which version. Chapters defer to Studio Pro's own skills
+  (served over the connection on 11.15) for mechanics and cover only where the starter
+  differs. The 46-file Titan Time library is not carried over.
+- **Handler guard** (11.15): `vc_commit` / `vc_push` through `execute_handler` are denied;
+  `mendix_app` run/stop asks; a Marketplace install gets a restore point.
+- **Error-check gate** understands 11.15's `ped_check_errors` filters (name prefix, type), so a
+  filtered check clears only what it covered.
+- **mendix-microflow-format** and **mendix-nanoflows** now ship in the plugin; the formatter
+  reads the workspace's own port, and the mxcli batch script and fallbacks are dropped.
+- Connection scripts: `mcp-call.mjs` (any tool, or the tool list) and `probe-readonly.mjs`.
+
 ## 0.1.1 (2026-10-22)
 
 First real run: the Ameristar Orion X POC workspace.

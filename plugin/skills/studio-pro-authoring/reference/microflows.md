@@ -43,9 +43,10 @@ Traps in the two shapes:
   says index shifting is now handled. Either way, re-read after every add or remove
   `(seen on 11.12.2; re-check)`.
 
-Where the starter's placement goes in a create (the rest of `documentContent` per the schema):
+Where the starter's placement goes in a create (shorthand: `[...]` stands for the rest of
+`documentContent`, built per the schema):
 
-```json
+```text
 {"documents": [{"documentType": "Microflows$Microflow", "moduleName": "Main",
   "documentName": "SUB_Order_RecalculateTotal", "folderPath": "500. Order/Flows",
   "documentContent": {"$Type": "Microflows$Microflow", "name": "SUB_Order_RecalculateTotal",

@@ -30,13 +30,14 @@ documentation are set afterwards on the element.
       {"name": "Status", "type": "Enumeration", "enumerationName": "Main.ENUM_OrderStatus"}]}}}]}
 ```
 
-Then, with the new entity's index from a re-read (here 4):
+Then, with the new entity's index from a re-read (here 4), these two entries in the
+update's `operations` array:
 
 ```json
-{"path": "/entities/4/attributes/0/type",
- "operation": {"type": "set", "value": {"$Type": "DomainModels$StringAttributeType", "length": 50}}},
-{"path": "/entities/4/documentation",
- "operation": {"type": "set", "value": "One customer order. Expected size: ~50k rows/year."}}
+[{"path": "/entities/4/attributes/0/type",
+  "operation": {"type": "set", "value": {"$Type": "DomainModels$StringAttributeType", "length": 50}}},
+ {"path": "/entities/4/documentation",
+  "operation": {"type": "set", "value": "One customer order. Expected size: ~50k rows/year."}}]
 ```
 
 - A String attribute defaults to length 200. Set the length on purpose.

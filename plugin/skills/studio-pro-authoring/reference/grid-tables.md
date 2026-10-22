@@ -79,29 +79,11 @@ own "Load more" (seen on 11.12.2; re-check).
      "parameter":"Orders.DS_Order_Rows.OrderSelection",
      "variable":{"$Type":"Pages$PageVariable","widget":"dvOrderSelection","useAllPages":false,
                  "subKey":""}}],
-   "outputMappings":[],"progressBar":"None","asynchronous":false,"formValidations":"None"}},
- "widgets":[{"$Type":"Pages$DivContainer","name":"cntOrderRow","renderMode":"Div","tabIndex":0,
-   "screenReaderHidden":false,
-   "appearance":{"$Type":"Pages$Appearance","class":"app-table-row app-tbl-orders","style":"",
-                 "dynamicClasses":"","designProperties":{}},
-   "widgets":[{"$Type":"Pages$DivContainer","name":"cellNumber","renderMode":"Div","tabIndex":0,
-     "screenReaderHidden":false,
-     "appearance":{"$Type":"Pages$Appearance","class":"app-table-cell","style":"",
-                   "dynamicClasses":"","designProperties":{}},
-     "widgets":[{"$Type":"Pages$DynamicText","name":"txtRowNumber","renderMode":"Text",
-       "appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"",
-                     "designProperties":{}},
-       "ct:content":{"$Type":"Pages$ClientTemplate","t:template":"{1}","t:fallback":"",
-         "parameters":[{"$Type":"Pages$ClientTemplateParameter",
-           "attributeRef":{"$Type":"DomainModels$AttributeRef",
-                           "attribute":"Orders.Order.Number"},
-           "formattingInfo":{"$Type":"Pages$FormattingInfo","decimalPrecision":2,
-             "groupDigits":false,"enumFormat":"Text","dateFormat":"Date",
-             "customDateFormat":""}}]}}]}]}]}
+   "outputMappings":[],"progressBar":"None","asynchronous":false,"formValidations":"None"}}}
 ```
 
-This is the `value` of one `add` operation. Copy the parameter's real `$QualifiedName` from the
-microflow; the names above are illustrative. The other cells follow `cellNumber`.
+This is the `value` of one `add` operation, shown without its `widgets` (the `cntOrderRow` tree
+above). Copy the parameter's real `$QualifiedName` from the microflow; names are illustrative.
 
 ## Previous / Next, never "Load more"
 

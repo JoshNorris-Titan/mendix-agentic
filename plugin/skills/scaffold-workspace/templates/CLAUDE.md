@@ -35,6 +35,12 @@ Every session starts here, in the workspace root.
    Studio Pro closed.
 
 <!-- section: authoring (studio-pro-authoring) -->
+## Changing the app
+
+Before the first Studio Pro write of a session, read the `mendix-starter:studio-pro-authoring`
+skill (front page only), then the one chapter for the change in hand. Studio Pro serves its own
+skills over the connection (`read_file /skills/<name>/SKILL.md`); the starter chapters say where
+this project differs from them.
 <!-- /section: authoring -->
 
 <!-- section: model (scaffold-model-structure, scaffold-security, scaffold-core-module) -->
