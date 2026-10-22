@@ -28,7 +28,9 @@ const dir = projectDir(event);
 const enabled = process.argv.includes("--enabled") || fs.existsSync(path.join(dir, ".claude", "mendix-project.json"));
 if (!enabled) process.exit(0);
 
-const gitRaw = (...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout: 60000 });
+// stderr is captured, not inherited: expected failures (no upstream yet on the first push)
+// would otherwise print to the session. Real failures surface through the summary below.
+const gitRaw = (...args) => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout: 60000, stdio: ["ignore", "pipe", "pipe"] });
 const git = (...args) => gitRaw(...args).trim();
 const notes = [];
 

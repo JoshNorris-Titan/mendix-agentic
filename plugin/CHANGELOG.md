@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1 (2026-10-22)
+
+First real run: the Ameristar Orion X POC workspace.
+
+- Auto-backup: fixed a path bug that dropped the first character of the first changed file
+  when git listed a modified tracked file first; stopped printing git's expected first-push
+  error into the session.
+- scaffold-workspace: Studio Pro downloads to `<App>-main` by default, so the skill now covers
+  finding and moving the checkout safely; the trust dialog and the connection check (which
+  runs in the app's own session) are spelled out; the version is the newest released, checked
+  against Mendix's release notes.
+
 ## 0.1.0 (2026-10-22)
 
 First build step: the workspace and the safety checks.

@@ -94,9 +94,15 @@ Tell Josh exactly what to do, then wait:
 - **Existing app:** in Studio Pro, Download from Version Control (main branch) into
   `<Workspace>\<checkout>`.
 
-When he says it's done, confirm the folder holds exactly one `.mpr`, write its file name into
-`.claude/mendix-project.json` as `mpr`, and confirm `git -C <checkout> status` shows a clean
-tree on main.
+Studio Pro's download dialog defaults to `C:\Users\Josh\Mendix\<App>-main`, so the app often
+lands there instead (it did on the first real run, Ameristar Orion X). If Josh asks, move it:
+find the newest `.mpr` under `C:\Users\Josh\Mendix`, confirm no Studio Pro window has that app
+open (`Get-Process studiopro` window titles name the open app) and that it has no `.lock` file,
+then move the folder to `<Workspace>\<checkout>`. Never move a checkout Studio Pro has open.
+
+When it's in place, confirm the folder holds exactly one `.mpr`, write its file name into
+`.claude/mendix-project.json` as `mpr` and into `CLAUDE.md`, and confirm `git -C <checkout>
+status` shows a clean tree on main.
 
 ## 5. Pin the folder to the titan account
 
@@ -112,13 +118,20 @@ than installing it unasked.
 Report each check as passed, failed, or not run, with what it showed:
 
 1. **Plugin loaded:** `claude plugin list` shows `mendix-starter@mendix-starter` enabled for
-   this project.
+   this project. Until Josh starts `claude` in the workspace once and accepts the trust
+   dialog, the workspace's permission settings are ignored; that click is his, never edit the
+   trust flag for him.
 2. **Git guard:** a `git commit` aimed at the checkout is denied (do not actually commit).
-3. **Connection:** with Studio Pro open on the app, `list_modules` answers. If it does not,
-   read the port Studio Pro actually bound (its status bar shows it from 11.13) and update
-   `.mcp.json` and `mendix-project.json` to match.
-4. **Backup:** after this turn ends, `git log origin/main -1` in the workspace shows the
-   auto-backup commit.
+3. **Connection:** this check runs in the app's own session, because that is where the
+   workspace's Studio Pro connection is loaded. With Studio Pro open on the app and its MCP
+   server on, `list_modules` answers. The port preference is per Studio Pro version, so a new
+   version starts on its own default; if `list_modules` does not answer, read the port Studio
+   Pro actually bound (its status bar shows it from 11.13) and update `.mcp.json` and
+   `mendix-project.json` to match.
+4. **Backup:** run the backup once by hand for the first push (`echo '{}' |
+   CLAUDE_PROJECT_DIR="<Workspace>" node "<starter>/plugin/hooks/auto-push.mjs"`), then
+   confirm `git log origin/main -1` in the workspace shows it and `git ls-files` lists only
+   workspace files, never the checkout.
 
 Then tell Josh the next step is the authoring setup, and that a session for this app is
 started with a plain `claude` in the workspace folder.
