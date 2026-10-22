@@ -1,0 +1,156 @@
+# Grid tables
+
+Read this when a page needs a table or any tabular list: an overview, a report, child rows on a
+detail page. The starter never uses Data grid 2 for new tables. Tables are hand-built on a CSS grid
+and never send an unbounded list to the browser. Read `pages.md` first for naming, holders and
+ACT_ buttons.
+
+## Mechanics: read Studio Pro's `page-gen-common` skill first
+
+`read_file /skills/page-gen-common/SKILL.md`, then `references/common-objects.md`,
+`references/widgets.md` and `references/data-sources.md`. Ignore its `datagrid.md` and its list
+pattern (layout grid, Data grid 2, cards toggle): the starter replaces both with this recipe.
+
+## The structure
+
+```
+DataView   dvOrderSelection         source: the holder (page parameter or DS_ flow)
+  Container  cntOrderFilters        filter inputs bound to holder attributes
+  Container  cntOrderHead           class "app-table-row app-table-head app-tbl-orders"
+    Container  hdrNumber            class "app-table-cell"   + sort button + dynamic class
+    Container  hdrCustomer …        one header cell per column
+  ListView   lstOrders              class "app-table"  source: DS_Order_Rows(holder)
+    Container  cntOrderRow          class "app-table-row app-tbl-orders"
+      Container  cellNumber         class "app-table-cell"
+        DynamicText txtRowNumber
+      Container  cellCustomer …     one cell per column, same order as the header
+  Container  cntOrdersEmpty         visible when TotalCount = 0
+  Container  cntOrderPager          Previous / "21-40 of 132" / Next
+```
+
+- The header sits outside the list view, the rows inside it, and both carry the same table class
+  (`app-tbl-orders`). That class holds the column template; nothing else has to stay in step.
+- One cell container per column, in the same order in header and row. A cell with two widgets is
+  still one cell.
+- Name every widget (`hdr*`, `cell*`, `txtRow*`); CSS and tests select on `.mx-name-*`.
+
+## Paging and sorting happen in the database
+
+The older recipe this replaces sorted the whole list in memory and paged with the list view's own
+"Load more". Both are out. Choose one of two data sources:
+
+**A. Database source, for a set bounded by its XPath.** Child rows of one holder or one parent
+(the lines of one order). `Pages$ListViewXPathSource` with an `xPathConstraint` that reads the page
+parameter (`[Orders.OrderLine_Order = $Order]`), sort items in its `sortBar` (own attributes only).
+Set the list view's `pageSize` at or above the realistic maximum and treat it as a list, not a
+pager. If the set can grow without limit, use B.
+
+**B. A DS_ microflow with offset and limit, plus a count.** Every overview and report.
+
+The holder (`Orders.OrderSelection`, non-persistent) carries `SearchText`, the filter attributes,
+`SortColumn` (an enumeration), `SortAscending`, `Offset` (integer, starts 0), `PageSize` (default
+25), `TotalCount`, and `ErrorMessage`.
+
+`DS_Order_Rows(OrderSelection)` returns the rows for one page:
+
+1. Build the constraint from the holder's filters.
+2. Split on `SortColumn` (and `SortAscending`). Each branch is one database Retrieve with that
+   sort set statically and a custom range: offset `$OrderSelection/Offset`, amount
+   `$OrderSelection/PageSize`. The database sorts and cuts; the app never sees the rest.
+3. A separate database Retrieve with the same constraint and an aggregate Count sets
+   `TotalCount`. Mendix turns a retrieve used only for a count into a SQL count (re-check on 11.15).
+4. Return the page of rows.
+
+A column that sorts on an associated attribute either uses a reference path in the retrieve's sort,
+if 11.15's retrieve allows it (unverified), or keeps a copied sort attribute on the row entity,
+maintained by the flow that changes the source. Never sort in memory.
+
+The list view's `pageSize` must be at least the holder's `PageSize`, so the client never shows its
+own "Load more" (seen on 11.12.2; re-check).
+
+```json
+{"$Type":"Pages$ListView","name":"lstOrders","pageSize":50,"editable":false,
+ "scrollDirection":"Vertical","numberOfColumns":1,"templates":[],"tabIndex":0,
+ "appearance":{"$Type":"Pages$Appearance","class":"app-table","style":"","dynamicClasses":"",
+               "designProperties":{}},
+ "dataSource":{"$Type":"Pages$MicroflowSource","forceFullObjects":false,
+  "microflowSettings":{"$Type":"Pages$MicroflowSettings","microflow":"Orders.DS_Order_Rows",
+   "parameterMappings":[{"$Type":"Pages$MicroflowParameterMapping",
+     "parameter":"Orders.DS_Order_Rows.OrderSelection",
+     "variable":{"$Type":"Pages$PageVariable","widget":"dvOrderSelection","useAllPages":false,
+                 "subKey":""}}],
+   "outputMappings":[],"progressBar":"None","asynchronous":false,"formValidations":"None"}},
+ "widgets":[{"$Type":"Pages$DivContainer","name":"cntOrderRow","renderMode":"Div","tabIndex":0,
+   "screenReaderHidden":false,
+   "appearance":{"$Type":"Pages$Appearance","class":"app-table-row app-tbl-orders","style":"",
+                 "dynamicClasses":"","designProperties":{}},
+   "widgets":[{"$Type":"Pages$DivContainer","name":"cellNumber","renderMode":"Div","tabIndex":0,
+     "screenReaderHidden":false,
+     "appearance":{"$Type":"Pages$Appearance","class":"app-table-cell","style":"",
+                   "dynamicClasses":"","designProperties":{}},
+     "widgets":[{"$Type":"Pages$DynamicText","name":"txtRowNumber","renderMode":"Text",
+       "appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"",
+                     "designProperties":{}},
+       "ct:content":{"$Type":"Pages$ClientTemplate","t:template":"{1}","t:fallback":"",
+         "parameters":[{"$Type":"Pages$ClientTemplateParameter",
+           "attributeRef":{"$Type":"DomainModels$AttributeRef",
+                           "attribute":"Orders.Order.Number"},
+           "formattingInfo":{"$Type":"Pages$FormattingInfo","decimalPrecision":2,
+             "groupDigits":false,"enumFormat":"Text","dateFormat":"Date",
+             "customDateFormat":""}}]}}]}]}]}
+```
+
+This is the `value` of one `add` operation. Copy the parameter's real `$QualifiedName` from the
+microflow; the names above are illustrative. The other cells follow `cellNumber`.
+
+## Previous / Next, never "Load more"
+
+- `btnOrdersPrev` calls `ACT_OrderSelection_PagePrev`: `Offset = max(0, Offset - PageSize)`, then
+  change the holder with refresh in client so the list's source re-runs.
+- `btnOrdersNext` calls `ACT_OrderSelection_PageNext`: `Offset = Offset + PageSize`.
+- Hide or disable Prev when `Offset = 0`, Next when `Offset + PageSize >= TotalCount`.
+- `txtOrderPageStatus` shows "21-40 of 132". Any filter or sort change resets `Offset` to 0.
+
+## Sorting from the header
+
+Each sortable header cell holds a link-style button (`btnSortNumber`) that calls
+`ACT_OrderSelection_SortBy` with the column as a literal: same column flips `SortAscending`, a new
+column sets it and resets direction and `Offset`. A button, not a click on the container, so
+keyboard users can sort. The arrow is a dynamic class on the header cell:
+
+```
+if $currentObject/SortColumn = Orders.ENUM_OrderSort.Number
+then (if $currentObject/SortAscending then 'app-sort-asc' else 'app-sort-desc') else ''
+```
+
+## The CSS (in the project's theme module, see `styling.md`)
+
+```scss
+.app-tbl-orders {                      // one template class per table
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(200px, 3fr) minmax(160px, 2fr) 120px 96px;
+  column-gap: var(--app-space-4);
+  align-items: center;
+  padding: var(--app-space-2) var(--app-space-4);
+  border-bottom: 1px solid var(--app-border);
+}
+.app-table-cell { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-table-head { font-weight: 600; color: var(--app-text-muted); border-bottom-width: 2px; }
+.app-sort-asc  .mx-text::after { content: "\25B2"; }
+.app-sort-desc .mx-text::after { content: "\25BC"; }
+```
+
+- Flexible columns are `minmax(<floor>, Nfr)`; fixed-content columns (a date, a status pip) are
+  plain px tracks.
+- `min-width: 0` on the cell is load-bearing: without it one long value widens its track and the
+  rows stop lining up.
+- A second table gets its own template class beside these; the cell, head and list rules are shared.
+- The list view's own item padding, border and background must be reset under `.app-table`, so the
+  row container owns them. Check the selector that actually wins in the browser; a reset keyed on
+  `.mx-listview-item` matched nothing on 11.12.2.
+
+## Row click
+
+Put the click on the row container's own action (opening the row through an `ACT_` flow), not on
+the list view's click action, and also give the row a real link or button for keyboard users.
+Selection highlight is a dynamic class on the row comparing it with the holder's selected object.

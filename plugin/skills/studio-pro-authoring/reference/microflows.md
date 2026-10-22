@@ -1,0 +1,122 @@
+# Microflows: creating and changing them
+
+Read this when a change adds or edits a microflow. Mechanics: read Studio Pro's
+`microflow-common` skill first (`read_file /skills/microflow-common/SKILL.md`, then the
+`rules/`, `layout/` and `recipes/` files it names when they apply). This chapter holds only the
+starter's naming and placement rules, the 11.15 traps, and the places where that skill is wrong
+for the starter.
+
+## Before you write
+
+- `ped_find_document` with `documentType: "Microflows$Microflow"` in the target module before
+  every create. If the name exists, read it and update it; never create a second one.
+- Read before every update (`ped_read_document`, depth 2-4, then deeper paths). Update what is
+  there, not what the plan remembers.
+- Prefer updating over deleting and recreating. A recreated flow is a new document, and every
+  button, page and caller that pointed at the old one breaks.
+- `ped_get_schema` for every type you are about to send. Never shape a payload from memory or
+  from an older version.
+
+## The 11.15 create sequence (proven by schema read on 11.15, writes not yet tried)
+
+The constructor and the persisted element are different shapes. Constructors are shells:
+`Microflows$ActionActivity` takes only `x`, `y`, `caption`; `EndEvent` has no return value;
+`ExclusiveSplit` has no condition. So:
+
+1. Create the outline: parameters, start/end events, activity shells, splits, merges, flows.
+2. Read the created flow. Use only that read for indexes.
+3. Set the deferred properties at their own paths on the persisted shape:
+   `/objectCollection/objects/<i>/action`, `.../returnValue`, `.../splitCondition/expression`.
+   Never `set` a whole `/objectCollection/objects/<i>`: that replaces the activity and drops
+   its flows.
+4. Read again and check.
+
+Traps in the two shapes:
+
+- `parameters` in the **constructor** means canvas parameters (`Microflows$MicroflowParameterObject`).
+  `parameters` on the **persisted element** means URL parameters. Real parameters live in
+  `/objectCollection/objects`. Never add to the element's `/parameters`.
+- Constructor flows use `originId` / `destinationId` with `$id(/objects/N)` and
+  `originConnectionSide`; persisted flows show `origin` / `destination` / connection indexes.
+- `isErrorHandler` is not in the `SequenceFlow` constructor. Set it on the persisted flow after
+  creating it (see `expressions-and-errors.md`).
+- Seen on 11.12.2: several adds to one array landed in reverse order, removes did not shift
+  indexes, and a nested constructor dropped a split's expression. The 11.15 tool description
+  says index shifting is now handled. Either way, re-read after every add or remove
+  `(seen on 11.12.2; re-check)`.
+
+A minimal 11.15 create, showing where the starter's placement goes:
+
+```json
+{"documents": [{"documentType": "Microflows$Microflow", "moduleName": "Main",
+  "documentName": "SUB_Order_RecalculateTotal", "folderPath": "500. Order/Flows",
+  "documentContent": {"$Type": "Microflows$Microflow", "name": "SUB_Order_RecalculateTotal",
+    "returnType": "Void",
+    "objects": [
+      {"$Type": "Microflows$StartEvent", "x": 100, "y": 200},
+      {"$Type": "Microflows$MicroflowParameterObject", "x": 100, "y": 100,
+       "name": "Order", "type": "Object", "entity": "Main.Order"},
+      {"$Type": "Microflows$EndEvent", "x": 300, "y": 200}],
+    "flows": [{"$Type": "Microflows$SequenceFlow", "originId": "$id(/objects/0)",
+      "destinationId": "$id(/objects/2)", "originConnectionSide": "Right",
+      "destinationConnectionSide": "Left"}]}}]}
+```
+
+## Naming: the starter's prefixes win
+
+`microflow-common/rules/naming-conventions.md` lists `CAL_`, `OCH_` and `TEST_`, and
+`validation-microflow` adds `BCO_`. **The starter does not use any of them.** Use only:
+
+| Prefix | Use |
+|---|---|
+| `ACT_` | user action from a button or menu; calls `VAL_`/`SUB_`, holds no business logic |
+| `SUB_` | sub-flow; where the logic lives, and what tests call |
+| `DS_` | data source for a widget; always bounded (offset/limit plus a separate count) |
+| `VAL_` | validation; returns Boolean (see `validation-and-patterns.md`) |
+| `NAV_` | menu or navigation target |
+| `SCE_` | scheduled event |
+| `ASU_` | after startup |
+| `WFS_` / `WFA_` | workflow |
+| `UT_` | unit test (see `unit-tests.md`) |
+
+Nanoflows: `NACT_`, `NSUB_`, `NDS_`, `NOCH_`. No `ACO_`/`BCO_` (no event handlers), no `CAL_`
+(no calculated attributes; a stored derived value has exactly one `SUB_` that recalculates it).
+Shape: `PREFIX_Entity_Operation`, for example `ACT_Order_Save`, `SUB_Order_RecalculateTotal`.
+
+## Placement: numbered folders, not per-entity folders
+
+Studio Pro's `folder-structure` skill defaults to one folder per entity with `Events` and
+`Pages` subfolders. **Ignore that default.** The starter uses numbered folders, each with
+`Flows` / `Pages` / `Popups` subfolders: in `Main`, 100-400 per role and 500-800 per business
+object; in `Core`, 900 Administrator, 901 Account, 903 Password, 995 Unit Tests, 996 Test
+Utilities, 997 Scheduled Events, 998 Configuration. Run `ped_list_folder` and match the exact
+names already there; `folderPath` creates missing folders, so a typo makes a new folder
+silently. No `Events` folder: there are no event handlers.
+
+## Rules the starter adds
+
+- Explicit logic: no attribute defaults (set values in the `ACT_`/`SUB_` that creates the
+  object), no event handlers, no calculated attributes.
+- Data changes go through flows. Every way data gets in (pages, APIs, imports, seeding) calls a
+  flow, so validation always runs.
+- About 25 elements per flow at most; split the rest into `SUB_` flows. Data changes near the end.
+- One commit per object per flow. No commit, retrieve, delete or external call inside a loop
+  (`microflow-common` agrees). Bulk work is batched: `validation-and-patterns.md`.
+- Flows called from the client need `allowedModuleRoles`; set the narrowest roles.
+- Nanoflows hold only client-side work; any rule or calculation lives in a microflow they call.
+  The connection cannot read or write nanoflows `(seen on 11.12.2; re-check)`: use the
+  `mendix-nanoflows` skill, and check `tested-limits.md` for the current version's result.
+- Ignore `microflow-common`'s output format ("a single completion line"). The starter's gates
+  decide what you report.
+- Never call the `vc_commit` or `vc_push` handlers. Claude never commits to the Mendix repo.
+
+## After the write
+
+1. `ped_check_errors` with
+   `filters: {documentType: "Microflows$Microflow", documentNamePrefix: "Main.SUB_Order_RecalculateTotal"}`.
+   One document per check gives exact paths. See `expressions-and-errors.md` for what the
+   messages mean and the one-fix rule.
+2. Lay out the canvas with the `mendix-microflow-format` skill. Pass this app's port (the
+   skill's default is another project's). It was written against 11.12.2 shapes
+   (`relativeMiddlePoint`); check its output against an 11.15 read before applying it
+   `(seen on 11.12.2; re-check)`.

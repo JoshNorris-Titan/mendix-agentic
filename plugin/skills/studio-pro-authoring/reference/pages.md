@@ -1,0 +1,132 @@
+# Pages
+
+Read this when you are about to read, create or change a page through the Studio Pro connection:
+adding a section, wiring a button, showing or hiding part of a page, or building a new page. Tables
+have their own chapter (`grid-tables.md`), styling has `styling.md`, menus have `navigation.md`.
+
+## Mechanics: read Studio Pro's `page-gen-common` skill first
+
+`pg_read_page` and `pg_patch_page` both say "read page-gen-common skill first". On 11.15 there is no
+`read_skill` tool, and the skill is not a handler either (`query_handlers` lists none). It is a file:
+`read_file /skills/page-gen-common/SKILL.md`, then `references/common-objects.md` (always) and
+whichever of `widgets.md`, `data-sources.md`, `actions.md` the change needs, under the same folder.
+Confirmed on 11.15.0, 2026-10-22. That skill owns the payload rules: `$Type` on every object, the
+null rules, `ct:`/`t:` shorthand, qualified parameter names. This chapter does not repeat them.
+
+## Where Mendix's skill and the starter disagree
+
+The starter wins every time. Mendix's skill is written for Atlas apps.
+
+| Mendix's skill says | The starter does |
+| --- | --- |
+| Design properties first, then classes | Never design properties. `designProperties` stays `{}`; classes come from the project's theme module. |
+| Layout grid rows and columns; list/form/master-detail patterns built on it | Never a layout grid, group box or table widget. Layout is `Pages$DivContainer` with flexbox or grid classes. |
+| Data grid 2 list pattern, cards toggle | Hand-built CSS-grid table with server-side paging (`grid-tables.md`). |
+| `Atlas_Core.Atlas_Default` / `PopupLayout`; Atlas icons | The project's own layouts; no Atlas layouts, templates, building blocks or icons. |
+| Save/Cancel buttons in the form footer | No default Save. Data changes go through an `ACT_` microflow button. |
+| Names like `layoutGrid1`, `actionButton1` | A meaningful explicit name on every widget (below). |
+| Add a menu item for every new page; auto-rewrite a placeholder home page | Only what the approved plan names. Never touch navigation or the home page on your own. |
+| Ask before styling | Same, but the answer is already fixed: theme module classes, never inline `style`. |
+
+## Reading a page
+
+- `depth` counts every level, arrays and leaf values included, so the default 4 shows little more
+  than the first content slot (seen on 11.15.0). Read the root once at depth 3-4, then pass all the
+  `paths` you need in one call with a higher depth. Never re-read from the root to go deeper.
+- Anything shown as `"..."` is unread, not empty.
+- There is no search across pages. To find a widget name in other pages, list pages per writable
+  module (`ped_find_document`, `Pages$Page`) and read each one.
+- Layouts cannot be read: `ped_*` answers "No API registered for unit type 'Pages$Layout'"
+  (11.15.0). Take the layout name and its slot names from an existing page that uses it.
+
+## Creating a page
+
+1. `ped_find_document` for `Pages$Page` in the module; if it exists, patch it instead.
+2. One `pg_patch_page` call with `{"op":"replace","path":"","value":{<full LightPage>}}`.
+3. `ped_check_errors` filtered to that page; one fix, then stop and report.
+
+Traps: every `appearance` needs `"$Type":"Pages$Appearance"` even though the tool schema shows only
+`class`/`style` (seen on 11.12.2; page-gen-common now says the same). The open-a-page action is
+`Pages$PageClientAction`. There is no folder parameter, so a new page lands at the module root and
+Josh moves it (seen on 11.12.2; re-check). `"widgets":[]` is rejected: a container needs a child.
+
+## Patching a page
+
+Read the part you will change, note its current value (Ctrl+Z in Studio Pro does not undo a
+connection write), then send targeted operations. Paths must point at existing elements; append
+with `/-`; list several removes from one array highest index first; never replace a whole array.
+
+Example: add a named section inside a data view whose object is the page's holder. The section
+shows only in edit mode.
+
+```json
+{"moduleName":"Orders","pageName":"Order_Detail","patches":[
+ {"op":"add","path":"/widgets/0/widgets/0/widgets/-","value":
+  {"$Type":"Pages$DivContainer","name":"cntEditActions","renderMode":"Div","tabIndex":0,
+   "screenReaderHidden":false,
+   "appearance":{"$Type":"Pages$Appearance","class":"app-row app-gap-sm","style":"",
+                 "dynamicClasses":"","designProperties":{}},
+   "conditionalVisibilitySettings":{"$Type":"Pages$ConditionalVisibilitySettings",
+     "expression":"$currentObject/Mode = Orders.ENUM_DetailMode.Edit",
+     "conditions":[],"moduleRoles":[],"ignoreSecurity":false},
+   "widgets":[{"$Type":"Pages$DynamicText","name":"txtEditHint","renderMode":"Text",
+     "appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"",
+                   "designProperties":{}},
+     "ct:content":"Changes are saved when you press Save order."}]}}]}
+```
+
+## Naming every widget
+
+Auto names (`container12`, `textBox6`) renumber as pages change, and CSS, tests and tooling select
+on `.mx-name-<name>`. Give every widget an explicit name, unique on the page, with a type prefix:
+`cnt` container, `txt` dynamic text, `lbl` label text, `inp` input, `btn` button, `dv` data view,
+`lst` list view, `hdr`/`cell` table header and cell. Renaming an existing widget is a change in its
+own right: check CSS, listen targets and `shared_` copies first.
+
+## One page, several scenarios, no snippets
+
+Snippets cannot be read or written over the connection ("Unknown document type", 11.15.0), so the
+starter has none. When two scenarios need nearly the same screen, build one page and switch the
+differences with conditional visibility on a holder attribute (mode, role flag, step). Prefer an
+`expression` on the holder over role-based visibility when the rule is about state; use module roles
+only when the rule really is "who you are".
+
+**`shared_` sections.** If a section genuinely has to be copied to another page, every copy's outer
+container gets the same name with a `shared_` prefix (`shared_ApprovalSummary`). Before editing any
+`shared_` container, find its other copies (read every page, as above), list them, and ask Josh
+whether to change them too. No register, no checker.
+
+## Holder objects
+
+A page that filters, sorts, pages or switches modes gets a non-persistent holder entity named
+`…Selection` or `…Helper`. The opening `ACT_` flow (or a `DS_` microflow source on the outer data
+view) creates it; filters, sort column and direction, offset, page size, total count, mode and error
+text are its attributes. Widgets bind to it, and data sources read it. Page local variables
+(primitive only) are fine for purely visual toggles that no flow reads.
+
+## Buttons call ACT_ flows
+
+Every button that changes data is a `Pages$MicroflowClientAction` calling an `ACT_` microflow; no
+`SaveChangesClientAction`, `CancelChangesClientAction` or `DeleteClientAction` defaults. Read the
+microflow first and copy each parameter's `$QualifiedName` into the mapping. Keep
+`disabledDuringExecution: true`. The ACT_ flow validates, commits, and closes or refreshes.
+
+## Empty, loading and error states
+
+- **Empty:** a named container (`cntEmptyOrders`) with a sentence and, where sensible, the first
+  action; visible when the holder's `TotalCount = 0`. A list never just renders nothing.
+- **Loading:** use the microflow settings' `progressBar` (`NonBlocking` for lists, `Blocking` for
+  commits that must not be clicked twice). No hand-made spinners.
+- **Error:** the ACT_ flow writes the message to the holder's error attribute or uses validation
+  feedback on the field; a `cntError` container shows it. Never let a flow fail silently.
+
+## Accessibility (WCAG 2.2 AA baseline)
+
+- Landmarks and structure: `DivContainer.renderMode` offers `Main`, `Nav`, `Header`, `Footer`,
+  `Section`, `Aside`; use them for the page's real regions. One `H1` per page through a dynamic
+  text heading render mode, then headings in order.
+- Every input has a visible label (its label template), not just a placeholder.
+- An icon-only button gets a tooltip and a text alternative; never rely on colour alone for status.
+- A clickable row also carries a real button or link in the row, so keyboard users can reach it
+  (whether a container's on-click is keyboard-reachable is unverified on 11.15).
+- Focus outlines stay visible; contrast comes from the theme's tokens, checked at 4.5:1 for text.
