@@ -49,6 +49,38 @@ End-to-end tests are left out of the starter on purpose.
   is dropped. The add-on is **built now**, alongside the day-one skills, and tested against Titan
   Time.
 
+## Workflow upgrades (adopted 2026-10-22)
+
+Three research agents compared the workflow with late-2026 top practice; the findings and sources
+are in `workflow-upgrades-review.html`. Josh adopted all 19 suggestions. They are folded into the
+layers page (marked "Workflow upgrades review" in each item's source column):
+
+- **Rulebook:** every manual under 200 lines, rules only; each gate's procedure is its own skill; no
+  dated history. The root router does not import the mirror's manual (mirror rules are path-scoped).
+  One authoring skill acts as a router over ~15 reference chapters, replacing the 46 flat files; no
+  skill file over 500 lines.
+- **Plan (Gate 2):** written to a file per ticket in the workspace repo, ending with a definition of
+  done split into checks Claude can run and checks that need Josh's save or run. The plan names the
+  review level. Risky tiers (security, scheduled, money, cross-module) get a fresh-agent critique of
+  the plan before Josh reads it. A `/handoff` skill writes a note for work parked mid-ticket.
+- **Enforcement (L1):** a Stop hook blocks finishing while a model write has no later error check; a
+  write-time hook applies the naming and placement rules to the MCP payload and refuses breaks;
+  nesting off by setting; a write ledger replaces the repeated reminder and is re-printed after
+  compaction; the git guard runs only on git calls.
+- **Review (Gate 5):** the reviewer gets the contract (Gate 1 wording, plan requirements and document
+  list), never the reasoning, and reports only correctness or requirement gaps. A finding is
+  dismissed only with the refuting live read or by escalation; disputes at levels 4–5 go to a fresh
+  adjudicator. Non-negotiables live in agent definitions; the reviewer preloads its skill and keeps
+  project memory.
+- **Closing (Gates 6–7):** every "passed" carries the call and its output; a new unit test is listed
+  only after a re-read confirms it calls the flow and could fail. Gate 7 reconciles its change list
+  with the reviewer's list and with git after the save, and ends with one process lesson and where
+  it now lives. Memory that becomes policy moves into the rulebook; every session starts in the
+  workspace root.
+- **Mirror add-on:** after Josh's F5, Claude compares the real screen with the approved Gate 3
+  screenshot. Loops with a turn cap are allowed in the mirror and for low-level review fixes, never
+  over model writes. `/design-options` and level 4–5 review are saved workflows.
+
 ## Skills to build (when unparked)
 
 Entry skill `new-mendix-project` runs scaffold-workspace, scaffold-guardrails, studio-pro-authoring,
