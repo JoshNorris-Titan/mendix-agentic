@@ -9,14 +9,21 @@ JoshNorris-Titan/ameristar-orion-x), set up 2026-10-22 with scaffold-workspace; 
 checks passed. It is the test app for the authoring step.
 
 Step 2 (authoring) is built as plugin 0.2.0: the `studio-pro-authoring` skill with 16
-chapters, the 11.15 handler guard, and the two helper skills. Its write tests on the POC are
-waiting for Josh's approval; results go in
+chapters, the 11.15 handler guard, and the two helper skills. The connection re-test ran on
+the POC (Josh approved tests 1–5, declined the Undo test); results are in
 `plugin/skills/studio-pro-authoring/reference/tested-limits.md`.
 
-**Studio Pro 11.15 changed the rules (found 2026-10-22):** the connection can now run the app
-(`mendix_app`) and commit/push it (`vc_commit`, `vc_push`) through `execute_handler`. Commit
-and push are blocked; run/stop asks Josh each time until he decides otherwise. It also serves
-21 Mendix skill files over the connection, so starter chapters point at those for mechanics.
+**Studio Pro 11.15 changed the rules (found 2026-10-22):**
+- **Writes save themselves.** Every connection write is on disk at once; "Josh is the save" and
+  "disk is stale" no longer hold. The manual's golden rules now say: changes save themselves,
+  Claude never commits, Josh reviews and commits from Studio Pro.
+- **Access can be reduced** over the connection (roles and access rules), unlike 11.12.2.
+- **The connection can commit/push the app** (`vc_commit`, `vc_push`): blocked by the plugin.
+- **The connection can run and stop the app** (`mendix_app`): **Josh allowed it** (2026-10-22),
+  controlled per workspace by `allowRunApp` in `.claude/mendix-project.json`, true by default.
+- Snippets and layouts are refused on create; nanoflows are not addressable.
+- Studio Pro serves 21 Mendix skill files over the connection; starter chapters point at those
+  for mechanics.
 
 **Open decision:** unit tests live in Core but call Main's flows, which makes Core depend on
 Main; the unreviewed "Core never depends on Main" suggestion conflicts. Needs Josh before the

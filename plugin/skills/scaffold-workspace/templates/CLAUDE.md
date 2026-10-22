@@ -22,17 +22,20 @@ Every session starts here, in the workspace root.
    Studio Pro; a CLI commit loses metadata and can break Mendix Cloud deploys. *Enforced by the
    git guard.* Any other git change asks first; the workspace backs itself up at the end of
    each turn.
-2. **Claude never saves and never runs.** No Ctrl+S, no F5, no faking a save by writing the
-   model file. A finished change is live in Studio Pro and unsaved; Josh is the save.
+2. **Changes save themselves; Claude never commits.** On Studio Pro 11.15 every connection
+   write is on disk at once. Commit and push through Studio Pro are blocked; a finished change
+   is saved and uncommitted, and Josh reviews and commits it. Claude may run and stop the app
+   (`allowRunApp` in `.claude/mendix-project.json`). Model files are never edited directly.
 3. **Every model write ends with `ped_check_errors` on the documents written.** *Enforced: the
    turn cannot end while a written document is unchecked.*
-4. **Disk is stale until Josh saves.** Anything read from the checkout on disk reflects the last
-   save, not the live model. Say which you used.
+4. **Read the live model, not the files.** On 11.15 disk matches the model after each write, but
+   the connection is still the source of truth; on older Studio Pro versions disk reflects the
+   last save. Say which you used.
 5. **A timeout is not a failure.** A write that times out can still land: re-read the document
    and classify, never re-send blindly.
-6. **Undo does not undo a connection write.** A restore point of the last saved state is taken
-   before every write (`.claude/state/checkpoints.log`); reverting one is Josh's step, with
-   Studio Pro closed.
+6. **Undo does not undo a connection write.** A restore point of the checkout is taken before
+   every write (`.claude/state/checkpoints.log`); reverting one is Josh's step, with Studio Pro
+   closed.
 
 <!-- section: authoring (studio-pro-authoring) -->
 ## Changing the app

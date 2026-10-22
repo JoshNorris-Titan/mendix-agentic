@@ -4,12 +4,12 @@
 // (commit and push the Mendix app through Studio Pro) and mendix_app (run, stop, status).
 // The shell git guard never sees these, so this hook applies the same rules:
 //   * vc_commit / vc_push: denied. Josh commits the Mendix app himself.
-//   * mendix_app run / stop: asks. "Claude never runs" predates the connection being able to;
-//     until Josh decides otherwise, each run or stop needs his yes. status passes.
+//   * mendix_app run / stop: allowed when the workspace says so (allowRunApp: true in
+//     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise asks. status passes.
 //   * Anything else (translation, knowledge base, Marketplace search/install) passes;
 //     before-write takes a restore point before a Marketplace install.
 // Fails closed: an execute_handler call this hook cannot read is denied.
-import { readEvent, reply } from "./lib.mjs";
+import { readEvent, reply, loadProject, projectDir } from "./lib.mjs";
 
 const out = (decision, reason) =>
   reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason } });
@@ -28,6 +28,9 @@ if (!name) {
 } else if (name === "vc_commit" || name === "vc_push" || /^vc_/.test(name)) {
   out("deny", `BLOCKED: '${name}' changes the Mendix app's version control. Josh reviews, saves and commits the app himself; leave the change uncommitted and say so.`);
 } else if (name === "mendix_app" && action !== "status") {
-  out("ask", `Claude is about to ${action || "control"} the Mendix app runtime through Studio Pro. Allow?`);
+  const project = loadProject(projectDir(event));
+  if (!(project && project.allowRunApp === true)) {
+    out("ask", `Claude is about to ${action || "control"} the Mendix app runtime through Studio Pro. Allow? (Set allowRunApp: true in .claude/mendix-project.json to stop asking.)`);
+  }
 }
 process.exit(0);

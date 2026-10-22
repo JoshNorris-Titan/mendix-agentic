@@ -16,7 +16,15 @@ Second build step: authoring.
   filtered check clears only what it covered.
 - **mendix-microflow-format** and **mendix-nanoflows** now ship in the plugin; the formatter
   reads the workspace's own port, and the mxcli batch script and fallbacks are dropped.
-- Connection scripts: `mcp-call.mjs` (any tool, or the tool list) and `probe-readonly.mjs`.
+- Connection scripts: `mcp-call.mjs` (any tool, or the tool list), `probe-readonly.mjs`, and
+  `probe-writes.mjs` (throwaway module; run only with Josh's approval).
+- Connection re-test on 11.15.0, recorded in `tested-limits.md`: **writes save themselves**
+  (disk and git change with no Ctrl+S); access can be reduced (roles and rules); snippets and
+  layouts are refused on create; an access rule inside a new entity is silently dropped;
+  running and stopping the app works. Front page and the workspace manual's golden rules
+  rewritten to match.
+- `allowRunApp` in `.claude/mendix-project.json` (true in the template, Josh's choice): when
+  true, `mendix_app` run/stop no longer asks.
 
 ## 0.1.1 (2026-10-22)
 

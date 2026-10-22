@@ -42,17 +42,32 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 | Access rule constructor | `defaultMemberAccessRights` defaults to `ReadWrite` on create, `None` on read. Always send `None`. |
 | Port | Bound 7790 exactly as set in Preferences; the 11.13+ automatic fallback did not come into play. |
 
-### Write results
+### Write results (approved by Josh; module `ZZ_ConnTest`, `scripts/probe-writes.mjs`)
 
-Pending Josh's approval (2026-10-22): module create; microflow create + filtered error check;
-whether a write saves itself (version-control changes and disk, without Ctrl+S); snippet and
-layout create; removing a module role and an access rule; Undo after a write (Josh).
+| What | Result |
+|---|---|
+| Create a module | Works (`ped_create_module`, 1.4 s). |
+| Create a microflow, then a check filtered by `documentNamePrefix` | Works; `No errors found.` A start → end flow with `$id(/objects/n)` references is accepted. |
+| **Does a write save itself?** | **Yes.** With no Ctrl+S, the `.mpr` timestamp moved to the write time, five new unit files appeared under `mprcontents/`, `git status` showed 9 changed files, and `/version-control/changes.json` listed the new documents as Added. Disk matches the live model after every write. |
+| Create a snippet | Refused: `Document type 'Pages$Snippet' cannot be created`. |
+| Create a layout | Refused: `Document type 'Pages$Layout' cannot be created`. |
+| Add, then remove, a module role | Both work; the role is gone on read-back. |
+| Access rule inside a new entity's `add` value | **Silently dropped**: the entity is created with no access rules and the call reports success. Add rules with a separate `add` on `/entities/<i>/accessRules`. |
+| Add, then remove, an access rule | Both work; the rule is gone on read-back and the module checks clean. Access **can** be reduced on 11.15. |
+| Run, status, stop the app (`mendix_app`) | All work. `run` returned at once with the URL; `status` reported `running: true` after ~90 s on a first run (database created, 610 sync commands) while the log was still at "Synchronizing model objects" and the page did not yet answer. Treat `running: true` as "started", and wait for the log to finish startup before using the app. `/app-logs/app.log` is readable while it runs. `stop` returned "App stopped successfully." |
+| Undo after a write | Not tested (Josh declined). |
+| Timeout landing anyway | Not tested; no safe way to force one. |
+
+Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studio Pro; on
+11.15 that deletion is on disk at once too, and nothing was ever committed.
 
 ## Studio Pro 11.12.2 — Titan Time (carried over, not re-tested)
 
 - A write that times out at 30 s still lands.
 - Ctrl+Z in Studio Pro does not undo a connection write.
-- Access can be added but never reduced.
+- Access can be added but never reduced. **No longer true on 11.15.0** (see above).
+- A write stays in memory until Josh's Ctrl+S. **No longer true on 11.15.0**: writes save
+  themselves.
 - Array adds can land in reverse order (11.15's tool description now says same-path index
   operations are handled server-side).
 - Pages created without a folder land at the module root.

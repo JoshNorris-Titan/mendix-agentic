@@ -145,15 +145,23 @@ test("error gate on 11.15: a filtered check clears only what its filter covers",
   } finally { w.done(); }
 });
 
-test("handler guard: Studio Pro commit and push are denied, running the app asks, status passes", () => {
-  const h = (name, payload = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload } });
-  assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }))), "deny");
-  assert.equal(decision(run("guard-handlers.mjs", h("vc_push"))), "deny");
-  assert.equal(decision(run("guard-handlers.mjs", h("mendix_app", { action: "run" }))), "ask");
-  assert.equal(decision(run("guard-handlers.mjs", h("mendix_app", { action: "stop" }))), "ask");
-  assert.equal(run("guard-handlers.mjs", h("mendix_app", { action: "status" })), null);
-  assert.equal(run("guard-handlers.mjs", h("search_mendix_knowledge_base", { query: "x" })), null);
-  assert.equal(decision(run("guard-handlers.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: {} })), "deny");
+test("handler guard: commit and push denied; run/stop follow allowRunApp; status passes", () => {
+  const w = workspace();
+  try {
+    const h = (name, payload = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload } });
+    assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }), w.env)), "deny");
+    assert.equal(decision(run("guard-handlers.mjs", h("vc_push"), w.env)), "deny");
+    assert.equal(decision(run("guard-handlers.mjs", h("mendix_app", { action: "run" }), w.env)), "ask");
+    assert.equal(run("guard-handlers.mjs", h("mendix_app", { action: "status" }), w.env), null);
+    assert.equal(run("guard-handlers.mjs", h("search_mendix_knowledge_base", { query: "x" }), w.env), null);
+    assert.equal(decision(run("guard-handlers.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: {} }, w.env)), "deny");
+
+    const cfg = path.join(w.ws, ".claude", "mendix-project.json");
+    fs.writeFileSync(cfg, JSON.stringify({ ...JSON.parse(fs.readFileSync(cfg, "utf8")), allowRunApp: true }));
+    assert.equal(run("guard-handlers.mjs", h("mendix_app", { action: "run" }), w.env), null);
+    assert.equal(run("guard-handlers.mjs", h("mendix_app", { action: "stop" }), w.env), null);
+    assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }), w.env)), "deny");
+  } finally { w.done(); }
 });
 
 test("error gate: a subagent is held only for its own writes", () => {

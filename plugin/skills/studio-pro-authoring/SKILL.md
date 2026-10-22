@@ -38,25 +38,33 @@ current record is `reference/tested-limits.md`.
   and classify what happened; never re-send blindly.
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill.
 
-## Never
+## Saving, committing, running
 
-- **Never save, commit or push the app.** 11.15 exposes `vc_commit` and `vc_push` through
-  `execute_handler`; they are blocked. Josh saves and commits from Studio Pro.
-- **Never run or stop the app without Josh's yes.** The `mendix_app` handler asks first;
-  `status` is fine. Runtime logs are readable at `/app-logs/app.log` when it runs.
-- **Never fake a save** by writing model files with `write_file` or anything else.
-- **Never create snippets, layouts or nanoflows over the connection.** Snippets and nanoflows
-  are not addressable on 11.15.0 and layouts have no API. Snippets: the starter uses none.
-  Nanoflows: the `mendix-nanoflows` skill. Layouts: a manual Studio Pro step for Josh.
-- **Never trust disk for the live model.** Files under the checkout reflect Josh's last save.
-  `/version-control/changes.json` over the connection shows what is changed but uncommitted.
+- **Writes save themselves on 11.15.** Every connection write is on disk at once; there is no
+  unsaved state to hand over. Disk matches the live model after each write.
+  `/version-control/changes.json` lists what is changed but uncommitted. (On 11.12.2 writes
+  stayed in memory until Josh's Ctrl+S.)
+- **Never commit or push the app.** `vc_commit` and `vc_push` (through `execute_handler`) are
+  blocked. Josh reviews and commits from Studio Pro; a finished change is saved and
+  uncommitted.
+- **Running and stopping the app is allowed** where the workspace allows it
+  (`allowRunApp` in `.claude/mendix-project.json`; otherwise it asks): `execute_handler` with
+  `mendix_app` and `{action: "run" | "stop" | "status"}`. After `run`, poll `status`; it says
+  `running` before startup has finished, so also wait for the log
+  (`read_file /app-logs/app.log`) to finish startup before using the app.
+- **Never edit model files directly** with `write_file` or anything else; model changes go
+  through `ped_*` and `pg_*` only.
+- **Never create snippets, layouts or nanoflows over the connection.** On 11.15.0 snippets and
+  layouts are refused on create and nanoflows are not addressable. Snippets: the starter uses
+  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: a manual Studio Pro step for Josh.
 
 ## Traps
 
 | Trap | What to do |
 |---|---|
-| Undo does not undo a connection write (11.12.2; re-check) | A restore point of the last saved state is taken before every write; reverting is Josh's step with Studio Pro closed. Record before-values of anything you change. |
-| Access can be added but not reduced (11.12.2; re-check) | Report any needed reduction as a manual Studio Pro step. |
+| Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Record before-values of anything you change. |
+| An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
+| Removing access | Works on 11.15.0 (roles and rules both). On 11.12.2 it did not; there, report reductions as a manual step. |
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
 | `parameters` on a read microflow are URL parameters | The real parameters are in `objectCollection/objects`. |
 | Index arithmetic in `ped_update_document` | Indexes refer to the array as last read; the server reorders same-path operations. Never compensate by hand. |
