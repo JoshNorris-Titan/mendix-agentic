@@ -36,7 +36,16 @@ a:hover, .mx-link:hover { color: var(--{{PREFIX}}-brand-hover); }
 
 // ---- Focus: one ring, keyboard only, never removed ---------------------------
 :focus { outline: none; }
-:focus-visible {
+// Atlas's base rules (switched on: the theme needs them to compile) remove the
+// outline with input:focus, button:focus, .mx-link:focus and div[tabindex]. The
+// element-qualified selectors below match or beat that specificity, and the
+// theme module loads last, so the ring wins.
+:focus-visible,
+input:focus-visible,
+button:focus-visible,
+a:focus-visible,
+.mx-link:focus-visible,
+div[tabindex]:focus-visible {
     outline: var(--{{PREFIX}}-focus-width) solid var(--{{PREFIX}}-focus);
     outline-offset: var(--{{PREFIX}}-focus-offset);
 }

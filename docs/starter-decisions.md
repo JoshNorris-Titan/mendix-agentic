@@ -19,6 +19,25 @@ a real ticket. Still to build from L8: `/design-options` and the saved workflows
 level 4–5 review. Next steps after that: model setup (L3–L6, including the Unit Testing module and
 its remote API so Gate 6 can run tests), then the mirror, then the entry skill.
 
+**Build-out (plugin 0.4.0, 2026-10-22, stopped at the usage limit):** built and integrated:
+design-options + workflows, scaffold-model-structure, scaffold-security, naming rules + hook,
+scaffold-core-module, scaffold-verification, pre-commit-check, check-logs, scaffold-theme,
+scaffold-environments, release-runbook, add-email, add-token-links, add-sso, new-mendix-project.
+**Gate 3 has its own skill** (`gate-3-mirror`, Josh, 2026-10-22). **How email is sent is not
+decided** (Josh, 2026-10-22): built-in Send Email activity vs Email Connector templates is chosen
+per app when email is first needed; `add-email` presents both.
+
+**Mirror finished (plugin 0.5.0):** `scaffold-mirror` with its template in
+`plugin/skills/scaffold-mirror/template/` (inventory in its `EXTRACTION.md`); read path proven on
+11.15 against the POC. Still open: the port's write step (untested), the starter's layout
+components (written on the first app), generating the navigation menu, and the undecided items
+in the mirror report (axe scan, mirror backup, a `gate-3-mirror` skill, the Gate 3 turn cap).
+No write path of any setup skill has run on a real app yet.
+**Open for Josh:** stray commit b8dc393 ("reg", author t <a@b>) made by a build agent; the
+auto-backup now refuses to push commits not authored by Josh, so nothing pushes until Josh
+resets or keeps it (`git reset --mixed b4c0135` keeps all files). Also delete the stray `app/`
+test repo in the starter folder.
+
 **Studio Pro 11.15 changed the rules (found 2026-10-22):**
 - **Writes save themselves.** Every connection write is on disk at once; "Josh is the save" and
   "disk is stale" no longer hold. The manual's golden rules now say: changes save themselves,
@@ -195,6 +214,24 @@ freshness checks, port tool). Titan Time's pages, sample data, behaviour overrid
 list are **not** copied; each app builds its own. New skill `scaffold-mirror` runs after
 `scaffold-theme`. Building the starter therefore includes extracting the generic tooling from
 `Titan Time/ui` and separating it from what is Titan Time-specific.
+
+## Screen demo in the real app (adopted 2026-10-22)
+
+Generalised from WebCoQuote's mirror-only `screen-demo`; plan in `screen-demo-plan.md`. Josh's
+picks: it runs when Gate 5 closes, records the **real app** (local run only), and its stills
+replace Gate 6's separate sign-in look; real app only (no mirror mode); the test-account password
+reaches Claude as `MX_TEST_PASSWORD`, never read from the run configuration. Amended the same day
+by the unattended-setup work: setup generates the value into the gitignored
+`.claude/state/test-account-password` (like the unit-test password), used when the variable is
+not set.
+
+The old skill refused the real app because scripted sign-ins used up seats. Measured on 11.15
+(Ameristar Orion X, local run, one account, headless): 10 sign-in/sign-out cycles all succeeded;
+without signing out the 6th sign-in failed ("Sign in failed.": 5 sessions at once, even for the
+same account); a restart through `mendix_app` freed them; the first sign-in right after a start
+can fail with no message (runtime not ready). So the library pairs every sign-in with
+`mx.logout()`, signs out even when a step fails, switches roles in one browser, and retries once
+only on the no-message failure.
 
 ## Skills to build (when unparked)
 

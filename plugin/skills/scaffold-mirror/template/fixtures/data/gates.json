@@ -1,0 +1,11 @@
+{
+  "$comment": "Role gates, written by src/data/gates-build.ts (npm run generate) from the last build. Empty until the first generate.",
+  "staleness": "build-stale",
+  "builtFrom": {
+    "checkout": "",
+    "builtAt": "",
+    "mtimes": {}
+  },
+  "gates": {},
+  "actions": {}
+}

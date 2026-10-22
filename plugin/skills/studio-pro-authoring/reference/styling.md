@@ -35,8 +35,8 @@ the `/theme/...` form so every path in a session looks the same.
 - Read before writing (`read_file`). For an edit, pass `oldString` exactly as it is in the file,
   matching once, and `newString`. Omit `oldString` only when creating a new file.
 - A brand-new theme module comes from `ped_create_module` (ask Josh first, as that tool says) and
-  the setup skill. Whether `write_file` can create the module's `web/` folder before Studio Pro has
-  made it is unverified on 11.15.
+  the `scaffold-theme` skill. On 11.15 a new module gets its `web/main.scss` and `settings.json`
+  at once.
 - The theme module must be last in `themeModuleOrder` (App Settings, Web UI part; see
   `app-settings.md`), so its rules win.
 
@@ -45,14 +45,20 @@ the `/theme/...` form so every path in a session looks the same.
 ```
 /theme/themesource/<theme_module>/web/
   main.scss          imports the files below, nothing else
-  _tokens.scss       every design token, as CSS custom properties on :root
-  _layout.scss       flex and grid helpers: app-row, app-stack, app-gap-*, app-page
-  _tables.scss       grid-table templates and shared cell/head rules (grid-tables.md)
-  _states.scss       empty, error and loading states, focus ring, sort arrows
+  _palette.scss      raw values (the only place a literal colour lives)
+  _tokens.scss       purpose tokens as CSS custom properties on :root
+  _atlas-bridge.scss the Atlas variable names Marketplace stylesheets read, set from tokens
+  _base.scss         base element styles
+  _layout.scss       flex and grid helpers: app-row, app-stack, app-gap-*, app-grid, app-page
+  _controls.scss     form controls and buttons
+  _states.scss       empty, error, loading and success states, focus ring, sort arrows
+  _tables.scss       shared grid-table rules (grid-tables.md)
+  _screens.scss      per-screen rules, kept small
 ```
 
 `app-` stands for the project's own class prefix; the setup skill picks it. Every class the pages
-use is defined here; a class that exists nowhere is a bug.
+use is defined here; a class that exists nowhere is a bug. The full token list and contrast table
+are in `scaffold-theme/reference/tokens.md`.
 
 ## Tokens
 
@@ -60,13 +66,13 @@ use is defined here; a class that exists nowhere is a bug.
 :root {
   --app-space-1: 4px;  --app-space-2: 8px;  --app-space-4: 16px;  --app-space-6: 24px;
   --app-text: #1f2328;  --app-text-muted: #59636e;  --app-surface: #ffffff;
-  --app-border: #d1d9e0;  --app-brand: #0b5cad;  --app-danger: #b42318;
-  --app-focus: 0 0 0 3px rgb(11 92 173 / 45%);
+  --app-border: #d1d9e0;  --app-brand: #0b5cad;  --app-error: #b42318;
+  --app-focus: #0b5cad;  --app-focus-width: 3px;  --app-focus-offset: 2px;
   --app-radius: 6px;
 }
 ```
 
-- Rules use `var(--app-…)`, never a raw colour or pixel value outside `_tokens.scss`.
+- Rules use `var(--app-…)`, never a raw colour or pixel value outside `_palette.scss`.
 - Text tokens meet 4.5:1 against their surface (3:1 for large text and UI boundaries); check when a
   token changes, since every use moves with it.
 - The focus ring is a token and is never removed (`outline: none` only together with the ring).
@@ -88,6 +94,6 @@ use is defined here; a class that exists nowhere is a bug.
 
 ## Seeing the result
 
-No tool compiles the theme. Studio Pro compiles SCSS when Josh runs the app; after his F5, check the
-changed screens in the browser. An SCSS error shows in the build output rather than over the
-connection (whether `/app-logs/app.log` carries it is unverified).
+After any SCSS change, run `scaffold-theme/scripts/compile-theme.mjs` (compiles with Studio Pro's
+own bundled Sass into a temp file, never the checkout) and then `check-theme.mjs`. Then run the
+app (`mendix_app`) and look at the changed screens in the browser.

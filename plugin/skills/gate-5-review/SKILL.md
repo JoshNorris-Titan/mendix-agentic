@@ -1,6 +1,6 @@
 ---
 name: gate-5-review
-description: Gate 5 of the mendix-starter workflow, run by the main session — launch fresh-context model-reviewer agents at the level the plan set, hand them the contract (Gate 1 wording, requirements, documents list) but never the builder's reasoning, then put a verdict on every finding, backed by evidence, and fix what is real. Use when Gate 4's build is done, or when Josh says "review it" / "gate 5" / "gate 5 level N".
+description: Gate 5 of the mendix-starter workflow, run by the main session — launch fresh-context model-reviewer agents at the level the plan set, hand them the contract (Gate 1 wording, requirements, documents list) but never the builder's reasoning, then put a verdict on every finding, backed by evidence, and fix what is real; closes by recording the change working in the real app (screen-demo). Use when Gate 4's build is done, or when Josh says "review it" / "gate 5" / "gate 5 level N".
 ---
 
 # Gate 5 — review
@@ -46,5 +46,11 @@ Never mark a finding "not real" on your own say-so. At levels 4–5, findings yo
 the same workflow with `{"mode":"adjudicate","ticket":…,"disputes":[{"id":…,"finding":…,
 "reviewerEvidence":…,"refutation":…}]}`: one `mendix-starter:adjudicator` per finding, handed
 those three things and nothing else. Its ruling stands unless Josh overrules it.
+
+## Close the review: record the demo
+
+Once every finding is fixed, refuted or escalated, record the change working in the real app
+with `mendix-starter:screen-demo` (the plan's **Demo** line says what to record). Skipped, with
+one line saying so, when nothing a user sees changed. Its report feeds Gate 6's SCREENS line.
 
 Then go to Gate 6. Update the plan's **Status**.

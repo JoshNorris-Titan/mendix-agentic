@@ -29,6 +29,10 @@
 // container owns padding, border and background.
 .{{PREFIX}}-table { border-top: 1px solid var(--{{PREFIX}}-border); }
 
+// Wide tables scroll inside their own wrapper container, never the page (reflow at 320px).
+.{{PREFIX}}-table-scroll { overflow-x: auto; }
+.{{PREFIX}}-table-scroll > * { min-width: max-content; }
+
 .{{PREFIX}}-pager { display: flex; align-items: center; justify-content: flex-end; gap: var(--{{PREFIX}}-space-3); padding-top: var(--{{PREFIX}}-space-2); }
 
 // ---- Per-table templates go below this line ----------------------------------

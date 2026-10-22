@@ -1,5 +1,134 @@
 # Changelog
 
+## 0.6.0 (2026-10-22)
+
+- **screen-demo** skill (from WebCoQuote's mirror-only version, generalised): when Gate 5 closes,
+  a headless browser signs in to the **local run of the real app** as each role the change
+  touches (Core 996 test accounts, password from `MX_TEST_PASSWORD`), follows the plan's Demo
+  path and records a captioned .webm to `Desktop\artifacts\recordings\<project>\<ticket>\`.
+  Localhost only; paths from the workspace; Playwright from the mirror. Every sign-in is paired
+  with a sign-out: measured on 11.15 (Ameristar Orion X), the local run allows 5 sessions at once,
+  a browser closed without signing out keeps its seat, signing out frees it, and a restart frees
+  all. Tests in `plugin/test/screen-demo.test.mjs`.
+- **gate-5-review** closes by recording the demo; **gate-6-verify** takes its changed-screen look
+  from the recording instead of signing in again; **gate-7-summary** lists the local video path
+  (never posted); the **plan template** and **gate-2-plan** gain a Demo line; the workspace
+  manual's gate table and **test-utilities** say how the password reaches Claude.
+
+## Unreleased
+
+- **new-mendix-project runs unattended.** One kickoff line (`/new-mendix-project <App> — <purpose>;
+  overrides`) resolves every setting from the new `defaults.md`; nothing is asked mid-run. Josh's
+  Studio Pro work comes in two sittings (`reference/manual-steps.md`): Sitting A as soon as the
+  modules and roles exist, Sitting B at the end. Claude checks each item itself, runs the app
+  itself, parks what is blocked and carries on, and uses background helpers for theme, docs and
+  mirror work. Step 9 is skipped by default. From the five-auditor review of the Ameristar Orion X run.
+- **Every step skill asks nothing**: workspace, model structure, security, Core module, theme,
+  mirror and verification read their rows from `defaults.md`; their manual steps point at Sitting
+  A/B items. The workspace step generates both private values into `.claude/state/`. The mirror
+  step creates the private GitHub remote by default (`no remote` turns it off).
+- **Error-check gate: parking.** `studio-pro-authoring/scripts/park.mjs <doc> --reason` moves an
+  unchecked document to "parked"; the stop hook reports parked documents once instead of
+  blocking, a clean check clears them, and session start lists them. The after-tool hook flags a
+  stale checker (the same `Check ID` after a write).
+- **New scripts** (`studio-pro-authoring/scripts/`, see `reference/scripts.md`): `read-unit.mjs`
+  (model files on disk: layouts diffed against `scaffold-theme/reference/layout-specs/`,
+  nanoflows, Java/JS actions, scheduled events; needs Node 22.5+), `app-run.mjs` (run or restart,
+  fresh build, real port into `.claude/state/app-url`), `check-all.mjs`, `mf-build.mjs`,
+  `ds-smoke.mjs`. `run-unit-tests.mjs` takes its URL from `app-run`.
+- **New chapter** `studio-pro-authoring/reference/unattended-run.md`: one add per array per call,
+  two-step builds, at most 4 documents per create, stale checker, retry budget then park.
+- **Content fixes from the run**: `$currentObject` page→flow mappings; `DS_` flows with entity
+  access off; access rules with every member (unverified on 11.15) and never `None` on
+  non-persistent; roles created fresh, demo-user entries removed, `Atlas_Core.User` on business
+  roles; the full 6b inventory in `accounts.md`; Java actions always Josh's; the test-proof
+  endpoint recorded as proven; tested-limits rows for the 11.15.0 surprises.
+- **compile-theme.mjs** reads theme order from the last build's source map (PASS / WARN / UNKNOWN)
+  instead of the stale `deployment/sass`. **guard-git.mjs** understands Git Bash `/c/` paths,
+  quotes, literal-once variables and sub-commands. **naming**: page exemptions are
+  `Module.Page`, which the hook accepts; Core folder 905 Navigation in the rules.
+- **Test-account password** reaches Claude as `MX_TEST_PASSWORD` when set, otherwise from the
+  generated, gitignored `.claude/state/test-account-password` (screen-demo, the workspace manual,
+  test-utilities).
+- **Mirror**: layout components ship as templates (`add-layouts.mjs`), `seed:ds` gives flow-fed
+  lists a sample binding, XPath `ends-with()`, `create-mirror.mjs --before-build`.
+- **scaffold-model-structure** now clears out the new-app leftovers in step 3: Josh makes a stand-in
+  home page `Main.Homepage`, then deletes `MyFirstModule` and the throwaway re-test module. The
+  theme step deletes the stand-in once `<Theme>.Entry` is the home page. Step 6b no longer deletes
+  `MyFirstModule`.
+- **Theme pages live in Core.** Pages and nanoflows allow only their own module's roles and the
+  theme module has none, so `Core.Entry`, `Core.NotFound`, `Core.SignIn` and `Core.NACT_FocusMain`
+  go in Core `905. Navigation` (new folder), every Core role allowed. The theme module keeps
+  styling, layouts and `JS_FocusMain`. Page-suffix rule exempts `Entry`, `NotFound`, `SignIn`.
+- **Theme fixes from the first look (Ameristar Orion X):** the focus ring was invisible on inputs,
+  buttons and links because Atlas's base rules (`input:focus, button:focus, .mx-link:focus`,
+  `div[tabindex]`) out-rank a bare `:focus-visible`; `_base.scss` now uses element-qualified
+  `:focus-visible` selectors. The sign-in page's Show button stretched to full width
+  (`.signin-card .btn`); `_screens.scss` sizes it to its content.
+- **scaffold-verification fixes (Ameristar Orion X, 11.15.0):** `run-unit-tests.mjs` no longer stops on
+  the 400 "No testrun was started yet" a freshly started runtime answers; `TestProofHandler.java`
+  accepts every loopback form (Windows sends `localhost` over IPv6, which the old exact-string check
+  refused with a 404). First real run: 17 tests ran and passed, proven by the endpoint.
+- **tested-limits** (11.15.0): Java actions cannot be created or changed over the connection; user
+  roles cannot be renamed; same-call adds land reversed; Update security has no tool.
+
+## 0.5.1 (2026-10-22)
+
+- **gate-3-mirror** skill: Gate 3 (build in the mirror, hand over running pages, before/after
+  screenshots and what the mirror cannot show) and the design loop, moved out of the mirror's own
+  manual. The workspace manual's Gate 3 row points at it.
+- **add-email** is no longer opinionated about how email is sent: the built-in Send Email activity
+  or the Email Connector with templates is Josh's call per app, at Gate 2 of the ticket that adds
+  email. The design reference stays written for the Email Connector, with what changes for the
+  built-in activity.
+- Plugin README.
+
+## 0.5.0 (2026-10-22)
+
+- **scaffold-mirror**: day-one UI mirror generated from the app's own model and compiled theme.
+  The generic machinery is extracted from Titan Time into `skills/scaffold-mirror/template/`
+  (no Titan pages, data, overrides or divergences; configuration from the workspace's project
+  file). Read path proven on 11.15 against the Ameristar Orion X POC: generate 12/12 steps,
+  widget comparison tests 580/580, disk-vs-Studio-Pro check 16/16 pages, stylesheet byte-identical,
+  reach check, screenshots, dev server, port dry run READY. The port's write step is untested.
+- 11.15 fixes in the template: build-version source, hashed client chunks, domain reads without
+  attribute types, excluded pages, fixed-width layout grids, missing pluggable widgets shown as
+  markers.
+- Manual: the mirror section and the Gate 3 row (190 lines). A ported page needs its own
+  `ped_check_errors`, since the error-check gate does not see the port script's write.
+
+## 0.4.0 (2026-10-22)
+
+Build-out of the remaining setup, add-ons and process pieces. None of the setup skills' write
+paths has run on a real app yet; each marks what is unverified on 11.15 and lists Josh's
+manual steps.
+
+- **new-mendix-project**: the entry skill; runs the setup steps in order and records progress in
+  `work/setup.md`.
+- **scaffold-model-structure** and **scaffold-security** (L3, L4): modules, numbered folders
+  (902 Email and 904 Access Links reserved for add-ons), conventions, project security, roles,
+  access rules, minimal Account with AccountProfile, local accounts ready for SSO.
+- **rules/naming.json** and the **naming-check** hook: refuses a new or renamed flow, enumeration,
+  constant or boolean attribute that breaks a hook rule; fails open. A refused write leaves no
+  ledger entry or restore point.
+- **scaffold-core-module** (L5): scheduled-event time zone, Core constants, start-up flows,
+  self-running migrations, guarded jobs, the status-change log with pruning, test utilities,
+  logging convention, workspace registers.
+- **scaffold-verification** (L7): Unit Testing module and safe settings, the local test-proof
+  endpoint, first tests, `run-unit-tests.mjs`, `find-affected-tests.mjs`.
+- **pre-commit-check** (no e2e, no mxcli; change set from `changes.json`; secrets check) and
+  **check-logs** on a read-only personal access token.
+- **scaffold-theme** (L6): own theme module with two-tier tokens, Atlas switched off with every
+  optional exclusion switch, the Atlas bridge for Marketplace stylesheets, manual layout steps,
+  WCAG 2.2 AA baseline, 11.15.0 widget-to-browser reference, render/compile/check scripts.
+- **scaffold-environments** and **release-runbook**: environments doc, environment register,
+  first-deploy hardening, read-only Deploy API reader, local runbook page.
+- Add-ons **add-email**, **add-token-links** (needs add-email) and **add-sso**.
+- **design-options** skill and the saved workflows `design-options` and `model-review` (Gate 5
+  levels 4–5 and adjudication).
+- **Auto-backup** refuses to push a commit not authored by the configured git user and reports it.
+- Manual: model, security, runtime, screens, environments and proving sections (168 lines).
+
 ## 0.3.0 (2026-10-22)
 
 Third build step: the gates.

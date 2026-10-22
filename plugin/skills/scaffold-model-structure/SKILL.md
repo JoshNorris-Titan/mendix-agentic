@@ -14,24 +14,29 @@ The naming and placement rules are data, in the plugin's `rules/naming.json`. Th
 hook, the reviewer and the manual all read that file. Do not restate the rules anywhere else;
 point at it.
 
-## 1. Ask Josh, in one message, with defaults
+## 1. Read your rows; ask nothing
 
-- **User roles** (people who sign in), in the order they matter. Default: two placeholders,
-  `RoleA` and `RoleB`. Administrator is always there and lives in Core (900), not in Main.
-- **Main business objects** (the things the app is about), in order. Default: two placeholders,
-  `ObjectA` and `ObjectB`. Only the main ones; small supporting entities go in the folder of the
-  object they belong to.
-- **Theme module name**. Default `<ShortAppName>_Theme`.
+Read the *Model structure* rows from `new-mendix-project/defaults.md` and the kickoff overrides:
 
-Never reuse another app's roles or objects (Titan Time's Consultant, Project, Timesheet and so on
-are examples of the pattern, not defaults).
+- **User roles** (people who sign in), in the order they matter. Default `RoleA`, `RoleB`.
+  Administrator is always there and lives in Core (900), not in Main.
+- **Main business objects**, in order. Default `ObjectA`, `ObjectB`. Only the main ones; small
+  supporting entities go in the folder of the object they belong to.
+- **Theme module**. Default `<Short>_Theme`.
+
+Placeholders go under "Rename later" in `work/setup.md`. Never reuse another app's roles or
+objects (Titan Time's Consultant, Project, Timesheet and so on are examples of the pattern, not
+defaults).
 
 ## 2. Modules
 
 1. `list_modules`; compare with `.claude/mendix-project.json` to prove the app.
 2. For each of `Main`, `Core` and the theme module that is missing: `ped_create_module`.
-3. `MyFirstModule` (the new-app default) is left alone here. The theme step replaces its home
-   page; after that Josh deletes it in Studio Pro (**manual**: the connection has no delete).
+3. **The new-app leftovers are Sitting A1** (`new-mendix-project/reference/manual-steps.md`):
+   the connection has no delete. Josh points the Responsive home page at `Core.Entry` if it
+   exists, otherwise at any existing page, then deletes `MyFirstModule` (Studio Pro also drops
+   `MyFirstModule.User` from every user role) and the re-test module `ZZ_ConnTest`. Nothing here
+   waits for it; the theme step points the home page at `Core.Entry` over the connection.
 4. Marketplace modules are never edited. A change inside one goes through the patch register
    (`scaffold-core-module`).
 
@@ -39,7 +44,7 @@ are examples of the pattern, not defaults).
 
 The tree and its numbers: `reference/folders.md`. In short: Main 100–400 one folder per role,
 500–800 one per business object; Core 900 Administrator, 901 Account, 903 Password,
-993 Change Log, 994 Migrations, 995 Unit Tests, 996 Test Utilities, 997 Scheduled Events,
+905 Navigation, 993 Change Log, 994 Migrations, 995 Unit Tests, 996 Test Utilities, 997 Scheduled Events,
 998 Configuration. Folder names are `<number>. <Name>`; inside each, `Flows`, `Pages`, `Popups`.
 
 **Empty folders are not created.** The connection creates a folder only as a side effect of
@@ -51,9 +56,11 @@ The tree and its numbers: `reference/folders.md`. In short: Main 100–400 one f
 - Every document is created with its full `folderPath` (for example
   `500. ObjectA/Pages`). Never create at the module root.
 - Never create a placeholder document to make a folder appear.
-- If Josh wants to see the empty skeleton in Studio Pro, he can add the folders by hand
-  (optional, **manual**). Creating a `Projects$Folder` as a document is untested; do not try it
-  without his approval of a write test (unverified on 11.15).
+- Creating a `Projects$Folder` as a document is untested; never try it in a setup run
+  (unverified on 11.15). A `folderPath` with the dot and space was accepted on create for
+  flows and constants (Ameristar Orion X, 11.15.0). Pages there landed at the module root and
+  Josh moved them; whether a page create honours `folderPath` is unverified on 11.15, so read
+  the page's folder back and park a misplaced page as a Sitting B6 move.
 
 The setup steps fill Core's folders as they go: this step 998, `scaffold-security` 900, 901 and
 903, `scaffold-core-module` 993, 994, 996 and 997, `scaffold-verification` 995.
@@ -90,10 +97,11 @@ Written here once; the plan and the reviewer apply them. Full text in
 - A business key only on entities whose rows leave the app.
 - Pages use only their own module's data, except Core's account and configuration entities.
 
-## 7. Manual steps for Josh
+## 7. Josh's Studio Pro steps
 
-- Delete `MyFirstModule` after the theme step has replaced its home page.
-- Optional: create the empty folders by hand if he wants the skeleton visible.
+Sitting A1 only (deleting `MyFirstModule` and `ZZ_ConnTest`), checked by check 7 once Sitting A
+is detected. Until then check 7 is "parked: Sitting A1" in `work/setup.md` and the run carries
+on. Creating the empty folders by hand is optional and never asked for.
 
 ## Checks (report each as passed / failed / not run)
 
@@ -110,5 +118,7 @@ Written here once; the plan and the reviewer apply them. Full text in
    the hook is also registered in the plugin's `hooks/hooks.json`.
 6. **Nothing at a module root.** `ped_list_folder` on Main and Core lists no documents other
    than the singletons (domain model, module settings, module security).
+7. **Leftovers gone (Sitting A1).** `list_modules` shows no `MyFirstModule` and no
+   `ZZ_ConnTest`; `ped_check_errors` with no filter is clean. Parked until Sitting A is done.
 
-Record the result in `work/setup.md` (new-mendix-project keeps it).
+Record each result in `work/setup.md` and carry on.

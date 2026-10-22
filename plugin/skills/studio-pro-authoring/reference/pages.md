@@ -64,7 +64,7 @@ shows only in edit mode.
  {"op":"add","path":"/widgets/0/widgets/0/widgets/-","value":
   {"$Type":"Pages$DivContainer","name":"cntEditActions","renderMode":"Div","tabIndex":0,
    "screenReaderHidden":false,
-   "appearance":{"$Type":"Pages$Appearance","class":"app-row app-gap-sm","style":"",
+   "appearance":{"$Type":"Pages$Appearance","class":"app-row app-gap-2","style":"",
                  "dynamicClasses":"","designProperties":{}},
    "conditionalVisibilitySettings":{"$Type":"Pages$ConditionalVisibilitySettings",
      "expression":"$currentObject/Mode = Orders.ENUM_DetailMode.Edit",
@@ -104,12 +104,27 @@ view) creates it; filters, sort column and direction, offset, page size, total c
 text are its attributes. Widgets bind to it, and data sources read it. Page local variables
 (primitive only) are fine for purely visual toggles that no flow reads.
 
+Paging uses `Offset` and `TotalCount`, never a page number (`grid-tables.md`). Attributes only
+flows set (`Offset`, `PageSize`, `TotalCount`, mode) are `ReadOnly` for the role, so a `DS_` flow
+that writes them runs with entity access off (`grid-tables.md` says why).
+
 ## Buttons call ACT_ flows
 
 Every button that changes data is a `Pages$MicroflowClientAction` calling an `ACT_` microflow; no
 `SaveChangesClientAction`, `CancelChangesClientAction` or `DeleteClientAction` defaults. Read the
 microflow first and copy each parameter's `$QualifiedName` into the mapping. Keep
 `disabledDuringExecution: true`. The ACT_ flow validates, commits, and closes or refreshes.
+
+**Map a page's object to a flow parameter with `expression: "$currentObject"`.** Pointing the
+mapping at the data view (`variable: {"widget": "dvAccount"}`) is accepted by the write but gives
+"arguments … need to be refreshed" in the error check (seen on 11.15.0, Ameristar Orion X, on three
+pages). `$currentObject` is the object of the nearest enclosing data view or list view, so the same
+form works for buttons, a list view's `DS_` source inside the holder's data view, and row buttons:
+
+```json
+"parameterMappings":[{"$Type":"Pages$MicroflowParameterMapping",
+  "parameter":"Core.ACT_Account_Create.AccountForm","expression":"$currentObject"}]
+```
 
 ## Empty, loading and error states
 
@@ -128,5 +143,6 @@ microflow first and copy each parameter's `$QualifiedName` into the mapping. Kee
 - Every input has a visible label (its label template), not just a placeholder.
 - An icon-only button gets a tooltip and a text alternative; never rely on colour alone for status.
 - A clickable row also carries a real button or link in the row, so keyboard users can reach it
-  (whether a container's on-click is keyboard-reachable is unverified on 11.15).
+  (on 11.15 a container with an on-click does get `role="button"`, a tab stop and Enter/Space,
+  but a real button keeps the row's action obvious).
 - Focus outlines stay visible; contrast comes from the theme's tokens, checked at 4.5:1 for text.

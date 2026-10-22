@@ -32,10 +32,10 @@ need, then write to `/settingsParts/<i>/<property>`.
   "operation":{"type":"set","value":"America/Chicago"}}]}
 ```
 
-Then `ped_check_errors` with `documentType: "Settings$ProjectSettings"`. 11.15 extended Maia to App
-Settings, and the schemas show these properties as plain settable values, but no settings write
-over the connection has been tested yet (unverified). If a write is refused, stop and give Josh the
-exact App Settings change to make by hand. Record the old value first: Ctrl+Z does not undo it.
+Then `ped_check_errors` with `documentType: "Settings$ProjectSettings"`. Settings writes work on
+11.15.0: the time zones, the after-startup flow and the constant overrides were all set this way on
+Ameristar Orion X. If a write is refused, park it and give Josh the exact App Settings change to
+make by hand. Record the old value first: Ctrl+Z does not undo it.
 
 ## The settings the starter cares about
 
@@ -49,7 +49,7 @@ exact App Settings change to make by hand. Record the old value first: Ctrl+Z do
 | React client | Web UI part, `useOptimizedClient` (`Yes`, `No`, `MigrationMode`; default `Yes`) | `Yes` | Strict mode depends on it. |
 | Languages | Language part, `defaultLanguageCode` and `languages` (`Settings$Language`: `code`, date/time formats) | The project's languages, default first | Every caption written over the connection needs a translation per language listed here. The test app has only `en_US`. |
 | After-startup flow | Runtime part, `afterStartupMicroflow` | The Core start-up flow | Has a platform timeout (about 15 min on Cloud). Large backfills are queued from it in batches, never run inside it. |
-| Theme module order | Web UI part, `themeModuleOrder` | The project's theme module last | Last wins in CSS specificity; see `styling.md`. |
+| Theme module order | Web UI part, `themeModuleOrder` | The project's theme module last | Last wins in CSS specificity; see `styling.md`. Josh's step. On Ameristar Orion X the part showed no order after he set it, so check the order in the compiled CSS instead (`scaffold-theme/scripts/compile-theme.mjs`). |
 | Hash algorithm | Runtime part, `hashAlgorithm` / `bcryptCost` | `BCrypt`, cost 12 (defaults) | Leave as is. |
 
 ## Run configurations and constants
@@ -60,11 +60,25 @@ document. The starter's rule stands regardless of tool: run configurations hold 
 credential constants ship blank and are set (masked) in the Mendix Portal. Never write a password,
 token or key into a configuration or a constant default over the connection.
 
+### Constant overrides: two steps, one per call (seen on 11.15.0, Ameristar Orion X)
+
+A run configuration's `constantValues` holds `Settings$ConstantValue` elements: `constant`
+(qualified name) and `sharedOrPrivateValue` (`Settings$SharedValue` with `value`, or
+`Settings$PrivateValue` for a value Josh types in).
+
+- **The nested value is dropped on add.** A `ConstantValue` added with its `sharedOrPrivateValue`
+  inside lands with the default (an empty shared value), and the call reports success. A password
+  override meant to be private came out shared and empty. Add the override with `constant` only,
+  re-read, then `set` `/settingsParts/<i>/configurations/<j>/constantValues/<k>/sharedOrPrivateValue`.
+- **One override per call.** Several adds to `constantValues` in one call land reversed; add one,
+  re-read, then the next.
+- Read every override back: constant name, shared or private, and the shared value.
+
 ## What is not here
 
 - Cloud environment settings, constants per environment and scheduled-event on/off states live in
   the Mendix Portal, not the model. The starter tracks them in its per-environment register.
 - Password policy and user roles are in `Security$ProjectSecurity` but belong to the security
   chapter, not this one.
-- Whether a settings write saves itself under 11.15's auto-save is unverified; see
-  `tested-limits.md` once the setup re-test has stamped it.
+- Settings writes save themselves on 11.15, like every other connection write
+  (`tested-limits.md`).

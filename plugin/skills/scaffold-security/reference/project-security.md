@@ -22,11 +22,11 @@ true, `passwordPolicySettings` with `requireMixedCase: true`, `requireDigit: tru
 |---|---|---|
 | `securityLevel` | `CheckEverything` | Production level, locally and in the cloud. Licensed cloud environments require it; strict mode needs it; the decision relies on it for the built-in account lockout. |
 | `checkSecurity` | `true` | Studio Pro reports unsecured pages, flows and entities as errors. |
-| `strictMode` | `true`, **checked, not set** | On by default from 11.15 for new apps. Needs the React client and the production level. If a read shows `false`, stop and tell Josh; never flip it silently. |
+| `strictMode` | `true`, **checked, not set** | On by default from 11.15 for new apps. Needs the React client and the production level. If a read shows `false`, park it as a Sitting B6 row; never flip it silently. |
 | `strictPageUrlCheck` | `true` (default) | Pages opened by URL are checked too. |
-| `enableDemoUsers` | `false` | Test accounts come from Core 996 as real `Core.Account` rows instead (`accounts.md`). Demo users would be `System.User` or `Administration.Account` rows the app's flows do not know. |
+| `enableDemoUsers` | `false`, and every `demoUsers` entry removed | Test accounts come from Core 996 as real `Core.Account` rows instead (`accounts.md`). Demo users would be `System.User` or `Administration.Account` rows the app's flows do not know. Switching them off leaves the entries behind; on Ameristar Orion X a leftover pointed at `Administration.Account` and broke the error check once the module was deleted. |
 | `enableGuestAccess` | `false` | No anonymous screens. Only the token-link add-on turns it on. |
-| `adminUserName` | Josh's choice, never `MxAdmin` | The built-in admin is the first name an attacker tries. Its password is set by Josh (locally in App Security, per environment in the Portal); the connection cannot read or set it. |
+| `adminUserName` | `<short>_admin` from the defaults, never `MxAdmin` | The built-in admin is the first name an attacker tries. Its password is set by Josh (locally in Sitting A10, per environment in the Portal); the connection cannot read or set it. |
 | `passwordPolicySettings` | `minimumLength: 15`, `requireMixedCase: false`, `requireDigit: false`, `requireSymbol: false` | NIST SP 800-63B: length, not character mixes. No periodic forced reset anywhere in the app. |
 
 Send the policy as a whole element and send the three `false` values explicitly: the fresh app
@@ -42,15 +42,25 @@ has two of them `true`, and "omit defaults" would leave them on.
     "requireMixedCase": false, "requireDigit": false, "requireSymbol": false}}}]}
 ```
 
-All of these writes are unverified on 11.15 (project security writes were not in the connection
-re-test). Read back after the write; anything unchanged becomes a manual step: Studio Pro → App
-Security → Project Security tab (level), Administrator tab (name, password), Demo users tab,
-Password policy tab.
+These writes landed on Ameristar Orion X (11.15.0). Read back after the write; anything
+unchanged is parked as a Sitting B6 row (Studio Pro → App Security → Project Security tab for the
+level, Administrator tab for the name, Demo users tab, Password policy tab).
+
+Then remove every entry of `/demoUsers`: one `remove` per call, highest index first, reading the
+array again between calls, until a read shows none.
+
+## The admin password is outside the policy
+
+The local admin password is a test value (`1` unless the kickoff overrides it), set by Josh in
+Sitting A10. The built-in admin's password is not checked against the password policy, and
+signing in with it works locally (seen on Ameristar Orion X, 11.15.0). This is deliberate: the
+policy covers real accounts. Do not "fix" it, flag it, or raise it in a review. Every Cloud
+environment gets a real admin password in the Portal before its first deploy.
 
 Switching the level to production makes Studio Pro check every page, flow and entity for access.
-Expect new consistency errors in modules that existed before (`MyFirstModule`, Marketplace
-modules). Do not "fix" them by granting access; list them for Josh. `MyFirstModule` goes away
-after the theme step.
+Expect new consistency errors in Marketplace modules. Do not "fix" them by granting access;
+park each as a Sitting B6 row. Errors in `MyFirstModule` are expected until Josh deletes it in
+Sitting A1.
 
 ## Strict mode: what it needs and what it breaks
 
@@ -86,7 +96,7 @@ access is on:
 Source: docs.mendix.com, Security Recommendations (refguide), read 2026-10-22.
 
 The starter target: **none of them**. With guest access off they cannot fire, so the setup check
-is "guest access off" plus Josh's look at the Best Practice Recommender pane (manual; no
+is "guest access off" plus Josh's look at the Best Practice Recommender pane (Sitting B7; no
 connection tool shows the pane, and whether `ped_check_errors` ever reports MXS codes is
 unverified on 11.15). When the token-link add-on turns guest access on, MXS003 is recorded as
 accepted in `docs/security.md`; MXS004–MXS010 must stay at zero, which the add-on's design

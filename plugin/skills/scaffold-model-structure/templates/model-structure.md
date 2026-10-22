@@ -33,7 +33,10 @@ before creating the first document of a new role or object.
 |---|---|---|
 | 900. Administrator | the Administrator's dashboard and screens | scaffold-security |
 | 901. Account | Account, AccountProfile, account pages and flows | scaffold-security |
+| 902. Email | reserved | add-email |
 | 903. Password | change, reset, first-login change | scaffold-security |
+| 904. Access Links | reserved | add-email / add-token-links |
+| 905. Navigation | entry and not-found pages, skip-link nanoflow (the theme module has no roles) | scaffold-theme |
 | 993. Change Log | the status-change log | scaffold-core-module |
 | 994. Migrations | self-running data migrations | scaffold-core-module |
 | 995. Unit Tests | every UT_ flow, mirrored subfolders | scaffold-verification |

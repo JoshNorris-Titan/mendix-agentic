@@ -49,7 +49,9 @@ export function stateDir(dir) {
   return d;
 }
 
-const EMPTY_LEDGER = { pending: {}, writes: [], lastBlock: null };
+// pending: written, not yet through a clean error check. parked: moved out of pending by
+// skills/studio-pro-authoring/scripts/park.mjs with a reason; reported, never blocking.
+const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null, lastCheckId: null, lastCheckAt: null };
 
 export function loadLedger(dir) {
   try {

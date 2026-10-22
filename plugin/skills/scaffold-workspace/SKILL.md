@@ -1,6 +1,6 @@
 ---
 name: scaffold-workspace
-description: Set up the workspace folder for a new Mendix app, the first step of the Mendix starter. Creates one folder that holds the Mendix checkout plus everything Claude needs (root manual, settings, Studio Pro connection, project facts), makes it a private auto-backed-up git repo, turns on the mendix-starter safety hooks for it, and pins it to the titan Claude account. Use when Josh says "set up a workspace for <app>", "start a new Mendix project", "scaffold the workspace", or when new-mendix-project runs its first step.
+description: Set up the workspace folder for a new Mendix app, the first step of the Mendix starter. Creates one folder that holds the Mendix checkout plus everything Claude needs (root manual, settings, Studio Pro connection, project facts, the setup ledger with the resolved defaults, the two generated private values), makes it a private auto-backed-up git repo, turns on the mendix-starter safety hooks for it, and pins it to the titan Claude account. Use when Josh says "set up a workspace for <app>", "start a new Mendix project", "scaffold the workspace", or when new-mendix-project runs its first step.
 ---
 
 # Set up a Mendix workspace
@@ -14,8 +14,10 @@ workspace root.
 <Workspace>\
   .claude\settings.json          permissions (full autonomy except git), plugin enabled
   .claude\mendix-project.json    project facts the hooks read
+  .claude\state\                 gitignored: hook ledger, checkpoints, the two private values
   .mcp.json                      the Studio Pro connection
   CLAUDE.md                      root manual, under 200 lines
+  work\setup.md                  the run's ledger, resolved defaults at the top
   docs\
   <checkout>\                    the Mendix app, its own repo, gitignored here
   mirror\                        the UI mirror, its own repo, gitignored here (later step)
@@ -23,42 +25,64 @@ workspace root.
 
 The templates are in `templates/` next to this file. Replace every `{{PLACEHOLDER}}`.
 
-## 1. Ask for what only Josh knows
+## 1. Read your rows; ask nothing
 
-Ask in one message, with a default for each:
+Read the *Workspace and connection* rows from `new-mendix-project/defaults.md` and the kickoff
+overrides:
 
-- **App name** (`{{NAME}}`): the name the client uses.
-- **One-line purpose** (`{{ONE_LINE_PURPOSE}}`): who uses it and for what.
-- **Workspace location**: default `C:\Users\Josh\Mendix\<App name>`.
-- **Checkout folder** (`{{CHECKOUT}}`): default `app`.
-- **Where the app comes from**: a new app he creates in Studio Pro, or an existing Team Server
-  app he downloads. Either way he does that step in Studio Pro (step 4); Claude never clones
-  or moves a Mendix checkout.
-- **Studio Pro version** (`{{STUDIO_PRO_VERSION}}`): unless Josh names one, the **newest
-  released** version. Check it, don't assume it: read the Studio Pro release notes index
-  (`https://docs.mendix.com/releasenotes/studio-pro/`) and the newest version's page for its
-  latest patch, then compare with what is installed under `C:\Program Files\Mendix\`. If the
-  newest release is not installed, say so and give Josh the Marketplace download link
-  (`https://marketplace.mendix.com/link/studiopro/`) before going on; the app must be created
-  on that version.
-- **Connection port** (`{{PORT}}`): default the first free port from 7790 up that no other
-  workspace's `.claude/mendix-project.json` or `.mcp.json` uses. Studio Pro's port is one
-  global preference shared by every open Studio Pro, and from 11.13 it picks a free port by
-  itself when the configured one is taken, so the real port is confirmed in step 6.
+- **App name** (`{{NAME}}`) and **one-line purpose** (`{{ONE_LINE_PURPOSE}}`) come from the
+  kickoff line (`/new-mendix-project <App> — <purpose>`). No purpose given: use
+  `Proof-of-concept app for <App>.` and list it under "Rename later".
+- **Workspace** default `C:\Users\Josh\Mendix\<App>`; **checkout folder** (`{{CHECKOUT}}`)
+  default `main`.
+- **Studio Pro version** (`{{STUDIO_PRO_VERSION}}`): the newest release installed under
+  `C:\Program Files\Mendix\`, checked against the release notes index
+  (`https://docs.mendix.com/releasenotes/studio-pro/`) and that version's page for its latest
+  patch. If a newer release exists than the one installed, record it in `work/setup.md` with the
+  Marketplace link (`https://marketplace.mendix.com/link/studiopro/`) and carry on with the
+  installed one. The app must be on the version recorded here.
+- **Connection port** (`{{PORT}}`): first free port from 7790 up that no other workspace's
+  `.claude/mendix-project.json` or `.mcp.json` uses. Studio Pro's port is one global preference
+  shared by every open Studio Pro. From 11.13 it picks a free port by itself when the configured
+  one is taken, so the real port is confirmed by check 3.
 
-Refuse a location that already exists and is not empty, or that sits inside another git repo.
+The workspace may already exist holding only the checkout (Josh created the app there at the
+kickoff); that is expected. Refuse a workspace that holds anything else, or that sits inside
+another git repo: record why in the ledger and stop, because no later step can run.
 
-## 2. Ignore rules and line endings first
+## 2. The ledger and the resolved defaults
 
-Before anything is committed and before the checkout exists, write `.gitignore` (from
-`templates/gitignore`) and `.gitattributes` (from `templates/gitattributes`). The auto-backup
-stages everything that is not ignored, so these two files must exist before its first run.
+Create `work/setup.md`: the app name, the Studio Pro version, then the resolved defaults table
+(every row of `defaults.md` with the kickoff's overrides applied, plus a line for any kickoff
+phrase that could not be mapped). Below it, the step table (one row per step: passed, parked
+with why, or failed) and a "Rename later" list (placeholder roles, objects, purpose). Every
+later step records its result here.
 
-## 3. The workspace repo
+## 3. Ignore rules and line endings first
 
-1. `git init -b main` in the workspace. The git guard asks Josh first; that is expected.
+Before anything is committed, write `.gitignore` (from `templates/gitignore`) and
+`.gitattributes` (from `templates/gitattributes`). The auto-backup stages everything that is not
+ignored, so these two files must exist before its first run.
+
+## 4. The two private values
+
+Generate both now, so Sitting B can paste them whatever happens later. From the workspace root:
+
+```
+node -e "const fs=require('fs'),c=require('crypto');fs.mkdirSync('.claude/state',{recursive:true});for(const f of ['unittest-password','test-account-password']){const p='.claude/state/'+f;if(!fs.existsSync(p))fs.writeFileSync(p,c.randomBytes(24).toString('base64url'))}"
+```
+
+32 characters each, so both pass the 15-character policy. An existing file is kept (resume).
+Never echo, print or quote either value. `scaffold-verification` uses the first
+(`UnitTesting.RemoteApiPassword`), `scaffold-core-module` the second
+(`Core.CONST_TestAccountPassword`); Josh pastes both in Sitting B1.
+
+## 5. The workspace repo
+
+1. `git init -b main` in the workspace. If the git guard asks, that prompt is part of the
+   kickoff.
 2. Write `CLAUDE.md`, `.mcp.json`, `.claude/settings.json` and `.claude/mendix-project.json`
-   from the templates. Leave `{{MPR}}` empty for now; step 4 fills it.
+   from the templates. Leave `{{MPR}}` empty until step 6 fills it.
 3. Turn the plugin on for this workspace, at project scope, so the settings travel with the
    repo:
 
@@ -85,53 +109,51 @@ stages everything that is not ignored, so these two files must exist before its 
    The repo name is the app name in kebab-case. The first push happens at the end of the turn,
    through the auto-backup.
 
-## 4. The Mendix checkout (Josh, in Studio Pro)
+## 6. The Mendix checkout (Josh's part of the kickoff)
 
-Tell Josh exactly what to do, then wait:
+Before the run, Josh creates the app in Studio Pro on the recorded version, with its project
+directory `<Workspace>\<checkout>`. For an existing app he uses Download from Version Control
+(main branch) into the same folder. Claude never clones a Mendix checkout.
 
-- **New app:** in Studio Pro, create the app with its project directory set to
-  `<Workspace>\<checkout>`, on the version from step 1.
-- **Existing app:** in Studio Pro, Download from Version Control (main branch) into
-  `<Workspace>\<checkout>`.
-
-Studio Pro's download dialog defaults to `C:\Users\Josh\Mendix\<App>-main`, so the app often
-lands there instead (it did on the first real run, Ameristar Orion X). If Josh asks, move it:
-find the newest `.mpr` under `C:\Users\Josh\Mendix`, confirm no Studio Pro window has that app
-open (`Get-Process studiopro` window titles name the open app) and that it has no `.lock` file,
-then move the folder to `<Workspace>\<checkout>`. Never move a checkout Studio Pro has open.
-
-When it's in place, confirm the folder holds exactly one `.mpr`, write its file name into
+Find it: the folder holds exactly one `.mpr`. Write its file name into
 `.claude/mendix-project.json` as `mpr` and into `CLAUDE.md`, and confirm `git -C <checkout>
 status` shows a clean tree on main.
 
-## 5. Pin the folder to the titan account
+Studio Pro's dialog defaults to `C:\Users\Josh\Mendix\<App>-main`, so the app may land there
+(it did on Ameristar Orion X). Move it only when no Studio Pro has it open (`Get-Process
+studiopro` window titles name the open app) and it has no `.lock` file. Never move a checkout
+Studio Pro has open. If it is open, or there is no checkout at all, finish every other part of
+this step, record "waiting for the checkout" in the ledger and stop: nothing after step 1 can
+run without it.
+
+## 7. Pin the folder to the titan account
 
 ```
 & "$env:USERPROFILE\.claude\skills\claude-account\claude-account.ps1" bind -Id titan -Path "<Workspace>"
 ```
 
-If `bindings` reports the shim missing, say so and give Josh the `shim -Install` line rather
-than installing it unasked.
+If `bindings` reports the shim missing, record it in the ledger with the `shim -Install` line
+rather than installing it unasked.
 
-## 6. Confirm it works
+## Checks
 
-Report each check as passed, failed, or not run, with what it showed:
+Report each as passed, failed or not run, with what it showed, in `work/setup.md`:
 
 1. **Plugin loaded:** `claude plugin list` shows `mendix-starter@mendix-starter` enabled for
    this project. Until Josh starts `claude` in the workspace once and accepts the trust
-   dialog, the workspace's permission settings are ignored; that click is his, never edit the
-   trust flag for him.
+   dialog, the workspace's permission settings are ignored. That click is his (kickoff); never
+   edit the trust flag for him.
 2. **Git guard:** a `git commit` aimed at the checkout is denied (do not actually commit).
-3. **Connection:** this check runs in the app's own session, because that is where the
-   workspace's Studio Pro connection is loaded. With Studio Pro open on the app and its MCP
-   server on, `list_modules` answers. The port preference is per Studio Pro version, so a new
-   version starts on its own default; if `list_modules` does not answer, read the port Studio
+3. **Connection:** runs in the app's own session, where the workspace's `.mcp.json` is loaded.
+   With Studio Pro open on the app and its MCP server on, `list_modules` answers. The port
+   preference is per Studio Pro version; if `list_modules` does not answer, read the port Studio
    Pro actually bound (its status bar shows it from 11.13) and update `.mcp.json` and
-   `mendix-project.json` to match.
+   `mendix-project.json` to match. If this session was started outside the workspace, record
+   "not run: start `claude` in <Workspace> and run `/new-mendix-project` again; it resumes from
+   the ledger" and stop.
 4. **Backup:** run the backup once by hand for the first push (`echo '{}' |
    CLAUDE_PROJECT_DIR="<Workspace>" node "<starter>/plugin/hooks/auto-push.mjs"`), then
    confirm `git log origin/main -1` in the workspace shows it and `git ls-files` lists only
-   workspace files, never the checkout.
-
-Then tell Josh the next step is the authoring setup, and that a session for this app is
-started with a plain `claude` in the workspace folder.
+   workspace files, never the checkout or `.claude/state/`.
+5. **Ledger and private values:** `work/setup.md` has the resolved defaults table; both files
+   in `.claude/state/` exist and are 32 bytes (check sizes, never contents).

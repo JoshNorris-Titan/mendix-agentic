@@ -33,7 +33,9 @@ current record is `reference/tested-limits.md`.
   `filters.documentNamePrefix` set to that document's qualified name (the module name for a
   domain model). Detailed errors only come back for a single document. You get one fix attempt
   after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
-  written document is unchecked.*
+  written document is unchecked.* In an unattended run (`new-mendix-project`, or a batch Josh
+  kicked off and left) the budget is two retries, then the document is parked and the run goes
+  on: `reference/unattended-run.md`.
 - **A timeout is not a failure.** A write that times out can still land. Re-read the document
   and classify what happened; never re-send blindly.
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill.
@@ -49,9 +51,9 @@ current record is `reference/tested-limits.md`.
   uncommitted.
 - **Running and stopping the app is allowed** where the workspace allows it
   (`allowRunApp` in `.claude/mendix-project.json`; otherwise it asks): `execute_handler` with
-  `mendix_app` and `{action: "run" | "stop" | "status"}`. After `run`, poll `status`; it says
-  `running` before startup has finished, so also wait for the log
-  (`read_file /app-logs/app.log`) to finish startup before using the app.
+  `mendix_app` and `{action: "run" | "stop" | "status"}`. Use `scripts/app-run.mjs`, which
+  confirms a fresh build, retries a run that silently did not start and waits for the app to
+  answer on its real port (on 11.15.0 `/app-logs/app.log` is empty over the connection).
 - **Never edit model files directly** with `write_file` or anything else; model changes go
   through `ped_*` and `pg_*` only.
 - **Never create snippets, layouts or nanoflows over the connection.** On 11.15.0 snippets and
@@ -90,6 +92,7 @@ current record is `reference/tested-limits.md`.
 | App settings | | `app-settings.md` |
 | Styling | `theming` | `styling.md` |
 | Folders | `folder-structure` | the workspace manual's folder rules |
+| A run nobody is watching | | `unattended-run.md`, `scripts.md` |
 
 ## When the connection itself is the question
 

@@ -13,37 +13,46 @@ find before create, `ped_get_schema` for every type, one `ped_check_errors` per 
 its last write. Each section names the reference file that holds the exact design; open only
 the one for the step in hand.
 
-## 0. Ask Josh, in one message
+## 0. Read your rows; ask nothing
 
-- **Business time zone** (IANA, default `America/Chicago`).
-- **Change-log retention** in days (default 730).
-- **Production URL**, if known (default: blank until the first production environment exists).
-- **Seed scenarios**: one per role from `scaffold-security`, named for what a tester needs
-  (default: `OneAccountPerRole` only).
+Read the *Core module* rows from `new-mendix-project/defaults.md` and the kickoff overrides:
+business time zone (`America/Chicago`), change-log retention (730 days), production URL (blank),
+seed scenarios (`OneAccountPerRole`). The test-account password is already in
+`.claude/state/test-account-password` (`scaffold-workspace`; generate it the same way if the
+file is missing). Never echo it.
 
 ## 1. App Settings: time zones and after-startup
 
 Set `scheduledEventTimeZoneCode` and `defaultTimeZoneCode` on the Runtime part to the business
-zone, and `afterStartupMicroflow` to `Main.ASU_App_OnStartup` (created in step 3). Mechanics and
-the read-back: `studio-pro-authoring/reference/app-settings.md`. Settings writes are unverified on
-11.15; if refused, give Josh the exact App Settings change and carry on.
+zone. (`afterStartupMicroflow` is set at the end of step 3, once its flow exists.) Mechanics and
+the read-back: `studio-pro-authoring/reference/app-settings.md`. These writes landed on Ameristar
+Orion X (11.15.0); a refused one is parked as a Sitting B6 row.
 Detail: `reference/scheduled-jobs.md` → *Time zone*.
 
 ## 2. Constants in Core → 998 Configuration
 
 Create the starter constants and set the local run configuration's overrides. Secrets ship blank,
 are never exposed to the client, and are set and masked in the Portal.
-Detail: `reference/configuration.md`.
+`CONST_TestAccountPassword` gets a private-value override; Josh pastes the generated value in
+Sitting B1. Detail: `reference/configuration.md`.
 
-## 3. Start-up flows and the Java helper
+## 3. Start-up flows and the Java helpers
 
-`Core.JA_GetApplicationRootUrl` and `Core.JA_GetObjectKey` (definitions over the connection,
-unverified on 11.15; Java pasted from `templates/java/` into the generated files on disk after
-the first run, per `studio-pro-authoring/reference/java-actions.md`), `Core.ASU_Core_OnStartup`, and
-the app's entry `Main.ASU_App_OnStartup`, which calls Core's start-up and then Main's migrations.
-Core never calls Main. Detail: `reference/migrations.md` → *Start-up*.
+`Core.ASU_Core_OnStartup` and the app's entry `Main.ASU_App_OnStartup`, which calls Core's
+start-up and then Main's migrations. Core never calls Main. Then set App Settings →
+`afterStartupMicroflow` to `Main.ASU_App_OnStartup`. Detail: `reference/migrations.md` →
+*Start-up*.
 
-## 4. Self-running migrations (Core → 993 Migrations)
+The two Java actions, `Core.JA_GetApplicationRootUrl` (Sitting A4) and `Core.JA_GetObjectKey`
+(Sitting A5), are created by Josh: the connection refuses Java action create and update
+(11.15.0). Build everything that does not call them now. Once both are detected
+(`ped_read_document`) and the app has been built once (`studio-pro-authoring/scripts/app-run.mjs`),
+paste the user code from `templates/java/` between `BEGIN USER CODE` / `END USER CODE` in the
+generated files, then wire the calls (the test-data guard, `SUB_<Entity>_SetStatus` flows).
+Until then the calling flows are "parked: Sitting A4/A5" in `work/setup.md`
+(`studio-pro-authoring/reference/java-actions.md`).
+
+## 4. Self-running migrations (Core → 994 Migrations)
 
 `Core.AppliedMigration`, `SUB_Migration_HasRun`, `SUB_Migration_MarkApplied`, the task queue
 `Core.BatchQueue`, and `docs/migrations.md` from the template. No migration ships with the
@@ -51,7 +60,7 @@ starter; the reference gives the shape every future one follows (idempotent, mar
 Critical on failure, app still boots, large backfills queued in batches, destructive ones
 marked). Detail: `reference/migrations.md`.
 
-## 5. Status-change log (Core → 994 Change Log)
+## 5. Status-change log (Core → 993 Change Log)
 
 `Core.ChangeLog` (no associations to Main; one composite index; read-only for every role),
 `SUB_ChangeLog_Write`, and the pruning job past `CONST_ChangeLogRetentionDays`.
@@ -60,40 +69,47 @@ Detail: `reference/change-log.md`.
 ## 6. Guarded scheduled jobs (Core → 997 Scheduled Events)
 
 The `_Guarded` wrapper pattern, applied first to the change-log prune. The scheduled event itself
-is a manual step (the connection cannot reach scheduled events). Detail:
+is Sitting B2 (the connection cannot reach scheduled events). Detail:
 `reference/scheduled-jobs.md`.
 
 ## 7. Test utilities (Core → 996 Test Utilities)
 
-`SUB_TestData_IsAllowed` (the switch, the production URL and the admin role, all three), one
-`ACT_TestData_Seed_<Scenario>` per scenario Josh named, `ACT_TestData_Reset`. The admin page
-waits until `scaffold-theme` has made the layouts. Detail: `reference/test-utilities.md`.
+`SUB_TestData_IsAllowedFor` and `SUB_TestData_IsAllowed` (the switch, the production URL and
+the admin role, all three), one `ACT_TestData_Seed_<Scenario>` per scenario in the defaults,
+`ACT_TestData_Reset`. The guard's root-URL call waits for Sitting A4; the admin page
+`Core.TestUtilities_Overview` waits for the layouts (Sitting A9) and is built with step 6b.
+Detail: `reference/test-utilities.md`.
 
 ## 8. Workspace docs
 
-Copy into the workspace `docs/` and fill: `templates/environment-register.md`,
-`templates/migrations.md`, `templates/marketplace-patches.md`, `templates/log-nodes.md`.
-Fill the register's rows for every constant and scheduled event this step created. The logging
-rules themselves are in `reference/error-handling-and-logging.md`; the log-nodes doc is the
-project's fixed list.
+Copy into the workspace `docs/` and fill: `templates/migrations.md`,
+`templates/marketplace-patches.md`, `templates/log-nodes.md`.
 
-## Manual Studio Pro steps for Josh
+Add a row to `docs/environment-register.md` for every constant and scheduled event this step
+created (`reference/configuration.md` → *Register rows*). The register's template and its
+environment columns belong to `scaffold-environments` (step 9, skipped by default); if the file
+does not exist yet, create it from `../scaffold-environments/templates/environment-register.md`
+with no environment columns, and that step adds them. The logging rules themselves are in
+`reference/error-handling-and-logging.md`; the log-nodes doc is the project's fixed list.
 
-Collect these and hand them over in one message at the end, each with exact values:
+## Josh's Studio Pro steps
 
-1. **Scheduled event** `ChangeLog_Prune`: Core → 997 Scheduled Events, microflow
-   `Core.SCE_ChangeLog_Prune_Guarded`, daily at 04:00, time zone `Server`; enabled in the local
-   configuration only (each Cloud environment is set in the Portal per the register).
-2. **App Settings**, only if step 1's writes were refused.
-3. **Test utilities page** `Core.TestUtilities_Overview`, after `scaffold-theme` (Claude can
-   create it then; the layout must exist first). Until then the seed flows run from the
-   connection or a unit test, not a page.
-4. **Run the app once** (or allow Claude to via `mendix_app`) so the Java compiles and the
-   start-up flow runs.
+From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself:
+
+| Item | What | Checked by |
+|---|---|---|
+| A4 | Java action `Core.JA_GetApplicationRootUrl` | `ped_read_document`: folder `998. Configuration`, no parameters, returns String |
+| A5 | Java action `Core.JA_GetObjectKey` | `ped_read_document`: folder `993. Change Log`, type parameter `RecordType`, parameter `Record`, returns String |
+| B1 | Paste `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` | the seed flow signs in a test account |
+| B2 | Scheduled event `ChangeLog_Prune` → `Core.SCE_ChangeLog_Prune_Guarded`, daily 04:00, Server time, enabled | `read-unit.mjs` on the event |
+
+Claude runs the app itself (`studio-pro-authoring/scripts/app-run.mjs`); nothing here waits for
+Josh to press F5.
 
 ## Checks
 
-Report each as **passed**, **failed** or **not run**, with the call and what it returned:
+Report each as **passed**, **failed**, **parked** or **not run**, with the call and what it
+returned:
 
 1. `ped_check_errors` with `documentNamePrefix: "Core"` → `No errors found.`
 2. App Settings read back: scheduled-event and default time zones equal the business zone;
@@ -103,8 +119,9 @@ Report each as **passed**, **failed** or **not run**, with the call and what it 
 4. `Core.AppliedMigration` read back: no access rules.
 5. Constants read back: `CONST_IsTestEnv` default `False`; every secret constant blank and not
    exposed to the client; the local configuration overrides listed in `reference/configuration.md`.
-6. The app starts (after the run in manual step 4): `/app-logs/app.log` shows the
-   `Core.Startup` Info line and no Critical line. **Not run** until the app has run.
+6. The app starts after the Java code is pasted: `app-run.mjs` reports the app answering, so the
+   after-startup flow returned true. The `Core.Startup` Info line in `/app-logs/app.log` is
+   confirmed if the log is readable (it was empty over the connection on Ameristar Orion X).
 7. Every constant and scheduled event created here has a row in `docs/environment-register.md`.
 
-Then tell Josh the next step (`scaffold-theme`) and list the manual steps still open.
+Record each result in `work/setup.md` and carry on.

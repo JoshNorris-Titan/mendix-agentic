@@ -15,7 +15,7 @@ for the starter.
 - Prefer updating over recreating: a recreated flow is a new document, and every button, page
   and caller that pointed at the old one breaks.
 
-## The 11.15 create sequence (proven by schema read on 11.15, writes not yet tried)
+## The 11.15 create sequence (used for every flow on Ameristar Orion X, 11.15.0)
 
 The constructor and the persisted element are different shapes. Constructors are shells:
 `Microflows$ActionActivity` takes only `x`, `y`, `caption`; `EndEvent` has no return value;
@@ -38,10 +38,26 @@ Traps in the two shapes:
   `originConnectionSide`; persisted flows show `origin` / `destination` / connection indexes.
 - `isErrorHandler` is not in the `SequenceFlow` constructor. Set it on the persisted flow after
   creating it (see `expressions-and-errors.md`).
-- Seen on 11.12.2: several adds to one array landed in reverse order, removes did not shift
-  indexes, and a nested constructor dropped a split's expression. The 11.15 tool description
-  says index shifting is now handled. Either way, re-read after every add or remove
-  `(seen on 11.12.2; re-check)`.
+- Re-read after every add or remove. On 11.12.2 removes did not shift indexes and a nested
+  constructor dropped a split's expression; the 11.15 tool description says index shifting is
+  handled `(seen on 11.12.2; re-check)`.
+
+## Split writes (seen on 11.15.0, Ameristar Orion X)
+
+- **One add per array per call.** Several adds to the same array in one call land in reverse
+  order, and a `$id(/objects/N)` in that same call resolves against the reversed array, so flows
+  get wired to the wrong objects. The outline create is the exception: a whole flow's
+  `objects` and `flows` sent in one `ped_create_document` built all 11 unit-test flows
+  correctly. After it, add one element to an array per call, re-read, and only then reference it
+  by `$id` or index.
+- **Two-step builds for nested parts.** Set the action first, then its nested lists and options
+  at their own paths in a separate operation:
+  - a retrieve's custom `range` (offset and amount) and its `sortItemList`: refused when sent
+    inside the retrieve action;
+  - a Log Message action's template `arguments`: refused inline ("node must be JsonValue"); see
+    `expressions-and-errors.md`.
+- **Batch creates small.** At most 4 documents per `ped_create_document`. An 11-flow create timed
+  out and had landed anyway; re-read and classify, never re-send.
 
 Where the starter's placement goes in a create (shorthand: `[...]` stands for the rest of
 `documentContent`, built per the schema):

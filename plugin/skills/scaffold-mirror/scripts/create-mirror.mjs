@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// Creates <workspace>/mirror/ from the starter's mirror template, and checks what the mirror
+// needs before `npm install` and `npm run generate` can work. Copies files only: it never runs
+// git, npm, or anything against the Mendix checkout or Studio Pro.
+//
+//   node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build]
+//
+// --before-build: the app has not been built yet (a setup helper copying early); the "app built"
+// check is NOT RUN instead of FAILED, and generate waits for the first app run.
+//
+// Template, first that exists: --template; <this skill>/template/; <plugin>/../mirror-template/
+// (the starter repo layout). Prints one line per check, PASSED / FAILED / NOT RUN; exit 1 when
+// any check failed.
+import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SKILL = resolve(HERE, "..");
+const PLUGIN = resolve(SKILL, "..", "..");
+// EXTRACTION.md is the template maintainer's notes, not part of an app's mirror.
+const SKIP = new Set(["node_modules", "out", ".cache", "test-results", "playwright-report", "EXTRACTION.md"]);
+
+const argv = process.argv.slice(2);
+const opt = (name) => {
+  const i = argv.indexOf(name);
+  return i >= 0 ? argv[i + 1] : undefined;
+};
+const checkOnly = argv.includes("--check-only");
+const beforeBuild = argv.includes("--before-build");
+const workspaceArg = opt("--workspace");
+if (!workspaceArg) {
+  console.error("usage: node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build]");
+  process.exit(2);
+}
+const workspace = resolve(workspaceArg);
+const results = [];
+const report = (status, what, detail = "") => {
+  results.push(status);
+  console.log(`${status.padEnd(8)} ${what}${detail ? ` - ${detail}` : ""}`);
+};
+
+// 1. The project file every mirror script reads.
+const projectFile = join(workspace, ".claude", "mendix-project.json");
+let project;
+try {
+  project = JSON.parse(readFileSync(projectFile, "utf8"));
+  const missing = ["name", "checkout", "mcpPort", "studioProVersion"].filter((k) => project[k] === undefined || project[k] === "");
+  if (missing.length) report("FAILED", "project file", `${projectFile} has no ${missing.join(", ")}`);
+  else report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
+} catch (e) {
+  report("FAILED", "project file", `cannot read ${projectFile}: ${e.message}`);
+}
+
+// 2. Node version (package.json engines: >= 22.22.2).
+{
+  const [maj, min, pat] = process.versions.node.split(".").map(Number);
+  const ok = maj > 22 || (maj === 22 && (min > 22 || (min === 22 && pat >= 2)));
+  report(ok ? "PASSED" : "FAILED", "node", `${process.versions.node}${ok ? "" : " (needs >= 22.22.2)"}`);
+}
+
+// 3. The Mendix install the mirror loads the client, widgets and Sass from.
+if (project?.studioProVersion) {
+  const install = project.mirror?.mendixInstall ?? join("C:\\Program Files\\Mendix", project.studioProVersion);
+  const pkg = join(install, "modeler", "tools", "node", "node_modules", "mendix");
+  const sass = join(install, "modeler", "tools", "sass", "win-x64", "dart.exe");
+  const ok = existsSync(pkg) && existsSync(sass);
+  report(ok ? "PASSED" : "FAILED", "mendix install", ok ? install : `${install} has no modeler/tools/node/node_modules/mendix or Sass`);
+} else report("NOT RUN", "mendix install", "no studioProVersion");
+
+// 4. The checkout has been built (an app run) at least once: the mirror reads its compiled pages.
+if (beforeBuild) report("NOT RUN", "app built", "--before-build: check again before npm run generate");
+else if (project?.checkout) {
+  const checkout = resolve(workspace, project.checkout);
+  const pages = join(checkout, "deployment", "web", "pages");
+  const n = existsSync(pages) ? readdirSync(pages).filter((f) => f.endsWith(".js")).length : 0;
+  const css = existsSync(join(checkout, "theme-cache", "web", "theme.compiled.css"));
+  if (n > 0 && css) report("PASSED", "app built", `${n} compiled pages, compiled theme present`);
+  else report("FAILED", "app built", `${checkout}: ${n} compiled pages, compiled theme ${css ? "present" : "missing"} - run the app once: studio-pro-authoring/scripts/app-run.mjs --restart`);
+} else report("NOT RUN", "app built", "no checkout");
+
+// 5. The workspace repo ignores the nested mirror repo.
+{
+  const gi = join(workspace, ".gitignore");
+  const ok = existsSync(gi) && readFileSync(gi, "utf8").split(/\r?\n/).some((l) => /^\/?mirror\/?$/.test(l.trim()));
+  report(ok ? "PASSED" : "FAILED", "workspace ignores mirror/", ok ? "" : `add "/mirror/" to ${gi}`);
+}
+
+// 6. Copy the template.
+const target = join(workspace, "mirror");
+const template = [opt("--template"), join(SKILL, "template"), resolve(PLUGIN, "..", "mirror-template")]
+  .filter(Boolean)
+  .map((p) => resolve(p))
+  .find((p) => existsSync(join(p, "package.json")) && existsSync(join(p, "scripts", "generate.mjs")));
+if (checkOnly) report("NOT RUN", "copy template", "--check-only");
+else if (!template) report("FAILED", "copy template", "no mirror template found (pass --template <path>)");
+else if (existsSync(target) && readdirSync(target).length > 0) report("FAILED", "copy template", `${target} exists and is not empty; nothing copied`);
+else if (results.includes("FAILED")) report("NOT RUN", "copy template", "a check above failed");
+else {
+  cpSync(template, target, { recursive: true, filter: (src) => !SKIP.has(src.split(/[\\/]/).pop()) });
+  report("PASSED", "copy template", `${template} -> ${target}`);
+}
+
+const failed = results.filter((r) => r === "FAILED").length;
+console.log(`create-mirror: ${results.filter((r) => r === "PASSED").length} passed, ${failed} failed, ${results.filter((r) => r === "NOT RUN").length} not run`);
+process.exit(failed ? 1 : 0);

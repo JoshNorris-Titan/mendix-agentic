@@ -23,6 +23,7 @@
 #loginMessage { display: none; }
 .{{PREFIX}}-password-row { display: flex; gap: var(--{{PREFIX}}-space-2); }
 .{{PREFIX}}-password-row .form-control { flex: 1 1 auto; min-width: 0; }
+.{{PREFIX}}-password-row .btn { flex: 0 0 auto; width: auto; } // the sign-in button rule makes .btn full width
 
 // ---- Entry and not-found pages (built over the connection on Layout_Main) ----
 .{{PREFIX}}-entry, .{{PREFIX}}-notfound { max-width: 640px; }

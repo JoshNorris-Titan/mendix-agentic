@@ -20,26 +20,45 @@ if (tool === "ped_check_errors") {
   const clean = /No errors found\./.test(result);
   const ledger = loadLedger(dir);
   const input = event.tool_input || {};
+  const notes = [];
   if (clean) {
-    if (Array.isArray(input.documents) && input.documents.length) {
-      // Studio Pro 11.12: an explicit list of documents.
-      for (const d of input.documents) delete ledger.pending[docKey(d.documentName)];
-    } else {
-      // Studio Pro 11.15: optional filters. A name prefix covers every document whose
-      // qualified name starts with it (a module name covers the module's domain model and
-      // documents); a type covers documents of that type; no filter covers everything.
-      const f = input.filters || {};
-      const prefix = f.documentNamePrefix ? docKey(f.documentNamePrefix) : null;
-      const type = f.documentType || null;
-      for (const [k, p] of Object.entries(ledger.pending)) {
-        if ((!prefix || k.startsWith(prefix)) && (!type || p.type === type)) delete ledger.pending[k];
+    // A clean check clears what it covers, parked documents included.
+    for (const bucket of [ledger.pending, ledger.parked || {}]) {
+      if (Array.isArray(input.documents) && input.documents.length) {
+        // Studio Pro 11.12: an explicit list of documents.
+        for (const d of input.documents) delete bucket[docKey(d.documentName)];
+      } else {
+        // Studio Pro 11.15: optional filters. A name prefix covers every document whose
+        // qualified name starts with it (a module name covers the module's domain model and
+        // documents); a type covers documents of that type; no filter covers everything.
+        const f = input.filters || {};
+        const prefix = f.documentNamePrefix ? docKey(f.documentNamePrefix) : null;
+        const type = f.documentType || null;
+        for (const [k, p] of Object.entries(bucket)) {
+          if ((!prefix || k.startsWith(prefix)) && (!type || p.type === type)) delete bucket[k];
+        }
       }
     }
     ledger.lastBlock = null;
-    saveLedger(dir, ledger);
+    ledger.lastParkedNotice = null;
+  } else if (!input.pagination) {
+    // A stale checker (11.15.0): an error listing repeats the previous Check ID although the
+    // model was written in between, so its errors (and any clean result) may be old.
+    const m = result.match(/Check ID:\s*(\d+)/);
+    if (m) {
+      const id = Number(m[1]);
+      const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt);
+      if (id === ledger.lastCheckId && wroteSince) {
+        notes.push(`This error check repeated Check ID ${id} although the model was written since the last one: the checker is probably stale and these errors may be old. Re-read the document and check once more; if the ID repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, Check ID ${id}") and carry on.`);
+      }
+      ledger.lastCheckId = id;
+      ledger.lastCheckAt = Date.now();
+    }
   }
+  saveLedger(dir, ledger);
   const left = Object.values(ledger.pending).map((p) => p.name);
-  if (left.length) say(`Still unchecked after this error check: ${left.join(", ")}.`);
+  if (left.length) notes.push(`Still unchecked after this error check: ${left.join(", ")}.`);
+  if (notes.length) say(notes.join(" "));
   process.exit(0);
 }
 

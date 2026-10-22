@@ -98,7 +98,20 @@ try {
   let ahead = true;
   try { ahead = git("log", `origin/${branch}..HEAD`, "--oneline") !== ""; } catch {}
   if (ahead) {
-    try { git("push", "-q", "-u", "origin", branch); } catch (e) { notes.push(`push failed: ${String(e.stderr || e.message).split("\n")[0]}`); }
+    // Never push a commit someone else authored: a stray commit from a test or a tool would
+    // otherwise go up under a made-up identity. Report it and leave it for Josh.
+    const me = (() => { try { return git("config", "user.email").toLowerCase(); } catch { return ""; } })();
+    let foreign = [];
+    try {
+      const range = (() => { try { git("rev-parse", "--verify", "-q", `origin/${branch}`); return `origin/${branch}..HEAD`; } catch { return "HEAD"; } })();
+      foreign = git("log", range, "--format=%h %ae %s").split("\n").filter(Boolean)
+        .filter((l) => me && l.split(" ")[1].toLowerCase() !== me);
+    } catch {}
+    if (foreign.length) {
+      notes.push(`not pushed: ${foreign.length} unpushed commit(s) not authored by ${me}: ${foreign.join("; ")}. Josh decides whether to keep or undo them.`);
+    } else {
+      try { git("push", "-q", "-u", "origin", branch); } catch (e) { notes.push(`push failed: ${String(e.stderr || e.message).split("\n")[0]}`); }
+    }
   }
 } catch (e) {
   notes.push(`auto-push error: ${String(e.stderr || e.message).split("\n")[0]}`);

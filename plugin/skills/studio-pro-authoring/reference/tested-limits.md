@@ -37,10 +37,16 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 | Snippets | `ped_find_document` → `Unknown document type 'Pages$Snippet'`. A constructor schema exists; creating one is untested. |
 | Layouts | `ped_find_document` → `No API registered for unit type 'Pages$Layout'`. Not reachable. |
 | Nanoflows | `Unknown document type 'Microflows$Nanoflow'`. Not reachable; round-trip still needed. |
-| Project settings, project security, navigation | Readable with `ped_read_document` (document name omitted). Writes untested. |
+| Project settings, project security, navigation | Readable with `ped_read_document` (document name omitted). Writes work: time zones, after-startup flow, constant overrides, security settings, menu items and role-based home pages were all written on Ameristar Orion X. |
 | Settings found | `RuntimeSettings.useOQLVersion2` (on in the fresh app), `scheduledEventTimeZoneCode` (default `Etc/UTC`), `ProjectSecurity.strictMode` (default true), `securityLevel` (default `CheckNothing`). |
 | Access rule constructor | `defaultMemberAccessRights` defaults to `ReadWrite` on create, `None` on read. Always send `None`. |
 | Port | Bound 7790 exactly as set in Preferences; the 11.13+ automatic fallback did not come into play. |
+| Theme files | `/theme/web/login.html` and `themesource/*/public/*` are readable with `read_file` but not listed by `glob`; a fresh app has no `index.html`. Writing them is untested. |
+| New module | Comes with `web/main.scss` and `settings.json` at once. |
+| Page layout | A page read shows `layout` as a plain string (`Module.Layout`) with content in `slot: "Main"`. Replacing it by patch is untested. |
+| App icon | A fresh app's `appIcon` points at `Atlas_Core.Content.Mendix`. |
+| Theme compile | The starter's theme with every optional Atlas switch on compiles with 11.15.0's bundled Sass (958 KB → 595 KB); Data Widgets' styles unchanged. |
+| Widget HTML | No core widget's HTML changed between 11.12.2 and 11.15.0; only ScrollContainer's key event (keyup → keydown). |
 
 ### Write results (approved by Josh; module `ZZ_ConnTest`, `scripts/probe-writes.mjs`)
 
@@ -54,9 +60,34 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 | Add, then remove, a module role | Both work; the role is gone on read-back. |
 | Access rule inside a new entity's `add` value | **Silently dropped**: the entity is created with no access rules and the call reports success. Add rules with a separate `add` on `/entities/<i>/accessRules`. |
 | Add, then remove, an access rule | Both work; the rule is gone on read-back and the module checks clean. Access **can** be reduced on 11.15. |
-| Run, status, stop the app (`mendix_app`) | All work. `run` returned at once with the URL; `status` reported `running: true` after ~90 s on a first run (database created, 610 sync commands) while the log was still at "Synchronizing model objects" and the page did not yet answer. Treat `running: true` as "started", and wait for the log to finish startup before using the app. `/app-logs/app.log` is readable while it runs. `stop` returned "App stopped successfully." |
+| Run, status, stop the app (`mendix_app`) | All work. `run` returned at once with the URL; `status` reported `running: true` after ~90 s on a first run (database created, 610 sync commands) while the log was still at "Synchronizing model objects" and the page did not yet answer. Treat `running: true` as "started", and wait for the app to answer before using it. `/app-logs/app.log` was readable while it ran on the test app, but empty on Ameristar Orion X (below). `stop` returned "App stopped successfully." |
 | Undo after a write | Not tested (Josh declined). |
-| Timeout landing anyway | Not tested; no safe way to force one. |
+| Create a Java action | Refused: `Document type 'JavaActions$JavaAction' cannot be created` (Ameristar Orion X, 2026-10-22). |
+| Change a Java action's definition | Refused: `Document type JavaActions$JavaAction is read-only`. Reading works. Return type, type parameters and parameters are Josh's Studio Pro step. |
+| Rename a user role | Refused: `Element type does not support renaming`. Add a new role instead. |
+| Several adds to one array in one call | Land in **reverse** order (entities, associations, template arguments, constant overrides, user roles), and `$id(/entities/N)` in the same call resolves against the reversed array. One add per array per call: `microflows.md`, `domain-model.md`. |
+| Entity access after adding rules over the connection | "Entity access is out of date" until Josh clicks Update security in the domain model editor; no tool or handler does it. The rules had listed only the entity's own members. Sending a member access for every member should avoid it (`security.md`; unverified on 11.15). |
+| Timeout landing anyway | **Yes.** An 11-flow `ped_create_document` and a Marketplace install both timed out and had landed (Ameristar Orion X). Re-read and classify; create at most 4 documents per call. |
+
+### Seen during the first setup run (Ameristar Orion X, 2026-10-22)
+
+| What | Result |
+|---|---|
+| Page → microflow parameter mapped through the data view (`variable: {widget}`) | Accepted, then "arguments … need to be refreshed". `expression: "$currentObject"` works (`pages.md`). |
+| `DS_` flow with entity access on, writing the holder's read-only `TotalCount` | Error check clean; fails at runtime, seen only in the browser console. Run it with entity access off (`grid-tables.md`). |
+| Nested values in one add | Dropped or refused: a `ConstantValue` override's `sharedOrPrivateValue` is silently dropped (`app-settings.md`); log template arguments inline are refused ("node must be JsonValue"); a retrieve's custom `range` in the same op is refused (`expressions-and-errors.md`, `microflows.md`). Set the shell, then the nested part in its own op. |
+| `None` member access on a non-persistent entity | Invalid; Studio Pro flags the rule (`security.md`). |
+| Cross-module association to `System` | Must keep owner `Default`. |
+| Index attribute | Stored as an id; send `$id(...)`, not the qualified name the schema text asks for (`domain-model.md`). |
+| Menu item caption | A plain string in the `Menus$MenuItem` constructor, not a `Texts$Text` (`navigation.md`). |
+| **Stale `ped_check_errors`** | The same `Check ID: N` came back after later writes (IDs 6, 7, 23), with false errors and false clean results. It cleared when Studio Pro went idle or a dialog was closed. Treat an unchanged check ID after a write as no verdict: wait, re-check, and after two tries park the document (`scripts/check-all.mjs`, `scripts/park.mjs`). |
+| `mendix_app run` | Twice returned without starting a build. Retry once if no fresh build appears; `scripts/app-run.mjs` does this. |
+| App port | Moved from 8080 to 8081 when 8080 was taken, without saying so. Read the real port before calling the app (`scripts/app-run.mjs` prints `URL=`). |
+| `/app-logs/app.log` | Empty over the connection for the whole run, so start-up log lines could not be confirmed. |
+| Create a layout, snippet or scheduled event | Refused (layouts and snippets above; scheduled events the same). Josh's Studio Pro step. |
+| Read a scheduled event | Not reachable over the connection. Read the unit from disk with `scripts/read-unit.mjs`. |
+| Java action create and update | Both refused (above). Reading works. Definitions are Josh's (`java-actions.md`). |
+| Move or delete a document | No tool for either. Josh's Studio Pro step. |
 
 Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studio Pro; on
 11.15 that deletion is on disk at once too, and nothing was ever committed.

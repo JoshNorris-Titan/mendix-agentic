@@ -1,0 +1,67 @@
+# Checks B and S: documents and secrets
+
+Ported from Titan Time's `pre-commit-check` Check B, adapted to the starter's workspace (the
+docs live in the workspace repo, not the Mendix checkout).
+
+## Check B — docs the change made wrong
+
+In a starter app, written knowledge lives in three places: the model's own `Documentation`
+properties, the workspace's `docs/` (decisions and registers that outlive a ticket) and the
+manual (`CLAUDE.md`, rules only). Plans in `work/plans/` describe one ticket.
+
+### B1 — each changed element's own Documentation (first)
+
+For every changed microflow, page, entity and enumeration: read its `Documentation`
+(`ped_read_document` / `pg_read_page`) and ask whether it still describes what the element does.
+**The model wins**: when prose and logic disagree, the prose is wrong; propose the corrected
+text. A nanoflow cannot be read over the connection: read the mirror's generated copy if the
+mirror has one (current as of its last sync; say so), otherwise list it as not checked.
+
+### B2 — the workspace docs the change should have touched
+
+| If the change… | Check |
+|---|---|
+| Added, renamed or removed a constant or scheduled event | `docs/environment-register.md` has the row, with a value per environment. **Blocker** if missing: on Cloud a missing Portal value or a disabled event fails silently. |
+| Added a migration | `docs/migrations.md` has its row; Destructive marked; the wrapper's Documentation starts `DESTRUCTIVE:` when it is. |
+| Changed code inside a Marketplace module | `docs/marketplace-patches.md` has the entry; every patched line has the marker comment. |
+| Used a new log node | `docs/log-nodes.md` lists it. |
+| Changed a status | The flow writes `Core.ChangeLog` (the reviewer checks this too; here, only whether a doc claims otherwise). |
+| Changed how work is done (gates, tools, conventions) | The manual (`CLAUDE.md`) or the skill that owns it. |
+| Finished what a plan described | The plan's Status is updated by the gates; nothing to delete here. |
+
+### B3 — docs the change silently falsified
+
+B1 catches the doc keyed to a changed element; this catches every other mention. Search the
+workspace for each changed element's name:
+
+```
+grep -rn "SUB_Order_Recalculate\|Main.Order.Status" docs/ CLAUDE.md work/plans/
+```
+
+For each hit, read the sentence and **check it against the live model**, never against another
+document. If it is now wrong, propose the fix (Step E). Titan Time had two plan documents
+describing old behaviour (a 24-hour window that was 7 days, "no age threshold" on a flow that had
+one) within a day; both would have been committed as fact.
+
+Apply the docs rules to anything proposed: no dates in the names of lasting docs, no regenerable
+dumps, one document per open question; extend an existing doc rather than adding one.
+
+## Check S — secrets
+
+The starter's rule: secrets never live in the model, in a run configuration or in a doc.
+
+1. **Constants in the change set**: `ped_read_document` each. A name or purpose that suggests a
+   credential (key, secret, password, token, client secret) with a non-empty `defaultValue`, or
+   `exposedToClient: true` on any such constant, is a **blocker**.
+2. **Run configurations**: read `Settings$ProjectSettings` → the configuration settings part →
+   each configuration's `constantValues`. A `Settings$SharedValue` with a real-looking secret on a
+   credential constant is a **blocker**; it should be a `Settings$PrivateValue`. Exception noted,
+   not blocked: `UnitTesting.RemoteApiPassword` as a shared value only if Josh chose that fallback
+   (see `scaffold-verification`). Never print a value you find; name the constant and
+   configuration only.
+3. **Docs and files in the change**: scan added or modified workspace docs, plans and non-model
+   files for credentials, tokens, passwords, connection strings and customer data. The workspace
+   repo is private and auto-pushed; the checkout's repo goes to Team Server. Either way, a secret
+   committed is a secret to rotate.
+4. **JSON structures and test data** in the change: no real customer data or secrets in a
+   snippet or a test's literals.

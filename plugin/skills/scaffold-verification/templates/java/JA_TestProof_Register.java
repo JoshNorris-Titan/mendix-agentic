@@ -1,9 +1,10 @@
 // Core.JA_TestProof_Register — registers the test-proof endpoint when the test switch is on.
 //
-// Definition (over the connection, then read back): no parameters, return type Boolean,
-// folder `995. Unit Tests` (Core). Studio Pro generates
+// Definition (Josh, Sitting A6; the connection refuses Java action create and update on
+// 11.15.0): no parameters, return type Boolean, folder `995. Unit Tests` (Core). Studio Pro
+// generates
 //   <checkout>\javasource\core\actions\JA_TestProof_Register.java
-// on the next run. Paste the block below between its BEGIN/END USER CODE markers; edit nothing
+// at the next build. Paste the block below between its BEGIN/END USER CODE markers; edit nothing
 // else in that file. TestProofHandler.java goes next to it in core\impl\.
 //
 // Called from Core.ASU_Core_OnStartup after the Unit Testing start-up, inside a decision on

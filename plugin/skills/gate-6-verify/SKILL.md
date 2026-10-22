@@ -1,6 +1,6 @@
 ---
 name: gate-6-verify
-description: Gate 6 of the mendix-starter workflow — prove the change works with evidence, not claims. Error checks, unit tests run by Claude (Unit Testing remote API on localhost), a look at each changed screen in the running app as each affected role, new tests written without blind spots, and an honest report of anything not run. Use after Gate 5's fixes are in, or when Josh says "test it" / "gate 6".
+description: Gate 6 of the mendix-starter workflow — prove the change works with evidence, not claims. Error checks, unit tests run by Claude (Unit Testing remote API on localhost), a look at each changed screen in the running app as each affected role (from the Gate 5 demo recording), new tests written without blind spots, and an honest report of anything not run. Use after Gate 5's fixes are in, or when Josh says "test it" / "gate 6".
 ---
 
 # Gate 6 — prove it works
@@ -22,8 +22,9 @@ When present:
 1. Start the app if it is not running (`execute_handler` → `mendix_app` `run`; poll `status`,
    then wait for the log at `/app-logs/app.log` to finish startup). On 11.15 the change is
    already saved, so the running app has it.
-2. Start a run through the remote API on localhost only, wait for it, and read which tests ran and
-   which failed. A test whose last-run time did not move **did not run**; say so.
+2. Run `scaffold-verification/scripts/run-unit-tests.mjs --mcp-port <port> --expect <new tests>`
+   (localhost only) and quote its output. A test it reports as DID NOT RUN or NOT DISCOVERED is
+   reported as such, never as passed.
 3. A failure caused by this change is fixed now (each fix re-checked); a failure that was already
    there is reported, not hidden.
 
@@ -31,16 +32,26 @@ When present:
 
 For every page in the plan's documents list, and every page that shows data the change affects:
 
-1. With the app running, open it in the browser (the `claude-in-chrome` tools; on the titan
-   account the extension runs in Brave).
-2. Sign in as a test account for each role the change touches. If the app's security level is
-   still "check nothing", there is no sign-in; say so, because role differences are then untested.
-3. Do what the requirement says a user does. Report what you clicked, what you saw, and a
-   screenshot of each changed screen. Say plainly what you did **not** exercise.
+1. **Use the demo recorded when Gate 5 closed** (`mendix-starter:screen-demo`): it signed in as
+   each role the change touches and did what the requirements say a user does. Take a still of
+   each changed screen from it (`screen-demo/scripts/frames.mjs`) and cite the video's path.
+   Don't sign in again in a browser for what the video already shows: every sign-in holds one of
+   the local run's 5 seats.
+2. **What the video doesn't cover** (a page it didn't reach, a role it didn't sign in as, a fix
+   made since): record a short extra demo the same way, or, for a quick look, the browser tools
+   (`claude-in-chrome`; Brave on the titan account), signing out afterwards.
+3. If a fix in this gate changes a recorded screen, re-record that part before Gate 7.
+4. If the app's security level is still "check nothing", there is no sign-in; say so, because
+   role differences are then untested. Say plainly what was **not** exercised.
 
 This is a one-off look, not a stored test suite.
 
-## 4. Write the missing tests, without asking
+## 4. The pre-commit sweep
+
+Run `mendix-starter:pre-commit-check` (checks A, B, S, then D): which tests and docs this change
+made wrong, secrets in constants, configurations or docs, and the missing tests. Fix what it finds.
+
+## 5. Write the missing tests, without asking
 
 Look for unit-test opportunities in the new logic and write them in Core → 995 Unit Tests, in a
 folder mirroring the flow's folder, named `UT_<prefix>_<Target>_<Behaviour>`. No blind tests:
@@ -53,12 +64,12 @@ Before listing a new test, re-read it and confirm all four. Then run it (step 2)
 test, state **shown red** (you saw it fail against a broken version) or **unproven** — never leave
 it blank.
 
-## 5. Report
+## 6. Report
 
 ```
 ERROR CHECK  <result as returned>
 UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>
-SCREENS      <page — role — what was done and seen> | NOT RUN: <why>
+SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
 NEW TESTS    <name — shown red | unproven>
 NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
 ```

@@ -1,49 +1,92 @@
 ---
 name: new-mendix-project
-description: Start a new Mendix app the mendix-starter way — runs the setup skills in order (workspace, authoring check, model structure, security, Core module, theme, mirror, verification, environments, gates), each with its own checks, stopping for Josh wherever a step is his, and ends by naming the add-ons available later. Use when Josh says "start a new Mendix project", "set up a new app", "new-mendix-project", or "/new-mendix-project".
+description: Start a new Mendix app the mendix-starter way, unattended — from one kickoff line it resolves every setting from the defaults table, hands Josh one Studio Pro checklist near the start and one handoff at the end, and otherwise runs the setup skills (workspace, authoring check, model structure, security, Core module, theme, mirror, verification, gates) on its own, parking anything blocked instead of stopping, and ends with one report. Use when Josh says "start a new Mendix project", "set up a new app", "new-mendix-project", or "/new-mendix-project <App> — <purpose> [overrides]".
 ---
 
 # New Mendix project
 
-Runs the starter's setup steps in order. Each step is its own skill with its own checks; this
-skill only sequences them and keeps track. It writes progress to `work/setup.md` in the
-workspace (created in step 1), so a cleared session resumes where it stopped.
+Josh kicks it off and walks away. Every setting comes from `defaults.md` unless the kickoff line
+says otherwise; nothing is asked mid-run. His Studio Pro work comes in two sittings
+(`reference/manual-steps.md`). Progress, decisions and anything parked live in
+`work/setup.md`, so a cleared session resumes where it stopped.
 
-**Before step 1:** check the newest released Studio Pro version and whether it is installed
-(the `scaffold-workspace` skill does this). Never assume a version.
+## Kickoff
 
-| Step | Skill | Needs Josh for | Done when |
+`/new-mendix-project <App name> — <purpose>[; overrides in plain words]`, for example
+`/new-mendix-project Orion X — dispatch POC; roles Dispatcher, Driver; tz America/Denver; no remote`.
+
+1. Map each override phrase to a row of `defaults.md`. If a phrase maps to nothing, say once how
+   it was read ("I read X as Y") and wait for Josh; that is the only question the run asks.
+2. Print the resolved table in one message, then start. It goes at the top of `work/setup.md`
+   as soon as step 1 has made the workspace.
+3. Before Josh's part of step 1, check the newest released Studio Pro and whether it is
+   installed (`scaffold-workspace` does this). Never assume a version.
+
+Josh's only part before the run: create or download the app in Studio Pro on the named version
+and accept the trust prompt (step 1 says exactly what).
+
+## The run
+
+The main session is the **only** writer to the model: one connection, adds that land reversed
+and a checker that can freeze make parallel writers unsafe. Background helpers (Agent tool,
+`run_in_background`) take work that never touches the connection. Subagents cannot start
+subagents, so the main session launches every helper.
+
+| Phase | Who | What | Skill |
 |---|---|---|---|
-| 1 | `mendix-starter:scaffold-workspace` | the app name and purpose; downloading or creating the app in Studio Pro; the trust prompt | its four checks pass |
-| 2 | `mendix-starter:studio-pro-authoring` → re-test | approving the write tests (throwaway module) and deleting it afterwards | `reference/tested-limits.md` has a section for this Studio Pro version, or one already exists |
-| 3 | `mendix-starter:scaffold-model-structure` | the roles and the main business objects | modules and folders exist; error check clean |
-| 4 | `mendix-starter:scaffold-security` | roles' names, admin account; any manual Studio Pro steps it lists | its checks pass; no Mendix security recommendations left |
-| 5 | `mendix-starter:scaffold-core-module` | the business time zone; retention periods | its checks pass |
-| 6 | `mendix-starter:scaffold-theme` | brand colours and fonts; building the layouts in Studio Pro (manual) | its checks pass |
-| 6b | `mendix-starter:scaffold-security`, pages part | deleting the Administration module and `MyFirstModule` afterwards | the account and password pages exist on the project's own layouts; role home flows check for a required password change |
-| 7 | `mendix-starter:scaffold-mirror` | approving the mirror's private repo | the mirror runs and renders the app's pages |
-| 8 | `mendix-starter:scaffold-verification` | installing the Unit Testing module if the connection cannot | a first test runs through the remote API |
-| 9 | `mendix-starter:scaffold-environments` | the Cloud environments and who gets alerts | the environment docs exist |
-| 10 | the gates | nothing | the manual's gates section is present (written by step 1's template) |
+| 1 | main | Workspace, connection, project file, the two generated private values, `work/setup.md` with the resolved table | `scaffold-workspace` |
+| 2 | main | Connection re-test (only if `tested-limits.md` has no section for this Studio Pro version) | `studio-pro-authoring` → re-test |
+| 3 | main | Modules, folders, constants switch | `scaffold-model-structure` |
+| 4 | main | Security: project settings, module and user roles, Core.Account and its access rules | `scaffold-security` (model part) |
+| → | main | **Hand out Sitting A**: write `work/studio-pro-checklist.md`, open it in VS Code, one message to Josh. Do not wait | `reference/manual-steps.md` |
+| 5 | main | Core module: settings, change log, migrations, start-up, test-data guard and seed, error handling | `scaffold-core-module` |
+| 5 | helpers | Theme helper: theme files, compile and theme checks, `docs/theme.md`. Docs helper: the `docs/` registers. Mirror helper: `create-mirror.mjs --before-build`, `npm ci`, Playwright | `scaffold-theme` (files part), `scaffold-mirror` steps 1–3 |
+| 6 | main | Unit Testing module, its settings, the first tests (model only) | `scaffold-verification` steps 1–5 |
+| 7 | main | **Once Sitting A is detected** (each item checked as manual-steps.md says): Java user code, `JS_FocusMain` body, entry and error pages, navigation, account and password pages (6b), test-utilities page, start-up wiring. Items still missing are parked; everything else goes on | `scaffold-theme` (model part), `scaffold-security` (pages), `scaffold-core-module` (test utilities) |
+| 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `gate-6-verify` habits |
+| 8 | helper | Mirror, after the first build: generate, `seed:ds`, `add-layouts.mjs`, checks, first commit, private remote | `scaffold-mirror` steps 4–8 |
+| 9 | none | Environments: skipped unless the kickoff said `with environments` | `scaffold-environments` |
+| 10 | main | The gates section of the manual is present | step 1's template |
+| → | main | **Hand out Sitting B** (`work/handoff.md`) and the final report | below |
 
-## How to run it
+Helpers get a brief naming the files they own, the skill section they run, and "never call the
+mendix connection, never run git outside `mirror/`". The main session reviews each helper's
+report and records it in `work/setup.md`; a helper's failed check is the main session's to fix.
 
-- Run one step at a time. Before each, tell Josh in one line what it sets up and what it will
-  need from him; ask everything a step needs in one message, with defaults.
-- After each, record in `work/setup.md`: the step, passed / failed / partly done, and anything
-  left for Josh. A failed check stops the sequence; say what failed and what fixes it.
-- Steps that write to the app follow the gates' rules too: every write is checked, nothing is
-  committed, and Josh commits from Studio Pro when he is ready.
-- Studio Pro 11.15 saves writes as they land, so a half-finished step is on disk. Resume rather
-  than restart; each step skill finds existing documents before creating.
+## Rules for the whole run
+
+- **Never stop to ask.** A blocked item is parked (`reference/manual-steps.md` → Parking;
+  `studio-pro-authoring/reference/unattended-run.md` for model documents) and the run goes on.
+  Stop early only when every remaining step depends on parked items, or a failed check would
+  spread into later steps (a broken domain model, a security error); then say what failed and
+  what fixes it.
+- **Quiet.** No messages between the kickoff summary, the Sitting A handout and the final
+  report. The gates do not apply to setup: starting the skill approves the setup steps.
+- **Claude runs the app.** Josh never presses F5; `allowRunApp` is true in a starter workspace.
+- **Every write is checked**, nothing is committed in the checkout, Josh commits from Studio Pro.
+- **Resume, never restart.** Each step finds before it creates. On a new session, read
+  `work/setup.md`, `park.mjs --list`, and carry on from the first step not passed.
+- **Ledger.** After each step, its row in `work/setup.md`: passed / parked (why, and what clears
+  it) / failed, with the checks' one-line results. Settings that are placeholders (roles,
+  objects) go under "Rename later".
 
 ## At the end
 
-Report each step's result, the manual steps still open for Josh, and the add-ons available
-later, each with what it needs:
-
-- `mendix-starter:add-email`: when the app sends mail (welcome and set-password emails come with it).
-- `mendix-starter:add-token-links`: people without accounts act on one record; needs add-email.
-- `mendix-starter:add-sso`: single sign-on through the client's identity provider.
-- `mendix-starter:release-runbook`: at the first release, then every release.
-- `mendix-starter:design-options`: during any Gate 2 that involves a screen.
+1. **Hand out Sitting B**: write `work/handoff.md` (the fixed items plus every parked item), open
+   it and the two private-value files in VS Code.
+2. **Final report**, in one message:
+   - each step: passed / parked / failed, from `work/setup.md`;
+   - Sitting B, as a short numbered list;
+   - "Before the first deploy": step 9, the Best Practice Recommender look;
+   - "Rename later": the placeholder roles and objects, if defaulted;
+   - the add-ons available later:
+     - `mendix-starter:add-email`: when the app sends mail (welcome and set-password emails
+       come with it).
+     - `mendix-starter:add-token-links`: people without accounts act on one record; needs
+       add-email.
+     - `mendix-starter:add-sso`: single sign-on through the client's identity provider.
+     - `mendix-starter:release-runbook`: at the first release, then every release.
+     - `mendix-starter:design-options`: during any Gate 2 that involves a screen.
+3. When Josh says Sitting B is done: the final pass in `reference/manual-steps.md` (whole-app
+   error check, every parked document, app run, unit tests, browser sign-in), and its result in
+   `work/setup.md`.

@@ -10,23 +10,40 @@ role with the same name, and that module role maps to that user role only. Two u
 need the same rights still get two module roles; the duplication is the point, because rights
 then diverge without untangling a shared role.
 
-| User role | Main | Core | System |
-|---|---|---|---|
-| Administrator | none (no business data) | `Core.Administrator` | `System.Administrator` |
-| each business role `<Role>` | `Main.<Role>` | `Core.<Role>` (own account, password change) | `System.User` |
+| User role | Main | Core | System | Atlas Core (while installed) |
+|---|---|---|---|---|
+| Administrator | none (no business data) | `Core.Administrator` | `System.Administrator` | `Atlas_Core.Administrator` (the template's) |
+| each business role `<Role>` | `Main.<Role>` | `Core.<Role>` (own account, password change) | `System.User` | `Atlas_Core.User` |
 
-- The theme module has no roles.
+**Business user roles are created fresh**, one `add` per role on `/userRoles` of
+`Security$ProjectSecurity`, with their module roles set in the same value. A user role cannot be
+renamed over the connection (`Element type does not support renaming`, 11.15.0), so the
+template's `User` role is never reused: Josh deletes it in Sitting A2, and Claude checks it is
+gone by reading project security.
+
+**`Atlas_Core.User` on every business role** while Atlas Core is installed. Atlas's language
+selector snippet calls `DS_Account_CurrentUser`; a role without `Atlas_Core.User` makes the app
+fail to compile (seen on Ameristar Orion X, 11.15.0). It is a Marketplace role, so the
+one-to-one rule does not apply to it.
+
+- The theme module has no roles. Pages and nanoflows allow only their own module's roles, so any
+  page or nanoflow the theme needs (entry, not-found, sign-in, the skip-link nanoflow) lives in
+  Core, folder `905. Navigation`.
 - Marketplace modules have a fixed set of roles; map only the ones a role needs. The
   one-to-one rule applies to Main and Core, not to System or Marketplace roles.
-- The Administration module's roles stay mapped until Core's account pages exist (step 6b);
-  then remove them from every user role (removal works on 11.15) and Josh deletes the module.
+- **Clean-up order.** Step 4: create the business roles fresh, switch demo users off and remove
+  every `demoUsers` entry (`project-security.md`). Sitting A2: Josh deletes the `User` role. End
+  of 6b, once Core's account pages and menu replace Administration's: remove every
+  `Administration.*` module role from every user role (removal works on 11.15). Sitting B5: Josh
+  deletes the Administration module. Nothing then points at `Administration.Account`.
 
 Module roles: `ped_update_document` on `Security$ModuleSecurity`, `documentName: "<Module>"`,
 `add` on `/moduleRoles` with `{"$Type": "Security$ModuleRole", "name": "<Role>",
 "description": "..."}` (verified 11.15.0). User roles: `Security$ProjectSecurity`,
-`/userRoles`; set `moduleRoles` (qualified names) on each (unverified on 11.15).
+`/userRoles`, one `add` per call, `moduleRoles` as qualified names (seen on Ameristar Orion X,
+11.15.0).
 
-**Who manages accounts.** Only the roles Josh named. For each: `manageAllRoles: false`,
+**Who manages accounts.** Only the roles the defaults name (Administrator). For each: `manageAllRoles: false`,
 `manageableRoles` listing exactly the roles it may grant (plain user role names),
 `manageUsersWithoutRoles: false`. Default: Administrator manages every business role but not
 Administrator; new administrators are made by Josh as MxAdmin.
@@ -43,8 +60,13 @@ Every rule on a persistent entity in Main or Core:
    themselves.
 3. **`defaultMemberAccessRights: "None"`, sent explicitly.** The 11.15.0 constructor defaults it
    to `ReadWrite`, so omitting it hands out full write access. Read every rule back.
-4. **Attribute-level rights.** List each attribute and association the role needs as
-   `ReadOnly` or `ReadWrite`; everything else stays None.
+4. **Attribute-level rights, an entry for every member.** Each attribute and association the
+   role needs is `ReadOnly` or `ReadWrite`; every other member is listed too, as `None`. Every
+   member means the entity's own attributes, the associations it owns, owner-`Both` associations
+   where it is the child, and for a specialization every inherited member (for `System.User`:
+   the list in `accounts.md`). Rules that listed only the needed members left Studio Pro asking
+   for Update security (11.15.0); the full list should make Sitting B3 unnecessary (unverified on
+   11.15; B3 stays the fallback when the whole-app check flags it).
 5. **Status and system-set attributes are read-only for every role**: status enumerations,
    `ShouldChangePassword`, `IdentityProviderSubject`, dates and counters set by flows. A flow
    changes them.
@@ -57,8 +79,10 @@ Every rule on a persistent entity in Main or Core:
    remove or change the wide one (removal works on 11.15).
 
 View entities: the same rules, because their own rules replace their sources' rules.
-Non-persistent entities shown on a page: rules with only the members the page shows (they take
-no XPath constraint).
+Non-persistent entities shown on a page: no XPath constraint, and **never `None`** on a member
+(Studio Pro rejects it as invalid; seen on `Core.PasswordChange`, 11.15.0). List every member as
+`ReadOnly` or `ReadWrite`; values only flows set (paging, counts) are `ReadOnly`, and a `DS_` flow
+that writes them runs with entity access off.
 
 ## Flows and pages
 
@@ -68,13 +92,17 @@ no XPath constraint).
 - Pages list exactly the module roles that reach them in `allowedRoles`. Page access grants no
   data; the entity rules still apply.
 - Flows act with entity access on (`applyEntityAccess`) when acting for a user. Entity access
-  off only for system work and for the create/delete flows above, which then check the current
-  user's role before doing anything.
+  off only for system work, for the create/delete flows above, for flows that write members no
+  role may write (a password, `ShouldChangePassword`), and for `DS_` flows that write a holder's
+  read-only paging values (`TotalCount`). Each of these is gated by its allowed roles and checks
+  the current user where it matters before doing anything.
 
 ## Reviewer checklist (Gate 5, security block)
 
 Unconstrained rule not in the accepted list; create or delete right; default member right not
 None; status or system-set attribute writable; change log writable; personal field readable by
 a role that does not show it; user role without exactly one System role; module role shared by
-two user roles; Administrator with a Main role; flow called from the client without roles;
+two user roles; Administrator with a Main role; business role without `Atlas_Core.User` while
+Atlas Core is installed; a persistent-entity rule missing a member; `None` on a non-persistent
+member; a leftover `User` role or demo user; flow called from the client without roles;
 strict mode off; level not production; guest access on without the token-link add-on.

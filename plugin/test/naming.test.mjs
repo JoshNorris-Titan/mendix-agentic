@@ -176,5 +176,12 @@ test("naming.json: the decided rules are present and the hook can apply every ho
     assert.ok(seen.has(r.target), `${r.id} is a hook rule on a target the hook cannot see`);
     assert.ok(r.requirePrefix || r.forbidPrefix || r.requireSuffix, `${r.id} has nothing the hook can apply`);
   }
-  assert.deepEqual(Object.keys(RULES.folders.Core).filter((k) => /^\d+$/.test(k)), ["900", "901", "903", "993", "994", "995", "996", "997", "998"]);
+  assert.deepEqual(Object.keys(RULES.folders.Core).filter((k) => /^\d+$/.test(k)), ["900", "901", "903", "905", "993", "994", "995", "996", "997", "998"]);
+});
+
+test("naming.json: exemptions name Module.Document, so a same-named page elsewhere is not exempt", () => {
+  for (const r of RULES.rules.filter((x) => Array.isArray(x.exempt))) {
+    for (const e of r.exempt) assert.match(e, /^[A-Za-z][A-Za-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*$/, `${r.id}: exemption ${e} is not module-qualified`);
+  }
+  assert.deepEqual(RULES.rules.find((r) => r.id === "NAME-PAGE-SUFFIX").exempt, ["Core.Entry", "Core.NotFound", "Core.SignIn"]);
 });

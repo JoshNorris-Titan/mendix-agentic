@@ -40,8 +40,9 @@ const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
 // One rule against one name. Returns a sentence when the name breaks it, else null.
-function breaks(rule, name) {
-  if (Array.isArray(rule.exempt) && rule.exempt.includes(name)) return null;
+// Exemptions are module-qualified ("Core.Entry"); a bare name is still honoured.
+function breaks(rule, name, module) {
+  if (Array.isArray(rule.exempt) && (rule.exempt.includes(name) || rule.exempt.includes(`${module}.${name}`))) return null;
   if (Array.isArray(rule.forbidPrefix)) {
     const hit = rule.forbidPrefix.find((p) => name.startsWith(p));
     if (hit) return `must not start with ${hit}`;
@@ -120,7 +121,7 @@ export function checkNaming(toolName, input, rules) {
   for (const thing of namedThings(toolName, input)) {
     if (modules && !modules.includes(thing.module)) continue;
     for (const rule of hookRules.filter((r) => r.target === thing.target)) {
-      const why = breaks(rule, thing.name);
+      const why = breaks(rule, thing.name, thing.module);
       if (why) problems.push(`${rule.id}: ${thing.label} ${why}. ${rule.message || ""}`.trim());
     }
   }

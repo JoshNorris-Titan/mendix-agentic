@@ -51,7 +51,7 @@ this project differs from them.
 - Modules: Main (the business), Core (platform), the theme module. Marketplace modules are never
   edited; a needed change goes in the patch register.
 - Folders are `<n>. <Name>` with Flows / Pages / Popups. Main: 100–400 one per role, 500–800 one
-  per business object. Core: 900 Administrator, 901 Account, 903 Password, 993 Change Log,
+  per business object. Core: 900 Administrator, 901 Account, 903 Password, 905 Navigation, 993 Change Log,
   994 Migrations, 995 Unit Tests, 996 Test Utilities, 997 Scheduled Events, 998 Configuration.
   Numbers are recorded in docs/model-structure.md. Every create sends its folderPath; no empty
   folders, no placeholder documents.
@@ -79,7 +79,70 @@ this project differs from them.
 - Accounts: Core.Account (email is the identifier) with profile data on Core.AccountProfile; data
   links to Core.Account; password handling only in Core 903.
 - docs/security.md lists the roles and every accepted exception.
+## Runtime patterns (Core)
+- Every constant and scheduled event has a row in docs/environment-register.md, added in the
+  same change. `CONST_IsTestEnv` defaults to False.
+- Data migrations run themselves at start-up (`SUB_Migrate_<Thing>_IfNeeded`, guarded by
+  `Core.SUB_Migration_HasRun`, marker written last, Critical on failure, the app still boots).
+  Large backfills are queued in batches. Destructive ones say `DESTRUCTIVE:` in Documentation and
+  have a row in docs/migrations.md.
+- Scheduled events and queued batches point at a `_Guarded` wrapper that logs Critical. Josh
+  creates scheduled events in Studio Pro (the connection cannot reach them).
+- Every status change goes through one `SUB_<Entity>_SetStatus` and writes `Core.ChangeLog`.
+- Custom error handler on every external or Java call; never Continue. Log nodes come from
+  docs/log-nodes.md; Critical only when a person must act.
+- Marketplace module code is changed only through docs/marketplace-patches.md.
+- Test data for people comes from Core 996 seed scenarios; unit tests never use them.
 <!-- /section: model -->
+
+<!-- section: theme (scaffold-theme) -->
+## Screens and styling
+- Styling lives in the theme module (`themesource/<theme>/web/`) and reaches widgets as its
+  `app-` classes. Design properties stay `{}`, Style stays empty. Never an Atlas class, layout,
+  page template or building block.
+- Every colour, space and font comes from a purpose token in `_tokens.scss`; literal values live
+  only in `_palette.scss`. A token change is listed in the plan with the screens it reaches.
+- Layout is flex or grid on containers (`app-row`, `app-stack`, `app-gap-*`, `app-grid`,
+  `app-page`). Tables follow grid-tables.md.
+- Every page uses a `<Theme>.Layout_*` layout, has a meaningful title, one H1, labelled inputs,
+  validation on submit and a written empty state. The focus ring is never removed.
+- Layouts, nanoflows and the theme module order are Josh's Studio Pro steps.
+- After any SCSS change: `scaffold-theme/scripts/compile-theme.mjs`, then `check-theme.mjs`.
+  After a Studio Pro, Atlas or Marketplace update, also `check-widget-dom.mjs <version>`.
+- Theme decisions (dark mode, languages, formats, remapped Marketplace pages) are in docs/theme.md.
+<!-- /section: theme -->
+
+<!-- section: mirror (scaffold-mirror) -->
+## The UI mirror (Gate 3)
+- `mirror/` is a React copy of the app, generated from its model and compiled theme. It shows how
+  a screen looks and what it is made of; it never proves behaviour (that is Gate 6). Its rules are
+  in `mirror/CLAUDE.md`; read them before working there. It is its own repo: every git command
+  there asks Josh first, and the workspace backup does not cover it.
+- **Gate 3** (`mendix-starter:gate-3-mirror`): build the change in the mirror only and hand Josh
+  running pages, before/after screenshots and what the mirror cannot show; stop until he approves.
+- At Gate 4 a page edit goes into the model with `npm run port` (dry run first,
+  `mirror/docs/port-procedure.md`), then `ped_check_errors` on that page: the port is a script, so
+  the error-check gate does not see it. A behaviour override is rebuilt by hand in the model.
+- At Gate 6, each changed screen in the running app is compared with the screenshot approved at
+  Gate 3.
+- **Styling fast lane**: a change touching only the theme's SCSS skips the gates. Before the edit,
+  `npm run blast -- "<selector>"` and report the screens it reaches; after it, `npm run blast --
+  <scss file>`, `npm run css:verify` and the theme checks. No screenshot comparison. The moment it
+  needs a page, widget, caption or model document, it goes back to Gate 1.
+<!-- /section: mirror -->
+
+<!-- section: environments (scaffold-environments) -->
+## Environments and releases
+- docs/environments.md says what each Cloud environment is for, whether it may hold real data
+  and what may run against it. docs/environment-register.md holds each constant's, scheduled
+  event's and header's intended Portal value per environment: change it in the same change as
+  the model, then the Portal.
+- Never restore a production backup into a non-production environment. No secrets in the model
+  or in run configurations.
+- Claude reads the Portal only through `release-runbook/scripts/cloud-read.mjs` (GET only, a
+  `mx:deployment:read` token in `MENDIX_PAT`), never the hosted deploy MCP, and never deploys.
+  Before a release: `mendix-starter:release-runbook`. Cloud health: `mendix-starter:check-logs`.
+<!-- /section: environments -->
 
 <!-- section: gates (scaffold-gates) -->
 ## How work runs
@@ -93,10 +156,10 @@ the answer.
 |---|---|---|---|
 | 1 Understand | Say back what will change, plain language, no technical terms | Yes | `/gate-1` |
 | 2 Plan | Plan file in `work/plans/`: requirements, documents, decisions, checks, review level; risky changes critiqued first | Yes | `mendix-starter:gate-2-plan` |
-| 3 Mirror | Build it in the UI mirror (once the mirror exists; skipped when nothing to show) | Yes | (mirror step) |
+| 3 Mirror | Build it in the UI mirror; hand Josh running pages, before/after shots and what the mirror cannot show (skipped when nothing to show) | Yes | `mendix-starter:gate-3-mirror` |
 | 4 Build | Build in the app; decision report; speak only when blocked | No | `mendix-starter:gate-4-build` |
-| 5 Review | Fresh reviewers check the build against the plan | No | `mendix-starter:gate-5-review` |
-| 6 Prove | Error check, unit tests, each changed screen as each role, with evidence | No | `mendix-starter:gate-6-verify` |
+| 5 Review | Fresh reviewers check the build against the plan; closes with a captioned recording of it working in the real app | No | `mendix-starter:gate-5-review`, `mendix-starter:screen-demo` |
+| 6 Prove | Error check, unit tests, each changed screen as each role (from the recording), with evidence | No | `mendix-starter:gate-6-verify` |
 | 7 Summary | Ticket summary, reconciled; one process lesson; posted only as approved | Yes | `mendix-starter:gate-7-summary` |
 
 - Screen questions at Gate 2: `/design-options` puts 3–5 designs on one local page; the pick goes
@@ -109,6 +172,12 @@ the answer.
 - **Subagents** never launch subagents (switched off by setting). Reviewers are read-only;
   implementers write only the documents their segment owns and finish on a clean error check.
   A handoff describes the job; the standing rules are in each agent's definition.
+- Unit tests live in Core 995 (`UT_<FlowName>_<Behaviour>`, no blind tests). Claude runs them with
+  `scaffold-verification/scripts/run-unit-tests.mjs` (localhost only) and quotes its output.
+  Before Josh commits: `mendix-starter:pre-commit-check`.
+- Demo recordings are of the local app only, signed in as Core 996 test accounts (password from
+  `MX_TEST_PASSWORD`, else the gitignored `.claude/state/test-account-password`; never echoed), and every sign-in is signed out: the local run allows
+  5 sessions at once. They stay in `Desktop\artifacts\recordings\`; never attached or posted.
 <!-- /section: gates -->
 
 ## Working style

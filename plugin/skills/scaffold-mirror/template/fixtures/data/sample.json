@@ -1,0 +1,9 @@
+{
+  "$comment": "Sample data for the mirror: APP CONTENT, starts empty. Keyed by the real entity, attribute and association names of fixtures/domain/. Add objects when a page enters Gate 3 (a page with no sample data still renders; its data sources show unresolved markers). Shape: src/data/dataset.ts → Dataset.",
+  "now": "2026-01-05T10:30:00",
+  "defaultRole": "Anonymous",
+  "users": {},
+  "objects": {},
+  "pages": {},
+  "microflows": {}
+}

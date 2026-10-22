@@ -53,6 +53,14 @@ not allowed there.
 
 {{SINGLE_INSTANCE_PATTERNS}}
 
+## Known log noise
+
+Log lines that are expected in this app and not worth reporting; `check-logs` filters these
+before it digests a day's log. One line each: the message pattern, the environment(s), why it is
+harmless.
+
+- (none yet)
+
 ## People
 
 | Environment | Alert recipients (Portal → Alerts) | Who to tell at a release |

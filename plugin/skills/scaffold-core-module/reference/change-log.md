@@ -1,4 +1,4 @@
-# The status-change log (Core → 994 Change Log)
+# The status-change log (Core → 993 Change Log)
 
 Read this when setting up the log, when a flow changes a status (it must write a row), or when
 history needs to be shown somewhere.
@@ -41,13 +41,15 @@ Read the entity back after each step.
 
 ## Writing a row
 
-`Core.SUB_ChangeLog_Write` (`994. Change Log`), parameters `EntityName`, `RecordKey`,
+`Core.SUB_ChangeLog_Write` (`993. Change Log`), parameters `EntityName`, `RecordKey`,
 `OldStatus`, `NewStatus` (all String). It creates the row with `ChangeLog_User = $currentUser`
 (empty when there is no user) and `ChangedOn = [%CurrentDateTime%]`, and commits it. Because it
 runs inside the caller's transaction, a rolled-back status change rolls back its log row too.
 
-`Core.JA_GetObjectKey` (Java action, one type-parameter object parameter `Record`, returns
-String) returns the object's id as text. Template: `../templates/java/JA_GetObjectKey.java`.
+`Core.JA_GetObjectKey` (Java action in `993. Change Log`: type parameter `RecordType`, one
+parameter `Record` of that type, returns String) returns the object's id as text. Josh creates
+the definition (Sitting A5; the connection refuses Java action create and update on 11.15.0);
+after the first build Claude pastes the user code from `../templates/java/JA_GetObjectKey.java`.
 Object ids are stable within one database and differ between environments; fine for history,
 never for matching across environments. Every call to it gets the custom error handler
 (`error-handling-and-logging.md`).
@@ -70,8 +72,9 @@ One `SUB_<Entity>_SetStatus` per entity owns its status changes, so the write ca
 | `Core.SUB_ChangeLog_PruneBatch_Guarded` | Guarded wrapper around the batch; Critical on `Core.ChangeLog` on failure. |
 | `Core.SUB_ChangeLog_PruneBatch` | Retrieves `ChangeLog[ChangedOn < $Cutoff]` with limit `@Core.CONST_BatchSize`, no offset; deletes the list; logs Info with the count; if the batch was full, queues the guarded batch again with the same `Cutoff`. |
 
-Scheduled event `ChangeLog_Prune`, daily 04:00 `Server`: a manual Studio Pro step. Register row:
-enabled in every environment.
+Scheduled event `ChangeLog_Prune` → `Core.SCE_ChangeLog_Prune_Guarded`, daily 04:00 `Server`,
+enabled: Josh's Sitting B2, checked with `studio-pro-authoring/scripts/read-unit.mjs`. Register
+row: enabled in every environment.
 
 ## Tests (Core → 995 Unit Tests/Change Log)
 

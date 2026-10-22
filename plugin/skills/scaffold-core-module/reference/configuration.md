@@ -9,12 +9,13 @@ configuration's constant values.
   hard-coded threshold, period, URL or size in a flow is a reviewer finding.
 - **Secrets ship blank.** A constant holding a password, key or token has default `""`,
   `exposedToClient: false`, and is set and masked in the Mendix Portal per environment. Its
-  register row says "secret: Portal, masked". Never write a real secret into a default, a run
+  register row has Secret = yes and `set` in each environment that needs it. Never write a real secret into a default, a run
   configuration, a JSON snippet or a doc.
 - **Run configurations hold no real secrets.** Where a local value must not be in git, use
-  `Settings$PrivateValue` (the value is "not stored in the model", per the 11.15 schema) and give
-  Josh the value to enter in Studio Pro. Where it is stored is unverified on 11.15; check
-  `git status` in the checkout after he enters it and report if the value shows up in a tracked file.
+  `Settings$PrivateValue` (the value is "not stored in the model", per the 11.15 schema). The
+  value is generated into a gitignored file in `.claude/state/` and Josh pastes it in Studio Pro
+  (Sitting B1). On Ameristar Orion X the pasted unit-test password appeared in no file of the
+  checkout (11.15.0); check again with `git status` in the checkout after each paste.
 - **Only Boolean switches that are safe when off.** A switch that unlocks something dangerous
   defaults to `False`, so a missing Portal value leaves it off.
 - Every new constant gets a row in `docs/environment-register.md` in the same change.
@@ -25,11 +26,31 @@ configuration's constant values.
 |---|---|---|---|---|
 | `CONST_IsTestEnv` | Boolean | `False` | `True` | The test switch: seed and reset flows, the test-proof endpoint. Off in every Cloud environment except where the register says otherwise. |
 | `CONST_ProductionUrl` | String | the production URL if known, else `""` | (default) | Seed and reset refuse when the app's root URL starts with this. Not a secret, so it may ship as the default. |
-| `CONST_ChangeLogRetentionDays` | Integer | Josh's answer (730) | (default) | Change-log rows older than this are pruned. |
+| `CONST_ChangeLogRetentionDays` | Integer | from the defaults (730) | (default) | Change-log rows older than this are pruned. |
 | `CONST_BatchSize` | Integer | `500` | (default) | Rows per batch for migrations and bulk jobs (500–1,000). |
-| `CONST_TestAccountPassword` | String | `""` (secret) | private value Josh enters | Password for seeded test accounts. Seeds refuse when blank. Set in a Cloud test environment's Portal only if the register says seeding is allowed there. |
+| `CONST_TestAccountPassword` | String | `""` (secret) | private value: generated into `.claude/state/test-account-password`, pasted by Josh in Sitting B1 | Password for seeded test accounts. Seeds refuse when blank. Set in a Cloud test environment's Portal only if the register says seeding is allowed there. |
 
 `scaffold-verification` adds the Unit Testing module's overrides to the same local configuration.
+
+## Register rows
+
+Rows for `docs/environment-register.md` (format and cell values from `scaffold-environments`:
+`default`, `set` for a secret, `blank`, or a literal; events `on`/`off`). Every Cloud environment
+column gets the value shown unless the kickoff or a later plan says otherwise.
+
+| Constant | Type | Secret | Model default | every Cloud environment | Notes |
+|---|---|---|---|---|---|
+| `Core.CONST_IsTestEnv` | Boolean | no | `False` | default (`True` only in a test environment the register names; never production) | test switch |
+| `Core.CONST_ProductionUrl` | String | no | production URL or blank | default; production: its own URL if the default is blank | seed/reset refuse here |
+| `Core.CONST_ChangeLogRetentionDays` | Integer | no | from the defaults | default | change-log prune age |
+| `Core.CONST_BatchSize` | Integer | no | `500` | default | rows per batch |
+| `Core.CONST_TestAccountPassword` | String | yes | blank | blank (`set` only where seeding is allowed) | seeded accounts |
+
+| Scheduled event | Flow | Runs | every Cloud environment | Notes |
+|---|---|---|---|---|
+| `ChangeLog_Prune` | `Core.SCE_ChangeLog_Prune_Guarded` | daily 04:00 business time (unproven on Cloud) | on | prunes past retention |
+
+`scaffold-verification` adds the `UnitTesting.*` rows (`blank`/`False` everywhere in Cloud).
 
 ## Creating one
 
@@ -44,8 +65,8 @@ configuration's constant values.
 ```
 
 Defaults are strings whatever the type: `"False"`, `"500"`, `""`. Send `exposedToClient: false`
-explicitly. Constant creation over the connection is unverified on 11.15 (find works); if it is
-refused, give Josh the table above to create by hand.
+explicitly. Constants were created over the connection on Ameristar Orion X (11.15.0); a refused create is
+parked as a Sitting B6 row with the table above.
 
 ## Local run configuration overrides
 
@@ -65,8 +86,10 @@ index. Add one override:
 
 The local configuration is the one named `Default` unless the project manual says otherwise.
 Also set, on that configuration, `runtimePortOnlyLocal: true` so the local app answers only on
-this machine (schema default `false`). Configuration writes are unverified on 11.15; if refused,
-list the overrides for Josh (App Settings → Configurations → Edit → Constants).
+this machine (schema default `false`). Configuration writes landed on Ameristar Orion X (11.15.0). Add
+the override first, then set its `sharedOrPrivateValue` in its own operation: a nested value in
+the same add is silently dropped. A refused write is parked as a Sitting B6 row (App Settings →
+Configurations → Edit → Constants).
 
 ## Using a constant
 

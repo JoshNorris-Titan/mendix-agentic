@@ -1,0 +1,13 @@
+{
+  "_comment": "Expected widget tree of <Theme>.Layout_Plain, from ../layouts-and-pages.md. Check: node skills/studio-pro-authoring/scripts/read-unit.mjs --layout <Theme>.Layout_Plain --expect <this file>.",
+  "layout": "Layout_Plain",
+  "layoutType": "Responsive",
+  "rules": { "styleEmpty": true, "noDesignProperties": true },
+  "widgets": [
+    { "name": "cntPlain", "type": "DivContainer", "renderMode": "Div", "class": "app-plain", "children": [
+      { "name": "cntPlainMain", "type": "DivContainer", "renderMode": "Main", "class": "", "children": [
+        { "name": "Main", "type": "Placeholder" }
+      ] }
+    ] }
+  ]
+}

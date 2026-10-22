@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+// Static check of data-source flows, over the Studio Pro connection (read-only).
+// A DS_ flow that runs with entity access on and writes something its allowed roles may only
+// read fails at runtime with a security error the error check never shows (seen on Ameristar
+// Orion X: the account list's DS_ flow writing the holder's read-only TotalCount).
+//
+//   node ds-smoke.mjs [--mcp-port 7790] [--modules Main,Core] [--prefix DS_]
+//
+// --modules  default: every writable module that is not from the Marketplace.
+// --prefix   flow name prefix to scan (default DS_; ACT_ works too).
+//
+// For each flow: entity access on or off, its allowed roles, and for entity access on, every
+// change, create, commit and delete checked against the entity's access rules. A flow's module
+// roles reach another module's entities through the user roles that hold both
+// (Security$ProjectSecurity), as at runtime.
+// Lines: OK (nothing to flag), FLAG (a role cannot do what the flow does), NO ROLES (a DS_, ACT_
+// or NAV_ flow with no allowed roles: a page cannot call it), INFO (a sub-flow without roles, as
+// expected), UNKNOWN (an object whose entity the scan could not tell).
+// Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection.
+
+import { findWorkspace, readProject, parseArgs } from "../../scaffold-verification/scripts/lib/workspace.mjs";
+import { connect } from "../../scaffold-verification/scripts/lib/mcp.mjs";
+
+const { opts } = parseArgs(process.argv.slice(2));
+function stop(code, msg) { console.log(msg); process.exit(code); }
+const port = Number(opts["mcp-port"] || readProject(findWorkspace()).mcpPort);
+if (!port) stop(2, "NO PORT: pass --mcp-port or set mcpPort in .claude/mendix-project.json.");
+const prefix = String(opts.prefix || "DS_");
+
+let client;
+try { client = await connect(port); } catch (e) { stop(2, `NO CONNECTION on port ${port}: ${e.message}`); }
+
+let modules;
+if (typeof opts.modules === "string") modules = opts.modules.split(",").map((s) => s.trim()).filter(Boolean);
+else modules = (await client.json("list_modules", {})).modules.filter((m) => m.writable && !m.fromMarketplace).map((m) => m.moduleName);
+
+// User roles: which module roles travel together.
+const security = (await client.json("ped_read_document", { documentType: "Security$ProjectSecurity", depth: 3 })).results[0].result;
+const userRoles = (security.userRoles || []).map((u) => ({ name: u.name, moduleRoles: u.moduleRoles || [] }));
+// The entity-module roles a flow role carries, per user role that holds it.
+function carriers(flowRole, entityModule) {
+  return userRoles.filter((u) => u.moduleRoles.includes(flowRole))
+    .map((u) => ({ user: u.name, roles: u.moduleRoles.filter((r) => r.startsWith(`${entityModule}.`)) }));
+}
+
+const domainCache = new Map();
+async function entityOf(qname) {
+  const mod = qname.split(".")[0];
+  if (!domainCache.has(mod)) {
+    try {
+      const dm = (await client.json("ped_read_document", { documentType: "DomainModels$DomainModel", documentName: mod, depth: 5 })).results[0].result;
+      domainCache.set(mod, new Map((dm.entities || []).map((e) => [`${mod}.${e.name}`, e])));
+    } catch { domainCache.set(mod, new Map()); }
+  }
+  return domainCache.get(mod).get(qname) || null;
+}
+
+const RANK = { None: 0, ReadOnly: 1, ReadWrite: 2 };
+function rights(entity, roles, member) {
+  let best = "None"; let create = false; let del = false; let any = false;
+  for (const r of entity.accessRules || []) {
+    if (!(r.moduleRoles || []).some((x) => roles.includes(x))) continue;
+    any = true;
+    if (r.allowCreate) create = true;
+    if (r.allowDelete) del = true;
+    if (member) {
+      const m = (r.memberAccesses || []).find((a) => a.attribute === member || a.association === member);
+      const v = m ? (m.accessRights || "None") : (r.defaultMemberAccessRights || "None");
+      if (RANK[v] > RANK[best]) best = v;
+    }
+  }
+  return { member: best, create, del, any };
+}
+
+const flows = [];
+for (const mod of modules) {
+  const found = await client.json("ped_find_document", { moduleName: mod, documentType: "Microflows$Microflow" });
+  for (const d of found.foundDocuments || []) {
+    const name = d.qualifiedName.split(".").pop();
+    if (name.startsWith(prefix)) flows.push(d.qualifiedName);
+  }
+}
+
+let flagged = 0;
+for (const q of flows) {
+  const head = (await client.json("ped_read_document", { documentType: "Microflows$Microflow", documentName: q, paths: ["/applyEntityAccess", "/allowedModuleRoles"] })).results;
+  const access = head[0].result === true;
+  const roles = Array.isArray(head[1].result) ? head[1].result : [];
+  if (!roles.length) {
+    // Sub-flows have no roles by rule; a flow a page or menu calls must have them.
+    const called = /^(DS|ACT|NAV)_/.test(q.split(".").pop());
+    console.log(`${called ? "NO ROLES " : "INFO     "} ${q}: no allowed roles${called ? ", so no page can call it" : " (a sub-flow; expected)"}`);
+    if (called) flagged++;
+    continue;
+  }
+  if (!access) { console.log(`OK        ${q}: entity access off; gated by its allowed roles (${roles.join(", ")})`); continue; }
+
+  const doc = (await client.json("ped_read_document", { documentType: "Microflows$Microflow", documentName: q, depth: 8 })).results[0].result;
+  const objs = (doc.objectCollection && doc.objectCollection.objects) || [];
+  const vars = new Map();
+  for (const o of objs) {
+    if (o.$Type === "Microflows$MicroflowParameterObject" && o.variableType && o.variableType.entity) vars.set(o.name, o.variableType.entity);
+    const a = o.action;
+    if (!a) continue;
+    if (a.$Type === "Microflows$CreateObjectAction" && a.entity) vars.set(a.outputVariableName, a.entity);
+    if (a.$Type === "Microflows$RetrieveAction" && a.retrieveSource && a.retrieveSource.entity) vars.set(a.outputVariableName, a.retrieveSource.entity);
+  }
+  const problems = [];
+  const unknown = [];
+  for (const o of objs) {
+    const a = o.action;
+    if (!a) continue;
+    let variable; let entityName; const checks = [];
+    if (a.$Type === "Microflows$ChangeObjectAction") { variable = a.changeVariableName; for (const i of a.items || []) checks.push(["write", i.attribute || i.association]); }
+    else if (a.$Type === "Microflows$CreateObjectAction") { entityName = a.entity; checks.push(["create"]); for (const i of a.items || []) checks.push(["write", i.attribute || i.association]); }
+    else if (a.$Type === "Microflows$CommitAction") { variable = a.commitVariableName; checks.push(["commit"]); }
+    else if (a.$Type === "Microflows$DeleteAction") { variable = a.deleteVariableName; checks.push(["delete"]); }
+    else continue;
+    entityName = entityName || vars.get(variable);
+    if (!entityName) { unknown.push(`${a.$Type.split("$")[1]} on $${variable}`); continue; }
+    const entity = await entityOf(entityName);
+    if (!entity) { unknown.push(`${entityName} (not in its module's domain model)`); continue; }
+    const emod = entityName.split(".")[0];
+    for (const flowRole of roles) {
+      const paths = flowRole.startsWith(`${emod}.`) ? [{ user: null, roles: [flowRole] }] : carriers(flowRole, emod);
+      for (const p of paths) {
+        const who = p.user ? `${flowRole} (user role ${p.user}: ${p.roles.join(", ") || `no ${emod} role`})` : flowRole;
+        for (const [kind, member] of checks) {
+          const r = rights(entity, p.roles, member);
+          if (kind === "write" && r.member !== "ReadWrite") problems.push(`${who} has ${r.member} on ${member}, which the flow writes`);
+          if (kind === "create" && !r.create) problems.push(`${who} may not create ${entityName}`);
+          if (kind === "delete" && !r.del) problems.push(`${who} may not delete ${entityName}`);
+          if (kind === "commit" && !r.any) problems.push(`${who} has no access rule on ${entityName}, which the flow commits`);
+        }
+      }
+    }
+  }
+  if (problems.length) {
+    flagged++;
+    console.log(`FLAG      ${q}: entity access ON (${roles.join(", ")})`);
+    for (const p of [...new Set(problems)]) console.log(`          - ${p}`);
+    console.log("          Fix: turn entity access off (the flow is gated by its allowed roles), or grant the right; see grid-tables.md.");
+  } else {
+    console.log(`OK        ${q}: entity access on; every write is allowed for ${roles.join(", ")}`);
+  }
+  for (const u of unknown) console.log(`UNKNOWN   ${q}: ${u}; check it by hand`);
+}
+console.log(`RESULT    ${flows.length} ${prefix}* flow(s) in ${modules.join(", ")}; ${flagged} flagged`);
+process.exit(flagged ? 1 : 0);

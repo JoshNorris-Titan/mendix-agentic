@@ -1,0 +1,22 @@
+{
+  "_comment": "Expected widget tree of <Theme>.Layout_Main, from ../layouts-and-pages.md. Check: node skills/studio-pro-authoring/scripts/read-unit.mjs --layout <Theme>.Layout_Main --expect <this file>. A key left out is not checked; \"*\" means any non-empty value.",
+  "layout": "Layout_Main",
+  "layoutType": "Responsive",
+  "rules": { "styleEmpty": true, "noDesignProperties": true },
+  "widgets": [
+    { "name": "cntShell", "type": "DivContainer", "renderMode": "Div", "class": "app-shell", "children": [
+      { "name": "btnSkipToMain", "type": "ActionButton", "renderMode": "Link", "class": "app-skip-link",
+        "caption": "Skip to main content", "action": "CallNanoflowClientAction", "target": "Core.NACT_FocusMain" },
+      { "name": "cntHeader", "type": "DivContainer", "renderMode": "Header", "class": "app-header", "children": [
+        { "name": "txtAppTitle", "type": "DynamicText", "class": "app-app-title", "caption": "*" },
+        { "name": "cntNav", "type": "DivContainer", "renderMode": "Nav", "class": "app-nav", "children": [
+          { "name": "navMenu", "type": "MenuBar", "menuSource": "Responsive" }
+        ] },
+        { "name": "btnSignOut", "type": "ActionButton", "class": "app-end", "caption": "Sign out", "action": "SignOutClientAction" }
+      ] },
+      { "name": "cntMain", "type": "DivContainer", "renderMode": "Main", "class": "app-main", "children": [
+        { "name": "Main", "type": "Placeholder" }
+      ] }
+    ] }
+  ]
+}

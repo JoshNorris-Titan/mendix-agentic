@@ -40,6 +40,12 @@ starter's error-handling convention.
 - Default severity is errors only. Ask for warnings only when Josh asks.
 - The tool's own rule: after an error check you get **one** more update to fix the document. If
   errors remain after that, report them and stop.
+- **A stale checker is not a verdict** (seen on 11.15.0, Ameristar Orion X). Each result carries
+  a `Check ID: N`. If the ID is the same as the previous check's and a write happened in
+  between, the result is a snapshot from before that write: its errors and its "No errors found"
+  are both untrustworthy. Wait, then check again; it cleared when Studio Pro went idle or a
+  dialog was closed. After two stale results, park the document (`scripts/park.mjs`) and carry
+  on; `scripts/check-all.mjs` tracks the IDs for a batch of documents.
 - The starter's Stop hook blocks finishing while a write has no clean check of that document
   after it. A write that timed out may still have landed: check it anyway.
 - The check sees Studio Pro's live model. Anything on disk shows the last save only.
@@ -93,3 +99,17 @@ and set the action's handling on the activity:
 
 Get the `LogMessageAction` constructor schema before setting the log action; its message is a
 `Microflows$StringTemplate` with `text` and expression `arguments` (`{1}` placeholders).
+
+**Log template arguments go in after the log action is set** (seen on 11.15.0, Ameristar Orion
+X). Sent inside the action they are refused ("node must be JsonValue"). Set the action with an
+empty `arguments` list, re-read, then add the arguments one per call (several adds in one call
+land reversed, so `{1}` and `{2}` swap):
+
+```json
+{"path": "/objectCollection/objects/5/action/messageTemplate/arguments",
+ "operation": {"type": "add", "value": {"$Type": "Microflows$TemplateArgument",
+   "expression": "$latestError/Message"}}}
+```
+
+Read the template back and check each `{n}` matches its argument (shape confirmed with
+`ped_get_schema` on 11.15.0; the object index is illustrative).

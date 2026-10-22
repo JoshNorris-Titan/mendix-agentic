@@ -12,6 +12,10 @@ starter's rules and the traps.
   update it with `documentType: "DomainModels$DomainModel"` and `documentName: "<Module>"`.
 - Read shallow first (`paths: ["/entities"]`, depth 1-2) to find the entity's index, then read
   that entity deeper. Indexes in paths are positions as read; re-read after any add or remove.
+- **One add per array per call.** Two entities, two associations or two access rules added in
+  one call land in reverse order, and a `$id(/entities/N)` in the same call resolves against the
+  reversed array (seen on 11.15.0, Ameristar Orion X: associations wired to the wrong entities).
+  Add one, re-read, then add the next or reference it.
 - Error check after the write: `ped_check_errors` with
   `filters: {documentType: "DomainModels$DomainModel", documentNamePrefix: "<Module>"}`.
 
@@ -68,11 +72,14 @@ qualified name). Entities that never leave the app get no business key and no ru
 
 - `parentEntity` is the entity that holds the reference (Order in `Order_Customer`);
   `childEntity` is the one referred to. Name it `<Parent>_<Child>`. Both are `$id(/entities/N)`
-  references, so the entities must already exist or be added earlier in the same call.
+  references, so add the entities first, re-read for their indexes, then add the association in
+  its own call.
 - The constructor's `multiplicity` description is confusing about which side is "one". After
   the write, read the association back and confirm `parent`, `child`, `type` and `owner` match
   the intent before moving on.
 - Entities in two modules use `/crossAssociations` (child by qualified name). Get its schema.
+  A cross association to a `System` entity keeps owner `Default` (seen on 11.15.0; any other
+  owner is an error, since `System` cannot be changed).
   Remember the page rule: a page shows only its own module's data, except Core's account and
   configuration entities. A cross-module association does not change that.
 
@@ -96,12 +103,14 @@ attribute. Write the expected size into the entity's documentation so the review
 ```json
 {"path": "/entities/4/indexes", "operation": {"type": "add", "value": {
   "$Type": "DomainModels$Index", "attributes": [
-    {"$Type": "DomainModels$IndexedAttribute", "attribute": "Main.Order.Status"},
-    {"$Type": "DomainModels$IndexedAttribute", "attribute": "Main.Order.OrderDate", "ascending": false}]}}}
+    {"$Type": "DomainModels$IndexedAttribute", "attribute": "$id(/entities/4/attributes/2)"},
+    {"$Type": "DomainModels$IndexedAttribute", "attribute": "$id(/entities/4/attributes/1)",
+     "ascending": false}]}}}
 ```
 
-- The schema types `attribute` as an id reference but its description says qualified name. Use
-  the qualified name; if the write is refused, retry with `$id(/entities/4/attributes/1)`.
+- The schema types `attribute` as an id reference and its description says qualified name. The
+  id is right: send `$id(/entities/4/attributes/1)` (seen on 11.15.0, Ameristar Orion X; a read
+  shows the stored value as a GUID). Add the attributes first and re-read for their indexes.
 - Associations are indexed by the database already. Do not over-index small tables.
 
 ## Account and System

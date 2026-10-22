@@ -47,7 +47,9 @@ Every scheduled event points at a thin wrapper, never at the job:
 Wrapper and body are ordinary microflows and can be authored over the connection. **The
 scheduled event itself cannot** (`ScheduledEvents$ScheduledEvent` is an unknown document type on
 11.15.0, as on 11.12.2): creating one, pointing it at the wrapper and setting its time are manual
-Studio Pro steps. Give Josh the event name, folder, microflow, schedule and time zone.
+Studio Pro steps. In a setup run the first event is Sitting B2; a later event is a row in the
+plan's manual steps with the event name, folder, microflow, schedule and time zone. Claude checks
+it from disk with `studio-pro-authoring/scripts/read-unit.mjs` (the connection cannot read it).
 
 ## The first job: change-log prune
 
@@ -71,5 +73,5 @@ Scheduled event `ChangeLog_Prune`, daily at 04:00 `Server` (business zone).
 
 Every scheduled event, and every constant, has a row in the workspace's
 `docs/environment-register.md` with its intended state per environment and its fire time. The
-Gate 5 reviewer flags a new event or constant without a row. Template:
-`../templates/environment-register.md`.
+Gate 5 reviewer flags a new event or constant without a row. The template and its column rules
+belong to `scaffold-environments`; the release runbook compares the file with the Portal.

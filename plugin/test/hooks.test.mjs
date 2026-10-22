@@ -145,6 +145,57 @@ test("error gate on 11.15: a filtered check clears only what its filter covers",
   } finally { w.done(); }
 });
 
+test("error gate: a parked document does not block, is reported once, and a clean check clears it", () => {
+  const w = workspace();
+  const PARK = path.join(HOOKS, "..", "skills", "studio-pro-authoring", "scripts", "park.mjs");
+  const park = (...a) => spawnSync("node", [PARK, ...a], { encoding: "utf8", env: { ...process.env, ...w.env } });
+  const cleanCheck = (prefix) => ({ hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: { documentNamePrefix: prefix } }, tool_response: [{ type: "text", text: "No errors found." }] });
+  try {
+    run("before-write.mjs", write("ped_create_document", { documents: [
+      { documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" },
+      { documentType: "Microflows$Microflow", moduleName: "Core", documentName: "SUB_Log" },
+    ] }), w.env);
+
+    assert.equal(park("Main.ACT_Save").status, 2, "a reason is required");
+    assert.equal(park("Main.Nothing", "--reason", "x").status, 2, "only unchecked documents can be parked");
+    const r = park("Main.ACT_Save", "--reason", "checker stale, Check ID 7");
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["core.sub_log"]);
+
+    // The unparked document still blocks.
+    assert.equal(run("error-gate.mjs", { hook_event_name: "Stop" }, w.env).decision, "block");
+    run("after-tool.mjs", cleanCheck("Core.SUB_Log"), w.env);
+
+    // Only the parked one is left: no block, one notice, then quiet.
+    const notice = run("error-gate.mjs", { hook_event_name: "Stop" }, w.env);
+    assert.equal(notice.decision, undefined);
+    assert.match(notice.systemMessage, /Main\.ACT_Save \(checker stale, Check ID 7\)/);
+    assert.equal(run("error-gate.mjs", { hook_event_name: "Stop" }, w.env), null);
+
+    // A clean check that covers it clears it.
+    run("after-tool.mjs", cleanCheck("Main"), w.env);
+    assert.deepEqual(ledger(w.ws).parked, {});
+  } finally { w.done(); }
+});
+
+test("after-tool: a repeated Check ID after a write is flagged as a stale checker", () => {
+  const w = workspace();
+  const listing = (id) => ({ hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: { documentNamePrefix: "Main.ACT_Save" } }, tool_response: [{ type: "text", text: `Listing problems 1-1 (out of 1). Check ID: ${id}\n'Main.ACT_Save' (Microflows$Microflow):\n- [error] No action defined` }] });
+  const ctx = (out) => (out && out.hookSpecificOutput && out.hookSpecificOutput.additionalContext) || "";
+  try {
+    const doc = write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" }] });
+    run("before-write.mjs", doc, w.env);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    // Same ID with no write in between: a plain re-check, not stale.
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    run("before-write.mjs", doc, w.env);
+    assert.match(ctx(run("after-tool.mjs", listing(7), w.env)), /checker is probably stale/);
+    // A fresh ID after a write is fine.
+    run("before-write.mjs", doc, w.env);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(8), w.env)), /stale/);
+  } finally { w.done(); }
+});
+
 test("handler guard: commit and push denied; run/stop follow allowRunApp; status passes", () => {
   const w = workspace();
   try {
@@ -254,6 +305,12 @@ test("auto-push: commits and pushes the workspace, skips secrets, never touches 
     run("auto-push.mjs", { hook_event_name: "Stop" }, w.env);
     assert.deepEqual(git(w.ws, "show", "--name-only", "--format=", "HEAD").split("\n"), [".gitignore"]);
     assert.equal(git(w.ws, "status", "--porcelain", "--", ".gitignore"), "");
+
+    // A commit someone else authored is not pushed.
+    execFileSync("git", ["-C", w.ws, "-c", "user.email=stray@example.com", "-c", "user.name=Stray", "commit", "-q", "--allow-empty", "-m", "stray"]);
+    const held = run("auto-push.mjs", { hook_event_name: "Stop" }, w.env);
+    assert.match(held.systemMessage, /not pushed: 1 unpushed commit/);
+    assert.notEqual(git(remote, "rev-parse", "main"), git(w.ws, "rev-parse", "HEAD"));
 
     // Pointed at the Mendix checkout itself, it refuses.
     fs.mkdirSync(path.join(w.app, ".claude"));

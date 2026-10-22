@@ -1,0 +1,11 @@
+{
+  "_comment": "Expected widget tree of <Theme>.Layout_Popup (layout type Popup), from ../layouts-and-pages.md. No buttons: popup pages put their own in cntPopupFooter. Check: node skills/studio-pro-authoring/scripts/read-unit.mjs --layout <Theme>.Layout_Popup --expect <this file>.",
+  "layout": "Layout_Popup",
+  "layoutType": "Popup",
+  "rules": { "styleEmpty": true, "noDesignProperties": true },
+  "widgets": [
+    { "name": "cntPopup", "type": "DivContainer", "renderMode": "Div", "class": "app-popup", "children": [
+      { "name": "Main", "type": "Placeholder" }
+    ] }
+  ]
+}

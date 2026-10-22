@@ -80,8 +80,8 @@
       "target": "page",
       "hook": false,
       "requireSuffix": ["_NewEdit", "_View", "_Overview", "_Select", "_Details", "_Dashboard"],
-      "exempt": [],
-      "message": "Page names end with their kind. Popups use the same suffixes. Exemptions (the sign-in, entry and error pages the theme step ships) are listed in 'exempt' by name when they exist. Reviewer only until promoted."
+      "exempt": ["Core.Entry", "Core.NotFound", "Core.SignIn"],
+      "message": "Page names end with their kind. Popups use the same suffixes. Exemptions (the sign-in, entry and error pages the theme step ships, in Core > 905. Navigation) are listed in 'exempt' as Module.Page, so a page of that name in another module is not exempt. Reviewer only for now; hooks/naming-check.mjs accepts Module.Name exemptions if it is promoted."
     },
     {
       "id": "NAME-SHARED-CONTAINER",
@@ -134,6 +134,7 @@
       "900": "Administrator",
       "901": "Account",
       "903": "Password",
+      "905": "Navigation",
       "993": "Change Log",
       "994": "Migrations",
       "995": "Unit Tests",

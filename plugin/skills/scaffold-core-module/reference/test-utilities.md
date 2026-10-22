@@ -14,8 +14,8 @@ reason when it returns `false`:
 
 1. `@Core.CONST_IsTestEnv` is `true` (default `False`; `True` only in the local configuration and
    in Cloud environments the register lists).
-2. The app is not production: `$RootUrl` from `Core.JA_GetApplicationRootUrl` (custom error
-   handler; on error, not allowed) does **not** start with `@Core.CONST_ProductionUrl`, compared
+2. The app is not production: `$RootUrl` from `Core.JA_GetApplicationRootUrl` (Josh's Sitting
+   A4; custom error handler; on error, not allowed) does **not** start with `@Core.CONST_ProductionUrl`, compared
    lower-case. When `CONST_ProductionUrl` is blank, only a root URL starting `http://localhost`
    or `http://127.0.0.1` is allowed.
 3. Only the administrator can reach it: every `ACT_TestData_*` flow allows only the
@@ -24,6 +24,11 @@ reason when it returns `false`:
 
 Any one failing refuses. The switch alone is not trusted, because a mistaken Portal value would
 otherwise open destructive flows in production.
+
+Conditions 1 and 2 are decided in `Core.SUB_TestData_IsAllowedFor` (parameters `IsTestEnv`
+Boolean, `RootUrl` String, `ProductionUrl` String; returns Boolean, no side effects).
+`SUB_TestData_IsAllowed` reads the real values and calls it. The split is what makes the rule
+testable: a unit test cannot change a constant, but it can call the decision with any values.
 
 ## Seed scenarios
 
@@ -44,7 +49,12 @@ The first scenario, `OneAccountPerRole`, creates one active account per user rol
 account flow `scaffold-security` built (never by committing `System.User` directly), marked so
 it skips the first-login password change. The password comes from
 `@Core.CONST_TestAccountPassword`: a secret constant, blank by default, set as a private value in
-the local configuration; the seed refuses when it is blank. Data scenarios for the business
+the local configuration; the seed refuses when it is blank. Its value is generated into
+`<workspace>/.claude/state/test-account-password` (gitignored, 32 characters) by
+`scaffold-workspace`, the same way as the unit-test password, and Josh pastes it in Sitting B1.
+Claude reads the same value from `MX_TEST_PASSWORD` when that is set, otherwise from the file
+(`screen-demo` and Gate 6 sign in with it); it is never echoed, quoted or written anywhere else.
+Data scenarios for the business
 (orders in each status, and so on) are added by the tickets that need them, in the same change.
 
 A seed that lives in Core but creates Main data makes Core depend on Main. Put a scenario's
@@ -52,12 +62,20 @@ A seed that lives in Core but creates Main data makes Core depend on Main. Put a
 when it creates Main data, and keep the `ACT_` and guard in Core only if the page is in Core.
 Prefer the whole scenario in the module whose data it creates.
 
+**Accepted exception: the seed commits inside its loop.** `SUB_TestData_Seed_OneAccountPerRole`
+loops over the user roles and calls `SUB_Account_Create`, which commits each account and its
+profile. A commit in a loop is normally a reviewer finding; here it is accepted because the loop
+is bounded by the number of user roles (a handful), the flow runs only on a test machine behind
+the guard, and `SUB_Account_Create` must stay the one place an account is created. It is not a
+security exception, so it is not listed in `docs/security.md`; the reviewer reads it here. A
+scenario that creates many rows builds them in the loop and commits the lists once after it.
+
 ## The page
 
-`Core.TestUtilities_Overview`: one button per scenario plus Reset, administrator role only, and
-a line showing whether the guard currently allows seeding and why. It needs a layout, which
-`scaffold-theme` creates (a manual step); build the page after that step. Until then, seed flows
-are run by Claude through a unit test or left for later.
+`Core.TestUtilities_Overview` (`996. Test Utilities/Pages`, `<Theme>.Layout_Main`): one button per
+scenario plus Reset, administrator role only, and a line showing whether the guard currently
+allows seeding and why. The Administrator dashboard links to it. It needs the layouts (Sitting
+A9) and is built with step 6b; until then it is "parked: Sitting A9" in `work/setup.md`.
 
 ## What never happens
 

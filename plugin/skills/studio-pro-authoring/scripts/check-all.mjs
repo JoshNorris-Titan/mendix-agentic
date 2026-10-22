@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// Run the Studio Pro error check on several documents, one call per document, and catch a stale
+// checker. Read-only: it only calls ped_check_errors.
+//
+//   node check-all.mjs --docs Core.ACT_A,Core.SUB_B,Main [--mcp-port 7790] [--type <$Type>]
+//                      [--retries 1] [--wait 5]
+//
+// --docs     qualified names (a module name checks the module's singletons and documents).
+//            The name is a prefix filter: Core.ACT_Save also covers Core.ACT_Save_All.
+// --type     optional documentType filter sent with every check.
+// --retries  how many times to re-check a STALE document (default 1), --wait seconds between.
+//
+// Output: one line per document, then a JSON summary on the last line.
+//   CLEAN      "No errors found." Note: a name that does not exist also answers this way.
+//   ERRORS n   n errors (the first few are printed under it). Check ID shown.
+//   STALE      the error listing repeated the previous Check ID: Studio Pro's checker had not
+//              re-run (seen on 11.15.0, IDs 6, 7, 23), so neither the errors nor a clean answer
+//              can be trusted. Re-check later or park the document (park.mjs).
+//   UNKNOWN    an answer with neither "No errors found." nor a Check ID.
+// The last Check ID seen is kept in <workspace>/.claude/state/last-check-id (falls back to the
+// hooks' ledger.json lastCheckId), so a stale answer is caught across runs and sessions too.
+// Exit codes: 0 all clean; 1 errors; 3 stale or unknown (no errors); 2 not set up / no connection.
+
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { findWorkspace, readProject, parseArgs } from "../../scaffold-verification/scripts/lib/workspace.mjs";
+import { connect } from "../../scaffold-verification/scripts/lib/mcp.mjs";
+
+const { opts } = parseArgs(process.argv.slice(2));
+const root = findWorkspace();
+const project = readProject(root);
+function stop(code, msg) { console.log(msg); process.exit(code); }
+
+const docs = typeof opts.docs === "string" ? opts.docs.split(",").map((s) => s.trim()).filter(Boolean) : [];
+if (!docs.length) stop(2, "usage: node check-all.mjs --docs Module.Doc,Module.Doc2 [--mcp-port 7790] [--type <$Type>]");
+const port = Number(opts["mcp-port"] || project.mcpPort);
+if (!port) stop(2, "NO PORT: pass --mcp-port or set mcpPort in .claude/mendix-project.json.");
+const retries = Number(opts.retries ?? 1);
+const waitMs = Number(opts.wait ?? 5) * 1000;
+
+const stateDir = root ? join(root, ".claude", "state") : null;
+const idFile = stateDir ? join(stateDir, "last-check-id") : null;
+function previousId() {
+  try { if (idFile && existsSync(idFile)) return Number(readFileSync(idFile, "utf8").trim()) || null; } catch {}
+  try { return JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8")).lastCheckId ?? null; } catch {}
+  return null;
+}
+function saveId(id) {
+  if (!idFile) return;
+  try { mkdirSync(stateDir, { recursive: true }); writeFileSync(idFile, `${id}\n`); } catch {}
+}
+
+export function parseCheck(text) {
+  if (/No errors found\./.test(text)) return { status: "CLEAN", errors: 0, checkId: null };
+  const id = text.match(/Check ID:\s*(\d+)/);
+  const outOf = text.match(/out of\s+(\d+)/i);
+  const lines = text.split("\n").filter((l) => /^\s*-\s*\[(error|warning|deprecation)\]/i.test(l));
+  const errors = outOf ? Number(outOf[1]) : lines.length;
+  if (!id) return { status: "UNKNOWN", errors, checkId: null, first: text.split("\n")[0].slice(0, 200) };
+  return { status: "ERRORS", errors, checkId: Number(id[1]), lines };
+}
+
+let client;
+try { client = await connect(port); } catch (e) { stop(2, `NO CONNECTION on port ${port}: ${e.message}. Is Studio Pro open with this app?`); }
+
+let prev = previousId();
+const results = [];
+for (const doc of docs) {
+  const filters = { documentNamePrefix: doc, ...(opts.type ? { documentType: String(opts.type) } : {}) };
+  let r; let tries = 0;
+  for (;;) {
+    let text;
+    try { text = await client.call("ped_check_errors", { filters }); } catch (e) { text = `CALL FAILED ${e.message}`; }
+    r = parseCheck(text);
+    if (r.status === "ERRORS" && prev != null && r.checkId === prev) r.status = "STALE";
+    if (r.checkId != null) { prev = r.checkId; saveId(r.checkId); }
+    if (r.status !== "STALE" || tries >= retries) break;
+    tries++;
+    await new Promise((res) => setTimeout(res, waitMs));
+  }
+  const tag = r.status === "ERRORS" ? `ERRORS ${r.errors}` : r.status;
+  console.log(`${tag.padEnd(10)} ${doc}${r.checkId != null ? `  (Check ID ${r.checkId})` : ""}${r.status === "STALE" ? `  repeated after ${tries + 1} tr${tries ? "ies" : "y"}` : ""}${r.first ? `  ${r.first}` : ""}`);
+  if (r.status === "ERRORS") for (const l of r.lines.slice(0, 5)) console.log(`           ${l.trim()}`);
+  results.push({ doc, status: r.status, errors: r.errors, checkId: r.checkId });
+}
+
+const count = (s) => results.filter((r) => r.status === s).length;
+const summary = { checked: results.length, clean: count("CLEAN"), errors: count("ERRORS"), stale: count("STALE"), unknown: count("UNKNOWN"), lastCheckId: prev, results };
+console.log(JSON.stringify(summary));
+process.exit(summary.errors ? 1 : summary.stale || summary.unknown ? 3 : 0);

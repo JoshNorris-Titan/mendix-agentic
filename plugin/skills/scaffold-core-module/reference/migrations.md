@@ -15,7 +15,7 @@ leaves a dated row saying it did.
 |---|---|---|
 | `Main.ASU_App_OnStartup` | Main root (or the folder the manual names for start-up) | The app's after-startup flow (App Settings). Calls `Core.ASU_Core_OnStartup`, then each Main migration wrapper in order. Returns `true`. |
 | `Core.ASU_Core_OnStartup` | `998. Configuration` | Core's own start-up: Core migrations, then whatever later steps add (the Unit Testing start-up and the test-proof handler, added by `scaffold-verification`). Logs one Info line on `Core.Startup`. Returns `true`. |
-| `Core.JA_GetApplicationRootUrl` | `998. Configuration` | Java action, returns the runtime's application root URL as a String. Used by the test-data guard. Java in `templates/java/JA_GetApplicationRootUrl.java`. |
+| `Core.JA_GetApplicationRootUrl` | `998. Configuration` | Java action, no parameters, returns the runtime's application root URL as a String. Used by the test-data guard. Josh creates the definition (Sitting A4; the connection refuses Java action create and update on 11.15.0); after the first build Claude pastes the user code from `../templates/java/JA_GetApplicationRootUrl.java`. |
 
 Core never calls Main; Main's start-up calls Core's. Every call in either start-up flow has
 `errorHandlingType: Custom`, and its error path logs at **Critical** (with
@@ -39,9 +39,9 @@ that could take longer is queued, not run inline (see *Large backfills*).
 than a Boolean flag answers "did acceptance get this, and when?".
 
 Plus `Core.BatchQueue` (`Queues$Queue`, `parallelismExpression: "1"`, `clusterWide: true`) in
-`993. Migrations`, used by every batched migration and bulk job so batches never run in
-parallel with each other. Task queue creation over the connection is unverified on 11.15; if
-refused, it is a manual step.
+`994. Migrations`, used by every batched migration and bulk job so batches never run in
+parallel with each other. `Core.BatchQueue` was created over the connection on Ameristar
+Orion X (11.15.0); if a create is refused, park it as a Sitting B6 row.
 
 ## Adding a migration
 
@@ -115,7 +115,8 @@ A migration that deletes rows, or overwrites values that cannot be recomputed, i
 - its wrapper's Documentation starts `DESTRUCTIVE:` and says what is lost;
 - its row in `docs/migrations.md` has Destructive = **yes**;
 - the release that first carries it takes an on-demand production backup before deploying
-  (the release runbook reads the register and makes this a required step).
+  (the release runbook treats a migration whose documentation says it deletes or rewrites
+  data as destructive and puts a backup step before the deploy).
 
 Safe to re-run is not the same as reversible.
 

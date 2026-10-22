@@ -17,6 +17,9 @@ before Josh sees it.
    tests or docs written. The global `ticket-change-summary` skill has the block shape; take the
    content from this session's own record and live reads, not from git history (the work is
    uncommitted).
+3. **Demo**: the local path of each `screen-demo` recording, as a line for Josh. Recordings are
+   never attached or posted; when the summary goes to the ticket system, leave this line out of
+   the posted text.
 
 ## 2. Reconcile three change lists
 

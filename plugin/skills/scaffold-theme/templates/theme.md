@@ -6,18 +6,23 @@ record of what was chosen and why.
 
 ## Choices made at setup
 
+From the run's resolved defaults (`work/setup.md`; the table is `new-mendix-project/defaults.md`).
+Nothing here was asked; an override in the kickoff line is marked as one.
+
 | Choice | Value | Notes |
 |---|---|---|
 | Theme module | `{{THEME_MODULE}}` (folder `themesource/{{THEME_FOLDER}}`) | Last in Theme module order |
 | Class and token prefix | `{{PREFIX}}-` | Classes `.{{PREFIX}}-*`, tokens `--{{PREFIX}}-*` |
 | Brand colour | {{BRAND}} | Raw value in `_palette.scss` |
-| Font | {{FONT}} | System stack unless a web font was chosen |
+| Font | {{FONT}} | Default: the system stack (no download) |
+| App icon | {{ICON}} | Default: none (the profile does not use Atlas's Mendix icon) |
 | Dark mode | {{DARK_MODE}} | Default: light only, every colour through a purpose token |
 | Default language | {{LANG_DEFAULT}} | Other languages: {{LANG_OTHERS}} |
 | Date and time formats | {{DATE_FORMATS}} | Per language in App Settings > Languages |
 | Number format | follows each language | Mendix sets it from the language |
 | Navigation profiles | {{NAV_PROFILES}} | Default: Responsive only |
 | Anonymous users | {{ANONYMOUS}} | Off: sign-in is `login.html`. On (token-link add-on): also the `SignIn` page |
+| Sign-in email label | "User name" (the runtime's own label, kept) | The runtime relabels the field from `login_i18n.js`; the override is in `layouts-and-pages.md` → Sign-in |
 
 ## Dark mode decision
 
@@ -39,14 +44,14 @@ Atlas names Marketplace stylesheets read are set from the tokens (`_atlas-bridge
 
 | Item | Status | Built by |
 |---|---|---|
-| `{{THEME_MODULE}}.Layout_Main` (Responsive) | {{S_LAYOUT_MAIN}} | Josh, Studio Pro |
-| `{{THEME_MODULE}}.Layout_Plain` (Responsive, no navigation) | {{S_LAYOUT_PLAIN}} | Josh, Studio Pro |
-| `{{THEME_MODULE}}.Layout_Popup` (Popup) | {{S_LAYOUT_POPUP}} | Josh, Studio Pro |
-| `{{THEME_MODULE}}.Layout_ModalPopup` (Modal popup) | {{S_LAYOUT_MODAL}} | Josh, Studio Pro |
-| Skip link (`JS_FocusMain`, `NACT_FocusMain`) | {{S_SKIP}} | Josh creates the documents; Claude writes the action body |
+| `{{THEME_MODULE}}.Layout_Main` (Responsive) | {{S_LAYOUT_MAIN}} | Josh, Sitting A9; Claude checks the tree |
+| `{{THEME_MODULE}}.Layout_Plain` (Responsive, no navigation) | {{S_LAYOUT_PLAIN}} | Josh, Sitting A9; Claude checks the tree |
+| `{{THEME_MODULE}}.Layout_Popup` (Popup) | {{S_LAYOUT_POPUP}} | Josh, Sitting A9; Claude checks the tree |
+| `{{THEME_MODULE}}.Layout_ModalPopup` (Modal popup) | {{S_LAYOUT_MODAL}} | Josh, Sitting A9; Claude checks the tree |
+| Skip link (`JS_FocusMain` in the theme, `Core.NACT_FocusMain` in Core 905) | {{S_SKIP}} | Josh creates the documents (Sitting A7, A8); Claude writes the action body |
 | `login.html` | {{S_LOGIN}} | Claude (`write_file`) or Josh |
-| `{{THEME_MODULE}}.Entry` home page | {{S_ENTRY}} | Claude |
-| `{{THEME_MODULE}}.NotFound` page | {{S_NOTFOUND}} | Claude |
+| `Core.Entry` home page | {{S_ENTRY}} | Claude |
+| `Core.NotFound` page | {{S_NOTFOUND}} | Claude |
 | Static error pages (404, 403, offline) | {{S_ERRORPAGES}} | Claude (`write_file`) or Josh |
 | Pages remapped off Atlas layouts | {{S_REMAP}} | Claude for writable modules, Josh for Marketplace modules |
 

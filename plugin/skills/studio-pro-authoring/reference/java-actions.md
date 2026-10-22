@@ -11,11 +11,28 @@ so for Java use `ped_get_schema` and this chapter.
 |---|---|
 | Find a Java action | Yes: `ped_find_document` with `documentType: "JavaActions$JavaAction"` (11.15) |
 | Read its definition (parameters, return type) | Yes: `ped_read_document` |
-| Create or change the definition | Probably: the constructor takes only `name`; parameters, return type and toolbox info are set afterwards on the persisted shape (`actionParameters`, `actionReturnType`). Not yet tried as a write on 11.15; re-check. |
+| Create or change the definition | **No.** Create is refused ("Document type 'JavaActions$JavaAction' cannot be created") and so is any update ("Document type JavaActions$JavaAction is read-only"), seen on 11.15.0, Ameristar Orion X. Definitions are always Josh's (below). |
 | Read or write the `.java` file | **No.** There is no Java file area (only `/jsactions` for JavaScript). Use Claude Code's own file tools on disk. |
 | Add a Maven/JAR dependency | Lives in the module's `Projects$ModuleSettings` singleton (read it with the module name). Whether it can be written over the connection is unproven; re-check, or ask Josh to add it in Studio Pro. |
 | Call it from a microflow | Yes: `Microflows$JavaActionCallAction` with `parameterMappings`; get its schema first. |
-| Compile it | **No.** Only a run (Josh's F5, or the app run the workspace allows) compiles Java. |
+| Compile it | **No.** Only a run compiles Java: Claude's own `mendix_app` run where the workspace allows it (`scripts/app-run.mjs`), or Josh's F5. |
+
+## Who does what
+
+1. **Josh defines the action in Studio Pro.** During setup that is Sitting A
+   (`new-mendix-project/reference/manual-steps.md`); later, a `# Next Steps` item with the exact
+   definition: module and folder, name, parameters (name and type, type parameters included),
+   return type. Claude writes that definition out in full; Josh only copies it.
+2. **Claude checks it** with `ped_read_document` against the definition it asked for.
+3. **A build generates the stub.** Claude runs the app (or waits for Josh's F5). Until then
+   `javasource/<module>/actions/<ActionName>.java` does not exist or is out of date.
+4. **Claude writes the user code** between `// BEGIN USER CODE` and `// END USER CODE` (plus the
+   `EXTRA CODE` block and any `<module>.impl` classes) with its own file tools, then runs the app
+   again to compile it.
+
+A flow that calls the action needs the definition to exist. If it does not yet, build the rest of
+the flow, park the call, and add it once step 2 passes; never invent a stand-in action. A changed
+definition goes back to step 1.
 
 ## Where the files are
 

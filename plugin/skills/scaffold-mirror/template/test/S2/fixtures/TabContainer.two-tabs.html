@@ -1,0 +1,18 @@
+<!--
+  HAND FIXTURE — not rendered by Mendix. TabContainer.js needs the Mendix client store and throws
+  outside the client, so this is written from widget-dom-contract.md §3 plus a reading of
+  C:\Program Files\Mendix\11.12.2\modeler\tools\node\node_modules\mendix\widgets\web\TabContainer.js
+  (and the roving tab index it installs, CqNrjgVD.js). Ids: the real ones are id_{random}_{n}-t{i};
+  these are the mirror's deterministic ids on page Main.S2Test.
+  Case: two visible tabs, default page = the first, a badge on the second.
+-->
+<div class="mx-tabcontainer mx-name-tabEntryDetails">
+  <ul class="nav nav-tabs mx-tabcontainer-tabs" role="tablist">
+    <li class="active" role="presentation"><a href="#" class="mx-name-tabTimeSheet" id="p.Main.S2Test.tabEntryDetails-t0" aria-controls="p.Main.S2Test.tabEntryDetails-p0" role="tab" aria-selected="true" data-roving-tabindex="" tabindex="0">Time Sheet</a></li>
+    <li class="" role="presentation"><a href="#" class="mx-name-tabExpenseReport" id="p.Main.S2Test.tabEntryDetails-t1" aria-controls="p.Main.S2Test.tabEntryDetails-p1" role="tab" aria-selected="false" data-roving-tabindex="" tabindex="-1">Expense Report<span class="mx-tabcontainer-badge" style="display: inline-block">3</span></a></li>
+  </ul>
+  <div class="tab-content mx-tabcontainer-content" data-focusindex="0">
+    <div class="tab-pane mx-tabcontainer-pane active" id="p.Main.S2Test.tabEntryDetails-p0" role="tabpanel" aria-labelledby="p.Main.S2Test.tabEntryDetails-t0"><span class="mx-text mx-name-txtTimeSheet">Hours this week</span></div>
+    <div class="tab-pane mx-tabcontainer-pane" id="p.Main.S2Test.tabEntryDetails-p1" role="tabpanel" aria-labelledby="p.Main.S2Test.tabEntryDetails-t1"><span class="mx-text mx-name-txtExpenses">Expenses</span></div>
+  </div>
+</div>

@@ -5,8 +5,11 @@
 //   node run-unit-tests.mjs [--url http://localhost:8080] [--timeout 900]
 //                           [--expect UT_A,UT_B] [--mcp-port 7790] [--no-proof]
 //
-// --url        the local app (default: localAppUrl in .claude/mendix-project.json, else
-//              http://localhost:8080). Anything that is not localhost / 127.0.0.1 / ::1 is refused.
+// --url        the local app. Default, in order: <workspace>/.claude/state/app-url (written by
+//              studio-pro-authoring/scripts/app-run.mjs), localAppUrl in
+//              .claude/mendix-project.json, http://localhost:8080. Studio Pro moves the port when
+//              8080 is taken, so run app-run.mjs first. Anything that is not localhost /
+//              127.0.0.1 / ::1 is refused.
 // --timeout    seconds to wait for the run (default 900).
 // --expect     test names that must have run (for example the tests written for this change).
 // --mcp-port   also list every UT_/TEST_ microflow in Core -> 995 Unit Tests over the Studio Pro
@@ -28,8 +31,14 @@ const project = readProject(root);
 
 function stop(code, msg) { console.log(msg); process.exit(code); }
 
-// 1. Localhost only.
-const base = String(opts.url || project.localAppUrl || "http://localhost:8080").replace(/\/+$/, "");
+// 1. Which app, and localhost only.
+function appUrlFromState() {
+  try {
+    const f = root ? join(root, ".claude", "state", "app-url") : null;
+    return f && existsSync(f) ? readFileSync(f, "utf8").trim() || null : null;
+  } catch { return null; }
+}
+const base = String(opts.url || appUrlFromState() || project.localAppUrl || "http://localhost:8080").replace(/\/+$/, "");
 let parsed;
 try { parsed = new URL(base); } catch { stop(2, `REFUSED: not a URL: ${base}`); }
 const host = parsed.hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -83,7 +92,10 @@ try {
 }
 if (before.status === 404) stop(2, "NO REMOTE API: /unittests/ answered 404. Is UnitTesting.RemoteApiEnabled True in the local configuration, and did the app start with UnitTesting's start-up flow?");
 if (before.status === 401 || before.status === 403) stop(2, `REMOTE API REFUSED THE PASSWORD (HTTP ${before.status}).`);
-if (before.status !== 200) stop(2, `REMOTE API ERROR on status: HTTP ${before.status} ${JSON.stringify(before.body)}`);
+// A runtime that has not run tests since it started answers 400 "No testrun was started yet"
+// (Unit Testing module, 11.15.0, seen on Ameristar Orion X): nothing is in progress, so go on.
+const noRunYet = before.status === 400 && /no testrun was started/i.test(JSON.stringify(before.body));
+if (before.status !== 200 && !noRunYet) stop(2, `REMOTE API ERROR on status: HTTP ${before.status} ${JSON.stringify(before.body)}`);
 
 const proofBefore = await proof();
 const proofOk = proofBefore && !proofBefore.unavailable;

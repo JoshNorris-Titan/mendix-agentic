@@ -48,8 +48,10 @@ pager. If the set can grow without limit, use B.
 **B. A DS_ microflow with offset and limit, plus a count.** Every overview and report.
 
 The holder (`Orders.OrderSelection`, non-persistent) carries `SearchText`, the filter attributes,
-`SortColumn` (an enumeration), `SortAscending`, `Offset` (integer, starts 0), `PageSize` (default
-25), `TotalCount`, and `ErrorMessage`.
+`SortColumn` (an enumeration), `SortAscending`, `Offset` (integer, starts 0), `PageSize` (25, set
+by the flow that creates the holder; no attribute defaults), `TotalCount`, and `ErrorMessage`.
+Paging is always `Offset` plus `TotalCount`, never a page number (the account list's
+`Core.AccountSelection` too).
 
 `DS_Order_Rows(OrderSelection)` returns the rows for one page:
 
@@ -76,14 +78,34 @@ own "Load more" (seen on 11.12.2; re-check).
  "dataSource":{"$Type":"Pages$MicroflowSource","forceFullObjects":false,
   "microflowSettings":{"$Type":"Pages$MicroflowSettings","microflow":"Orders.DS_Order_Rows",
    "parameterMappings":[{"$Type":"Pages$MicroflowParameterMapping",
-     "parameter":"Orders.DS_Order_Rows.OrderSelection",
-     "variable":{"$Type":"Pages$PageVariable","widget":"dvOrderSelection","useAllPages":false,
-                 "subKey":""}}],
+     "parameter":"Orders.DS_Order_Rows.OrderSelection","expression":"$currentObject"}],
    "outputMappings":[],"progressBar":"None","asynchronous":false,"formValidations":"None"}}}
 ```
 
 This is the `value` of one `add` operation, shown without its `widgets` (the `cntOrderRow` tree
 above). Copy the parameter's real `$QualifiedName` from the microflow; names are illustrative.
+The list view sits inside `dvOrderSelection`, so `$currentObject` is the holder. Never map it
+with `variable: {"widget": "dvOrderSelection"}`: on 11.15.0 that gives "arguments … need to be
+refreshed" (`pages.md`).
+
+## The DS_ flow runs with entity access off
+
+`scripts/ds-smoke.mjs` finds a `DS_` flow that would trip over this before the app runs.
+
+`Offset`, `PageSize` and `TotalCount` are set by flows only, so the role's access rule on the
+holder gives them `ReadOnly`. A `DS_` flow that runs with entity access on cannot then write
+`TotalCount`: the error check is clean, but the page's data source fails at runtime, and only the
+browser console shows it (seen on 11.15.0, Ameristar Orion X, `Core.DS_Account_Rows`).
+
+So every `DS_` flow that writes its holder:
+
+- leaves `applyEntityAccess` off, and
+- is gated by `allowedModuleRoles`: exactly the roles that open the page, nothing broader;
+- reads rows with a constraint that already matches what the role may see (the retrieve does not
+  apply the access rules for it), and says both points in its Documentation.
+
+Making `TotalCount` `ReadWrite` for the role would also work, but it lets the client change a
+value only the flow should set. The starter does not do that.
 
 ## Previous / Next, never "Load more"
 

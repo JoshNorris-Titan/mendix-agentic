@@ -44,8 +44,7 @@ creates the holder and shows the page.
 {"documentType":"Navigation$NavigationDocument","operations":[
  {"path":"/profiles/0/menuItemCollection/items","operation":{"type":"add","value":
   {"$Type":"Menus$MenuItem",
-   "caption":{"$Type":"Texts$Text","translations":[
-     {"$Type":"Texts$Translation","languageCode":"en_US","text":"Orders"}]},
+   "caption":"Orders",
    "action":{"$Type":"Pages$MicroflowClientAction","disabledDuringExecution":true,
      "microflowSettings":{"$Type":"Pages$MicroflowSettings",
        "microflow":"Orders.ACT_Order_OpenOverview","parameterMappings":[],
@@ -56,16 +55,17 @@ creates the holder and shows the page.
 
 - `ped_update_document` omits `documentName` for this document. Omit properties at their schema
   default.
-- Give the caption a translation for every language in the app's language settings
-  (`app-settings.md`), not only `en_US`.
+- The constructor's `caption` is a plain string, not a `Texts$Text` (seen on 11.15.0, Ameristar
+  Orion X). It fills the default language. For any other language in the app's language settings
+  (`app-settings.md`), read the item back and set that translation on the persisted caption.
 - A child item goes into the parent's `items` array (`.../items/2/items`).
 - Removing an item is a `remove` on its array with its index as read. Write down the item's full
   content first: Ctrl+Z in Studio Pro does not undo a connection write.
 - Finish with `ped_check_errors` filtered to `documentType: "Navigation$NavigationDocument"`.
 
-Reading is confirmed; writing the navigation document over the connection has not been tested on
-11.15 yet (unverified). If the update is refused, stop and hand Josh the
-exact change to make in Studio Pro.
+Reading and writing both work on 11.15.0: menu items, the home page and role-based home pages
+were set this way on Ameristar Orion X. If an update is refused, park it and hand Josh the exact
+change to make in Studio Pro.
 
 ## Home pages, sign-in and not-found
 
@@ -91,6 +91,6 @@ exact change to make in Studio Pro.
   the starter does not use them at all.
 - **Batching several profile adds** gives misleading "Index out of range" errors; one profile per
   call (from Mendix's skill; the starter rarely adds profiles).
-- **Version check.** Whether menu writes save themselves under 11.15's auto-save, and whether the
-  app title and icon are writable, are unverified; see `tested-limits.md` once the setup re-test has
-  stamped them.
+- **Version check.** Menu writes save themselves on 11.15 like every connection write. The app
+  title was set over the connection on Ameristar Orion X (it showed after the next restart);
+  the app icon is unverified on 11.15.

@@ -8,7 +8,12 @@
 //   * Any other git command that changes something asks Josh first. The workspace's
 //     auto-push hook is not a tool call, so it is not affected.
 //   * Anything that mentions git and cannot be parsed is denied. Fails closed.
+//   * Targets are resolved as the shell would: Git Bash's /c/... (and /cygdrive/c, /mnt/c,
+//     ~) become native paths; separators inside quotes do not split a statement; a
+//     variable target is used only when the same command assigns it a literal exactly
+//     once; git inside $( ), ( ) or backticks is judged on its own.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { readEvent, reply } from "./lib.mjs";
 
@@ -31,7 +36,6 @@ const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
 const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup"]);
 
-const SEP = /\s*(?:&&|\|\||[;&|\n])\s*/;
 // git at a command position, also by path ("C:\Program Files\Git\cmd\git.exe") or after
 // PowerShell's call operator.
 const GIT_INVOKE = /(?:^|[;&|\n(]\s*)\s*(?:&\s*)?(?:"[^"]*[\\/]|'[^']*[\\/]|[^\s"';&|]*[\\/])?git(?:\.exe)?["']?(?:\s|$)/i;
@@ -111,21 +115,117 @@ function destructive(sub, rest) {
 const MODEL_MSG = (sub, root) =>
   `'git ${sub}' targets the Mendix checkout at ${root}. Model changes stay uncommitted: Josh reviews, saves and commits from Studio Pro. A CLI commit loses metadata and can break the Mendix Cloud deploy.`;
 
+// Git Bash spells Windows paths /c/Users/...; Node on Windows reads that as \c\Users on the
+// current drive, which is no repo at all. Map the drive forms (and ~) to native paths before
+// deciding which repo a command targets. On other platforms only ~ is expanded.
+function nativePath(p) {
+  if (typeof p !== "string") return p;
+  if (p === "~" || p.startsWith("~/") || p.startsWith("~\\")) p = os.homedir() + p.slice(1);
+  if (process.platform !== "win32") return p;
+  const m = /^\/(?:cygdrive\/|mnt\/)?([a-zA-Z])(?=\/|$)(.*)$/.exec(p);
+  if (m) return `${m[1].toUpperCase()}:\\${m[2].replace(/^\/+/, "").replace(/\//g, "\\")}`;
+  return p;
+}
+
+// Split a command into statements at ; & | && || and newlines, but not at a separator
+// inside quotes on the same line ("--format=%h|%s", a commit message with a semicolon).
+// A newline always ends a statement and resets the quote state, so a quote opened in a
+// heredoc body can never hide the lines after it.
+function splitStatements(cmd, powershell) {
+  const out = [];
+  for (const line of cmd.split("\n")) {
+    let cur = "", q = null;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (q) {
+        if (c === q) q = null;
+        else if (q === '"' && !powershell && c === "\\" && i + 1 < line.length) { cur += c + line[++i]; continue; }
+        else if (q === '"' && powershell && c === "`" && i + 1 < line.length) { cur += c + line[++i]; continue; }
+        cur += c;
+        continue;
+      }
+      if (c === "'" || c === '"') { q = c; cur += c; continue; }
+      if (!powershell && c === "\\" && i + 1 < line.length) { cur += c + line[++i]; continue; }
+      if (powershell && c === "`" && i + 1 < line.length) { cur += c + line[++i]; continue; }
+      if (c === ";" || c === "&" || c === "|") {
+        out.push(cur);
+        cur = "";
+        while (i + 1 < line.length && (line[i + 1] === "&" || line[i + 1] === "|")) i++;
+        continue;
+      }
+      cur += c;
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+// The inner text of every $( ... ), ( ... ) and `...` span (bash) in a statement, so git
+// run inside a command substitution or a PowerShell sub-expression is judged too.
+function subCommands(stmt, powershell) {
+  const out = [];
+  const stack = [];
+  for (let i = 0; i < stmt.length; i++) {
+    if (stmt[i] === "(") stack.push(i + 1);
+    else if (stmt[i] === ")" && stack.length) { const s = stack.pop(); out.push(stmt.slice(s, i)); }
+  }
+  if (stack.length) out.push(stmt.slice(stack[0]));
+  if (!powershell) for (const m of stmt.matchAll(/`([^`]*)`?/g)) out.push(m[1]);
+  return out.filter((s) => GIT_WORD.test(s));
+}
+
+// Variables: a git target that is a variable is used only when the same command assigns it
+// a plain literal exactly once, as its own statement, before the git statement
+// (PowerShell `$m = "C:\x"`, bash `M="/c/x"`). Any other variable target is refused.
+function assignmentCounts(cmd, powershell) {
+  const counts = new Map();
+  const any = powershell ? /\$([A-Za-z_][A-Za-z0-9_]*)\s*[-+*/]?=(?!=)/g : /(?:^|[\s;&|(])([A-Za-z_][A-Za-z0-9_]*)\+?=/g;
+  for (const m of cmd.matchAll(any)) counts.set(m[1].toLowerCase(), (counts.get(m[1].toLowerCase()) || 0) + 1);
+  return counts;
+}
+function literalAssignment(stmt, powershell) {
+  const m = powershell
+    ? /^\$([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?:"([^"$`]*)"|'([^']*)')$/.exec(stmt)
+    : /^([A-Za-z_][A-Za-z0-9_]*)=(?:"([^"$`\\]*)"|'([^']*)'|([^\s"'$`\\;&|()<>]+))$/.exec(stmt);
+  return m ? [m[1].toLowerCase(), m[2] ?? m[3] ?? m[4]] : null;
+}
+
+function expandTarget(t, vars) {
+  const m = /^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))$/.exec(t);
+  if (!m) return t;
+  const v = vars.get((m[1] || m[2]).toLowerCase());
+  return v == null ? t : v;
+}
+
+const cdTarget = (toks) => {
+  const args = toks.slice(1).filter((t) => !/^-(path|literalpath)$/i.test(t));
+  return args.length ? nativePath(args[0]) : null;
+};
+
 function judge(event) {
   const cmd = (event.tool_input && event.tool_input.command) || "";
   if (typeof cmd !== "string" || !cmd.trim() || !GIT_WORD.test(cmd)) return;
   const powershell = /powershell/i.test(event.tool_name || "");
-  let cwd = event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
   const asks = [];
+  const vars = new Map();
+  vars.counts = assignmentCounts(cmd, powershell);
+  judgeCommand(cmd, nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd()), powershell, vars, asks, 0);
+  if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). The workspace backs itself up automatically at the end of each turn.`);
+}
 
-  for (const raw of cmd.split(SEP)) {
+function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
+  if (depth > 5) deny("git nested too deeply in sub-commands to analyse. Run git directly.");
+  for (const raw of splitStatements(cmd, powershell)) {
     const stmt = raw.trim();
     if (!stmt) continue;
-    const relevant = GIT_INVOKE.test(raw) || (INTERP_HEAD.test(stmt) && GIT_WORD.test(stmt));
+    const assigned = depth === 0 ? literalAssignment(stmt, powershell) : null;
+    if (assigned) { if (vars.counts.get(assigned[0]) === 1) vars.set(assigned[0], assigned[1]); continue; }
+    const relevant = GIT_INVOKE.test(raw) || (INTERP_HEAD.test(stmt) && GIT_WORD.test(stmt)) ||
+      (!powershell && /`\s*(?:[^`\s]*[\\/])?git(?:\.exe)?(?:\s|`|$)/i.test(raw));
     let toks;
     if (!relevant) {
       try { toks = tokenize(stmt, powershell); } catch { continue; }
-      if (toks.length > 1 && CD_VERBS.has(path.basename(toks[0]).toLowerCase())) cwd = path.resolve(cwd, toks[1]);
+      if (toks.length > 1 && CD_VERBS.has(path.basename(toks[0]).toLowerCase())) { const t = cdTarget(toks); if (t) cwd = path.resolve(cwd, t); }
       continue;
     }
     try { toks = tokenize(stmt, powershell); } catch {
@@ -134,20 +234,25 @@ function judge(event) {
     while (toks.length && PREFIXES.has(toks[0])) toks.shift();
     if (!toks.length) continue;
     const head = path.basename(toks[0].replace(/\\/g, "/")).toLowerCase();
-    if (CD_VERBS.has(head)) { if (toks.length > 1) cwd = path.resolve(cwd, toks[1]); continue; }
+    if (CD_VERBS.has(head)) { const t = cdTarget(toks); if (t) cwd = path.resolve(cwd, t); continue; }
     if (INTERPRETERS.has(head)) deny(`git invoked through ${head} cannot be analysed. Run git directly.`);
-    if (head !== "git" && head !== "git.exe") continue;
+    if (head !== "git" && head !== "git.exe") {
+      // git at a command position inside $( ), ( ) or backticks: judge the inner command.
+      for (const inner of subCommands(stmt, powershell)) judgeCommand(inner, cwd, powershell, vars, asks, depth + 1);
+      continue;
+    }
 
     const targets = [];
+    const target = (v) => nativePath(expandTarget(v, vars));
     let sub = null, i = 1;
     while (i < toks.length) {
       const t = toks[i];
-      if (t === "-C" && i + 1 < toks.length) { targets.push(toks[i + 1]); i += 2; continue; }
-      if (t.startsWith("-C") && t.length > 2) { targets.push(t.slice(2)); i += 1; continue; }
+      if (t === "-C" && i + 1 < toks.length) { targets.push(target(toks[i + 1])); i += 2; continue; }
+      if (t.startsWith("-C") && t.length > 2) { targets.push(target(t.slice(2))); i += 1; continue; }
       const m = /^--(work-tree|git-dir)(?:=(.*))?$/.exec(t);
       if (m) {
         const v = m[2] != null ? m[2] : toks[i + 1];
-        if (v != null) targets.push(m[1] === "git-dir" ? path.dirname(v) : v);
+        if (v != null) targets.push(m[1] === "git-dir" ? path.dirname(target(v)) : target(v));
         i += m[2] != null ? 1 : 2;
         continue;
       }
@@ -173,7 +278,6 @@ function judge(event) {
     }
     if (!readonly) asks.push(`git ${sub}`);
   }
-  if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). The workspace backs itself up automatically at the end of each turn.`);
 }
 
 const event = readEvent();

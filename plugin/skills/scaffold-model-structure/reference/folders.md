@@ -8,9 +8,10 @@ business object arrives, or when reviewing placement. The numbers are also in th
 
 Folder names are `<number>. <Name>`, the same form Titan Time uses (`995. Unit Tests`).
 Inside each numbered folder, as needed: `Flows`, `Pages`, `Popups`. A `folderPath` therefore
-looks like `500. ObjectA/Pages` or `995. Unit Tests/500. ObjectA`. Whether `folderPath` accepts
-the dot and space on create is unverified on 11.15 (Titan Time's folders have them, made in
-Studio Pro); if a create is refused for it, stop and tell Josh before renaming anything.
+looks like `500. ObjectA/Pages` or `995. Unit Tests/500. ObjectA`. `folderPath` accepts
+the dot and space on create for flows and constants (Ameristar Orion X, 11.15.0). If a create is
+refused for it, park the document per `new-mendix-project/reference/manual-steps.md` and never
+rename a folder to get round it.
 
 ```
 Main
@@ -25,7 +26,10 @@ Main
 Core
   900. Administrator     the Administrator's dashboard and screens
   901. Account           Account and AccountProfile: pages, flows
+  902. Email             reserved for the add-email add-on
   903. Password          change, reset, first-login change
+  904. Access Links      reserved for the add-email / add-token-links add-ons
+  905. Navigation        entry and not-found pages, the skip-link nanoflow (scaffold-theme)
   993. Change Log        the general status-change log (scaffold-core-module)
   994. Migrations        self-running data migrations (scaffold-core-module)
   995. Unit Tests        every UT_ flow, subfolders mirror the folder of the flow under test

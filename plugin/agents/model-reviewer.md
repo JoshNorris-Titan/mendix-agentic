@@ -63,7 +63,9 @@ path that answers the question.
 - An access rule sent inside a new entity's add is silently dropped: confirm each intended rule
   actually exists.
 - View entities: their own rules replace the source entities' rules; same checks apply.
-- Anonymous access only through the token-link pattern.
+- Any anonymous rule on a stored entity is a finding. When the change involves an emailed or
+  token link, walk the checklist in the plugin's `skills/add-token-links/reference/token-link-design.md`.
+- Every new email has an entry in `docs/email-catalog.md`.
 
 **Logic**
 - Starter naming and placement: every rule in the plugin's `rules/naming.json` (read it). The

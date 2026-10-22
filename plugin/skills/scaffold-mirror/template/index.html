@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The Mendix client sets <base href> to the app root (setupBaseTag), so compiled static-image
+         URIs "img/…" resolve against it; the dev server serves /img/ from the checkout's
+         deployment/web/img (src/app/vite-plugin.ts). -->
+    <base href="/" />
+    <title>UI mirror</title>
+    <!-- The app's tab icon: copy the checkout's theme/web favicon files into public/ and link them here. -->
+  </head>
+  <body>
+    <!-- #root is the Mendix page root, and the only element a page needs: one document, whether it
+         is the page alone (/?render=…) or the app (/<Module>/<Page>). The mirror's own chrome, when
+         there is any, attaches its own host in a shadow root (src/app/Chrome.tsx) — never in here. -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
