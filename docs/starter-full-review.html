@@ -141,7 +141,7 @@ const R = { fact: "Mendix fact-check", sec: "Security", ops: "Deployment", perf:
 const TITAN = [
   ["Anyone without a login can read every timesheet awaiting customer approval, across all customers", "Strict mode is off in Titan Time and the anonymous access rules are anchored on the status, not on one visitor's token, so the client API exposes every pending approval, project contact emails and expense report file contents. The lint README describes this as 'one in-flight approval'; it is all of them."],
   ["A literal encryption key and the unit-test API password are committed to git", "In the local run configuration Configuration_2. The key should be rotated and moved to the Portal; the password changed."],
-  ["Every Studio Pro write is auto-approved", "The settings allow list contains 'mcp__mendix', which matches every tool on the server, writes included. The comment saying writes still ask is wrong."],
+  ["Every Studio Pro write is auto-approved, which is now the intended setup", "You chose full autonomy outside git, so the allow list is right. Only its comment, which says writes still ask, needs correcting."],
   ["Approval tokens are stored in plain text, and the welcome email contains the initial password", "Password-reset tokens are already hashed; approval tokens are not, and they sit in the URL path where logs and the Referer header pick them up."],
   ["The scheduled-events doc says no setting fixes the UTC problem; one exists", "App Settings → Runtime → Scheduled event time zone. Worth testing once on Cloud dev, then simplifying the doc."],
   ["The log check uses a Mendix API key, and API key support ends 2027-02-01", "Move check-logs to a personal access token with only the deployment-read scope."],

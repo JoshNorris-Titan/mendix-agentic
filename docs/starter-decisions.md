@@ -55,10 +55,12 @@ Normal Mendix practice that these projects never do. The list is growing; it liv
 page under "Mendix practices we never follow".
 
 - **Atlas UI styling.** No Atlas classes, design properties, building blocks, page templates or
-  Atlas layouts, and Atlas's stylesheet is not loaded at all: the project's own theme module is the
-  only stylesheet, with its own reset, base styles and tokens. The setup skill checks what still
-  depends on Atlas in the installed Mendix version (Marketplace widgets, default layouts) and
-  reports it before removing anything. (Titan Time builds on Atlas and overrides its variables;
+  Atlas layouts. Revised 2026-10-22 after the nine-angle review: full removal is not possible
+  (Mendix marks Atlas Core required; the theme does not compile without Bootstrap and the client
+  base styles; Marketplace widget stylesheets use Atlas variable names). So Atlas Core stays
+  installed with every optional exclusion switch on and the modern-client flag set, the theme
+  defines the few Atlas variable names from its own tokens, and the project ships its own layouts
+  and sign-in, entry and error pages. (Titan Time builds on Atlas and overrides its variables;
   the starter does not.)
 
 ## Workflow upgrades (adopted 2026-10-22)
@@ -92,6 +94,56 @@ layers page (marked "Workflow upgrades review" in each item's source column):
 - **Mirror add-on:** after Josh's F5, Claude compares the real screen with the approved Gate 3
   screenshot. Loops with a turn cap are allowed in the mirror and for low-level review fixes, never
   over model writes. `/design-options` and level 4–5 review are saved workflows.
+
+## Nine-angle review (2026-10-22)
+
+Nine agents reviewed the whole starter; the merged findings (70 suggestions) are in
+`starter-full-review.html`. Josh reviewed a shortlist of 19. The other 51 have not been
+individually reviewed and are not decided.
+
+**Adopted:**
+- Atlas: keep Atlas Core installed, styling switched off with the exclusion switches (see the
+  never-list above).
+- Re-test the Studio Pro connection's limits at setup and stamp them with the Studio Pro version:
+  snippets, nanoflows, layouts, removing access, whether a write saves itself (11.15 Maia
+  auto-save), and the port actually bound (11.13 picks a free one).
+- Passwords: no periodic forced reset; minimum length 15, no character-mix rules, Production
+  security level in the cloud for the built-in lockout; forced change on first login stays.
+- Token-link add-on: the anonymous role has no rules on stored entities; the landing flow checks the
+  token on the server and fills non-persistent objects; tokens hashed, expiring, single-purpose.
+- Secrets never live in the model: credential constants ship blank and are set and masked in the
+  Portal; run configurations hold no real secrets; the test switch defaults to off and seed/reset
+  flows also refuse to run on the production URL.
+- Tables never send an unbounded list: a database source with XPath on the holder, or a flow with
+  offset/limit plus a separate count; Previous/Next instead of "Load more".
+- Bulk jobs and migrations run in batches (500–1,000, one transaction per batch via a task queue);
+  large backfills are queued from after-startup, not run inside it.
+- The starter ships its own layouts and sign-in, entry and error pages.
+- Claude runs the unit tests itself through the module's remote API (localhost only) and a
+  local-only endpoint proves which tests ran.
+- The after-F5 look (Claude opens each changed screen as a test account per affected role) is part
+  of Gate 6 on every project, not only with the mirror.
+- New environments and release layer: one doc naming each Cloud environment, its purpose, whether it
+  may hold real data and what may run against it; plus a per-environment register of every constant
+  and scheduled event (intended Portal value or on/off state).
+- The starter ships as a versioned private plugin (skills, agents, hooks, workflows); each workspace
+  keeps only what a plugin cannot carry (manual, rules, settings, .mcp.json, project config).
+- .gitattributes forces LF on .sh/.mjs/.py/.json, here and in every workspace.
+- Error-check gate records each write's document before the write is sent (a timed-out write still
+  lands), clears it only on a clean check of that document, and avoids the eight-block cap.
+- Build order: workspace and guardrails, then authoring, then gates, used on Titan Time, WebCoQuote
+  and the Demo App straight away; then model setup; then the entry skill; add-ons when asked.
+
+**Changed by Josh:**
+- **Full autonomy on the project, except git.** Every Studio Pro tool (reads and writes), file edit
+  and command runs without a prompt. Git is the exception: no commits or pushes on the Mendix repo,
+  the workspace repo is committed and pushed only by the auto-push hook, and any other git command
+  asks. This replaces "read-only calls auto-approved; every write still asks" (L1) and the
+  "permission skipping" item on the workflow-upgrades not-adopting list.
+
+**Skipped:** moving the Gate 5 fix loop to L8 and resolving its wording.
+
+**Still open:** defer the mirror add-on until a second app has screens (reverses "built now").
 
 ## Skills to build (when unparked)
 
