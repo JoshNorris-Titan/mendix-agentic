@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **New skill `deployment-summary`.** Finds every ticket a build on one Cloud environment carries
+  that another (usually Production) does not — the builds from the Deploy API (`builds.mjs`,
+  read-only), the commits between them, and each commit matched to a ticket by ID, named elements or
+  date, since Studio Pro commit messages rarely name one. Josh picks the user-facing tickets; their
+  screen-demo recordings go into one self-contained HTML page for management (`build-page.mjs`:
+  each video embedded once, lengths filled in, zipped), checked by `check-page.mjs`, with the rest in
+  a one-line list. Ported from Titan Time.
+
 ## 0.7.0 (2026-10-22)
 
 - **new-mendix-project runs unattended.** One kickoff line (`/new-mendix-project <App> — <purpose>;

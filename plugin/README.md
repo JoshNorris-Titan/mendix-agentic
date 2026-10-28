@@ -18,7 +18,8 @@ MCP server), Studio Pro 11.15 and later.
   UI mirror, verification and environments in order.
 - **Working process:** the gates (plan, build, review, prove, summary), `screen-demo` (a
   captioned recording of the change in the real app when review closes), `handoff`,
-  `design-options`, `pre-commit-check`, `check-logs`, `release-runbook`.
+  `design-options`, `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
+  (the tickets a build carries, written up for management with their videos).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
   tested per Studio Pro version.
 - **Add-ons:** `add-email`, `add-token-links`, `add-sso`.
