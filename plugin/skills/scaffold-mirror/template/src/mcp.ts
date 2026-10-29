@@ -126,6 +126,36 @@ export class McpClient {
   async json(name: string, args: Record<string, unknown>): Promise<unknown> {
     return JSON.parse(await this.call(name, args));
   }
+
+  private toolArgs: Map<string, Set<string>> | undefined;
+
+  /**
+   * The argument names a tool takes on this Studio Pro (`tools/list`). They differ between
+   * versions: 11.12's `ped_read_document` has no `depth`, and rejects a call that sends one
+   * (tested on SPB Starter, 11.12.6, 2026-10-29). Throws rather than guess when the list can't be
+   * read or doesn't name the tool, so a version difference is never decided by a failed call.
+   */
+  async argNames(name: string): Promise<Set<string>> {
+    if (!this.toolArgs) {
+      await this.init();
+      const found = new Map<string, Set<string>>();
+      let cursor: string | undefined;
+      do {
+        const j = (await this.post({ jsonrpc: "2.0", id: this.id++, method: "tools/list", params: cursor ? { cursor } : {} })) as {
+          error?: unknown;
+          result?: { nextCursor?: string; tools?: Array<{ name: string; inputSchema?: { properties?: Record<string, unknown> } }> };
+        } | null;
+        if (!j) throw new McpError(`tools/list: empty answer from ${this.url}`);
+        if (j.error || !j.result?.tools) throw new McpError(`tools/list: ${JSON.stringify(j.error ?? j)}`);
+        for (const t of j.result.tools) found.set(t.name, new Set(Object.keys(t.inputSchema?.properties ?? {})));
+        cursor = j.result.nextCursor;
+      } while (cursor);
+      this.toolArgs = found;
+    }
+    const args = this.toolArgs.get(name);
+    if (!args) throw new McpError(`tools/list from ${this.url} has no tool ${name}`);
+    return args;
+  }
 }
 
 /** A client for the configured app's Studio Pro (`mendix-project.json` → mcpPort; `MCP_URL` overrides the endpoint). */

@@ -332,10 +332,19 @@ export function readBuildInstallVersion(checkout: string): { version: string; so
       names.map((n) => /Mendix_(\d+)_(\d+)_(\d+)_modeler/.exec(n)).filter((m) => m !== null).map((m) => `${m[1]}.${m[2]}.${m[3]}`),
     );
     if (versions.size === 1) return { version: [...versions][0]!, source: chunks };
+    // Studio Pro 11.12 names neither (SPB Starter on 11.12.6, 2026-10-28): the build's
+    // deployment/variables.gradle states the install it ran from, `mendixInstallDir = ".../Mendix/<version>"`.
+    // That file outlives the web bundle, so it counts only beside a built one (dist/ with chunks in it).
+    const gradle = resolve(checkout, "deployment", "variables.gradle");
+    if (versions.size === 0 && names.length > 0 && existsSync(gradle)) {
+      const g = /mendixInstallDir\s*=\s*"[^"]*[\\/]Mendix[\\/](\d+\.\d+\.\d+)"/.exec(readFileSync(gradle, "utf8"));
+      if (g?.[1]) return { version: g[1], source: gradle };
+    }
     throw new Error(
       versions.size > 1
         ? `cannot read the build's Mendix version: ${chunks} names more than one install (${[...versions].join(", ")})`
-        : `cannot read the build's Mendix version: neither ${source} nor a Mendix_<version>_modeler chunk in ${chunks}`,
+        : `cannot read the build's Mendix version: neither ${source}, nor a Mendix_<version>_modeler chunk in ${chunks}, ` +
+          `nor (beside built chunks) a mendixInstallDir in ${gradle}`,
     );
   }
   const m = /Mendix\/(\d+\.\d+\.\d+)\/modeler\//.exec(readFileSync(source, "utf8"));
@@ -373,7 +382,8 @@ export function checkMendixVersions(cfg: MirrorConfig): MendixVersionCheck {
   };
   const project = read(() => readProjectMendixVersion(cfg.checkout), resolve(cfg.checkout, "deployment", "model", "metadata.json"));
   const install = read(() => readInstallMendixVersion(cfg.mendixInstall), resolve(cfg.mendixInstall, "modeler", "studiopro.deps.json"));
-  const build = read(() => readBuildInstallVersion(cfg.checkout), resolve(cfg.checkout, "deployment", "web", "rollup.config.mjs"));
+  // the error names each file it tried; rollup.config.mjs, the chunks and variables.gradle all live under deployment/
+  const build = read(() => readBuildInstallVersion(cfg.checkout), resolve(cfg.checkout, "deployment"));
   const sources = [
     ["project (last build's metadata)", project],
     ["install (client + Sass)", install],

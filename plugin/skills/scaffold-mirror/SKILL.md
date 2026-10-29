@@ -43,7 +43,11 @@ data, behaviour overrides and divergence list are not part of it.
    `--check-only` again before step 4.
 2. **Repo**: in `<ws>\mirror\`, `git init -b main`. The first commit comes after step 8.
 3. **Install**, in `<ws>\mirror\`: `npm ci`, then `npx playwright install chromium` (once per
-   machine; it is what `shot` drives).
+   machine; it is what `shot` drives). The browsers live in one machine-wide folder
+   (`%LOCALAPPDATA%\ms-playwright`, unless `PLAYWRIGHT_BROWSERS_PATH` moves it), and the install
+   clears out builds no registered Playwright install still claims. A project whose install
+   isn't registered there loses its browser (seen 2026-10-28: `chromium-1248` went). If another
+   project's browser tests then can't find their browser, run `npx playwright install` in it.
 4. **Generate**: `npm run generate`. All 12 steps must say PASSED (`-- --offline` skips the
    domain pull when Studio Pro is closed; then rerun with it open before going on).
 5. **Seed**: `npm run seed:all` lists the layouts with no component and the pages that do not

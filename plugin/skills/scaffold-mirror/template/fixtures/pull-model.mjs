@@ -126,14 +126,19 @@ async function domain(mods) {
   const wanted = mods.length ? mods : all;
   for (const m of wanted) {
     if (!all.includes(m)) throw new Error(`pull-model: module ${m} is not in the app (${all.join(', ')})`);
-    const read = (paths) => c.json('ped_read_document', { documentType: 'DomainModels$DomainModel', documentName: m, paths, depth: 8 });
+    // 11.12 has no `depth` and rejects it; there the root lists elements as $-key stubs, which the
+    // loop below expands like 11.15's
+    const depth = (await c.argNames('ped_read_document')).has('depth') ? { depth: 8 } : {};
+    const read = (paths) => c.json('ped_read_document', { documentType: 'DomainModels$DomainModel', documentName: m, paths, ...depth });
     const root = (await read(['/'])).results[0].result;
     let queue = [];
     stubs(root, '', queue);
     while (queue.length) {
       const batch = queue.splice(0, 40);
       const res = await read(batch);
-      for (const { path, result } of res.results) {
+      for (const { path, result, error } of res.results) {
+        // a path that came back with no result would leave a hole the readers can't see
+        if (result == null) throw new Error(`pull-model: ${m}${path} came back empty${error ? `: ${JSON.stringify(error)}` : ''}`);
         setAt(root, path, result);
         const more = [];
         stubs(result, path, more);
