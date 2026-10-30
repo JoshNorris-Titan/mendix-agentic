@@ -31,14 +31,23 @@ if (-not $Port) {
   if ($mxExit -ne 0 -or -not (Test-Path -LiteralPath $dump)) { Fail "couldn't read the run configuration (mx dump-mpr exit $mxExit); pass -Port" }
   $ports = @([regex]::Matches((Get-Content -LiteralPath $dump -Raw), '"runtimePortNumber":(\d+)') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object -Unique)
   Remove-Item -LiteralPath $dump -ErrorAction SilentlyContinue
-  if ($ports.Count -ne 1) { Fail "the app has $($ports.Count) distinct run-configuration ports ($($ports -join ', ')); pass -Port" }
-  $Port = $ports[0]
+  if (-not $ports.Count) { Fail "the run configuration names no port; pass -Port" }
+} else { $ports = @($Port) }
+# an app with several run configurations on different ports (Titan Time: 8080 and 8081, SPB-087) runs on whichever is
+# active, which the model doesn't say: watch them all. Another app may hold one of them, so a port counts as this app's
+# only when the process listening on it runs from this checkout (the runtime's command line names its deployment folder).
+$checkoutDir = (Split-Path -Parent $a.mpr).Replace('\', '/').ToLower()
+function Get-AppPorts {
+  @(Get-NetTCPConnection -LocalPort $ports -State Listen -ErrorAction SilentlyContinue | Where-Object {
+      $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" -ErrorAction SilentlyContinue).CommandLine
+      $cmd -and $cmd.Replace('\', '/').ToLower().Contains($checkoutDir) } | ForEach-Object { $_.LocalPort } | Sort-Object -Unique)
 }
-$url = "http://localhost:$Port/"
-$listening = { [bool](Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) }
-$expected = @('Run Project', 'Notification Stack')  # the run progress window and toasts
-# Studio Pro's own top-level windows only; unnamed ones are menus and popups, not dialogs
-$others = { @($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $sp.Id)) | Where-Object {
+$listening = { [bool](Get-AppPorts) }
+$where = if ($ports.Count -eq 1) { "http://localhost:$($ports[0])/" } else { "any of ports $($ports -join ', ')" }
+$expected = @('Run Project', 'Notification Stack', 'Progress')  # the run progress windows and toasts
+# Studio Pro's own windows, top-level and inside its main window (where 11.12.2 puts "The app cannot be deployed ...
+# contains errors", SPB-087); unnamed ones are menus and popups, not dialogs
+$others = { @(@($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $sp.Id))) + @($AE::FromHandle($sp.MainWindowHandle).FindAll($Kids, (Cond $AE::ControlTypeProperty $CT::Window))) | Where-Object {
       $_.Current.ControlType -eq $CT::Window -and $_.Current.NativeWindowHandle -ne $sp.MainWindowHandle -and $_.Current.Name -and $_.Current.Name -notin $expected }) }
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
 # The Run menu only lists its items while Studio Pro is in front (SPB-070: "Run > Stop not found" and "Run > Run Locally
@@ -59,14 +68,14 @@ function Test-StopEnabled {
 }
 
 if ($Action -eq 'start') {
-  if (& $listening) { Fail "something is already listening on port $Port; stop it first" }
+  if (& $listening) { Fail "this app is already listening on port $((Get-AppPorts) -join ', '); stop it first" }
   if (Test-StopEnabled) { Fail "the app is already running or starting (Run > Stop is enabled); stop it first" }
   Front
   try { Open-Menu $sp.Id 'Run' 'Run Locally' } catch { Fail "couldn't press Run > Run Locally: $($_.Exception.Message)" }
 } else {
   if (-not (Test-StopEnabled)) {
-    if (& $listening) { Fail "Run > Stop is greyed out but something is listening on port $Port; it isn't this Studio Pro's app" }
-    "already stopped: Run > Stop is greyed out and nothing listens on port $Port"; exit 0
+    if (& $listening) { Fail "Run > Stop is greyed out but a runtime from this checkout is listening on port $((Get-AppPorts) -join ', '); it isn't this Studio Pro's" }
+    "already stopped: Run > Stop is greyed out and this app isn't listening on $where"; exit 0
   }
   Front
   try { Open-Menu $sp.Id 'Run' 'Stop' } catch { Fail "couldn't press Run > Stop: $($_.Exception.Message)" }
@@ -82,9 +91,12 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
     Fail "Studio Pro opened '$(($w | ForEach-Object { $_.Current.Name }) -join "', '")' instead. It says: $text. Screenshot: $shot"
   }
   if ($Action -eq 'start') {
-    $code = try { (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 3).StatusCode } catch { $null }
-    if ($code -eq 200) { "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
-  } elseif (-not (& $listening) -and -not (Test-StopEnabled)) { "stopped: Run > Stop greyed out and port $Port closed after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
+    foreach ($appPort in Get-AppPorts) {
+      $url = "http://localhost:$appPort/"
+      $code = try { (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 3).StatusCode } catch { $null }
+      if ($code -eq 200) { "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
+    }
+  } elseif (-not (& $listening) -and -not (Test-StopEnabled)) { "stopped: Run > Stop greyed out and this app no longer listening on $where after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
 }
-if ($Action -eq 'start') { Fail "the app didn't answer on $url within $TimeoutSec s (port listening: $(& $listening)). It may still be starting: run -Action stop" }
-Fail "the app was still running after $TimeoutSec s (port listening: $(& $listening))"
+if ($Action -eq 'start') { Fail "the app didn't answer on $where within $TimeoutSec s (listening: $(& $listening)). It may still be starting: run -Action stop" }
+Fail "the app was still running after $TimeoutSec s (listening: $(& $listening))"

@@ -7,8 +7,26 @@ param([string]$App, [Parameter(Mandatory)][string]$Message)
 $p = Get-AppStudioPro $App
 Invoke-Menu $p 'Version Control' 'Commit*'
 # Commit first shows "Prepare commit" while it fetches (SPB-064), which can end in an error box instead
-$dlg = Wait-Dialog $p { $_.Current.Name -in 'Commit', 'Error' } 90
+# or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for
+# the remote, SPB-087): only a person can answer that, once, with "Keep me signed in"; cancel it and say so
+function Stop-OnSignIn {
+  $s = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
+  if (-not $s) { return }
+  # cancelled, it goes on to its Commit window (and may ask again); close them all, or Studio Pro won't close later
+  for ($i = 0; $i -lt 10; $i++) {
+    $w = @(Get-Dialogs $p | Where-Object { $_.Current.Name -in 'Sign In', 'Commit', 'Prepare commit', 'Committing', 'Pushing', 'Error' })
+    if (-not $w) { break }
+    foreach ($d in $w) {
+      $c = Find-In $d 'Cancel' $CT::Button; if (-not $c) { $c = Find-In $d 'OK' $CT::Button }
+      try { if ($c) { Press $c } else { $d.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close() } } catch {}
+    }
+    Start-Sleep -Seconds 3
+  }
+  throw "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in' (a run can't). If the commit was already made, only the push is missing: push from Studio Pro, don't commit again"
+}
+$dlg = Wait-Dialog $p { $_.Current.Name -in 'Commit', 'Error', 'Sign In' } 90
 if (-not $dlg) { throw 'No Commit window within 90 s' }
+Stop-OnSignIn
 if ($dlg.Current.Name -eq 'Error') { throw "Studio Pro: $(Get-Message $dlg)" }
 $changes = ($dlg.FindAll($Desc, $Any) | Where-Object { $_.Current.Name -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { $_.Current.Name }) -join ', '
 "commit window: $changes"
@@ -20,6 +38,7 @@ do {
   Start-Sleep -Seconds 2
   $err = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
   if ($err) { throw "Studio Pro: $(Get-Message $err)" }
+  Stop-OnSignIn
   $open = Get-Dialogs $p | Where-Object { $_.Current.Name -in 'Commit', 'Committing', 'Pushing' }
 } until (-not $open -or (Get-Date) -gt $until)
 if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($($open.Current.Name -join ', ') still open)" }

@@ -39,7 +39,7 @@ project: `--commit-via studio-pro` when a command-line commit would break its de
 load it and Josh's own sessions there never do.
 
 The no-person Studio Pro routes are proven per Studio Pro version (`config.mjs` →
-`PROVEN_VERSIONS`), so far **11.12.6 only**, not the 11.15 the rest of the starter targets. On any
+`PROVEN_VERSIONS`), so far **11.12.6 and 11.12.2**, not the 11.15 the rest of the starter targets. On any
 other version `kickoff.ps1` and `run.mjs` refuse until the project's onboarding has proven them;
 its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
 

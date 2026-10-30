@@ -14,27 +14,50 @@ $p = Get-AppStudioPro $App
 $main = $AE::FromHandle($p.MainWindowHandle)
 $allModules = $Modules -split ','
 $rows = { @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem))) }
-# the rows between $Module's row and the next module's row
+# The App Explorer only has rows for what's on screen, so a big app's document can be out of view (Titan Time,
+# SPB-087): scroll its grid from the top a page at a time, keeping track of whether we're between $Module's row and
+# the next module's row. A name is unique within a module, so the first row named $Name in there is the one.
 function Find-Doc {
-  $all = & $rows
-  $start = -1; for ($i = 0; $i -lt $all.Count; $i++) { if ($all[$i].Current.Name -eq $Module) { $start = $i; break } }
-  if ($start -lt 0) { return @() }
-  $hits = @()
-  for ($i = $start + 1; $i -lt $all.Count; $i++) {
-    $n = $all[$i].Current.Name
-    if ($allModules -contains $n) { break }
-    if ($n -eq $Name) { $hits += $all[$i] }
+  $grid = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($mod)
+  $sp = $null; try { $sp = $grid.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern) } catch {}
+  if ($sp -and $sp.Current.VerticallyScrollable) { $sp.SetScrollPercent(-1, 0); Start-Sleep -Milliseconds 400 }
+  $inside = $false
+  for ($page = 0; $page -lt 200; $page++) {
+    foreach ($r in & $rows) {
+      # rows kept just outside the view can't be clicked; every row is on screen on some page, so judge it there
+      if ($r.Current.IsOffscreen) { continue }
+      $n = $r.Current.Name
+      if ($n -eq $Module) { $inside = $true; continue }
+      if ($allModules -contains $n) { if ($inside) { return $null } else { continue } }
+      if ($inside -and $n -eq $Name) { return $r }
+    }
+    if (-not ($sp -and $sp.Current.VerticallyScrollable) -or $sp.Current.VerticalScrollPercent -ge 99.9) { return $null }
+    $sp.ScrollVertical([Windows.Automation.ScrollAmount]::LargeIncrement); Start-Sleep -Milliseconds 400
   }
-  , $hits
+  $null
 }
-$mod = & $rows | Where-Object { $_.Current.Name -eq $Module } | Select-Object -First 1
+$mod = & $rows | Where-Object { $_.Current.Name -eq $Module -and -not $_.Current.IsOffscreen } | Select-Object -First 1
+if (-not $mod) {
+  # an earlier search may have left the App Explorer scrolled past the module rows: back to the top and look again
+  foreach ($g in @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataGrid)))) {
+    $s = $null; try { $s = $g.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern) } catch {}
+    if ($s -and $s.Current.VerticallyScrollable) { $s.SetScrollPercent(-1, 0) }
+  }
+  Start-Sleep -Milliseconds 400
+  $mod = & $rows | Where-Object { $_.Current.Name -eq $Module -and -not $_.Current.IsOffscreen } | Select-Object -First 1
+}
 if (-not $mod) { throw "Module row '$Module' not found; is the App Explorer showing? (Marketplace modules sit in a collapsed group)" }
 # an expanded row may not offer the expand pattern any more (SPB-068 had the same guard); then it's open already
 $ec = $null; try { $ec = $mod.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
 if ($ec -and $ec.Current.ExpandCollapseState -ne 'Expanded') { $ec.Expand(); Start-Sleep -Seconds 2 }
+if (-not $ec) {
+  # 11.12.2's rows offer no expand pattern at all (SPB-087), and what follows a closed module's row varies (the next
+  # module, the Marketplace group, nothing): select it and press Right, which opens a closed module and only moves the
+  # selection into an open one
+  Click-At $p $mod; Start-Sleep -Milliseconds 500; [Windows.Forms.SendKeys]::SendWait('{RIGHT}'); Start-Sleep -Seconds 2
+}
 $doc = Find-Doc
-if ($doc.Count -ne 1) { throw "Expected one row named '$Name' under '$Module', found $($doc.Count)" }
-$doc = $doc[0]
+if (-not $doc) { throw "No row named '$Name' under '$Module' in the App Explorer, scrolled top to bottom" }
 $before = @(Get-Dialogs $p | ForEach-Object { $_.Current.NativeWindowHandle })
 Click-At $p $doc
 Start-Sleep -Milliseconds 500

@@ -1,9 +1,9 @@
 // screen-demo: where things are. The workspace, the local app's URL (localhost only), where
 // recordings go, and the Playwright the mirror installed.
 import { createRequire } from "node:module";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { findWorkspace, readProject } from "../../../scaffold-verification/scripts/lib/workspace.mjs";
 
 export { findWorkspace, readProject };
@@ -32,11 +32,16 @@ export function recordingsDir(project, ticket, home = homedir()) {
   return join(home, "Desktop", "artifacts", "recordings", slug, checkName("ticket", ticket)) + "\\";
 }
 
-/** chromium from <workspace>/mirror (scaffold-mirror installs Playwright and its Chromium). */
+/** chromium from the mirror: <workspace>/mirror (scaffold-mirror installs Playwright and its Chromium), or the
+ *  project's own mirror folder when .claude/mendix-project.json names one (workflow.mirror, e.g. Titan Time's ui). */
 export function loadChromium(root) {
-  const pkg = root && join(root, "mirror", "package.json");
-  if (!pkg || !existsSync(join(root, "mirror", "node_modules", "playwright"))) {
-    throw new Error("NO-PLAYWRIGHT: expected <workspace>/mirror with Playwright installed (scaffold-mirror step 3: npm ci, npx playwright install chromium).");
+  let folder = "mirror";
+  try { folder = JSON.parse(readFileSync(join(root, ".claude", "mendix-project.json"), "utf8")).workflow?.mirror || folder; } catch {}
+  // resolved as config.mjs does, so an absolute workflow.mirror works too
+  const dir = root && resolve(root, folder);
+  const pkg = dir && join(dir, "package.json");
+  if (!pkg || !existsSync(join(dir, "node_modules", "playwright"))) {
+    throw new Error(`NO-PLAYWRIGHT: expected ${dir ?? "<workspace>/mirror"} with Playwright installed (scaffold-mirror step 3: npm ci, npx playwright install chromium).`);
   }
   return createRequire(pkg)("playwright").chromium;
 }

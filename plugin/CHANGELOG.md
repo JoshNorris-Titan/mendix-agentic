@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.1 (2026-10-29)
+
+- **Studio Pro 11.12.2 is proven** for the autonomous mode (`PROVEN_VERSIONS`), on a disconnected
+  copy of Titan Time (studio-pro-box SPB-087): open and close, the model service (layouts,
+  security, settings, Java actions, nanoflows, convert, scheduled events, task queues, private
+  values), run and stop the app, the gate results, Studio Pro's own Commit and Push to a
+  `ticket/<id>` branch with its metadata note, and park's refusal.
+- **Fixes the proof found, for any big app.** `convert-ui.ps1` opens a module with the keyboard
+  when its App Explorer row offers no expand (11.12.2), scrolls the explorer to find a document out
+  of view (ignoring rows kept off screen), and scrolls back to the top before looking for the module.
+  `run-app.ps1` watches every
+  run-configuration port when there are several, counting a port only when this checkout's runtime
+  holds it (another app may hold the other), prints the one that answered, and fails at once
+  on Studio Pro's "cannot be deployed ... contains errors" box instead of waiting out the timeout.
+  `sp-commit.ps1` refuses at once, closing its windows, when Studio Pro asks to sign in to the
+  version control server, which only a person can do. The screen tools find Playwright in a
+  project's own mirror folder (`workflow.mirror`).
+- **`reference/run.md`:** role screens need the starter's one-account-per-role test accounts; a
+  project without them checks screens as its own verify step says. Use the address
+  `run-app.ps1` printed. A sign-in request at the commit parks.
 ## 0.9.0 (2026-10-29)
 
 - **The autonomous mode fits a project with its own way of working.** A `workflow` block in

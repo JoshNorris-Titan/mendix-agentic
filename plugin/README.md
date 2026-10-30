@@ -22,7 +22,7 @@ MCP server), Studio Pro 11.15 and later.
   (the tickets a build carries, written up for management with their videos).
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but two approvals on a review page (the plan,
-  then the mirror); anything with no route is parked and shown. Proven on Studio Pro 11.12.6 only;
+  then the mirror); anything with no route is parked and shown. Proven on Studio Pro 11.12.6 and 11.12.2;
   other versions, 11.15 included, are refused until a project's onboarding proves them.
   It binds only a run's own sessions, and a project with its own rules, mirror and gates can
   name them so a run follows its steps (`reference/run.md`).

@@ -84,13 +84,20 @@ name them in a `workflow` block in `.claude/mendix-project.json`:
   summary.
 - **Phase C:** the project's `build` step in place of `gate-4-build`; its `review` step in place
   of `gate-5-review`, ended with `gate-result.mjs 5`; its `verify` step in place of
-  `gate-6-verify`, plus the role screens, ended with `gate-result.mjs 6`; its `summary` step in
-  place of `gate-7-summary`, written to `work/summaries/<TICKET>.md` and posted nowhere (no
-  ticket-system comment).
+  `gate-6-verify`, ended with `gate-result.mjs 6`; its `summary` step in place of
+  `gate-7-summary`, written to `work/summaries/<TICKET>.md` and posted nowhere (no
+  ticket-system comment). `role-screens.mjs` signs in with the starter's one-account-per-role test
+  accounts; a project without them checks its screens the way its own `verify` step says, and
+  if that needs a person, parks.
+- **The app's address.** A project with several run configurations on different ports runs on
+  whichever Studio Pro has active; `run-app.ps1` prints the address that answered. Use that one
+  for the screens and the tests, not a default.
 - **Committing through Studio Pro.** When `autonomous.commitVia` is `studio-pro` (a project whose
   command-line commits break its deploys), `commit.mjs` presses Studio Pro's own Commit and Push,
   so Studio Pro must be open: after `gate-result.mjs 6`, open it again
-  (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`.
+  (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`. If Studio Pro asks to sign in
+  to the version control server, the commit refuses and says so: park, since only Josh can sign
+  in.
 
 ## Phase A — Gates 1 and 2: the plan
 
