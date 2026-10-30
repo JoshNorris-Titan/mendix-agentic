@@ -1,0 +1,66 @@
+// Switches the autonomous mode on (or off) for a workspace. Run from the workspace root.
+//   node setup.mjs [--review-port <n>] [--model-port <n>] [--app <id>] [--studio-pro-args "<a> <b>"]
+//   node setup.mjs --off
+// On: writes the "autonomous" block into .claude/mendix-project.json (app id, review page port, model service port,
+// Studio Pro start-up switches), pre-approves the workspace's `mendix` MCP server in .claude/settings.json, makes
+// work/tickets/, and checks the .gitignore keeps .claude/state/ (where runs, approvals and review pages live) out of
+// the backup. Tool permissions are left alone: kickoff.ps1 gives its unattended sessions the tools they need itself.
+// Both files are read before either is written, so a file that won't parse changes nothing.
+// Off: removes the block; the approval hook and the run scripts then leave the workspace alone. Settings stay.
+// Changes nothing else; prints what it did and anything left for a person.
+import fs from "node:fs";
+import path from "node:path";
+
+const ws = process.cwd();
+const projectFile = path.join(ws, ".claude", "mendix-project.json");
+if (!fs.existsSync(projectFile)) { console.error(`REFUSED: ${projectFile} is missing; run from the workspace root of a mendix-starter project`); process.exit(1); }
+const args = process.argv.slice(2);
+const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
+const readJson = (file) => {
+  try { return JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, "")); }
+  catch (e) { console.error(`REFUSED: ${file} isn't valid JSON (${e.message}); nothing was changed`); process.exit(1); }
+};
+const project = readJson(projectFile);
+const settingsFile = path.join(ws, ".claude", "settings.json");
+const settings = fs.existsSync(settingsFile) ? readJson(settingsFile) : {};
+const writeJson = (file, obj) => fs.writeFileSync(file, JSON.stringify(obj, null, 2) + "\n");
+const done = [];
+
+if (args.includes("--off")) {
+  delete project.autonomous;
+  writeJson(projectFile, project);
+  console.log("autonomous mode off: the block is gone from .claude/mendix-project.json; settings left as they were");
+  process.exit(0);
+}
+
+for (const k of ["checkout", "studioProVersion", "mcpPort"]) {
+  if (!project[k]) { console.error(`REFUSED: .claude/mendix-project.json has no ${k}`); process.exit(1); }
+}
+const num = (v, d) => { const n = Number(v ?? d); if (!Number.isInteger(n) || n < 1024 || n > 65535) { console.error(`REFUSED: ${v} isn't a port`); process.exit(1); } return n; };
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const prev = project.autonomous ?? {};
+project.autonomous = {
+  app: opt("app") ?? prev.app ?? slug(project.name ?? path.basename(ws)),
+  reviewPort: num(opt("review-port"), prev.reviewPort ?? 8810),
+  modelPort: num(opt("model-port"), prev.modelPort ?? project.mcpPort + 1000),
+  studioProArgs: opt("studio-pro-args")?.split(/\s+/).filter(Boolean) ?? prev.studioProArgs ?? ["--enable-automation-mode"],
+};
+writeJson(projectFile, project);
+done.push(`.claude/mendix-project.json: autonomous ${JSON.stringify(project.autonomous)}`);
+
+settings.enabledMcpjsonServers = [...new Set([...(settings.enabledMcpjsonServers ?? []), "mendix"])];
+writeJson(settingsFile, settings);
+done.push(".claude/settings.json: the mendix MCP server pre-approved");
+
+fs.mkdirSync(path.join(ws, "work", "tickets"), { recursive: true });
+done.push("work/tickets/: each ticket's text goes here as <id>.md");
+
+const left = [];
+const gitignore = path.join(ws, ".gitignore");
+if (!fs.existsSync(gitignore) || !/^\/?\.claude\/state\/?$/m.test(fs.readFileSync(gitignore, "utf8"))) {
+  left.push(".gitignore doesn't list .claude/state/: add it, or the workspace backup sweeps up run records and review pages");
+}
+if (!fs.existsSync(path.join(ws, ".mcp.json"))) left.push(".mcp.json is missing: add the mendix server on the mcpPort");
+if (!fs.existsSync(path.join(ws, project.checkout))) left.push(`the checkout ${project.checkout} isn't there`);
+
+console.log(["autonomous mode on:", ...done.map((d) => `  ${d}`), ...(left.length ? ["left for a person:", ...left.map((l) => `  ${l}`)] : [])].join("\n"));

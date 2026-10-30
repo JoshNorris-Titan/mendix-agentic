@@ -1,0 +1,117 @@
+# Sets a constant's PRIVATE value in a run configuration through Studio Pro's own App Settings window, the way a
+# person would, so Studio Pro stores it itself (outside the model and git). There is no model or mx route for the
+# value: the model service only makes the empty slot, and mx can only show or delete private values (SPB-073).
+# The value is read from a file and never printed, logged or passed on a command line.
+#   App Settings > Configurations > <Config> > Edit > Constants > New (or Edit if the constant has a value already)
+#   > Select Constant (search) > Select > Private > Value > OK, OK, OK
+# Checks Gate 4 first, like every model write. Studio Pro must be open on the app (open-app.ps1).
+# Usage: powershell -File private-value.ps1 [-App <app>] -Constant UnitTesting.RemoteApiPassword -ValueFile <path> [-Config Default]
+param([string]$App, [Parameter(Mandatory)][string]$Constant, [Parameter(Mandatory)][string]$ValueFile,
+      [string]$Config = 'Default')
+. (Join-Path $PSScriptRoot 'ui.ps1')
+. (Join-Path $PSScriptRoot 'config.ps1'); if (-not $App) { $App = (Get-AutoConfig).app }
+$gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 4 --app $App
+if ($LASTEXITCODE -ne 0) { throw "Gate 4: $gate" }
+if (-not (Test-Path -LiteralPath $ValueFile)) { throw "No value file $ValueFile" }
+$value = (Get-Content -LiteralPath $ValueFile -Raw -Encoding UTF8).Trim()
+if (-not $value) { throw "The value file is empty" }
+$short = $Constant.Split('.')[-1]
+$p = Get-AppStudioPro $App
+$main = $AE::FromHandle($p.MainWindowHandle)
+function Rows { @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem))) }
+function Tab($w, $text) {
+  $t = $w.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::TabItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $text)).Count -gt 0 } | Select-Object -First 1
+  if (-not $t) { throw "no tab '$text'" }
+  $t.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 800
+}
+function Nested($w, $name, [int]$seconds = 20) {
+  $until = (Get-Date).AddSeconds($seconds)
+  do {
+    Start-Sleep -Milliseconds 400
+    $n = $w.FindFirst($Desc, (New-Object Windows.Automation.AndCondition((Cond $AE::ControlTypeProperty $CT::Window), (Cond $AE::NameProperty $name))))
+    if (-not $n) { $n = Get-Dialogs $p | Where-Object { $_.Current.Name -eq $name } | Select-Object -First 1 }
+  } until ($n -or (Get-Date) -gt $until)
+  if (-not $n) { throw "'$name' did not open" }
+  $n
+}
+# never let the value reach an error message: set it and compare without echoing
+function Set-Secret($el) {
+  $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern); $v.SetValue($value)
+  if ($v.Current.Value -cne $value) { throw "the Value box didn't take the value (not shown)" }
+}
+$d = $null
+try {
+  # open App Settings: the app node's own Settings row (expand the node only when collapsed)
+  $rows = Rows; $appRow = $rows | Where-Object { $_.Current.Name -like "App '*" } | Select-Object -First 1
+  if (-not $appRow) { throw 'App node not found' }
+  $under = { $rs = @(Rows); $ai = [array]::IndexOf($rs, ($rs | Where-Object { $_.Current.Name -like "App '*" } | Select-Object -First 1)); $si = ($rs | ForEach-Object { $_.Current.Name }).IndexOf('System'); $rs[($ai + 1)..($si - 1)] | Where-Object { $_.Current.Name -eq 'Settings' } | Select-Object -First 1 }
+  $settings = & $under
+  if (-not $settings) { Click-At $p ($appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))); Start-Sleep -Seconds 2; $settings = & $under }
+  if (-not $settings) { throw "No Settings row under the app node" }
+  # one checked point, then a real double-click: two separately checked clicks can fall outside the double-click time
+  Assert-Front $p
+  $pt = Test-ClickPoint $p $settings
+  if (-not $pt) { throw "Something else is over the Settings row; not clicking" }
+  [BoxInput]::Click($pt[0], $pt[1], $false); Start-Sleep -Milliseconds 80; [BoxInput]::Click($pt[0], $pt[1], $false)
+  $d = Wait-Dialog $p { $_.Current.Name -eq 'App Settings' } 30
+  if (-not $d) { throw 'App Settings did not open' }
+  Tab $d 'Configurations'
+  $grid = $d.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'ConfigurationsGridControl'))
+  $row = $grid.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $Config)).Count -gt 0 } | Select-Object -First 1
+  if (-not $row) { throw "no configuration '$Config'" }
+  $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+  Press (Find-In $d 'Edit' $CT::Button)
+  $e = Nested $d 'Edit Configuration'
+  Tab $e 'Constants'
+  $cgrid = $e.FindFirst($Desc, (Cond $AE::AutomationIdProperty 'ConstantvaluesGridControl'))
+  $existing = $cgrid.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.FindAll($Desc, (Cond $AE::NameProperty $Constant)).Count -gt 0 } | Select-Object -First 1
+  if ($existing) {
+    $existing.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Press (Find-In $e 'Edit' $CT::Button)
+    $v = Nested $d 'Edit Constant Value'
+  } else {
+    Press (Find-In $e 'New' $CT::Button)
+    $s = Nested $d 'Select Constant'
+    Set-Text (Find-In $s 'SearchBox' $CT::Edit) $short; Start-Sleep -Seconds 2
+    # the search shows the constant under its module; take the item named after the constant inside that module
+    $item = $s.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.Current.Name -eq $short } | Select-Object -First 1
+    if (-not $item) { Press (Find-In $s 'Cancel' $CT::Button); throw "no constant '$short' in the picker" }
+    $item.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 500
+    Press (Find-In $s 'Select' $CT::Button)
+    $v = Nested $d 'New Constant Value'
+  }
+  $shown = (Find-In $v 'Constant' $CT::Edit).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+  if ($shown -ne $Constant) { throw "the value window is for '$shown', not $Constant" }
+  (Find-In $v 'Private' $CT::RadioButton).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 400
+  # with Private chosen, Value becomes an unnamed password box beside "Show private value"; a password box can't be
+  # set or read back through UI Automation, so show the value first, which turns it into a plain edit box
+  $show = Find-In $v 'Show private value' $CT::CheckBox
+  if (-not $show) { throw "no 'Show private value' checkbox" }
+  $tg = $show.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
+  if ($tg.Current.ToggleState -ne 'On') { $tg.Toggle(); Start-Sleep -Milliseconds 600 }
+  $box = @($v.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.AutomationId -notin @('Constant', 'Type') -and $_.Current.IsEnabled })
+  if ($box.Count -ne 1) { throw "expected one value box, found $($box.Count)" }
+  Set-Secret $box[0]
+  # hide it again at once, so the value is on screen only while it's typed and checked; then show it for a moment to
+  # check the hidden box kept it (a show/hide control can refill from its old state), and hide it for good
+  $tg.Toggle(); Start-Sleep -Milliseconds 400
+  if ($tg.Current.ToggleState -ne 'Off') { throw "couldn't hide the value again" }
+  $tg.Toggle(); Start-Sleep -Milliseconds 400
+  $box = @($v.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.AutomationId -notin @('Constant', 'Type') -and $_.Current.IsEnabled })
+  $kept = $box.Count -eq 1 -and $box[0].GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $value
+  $tg.Toggle(); Start-Sleep -Milliseconds 400
+  if (-not $kept) { throw "the value didn't survive hiding it (not shown)" }
+  if ($tg.Current.ToggleState -ne 'Off') { throw "couldn't hide the value again" }
+  Press (Find-In $v 'OK' $CT::Button); Start-Sleep -Seconds 1
+  Press (Find-In $e 'OK' $CT::Button); Start-Sleep -Seconds 1
+  Press (Find-In $d 'OK' $CT::Button); Start-Sleep -Seconds 2
+  # Studio Pro may show a Progress window while it saves; give it time to close before calling anything left over
+  $until = (Get-Date).AddSeconds(20)
+  do { $left = @(Get-Dialogs $p); if ($left) { Start-Sleep -Milliseconds 500 } } until (-not $left -or (Get-Date) -gt $until)
+  if ($left) { throw "after OK, still open: $(($left | ForEach-Object { "$($_.Current.Name): $(Get-Message $_)" }) -join '; ')" }
+  "set the private value of $Constant in configuration $Config"
+} catch {
+  # leave nothing half-done: cancel whatever is still open, innermost first
+  foreach ($w in @(Get-Dialogs $p)) { foreach ($c in @($w.FindAll($Desc, (Cond $AE::NameProperty 'Cancel')) | Where-Object { $_.Current.ControlType -eq $CT::Button })) { try { Press $c; Start-Sleep -Milliseconds 500 } catch {} } }
+  throw
+} finally { $value = $null }

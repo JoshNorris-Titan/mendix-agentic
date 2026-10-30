@@ -1,0 +1,104 @@
+# Running a ticket with no person in the loop
+
+A ticket runs through the starter's gates with **no person in the loop** except Josh's two
+approvals, which he gives by pressing Approve on a review page: the plan (Gates 1–2), then the
+mirror (Gate 3). `run.mjs` starts you for each phase and continues your session after each
+approval; it, not you, waits for Josh. Each prompt names one phase. Do that phase, then end your
+turn.
+
+`<scripts>` below is this skill's `scripts/` folder (the skill's base directory plus `/scripts`).
+Run every script from the workspace root: they find the workspace's settings from there
+(`config.mjs`). The ticket is `work/tickets/<TICKET>.md`. `work/autonomous/` holds your manifests
+and notes for the ticket.
+
+## Rules that replace the starter's "ask Josh"
+
+- **Never ask Josh anything, and never wait for him.** Where a starter skill says to ask, show or
+  wait for Josh, decide yourself and record it, except for the two approvals: in Phase A in the
+  plan's **Decision log**; after Phase A in `work/autonomous/<TICKET>-decisions.md` (see "The plan
+  file is frozen" below).
+- **No route means park, not a hand-off.** If a step can't be done with the tools here (the
+  connection, `<scripts>`, the mirror's scripts), run
+  `node <scripts>/park.mjs --step "<gate and step>" --why "<what's missing>" --evidence "<what you tried and what it said>"`
+  and end your turn. Don't half-do it and don't work around a refusal from a hook or a script:
+  a refusal is the mode doing its job.
+- **Studio Pro:** it's open when your phase starts (the kickoff opens it). Don't open it any
+  other way. If it stops answering, reopen it with `powershell -File <scripts>/close-app.ps1`
+  then `powershell -File <scripts>/open-app.ps1`.
+- **Git:** never run git commands that change anything in the checkout. The only commit is
+  `node <scripts>/commit.mjs` in Phase C.
+- **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any
+  later edit, even to **Status**, voids it, and Gate 4 and the commit then refuse. Don't write to
+  `work/plans/<TICKET>.md` after Phase A for any reason. Where a starter skill says to update the
+  plan (its Status, its Decision log, a document added to its list), write it to
+  `work/autonomous/<TICKET>-status.md` (status) or `work/autonomous/<TICKET>-decisions.md`
+  (decisions and documents added during the build) instead, and hand that file to Gate 5's
+  reviewers and Gate 7 along with the plan.
+- **Error check:** `mx check` is the one to trust. `gate-result.mjs 6 green` and `commit.mjs` run
+  it themselves, and it needs Studio Pro closed: `gate-result.mjs` does **not** close it, so close
+  it yourself first (`powershell -File <scripts>/close-app.ps1`). `commit.mjs` closes it on its own.
+- **Gate 5 must see the final files.** A Gate 5 or 6 result is pinned to the checkout's files, so
+  any change after `gate-result.mjs 5 green` (a test written at Gate 6, a fix) makes it stale and
+  the commit refuses. Write the new unit tests during Gate 4, so Gate 5 reviews them and Gate 6
+  only runs them. If Gate 6 still has to change something, have a fresh Gate 5 reviewer check that
+  change, then record Gate 5 again, then Gate 6.
+- **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,
+  nanoflows, scheduled events, private values, converting a flow): use the model-service scripts
+  in `reference/tools.md`, never a hand-off.
+
+## Phase A — Gates 1 and 2: the plan
+
+1. Read the ticket. Investigate read-only, as `mendix-starter:gate-2-plan` says (the live model
+   over the connection; security too when accounts, roles or access are involved).
+2. Write `work/plans/<TICKET>.md` from the starter's plan template, as `gate-2-plan` says. Under
+   **What Josh approved at Gate 1** put the Gate 1 summary: bug or feature, then what changes for
+   the people using the app, in plain words with no technical terms (the `gate-1` rules). Josh
+   approves Gates 1 and 2 together on one page.
+3. Decide Gate 3 now, because Josh approves it as part of the plan: if nothing a user sees
+   changes, add a line on its own, `**Mirror:** skipped — <why, in plain words>`. Otherwise add
+   `**Mirror:** <the pages and roles it will show>`.
+4. For a risk-surface plan, run the `mendix-starter:plan-critic` agent on the plan file and put
+   its findings and your verdicts under **Review → Plan critique**, as `gate-2-plan` says.
+5. Set **Status** to `Gate 2, awaiting approval on the review page`.
+6. Write the plan page: a manifest `work/autonomous/<TICKET>-plan.json` with
+   `{ "ticket": "<TICKET>", "title": "<title>" }`, then `node <scripts>/page.mjs plan <manifest>`.
+   Don't change the plan after this: an edit voids the approval.
+7. End your turn with one line: the plan page is written.
+
+## Phase B — Gate 3: the mirror
+
+1. `node <scripts>/gate.mjs 3` must say ok; if not, end your turn with its reason.
+2. Do `mendix-starter:gate-3-mirror` steps 1–4: sync, the before shots, the change in the mirror
+   only, the checks until green.
+3. Write the mirror page: a manifest `work/autonomous/<TICKET>-mirror.json` with `ticket`,
+   `title`, `changed` (one plain paragraph), `pages` (`page`, `role`, `path` on the dev server,
+   `before` and `after` screenshot files) and `cannotShow` (one line each, the `gate-3-mirror`
+   step 5 list), then `node <scripts>/page.mjs mirror <manifest>`.
+4. Write `Gate 3, awaiting mirror approval` to `work/autonomous/<TICKET>-status.md`, and end
+   your turn.
+
+## Phase C — Gates 4 to 7: build, review, verify, commit, summary
+
+1. `node <scripts>/gate.mjs 4` must say ok; if not, end your turn with its reason.
+2. **Gate 4:** `mendix-starter:gate-4-build`. Its "speak only when blocked" means park.
+3. **Gate 5:** `mendix-starter:gate-5-review` at the plan's level, fresh reviewer agents with the
+   contract only. Fix what's real. The demo recording is optional here; if it can't run, say so in
+   the summary. End the gate with `node <scripts>/gate-result.mjs 5 green`, or `red "<reason>"`
+   and park.
+4. **Gate 6:** `mendix-starter:gate-6-verify`: the unit tests through the remote API (all of
+   them, the new ones included), and each changed screen as each affected role with
+   `node <scripts>/role-screens.mjs --ticket <TICKET> --roles <roles> --screen <name>:<control>,...`
+   (the app must be running: `powershell -File <scripts>/run-app.ps1 -Action start`). No screen
+   changed: say so, and still check home for each affected role. Then stop the app
+   (`run-app.ps1 -Action stop`), close Studio Pro (`close-app.ps1`), and end with
+   `node <scripts>/gate-result.mjs 6 green` (it runs `mx check`), or `red "<reason>"` and park.
+5. **Commit:** `node <scripts>/commit.mjs`. It checks every gate, commits and pushes to
+   `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
+   means the build didn't land: park, never go on to Gate 7.
+6. **Gate 7:** `mendix-starter:gate-7-summary`, but nothing is posted and nothing waits for
+   Josh: write the summary to `work/summaries/<TICKET>.md`, then a manifest
+   `work/autonomous/<TICKET>-summary.json` with `ticket`, `title`, `summaryFile`, `recording` (the
+   demo video, or null) and `commit` (`{ "repo": "<checkout path>", "sha": "<the pushed commit>" }`),
+   and `node <scripts>/page.mjs summary <manifest>`. Keep the plan file: the approvals live in it.
+7. Write `done, pushed to ticket/<TICKET>` to `work/autonomous/<TICKET>-status.md` and end your
+   turn.

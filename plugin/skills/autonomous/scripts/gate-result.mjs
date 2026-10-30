@@ -1,0 +1,58 @@
+// Records how Gate 5 (review) or Gate 6 (verify) ended for the current ticket, in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json,
+// which box-commit and box-merge read (SPB-071). Run it as the last step of each gate.
+//   node gate-result.mjs 5 green | red "<reason>"   Gate 5's verdict: every finding fixed or dismissed with evidence
+//   node gate-result.mjs 6 green | red "<reason>"   Gate 6: "green" also runs `mx check` itself and records red
+//                                                       instead if it fails, so a green Gate 6 can't skip the check
+// Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
+// box-commit refuses a result recorded before the app last changed.
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { cfg, currentTicket } from "./approvals.mjs";
+
+const MX = cfg.mx;
+
+// the git tree id the checkout's working files would have if added now (a temporary index, so nothing is staged)
+export function fingerprint(checkout = cfg.checkout) {
+  const index = path.join(os.tmpdir(), `box-fp-${process.pid}-${Date.now()}`);
+  const env = { ...process.env, GIT_INDEX_FILE: index };
+  try {
+    execFileSync("git", ["-C", checkout, "read-tree", "HEAD"], { env });
+    execFileSync("git", ["-C", checkout, "add", "-A"], { env, stdio: "ignore" });
+    return execFileSync("git", ["-C", checkout, "write-tree"], { env, encoding: "utf8" }).trim();
+  } finally { fs.rmSync(index, { force: true }); }
+}
+
+export const gatesFile = (ticket) => path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-gates.json`);
+
+const cli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (cli) {
+  const [gate, verdict, ...why] = process.argv.slice(2);
+  const reason = why.join(" ").trim();
+  try {
+    const ticket = currentTicket();
+    if (!ticket) throw new Error("no current ticket (start.mjs)");
+    if (!["5", "6"].includes(gate) || !["green", "red"].includes(verdict)) throw new Error('Usage: node gate-result.mjs 5|6 green | red "<reason>"');
+    if (verdict === "red" && !reason) throw new Error("a red result needs its reason");
+    let result = verdict === "green" ? "green" : `red: ${reason}`;
+    // the fingerprint is of the files the check saw: taken before mx check, and red if they changed while it ran
+    const tree = fingerprint();
+    if (gate === "6" && verdict === "green") {
+      const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
+      const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
+      const last = (r.stdout + r.stderr).trim().split("\n").pop();
+      if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
+      else if (fingerprint() !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run Gate 6 again";
+      else console.log(`mx check: ${last}`);
+    }
+    const file = gatesFile(ticket);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const gates = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree });
+    fs.writeFileSync(file, JSON.stringify(gates, null, 2) + "\n");
+    console.log(`${ticket} Gate ${gate}: ${result} (files ${gates[`${gate}_tree`].slice(0, 10)})`);
+    if (result !== "green") process.exit(1);
+  } catch (e) { console.error(e.message); process.exit(1); }
+}

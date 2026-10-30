@@ -1,0 +1,30 @@
+# Studio Pro steps with no person
+
+The connection (the `mendix` MCP server) can't reach everything. These scripts in `<scripts>` do
+the rest through Studio Pro's internal model service, which `open-app.ps1` starts with a fresh
+token each launch, or through Studio Pro's own UI. Every command reads its change back and refuses
+on a mismatch. Every model write checks Gate 4 first (`gate.mjs`), because the approval hook only
+sees connection tools. Run them from the workspace root. Proven on Studio Pro 11.12.6
+(studio-pro-box SPB-016 to SPB-073); on another version, prove each before relying on it.
+
+- **Open, close, run:** `powershell -File <scripts>/open-app.ps1` (also starts the model
+  service), `close-app.ps1`, `run-app.ps1 -Action start|stop`.
+- **Layouts:** `node <scripts>/layout.mjs new|copy|add-placeholder|show …`. The connection can't
+  read or write layouts at all.
+- **Security:** `node <scripts>/security.mjs level|module-role|user-role|page-access|show …`.
+- **Java actions, theme order, constants, after-startup flow:**
+  `node <scripts>/settings.mjs java-action|theme-order|config-constant|after-startup …`.
+- **Nanoflows:** `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
+  `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with
+  `show --json`). Converting a flow: `node <scripts>/convert.mjs <Module.Flow> microflow|nanoflow`.
+- **Scheduled events and task queues:** `node <scripts>/jobs.mjs event-new … --daily 04:00`, then
+  `event-set --enabled true` (UTC; "Server time" needs `model.mjs ops` on `timeZone`).
+- **Private values** (a constant's value kept outside the model and git):
+  `powershell -File <scripts>/private-value.ps1 -Constant <Module.Name> -ValueFile <path>`.
+- **Anything else in the model:** `node <scripts>/model.mjs list|get|by-name|create|ops|delete`.
+  Shapes: `ped_get_schema` over the connection gives each type's current schema. Operations:
+  `setProperty`, `createElement` + `insertElement`, `removeElement {unitId, elementId}`.
+- **Menu-only steps** (Update security, Update all widgets): no script yet. Park them with the
+  exact menu path, unless the model shows a property you can set instead.
+- **Error check:** `mx check` with Studio Pro closed is the one to trust; Studio Pro's pane misses
+  things, and the connection can't check layouts.

@@ -1,0 +1,131 @@
+# Kicks off a ticket on the box, in the order that keeps the session's mendix MCP tools: start the ticket (start.mjs),
+# get its app open in Studio Pro with MCP answering, and only then start the Claude session in the app's workspace.
+# A session started before Studio Pro answers never gets its mcp__mendix__ tools, and opening Studio Pro afterwards
+# doesn't bring them back (SPB-076).
+# Steps: refuse unless the workspace has switched the autonomous mode on (config.mjs), its Studio Pro version is proven
+# (or -Unproven, for an onboarding's own proof runs), its .mcp.json has a server named mendix on the app's port and,
+# for an interactive session, its settings pre-approve that server; start.mjs (skipped with -Resume, which instead
+# needs the ticket already started and current); if the app is already open its MCP must answer, else open it with
+# open-app.ps1; check MCP once more with mcp-ping.mjs; start the session.
+# Settings come from the workspace's .claude/mendix-project.json (config.mjs), as for every script here. Run it from
+# the workspace, or set MENDIX_WORKSPACE.
+# Usage: powershell -File kickoff.ps1 -Ticket <ticket> [-Branch] [-Restart | -Resume] [-Prompt '<first message>'] [-Unproven]
+#        [-Print]   (-Print runs the session unattended with -p, logging its stream-json, hook events included, to
+#                    <workspace>\.claude\state\autonomous\kickoff\<ticket>-<time>.jsonl; it needs -Prompt)
+#        [-SessionId <id>]   (with -Resume -Print: continue that session rather than start one, as run.mjs does
+#                    after an approval)
+param([Parameter(Mandatory)][string]$Ticket, [switch]$Branch, [switch]$Restart, [switch]$Resume, [string]$Prompt = '', [switch]$Print,
+  [string]$SessionId = '', [switch]$Unproven)
+$ErrorActionPreference = 'Stop'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$tools = $here
+function Refuse($why) { Write-Host "REFUSED: $why"; exit 1 }
+# Windows PowerShell can turn a native command's stderr into errors, which 'Stop' would throw on; run them under
+# 'Continue' and judge them by their exit code
+function Native([scriptblock]$run) { $ErrorActionPreference = 'Continue'; & $run }
+if ($Ticket -notmatch '^[A-Za-z0-9._-]+$') { Refuse "'$Ticket' isn't a ticket id" }
+if ($Restart -and $Resume) { Refuse '-Restart and -Resume contradict each other' }
+if ($Branch -and $Resume) { Refuse '-Branch only applies when a ticket starts; leave it out with -Resume' }
+if ($SessionId -and -not ($Resume -and $Print)) { Refuse '-SessionId continues a session, so it needs -Resume and -Print' }
+if ($SessionId -and $SessionId -notmatch '^[0-9a-f-]{36}$') { Refuse "'$SessionId' isn't a session id" }
+if ($Print -and -not $Prompt) { Refuse '-Print needs -Prompt: an unattended session has nothing else to start from' }
+# Windows PowerShell passes a native argument's double quotes through unescaped, so claude would get a split prompt
+if ($Prompt -match '"') { Refuse 'the prompt has a double quote, which would reach the session garbled; use single quotes' }
+if ($Prompt -match '^\s*-') { Refuse "the prompt starts with '-', which the session would read as an option" }
+$wt = Get-Command wt.exe -ErrorAction SilentlyContinue
+if (-not $Print -and -not $wt) { Refuse 'Windows Terminal (wt.exe) is missing, and a console started from here can stay hidden; use -Print' }
+
+$json = Native { node --no-warnings (Join-Path $here 'config.mjs') 2>&1 }
+if ($LASTEXITCODE -ne 0) { Refuse ("$json" -replace '^REFUSED: ', '') }
+$cfg = "$json" | ConvertFrom-Json
+$a = @{ mpr = $cfg.mpr; port = $cfg.mcpPort }
+# the no-person routes were proven per Studio Pro version; on any other a run would find out the hard way
+if (-not $cfg.proven -and -not $Unproven) {
+  Refuse "Studio Pro $($cfg.version) isn't one the autonomous mode's routes are proven on (config.mjs PROVEN_VERSIONS); prove them in this project's onboarding, or -Unproven for its proof runs"
+}
+
+# the session reaches Studio Pro only through the workspace's .mcp.json, and its tools are mcp__mendix__* only when
+# the server is named mendix, which the allow rule and the hooks match on
+$mcpFile = Join-Path $cfg.workspace '.mcp.json'
+if (-not (Test-Path -LiteralPath $mcpFile)) { Refuse "the workspace $($cfg.workspace) has no .mcp.json, so a session there can't reach Studio Pro" }
+$server = (Get-Content -LiteralPath $mcpFile -Raw | ConvertFrom-Json).mcpServers.mendix
+if (-not $server -or $server.url -notmatch ":$($a.port)/") { Refuse "$mcpFile has no server named mendix on port $($a.port), the mcpPort in .claude/mendix-project.json" }
+# an interactive session asks before using a .mcp.json server that isn't pre-approved, and waits there for a person
+# (-p doesn't ask)
+if (-not $Print) {
+  $approved = $false; $disabled = $false
+  foreach ($f in 'settings.json', 'settings.local.json') {
+    $p = Join-Path $cfg.workspace ".claude\$f"
+    if (-not (Test-Path -LiteralPath $p)) { continue }
+    $s = Get-Content -LiteralPath $p -Raw | ConvertFrom-Json
+    if ($s.enableAllProjectMcpServers -or @($s.enabledMcpjsonServers) -contains 'mendix') { $approved = $true }
+    if (@($s.disabledMcpjsonServers) -contains 'mendix') { $disabled = $true }
+  }
+  if ($disabled) { Refuse "the workspace's .claude settings disable the mendix MCP server (disabledMcpjsonServers)" }
+  if (-not $approved) { Refuse "the workspace's .claude\settings.json doesn't pre-approve the mendix MCP server (`"enabledMcpjsonServers`": [`"mendix`"]), so a session would stop and ask" }
+}
+
+$state = Join-Path (Split-Path -Parent $cfg.currentTicketFile) "tickets\$Ticket.json"
+if ($Resume) {
+  if (-not (Test-Path -LiteralPath $state)) { Refuse "$Ticket was never started, so there's nothing to resume; leave out -Resume" }
+  $current = (Get-Content -LiteralPath $cfg.currentTicketFile -Raw -ErrorAction SilentlyContinue)
+  if ("$current".Trim() -ne $Ticket) { Refuse "the box's current ticket is '$("$current".Trim())', not $Ticket" }
+  "resume: $Ticket"
+} else {
+  $startArgs = @($Ticket) + @(if ($Branch) { '--branch' }) + @(if ($Restart) { '--restart' })
+  # start.mjs prints its own REFUSED line; Studio Pro must be closed for --branch, which is why this comes first
+  $out = Native { node (Join-Path $here 'start.mjs') @startArgs 2>&1 | ForEach-Object { "$_" } }
+  if ($LASTEXITCODE -ne 0) { Write-Host ($out -join "`n"); exit 1 }
+  $out
+}
+# from here the ticket is started, so a rerun after a refusal is a resume
+$rerun = "no session was started; once that's fixed, rerun with -Resume"
+
+$lock = "$($a.mpr).lock"
+$id = try { (Get-Content -LiteralPath $lock -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
+$owner = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
+if ($owner) {
+  "app: $($cfg.app) is already open (studiopro pid $($owner.Id))"
+} else {
+  # open-app.ps1 refuses while another Studio Pro of the version is open and waits for MCP itself
+  Native { powershell -NoProfile -File (Join-Path $tools 'open-app.ps1') -App $cfg.app 2>&1 | ForEach-Object { "$_" } }
+  if ($LASTEXITCODE -ne 0) { Refuse "Studio Pro didn't open $($cfg.app) with its MCP answering (see above); $rerun" }
+}
+$ping = Native { node (Join-Path $tools 'mcp-ping.mjs') $a.port }
+if ($LASTEXITCODE -ne 0) { Refuse "Studio Pro's MCP on port $($a.port) isn't answering with $($cfg.app) open ($ping); $rerun" }
+"mcp: $ping"
+
+$logDir = Join-Path $cfg.stateDir 'kickoff'
+New-Item -ItemType Directory -Force $logDir | Out-Null
+$stamp = "$Ticket-$(Get-Date -Format yyyyMMdd-HHmmss)"
+if ($Print) {
+  $log = Join-Path $logDir "$stamp.jsonl"
+  "session: unattended in $($cfg.workspace), log $log"
+  # read claude's output as UTF-8 and write it without a BOM, so the log parses line by line and keeps its text
+  [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
+  $w = New-Object IO.StreamWriter $log, $false, (New-Object Text.UTF8Encoding $false)
+  Push-Location -LiteralPath $cfg.workspace
+  $cont = @(if ($SessionId) { '--resume', $SessionId })
+  # an unattended session can't answer a permission prompt, so it gets the tools a run uses here, for this session
+  # only; the workspace's own settings stay as Josh set them. The plugin's hooks still guard every call.
+  $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep'
+  try { Native { claude -p $Prompt @cont --allowedTools $allowed --output-format stream-json --verbose --include-hook-events | ForEach-Object { $w.WriteLine("$_") } } }
+  finally { Pop-Location; $w.Close() }
+  if ($LASTEXITCODE -ne 0) { Refuse "the session ended with exit $LASTEXITCODE; see $log" }
+  "session: finished; log $log"
+} else {
+  # Start-Process 'claude' resolves to npm's claude.ps1 and opens it in Notepad, so run it in a PowerShell window that
+  # stays open. The prompt goes in a file the window reads, so no part of it is ever run as PowerShell.
+  $cmd = 'claude'
+  if ($Prompt) {
+    $promptFile = Join-Path $logDir "$stamp.prompt.txt"
+    [IO.File]::WriteAllText($promptFile, $Prompt, (New-Object Text.UTF8Encoding $false))
+    $cmd = "claude ([IO.File]::ReadAllText('$($promptFile.Replace("'", "''"))'))"
+  }
+  $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+  # started from a hidden shell (an agent's tool call), a plain Start-Process console stays hidden even with
+  # -WindowStyle Normal; Windows Terminal opens its own window. The session finds its settings from its own folder,
+  # so it doesn't depend on this script's environment reaching it.
+  Start-Process $wt.Source -ArgumentList @('-w', 'new', '-d', "`"$($cfg.workspace)`"", 'powershell', '-NoExit', '-NoProfile', '-EncodedCommand', $encoded) | Out-Null
+  "session: started in a new Windows Terminal window in $($cfg.workspace)"
+}

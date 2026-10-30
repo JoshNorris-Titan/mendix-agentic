@@ -1,0 +1,66 @@
+// The autonomous mode's settings for one workspace, from its .claude/mendix-project.json and the `autonomous` block
+// that setup.mjs writes there. Every script here reads them through this file (the Node scripts import `cfg`; the
+// PowerShell ones run `node config.mjs apps`), so a workspace is the only thing that varies between projects.
+// The workspace: MENDIX_WORKSPACE, else the nearest folder up from the current one that has
+// .claude/mendix-project.json, else CLAUDE_PROJECT_DIR (so a command run in a workspace acts on that one). Run state
+// (current ticket, run records, review pages) lives in <workspace>/.claude/state/autonomous/, which the workspace's .gitignore keeps out of its backup.
+//   node config.mjs        prints the settings
+//   node config.mjs apps   prints the app list the PowerShell scripts read (studioPro, version, apps.<app>)
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Studio Pro versions every no-person route here has been proven on (studio-pro-box SPB-011 to SPB-073, on 11.12.6).
+// kickoff.ps1 and run.mjs refuse a hands-off run on any other until a project's onboarding proves it and adds it.
+export const PROVEN_VERSIONS = ["11.12.6"];
+
+const hasProject = (dir) => dir && fs.existsSync(path.join(dir, ".claude", "mendix-project.json"));
+function findWorkspace() {
+  if (hasProject(process.env.MENDIX_WORKSPACE)) return path.resolve(process.env.MENDIX_WORKSPACE);
+  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+    if (hasProject(dir)) return dir;
+    if (path.dirname(dir) === dir) break;
+  }
+  return hasProject(process.env.CLAUDE_PROJECT_DIR) ? path.resolve(process.env.CLAUDE_PROJECT_DIR) : null;
+}
+
+function load() {
+  const workspace = findWorkspace();
+  if (!workspace) throw new Error("no workspace: no .claude/mendix-project.json here or above (or set MENDIX_WORKSPACE)");
+  const project = JSON.parse(fs.readFileSync(path.join(workspace, ".claude", "mendix-project.json"), "utf8"));
+  const auto = project.autonomous;
+  if (!auto) throw new Error(`${workspace} hasn't switched the autonomous mode on (no "autonomous" in .claude/mendix-project.json); run setup.mjs`);
+  const version = project.studioProVersion;
+  const checkout = path.resolve(workspace, project.checkout ?? "main");
+  const mpr = path.join(checkout, project.mpr ?? fs.readdirSync(checkout).find((f) => f.endsWith(".mpr")));
+  const state = path.join(workspace, ".claude", "state", "autonomous");
+  const install = (project.mirror?.mendixInstall ?? `C:/Program Files/Mendix/${version}`).replace(/\\/g, "/");
+  return {
+    workspace, checkout, mpr, version, app: auto.app,
+    mcpPort: project.mcpPort, modelPort: auto.modelPort, reviewPort: auto.reviewPort,
+    studioPro: `${install}/modeler/studiopro.exe`, mx: `${install}/modeler/mx.exe`,
+    studioProArgs: auto.studioProArgs ?? ["--enable-automation-mode"],
+    stateDir: state, servedDir: path.join(state, "served"), currentTicketFile: path.join(state, "current-ticket"),
+    links: { review: auto.reviewLink ?? `http://127.0.0.1:${auto.reviewPort}` },
+    proven: PROVEN_VERSIONS.includes(version),
+  };
+}
+
+const cli = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+let loaded;
+try { loaded = load(); }
+catch (e) {
+  // a script that imports this can't run without settings; on the command line, say why in one line
+  if (!cli) throw e;
+  console.error(`REFUSED: ${e.message}`); process.exit(1);
+}
+export const cfg = loaded;
+export const cfgPath = path.join(cfg.workspace, ".claude", "mendix-project.json");
+
+if (cli) {
+  const out = process.argv[2] === "apps"
+    ? { studioPro: cfg.studioPro, version: cfg.version, workspace: cfg.workspace, app: cfg.app, proven: cfg.proven,
+        apps: { [cfg.app]: { mpr: cfg.mpr, port: cfg.mcpPort, args: cfg.studioProArgs, modelPort: cfg.modelPort } } }
+    : cfg;
+  console.log(JSON.stringify(out));
+}

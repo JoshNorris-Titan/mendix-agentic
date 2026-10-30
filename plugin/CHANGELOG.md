@@ -1,7 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-10-29)
 
+- **New skill `autonomous`: a ticket runs with no person but two approvals.** Switched on per
+  workspace (`autonomous/scripts/setup.mjs`, an `autonomous` block in `.claude/mendix-project.json`),
+  a ticket runs from plan to a pushed `ticket/<id>` branch while Josh only presses Approve on a
+  review page served on 127.0.0.1, for the plan and then the mirror. `run.mjs` runs Phase A
+  (Gates 1–2), waits for the approval, continues the same session through Phase B (Gate 3, skipped
+  when the plan says so) and Phase C (Gates 4–7, `commit.mjs`, the summary page); `kickoff.ps1`
+  gets Studio Pro open and answering before each session. A step with no route parks the ticket:
+  the checkout goes back to its restore point and the park shows on the review page. The
+  connection's gaps are filled by Studio Pro's internal model service and UI scripts (layouts,
+  security, settings, Java actions, nanoflows, scheduled events, private values, convert). Proven
+  on Studio Pro 11.12.6 only; other versions, 11.15 included, are refused until proven
+  (`config.mjs`). Moved here
+  from studio-pro-box (SPB-011 to SPB-086), where it was built and tested.
+- **New hook `require-approval`** (every tool): in a workspace with the autonomous mode on,
+  refuses mirror and model writes until the plan (and the mirror) are approved on the review page,
+  and any tool call that writes an approval line itself, hand-driven sessions included; it blocks
+  if the mode's settings can't be read. Does nothing with the mode off.
 - **New skill `deployment-summary`.** Finds every ticket a build on one Cloud environment carries
   that another (usually Production) does not — the builds from the Deploy API (`builds.mjs`,
   read-only), the commits between them, and each commit matched to a ticket by ID, named elements or

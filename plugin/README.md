@@ -20,6 +20,10 @@ MCP server), Studio Pro 11.15 and later.
   captioned recording of the change in the real app when review closes), `handoff`,
   `design-options`, `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos).
+- **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
+  pushed ticket branch with no person in the loop but two approvals on a review page (the plan,
+  then the mirror); anything with no route is parked and shown. Proven on Studio Pro 11.12.6 only;
+  other versions, 11.15 included, are refused until a project's onboarding proves them.
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
   tested per Studio Pro version.
 - **Add-ons:** `add-email`, `add-token-links`, `add-sso`.

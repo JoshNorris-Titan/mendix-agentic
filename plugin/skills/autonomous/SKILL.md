@@ -1,0 +1,59 @@
+---
+name: autonomous
+description: The autonomous mode of the mendix-starter workflow — a ticket runs from plan to its own pushed ticket branch with no person in the loop except Josh pressing Approve on a review page, for the plan and then the mirror. Anything with no route is parked and shown, never handed over half done. Use when Josh says "run SPB-123 hands-off", "run this ticket autonomously", "switch the autonomous mode on", "onboard this project", or when a prompt names a ticket and Phase A, B or C of this skill (that prompt comes from run.mjs).
+---
+
+# Autonomous mode
+
+The starter's gates (`gate-2-plan` to `gate-7-summary`) normally stop and ask Josh in chat. In this
+mode they don't: Josh approves twice, on a review page served on this machine, and every other
+decision is made and recorded by the agent, or the ticket is parked. Nothing merges to `main` by
+itself; a finished ticket is pushed to `ticket/<id>` for Josh.
+
+The scripts are in this skill's `scripts/` folder (written `<scripts>` below). Run them from the
+workspace root.
+
+## If a prompt names a phase
+
+You are the run. Read `reference/run.md` and do that phase only, then end your turn.
+
+## Switching it on (once per workspace)
+
+`node <scripts>/setup.mjs [--review-port <n>]`. It writes the `autonomous` block into
+`.claude/mendix-project.json`, pre-approves the `mendix` MCP server, and makes `work/tickets/`.
+It leaves tool permissions alone: the kickoff gives its unattended sessions the tools a run needs.
+Give each workspace its own review port (8810, 8811, …) so two can run at once. `--off` switches
+it off again; with it off the approval hook and the scripts leave the workspace alone and the
+gates behave as before.
+
+**With the mode on, hand work goes through the review page too.** The approval hook refuses every
+Studio Pro write and every mirror edit in the workspace unless the current ticket's plan (and
+mirror) are approved on the review page, including in a session Josh is driving. To work a ticket
+by hand in chat, switch the mode off first.
+
+The no-person Studio Pro routes are proven per Studio Pro version (`config.mjs` →
+`PROVEN_VERSIONS`), so far **11.12.6 only**, not the 11.15 the rest of the starter targets. On any
+other version `kickoff.ps1` and `run.mjs` refuse until the project's onboarding has proven them;
+its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
+
+## Running a ticket (when Josh asks)
+
+1. The ticket's text goes in `work/tickets/<TICKET>.md` (copy it from the ticket system).
+2. Start the review page server once, in the background: `node <scripts>/serve.mjs`.
+3. Start the run in the background: `node <scripts>/run.mjs <TICKET> --branch`. It starts Studio
+   Pro if needed, runs Phase A, prints the plan page's address and waits for Josh's approval, then
+   carries on by itself through Phase B (unless the plan skips the mirror) and Phase C.
+4. Give Josh the address when it prints one, then stay out of the way. The run ends with
+   `run done`, `run parked` or `run stopped` and a reason; its record is in
+   `.claude/state/autonomous/tickets/<TICKET>-run.json`.
+
+A stopped run picks up with `--from B|C`. A parked ticket's page says what was missing; the
+checkout is back at its restore point and nothing was pushed.
+
+## What lives where
+
+- `reference/run.md`: what each phase does and the rules that replace "ask Josh".
+- `reference/tools.md`: the Studio Pro steps the connection can't do, and the scripts that do them.
+- `.claude/state/autonomous/`: the current ticket, restore points, gate results, run records,
+  session logs and the served review pages (kept out of the workspace backup).
+- `work/plans/<TICKET>.md`: the plan; Josh's approvals are recorded in it, pinned to its text.
