@@ -95,6 +95,19 @@ when the project's own verify step never signs in to the local app as each role.
   if that needs a person, parks. With `roleScreens: false`, don't run `role-screens.mjs` at all:
   the project's own checks of each role (its mirror, its reviews) stand, and the summary says
   the running app wasn't signed in to as each role. The app is still started for the unit tests.
+- **Start the app once, whatever the verify step says.** Even a project with no unit tests (its
+  rules may forbid them) gets one `run-app.ps1 -Action start` after the build, then `-Action stop`:
+  Studio Pro finds some errors only when it deploys, and its own error check misses them. A start
+  that fails is a red Gate 6. The summary lists the clicks for Josh to try where the project's
+  rules ask for that.
+- **What shows outside.** The plan's title (its `# <TICKET> — <title>` line) becomes the commit
+  message on the app's server, and branch names are `ticket/<TICKET>`. Where the project's rules
+  limit what outward-facing text may say (WebCoQuote: never the mirror, Claude or tooling), write
+  the plan's title to those rules. A commit through Studio Pro (`commitVia: studio-pro`) carries
+  only that title; one through git (`commitVia: git`) adds a line naming the starter, so such a
+  project commits through Studio Pro.
+- **A mirror with no remote** stays on this computer: `commit.mjs` commits it on `ticket/<TICKET>`
+  and prints `kept on this computer`. That isn't a failed push; name the branch in the summary.
 - **New end-to-end tests.** With a `tests` repo, the run gave the ticket its own working copy of
   it on `ticket/<TICKET>`, cut from the remote's main, at
   `.claude/state/autonomous/side/<TICKET>-tests` (the workspace's state folder). Write any new

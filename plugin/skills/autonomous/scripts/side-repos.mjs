@@ -1,7 +1,8 @@
 // The repos beside the app checkout that a run also changes, each kept on the ticket's own branch, so tickets in a batch
 // never mix and nothing reaches their main (studio-pro-box SPB-092):
 //   mirror  a project's own mirror when it is its own git repo (Titan Time's ui): branched where it is, so it must be
-//           clean; Josh puts his own work there away before a run
+//           clean; Josh puts his own work there away before a run. One with no remote (WebCoQuote's, private) keeps
+//           its ticket branch on this computer, never pushed
 //   tests   a project's own end-to-end test repo (workflow.tests): a separate working copy (git worktree) on the
 //           ticket's branch, cut from origin/main, so Josh's own edits in that repo are never touched
 // start.mjs --branch branches them, commit.mjs commits and pushes them after the app (no pull request), park.mjs
@@ -18,6 +19,8 @@ const gitIn = (dir) => (...a) => execFileSync("git", ["-C", dir, ...a], { encodi
 const tryGit = (dir, ...a) => { try { return gitIn(dir)(...a); } catch { return null; } };
 const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 const isRepoRoot = (dir) => { const top = fs.existsSync(dir) && tryGit(dir, "rev-parse", "--show-toplevel"); return !!top && same(top, dir); };
+// a repo with no origin is kept on this computer on purpose (WebCoQuote's private mirror, SPB-089): never pushed
+const hasRemote = (dir) => tryGit(dir, "remote", "get-url", "origin") !== null;
 const inside = (dir, parent) => !path.relative(parent, dir).startsWith("..") && !path.isAbsolute(path.relative(parent, dir));
 
 /** The project's own mirror, when it is a git repo of its own (not the starter's mirror, not inside the checkout). */
@@ -38,11 +41,11 @@ export function toMain(dir, label, { offline = false } = {}) {
   if (was !== "main") {
     if (!was.startsWith("ticket/")) throw new Error(`${label} is on ${was}, not main or a ticket's branch`);
     const dirty = git("status", "--porcelain");
-    if (dirty) throw new Error(`${label} is on ${was} with uncommitted changes:
-${dirty}`);
+    if (dirty) throw new Error(`${label} is on ${was} with uncommitted changes:\n${dirty}`);
     git("switch", "-q", "main");
   }
   const back = was !== "main" ? ` (back from ${was})` : "";
+  if (!hasRemote(dir)) return `${label}: on main at ${git("rev-parse", "--short=10", "HEAD")}${back} (it has no remote)`;
   try { git("fetch", "-q", "origin", "main"); }
   catch (e) {
     if (!offline) throw new Error(`${label}: couldn't fetch origin/main: ${e.message.split("\n")[0]}`);
@@ -117,6 +120,7 @@ function commitOne(ticket, s, message) {
   }
   const head = g("rev-parse", "HEAD");
   if (head === s.restore) return `${s.kind}: no changes`;
+  if (!hasRemote(s.dir)) return `${s.kind}: committed ${head.slice(0, 10)} on ${branch}, kept on this computer (the repo has no remote)`;
   // a push that fails is reported, not fatal: the commit is safe on the branch
   try { g("push", "-q", "-u", "origin", branch); }
   catch (e) { return `${s.kind}: committed ${head.slice(0, 10)} on ${branch} in ${s.kind === "tests" ? s.repo : s.dir}, NOT PUSHED: ${e.message.split("\n").find((l) => /fatal|error|denied|not found/i.test(l)) ?? e.message.split("\n")[0]}`; }
@@ -134,8 +138,9 @@ export function undoSide(ticket, side) {
       const discarded = g("status", "--porcelain");
       g("reset", "-q", "--hard", s.restore);
       g("clean", "-fdq");
-      g("switch", "-q", "main");
-      g("branch", "-q", "-D", branch);
+      // a second park finds these already done
+      if (g("rev-parse", "--abbrev-ref", "HEAD") !== "main") g("switch", "-q", "main");
+      if (g("branch", "--list", branch)) g("branch", "-q", "-D", branch);
       if (g("status", "--porcelain") || g("rev-parse", "HEAD") !== s.restore) throw new Error(`the mirror isn't back at ${s.restore} on main`);
       return `mirror: back on main at ${s.restore.slice(0, 10)}; discarded:\n${discarded || "(nothing)"}`;
     }

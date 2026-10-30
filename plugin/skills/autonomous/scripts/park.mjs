@@ -2,7 +2,7 @@
 // restore point (start.mjs), the plan's Status says which step stopped it and why, and the review pages show
 // the park as a setup gap. Run it instead of guessing or leaving half-done work. The ticket's side repos (the
 // project's own mirror and tests repos, side-repos.mjs) are put back too: the mirror to its restore point on main, the
-// tests' working copy removed.
+// tests' working copy removed. A ticket started on its own branch ends back on main, its empty branch deleted from the remote.
 // Usage: node park.mjs --step "<step>" --why "<reason>" [--evidence "<what was tried, what it said>"]
 // Exit 0 when parked and verified; exit 1 with the reason when any part didn't happen.
 import { execFileSync } from "node:child_process";
@@ -44,6 +44,23 @@ console.log(`reset to ${state.restore.slice(0, 10)}; discarded:\n${changed || "(
 let sides;
 try { sides = undoSide(ticket, state.side); } catch (e) { fail(`the checkout is back, but a side repo isn't: ${e.message}`); }
 for (const line of sides) console.log(line);
+// a ticket started on its own branch (start.mjs --branch) pushed that branch at its restore point, main's commit; with
+// nothing of the ticket on it, it goes, so a park leaves nothing on a shared server (SPB-089), and the checkout goes back
+// to main. Only a branch whose restore point is main's own commit: one started anywhere else may hold earlier work.
+const onMain = (() => { try { return git("rev-parse", "main") === state.restore; } catch { return false; } })();
+if (state.branch === `ticket/${ticket}` && onMain) {
+  const quiet = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
+  if (remote) {
+    try { execFileSync("git", ["-C", state.checkout, "push", "-q", "origin", "--delete", `ticket/${ticket}`], { env: quiet, stdio: ["ignore", "pipe", "pipe"], timeout: 120000 }); console.log(`deleted the empty ticket/${ticket} from the remote`); }
+    catch (e) { console.log(`ticket/${ticket} stays on the remote, empty (at the restore point): its delete failed: ${e.message.split("\n").find((l) => /fatal|error/i.test(l)) ?? e.message.split("\n")[0]}`); }
+  }
+  // a second park finds this already done
+  try {
+    if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") git("switch", "-q", "main");
+    if (git("branch", "--list", `ticket/${ticket}`)) git("branch", "-q", "-D", `ticket/${ticket}`);
+  } catch (e) { fail(`the checkout is reset, but couldn't go back to main: ${e.message.split("\n")[0]}`); }
+  console.log(`checkout back on main at ${git("rev-parse", "--short=10", "HEAD")}`);
+}
 
 // 4. the plan's Status says so (the top line and the Status section)
 const plan = planPath(ticket);

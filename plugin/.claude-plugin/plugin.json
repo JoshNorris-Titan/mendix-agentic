@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "mendix-starter",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "Safety checks and setup skills for Mendix apps built with Claude Code over the Studio Pro connection: git guard, restore point before every model write, error-check gate, workspace auto-backup.",
   "author": {
     "name": "Joshua Norris",

@@ -48,7 +48,16 @@ if (!row) throw new Error(`no settings row for Studio Pro ${version}`);
 const parsed = JSON.parse(row.Settings);
 // Studio Pro keys the entry by the path it opened the app with; match it the way Windows compares paths
 const key = Object.keys(parsed.ProjectSpecificSettings ?? {}).find((k) => path.resolve(k).toLowerCase() === path.resolve(mpr).toLowerCase());
-if (!key) throw new Error(`Studio Pro ${version} has no settings for ${mpr} yet; open the app in Studio Pro once, then try again`);
+// an app Studio Pro has never opened has no entry yet: nothing to set, and exit 3 lets the caller go on and say so
+if (!key) {
+  db.close();
+  // an entry for an app file of the same name under another spelling of its path (a short name, a junction) would never
+  // match, and "next time" would never come: say so rather than go on with the wrong configuration
+  const alike = Object.keys(parsed.ProjectSpecificSettings ?? {}).filter((k) => path.basename(k).toLowerCase() === path.basename(mpr).toLowerCase());
+  if (alike.length) throw new Error(`Studio Pro ${version} has no settings under ${mpr}, but has some for ${alike.join(", ")}; if that's this app under another path, open it by the path Studio Pro uses; nothing written`);
+  console.log(`NOT SET: Studio Pro ${version} has never opened ${mpr}, so there's no run configuration to set yet: this launch uses Studio Pro's default, and the next launch sets '${name}'`);
+  process.exit(3);
+}
 const before = parsed.ProjectSpecificSettings[key].ActiveConfigurationID;
 if (before !== id) {
   // the entry's own ActiveConfigurationID: the first one after the entry's key, and checked below to be that one

@@ -33,7 +33,8 @@ if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 # uses whichever is active for the app, so make it the active one while no Studio Pro of the version is open
 if ($cfg.runConfiguration) {
   $rc = node --no-warnings (Join-Path $here 'set-run-config.mjs') $cfg.version $a.mpr $cfg.runConfiguration
-  if ($LASTEXITCODE -ne 0) { throw "Setting the run configuration failed: $rc" }
+  # exit 3: Studio Pro has never opened this app, so there's nothing to set yet (it says so); go on
+  if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 3) { throw "Setting the run configuration failed: $rc" }
   "run configuration: $rc"
 }
 

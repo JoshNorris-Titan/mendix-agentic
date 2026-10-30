@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.3 (2026-10-30)
+
+- **A park leaves nothing on a shared server.** A ticket started on its own branch at main's commit
+  has that empty branch deleted from the remote when it parks, and the checkout goes back to main.
+  A branch started anywhere else is left alone. Parking twice no longer crashes.
+- **A mirror with no remote** (WebCoQuote's, private) keeps its ticket branch on this computer:
+  `commit.mjs` says `kept on this computer`, not a failed push, and a done run puts the mirror back
+  on main.
+- **`reference/run.md`:** every run starts the app once to catch deploy errors, even where the
+  project has no unit tests; the plan's title is the commit message, so a project with rules on
+  outward text writes it to those rules and commits through Studio Pro.
+- `set-run-config.mjs` warns, rather than stops, the first time an app was never opened, and
+  refuses settings saved under another spelling of the app's path. `setup.mjs` refuses an option
+  it doesn't know or a missing value, instead of switching on with defaults.
+- Proven on a disconnected copy of WebCoQuote (studio-pro-box SPB-089): a practice ticket ran from
+  plan to a pushed `ticket/<id>`, the mirror's branch kept local, in 13 minutes. Known gap: converting a
+  flow inside a folder (SPB-096).
+
 ## 0.9.2 (2026-10-30)
 
 - **A batch of tickets, one after another.** A `--branch` start takes the checkout from the last

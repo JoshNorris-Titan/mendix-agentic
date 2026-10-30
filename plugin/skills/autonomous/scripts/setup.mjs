@@ -17,10 +17,16 @@ const ws = process.cwd();
 const projectFile = path.join(ws, ".claude", "mendix-project.json");
 if (!fs.existsSync(projectFile)) { console.error(`REFUSED: ${projectFile} is missing; run from the workspace root of a mendix-starter project`); process.exit(1); }
 const args = process.argv.slice(2);
+const SWITCHES = ["--review-port", "--model-port", "--app", "--studio-pro-args", "--commit-via", "--load-plugin", "--no-load-plugin", "--off"];
+// an option it doesn't know (a typo, --help) refuses before anything is written, rather than switching on with defaults
+const VALUED = ["--review-port", "--model-port", "--app", "--studio-pro-args", "--commit-via"];
+const unknown = args.filter((a, i) => !SWITCHES.includes(a) && !VALUED.includes(args[i - 1]));
+if (unknown.length) { console.error(`REFUSED: unknown option ${unknown.join(", ")}; the options are ${SWITCHES.join(", ")} (see the top of setup.mjs); nothing was changed`); process.exit(1); }
 const opt = (n) => {
   const i = args.indexOf(`--${n}`);
   if (i < 0) return undefined;
-  const SWITCHES = ["--review-port", "--model-port", "--app", "--studio-pro-args", "--commit-via", "--load-plugin", "--no-load-plugin", "--off"];
+  // a value that looks like an option is a forgotten value (only Studio Pro's own switches start with a dash)
+  if (n !== "studio-pro-args" && args[i + 1]?.startsWith("-")) { console.error(`REFUSED: --${n} needs a value, not ${args[i + 1]}; nothing was changed`); process.exit(1); }
   if (args[i + 1] === undefined || SWITCHES.includes(args[i + 1])) { console.error(`REFUSED: --${n} needs a value; nothing was changed`); process.exit(1); }
   return args[i + 1];
 };

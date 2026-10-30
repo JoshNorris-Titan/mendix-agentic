@@ -206,3 +206,20 @@ test("commitSide never throws: a side repo that fails is a line for the summary"
   const [line] = side(ws, "commitSide", "T-1", state(ws, "T-1").side, "T-1: a title");
   assert.match(line, /^mirror: FAILED .*NOT PUSHED: the mirror repo .* is on main/);
 });
+
+test("a mirror with no remote at all keeps its ticket branch on this computer, and isn't reported as a failed push", (t) => {
+  const { ws, mirror } = workspace({ tests: false });
+  t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
+  git(mirror, "remote", "remove", "origin");
+  const r = start(ws, "T-1");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  fs.writeFileSync(path.join(mirror, "page.tsx"), "the run's change\n");
+  const s = state(ws, "T-1").side;
+  const [line] = side(ws, "commitSide", "T-1", s, "T-1: a title");
+  assert.match(line, /kept on this computer/);
+  assert.doesNotMatch(line, /NOT PUSHED/);
+  const [left] = side(ws, "leaveSide", "T-1", s);
+  assert.match(left, /has no remote/);
+  assert.equal(branch(mirror), "main");
+  assert.notEqual(git(mirror, "branch", "--list", "ticket/T-1"), "");
+});
