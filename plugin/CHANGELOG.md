@@ -16,7 +16,8 @@
   run's scripts only and only to `ticket/<id>` (`reference/run.md`); hand sessions keep the
   project's bans.
 - **Two setup switches.** `--commit-via studio-pro` makes `commit.mjs` commit through Studio Pro's
-  own Commit and Push by default (a project whose command-line commits break its deploys);
+  own Commit and Push by default (a project whose command-line commits break its deploys; the
+  kickoff then refuses a run started without its own branch, rather than failing at the commit);
   `--load-plugin` has the kickoff load the plugin into the run's sessions only (`--plugin-dir`),
   for a workspace that doesn't enable it, so Josh's own sessions there never load it.
 ## 0.8.0 (2026-10-29)
