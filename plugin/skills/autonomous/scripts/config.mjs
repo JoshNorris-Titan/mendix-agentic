@@ -35,8 +35,24 @@ function load() {
   const mpr = path.join(checkout, project.mpr ?? fs.readdirSync(checkout).find((f) => f.endsWith(".mpr")));
   const state = path.join(workspace, ".claude", "state", "autonomous");
   const install = (project.mirror?.mendixInstall ?? `C:/Program Files/Mendix/${version}`).replace(/\\/g, "/");
+  // a project with its own way of working names it in a "workflow" block: its rules files, its mirror folder and the
+  // names of its own steps for plan, mirror, build, review, verify and summary (reference/run.md); without one, the
+  // starter's gates and its mirror at <workspace>/mirror
+  const workflow = project.workflow ?? null;
+  const STEPS = ["plan", "mirror", "build", "review", "verify", "summary"];
+  if (workflow && !(workflow.rules?.length && workflow.mirror && STEPS.every((s) => workflow.steps?.[s]))) {
+    throw new Error(`the "workflow" block in .claude/mendix-project.json needs rules, mirror and steps for ${STEPS.join(", ")} (reference/run.md)`);
+  }
+  if (auto.commitVia && !["git", "studio-pro"].includes(auto.commitVia)) {
+    throw new Error(`autonomous.commitVia is "${auto.commitVia}"; it can be "git" or "studio-pro"`);
+  }
   return {
-    workspace, checkout, mpr, version, app: auto.app,
+    workspace, checkout, mpr, version, app: auto.app, workflow,
+    mirrorDir: path.resolve(workspace, workflow?.mirror ?? "mirror"),
+    commitVia: auto.commitVia ?? "git",
+    // a workspace that doesn't enable the plugin itself (so Josh's own sessions there never load it) has the kickoff
+    // load it into the run's sessions only
+    loadPlugin: !!auto.loadPlugin,
     mcpPort: project.mcpPort, modelPort: auto.modelPort, reviewPort: auto.reviewPort,
     studioPro: `${install}/modeler/studiopro.exe`, mx: `${install}/modeler/mx.exe`,
     studioProArgs: auto.studioProArgs ?? ["--enable-automation-mode"],
@@ -60,6 +76,7 @@ export const cfgPath = path.join(cfg.workspace, ".claude", "mendix-project.json"
 if (cli) {
   const out = process.argv[2] === "apps"
     ? { studioPro: cfg.studioPro, version: cfg.version, workspace: cfg.workspace, app: cfg.app, proven: cfg.proven,
+        loadPlugin: cfg.loadPlugin,
         apps: { [cfg.app]: { mpr: cfg.mpr, port: cfg.mcpPort, args: cfg.studioProArgs, modelPort: cfg.modelPort } } }
     : cfg;
   console.log(JSON.stringify(out));

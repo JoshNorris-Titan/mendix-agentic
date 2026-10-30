@@ -12,7 +12,8 @@
 //                      SPB-026), then git commits and pushes from the command line (no Studio Pro note; SPB-027)
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      sp-commit.ps1 presses Studio Pro's own Commit and Push, which adds Studio Pro's note
-// Usage: node commit.mjs [--to <branch>] [--via studio-pro]
+// The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
+// Usage: node commit.mjs [--to <branch>] [--via git|studio-pro]
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,9 +32,11 @@ const to = i > 0 ? process.argv[i + 1] : want;
 if (to !== want) refuse(`box-commit only pushes to ${want}, not ${to}`);
 const git = (...a) => execFileSync("git", ["-C", cfg.checkout, ...a], { encoding: "utf8" }).trim();
 
+// --via wins; otherwise the workspace's autonomous.commitVia (a project whose CLI commits break its deploys says studio-pro)
 const v = process.argv.indexOf("--via");
-const viaStudioPro = v > 0 && process.argv[v + 1] === "studio-pro";
-if (v > 0 && !viaStudioPro) refuse(`unknown --via ${process.argv[v + 1]}`);
+const via = v > 0 ? process.argv[v + 1] : cfg.commitVia;
+if (!["git", "studio-pro"].includes(via)) refuse(`unknown --via ${via}`);
+const viaStudioPro = via === "studio-pro";
 const head = git("rev-parse", "--abbrev-ref", "HEAD");
 if (viaStudioPro && head !== want) refuse(`Studio Pro commits to the branch it's on, and the checkout is on ${head}, not ${want}`);
 if (head !== "main" && head !== want) refuse(`the checkout is on ${head}; expected main (to branch from) or ${want}`);

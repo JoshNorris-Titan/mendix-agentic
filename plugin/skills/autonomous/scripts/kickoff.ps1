@@ -6,7 +6,8 @@
 # (or -Unproven, for an onboarding's own proof runs), its .mcp.json has a server named mendix on the app's port and,
 # for an interactive session, its settings pre-approve that server; start.mjs (skipped with -Resume, which instead
 # needs the ticket already started and current); if the app is already open its MCP must answer, else open it with
-# open-app.ps1; check MCP once more with mcp-ping.mjs; start the session.
+# open-app.ps1; check MCP once more with mcp-ping.mjs; start the session, marked as a run's (MENDIX_AUTONOMOUS_RUN, which
+# the approval hook binds to) and, for a workspace that doesn't enable the plugin itself, with the plugin loaded.
 # Settings come from the workspace's .claude/mendix-project.json (config.mjs), as for every script here. Run it from
 # the workspace, or set MENDIX_WORKSPACE.
 # Usage: powershell -File kickoff.ps1 -Ticket <ticket> [-Branch] [-Restart | -Resume] [-Prompt '<first message>'] [-Unproven]
@@ -40,6 +41,11 @@ if ($LASTEXITCODE -ne 0) { Refuse ("$json" -replace '^REFUSED: ', '') }
 $cfg = "$json" | ConvertFrom-Json
 $a = @{ mpr = $cfg.mpr; port = $cfg.mcpPort }
 # the no-person routes were proven per Studio Pro version; on any other a run would find out the hard way
+# Studio Pro commits to the branch it's on, so a commit through it needs the ticket's branch from the start; without
+# one the run would only find out at the commit, after both approvals
+if ($cfg.commitVia -eq 'studio-pro' -and -not $Resume -and -not $Branch) {
+  Refuse "this workspace commits through Studio Pro (autonomous.commitVia), which needs the ticket on its own branch from the start; add -Branch (run.mjs --branch)"
+}
 if (-not $cfg.proven -and -not $Unproven) {
   Refuse "Studio Pro $($cfg.version) isn't one the autonomous mode's routes are proven on (config.mjs PROVEN_VERSIONS); prove them in this project's onboarding, or -Unproven for its proof runs"
 }
@@ -98,6 +104,11 @@ if ($LASTEXITCODE -ne 0) { Refuse "Studio Pro's MCP on port $($a.port) isn't ans
 $logDir = Join-Path $cfg.stateDir 'kickoff'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $stamp = "$Ticket-$(Get-Date -Format yyyyMMdd-HHmmss)"
+# the approval hook binds only sessions carrying this mark, so Josh's own sessions in the workspace keep its own gates
+$env:MENDIX_AUTONOMOUS_RUN = $Ticket
+# a workspace that doesn't enable the plugin itself gets it in the run's sessions only (setup.mjs --load-plugin)
+$pluginRoot = (Resolve-Path (Join-Path $here '..\..\..')).Path
+$plugin = @(if ($cfg.loadPlugin) { '--plugin-dir', $pluginRoot })
 if ($Print) {
   $log = Join-Path $logDir "$stamp.jsonl"
   "session: unattended in $($cfg.workspace), log $log"
@@ -109,19 +120,23 @@ if ($Print) {
   # an unattended session can't answer a permission prompt, so it gets the tools a run uses here, for this session
   # only; the workspace's own settings stay as Josh set them. The plugin's hooks still guard every call.
   $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep'
-  try { Native { claude -p $Prompt @cont --allowedTools $allowed --output-format stream-json --verbose --include-hook-events | ForEach-Object { $w.WriteLine("$_") } } }
+  try { Native { claude -p $Prompt @cont @plugin --allowedTools $allowed --output-format stream-json --verbose --include-hook-events | ForEach-Object { $w.WriteLine("$_") } } }
   finally { Pop-Location; $w.Close() }
   if ($LASTEXITCODE -ne 0) { Refuse "the session ended with exit $LASTEXITCODE; see $log" }
   "session: finished; log $log"
 } else {
   # Start-Process 'claude' resolves to npm's claude.ps1 and opens it in Notepad, so run it in a PowerShell window that
   # stays open. The prompt goes in a file the window reads, so no part of it is ever run as PowerShell.
-  $cmd = 'claude'
+  # the window doesn't inherit this script's environment, so the run's mark is set in its own command
+  $cmd = "`$env:MENDIX_AUTONOMOUS_RUN = '$Ticket'; claude"
+  if ($cfg.loadPlugin) { $cmd += " --plugin-dir '$($pluginRoot.Replace("'", "''"))'" }
   if ($Prompt) {
     $promptFile = Join-Path $logDir "$stamp.prompt.txt"
     [IO.File]::WriteAllText($promptFile, $Prompt, (New-Object Text.UTF8Encoding $false))
-    $cmd = "claude ([IO.File]::ReadAllText('$($promptFile.Replace("'", "''"))'))"
+    $cmd += " ([IO.File]::ReadAllText('$($promptFile.Replace("'", "''"))'))"
   }
+  # the window stays open; a session Josh starts in it afterwards is his own, so the mark goes with the run's
+  $cmd += '; Remove-Item Env:MENDIX_AUTONOMOUS_RUN'
   $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
   # started from a hidden shell (an agent's tool call), a plain Start-Process console stays hidden even with
   # -WindowStyle Normal; Windows Terminal opens its own window. The session finds its settings from its own folder,

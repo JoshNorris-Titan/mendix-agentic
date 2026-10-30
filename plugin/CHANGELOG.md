@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.9.0 (2026-10-29)
+
+- **The autonomous mode fits a project with its own way of working.** A `workflow` block in
+  `.claude/mendix-project.json` names the project's rules files, its mirror folder and which of its
+  own steps does the plan, mirror, build, review, verify and summary; a run then follows those steps
+  in place of the starter's gate skills, and the approval hook guards that mirror folder
+  (`reference/run.md`). The starter's naming check stands aside in such a project. Without the
+  block, nothing changes. For Titan Time (SPB-087).
+- **The approval check binds only a hands-off run.** `kickoff.ps1` marks a run's sessions
+  (`MENDIX_AUTONOMOUS_RUN`); the `require-approval` hook holds only those, so a session Josh drives
+  by hand in a workspace with the mode on keeps the project's own gates, and never loads the run's
+  settings. The check on approval lines a tool call writes itself still covers every session.
+- **Hands-off runs may save, run and push where the project's own rules forbid it**, through the
+  run's scripts only and only to `ticket/<id>` (`reference/run.md`); hand sessions keep the
+  project's bans.
+- **Two setup switches.** `--commit-via studio-pro` makes `commit.mjs` commit through Studio Pro's
+  own Commit and Push by default (a project whose command-line commits break its deploys);
+  `--load-plugin` has the kickoff load the plugin into the run's sessions only (`--plugin-dir`),
+  for a workspace that doesn't enable it, so Josh's own sessions there never load it.
 ## 0.8.0 (2026-10-29)
 
 - **New skill `autonomous`: a ticket runs with no person but two approvals.** Switched on per

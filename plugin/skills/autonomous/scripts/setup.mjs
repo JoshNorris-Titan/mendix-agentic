@@ -1,8 +1,10 @@
 // Switches the autonomous mode on (or off) for a workspace. Run from the workspace root.
 //   node setup.mjs [--review-port <n>] [--model-port <n>] [--app <id>] [--studio-pro-args "<a> <b>"]
+//                  [--commit-via git|studio-pro] [--load-plugin | --no-load-plugin]
 //   node setup.mjs --off
 // On: writes the "autonomous" block into .claude/mendix-project.json (app id, review page port, model service port,
-// Studio Pro start-up switches), pre-approves the workspace's `mendix` MCP server in .claude/settings.json, makes
+// Studio Pro start-up switches, how commit.mjs commits, and whether the kickoff loads the plugin into the run's
+// sessions: for a workspace that doesn't enable it itself, so Josh's own sessions there never load it), pre-approves the workspace's `mendix` MCP server in .claude/settings.json, makes
 // work/tickets/, and checks the .gitignore keeps .claude/state/ (where runs, approvals and review pages live) out of
 // the backup. Tool permissions are left alone: kickoff.ps1 gives its unattended sessions the tools they need itself.
 // Both files are read before either is written, so a file that won't parse changes nothing.
@@ -15,7 +17,13 @@ const ws = process.cwd();
 const projectFile = path.join(ws, ".claude", "mendix-project.json");
 if (!fs.existsSync(projectFile)) { console.error(`REFUSED: ${projectFile} is missing; run from the workspace root of a mendix-starter project`); process.exit(1); }
 const args = process.argv.slice(2);
-const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
+const opt = (n) => {
+  const i = args.indexOf(`--${n}`);
+  if (i < 0) return undefined;
+  const SWITCHES = ["--review-port", "--model-port", "--app", "--studio-pro-args", "--commit-via", "--load-plugin", "--no-load-plugin", "--off"];
+  if (args[i + 1] === undefined || SWITCHES.includes(args[i + 1])) { console.error(`REFUSED: --${n} needs a value; nothing was changed`); process.exit(1); }
+  return args[i + 1];
+};
 const readJson = (file) => {
   try { return JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, "")); }
   catch (e) { console.error(`REFUSED: ${file} isn't valid JSON (${e.message}); nothing was changed`); process.exit(1); }
@@ -44,7 +52,10 @@ project.autonomous = {
   reviewPort: num(opt("review-port"), prev.reviewPort ?? 8810),
   modelPort: num(opt("model-port"), prev.modelPort ?? project.mcpPort + 1000),
   studioProArgs: opt("studio-pro-args")?.split(/\s+/).filter(Boolean) ?? prev.studioProArgs ?? ["--enable-automation-mode"],
+  commitVia: opt("commit-via") ?? prev.commitVia ?? "git",
+  loadPlugin: args.includes("--load-plugin") ? true : args.includes("--no-load-plugin") ? false : prev.loadPlugin ?? false,
 };
+if (!["git", "studio-pro"].includes(project.autonomous.commitVia)) { console.error(`REFUSED: --commit-via is git or studio-pro, not ${project.autonomous.commitVia}`); process.exit(1); }
 writeJson(projectFile, project);
 done.push(`.claude/mendix-project.json: autonomous ${JSON.stringify(project.autonomous)}`);
 

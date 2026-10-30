@@ -46,6 +46,52 @@ and notes for the ticket.
   nanoflows, scheduled events, private values, converting a flow): use the model-service scripts
   in `reference/tools.md`, never a hand-off.
 
+## A project with its own way of working
+
+Some projects came to the starter with their own rules, their own mirror and their own gates. They
+name them in a `workflow` block in `.claude/mendix-project.json`:
+
+```json
+"workflow": {
+  "rules": ["main/CLAUDE.md", "ui/CLAUDE.md"],
+  "mirror": "ui",
+  "steps": { "plan": "Gate 1", "mirror": "Gate 2", "build": "Gate 3", "review": "Gate 4",
+             "verify": "Gate 5", "summary": "Gate 6" }
+}
+```
+
+`rules` are the project's rules files, `mirror` its mirror folder (relative to the workspace), and
+`steps` say which of its own steps does each part of a run. With a `workflow` block:
+
+- **Read every `rules` file before anything else.** Where a starter gate skill and the project's
+  own step differ, the project's step wins: do the step named in `steps` in place of the starter
+  skill each phase below names. This section and the rules above still win over both: never ask
+  or wait, park instead of handing over, approvals only on the review page, the plan file frozen,
+  and the gate scripts and `commit.mjs` as below.
+- **What the run may do that the project's rules forbid.** Josh lifted three of a project's bans
+  for hands-off runs only, through these routes only: saving the app (Studio Pro saves as the
+  scripts close it), running it to test (`run-app.ps1`), and committing and pushing to
+  `ticket/<TICKET>` (`commit.mjs`, never `main`). Everything else the project forbids stays
+  forbidden, git included: still never run a git command yourself. A session Josh drives by hand
+  keeps every one of the project's bans.
+- **Phase A:** investigate as the project's `plan` step says, and put its Gate 1 wording under
+  **What Josh approved at Gate 1**. The plan file still follows the starter's template: Josh's
+  approval is pinned to it. **Mirror:** names the project's mirror.
+- **Phase B:** do the project's `mirror` step in its mirror folder, in place of
+  `mendix-starter:gate-3-mirror`, up to the point where it would show Josh; the review page
+  replaces that. Its shots go on the mirror page as below. Leave the mirror's changes where the
+  step leaves them; if the mirror is its own git repo, don't commit them, and list them in the
+  summary.
+- **Phase C:** the project's `build` step in place of `gate-4-build`; its `review` step in place
+  of `gate-5-review`, ended with `gate-result.mjs 5`; its `verify` step in place of
+  `gate-6-verify`, plus the role screens, ended with `gate-result.mjs 6`; its `summary` step in
+  place of `gate-7-summary`, written to `work/summaries/<TICKET>.md` and posted nowhere (no
+  ticket-system comment).
+- **Committing through Studio Pro.** When `autonomous.commitVia` is `studio-pro` (a project whose
+  command-line commits break its deploys), `commit.mjs` presses Studio Pro's own Commit and Push,
+  so Studio Pro must be open: after `gate-result.mjs 6`, open it again
+  (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`.
+
 ## Phase A — Gates 1 and 2: the plan
 
 1. Read the ticket. Investigate read-only, as `mendix-starter:gate-2-plan` says (the live model

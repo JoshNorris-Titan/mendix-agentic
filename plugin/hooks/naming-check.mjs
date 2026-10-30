@@ -131,7 +131,9 @@ export function checkNaming(toolName, input, rules) {
 function main() {
   const event = readEvent();
   if (!event) return;
-  if (!loadProject(projectDir(event))) return; // not a starter workspace
+  const project = loadProject(projectDir(event));
+  if (!project) return; // not a starter workspace
+  if (project.workflow) return; // a project with its own rules names things its own way (skills/autonomous/reference/run.md)
   const rules = loadRules();
   if (!rules) {
     process.stderr.write("naming-check: rules/naming.json not readable; write allowed\n");

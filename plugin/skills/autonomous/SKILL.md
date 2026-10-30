@@ -26,10 +26,17 @@ Give each workspace its own review port (8810, 8811, …) so two can run at once
 it off again; with it off the approval hook and the scripts leave the workspace alone and the
 gates behave as before.
 
-**With the mode on, hand work goes through the review page too.** The approval hook refuses every
-Studio Pro write and every mirror edit in the workspace unless the current ticket's plan (and
-mirror) are approved on the review page, including in a session Josh is driving. To work a ticket
-by hand in chat, switch the mode off first.
+**The approval check binds only a hands-off run.** In a run's sessions (the kickoff marks them),
+the approval hook refuses every Studio Pro write and every mirror edit unless the current ticket's
+plan (and mirror) are approved on the review page. A session Josh drives by hand in the same
+workspace isn't held by it and keeps the project's own gates.
+
+**A project with its own way of working** (its own rules, mirror and gates, like Titan Time) names
+them in a `workflow` block in `.claude/mendix-project.json`, and the run follows its steps in
+place of the starter's gate skills (`reference/run.md`). Two more setup switches fit such a
+project: `--commit-via studio-pro` when a command-line commit would break its deploys, and
+`--load-plugin` when the workspace doesn't enable the starter itself, so only the run's sessions
+load it and Josh's own sessions there never do.
 
 The no-person Studio Pro routes are proven per Studio Pro version (`config.mjs` →
 `PROVEN_VERSIONS`), so far **11.12.6 only**, not the 11.15 the rest of the starter targets. On any
