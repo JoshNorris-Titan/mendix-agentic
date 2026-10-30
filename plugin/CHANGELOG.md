@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.9.2 (2026-10-30)
+
+- **A batch of tickets, one after another.** A `--branch` start takes the checkout from the last
+  ticket's branch back to main, brought up to date with the remote, and refuses while anything is
+  uncommitted or the ticket's branch already exists. A done run closes Studio Pro so the next one
+  can branch.
+- **A project's own mirror and tests repos get the ticket's branch too** (`side-repos.mjs`). A
+  mirror that is its own git repo is branched where it is (refused while it has uncommitted
+  changes); new end-to-end tests go in a separate working copy of `workflow.tests` on
+  `ticket/<id>`, so the person's own edits there are never touched. `commit.mjs` commits and pushes
+  both after the app, never a pull request; a side push that fails is a `NOT PUSHED` line for the
+  summary, not a failed run. A park puts them back; a done run leaves the mirror on main. Git there
+  never asks for a sign-in.
+- **`autonomous.runConfiguration`:** for an app with several run configurations, `open-app.ps1`
+  makes the named one active before Studio Pro opens (`set-run-config.mjs`, changing only that one
+  id in Studio Pro's settings, after a backup). Titan Time: "Configuration", the 8081 one with the
+  unit tests' remote API.
+- **`workflow.roleScreens: false`:** a project whose own verify step never signs in to the local
+  app as each role skips `role-screens.mjs`.
+- **Fixes from review:** `run-app.ps1` no longer counts a sibling checkout whose folder name starts
+  the same; `convert-ui.ps1` scrolls the nearest scrolling ancestor of the module row.
+- Proven on a disconnected copy of Titan Time (studio-pro-box SPB-095): a practice ticket ran from
+  plan to a pushed `ticket/<id>` in the app and the mirror, with Titan Time's own workspace rules
+  and hooks, in 12 minutes.
+
 ## 0.9.1 (2026-10-29)
 
 - **Studio Pro 11.12.2 is proven** for the autonomous mode (`PROVEN_VERSIONS`), on a disconnected
