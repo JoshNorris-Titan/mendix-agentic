@@ -10,6 +10,8 @@
 // (park.mjs writes <servedDir>/<ticket>/parked.html) ends the run. Times, sessions and logs are recorded in
 // <workspace>/.claude/state/autonomous/tickets/<ticket>-run.json; time spent waiting for Josh is kept apart from the agent's time.
 // The ticket's text is <workspace>/work/tickets/<ticket>.md. Run from the workspace.
+// A done run closes Studio Pro and puts the side repos back (side-repos.mjs leaveSide), so the next ticket in a batch
+// can start; the checkout stays on ticket/<id> until then (start.mjs takes it back to main).
 // Usage: node run.mjs <ticket> [--branch] [--from B|C] [--poll <seconds>] [--unproven]
 //   --branch  start the ticket on its own branch (start.mjs --branch); the box's normal start
 //   --from    pick up a run that stopped, continuing its recorded session from that phase
@@ -19,6 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, planPath, validTicket } from "./approvals.mjs";
+import { leaveSide } from "./side-repos.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -128,4 +131,9 @@ const restore = JSON.parse(fs.readFileSync(path.join(path.dirname(cfg.currentTic
 if (head === restore) finish(`stopped: the checkout is still at the ticket's restore point ${restore.slice(0, 10)}; nothing was committed`, 1);
 if (!remote || remote !== head) finish(`stopped: ticket/${ticket} on the remote (${remote || "missing"}) isn't the checkout's commit (${head})`, 1);
 if (!fs.existsSync(path.join(served, "summary.html"))) finish("stopped: pushed, but phase C wrote no summary page", 1);
+// ready for the next ticket: Studio Pro closed (start.mjs --branch needs it), the side repos back on main
+const close = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "close-app.ps1"), "-App", cfg.app], { encoding: "utf8" });
+say(close.status === 0 ? close.stdout.trim().split("\n").pop() : `Studio Pro didn't close: ${(close.stdout + close.stderr).trim().split("\n").pop()}`);
+state.leftSide = leaveSide(ticket, JSON.parse(fs.readFileSync(path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}.json`), "utf8")).side);
+for (const line of state.leftSide) say(line);
 finish(`done: ticket/${ticket} pushed at ${head.slice(0, 10)}; summary ${cfg.links?.review ?? reviewUrl}/${ticket}/summary.html`, 0);

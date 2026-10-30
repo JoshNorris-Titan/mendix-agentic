@@ -13,6 +13,8 @@
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      sp-commit.ps1 presses Studio Pro's own Commit and Push, which adds Studio Pro's note
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
+// Once the app is pushed, the ticket's side repos (the project's own mirror and tests repos, side-repos.mjs) are
+// committed and pushed to their ticket/<id> too; a side push that fails is reported, not fatal, since the app is in.
 // Usage: node commit.mjs [--to <branch>] [--via git|studio-pro]
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -20,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { fingerprint } from "./gate-result.mjs";
+import { commitSide } from "./side-repos.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MX = cfg.mx;
@@ -31,6 +34,14 @@ const i = process.argv.indexOf("--to");
 const to = i > 0 ? process.argv[i + 1] : want;
 if (to !== want) refuse(`box-commit only pushes to ${want}, not ${to}`);
 const git = (...a) => execFileSync("git", ["-C", cfg.checkout, ...a], { encoding: "utf8" }).trim();
+const side = JSON.parse(fs.readFileSync(path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}.json`), "utf8")).side ?? [];
+// a side repo off its ticket branch would get the run's changes committed elsewhere; find out before the app commits
+for (const s of side) {
+  let on;
+  try { on = execFileSync("git", ["-C", s.dir, "rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); }
+  catch { refuse(`the ${s.kind} repo the ticket started with isn't at ${s.dir} any more`); }
+  if (on !== want) refuse(`the ${s.kind} repo (${s.dir}) is on ${on}, not ${want}`);
+}
 
 // --via wins; otherwise the workspace's autonomous.commitVia (a project whose CLI commits break its deploys says studio-pro)
 const v = process.argv.indexOf("--via");
@@ -72,6 +83,7 @@ if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${(chec
 console.log(`mx check: ${check.stdout.trim().split("\n").pop()}`);
 
 const title = (fs.readFileSync(planPath(ticket), "utf8").match(/^# \S+ — (.+)$/m) ?? [])[1] ?? "box commit";
+const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {
   console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
   const local = git("rev-parse", "HEAD"), remote = git("ls-remote", "origin", `refs/heads/${want}`).split(/\s/)[0];
@@ -80,6 +92,7 @@ if (viaStudioPro) {
   try { note = git("notes", "--ref=mx_metadata", "show", local); } catch {}
   if (!note) refuse(`Studio Pro's commit ${local.slice(0, 10)} has no mx_metadata note`);
   console.log(`committed and pushed ${local.slice(0, 10)} to ${want} through Studio Pro; note: ${note.slice(0, 120)}`);
+  commitSides();
   process.exit(0);
 }
 if (head === "main") git("switch", "-c", want);
@@ -89,3 +102,4 @@ git("push", "-q", "origin", `HEAD:refs/heads/${want}`);
 const local = git("rev-parse", "HEAD"), remote = git("ls-remote", "origin", `refs/heads/${want}`).split(/\s/)[0];
 if (local !== remote) refuse(`pushed, but the remote ${want} is ${remote}, not ${local}`);
 console.log(`committed and pushed ${local.slice(0, 10)} to ${want}`);
+commitSides();

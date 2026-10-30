@@ -57,6 +57,11 @@ its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
 A stopped run picks up with `--from B|C`. A parked ticket's page says what was missing; the
 checkout is back at its restore point and nothing was pushed.
 
+**A batch** is one ticket after another: start the next when the last one ends. A done run closes
+Studio Pro and puts the project's own mirror and tests repos back on main; the next `--branch`
+start takes the checkout from the last ticket's branch back to main, brought up to date with the
+remote, and refuses if anything there is left uncommitted.
+
 ## What lives where
 
 - `reference/run.md`: what each phase does and the rules that replace "ask Josh".

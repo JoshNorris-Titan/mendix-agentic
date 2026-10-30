@@ -2,13 +2,16 @@
 // on now. Refuses unless the checkout is clean, so the restore point is exactly what the ticket started from.
 // park.mjs resets to it. With --branch it also creates ticket/<ticket> there and pushes it, so a Studio Pro opened
 // afterwards is on that branch and sees it (an unpushed branch shows as "(, , Git)", SPB-027). Studio Pro must be
-// closed for that.
+// closed for that. A checkout still on an earlier ticket's branch goes back to main first, brought up to date with the
+// remote (side-repos.mjs toMain), so tickets in a batch each start from the latest main. The project's own mirror and
+// tests repos get the ticket's branch too (side-repos.mjs startSide).
 // Refuses a ticket already started, unless --restart.
 // Usage: node start.mjs <ticket> [--branch] [--restart]
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { cfg, validTicket } from "./approvals.mjs";
+import { startSide, toMain, undoSide } from "./side-repos.mjs";
 
 const ticket = process.argv[2];
 if (!validTicket(ticket)) { console.error("Usage: node start.mjs <ticket>"); process.exit(1); }
@@ -20,20 +23,28 @@ if (fs.existsSync(path.join(dir, `${ticket}.json`)) && !process.argv.includes("-
 }
 const dirty = git("status", "--porcelain");
 if (dirty) { console.error(`REFUSED: ${cfg.checkout} has uncommitted changes:\n${dirty}`); process.exit(1); }
+let side = [];
 if (process.argv.includes("--branch")) {
   if (fs.existsSync(path.join(cfg.checkout, fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr")) + ".lock"))) {
     console.error("REFUSED: close Studio Pro before branching; it mustn't have the app open while git switches branch"); process.exit(1);
   }
-  if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") { console.error("REFUSED: --branch starts from main"); process.exit(1); }
-  git("switch", "-c", `ticket/${ticket}`);
+  // found before anything moves, so a refusal leaves every repo as it was
+  if (git("branch", "--list", `ticket/${ticket}`)) { console.error(`REFUSED: the checkout already has a ticket/${ticket} branch; a rerun of a ticket needs it deleted (here and on the remote) first`); process.exit(1); }
+  try { console.log(toMain(cfg.checkout, "the checkout")); }
+  catch (e) { console.error(`REFUSED: --branch starts from main: ${e.message}`); process.exit(1); }
+  try { side = startSide(ticket, process.argv.includes("--restart")); }
+  catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(1); }
+  for (const s of side) console.log(`${s.kind}: on ticket/${ticket} (${s.dir})`);
+  try { git("switch", "-c", `ticket/${ticket}`); }
+  catch (e) { undoSide(ticket, side); console.error(`REFUSED: couldn't create ticket/${ticket}: ${e.message.split("\n")[0]}`); process.exit(1); }
   try { git("push", "-q", "-u", "origin", `ticket/${ticket}`); }
   catch (e) {
     // leave things as they were, so a rerun can try again
-    git("switch", "-q", "main"); git("branch", "-D", `ticket/${ticket}`);
+    git("switch", "-q", "main"); git("branch", "-D", `ticket/${ticket}`); undoSide(ticket, side);
     console.error(`REFUSED: pushing ticket/${ticket} failed, so it was removed again: ${e.message.split("\n")[0]}`); process.exit(1);
   }
 }
-const state = { ticket, checkout: cfg.checkout, restore: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), startedAt: new Date().toISOString() };
+const state = { ticket, checkout: cfg.checkout, restore: git("rev-parse", "HEAD"), branch: git("rev-parse", "--abbrev-ref", "HEAD"), side, startedAt: new Date().toISOString() };
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, `${ticket}.json`), JSON.stringify(state, null, 2) + "\n");
 fs.writeFileSync(cfg.currentTicketFile, ticket);

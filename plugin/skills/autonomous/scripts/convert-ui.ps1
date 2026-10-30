@@ -18,8 +18,11 @@ $rows = { @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)))
 # SPB-087): scroll its grid from the top a page at a time, keeping track of whether we're between $Module's row and
 # the next module's row. A name is unique within a module, so the first row named $Name in there is the one.
 function Find-Doc {
-  $grid = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($mod)
-  $sp = $null; try { $sp = $grid.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern) } catch {}
+  # the nearest element above the module row that scrolls (its grid, past any grouping element in between)
+  $sp = $null; $up = $mod
+  while (-not $sp -and ($up = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($up)) -and -not [Windows.Automation.Automation]::Compare($up, $AE::RootElement)) {
+    try { $sp = $up.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern) } catch {}
+  }
   if ($sp -and $sp.Current.VerticallyScrollable) { $sp.SetScrollPercent(-1, 0); Start-Sleep -Milliseconds 400 }
   $inside = $false
   for ($page = 0; $page -lt 200; $page++) {

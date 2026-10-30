@@ -1,6 +1,8 @@
 // Parks the current ticket when a step has no route: nothing is pushed, the checkout goes back to the ticket's
 // restore point (start.mjs), the plan's Status says which step stopped it and why, and the review pages show
-// the park as a setup gap. Run it instead of guessing or leaving half-done work.
+// the park as a setup gap. Run it instead of guessing or leaving half-done work. The ticket's side repos (the
+// project's own mirror and tests repos, side-repos.mjs) are put back too: the mirror to its restore point on main, the
+// tests' working copy removed.
 // Usage: node park.mjs --step "<step>" --why "<reason>" [--evidence "<what was tried, what it said>"]
 // Exit 0 when parked and verified; exit 1 with the reason when any part didn't happen.
 import { execFileSync } from "node:child_process";
@@ -8,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, currentTicket, planPath } from "./approvals.mjs";
+import { undoSide } from "./side-repos.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -38,6 +41,9 @@ git("clean", "-fd");
 const after = git("status", "--porcelain"), head = git("rev-parse", "HEAD");
 if (after || head !== state.restore) fail(`the checkout isn't back at ${state.restore}: HEAD ${head}, status:\n${after}`);
 console.log(`reset to ${state.restore.slice(0, 10)}; discarded:\n${changed || "(nothing)"}`);
+let sides;
+try { sides = undoSide(ticket, state.side); } catch (e) { fail(`the checkout is back, but a side repo isn't: ${e.message}`); }
+for (const line of sides) console.log(line);
 
 // 4. the plan's Status says so (the top line and the Status section)
 const plan = planPath(ticket);
@@ -51,6 +57,6 @@ if (fs.existsSync(plan)) {
 
 // 5. the parked page and the index
 const manifest = path.join(path.dirname(stateFile), `${ticket}-parked.json`);
-fs.writeFileSync(manifest, JSON.stringify({ ticket, step, why, evidence, restore: state.restore, discarded: changed, parkedAt: new Date().toISOString() }, null, 2));
+fs.writeFileSync(manifest, JSON.stringify({ ticket, step, why, evidence, restore: state.restore, discarded: [changed, ...sides].filter(Boolean).join("\n"), parkedAt: new Date().toISOString() }, null, 2));
 console.log(execFileSync("node", [path.join(here, "page.mjs"), "parked", manifest], { encoding: "utf8" }).trim());
 console.log(`parked ${ticket}`);

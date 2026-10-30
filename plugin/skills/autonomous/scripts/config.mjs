@@ -44,12 +44,21 @@ function load() {
   if (workflow && !(workflow.rules?.length && workflow.mirror && STEPS.every((s) => workflow.steps?.[s]))) {
     throw new Error(`the "workflow" block in .claude/mendix-project.json needs rules, mirror and steps for ${STEPS.join(", ")} (reference/run.md)`);
   }
+  if (workflow?.tests !== undefined && !(typeof workflow.tests === "string" && workflow.tests)) throw new Error("workflow.tests in .claude/mendix-project.json must be a folder name");
+  if (workflow?.roleScreens !== undefined && typeof workflow.roleScreens !== "boolean") throw new Error("workflow.roleScreens in .claude/mendix-project.json must be true or false");
+  if (auto.runConfiguration !== undefined && !(typeof auto.runConfiguration === "string" && auto.runConfiguration)) throw new Error("autonomous.runConfiguration in .claude/mendix-project.json must be a run configuration's name");
   if (auto.commitVia && !["git", "studio-pro"].includes(auto.commitVia)) {
     throw new Error(`autonomous.commitVia is "${auto.commitVia}"; it can be "git" or "studio-pro"`);
   }
   return {
     workspace, checkout, mpr, version, app: auto.app, workflow,
     mirrorDir: path.resolve(workspace, workflow?.mirror ?? "mirror"),
+    // a project's own end-to-end test repo (workflow.tests), which a run writes new tests in on its own branch
+    // (side-repos.mjs); and whether its verify step signs in to the local app as each role (role-screens.mjs)
+    testsDir: workflow?.tests ? path.resolve(workspace, workflow.tests) : null,
+    roleScreens: workflow?.roleScreens ?? true,
+    // the run configuration Studio Pro is set to before a run opens it (set-run-config.mjs), for a project with several
+    runConfiguration: auto.runConfiguration ?? null,
     commitVia: auto.commitVia ?? "git",
     // a workspace that doesn't enable the plugin itself (so Josh's own sessions there never load it) has the kickoff
     // load it into the run's sessions only
@@ -77,7 +86,7 @@ export const cfgPath = path.join(cfg.workspace, ".claude", "mendix-project.json"
 if (cli) {
   const out = process.argv[2] === "apps"
     ? { studioPro: cfg.studioPro, version: cfg.version, workspace: cfg.workspace, app: cfg.app, proven: cfg.proven,
-        loadPlugin: cfg.loadPlugin,
+        loadPlugin: cfg.loadPlugin, runConfiguration: cfg.runConfiguration,
         apps: { [cfg.app]: { mpr: cfg.mpr, port: cfg.mcpPort, args: cfg.studioProArgs, modelPort: cfg.modelPort } } }
     : cfg;
   console.log(JSON.stringify(out));

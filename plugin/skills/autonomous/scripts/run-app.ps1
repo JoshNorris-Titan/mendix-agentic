@@ -36,7 +36,8 @@ if (-not $Port) {
 # an app with several run configurations on different ports (Titan Time: 8080 and 8081, SPB-087) runs on whichever is
 # active, which the model doesn't say: watch them all. Another app may hold one of them, so a port counts as this app's
 # only when the process listening on it runs from this checkout (the runtime's command line names its deployment folder).
-$checkoutDir = (Split-Path -Parent $a.mpr).Replace('\', '/').ToLower()
+# with its trailing slash, so a sibling checkout whose folder name starts the same (main, main-2) doesn't count
+$checkoutDir = (Split-Path -Parent $a.mpr).Replace('\', '/').ToLower().TrimEnd('/') + '/'
 function Get-AppPorts {
   @(Get-NetTCPConnection -LocalPort $ports -State Listen -ErrorAction SilentlyContinue | Where-Object {
       $cmd = (Get-CimInstance Win32_Process -Filter "ProcessId=$($_.OwningProcess)" -ErrorAction SilentlyContinue).CommandLine

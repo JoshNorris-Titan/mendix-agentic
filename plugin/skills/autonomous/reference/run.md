@@ -61,7 +61,11 @@ name them in a `workflow` block in `.claude/mendix-project.json`:
 ```
 
 `rules` are the project's rules files, `mirror` its mirror folder (relative to the workspace), and
-`steps` say which of its own steps does each part of a run. With a `workflow` block:
+`steps` say which of its own steps does each part of a run. Two optional fields: `tests`, the
+project's own end-to-end test repo (a folder relative to the workspace), and `roleScreens`, `false`
+when the project's own verify step never signs in to the local app as each role. And one in the
+`autonomous` block: `runConfiguration`, the run configuration a run needs when the app has several
+(`open-app.ps1` makes it the active one before it opens Studio Pro). With a `workflow` block:
 
 - **Read every `rules` file before anything else.** Where a starter gate skill and the project's
   own step differ, the project's step wins: do the step named in `steps` in place of the starter
@@ -80,15 +84,27 @@ name them in a `workflow` block in `.claude/mendix-project.json`:
 - **Phase B:** do the project's `mirror` step in its mirror folder, in place of
   `mendix-starter:gate-3-mirror`, up to the point where it would show Josh; the review page
   replaces that. Its shots go on the mirror page as below. Leave the mirror's changes where the
-  step leaves them; if the mirror is its own git repo, don't commit them, and list them in the
-  summary.
+  step leaves them and don't run git there: when the mirror is its own git repo, the run started
+  it on `ticket/<TICKET>` and `commit.mjs` commits and pushes it there after the app.
 - **Phase C:** the project's `build` step in place of `gate-4-build`; its `review` step in place
   of `gate-5-review`, ended with `gate-result.mjs 5`; its `verify` step in place of
   `gate-6-verify`, ended with `gate-result.mjs 6`; its `summary` step in place of
   `gate-7-summary`, written to `work/summaries/<TICKET>.md` and posted nowhere (no
   ticket-system comment). `role-screens.mjs` signs in with the starter's one-account-per-role test
   accounts; a project without them checks its screens the way its own `verify` step says, and
-  if that needs a person, parks.
+  if that needs a person, parks. With `roleScreens: false`, don't run `role-screens.mjs` at all:
+  the project's own checks of each role (its mirror, its reviews) stand, and the summary says
+  the running app wasn't signed in to as each role. The app is still started for the unit tests.
+- **New end-to-end tests.** With a `tests` repo, the run gave the ticket its own working copy of
+  it on `ticket/<TICKET>`, cut from the remote's main, at
+  `.claude/state/autonomous/side/<TICKET>-tests` (the workspace's state folder). Write any new
+  end-to-end tests the project's steps call for **there**, never in the `tests` folder itself
+  (Josh's own edits live there), and don't run git: `commit.mjs` commits and pushes that branch
+  after the app. Never open a pull request; the summary names the branch. Never run those tests
+  against the local app unless the project's rules say a test may.
+- **A push that didn't happen.** `commit.mjs` prints `NOT PUSHED` for a mirror or tests repo whose
+  push failed (the app's commit is in by then). Don't retry or park over it: put the line in the
+  summary, so Josh can push it.
 - **The app's address.** A project with several run configurations on different ports runs on
   whichever Studio Pro has active; `run-app.ps1` prints the address that answered. Use that one
   for the screens and the tests, not a default.

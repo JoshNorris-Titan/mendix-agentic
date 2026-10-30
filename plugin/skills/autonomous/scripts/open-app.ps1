@@ -1,7 +1,7 @@
 # Opens the workspace's app (config.ps1) in Studio Pro with that app's MCP port. All apps on one Studio Pro version share a
 # single MCP port setting, so this sets it just before launching, and only when no Studio Pro of that version is open.
 # Steps: refuse if a Studio Pro of the version is open (or one whose version can't be read); back up Settings.sqlite
-# and set the port (set-mcp-port.mjs); launch; wait until the app's .mpr.lock is rewritten after the launch and names a
+# and set the port (set-mcp-port.mjs) and, when the workspace names one, the run configuration (set-run-config.mjs); launch; wait until the app's .mpr.lock is rewritten after the launch and names a
 # live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
 # Usage: powershell -File open-app.ps1 [-App <app>] [-ExtraArgs '--flag1 --flag2']   (run from the workspace)
 param([string]$App, [string]$ExtraArgs = '')
@@ -29,6 +29,13 @@ if ($held) { throw "$App is already open (studiopro pid $($held.Id))" }
 $set = node --no-warnings (Join-Path $here 'set-mcp-port.mjs') $cfg.version $a.port
 if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 "port: $set"
+# a project with several run configurations names the one a run needs (autonomous.runConfiguration); Studio Pro's Run
+# uses whichever is active for the app, so make it the active one while no Studio Pro of the version is open
+if ($cfg.runConfiguration) {
+  $rc = node --no-warnings (Join-Path $here 'set-run-config.mjs') $cfg.version $a.mpr $cfg.runConfiguration
+  if ($LASTEXITCODE -ne 0) { throw "Setting the run configuration failed: $rc" }
+  "run configuration: $rc"
+}
 
 $extra = @($ExtraArgs -split '\s+' | Where-Object { $_ })
 # An app with a modelPort in its autonomous settings gets Studio Pro's internal model service on 127.0.0.1 at that port, with a new
