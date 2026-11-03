@@ -66,9 +66,11 @@ would keep overwriting each other. The `ref` is a branch that only moves at a re
 per-project tag. If the machine already knows `mendix-agentic` from another source, an install
 uses that source until the record is replaced (*Moving off the laptop folder*, below).
 
-**Behind.** At session start the suite reads the newest `mendix-agentic--v*` tag on GitHub. The
-answer is remembered for six hours, and a failure for one hour. It is silent when GitHub can't be
-read: offline, or no stored credential for the private repo. If the project is behind, the session
+**Behind.** The session start never waits on GitHub, which is slow from here (about 6 seconds to
+list the tags and 15 or more to read a changelog). It reports what the last background check
+found, and when that is older than six hours (one hour after a failure) it starts a new check for
+the next session. So the first session after a release is quiet and the next one says so. It is
+silent when GitHub can't be read: offline, or no stored credential for the private repo. If the project is behind, the session
 and Josh are told the newest version and what the releases in between bring. A project that still
 declares a laptop-folder marketplace is told to switch instead. Nothing moves until Josh asks.
 
@@ -84,13 +86,16 @@ They load the repository's files directly, so they always run the current, unrel
 claude --plugin-dir "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins"
 ```
 
-(a folder of plugins loads both the suite and the starter). Hands-off runs do the same with
-`"autonomous": { "loadPlugin": true }`. Don't declare a laptop-folder `mendix-agentic` marketplace
+(a folder of plugins loads both the suite and the starter). Hands-off runs started from the
+repository's copy of the suite load it the same way with `"autonomous": { "loadPlugin": true }`
+(the suite only, from the folder the kickoff runs from). A starter rehearsal is scaffolded like a
+real app and then turned into a test copy as below. Don't declare a laptop-folder `mendix-agentic` marketplace
 anywhere: it would replace the GitHub one for every project on the machine. To turn a copy into a
 test copy, delete its `mendix-agentic` entries from `extraKnownMarketplaces` and `enabledPlugins` by
 hand and run `claude plugin uninstall <plugin>@mendix-agentic --scope project` there. Never run
-`claude plugin marketplace remove` for that: it removes the marketplace for the whole machine,
-uninstalling the suite from every project and deleting its data.
+`claude plugin marketplace remove` for that: run where it is the last declaration Claude Code
+can see, it removes the marketplace for the whole machine, uninstalling the suite from every
+project and deleting its data.
 
 **Moving off the laptop folder** (done on Josh's laptop on 2026-11-03, studio-pro-box SPB-101): with
 the projects' and user settings switched to the block above, the machine's record still named the
@@ -104,12 +109,14 @@ remove uninstalls the suite everywhere, so each real project then ran
 
 1. Bump `version` in `plugins/mendix-agentic/.claude-plugin/plugin.json`, add its `CHANGELOG.md`
    section (what a project gets, and anything it must do), and run the tests.
-2. Commit, tag, push, and move `release` to the tag:
+2. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a
+   release from its tag, so the tag goes up only once `release` carries it:
 
    ```bash
    git tag -a mendix-agentic--v<version> -m "mendix-agentic <version>"
-   git push origin main mendix-agentic--v<version>
+   git push origin main
    git push origin 'mendix-agentic--v<version>^{commit}:refs/heads/release'
+   git push origin mendix-agentic--v<version>
    ```
 
 3. The starter releases the same way with its own `mendix-starter--v<version>` tag. `release` carries

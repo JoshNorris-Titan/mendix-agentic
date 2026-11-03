@@ -33,7 +33,7 @@ function readJson(file) {
 }
 
 const source = declaredSource(project);
-if (!source) refuse(`${project} doesn't declare the ${SUITE} marketplace in .claude/settings.json.`);
+if (!source) refuse(`${project} doesn't declare the ${SUITE} marketplace in .claude/settings.json or .claude/settings.local.json.`);
 if (source.source !== "github") {
   refuse(`${project} loads the suite from ${source.path || source.url || source.source}, not a GitHub release. A test copy follows the repository's files, so there is nothing to upgrade.`);
 }
@@ -100,14 +100,18 @@ if (!behind) {
 function claude(args) {
   const cmd = `${process.env.MENDIX_AGENTIC_CLAUDE || "claude"} ${args.join(" ")}`;
   const r = spawnSync(cmd, { cwd: project, encoding: "utf8", shell: true, windowsHide: true, timeout: 300000 });
-  const out = `${r.stdout || ""}${r.stderr || ""}`.trim();
-  if (r.status !== 0) refuse(`\`claude ${args.join(" ")}\` failed:\n${out}`);
-  return out;
+  return { ok: r.status === 0, out: `${r.stdout || ""}${r.stderr || ""}`.trim() || r.error?.message || "" };
 }
 
-claude(["plugin", "marketplace", "update", SUITE]);
-claude(["plugin", "update", `${SUITE}@${SUITE}`, "--scope", "project"]);
-if (hasStarter) claude(["plugin", "update", `${STARTER}@${SUITE}`, "--scope", "project"]);
+const steps = [["plugin", "marketplace", "update", SUITE], ["plugin", "update", `${SUITE}@${SUITE}`, "--scope", "project"]];
+for (const args of steps) {
+  const r = claude(args);
+  if (!r.ok) {
+    const now = installed(SUITE);
+    if (now && now.version !== from) record(now.version);
+    refuse(`\`claude ${args.join(" ")}\` failed:\n${r.out}\n${SUITE} is installed at ${now ? now.version : "nothing"}${now && now.version !== from ? ", recorded" : ", unchanged"}.`);
+  }
+}
 
 const after = installed(SUITE);
 if (!after || after.version !== newest.version) {
@@ -115,7 +119,17 @@ if (!after || after.version !== newest.version) {
 }
 record(newest.version);
 
-console.log(`Upgraded ${SUITE} ${from} -> ${newest.version}${hasStarter ? ` (and ${STARTER})` : ""} for ${project}.`);
+let starterNote = "";
+if (hasStarter) {
+  const r = claude(["plugin", "update", `${STARTER}@${SUITE}`, "--scope", "project"]);
+  if (!r.ok) {
+    console.error(`REFUSED: ${SUITE} moved to ${newest.version} and is recorded, but \`claude plugin update ${STARTER}@${SUITE} --scope project\` failed:\n${r.out}\nRun that command again.`);
+    process.exit(2);
+  }
+  starterNote = ` (and ${STARTER})`;
+}
+
+console.log(`Upgraded ${SUITE} ${from} -> ${newest.version}${starterNote} for ${project}.`);
 console.log(`Recorded "suite": "${newest.version}" in .claude/mendix-project.json.`);
 console.log(`Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json.\n`);
 console.log(`What ${newest.version} brings:\n\n${whatsNew(newest.version)}`);

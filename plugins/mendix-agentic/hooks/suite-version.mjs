@@ -1,18 +1,38 @@
 // SessionStart: tells the session, and Josh, when this project is behind the newest suite release
 // and what the newer releases bring. Never upgrades anything: that's the upgrade-suite skill.
 //
-// Quiet when the suite runs from a folder (a test copy on --plugin-dir), when the project doesn't
-// declare the marketplace, when it is on the newest release, and when GitHub can't be read. A
-// project that still declares a laptop-folder marketplace is told to switch, not to upgrade.
-// Also says so when the project's recorded version (.claude/mendix-project.json "suite") isn't
-// the one loaded, which is what a project looks like between an upgrade and its next reload.
+// Never waits on GitHub. It reports what the last refresh remembered and, when that is stale,
+// starts a background refresh for the next session start (suite-release.mjs). So the first start
+// after a release is quiet and the next one says it.
+//
+// Quiet when the project doesn't declare the suite's marketplace (a test copy on --plugin-dir, or
+// a project that doesn't use the suite), when the suite isn't an installed copy, when the project
+// is on the newest release, and when GitHub couldn't be read. A project that still declares a
+// laptop-folder marketplace is told to switch, not to upgrade. Also says so when the project's
+// recorded version (.claude/mendix-project.json "suite") isn't the one loaded, which is what a
+// project looks like between an upgrade and its next reload.
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import {
-  isInstalledCopy, runningVersion, declaredSource, newestReleaseCached, releasedChangelog, sectionsBetween, headlines, compareVersions,
+  isInstalledCopy, runningVersion, declaredSource, cachedRelease, cachedChangelog, refreshInBackground,
+  sectionsBetween, headlines, compareVersions,
 } from "./suite-release.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
+const dir = projectDir(event);
+const source = declaredSource(dir);
+if (!source) process.exit(0);
+
+function say(notes, context) {
+  reply({ systemMessage: notes.join("\n"), hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context.join("\n\n") } });
+  process.exit(0);
+}
+
+if (source.source !== "github") {
+  const line = `mendix-agentic: this project declares the suite's marketplace as ${source.path || source.url || source.source}, not the GitHub release branch, so it can't be upgraded. Switch it as the suite's README says (Versions and upgrades).`;
+  say([line], [line]);
+}
+
 let running;
 try {
   if (!isInstalledCopy()) process.exit(0);
@@ -21,14 +41,6 @@ try {
   process.exit(0);
 }
 
-const dir = projectDir(event);
-const source = declaredSource(dir);
-if (!source) process.exit(0);
-if (source.source !== "github") {
-  const line = `mendix-agentic: this project declares the suite's marketplace as ${source.path || source.url || source.source}, not the GitHub release branch, so it can't be upgraded. Switch it as the suite's README says (Versions and upgrades).`;
-  reply({ systemMessage: line, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: line } });
-  process.exit(0);
-}
 const project = loadProject(dir);
 const recorded = project && typeof project.suite === "string" ? project.suite : null;
 const notes = [];
@@ -40,9 +52,10 @@ if (recorded && compareVersions(recorded, running) !== 0) {
   context.push(line);
 }
 
-const newest = newestReleaseCached();
+const { release: newest, stale } = cachedRelease();
+if (stale) refreshInBackground();
 if (newest && compareVersions(newest.version, running) > 0) {
-  const changelog = releasedChangelog(newest.tag);
+  const changelog = cachedChangelog(newest.tag);
   const sections = changelog ? sectionsBetween(changelog, running, newest.version) : [];
   const brings = sections.flatMap((s) => headlines(s.body, 3).map((h) => `${s.version}: ${h}`));
   notes.push(
@@ -59,10 +72,5 @@ if (newest && compareVersions(newest.version, running) > 0) {
   );
 }
 
-if (notes.length) {
-  reply({
-    systemMessage: notes.join("\n"),
-    hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context.join("\n\n") },
-  });
-}
+if (notes.length) say(notes, context);
 process.exit(0);

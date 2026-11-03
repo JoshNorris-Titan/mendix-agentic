@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOK = path.join(ROOT, "hooks", "suite-version.mjs");
+const RELEASE = path.join(ROOT, "hooks", "suite-release.mjs");
 const UPGRADE = path.join(ROOT, "skills", "upgrade-suite", "scripts", "upgrade.mjs");
 const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8" }).trim();
 
@@ -83,7 +84,14 @@ if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-agentic@
   };
 }
 
-function hook(w, source = "startup") {
+// What the background refresh does, run in the foreground so the hook run after it sees the result.
+function refresh(w) {
+  const r = spawnSync("node", [RELEASE, "--refresh"], { encoding: "utf8", env: w.env });
+  assert.equal(r.status, 0, r.stderr);
+}
+
+function hook(w, { refreshFirst = true, source = "startup" } = {}) {
+  if (refreshFirst) refresh(w);
   const r = spawnSync("node", [HOOK], { input: JSON.stringify({ source }), encoding: "utf8", env: w.env });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout) : null;
@@ -130,7 +138,19 @@ test("the newest release is remembered between session starts", () => {
   try {
     assert.match(hook(w).systemMessage, /1\.1\.0 is out/);
     git(w.remote, "tag", "mendix-agentic--v1.2.0");
-    assert.match(hook(w).systemMessage, /1\.1\.0 is out/);
+    assert.match(hook(w, { refreshFirst: false }).systemMessage, /1\.1\.0 is out/);
+  } finally { w.done(); }
+});
+
+test("with nothing remembered, a session start says nothing and refreshes in the background", async () => {
+  const w = setup();
+  try {
+    assert.equal(hook(w, { refreshFirst: false }), null);
+    const log = path.join(w.tmp, "data", "changelog-mendix-agentic--v1.1.0.md");
+    for (let i = 0; i < 100 && !fs.existsSync(log); i++) await new Promise((r) => setTimeout(r, 200));
+    const cache = JSON.parse(fs.readFileSync(path.join(w.tmp, "data", "newest-release.json"), "utf8"));
+    assert.equal(cache.release.version, "1.1.0");
+    assert.match(hook(w, { refreshFirst: false }).systemMessage, /1\.1\.0 is out\. New: 1\.1\.0: Projects hear/);
   } finally { w.done(); }
 });
 

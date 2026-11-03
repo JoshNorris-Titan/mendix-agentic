@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 export const SUITE = "mendix-agentic";
@@ -69,7 +69,7 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-function git(args, timeout = 15000) {
+function git(args, timeout = 30000) {
   const r = spawnSync("git", args, {
     encoding: "utf8",
     timeout,
@@ -105,37 +105,65 @@ export function declaredSource(project) {
   return null;
 }
 
-// The same, remembered for a few hours so a session start stays quick. null when GitHub can't be
-// read (offline, or no stored credential for the private repo); a failure is remembered for an
-// hour so every start doesn't wait on it again.
-export function newestReleaseCached({ timeout = 6000 } = {}) {
-  const file = path.join(dataDir(), "newest-release.json");
-  const url = repoUrl();
+// GitHub is slow from here (about 6 s to list tags, 15 s or more to read a changelog), so a session
+// start never waits on it. The hook reads what an earlier refresh remembered and, when that is
+// stale, starts a detached refresh (`node suite-release.mjs --refresh`) for the next start to use.
+// A failure is remembered for an hour, a success for six.
+const cacheFile = () => path.join(dataDir(), "newest-release.json");
+
+export function cachedRelease() {
   try {
-    const c = JSON.parse(fs.readFileSync(file, "utf8"));
-    if (c.url === url && Date.now() - c.checkedAt < (c.release ? CHECK_TTL_MS : FAILED_TTL_MS)) return c.release;
-  } catch {}
-  try {
-    const release = newestRelease({ url, timeout });
-    fs.writeFileSync(file, JSON.stringify({ url, checkedAt: Date.now(), release }));
-    return release;
+    const c = JSON.parse(fs.readFileSync(cacheFile(), "utf8"));
+    if (c.url !== repoUrl()) return { release: null, stale: true };
+    return { release: c.release, stale: Date.now() - c.checkedAt >= (c.release ? CHECK_TTL_MS : FAILED_TTL_MS) };
   } catch {
-    try { fs.writeFileSync(file, JSON.stringify({ url, checkedAt: Date.now(), release: null })); } catch {}
-    return null;
+    return { release: null, stale: true };
   }
 }
 
-// The suite's CHANGELOG.md as released in `tag`, cached per tag. null when it can't be read.
-export function releasedChangelog(tag, { url = repoUrl(), timeout = 10000 } = {}) {
-  const dir = dataDir();
-  const cached = path.join(dir, `changelog-${tag}.md`);
-  try { return fs.readFileSync(cached, "utf8"); } catch {}
+export function cachedChangelog(tag) {
+  try { return fs.readFileSync(path.join(dataDir(), `changelog-${tag}.md`), "utf8"); } catch { return null; }
+}
+
+// Looks the newest release up now, remembers it (or the failure), and reads its changelog.
+export function refresh({ timeout = 30000 } = {}) {
+  const url = repoUrl();
+  let release = null;
+  try { release = newestRelease({ url, timeout }); } catch {}
+  fs.writeFileSync(cacheFile(), JSON.stringify({ url, checkedAt: Date.now(), release }));
+  if (release) releasedChangelog(release.tag, { url });
+  return release;
+}
+
+// Starts refresh() in a detached process, at most once every ten minutes.
+export function refreshInBackground() {
+  const lock = path.join(dataDir(), "refresh-started");
+  try { if (Date.now() - fs.statSync(lock).mtimeMs < 10 * 60 * 1000) return; } catch {}
   try {
-    const bare = path.join(dir, "releases.git");
-    if (!fs.existsSync(path.join(bare, "HEAD"))) git(["init", "--bare", "-q", bare]);
-    git(["-C", bare, "fetch", "-q", "--depth", "1", url, `+refs/tags/${tag}:refs/tags/${tag}`], timeout);
-    const text = git(["-C", bare, "show", `${tag}:plugins/${SUITE}/CHANGELOG.md`]);
-    fs.writeFileSync(cached, text);
+    fs.writeFileSync(lock, String(Date.now()));
+    spawn(process.execPath, [fileURLToPath(import.meta.url), "--refresh"], {
+      detached: true, stdio: "ignore", windowsHide: true, env: process.env,
+    }).unref();
+  } catch {}
+}
+
+// The suite's CHANGELOG.md as released in `tag`, cached per tag. null when it can't be read. Only
+// that one file's contents are downloaded (a partial fetch), not the release's other files.
+export function releasedChangelog(tag, { url = repoUrl(), timeout = 120000 } = {}) {
+  const cached = cachedChangelog(tag);
+  if (cached) return cached;
+  try {
+    const bare = path.join(dataDir(), "releases.git");
+    if (!fs.existsSync(path.join(bare, "HEAD"))) {
+      git(["init", "--bare", "-q", bare]);
+      git(["-C", bare, "remote", "add", "origin", url]);
+      git(["-C", bare, "config", "remote.origin.promisor", "true"]);
+      git(["-C", bare, "config", "remote.origin.partialclonefilter", "blob:none"]);
+    }
+    git(["-C", bare, "remote", "set-url", "origin", url]);
+    git(["-C", bare, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", `+refs/tags/${tag}:refs/tags/${tag}`], timeout);
+    const text = git(["-C", bare, "show", `${tag}:plugins/${SUITE}/CHANGELOG.md`], timeout);
+    fs.writeFileSync(path.join(dataDir(), `changelog-${tag}.md`), text);
     return text;
   } catch {
     return null;
@@ -164,3 +192,5 @@ export function headlines(body, max = 6) {
   });
   return lines.length > max ? [...lines.slice(0, max), `and ${lines.length - max} more`] : lines;
 }
+
+if (process.argv[2] === "--refresh" && path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) refresh();

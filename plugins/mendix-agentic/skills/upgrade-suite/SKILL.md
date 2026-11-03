@@ -11,7 +11,7 @@ says when a newer release is out; this is the one step that moves the project to
 1. **See what it would do** (changes nothing):
 
    ```
-   node "${CLAUDE_PLUGIN_ROOT}/skills/upgrade-suite/scripts/upgrade.mjs" --check
+   node "${CLAUDE_PLUGIN_ROOT}/skills/upgrade-suite/scripts/upgrade.mjs" --check --project "${CLAUDE_PROJECT_DIR}"
    ```
 
    It prints the installed version, the version recorded in `.claude/mendix-project.json`, the
@@ -21,7 +21,7 @@ says when a newer release is out; this is the one step that moves the project to
 2. **Upgrade**, once Josh has said yes:
 
    ```
-   node "${CLAUDE_PLUGIN_ROOT}/skills/upgrade-suite/scripts/upgrade.mjs"
+   node "${CLAUDE_PLUGIN_ROOT}/skills/upgrade-suite/scripts/upgrade.mjs" --project "${CLAUDE_PROJECT_DIR}"
    ```
 
    It refreshes the `mendix-agentic` marketplace, updates this project's install of
@@ -32,6 +32,7 @@ says when a newer release is out; this is the one step that moves the project to
    loads, and do anything the changelog says a project must do. Commit
    `.claude/mendix-project.json` as part of the workspace's normal commits.
 
-A `REFUSED:` line means nothing changed. The usual ones: the project loads the suite from a
-folder (a test copy, which follows the repository and has nothing to upgrade), the suite isn't
-installed for this project, or GitHub couldn't be reached.
+A `REFUSED:` line says what did and didn't change. Before any update has run, it means nothing
+changed. The usual ones: the project loads the suite from a folder (a test copy, which follows the
+repository and has nothing to upgrade), the suite isn't installed for this project, or GitHub
+couldn't be reached. Reading GitHub is slow from here, so each step can take half a minute.

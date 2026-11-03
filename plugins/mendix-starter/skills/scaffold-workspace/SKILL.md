@@ -91,11 +91,14 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
    ```
    claude plugin marketplace add "JoshNorris-Titan/mendix-agentic#release" --scope project
    claude plugin install mendix-starter@mendix-agentic --scope project
+   claude plugin install mendix-agentic@mendix-agentic --scope project
    node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/upgrade-suite/scripts/upgrade.mjs --project "<Workspace>"
    ```
 
    The starter needs the suite and brings it: installing `mendix-starter` installs and turns on
-   `mendix-agentic@mendix-agentic` as well. The marketplace is the GitHub repo's `release` branch,
+   `mendix-agentic@mendix-agentic` as well. The second line installs the suite in its own right, so
+   it stays if the starter is later turned off. (Brought in only as the starter's dependency, it
+   is removed along with the starter.) The marketplace is the GitHub repo's `release` branch,
    declared the same way in every project (the suite's README, *Versions and upgrades*, says why),
    so the workspace gets the newest released versions and stays on them until it is upgraded. The
    last line records the installed suite version in `.claude/mendix-project.json` (`"suite"`). The
