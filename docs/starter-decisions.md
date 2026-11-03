@@ -242,6 +242,36 @@ can fail with no message (runtime not ready). So the library pairs every sign-in
 `mx.logout()`, signs out even when a step fails, switches roles in one browser, and retries once
 only on the no-message failure.
 
+## Review and proof habits from Titan Time and WebCoQuote (adopted 2026-11-03)
+
+studio-pro-box SPB-103 (sorted in SPB-098, approved by Josh). Ten habits the two projects grew,
+now suite behaviour in 1.2.0:
+
+- **The review level is picked after the build**, from what was actually built. Josh picks when
+  he drives the session; a hands-off run picks and records why, because asking would add a third
+  stop to a run meant to have two (the plan and the mirror). `review.pickLevel: "plan"` keeps the
+  old way.
+- **The reviewer reads the ticket itself**, says when the level is too low, works out from history
+  what the ticket changed (`NOT THIS TICKET'S` for the rest), reviews changed code, theme, docs
+  and deployment files line by line, flags what shouldn't ship and agent settings inside the
+  checkout, and always ends with a deploy checklist naming who and where. Gate 5 now runs for a
+  change with no model document too (styling, a Java action's code); it is skipped only when
+  nothing in the checkout changed.
+- **Existing anonymous access is checked mechanically** (`anon-access.mjs`): every place naming one
+  of the guest user role's module roles at the ticket's base must still name it. A role name is
+  only matched in role fields, because `System.User` is also an entity. It doesn't compare what a
+  surviving access rule grants. Run over Titan Time's history (proof copy), it flagged commits
+  that removed anonymous access, including three attachment flows in a "bugfixes" commit.
+- **A test counts only once shown red** (`run-unit-tests.mjs --expect-red`, with the app restarted
+  after breaking and after restoring). Hands-off runs do it while building, because breaking and
+  restoring a flow rewrites its file and would make the recorded review stale. On SPB Starter it
+  found a starter test that cannot fail (studio-pro-box SPB-118).
+- **Lint keeps a register** of turned-off rules and accepted findings with reasons, and a run
+  counts only with a catalog line saying full mode: on Titan Time's proof copy fast mode reported
+  1143 issues and hid 163 access-rule findings that full mode found.
+- **Proof on cloud dev** (`cloud-dev-proof`) is off unless a project turns it on; the wait is
+  GET-only and tested against a local stand-in. Its first live use is studio-pro-box SPB-117.
+
 ## Skills to build (when unparked)
 
 Entry skill `new-mendix-project` runs scaffold-workspace, scaffold-guardrails, studio-pro-authoring,
