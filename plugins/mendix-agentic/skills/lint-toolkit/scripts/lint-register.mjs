@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+// Keep the lint register honest: every rule a project turned off, and every finding it accepted on
+// purpose, is written down with its reason. And catch a lint run that reports nothing because it
+// couldn't see (a fast-mode catalog leaves access rules out, so the security rules find nothing).
+//
+//   node lint-register.mjs [--workspace <dir>] [--output <saved lint output>]
+//
+// The register is `lint.register` in .claude/mendix-project.json (default docs/lint-register.md),
+// relative to the workspace. Its shape (the template is in ../reference/lint-register.md):
+//
+//   ## Turned-off rules
+//   | Rule | File | Reason |
+//   ## Accepted findings
+//   | Rule | Element | Reason |
+//
+// Turned-off rules are the project's .claude/lint-rules/*.star.off files.
+// --output is the text output of `mxcli lint` saved to a file (`mxcli lint -p <app>.mpr > out.txt`).
+// With it, each finding is matched against the accepted ones, and the catalog line is checked.
+//
+// Exit codes: 0 the register is complete and every finding is accepted; 1 the register is
+// missing a rule or a reason, or the lint run can't be trusted; 3 findings not in the register
+// (fix each, or accept it in the register with its reason); 2 bad usage.
+
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+
+const argv = process.argv.slice(2);
+const opts = {};
+for (let i = 0; i < argv.length; i++) if (argv[i].startsWith("--")) opts[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : true;
+const ws = resolve(typeof opts.workspace === "string" ? opts.workspace : process.env.CLAUDE_PROJECT_DIR || process.cwd());
+let project = {};
+try { project = JSON.parse(readFileSync(join(ws, ".claude", "mendix-project.json"), "utf8")); } catch { /* defaults */ }
+const regRel = (project.lint && project.lint.register) || "docs/lint-register.md";
+const regPath = resolve(ws, regRel);
+const rulesDir = join(ws, ".claude", "lint-rules");
+
+let problems = 0;
+const out = (tag, msg) => console.log(`${(tag + " ").padEnd(10)}${msg}`);
+
+// ---- the register ----
+function table(md, heading) {
+  const lines = md.split(/\r?\n/);
+  const i = lines.findIndex((l) => l.trim().toLowerCase() === `## ${heading}`);
+  if (i < 0) return null;
+  const rows = [];
+  for (let j = i + 1; j < lines.length && !lines[j].startsWith("## "); j++) {
+    const l = lines[j].trim();
+    if (!l.startsWith("|")) { if (rows.length) break; continue; }
+    rows.push(l.replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replace(/^`|`$/g, "")));
+  }
+  return rows.slice(2); // header and divider
+}
+const reg = existsSync(regPath) ? readFileSync(regPath, "utf8") : null;
+const off = reg ? table(reg, "turned-off rules") : null;
+const accepted = reg ? table(reg, "accepted findings") : null;
+if (!reg) { out("NO REGISTER", `${regRel} does not exist. Start it from the template in the lint toolkit (reference/lint-register.md).`); problems++; }
+else {
+  if (!off) { out("MALFORMED", `${regRel} has no "## Turned-off rules" table`); problems++; }
+  if (!accepted) { out("MALFORMED", `${regRel} has no "## Accepted findings" table`); problems++; }
+}
+const noReason = (r) => !r || !r.trim() || /^(tbd|todo|-|\?)$/i.test(r.trim());
+
+// ---- turned-off rules: every .star.off has a row with a reason; no row for a rule that is on ----
+const offFiles = existsSync(rulesDir) ? readdirSync(rulesDir).filter((f) => f.endsWith(".star.off")) : [];
+const onFiles = existsSync(rulesDir) ? readdirSync(rulesDir).filter((f) => f.endsWith(".star")) : [];
+for (const f of offFiles) {
+  const row = (off || []).find((r) => r[1] === f || r[1] === `.claude/lint-rules/${f}`);
+  if (!row) { out("UNRECORDED", `${f} is turned off with no row in ${regRel}`); problems++; }
+  else if (noReason(row[2])) { out("NO REASON", `${row[0]} (${f}) is turned off without a reason`); problems++; }
+  else out("OFF", `${row[0]} (${f}) -- ${row[2]}`);
+}
+for (const r of off || []) {
+  const file = String(r[1]).split("/").pop();
+  if (!offFiles.includes(file)) out("STALE", `${r[0]} (${file}) is in the register as turned off, but ${onFiles.includes(file.replace(/\.off$/, "")) ? "it is on again" : "no such file exists"}; remove the row`);
+}
+for (const r of accepted || []) if (noReason(r[2])) { out("NO REASON", `accepted finding ${r[0]} on ${r[1]} has no reason`); problems++; }
+
+// ---- a saved lint run ----
+let unaccepted = 0;
+if (typeof opts.output === "string") {
+  if (!existsSync(opts.output)) { console.log(`NO OUTPUT ${opts.output}`); process.exit(2); }
+  const text = readFileSync(opts.output, "utf8");
+  if (/catalog[^\n]*fast mode/i.test(text)) { out("BLIND RUN", "the catalog was built in fast mode, which leaves access rules out: the security rules report nothing. Rebuild it in full mode and lint again."); problems++; }
+  const findings = [];
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/\[([A-Z]+\d+)\]\s*$/);
+    if (!m) continue;
+    const at = (lines[i + 1] || "").match(/^\s*at\s+(\S+)/);
+    findings.push({ rule: m[1], element: at ? at[1] : "", text: lines[i].trim() });
+  }
+  const summary = text.match(/(\d+) issues?:/);
+  if (!findings.length && !(summary && summary[1] === "0")) {
+    out("NO RESULT", "the output has no findings and no \"0 issues\" line: the run may not have happened, or its format changed. Don't count it as clean.");
+    problems++;
+  }
+  const isAccepted = (f) => (accepted || []).some((r) => r[0] === f.rule && (r[1] === f.element || r[1] === "*" || (r[1].endsWith("*") && f.element.startsWith(r[1].slice(0, -1)))));
+  let ok = 0;
+  for (const f of findings) {
+    if (isAccepted(f)) { ok++; continue; }
+    out("FINDING", `${f.rule} ${f.element} -- ${f.text}`);
+    unaccepted++;
+  }
+  out("RUN", `${findings.length} finding(s): ${ok} accepted in the register, ${unaccepted} not`);
+}
+
+console.log(problems ? "RESULT    the register or the run needs attention (lines above)"
+  : unaccepted ? "RESULT    fix each finding above, or accept it in the register with its reason"
+  : "RESULT    the register is complete" + (opts.output ? " and every finding is accepted" : ""));
+process.exit(problems ? 1 : unaccepted ? 3 : 0);

@@ -17,7 +17,12 @@ before Josh sees it.
    tests or docs written. The global `ticket-change-summary` skill has the block shape; take the
    content from this session's own record and live reads, not from git history (the work is
    uncommitted).
-3. **Demo**: the local path of each `screen-demo` recording, as a line for Josh. Recordings are
+3. **Deploy checklist**: Gate 5's DEPLOY list, every item saying what, who does it and where
+   (Josh in Studio Pro, Josh in the Cloud Portal for a named environment, a data step against a
+   named environment). When there is nothing, write **Deploy checklist: none**, never leave it out.
+4. **Review level**: the level the review ran at and, when it wasn't Josh's pick (a hands-off
+   run), why it was chosen.
+5. **Demo**: the local path of each `screen-demo` recording, as a line for Josh. Recordings are
    never attached or posted; when the summary goes to the ticket system, leave this line out of
    the posted text.
 
@@ -57,7 +62,16 @@ Post only after he approves this exact text, and post **exactly** that:
 Approval is per summary. If he changes anything, show the revision and ask again. If he declines,
 the summary stays in chat; that is a complete outcome.
 
-## 5. Retire the plan
+## 5. After the push: proof on cloud dev
+
+Only when the project sets `"cloud": { "proofOnDev": true }` in `.claude/mendix-project.json`
+(off by default). Once Josh has committed and pushed and the build is on its way to the dev
+environment, run `mendix-agentic:cloud-dev-proof`. It waits for dev to run that build, gathers
+the evidence there and writes one evidence file. With the setting off, skip this with no line.
+In a hands-off run the push goes to a ticket branch, which doesn't deploy: the summary says
+"proof on dev: after merge" instead.
+
+## 6. Retire the plan
 
 Once the summary is approved, delete `work/plans/<TICKET>.md` and the ticket's files under
 `work/design-options/`. Git history keeps them; the workspace stays small.

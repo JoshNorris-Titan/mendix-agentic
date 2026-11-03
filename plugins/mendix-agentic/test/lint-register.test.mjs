@@ -1,0 +1,120 @@
+// lint-register.mjs (studio-pro-box SPB-103, p3): every turned-off lint rule and every accepted finding is written down
+// with its reason, and a lint run that can't see is not counted as clean. Each test builds a workspace under the OS temp
+// folder. Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "lint-toolkit", "scripts", "lint-register.mjs");
+
+const REGISTER = `# Lint register
+
+## Turned-off rules
+
+| Rule | File | Reason |
+| --- | --- | --- |
+| CONV010 | conv010_act_microflow_content.star.off | House rule the codebase never followed. |
+
+## Accepted findings
+
+| Rule | Element | Reason |
+| --- | --- | --- |
+| SEC001 | Main.ApprovalToken | Working as intended: no role reads it from the client. |
+| MPR001 | Main.ENUM_* | Contradicts CONV004, which requires the prefix. |
+`;
+
+function workspace({ register = REGISTER, off = ["conv010_act_microflow_content.star.off"], settings = {} } = {}) {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-lintreg-"));
+  fs.mkdirSync(path.join(ws, ".claude", "lint-rules"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Lint test", ...settings }));
+  for (const f of off) fs.writeFileSync(path.join(ws, ".claude", "lint-rules", f), "# off\n");
+  fs.writeFileSync(path.join(ws, ".claude", "lint-rules", "sec007.star"), "# on\n");
+  if (register !== null) {
+    const rel = settings.lint?.register || "docs/lint-register.md";
+    fs.mkdirSync(path.dirname(path.join(ws, rel)), { recursive: true });
+    fs.writeFileSync(path.join(ws, rel), register);
+  }
+  return ws;
+}
+const run = (ws, ...a) => spawnSync(process.execPath, [SCRIPT, "--workspace", ws, ...a], { encoding: "utf8" });
+const lintOut = (ws, text) => { const f = path.join(ws, "lint.txt"); fs.writeFileSync(f, text); return f; };
+
+test("a complete register passes", () => {
+  const ws = workspace();
+  try {
+    const r = run(ws);
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /OFF       CONV010/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("a rule turned off with no row, or a row with no reason, fails", () => {
+  const ws = workspace({ off: ["conv010_act_microflow_content.star.off", "orphaned_elements.star.off"] });
+  try {
+    let r = run(ws);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /UNRECORDED orphaned_elements\.star\.off/);
+    fs.writeFileSync(path.join(ws, "docs", "lint-register.md"), REGISTER.replace("House rule the codebase never followed.", "TBD"));
+    fs.rmSync(path.join(ws, ".claude", "lint-rules", "orphaned_elements.star.off"));
+    r = run(ws);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /NO REASON CONV010/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("no register at the configured place fails; lint.register moves it", () => {
+  const ws = workspace({ register: null });
+  try {
+    assert.equal(run(ws).status, 1);
+    const ws2 = workspace({ settings: { lint: { enabled: true, register: "notes/lint.md" } } });
+    try { assert.equal(run(ws2).status, 0, run(ws2).stdout); } finally { fs.rmSync(ws2, { recursive: true, force: true }); }
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("a row for a rule that is on again is STALE", () => {
+  const ws = workspace({ off: [] });
+  try {
+    fs.writeFileSync(path.join(ws, ".claude", "lint-rules", "conv010_act_microflow_content.star"), "# on\n");
+    const r = run(ws);
+    assert.match(r.stdout, /STALE     CONV010 .*on again/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("findings: accepted ones pass, others are listed, prefixes match", () => {
+  const ws = workspace();
+  try {
+    const f = lintOut(ws, `Building catalog (full mode)...
+Main
+----
+  ⚠ Entity has no access rules [SEC001]
+      at Main.ApprovalToken
+  ⚠ Name should be PascalCase [MPR001]
+      at Main.ENUM_Status
+  ⚠ Commit inside a loop [CONV011]
+      at Main.ACT_Export
+3 issues: 0 errors, 3 warnings, 0 info
+`);
+    const r = run(ws, "--output", f);
+    assert.equal(r.status, 3, r.stdout);
+    assert.match(r.stdout, /FINDING   CONV011 Main\.ACT_Export/);
+    assert.match(r.stdout, /3 finding\(s\): 2 accepted in the register, 1 not/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("a fast-mode run, or output with no result line, is not counted as clean", () => {
+  const ws = workspace();
+  try {
+    let r = run(ws, "--output", lintOut(ws, "Building catalog (fast mode)...\n0 issues: 0 errors, 0 warnings, 0 info\n"));
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /BLIND RUN/);
+    r = run(ws, "--output", lintOut(ws, "error: could not open project\n"));
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /NO RESULT/);
+    r = run(ws, "--output", lintOut(ws, "Building catalog (full mode)...\n0 issues: 0 errors, 0 warnings, 0 info\n"));
+    assert.equal(r.status, 0, r.stdout);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});

@@ -8,7 +8,7 @@ export const meta = {
   ],
 }
 
-// args (review):     { mode: 'review', ticket, planPath, tier, level: 4|5, angles: [2 or 3 strings], manualChanges?: string }
+// args (review):     { mode: 'review', ticket, ticketFile?, planPath, base?, tier, level: 4|5, angles: [2 or 3 strings], manualChanges?: string }
 // args (adjudicate): { mode: 'adjudicate', ticket, disputes: [{ id, finding, reviewerEvidence, refutation }] }
 // The script never sees the plan's approach or decision log, and never passes them on.
 // Reports come back as the agents wrote them (plain text): Gate 5 shows every finding unsoftened.
@@ -32,7 +32,9 @@ if (mode === 'review') {
       `Review this change to the Mendix app.`,
       ``,
       `Ticket: ${a.ticket || '(none)'}`,
+      `Ticket text: ${a.ticketFile || '(no ticket file: say so in your report)'}. Read it yourself first.`,
       `Plan file: ${a.planPath}. Read only its Gate 1 wording, Requirements, Out of scope and Documents sections.`,
+      `Base (the commit the ticket started from): ${a.base || '(not given: work it out from the history)'}`,
       `Tier: ${a.tier}`,
       `Level: ${level}`,
       `Your angle: ${angle}`,

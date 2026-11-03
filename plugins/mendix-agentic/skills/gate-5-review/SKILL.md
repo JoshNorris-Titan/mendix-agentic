@@ -1,12 +1,13 @@
 ---
 name: gate-5-review
-description: Gate 5 of the mendix-agentic workflow, run by the main session — launch fresh-context model-reviewer agents at the level the plan set, hand them the contract (Gate 1 wording, requirements, documents list) but never the builder's reasoning, then put a verdict on every finding, backed by evidence, and fix what is real; closes by recording the change working in the real app (screen-demo). Use when Gate 4's build is done, or when Josh says "review it" / "gate 5" / "gate 5 level N".
+description: Gate 5 of the mendix-agentic workflow, run by the main session — launch fresh-context model-reviewer agents at the level picked when the build ended, hand them the ticket and the contract (Gate 1 wording, requirements, documents list) but never the builder's reasoning, then put a verdict on every finding, backed by evidence, and fix what is real; closes by recording the change working in the real app (screen-demo). Use when Gate 4's build is done, or when Josh says "review it" / "gate 5" / "gate 5 level N".
 ---
 
 # Gate 5 — review
 
 **Skipped when the change touched no model document** (styling-only work, say). Otherwise it runs
-at the level the plan set, with no stop to ask.
+at the level picked when the build ended (`gate-4-build`: Josh's pick; in a hands-off run, or with
+`review.pickLevel: "plan"`, the level recorded there).
 
 ## Launch the reviewers
 
@@ -20,12 +21,18 @@ at the level the plan set, with no stop to ask.
 
 Every reviewer is the `mendix-agentic:model-reviewer` agent. At levels 1–3 launch the one
 reviewer with the Agent tool. At levels 4–5 run the saved workflow `mendix-agentic:model-review`
-with `{"mode":"review","ticket":…,"planPath":…,"tier":…,"level":4|5,"angles":[the plan's 2 or 3
+with `{"mode":"review","ticket":…,"ticketFile":…,"planPath":…,"base":…,"tier":…,"level":4|5,"angles":[the plan's 2 or 3
 angles],"manualChanges":…}`; it runs one reviewer per angle in parallel and returns each report
 as written. If it lists a `missing` angle, rerun before judging. Each reviewer gets, as flat facts:
 
-- the ticket and the plan file's path: the reviewer reads the **Gate 1 wording, Requirements,
-  Out of scope and Documents** sections, and nothing else in it;
+- the ticket's id and **the path of a file holding its text** as the ticket system has it,
+  `work/tickets/<TICKET>.md` (a hands-off run already has it; otherwise copy the ticket there
+  word for word first, from the ticket system or from Josh's message): the reviewer reads it
+  itself and forms its own view of the intent;
+- the plan file's path: the reviewer reads the **Gate 1 wording, Requirements, Out of scope and
+  Documents** sections, and nothing else in it;
+- the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
+  the reviewer can work out from history what this ticket changed;
 - the tier, the level and, at 4–5, its angle;
 - anything Josh did by hand in Studio Pro that you know about.
 
@@ -34,6 +41,11 @@ checked" reassurance. It checks that every requirement is met, that nothing outs
 list changed, and that the starter's rules hold, and it reports only gaps that affect correctness
 or the requirements.
 
+**If a reviewer says the level is too low** (its LEVEL line recommends a higher one), put that
+first when you show the reports. Driving with Josh: ask him whether to review again at that level.
+In a hands-off run: review again once at the recommended level, and record the reason in
+`work/autonomous/<TICKET>-decisions.md`.
+
 ## Judge the findings — dismissal costs evidence
 
 Show every finding as the reviewer wrote it, unsoftened, with your verdict beside it. For each:
@@ -41,6 +53,10 @@ Show every finding as the reviewer wrote it, unsoftened, with your verdict besid
 - **Fix it**: each fix its own edit, re-checked with `ped_check_errors`; or
 - **Refute it** with the exact live read that shows it is wrong (quote it); or
 - **Escalate it** to Josh under `# Questions`.
+
+The TEXT FILES, HYGIENE and ANONYMOUS ACCESS findings are judged the same way. The DEPLOY list
+is not a finding to fix: it goes unchanged into the summary (Gate 7), every item with its who and
+where, or `none`.
 
 Never mark a finding "not real" on your own say-so. At levels 4–5, findings you dispute go to
 the same workflow with `{"mode":"adjudicate","ticket":…,"disputes":[{"id":…,"finding":…,

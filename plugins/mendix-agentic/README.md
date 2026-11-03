@@ -20,6 +20,15 @@ mendix-starter; its history is in `CHANGELOG.md`.
   captioned recording of the change in the real app when review closes), `handoff`,
   `design-options`, `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos).
+- **Review:** the review level is picked after the build, from what was built (Josh picks; a
+  hands-off run picks and records why). The reviewer reads the ticket itself, works out from
+  history what the ticket changed, reviews the changed code, theme, docs and deployment files as
+  well as the model, flags files that shouldn't ship and agent settings inside the checkout,
+  confirms existing anonymous access survives a security change (`anon-access.mjs`), and ends
+  with a deploy checklist that names who does each item and where, or says none.
+- **Proof:** a passing test counts only once it has been shown able to fail
+  (`run-unit-tests.mjs --expect-red`); `cloud-dev-proof` proves a change on the Mendix Cloud dev
+  environment after it is deployed, into one evidence file (off unless a project turns it on).
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but two approvals on a review page (the plan,
   then the mirror); anything with no route is parked and shown. Proven on Studio Pro 11.12.6 and 11.12.2;
@@ -31,7 +40,17 @@ mendix-starter; its history is in `CHANGELOG.md`.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
-  turns it on (`"lint": { "enabled": true }`).
+  turns it on (`"lint": { "enabled": true }`). A project that lints keeps a register of turned-off
+  rules and accepted findings, each with its reason (`lint-register.mjs`).
+
+**Settings these read** in `.claude/mendix-project.json` (all optional):
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build |
+| `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
+| `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
+| `cloud.environments.dev` | `"Development"` | the dev environment's name, as the Portal shows it |
 
 ## Using it
 

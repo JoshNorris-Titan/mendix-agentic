@@ -125,3 +125,11 @@ node ds-smoke.mjs --prefix ACT_
 - `probe-readonly.mjs`, `probe-writes.mjs`: the connection re-test (`tested-limits.md`).
 - `studio-pro-authoring/scripts/run-unit-tests.mjs`: takes its URL from `--url`, then
   `.claude/state/app-url`, then `localAppUrl`, then 8080.
+  `--expect-red <tests>` runs against a flow broken on purpose: each named test prints
+  `SHOWN RED`, or `NOT RED` when it still passed (the test can't fail). Other failures that run
+  are listed as `ALSO FAILED` and don't change the exit code.
+- `anon-access.mjs [--base <ref>]`: after a security change, every grant to the anonymous module
+  roles (the guest user role's) that existed at `--base` (default the last commit) is still in
+  the changed documents: access rules, page and flow roles, the guest user role itself. `LOST`
+  lines exit 1; `ADDED` lines are new anonymous access to review. Reads the files on disk, so on
+  11.12.2 it sees the last save. Titan Time, 30 commits and 152 changed documents: 3 s.

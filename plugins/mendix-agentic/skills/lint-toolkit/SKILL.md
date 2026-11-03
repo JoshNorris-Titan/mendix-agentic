@@ -22,6 +22,7 @@ don't (11.12.2), say which state the result describes. For live validation use t
 | See which model units changed since a git reference | `reference/diff-local.md` |
 | Rebuild the catalog for bulk metadata queries | `reference/refresh-catalog.md` |
 | Build create/read/update/delete around an entity (pages are a manual step) | `reference/create-crud.md` |
+| Record a turned-off rule or an accepted finding, and check the record | `reference/lint-register.md` |
 
 ## The rules
 
@@ -29,6 +30,23 @@ The suite's Starlark rules are in this plugin's `lint/rules/` (`${CLAUDE_PLUGIN_
 `mxcli lint` loads rules from the project's `.claude/lint-rules/`, so a project that turns the
 toolkit on copies them there. A rule the project turns off keeps its file, renamed to `.star.off`.
 The suite's copies are the source: a fix to a rule goes into the suite, not into one project's copy.
+
+## The register: every turned-off rule and accepted finding, with its reason
+
+A project that lints keeps a register (`lint.register`, default `docs/lint-register.md`) of every
+rule it turned off and every finding it accepted on purpose, each with its reason. Turning a rule
+off and adding its row happen in the same change. After a lint run, save its output and check
+both:
+
+```
+mxcli lint -p <app>.mpr > "<scratchpad>/lint.txt"
+node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --output "<scratchpad>/lint.txt"
+```
+
+A `BLIND RUN` (the catalog was built in fast mode, so the security rules saw no access rules and
+reported nothing) or `NO RESULT` is never a clean lint: rebuild the catalog in full mode and run
+it again. Each `FINDING` is fixed, or accepted in the register with its reason, before the
+commit. Shape and rules: `reference/lint-register.md`.
 
 Not here yet (studio-pro-box SPB-112): the `explore`, `snippet`, `validate-project` and
 `create-entity` commands, the rules README and `conv010`, which differ between Titan Time and

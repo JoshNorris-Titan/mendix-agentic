@@ -3,7 +3,7 @@
 // wait for the run, and prove which tests actually ran.
 //
 //   node run-unit-tests.mjs [--url http://localhost:8080] [--timeout 900]
-//                           [--expect UT_A,UT_B] [--mcp-port 7790] [--no-proof]
+//                           [--expect UT_A,UT_B] [--expect-red UT_A] [--mcp-port 7790] [--no-proof]
 //
 // --url        the local app. Default, in order: <workspace>/.claude/state/app-url (written by
 //              studio-pro-authoring/scripts/app-run.mjs), localAppUrl in
@@ -12,12 +12,18 @@
 //              127.0.0.1 / ::1 is refused.
 // --timeout    seconds to wait for the run (default 900).
 // --expect     test names that must have run (for example the tests written for this change).
+// --expect-red test names that must FAIL this run, because the flow they test has been broken on
+//              purpose (a literal changed, a branch removed). Each prints SHOWN RED, or NOT RED when
+//              it still passed: a test that cannot fail is not evidence. Put the flow back and run
+//              again without it. Other tests that fail this run are listed as the break's own
+//              effect and don't change the exit code.
 // --mcp-port   also list every UT_/TEST_ microflow in Core -> 995 Unit Tests over the Studio Pro
 //              connection (read-only) and report any the module never discovered.
 // --no-proof   run without the test-proof endpoint; the report then says what it cannot prove.
 //
 // Password: MX_UNITTEST_PASSWORD, else <workspace>/.claude/state/unittest-password. Never printed.
-// Exit codes: 0 all ran and passed; 1 a test failed or did not run; 2 refused or not set up;
+// Exit codes: 0 all ran and passed (with --expect-red: every named test failed as it should);
+// 1 a test failed, did not run, or (--expect-red) still passed; 2 refused or not set up;
 // 3 the run finished but which tests ran could not be proven.
 
 import { existsSync, readFileSync } from "node:fs";
@@ -53,7 +59,9 @@ if (!password && pwFile && existsSync(pwFile)) password = readFileSync(pwFile, "
 if (!password) stop(2, "NO-PASSWORD: set MX_UNITTEST_PASSWORD or write .claude/state/unittest-password (scaffold-verification step 3).");
 
 const timeoutS = Number(opts.timeout || 900);
-const expect = typeof opts.expect === "string" ? opts.expect.split(",").map((s) => s.trim()).filter(Boolean) : [];
+const list = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+const expect = list(opts.expect);
+const expectRed = list(opts["expect-red"]);
 const short = (n) => String(n).split(".").pop();
 
 async function api(path) {
@@ -145,9 +153,20 @@ for (const t of tests) {
 const passed = ran.filter((t) => /success/i.test(String(t.result)));
 const failed = ran.filter((t) => !/success/i.test(String(t.result)));
 console.log(`TESTS     ${tests.length} known to the module; ${ran.length} ran this run; ${passed.length} passed; ${failed.length} failed`);
+const redKeys = new Set(expectRed.map((n) => short(n).toLowerCase()));
 for (const t of failed) {
+  const k = short(t.name).toLowerCase();
+  if (redKeys.has(k)) continue; // reported below as SHOWN RED
+  if (expectRed.length) { console.log(`ALSO FAILED ${t.name} -- ${t.result} (an effect of the deliberate break, or a real failure: check it once the flow is put back)`); continue; }
   console.log(`FAILED    ${t.name} -- ${t.result} -- ${t.message || ""} -- last step: ${t.lastStep || "(none)"}`);
   exit = 1;
+}
+for (const n of expectRed) {
+  const k = short(n).toLowerCase();
+  const t = ran.find((x) => short(x.name).toLowerCase() === k);
+  if (!t) continue; // reported below as NOT DISCOVERED / EXPECTED BUT DID NOT RUN
+  if (/success/i.test(String(t.result))) { console.log(`NOT RED   ${t.name} -- it passed against the broken flow, so it cannot fail: the test is blind`); exit = 1; }
+  else console.log(`SHOWN RED ${t.name} -- ${t.result} -- ${t.message || ""}`);
 }
 for (const t of didNotRun) {
   console.log(`DID NOT RUN ${t.name} (last run ${t.lastRun ? new Date(Number(t.lastRun)).toISOString() : "never"})`);
@@ -157,7 +176,7 @@ for (const t of didNotRun) {
 // 6. Tests that should exist but the module never discovered.
 const known = new Set(tests.map((t) => short(t.name).toLowerCase()));
 const ranNames = new Set(ran.map((t) => short(t.name).toLowerCase()));
-let expected = expect.slice();
+let expected = expect.concat(expectRed);
 if (opts["mcp-port"]) {
   try {
     const client = await connect(Number(opts["mcp-port"]));
@@ -172,8 +191,9 @@ if (opts["mcp-port"]) {
 for (const n of [...new Set(expected)]) {
   const k = short(n).toLowerCase();
   if (!known.has(k)) { console.log(`NOT DISCOVERED ${n}`); exit = 1; }
-  else if (!ranNames.has(k) && expect.includes(n)) { console.log(`EXPECTED BUT DID NOT RUN ${n}`); exit = 1; }
+  else if (!ranNames.has(k) && (expect.includes(n) || expectRed.includes(n))) { console.log(`EXPECTED BUT DID NOT RUN ${n}`); exit = 1; }
 }
 
-console.log(exit === 0 ? "RESULT    all tests ran and passed" : "RESULT    see the lines above");
+if (expectRed.length) console.log(exit === 0 ? "RESULT    every named test was shown red; put the flow back and run again without --expect-red" : "RESULT    see the lines above");
+else console.log(exit === 0 ? "RESULT    all tests ran and passed" : "RESULT    see the lines above");
 process.exit(exit);

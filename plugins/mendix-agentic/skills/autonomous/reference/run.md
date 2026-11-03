@@ -40,7 +40,9 @@ and notes for the ticket.
 - **Gate 5 must see the final files.** A Gate 5 or 6 result is pinned to the checkout's files, so
   any change after `gate-result.mjs 5 green` (a test written at Gate 6, a fix) makes it stale and
   the commit refuses. Write the new unit tests during Gate 4, so Gate 5 reviews them and Gate 6
-  only runs them. If Gate 6 still has to change something, have a fresh Gate 5 reviewer check that
+  only runs them. Show each one red there too (`gate-6-verify` step 5: break the flow, run with
+  `--expect-red`, put it back), because breaking and restoring a flow rewrites its file; Gate 6
+  then quotes those `SHOWN RED` lines. If Gate 6 still has to change something, have a fresh Gate 5 reviewer check that
   change, then record Gate 5 again, then Gate 6.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,
   nanoflows, scheduled events, private values, converting a flow): use the model-service scripts
@@ -163,8 +165,9 @@ when the project's own verify step never signs in to the local app as each role.
 
 1. `node <scripts>/gate.mjs 4` must say ok; if not, end your turn with its reason.
 2. **Gate 4:** `mendix-agentic:gate-4-build`. Its "speak only when blocked" means park.
-3. **Gate 5:** `mendix-agentic:gate-5-review` at the plan's level, fresh reviewer agents with the
-   contract only. Fix what's real. The demo recording is optional here; if it can't run, say so in
+3. **Gate 5:** `mendix-agentic:gate-5-review` at the level Gate 4 picked from what was built and
+   recorded in `work/autonomous/<TICKET>-decisions.md` (Josh isn't asked), fresh reviewer agents
+   with the ticket file (`work/tickets/<TICKET>.md`), the base commit and the contract only. Fix what's real. The demo recording is optional here; if it can't run, say so in
    the summary. End the gate with `node <scripts>/gate-result.mjs 5 green`, or `red "<reason>"`
    and park.
 4. **Gate 6:** `mendix-agentic:gate-6-verify`: the unit tests through the remote API (all of

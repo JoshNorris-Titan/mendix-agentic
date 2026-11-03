@@ -17,13 +17,23 @@
 //                                                   plus headers and -doc restrictions per URL
 //   node cloud-read.mjs release [--env <Name>] [--from <sha>] [--to <ref>] [--out <file>]
 //                                                   facts for a release runbook
+//   node cloud-read.mjs wait --env <Name> --commit <sha> [--timeout <s>] [--interval <s>]
+//                                                   wait until that environment is running a build of
+//                                                   that commit or a later one (proof on dev, after a deploy)
 // Options: --workspace <dir>  --app <Mendix Cloud project ID (UUID)>
-// Exit codes: 0 ok, 1 error, 2 no token, 3 findings (check-register found differences).
+// Exit codes: 0 ok, 1 error, 2 no token, 3 findings (check-register found differences),
+// 4 wait timed out.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 
-const V4 = "https://cloud.home.mendix.com/api/v4";
+// MENDIX_CLOUD_V4 points the reader at a local stand-in for tests; anything not on this machine is refused.
+const V4 = (() => {
+  const o = process.env.MENDIX_CLOUD_V4;
+  if (!o) return "https://cloud.home.mendix.com/api/v4";
+  if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(o)) { process.stderr.write("MENDIX_CLOUD_V4 may only name this machine (tests).\n"); process.exit(1); }
+  return o.replace(/\/+$/, "");
+})();
 const V1 = "https://deploy.mendix.com/api/1";
 const SECRET_NAME = /key|secret|password|passwd|pwd|token|credential|clientsecret/i;
 const DOC_PATHS = ["/rest-doc/", "/odata-doc/", "/ws-doc/", "/api-doc/"];
@@ -254,7 +264,46 @@ async function main() {
     return;
   }
   if (cmd === "release") return release();
-  fail("Usage: node cloud-read.mjs envs | settings <Env> | check-register [<Env>...] | release [--env <Name>] [--from <sha>] [--to <ref>] [--out <file>]");
+  if (cmd === "wait") return waitFor();
+  fail("Usage: node cloud-read.mjs envs | settings <Env> | check-register [<Env>...] | release [--env <Name>] [--from <sha>] [--to <ref>] [--out <file>] | wait --env <Name> --commit <sha> [--timeout <s>] [--interval <s>]");
+}
+
+// Wait until an environment runs a build of the commit, or of a later one. A Mendix Cloud build's
+// model version ends in the short hash of the commit it was built from (2.0.120.bcc18893). Polls
+// with GET only; never starts a deploy. Run it in the background: it can take a while.
+async function waitFor() {
+  const name = typeof opts.env === "string" ? opts.env : fail("wait needs --env <Name> (the dev environment, as the Portal shows it).");
+  const commit = typeof opts.commit === "string" ? opts.commit.toLowerCase() : fail("wait needs --commit <sha> (the pushed commit).");
+  const timeoutS = Number(opts.timeout || 1800), intervalS = Number(opts.interval || 30);
+  const dir = checkoutDir();
+  const started = Date.now();
+  let last = null;
+  for (;;) {
+    const env = (await environments()).find((e) => e.name.toLowerCase() === name.toLowerCase());
+    if (!env) fail(`No environment named ${name}.`);
+    const mv = env.package && env.package.modelVersion ? String(env.package.modelVersion) : "";
+    const hash = (mv.split(".").pop() || "").toLowerCase();
+    const running = /^running$/i.test(String(env.state));
+    let match = null;
+    if (hash && (commit.startsWith(hash) || hash.startsWith(commit))) match = "this commit";
+    else if (hash && /^[0-9a-f]{7,}$/.test(hash)) {
+      // A later build counts if it contains the commit.
+      const full = git(dir, ["rev-parse", "--verify", "--quiet", `${hash}^{commit}`]);
+      if (full && git(dir, ["merge-base", "--is-ancestor", commit, full]) !== null) match = `a later commit (${hash})`;
+    }
+    const line = `${new Date().toISOString()}  ${env.name}: ${env.state}, model version ${mv || "(none)"}${match ? `, built from ${match}` : ""}`;
+    if (line.slice(26) !== last) { process.stdout.write(line + "\n"); last = line.slice(26); }
+    if (running && match) {
+      print({ environment: env.name, state: env.state, modelVersion: mv, commit, builtFrom: match, url: env.url, waitedSeconds: Math.round((Date.now() - started) / 1000) });
+      return;
+    }
+    if ((Date.now() - started) / 1000 + intervalS > timeoutS) {
+      process.stdout.write(`TIMEOUT: after ${Math.round((Date.now() - started) / 1000)}s ${env.name} is ${env.state} on ${mv || "no build"}, not a build of ${commit}.\n`);
+      process.exitCode = 4;
+      return;
+    }
+    await new Promise((r) => setTimeout(r, intervalS * 1000));
+  }
 }
 
 async function release() {

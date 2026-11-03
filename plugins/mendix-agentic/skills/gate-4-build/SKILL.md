@@ -43,9 +43,17 @@ heading with nothing above it.
   his options with a quick explanation of each, your recommendation with a one-line why.
 - **Blocked on anything else → `# Next Steps`.** What has to happen for the work to move; if there
   is more than one way forward, explain each.
-- **Finished → no heading:** one line saying the build is done and saved, uncommitted, with the
-  decision report, then go straight to Gate 5 at the level the plan set. Josh changed the level
-  at Gate 2 if he wanted to; there is no second stop to ask.
+- **Finished → `# Review level`:** one line saying the build is done and saved, uncommitted, with
+  the decision report, then the review level you recommend **from what was actually built**, not
+  from the plan: the tier table in `gate-2-plan` step 5 applied to the documents that really
+  changed, the highest tier any of them hits, with a one-line why and, at levels 4–5, the angles.
+  Say so when it differs from the plan's level. **Wait for Josh to pick the level** (his pick
+  stands, even below your recommendation), then go to Gate 5 at it.
+  - **In a hands-off run** nobody is there to pick: choose the level yourself the same way, write
+    it, the why and the plan's level to `work/autonomous/<TICKET>-decisions.md`, and go straight
+    on. The summary shows it.
+  - **A project that sets `"review": { "pickLevel": "plan" }`** in `.claude/mendix-project.json`
+    keeps the plan's level with no stop: a one-line finished note, then Gate 5.
 
 If both kinds of block are open, send both headings, `# Questions` first.
 

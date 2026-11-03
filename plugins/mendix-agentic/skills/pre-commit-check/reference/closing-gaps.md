@@ -56,6 +56,10 @@ large one in place.
 3. Run it (`run-unit-tests.mjs --expect <name>`). Until it has run, it is **written but
    unproven**, never coverage. A test that ran and passed is "passed, red unproven" unless you
    actually saw it fail against a broken version of the flow; then it is **shown red**.
+4. **Show it red**: break the flow on purpose (one edit to the literal or condition the test is
+   about), run `run-unit-tests.mjs --expect-red <name>` and quote its `SHOWN RED` line, then put
+   the flow back and run again clean. `NOT RED` means the test is blind: rewrite it. A test that
+   was never shown red is not evidence the change works, however green it is.
 
 ## Step E — write the docs Josh picks
 

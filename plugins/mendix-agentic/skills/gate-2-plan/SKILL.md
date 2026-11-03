@@ -25,8 +25,9 @@ summary at Gate 7 have something to check against. Josh approves the file, not a
    at each changed screen as each affected role), and what needs Josh. Then the **Demo** line:
    what `screen-demo` records in the real app when Gate 5 closes (roles, path, one edge case), or
    "none" when nothing a user sees changes.
-5. **Set the review tier and level** from the documents list. Take the highest tier any document
-   hits:
+5. **Set the review tier and a first review level** from the documents list. The level is
+   picked again when the build ends, from what was actually built (`gate-4-build`); this one is
+   the forecast. Take the highest tier any document hits:
    - **cosmetic** (layout, styling, captions, widget names; no logic, data, security, constant or
      data source) → level 1–2;
    - **logic** (microflows, entities, attributes, associations, pages with data sources,

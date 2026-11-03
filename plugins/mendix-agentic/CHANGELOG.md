@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.2.0 (2026-11-03)
+
+Review and proof habits from Titan Time and WebCoQuote, now in every project.
+
+- **You pick the review level after the build.** When the build is done, Claude recommends a level
+  from what was actually built (not the plan's forecast) and waits for your pick. A hands-off run
+  picks it itself and records the level and why, which the summary shows. A project that wants the
+  old way sets `"review": { "pickLevel": "plan" }`.
+- **The reviewer reads the ticket itself** (`work/tickets/<TICKET>.md`, which Gate 5 now writes
+  when it isn't there) and says up front when the change deserves a deeper level than it got.
+- **The review covers only what this ticket changed, worked out from history** (the ticket's
+  commits since its base, the reflog, uncommitted work); anything else that changed is listed as
+  not this ticket's instead of being reviewed as if it were.
+- **The review also reads the changed code, theme, docs and deployment files** line by line, and
+  skips that in one line when none changed.
+- **It flags files that shouldn't ship** (backups, lock files, build output, screenshots) and agent
+  settings that strayed into the checkout, and a file the ticket needs that won't ship.
+- **After any security change it confirms existing anonymous access is still there**, with the new
+  `studio-pro-authoring/scripts/anon-access.mjs`, which compares every anonymous grant at the
+  ticket's base with the files now. A lost grant is a blocker.
+- **Every review ends with a deploy checklist**, each item naming who does it and where, with
+  "none" written out. The summary carries it.
+- **A passing test counts only once it has been shown able to fail.** `run-unit-tests.mjs` has
+  `--expect-red <tests>` for a run against a deliberately broken flow: `SHOWN RED` or `NOT RED`.
+  Gate 6 and the pre-commit sweep require it for new and fixed tests; hands-off runs do it while
+  building.
+- **Lint keeps a register** of turned-off rules and accepted findings, each with its reason, at
+  `lint.register` (default `docs/lint-register.md`), checked by
+  `lint-toolkit/scripts/lint-register.mjs`, which also refuses to count a fast-mode or empty run
+  as clean.
+- **Proof on cloud dev** (`cloud-dev-proof`, off unless `"cloud": { "proofOnDev": true }`): after
+  the push, `cloud-read.mjs wait` waits (GET only) until dev runs a build of the commit, then the
+  evidence is gathered in a set order into one `EVIDENCE.md`. The dev environment is
+  `cloud.environments.dev`, default `Development`.
+- **What a project must do:** nothing to keep working. A project that lints adds its register
+  (template in `lint-toolkit/reference/lint-register.md`); a Mendix Cloud project that wants proof
+  on dev sets `cloud.proofOnDev`.
+
 ## 1.1.0 (2026-11-03)
 
 - **Projects stay on a chosen version and hear when they are behind.** A project loads the suite

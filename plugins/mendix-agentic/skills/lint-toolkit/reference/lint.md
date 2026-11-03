@@ -125,6 +125,13 @@ Sales
 2 issues: 0 errors, 2 warnings, 0 info
 ```
 
+## Is the run clean, or blind?
+
+A catalog built in **fast mode** leaves access rules out, so every access-rule rule reports zero
+findings and the run looks clean. Check the catalog line in the output says full mode, and run
+`lint-register.mjs --output <saved output>` (see `lint-register.md`): it flags a fast-mode run,
+output with no result line, and every finding the register doesn't accept.
+
 ## Tips
 
 - The linter automatically builds the catalog if needed

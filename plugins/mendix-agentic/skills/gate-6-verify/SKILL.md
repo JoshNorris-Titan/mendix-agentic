@@ -60,9 +60,24 @@ folder mirroring the flow's folder, named `UT_<prefix>_<Target>_<Behaviour>`. No
 - a Report Step comes before every assertion, and nothing asserts inside an error handler;
 - it creates its own data and never commits an account.
 
-Before listing a new test, re-read it and confirm all four. Then run it (step 2). For each new
-test, state **shown red** (you saw it fail against a broken version) or **unproven** — never leave
-it blank.
+Before listing a new test, re-read it and confirm all four. Then run it (step 2).
+
+**A passing test counts only once it has been shown able to fail.** For each new test, and each
+test the sweep found broken and fixed:
+
+1. Break the flow it tests on purpose: change the literal or the condition the test is about,
+   one edit, re-checked with `ped_check_errors`.
+2. Run `run-unit-tests.mjs --mcp-port <port> --expect-red <test>`. `SHOWN RED` is the proof.
+   `NOT RED` means it passed against the broken flow: it is blind; rewrite it (step 5's four
+   rules) and try again.
+3. Put the flow back exactly as it was, re-check it, and run the tests again without
+   `--expect-red`: all of them must pass.
+
+A test you couldn't break (the app wouldn't run, there was no safe edit) is **unproven**: say so,
+and don't count it as evidence that the change works. An **unexpected pass** (a test the sweep
+expected this change to break, or one that was failing before, now green) is suspicious until it
+too is shown red. A test that drops out of a run shows as `DID NOT RUN` or `NOT DISCOVERED`; it
+never counts as passed.
 
 ## 6. Report
 
@@ -70,7 +85,7 @@ it blank.
 ERROR CHECK  <result as returned>
 UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>
 SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
-NEW TESTS    <name — shown red | unproven>
+NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>>
 NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
 ```
 
