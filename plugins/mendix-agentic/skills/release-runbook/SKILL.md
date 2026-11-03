@@ -18,7 +18,10 @@ piece of work that enters at Gate 1.
 ## Needs
 
 - `docs/environments.md` and `docs/environment-register.md` in the workspace
-  (`mendix-starter:scaffold-environments`). Without them, stop and run that first.
+  (written by `mendix-starter:scaffold-environments` for an app the starter made). Without them,
+  stop: run that step if the starter is installed, otherwise tell Josh the two files are missing
+  and what they must hold (`docs/environments.md`: each Mendix Cloud environment and its app id;
+  the register: each environment's constants and scheduled events).
 - `MENDIX_PAT` in Josh's user environment. If the script prints `NO-TOKEN`, give Josh the line it
   prints and stop. Never look for a token on disk, never echo one.
 - Studio Pro open on the app, for the live reads in step 3.

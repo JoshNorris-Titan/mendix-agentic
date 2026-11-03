@@ -48,8 +48,8 @@ skill's `styling.md` has the mechanics.
    `work/theme-staging/before/` first.
 4. **Compile and check** (both read only):
    ```
-   node "${CLAUDE_PLUGIN_ROOT}/skills/scaffold-theme/scripts/compile-theme.mjs" --checkout <app> --module <theme> --version <v>
-   node "${CLAUDE_PLUGIN_ROOT}/skills/scaffold-theme/scripts/check-theme.mjs"   --checkout <app> --module <theme> --prefix app
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/compile-theme.mjs --checkout <app> --module <theme> --version <v>
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/check-theme.mjs   --checkout <app> --module <theme> --prefix app
    ```
    Fix any FAIL before going on; paste the contrast numbers it prints into `_tokens.scss`.
 5. **Plain files and record**: `theme/web/login.html` and
@@ -68,7 +68,7 @@ skill's `styling.md` has the mechanics.
    - A9, for each of `Layout_Main`, `Layout_Plain`, `Layout_Popup`, `Layout_ModalPopup`:
      ```
      node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/read-unit.mjs --layout <Theme>.<Layout>
-       --expect <plugin>/skills/scaffold-theme/reference/layout-specs/<Layout>.json
+       --expect "${CLAUDE_PLUGIN_ROOT}/skills/scaffold-theme/reference/layout-specs/<Layout>.json"
      ```
      The differences across all four go to Josh in one list.
 

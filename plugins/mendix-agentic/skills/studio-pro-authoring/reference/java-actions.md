@@ -20,7 +20,7 @@ so for Java use `ped_get_schema` and this chapter.
 ## Who does what
 
 1. **Josh defines the action in Studio Pro.** During setup that is Sitting A
-   (`new-mendix-project/reference/manual-steps.md`); later, a `# Next Steps` item with the exact
+   (the mendix-starter plugin's `new-mendix-project/reference/manual-steps.md`, for a new app); later, a `# Next Steps` item with the exact
    definition: module and folder, name, parameters (name and type, type parameters included),
    return type. Claude writes that definition out in full; Josh only copies it.
 2. **Claude checks it** with `ped_read_document` against the definition it asked for.

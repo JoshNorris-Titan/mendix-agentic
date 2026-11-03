@@ -46,7 +46,7 @@ start-up and then Main's migrations. Core never calls Main. Then set App Setting
 The two Java actions, `Core.JA_GetApplicationRootUrl` (Sitting A4) and `Core.JA_GetObjectKey`
 (Sitting A5), are created by Josh: the connection refuses Java action create and update
 (11.15.0). Build everything that does not call them now. Once both are detected
-(`ped_read_document`) and the app has been built once (`studio-pro-authoring/scripts/app-run.mjs`),
+(`ped_read_document`) and the app has been built once (the suite's `studio-pro-authoring/scripts/app-run.mjs`),
 paste the user code from `templates/java/` between `BEGIN USER CODE` / `END USER CODE` in the
 generated files, then wire the calls (the test-data guard, `SUB_<Entity>_SetStatus` flows).
 Until then the calling flows are "parked: Sitting A4/A5" in `work/setup.md`
@@ -103,7 +103,7 @@ From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself:
 | B1 | Paste `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` | the seed flow signs in a test account |
 | B2 | Scheduled event `ChangeLog_Prune` → `Core.SCE_ChangeLog_Prune_Guarded`, daily 04:00, Server time, enabled | `read-unit.mjs` on the event |
 
-Claude runs the app itself (`studio-pro-authoring/scripts/app-run.mjs`); nothing here waits for
+Claude runs the app itself (the suite's `studio-pro-authoring/scripts/app-run.mjs`); nothing here waits for
 Josh to press F5.
 
 ## Checks

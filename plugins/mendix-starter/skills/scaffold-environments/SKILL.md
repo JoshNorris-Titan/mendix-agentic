@@ -13,7 +13,7 @@ Two workspace docs, both in `docs/`:
   value each environment should have.
 
 Nothing here writes to the app or to the Portal. Portal changes are always Josh's; Claude reads the
-Portal only through `release-runbook/scripts/cloud-read.mjs` (GET only, `mx:deployment:read`).
+Portal only through the suite's `release-runbook/scripts/cloud-read.mjs` (GET only, `mx:deployment:read`).
 Never use Mendix's hosted deploy MCP server: it needs write scope and can deploy, stop and
 restore.
 
@@ -65,7 +65,7 @@ Read-only over the Studio Pro connection:
   a finding too.
 - **Scheduled events**: not addressable over the connection on 11.15.0
   (`Unknown document type 'ScheduledEvents$ScheduledEvent'`, seen 2026-10-22). Read them from
-  disk with `studio-pro-authoring/scripts/read-unit.mjs`, cross-checked with Core's
+  disk with the suite's `studio-pro-authoring/scripts/read-unit.mjs`, cross-checked with Core's
   scheduled-events doc (`scaffold-core-module`) and, once deployed, `cloud-read.mjs settings
   <Env>`.
 - **Run configurations**: read `Settings$ProjectSettings` → configuration settings. Any real

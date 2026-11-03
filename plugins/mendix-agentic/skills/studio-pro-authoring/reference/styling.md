@@ -58,7 +58,7 @@ the `/theme/...` form so every path in a session looks the same.
 
 `app-` stands for the project's own class prefix; the setup skill picks it. Every class the pages
 use is defined here; a class that exists nowhere is a bug. The full token list and contrast table
-are in `scaffold-theme/reference/tokens.md`.
+are in the mendix-starter plugin's `scaffold-theme/reference/tokens.md` (for an app the starter made; another project names its own).
 
 ## Tokens
 
@@ -94,6 +94,6 @@ are in `scaffold-theme/reference/tokens.md`.
 
 ## Seeing the result
 
-After any SCSS change, run `scaffold-theme/scripts/compile-theme.mjs` (compiles with Studio Pro's
+After any SCSS change, run `studio-pro-authoring/scripts/compile-theme.mjs` (compiles with Studio Pro's
 own bundled Sass into a temp file, never the checkout) and then `check-theme.mjs`. Then run the
 app (`mendix_app`) and look at the changed screens in the browser.

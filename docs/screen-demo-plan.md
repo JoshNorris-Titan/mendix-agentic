@@ -29,7 +29,7 @@ next. Every new project gets this automatically; Ameristar Orion X gets it now.
 - **Gate 7** lists the video path in the summary's evidence (as a local path only; it is never
   attached or posted).
 
-## The skill: `plugin/skills/screen-demo/`
+## The skill: `plugins/mendix-agentic/skills/screen-demo/`
 
 ```
 SKILL.md

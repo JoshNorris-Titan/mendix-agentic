@@ -11,25 +11,25 @@ over the Studio Pro MCP connection, Studio Pro 11.15.0.
 3. `docs/starter-full-review.html`, the `THEMES` array: the 19 shortlisted items in its `SHORT`
    list were adopted (see decisions file); the rest are **not decided**. Raise any you think your
    piece needs in your report instead of building them.
-4. `plugin/skills/studio-pro-authoring/SKILL.md` and `reference/tested-limits.md`: how the Studio
+4. `plugins/mendix-agentic/skills/studio-pro-authoring/SKILL.md` and `reference/tested-limits.md`: how the Studio
    Pro connection behaves on 11.15 (writes save themselves; snippets, layouts and nanoflows
    unreachable; access can be removed; an access rule inside a new entity add is dropped; run/stop
    the app via `execute_handler` `mendix_app`; Studio Pro's own skills at `/skills/<name>/SKILL.md`).
-5. Existing plugin conventions: look at `plugin/skills/scaffold-workspace/` and
-   `plugin/skills/gate-2-plan/` (SKILL.md frontmatter with name + a description that says when to
+5. Existing plugin conventions: look at `plugins/mendix-starter/skills/scaffold-workspace/` and
+   `plugins/mendix-agentic/skills/gate-2-plan/` (SKILL.md frontmatter with name + a description that says when to
    use it; templates in a `templates/` folder; scripts in Node `.mjs`, no Python for new code).
 
 ## Rules
 - **Never modify anything under `C:\Users\Josh\Mendix\Titan Time\`.** Reading it is fine.
 - **Read-only against the POC app.** The Ameristar Orion X POC is open in Studio Pro 11.15 on
   port 7790. You may call read-only tools through
-  `node plugin/skills/studio-pro-authoring/scripts/mcp-call.mjs 7790 <tool> '<json>'`
+  `node plugins/mendix-agentic/skills/studio-pro-authoring/scripts/mcp-call.mjs 7790 <tool> '<json>'`
   (`tools`, `list_modules`, `ped_find_document`, `ped_list_folder`, `ped_read_document`,
   `pg_read_page`, `ped_get_schema`, `ped_check_errors`, `read_file`, `glob`, `query_handlers`
   list/getDetails). **Never** call a write tool (`ped_create_*`, `ped_update_document`,
   `pg_patch_page`, `write_file`, `execute_handler`). Write paths are tested later with Josh.
-- **Do not edit shared files**: `plugin/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`,
-  `plugin/CHANGELOG.md`, `plugin/test/hooks.test.mjs`, `plugin/skills/scaffold-workspace/**`,
+- **Do not edit shared files**: `plugins/mendix-agentic/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`,
+  `plugins/mendix-agentic/CHANGELOG.md`, `plugins/mendix-agentic/test/hooks.test.mjs`, `plugins/mendix-starter/skills/scaffold-workspace/**`,
   `docs/starter-decisions.md`, any `CLAUDE.md`. Put what they need in your report; the main
   session integrates it.
 - Write only the files your brief names (new files are fine inside your own folders).

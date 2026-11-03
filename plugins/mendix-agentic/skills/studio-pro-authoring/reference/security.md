@@ -54,7 +54,7 @@ Every rule on a stored entity follows all of these:
    (seen on 11.15.0, Ameristar Orion X). Update security fills in exactly these missing
    entries, so sending them should make it unnecessary. **Unverified on 11.15:** until a run
    proves it, if the whole-app check still reports out-of-date entity access, park it as Josh's
-   Update security step in Sitting B (`new-mendix-project/reference/manual-steps.md`).
+   Update security step in Sitting B (the mendix-starter plugin's `new-mendix-project/reference/manual-steps.md`, for a new app).
 
 ```json
 {"path": "/entities/4/accessRules", "operation": {"type": "add", "value": {

@@ -1,5 +1,5 @@
 {
-  "_comment": "{{NAME}} workspace. Full autonomy on the project except git: every tool runs without a prompt; the mendix-starter plugin's git guard denies git changes to the Mendix checkout and asks before any other git change. The plugin's hooks also take a restore point before every model write, hold the end of a turn until written documents pass ped_check_errors, and back this workspace up at the end of every turn.",
+  "_comment": "{{NAME}} workspace. Full autonomy on the project except git: every tool runs without a prompt; the mendix-agentic plugin's git guard denies git changes to the Mendix checkout and asks before any other git change. The mendix-agentic plugin's hooks also take a restore point before every model write, hold the end of a turn until written documents pass ped_check_errors, and back this workspace up at the end of every turn.",
   "permissions": {
     "defaultMode": "acceptEdits",
     "allow": [

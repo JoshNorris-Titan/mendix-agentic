@@ -13,7 +13,7 @@ scheduled events. It decodes `mprcontents/**/*.mxunit` (BSON) and takes module a
 from the `.mpr`. On 11.15 disk matches the model after every write.
 
 ```text
-node read-unit.mjs --layout <Theme>.Layout_Main --expect ../../scaffold-theme/reference/layout-specs/Layout_Main.json
+node read-unit.mjs --layout <Theme>.Layout_Main --expect <starter>/skills/scaffold-theme/reference/layout-specs/Layout_Main.json
 node read-unit.mjs --nanoflow Core.NACT_FocusMain
 node read-unit.mjs --summary Core.JA_GetObjectKey        (also JS actions, scheduled events, microflows)
 node read-unit.mjs Core.ChangeLog_Prune                   (the whole unit as JSON)
@@ -23,7 +23,7 @@ node read-unit.mjs --list OrionX_Theme
 - `--layout` prints the widget tree, one widget per line: type, name, render mode, class,
   caption, action and target. With `--expect` every difference is listed at once (`MISSING`,
   `MOVED`, `EXTRA`, `DIFFERENT`, `ORDER`), then `RESULT matches` (exit 0) or
-  `RESULT n difference(s)` (exit 1). The four specs are in `scaffold-theme/reference/layout-specs/`.
+  `RESULT n difference(s)` (exit 1). The four specs are the starter's (`<starter>` is the mendix-starter plugin's folder), in `scaffold-theme/reference/layout-specs/`; a project not made by the starter writes its own.
 - `--nanoflow` and `--summary` on a flow: allowed roles, entity access, return type and each
   action with its target (`JavaScriptActionCallAction -> OrionX_Theme.JS_FocusMain`).
 - Java and JavaScript actions: parameters, return type, and `user code implemented (n lines)` or

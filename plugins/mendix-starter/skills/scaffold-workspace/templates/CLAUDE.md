@@ -107,7 +107,8 @@ this project differs from them.
 - Every page uses a `<Theme>.Layout_*` layout, has a meaningful title, one H1, labelled inputs,
   validation on submit and a written empty state. The focus ring is never removed.
 - Layouts, nanoflows and the theme module order are Josh's Studio Pro steps.
-- After any SCSS change: `scaffold-theme/scripts/compile-theme.mjs`, then `check-theme.mjs`.
+- After any SCSS change: the suite's `studio-pro-authoring/scripts/compile-theme.mjs`, then
+  `check-theme.mjs`.
   After a Studio Pro, Atlas or Marketplace update, also `check-widget-dom.mjs <version>`.
 - Theme decisions (dark mode, languages, formats, remapped Marketplace pages) are in docs/theme.md.
 <!-- /section: theme -->
@@ -139,7 +140,7 @@ this project differs from them.
   the model, then the Portal.
 - Never restore a production backup into a non-production environment. No secrets in the model
   or in run configurations.
-- Claude reads the Portal only through `release-runbook/scripts/cloud-read.mjs` (GET only, a
+- Claude reads the Portal only through the suite's `release-runbook/scripts/cloud-read.mjs` (GET only, a
   `mx:deployment:read` token in `MENDIX_PAT`), never the hosted deploy MCP, and never deploys.
   Before a release: `mendix-agentic:release-runbook`. Cloud health: `mendix-agentic:check-logs`.
 <!-- /section: environments -->

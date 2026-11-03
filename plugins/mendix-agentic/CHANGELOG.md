@@ -11,6 +11,8 @@
 - The unit-test runner (`run-unit-tests.mjs`, `find-affected-tests.mjs`) and the shared workspace
   and connection helpers moved into `studio-pro-authoring/scripts/`, since the suite's own scripts
   use them.
+- The theme compile and check scripts (`compile-theme.mjs`, `check-theme.mjs`) moved there too:
+  every project runs them after a style change, not only new-app setup.
 - **`lint-toolkit`** (optional): the mxcli lint rules and command guides that Titan Time and
   WebCoQuote shared word for word, off unless a project turns it on.
 - The naming rules (`rules/naming.json`) stay here for now so the naming check keeps working;

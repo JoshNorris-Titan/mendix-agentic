@@ -1,8 +1,8 @@
 # Mendix starter: decisions
 
 **Build status (2026-10-22): unparked.** Step 1 (workspace and guardrails) is built as plugin
-version 0.1.0 in `plugin/` (see `plugin/CHANGELOG.md`; tests: `node --test
-plugin/test/hooks.test.mjs`). Not yet tried on a real Mendix app or installed in any workspace;
+version 0.1.0 in `plugin/` (see `plugins/mendix-agentic/CHANGELOG.md`; tests: `node --test
+plugins/mendix-agentic/test/hooks.test.mjs`). Not yet tried on a real Mendix app or installed in any workspace;
 First real use: the **Ameristar Orion X** POC workspace (`C:\Users\Josh\Mendix\Ameristar Orion
 X`, app in `main`, Studio Pro 11.15.0, connection on 7790, repo
 JoshNorris-Titan/ameristar-orion-x), set up 2026-10-22 with scaffold-workspace; all four setup
@@ -11,7 +11,7 @@ checks passed. It is the test app for the authoring step.
 Step 2 (authoring) is built as plugin 0.2.0: the `studio-pro-authoring` skill with 16
 chapters, the 11.15 handler guard, and the two helper skills. The connection re-test ran on
 the POC (Josh approved tests 1–5, declined the Undo test); results are in
-`plugin/skills/studio-pro-authoring/reference/tested-limits.md`.
+`plugins/mendix-agentic/skills/studio-pro-authoring/reference/tested-limits.md`.
 
 Step 3 (gates) is built as plugin 0.3.0: gate skills 2, 4, 5, 6, 7 and handoff, the
 model-reviewer, plan-critic and adjudicator agents, and the manual's gates section. Not yet run on
@@ -28,7 +28,7 @@ decided** (Josh, 2026-10-22): built-in Send Email activity vs Email Connector te
 per app when email is first needed; `add-email` presents both.
 
 **Mirror finished (plugin 0.5.0):** `scaffold-mirror` with its template in
-`plugin/skills/scaffold-mirror/template/` (inventory in its `EXTRACTION.md`); read path proven on
+`plugins/mendix-starter/skills/scaffold-mirror/template/` (inventory in its `EXTRACTION.md`); read path proven on
 11.15 against the POC. Still open: the port's write step (untested), the starter's layout
 components (written on the first app), generating the navigation menu, and the undecided items
 in the mirror report (axe scan, mirror backup, a `gate-3-mirror` skill, the Gate 3 turn cap).

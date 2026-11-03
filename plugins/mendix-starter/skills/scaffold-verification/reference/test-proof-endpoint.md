@@ -72,7 +72,7 @@ messages, nothing from the app's own data.
    and 4 are "parked: Sitting A6".
 3. Add the call to `Core.ASU_Core_OnStartup`, after the Unit Testing start-up (decision on the
    switch, Custom handler, Critical, continue).
-4. Build the app (`studio-pro-authoring/scripts/app-run.mjs --mcp-port <p> --restart`) so Studio
+4. Build the app (the suite's `studio-pro-authoring/scripts/app-run.mjs --mcp-port <p> --restart`) so Studio
    Pro generates the action's file; paste the user code between its `BEGIN USER CODE` /
    `END USER CODE` markers; build again with `--wait unittests`.
 5. Check: `run-unit-tests.mjs` prints a `TESTS` line, not `PROOF NOT AVAILABLE`, and the

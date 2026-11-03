@@ -42,7 +42,7 @@ In **Core**, folder `905. Navigation`, *Add nanoflow*. Name `NACT_FocusMain`. On
 needs allowed roles, and Mendix only offers the nanoflow's own module's roles; the theme module
 has none, so it lives in Core. The JavaScript action needs no roles and stays in the theme
 module.)
-*Claude checks*: `studio-pro-authoring/scripts/read-unit.mjs` on `Core.NACT_FocusMain` shows the
+*Claude checks*: the suite's `studio-pro-authoring/scripts/read-unit.mjs` on `Core.NACT_FocusMain` shows the
 call to `<Theme>.JS_FocusMain` and every Core role allowed.
 
 **A9. The four layouts.** The trees below are the spec; the same trees as data are in
@@ -50,7 +50,7 @@ call to `<Theme>.JS_FocusMain` and every Core role allowed.
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/read-unit.mjs --layout <Theme>.<Layout>
-  --expect <plugin>/skills/scaffold-theme/reference/layout-specs/<Layout>.json
+  --expect "${CLAUDE_PLUGIN_ROOT}/skills/scaffold-theme/reference/layout-specs/<Layout>.json"
 ```
 
 A change to a tree here is made in the matching `layout-specs` file in the same change, and in

@@ -76,7 +76,7 @@ else if (project?.checkout) {
   const n = existsSync(pages) ? readdirSync(pages).filter((f) => f.endsWith(".js")).length : 0;
   const css = existsSync(join(checkout, "theme-cache", "web", "theme.compiled.css"));
   if (n > 0 && css) report("PASSED", "app built", `${n} compiled pages, compiled theme present`);
-  else report("FAILED", "app built", `${checkout}: ${n} compiled pages, compiled theme ${css ? "present" : "missing"} - run the app once: studio-pro-authoring/scripts/app-run.mjs --restart`);
+  else report("FAILED", "app built", `${checkout}: ${n} compiled pages, compiled theme ${css ? "present" : "missing"} - run the app once: the mendix-agentic suite's studio-pro-authoring/scripts/app-run.mjs --restart`);
 } else report("NOT RUN", "app built", "no checkout");
 
 // 5. The workspace repo ignores the nested mirror repo.

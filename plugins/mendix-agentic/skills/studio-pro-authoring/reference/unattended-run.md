@@ -50,7 +50,7 @@ when Josh is present and could act.
 ## What the connection cannot do
 
 Each of these is a Studio Pro step for Josh, batched into Sitting A or B
-(`new-mendix-project/reference/manual-steps.md`), never discovered mid-step:
+(the mendix-starter plugin's `new-mendix-project/reference/manual-steps.md`, for a new app), never discovered mid-step:
 
 | Cannot (11.15.0) | Where it goes | How Claude checks it |
 |---|---|---|

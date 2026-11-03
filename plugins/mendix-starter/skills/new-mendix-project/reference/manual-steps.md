@@ -3,7 +3,7 @@
 Everything the connection cannot do, gathered so Josh sits down twice instead of being
 interrupted through the run. Each item's exact shape is known before the run starts, so the
 lists are written in full up front. Claude checks every item itself (over the connection, or
-from the model files on disk with `studio-pro-authoring/scripts/read-unit.mjs`) and never asks
+from the model files on disk with the suite's `studio-pro-authoring/scripts/read-unit.mjs`) and never asks
 Josh "is it done?".
 
 - **Sitting A** goes out as soon as the modules, folders and roles exist (end of step 4's role

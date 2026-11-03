@@ -1,6 +1,6 @@
 # design-options workflow: args and result
 
-The script is `plugin/workflows/design-options.js`. The plugin loads it from its `workflows/`
+The script is `plugins/mendix-agentic/workflows/design-options.js`. The plugin loads it from its `workflows/`
 folder, so it runs as `/mendix-agentic:design-options` (plugin workflows are namespaced by plugin
 name). It cannot read or write files itself; its agents read, the main session writes.
 

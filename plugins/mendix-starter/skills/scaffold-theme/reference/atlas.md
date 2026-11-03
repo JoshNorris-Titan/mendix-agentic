@@ -76,14 +76,14 @@ Found on the POC (11.15.0, 2026-10-22) by reading `/theme/themesource/*/web/*.sc
 | Administration | No stylesheet. |
 
 The bridge sets the base names; Atlas derives the shades (`--brand-primary-50`, `--gray-50` …) from
-them with `color-mix()`. `scripts/check-theme.mjs` repeats this search on every run and lists any
+them with `color-mix()`. The suite's `check-theme.mjs` repeats this search on every run and lists any
 Atlas name an installed module reads whose Atlas default is a literal the bridge does not
 override: that literal (Atlas blue, a pixel size) is what shows through.
 
 ## After an Atlas Core update or a new Marketplace module
 
-1. `node scripts/check-theme.mjs --checkout <app> --module <theme>`: reports switches Atlas added
+1. `check-theme.mjs` (the suite's, through `scripts/suite.mjs`) `--checkout <app> --module <theme>`: reports switches Atlas added
    or stopped reading, and Atlas names the new module reads.
 2. Add new switches as `true` (unless it is one of the three), and new names to the bridge.
-3. `node scripts/compile-theme.mjs …` to prove it compiles before Josh runs the app.
+3. `compile-theme.mjs` (the suite's, through `scripts/suite.mjs`) to prove it compiles before Josh runs the app.
 4. Never edit `themesource/atlas_core` or `atlas_web_content`; they are read-only references.

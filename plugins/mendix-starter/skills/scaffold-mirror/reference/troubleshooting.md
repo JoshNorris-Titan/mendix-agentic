@@ -25,7 +25,7 @@ lines of any that failed. Results below are from the POC on Studio Pro 11.15.0 (
 - **domain: connection refused**: Studio Pro is closed. `npm run generate -- --offline`, then rerun
   with it open before Gate 3.
 - **gates / images / navigation / flows: missing `deployment\…`**: the app was never built, or was
-  built with *Deploy for Eclipse* (which deletes `deployment\web\pages`). Run the app: `studio-pro-authoring/scripts/app-run.mjs --restart`.
+  built with *Deploy for Eclipse* (which deletes `deployment\web\pages`). Run the app: the suite's `studio-pro-authoring/scripts/app-run.mjs --restart`.
 - **css: CHANGED**: an SCSS file was edited since Studio Pro's last compile. Expected while
   styling; clears after the next app run.
 - **shot / dev server: "MENDIX VERSION MISMATCH"**: the project file's `studioProVersion`, the

@@ -49,7 +49,7 @@ scheduled event itself cannot** (`ScheduledEvents$ScheduledEvent` is an unknown 
 11.15.0, as on 11.12.2): creating one, pointing it at the wrapper and setting its time are manual
 Studio Pro steps. In a setup run the first event is Sitting B2; a later event is a row in the
 plan's manual steps with the event name, folder, microflow, schedule and time zone. Claude checks
-it from disk with `studio-pro-authoring/scripts/read-unit.mjs` (the connection cannot read it).
+it from disk with the suite's `studio-pro-authoring/scripts/read-unit.mjs` (the connection cannot read it).
 
 ## The first job: change-log prune
 

@@ -10,9 +10,11 @@
 // Where the suite is looked for, first match wins:
 //   1. MENDIX_AGENTIC_ROOT
 //   2. beside the starter in the repository (plugins/mendix-agentic)
-//   3. beside the starter in Claude Code's plugin cache (<cache>/<marketplace>/mendix-agentic/<version>),
+//   3. the install path installed_plugins.json records for mendix-agentic in this project
+//      (CLAUDE_PROJECT_DIR), which is the version the project chose
+//   4. beside the starter in Claude Code's plugin cache (<cache>/<marketplace>/mendix-agentic/<version>),
 //      highest version
-//   4. the install path installed_plugins.json records for mendix-agentic, this project's first
+//   5. any install path installed_plugins.json records for mendix-agentic
 // stdin, stdout and stderr pass straight through, so a hook can be fed an event on stdin.
 import fs from "node:fs";
 import os from "node:os";
@@ -42,7 +44,9 @@ function fromCache() {
   return found[0] ?? null;
 }
 
-function fromInstalled() {
+// onlyThisProject: just the install recorded for CLAUDE_PROJECT_DIR (the version this project chose);
+// otherwise any recorded install, this project's first
+function fromInstalled(onlyThisProject) {
   const config = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
   let entries;
   try {
@@ -53,16 +57,20 @@ function fromInstalled() {
   }
   const project = process.env.CLAUDE_PROJECT_DIR && path.resolve(process.env.CLAUDE_PROJECT_DIR).toLowerCase();
   const mine = entries.filter((e) => e.projectPath && path.resolve(e.projectPath).toLowerCase() === project);
-  const pick = [...mine, ...entries].find((e) => e.installPath && isSuite(e.installPath));
+  const pick = (onlyThisProject ? mine : [...mine, ...entries]).find((e) => e.installPath && isSuite(e.installPath));
   return pick ? pick.installPath : null;
 }
 
+// A starter running from the repository (a directory marketplace, which Claude Code reads live) uses
+// the suite beside it there. A starter running from the plugin cache uses the version this project
+// installed before any other cached copy, so a newer copy left in the cache by an earlier install
+// never runs in place of the version the project chose.
 function findSuite() {
   const env = process.env.MENDIX_AGENTIC_ROOT;
   if (env && isSuite(env)) return path.resolve(env);
   const sibling = path.join(starterRoot, "..", SUITE);
   if (isSuite(sibling)) return path.resolve(sibling);
-  return fromCache() ?? fromInstalled();
+  return fromInstalled(true) ?? fromCache() ?? fromInstalled(false);
 }
 
 const [target, ...args] = process.argv.slice(2);

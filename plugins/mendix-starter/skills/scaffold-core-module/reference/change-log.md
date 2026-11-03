@@ -73,7 +73,7 @@ One `SUB_<Entity>_SetStatus` per entity owns its status changes, so the write ca
 | `Core.SUB_ChangeLog_PruneBatch` | Retrieves `ChangeLog[ChangedOn < $Cutoff]` with limit `@Core.CONST_BatchSize`, no offset; deletes the list; logs Info with the count; if the batch was full, queues the guarded batch again with the same `Cutoff`. |
 
 Scheduled event `ChangeLog_Prune` → `Core.SCE_ChangeLog_Prune_Guarded`, daily 04:00 `Server`,
-enabled: Josh's Sitting B2, checked with `studio-pro-authoring/scripts/read-unit.mjs`. Register
+enabled: Josh's Sitting B2, checked with the suite's `studio-pro-authoring/scripts/read-unit.mjs`. Register
 row: enabled in every environment.
 
 ## Tests (Core → 995 Unit Tests/Change Log)
