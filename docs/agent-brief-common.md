@@ -28,7 +28,7 @@ over the Studio Pro MCP connection, Studio Pro 11.15.0.
   `pg_read_page`, `ped_get_schema`, `ped_check_errors`, `read_file`, `glob`, `query_handlers`
   list/getDetails). **Never** call a write tool (`ped_create_*`, `ped_update_document`,
   `pg_patch_page`, `write_file`, `execute_handler`). Write paths are tested later with Josh.
-- **Do not edit shared files**: `plugins/mendix-agentic/hooks/hooks.json`, `plugin/.claude-plugin/plugin.json`,
+- **Do not edit shared files**: `plugins/mendix-agentic/hooks/hooks.json`, `plugins/*/.claude-plugin/plugin.json`,
   `plugins/mendix-agentic/CHANGELOG.md`, `plugins/mendix-agentic/test/hooks.test.mjs`, `plugins/mendix-starter/skills/scaffold-workspace/**`,
   `docs/starter-decisions.md`, any `CLAUDE.md`. Put what they need in your report; the main
   session integrates it.

@@ -6,3 +6,9 @@
   `mendix-agentic` 1.x, which installing it brings. Its setup steps call the suite's scripts through
   `scripts/suite.mjs`. A new workspace adds the `mendix-agentic` marketplace and installs
   `mendix-starter@mendix-agentic`. History before 1.0.0 is in the suite's `CHANGELOG.md`.
+- The theme compile and check (`compile-theme.mjs`, `check-theme.mjs`) are the suite's now; `scaffold-theme`
+  runs them through `scripts/suite.mjs`, and its templates' comments name the suite's copies.
+- Each setup skill that runs suite tools says `${CLAUDE_PLUGIN_ROOT}` is the starter's folder (in the repository
+  or the plugin cache), because `new-mendix-project` reads them as plain files where it isn't filled in.
+- `scripts/suite.mjs` finds the suite beside it in the repository; from the plugin cache it uses the version
+  this project installed (project, local or user scope) before any other cached copy.

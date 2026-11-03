@@ -10,8 +10,8 @@
 // Where the suite is looked for, first match wins:
 //   1. MENDIX_AGENTIC_ROOT
 //   2. beside the starter in the repository (plugins/mendix-agentic)
-//   3. the install path installed_plugins.json records for mendix-agentic in this project
-//      (CLAUDE_PROJECT_DIR), which is the version the project chose
+//   3. the version this project chose, from installed_plugins.json: its project- or local-scope install
+//      (CLAUDE_PROJECT_DIR), else a user-scope install
 //   4. beside the starter in Claude Code's plugin cache (<cache>/<marketplace>/mendix-agentic/<version>),
 //      highest version
 //   5. any install path installed_plugins.json records for mendix-agentic
@@ -44,8 +44,8 @@ function fromCache() {
   return found[0] ?? null;
 }
 
-// onlyThisProject: just the install recorded for CLAUDE_PROJECT_DIR (the version this project chose);
-// otherwise any recorded install, this project's first
+// onlyThisProject: the version this project chose: its project- or local-scope install (recorded with this
+// projectPath), else a user-scope install (recorded with no projectPath). Otherwise any recorded install.
 function fromInstalled(onlyThisProject) {
   const config = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
   let entries;
@@ -57,7 +57,8 @@ function fromInstalled(onlyThisProject) {
   }
   const project = process.env.CLAUDE_PROJECT_DIR && path.resolve(process.env.CLAUDE_PROJECT_DIR).toLowerCase();
   const mine = entries.filter((e) => e.projectPath && path.resolve(e.projectPath).toLowerCase() === project);
-  const pick = (onlyThisProject ? mine : [...mine, ...entries]).find((e) => e.installPath && isSuite(e.installPath));
+  const userScope = entries.filter((e) => !e.projectPath);
+  const pick = (onlyThisProject ? [...mine, ...userScope] : [...mine, ...entries]).find((e) => e.installPath && isSuite(e.installPath));
   return pick ? pick.installPath : null;
 }
 

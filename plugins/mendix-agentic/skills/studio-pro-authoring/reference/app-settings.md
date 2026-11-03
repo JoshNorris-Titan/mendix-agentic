@@ -49,7 +49,7 @@ make by hand. Record the old value first: Ctrl+Z does not undo it.
 | React client | Web UI part, `useOptimizedClient` (`Yes`, `No`, `MigrationMode`; default `Yes`) | `Yes` | Strict mode depends on it. |
 | Languages | Language part, `defaultLanguageCode` and `languages` (`Settings$Language`: `code`, date/time formats) | The project's languages, default first | Every caption written over the connection needs a translation per language listed here. The test app has only `en_US`. |
 | After-startup flow | Runtime part, `afterStartupMicroflow` | The Core start-up flow | Has a platform timeout (about 15 min on Cloud). Large backfills are queued from it in batches, never run inside it. |
-| Theme module order | Web UI part, `themeModuleOrder` | The project's theme module last | Last wins in CSS specificity; see `styling.md`. Josh's step. On Ameristar Orion X the part showed no order after he set it, so check the order in the compiled CSS instead (`scaffold-theme/scripts/compile-theme.mjs`). |
+| Theme module order | Web UI part, `themeModuleOrder` | The project's theme module last | Last wins in CSS specificity; see `styling.md`. Josh's step. On Ameristar Orion X the part showed no order after he set it, so check the order in the compiled CSS instead (`studio-pro-authoring/scripts/compile-theme.mjs`). |
 | Hash algorithm | Runtime part, `hashAlgorithm` / `bcryptCost` | `BCrypt`, cost 12 (defaults) | Leave as is. |
 
 ## Run configurations and constants
