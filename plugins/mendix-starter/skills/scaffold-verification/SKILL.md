@@ -5,6 +5,8 @@ description: Set up how a mendix-starter app proves its changes work, without en
 
 # Set up verification
 
+> **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
+
 Runs after `scaffold-core-module` (Core's start-up flow, constants and the test switch exist).
 End-to-end tests are left out of the starter on purpose. What proves a change instead:
 the error check after every write, unit tests Claude runs itself, and Gate 6's look at each

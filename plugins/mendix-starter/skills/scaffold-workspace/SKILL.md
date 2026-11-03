@@ -5,6 +5,8 @@ description: Set up the workspace folder for a new Mendix app, the first step of
 
 # Set up a Mendix workspace
 
+> **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
+
 One folder per app. The Mendix checkout sits inside it as its own repo; everything else (the
 manual, settings, docs, the mirror's repo, project facts) lives in the workspace, which is a
 private git repo that backs itself up at the end of every turn. Sessions always start in the

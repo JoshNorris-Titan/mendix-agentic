@@ -5,6 +5,8 @@ description: Start a new Mendix app the mendix-starter way, unattended — from 
 
 # New Mendix project
 
+> **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
+
 Josh kicks it off and walks away. Every setting comes from `defaults.md` unless the kickoff line
 says otherwise; nothing is asked mid-run. His Studio Pro work comes in two sittings
 (`reference/manual-steps.md`). Progress, decisions and anything parked live in

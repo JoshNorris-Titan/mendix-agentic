@@ -5,6 +5,8 @@ description: Set up the environments and release layer of a mendix-starter app â
 
 # Environments and the register
 
+> **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
+
 Two workspace docs, both in `docs/`:
 
 - `environments.md`: what each Cloud environment is for, whether it may hold real data, what may

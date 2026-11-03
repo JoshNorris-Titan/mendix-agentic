@@ -5,6 +5,8 @@ description: Set up a new Mendix app's look the mendix-starter way, step 6 of ne
 
 # Set up the theme and screens
 
+> **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
+
 Front page only; detail is in `reference/`. `<Theme>` is the theme module, `<theme>` its
 lowercase folder, `app-` the class prefix, `<app>` the checkout folder, `<plugin>` this plugin.
 Never edit `themesource/atlas_core` or `atlas_web_content`.
