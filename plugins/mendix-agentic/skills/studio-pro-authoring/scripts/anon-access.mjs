@@ -31,7 +31,8 @@ import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { decode, clean, containers } from "./lib/bson.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["json"]);
-function stop(code, msg) { console.log(msg); process.exit(code); }
+// With --json every error is JSON too: { "error": "..." } and exit 2.
+function stop(code, msg) { console.log(opts.json && code === 2 ? JSON.stringify({ error: msg }) : msg); process.exit(code); }
 // A crash (a git failure, a unit the reader can't decode) is exit 2, never 1, which means "lost".
 for (const ev of ["uncaughtException", "unhandledRejection"]) process.on(ev, (e) => stop(2, `ERROR     ${e && e.message ? e.message : e}`));
 
@@ -130,7 +131,7 @@ if (!secBase) {
 const before = anonRoles(secBase);
 const after = anonRoles(secNow);
 if (!before.on) {
-  if (opts.json) stop(0, JSON.stringify({ base, anonymousAccess: false, nowOn: after.on, guestRole: after.role || null, lost: [], guestLost: [], added: [] }, null, 2));
+  if (opts.json) stop(0, JSON.stringify({ base, anonymousAccess: false, nowOn: after.on, anonymousRoles: [], guestRole: after.role || null, changedDocuments: changed.length, kept: 0, lost: [], guestLost: [], added: [] }, null, 2));
   stop(0, `NO ANONYMOUS ACCESS at ${base}: guest access was off, so there is nothing to keep.${after.on ? ` It is ON now, with user role ${after.role}; review every grant it holds as new.` : ""}`);
 }
 const roles = new Set(before.modules);
@@ -212,7 +213,7 @@ else {
 }
 
 if (opts.json) {
-  console.log(JSON.stringify({ base, anonymousRoles: [...roles], guestRole: before.role, changedDocuments: changed.length, kept, lost, guestLost, added }, null, 2));
+  console.log(JSON.stringify({ base, anonymousAccess: true, nowOn: after.on, anonymousRoles: [...roles], guestRole: before.role, changedDocuments: changed.length, kept, lost, guestLost, added }, null, 2));
 } else {
   console.log(`ANONYMOUS ROLES at ${base}: ${[...roles].join(", ") || "(none)"} (guest user role ${before.role})`);
   console.log(`CHECKED   ${changed.length} changed document(s) from ${base} to ${to || "the files on disk"}; ${docs} name an anonymous role`);

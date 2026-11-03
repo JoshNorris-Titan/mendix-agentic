@@ -24,7 +24,8 @@
 // Password: MX_UNITTEST_PASSWORD, else <workspace>/.claude/state/unittest-password. Never printed.
 // Exit codes: 0 all ran and passed (with --expect-red: every named test failed as it should);
 // 1 a test failed, did not run, or (--expect-red) still passed; 2 refused or not set up;
-// 3 the run finished but which tests ran could not be proven.
+// 3 the run finished but which tests ran could not be proven (with --expect-red and no proof
+// endpoint: the named tests were shown red, but the --expect names are unproven).
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -146,8 +147,11 @@ if (!proofAfter || proofAfter.unavailable) {
       console.log(`${red ? "SHOWN RED" : "ALSO FAILED"} ${f.name} -- ${f.error || ""}`);
     }
     for (const n of expectRed) if (!failedKeys.has(short(n).toLowerCase())) { allRed = false; console.log(`NOT RED   ${n} -- it did not fail against the broken flow: blind, or it never ran (no proof endpoint to tell which)`); }
-    console.log(allRed ? "RESULT    every named test was shown red; put the flow back and run again without --expect-red" : "RESULT    see the lines above");
-    process.exit(allRed ? 0 : 1);
+    // --expect names can't be proven to have run without the endpoint.
+    const unproven = expect.filter((n) => !failedKeys.has(short(n).toLowerCase()));
+    for (const n of unproven) console.log(`UNPROVEN  ${n} -- whether it ran can't be told without the proof endpoint`);
+    console.log(allRed ? `RESULT    every named test was shown red${unproven.length ? "; the --expect names are unproven" : ""}; put the flow back and run again without --expect-red` : "RESULT    see the lines above");
+    process.exit(!allRed ? 1 : unproven.length ? 3 : 0);
   }
   for (const f of failedFromApi) console.log(`FAILED    ${f.name} -- ${f.error || ""} -- last step: ${f.step || "(none)"}`);
   process.exit(failedFromApi.length ? 1 : 3);

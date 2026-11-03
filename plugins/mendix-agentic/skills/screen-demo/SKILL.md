@@ -15,7 +15,8 @@ finished file opens.
   Gate 6's look at the changed screens (its step 3) uses this video's stills instead of signing
   in again.
 - **Skipped**, with one line saying so, when nothing a user sees changed, or Gate 5 was skipped
-  (no model document, the styling fast lane).
+  (nothing in the checkout changed). A styling-only change is reviewed and, when a user sees it,
+  recorded.
 - If Gate 6 then fixes anything on a recorded screen, record that part again before Gate 7.
 
 ## Rules

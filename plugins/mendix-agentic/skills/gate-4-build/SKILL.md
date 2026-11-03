@@ -52,7 +52,8 @@ heading with nothing above it.
   Say so when it differs from the plan's level. **Wait for Josh to pick the level** (his pick
   stands, even below your recommendation), then go to Gate 5 at it.
   - **In a hands-off run** nobody is there to pick: choose the level yourself the same way, write
-    it, the why and the plan's level to `work/autonomous/<TICKET>-decisions.md`, and go straight
+    it, the why, the angles at levels 4–5 and the plan's level to
+    `work/autonomous/<TICKET>-decisions.md`, and go straight
     on. The summary shows it.
   - **A project that sets `"review": { "pickLevel": "plan" }`** in `.claude/mendix-project.json`
     keeps the plan's level with no stop: a one-line finished note, then Gate 5.

@@ -8,7 +8,8 @@ description: Gate 5 of the mendix-agentic workflow, run by the main session — 
 **Skipped only when this ticket changed nothing in the checkout**: no model document and no file
 (code, theme, docs, deployment). A change with no model document (styling only, a Java action's
 code) is still reviewed: the reviewer's Text files, Hygiene and Deploy blocks are the review, at
-level 1 or 2 by the tier table, and the model blocks are `n/a`. Otherwise it runs
+the level the tier table gives (cosmetic 1–2; Java or JavaScript action code is logic, 2–3),
+and the model blocks are `n/a`. Otherwise it runs
 at the level picked when the build ended (`gate-4-build`: Josh's pick; in a hands-off run, or with
 `review.pickLevel: "plan"`, the level recorded there).
 
@@ -46,8 +47,8 @@ or the requirements.
 
 **If a reviewer says the level is too low** (its LEVEL line recommends a higher one), put that
 first when you show the reports. Driving with Josh: ask him whether to review again at that level.
-In a hands-off run: review again once at the recommended level, and record the reason in
-`work/autonomous/<TICKET>-decisions.md`.
+In a hands-off run: review again once at the recommended level (at 4–5, naming the angles it
+needs), and record the reason and the angles in `work/autonomous/<TICKET>-decisions.md`.
 
 ## Judge the findings — dismissal costs evidence
 

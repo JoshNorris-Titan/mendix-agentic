@@ -19,9 +19,11 @@ Needs the Unit Testing module and its remote API enabled in the **local** config
 (the model-setup step adds both). Until then, report **NOT RUN: no Unit Testing module yet**.
 
 When present:
-1. Start the app if it is not running (`execute_handler` → `mendix_app` `run`; poll `status`,
-   then wait for the log at `/app-logs/app.log` to finish startup). On 11.15 the change is
-   already saved, so the running app has it.
+1. Start the app, or **restart it if it was already running before the last change**
+   (`studio-pro-authoring/scripts/app-run.mjs --restart`; on 11.12.x,
+   `autonomous/scripts/run-app.ps1 -Action stop` then `-Action start`), and wait for startup to
+   finish. A saved change reaches a running app only when it is rebuilt and restarted, so tests
+   run against an app started before the change test the old model.
 2. Run `studio-pro-authoring/scripts/run-unit-tests.mjs --mcp-port <port> --expect <new tests>`
    (localhost only) and quote its output. A test it reports as DID NOT RUN or NOT DISCOVERED is
    reported as such, never as passed.

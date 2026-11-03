@@ -278,10 +278,12 @@ async function waitFor() {
   const dir = checkoutDir();
   const started = Date.now();
   let last = null;
-  let fetched = false;
+  const fetchedFor = new Set();
   for (;;) {
     let envs;
     try { envs = await environments(); } catch (e) {
+      // A token that is wrong or lacks access won't fix itself: stop at once.
+      if (/-> 40[13]/.test(e.message)) fail(redact(e.message));
       // A failed or slow read during a deploy is retried at the next poll, until --timeout.
       process.stdout.write(`${new Date().toISOString()}  read failed, retrying: ${redact(e.message).slice(0, 200)}\n`);
       if ((Date.now() - started) / 1000 + intervalS > timeoutS) { process.stdout.write(`TIMEOUT: after ${Math.round((Date.now() - started) / 1000)}s with the last read failing.\n`); process.exitCode = 4; return; }
@@ -298,9 +300,9 @@ async function waitFor() {
     let match = null;
     if (hash && (commit.startsWith(hash) || (commit.length >= 7 && hash.startsWith(commit)))) match = "this commit";
     else if (hash) {
-      // A later build counts if it contains the commit; fetch once if the checkout doesn't have it yet.
+      // A later build counts if it contains the commit; fetch once per build the checkout doesn't have.
       let full = git(dir, ["rev-parse", "--verify", "--quiet", `${hash}^{commit}`]);
-      if (!full && !fetched) { fetched = true; git(dir, ["fetch", "--quiet", "origin"]); full = git(dir, ["rev-parse", "--verify", "--quiet", `${hash}^{commit}`]); }
+      if (!full && !fetchedFor.has(hash)) { fetchedFor.add(hash); git(dir, ["fetch", "--quiet", "origin"]); full = git(dir, ["rev-parse", "--verify", "--quiet", `${hash}^{commit}`]); }
       if (full && git(dir, ["merge-base", "--is-ancestor", commit, full]) !== null) match = `a later commit (${hash})`;
     }
     const line = `${new Date().toISOString()}  ${env.name}: ${env.state}, model version ${mv || "(none)"}${match ? `, built from ${match}` : ""}`;

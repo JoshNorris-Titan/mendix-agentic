@@ -198,7 +198,9 @@ test("--json with no anonymous access prints JSON; a bad ref is exit 2", () => {
     const r = run(dir, "--json");
     assert.equal(r.status, 0, r.stdout);
     assert.equal(JSON.parse(r.stdout).anonymousAccess, false);
-    assert.equal(run(dir, "--base", "nope").status, 2);
+    const bad = run(dir, "--json", "--base", "nope");
+    assert.equal(bad.status, 2);
+    assert.match(JSON.parse(bad.stdout).error, /NOT A COMMIT/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
