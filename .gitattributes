@@ -6,4 +6,4 @@
 *.py    text eol=lf
 *.json  text eol=lf
 *.md    text eol=lf
-plugin/skills/scaffold-workspace/templates/* text eol=lf
+plugins/mendix-starter/skills/scaffold-workspace/templates/* text eol=lf

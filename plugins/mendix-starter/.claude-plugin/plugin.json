@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "mendix-starter",
+  "version": "1.0.0",
+  "description": "Creates a new Mendix app already set up on the mendix-agentic suite, unattended from one kickoff line, plus add-ons for email, single sign-on and record links.",
+  "author": {
+    "name": "Joshua Norris",
+    "email": "jnorris@titanconsulting.net"
+  },
+  "dependencies": [
+    {
+      "name": "mendix-agentic",
+      "version": "^1.0.0"
+    }
+  ]
+}

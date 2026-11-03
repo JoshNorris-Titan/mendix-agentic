@@ -1,0 +1,63 @@
+---
+name: gate-7-summary
+description: Gate 7 of the mendix-agentic workflow — draft the ticket summary (Gate 1 wording, then one block per changed element), reconcile its change list against the reviewer's list and the app's uncommitted changes, add one process lesson, and post only the exact text Josh approves (to the ticket system if the workspace has one, otherwise as text to paste). Then retire the plan file. Use after Gate 6, or when Josh says "summarise it" / "gate 7".
+---
+
+# Gate 7 — ticket summary
+
+The app has no pull request (Josh commits from Studio Pro), so the summary on the ticket is its
+record. It is written by the party being reviewed, so it is checked against two independent lists
+before Josh sees it.
+
+## 1. Draft
+
+1. **The intended change**: the plain-language wording from Gate 1, unchanged.
+2. **Summary of changes**: one block per changed element, microflows and pages both first class,
+   each saying what changed and why. Include the decision report's choices, review fixes, and
+   tests or docs written. The global `ticket-change-summary` skill has the block shape; take the
+   content from this session's own record and live reads, not from git history (the work is
+   uncommitted).
+3. **Demo**: the local path of each `screen-demo` recording, as a line for Josh. Recordings are
+   never attached or posted; when the summary goes to the ticket system, leave this line out of
+   the posted text.
+
+## 2. Reconcile three change lists
+
+- **A:** the summary's elements.
+- **B:** the Gate 5 reviewer's CHANGE SET.
+- **C:** `read_file /version-control/changes.json` over the connection: every uncommitted
+  document in the app.
+
+Anything in B or C and not in A goes at the **top** of the draft as a **BLOCKER** line, not a
+footnote: either it belongs in the summary, or it is something that should not have changed. Josh's
+own in-flight work in Studio Pro shows up in C too; ask rather than assume.
+
+## 3. One lesson
+
+The last line of the draft:
+
+```
+Process lesson: <one line> → goes to: hook | reviewer checklist | skill | manual | none
+```
+
+If it is not "none", propose the exact edit (in the workspace for this project, or for the
+starter itself when it applies to every project) and make it only after Josh approves.
+
+## 4. Approve, then post
+
+Show Josh the draft and ask if he wants to add anything. Anything he gives goes at the very top
+under `## Josh Note`, **copied word for word**.
+
+Post only after he approves this exact text, and post **exactly** that:
+- With a ticket system configured (`jira.site` and `jira.project` in `.claude/mendix-project.json`
+  and its connector available): add it as a comment, opening with the line
+  `AI Generated Summary` (under the Josh Note if there is one).
+- Without one: give him the approved text in a fenced block to paste.
+
+Approval is per summary. If he changes anything, show the revision and ask again. If he declines,
+the summary stays in chat; that is a complete outcome.
+
+## 5. Retire the plan
+
+Once the summary is approved, delete `work/plans/<TICKET>.md` and the ticket's files under
+`work/design-options/`. Git history keeps them; the workspace stays small.

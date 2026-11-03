@@ -1,10 +1,10 @@
 {
-  "_comment": "Mendix starter repo. This repo is the plugin's source, not a Mendix workspace, so the plugin is not enabled here; only its auto-backup runs, called directly with --enabled. It commits and pushes every change to the private GitHub repo (JoshNorris-Titan/mendix-starter) at the end of each turn, in the background.",
+  "_comment": "mendix-agentic repo. This repo is the source of both plugins (the suite and the starter), not a Mendix workspace, so neither plugin is enabled here; only the suite's auto-backup runs, called directly with --enabled. It commits and pushes every change to the private GitHub repo (JoshNorris-Titan/mendix-agentic) at the end of each turn, in the background.",
   "hooks": {
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/plugin/hooks/auto-push.mjs\" --enabled", "async": true, "timeout": 120 }
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/plugins/mendix-agentic/hooks/auto-push.mjs\" --enabled", "async": true, "timeout": 120 }
         ]
       }
     ]

@@ -1,14 +1,19 @@
 {
-  "name": "mendix-starter",
-  "description": "Josh's Mendix starter: the shared safety checks and setup skills for new Mendix apps.",
+  "name": "mendix-agentic",
+  "description": "Josh's agentic Mendix tooling: the suite every Mendix project uses, and the starter for creating a new app on it.",
   "owner": {
     "name": "Joshua Norris"
   },
   "plugins": [
     {
+      "name": "mendix-agentic",
+      "source": "./plugins/mendix-agentic",
+      "description": "The suite: the gated workflow, hands-off runs, Studio Pro authoring tools, reviews and safety checks for any Mendix app built with Claude Code over the Studio Pro connection."
+    },
+    {
       "name": "mendix-starter",
-      "source": "./plugin",
-      "description": "Safety checks and setup skills for Mendix apps built with Claude Code over the Studio Pro connection."
+      "source": "./plugins/mendix-starter",
+      "description": "Creates a new Mendix app already set up on mendix-agentic: workspace, model structure, security, Core, theme, UI mirror, tests and environments, plus the email, SSO and record-link add-ons."
     }
   ]
 }

@@ -1,0 +1,63 @@
+---
+name: pre-commit-check
+description: The sweep before Josh commits a change from Studio Pro in a mendix-agentic app — establishes the change set from the live model, finds which unit tests in Core → 995 the change broke, left stale or never covered (and which tests are blind), which docs and model Documentation it made wrong, and whether a secret slipped into the model; then writes the missing and broken tests without asking, and the doc fixes Josh picks. Use at Gate 6 after the review's fixes, or when Josh says "pre-commit", "I'm about to commit", "ready to commit", "check before I commit", "is this ready", or asks which tests or docs a change needs.
+---
+
+# Pre-commit check
+
+The last sweep before Josh commits from Studio Pro. Two questions about the work about to land,
+then close the gaps:
+
+1. **Which unit tests does this change invalidate, and which does it lack?**
+2. **Which documents does it make wrong?**
+
+Whether the change is *correct* is Gate 5's question; the reviewer has already answered it.
+There are no end-to-end tests in the starter, and no mxcli: every model fact here comes from the
+live model over the Studio Pro connection.
+
+| | Step | Writes? | Detail |
+|---|---|---|---|
+| **0** | Establish the change set | no | `reference/change-set-and-tests.md` |
+| **A** | Tests the change invalidated or lacks | no | `reference/change-set-and-tests.md` |
+| **B** | Docs and Documentation the change made wrong | no | `reference/docs-and-secrets.md` |
+| **S** | Secrets in constants, configurations, docs | no | `reference/docs-and-secrets.md` |
+| **D** | Write the missing and broken tests | **yes, without asking** | `reference/closing-gaps.md` |
+| **E** | Write the doc fixes | **yes, only what Josh picks** | `reference/closing-gaps.md` |
+
+**Find everything (0, A, B, S) before building anything (D, E).** Run D and E after Gate 5's
+fixes are in; a test written for logic the review is about to change is wasted.
+
+## Rules
+
+- **Claude never commits.** On 11.15 the change is already saved; Josh reviews and commits it in
+  Studio Pro. No `git add`, `commit` or `push` on the checkout (blocked anyway).
+- **Checks A, B and S never write.** They name the test, document or setting, and the edit it
+  needs. A **blocker** is said plainly: the commit should not go out until it is resolved.
+- **D writes without asking; E writes only what Josh picks.** A doc gap he declines is a
+  finding, not a failure.
+- **Evidence, not claims.** Every check says which channel it used (live model, git, a script)
+  and shows what came back. "No tests affected" is a finding only if the sweep ran.
+- **No changelog.** Summarising the change is Gate 7's job.
+- **No test that cannot fail, no doc that states nothing.** Declining a gap with a reason is a
+  valid outcome; a green shell or a paragraph restating names is not.
+- **No loosening an assertion to make a test pass.** A test that broke because the change is
+  wrong goes back to Josh.
+
+## Running the tests
+
+The app must be running with the change in it (on 11.15 it is saved, so a run picks it up):
+`execute_handler` → `mendix_app` where `allowRunApp` allows, then
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/run-unit-tests.mjs" --mcp-port <port> --expect <new tests>
+```
+
+Quote its `TESTS`, `FAILED`, `DID NOT RUN` and `NOT DISCOVERED` lines. Never use the remote
+API's `tests` count as evidence of discovery. If the Unit Testing module is not installed yet,
+report **NOT RUN: no Unit Testing module** and say which tests would have been affected anyway.
+
+## Output
+
+One report in the shape in `reference/closing-gaps.md` → *Report*: change set, A, B, S, the
+doc gaps for Josh to pick, tests written, docs written, then the bottom line (blockers, should
+fix, noted, state). Plain language; no raw payloads.
