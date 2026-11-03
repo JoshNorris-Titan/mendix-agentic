@@ -12,6 +12,8 @@ summary at Gate 7 have something to check against. Josh approves the file, not a
 
 1. **Investigate read-only first**: the live model over the connection for every document the
    change might touch. Disk matches the model on 11.15, but the connection is the source of truth.
+   When the change involves accounts, roles or who sees what, also read Project Security (demo
+   users, their roles, guest access) and say what is there.
 2. **Copy `templates/plan.md`** to `work/plans/<TICKET>.md` in the workspace (no ticket: a short
    kebab-case name and today's date). Fill every section. Keep it short: Josh reads plans, so a
    plan that needs scrolling has failed.

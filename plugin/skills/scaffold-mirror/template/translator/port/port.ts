@@ -268,6 +268,13 @@ export function planPort(input: PortInput): PortPlan {
       ...(input.donors?.length ? { donors: input.donors } : {}),
       runId,
     }).file;
+    // pg_patch_page refuses a `replace` whose value is a list ("Invalid input"; seen on 11.15.0,
+    // Ameristar Orion X, a caption's parameters): such a patch is an op-by-op refusal, so auto falls back.
+    const listReplaces = patch.status === "ops" && patch.pgPatchPage ? patch.pgPatchPage.patches.filter((o) => o.op === "replace" && o.path !== "" && Array.isArray((o as { value?: unknown }).value)) : [];
+    if (listReplaces.length) {
+      patch.refusals.push(...listReplaces.map((o) => ({ widget: "$page", reason: `op ${o.path} replaces a whole list, which pg_patch_page refuses`, fix: "root replace (auto falls back to it)" })));
+      patch.status = "refused" as typeof patch.status;
+    }
     if (patch.status === "ops" && patch.pgPatchPage) {
       chosen = "op-by-op";
       why = `op-by-op expresses this edit in ${patch.ops.length} op(s) — D2 keeps it the default: its per-op warnings and ledger granularity are real information.`;

@@ -704,7 +704,8 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     }
 
     // A DATABASE-STYLE read: only through the one seam (./read-policy.ts).
-    if (wantList && (type === "Pages$DatabaseSource" || type === "CustomWidgets$CustomWidgetXPathSource")) {
+    // A list view's XPath source on a direct entity is a database read too (seen on Ameristar Orion X).
+    if (wantList && (type === "Pages$DatabaseSource" || type === "CustomWidgets$CustomWidgetXPathSource" || type === "Pages$ListViewXPathSource")) {
       const entity = (ds.entityRef as { entity?: string } | undefined)?.entity;
       if (!entity) throw new UnresolvedError(`${type} without an entity`);
       const xpath = typeof ds.xPathConstraint === "string" ? ds.xPathConstraint : "";

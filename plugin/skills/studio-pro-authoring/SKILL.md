@@ -58,7 +58,7 @@ current record is `reference/tested-limits.md`.
   through `ped_*` and `pg_*` only.
 - **Never create snippets, layouts or nanoflows over the connection.** On 11.15.0 snippets and
   layouts are refused on create and nanoflows are not addressable. Snippets: the starter uses
-  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: a manual Studio Pro step for Josh.
+  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: the `mendix-layouts` skill (a scaffold page Josh pastes from).
 
 ## Traps
 

@@ -6,6 +6,42 @@ what was tested, on which version, how, and the result. Re-run after every upgra
 `scripts/probe-readonly.mjs` for the read-only rows; the write rows need Josh's approval
 because they create documents in a throwaway module.
 
+## Studio Pro 11.12.6 — Brookfield Timesheet ISV, 2026-10-27
+
+Run with `probe-writes.mjs` / `probe-readonly.mjs` (both written for 11.15's argument shapes, so
+several probes failed on input validation) and then by hand. Module `ZZ_ConnTest`.
+
+### Tools
+
+17 tools, the 11.12.2 set: `glob`, `install_marketplace_module`, `list_modules`,
+`ped_check_errors`, `ped_create_document`, `ped_create_module`, `ped_find_document`,
+`ped_get_schema`, `ped_list_folder`, `ped_read_document`, `ped_update_document`, `pg_patch_page`,
+`pg_read_page`, `read_file`, `read_skill`, `search_mendix_knowledge_base`, `write_file`.
+**No `execute_handler` / `query_handlers`**, so no `mendix_app` run/stop/status and no `vc_*`:
+Claude cannot run the app on 11.12.6; Josh presses F5 (or runs it from Studio Pro).
+
+Argument shapes differ from 11.15: `ped_check_errors` takes `documents: [{documentType,
+documentName}]` (no `filters`); `ped_read_document` has no `depth`; `ped_get_schema` has no
+`kind`. The probe scripts need these shapes before they run cleanly on 11.12.x.
+
+### Results
+
+| What | Result |
+|---|---|
+| **Project security, module security, project settings** | **Not reachable.** `ped_read_document` → `Unknown document type` for `Security$ProjectSecurity`, `Security$ModuleSecurity`, `Settings$ProjectSettings`; `ped_update_document` on module security → `Document type Security$ModuleSecurity is not supported`. Schemas are served, the documents are not. Security level, strict mode, demo users, admin name, password policy, user roles, module roles, time zones and the after-start-up flow are all Josh's Studio Pro steps on 11.12.6. |
+| Navigation document | Readable (`profiles`: Responsive). Writing untested. |
+| Access rules | Add with its own `add` on `/entities/<i>/accessRules` works, reads back with `defaultMemberAccessRights: "None"` as sent; remove works. A rule inside a new entity's `add` value is silently dropped (as 11.15). Rules need module roles, which only Josh can create. |
+| Create a module | Works. |
+| Create a constant | Works (`Constants$Constant`), checks clean. |
+| Create a microflow | Works with `returnType: {type: "Void"}` (an object; a plain string is refused) and `relativeMiddlePoint`. |
+| **Does a write save itself?** | **Yes.** No Ctrl+S: the `.mpr` timestamp and the newest unit moved to the write time and 4 new unit files appeared. Disk matches the model after a write. |
+| Snippet / layout create | Refused (`cannot be created`). `find` → unknown type. |
+| Nanoflows, scheduled events | Unknown document types. |
+| Java actions | `find` knows the type (create untested; refused on 11.15). |
+| Studio Pro skills | Over `read_skill` (16 core skills, incl. `domain-model-common`), not `/skills/` files. |
+| `/version-control/*` | Not served (roots: `/jsactions`, `/theme`, `/themesource`, `/pagegen/*`). Use `git -C <checkout> status` instead. |
+| Port | Bound 7795 (Preferences said 7791). |
+
 ## Studio Pro 11.15.0 — Ameristar Orion X POC, 2026-10-22
 
 ### Tools
@@ -92,6 +128,12 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studio Pro; on
 11.15 that deletion is on disk at once too, and nothing was ever committed.
 
+- **Popup size is writable (11.15.0, Ameristar Orion X 2026-10-23).** `Pages$Page.popupWidth`,
+  `popupHeight` and `popupResizable` are plain properties: `ped_update_document` set on `/popupWidth`
+  lands and reads back. Not `canvasWidth`: that is only the editor canvas in Studio Pro (Josh set it
+  thinking it was the popup width). A builder that reports "the page tools cannot reach popup width"
+  is wrong; set it.
+
 ## Studio Pro 11.12.2 — Titan Time (carried over, not re-tested)
 
 - A write that times out at 30 s still lands.
@@ -102,3 +144,4 @@ Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studi
 - Array adds can land in reverse order (11.15's tool description now says same-path index
   operations are handled server-side).
 - Pages created without a folder land at the module root.
+

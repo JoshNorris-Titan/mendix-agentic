@@ -72,6 +72,13 @@ const NL = (text) => (text.includes("\r\n") ? "\r\n" : "\n");
 function addEntry(name, why) {
   const text = readFileSync(LIST_FILE, "utf8");
   const nl = NL(text);
+  const empty = "MATERIALIZED_PAGES: readonly MaterializedPage[] = [];";
+  if (text.includes(empty)) {
+    // The list as shipped is one line; open it up so the entry has a line of its own.
+    const entry = [`[`, `  {`, `    name: ${JSON.stringify(name)},`, `    why: ${JSON.stringify(why)},`, `  },`, `];`].join(nl);
+    writeFileSync(LIST_FILE, text.replace(empty, `MATERIALIZED_PAGES: readonly MaterializedPage[] = ${entry}`));
+    return;
+  }
   const marker = `${nl}];${nl}`;
   const at = text.lastIndexOf(marker);
   if (at < 0) throw new Error(`${rel(LIST_FILE)}: cannot find the end of MATERIALIZED_PAGES`);
