@@ -179,3 +179,25 @@ test("a widget moved into a new container keeps its grant; one whose grant is dr
     assert.match(r.stdout, /LOST      Main\.Anonymous  Page Approval_View  Widgets\[dataView1\]\.ConditionalVisibilitySettings\.ModuleRoles\[\]/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("two anonymous rules on one entity, one dropped: reported as 1 of 2", () => {
+  const dir = checkout();
+  try {
+    write(dir, "domain", domain([["Main.User"], ["Main.Anonymous"], ["Main.Anonymous"]]));
+    git(dir, "commit", "-q", "-am", "two anonymous rules");
+    write(dir, "domain", domain([["Main.User"], ["Main.Anonymous"]]));
+    const r = run(dir);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /LOST      Main\.Anonymous  DomainModel .*AccessRules\[\]\.AllowedModuleRoles\[\]  \(1 of 2\)/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("--json with no anonymous access prints JSON; a bad ref is exit 2", () => {
+  const dir = checkout({ guest: false });
+  try {
+    const r = run(dir, "--json");
+    assert.equal(r.status, 0, r.stdout);
+    assert.equal(JSON.parse(r.stdout).anonymousAccess, false);
+    assert.equal(run(dir, "--base", "nope").status, 2);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

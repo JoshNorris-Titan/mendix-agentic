@@ -67,11 +67,19 @@ test the sweep found broken and fixed:
 
 1. Break the flow it tests on purpose: change the literal or the condition the test is about,
    one edit, re-checked with `ped_check_errors`.
-2. Run `run-unit-tests.mjs --mcp-port <port> --expect-red <test>`. `SHOWN RED` is the proof.
+2. **Restart the app** so the running app has the broken flow (`app-run.mjs --restart`; on
+   11.12.x, `autonomous/scripts/run-app.ps1 -Action stop` then `-Action start`). A test run
+   against the app as it was would pass and wrongly report the test blind.
+3. Run `run-unit-tests.mjs --mcp-port <port> --expect-red <test>`. `SHOWN RED` is the proof.
    `NOT RED` means it passed against the broken flow: it is blind; rewrite it (step 5's four
    rules) and try again.
-3. Put the flow back exactly as it was, re-check it, and run the tests again without
-   `--expect-red`: all of them must pass.
+4. Put the flow back exactly as it was, re-check it, **restart the app again**, and run the
+   tests without `--expect-red`: all of them must pass.
+
+**In a hands-off run this is done during Gate 4**, before Gate 5's result is recorded, because
+breaking and restoring a flow rewrites its file and would make that result stale
+(`autonomous/reference/run.md`). Gate 6 then quotes the `SHOWN RED` lines from Gate 4 and does
+not break anything itself.
 
 A test you couldn't break (the app wouldn't run, there was no safe edit) is **unproven**: say so,
 and don't count it as evidence that the change works. An **unexpected pass** (a test the sweep

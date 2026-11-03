@@ -118,3 +118,16 @@ test("a fast-mode run, or output with no result line, is not counted as clean", 
     assert.equal(r.status, 0, r.stdout);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
+
+test("output with no catalog line saying full mode is NO MODE; a STALE row fails the check", () => {
+  const ws = workspace();
+  try {
+    let r = run(ws, "--output", lintOut(ws, "0 issues: 0 errors, 0 warnings, 0 info\n"));
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /NO MODE/);
+    fs.renameSync(path.join(ws, ".claude", "lint-rules", "conv010_act_microflow_content.star.off"), path.join(ws, ".claude", "lint-rules", "conv010_act_microflow_content.star"));
+    r = run(ws);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, /STALE/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});

@@ -5,7 +5,10 @@ description: Gate 5 of the mendix-agentic workflow, run by the main session — 
 
 # Gate 5 — review
 
-**Skipped when the change touched no model document** (styling-only work, say). Otherwise it runs
+**Skipped only when this ticket changed nothing in the checkout**: no model document and no file
+(code, theme, docs, deployment). A change with no model document (styling only, a Java action's
+code) is still reviewed: the reviewer's Text files, Hygiene and Deploy blocks are the review, at
+level 1 or 2 by the tier table, and the model blocks are `n/a`. Otherwise it runs
 at the level picked when the build ended (`gate-4-build`: Josh's pick; in a hands-off run, or with
 `review.pickLevel: "plan"`, the level recorded there).
 
@@ -16,13 +19,13 @@ at the level picked when the build ended (`gate-4-build`: Josh's pick; in a hand
 | 1 | 1, quick pass: obvious breakage only | sonnet |
 | 2 | 1, normal review | sonnet |
 | 3 | 1, thorough: edge cases, error paths, callers | inherit |
-| 4 | 2, each owning an angle the plan named | inherit |
+| 4 | 2, each owning an angle named when the level was picked (Gate 4; else the plan) | inherit |
 | 5 | 3, each owning an angle, exhaustively | inherit |
 
 Every reviewer is the `mendix-agentic:model-reviewer` agent. At levels 1–3 launch the one
 reviewer with the Agent tool. At levels 4–5 run the saved workflow `mendix-agentic:model-review`
-with `{"mode":"review","ticket":…,"ticketFile":…,"planPath":…,"base":…,"tier":…,"level":4|5,"angles":[the plan's 2 or 3
-angles],"manualChanges":…}`; it runs one reviewer per angle in parallel and returns each report
+with `{"mode":"review","ticket":…,"ticketFile":…,"planPath":…,"base":…,"tier":…,"level":4|5,"angles":[the 2 or 3 angles from the level pick
+(Gate 4; else the plan)],"manualChanges":…}`; it runs one reviewer per angle in parallel and returns each report
 as written. If it lists a `missing` angle, rerun before judging. Each reviewer gets, as flat facts:
 
 - the ticket's id and **the path of a file holding its text** as the ticket system has it,

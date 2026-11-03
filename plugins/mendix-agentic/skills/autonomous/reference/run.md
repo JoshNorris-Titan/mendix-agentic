@@ -40,8 +40,8 @@ and notes for the ticket.
 - **Gate 5 must see the final files.** A Gate 5 or 6 result is pinned to the checkout's files, so
   any change after `gate-result.mjs 5 green` (a test written at Gate 6, a fix) makes it stale and
   the commit refuses. Write the new unit tests during Gate 4, so Gate 5 reviews them and Gate 6
-  only runs them. Show each one red there too (`gate-6-verify` step 5: break the flow, run with
-  `--expect-red`, put it back), because breaking and restoring a flow rewrites its file; Gate 6
+  only runs them. Show each one red there too (`gate-6-verify` step 5: break the flow, restart
+  the app, run with `--expect-red`, put it back, restart, run clean), because breaking and restoring a flow rewrites its file; Gate 6
   then quotes those `SHOWN RED` lines. If Gate 6 still has to change something, have a fresh Gate 5 reviewer check that
   change, then record Gate 5 again, then Gate 6.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,

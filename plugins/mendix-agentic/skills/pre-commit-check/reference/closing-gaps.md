@@ -57,8 +57,9 @@ large one in place.
    unproven**, never coverage. A test that ran and passed is "passed, red unproven" unless you
    actually saw it fail against a broken version of the flow; then it is **shown red**.
 4. **Show it red**: break the flow on purpose (one edit to the literal or condition the test is
-   about), run `run-unit-tests.mjs --expect-red <name>` and quote its `SHOWN RED` line, then put
-   the flow back and run again clean. `NOT RED` means the test is blind: rewrite it. A test that
+   about), restart the app so it runs the broken flow, run `run-unit-tests.mjs --expect-red
+   <name>` and quote its `SHOWN RED` line, then put the flow back, restart again and run clean
+   (`gate-6-verify` step 5 has the commands, and the hands-off exception). `NOT RED` means the test is blind: rewrite it. A test that
    was never shown red is not evidence the change works, however green it is.
 
 ## Step E — write the docs Josh picks

@@ -82,3 +82,15 @@ test("without --expect-red a failure still fails the run", async () => {
     assert.match(r.out, /FAILED    Core\.UT_A/);
   } finally { s.close(); }
 });
+
+test("--expect-red with no proof endpoint: a failed named test is SHOWN RED, a passing one NOT RED", async () => {
+  let s = await fakeApp({ "Core.UT_Red": "_2_Failed", "Core.UT_Other": "_3_Success" });
+  try {
+    let r = await run(s, "--no-proof", "--expect-red", "UT_Red");
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /SHOWN RED Core\.UT_Red/);
+    r = await run(s, "--no-proof", "--expect-red", "UT_Other");
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /NOT RED   UT_Other/);
+  } finally { s.close(); }
+});

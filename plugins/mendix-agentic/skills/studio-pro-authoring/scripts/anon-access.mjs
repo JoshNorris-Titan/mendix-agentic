@@ -20,7 +20,9 @@
 // are the last save, so an unsaved change is not seen. Say which in the review.
 //
 // Exit codes: 0 nothing lost (or the app had no anonymous access at --base); 1 a grant was lost;
-// 2 bad usage, not a git checkout, or no MPR v2 files.
+// 2 bad usage, not a git checkout, no MPR v2 files, or an error reading them.
+// It checks that each place naming an anonymous role still names it (counted per place). It does
+// not compare what a surviving access rule grants: a rule whose member rights were narrowed passes.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -30,6 +32,8 @@ import { decode, clean, containers } from "./lib/bson.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["json"]);
 function stop(code, msg) { console.log(msg); process.exit(code); }
+// A crash (a git failure, a unit the reader can't decode) is exit 2, never 1, which means "lost".
+for (const ev of ["uncaughtException", "unhandledRejection"]) process.on(ev, (e) => stop(2, `ERROR     ${e && e.message ? e.message : e}`));
 
 function checkoutDir() {
   if (typeof opts.checkout === "string") return resolve(opts.checkout);
@@ -125,7 +129,10 @@ if (!secBase) {
 }
 const before = anonRoles(secBase);
 const after = anonRoles(secNow);
-if (!before.on) stop(0, `NO ANONYMOUS ACCESS at ${base}: guest access was off, so there is nothing to keep.${after.on ? ` It is ON now, with user role ${after.role}; review every grant it holds as new.` : ""}`);
+if (!before.on) {
+  if (opts.json) stop(0, JSON.stringify({ base, anonymousAccess: false, nowOn: after.on, guestRole: after.role || null, lost: [], guestLost: [], added: [] }, null, 2));
+  stop(0, `NO ANONYMOUS ACCESS at ${base}: guest access was off, so there is nothing to keep.${after.on ? ` It is ON now, with user role ${after.role}; review every grant it holds as new.` : ""}`);
+}
 const roles = new Set(before.modules);
 
 // Names for units: the unit's own Name, else its module's (domain models, module security).
@@ -156,8 +163,10 @@ async function labelFor(unit) {
 // are addressed by their Name when they have one (an entity, a user role, a widget), else by
 // position-free [], and the path starts at the nearest named item, so a widget moved into a new
 // container keeps its address (Widgets[dataView1].ConditionalVisibilitySettings.ModuleRoles[]).
+// Counted, so a document with two anonymous access rules on one entity that loses one of them
+// reports it. What a surviving rule grants (its member rights) is not compared.
 function grants(unit, label) {
-  const out = new Set();
+  const out = new Map();
   (function walk(v, where) {
     if (Array.isArray(v)) {
       for (const x of v) {
@@ -167,7 +176,7 @@ function grants(unit, label) {
       return;
     }
     if (v && typeof v === "object") { for (const [k, x] of Object.entries(v)) if (k !== "$ID") walk(x, `${where}.${k}`); return; }
-    if (typeof v === "string" && roles.has(v)) out.add(`${v}  ${label}  ${where.replace(/^\./, "")}`);
+    if (typeof v === "string" && roles.has(v)) { const k = `${v}  ${label}  ${where.replace(/^\./, "")}`; out.set(k, (out.get(k) || 0) + 1); }
   })(unit, "");
   return out;
 }
@@ -184,10 +193,14 @@ for (const p of changed) {
   a.$ID = id; if (n) n.$ID = id;
   const label = `${kind(a.$Type)} ${await labelFor(n || a)}`;
   const g0 = grants(a, label);
-  const g1 = n ? grants(n, label) : new Set();
+  const g1 = n ? grants(n, label) : new Map();
   if (g0.size || g1.size) docs++;
-  for (const g of g0) (g1.has(g) ? kept++ : lost.push(n ? g : `${g}  (document deleted)`));
-  for (const g of g1) if (!g0.has(g)) added.push(g);
+  for (const [g, c0] of g0) {
+    const c1 = g1.get(g) || 0;
+    kept += Math.min(c0, c1);
+    if (c0 > c1) lost.push(!n ? `${g}  (document deleted)` : c1 ? `${g}  (${c0 - c1} of ${c0})` : g);
+  }
+  for (const [g, c1] of g1) { const c0 = g0.get(g) || 0; if (c1 > c0) added.push(c0 ? `${g}  (${c1 - c0} more)` : g); }
 }
 const guestLost = [];
 if (!after.on) guestLost.push(`guest access is OFF now (was on, user role ${before.role})`);

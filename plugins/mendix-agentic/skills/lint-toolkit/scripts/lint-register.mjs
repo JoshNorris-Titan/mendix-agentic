@@ -71,7 +71,7 @@ for (const f of offFiles) {
 }
 for (const r of off || []) {
   const file = String(r[1]).split("/").pop();
-  if (!offFiles.includes(file)) out("STALE", `${r[0]} (${file}) is in the register as turned off, but ${onFiles.includes(file.replace(/\.off$/, "")) ? "it is on again" : "no such file exists"}; remove the row`);
+  if (!offFiles.includes(file)) { out("STALE", `${r[0]} (${file}) is in the register as turned off, but ${onFiles.includes(file.replace(/\.off$/, "")) ? "it is on again" : "no such file exists"}; remove the row`); problems++; }
 }
 for (const r of accepted || []) if (noReason(r[2])) { out("NO REASON", `accepted finding ${r[0]} on ${r[1]} has no reason`); problems++; }
 
@@ -80,7 +80,10 @@ let unaccepted = 0;
 if (typeof opts.output === "string") {
   if (!existsSync(opts.output)) { console.log(`NO OUTPUT ${opts.output}`); process.exit(2); }
   const text = readFileSync(opts.output, "utf8");
+  // Only a catalog line saying full mode is trusted: fast mode leaves access rules out, and output
+  // with no catalog line (stderr not saved, a cached catalog reused silently) can't be told apart.
   if (/catalog[^\n]*fast mode/i.test(text)) { out("BLIND RUN", "the catalog was built in fast mode, which leaves access rules out: the security rules report nothing. Rebuild it in full mode and lint again."); problems++; }
+  else if (!/catalog[^\n]*full mode/i.test(text)) { out("NO MODE", "no catalog line says full mode, so whether the security rules could see access rules is unknown. Save the run with 2>&1, with the catalog in full mode."); problems++; }
   const findings = [];
   const lines = text.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {

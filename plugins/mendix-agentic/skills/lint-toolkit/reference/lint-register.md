@@ -15,7 +15,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" [--ou
 It reports a `.star.off` file with no row (UNRECORDED), a row with no reason (NO REASON), a row
 for a rule that is on again (STALE), and, given a saved `mxcli lint` run, each finding that is not
 accepted (FINDING), a run built on a fast-mode catalog (BLIND RUN), and output with no findings
-and no "0 issues" line (NO RESULT).
+and no "0 issues" line (NO RESULT), or with no catalog line saying full mode (NO MODE). Save the
+run with `2>&1` so the catalog line is in the file.
 
 ## Rules
 

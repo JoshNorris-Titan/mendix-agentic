@@ -59,7 +59,7 @@ this ticket's but missing from the plan's documents list is `NOT IN PLAN`.
 
 | Tier | Change | Blocks to walk |
 |---|---|---|
-| cosmetic | layout, styling, captions, widget names; no logic, data, security, constant, data source | Gate, read-back of each document, UI, Text files, Hygiene |
+| cosmetic | layout, styling, captions, widget names; no logic, data, security, constant, data source | Gate, read-back of each document, UI, Text files, Hygiene, Deploy |
 | logic | microflows, entities, attributes, associations, pages with data sources, enumerations, Java/JS actions | Gate, Contract, Logic, UI, Data, Text files, Hygiene, Deploy |
 | risk surface | security, access rules, role grants, scheduled events, constants, Marketplace modules, cross-module, money | every block, in full; Anonymous access after any security change |
 

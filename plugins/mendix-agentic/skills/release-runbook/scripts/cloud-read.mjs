@@ -76,7 +76,7 @@ function token() {
 const redact = (s) => String(s).replace(TOKEN || "\u0000", "<token>");
 
 async function apiGet(url) {
-  const res = await fetch(url, { method: "GET", headers: { Authorization: `MxToken ${token()}`, Accept: "application/json" } });
+  const res = await fetch(url, { method: "GET", headers: { Authorization: `MxToken ${token()}`, Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
   const text = await res.text();
   if (!res.ok) {
     const hint = res.status === 401 ? " (token missing, expired or wrong)" : res.status === 403 ? " (the token's account lacks access to this app or environment, or the token lacks mx:deployment:read)" : "";
@@ -278,17 +278,29 @@ async function waitFor() {
   const dir = checkoutDir();
   const started = Date.now();
   let last = null;
+  let fetched = false;
   for (;;) {
-    const env = (await environments()).find((e) => e.name.toLowerCase() === name.toLowerCase());
+    let envs;
+    try { envs = await environments(); } catch (e) {
+      // A failed or slow read during a deploy is retried at the next poll, until --timeout.
+      process.stdout.write(`${new Date().toISOString()}  read failed, retrying: ${redact(e.message).slice(0, 200)}\n`);
+      if ((Date.now() - started) / 1000 + intervalS > timeoutS) { process.stdout.write(`TIMEOUT: after ${Math.round((Date.now() - started) / 1000)}s with the last read failing.\n`); process.exitCode = 4; return; }
+      await new Promise((r) => setTimeout(r, intervalS * 1000));
+      continue;
+    }
+    const env = envs.find((e) => e.name.toLowerCase() === name.toLowerCase());
     if (!env) fail(`No environment named ${name}.`);
     const mv = env.package && env.package.modelVersion ? String(env.package.modelVersion) : "";
-    const hash = (mv.split(".").pop() || "").toLowerCase();
+    const last4 = (mv.split(".").pop() || "").toLowerCase();
+    // The model version's last part is the short commit hash; a plain build number is not.
+    const hash = /^[0-9a-f]{7,40}$/.test(last4) ? last4 : "";
     const running = /^running$/i.test(String(env.state));
     let match = null;
-    if (hash && (commit.startsWith(hash) || hash.startsWith(commit))) match = "this commit";
-    else if (hash && /^[0-9a-f]{7,}$/.test(hash)) {
-      // A later build counts if it contains the commit.
-      const full = git(dir, ["rev-parse", "--verify", "--quiet", `${hash}^{commit}`]);
+    if (hash && (commit.startsWith(hash) || (commit.length >= 7 && hash.startsWith(commit)))) match = "this commit";
+    else if (hash) {
+      // A later build counts if it contains the commit; fetch once if the checkout doesn't have it yet.
+      let full = git(dir, ["rev-parse", "--verify", "--quiet", `${hash}^{commit}`]);
+      if (!full && !fetched) { fetched = true; git(dir, ["fetch", "--quiet", "origin"]); full = git(dir, ["rev-parse", "--verify", "--quiet", `${hash}^{commit}`]); }
       if (full && git(dir, ["merge-base", "--is-ancestor", commit, full]) !== null) match = `a later commit (${hash})`;
     }
     const line = `${new Date().toISOString()}  ${env.name}: ${env.state}, model version ${mv || "(none)"}${match ? `, built from ${match}` : ""}`;

@@ -23,7 +23,7 @@ if (mode === 'review') {
   if (!a.planPath) throw new Error('model-review: planPath is required')
   if (!a.tier) throw new Error('model-review: tier is required (cosmetic | logic | risk surface)')
   const want = level === 4 ? 2 : 3
-  if (angles.length !== want) throw new Error(`model-review: level ${level} needs exactly ${want} angles from the plan; got ${angles.length}`)
+  if (angles.length !== want) throw new Error(`model-review: level ${level} needs exactly ${want} angles (from the level pick at Gate 4, else the plan); got ${angles.length}`)
 
   phase('Review')
   const reports = await parallel(angles.map((angle, i) => () => {

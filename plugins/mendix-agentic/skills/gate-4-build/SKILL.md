@@ -1,6 +1,6 @@
 ---
 name: gate-4-build
-description: Gate 4 of the mendix-agentic workflow — build the approved plan in the Mendix app over the Studio Pro connection, report every choice the build forced (decision report), speak only when blocked, and run straight into review. Use when Gate 2 (or Gate 3 once the mirror exists) has been approved, or when Josh says "build it" / "gate 4".
+description: Gate 4 of the mendix-agentic workflow — build the approved plan in the Mendix app over the Studio Pro connection, report every choice the build forced (decision report), speak only when blocked, then recommend a review level from what was actually built and wait for Josh's pick (a hands-off run picks and records it) before review. Use when Gate 2 (or Gate 3 once the mirror exists) has been approved, or when Josh says "build it" / "gate 4".
 ---
 
 # Gate 4 — build it in the app
@@ -47,6 +47,8 @@ heading with nothing above it.
   the decision report, then the review level you recommend **from what was actually built**, not
   from the plan: the tier table in `gate-2-plan` step 5 applied to the documents that really
   changed, the highest tier any of them hits, with a one-line why and, at levels 4–5, the angles.
+  If Josh picks a level that needs more angles than you named (4 needs 2, 5 needs 3), name the
+  missing ones in one line and go on; those angles, not the plan's, are what Gate 5 uses.
   Say so when it differs from the plan's level. **Wait for Josh to pick the level** (his pick
   stands, even below your recommendation), then go to Gate 5 at it.
   - **In a hands-off run** nobody is there to pick: choose the level yourself the same way, write

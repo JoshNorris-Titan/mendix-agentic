@@ -52,6 +52,7 @@ test("git guard: read-only git passes, model repo changes are denied, other chan
   const w = workspace();
   try {
     assert.equal(run("guard-git.mjs", bash("git status", w.app), w.env), null);
+    assert.equal(run("guard-git.mjs", bash("git merge-base HEAD main", w.app), w.env), null); // Gate 5 works out the ticket's base
     assert.equal(run("guard-git.mjs", bash("git log --oneline -5", w.ws), w.env), null);
     assert.equal(decision(run("guard-git.mjs", bash("git commit -m x", w.app), w.env)), "deny");
     assert.equal(decision(run("guard-git.mjs", bash("git -C app commit -m x", w.ws), w.env)), "deny");

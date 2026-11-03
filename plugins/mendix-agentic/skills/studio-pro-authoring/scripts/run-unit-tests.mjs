@@ -136,6 +136,19 @@ const failedFromApi = status.failed_tests || [];
 const proofAfter = await proof();
 if (!proofAfter || proofAfter.unavailable) {
   console.log(`PROOF     NOT AVAILABLE (${proofAfter ? proofAfter.unavailable : "--no-proof"}). Which tests ran is unproven; only the failures below are known.`);
+  if (expectRed.length) {
+    // Without proof only failures are known: a named test that failed is shown red; one that
+    // didn't may have passed (blind) or never run, and which can't be told.
+    const failedKeys = new Set(failedFromApi.map((f) => short(f.name).toLowerCase()));
+    let allRed = true;
+    for (const f of failedFromApi) {
+      const red = expectRed.some((n) => short(n).toLowerCase() === short(f.name).toLowerCase());
+      console.log(`${red ? "SHOWN RED" : "ALSO FAILED"} ${f.name} -- ${f.error || ""}`);
+    }
+    for (const n of expectRed) if (!failedKeys.has(short(n).toLowerCase())) { allRed = false; console.log(`NOT RED   ${n} -- it did not fail against the broken flow: blind, or it never ran (no proof endpoint to tell which)`); }
+    console.log(allRed ? "RESULT    every named test was shown red; put the flow back and run again without --expect-red" : "RESULT    see the lines above");
+    process.exit(allRed ? 0 : 1);
+  }
   for (const f of failedFromApi) console.log(`FAILED    ${f.name} -- ${f.error || ""} -- last step: ${f.step || "(none)"}`);
   process.exit(failedFromApi.length ? 1 : 3);
 }

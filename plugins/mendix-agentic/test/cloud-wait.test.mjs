@@ -40,6 +40,7 @@ function fakeCloud(states) {
     if (req.method !== "GET") { res.writeHead(405); return res.end(); }
     if (!req.url.startsWith(`/apps/${APP}/environments`)) { res.writeHead(404); return res.end("{}"); }
     const s = states[Math.min(n++, states.length - 1)];
+    if (s.fail) { res.writeHead(503); return res.end("busy"); }
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ environments: [
       { name: "Production", id: "p", state: "running", isProduction: true, package: { modelVersion: "1.0.0.aaaaaaaa" } },
@@ -103,4 +104,23 @@ test("a stand-in that isn't on this machine is refused", async () => {
   });
   assert.equal(r.status, 1);
   assert.match(r.out, /may only name this machine/);
+});
+
+test("a failed read is retried, not fatal", async () => {
+  const { ws, shas } = workspace();
+  const s = await fakeCloud([{ fail: true }, { state: "running", mv: `2.0.2.${shas[2].slice(0, 8)}` }]);
+  try {
+    const r = await run(ws, s, "--env", "Development", "--commit", shas[2], "--interval", "0.05", "--timeout", "5");
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.out, /read failed, retrying/);
+  } finally { s.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("a model version ending in a build number is never taken for a hash", async () => {
+  const { ws, shas } = workspace();
+  const s = await fakeCloud([{ state: "running", mv: `1.0.0.${shas[2].slice(0, 2)}` }]);
+  try {
+    const r = await run(ws, s, "--env", "Development", "--commit", shas[2], "--interval", "0.1", "--timeout", "0.5");
+    assert.equal(r.status, 4, r.out);
+  } finally { s.close(); fs.rmSync(ws, { recursive: true, force: true }); }
 });

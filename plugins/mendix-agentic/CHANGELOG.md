@@ -18,8 +18,8 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
 - **It flags files that shouldn't ship** (backups, lock files, build output, screenshots) and agent
   settings that strayed into the checkout, and a file the ticket needs that won't ship.
 - **After any security change it confirms existing anonymous access is still there**, with the new
-  `studio-pro-authoring/scripts/anon-access.mjs`, which compares every anonymous grant at the
-  ticket's base with the files now. A lost grant is a blocker.
+  `studio-pro-authoring/scripts/anon-access.mjs`, which checks that every place naming an anonymous
+  role at the ticket's base still names it (it doesn't compare what a surviving rule grants). A lost grant is a blocker.
 - **Every review ends with a deploy checklist**, each item naming who does it and where, with
   "none" written out. The summary carries it.
 - **A passing test counts only once it has been shown able to fail.** `run-unit-tests.mjs` has
@@ -34,6 +34,8 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
   the push, `cloud-read.mjs wait` waits (GET only) until dev runs a build of the commit, then the
   evidence is gathered in a set order into one `EVIDENCE.md`. The dev environment is
   `cloud.environments.dev`, default `Development`.
+- **The git guard allows `git merge-base`** (read-only) in the checkout, so a review can find where
+  the ticket started.
 - **What a project must do:** nothing to keep working. A project that lints adds its register
   (template in `lint-toolkit/reference/lint-register.md`); a Mendix Cloud project that wants proof
   on dev sets `cloud.proofOnDev`.

@@ -39,12 +39,12 @@ off and adding its row happen in the same change. After a lint run, save its out
 both:
 
 ```
-mxcli lint -p <app>.mpr > "<scratchpad>/lint.txt"
+mxcli lint -p <app>.mpr > "<scratchpad>/lint.txt" 2>&1
 node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --output "<scratchpad>/lint.txt"
 ```
 
 A `BLIND RUN` (the catalog was built in fast mode, so the security rules saw no access rules and
-reported nothing) or `NO RESULT` is never a clean lint: rebuild the catalog in full mode and run
+reported nothing), `NO MODE` (no catalog line saying full mode) or `NO RESULT` is never a clean lint: rebuild the catalog in full mode and run
 it again. Each `FINDING` is fixed, or accepted in the register with its reason, before the
 commit. Shape and rules: `reference/lint-register.md`.
 
