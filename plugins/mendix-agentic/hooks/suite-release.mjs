@@ -16,8 +16,9 @@ import { fileURLToPath } from "node:url";
 export const SUITE = "mendix-agentic";
 export const TAG_PREFIX = `${SUITE}--v`;
 const HERE_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const CHECK_TTL_MS = 6 * 60 * 60 * 1000;
-const FAILED_TTL_MS = 60 * 60 * 1000;
+// The check runs in the background, so it can be frequent: a release reaches the session after
+// the first check that sees it, within about an hour.
+const CHECK_TTL_MS = 60 * 60 * 1000;
 
 export function pluginRoot() {
   return path.resolve(process.env.CLAUDE_PLUGIN_ROOT || HERE_ROOT);
@@ -107,15 +108,15 @@ export function declaredSource(project) {
 
 // GitHub is slow from here (about 6 s to list tags, 15 s or more to read a changelog), so a session
 // start never waits on it. The hook reads what an earlier refresh remembered and, when that is
-// stale, starts a detached refresh (`node suite-release.mjs --refresh`) for the next start to use.
-// A failure is remembered for an hour, a success for six.
+// stale (an hour old), starts a detached refresh (`node suite-release.mjs --refresh`) for the next
+// start to use.
 const cacheFile = () => path.join(dataDir(), "newest-release.json");
 
 export function cachedRelease() {
   try {
     const c = JSON.parse(fs.readFileSync(cacheFile(), "utf8"));
     if (c.url !== repoUrl()) return { release: null, stale: true };
-    return { release: c.release, stale: Date.now() - c.checkedAt >= (c.release ? CHECK_TTL_MS : FAILED_TTL_MS) };
+    return { release: c.release, stale: Date.now() - c.checkedAt >= CHECK_TTL_MS };
   } catch {
     return { release: null, stale: true };
   }
@@ -129,8 +130,11 @@ export function cachedChangelog(tag) {
 export function refresh({ timeout = 30000 } = {}) {
   const url = repoUrl();
   let release = null;
-  try { release = newestRelease({ url, timeout }); } catch {}
-  fs.writeFileSync(cacheFile(), JSON.stringify({ url, checkedAt: Date.now(), release }));
+  let failed = false;
+  try { release = newestRelease({ url, timeout }); } catch { failed = true; }
+  // a failed look-up keeps what was known, so one bad check doesn't hide a "behind" notice
+  if (failed) { const known = cachedRelease(); release = known.release; }
+  fs.writeFileSync(cacheFile(), JSON.stringify({ url, checkedAt: Date.now(), release, failed }));
   if (release) releasedChangelog(release.tag, { url });
   return release;
 }
@@ -154,16 +158,17 @@ export function releasedChangelog(tag, { url = repoUrl(), timeout = 120000 } = {
   if (cached) return cached;
   try {
     const bare = path.join(dataDir(), "releases.git");
-    if (!fs.existsSync(path.join(bare, "HEAD"))) {
-      git(["init", "--bare", "-q", bare]);
-      git(["-C", bare, "remote", "add", "origin", url]);
-      git(["-C", bare, "config", "remote.origin.promisor", "true"]);
-      git(["-C", bare, "config", "remote.origin.partialclonefilter", "blob:none"]);
-    }
-    git(["-C", bare, "remote", "set-url", "origin", url]);
+    if (!fs.existsSync(path.join(bare, "HEAD"))) git(["init", "--bare", "-q", bare]);
+    // configured every time, so a repo left half set up (an interrupted first run) recovers
+    try { git(["-C", bare, "remote", "set-url", "origin", url]); } catch { git(["-C", bare, "remote", "add", "origin", url]); }
+    git(["-C", bare, "config", "remote.origin.promisor", "true"]);
+    git(["-C", bare, "config", "remote.origin.partialclonefilter", "blob:none"]);
     git(["-C", bare, "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", `+refs/tags/${tag}:refs/tags/${tag}`], timeout);
     const text = git(["-C", bare, "show", `${tag}:plugins/${SUITE}/CHANGELOG.md`], timeout);
-    fs.writeFileSync(path.join(dataDir(), `changelog-${tag}.md`), text);
+    // written whole, then renamed, so a killed refresh never leaves half a changelog behind
+    const file = path.join(dataDir(), `changelog-${tag}.md`);
+    fs.writeFileSync(`${file}.part`, text);
+    fs.renameSync(`${file}.part`, file);
     return text;
   } catch {
     return null;
@@ -193,4 +198,5 @@ export function headlines(body, max = 6) {
   return lines.length > max ? [...lines.slice(0, max), `and ${lines.length - max} more`] : lines;
 }
 
-if (process.argv[2] === "--refresh" && path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) refresh();
+const real = (p) => { try { return fs.realpathSync(p).toLowerCase(); } catch { return path.resolve(p).toLowerCase(); } };
+if (process.argv[2] === "--refresh" && process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) refresh();

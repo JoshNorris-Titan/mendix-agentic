@@ -21,6 +21,10 @@ const STARTER = "mendix-starter";
 const argv = process.argv.slice(2);
 const check = argv.includes("--check");
 const pi = argv.indexOf("--project");
+if (pi >= 0 && !argv[pi + 1]) {
+  console.error("REFUSED: --project needs the project's folder.");
+  process.exit(2);
+}
 const project = path.resolve(pi >= 0 ? argv[pi + 1] : process.env.CLAUDE_PROJECT_DIR || process.cwd());
 
 function refuse(msg) {

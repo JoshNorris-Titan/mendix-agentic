@@ -5,8 +5,8 @@
 - **Projects stay on a chosen version and hear when they are behind.** A project loads the suite
   from GitHub on the `release` branch and stays on the version it installed. At session start it is
   told when a newer release is out, and what the releases in between bring. The check runs in the
-  background, so a session start never waits on GitHub, and the first session after a release is
-  quiet. It is never moved without being asked.
+  background, so a session start never waits on GitHub, and a release is announced at the
+  first session start after a background check has seen it, usually within about an hour. It is never moved without being asked.
 - **Upgrading is one step:** the `upgrade-suite` skill (`--check` to preview) updates the project's
   install to the newest release, records it in `.claude/mendix-project.json` as `"suite"`, and shows
   the changelog in between.

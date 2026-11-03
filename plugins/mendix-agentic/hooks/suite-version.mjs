@@ -2,8 +2,8 @@
 // and what the newer releases bring. Never upgrades anything: that's the upgrade-suite skill.
 //
 // Never waits on GitHub. It reports what the last refresh remembered and, when that is stale,
-// starts a background refresh for the next session start (suite-release.mjs). So the first start
-// after a release is quiet and the next one says it.
+// starts a background refresh for the next session start (suite-release.mjs). So a release is
+// announced at the first start after a check has seen it, usually within about an hour.
 //
 // Quiet when the project doesn't declare the suite's marketplace (a test copy on --plugin-dir, or
 // a project that doesn't use the suite), when the suite isn't an installed copy, when the project

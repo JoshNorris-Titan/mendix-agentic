@@ -68,9 +68,10 @@ uses that source until the record is replaced (*Moving off the laptop folder*, b
 
 **Behind.** The session start never waits on GitHub, which is slow from here (about 6 seconds to
 list the tags and 15 or more to read a changelog). It reports what the last background check
-found, and when that is older than six hours (one hour after a failure) it starts a new check for
-the next session. So the first session after a release is quiet and the next one says so. It is
-silent when GitHub can't be read: offline, or no stored credential for the private repo. If the project is behind, the session
+found, and when that is more than an hour old it starts a new check for the next session. So a
+release is announced at the first session start after a check has seen it, usually within about
+an hour. A failed check keeps what was already known. It stays silent when GitHub has never been
+read (offline, or no stored credential for the private repo). If the project is behind, the session
 and Josh are told the newest version and what the releases in between bring. A project that still
 declares a laptop-folder marketplace is told to switch instead. Nothing moves until Josh asks.
 
