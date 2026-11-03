@@ -28,6 +28,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   name them so a run follows its steps (`reference/run.md`).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
   tested per Studio Pro version.
+- **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
+  release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
   turns it on (`"lint": { "enabled": true }`).
 
@@ -37,3 +39,79 @@ A project turns the suite on at project scope (`mendix-agentic@mendix-agentic`) 
 in `.claude/mendix-project.json`. New-app setup and the email, SSO and record-link add-ons are in the
 `mendix-starter` plugin. Decisions behind every piece are in `docs/starter-decisions.md` at the
 repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`.
+
+## Versions and upgrades
+
+**A real project loads a released version from GitHub.** Its `.claude/settings.json` declares the
+marketplace on the `release` branch, identically in every project, and turns the suite on:
+
+```json
+"extraKnownMarketplaces": {
+  "mendix-agentic": {
+    "source": { "source": "github", "repo": "JoshNorris-Titan/mendix-agentic", "ref": "release" },
+    "autoUpdate": false
+  }
+},
+"enabledPlugins": { "mendix-agentic@mendix-agentic": true }
+```
+
+(`claude plugin marketplace add` writes the block without `autoUpdate`; that's the same thing, since
+a marketplace that isn't Anthropic's defaults to off.) Then install it for the project, once on each
+machine: `claude plugin install mendix-agentic@mendix-agentic --scope project`. The project stays on
+the version it installed, and records it in `.claude/mendix-project.json` as `"suite": "<version>"`.
+
+Every project declares the marketplace the same way because Claude Code keeps one record per
+marketplace name for the whole machine: projects naming different refs, or one naming a folder,
+would keep overwriting each other. The `ref` is a branch that only moves at a release, not a
+per-project tag. If the machine already knows `mendix-agentic` from another source, an install
+uses that source until the record is replaced (*Moving off the laptop folder*, below).
+
+**Behind.** At session start the suite reads the newest `mendix-agentic--v*` tag on GitHub. The
+answer is remembered for six hours, and a failure for one hour. It is silent when GitHub can't be
+read: offline, or no stored credential for the private repo. If the project is behind, the session
+and Josh are told the newest version and what the releases in between bring. A project that still
+declares a laptop-folder marketplace is told to switch instead. Nothing moves until Josh asks.
+
+**Upgrade** is one step: ask for it (the `upgrade-suite` skill), or run
+`node <suite>/skills/upgrade-suite/scripts/upgrade.mjs` in the project (`--check` to preview). It
+updates the project's install to the newest release, records the version, and prints the changelog
+in between. Then `/reload-plugins` and commit `.claude/mendix-project.json`.
+
+**Test copies** (the throwaway app, proof copies, starter rehearsals) don't declare the marketplace.
+They load the repository's files directly, so they always run the current, unreleased work:
+
+```
+claude --plugin-dir "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins"
+```
+
+(a folder of plugins loads both the suite and the starter). Hands-off runs do the same with
+`"autonomous": { "loadPlugin": true }`. Don't declare a laptop-folder `mendix-agentic` marketplace
+anywhere: it would replace the GitHub one for every project on the machine. To turn a copy into a
+test copy, delete its `mendix-agentic` entries from `extraKnownMarketplaces` and `enabledPlugins` by
+hand and run `claude plugin uninstall <plugin>@mendix-agentic --scope project` there. Never run
+`claude plugin marketplace remove` for that: it removes the marketplace for the whole machine,
+uninstalling the suite from every project and deleting its data.
+
+**Moving off the laptop folder** (done on Josh's laptop on 2026-11-03, studio-pro-box SPB-101): with
+the projects' and user settings switched to the block above, the machine's record still named the
+folder. `claude plugin marketplace update` keeps the recorded source, so the record was replaced
+with `claude plugin marketplace remove mendix-agentic`, then
+`claude plugin marketplace add "JoshNorris-Titan/mendix-agentic#release" --scope project`. The
+remove uninstalls the suite everywhere, so each real project then ran
+`claude plugin install mendix-agentic@mendix-agentic --scope project` again.
+
+**Releasing** a new suite version, from the repository on `main`, in Git Bash:
+
+1. Bump `version` in `plugins/mendix-agentic/.claude-plugin/plugin.json`, add its `CHANGELOG.md`
+   section (what a project gets, and anything it must do), and run the tests.
+2. Commit, tag, push, and move `release` to the tag:
+
+   ```bash
+   git tag -a mendix-agentic--v<version> -m "mendix-agentic <version>"
+   git push origin main mendix-agentic--v<version>
+   git push origin 'mendix-agentic--v<version>^{commit}:refs/heads/release'
+   ```
+
+3. The starter releases the same way with its own `mendix-starter--v<version>` tag. `release` carries
+   both plugins, so only move it to a commit where every plugin changed since the last release has
+   had its version bumped. Otherwise a fresh install gets unreleased files under an old number.

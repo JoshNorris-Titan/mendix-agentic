@@ -69,6 +69,15 @@ add more items first; don't start building skills until he says so.
 The full item text lives in `starter-layers-review.html` (open it in a browser). This file holds the
 decisions made while reviewing, so a new session can pick up without rereading the conversation.
 
+**Versions come from GitHub, one way for every project (studio-pro-box SPB-101, 2026-11-03).**
+Claude Code keeps one record per marketplace name for the whole machine, so per-project tag pins
+would overwrite each other, and one laptop-folder declaration would move every project onto the
+folder. Every real project declares `JoshNorris-Titan/mendix-agentic` on the `release` branch (moved
+only at a release), stays on the version it installed, and records it in `mendix-project.json`
+(`"suite"`). The session start says when it's behind; `upgrade-suite` moves it. Test copies load the
+repository with `--plugin-dir` instead. A second dev marketplace in the repo was tried and refused:
+plugin sources must start with `./` and may not climb or follow links.
+
 ## Picks
 
 Every item in L0–L9 is **Keep** except two **Drop**s:

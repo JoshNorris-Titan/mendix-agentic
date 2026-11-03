@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0 (2026-11-03)
+
+- **Projects stay on a chosen version and hear when they are behind.** A project loads the suite
+  from GitHub on the `release` branch and stays on the version it installed. At session start it is
+  told when a newer release is out, and what the releases in between bring. It is never moved
+  without being asked.
+- **Upgrading is one step:** the `upgrade-suite` skill (`--check` to preview) updates the project's
+  install to the newest release, records it in `.claude/mendix-project.json` as `"suite"`, and shows
+  the changelog in between.
+- **What a project must do:** declare the `mendix-agentic` marketplace in `.claude/settings.json` as
+  `{ "source": "github", "repo": "JoshNorris-Titan/mendix-agentic", "ref": "release" }` with
+  `"autoUpdate": false`, instead of the laptop folder. On Josh's laptop this is already done for
+  Brookfield and Ameristar Orion X, and the machine's marketplace record has been moved to GitHub.
+  Re-running the install doesn't move an existing install. A machine whose record still names the
+  folder needs the steps in `README.md`, *Moving off the laptop folder*.
+- **Test copies** don't declare the marketplace. They start `claude --plugin-dir "<repo>\plugins"`, or
+  use `"autonomous": { "loadPlugin": true }` for hands-off runs. Delete their entries by hand. Never
+  run `claude plugin marketplace remove` for a test copy: it uninstalls the suite from every project.
+
 ## 1.0.0 (2026-11-03)
 
 - **mendix-agentic, split from mendix-starter.** The repository (now `mendix-agentic`) holds two

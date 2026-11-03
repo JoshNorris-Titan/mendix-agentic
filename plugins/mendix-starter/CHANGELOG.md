@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 (2026-11-03)
+
+- **A new workspace loads released versions from GitHub.** `scaffold-workspace` adds the marketplace
+  as `JoshNorris-Titan/mendix-agentic#release` instead of the laptop folder, and records the installed
+  suite version in `.claude/mendix-project.json` (`"suite"`) with the suite's `upgrade-suite` script.
+  Needs mendix-agentic 1.1.0 for that script.
+
 ## 1.0.0 (2026-11-03)
 
 - **Split from the suite.** mendix-starter is now only new-app setup and the add-ons, and needs

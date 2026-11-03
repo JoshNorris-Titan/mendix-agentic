@@ -89,16 +89,23 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
    repo:
 
    ```
-   claude plugin marketplace add "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic" --scope project
+   claude plugin marketplace add "JoshNorris-Titan/mendix-agentic#release" --scope project
    claude plugin install mendix-starter@mendix-agentic --scope project
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/upgrade-suite/scripts/upgrade.mjs --project "<Workspace>"
    ```
 
    The starter needs the suite and brings it: installing `mendix-starter` installs and turns on
-   `mendix-agentic@mendix-agentic` as well. The marketplace is added from the local clone of the
-   mendix-agentic repo, so every workspace runs the current files and a fix reaches all of them at the next session start. To pin
-   a workspace to a released version instead, add the marketplace as
-   `JoshNorris-Titan/mendix-agentic#<tag>`; that needs a stored GitHub credential for the
-   JoshNorris-Titan account, because plugin installs never prompt.
+   `mendix-agentic@mendix-agentic` as well. The marketplace is the GitHub repo's `release` branch,
+   declared the same way in every project (the suite's README, *Versions and upgrades*, says why),
+   so the workspace gets the newest released versions and stays on them until it is upgraded. The
+   last line records the installed suite version in `.claude/mendix-project.json` (`"suite"`). The
+   install needs the stored GitHub credential for the JoshNorris-Titan account, because plugin
+   installs never prompt. Never add the marketplace from the laptop folder: it would replace the
+   GitHub one for every project on this machine. If `marketplace add` answers "already on disk",
+   check `claude plugin marketplace list` shows it from GitHub
+   (`JoshNorris-Titan/mendix-agentic`). If it names a folder, stop and tell Josh. The suite's
+   README (*Moving off the laptop folder*) has the fix, and it uninstalls the suite from every
+   project, so it's his call.
 4. Create the private GitHub repo and set it as `origin`. It always pushes as
    JoshNorris-Titan, whichever GitHub login is active:
 
