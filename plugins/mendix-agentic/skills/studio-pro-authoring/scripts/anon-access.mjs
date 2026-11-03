@@ -176,7 +176,9 @@ function grants(unit, label) {
       return;
     }
     if (v && typeof v === "object") { for (const [k, x] of Object.entries(v)) if (k !== "$ID") walk(x, `${where}.${k}`); return; }
-    if (typeof v === "string" && roles.has(v)) { const k = `${v}  ${label}  ${where.replace(/^\./, "")}`; out.set(k, (out.get(k) || 0) + 1); }
+    // Only in a role field (AllowedModuleRoles, ModuleRoles, ...): System.User is both a module role
+    // and an entity, and an association's Child or a parameter's type names the entity.
+    if (typeof v === "string" && roles.has(v) && /roles?(\[\])*$/i.test(where)) { const k = `${v}  ${label}  ${where.replace(/^\./, "")}`; out.set(k, (out.get(k) || 0) + 1); }
   })(unit, "");
   return out;
 }

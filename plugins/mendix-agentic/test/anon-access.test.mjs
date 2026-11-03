@@ -201,3 +201,15 @@ test("--json with no anonymous access prints JSON; a bad ref is exit 2", () => {
     assert.equal(run(dir, "--base", "nope").status, 2);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("an entity reference with a role's name (System.User) is not a grant", () => {
+  const dir = checkout();
+  try {
+    write(dir, "security", { ...security(true, ["Main.Anonymous", "System.User"]) });
+    write(dir, "domain", { ...domain([["Main.Anonymous"]]), CrossAssociations: [{ $Type: "DomainModels$CrossAssociation", Name: "Helper_User", Child: "System.User" }] });
+    git(dir, "commit", "-q", "-am", "association to System.User");
+    write(dir, "domain", domain([["Main.Anonymous"]]));
+    const r = run(dir);
+    assert.equal(r.status, 0, r.stdout);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
