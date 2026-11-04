@@ -3,13 +3,13 @@
 
 # Backlog
 
-_47 tickets, 32 open._
+_49 tickets, 34 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 25 |
+| backlog | 27 |
 | ready | 5 |
 | in-progress | 2 |
 | done | 15 |
@@ -35,7 +35,7 @@ _47 tickets, 32 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 15/46 done_
+_in-progress · 15/48 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -85,6 +85,8 @@ _in-progress · 15/46 done_
 | [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | backlog | P2 | S |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | backlog | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | backlog | P2 | S |
+| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | backlog | P1 | M |
+| [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
 
 ## Closed
 
