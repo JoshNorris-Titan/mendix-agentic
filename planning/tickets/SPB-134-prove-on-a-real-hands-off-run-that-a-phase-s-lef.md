@@ -2,7 +2,7 @@
 id: SPB-134
 title: "Prove on a real hands-off run that a phase's leftovers are stopped and recorded"
 type: task
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S
@@ -28,3 +28,5 @@ SPB-113 (mendix-agentic 1.8.1) was proven with stand-in sessions only (test/phas
 ## Notes
 
 Groomed at SPB-127 close-out (2026-11-04): 1.9.0 is released, so this can run on the next real hands-off run.
+
+**Gate 1 (2026-11-04):** `planning/reviews/spb-134-gate-1.html`, waiting for Josh. Suite on main is 1.11.2 (the run loads it from the repository); spb-starter has no `backup` block, so `backup.autoPush` is its default, off.
