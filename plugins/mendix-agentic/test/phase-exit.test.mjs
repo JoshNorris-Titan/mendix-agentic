@@ -236,3 +236,23 @@ test("ended-by-the-run lines parse", () => {
   assert.equal(endedByRun("nothing here"), null);
   assert.equal(endedByRun(undefined), null);
 });
+
+test("what the session keeps outlives the run that started the phase (the session's job isn't nested in node's)",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  // node puts a non-detached child in a job that kills its members when node exits; run.mjs starts each phase that way
+  const s = standIn({ waitMs: 3000, childArg: "serve.mjs", childMs: 120000 });
+  const runner = path.join(s.dir, "runner.mjs");
+  fs.writeFileSync(runner, `import { pathToFileURL } from "node:url";
+const { runToExit } = await import(pathToFileURL(${JSON.stringify(path.join(SCRIPTS, "exit-wait.mjs"))}).href);
+const r = await runToExit("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ${JSON.stringify(path.join(SCRIPTS, "session.ps1"))},
+  "-Exe", process.execPath, "-Arguments", ${JSON.stringify(s.script)}, "-Log", ${JSON.stringify(path.join(s.dir, "s.jsonl"))}, "-WorkDir", ${JSON.stringify(os.tmpdir())}], { echo: true });
+process.exit(r.status);
+`);
+  try {
+    const r = await runToExit(process.execPath, [runner], { echo: false });
+    assert.equal(r.status, 0, r.stdout);
+    assert.deepEqual(leftRunning(r.stdout).map((l) => [l.pid, l.stopped]), [[s.childPid(), false]], r.stdout);
+    await new Promise((res) => setTimeout(res, 1500));
+    assert.ok(alive(s.childPid()), "the kept review page server should outlive the runner");
+  } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});

@@ -4,10 +4,10 @@
 # started, up to its 10-minute background limit) is ended -ResultGraceSeconds after its result, unless a new turn has
 # started in the log since; it then counts by that result (exit 0 unless the result is an error), and this prints
 #   session ended by the run: <seconds> s after its result
-# (SPB-163). What the session starts is found two ways: this script puts itself in a job object before starting the
-# session, so every process started under it is in that job however briefly its starter lived (the Bash tool's
-# background shell comes and goes in under a second); and every -PollSeconds the processes it starts are tracked by
-# parent, which still works if the job can't be made. When the session exits, what it started gets -GraceSeconds to end
+# (SPB-163). What the session starts is found two ways: the session is put in a job object of its own as it starts, so
+# every process started under it is in that job however briefly its starter lived (the Bash tool's background shell
+# comes and goes in under a second); and every -PollSeconds the processes it starts are tracked by parent, which still
+# works if the job can't be made. When the session exits, what it started gets -GraceSeconds to end
 # by itself; whatever is still running then is stopped and named, one line each, which run.mjs records in the phase:
 #   left running, stopped: <pid> <name> <command line>
 #   left running, not stopped: <pid> <name> <command line> (<why>)
@@ -44,20 +44,25 @@ function Snapshot {
   try { @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, CreationDate, Name, CommandLine -ErrorAction Stop) }
   catch { $null }
 }
-# a job object holding this script and so everything started under it; no kill-on-close, so what is kept (Studio Pro)
-# outlives it. A job nested in another (node puts its children in one) works on Windows 8 and later
-Add-Type -TypeDefinition @"
+# a job object holding the session and so everything started under it. Only the session goes in, as soon as it starts,
+# never this script: this script sits in the job node puts run.mjs's children in, which kills its members when run.mjs
+# exits, and a job made inside it would make the session's processes members too, so what is kept (Studio Pro, the
+# review page server, a hook mid-commit) would die with run.mjs. The session itself is outside that job (node's job lets
+# its members' children leave it), so its job stands alone; it has no kill-on-close, so what is kept outlives it. A
+# process the session starts before it is put in the job is still tracked by parent
+$job = [IntPtr]::Zero
+try {
+  Add-Type -TypeDefinition @"
 using System; using System.Runtime.InteropServices;
 public static class MxSessionJob {
   [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr attrs, string name);
   [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
-  [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
   [DllImport("kernel32.dll", SetLastError = true)] static extern bool QueryInformationJobObject(IntPtr job, int cls, IntPtr info, int length, IntPtr returned);
-  // the job, or IntPtr.Zero when it can't be made or joined
-  public static IntPtr Enter() {
+  // a new job holding the process, or IntPtr.Zero when it can't be made or the process can't be put in it
+  public static IntPtr Hold(IntPtr process) {
     IntPtr job = CreateJobObject(IntPtr.Zero, null);
     if (job == IntPtr.Zero) return job;
-    return AssignProcessToJobObject(job, GetCurrentProcess()) ? job : IntPtr.Zero;
+    return AssignProcessToJobObject(job, process) ? job : IntPtr.Zero;
   }
   // the ids of the processes in the job now (JobObjectBasicProcessIdList), or null when the query fails
   public static int[] Members(IntPtr job) {
@@ -73,6 +78,7 @@ public static class MxSessionJob {
   }
 }
 "@
+} catch { [Console]::Error.WriteLine("session.ps1: no job object ($($_.Exception.Message)); tracking by parent only") }
 # adds to $tracked every process in the job but this script
 function TrackJob($procs) {
   if ($job -eq [IntPtr]::Zero) { return }
@@ -101,9 +107,12 @@ function ReadLog {
   $script:logPos += $end + 1
   foreach ($line in [Text.Encoding]::UTF8.GetString($buf, 0, $end + 1) -split "`n") {
     if (-not $line.Trim()) { continue }
-    # the result's keys come in no fixed order; inside a string its quotes would be escaped
-    if ($line -match '"type":"result"') {
-      $script:resultAt = Get-Date; $script:resultOk = $line -notmatch '"is_error":true'
+    # the result's keys come in no fixed order, and a tool's input can hold the same text, so a line that has it is
+    # parsed to check it is the result itself
+    $m = $null
+    if ($line -match '"type":"result"') { try { $m = $line | ConvertFrom-Json } catch { $m = $null } }
+    if ($m -and $m.type -eq 'result') {
+      $script:resultAt = Get-Date; $script:resultOk = -not $m.is_error
     } elseif ($line -notmatch '"subtype":"hook_(started|progress|response)"') { $script:resultAt = $null }
   }
 }
@@ -157,12 +166,14 @@ function UpdateKeep {
 # script's own
 $start = @{ FilePath = $Exe; WorkingDirectory = $WorkDir; NoNewWindow = $true; PassThru = $true; RedirectStandardOutput = $Log }
 if ($Arguments.Count) { $start.ArgumentList = ($Arguments | ForEach-Object { Quote $_ }) -join ' ' }
-$job = [MxSessionJob]::Enter()
-if ($job -eq [IntPtr]::Zero) {
-  [Console]::Error.WriteLine("session.ps1: no job object (error $([Runtime.InteropServices.Marshal]::GetLastWin32Error())); tracking by parent only")
-}
 $proc = Start-Process @start
 $null = $proc.Handle  # keeps the exit code readable after the process is gone
+if ('MxSessionJob' -as [type]) {
+  $job = [MxSessionJob]::Hold($proc.Handle)
+  if ($job -eq [IntPtr]::Zero) {
+    [Console]::Error.WriteLine("session.ps1: no job object (error $([Runtime.InteropServices.Marshal]::GetLastWin32Error())); tracking by parent only")
+  }
+}
 
 $tracked = @{}; $logPos = 0; $resultAt = $null; $resultOk = $false; $ended = $null
 $self = try { Get-CimInstance Win32_Process -Filter "ProcessId = $($proc.Id)" -ErrorAction Stop } catch { $null }
@@ -179,7 +190,11 @@ while (-not $proc.HasExited) {
   }
   [void]$proc.WaitForExit([int]($PollSeconds * 1000))
 }
-if ($null -ne $ended) {
+if ($null -ne $ended -and -not $proc.HasExited) {
+  # it couldn't be stopped: the phase fails rather than move on with the session still writing its log
+  "left running, not stopped: $($proc.Id) $(if ($self) { $self.Name } else { 'session' }) (the session itself could not be stopped after its result)"
+  $code = 1
+} elseif ($null -ne $ended) {
   "session ended by the run: $ended s after its result"
   $code = if ($resultOk) { 0 } else { 1 }
 } else { $code = $proc.ExitCode }
