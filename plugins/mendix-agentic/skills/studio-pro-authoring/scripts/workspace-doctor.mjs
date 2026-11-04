@@ -14,6 +14,8 @@ import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { normalize } from "../../../lib/settings.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
+import { branchWarning } from "./lib/checkout.mjs";
+import { execFileSync } from "node:child_process";
 
 // The ports a locally run Mendix app takes by default (app 8080, admin 8090); a connection or
 // review port on one of these collides the first time the app runs.
@@ -73,6 +75,12 @@ export function doctor(root, project) {
     if (strays.length) for (const s of strays) warn(`agent settings inside the checkout: ${s} (they would ship with the app; move them to the workspace)`);
     else ok("no agent settings inside the checkout");
     if (marker) info(`declared marker inside the app: ${marker} (allowed)`);
+    // The branch only (SPB-112); whether it is current with the server is checkout-current's job.
+    let branch = null;
+    try { branch = execFileSync("git", ["-C", checkoutDir, "rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
+    const wrong = branchWarning(branch, project.branch || "main");
+    if (wrong) warn(wrong);
+    else if (branch) ok(`on branch ${branch}`);
   }
   return { lines, bad, checkoutDir };
 }

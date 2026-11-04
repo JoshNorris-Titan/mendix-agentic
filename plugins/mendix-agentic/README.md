@@ -49,6 +49,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   name them so a run follows its steps (`reference/run.md`).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
   tested per Studio Pro version.
+- **Opening Studio Pro:** `open-studio-pro`, which opens the project's checkout from its settings, with a
+  dry run, and refuses when it isn't safe (open elsewhere, wrong version, port taken, low memory).
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
@@ -81,6 +83,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
+| `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `tests.unitFolder` | none | where unit tests sit in the model (recorded for the starter's layout; no suite step reads it yet) |
@@ -94,6 +97,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `outward.label` | `"AI Generated Summary"` | the one required label line, exempt from `outward.forbid` |
 | `gate1.output` | `"chat"` | `"page"` puts the Gate 1 summary on a local page with answerable questions |
 | `cloud.appId` | none | the Mendix Cloud app, for logs, builds and release checks |
+| `cloud.subdomain` | none | the app's Cloud subdomain, another way logs and builds find the app |
 | `cloud.environments.dev` | `"Development"` | the dev environment's name, as the Portal shows it |
 | `cloud.environments.production` | none (`"Production"` for logs) | the production environment's name |
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
@@ -102,6 +106,9 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
+| `branch` | `"main"` | the branch the checkout should be on; the launcher, first-write check and doctor warn on another |
+| `launch.args` | none | extra arguments for Josh's own Studio Pro launch (`open-studio-pro`); hands-off runs keep `autonomous.studioProArgs` |
+| `launch.minFreeRamGB` | `1.5` | the free memory `open-studio-pro` needs before it launches |
 | `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
 
 **The core.** `core.md` holds the rules that are true in every session, and session start gives it to

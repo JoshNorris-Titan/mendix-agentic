@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readEvent, projectDir, loadProject, stateDir, reply, recordRefused, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
 import { proveApp, lockOwner } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
-import { checkoutCurrent, whenBehind, describe } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
+import { checkoutCurrent, whenBehind, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
@@ -103,6 +103,8 @@ async function main() {
         pendingAsk = `The checkout is not proven current: ${cur.detail || "the server couldn't be asked"}. Write anyway?`;
       } else notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
     }
+    // A checkout on another branch than the project's only warns (SPB-112): the write may be meant.
+    if (cur.wrongBranch && cur.status !== "behind") notes.push(`Warning: ${branchWarning(cur.branch, cur.expected)} Say so in the build report.`);
     if (!pendingAsk) {
       state = { ...state, session, lockPid, proven: proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };
       save();

@@ -10,6 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSettings } from "../../../lib/settings.mjs";
+// Josh's own launch (open-studio-pro) reads the same settings without an "autonomous" block; the install path and the
+// launch checks are shared from there, and only a hands-off run's own fields are read here
+import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
 
 // Studio Pro versions every no-person route here has been proven on (studio-pro-box SPB-011 to SPB-073 on 11.12.6;
 // SPB-087 on 11.12.2, a copy of Titan Time). kickoff.ps1 and run.mjs refuse a hands-off run on any other until a
@@ -39,7 +42,7 @@ function load() {
   if (!project.mprPath) throw new Error(`no .mpr in ${checkout} (set "mpr" or "checkout" in .claude/mendix-project.json)`);
   const mpr = project.mprPath;
   const state = path.join(workspace, ".claude", "state", "autonomous");
-  const install = (project.mirror?.mendixInstall ?? `C:/Program Files/Mendix/${version}`).replace(/\\/g, "/");
+  const install = installDir(project);
   // a project with its own way of working names it in a "workflow" block: its rules files, its mirror folder and the
   // names of its own steps for plan, mirror, build, review, verify and summary (reference/run.md); without one, the
   // starter's gates and its mirror at <workspace>/mirror

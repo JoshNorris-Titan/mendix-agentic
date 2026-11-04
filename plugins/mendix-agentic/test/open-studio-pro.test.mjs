@@ -1,0 +1,161 @@
+// SPB-112: the one launcher Josh runs himself (skills/open-studio-pro), and the checkout check's branch and
+// unsaved-edits warnings. Pure parts only: nothing here opens Studio Pro or touches its settings.
+// Run with: node --test plugins/mendix-agentic/test/open-studio-pro.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const LAUNCH = path.join(ROOT, "skills", "open-studio-pro", "scripts", "launch.mjs");
+const CHECKOUT = path.join(ROOT, "skills", "studio-pro-authoring", "scripts", "lib", "checkout.mjs");
+const load = (f) => import(pathToFileURL(f).href);
+const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+
+// A workspace with a checkout "main" holding an .mpr whose _MetaData says which Studio Pro saved it.
+async function workspace(project = {}, { savedBy = "11.12.6", branch = "main" } = {}) {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-osp-"));
+  const app = path.join(ws, "main");
+  fs.mkdirSync(app);
+  git(app, "init", "-q", "-b", branch);
+  const { DatabaseSync } = await import("node:sqlite");
+  const db = new DatabaseSync(path.join(app, "Demo.mpr"));
+  db.exec("create table _MetaData (_FormatVersion integer, _ProductVersion text, _BuildVersion text, _SchemaHash text)");
+  db.prepare("insert into _MetaData values (2, ?, ?, 'x')").run(savedBy, savedBy);
+  db.close();
+  git(app, "-c", "user.email=t@example.com", "-c", "user.name=Test", "commit", "-q", "--allow-empty", "-m", "one");
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, ...project }));
+  return { ws, app, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+}
+// facts the machine would give, fixed so the plan doesn't depend on this computer
+const calm = { portHolder: null, freeRamGB: 8 };
+
+test("versions compare by number, part by part", async () => {
+  const { compareVersions } = await load(CHECKOUT);
+  assert.equal(compareVersions("11.12.6", "11.12.6"), 0);
+  assert.ok(compareVersions("11.12.2", "11.12.6") < 0);
+  assert.ok(compareVersions("11.12.10", "11.12.9") > 0);
+  assert.ok(compareVersions("11.9", "11.15") < 0);
+  assert.equal(compareVersions("11.15", "11.15.0"), 0);
+  assert.ok(compareVersions("10.24.13", "11.12.6") < 0);
+});
+
+test("a model saved by another Studio Pro version is refused, in either direction", async () => {
+  const { versionProblem } = await load(LAUNCH);
+  assert.equal(versionProblem("11.12.6", "11.12.6"), null);
+  assert.equal(versionProblem(null, "11.12.6"), null, "unreadable: no refusal (the plan warns instead)");
+  assert.match(versionProblem("11.12.2", "11.12.6"), /would upgrade the model/);
+  assert.match(versionProblem("11.15.0", "11.12.6"), /can't open a model saved by a newer version/);
+});
+
+test("the branch warning: only on another branch, and a detached checkout counts", async () => {
+  const { branchWarning } = await load(CHECKOUT);
+  assert.equal(branchWarning("main", "main"), null);
+  assert.equal(branchWarning(null, "main"), null);
+  assert.equal(branchWarning("main", null), null);
+  assert.match(branchWarning("TT-671", "main"), /on branch TT-671, not main/);
+  assert.match(branchWarning("HEAD", "main"), /no branch \(detached\)/);
+});
+
+test("the machine checks: a listening port and too little free memory each refuse", async () => {
+  const { machineProblems } = await load(LAUNCH);
+  assert.deepEqual(machineProblems({ port: 7796, portHolder: null, freeRamGB: 4, minFreeRamGB: 1.5 }), []);
+  const port = machineProblems({ port: 7796, portHolder: 4, freeRamGB: 4, minFreeRamGB: 1.5 });
+  assert.equal(port.length, 1);
+  assert.match(port[0], /port 7796 is already listening \(pid 4, Windows' HTTP listener/);
+  const ram = machineProblems({ port: 7796, portHolder: null, freeRamGB: 1.2, minFreeRamGB: 1.5 });
+  assert.equal(ram.length, 1);
+  assert.match(ram[0], /only 1\.2 GB of memory is free and a launch needs 1\.5 GB/);
+  assert.equal(machineProblems({ port: 7796, portHolder: 9123, freeRamGB: 0.5, minFreeRamGB: 1.5 }).length, 2);
+  assert.deepEqual(machineProblems({ port: 7796, portHolder: null, freeRamGB: 1.5, minFreeRamGB: 1.5 }), [], "exactly the floor is enough");
+});
+
+test("the launch settings need no autonomous block, and Josh's launch takes launch.args, not a run's", async () => {
+  const { launchSettings } = await load(LAUNCH);
+  const { readSettings } = await load(path.join(ROOT, "lib", "settings.mjs"));
+  const w = await workspace({ launch: { args: ["--my-flag"] }, autonomous: { app: "demo", studioProArgs: ["--enable-automation-mode"] } });
+  try {
+    const s = readSettings(w.ws);
+    const mine = launchSettings(s);
+    assert.deepEqual(mine.problems, []);
+    assert.deepEqual(mine.settings.args, ["--my-flag"]);
+    assert.equal(launchSettings(s, { handsOff: true }).settings.args[0], "--enable-automation-mode");
+    assert.equal(mine.settings.studioPro, "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe");
+    assert.equal(mine.settings.mpr, path.join(w.ws, "main", "Demo.mpr"));
+  } finally { w.done(); }
+  const bare = await workspace({});
+  try {
+    const { settings, problems } = launchSettings(readSettings(bare.ws));
+    assert.deepEqual(problems, []);
+    assert.deepEqual(settings.args, [], "no launch.args: no arguments");
+    assert.equal(settings.minFreeRamGB, 1.5);
+    assert.equal(settings.branch, "main");
+  } finally { bare.done(); }
+});
+
+test("the plan: a clean workspace has nothing to refuse; the wrong version and branch are caught", async () => {
+  const { plan, mprSavedBy } = await load(LAUNCH);
+  const ok = await workspace({});
+  try {
+    assert.equal(await mprSavedBy(path.join(ok.app, "Demo.mpr")), "11.12.6");
+    // no Studio Pro where the settings say it's installed: refused
+    const install = path.join(ok.ws, "sp");
+    fs.writeFileSync(path.join(ok.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, mirror: { mendixInstall: install } }));
+    let r = await plan(ok.ws, { facts: calm });
+    assert.equal(r.refuse.length, 1);
+    assert.match(r.refuse[0], /isn't installed at/);
+    // a Studio Pro there: nothing to refuse
+    fs.mkdirSync(path.join(install, "modeler"), { recursive: true });
+    fs.writeFileSync(path.join(install, "modeler", "studiopro.exe"), "");
+    r = await plan(ok.ws, { facts: calm });
+    assert.deepEqual(r.refuse, []);
+    assert.deepEqual(r.warn, []);
+    assert.equal(r.savedBy, "11.12.6");
+    assert.equal(r.actualBranch, "main");
+    // the machine's facts reach the plan
+    r = await plan(ok.ws, { facts: { portHolder: 4, freeRamGB: 0.4 } });
+    assert.equal(r.refuse.length, 2);
+  } finally { ok.done(); }
+  const off = await workspace({ branch: "main" }, { savedBy: "11.12.2", branch: "release" });
+  try {
+    const r = await plan(off.ws, { facts: calm });
+    assert.ok(r.refuse.some((x) => /last saved by Studio Pro 11\.12\.2/.test(x)));
+    assert.ok(r.warn.some((x) => /on branch release, not main/.test(x)));
+  } finally { off.done(); }
+  const none = await workspace({ mcpPort: undefined, studioProVersion: undefined });
+  try {
+    const r = await plan(none.ws, { facts: calm });
+    assert.ok(r.refuse.some((x) => /no "studioProVersion"/.test(x)));
+    assert.ok(r.refuse.some((x) => /no "mcpPort"/.test(x)));
+  } finally { none.done(); }
+});
+
+test("the launcher's command line: settings without an autonomous block print a plan, not a refusal to read them", async () => {
+  const w = await workspace({});
+  try {
+    const r = spawnSync("node", ["--no-warnings", LAUNCH, "--workspace", w.ws], { encoding: "utf8" });
+    const out = JSON.parse(r.stdout);
+    assert.equal(out.error, undefined);
+    assert.equal(out.port, 7796);
+    assert.doesNotMatch(r.stdout + r.stderr, /autonomous mode/);
+  } finally { w.done(); }
+});
+
+test("checkout check: the branch it should be on comes from the workspace, and unsaved edits are named on older versions", async () => {
+  const { checkoutCurrent, describe, unsavedEditsNote } = await load(CHECKOUT);
+  const w = await workspace({ branch: "main" }, { branch: "feature" });
+  try {
+    const r = checkoutCurrent(w.app);
+    assert.equal(r.expected, "main");
+    assert.equal(r.wrongBranch, true);
+    assert.match(describe(r), /WARN {2}the checkout is on branch feature, not main/);
+    assert.equal(checkoutCurrent(w.app, { branch: "feature" }).wrongBranch, false);
+  } finally { w.done(); }
+  assert.match(unsavedEditsNote("11.12.6"), /live there but unsaved/);
+  assert.equal(unsavedEditsNote("11.15.0"), null);
+  assert.equal(unsavedEditsNote(null), null);
+});

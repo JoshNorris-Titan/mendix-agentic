@@ -1,0 +1,69 @@
+---
+name: open-studio-pro
+description: Open this workspace's checkout in Studio Pro on its own MCP port, from .claude/mendix-project.json, so its Studio Pro connection can serve a session. Checks first and refuses on a model saved by another Studio Pro version, a port already taken, too little free memory, the app already open, or another Studio Pro of the same version open; warns on the wrong branch; backs up Studio Pro's settings before setting the port; confirms the launch through the app's lock file and waits for the connection. Works without hands-off mode. Use when Josh says "/open-studio-pro", "open Studio Pro", "open the app", "launch Studio Pro", "start Studio Pro for this project", or when the mendix connection refuses because Studio Pro isn't running on it.
+---
+
+# Open Studio Pro
+
+One launcher for every project. Everything it needs is in the workspace's
+`.claude/mendix-project.json`: `checkout` (and `mpr`), `studioProVersion`, `mcpPort`, `branch`
+(default `main`), `launch.args` (default none), `launch.minFreeRamGB` (default 1.5) and, when
+Studio Pro isn't in Mendix's default folder, `mirror.mendixInstall`. It needs no `autonomous`
+block, and it never takes a hands-off run's `autonomous.studioProArgs`: those are for runs.
+
+**Never hand-roll the launch** (`Start-Process studiopro.exe <app>.mpr`). It skips the checks below,
+and those are the things that go wrong.
+
+## 1. Dry run first
+
+From the workspace (or pass `-Workspace <dir>`):
+
+```powershell
+powershell -NoProfile -File "<this skill>/scripts/open-studio-pro.ps1" -WhatIf
+```
+
+It runs every check, prints what it found, and either lists what it would do or every reason it
+won't launch. It writes and starts nothing. Give Josh its output.
+
+## 2. What stops a launch
+
+- **The model was saved by another Studio Pro version.** The `.mpr` records the version that last
+  saved it. A model saved by an older version would be upgraded for everyone who pulls it; a
+  newer one can't be opened at all. Don't work around it: an upgrade is its own piece of work.
+- **The app is already open.** If it's open in another Studio Pro version, Josh closes it there
+  **without saving**: saving converts the model to that version.
+- **Another Studio Pro of the same version is open.** Every Studio Pro of one version shares a
+  single MCP port setting, and a running one writes its settings back when it closes. Josh closes
+  it first. (A Studio Pro whose version can't be read, usually one run as administrator, stops it
+  too.)
+- **The port is already listening.** A Studio Pro started on a taken port serves nothing and
+  doesn't fall back. The holder is usually a Studio Pro of another version, or one left running.
+- **Less free memory than `launch.minFreeRamGB`.** Josh closes browsers or another app. Don't
+  close anything for him.
+
+A checkout on another branch than `branch` only warns; say so to Josh before the launch.
+
+## 3. The launch
+
+When the dry run is clean, Josh runs the same command without `-WhatIf` (or asks for it to be
+run). It backs up `%LOCALAPPDATA%\Mendix\Settings.sqlite` to `settings-backups\` beside it, sets
+that version's MCP port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new
+Studio Pro, then waits for the MCP server to answer with the app open.
+
+## 4. After the launch
+
+A session connects to Studio Pro when it starts, so a session started before the launch has no
+connection yet: tell Josh to reconnect with `/mcp`, and to restart the session if that doesn't
+take. Then prove the connection serves this app before writing (`studio-pro-authoring`'s
+`which-app.mjs`).
+
+**When Studio Pro is open but the MCP server doesn't answer.** The server can start and then be
+disposed a few seconds later, while Preferences still shows the port. Only Studio Pro's log shows
+it: `%LOCALAPPDATA%\Mendix\log\<version>\log.txt`, a last `MCP server started` line followed by
+`error accepting connection: Cannot access a disposed object`. The launcher prints the command
+that shows those lines. The fix: in that Studio Pro, Preferences > AI > MCP Server, switch it off
+and on again and watch for a fresh `MCP server started` line; or close Studio Pro and launch
+again. The log is one file per version, shared by every Studio Pro of it.
+
+A hands-off run opens Studio Pro through `autonomous/scripts/open-app.ps1`, which takes the same
+steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own arguments.
