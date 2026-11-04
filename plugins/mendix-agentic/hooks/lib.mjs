@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSettings } from "../lib/settings.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
 
@@ -34,17 +35,12 @@ export function projectDir(event) {
   return process.env.CLAUDE_PROJECT_DIR || (event && event.cwd) || process.cwd();
 }
 
-// The workspace's project file. Absent means "not a starter workspace": hooks that need
-// it stay quiet rather than guess.
+// The workspace's project settings, through the suite's one reader (lib/settings.mjs): every default
+// filled in, checkoutDir resolved (default "main"). Absent, or a file that doesn't parse, means "not a
+// suite workspace": hooks that need it stay quiet rather than guess.
 export function loadProject(dir) {
-  const file = path.join(dir, ".claude", "mendix-project.json");
-  try {
-    const cfg = JSON.parse(fs.readFileSync(file, "utf8"));
-    cfg.checkoutDir = path.resolve(dir, cfg.checkout || "app");
-    return cfg;
-  } catch {
-    return null;
-  }
+  const s = readSettings(dir);
+  return s && !s.error ? s : null;
 }
 
 export function stateDir(dir) {

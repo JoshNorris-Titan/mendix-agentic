@@ -55,26 +55,57 @@ mendix-starter; its history is in `CHANGELOG.md`.
   turns it on (`"lint": { "enabled": true }`). A project that lints keeps a register of turned-off
   rules and accepted findings, each with its reason (`lint-register.mjs`).
 
-**Settings these read** in `.claude/mendix-project.json` (all optional):
+**Settings** in `.claude/mendix-project.json`. Every hook, skill script and hands-off run reads them
+through one reader, `lib/settings.mjs` (`node lib/settings.mjs [field | steps | floor]` prints them
+for a workspace). Each is optional; "existing" is what a project gets when it doesn't set the
+field, and anything added since 1.4.0 starts off. The starter writes a new app's own values.
 
-| Setting | Default | What it does |
+| Setting | Existing | What it does |
 | --- | --- | --- |
-| `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build |
-| `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
-| `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
-| `cloud.environments.dev` | `"Development"` | the dev environment's name, as the Portal shows it |
-| `preflight.enabled` | `true` | `false` switches off the first-write checks and the page records |
-| `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
+| `name` | none | the project's name |
+| `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
+| `mpr` | the only `.mpr` there | the app file in the checkout |
+| `mcpPort` | none | the Studio Pro connection's port |
+| `studioProVersion` | none | the Studio Pro version, checked against the versions hands-off runs are proven on |
+| `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
-| `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
-| `gate1.output` | `"chat"` | `"page"` puts the Gate 1 summary on a local page with answerable questions |
+| `workflow.rules` | `["CLAUDE.md"]` | the project's own instruction files, which win over the suite |
+| `workflow.steps` | the suite's Gate 1 to 7 | the project's name for each step (`understand`, `plan`, `mirror`, `build`, `review`, `verify`, `summary`) |
+| `workflow.skip` | none | steps the project leaves out: `"plan"` (no plan stop; Gate 1's approval is the go-ahead), `"mirror"` |
+| `workflow.mirror` | `"mirror"`, if it exists | the mirror's folder |
+| `workflow.tests` | none | an end-to-end test repository |
+| `workflow.roleScreens` | `false` | checks and demos sign in to the local app as each role |
+| `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build |
+| `review.planCritic` | `true` | a critic reads risky plans before Josh does |
+| `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
+| `lint.enabled` | `false` | the lint and shortcut-command toolkit |
+| `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
+| `allowRunApp` | `false` | Claude may run the app locally without asking |
+| `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
+| `tests.unitFolder` | none | where unit tests sit in the model |
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
+| `jira.board` | none | the board to pick the next ticket from |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
 | `jira.todo` | `statusCategory = "To Do"` | JQL for the board's To Do column, when it is narrower |
+| `commits.ticketKey` | `true` | commit messages start with the ticket key |
 | `outward.forbid` | none | words never allowed in anything posted or committed; whole words, any case, plurals count; `word*` for any ending |
 | `outward.label` | `"AI Generated Summary"` | the one required label line, exempt from `outward.forbid` |
+| `gate1.output` | `"chat"` | `"page"` puts the Gate 1 summary on a local page with answerable questions |
+| `cloud.appId` | none | the Mendix Cloud app, for logs, builds and release checks |
+| `cloud.environments.dev` | `"Development"` | the dev environment's name, as the Portal shows it |
+| `cloud.environments.production` | none (`"Production"` for logs) | the production environment's name |
+| `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
+| `screenDemo.dir` | `Desktoprtifactsecordings` | where demo videos are saved |
+| `preflight.enabled` | `true` | `false` switches off the first-write checks and the page records (a named exception to the safety floor; every session says so) |
+| `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
+| `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
+| `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
+
+**Which rules win, and the safety floor**, are in `core.md`: Josh in the session, then the
+project's rules, then its settings, then the suite's defaults. No setting switches off a floor check
+except the two named there (`autonomous.commitVia: "studio-pro"`, `preflight.enabled: false`).
 
 ## Using it
 

@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { projectSettings } from "../../../lib/settings.mjs";
 
 // MENDIX_CLOUD_V4 points the reader at a local stand-in for tests; anything not on this machine is refused.
 const V4 = (() => {
@@ -95,10 +96,7 @@ async function appGet(url) {
 }
 
 // ---------- workspace facts ----------
-function readJson(p) {
-  try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; }
-}
-const project = readJson(path.join(workspace, ".claude", "mendix-project.json")) || {};
+const project = projectSettings(workspace);
 function projectId() {
   if (typeof opts.app === "string") return opts.app;
   if (project.cloud && project.cloud.appId) return project.cloud.appId;
@@ -109,7 +107,7 @@ function projectId() {
   }
   fail("No Mendix Cloud project ID: pass --app <uuid>, or fill the 'Mendix Cloud project ID' row in docs/environments.md (Portal → app → General → App ID / Project ID).");
 }
-const checkoutDir = () => path.join(workspace, project.checkout || "app");
+const checkoutDir = () => project.checkoutDir;
 
 // ---------- API reads ----------
 let appCache = null;

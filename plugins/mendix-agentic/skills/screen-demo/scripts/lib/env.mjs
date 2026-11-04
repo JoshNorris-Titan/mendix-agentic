@@ -26,19 +26,18 @@ export function checkName(kind, value) {
   return value;
 }
 
-/** Desktop\artifacts\recordings\<project>\<ticket>\ (private to Josh; never attached or posted). */
+/** <screenDemo.dir>\<project>\<ticket>\, by default Desktop\artifacts\recordings (private to Josh; never attached or posted). */
 export function recordingsDir(project, ticket, home = homedir()) {
   const slug = String(project.name || "app").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return join(home, "Desktop", "artifacts", "recordings", slug, checkName("ticket", ticket)) + "\\";
+  const base = (project.screenDemo && project.screenDemo.dir) || join(home, "Desktop", "artifacts", "recordings");
+  return join(base, slug, checkName("ticket", ticket)) + "\\";
 }
 
 /** chromium from the mirror: <workspace>/mirror (scaffold-mirror installs Playwright and its Chromium), or the
  *  project's own mirror folder when .claude/mendix-project.json names one (workflow.mirror, e.g. Titan Time's ui). */
 export function loadChromium(root) {
-  let folder = "mirror";
-  try { folder = JSON.parse(readFileSync(join(root, ".claude", "mendix-project.json"), "utf8")).workflow?.mirror || folder; } catch {}
-  // resolved as config.mjs does, so an absolute workflow.mirror works too
-  const dir = root && resolve(root, folder);
+  // the shared reader resolves it as everything else does, so an absolute workflow.mirror works too
+  const dir = root && (readProject(root).mirrorDir || resolve(root, "mirror"));
   const pkg = dir && join(dir, "package.json");
   if (!pkg || !existsSync(join(dir, "node_modules", "playwright"))) {
     throw new Error(`NO-PLAYWRIGHT: expected ${dir ?? "<workspace>/mirror"} with Playwright installed (scaffold-mirror step 3: npm ci, npx playwright install chromium).`);

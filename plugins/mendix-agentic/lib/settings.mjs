@@ -1,0 +1,261 @@
+// The one reader of a project's settings, .claude/mendix-project.json (SPB-109). Every hook, skill script and
+// the hands-off runner reads a project's choices through here, so they all see the same defaults.
+//
+// The approved list and its defaults are SPB-099 section 2 (planning/reviews/spb-099-proposal.html), with the
+// shapes that shipped before it kept (SPB-109 Gate 1): `outward.forbid` / `outward.label` for the wording
+// limits, `identity.marker` for the checkout marker. A field a project doesn't set gets the default for an
+// existing project; anything new defaults to off. The starter writes a new app's own values.
+//
+// readSettings(dir) returns the settings with every default filled in, in the same shape as the file, plus:
+//   workspace     the folder holding .claude/mendix-project.json
+//   checkoutDir   the checkout, resolved (default "main")
+//   mprPath       the app file (`mpr`, else the only .mpr in the checkout), or null
+//   raw           the file exactly as written
+//   problems      fields set to a value of the wrong kind; each falls back to its default
+// It returns null when there is no settings file, and { error } (no settings) when the file doesn't parse.
+//
+// On the command line (for skills and PowerShell scripts):
+//   node lib/settings.mjs [--workspace <dir>]            every setting, as JSON
+//   node lib/settings.mjs [--workspace <dir>] <a.b.c>    one field, as JSON
+//   node lib/settings.mjs [--workspace <dir>] steps      the workflow's steps in order: key, name, skipped
+//   node lib/settings.mjs [--workspace <dir>] floor      the safety floor and which named exceptions are in effect
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const SETTINGS_FILE = path.join(".claude", "mendix-project.json");
+
+// The suite's seven gates, in order, and the skill that runs each.
+export const STEPS = [
+  { key: "understand", name: "Gate 1", skill: "gate-1-understand" },
+  { key: "plan", name: "Gate 2", skill: "gate-2-plan" },
+  { key: "mirror", name: "Gate 3", skill: "gate-3-mirror" },
+  { key: "build", name: "Gate 4", skill: "gate-4-build" },
+  { key: "review", name: "Gate 5", skill: "gate-5-review" },
+  { key: "verify", name: "Gate 6", skill: "gate-6-verify" },
+  { key: "summary", name: "Gate 7", skill: "gate-7-summary" },
+];
+// The steps a project may leave out. Gate 1 is where Josh approves the work, and the build, review, verify
+// and summary steps are where the safety floor and his last look sit, so those always run.
+export const SKIPPABLE = ["plan", "mirror"];
+
+// The safety floor (SPB-099 section 3, core.md). A project's settings can't turn any of these off; the only
+// loosenings are the named settings below, or Josh's word for one session.
+export const FLOOR = [
+  { id: "git", rule: "Destructive git commands are refused.", hooks: ["guard-git.mjs"], exceptions: [] },
+  { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
+  { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
+  { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
+  {
+    id: "studio-pro-commit", rule: "No commit or push through the Studio Pro connection, except a hands-off run set to commit that way.",
+    hooks: ["guard-handlers.mjs", "guard-git.mjs"],
+    exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
+  },
+  {
+    id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current.",
+    hooks: ["model-preflight.mjs", "after-page-write.mjs"],
+    exceptions: [{ field: "preflight.enabled", value: false, effect: "the first-write checks and the page records are off" }],
+  },
+];
+
+const DEFAULT_LABEL = "AI Generated Summary";
+
+// Every field on the approved list, with its default for an existing project. `kind` checks the value.
+function defaults(home) {
+  return {
+    name: { value: null, kind: "string" },
+    checkout: { value: "main", kind: "string" },
+    mpr: { value: null, kind: "string" },
+    mcpPort: { value: null, kind: "port" },
+    studioProVersion: { value: null, kind: "string" },
+    localAppUrl: { value: "http://localhost:8080", kind: "string" },
+    "identity.modules": { value: [], kind: "strings" },
+    "identity.marker": { value: null, kind: "marker" },
+    "workflow.rules": { value: ["CLAUDE.md"], kind: "strings" },
+    "workflow.steps": { value: {}, kind: "steps" },
+    "workflow.skip": { value: [], kind: "skip" },
+    "workflow.mirror": { value: undefined, kind: "string" }, // filled in below: "mirror" when that folder exists
+    "workflow.tests": { value: null, kind: "string" },
+    "workflow.roleScreens": { value: false, kind: "boolean" },
+    "review.pickLevel": { value: "after the build", kind: ["after the build", "plan"] },
+    "review.planCritic": { value: true, kind: "boolean" },
+    "naming.rules": { value: null, kind: "string" },
+    "lint.enabled": { value: false, kind: "boolean" },
+    "lint.register": { value: "docs/lint-register.md", kind: "string" },
+    allowRunApp: { value: false, kind: "boolean" },
+    "backup.autoPush": { value: false, kind: "boolean" },
+    "tests.unitFolder": { value: null, kind: "string" },
+    "jira.site": { value: "", kind: "text" },
+    "jira.project": { value: "", kind: "text" },
+    "jira.board": { value: null, kind: "string" },
+    "jira.server": { value: "atlassian", kind: "string" },
+    "jira.cloudId": { value: null, kind: "string" },
+    "jira.todo": { value: null, kind: "string" },
+    "commits.ticketKey": { value: true, kind: "boolean" },
+    "outward.forbid": { value: [], kind: "strings" },
+    "outward.label": { value: DEFAULT_LABEL, kind: "string" },
+    "cloud.appId": { value: null, kind: "string" },
+    "cloud.environments.dev": { value: "Development", kind: "string" },
+    "cloud.environments.production": { value: null, kind: "string" },
+    "cloud.proofOnDev": { value: false, kind: "boolean" },
+    "screenDemo.dir": { value: path.join(home, "Desktop", "artifacts", "recordings"), kind: "string" },
+    "preflight.enabled": { value: true, kind: "boolean" },
+    "preflight.whenBehind": { value: "stop", kind: ["stop", "warn"] },
+    reservedPorts: { value: [], kind: "ports" },
+    // Read before SPB-109 and kept: where Gate 1's summary goes (SPB-106), the Studio Pro install a run uses
+    // (default C:/Program Files/Mendix/<studioProVersion>, config.mjs), the log environment (check-logs) and
+    // the suite version the project records (upgrade-suite).
+    "gate1.output": { value: "chat", kind: ["chat", "page"] },
+    "mirror.mendixInstall": { value: null, kind: "string" },
+    "cloud.logEnvironment": { value: null, kind: "string" },
+    suite: { value: null, kind: "string" },
+  };
+}
+
+const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
+const isPort = (v) => Number.isInteger(v) && v > 0 && v < 65536;
+const KINDS = {
+  string: nonEmpty,
+  text: (v) => typeof v === "string",
+  boolean: (v) => typeof v === "boolean",
+  port: isPort,
+  ports: (v) => Array.isArray(v) && v.every(isPort),
+  strings: (v) => Array.isArray(v) && v.every(nonEmpty),
+  marker: (v) => isObj(v) && nonEmpty(v.path) && (v.contains === undefined || typeof v.contains === "string"),
+  steps: (v) => isObj(v) && Object.entries(v).every(([k, n]) => STEPS.some((s) => s.key === k) && nonEmpty(n)),
+  skip: (v) => Array.isArray(v) && v.every((k) => SKIPPABLE.includes(k)),
+};
+const valid = (kind, v) => (Array.isArray(kind) ? kind.includes(v) : KINDS[kind](v));
+const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.stringify(k)).join(" or ") : {
+  string: "a non-empty text", text: "a text", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
+  strings: "a list of non-empty texts", marker: '{ "path", "contains" }', steps: `names for ${STEPS.map((s) => s.key).join(", ")}`,
+  skip: `a list of ${SKIPPABLE.join(", ")}`,
+}[kind]);
+
+export function getPath(obj, dotted) {
+  return dotted.split(".").reduce((o, k) => (isObj(o) && k in o ? o[k] : undefined), obj);
+}
+function setPath(obj, dotted, value) {
+  const keys = dotted.split(".");
+  let o = obj;
+  for (const k of keys.slice(0, -1)) o = isObj(o[k]) ? o[k] : (o[k] = {});
+  o[keys.at(-1)] = value;
+}
+
+// The workspace for a command: the nearest folder up from `start` with a settings file.
+export function findWorkspace(start = process.env.CLAUDE_PROJECT_DIR || process.cwd()) {
+  for (let dir = path.resolve(start); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, SETTINGS_FILE))) return dir;
+    if (path.dirname(dir) === dir) return null;
+  }
+}
+
+// The settings for one parsed file. Exported for tests and for code that already holds the parsed file.
+export function normalize(raw, workspace, { home = os.homedir() } = {}) {
+  const s = structuredClone(isObj(raw) ? raw : {});
+  const problems = [];
+  for (const [field, { value, kind }] of Object.entries(defaults(home))) {
+    const given = getPath(raw, field);
+    if (given === undefined || given === null) {
+      if (value !== undefined) setPath(s, field, structuredClone(value));
+    } else if (!valid(kind, given)) {
+      problems.push(`${field} in ${SETTINGS_FILE.replace(/\\/g, "/")} must be ${describeKind(kind)}; using the default`);
+      setPath(s, field, structuredClone(value ?? null));
+    }
+  }
+  if (getPath(raw, "workflow.mirror") == null) {
+    s.workflow.mirror = workspace && fs.existsSync(path.join(workspace, "mirror")) ? "mirror" : null;
+  }
+  s.workspace = workspace;
+  s.checkoutDir = workspace ? path.resolve(workspace, s.checkout) : null;
+  s.mirrorDir = workspace && s.workflow.mirror ? path.resolve(workspace, s.workflow.mirror) : null;
+  s.mprPath = null;
+  if (s.checkoutDir) {
+    try {
+      const mpr = s.mpr ?? fs.readdirSync(s.checkoutDir).find((f) => f.toLowerCase().endsWith(".mpr"));
+      if (mpr) s.mprPath = path.join(s.checkoutDir, mpr);
+    } catch {}
+  }
+  s.raw = raw;
+  s.problems = problems;
+  return s;
+}
+
+// The settings for a workspace folder, or null (no file), or { error } (a file that doesn't parse).
+export function readSettings(dir, opts) {
+  if (!dir) return null;
+  const file = path.join(dir, SETTINGS_FILE);
+  let text;
+  try { text = fs.readFileSync(file, "utf8"); } catch { return null; }
+  let raw;
+  try { raw = JSON.parse(text.replace(/^﻿/, "")); } catch (e) { return { error: `${file} doesn't parse: ${e.message}`, workspace: dir }; }
+  return normalize(raw, path.resolve(dir), opts);
+}
+
+// For a script that carries on with defaults when the file is missing or broken: the settings, else the
+// defaults alone for that folder.
+export function projectSettings(dir, opts) {
+  const s = readSettings(dir, opts);
+  return s && !s.error ? s : normalize({}, dir ? path.resolve(dir) : null, opts);
+}
+
+// The workflow's steps in order, each with the project's name for it and whether the project skips it.
+export function steps(s) {
+  const names = (s && s.workflow && s.workflow.steps) || {};
+  const skip = new Set((s && s.workflow && s.workflow.skip) || []);
+  return STEPS.map((st) => ({ ...st, name: names[st.key] || st.name, skipped: skip.has(st.key) }));
+}
+
+// The named exceptions to the safety floor this project has in effect.
+export function floorExceptions(s) {
+  const out = [];
+  for (const f of FLOOR) {
+    for (const x of f.exceptions) if (getPath(s, x.field) === x.value) out.push({ floor: f.id, ...x });
+  }
+  return out;
+}
+
+// One plain line per thing a session should hear about this project's settings: renamed or skipped steps,
+// floor exceptions in effect, and fields set to a value of the wrong kind. Empty when there is nothing to say.
+export function sessionNotes(s) {
+  if (!s || s.error) return s && s.error ? [`mendix-agentic: ${s.error}. Hooks that need it treat this as no project.`] : [];
+  const lines = [];
+  const st = steps(s);
+  const renamed = st.filter((x) => s.raw && s.raw.workflow && s.raw.workflow.steps && s.raw.workflow.steps[x.key]);
+  const skipped = st.filter((x) => x.skipped);
+  if (renamed.length || skipped.length) {
+    // steps the project gives one name (Titan Time's "Gate 1" is both understand and plan) read as one
+    const groups = [];
+    for (const x of st.filter((y) => !y.skipped)) {
+      const last = groups.at(-1);
+      if (last && last.name === x.name) last.keys.push(x.key);
+      else groups.push({ name: x.name, keys: [x.key] });
+    }
+    const order = groups.map((g) => `${g.name} (${g.keys.join(", ")})`).join(" → ");
+    lines.push(`This project's workflow: ${order}.${skipped.length ? ` It leaves out ${skipped.map((x) => `the ${x.key} step (${STEPS.find((y) => y.key === x.key).name})`).join(" and ")}: go straight on to the next step, and don't write or wait for what the skipped step produces.` : ""} Call each step by the project's name for it.`);
+  }
+  if (floorExceptions(s).some((x) => x.floor === "first-write")) {
+    lines.push("Safety floor: this project switches off the first-write checks (preflight.enabled: false), so nothing proves the Studio Pro connection is this checkout's app or that the checkout is current before a write. Check by hand before writing.");
+  }
+  for (const p of s.problems) lines.push(`mendix-agentic settings: ${p}.`);
+  return lines;
+}
+
+const cli = process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
+if (cli) {
+  const args = process.argv.slice(2);
+  const wi = args.indexOf("--workspace");
+  const start = wi >= 0 ? args.splice(wi, 2)[1] : undefined;
+  const ws = findWorkspace(start);
+  const s = readSettings(ws);
+  if (!s) { console.error(`No ${SETTINGS_FILE} found from ${start || process.cwd()} up.`); process.exit(2); }
+  if (s.error) { console.error(s.error); process.exit(2); }
+  const what = args[0];
+  const out = !what ? (({ raw, ...rest }) => rest)(s)
+    : what === "steps" ? steps(s)
+    : what === "floor" ? { floor: FLOOR.map(({ id, rule, exceptions }) => ({ id, rule, exceptions: exceptions.map((x) => x.field) })), inEffect: floorExceptions(s) }
+    : getPath(s, what) ?? null;
+  console.log(JSON.stringify(out, null, 2));
+}

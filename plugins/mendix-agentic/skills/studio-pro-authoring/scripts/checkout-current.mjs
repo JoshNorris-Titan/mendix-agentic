@@ -14,7 +14,7 @@ if (!root) {
   process.exit(2);
 }
 const project = readProject(root);
-const dir = path.resolve(root, project.checkout || "app");
+const dir = project.checkoutDir;
 const r = checkoutCurrent(dir);
 console.log(`== ${project.name || root}: ${r.branch || "?"} at ${(r.local || "?").slice(0, 7)}`);
 console.log(`  ${describe(r)}`);

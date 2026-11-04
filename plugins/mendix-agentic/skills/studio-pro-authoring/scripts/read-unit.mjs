@@ -34,7 +34,7 @@ function checkoutDir() {
   if (opts.checkout) return resolve(String(opts.checkout));
   const ws = findWorkspace();
   const p = readProject(ws);
-  if (ws && p.checkout) return resolve(ws, p.checkout);
+  if (ws && p.checkoutDir) return p.checkoutDir;
   if (existsSync(join(process.cwd(), "mprcontents"))) return process.cwd();
   return null;
 }

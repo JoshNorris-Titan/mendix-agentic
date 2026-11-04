@@ -13,14 +13,14 @@
 // writes there); it catches the ordinary routes, so a slip is stopped. Registered in hooks.json for every tool.
 import fs from "node:fs";
 import path from "node:path";
+import { readSettings } from "../lib/settings.mjs";
 
 // mode off: pass everything, before loading settings that a workspace without the mode doesn't have
-const projectFile = path.join(process.env.CLAUDE_PROJECT_DIR || process.cwd(), ".claude", "mendix-project.json");
-let on = false;
-try { on = !!JSON.parse(fs.readFileSync(projectFile, "utf8")).autonomous; } catch {}
-if (!on) process.exit(0);
+const here = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+const settings = readSettings(here);
+if (!(settings && !settings.error && settings.autonomous)) process.exit(0);
 // settings for this workspace, not one a MENDIX_WORKSPACE left in the environment names
-process.env.MENDIX_WORKSPACE = path.dirname(path.dirname(projectFile));
+process.env.MENDIX_WORKSPACE = here;
 // a hand session never loads them, so settings that fail to load can't block Josh's own work
 const run = !!process.env.MENDIX_AUTONOMOUS_RUN;
 let cfg, checkGate, currentTicket;

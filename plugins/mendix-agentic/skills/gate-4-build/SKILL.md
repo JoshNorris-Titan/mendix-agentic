@@ -5,7 +5,10 @@ description: Gate 4 of the mendix-agentic workflow — build the approved plan i
 
 # Gate 4 — build it in the app
 
-Gate 2's approval is the go-ahead; this gate needs no approval of its own. It ends when every
+Gate 2's approval is the go-ahead (Gate 1's, when the project leaves out the plan step); this gate
+needs no approval of its own. **No plan file yet** (`work/plans/<TICKET>.md`)? Write it first, as
+`mendix-agentic:gate-2-plan` says for a project that leaves out the plan step: the documents list
+there is what this gate builds and what Gate 5 checks. It ends when every
 document in the plan is built, each has a clean error check, and the decision report goes out.
 
 ## Build

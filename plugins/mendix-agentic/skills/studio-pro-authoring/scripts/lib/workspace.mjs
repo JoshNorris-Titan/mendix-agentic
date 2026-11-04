@@ -1,25 +1,14 @@
 // Finds the mendix-agentic workspace (the folder holding .claude/mendix-project.json) and reads
-// its project facts. Starts at CLAUDE_PROJECT_DIR, else the current directory, and walks up.
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+// its project settings through the suite's one reader (lib/settings.mjs), every default filled in and
+// checkoutDir resolved. Starts at CLAUDE_PROJECT_DIR, else the current directory, and walks up.
+import { findWorkspace, readSettings, normalize } from "../../../../lib/settings.mjs";
 
-export function findWorkspace(start = process.env.CLAUDE_PROJECT_DIR || process.cwd()) {
-  let dir = resolve(start);
-  for (;;) {
-    if (existsSync(join(dir, ".claude", "mendix-project.json"))) return dir;
-    const up = dirname(dir);
-    if (up === dir) return null;
-    dir = up;
-  }
-}
+export { findWorkspace };
 
+// No workspace, or a file that doesn't parse: the defaults alone (checkoutDir null).
 export function readProject(root) {
-  if (!root) return {};
-  try {
-    return JSON.parse(readFileSync(join(root, ".claude", "mendix-project.json"), "utf8"));
-  } catch {
-    return {};
-  }
+  const s = root ? readSettings(root) : null;
+  return s && !s.error ? s : normalize({}, null);
 }
 
 // Arguments as --name value / --flag, plus positionals. Names in `flags` never take a value.

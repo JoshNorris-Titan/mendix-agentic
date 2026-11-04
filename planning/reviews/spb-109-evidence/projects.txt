@@ -1,0 +1,24 @@
+== C:/Users/Josh/code/JoshNorris-Titan/Brookfield
+true
+"starter"
+"C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\main"
+[]
+floor exceptions in effect: []
+== C:/Users/Josh/Mendix/Ameristar Orion X
+true
+"starter"
+"C:\\Users\\Josh\\Mendix\\Ameristar Orion X\\main"
+[]
+floor exceptions in effect: []
+== C:/Users/Josh/Mendix/Titan Time
+false
+null
+"C:\\Users\\Josh\\Mendix\\Titan Time\\main"
+[]
+floor exceptions in effect: ["autonomous.commitVia"]
+== C:/Users/Josh/Mendix/WebCoQuote
+false
+null
+"C:\\Users\\Josh\\Mendix\\WebCoQuote\\Sales-main"
+[]
+floor exceptions in effect: ["autonomous.commitVia"]

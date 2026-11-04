@@ -64,8 +64,7 @@ if (red.length) refuse(`a gate is red:\n  ${red.join("\n  ")}`);
 if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) refuse("the remote has no refs/notes/mx_metadata; Studio Pro couldn't merge or commit this later");
 // the commit message goes to the app's server: hold it to the project's outward-wording limits (SPB-106)
 const title = (fs.readFileSync(planPath(ticket), "utf8").match(/^# \S+ — (.+)$/m) ?? [])[1] ?? "box commit";
-let project = {};
-try { project = JSON.parse(fs.readFileSync(path.join(cfg.workspace, ".claude", "mendix-project.json"), "utf8")); } catch {}
+const project = cfg.settings;
 // the git route adds a second line naming the suite; Studio Pro's commit carries the title only
 const GIT_NOTE = "Committed by the mendix-agentic autonomous mode (commit.mjs).";
 const rules = outwardRules(project);

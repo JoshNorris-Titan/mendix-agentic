@@ -1,8 +1,8 @@
 // Stop hook (runs in the background): commit everything changed in the workspace repo
 // and push it to its private remote, so the workspace is its own backup.
 //
-// Runs only in a starter workspace (.claude/mendix-project.json exists) or when called
-// with --enabled. Refuses outright in a repo whose root holds a .mpr, so it can never
+// Runs only where the project turns it on (`backup.autoPush: true` in .claude/mendix-project.json;
+// off by default since suite 1.5.0, SPB-109) or when called with --enabled. Refuses outright in a repo whose root holds a .mpr, so it can never
 // commit a Mendix checkout. Refuses to commit files that look like secrets or are too
 // big; those are reported and left unstaged. Never blocks the session.
 import { execFileSync } from "node:child_process";
@@ -25,7 +25,7 @@ const SECRET_CONTENT = [
 
 const event = readEvent() || {};
 const dir = projectDir(event);
-const enabled = process.argv.includes("--enabled") || fs.existsSync(path.join(dir, ".claude", "mendix-project.json"));
+const enabled = process.argv.includes("--enabled") || loadProject(dir)?.backup?.autoPush === true;
 if (!enabled) process.exit(0);
 
 // stderr is captured, not inherited: expected failures (no upstream yet on the first push)

@@ -1,0 +1,1 @@
+Add a constant to MyFirstModule called MaxClosedItems, an integer with the value 20, so we have one place to change the closed-items limit. Start the work.

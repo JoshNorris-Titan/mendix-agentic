@@ -23,14 +23,13 @@
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { projectSettings } from "../../../lib/settings.mjs";
 
 const argv = process.argv.slice(2);
 const opts = {};
 for (let i = 0; i < argv.length; i++) if (argv[i].startsWith("--")) opts[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : true;
 const ws = resolve(typeof opts.workspace === "string" ? opts.workspace : process.env.CLAUDE_PROJECT_DIR || process.cwd());
-let project = {};
-try { project = JSON.parse(readFileSync(join(ws, ".claude", "mendix-project.json"), "utf8")); } catch { /* defaults */ }
-const regRel = (project.lint && project.lint.register) || "docs/lint-register.md";
+const regRel = projectSettings(ws).lint.register;
 const regPath = resolve(ws, regRel);
 const rulesDir = join(ws, ".claude", "lint-rules");
 

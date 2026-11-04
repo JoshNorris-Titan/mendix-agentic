@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSettings } from "../../../lib/settings.mjs";
 
 // Studio Pro versions every no-person route here has been proven on (studio-pro-box SPB-011 to SPB-073 on 11.12.6;
 // SPB-087 on 11.12.2, a copy of Titan Time). kickoff.ps1 and run.mjs refuse a hands-off run on any other until a
@@ -28,35 +29,43 @@ function findWorkspace() {
 function load() {
   const workspace = findWorkspace();
   if (!workspace) throw new Error("no workspace: no .claude/mendix-project.json here or above (or set MENDIX_WORKSPACE)");
-  const project = JSON.parse(fs.readFileSync(path.join(workspace, ".claude", "mendix-project.json"), "utf8"));
+  // every project setting comes through the suite's one reader (lib/settings.mjs), with its defaults
+  const project = readSettings(workspace);
+  if (project.error) throw new Error(project.error);
   const auto = project.autonomous;
   if (!auto) throw new Error(`${workspace} hasn't switched the autonomous mode on (no "autonomous" in .claude/mendix-project.json); run setup.mjs`);
   const version = project.studioProVersion;
-  const checkout = path.resolve(workspace, project.checkout ?? "main");
-  const mpr = path.join(checkout, project.mpr ?? fs.readdirSync(checkout).find((f) => f.endsWith(".mpr")));
+  const checkout = project.checkoutDir;
+  if (!project.mprPath) throw new Error(`no .mpr in ${checkout} (set "mpr" or "checkout" in .claude/mendix-project.json)`);
+  const mpr = project.mprPath;
   const state = path.join(workspace, ".claude", "state", "autonomous");
   const install = (project.mirror?.mendixInstall ?? `C:/Program Files/Mendix/${version}`).replace(/\\/g, "/");
   // a project with its own way of working names it in a "workflow" block: its rules files, its mirror folder and the
   // names of its own steps for plan, mirror, build, review, verify and summary (reference/run.md); without one, the
   // starter's gates and its mirror at <workspace>/mirror
-  const workflow = project.workflow ?? null;
+  // A project that names its own steps for a run (`workflow.steps`) works its own way, and then needs its rules
+  // files, its mirror and a step for each part of the run. A workflow block that only sets other fields
+  // (skip, tests, roleScreens) keeps the suite's gates.
   const STEPS = ["plan", "mirror", "build", "review", "verify", "summary"];
-  if (workflow && !(workflow.rules?.length && workflow.mirror && STEPS.every((s) => workflow.steps?.[s]))) {
+  const own = project.raw.workflow?.steps ? project.workflow : null;
+  if (own && !(project.raw.workflow.rules?.length && project.raw.workflow.mirror && STEPS.every((s) => own.steps[s]))) {
     throw new Error(`the "workflow" block in .claude/mendix-project.json needs rules, mirror and steps for ${STEPS.join(", ")} (reference/run.md)`);
   }
-  if (workflow?.tests !== undefined && !(typeof workflow.tests === "string" && workflow.tests)) throw new Error("workflow.tests in .claude/mendix-project.json must be a folder name");
-  if (workflow?.roleScreens !== undefined && typeof workflow.roleScreens !== "boolean") throw new Error("workflow.roleScreens in .claude/mendix-project.json must be true or false");
+  // a run can't go on with a setting it can't read: the hooks fall back to the default, a run refuses
+  if (project.problems.length) throw new Error(project.problems.join("; "));
+  const workflow = own;
   if (auto.runConfiguration !== undefined && !(typeof auto.runConfiguration === "string" && auto.runConfiguration)) throw new Error("autonomous.runConfiguration in .claude/mendix-project.json must be a run configuration's name");
   if (auto.commitVia && !["git", "studio-pro"].includes(auto.commitVia)) {
     throw new Error(`autonomous.commitVia is "${auto.commitVia}"; it can be "git" or "studio-pro"`);
   }
   return {
-    workspace, checkout, mpr, version, app: auto.app, workflow,
-    mirrorDir: path.resolve(workspace, workflow?.mirror ?? "mirror"),
+    workspace, checkout, mpr, version, app: auto.app, workflow, settings: project,
+    skip: project.workflow.skip,
+    mirrorDir: project.mirrorDir ?? path.resolve(workspace, "mirror"),
     // a project's own end-to-end test repo (workflow.tests), which a run writes new tests in on its own branch
     // (side-repos.mjs); and whether its verify step signs in to the local app as each role (role-screens.mjs)
-    testsDir: workflow?.tests ? path.resolve(workspace, workflow.tests) : null,
-    roleScreens: workflow?.roleScreens ?? true,
+    testsDir: project.workflow.tests ? path.resolve(workspace, project.workflow.tests) : null,
+    roleScreens: project.workflow.roleScreens,
     // the run configuration Studio Pro is set to before a run opens it (set-run-config.mjs), for a project with several
     runConfiguration: auto.runConfiguration ?? null,
     commitVia: auto.commitVia ?? "git",

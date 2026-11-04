@@ -4,16 +4,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readEvent, projectDir, loadProject, loadLedger, summary } from "./lib.mjs";
+import { readSettings, sessionNotes } from "../lib/settings.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
 const dir = projectDir(event);
+const settings = readSettings(dir);
+if (settings && settings.error) { process.stdout.write(sessionNotes(settings).join("\n")); process.exit(0); }
 const project = loadProject(dir);
 if (!project) process.exit(0);
 
 const { pending, unsavedNames } = summary(dir, project);
 const lines = [];
-if (project.name) lines.push(`Mendix starter workspace: ${project.name} (checkout: ${project.checkout || "app"}).`);
+if (project.name) lines.push(`Mendix workspace: ${project.name} (checkout: ${project.checkout}).`);
+// The project's own workflow and any safety-floor exception, once per session (lib/settings.mjs).
+lines.push(...sessionNotes(project));
 if (pending.length) lines.push(`Model documents written but not yet through a clean ped_check_errors: ${pending.join(", ")}.`);
 const parked = Object.values(loadLedger(dir).parked || {});
 if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);

@@ -8,6 +8,12 @@ description: Gate 2 of the mendix-agentic workflow — after Josh approves the G
 The plan is written to a file so it outlives the session, and so the reviewer at Gate 5 and the
 summary at Gate 7 have something to check against. Josh approves the file, not a chat message.
 
+**When the project leaves out this step** (`"plan"` in `workflow.skip`; session start says so),
+Gate 1's approval is the go-ahead. Write the plan file anyway, as the build's working notes: the
+reviewer at Gate 5, the checks at Gate 6 and the summary at Gate 7 all read it. But don't run the
+critic, don't show it to Josh and don't stop: go straight on to Gate 3 (or Gate 4), and say in
+one line that the plan step was left out. Copy the approved Gate 1 wording in unchanged as usual.
+
 ## Write the plan file
 
 1. **Investigate read-only first**: the live model over the connection for every document the

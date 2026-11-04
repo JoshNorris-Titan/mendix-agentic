@@ -1,0 +1,50 @@
+# session start in the proof workspace (workflow.skip: plan)
+Mendix workspace: SPB-109 proof (throwaway) (checkout: ../spb-throwaway).
+This project's workflow: Gate 1 (understand) → Gate 3 (mirror) → Gate 4 (build) → Gate 5 (review) → Gate 6 (verify) → Gate 7 (summary). It leaves out the plan step (Gate 2): go straight on to the next step, and don't write or wait for what the skipped step produces. Call each step by the project's name for it.
+Work in progress: work/plans/max-closed-items-2026-11-03.md (Gate 1 approved (the plan step is left out in this project, so these are build notes)). Read its Status section before starting anything else.
+
+# steps
+[
+  {
+    "key": "understand",
+    "name": "Gate 1",
+    "skill": "gate-1-understand",
+    "skipped": false
+  },
+  {
+    "key": "plan",
+    "name": "Gate 2",
+    "skill": "gate-2-plan",
+    "skipped": true
+  },
+  {
+    "key": "mirror",
+    "name": "Gate 3",
+    "skill": "gate-3-mirror",
+    "skipped": false
+  },
+  {
+    "key": "build",
+    "name": "Gate 4",
+    "skill": "gate-4-build",
+    "skipped": false
+  },
+  {
+    "key": "review",
+    "name": "Gate 5",
+    "skill": "gate-5-review",
+    "skipped": false
+  },
+  {
+    "key": "verify",
+    "name": "Gate 6",
+    "skill": "gate-6-verify",
+    "skipped": false
+  },
+  {
+    "key": "summary",
+    "name": "Gate 7",
+    "skill": "gate-7-summary",
+    "skipped": false
+  }
+]

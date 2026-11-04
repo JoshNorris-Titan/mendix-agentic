@@ -27,7 +27,7 @@ const [cmd, arg] = rest;
 const root = findWorkspace();
 if (!root) { console.error("No .claude/mendix-project.json found from here up."); process.exit(2); }
 const project = readProject(root);
-const checkoutDir = path.resolve(root, project.checkout || "app");
+const checkoutDir = project.checkoutDir;
 const built = buildTime(checkoutDir);
 
 function mprTime() {

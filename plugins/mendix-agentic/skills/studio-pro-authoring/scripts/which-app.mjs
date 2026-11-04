@@ -14,7 +14,6 @@ if (!root) {
   process.exit(2);
 }
 const project = readProject(root);
-project.checkoutDir = path.resolve(root, project.checkout || "app");
 let mcp = null;
 const id = project.identity || {};
 if ((id.modules && id.modules.length) || (id.marker && id.marker.path)) {

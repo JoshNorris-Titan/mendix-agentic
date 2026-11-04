@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 (2026-11-03)
+
+- **A new workspace's project file turns on what used to be on by default**: the backup after every
+  turn (`backup.autoPush`), the starter's naming check (`naming.rules: "starter"`) and signing in as
+  each role in checks and demos (`workflow.roleScreens`). Needs mendix-agentic 1.5.0, where these
+  became opt-in.
+
 ## 1.0.2 (2026-11-03)
 
 - **A new workspace's Gate 1 is the suite's** (`mendix-agentic:gate-1-understand`), not Josh's

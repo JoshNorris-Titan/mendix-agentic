@@ -6,5 +6,8 @@
   "mcpPort": {{PORT}},
   "studioProVersion": "{{STUDIO_PRO_VERSION}}",
   "allowRunApp": true,
+  "backup": { "autoPush": true },
+  "naming": { "rules": "starter" },
+  "workflow": { "roleScreens": true },
   "jira": { "site": "", "project": "", "server": "atlassian" }
 }

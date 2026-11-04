@@ -20,6 +20,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { projectSettings } from "../../../lib/settings.mjs";
 
 const V1 = "https://deploy.mendix.com/api/1";
 const V4 = "https://cloud.home.mendix.com/api/v4";
@@ -33,10 +34,9 @@ for (let i = 0; i < argv.length; i++) {
 const fail = (msg, code = 1) => { console.log(msg); process.exit(code); };
 if (typeof opts.out !== "string") fail("usage: fetch-logs.mjs --out <dir> [--env Production] [--days 2]", 1);
 const workspace = path.resolve(typeof opts.workspace === "string" ? opts.workspace : process.env.CLAUDE_PROJECT_DIR || process.cwd());
-const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } };
-const project = readJson(path.join(workspace, ".claude", "mendix-project.json")) || {};
-const cloud = project.cloud || {};
-const env = typeof opts.env === "string" ? opts.env : cloud.logEnvironment || "Production";
+const project = projectSettings(workspace);
+const cloud = project.cloud;
+const env = typeof opts.env === "string" ? opts.env : cloud.logEnvironment || cloud.environments.production || "Production";
 const days = Math.max(1, Number(opts.days || 2));
 
 function token() {

@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
+import { normalize } from "../../../lib/settings.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
 
@@ -21,6 +22,8 @@ export const MENDIX_RESERVED = [8080, 8090];
 export const STRAYS = ["CLAUDE.md", "AGENTS.md", ".claude", ".mcp.json", ".ai-context", ".cursor", ".cursorrules", ".github/copilot-instructions.md"];
 
 export function doctor(root, project) {
+  // settings straight from the file get the shared reader's defaults (checkoutDir among them)
+  if (!project.checkoutDir) project = normalize(project, root);
   const lines = [];
   let bad = 0;
   const ok = (t) => lines.push(`  ok    ${t}`);
@@ -59,7 +62,7 @@ export function doctor(root, project) {
   }
 
   lines.push("== checkout ==");
-  const checkoutDir = path.resolve(root, project.checkout || "app");
+  const checkoutDir = project.checkoutDir;
   if (!fs.existsSync(checkoutDir)) warn(`checkout ${checkoutDir} is missing`);
   else {
     const mpr = mprPath(checkoutDir, project.mpr);

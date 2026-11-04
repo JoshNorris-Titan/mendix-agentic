@@ -40,7 +40,7 @@ function workspace() {
   git(app, "add", "-A");
   git(app, "commit", "-q", "-m", "init");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
-  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr" }));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", backup: { autoPush: true }, naming: { rules: "starter" } }));
   return { ws, app, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 
@@ -315,7 +315,7 @@ test("auto-push: commits and pushes the workspace, skips secrets, never touches 
 
     // Pointed at the Mendix checkout itself, it refuses.
     fs.mkdirSync(path.join(w.app, ".claude"));
-    fs.writeFileSync(path.join(w.app, ".claude", "mendix-project.json"), "{}");
+    fs.writeFileSync(path.join(w.app, ".claude", "mendix-project.json"), JSON.stringify({ backup: { autoPush: true } }));
     const refused = run("auto-push.mjs", { hook_event_name: "Stop" }, { CLAUDE_PROJECT_DIR: w.app });
     assert.match(refused.systemMessage, /refused/);
     assert.equal(git(w.app, "rev-list", "--count", "HEAD"), "1");

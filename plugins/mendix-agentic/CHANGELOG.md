@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.5.0 (2026-11-03)
+
+Every part of the suite reads a project's settings the same way, with the approved defaults, and
+the safety floor is written down and tested.
+
+- **One settings reader** (`lib/settings.mjs`): the hooks, the skill scripts and hands-off runs all
+  read `.claude/mendix-project.json` through it, with every default filled in. The README's table
+  is the full list. `node lib/settings.mjs [field | steps | floor]` prints a workspace's settings.
+  A value of the wrong kind falls back to its default, and session start names it (a hands-off run
+  refuses instead).
+- **The checkout default is `"main"` everywhere.** The hooks and several authoring scripts assumed
+  `"app"` when `checkout` was missing; hands-off runs assumed `"main"`.
+- **The workspace backup is opt-in: `"backup": { "autoPush": true }`.** It used to run wherever the
+  project file existed. **Do this:** a project that wants the backup after every turn must set it
+  (Brookfield and Ameristar have it set for them).
+- **The naming check is opt-in: `"naming": { "rules": "starter" }`** applies the starter's rules
+  (`rules/naming.json`), or name a rules file of the project's own, relative to the workspace. With
+  none named, nothing is checked. It used to apply the starter's rules wherever there was no
+  `workflow` block. **Do this:** a starter-built project that wants the check must set it
+  (Brookfield and Ameristar have it set for them).
+- **A project can leave out steps and rename them, in the sessions Josh drives too.**
+  `"workflow": { "skip": ["plan"] }` drops the plan stop (Gate 1's approval is the go-ahead; the
+  plan file is still written as the build's notes); `"mirror"` drops Gate 3. `workflow.steps` names
+  any step, `understand` (Gate 1) included. Session start says the project's step order once.
+  A `workflow` block with no `steps` no longer counts as "a project with its own way of working" in
+  a hands-off run.
+- **`workflow.roleScreens` defaults to `false`** for a project that doesn't set it, as approved
+  (hands-off runs used to default it on). New apps from the starter set it on.
+- **`screenDemo.dir`** sets where demo videos go (default `Desktoprtifactsecordings`).
+  `cloud.environments.production` names production for `check-logs` (after `cloud.logEnvironment`).
+- **Which rules win, and the safety floor**, are in `core.md` (SPB-111 puts it in front of every
+  session). A test runs the floor hooks against a project file with every setting at its loosest,
+  and the only exceptions are the named two: `autonomous.commitVia: "studio-pro"` and
+  `preflight.enabled: false`. With the second set, session start says once that the first-write
+  checks are off.
+- **The workspace doctor** now also checks the local app's default port (8080) against the
+  others.
+
 ## 1.4.0 (2026-11-03)
 
 The whole workflow now comes from the suite, starting at Gate 1, with four ticket habits from

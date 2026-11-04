@@ -62,6 +62,11 @@ name them in a `workflow` block in `.claude/mendix-project.json`:
 }
 ```
 
+`workflow.skip` (a list of `"plan"`, `"mirror"`) is read the same way in a run: `"mirror"` skips
+Phase B, as a plan that skips the mirror does. `"plan"` changes nothing in a run: Phase A's plan
+file is what Josh approves on the review page, so a run always writes it. Every setting reaches the
+run through `config.mjs`, which reads the suite's one settings reader (`lib/settings.mjs`).
+
 `rules` are the project's rules files, `mirror` its mirror folder (relative to the workspace), and
 `steps` say which of its own steps does each part of a run. Two optional fields: `tests`, the
 project's own end-to-end test repo (a folder relative to the workspace), and `roleScreens`, `false`

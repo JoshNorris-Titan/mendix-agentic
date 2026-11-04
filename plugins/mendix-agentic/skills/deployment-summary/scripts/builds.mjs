@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { projectSettings } from "../../../lib/settings.mjs";
 
 const V1 = "https://deploy.mendix.com/api/1";
 const V4 = "https://cloud.home.mendix.com/api/v4";
@@ -23,8 +24,7 @@ for (let i = 0; i < argv.length; i++) {
 }
 const fail = (msg, code = 1) => { console.log(msg); process.exit(code); };
 const workspace = path.resolve(typeof opts.workspace === "string" ? opts.workspace : process.env.CLAUDE_PROJECT_DIR || process.cwd());
-const readJson = (p) => { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return null; } };
-const cloud = (readJson(path.join(workspace, ".claude", "mendix-project.json")) || {}).cloud || {};
+const cloud = projectSettings(workspace).cloud;
 
 function token() {
   if (process.env.MENDIX_PAT) return process.env.MENDIX_PAT.trim();

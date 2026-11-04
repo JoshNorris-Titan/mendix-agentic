@@ -23,7 +23,7 @@ import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
 const [cmd, a1, a2] = process.argv.slice(2);
 const root = findWorkspace();
 const project = readProject(root);
-const checkoutDir = root ? path.resolve(root, project.checkout || "app") : null;
+const checkoutDir = root ? project.checkoutDir : null;
 const recordsDir = root ? path.join(root, ".claude", "state", "pages") : null;
 
 function records(page) {

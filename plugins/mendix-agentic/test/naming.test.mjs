@@ -23,7 +23,7 @@ const run = (event, env) => runRaw(JSON.stringify(event), env);
 function workspace() {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-naming-"));
   fs.mkdirSync(path.join(ws, ".claude"));
-  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app" }));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", naming: { rules: "starter" } }));
   return { ws, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 

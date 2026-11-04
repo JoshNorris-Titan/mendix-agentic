@@ -11,7 +11,8 @@ of; it never proves behaviour (Gate 6 does). The mirror's own rules are in `mirr
 read them before the first change in a session.
 
 **Skip this gate** when the change has nothing to show (pure logic with no visible result, data
-fixes, settings). Say so in one line and go to Gate 4.
+fixes, settings), or when the project leaves out the mirror step (`"mirror"` in `workflow.skip`).
+Say so in one line and go to Gate 4.
 
 ## 1. Start current
 

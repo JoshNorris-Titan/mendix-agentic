@@ -31,6 +31,11 @@ the precedence and safety floor from section 3. Decided in SPB-099 (2026-11-03);
 
 ## Notes
 
+**Gate 1 approved (Josh, 2026-11-03)**, `reviews/spb-109-gate-1.html`, all three as recommended:
+1. This ticket adds `backup.autoPush: true` and the naming rule set to Brookfield's and Ameristar's settings, so nothing changes for them.
+2. The shipped shapes win and become the approved ones: `outward.forbid` / `outward.label` (for `wording.hideTooling` / `wording.label`) and `identity.marker` (for `checkoutMarker`).
+3. `preflight.enabled: false` stays, as a named exception to the safety floor, and every session there says once that it is off.
+
 
 From SPB-103 (2026-11-03): suite 1.2.0 already reads `review.pickLevel` ("after the build" | "plan"), `lint.register` (default `docs/lint-register.md`) and `cloud.proofOnDev` (default off), each straight from `.claude/mendix-project.json` in its own skill or script. It also reads `cloud.environments.dev` (default `Development`), a shape this ticket should confirm or change. Move these onto the shared reader. `screenDemo.dir` is still not read anywhere: `cloud-dev-proof` and `screen-demo` both use `Desktop\artifacts\recordings`.
 

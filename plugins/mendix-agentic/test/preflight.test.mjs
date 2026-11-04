@@ -295,7 +295,9 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
     assert.match(text, /mendix server is http:\/\/localhost:7782\/mcp, mcpPort says http:\/\/localhost:7796\/mcp/);
     assert.match(text, /inside the checkout: CLAUDE.md/);
     assert.match(text, /inside the checkout: \.claude/);
-    assert.equal(r.bad, 5);
+    // the local app's default address (http://localhost:8080, lib/settings.mjs) is a port too
+    assert.match(text, /localAppUrl 8080 is the same port as autonomous.modelPort/);
+    assert.equal(r.bad, 6);
     fs.rmSync(path.join(w.app, ".claude"), { recursive: true });
     fs.rmSync(path.join(w.app, "CLAUDE.md"));
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));

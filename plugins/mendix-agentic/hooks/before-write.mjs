@@ -22,8 +22,8 @@ const now = Date.now();
 // unchecked ledger entry behind (the naming hook runs separately and denies it).
 let refusedByNaming = false;
 try {
-  const { checkNaming, loadRules } = await import("./naming-check.mjs");
-  const rules = loadProject(dir) ? loadRules() : null;
+  const { checkNaming, projectRules } = await import("./naming-check.mjs");
+  const rules = projectRules(loadProject(dir));
   refusedByNaming = !!rules && checkNaming(String(event.tool_name || ""), event.tool_input, rules).length > 0;
 } catch {}
 

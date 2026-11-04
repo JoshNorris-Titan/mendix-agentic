@@ -21,6 +21,14 @@ import { MCP_PREFIX, readEvent, projectDir, loadProject, reply } from "./lib.mjs
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const RULES_FILE = path.join(HERE, "..", "rules", "naming.json");
 
+// The rule set a project names in `naming.rules` (SPB-109): "starter" is the suite's own file above;
+// anything else is a rules file in the same shape, relative to the workspace. None named: null, no check.
+export function projectRules(project) {
+  const name = project && project.naming && project.naming.rules;
+  if (!name) return null;
+  return loadRules(name === "starter" ? RULES_FILE : path.resolve(project.workspace, name));
+}
+
 export function loadRules(file = RULES_FILE) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8"));
@@ -132,21 +140,21 @@ function main() {
   const event = readEvent();
   if (!event) return;
   const project = loadProject(projectDir(event));
-  if (!project) return; // not a starter workspace
-  if (project.workflow) return; // a project with its own rules names things its own way (skills/autonomous/reference/run.md)
-  const rules = loadRules();
+  if (!project || !project.naming.rules) return; // not a suite workspace, or no rule set named: no check
+  const rules = projectRules(project);
   if (!rules) {
-    process.stderr.write("naming-check: rules/naming.json not readable; write allowed\n");
+    process.stderr.write(`naming-check: the rule set "${project.naming.rules}" (naming.rules) is not readable; write allowed\n`);
     return;
   }
   const problems = checkNaming(String(event.tool_name || ""), event.tool_input, rules);
   if (!problems.length) return;
+  const set = project.naming.rules === "starter" ? `the starter's naming rules (rules/naming.json in the mendix-agentic plugin)` : `the project's naming rules (${project.naming.rules})`;
   reply({
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
       permissionDecisionReason:
-        `NAMING: this write breaks the starter's naming rules (rules/naming.json in the mendix-agentic plugin). ` +
+        `NAMING: this write breaks ${set}. ` +
         `Rename and send it again; nothing was written.\n- ${problems.join("\n- ")}`,
     },
   });
