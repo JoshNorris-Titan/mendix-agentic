@@ -8,8 +8,8 @@
   alone.
 - It checks that the app could be opened again before it closes anything; a launch refusal now stops it with
   Studio Pro untouched. That includes another Studio Pro of the version being open, the app being open in
-  another version (Josh closes that one himself), and the port being held by something other than this
-  Studio Pro.
+  another version (Josh closes that one himself), the port being held by something other than this
+  Studio Pro, and too little free memory, counting what the frozen Studio Pro frees when it closes.
 - The Studio Pro it stops is the lock file's pid, of the project's version, with this app's `.mpr` on its
   command line or no `.mpr` at all (Josh's own launch from the Start menu). It never stops one that names
   another app and happens to reuse a dead lock file's pid.

@@ -14,7 +14,7 @@
 //   2. Finds the Studio Pro holding this app (sortOut: the .mpr.lock's pid, a Studio Pro of the project's version
 //      that names this .mpr or no .mpr on its command line), and before touching anything checks it could open the
 //      app again: launch.mjs's checks (the port only if something other than this Studio Pro or Windows' HTTP
-//      listener holds it; not free memory), no other Studio Pro of the version, and not the app open in another
+//      listener holds it; free memory counting the hung Studio Pro's own as free), no other Studio Pro of the version, and not the app open in another
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
 //   3. Asks the holder to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't
@@ -33,6 +33,7 @@
 // longer exits 1 and may still finish); run it with a 10-minute command timeout.
 import path from "node:path";
 import fs from "node:fs";
+import os from "node:os";
 import { spawnSync, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
@@ -63,12 +64,12 @@ export function lockPid(mpr) {
 // Every running studiopro: [{ pid, exe, cmd }] (exe null when it can't be read, e.g. one run as administrator).
 // null when the list itself couldn't be read.
 export function studioPros(run = spawnSync) {
-  const ps = "@(Get-CimInstance Win32_Process -Filter \"Name='studiopro.exe'\" | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; exe = $_.ExecutablePath; cmd = $_.CommandLine } }) | ConvertTo-Json -Compress";
+  const ps = "@(Get-CimInstance Win32_Process -Filter \"Name='studiopro.exe'\" | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; exe = $_.ExecutablePath; cmd = $_.CommandLine; ws = $_.WorkingSetSize } }) | ConvertTo-Json -Compress";
   const r = run("powershell", ["-NoProfile", "-Command", ps], { encoding: "utf8", timeout: 30000 });
   if (r.status !== 0) return null;
   const text = String(r.stdout || "").trim();
   if (!text) return [];
-  try { const j = JSON.parse(text); return (Array.isArray(j) ? j : [j]).map((p) => ({ pid: p.pid, exe: p.exe || null, cmd: p.cmd || "" })); }
+  try { const j = JSON.parse(text); return (Array.isArray(j) ? j : [j]).map((p) => ({ pid: p.pid, exe: p.exe || null, cmd: p.cmd || "", ws: Number(p.ws) || 0 })); }
   catch { return null; }
 }
 
@@ -112,10 +113,13 @@ async function closeStudioPro(pid, say) {
 
 // Launch refusals that would stop the reopen. The port may be held by the hung Studio Pro itself: by its pid, or by
 // pid 4, Windows' HTTP listener, which serves every Studio Pro's connection (another Studio Pro of the version
-// on it is caught by sortOut). Any other holder is a program the reopen would trip over: refused. Free memory isn't
-// checked here: the hung Studio Pro still holds its share; the launcher checks it after the close.
-async function reopenProblems(ws, handsOff, holderPid) {
-  const p = await plan(ws, { handsOff, facts: { freeRamGB: Infinity } });
+// on it is caught by sortOut). Any other holder is a program the reopen would trip over: refused. Free memory counts
+// the hung Studio Pro's own as free (it goes with the close): a reopen that wouldn't fit even then is refused here,
+// before anything is closed, rather than by the launcher after (SPB-114: 1.5 GB free, nothing reopened).
+async function reopenProblems(ws, handsOff, holder) {
+  const freeRamGB = (os.freemem() + (holder?.ws || 0)) / 1024 ** 3;
+  const p = await plan(ws, { handsOff, facts: { freeRamGB } });
+  const holderPid = holder?.pid;
   if (p.error) return [p.error];
   if (p.portHolder && p.portHolder !== 4 && p.portHolder !== holderPid) return p.refuse;
   return p.refuse.filter((x) => !/^port \d+ is already listening/.test(x));
@@ -142,7 +146,7 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   const list = procs();
   if (!list) { say("couldn't list the running Studio Pros; closing nothing"); return 1; }
   const { holder, problems } = sortOut(list, { pid: lockPid(project.mprPath), mpr: project.mprPath, version: project.studioProVersion });
-  problems.push(...(await reopenCheck(ws, handsOff, holder?.pid)));
+  problems.push(...(await reopenCheck(ws, handsOff, holder)));
   if (problems.length) {
     for (const r of problems) say(`  REFUSE  ${r}`);
     say(`not restarting: the app couldn't be reopened (${problems.length} reason(s) above); nothing was closed`);
