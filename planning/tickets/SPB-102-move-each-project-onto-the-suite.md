@@ -8,7 +8,7 @@ epic: SPB-097
 estimate: L
 assignee: josh
 labels: []
-depends_on: [SPB-101, SPB-109, SPB-110, SPB-111]
+depends_on: [SPB-101, SPB-109, SPB-110, SPB-111, SPB-127]
 requested_by: 
 ---
 
@@ -44,3 +44,4 @@ From SPB-109 (2026-11-03, suite 1.5.0): the backup after every turn, the naming 
 SPB-111 (2026-11-03): when Brookfield and Ameristar load the suite version that injects the core, cut
 their `CLAUDE.md` back to the project sections approved on SPB-111's evidence page, and set
 `conventions: "starter"` in their settings. Not before: an older suite doesn't inject the core.
+Also from SPB-111: Titan Time's and WebCoQuote's own `CLAUDE.md` files restate rules the core now gives every session (golden rules, gate habits, working style). When each loads 1.7.0, cut what duplicates the core, keeping the project's own wording where it differs, and show the cut on a copy first. Stays in backlog until SPB-127 publishes 1.7.0.
