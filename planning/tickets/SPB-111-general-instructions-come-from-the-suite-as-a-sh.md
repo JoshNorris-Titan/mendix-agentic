@@ -30,3 +30,5 @@ saying so; the starter's copied sections are 10,297 characters (SPB-099 Notes). 
 
 ## Notes
 
+
+From SPB-109 (2026-11-03, suite 1.5.0): `plugins/mendix-agentic/core.md` exists with two sections, which rules win and the safety floor. `test/settings.test.mjs` holds it under 5,000 characters and checks it names both floor exceptions. This ticket injects it at session start and adds the rest of the core. Session start (`hooks/session-start.mjs`) already prints the project's step order and any floor exception in effect (`sessionNotes` in `lib/settings.mjs`). Keep those lines when the core is injected beside them.

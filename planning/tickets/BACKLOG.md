@@ -3,7 +3,7 @@
 
 # Backlog
 
-_29 tickets, 21 open._
+_29 tickets, 20 open._
 
 ## Status
 
@@ -12,15 +12,13 @@ _29 tickets, 21 open._
 | backlog | 14 |
 | ready | 5 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 8 |
+| done | 9 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -36,7 +34,7 @@ _29 tickets, 21 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 8/28 done_
+_in-progress · 9/28 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -51,7 +49,7 @@ _in-progress · 8/28 done_
 | [SPB-106](SPB-106-give-the-suite-its-own-gate-1-and-port-the-ticke.md) | Give the suite its own Gate 1 and port the ticket-flow additions | story | done | P1 | M |
 | [SPB-107](SPB-107-revisit-the-workflow-additions-parked-for-later.md) | Revisit the workflow additions parked for later | spike | backlog | P3 |  |
 | [SPB-108](SPB-108-move-this-plan-and-its-tickets-into-the-mendix-a.md) | Move this plan and its tickets into the mendix-agentic repository | chore | done | P1 | S |
-| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | in-review | P1 | M |
+| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | done | P1 | M |
 | [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | ready | P1 | L |
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | ready | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | ready | P1 | L |
@@ -81,3 +79,4 @@ _in-progress · 8/28 done_
 | [SPB-105](SPB-105-port-the-model-safety-and-workspace-additions-in.md) | Port the model-safety and workspace additions into the suite | story | done | P1 | M |
 | [SPB-106](SPB-106-give-the-suite-its-own-gate-1-and-port-the-ticke.md) | Give the suite its own Gate 1 and port the ticket-flow additions | story | done | P1 | M |
 | [SPB-108](SPB-108-move-this-plan-and-its-tickets-into-the-mendix-a.md) | Move this plan and its tickets into the mendix-agentic repository | chore | done | P1 | S |
+| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | done | P1 | M |
