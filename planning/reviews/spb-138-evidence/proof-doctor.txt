@@ -1,0 +1,14 @@
+# WebCoQuote
+== ports ==
+  ok    ports mcpPort 7787, autonomous.reviewPort 8813, autonomous.modelPort 8787, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7787/mcp
+== checkout ==
+  ok    mpr: Sales.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== app ==
+  --    Sales-main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7787 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.

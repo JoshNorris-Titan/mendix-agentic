@@ -1,0 +1,7 @@
+allow  git -C ui add -A
+allow  git -C ui commit -m x
+deny   git -C Sales-main commit -m x
+deny   git -C Sales-main push
+allow  git -C Sales-main status
+deny   git -C ui reset --hard
+deny   git -C Sales-main stash drop

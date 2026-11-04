@@ -1,0 +1,14 @@
+== engine
+engine OK: suite 1.10.0, no engine file changed in C:\Users\Josh\Mendix\spb-138-proof\webcoquote\ui
+== tsc
+tsc exit 0
+== eslint
+eslint exit 0
+== flows:check
+           activity "Clone": the action javaActionCall is not printed as TypeScript
+  refused  SalesQuotation.SUB_CopyQuote_NewVersion
+           activity "Clone": the action javaActionCall is not printed as TypeScript
+  refused  SalesQuotation.SUB_RFQHeader_SendEmail
+           SalesQuotation.SUB_RFQHeader_SendEmail: a activity node has 2 outgoing sequence flows
+flows: SAME — 96 generated file(s) match the model
+== vitest
