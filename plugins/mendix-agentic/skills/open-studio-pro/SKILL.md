@@ -71,10 +71,13 @@ steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own argum
 ## 5. When Studio Pro stops answering (new-app setup only)
 
 `scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run]`) checks that this app's Studio Pro
-still answers on its port, and prints `answering` at once if it does. It tries 3 times, 30 s apart, so a busy
+still answers on its port, and prints `answering` at once if it does. It tries 3 times, 20 s apart, so a busy
 or still-loading Studio Pro isn't taken for a hung one. If none of the tries answers, it first checks the app
-could be opened again; any launch refusal stops it there with nothing closed. Then it asks that one Studio Pro
-(the app's `.mpr.lock` pid, and only if its command line names this `.mpr`) to close. After 20 s it
+could be opened again (the launch checks; no other Studio Pro of the version; the app not open in another
+version; the port held by nothing but this Studio Pro); any refusal stops it there with nothing closed. Then it
+asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's version, with this `.mpr` or no
+`.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never
+does. After 20 s it
 force-stops it, because a hung one won't close, and opens the app again on the same port: through
 `open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
 A running session's connection picks it up by itself, so no `/mcp` is needed. Run it with a 10-minute command

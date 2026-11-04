@@ -4,14 +4,18 @@
 
 `revive.mjs` is safer, and only the new-app setup runs it on its own (SPB-114 review):
 
-- It tries 3 times, 30 s apart, before it treats Studio Pro as hung, so a busy or still-loading one is left
+- It tries 3 times, 20 s apart, before it treats Studio Pro as hung, so a busy or still-loading one is left
   alone.
 - It checks that the app could be opened again before it closes anything; a launch refusal now stops it with
-  Studio Pro untouched.
-- It stops only the Studio Pro whose command line names this app's `.mpr`, never one that happens to reuse
-  a dead lock file's pid.
+  Studio Pro untouched. That includes another Studio Pro of the version being open, the app being open in
+  another version (Josh closes that one himself), and the port being held by something other than this
+  Studio Pro.
+- The Studio Pro it stops is the lock file's pid, of the project's version, with this app's `.mpr` on its
+  command line or no `.mpr` at all (Josh's own launch from the Start menu). It never stops one that names
+  another app and happens to reuse a dead lock file's pid.
+- It asks Studio Pro to close and force-stops it after 20 s (30 s in 1.11.0).
 - In a hands-off run it reopens this workspace, even with another `MENDIX_WORKSPACE` set.
-- Its worst case fits a 10-minute command timeout.
+- Its worst case, about 9.5 minutes, fits a 10-minute command timeout.
 - 1.11.0 said to run it before retrying any timed-out call. That is withdrawn: outside the starter's setup,
   run it only when Josh asks, because it force-stops Studio Pro.
 
@@ -27,7 +31,7 @@ A Studio Pro that has stopped answering is restarted by itself (SPB-114).
   `/mcp`. Anything unsaved in that Studio Pro is lost; writes over the connection are already on disk.
 - `tested-limits.md` records 11.12.6 going silent after a new app's third module creation: seen twice,
   never reproduced on purpose in about 60 tries.
-- Nothing for a project to do.
+- Nothing for a project to do. Run `revive.mjs` before retrying a connection call that timed out.
 
 ## 1.10.0 (2026-11-04)
 

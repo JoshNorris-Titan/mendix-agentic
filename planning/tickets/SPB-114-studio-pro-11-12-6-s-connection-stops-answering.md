@@ -57,6 +57,26 @@ step 3 there without a restart.
   recovery path, a test-only watcher froze Studio Pro (suspended its process) right after the theme module landed.
   The session's revive run force-stopped and reopened it, and the session carried on: `Core.CONST_IsTestEnv` was
   created, and checks 1, 2 and 3 passed (whole-app `ped_check_errors` clean). The constant is on disk. 200 s total.
+- **Reviews (fresh subagents, no context), two rounds; all findings fixed in suite 1.11.1 / starter 1.3.1:**
+  - **Round 1.** Fixed:
+    - The suite docs had told every project to run revive after any timeout. That is beyond Gate 1, so now
+      only the starter's setup runs it on its own; anywhere else, only when Josh asks.
+    - It gave up after about 40 s. Now 3 tries.
+    - It closed Studio Pro before checking it could reopen it. Now it checks first.
+    - A dead lock's reused pid could have been stopped.
+    - The 5-minute command timeout was below its worst case.
+    - The hands-off reopen ignored `--workspace`.
+    - The starter text changed after 1.3.0 had shipped.
+  - **Round 2.** Fixed:
+    - The `.mpr` command-line rule would have refused a Studio Pro Josh launched from the Start menu, which is
+      the real first-session case. Now a holder may have no `.mpr` on its command line.
+    - The port check had been skipped entirely. Now anything but this Studio Pro or pid 4 holding the port
+      refuses.
+    - The app open in another version would have been closed. Now that is refused.
+    - The timings didn't fit 10 minutes. Now about 9.5.
+    - The 1.11.0 changelog entry had been edited in place. Restored.
+  - **Left as is:** a hands-off reopen has a few launcher checks (run configuration, settings) that revive
+    doesn't repeat; the kickoff already passed them. Documented in revive.mjs.
 
 2026-11-04 Gate 1 approved (`planning/reviews/spb-114-gate-1.html`): Claude may close and reopen Studio Pro
 by itself on the throwaway and a fresh test app only; if no workaround inside Studio Pro is found, the starter

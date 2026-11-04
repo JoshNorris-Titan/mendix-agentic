@@ -131,6 +131,15 @@ test("only a studiopro whose command line names this .mpr is the holder; other S
   // one whose version can't be read
   r = sortOut([{ pid: 9, exe: null, cmd: "" }], { pid: 4242, mpr, version: "11.12.6" });
   assert.match(r.problems[0], /version can't be read/);
+  // Josh's own launch from the Start menu (no .mpr on the command line), then opened or created the app: the holder
+  r = sortOut([{ pid: 4242, exe: "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe", cmd: '"C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe"' }], { pid: 4242, mpr, version: "11.12.6" });
+  assert.equal(r.holder.pid, 4242);
+  assert.deepEqual(r.problems, []);
+  // the app open in another version: not closed, refused once
+  r = sortOut([sp(4242, "11.12.2", mpr)], { pid: 4242, mpr, version: "11.12.6" });
+  assert.equal(r.holder, null);
+  assert.equal(r.problems.length, 1);
+  assert.match(r.problems[0], /open in another Studio Pro version \(pid 4242/);
 });
 
 test("the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure)", async () => {

@@ -8,15 +8,17 @@
 // own; anywhere else it runs only when Josh asks for it.
 //
 // What it does:
-//   1. Pings the MCP port (mcp-ping.mjs: initialize, tools/list, list_modules; 15 s per step) up to 3 times, 30 s
+//   1. Pings the MCP port (mcp-ping.mjs: initialize, tools/list, list_modules; 15 s per step) up to 3 times, 20 s
 //      apart, so a Studio Pro that is only busy or still loading isn't taken for a hung one. Any answer: prints
 //      "answering" and exits 0. Nothing else happens.
-//   2. Before touching anything, checks it could open the app again (launch.mjs's checks, less the port and the app
-//      being open, which are the hung Studio Pro's own; and no other Studio Pro of the version open). Any refusal:
-//      exit 1, nothing closed.
-//   3. Finds the Studio Pro holding this app: the .mpr.lock's pid, and only if that process is a studiopro whose
-//      command line names this .mpr (a dead lock's pid reused by another program or app is never stopped). Asks it
-//      to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't close when asked.
+//   2. Finds the Studio Pro holding this app (sortOut: the .mpr.lock's pid, a Studio Pro of the project's version
+//      that names this .mpr or no .mpr on its command line), and before touching anything checks it could open the
+//      app again: launch.mjs's checks (the port only if something other than this Studio Pro or Windows' HTTP
+//      listener holds it; not free memory), no other Studio Pro of the version, and not the app open in another
+//      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
+//      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
+//   3. Asks the holder to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't
+//      close when asked.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run
 //      (MENDIX_AUTONOMOUS_RUN, with an "autonomous" block) with autonomous/scripts/open-app.ps1 and the run's own
 //      arguments, for this workspace; then pings once more.
@@ -26,7 +28,8 @@
 //   node revive.mjs [--workspace <dir>] [--dry-run]
 // Exit 0: answering, or answering again after the restart. 1: still not answering, it wouldn't close Studio Pro
 // (a launch check refused), or it couldn't restart. 2: no workspace or settings. --dry-run pings and says what it
-// would do, and closes and starts nothing. Worst case about 9.5 minutes (a reopen gets 4 of them; one that takes
+// would do, and closes and starts nothing. Worst case about 9.5 minutes (pings 3 x 50 s + 2 x 20 s, the process list
+// 30 s, the launch checks about 10 s, the close 80 s, the reopen 210 s, the last ping 50 s; a reopen that takes
 // longer exits 1 and may still finish); run it with a 10-minute command timeout.
 import path from "node:path";
 import fs from "node:fs";
@@ -46,7 +49,7 @@ const norm = (p) => String(p || "").replace(/\//g, "\\").toLowerCase();
 // One ping: { ok, line }. Asynchronous, so the caller's own process keeps running while it waits.
 export function ping(port) {
   return new Promise((resolve) => {
-    execFile(process.execPath, [PING, String(port)], { encoding: "utf8", timeout: 60000 }, (err, stdout, stderr) => {
+    execFile(process.execPath, [PING, String(port)], { encoding: "utf8", timeout: 50000 }, (err, stdout, stderr) => {
       resolve({ ok: !err, line: String(stdout || stderr || "").trim().split("\n").pop() || "(no answer)" });
     });
   });
@@ -69,12 +72,23 @@ export function studioPros(run = spawnSync) {
   catch { return null; }
 }
 
-// From the running studiopros: the one holding this app (lock pid AND its command line names this .mpr), and the
-// reasons not to close it (another Studio Pro of the version open, or one whose version can't be read).
+// From the running studiopros: the one holding this app, and the reasons not to close it.
+// The holder is the lock's pid, when that process is a Studio Pro of the project's version whose command line names
+// this .mpr or names no .mpr at all (Josh's own launch from the Start menu, which then opened or created the app).
+// One that names another .mpr is another app that reused a dead lock's pid: never stopped. A lock pid held by a
+// Studio Pro of another version is the app open in the wrong version: refused, Josh closes it (as the launcher does).
 export function sortOut(procs, { pid, mpr, version }) {
-  const holder = procs.find((p) => p.pid === pid && norm(p.cmd).includes(norm(mpr))) || null;
-  const others = procs.filter((p) => p !== holder);
   const problems = [];
+  const atPid = procs.find((p) => p.pid === pid) || null;
+  const ofVersion = (p) => !!p.exe && norm(p.exe).includes(`\\${version}\\`);
+  const namesMpr = (p) => norm(p.cmd).includes(norm(mpr));
+  const namesNoMpr = (p) => !/\.mpr\b/i.test(p.cmd);
+  let holder = null;
+  if (atPid && ofVersion(atPid) && (namesMpr(atPid) || namesNoMpr(atPid))) holder = atPid;
+  else if (atPid && atPid.exe && !ofVersion(atPid) && (namesMpr(atPid) || namesNoMpr(atPid))) {
+    problems.push(`the app is open in another Studio Pro version (pid ${atPid.pid}, ${atPid.exe}); Josh closes it there without saving`);
+  }
+  const others = procs.filter((p) => p !== holder && !(problems.length && p === atPid));
   for (const p of others) {
     if (!p.exe) problems.push(`a Studio Pro whose version can't be read is open (pid ${p.pid}; run as administrator?)`);
     else if (norm(p.exe).includes(`\\${version}\\`)) problems.push(`another Studio Pro ${version} is open (pid ${p.pid}); it shares the one MCP port setting, so the app couldn't be reopened`);
@@ -96,13 +110,18 @@ async function closeStudioPro(pid, say) {
   return true;
 }
 
-// Launch refusals that would stop the reopen, less the two the hung Studio Pro itself causes (port taken, app open).
-async function reopenProblems(ws, handsOff) {
-  const p = await plan(ws, { handsOff, facts: { portHolder: null } });
-  return p.error ? [p.error] : p.refuse;
+// Launch refusals that would stop the reopen. The port may be held by the hung Studio Pro itself: by its pid, or by
+// pid 4, Windows' HTTP listener, which serves every Studio Pro's connection (another Studio Pro of the version
+// on it is caught by sortOut). Any other holder is a program the reopen would trip over: refused. Free memory isn't
+// checked here: the hung Studio Pro still holds its share; the launcher checks it after the close.
+async function reopenProblems(ws, handsOff, holderPid) {
+  const p = await plan(ws, { handsOff, facts: { freeRamGB: Infinity } });
+  if (p.error) return [p.error];
+  if (p.portHolder && p.portHolder !== 4 && p.portHolder !== holderPid) return p.refuse;
+  return p.refuse.filter((x) => !/^port \d+ is already listening/.test(x));
 }
 
-export async function revive(ws, { dryRun = false, say = console.log, pause = 30000, procs = studioPros, reopenCheck = reopenProblems } = {}) {
+export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems } = {}) {
   const project = readSettings(ws);
   if (!project) { say(`no .claude/mendix-project.json in ${ws}`); return 2; }
   if (project.error) { say(project.error); return 2; }
@@ -123,7 +142,7 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 30
   const list = procs();
   if (!list) { say("couldn't list the running Studio Pros; closing nothing"); return 1; }
   const { holder, problems } = sortOut(list, { pid: lockPid(project.mprPath), mpr: project.mprPath, version: project.studioProVersion });
-  problems.push(...(await reopenCheck(ws, handsOff)));
+  problems.push(...(await reopenCheck(ws, handsOff, holder?.pid)));
   if (problems.length) {
     for (const r of problems) say(`  REFUSE  ${r}`);
     say(`not restarting: the app couldn't be reopened (${problems.length} reason(s) above); nothing was closed`);
@@ -138,8 +157,8 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 30
   if (holder && !(await closeStudioPro(holder.pid, say))) return 1;
   if (!holder) say(`${mprName} isn't open in Studio Pro; opening it`);
   const open = handsOff
-    ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: 240000 })
-    : spawnSync("powershell", ["-NoProfile", "-File", OPEN, "-Workspace", ws], { encoding: "utf8", timeout: 240000 });
+    ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: 210000 })
+    : spawnSync("powershell", ["-NoProfile", "-File", OPEN, "-Workspace", ws], { encoding: "utf8", timeout: 210000 });
   for (const line of String(open.stdout || "").split(/\r?\n/)) if (line.trim() && !/reconnect it with \/mcp/.test(line)) say(`  ${line}`);
   if (open.status !== 0) { say(`reopening failed: ${String(open.stderr || "").trim().split("\n")[0] || (open.error ? open.error.message : `exit ${open.status}`)}`); return 1; }
   p = await ping(port);
