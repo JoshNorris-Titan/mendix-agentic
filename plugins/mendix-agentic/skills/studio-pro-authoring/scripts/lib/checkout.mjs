@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 
 // No credential prompt may hold a hook: a sign-in that would ask counts as unreachable.
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
-const git = (dir, args, timeout = 15000) =>
+const git = (dir, args, timeout = 8000) =>
   execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"], env: ENV }).trim();
 
 // Returns { status, branch, local, remote, ahead, dirty, detail }.
@@ -13,7 +13,7 @@ const git = (dir, args, timeout = 15000) =>
 //   ahead       local commits not pushed yet; nothing is missing from the server
 //   behind      the server has a commit this checkout doesn't: update before writing
 //   unreachable the server couldn't be asked (offline, sign-in lapsed, no remote)
-export function checkoutCurrent(dir, { remote = "origin", timeout = 30000 } = {}) {
+export function checkoutCurrent(dir, { remote = "origin", timeout = 20000 } = {}) {
   const out = { status: "unreachable", branch: null, local: null, remote: null, ahead: 0, dirty: [], detail: "" };
   try {
     out.branch = git(dir, ["rev-parse", "--abbrev-ref", "HEAD"]);

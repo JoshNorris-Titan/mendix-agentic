@@ -5,8 +5,10 @@
 //   .claude/state/build-brief.json, which Gate 4 writes with
 //   skills/gate-4-build/scripts/build-brief.mjs before it launches builders. No brief, or one
 //   older than BRIEF_MAX_HOURS (left behind by a build that ended early), is refused too.
-// - A shell command that would change the brief or reach Studio Pro around the hooks is refused:
-//   build-brief.mjs, mcp-call.mjs, the write probes, or a direct call to a localhost /mcp URL.
+// - A shell command that would change the brief or reach Studio Pro around the hooks is refused
+//   in its ordinary forms: build-brief.mjs set/add/clear, writing build-brief.json, mcp-call.mjs,
+//   the write probes, the suite's MCP client, or a direct call to an /mcp URL. This stops a
+//   builder that means well from widening its own scope; it is not a sandbox.
 import fs from "node:fs";
 import path from "node:path";
 import { readEvent, projectDir, loadProject, stateDir, documentsWritten, docKey, reply, recordRefused } from "./lib.mjs";
@@ -29,7 +31,10 @@ const deny = (reason) => {
 const toolName = String(event.tool_name || "");
 if (toolName === "Bash" || toolName === "PowerShell") {
   const cmd = String((event.tool_input && event.tool_input.command) || "");
-  if (/build-brief(\.mjs)?\b|mcp-call(\.mjs)?\b|probe-writes(\.mjs)?\b|probe-grid-styling(\.mjs)?\b|localhost:\d+\/mcp|127\.0\.0\.1:\d+\/mcp/i.test(cmd)) {
+  const changesBrief = /build-brief(\.mjs)?["']?\s+(set|add|clear)\b/i.test(cmd) ||
+    (/build-brie/i.test(cmd) && /(>|\b(Set-Content|Out-File|Add-Content|Copy-Item|Move-Item|Remove-Item|cp|mv|rm|del|tee|sed\s+-i|writeFileSync|unlinkSync)\b)/i.test(cmd));
+  const callsStudioPro = /mcp-call|probe-writes|probe-grid-styling|lib[\/\\]mcp(\.mjs)?|https?:\/\/[^\s"'/]+\/mcp\b/i.test(cmd);
+  if (changesBrief || callsStudioPro) {
     deny("A builder may not change its brief or call Studio Pro from the shell: writes go through the mendix tools, inside the brief. If the segment needs more, report it to the parent.");
   }
   process.exit(0);

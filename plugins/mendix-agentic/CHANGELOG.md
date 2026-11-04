@@ -5,7 +5,8 @@
 Model-safety and workspace habits from Titan Time and WebCoQuote, now in every project.
 
 - **Before a session's first model write (a Marketplace install included), the suite proves
-  which app it is writing to**, from outside the app: `.mcp.json` must point at `mcpPort`, the
+  which app it is writing to**, from outside the app: the session's `mendix` server (local
+  scope, `.mcp.json` or user scope, as Claude Code picks it) must point at `mcpPort`, the
   checkout's lock names a running Studio Pro, and Windows says that same process serves the
   port. A Studio Pro open on another app is refused. A project can
   add `identity.modules` and, if it already keeps one inside its app, `identity.marker`; the suite
@@ -31,8 +32,9 @@ Model-safety and workspace habits from Titan Time and WebCoQuote, now in every p
   no agent settings inside the checkout, which app).
 - **A Gate 4 builder agent**, `model-builder`. Gate 4 records the documents in its brief
   (`gate-4-build/scripts/build-brief.mjs`) and the suite refuses a builder's write to any other.
-  A builder can't change the brief or call Studio Pro from the shell, and a brief older than 12
-  hours (left by a build that ended early) no longer counts.
+  The ordinary shell routes around it (changing the brief, calling Studio Pro directly) are
+  refused too; that stops a builder from widening its own scope, it is not a sandbox. A brief
+  older than 12 hours (left by a build that ended early) no longer counts.
 - **Fix:** a model write that one of the suite's hooks refused no longer counts as written, so
   it no longer holds the end of the turn for an error check.
 - **The git guard allows `git ls-remote`** (read-only); with `--upload-pack` it, and `fetch`,

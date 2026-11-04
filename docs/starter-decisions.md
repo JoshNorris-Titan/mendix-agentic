@@ -282,7 +282,8 @@ studio-pro-box SPB-105 (sorted in SPB-098, approved by Josh). Six habits, suite 
   extra check a project names (`identity.marker`), never required, because WebCoQuote forbids
   writing anything inside its app.
 - **A checkout behind the server stops the first write** (Josh's pick: stop by default, a project
-  can turn it down to a warning). An unreachable server asks once per session.
+  can turn it down to a warning). An unreachable server asks on each write until one Josh allowed
+  has run.
 - **Pages get a before-value record and an after-write report** automatically, in hooks, rather
   than a procedure Claude must remember. Only losses and moves are reported; additions are the
   edit. A root replace from the record restored a page byte-exact (11.12.6).
@@ -290,8 +291,9 @@ studio-pro-box SPB-105 (sorted in SPB-098, approved by Josh). Six habits, suite 
   it needs the compiled build, so the hook records the before-state and Gate 6 compares.
 - **Data grid 2 styling** is a known trap, re-tested per version by `probe-grid-styling.mjs`.
 - **The builder's brief is enforced**, not just written: the suite refuses a `model-builder`
-  write outside `build-brief.json`, a builder's shell command that would change the brief or
-  call Studio Pro directly, and a brief older than 12 hours.
+  write outside `build-brief.json`, the ordinary shell routes around it (changing the brief,
+  calling Studio Pro directly), and a brief older than 12 hours. It keeps a well-meaning builder
+  in scope; it is not a sandbox.
 - **A check that can't finish asks; it never waves a write through.** The preflight has a time
   budget under its hook limit, git can't stop for a sign-in, and an unreachable server is asked
   about on each write until one Josh allowed has run.

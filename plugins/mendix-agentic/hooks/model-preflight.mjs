@@ -26,6 +26,8 @@ import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/script
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
+const started = Date.now();
+const overBudget = () => Date.now() - started > BUDGET_MS;
 
 const event = readEvent();
 if (!event) process.exit(0);
@@ -35,6 +37,7 @@ if (!project || (project.preflight && project.preflight.enabled === false)) proc
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const input = event.tool_input || {};
 // execute_handler is matched for a Marketplace install only; other handlers change nothing.
+// (install_marketplace_module, the direct tool on older versions, always counts.)
 if (tool === "execute_handler" && String(input.name || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
 const session = event.session_id || "none";
 
@@ -65,6 +68,7 @@ const client = async () => {
 
 async function main() {
   const notes = [];
+  let pendingAsk = null; // asked after the page's before-record is kept, so an allowed write has one
   const lockPid = lockOwner(project.checkoutDir, project.mpr);
   if (state.session !== session || state.lockPid !== lockPid || !state.proven) {
     // The port Claude's connection really uses must be the one the proof checks.
@@ -96,13 +100,18 @@ async function main() {
         // Asked on every write until one Josh allowed has landed (after-tool.mjs records that).
         state = { ...state, askedToolUseId: event.tool_use_id || null, askedSession: session };
         save();
-        decide("ask", `The checkout is not proven current: ${cur.detail || "the server couldn't be asked"}. Write anyway?`);
-        return;
-      }
-      notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
+        pendingAsk = `The checkout is not proven current: ${cur.detail || "the server couldn't be asked"}. Write anyway?`;
+      } else notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
     }
-    state = { ...state, session, lockPid, proven: proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };
-    save();
+    if (!pendingAsk) {
+      state = { ...state, session, lockPid, proven: proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };
+      save();
+    }
+  }
+  // The git and process checks run synchronously, so the timer can't interrupt them: check here.
+  if (overBudget()) {
+    decide("ask", "The suite's pre-write check (which app, is the checkout current) took too long to be trusted, so this write is unchecked. Write anyway?");
+    return;
   }
 
   if (tool === "pg_patch_page" && input.moduleName && input.pageName) {
@@ -136,6 +145,14 @@ async function main() {
     }
   }
 
+  if (pendingAsk) {
+    decide("ask", pendingAsk, notes.join(" ") || undefined);
+    return;
+  }
+  if (overBudget()) {
+    decide("ask", "The suite's pre-write check took too long to be trusted, so this write is unchecked. Write anyway?");
+    return;
+  }
   if (notes.length && !answered) {
     answered = true;
     reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: notes.join(" ") } });

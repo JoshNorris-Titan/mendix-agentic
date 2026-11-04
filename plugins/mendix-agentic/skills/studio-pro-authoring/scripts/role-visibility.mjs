@@ -98,7 +98,8 @@ if (cmd === "check") {
         latest = Math.max(latest, at);
         if (before[page] !== undefined) continue; // oldest record since `since` wins
         if (!r.build || !r.build.at) { noBuild.push(page); before[page] = null; continue; }
-        before[page] = r.build.gates ?? null; // null: the page had no compiled file then
+        // A build without this page: the page is new, so every gate it has now is ADDED.
+        before[page] = r.build.gates ?? {};
       }
     }
   }

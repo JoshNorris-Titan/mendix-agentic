@@ -13,7 +13,7 @@
 // blocks once per set of unchecked documents. If Claude stops again with the same set
 // (stop_hook_active and nothing cleared), it lets the turn end with a loud warning to
 // the user instead, so a down Studio Pro cannot burn eight turns.
-import { readEvent, projectDir, loadLedger, saveLedger, reply } from "./lib.mjs";
+import { readEvent, projectDir, loadLedger, saveLedger, livePending, reply } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
@@ -22,7 +22,7 @@ const ledger = loadLedger(dir);
 
 const isSubagent = event.hook_event_name === "SubagentStop";
 const mine = (p) => !isSubagent || (event.agent_id && p.agentId === event.agent_id);
-const pending = Object.values(ledger.pending).filter(mine);
+const pending = Object.values(livePending(dir, ledger)).filter(mine);
 const parked = Object.values(ledger.parked || {}).filter(mine);
 
 if (pending.length === 0) {

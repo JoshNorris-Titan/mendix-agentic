@@ -34,9 +34,15 @@ try {
 } catch {}
 if (!record || !record.before) process.exit(0); // a new page, or no before-record: nothing to compare
 
+// One deadline for the whole re-read, under the hook's 60 s limit, so Claude always hears something.
+setTimeout(() => {
+  say(`The page check after this write ran out of time re-reading ${name}. Re-read it yourself and compare with ${file} (page-guard.mjs check) before going on.`);
+  process.exit(0);
+}, 45000).unref();
+
 let after;
 try {
-  const mcp = await connect(project.mcpPort, { timeoutMs: 40000 });
+  const mcp = await connect(project.mcpPort, { timeoutMs: 20000 });
   after = JSON.parse(await mcp.call("pg_read_page", { moduleName: input.moduleName, pageName: input.pageName, depth: 200 }));
 } catch (e) {
   say(`The page check after this write could not re-read ${name} (${e.message.split("\n")[0]}). Re-read it yourself and compare with ${file} (page-guard.mjs check) before going on.`);

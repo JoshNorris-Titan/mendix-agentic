@@ -51,7 +51,9 @@ function workspace(project = {}) {
     git(seed, "commit", "-q", "-m", "two");
     git(seed, "push", "-q", server, "main");
   };
-  return { ws, app, server, advanceServer, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  const cfg = path.join(ws, "config");
+  fs.mkdirSync(cfg);
+  return { ws, app, server, cfg, advanceServer, env: { CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: cfg }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 
 test("which app: the listener table and netstat name the process on the connection port", async () => {
@@ -134,7 +136,7 @@ test("checkout current: current, ahead, behind, unreachable; read-only", async (
   }
 });
 
-test("preflight hook: behind stops (or warns), unreachable asks once, a refused write leaves the error gate alone", () => {
+test("preflight hook: behind stops (or warns), unreachable asks until an allowed write runs, a refused write leaves the error gate alone", () => {
   const w = workspace();
   try {
     const ev = (id, session = "s1") => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws });
@@ -342,6 +344,97 @@ test("git guard lets the up-to-date check ask the server, but not run a program"
     assert.equal(out, null);
     const up = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git ls-remote --upload-pack=evil origin" }, cwd: w.ws }, w.env);
     assert.ok(up && ["ask", "deny"].includes(up.hookSpecificOutput.permissionDecision));
+  } finally {
+    w.done();
+  }
+});
+
+test("the connection port follows Claude Code's scopes: local, then .mcp.json, then user", async () => {
+  const w = workspace();
+  try {
+    const { connectionPort } = await import(new URL("../hooks/lib.mjs", import.meta.url).href);
+    const url = (p) => ({ mendix: { type: "http", url: `http://localhost:${p}/mcp` } });
+    assert.equal(connectionPort(w.ws, w.cfg), null);
+    fs.writeFileSync(path.join(w.cfg, ".claude.json"), JSON.stringify({ mcpServers: url(7001) }));
+    assert.equal(connectionPort(w.ws, w.cfg), 7001, "user scope");
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: url(7002) }));
+    assert.equal(connectionPort(w.ws, w.cfg), 7002, ".mcp.json beats user scope");
+    fs.writeFileSync(path.join(w.cfg, ".claude.json"), JSON.stringify({ mcpServers: url(7001), projects: { [w.ws.replace(/\\/g, "/")]: { mcpServers: url(7003) } } }));
+    assert.equal(connectionPort(w.ws, w.cfg), 7003, "local scope beats both");
+  } finally {
+    w.done();
+  }
+});
+
+test("a write Josh is asked about keeps its ledger entry, whoever saves the ledger meanwhile", () => {
+  const w = workspace();
+  try {
+    git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
+    const ev = (id, name, extra = {}) => ({ hook_event_name: "PreToolUse", session_id: "s1", tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: name }, cwd: w.ws, ...extra });
+    hook("before-write.mjs", ev("t1", "Demo.ACT_A"), w.env);
+    assert.equal(hook("model-preflight.mjs", ev("t1", "Demo.ACT_A"), w.env).hookSpecificOutput.permissionDecision, "ask");
+    hook("before-write.mjs", ev("t2", "Demo.ACT_B", { agent_id: "other" }), w.env); // another agent saves the ledger while Josh decides
+    hook("after-tool.mjs", { ...ev("t1", "Demo.ACT_A"), hook_event_name: "PostToolUse" }, w.env); // Josh said yes
+    const gate = hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env);
+    assert.equal(gate.decision, "block");
+    assert.match(gate.reason, /Demo\.ACT_A/);
+  } finally {
+    w.done();
+  }
+});
+
+test("an asked page write still gets its before-record", () => {
+  const w = workspace();
+  try {
+    git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
+    const out = hook("model-preflight.mjs", { hook_event_name: "PreToolUse", session_id: "s1", tool_use_id: "p1", tool_name: "mcp__mendix__pg_patch_page", tool_input: { moduleName: "Demo", pageName: "P", patches: [] }, cwd: w.ws }, w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "ask");
+    const recs = fs.readdirSync(path.join(w.ws, ".claude", "state", "pages", "Demo.P"));
+    assert.equal(recs.length, 1, "a record is kept (here with the read error, as nothing serves port 1)");
+  } finally {
+    w.done();
+  }
+});
+
+test("git guard: a program named through --upload-pack's prefixes or a command-line config asks", () => {
+  const w = workspace();
+  try {
+    for (const command of ["git fetch --upload-p=evil origin", "git ls-remote --upload=evil origin", "git -c core.sshCommand=evil fetch origin", "git -c protocol.ext.allow=always ls-remote ext::evil", "git --config-env=core.sshCommand=X fetch"]) {
+      const out = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, cwd: w.ws }, w.env);
+      assert.ok(out && ["ask", "deny"].includes(out.hookSpecificOutput.permissionDecision), command);
+    }
+    assert.equal(hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git -c color.ui=never log -1" }, cwd: w.ws }, w.env), null, "other read-only commands keep -c");
+  } finally {
+    w.done();
+  }
+});
+
+test("builder shell guard: ordinary routes refused, reads allowed", () => {
+  const w = workspace();
+  try {
+    const sh = (command) => hook("builder-scope.mjs", { hook_event_name: "PreToolUse", agent_type: "mendix-agentic:model-builder", tool_name: "PowerShell", tool_input: { command }, cwd: w.ws }, w.env);
+    for (const c of ["curl http://[::1]:7796/mcp", "Invoke-RestMethod http://0.0.0.0:7796/mcp", "Set-Content .claude/state/build-brie?.json '{}'", "node -e \"import('./lib/mcp.mjs')\""]) {
+      assert.equal(sh(c).hookSpecificOutput.permissionDecision, "deny", c);
+    }
+    for (const c of ["Get-Content .claude/state/build-brief.json", "node build-brief.mjs show", "node read-unit.mjs --list Demo"]) assert.equal(sh(c), null, c);
+  } finally {
+    w.done();
+  }
+});
+
+test("who sees what: a page new in the change shows its gates as ADDED", () => {
+  const w = workspace();
+  try {
+    const rec = path.join(w.ws, ".claude", "state", "pages", "M.New");
+    fs.mkdirSync(rec, { recursive: true });
+    fs.writeFileSync(path.join(rec, "2099-01-01T00-00-00-000Z.json"), JSON.stringify({ page: "M.New", at: new Date().toISOString(), before: null, build: { at: new Date().toISOString(), gates: null } }));
+    fs.mkdirSync(path.join(w.app, "deployment", "web", "pages"), { recursive: true });
+    fs.mkdirSync(path.join(w.app, "deployment", "model"), { recursive: true });
+    fs.writeFileSync(path.join(w.app, "deployment", "web", "pages", "M.New.js"), '$widgetId={"p.M.New.btnA$visibility"}, visible={ "name": "_hasSomeRole", "parameters": [{"value": "HR"}] }');
+    fs.writeFileSync(path.join(w.app, "deployment", "model", "model.mdp"), "x");
+    const r = spawnSync("node", [path.join(SCRIPTS, "role-visibility.mjs"), "check", "--since", "2000-01-01", "--allow-stale"], { cwd: w.ws, encoding: "utf8", env: { ...process.env, ...w.env } });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stdout, /ADDED\s+M\.New :: btnA/);
   } finally {
     w.done();
   }

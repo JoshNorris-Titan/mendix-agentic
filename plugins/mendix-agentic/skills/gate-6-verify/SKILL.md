@@ -54,8 +54,10 @@ If any page was written, once Josh has saved and the app has run on the change (
 restart), run `studio-pro-authoring/scripts/role-visibility.mjs check` and quote it. It compares
 who could see each widget in the build before each page's first write with the build now.
 `LOST`, `ROLES` and `CONDITION` lines must each be meant; one that isn't is a blocker. `STALE
-BUILD` means the app hasn't run on the change: run it and check again. No build before the write
-is reported as such, never as passed.
+BUILD` means the app hasn't run on the change: run it and check again. `NOT COMPARED` (exit 2)
+means a page had no build at all before its first write, so who could see what before is
+unknown: report it as NOT RUN for that page, never as passed. A page new in this change shows
+its gates as `ADDED`; check each is meant.
 
 ## 4. The pre-commit sweep
 

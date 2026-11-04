@@ -30,9 +30,9 @@ const READONLY_UNLESS = {
   branch: (r) => r.some((t) => /^-(d|D|m|M|c|C|f)$|^--(delete|move|copy|force|set-upstream-to|unset-upstream)/.test(t)),
   remote: (r) => r.length > 0 && !["-v", "--verbose", "show", "get-url"].includes(r[0]),
   config: (r) => !r.some((t) => /^(--get|--get-all|--get-regexp|--list|-l)$/.test(t)) && r.filter((t) => !t.startsWith("-")).length > 1,
-  // --upload-pack / -u name a program for git to run.
-  "ls-remote": (r) => r.some((t) => /^(-u|--upload-pack)(=|$)/.test(t)),
-  fetch: (r) => r.some((t) => /^--upload-pack(=|$)/.test(t)),
+  // --upload-pack (git takes any unique prefix, so --up…) names a program for git to run.
+  "ls-remote": (r) => r.some((t) => /^--up/.test(t)),
+  fetch: (r) => r.some((t) => /^--up/.test(t)),
 };
 
 const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe", "iex", "invoke-expression", "xargs", "find", "eval", "start-process"]);
@@ -247,7 +247,7 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
 
     const targets = [];
     const target = (v) => nativePath(expandTarget(v, vars));
-    let sub = null, i = 1;
+    let sub = null, i = 1, globalConfig = false;
     while (i < toks.length) {
       const t = toks[i];
       if (t === "-C" && i + 1 < toks.length) { targets.push(target(toks[i + 1])); i += 2; continue; }
@@ -259,7 +259,8 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
         i += m[2] != null ? 1 : 2;
         continue;
       }
-      if (t === "-c" && i + 1 < toks.length) { i += 2; continue; }
+      if (t === "-c" && i + 1 < toks.length) { globalConfig = true; i += 2; continue; }
+      if (/^--config-env(=|$)/.test(t)) { globalConfig = true; i += t.includes("=") ? 1 : 2; continue; }
       if (t.startsWith("-")) { i += 1; continue; }
       sub = t.toLowerCase();
       break;
@@ -270,7 +271,10 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
     const reason = destructive(sub, rest);
     if (reason) deny(`${reason}. Commit or stash deliberately instead.`);
 
-    const readonly = READONLY.has(sub) && !(READONLY_UNLESS[sub] && READONLY_UNLESS[sub](rest));
+    // A config set on the command line (core.sshCommand, protocol.ext.allow, …) can make a
+    // network command run a program, so those aren't read-only with one.
+    const readonly = READONLY.has(sub) && !(READONLY_UNLESS[sub] && READONLY_UNLESS[sub](rest)) &&
+      !(globalConfig && (sub === "fetch" || sub === "ls-remote"));
     const dirs = targets.length ? targets : [cwd];
     for (const tg of dirs) {
       if (targets.length && VARIABLE.test(tg)) deny(`git target '${tg}' contains an unexpanded variable; the guard cannot tell which repo it resolves to. Use a literal path.`);

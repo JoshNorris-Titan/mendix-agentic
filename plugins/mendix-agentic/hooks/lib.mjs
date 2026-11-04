@@ -58,22 +58,30 @@ export function stateDir(dir) {
 const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null, lastCheckId: null, lastCheckAt: null };
 
 export function loadLedger(dir) {
-  let l;
   try {
-    l = { ...EMPTY_LEDGER, ...JSON.parse(fs.readFileSync(path.join(stateDir(dir), "ledger.json"), "utf8")) };
+    return { ...EMPTY_LEDGER, ...JSON.parse(fs.readFileSync(path.join(stateDir(dir), "ledger.json"), "utf8")) };
   } catch {
     return structuredClone(EMPTY_LEDGER);
   }
-  // A write another hook refused never reached Studio Pro. before-write.mjs runs beside those
-  // hooks and records it anyway, so drop what only refused calls put there.
+}
+
+// The pending entries that really owe an error check. A write another hook refused (or one Josh
+// is still being asked about) never reached Studio Pro; before-write.mjs runs beside those hooks
+// and records it anyway. Filtered here, in memory only: the ledger on disk keeps every entry, so
+// a call Josh allows later (after-tool.mjs takes it back) still owes its check.
+export function livePending(dir, ledger) {
   const refused = loadRefused(dir);
-  if (refused.size) {
-    for (const [k, p] of Object.entries(l.pending)) {
-      if (Array.isArray(p.toolUseIds) && p.toolUseIds.length && p.toolUseIds.every((id) => refused.has(id))) delete l.pending[k];
-    }
-    l.writes = l.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId));
+  const out = {};
+  for (const [k, p] of Object.entries(ledger.pending || {})) {
+    if (refused.size && Array.isArray(p.toolUseIds) && p.toolUseIds.length && p.toolUseIds.every((id) => refused.has(id))) continue;
+    out[k] = p;
   }
-  return l;
+  return out;
+}
+
+function liveWrites(dir, ledger) {
+  const refused = loadRefused(dir);
+  return refused.size ? ledger.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId)) : ledger.writes;
 }
 
 // Tool calls a suite hook refused or asked about (builder-scope.mjs, model-preflight.mjs), by
@@ -101,16 +109,31 @@ function loadRefused(dir) {
   return set;
 }
 
-// The port this workspace's Studio Pro connection really uses: .mcp.json's mendix URL.
-export function connectionPort(dir) {
-  try {
-    const m = JSON.parse(fs.readFileSync(path.join(dir, ".mcp.json"), "utf8"));
-    const url = m.mcpServers && m.mcpServers.mendix && m.mcpServers.mendix.url;
-    const port = url ? Number(new URL(url).port) : null;
-    return port || null;
-  } catch {
-    return null;
+// The port this workspace's Studio Pro connection really uses: the "mendix" server's URL, by
+// Claude Code's precedence: local scope (~/.claude.json, this project's entry), then the
+// project's .mcp.json, then user scope (~/.claude.json). null when none defines it.
+// ~/.claude.json lives in CLAUDE_CONFIG_DIR when that is set (one folder per account).
+export function connectionPort(dir, home = process.env.CLAUDE_CONFIG_DIR || process.env.USERPROFILE || process.env.HOME || "") {
+  const portOf = (servers) => {
+    const url = servers && servers.mendix && servers.mendix.url;
+    try { return url ? Number(new URL(url).port) || null : null; } catch { return null; }
+  };
+  let user = null;
+  try { user = JSON.parse(fs.readFileSync(path.join(home, ".claude.json"), "utf8")); } catch {}
+  if (user && user.projects) {
+    const want = path.resolve(dir).replace(/\\/g, "/").toLowerCase();
+    for (const [k, v] of Object.entries(user.projects)) {
+      if (path.resolve(k).replace(/\\/g, "/").toLowerCase() === want) {
+        const p = portOf(v && v.mcpServers);
+        if (p) return p;
+      }
+    }
   }
+  try {
+    const p = portOf(JSON.parse(fs.readFileSync(path.join(dir, ".mcp.json"), "utf8")).mcpServers);
+    if (p) return p;
+  } catch {}
+  return user ? portOf(user.mcpServers) : null;
 }
 
 export function saveLedger(dir, ledger) {
@@ -163,9 +186,9 @@ export function lastSaveTime(project) {
 
 export function summary(dir, project) {
   const ledger = loadLedger(dir);
-  const pending = Object.values(ledger.pending).map((p) => p.name);
+  const pending = Object.values(livePending(dir, ledger)).map((p) => p.name);
   const saved = lastSaveTime(project);
-  const unsaved = saved == null ? null : ledger.writes.filter((w) => w.at > saved);
+  const unsaved = saved == null ? null : liveWrites(dir, ledger).filter((w) => w.at > saved);
   const unsavedNames = unsaved == null ? null : [...new Set(unsaved.map((w) => w.name))];
   return { pending, unsavedNames };
 }

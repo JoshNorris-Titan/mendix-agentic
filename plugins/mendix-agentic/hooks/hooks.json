@@ -38,21 +38,21 @@
         ]
       },
       {
-        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler)|Bash|PowerShell",
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler|install_marketplace_module)|Bash|PowerShell",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/builder-scope.mjs\"", "onFailure": "block", "timeout": 30 }
         ]
       },
       {
-        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler)",
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler|install_marketplace_module)",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/model-preflight.mjs\"", "timeout": 90 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/model-preflight.mjs\"", "onFailure": "block", "timeout": 90 }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|ped_check_errors)",
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|ped_check_errors|write_file|execute_handler|install_marketplace_module)",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-tool.mjs\"", "timeout": 30 }
         ]

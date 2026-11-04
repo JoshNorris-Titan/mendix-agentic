@@ -5,7 +5,7 @@
 // After an error check that came back clean: clears exactly the documents it checked.
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, loadLedger, saveLedger, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
@@ -58,7 +58,7 @@ if (tool === "ped_check_errors") {
     }
   }
   saveLedger(dir, ledger);
-  const left = Object.values(ledger.pending).map((p) => p.name);
+  const left = Object.values(livePending(dir, ledger)).map((p) => p.name);
   if (left.length) notes.push(`Still unchecked after this error check: ${left.join(", ")}.`);
   if (notes.length) say(notes.join(" "));
   process.exit(0);
@@ -78,6 +78,7 @@ if (event.tool_use_id) {
     }
   } catch {}
 }
+if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
 const { pending, unsavedNames } = summary(dir, loadProject(dir));
 const parts = [];
 if (eventName === "PostToolUseFailure") {
