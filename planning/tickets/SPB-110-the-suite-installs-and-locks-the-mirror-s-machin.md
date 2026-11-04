@@ -2,7 +2,7 @@
 id: SPB-110
 title: "The suite installs and locks the mirror's machinery as a managed copy"
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: L
@@ -38,3 +38,34 @@ Ameristar `mirror/` 20 (about 12 of them engine rather than project content). SP
 `translator/` only. Drift runs both ways: e.g. the template's `translator/port/port.ts` has the Ameristar list-replace
 fallback that Titan Time lacks, and Titan Time's still says `titan-mirror/port@1`. File dates are no guide (the split rewrote
 the template's mtimes). Brookfield's mirror is `C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror`.
+
+**Gate 1 approved 2026-11-03** (`reviews/spb-110-gate-1.html`): the Titan Time and WebCoQuote sort moved to its own
+ticket, SPB-126 (criterion 4 there); Brookfield and Ameristar switch in their own moves (SPB-102); this ticket proves on a copy.
+
+**Evidence (2026-11-03).** Commits `46c07ca`, `7f849be`, `f214a65`; suite 1.6.0, starter 1.1.0. Page: `reviews/spb-110-evidence.html`.
+1. Manifest: `plugins/mendix-agentic/mirror/machinery.json`; `classify()` gives 221 engine, 24 content, `package.json`
+   merged, `EXTRACTION.md` not installed. The template moved from the starter to `plugins/mendix-agentic/mirror/template`.
+2. One command: `mirror/engine.mjs upgrade` writes `<mirror>/.mendix-agentic/engine.json` (suite version, each engine
+   file's fingerprint, the sync guard scripts). The starter's `create-mirror.mjs` runs it: on a scratch workspace,
+   `record engine - installed: suite 1.5.0 engine, 224 files` (before the review moved package files out).
+3. Check: `npm run sync` runs `scripts/engine-check.mjs` first; on the proof copy an appended line in `src/data/xpath.ts`
+   gave `engine-check: REFUSED ... src/data/xpath.ts (edited)`. Gate 3 step 1 runs `engine.mjs check`; session start
+   names the file (test `the session-start hook says so...`). Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`
+   159 pass, 0 fail (12 new in `mirror-engine.test.mjs`).
+4. Moved to SPB-126.
+5. Proof copy `C:\Users\Josh\Mendix\spb-110-proof` (SPB Starter's workspace, checkout and mirror copied): adopted at the
+   1.5.0 engine (the template at HEAD before this ticket; CLAUDE.md listed as differing, taken), upgraded to 1.6.0:
+   add `scripts/engine-check.mjs`, update `CLAUDE.md`, merge scripts `engine:check` and `presync` into `package.json`.
+   The other 92 project files byte-identical (fingerprint snapshot before/after). `engine:check` OK, `typecheck`, `lint`
+   0, `flows:check` SAME (22 files), `npm test` 580/580. `npm run sync` gives the same verdict as the original SPB Starter
+   mirror before any change (`OUT OF SYNC — freshness`: the checkout's 2 edited SCSS files waiting on an app run; the copy's
+   checkout has no git history). Ameristar and Brookfield copies (scratchpad): `upgrade` refused, listing 9 and 4 files,
+   nothing written.
+
+**Cold reviews.** Two fresh agents, none of this session's context, read-only. First (on `46c07ca`): package.json locked
+would refuse every project not on 11.15.0 (now merged, not locked); changelog entries missing (CRLF made my edit a no-op;
+added); reclassified files deleted (now untracked); no downgrade guard (added); `REFUSED` also used for setup problems
+(now `CANNOT RUN`); option parsing; record paths outside the mirror; where per-app mirror notes go. All fixed in `7f849be`.
+Second (on `7f849be`): nothing blocking; engines overwritten, suite-pinned versions silently kept, sync guard scripts
+unchecked, prerelease order, `status` stopping on an older suite, an unparsable package.json with `--take-suite`,
+indentation and line endings of the merged file, a damaged record silent at session start, the REFUSED heading. All fixed.

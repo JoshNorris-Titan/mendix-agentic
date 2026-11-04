@@ -11,7 +11,8 @@ _30 tickets, 21 open._
 | --- | --- |
 | backlog | 15 |
 | ready | 4 |
-| in-progress | 2 |
+| in-progress | 1 |
+| in-review | 1 |
 | done | 9 |
 
 ## Now
@@ -19,7 +20,7 @@ _30 tickets, 21 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | in-progress | P1 | L |
+| [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | in-review | P1 | L |
 
 ## Ready to pick up
 
@@ -50,7 +51,7 @@ _in-progress · 9/29 done_
 | [SPB-107](SPB-107-revisit-the-workflow-additions-parked-for-later.md) | Revisit the workflow additions parked for later | spike | backlog | P3 |  |
 | [SPB-108](SPB-108-move-this-plan-and-its-tickets-into-the-mendix-a.md) | Move this plan and its tickets into the mendix-agentic repository | chore | done | P1 | S |
 | [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | done | P1 | M |
-| [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | in-progress | P1 | L |
+| [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | in-review | P1 | L |
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | ready | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | ready | P1 | L |
 | [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | ready | P1 | S |
