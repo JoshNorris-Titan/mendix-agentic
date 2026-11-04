@@ -2,7 +2,7 @@
 id: SPB-112
 title: Merge the drifted copies into the suite, each merge shown to Josh
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: L
