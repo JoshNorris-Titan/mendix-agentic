@@ -56,7 +56,8 @@ under `## Josh Note`, **copied word for word**.
 Post only after he approves this exact text, and post **exactly** that:
 - With a ticket system configured (`jira.site` and `jira.project` in `.claude/mendix-project.json`
   and its connector available): add it as a comment, opening with the line
-  `AI Generated Summary` (under the Josh Note if there is one).
+  `AI Generated Summary`, or the project's `outward.label` when it sets one (under the Josh Note if
+  there is one).
 - Without one: give him the approved text in a fenced block to paste.
 
 Approval is per summary. If he changes anything, show the revision and ask again. If he declines,
@@ -64,14 +65,16 @@ the summary stays in chat; that is a complete outcome.
 
 **Hand Josh the commit message** for his Studio Pro commit, in its own fenced block, ticket key
 first: `<KEY> <what changed, in a few plain words>` (e.g. `TT-671 Approvers see who is waiting on
-them`). A later summary finds the ticket's changes by searching history for the key, so it has to
+them`; a hands-off run's `<KEY>: <title>` carries the key too). A later summary finds the ticket's changes by searching history for the key, so it has to
 be there. No ticket: say so and offer a message without one.
 
 **Outward-facing wording.** Anything posted or committed (the comment, the commit message) keeps
 to the project's limits in `outward.forbid` (`.claude/mendix-project.json`): none of those words,
 except the one required `AI Generated Summary` line (or `outward.label`). Describe model changes
-as made in the app. A ticket-system write that breaks them is refused by the suite's
-`outward-wording` hook; reword it and show Josh the new text before posting.
+as made in the app. Check the draft against the list before showing it to Josh. A ticket-system write
+that breaks them is refused by the suite's `outward-wording` hook: reword Claude's own text and
+show Josh the new version before posting. **Never reword Josh's Note**: if his own words hold a
+forbidden term, name the term and ask him to change his note or leave it out.
 
 ## 5. After the push: proof on cloud dev
 

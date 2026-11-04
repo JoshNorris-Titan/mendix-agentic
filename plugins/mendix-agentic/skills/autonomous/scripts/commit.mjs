@@ -66,8 +66,13 @@ if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) refuse("the remote ha
 const title = (fs.readFileSync(planPath(ticket), "utf8").match(/^# \S+ — (.+)$/m) ?? [])[1] ?? "box commit";
 let project = {};
 try { project = JSON.parse(fs.readFileSync(path.join(cfg.workspace, ".claude", "mendix-project.json"), "utf8")); } catch {}
-const forbidden = findForbidden(`${ticket}: ${title}`, outwardRules(project));
-if (forbidden.length) refuse(`the commit message "${ticket}: ${title}" has ${forbidden.map((w) => `"${w}"`).join(", ")} in it, which outward.forbid forbids; reword the plan's title line`);
+// the git route adds a second line naming the suite; Studio Pro's commit carries the title only
+const GIT_NOTE = "Committed by the mendix-agentic autonomous mode (commit.mjs).";
+const rules = outwardRules(project);
+const inTitle = findForbidden(`${ticket}: ${title}`, rules);
+if (inTitle.length) refuse(`the commit message "${ticket}: ${title}" has ${inTitle.map((w) => `"${w}"`).join(", ")} in it, which outward.forbid forbids; reword the plan's title line`);
+const inNote = viaStudioPro ? [] : findForbidden(GIT_NOTE, rules);
+if (inNote.length) refuse(`a commit through git adds the line "${GIT_NOTE}", and outward.forbid forbids ${inNote.map((w) => `"${w}"`).join(", ")}; commit through Studio Pro (autonomous.commitVia "studio-pro", or --via studio-pro)`);
 
 const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
 const ps = (script, ...args) => execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args], { encoding: "utf8" }).trim();
@@ -103,7 +108,7 @@ if (viaStudioPro) {
 }
 if (head === "main") git("switch", "-c", want);
 git("add", "-A");
-git("commit", "-q", "-m", `${ticket}: ${title}`, "-m", "Committed by the mendix-agentic autonomous mode (commit.mjs).");
+git("commit", "-q", "-m", `${ticket}: ${title}`, "-m", GIT_NOTE);
 git("push", "-q", "origin", `HEAD:refs/heads/${want}`);
 const local = git("rev-parse", "HEAD"), remote = git("ls-remote", "origin", `refs/heads/${want}`).split(/\s/)[0];
 if (local !== remote) refuse(`pushed, but the remote ${want} is ${remote}, not ${local}`);

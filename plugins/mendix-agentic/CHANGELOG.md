@@ -15,15 +15,18 @@ Titan Time and WebCoQuote.
   order, read in full with its comments, then Gate 1. **My tickets** (`my-tickets`): a read-only
   list by status. Neither ever moves, assigns or comments on a ticket. They read the board from
   `jira.site` and `jira.project`, and the connector from `jira.server` (default `"atlassian"`;
-  WebCoQuote's is `"atlassian-webco"`) and optional `jira.cloudId`.
+  WebCoQuote's is `"atlassian-webco"`) and optional `jira.cloudId`. "To Do" is every not-started
+  status unless `jira.todo` narrows it to the board's column (e.g. the open sprint).
 - **A bug's cause, one at a time** (Gate 2): one hypothesis with quoted evidence, what would
   disprove it and a confidence; when Josh disagrees, the next one is built from what he ruled out,
   never from trying fixes.
 - **Limits on outward wording:** `"outward": { "forbid": [...] }` lists words that must never
   appear in anything posted or committed. A Jira or Confluence write with one in it is refused by
-  the new `outward-wording` hook, and a hands-off run refuses to commit a plan title with one.
-  The required `AI Generated Summary` line (or `outward.label`) is exempt. No list: nothing
-  changes.
+  the new `outward-wording` hook (and so is any such write while the project file doesn't parse),
+  and a hands-off run refuses to commit a plan title with one, or to commit through git when the
+  line git adds would break the list. Words match whole, any case, plurals and possessives
+  included; `port*` matches any ending. The required `AI Generated Summary` line (or
+  `outward.label`) is exempt. Josh's own note is never reworded for him. No list: nothing changes.
 - **Ticket key in commit messages:** Gate 7 hands Josh the commit message with the key first, and
   the pre-commit check (step K, `commit-keys.mjs`) warns about commits on the ticket's branch
   missing it.

@@ -47,7 +47,10 @@ fixes are in; a test written for logic the review is about to change is wasted.
 ## K. Ticket key in commit messages
 
 A later summary finds a ticket's changes by searching history for its key. When there is a
-ticket, check the commits already on its branch:
+ticket, check the commits already on its branch. The script checks the branch the checkout is
+on: if that isn't the ticket's branch, report "can't tell" rather than run it. It measures from
+where the branch left `main` (or `master`); a branch cut from another branch needs
+`--base <that branch>`.
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/commit-keys.mjs" --checkout <checkout> --key <KEY>
@@ -56,7 +59,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/commit-keys.mjs" --c
 Quote its `COMMIT KEYS` line. Exit 1 lists each commit missing the key: a **warning** to Josh
 (name the commits; rewording pushed history is his call, never Claude's), not a blocker. Exit 2
 (on the base branch itself, no base found) is reported as "can't tell", with the reason. Then hand
-him the message for the commit he is about to make, key first (Gate 7 has the shape).
+him the message for the commit he is about to make, key first, in Gate 7's shape (one message:
+if Gate 7 has already given it, point at that one).
 
 ## Running the tests
 

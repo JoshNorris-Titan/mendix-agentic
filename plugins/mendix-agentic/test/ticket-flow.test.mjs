@@ -21,6 +21,15 @@ test("outward rules: defaults, and an empty or missing list limits nothing", () 
   assert.deepEqual(findForbidden("Claude ported the mirror", outwardRules({})), []);
 });
 
+test("outward words: whole words with plurals and possessives; a trailing * opens the ending", () => {
+  const ai = outwardRules({ outward: { forbid: ["AI", "port*", "mirror"] } });
+  assert.deepEqual(findForbidden("Air filter fixed; aid page updated", ai), []);
+  assert.deepEqual(findForbidden("The AI's notes", ai), ["AI"]);
+  assert.deepEqual(findForbidden("Portal page and porting", ai), ["port*"]);
+  assert.deepEqual(findForbidden("The screen mirrored the old one", ai), []);
+  assert.deepEqual(findForbidden("Both mirrors", ai), ["mirror"]);
+});
+
 test("outward words: whole-word start, any ending, any case; the label line is exempt", () => {
   const r = outwardRules(WQ);
   assert.deepEqual(findForbidden("Built the screen in the model.", r), []);
@@ -63,13 +72,27 @@ test("outward-wording hook: clean text, reads, other tools and workspaces with n
   assert.equal(hook({ tool_name: "mcp__atlassian__getJiraIssue", tool_input: { issueIdOrKey: "the mirror" } }, WQ), null);
   assert.equal(hook({ ...clean, tool_input: { commentBody: "the mirror" } }, { name: "no list" }), null);
   assert.equal(hook({ ...clean, tool_input: { commentBody: "the mirror" } }, null), null);
+  // the matcher runs unanchored, so a longer tool name can reach the hook; its own check lets it pass
+  assert.equal(hook({ tool_name: "mcp__atlassian__createJiraIssueLink", tool_input: { comment: "the mirror" } }, WQ), null);
+});
+
+test("outward-wording hook: a project file that doesn't parse refuses the write", () => {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-out-"));
+  try {
+    fs.mkdirSync(path.join(ws, ".claude"));
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{ \"outward\": { \"forbid\": [\"mirror\"] }, }");
+    const r = spawnSync("node", [HOOK], { input: JSON.stringify({ hook_event_name: "PreToolUse", cwd: ws, tool_name: "mcp__atlassian__addCommentToJiraIssue", tool_input: { commentBody: "fine" } }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+    const out = JSON.parse(r.stdout).hookSpecificOutput;
+    assert.equal(out.permissionDecision, "deny");
+    assert.match(out.permissionDecisionReason, /doesn't parse/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
 test("hooks.json sends the Atlassian write tools to outward-wording.mjs", () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
   const entry = cfg.hooks.PreToolUse.find((e) => e.hooks.some((h) => h.command.includes("outward-wording.mjs")));
   assert.ok(entry);
-  const re = new RegExp(`^(?:${entry.matcher})$`);
+  const re = new RegExp(entry.matcher); // Claude Code tests a regex matcher unanchored
   for (const t of ["mcp__atlassian__addCommentToJiraIssue", "mcp__atlassian-webco__createJiraIssue", "mcp__atlassian__updateConfluencePage"]) assert.ok(re.test(t), t);
   for (const t of ["mcp__atlassian__getJiraIssue", "mcp__mendix__pg_patch_page", "Bash"]) assert.ok(!re.test(t), t);
 });

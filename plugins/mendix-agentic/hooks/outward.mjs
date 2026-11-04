@@ -16,11 +16,16 @@ export function outwardRules(project) {
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Case-insensitive. A term that starts with a letter or digit must start a word ("ported" is not found in
-// "supported"); the end is left open, so endings still count ("mirrors", "Claude's", "porting" for "port").
+// Case-insensitive, whole words: "ported" is not found in "supported", nor "AI" in "Air". A plural or
+// possessive still counts ("mirrors", "Claude's", "agents"). A term ending in "*" matches any ending
+// ("port*" finds "ported", "porting" and "portal"). A term that starts or ends with a non-word character
+// ("ui\") is matched at that edge as written.
 function pattern(term) {
-  const start = /^\w/.test(term) ? "(?<![\\w])" : "";
-  return new RegExp(start + esc(term), "i");
+  const open = term.endsWith("*");
+  const t = open ? term.slice(0, -1) : term;
+  const start = /^\w/.test(t) ? "(?<![\\w])" : "";
+  const end = open || !/\w$/.test(t) ? "" : "(?:'s|’s|es|s)?(?![\\w])";
+  return new RegExp(start + esc(t) + end, "i");
 }
 
 // The label line: the label alone on its line, allowing markdown emphasis or a heading mark around it.

@@ -19,13 +19,14 @@ export function core(text) {
   return t.slice(a + START.length, b).trim();
 }
 
-// Every place a personal copy can be: the default config folder and each account folder Josh
-// runs (CLAUDE_CONFIG_DIR, and the ~/.claude-* folders the claude-account skill makes).
+// Every place a personal copy can be: the default config folder, CLAUDE_CONFIG_DIR, and each account
+// folder the claude-account skill makes (~/.claude-accounts/<name>/, and any ~/.claude-<name>/).
 function personalCopies() {
   const home = process.env.USERPROFILE || process.env.HOME || "";
   const dirs = new Set([path.join(home, ".claude")]);
   if (process.env.CLAUDE_CONFIG_DIR) dirs.add(process.env.CLAUDE_CONFIG_DIR);
   try { for (const n of fs.readdirSync(home)) if (/^\.claude-/.test(n)) dirs.add(path.join(home, n)); } catch {}
+  try { for (const n of fs.readdirSync(path.join(home, ".claude-accounts"))) dirs.add(path.join(home, ".claude-accounts", n)); } catch {}
   return [...dirs].map((d) => path.join(d, "skills", "gate-1", "SKILL.md")).filter((f) => fs.existsSync(f));
 }
 

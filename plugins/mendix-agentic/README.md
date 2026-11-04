@@ -72,7 +72,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
-| `outward.forbid` | none | words never allowed in anything posted or committed |
+| `jira.todo` | `statusCategory = "To Do"` | JQL for the board's To Do column, when it is narrower |
+| `outward.forbid` | none | words never allowed in anything posted or committed; whole words, any case, plurals count; `word*` for any ending |
 | `outward.label` | `"AI Generated Summary"` | the one required label line, exempt from `outward.forbid` |
 
 ## Using it
