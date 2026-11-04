@@ -25,6 +25,10 @@ and notes for the ticket.
 - **Studio Pro:** it's open when your phase starts (the kickoff opens it). Don't open it any
   other way. If it stops answering, reopen it with `powershell -File <scripts>/close-app.ps1`
   then `powershell -File <scripts>/open-app.ps1`.
+- **What you leave running ends with your phase.** When your session exits, everything it started
+  and left running (the mirror's dev server, a running app) is stopped and listed in the run's
+  record; Studio Pro and the review page server are kept. Nothing you start carries into the next
+  phase, so start what a phase needs in that phase.
 - **Git:** never run git commands that change anything in the checkout. The only commit is
   `node <scripts>/commit.mjs` in Phase C.
 - **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any

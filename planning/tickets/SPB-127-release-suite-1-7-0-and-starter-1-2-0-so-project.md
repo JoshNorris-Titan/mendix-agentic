@@ -28,3 +28,5 @@ Found closing SPB-111 (2026-11-03). The release branch and the last tags are men
 ## Notes
 
 SPB-112 close-out (2026-11-03): the suite is now 1.8.0 (the drifted copies merged; CHANGELOG entry written, not tagged). Release 1.8.0 in place of 1.7.0; the starter's `^1.7.0` dependency already accepts it.
+
+SPB-113 (2026-11-03): the suite is now 1.8.1 (a phase ends when its session exits). Release 1.8.1 in place of 1.8.0.

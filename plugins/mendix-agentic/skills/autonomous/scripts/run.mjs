@@ -6,6 +6,8 @@
 //   Phase B  Gate 3: the mirror and its review page; skipped when the approved plan says "**Mirror:** skipped"
 //   wait     the mirror approved (as Gate 4 checks it)
 //   Phase C  Gates 4-7: build, review, verify, box-commit to ticket/<id>, the summary page
+// A phase ends when its session's process exits; anything the session left running is stopped then and listed in the
+// phase's record (session.ps1, SPB-113).
 // What each phase does is in the autonomous skill's reference/run.md; the prompts only name the phase. A phase that parks
 // (park.mjs writes <servedDir>/<ticket>/parked.html) ends the run. Times, sessions and logs are recorded in
 // <workspace>/.claude/state/autonomous/tickets/<ticket>-run.json; time spent waiting for Josh is kept apart from the agent's time.
@@ -22,6 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, planPath, validTicket } from "./approvals.mjs";
 import { leaveSide } from "./side-repos.mjs";
+import { leftRunning, runToExit } from "./exit-wait.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -61,7 +64,7 @@ const reviewUrl = `http://127.0.0.1:${cfg.reviewPort}`;
 try { await fetch(`${reviewUrl}/status?ticket=${ticket}`, { signal: AbortSignal.timeout(5000) }); }
 catch { console.error(`REFUSED: the review page server isn't answering on ${reviewUrl}; start it first (node serve.mjs, from the workspace)`); process.exit(1); }
 
-function phase(name, prompt, first) {
+async function phase(name, prompt, first) {
   const ps = ["-NoProfile", "-File", path.join(here, "kickoff.ps1"), "-Ticket", ticket, "-Print", "-Prompt", prompt];
   if (first && args.includes("--branch")) ps.push("-Branch");
   if (args.includes("--unproven")) ps.push("-Unproven");
@@ -69,9 +72,11 @@ function phase(name, prompt, first) {
   const rec = { phase: name, start: now() };
   state.phases.push(rec); save();
   say(`phase ${name}: started`);
-  const r = spawnSync("powershell", ps, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-  process.stdout.write(r.stdout ?? "");
+  // moves on when the phase's process exits, even if something the session started still holds its output (SPB-113)
+  const r = await runToExit("powershell", ps);
   rec.end = now(); rec.exit = r.status;
+  // what the session left running, stopped as it ended (session.ps1)
+  rec.leftRunning = leftRunning(r.stdout);
   rec.log = /log (\S+\.jsonl)/.exec(r.stdout ?? "")?.[1] ?? null;
   // the session to continue is the one the log's init line names (claude -p --resume can hand back a new id, and
   // hook events before init may still carry the old one)
@@ -109,18 +114,18 @@ async function waitFor(gate, page) {
 // the plan skips the mirror, or the project leaves the mirror step out altogether (workflow.skip, lib/settings.mjs)
 const mirrorSkipped = () => cfg.skip.includes("mirror") || (fs.existsSync(planPath(ticket)) && /^\*\*Mirror:\*\* skipped/m.test(fs.readFileSync(planPath(ticket), "utf8")));
 if (!from) {
-  phase("A", `Ticket ${ticket}: run Phase A of the mendix-agentic:autonomous skill, Gates 1 and 2. The ticket is work/tickets/${ticket}.md.`, true);
+  await phase("A", `Ticket ${ticket}: run Phase A of the mendix-agentic:autonomous skill, Gates 1 and 2. The ticket is work/tickets/${ticket}.md.`, true);
   if (!fs.existsSync(path.join(served, "plan.html"))) finish("stopped: phase A ended without writing the plan page", 1);
 }
 if (from !== "C") {
   await waitFor(3, "plan");
   if (!mirrorSkipped()) {
-    phase("B", `Josh approved the plan for ${ticket} on the review page. Run Phase B of the mendix-agentic:autonomous skill, Gate 3.`, false);
+    await phase("B", `Josh approved the plan for ${ticket} on the review page. Run Phase B of the mendix-agentic:autonomous skill, Gate 3.`, false);
     if (!fs.existsSync(path.join(served, "mirror.html"))) finish("stopped: phase B ended without writing the mirror page", 1);
   }
 }
 await waitFor(4, mirrorSkipped() ? "plan" : "mirror");
-phase("C", `${mirrorSkipped() ? "The plan says the mirror is skipped and it is approved" : "Josh approved the mirror"} for ${ticket}. Run Phase C of the mendix-agentic:autonomous skill, Gates 4 to 7.`, false);
+await phase("C", `${mirrorSkipped() ? "The plan says the mirror is skipped and it is approved" : "Josh approved the mirror"} for ${ticket}. Run Phase C of the mendix-agentic:autonomous skill, Gates 4 to 7.`, false);
 
 // done means pushed: the remote's ticket branch is the checkout's commit, and the summary page is there
 const git = (...a) => { try { return execFileSync("git", ["-C", cfg.checkout, ...a], { encoding: "utf8" }).trim(); } catch { return ""; } };

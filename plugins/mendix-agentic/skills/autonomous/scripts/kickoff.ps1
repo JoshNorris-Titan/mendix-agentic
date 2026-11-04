@@ -111,17 +111,24 @@ $pluginRoot = (Resolve-Path (Join-Path $here '..\..\..')).Path
 $plugin = @(if ($cfg.loadPlugin) { '--plugin-dir', $pluginRoot })
 if ($Print) {
   $log = Join-Path $logDir "$stamp.jsonl"
+  # session.ps1 starts claude itself, so it needs the program, not npm's claude.cmd or claude.ps1 that run it
+  $exe = Get-Command claude -CommandType Application -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.exe' } | Select-Object -First 1 -ExpandProperty Source
+  if (-not $exe) {
+    foreach ($shim in @(Get-Command claude -CommandType Application -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.cmd' })) {
+      $m = [regex]::Match((Get-Content -LiteralPath $shim.Source -Raw), '"%dp0%\\?([^"]+\.exe)"')
+      if ($m.Success) { $p = Join-Path (Split-Path -Parent $shim.Source) $m.Groups[1].Value; if (Test-Path -LiteralPath $p) { $exe = $p; break } }
+    }
+  }
+  if (-not $exe) { Refuse "claude.exe isn't on the PATH or behind its npm shim; $rerun" }
   "session: unattended in $($cfg.workspace), log $log"
-  # read claude's output as UTF-8 and write it without a BOM, so the log parses line by line and keeps its text
-  [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
-  $w = New-Object IO.StreamWriter $log, $false, (New-Object Text.UTF8Encoding $false)
-  Push-Location -LiteralPath $cfg.workspace
   $cont = @(if ($SessionId) { '--resume', $SessionId })
   # an unattended session can't answer a permission prompt, so it gets the tools a run uses here, for this session
   # only; the workspace's own settings stay as Josh set them. The plugin's hooks still guard every call.
   $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep'
-  try { Native { claude -p $Prompt @cont @plugin --allowedTools $allowed --output-format stream-json --verbose --include-hook-events | ForEach-Object { $w.WriteLine("$_") } } }
-  finally { Pop-Location; $w.Close() }
+  # claude writes its stream-json (UTF-8, no BOM) straight into the log. session.ps1 returns when the session exits,
+  # even if something it started is still running, stops what it left running and prints a line for each (SPB-113)
+  $claudeArgs = @('-p', $Prompt) + $cont + $plugin + @('--allowedTools', $allowed, '--output-format', 'stream-json', '--verbose', '--include-hook-events')
+  & (Join-Path $here 'session.ps1') -Exe $exe -Arguments $claudeArgs -Log $log -WorkDir $cfg.workspace
   if ($LASTEXITCODE -ne 0) { Refuse "the session ended with exit $LASTEXITCODE; see $log" }
   "session: finished; log $log"
 } else {

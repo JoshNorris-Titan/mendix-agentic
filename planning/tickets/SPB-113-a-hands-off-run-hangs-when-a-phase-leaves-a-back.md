@@ -35,3 +35,23 @@ hands-off run can hang with nothing on the review page and nothing in its log.
 
 Run record: `C:\Users\Josh\Mendix\spb-starter\.claude\state\autonomous\tickets\SPB-079-run.json`
 (phase B end 20:15:31Z against a session result at 19:29Z); session log `kickoff\SPB-079-20261103-132542.jsonl`.
+
+**Gate 1 (2026-11-03):** `planning/reviews/spb-113-gate-1.html`, approved; Josh picked "shut everything down and list it in
+the run record". Reading moved from the ticket: the kickoff's own PowerShell pipeline over `claude` waits on the output
+the same way, so both layers are fixed and the stopping is done in the kickoff layer (`session.ps1`).
+
+**Built (mendix-agentic 1.8.1):** `scripts/exit-wait.mjs` (`runToExit`: returns on the process's exit, 2 s grace for late
+output; `leftRunning` parses the lines below); `run.mjs` phases use it and record `leftRunning`; `scripts/session.ps1`
+starts the session with its output going straight to the log, tracks its descendants every 2 s, and on exit stops what's
+left (`left running, stopped: <pid> <name> <cmd>`), keeping Studio Pro and serve.mjs with their descendants; `kickoff.ps1
+-Print` resolves `claude.exe` (PATH, else behind npm's `claude.cmd`) and runs it through `session.ps1`. Docs: autonomous
+`SKILL.md`, `reference/run.md`, `CHANGELOG.md`, research notes. Not proven with a real `claude -p` phase on a project
+(needs a Studio Pro run); the stand-in tests cover the mechanism.
+
+**Evidence:**
+- AC1: `test/phase-exit.test.mjs` "the runner moves on when the process exits, though a child it left still holds its
+  output" passes. Stand-in with a 12 s detached child: old `spawnSync` returned after 12.1 s, `runToExit` after 2.1 s.
+- AC2: "a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and
+  named" passes (the child is gone, one `stopped` line with its pid); "a review page server ... is kept" passes.
+- AC3: same test runs a phase as `run.mjs` does (PowerShell → `session.ps1` → stand-in) and returns in under 20 s.
+- Full suite: 188/188 pass, `planning/reviews/spb-113-tests.txt`.

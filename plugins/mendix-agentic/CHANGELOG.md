@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.8.1 (2026-11-03)
+
+A hands-off run no longer hangs when a phase leaves something running (SPB-113).
+
+- **A phase ends when its session ends.** `run.mjs` moved on only once the session's output closed,
+  so a process the session started and left running, such as the mirror's dev server, held the run
+  for as long as it ran, with nothing on the review page or in the log. The kickoff now starts an
+  unattended session through `session.ps1`, which writes the session's output straight to its log
+  and returns when the session exits, and `run.mjs` waits for the phase's exit, not its output.
+- **What a session leaves running is stopped and recorded.** `session.ps1` tracks the processes the
+  session starts and, when it exits, stops the ones still running and prints a line for each, which
+  the run keeps as the phase's `leftRunning` in `<ticket>-run.json`. Studio Pro and the review page
+  server, with everything they started, are kept and named as kept. A process started and orphaned
+  in under two seconds can slip past the tracking; it can't hold the run up.
+
+**What a project must do:** nothing.
+
 ## 1.8.0 (2026-11-03)
 
 The improvements Titan Time, WebCoQuote and Josh's own skills made separately are back in the suite

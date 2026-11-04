@@ -1,0 +1,110 @@
+// SPB-113: a hands-off run moves on when a phase's session exits, even if something the session started still holds
+// its output, and what the session left running is stopped and named (skills/autonomous/scripts/exit-wait.mjs,
+// session.ps1). The stand-in session is a node script that starts a long-lived child with its own output and exits.
+// Windows-only: session.ps1 is PowerShell. Run with: node --test plugins/mendix-agentic/test/phase-exit.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "autonomous", "scripts");
+const { runToExit, leftRunning } = await import(pathToFileURL(path.join(SCRIPTS, "exit-wait.mjs")).href);
+const WINDOWS = process.platform === "win32";
+
+// a stand-in session: starts a child that runs for a minute holding this process's output, waits `waitMs` (so a
+// tracker polling every couple of seconds sees the child), prints one line and exits with `code`
+function standIn({ waitMs = 0, code = 0, childArg = "x" } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-phase-"));
+  const script = path.join(dir, "session.mjs");
+  const pidFile = path.join(dir, "child.pid");
+  fs.writeFileSync(script, `import { spawn } from "node:child_process";
+import fs from "node:fs";
+// detached: node on Windows otherwise ends its children with it, which a real leftover (a dev server) outlives
+const c = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)", ${JSON.stringify(childArg)}], { stdio: ["ignore", "inherit", "inherit"], detached: true, windowsHide: true });
+fs.writeFileSync(${JSON.stringify(pidFile)}, String(c.pid));
+c.unref();
+setTimeout(() => { console.log(JSON.stringify({ type: "result", subtype: "success" })); process.exit(${code}); }, ${waitMs});
+`);
+  const childPid = () => Number(fs.readFileSync(pidFile, "utf8"));
+  return { dir, script, childPid };
+}
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+const kill = (pid) => { try { process.kill(pid); } catch {} };
+
+test("left-running lines parse into the run record's shape", () => {
+  const out = "phase stuff\nleft running, stopped: 28872 node.exe node vite --port 5173\n" +
+    "left running, not stopped: 4120 studiopro.exe \"C:\\SP\\studiopro.exe\" App.mpr (Studio Pro is kept)\nsession: finished\n";
+  assert.deepEqual(leftRunning(out), [
+    { pid: 28872, name: "node.exe", command: "node vite --port 5173", stopped: true },
+    { pid: 4120, name: "studiopro.exe", command: "\"C:\\SP\\studiopro.exe\" App.mpr (Studio Pro is kept)", stopped: false },
+  ]);
+  assert.deepEqual(leftRunning(""), []);
+  assert.deepEqual(leftRunning(undefined), []);
+});
+
+test("the runner moves on when the process exits, though a child it left still holds its output", async () => {
+  const s = standIn({ code: 3 });
+  const t0 = Date.now();
+  const r = await runToExit(process.execPath, [s.script], { graceMs: 500, echo: false });
+  const took = Date.now() - t0;
+  const pid = s.childPid();
+  try {
+    assert.equal(r.status, 3);
+    assert.match(r.stdout, /"subtype":"success"/);
+    assert.ok(alive(pid), "the stand-in's child should still be running, holding the output");
+    assert.ok(took < 10000, `took ${took} ms`);
+  } finally { kill(pid); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const s = standIn({ waitMs: 4000, code: 0 });
+  const log = path.join(s.dir, "session.jsonl");
+  const t0 = Date.now();
+  // as run.mjs starts a phase: PowerShell, whose output the runner reads, running the session through session.ps1
+  const r = await runToExit("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(SCRIPTS, "session.ps1"),
+    "-Exe", process.execPath, "-Arguments", s.script, "-Log", log, "-WorkDir", s.dir], { echo: false });
+  const took = Date.now() - t0;
+  const pid = s.childPid();
+  try {
+    assert.equal(r.status, 0, r.stdout);
+    // the stand-in waits 4 s; the rest is PowerShell starting and one last look at what's running
+    assert.ok(took < 20000, `took ${took} ms`);
+    assert.match(fs.readFileSync(log, "utf8"), /"subtype":"success"/, "the session's output is in the log");
+    const left = leftRunning(r.stdout);
+    assert.deepEqual(left.map((l) => [l.pid, l.name, l.stopped]), [[pid, "node.exe", true]], r.stdout);
+    assert.match(left[0].command, /setTimeout/);
+    assert.ok(!alive(pid), "the child should have been stopped");
+  } finally { kill(pid); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("session.ps1 passes the session's exit code through and stops nothing when nothing is left",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-phase-"));
+  const script = path.join(dir, "quiet session.mjs");
+  fs.writeFileSync(script, `console.log("say \\"hi\\" there"); process.exit(5);`);
+  try {
+    const r = await runToExit("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(SCRIPTS, "session.ps1"),
+      "-Exe", process.execPath, "-Arguments", script, "-Log", path.join(dir, "s.jsonl"), "-WorkDir", dir], { echo: false });
+    assert.equal(r.status, 5, r.stdout);
+    assert.deepEqual(leftRunning(r.stdout), []);
+    assert.equal(fs.readFileSync(path.join(dir, "s.jsonl"), "utf8").trim(), 'say "hi" there');
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("a review page server the session left running is kept, and named as kept",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const s = standIn({ waitMs: 4000, childArg: "serve.mjs" });
+  try {
+    const r = await runToExit("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(SCRIPTS, "session.ps1"),
+      // the kept process works outside the test's folder: Windows can hold a killed process's folder a while longer
+      "-Exe", process.execPath, "-Arguments", s.script, "-Log", path.join(s.dir, "s.jsonl"), "-WorkDir", os.tmpdir()], { echo: false });
+    assert.equal(r.status, 0, r.stdout);
+    const left = leftRunning(r.stdout);
+    assert.deepEqual(left.map((l) => [l.pid, l.stopped]), [[s.childPid(), false]], r.stdout);
+    assert.match(left[0].command, /\(the review page server is kept\)$/);
+    assert.ok(alive(s.childPid()));
+  } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
