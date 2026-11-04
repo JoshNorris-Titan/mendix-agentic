@@ -62,30 +62,34 @@ const RENAMES_BEFORE_11_15: Readonly<Record<string, string>> = {
   "Pages$SnippetCall.Form": "snippet",
 };
 
-const renamesByVersion = new Map<string, Readonly<Record<string, string>>>();
+/** The version read from the project file, per workspace (MIRROR_WORKSPACE), so it is read once. */
+const versionByWorkspace = new Map<string, string>();
 
-/** This app's Studio Pro version: the settings in force, else .claude/mendix-project.json, else 11.15.0
- *  (a transform must not fail because a project file is missing or unreadable). */
+/** This app's Studio Pro version: the settings the last loadConfig() set, else .claude/mendix-project.json.
+ *  Only a missing project file (a bare template, a test without a workspace) falls back to 11.15.0;
+ *  any other problem with it is thrown, as before, rather than silently reading pages the 11.15 way. */
 function versionNow(): string {
   const set = (globalThis as { __MIRROR_SETTINGS__?: { mendixVersion?: string } }).__MIRROR_SETTINGS__?.mendixVersion;
   if (set) return set;
-  try {
-    return loadConfig().mendixVersion;
-  } catch {
-    return "11.15.0";
+  const key = process.env.MIRROR_WORKSPACE ?? "";
+  let v = versionByWorkspace.get(key);
+  if (v === undefined) {
+    try {
+      v = loadConfig().mendixVersion;
+    } catch (err) {
+      if (!(err instanceof Error && err.message.startsWith("mirror: no project file"))) throw err;
+      v = "11.15.0";
+    }
+    versionByWorkspace.set(key, v);
   }
+  return v;
 }
 
-/** RENAMES for this app's Studio Pro version (per version, so a run that switches apps is not stale). */
+/** RENAMES for this app's Studio Pro version. */
 function renamesNow(): Readonly<Record<string, string>> {
-  const v = versionNow();
-  let r = renamesByVersion.get(v);
-  if (!r) {
-    r = versionAtLeast(v, "11.15.0") ? RENAMES : { ...RENAMES, ...RENAMES_BEFORE_11_15 };
-    renamesByVersion.set(v, r);
-  }
-  return r;
+  return versionAtLeast(versionNow(), "11.15.0") ? RENAMES : RENAMES_WITH_BEFORE_11_15;
 }
+const RENAMES_WITH_BEFORE_11_15: Readonly<Record<string, string>> = { ...RENAMES, ...RENAMES_BEFORE_11_15 };
 
 /** `<projected $Type>.<projected key>` that `pg_read_page` emits even when the value is "". */
 const KEEP_EMPTY: ReadonlySet<string> = new Set([

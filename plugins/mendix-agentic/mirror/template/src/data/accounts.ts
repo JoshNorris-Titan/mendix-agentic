@@ -113,6 +113,9 @@ export function findLogin(username: string, password: string): MirrorLogin | und
 export function loginForUsername(username: string): MirrorLogin | undefined {
   // Loose on purpose (case and surrounding spaces ignored): `?user=` is the mirror's own shortcut, typed
   // into a URL, and projects' tests rely on it. The sign-in PAGE (findLogin) matches exactly, as the cloud does.
+  // An exact match first, so two accounts that differ only by case are never confused.
+  const exact = MIRROR_LOGINS.find((l) => l.username === username.trim());
+  if (exact) return exact;
   const name = username.trim().toLowerCase();
   return MIRROR_LOGINS.find((l) => l.username.toLowerCase() === name);
 }

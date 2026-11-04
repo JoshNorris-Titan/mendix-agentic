@@ -38,8 +38,11 @@ const DEFAULTS: MirrorSettings = { name: "app", mendixVersion: "11.15.0", defaul
 
 /** The settings in force at this moment: vite's define in the browser, else the global copy that
  *  vite.config.ts and src/config.ts → loadConfig() set in Node, else the 11.15.0 defaults. */
+// In the browser vite's define is a constant: read it once, so every access returns the same objects.
+const DEFINED: MirrorSettings | undefined = typeof __MIRROR_SETTINGS__ !== "undefined" ? __MIRROR_SETTINGS__ : undefined;
+
 function current(): MirrorSettings {
-  if (typeof __MIRROR_SETTINGS__ !== "undefined") return __MIRROR_SETTINGS__;
+  if (DEFINED) return DEFINED;
   return (globalThis as { __MIRROR_SETTINGS__?: MirrorSettings }).__MIRROR_SETTINGS__ ?? DEFAULTS;
 }
 

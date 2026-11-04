@@ -88,6 +88,8 @@ export function checkoutAllow(cfg: MirrorConfig): string[] {
  * their 11.12.2 file names (`mendix/BwrSXnTK`, `mendix/BF3BoJAt`), which every Mendix release renames
  * (11.15.0: `pbXk9a2G`, `CH38fxZ8`). The starter finds them the way the client itself does: from
  * the imports at the top of `AttributeMetaDataProperty.js`, which names both by what they export.
+ * Unlike the two optional ones below, these stop the dev server when missing, on purpose: every page
+ * with a data grid, gallery or filter needs them, so a release that moves them must be noticed at once.
  */
 export function mendixInternalChunks(mendixPackage: string): { attributeIds: string; sorting: string } {
   const src = readFileSync(resolve(mendixPackage, "AttributeMetaDataProperty.js"), "utf8").slice(0, 4000);
@@ -105,13 +107,6 @@ export function chunkDefining(mendixPackage: string, fn: string): string {
   if (hits.length !== 1) throw new Error(`vite.config: expected one chunk defining ${fn} in ${mendixPackage}, found ${hits.length} (${hits.join(", ")})`);
   return toPosix(resolve(mendixPackage, hits[0]!));
 }
-
-/** JavaScript's reserved words: never a name for a generated `export const`. */
-const RESERVED = new Set(
-  ("break case catch class const continue debugger default delete do else enum export extends false finally for function if " +
-    "import in instanceof new null return super switch this throw true try typeof var void while with yield let static " +
-    "implements interface package private protected public await").split(" "),
-);
 
 /** The alias for the chunk defining `fn`, or none (with a warning) when this release has no single such chunk. */
 function optionalChunkAlias(find: RegExp, mendixPackage: string, fn: string): Array<{ find: RegExp; replacement: string }> {
@@ -265,9 +260,9 @@ export function missingCheckoutWidgets(cfg: MirrorConfig): Plugin {
       const rel = id.slice(PREFIX.length);
       const name = JSON.stringify(rel.split("/").pop() ?? rel);
       const base = (rel.split("/").pop() ?? "").replace(/\.[^.]+$/, "");
-      // A plain identifier that clashes with nothing in the stand-in and is not a reserved word.
-      const taken = new Set(["Missing", "Gallery", "createElement", "Unmodelled", "default"]);
-      const exportName = /^[A-Za-z_$][\w$]*$/.test(base) && !taken.has(base) && !RESERVED.has(base) ? base : undefined;
+      // Exported as an alias (`export { Missing as <name> }`), which any identifier name may be, reserved
+      // words included, and which can't clash with the stand-in's own bindings.
+      const exportName = /^[A-Za-z_$][\w$]*$/.test(base) && base !== "default" && base !== "Gallery" ? base : undefined;
       return [
         `import { createElement } from "react";`,
         `import { Unmodelled } from "/src/components/Unmodelled.tsx";`,
@@ -276,7 +271,7 @@ export function missingCheckoutWidgets(cfg: MirrorConfig): Plugin {
         "export default Missing;",
         "export const Gallery = Missing;",
         // The widget's own named export (`ProgressBar.mjs` → `ProgressBar`), which a golden imports.
-        ...(exportName ? [`export const ${exportName} = Missing;`] : []),
+        ...(exportName ? [`export { Missing as ${exportName} };`] : []),
       ].join("\n");
     },
   };

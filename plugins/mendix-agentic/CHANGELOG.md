@@ -20,7 +20,7 @@ and works for apps on Studio Pro 11.12 and 11.15 alike (SPB-126; the sort Josh a
   starting folded (`?chrome=open` opens it); a port that sends nothing when nothing changed and refuses
   to reorder untouched parts of a page without `--allow-normalize`; same-named pages told apart by the
   app file's index; refusals to write pull, seed, port or oracle output inside the checkout.
-- **New from Titan Time and Ameristar:** exact-case sign-in names (as on the cloud); a combo box's error
+- **New from Titan Time and Ameristar:** exact-case names on the sign-in page (as on the cloud; the mirror's own `?user=` link still ignores case, an exact match first); a combo box's error
   message; a new object's next running number; pages opened with their parameters, or the object in
   scope; screen-state helpers starting fresh on a new page; the flow translator's Cast object step.
 - **A project keeps its own parts in its own files**, which an upgrade never touches and now adds as an
@@ -34,7 +34,10 @@ and works for apps on Studio Pro 11.12 and 11.15 alike (SPB-126; the sort Josh a
 - **Fixed:** the client's internal chunks are never pre-bundled by the dev server (a second copy made a
   Gallery filter fail on 11.12.2); a model with its own Anonymous role lists it once; the missing-widget
   stand-in also exports the widget's own name; page widgets inside a layout placeholder get the page's
-  ids, so their role gates apply.
+  ids, so their role gates apply; a planned role named Anonymous never widens the guest's gates; the
+  project's settings reach plain Node scripts too (`loadConfig()` sets them); a release that moves the
+  client's system-texts or localization chunk only warns (the widget tests that import them fail), while
+  the attribute-id and sorting chunks still stop the dev server; `pull-model --out` with no folder exits 2.
 
 **What a project must do:** nothing until it moves its mirror onto the managed engine (SPB-102). At that
 move: run `engine.mjs upgrade`, decide each listed file (the sort page covers Titan Time, WebCoQuote,
