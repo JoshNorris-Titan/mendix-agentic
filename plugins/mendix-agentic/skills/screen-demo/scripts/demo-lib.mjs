@@ -19,6 +19,22 @@ import { findWorkspace, readProject, resolveBase, checkName, recordingsDir, load
 /** The Core 996 OneAccountPerRole account for a user role. */
 export const emailFor = (role, n = 1) => `${String(role).toLowerCase()}.${n}@example.invalid`;
 
+// The top popup, or the page itself when no popup is open. Lazy, so it is decided at each use.
+export const MODAL_OR_PAGE = ":is(.modal-dialog, body:not(:has(.modal-dialog)))";
+const OPTION = ".widget-combobox-item:not(.widget-combobox-menu-header):visible";
+const quoted = (s) => JSON.stringify(String(s));
+
+/** Selectors the grid and form helpers use; pure, so they can be tested. */
+export const selectors = {
+  scope: (name) => (name ? `.mx-name-${name}` : "body"),
+  filterInput: (name) => `.mx-name-${name} input`,
+  columnHeader: (header) => `[role=columnheader][title=${quoted(header)}] .column-header`,
+  comboOpen: (name) => `.mx-name-${name} .widget-combobox-input-container`,
+  option: OPTION,
+  radioLabel: (name) => `.mx-name-${name} label`,
+  listOption: "[role=option]",
+};
+
 export async function startDemo({ ticket, name, base, width = 1440, height = 900, slowMo = 150 }) {
   checkName("name", name);
   const root = findWorkspace();
@@ -38,7 +54,7 @@ export async function startDemo({ ticket, name, base, width = 1440, height = 900
   let current = "";
 
   const wait = (ms) => p.waitForTimeout(ms);
-  const modal = () => p.locator(".modal-dialog").last();
+  const modal = () => p.locator(MODAL_OR_PAGE).last();
 
   /** Wait for the client to finish: no progress bar or blocking underlay, then a short pause. */
   async function settle(pause = 600) {
@@ -130,14 +146,60 @@ export async function startDemo({ ticket, name, base, width = 1440, height = 900
   /** Pick an option in a Combo box (single or multi). hasText narrows the option; omitted = first. */
   async function pick(name, hasText, { inModal = true } = {}) {
     const scope = inModal ? modal() : p;
-    await scope.locator(`.mx-name-${name} .widget-combobox-input-container`).click();
+    await scope.locator(selectors.comboOpen(name)).click();
     await wait(700);
-    const sel = ".widget-combobox-item:not(.widget-combobox-menu-header):visible";
-    await (hasText ? p.locator(sel, { hasText }) : p.locator(sel)).first().click();
+    await (hasText ? p.locator(OPTION, { hasText }) : p.locator(OPTION)).first().click();
     await wait(600);
     // A multi-select menu stays open on Escape; clicking the popup header closes it.
     await p.keyboard.press("Escape");
     if (inModal) await modal().locator(".modal-header").click().catch(() => {});
+    await settle(400);
+  }
+
+  /** Pick the nth options (0-based) of a multi-select Combo box. */
+  async function pickNth(name, indexes, { inModal = true } = {}) {
+    await (inModal ? modal() : p).locator(selectors.comboOpen(name)).click();
+    await wait(600);
+    for (const i of [].concat(indexes)) { await p.locator(OPTION).nth(i).click(); await wait(400); }
+    await p.keyboard.press("Escape");
+    if (inModal) await modal().locator(".modal-header").click().catch(() => {});
+    await settle(400);
+  }
+
+  /** Pick a Radio buttons option by its caption. */
+  async function radio(name, text, { inModal = true } = {}) {
+    await (inModal ? modal() : p).locator(selectors.radioLabel(name), { hasText: text }).first().click();
+    await settle(600);
+  }
+
+  /** Type into a Data grid 2 header filter by its widget name. */
+  async function filter(name, text) {
+    const box = p.locator(selectors.filterInput(name)).first();
+    await box.click();
+    await box.fill("");
+    await box.pressSequentially(text, { delay: 60 });
+    await settle(900);
+  }
+
+  /** Clear a header filter. */
+  async function clearFilter(name) {
+    await p.locator(selectors.filterInput(name)).first().fill("");
+    await settle(900);
+  }
+
+  /** Sort a Data grid 2 by a column header's caption, in the grid named `grid` (else the first match). */
+  async function sortBy(header, { grid } = {}) {
+    await p.locator(selectors.scope(grid)).locator(selectors.columnHeader(header)).first().click();
+    await settle(1200);
+  }
+
+  /** Pick a value in a drop-down filter whose options are [role=option] (a status filter). */
+  async function statusFilter(name, text) {
+    await p.locator(`.mx-name-${name}`).first().click();
+    await wait(600);
+    await p.locator(selectors.listOption, { hasText: text }).first().click();
+    await wait(1200);
+    await p.keyboard.press("Escape");
     await settle(400);
   }
 
@@ -177,5 +239,5 @@ export async function startDemo({ ticket, name, base, width = 1440, height = 900
     return out;
   }
 
-  return { page: p, base, outDir, wait, settle, modal, caption, go, signIn, signOut, click, type, pick, dbl, ok, finish, run };
+  return { page: p, base, outDir, wait, settle, modal, caption, go, signIn, signOut, click, type, pick, pickNth, radio, filter, clearFilter, sortBy, statusFilter, dbl, ok, finish, run };
 }

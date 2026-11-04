@@ -19,6 +19,8 @@ your job.
 2. Read the `mendix-agentic:studio-pro-authoring` skill (front page), then the one chapter for
    the change in hand, and the project's own rules the brief names.
 3. Read each target document live. Disk is stale; the live model wins.
+4. When `workflow.mirror` is set and a target page has an approved mirror TSX, read the mirror's
+   port procedure (`docs/port-procedure.md` in the mirror) before touching that page.
 
 The suite proves which app the connection serves and that the checkout is current before the
 session's first write, and refuses the write if not. If a write is refused for that, stop and
@@ -37,11 +39,15 @@ report the refusal word for word; don't work around it.
   order, styling. Each must be what the segment intended. Repair anything else at once (the
   message names the before-record and how to put the page back exactly). Design properties
   stripped inside a Data grid 2 can't be written back: list them for Josh.
+- **Pages with an approved mirror TSX are ported only with the mirror's port command**
+  (`npm run port -- <Page>`, dry run first), never a `pg_patch_page` you shaped yourself. A
+  refusal from the port is the answer, not an obstacle: report it.
 - **A `Request timed out` is not a failure.** The write usually lands. Re-read and classify;
   never re-send a write because it timed out.
 - **Never save, run or commit:** no Ctrl+S, no F5, no `write_file` on model files, no
   `git commit` or `git push` in the checkout. Never Ctrl+Z a connection write.
-- **Studio Pro serves one request at a time.** Don't fire parallel writes.
+- **Studio Pro serves one request at a time.** Don't fire parallel writes, and don't run the
+  mirror's reads of the model (`sync`, `pull`) while you are writing.
 - Name every widget you create explicitly.
 - **You have no Agent tool. Do not try to delegate.**
 
@@ -54,5 +60,9 @@ Your final message is your segment's report, standing on its own:
   How to reverse it (naming the document).
 - **Page checks:** every finding the suite reported after a page write, and what you did about
   it; design properties for Josh to set by hand, with page, widget and value.
+- **For page ports:** the mode (op-by-op or root replace) and why, any warnings, and whether the
+  two sanctioned normalizations fired.
 - **Deviations from the brief,** one line each, or "none".
 - **Anything not done,** and why.
+- **The end state:** on Studio Pro before 11.15, "live in Studio Pro, **unsaved**" (Josh saves);
+  on 11.15 and later, "on disk, uncommitted".

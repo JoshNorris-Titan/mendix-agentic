@@ -10,8 +10,8 @@ The board comes from `jira` in `.claude/mendix-project.json`:
 | Setting | What it is |
 | --- | --- |
 | `jira.site` | the site's hostname, e.g. `example.atlassian.net` |
-| `jira.project` | the project key, e.g. `TT` |
-| `jira.server` | the Atlassian MCP server's name in this workspace (default `"atlassian"`); its tools are `mcp__<server>__…` |
+| `jira.project` | the project key, the `<KEY>` in `<KEY>-123` |
+| `jira.server` | the Atlassian MCP server's name in this workspace (default `"atlassian"`); its tools are `mcp__<server>__…`. Give each Jira site its own server name: Atlassian grants one site per sign-in, and a shared name made each workspace's sign-in replace the other's |
 | `jira.cloudId` | optional; otherwise looked up from `jira.site` |
 | `jira.todo` | optional JQL that picks the board's To Do column, e.g. `status = "To Do" AND sprint in openSprints()`; default `statusCategory = "To Do"` |
 
@@ -23,8 +23,10 @@ No `jira.site` or `jira.project`: say "this workspace has no ticket board set" i
   whose URL is `https://<jira.site>` (the hostname also works). Never reuse another site's id.
 - Not signed in: call `mcp__<server>__authenticate` and stop with a `# Next Steps` asking Josh to
   finish the sign-in under an account that can see the site. A site missing from the accessible
-  resources means the sign-in covers a different site: the same step, choosing this site on the
-  consent screen.
+  resources, or a call failing with `Cloud id: ... isn't explicitly granted by the user`, means
+  the sign-in covers a different site: the same step, choosing this site on the consent screen.
+  If it keeps happening, another workspace on a different site shares this server name; give
+  this one its own `jira.server`.
 
 ## 2. Find it
 

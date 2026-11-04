@@ -33,7 +33,7 @@ become one suite launcher reading `mendix-project.json`; and `ticket-change-summ
 
 - [x] Each copy's differences from the suite are listed and sorted as general (into the suite), the project's own (a project rule or setting), or obsolete, on a local page Josh approves before anything merges
 - [ ] The approved general changes are in the suite, released as a new suite version with a changelog entry
-- [ ] The toolkit's differing commands are in `lint-toolkit` with project names replaced by settings
+- [x] The toolkit's differing commands are in `lint-toolkit` with project names replaced by settings
 - [ ] One suite launcher opens a project's checkout in Studio Pro from its settings, shown on the throwaway app
 - [ ] `ticket-change-summary`'s job is part of `gate-7-summary`
 - [x] Removing the copies is on SPB-102's list: personal copies each once the last project using it is on the suite (Gate 1 decision, 2026-11-03), project copies with each project's move

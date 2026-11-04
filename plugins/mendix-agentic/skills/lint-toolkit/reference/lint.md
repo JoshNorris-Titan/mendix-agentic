@@ -1,17 +1,30 @@
 # Lint Project
 
-> **Reads the `.mpr` on disk — the LAST SAVED state.** Your MCP edits live in Studio Pro's
-> memory and are invisible here until Josh saves. Lint results after an unsaved change describe
-> the old model; say so, or ask him to save first. For live validation use
-> `mcp__mendix__ped_check_errors` (`/validate-project`).
+> **Reads the `.mpr` on disk — the LAST SAVED state.** On a Studio Pro version whose writes don't
+> save themselves (`studioProVersion`; tested limits, "Does a write save itself?"), connection
+> edits are invisible here until Josh saves, and a lint run describes the old model: say so, or
+> ask him to save first. For live validation use `mcp__mendix__ped_check_errors`
+> (`validate-project.md`).
 
 Check a Mendix project for common issues like naming convention violations, security gaps, and best practice deviations.
 
 ## Commands
 
+Every run leaves out the modules in `lint.exclude` (default `System`: Mendix's own, which the
+project can't change and which would otherwise add dozens of findings). The project's command,
+app file and `--exclude` flags filled in from its settings:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --command
+# mxcli lint -p "<app>.mpr" --exclude System
+```
+
+The register check doesn't count a finding in an excluded module (it reports it as `EXCLUDED`).
+The other forms below take the same `--exclude` flags.
+
 ```bash
 # Basic lint
-mxcli lint -p app.mpr
+mxcli lint -p app.mpr --exclude System
 
 # With colored output
 mxcli lint -p app.mpr --color
@@ -25,9 +38,17 @@ mxcli lint -p app.mpr --format sarif > results.sarif
 # List available rules
 mxcli lint -p app.mpr --list-rules
 
-# Exclude modules
+# Exclude more modules (a project lists them in lint.exclude)
 mxcli lint -p app.mpr --exclude System --exclude Administration
 ```
+
+## MPR001 contradicts CONV004
+
+The built-in MPR001 (PascalCase naming) flags every enumeration named with the `ENUM_` prefix,
+which the suite's CONV004 *requires*. A project that follows CONV004 accepts MPR001 on its
+enumerations in its register (`MPR001 | <Module>.ENUM_* | Contradicts CONV004, which requires the
+prefix.`); renaming to satisfy MPR001 breaks CONV004 and every expression using the
+enumeration. Built-in rules can't be turned off, only accepted.
 
 ## Built-in Go Rules
 
@@ -77,7 +98,7 @@ These are loaded automatically from `.claude/lint-rules/`:
 | CONV007 | security | XPathOnAllAccess - Entity access should have XPath constraints |
 | CONV008 | security | ModuleRoleMapping - Each module role maps to one user role |
 | CONV009 | quality | MaxMicroflowObjects - Microflows should have <= 15 activities |
-| CONV010 | architecture | ACTMicroflowContent - ACT_ microflows should only have UI actions |
+| CONV010 | architecture | ACTMicroflowContent - ACT_ microflows should only have UI actions (a house style: a project that never split ACT_ from SUB_ turns it off, with a register row) |
 | CONV015 | quality | NoEntityValidationRules - Use VAL_ microflows instead |
 | CONV016 | performance | NoEventHandlers - Use explicit microflow calls instead |
 | CONV017 | performance | NoCalculatedAttributes - Use stored attributes updated by microflows |
@@ -127,15 +148,25 @@ Sales
 
 ## Is the run clean, or blind?
 
-A catalog built in **fast mode** leaves access rules out, so every access-rule rule reports zero
-findings and the run looks clean. Check the catalog line in the output says full mode, and run
-`lint-register.mjs --output <saved output>` (see `lint-register.md`): it flags a fast-mode run,
-output with no result line, and every finding the register doesn't accept.
+A catalog built in **fast mode** leaves access rules out, so every access-rule rule (SEC007,
+SEC008, CONV006, CONV007) reports zero findings and the run looks clean. `mxcli lint` builds the
+catalog itself and **picks fast mode when the cache is stale**. Check the catalog line near the
+top of the output:
+
+```
+Loading cached catalog (built 10s ago, full mode)...   <- trustworthy
+Building catalog (fast mode)...                        <- access-rule findings are missing
+```
+
+On fast mode, rebuild in full mode (`refresh-catalog.md`, which also covers a project whose guard
+refuses `mxcli exec`) and lint again. Run `lint-register.mjs --output <saved output>` (see
+`lint-register.md`): it flags a fast-mode run, output with no result line, and every finding the
+register doesn't accept.
 
 ## Tips
 
-- The linter automatically builds the catalog if needed
-- Use --exclude to skip system/generated modules
+- The linter builds the catalog if needed, in fast mode when the cache is stale (above)
+- `--exclude` comes from `lint.exclude`; `--command` prints it
 - SARIF output integrates with GitHub code scanning
 - Exit code is 1 if any errors are found (not warnings)
 - Use `mxcli report` for a comprehensive scored assessment

@@ -158,4 +158,10 @@ Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studi
 - Array adds can land in reverse order (11.15's tool description now says same-path index
   operations are handled server-side).
 - Pages created without a folder land at the module root.
+- `ped_check_errors` refuses snippets: `No API registered for unit type 'Pages$Snippet'`
+  (re-checked 2026-09-02). `ped_find_document` / `ped_read_document` reject the type too, so a
+  snippet is read only from disk (`lint-toolkit/reference/snippet.md`). Re-check on newer versions.
+- Removes are not atomic and don't shift indices: several removes on one array in one call delete
+  the wrong elements, silently. Remove one element per call and re-read. Re-check on newer
+  versions.
 

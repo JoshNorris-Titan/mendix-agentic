@@ -1,8 +1,9 @@
 # Diff Local Changes
 
-> **Shows SAVED changes only.** MCP edits reach `mprcontents/` when Josh presses Ctrl+S — until
-> then this diff is empty even though the model has changed. An empty diff is not evidence that
-> nothing happened; `ped_read_document` is.
+> **Shows SAVED changes only.** On a Studio Pro version whose writes don't save themselves
+> (`studioProVersion`; tested limits, "Does a write save itself?"), connection edits reach
+> `mprcontents/` only when Josh presses Ctrl+S, and until then this diff is empty even though the
+> model has changed. An empty diff is not evidence that nothing happened; `ped_read_document` is.
 
 Compare local (uncommitted) changes in mxunit files against a git reference to see what has changed.
 

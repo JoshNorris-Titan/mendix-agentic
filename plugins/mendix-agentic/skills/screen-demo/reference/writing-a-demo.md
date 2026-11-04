@@ -8,14 +8,19 @@
 | `signOut()` | `mx.logout()`, back to the sign-in page. Gives the seat back. |
 | `go(path, caption?)` | Full page load of a path on the app (for example a page URL); the caption is put back after the load. |
 | `caption(text)` | Shows or replaces the caption bar; `""` hides it. Survives page loads. |
-| `click(name, { inModal })` | Clicks the widget named `name` (`.mx-name-<name>`), in the top popup when `inModal`. |
+| `click(name, { inModal })` | Clicks the widget named `name` (`.mx-name-<name>`), in the top popup when `inModal`. With no popup open, `inModal` falls back to the page. |
 | `type(name, text, { inModal })` | Types visibly into a text box or text area. |
 | `pick(name, text?, { inModal = true })` | Picks a Combo box option by text (first option when omitted). |
+| `pickNth(name, indexes, { inModal = true })` | Picks the nth options (0-based) of a multi-select Combo box. |
+| `radio(name, text, { inModal = true })` | Picks a Radio buttons option by its caption. |
+| `filter(name, text)` / `clearFilter(name)` | Types into / clears a Data grid 2 header filter. |
+| `sortBy(header, { grid }?)` | Clicks a column header by its caption, in the grid named `grid` when given. |
+| `statusFilter(name, text)` | Opens a drop-down filter and picks the `[role=option]` with that text. |
 | `dbl(row)` | Double-clicks a Data grid 2 row (a Playwright locator). |
 | `ok()` | Dismisses a message box. |
 | `settle(ms?)` / `wait(ms)` | Wait for the client to finish / hold for reading time. |
 | `run(body)` | Runs the steps, then always signs out and saves; throws `STEP FAILED` with the partial video's path. |
-| `page`, `modal()`, `base`, `outDir` | Raw Playwright page, the top popup, the app URL, the folder the video goes to. |
+| `page`, `modal()`, `base`, `outDir` | Raw Playwright page, the top popup (the page itself when none is open), the app URL, the folder the video goes to. |
 
 Widget names come from the page in the live model (`pg_read_page`) or the mirror's generated page;
 or dump them: `await d.page.locator("[class*=mx-name-]").evaluateAll(...)`.

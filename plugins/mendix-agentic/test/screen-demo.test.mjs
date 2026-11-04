@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { resolveBase, checkName, recordingsDir, loadChromium } from "../skills/screen-demo/scripts/lib/env.mjs";
+import { MODAL_OR_PAGE, selectors } from "../skills/screen-demo/scripts/demo-lib.mjs";
 
 test("app URL: explicit, then MX_APP_URL, then localAppUrl, then :8080", () => {
   assert.equal(resolveBase("http://localhost:9000/", {}, {}), "http://localhost:9000");
@@ -41,4 +42,13 @@ test("no mirror Playwright: a clear stop, not a stack trace", () => {
   } finally {
     fs.rmSync(ws, { recursive: true, force: true });
   }
+});
+
+test("popup scope falls back to the page; grid selectors quote captions", () => {
+  assert.equal(MODAL_OR_PAGE, ":is(.modal-dialog, body:not(:has(.modal-dialog)))");
+  assert.equal(selectors.columnHeader('Due "date"'), '[role=columnheader][title="Due \\"date\\""] .column-header');
+  assert.equal(selectors.filterInput("fltName"), ".mx-name-fltName input");
+  assert.equal(selectors.scope(), "body");
+  assert.equal(selectors.scope("dgOrders"), ".mx-name-dgOrders");
+  assert.equal(selectors.radioLabel("rbMethod"), ".mx-name-rbMethod label");
 });

@@ -14,8 +14,11 @@ const git = (dir, args, timeout = 8000) =>
 //   ahead       local commits not pushed yet; nothing is missing from the server
 //   behind      the server has a commit this checkout doesn't: update before writing
 //   unreachable the server couldn't be asked (offline, sign-in lapsed, no remote)
-export function checkoutCurrent(dir, { remote = "origin", timeout = 20000 } = {}) {
-  const out = { status: "unreachable", branch: null, local: null, remote: null, ahead: 0, dirty: [], detail: "" };
+// `expected` is the branch the project says the checkout should be on (`branch`, default "main"), from the
+// option or else the settings of the workspace the checkout sits in; `wrongBranch` is true when it's on another.
+// Another branch only warns: the status still says whether that branch is current.
+export function checkoutCurrent(dir, { remote = "origin", timeout = 20000, branch } = {}) {
+  const out = { status: "unreachable", branch: null, local: null, remote: null, ahead: 0, dirty: [], detail: "", expected: null, wrongBranch: false };
   try {
     out.branch = git(dir, ["rev-parse", "--abbrev-ref", "HEAD"]);
     out.local = git(dir, ["rev-parse", "HEAD"]);
@@ -23,6 +26,8 @@ export function checkoutCurrent(dir, { remote = "origin", timeout = 20000 } = {}
     out.detail = `not a git checkout: ${String(e.stderr || e.message).split("\n")[0]}`;
     return out;
   }
+  out.expected = branch === undefined ? projectBranch(dir) : branch;
+  out.wrongBranch = !!branchWarning(out.branch, out.expected);
   try {
     out.dirty = git(dir, ["status", "--porcelain"]).split("\n").filter(Boolean);
   } catch {}
