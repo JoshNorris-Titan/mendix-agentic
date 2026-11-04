@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-11-03)
+
+- **The authoring guide records the Data grid 2 trap as confirmed on 11.12.6:** a write anywhere
+  else on a page strips design properties set inside a grid column's content (a hand-set one,
+  re-tested with `probe-grid-styling.mjs`). Docs only; nothing for a project to do.
+
 ## 1.3.0 (2026-11-03)
 
 Model-safety and workspace habits from Titan Time and WebCoQuote, now in every project.

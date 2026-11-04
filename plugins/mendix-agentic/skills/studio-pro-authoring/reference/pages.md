@@ -82,9 +82,10 @@ The page's own title, layout and parameters are checked too.
 
 **Pages with a Data grid 2.** A design property on a widget inside the grid can't be written over
 the connection: `pg_patch_page` says `patched successfully` and saves nothing (11.12.2 and
-11.12.6). WebCoQuote also lost the ones in column content when a write went elsewhere on the page
-(11.12.2, 2026-10-15); the toolbar's and empty message's survived the same kind of write
-(2026-11-03). Before writing such a page you're told which exist; after, which are gone. Put the
+11.12.6). And a write anywhere else on the page strips the ones in column content: WebCoQuote
+lost them on 11.12.2 (2026-10-15), and adding one widget outside the grid stripped a hand-set one
+on 11.12.6 (2026-11-03). The toolbar's and empty message's survived the same kind of write
+(11.12.2). Before writing such a page you're told which exist; after, which are gone. Put the
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.
 
