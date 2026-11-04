@@ -3,8 +3,8 @@
  * mirror's screenshots never depend on the network.
  *
  * A theme can pull Inter with a plain CSS import on the first line of its
- * `themesource/<theme>/web/main.scss` (seen on 11.12.2), which Sass emits verbatim as the compiled sheet's
- * second line (after `@charset`):
+ * `themesource/<theme>/web/main.scss` (seen on 11.12.2), which Sass emits verbatim as the compiled
+ * sheet's second line (after `@charset`):
  *
  *     @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
  *

@@ -132,9 +132,9 @@ export class MirrorWorld {
     // is exactly "somebody wrote to this object after the source produced it" — and nothing else.
     //
     // It must be identity and not "is in the uncommitted set": `create` writes into the working
-    // layer, so a source that CREATES the object it returns — `Main.DS_Timesheet_TotalHours` makes a
-    // `Main.TimesheetHelper` and returns it — is in that set from its very first run. Keyed on the
-    // set, such a source is held from birth and never recomputes: the week's total would freeze at
+    // layer, so a source that CREATES the object it returns — a `Shop.DS_Basket_Totals` that makes a
+    // `Shop.BasketTotals` helper and returns it — is in that set from its very first run. Keyed on the
+    // set, such a source is held from birth and never recomputes: the basket's total would freeze at
     // whatever it was when the page first rendered. Keyed on identity, it recomputes until somebody
     // types into the helper itself, which nobody does.
     return now.some((o, i) => o !== objects[i]);
@@ -143,11 +143,11 @@ export class MirrorWorld {
   /**
    * RUN THE DATA-SOURCE FLOWS ONCE AND THEN FREEZE (M5 plan R1). ONE code path for the dev server
    * and for `shot` / `diff`, so a screenshot stays a pure function of (model, seed, role, clock,
-   * case) and Gate 3 never hands Josh two different renderings of the same page.
+   * case) and Gate 3 never hands the reviewer two different renderings of the same page.
    *
-   * A `DS_` microflow may WRITE, and several of the app's do: `Main.DS_Timesheet_Get` fills the
-   * TimesheetHelper's week and creates the week's timesheet when there is none;
-   * `Main.DS_Timesheet_TotalHours` CREATES the helper object it returns. Re-running one on every
+   * A `DS_` microflow may WRITE, and many apps' do: a `Shop.DS_Order_Current` may fill its
+   * `Shop.OrderSearch` helper's dates and create the customer's open order when there is none; a
+   * `Shop.DS_Basket_Totals` may CREATE the helper object it returns. Re-running one on every
    * React pass would create a new object per pass and never settle, so a source runs once per
    * EXTERNAL change — a click, typing, a reset (ObjectSession.externalVersion) — and its result is
    * reused for every render in between. Its own writes are applied and the re-render is deferred to
@@ -155,7 +155,7 @@ export class MirrorWorld {
    * without re-rendering from inside a render.
    *
    * `key` must identify the call SITE and its scope: the same widget over two list items is two
-   * data sources (Main.DS_AssignmentCount, once per project row).
+   * data sources (a `Shop.DS_OrderLineCount`, once per order row).
    */
   runDataSource<T>(key: string, run: () => T): T {
     const external = this.objects.externalVersion();
@@ -165,8 +165,8 @@ export class MirrorWorld {
       return cached.result as T;
     }
     // EXCEPT WHERE RE-RUNNING WOULD THROW AWAY WHAT SOMEONE TYPED. A data source may CREATE the
-    // object the page then edits — `Core.NACT_CreateNewLoginHelper` makes the empty `Core.LoginHelper`
-    // the login form is a data view over. Typing is an external change, so the rule above would run
+    // object the page then edits — a login page's `<Module>.NACT_CreateLoginHelper` makes the empty
+    // helper object the login form is a data view over. Typing is an external change, so the rule above would run
     // it again, hand the data view a NEW empty object, and the username would never survive its own
     // keystroke: the login page could not be filled in at all.
     //

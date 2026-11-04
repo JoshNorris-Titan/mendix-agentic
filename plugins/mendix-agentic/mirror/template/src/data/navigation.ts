@@ -13,8 +13,8 @@
  *                   (src/app/PageDocument.tsx); a test or a bare render installs none, and then a
  *                   `showPage` is recorded and nothing moves, exactly as before.
  *
- *   the ARGUMENTS   the objects the navigation carried. `Main.NAV_HRDashboard` creates an
- *                   `HRDashboardHelper` and shows `Main.HRDashboard` WITH it; the target page's
+ *   the ARGUMENTS   the objects the navigation carried. A `Shop.NAV_Orders` that creates an
+ *                   `Shop.OrderSearch` helper shows `Shop.Order_Overview` WITH it; the target page's
  *                   parameter must be that object, not the one `fixtures/data/sample.json` binds
  *                   for a page opened cold. They are held here, for the one page they were sent
  *                   to, and <MirrorRuntime> reads them (its `parameters` prop still wins).
@@ -58,8 +58,8 @@ export function currentNavigator(): Navigator | undefined {
 /**
  * The arguments each page was last opened with, BY PAGE (2026-09-28). It used to be one slot — "one
  * navigation's worth, never more" — so closing a popup went Back to a page whose arguments had been
- * overwritten by the popup's: `Core.Account_New` came back without its `AccountCreator`, and a "+"
- * popup's pick (the new customer on `Main.Assignment_NewEdit` too) could never show on the form it
+ * overwritten by the popup's: an `Admin.Account_New` came back without the helper object it was opened
+ * with, and a "+" popup's pick (a new customer created from `Shop.Order_NewEdit`) could never show on the form it
  * returned to. A page opened again with no arguments drops its entry, so a menu visit never
  * inherits an old popup's objects.
  */

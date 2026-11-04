@@ -13,8 +13,8 @@
  *            not a pipeline failure.
  *
  * "Input" means a file the compile actually reads (theme/graph.ts: the import graph from the
- * entry, plus Studio Pro's source map). A newer SCSS file nothing imports — the instance marker
- * `theme/web/_instance-id.scss`, an orphan partial — is reported in `newerNonInputs`, never CHANGED.
+ * entry, plus Studio Pro's source map). A newer SCSS file nothing imports — an orphan partial
+ * such as `theme/web/_unused.scss` — is reported in `newerNonInputs`, never CHANGED.
  *   ERROR    the check could not run: Studio Pro's compiled file or Mendix's Sass is missing.
  *
  * Exit codes (`scripts/css-verify.mjs`): PASS 0, FAIL 1, CHANGED 2, ERROR 3. `npm run verify`
@@ -79,7 +79,7 @@ export interface CssVerifyResult {
   touched: Array<{ path: string; mtime: string; mtimeMs: number }>;
   /**
    * SCSS files in the theme folders that are newer than the compiled stylesheet but that the
-   * compile does not read (e.g. `theme/web/_instance-id.scss`). Informational: never CHANGED.
+   * compile does not read (e.g. `theme/web/_unused.scss`). Informational: never CHANGED.
    */
   newerNonInputs: Array<{ path: string; mtime: string; mtimeMs: number }>;
   /** How many stylesheet inputs were checked. */

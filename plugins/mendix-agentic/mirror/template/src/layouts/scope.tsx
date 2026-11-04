@@ -8,14 +8,31 @@
  * table and every other lookup by compiled id find layout and snippet widgets under their real ids
  * — and a page's own `container1` never shares an id with the layout's.
  *
- * `PageContent` restores the page's own context around the content a page puts in a placeholder.
+ * `PageContent` restores the page's own context around the content a page puts in a placeholder;
+ * `useHostPage` is that page as a layout's placeholder sees it (read below a LayoutScope,
+ * `usePage()` is the layout's scope, and the page's widgets would get `l.` ids).
  */
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { layoutScope, PageContext, snippetScope, usePage, type PageInfo } from "../context.ts";
+
+/** The page a layout is showing, as it was in context above the layout's LayoutScope. */
+const HostPage = createContext<PageInfo | undefined>(undefined);
 
 /** A layout's own widgets: `l.{layout}.{name}`. */
 export function LayoutScope({ layout, children }: { layout: string; children?: ReactNode }): ReactNode {
-  return <PageContext.Provider value={layoutScope(layout)}>{children}</PageContext.Provider>;
+  const page = usePage();
+  return (
+    <HostPage.Provider value={page}>
+      <PageContext.Provider value={layoutScope(layout)}>{children}</PageContext.Provider>
+    </HostPage.Provider>
+  );
+}
+
+/** The page whose content goes in this layout's placeholders (the current page outside a layout). */
+export function useHostPage(): PageInfo {
+  const host = useContext(HostPage);
+  const page = usePage();
+  return host ?? page;
 }
 
 /**

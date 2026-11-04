@@ -1,20 +1,18 @@
 /**
  * Generic layout helpers, and the Atlas Core popup layout without a header.
  *
- * Extracted from Titan Time's mirror. Titan's own layouts (its top bar, blank and popup layouts)
- * and the Marketplace layouts it used (MxModelReflection, DocumentGeneration) were left behind:
- * each app writes its OWN layout components in `src/layouts/app/` (see the header there), from
- * its compiled layouts in `deployment/web/layouts/*.js`, using these helpers.
+ * Each app writes its OWN layout components in `src/layouts/app/` (see the header there), from its
+ * compiled layouts in `deployment/web/layouts/*.js`, using these helpers; Atlas Core's content
+ * layouts are the engine's (./AtlasLayouts.tsx).
  *
  * A layout's *Class* goes where the client puts it: on `.modal-dialog` for a popup, on
  * `.mx-page` for a content page — in both cases before the page's own *Class*.
  */
 import type { CSSProperties, ReactNode } from "react";
-import { usePage } from "../context.ts";
 import { joinClasses } from "../components/universal.ts";
 import { Placeholder } from "./Placeholder.tsx";
 import { PopupWindow } from "./PopupWindow.tsx";
-import { LayoutScope, PageContent } from "./scope.tsx";
+import { LayoutScope, PageContent, useHostPage } from "./scope.tsx";
 import { ScrollContainer } from "./ScrollContainer.tsx";
 import type { PopupLayoutProps } from "./PopupLayout.tsx";
 
@@ -32,9 +30,10 @@ export const POPUP_LAYOUT_NOHEADER = "Atlas_Core.PopupLayout_noheader";
 /** The layout *Class* (compiled `PopupLayout_noheader.js` → `class: "noheader"`). */
 export const POPUP_LAYOUT_NOHEADER_CLASS = "noheader";
 
-/** The `Main` placeholder with the page's own context restored around its content. */
+/** The `Main` placeholder with the page's own context restored around its content (the page from
+ *  above the layout's LayoutScope, ./scope.tsx → useHostPage). */
 export function MainPlaceholder({ children }: { children?: ReactNode }): ReactNode {
-  const page = usePage();
+  const page = useHostPage();
   return (
     <Placeholder name="Main">
       <PageContent page={page}>{children}</PageContent>

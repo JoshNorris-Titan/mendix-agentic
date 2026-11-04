@@ -1,11 +1,11 @@
 /**
  * Data, expressions and roles (S4) — what S5 imports.
  *
- *   <MirrorRuntime page="Main.Reports">…</MirrorRuntime>     installs session, evaluator, resolver
+ *   <MirrorRuntime page="Shop.Reports">…</MirrorRuntime>     installs session, evaluator, resolver
  *   findUnresolved(document) / UNRESOLVED_SELECTOR            detects the ⚠ unresolved marker
  *   chooseRole / withRole / roleParam                         the ?role= switch
  *   caseParam / pageCases / CASE_PARAM                        the ?case= switch (a page opened more than one way)
- *   COMPILED_GATES / gateFor / roleAllowed                    the role-gate table (build-stale)
+ *   COMPILED_GATES / APP_GATES / gateFor / roleAllowed        the role-gate table (build-stale; APP_GATES adds proposed access)
  *   actionFor / actionExecutable                              the roles allowed to run each compiled action (same table)
  *   createWorld / installDocumentWorld / ObjectSession        the D6 session outside React (M5 P1)
  *   databaseRetrieve / DATABASE_READ_POLICY                    the one database-read seam (M5 P1)
@@ -17,7 +17,7 @@ export { MirrorRuntime, UnresolvedBanner, useMirrorRuntimeParts, type MirrorRunt
 export { createRuntime, formatAttribute, isUserRole, storeFor, DEFAULT_ROLE, type MirrorRuntimeParts, type MirrorScope, type RuntimeOptions } from "./runtime.ts";
 export { chooseRole, roleParam, withRole, type RoleChoice } from "./session.ts";
 export { CASE_PARAM, caseParam, pageCases, type CaseCarrier } from "./cases.ts";
-export { actionExecutable, actionFor, COMPILED_GATES, gateFor, roleAllowed, type ActionEntry, type ActionGate, type Gate, type GateTable } from "./gates.ts";
+export { actionExecutable, actionFor, APP_GATES, COMPILED_GATES, gateFor, roleAllowed, type ActionEntry, type ActionGate, type Gate, type GateTable } from "./gates.ts";
 export { SAMPLE_DATA, bindingFor, type Binding, type Dataset, type PageData } from "./dataset.ts";
 export { DataStore, isMirrorObject, ObjectView, parseDate, type MirrorObject, type RawObject } from "./store.ts";
 export { createWorld, documentWorld, installDocumentWorld, MirrorWorld, STORAGE_KEY, type WorldOptions, type WorldStatus, type WorldStorage } from "./world.ts";

@@ -55,7 +55,7 @@ golden({
     ),
 });
 
-// Customer_NewEdit.dataView1: labelWidth 0 → "form-vertical", inputs vertical.
+// Shop.Customer_Edit.dataView1: labelWidth 0 → "form-vertical", inputs vertical.
 golden({
   name: "S2 DataView vertical (labelWidth 0) with a TextBox",
   oracle: () => <MxDataView {...S.dataViewProps()} class="mx-name-dataView1 form-vertical" body={[oracleTextBox("vertical")]} />,
@@ -126,7 +126,7 @@ function mirrorFooter() {
   );
 }
 
-// Customer_NewEdit.dataView1: footer Cancel + Save, hideFooter false.
+// Shop.Customer_Edit.dataView1: footer Cancel + Save, hideFooter false.
 golden({
   name: "S2 DataView with footer",
   oracle: () => (

@@ -6,8 +6,8 @@
  *   node --import tsx src/data/images-build.ts --check    → exit 1 when the file is out of date
  *
  * Why it exists (M5 P3, the §3i "Image `imageObject` has no prop" gap): the model stores a static
- * image as a bare reference — `Main.Images.Titan_Consulting_logo` — and the FILE NAME is not in it.
- * The page compiler writes the URI, `img/Main$Images$Titan_Consulting_logo.svg`, so the extension
+ * image as a bare reference — `Shop.Images.company_logo` — and the FILE NAME is not in it.
+ * The page compiler writes the URI, `img/Shop$Images$company_logo.svg`, so the extension
  * is only knowable from the build. This maps one to the other from the files the build produced,
  * which is exactly what the mirror's dev server serves (`/img/…` → `deployment/web/img`), so a
  * reference whose file is missing shows as a missing asset rather than a silently broken image.

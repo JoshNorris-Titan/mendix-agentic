@@ -3,7 +3,7 @@
  *
  * The mirror's store holds a FileDocument's members (Name, Size, …) but not its contents: the app
  * keeps those in file storage, outside the database, and nothing in the mirror used to write any.
- * A flow that produces a file (today only the Java action stand-in `Main.JA_Xlsx_FromText`) puts
+ * A flow that produces a file (today only a Java action stand-in such as the .xlsx writer, ./xlsx.ts) puts
  * its bytes here, and `downloadFile` (src/flows/effects.ts → src/app/PageDocument.tsx) hands them to
  * the browser. Module-level and in memory: a reload forgets them, as a session reset should.
  */

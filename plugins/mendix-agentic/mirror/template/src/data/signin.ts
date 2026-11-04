@@ -1,10 +1,10 @@
 /**
  * WHO IS SIGNED IN — the mirror's stand-in for a Mendix session.
  *
- * The app's login is a real modelled page (`Core.Login`) whose button runs `Core.NACT_Login`, which
+ * The app's login is a real modelled page (the login page) whose button runs `<Module>.NACT_Login`, which
  * calls the `SignIn` JavaScript action from `nanoflowcommons`. That action posts to the runtime's
  * login endpoint, and the mirror has no runtime, no server and no endpoint — so the generator
- * refuses the nanoflow and `src/flows/overrides/Core.NACT_Login.ts` stands in for it, calling
+ * refuses the nanoflow and `src/flows/overrides/<Module>.NACT_Login.ts` stands in for it, calling
  * `signIn` below. Nothing is authenticated: it compares two strings against ./accounts.ts.
  *
  * WHAT SIGNING IN DECIDES. Two things that used to be picked separately, and now move together:
@@ -13,9 +13,9 @@
  * expression). Before this, the role came from `?role=` and the user came from the dataset's
  * `users` map; being signed in is the one thing that says both.
  *
- * `?user=<username>` SIGNS IN FROM THE URL (Josh, 2026-09-18). `applyUserParam` below is called by
- * boot before anything reads who is signed in, so `/Main/HRDashboard?user=wendy.cruz` opens that
- * page as Wendy Cruz — the role gates, the menu and every `$currentUser` — with no login page in
+ * `?user=<username>` SIGNS IN FROM THE URL (2026-09-18). `applyUserParam` below is called by
+ * boot before anything reads who is signed in, so `/Shop/Order_Overview?user=ada.lovelace` opens that
+ * page as that account — the role gates, the menu and every `$currentUser` — with no login page in
  * the way. No password: see ./accounts.ts → `loginForUsername`. The login page is untouched and
  * still works for anyone arriving without the parameter.
  *
@@ -75,7 +75,7 @@ export function signedIn(): MirrorLogin | undefined {
 
 /**
  * Signs in, or refuses. Returns the sign-in, or undefined for "Invalid Credentials" — which is the
- * message `Core.NACT_Login` itself shows on anything but HTTP 200.
+ * message the login nanoflow itself shows on anything but HTTP 200.
  */
 export function signIn(username: string, password: string): MirrorLogin | undefined {
   const login = findLogin(username, password);

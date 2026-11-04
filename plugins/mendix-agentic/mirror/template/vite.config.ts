@@ -98,6 +98,9 @@ export function mendixInternalChunks(mendixPackage: string): { attributeIds: str
 
 /** Shared resolution/serving config. Used by `vite`. */
 export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
+  // Node code the dev server and Vitest load (plugins, the role list in src/context.ts) reads the same
+  // settings the browser gets through the define below (src/model/mendix-version.ts → MIRROR_SETTINGS).
+  (globalThis as { __MIRROR_SETTINGS__?: unknown }).__MIRROR_SETTINGS__ = browserSettings(cfg);
   const mendixPackage = toPosix(cfg.mendixPackage);
   const chunks = mendixInternalChunks(cfg.mendixPackage);
   return {
@@ -228,6 +231,7 @@ export function missingCheckoutWidgets(cfg: MirrorConfig): Plugin {
         `import { createElement } from "react";`,
         `import { Unmodelled } from "/src/components/Unmodelled.tsx";`,
         `const Missing = (props) => createElement(Unmodelled, { type: "not in this app's build: " + ${JSON.stringify(rel)}, name: props?.name ?? ${name} });`,
+        `Missing.__missingWidget = ${JSON.stringify(rel)};`,
         "export default Missing;",
         "export const Gallery = Missing;",
       ].join("\n");

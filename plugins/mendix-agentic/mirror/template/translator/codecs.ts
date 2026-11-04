@@ -11,9 +11,11 @@
  *   style     a CSS string          ↔ a React style object (as the compiler turns *Style* into one;
  *                                     a number is written as React renders it, `8` → `8px`)
  *   design    appearance.designProperties ↔ the `designProperties` prop (kind prefixes dropped)
- *   icon      Pages$IconCollectionIcon    ↔ its image, e.g. "Atlas_Core.Atlas.add"
+ *   icon      Pages$IconCollectionIcon    ↔ its image, e.g. "Atlas_Core.Atlas.add";
+ *             Pages$GlyphIcon             ↔ { glyph: <code>, iconClass } (./glyphicons.ts, from the compiled theme)
  *   formatting Pages$FormattingInfo       ↔ the same object without `$Type`
  *   attrVisibility  attribute-based conditionalVisibilitySettings ↔ the equivalent expression
+ *   attrEditability attribute-based conditionalEditabilitySettings ↔ the equivalent expression
  *   attrRef   DomainModels$AttributeRef ↔ its qualified attribute name (S8's composites)
  *
  * A codec throws `Refuse` when a value cannot be carried by the component's prop at all; seed then
@@ -21,6 +23,7 @@
  */
 import { ICON_COLLECTIONS } from "../src/components/Icon.tsx";
 import { designPropertiesFromModel, designPropertiesToModel, type DesignProperties } from "../src/components/designProperties.ts";
+import { GLYPHICONS } from "./glyphicons.ts";
 import { clone, isPlainObject, type JsonValue } from "./ir.ts";
 import type { Hole } from "./template.ts";
 
@@ -29,7 +32,7 @@ export class Refuse extends Error {}
 
 /** What a codec may need at seed time. */
 export interface CodecEnv {
-  /** "Main.Timesheet.Status" → its enumeration ("Main.ENUM_TimesheetStatus"), kind. Undefined = unknown. */
+  /** "Shop.Order.Status" → its enumeration ("Shop.ENUM_OrderStatus"), kind. Undefined = unknown. */
   attribute(qualifiedName: string): { kind: string; enumeration?: string } | undefined;
 }
 
@@ -317,15 +320,22 @@ const design: Codec = {
 const icon: Codec = {
   toTsx(model) {
     const o = asObj(model, "icon");
+    // Pages$GlyphIcon: the code, and the class the client compiles it to (measured on 11.12.0).
+    if (o.$Type === "Pages$GlyphIcon" && typeof o.code === "number" && Object.keys(o).length === 2) {
+      const iconClass = GLYPHICONS[o.code];
+      if (!iconClass) throw new Refuse(`icon: glyph code ${o.code} has no glyphicon class in the compiled theme (translator/glyphicons.ts)`);
+      return { glyph: o.code, iconClass };
+    }
     if (o.$Type !== "Pages$IconCollectionIcon" || typeof o.image !== "string" || Object.keys(o).length !== 2) {
-      throw new Refuse(`icon ${JSON.stringify(model)} is not an icon-collection icon (the mirror's Icon needs the compiled glyph / image URL for other kinds)`);
+      throw new Refuse(`icon ${JSON.stringify(model)} is not an icon-collection or glyph icon (the mirror's Icon needs the compiled image URL for other kinds)`);
     }
     const collection = o.image.slice(0, o.image.lastIndexOf("."));
     if (!ICON_COLLECTIONS[collection]) throw new Refuse(`icon ${o.image}: collection "${collection}" is not one the mirror's Icon knows`);
     return o.image;
   },
   fromTsx(tsx) {
-    if (typeof tsx !== "string") throw new Error(`an icon prop must be a string (an icon-collection image), got ${JSON.stringify(tsx)}`);
+    if (isPlainObject(tsx) && typeof tsx.glyph === "number") return { $Type: "Pages$GlyphIcon", code: tsx.glyph };
+    if (typeof tsx !== "string") throw new Error(`an icon prop must be a string (an icon-collection image) or { glyph, iconClass }, got ${JSON.stringify(tsx)}`);
     return { $Type: "Pages$IconCollectionIcon", image: tsx };
   },
 };
@@ -341,26 +351,38 @@ const formatting: Codec = {
 
 /**
  * An attribute-based visibility condition as the expression the page compiler turns it into
- * (verified in deployment/web/pages/*.js — Main.AssignmentEntry_Process.container3 / container4,
- * Main.ConsultantDashboard.btnClear):
+ * (verified in deployment/web/pages/*.js on 11.12.2 — two containers and a button):
  *   Boolean, visible for true only   → `$currentObject/X`
  *   Boolean, visible for false only  → `not($currentObject/X)`
  *   Enumeration                      → `$currentObject/X = Module.Enum.A or … or $currentObject/X = empty`,
  *                                      the visible values in the conditions' order ("(empty)" → empty)
  *   every value visible / none       → `true` / `false`
+ * A condition on an ENCLOSING data view's object (`sourceVariable`, a `Pages$PageVariable` naming
+ * that `widget`) reads that widget's variable instead: `$dataView1/X` (measured on 11.12.0 only). A
+ * `sourceVariable` in any other shape is refused (the widget becomes Unmodelled and round-trips).
+ * The same rule serves attribute-based editability (`attrEditability`).
  */
 export function attributeVisibilityExpression(cvs: Obj, env: CodecEnv): string {
   const attr = cvs.attribute;
   if (typeof attr !== "string") throw new Error("attribute visibility without an attribute");
   const info = env.attribute(attr);
   // REFUSE, not throw: the widget becomes <Unmodelled> and still round-trips. The mirror's domain
-  // fixtures are Main and Administration, so a document in another module — every snippet outside
-  // them, since M5 P3 made snippets readable — can name an attribute the mirror does not know.
+  // fixtures cover only the modules the project mirrors, so a document in another module — a
+  // snippet outside them, since M5 P3 made snippets readable — can name an attribute it does not know.
   if (!info) throw new Refuse(`visibility on attribute ${attr}: the attribute is not in the domain model (fixtures/domain)`);
   const conditions = Array.isArray(cvs.conditions) ? (cvs.conditions as Obj[]) : [];
   const visible = conditions.filter((c) => c.editableVisible === true).map((c) => String(c.attributeValue));
   const short = attr.slice(attr.lastIndexOf(".") + 1);
-  const path = `$currentObject/${short}`;
+  const sv = cvs.sourceVariable;
+  let source = "currentObject";
+  if (sv !== undefined && sv !== null) {
+    const svo = isPlainObject(sv) ? (sv as Obj) : {};
+    if (svo.$Type !== "Pages$PageVariable" || typeof svo.widget !== "string" || svo.widget === "") {
+      throw new Refuse(`condition on attribute ${attr}: its source ${JSON.stringify(sv)} is not an enclosing data view the mirror reproduces`);
+    }
+    source = svo.widget;
+  }
+  const path = `$${source}/${short}`;
   if (visible.length === conditions.length && conditions.length > 0) return "true";
   if (visible.length === 0) return "false";
   if (info.kind === "Boolean") {
@@ -396,11 +418,11 @@ const attrVisibility: Codec = {
 /**
  * `DomainModels$AttributeRef` ↔ a pluggable widget's attribute property (S8's composites).
  *
- *   direct    { $Type, attribute }              ↔ "Main.Project.Name"
- *   indirect  { $Type, entityRef, attribute }   ↔ { attribute: "Main.Project.Name", entityRef: … }
+ *   direct    { $Type, attribute }              ↔ "Shop.Product.Name"
+ *   indirect  { $Type, entityRef, attribute }   ↔ { attribute: "Shop.Product.Name", entityRef: … }
  *
  * An INDIRECT reference reads the attribute over association steps
- * (`Assignment_Project/Project.Name`) — M5 §3i's first coverage gap, and the only reason all four
+ * (`OrderLine_Product/Product.Name`) — M5 §3i's first coverage gap, and the only reason all four
  * of the app's remaining Data Grid 2s were unmodelled. The steps are carried verbatim (they name
  * both the association and its destination entity, and the destination is not derivable from the
  * association name), in the model's own key order: the model writes `entityRef` before `attribute`
@@ -429,7 +451,26 @@ const attrRef: Codec = {
   },
 };
 
-export const CODECS: Readonly<Record<string, Codec>> = { text, caption, style, design, icon, formatting, attrVisibility, attrRef };
+/**
+ * Attribute-based EDITABILITY (`Pages$ConditionalEditabilitySettings` with an `attribute` and
+ * `conditions`): the same rule as visibility — the values marked editable become the expression
+ * (e.g. a currency field editable only while it is empty). Measured on 11.12.0 only.
+ *
+ * An UNCHANGED condition goes back as the model had it through the hole's pin (seed pins it, since
+ * the canonical form below is not the model's attribute form); an EDITED one is written as an
+ * expression condition, the shape of the `editability` macro (./template.ts).
+ */
+const attrEditability: Codec = {
+  toTsx(model, _hole, env) {
+    return attributeVisibilityExpression(asObj(model, "conditionalEditabilitySettings"), env);
+  },
+  fromTsx(tsx) {
+    if (typeof tsx !== "string") throw new Error("editabilityCondition must be an expression string");
+    return { $Type: "Pages$ConditionalEditabilitySettings", conditions: [], expression: tsx };
+  },
+};
+
+export const CODECS: Readonly<Record<string, Codec>> = { text, caption, style, design, icon, formatting, attrVisibility, attrEditability, attrRef };
 
 export function codec(name: string): Codec {
   const c = CODECS[name];

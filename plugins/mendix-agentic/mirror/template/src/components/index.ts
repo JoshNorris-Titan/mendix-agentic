@@ -8,6 +8,10 @@
  * Composites (S8, ./composites/): `Datagrid` + its four filters, `Gallery`, `Combobox` — each renders
  * the real pluggable widget through an adapter (./composites/index.ts). They were the names S2
  * reserved; `RESERVED_COMPONENTS` (checked by test/S2) now reserves nothing.
+ * Core widgets read from the client (2026-10-14, measured on 11.12.2; the client's code is the same
+ * on 11.15.0): `GroupBox`, `FileManager`, `StaticImageViewer`, `NavigationList`, `SnippetCall`
+ * (a snippet's widgets, inlined), and the marketplace `HTMLElement`.
+ * The app's own widgets (./app/index.ts → APP_WIDGETS, app content) are re-exported at the end.
  */
 
 // Captions (client templates)
@@ -46,6 +50,13 @@ export { Icon, ICON_COLLECTIONS, iconCollectionClass, type IconProps, type IconV
 
 // Tabs
 export { TabContainer, TabPage, type TabContainerProps, type TabPageProps } from "./TabContainer.tsx";
+export { GroupBox, type GroupBoxProps, type GroupBoxCollapsible, type GroupBoxHeaderMode } from "./GroupBox.tsx";
+
+// Core widgets with no FormGroup of their own, and snippets
+export { FileManager, type FileManagerProps, type FileManagerType } from "./FileManager.tsx";
+export { StaticImageViewer, type StaticImageViewerProps, type StaticImageViewerUnit } from "./StaticImageViewer.tsx";
+export { SnippetCall, type SnippetCallProps } from "./SnippetCall.tsx";
+export { NavigationList, type NavigationListProps, type NavigationListItemSpec } from "./NavigationList.tsx";
 
 // Marketplace widgets (S3)
 export { Badge, type BadgeProps, type BadgeType } from "./marketplace/Badge.tsx";
@@ -59,7 +70,8 @@ export {
   type StaticImage,
 } from "./marketplace/Image.tsx";
 export { Tooltip, type TooltipProps } from "./marketplace/Tooltip.tsx";
-export { FileUploader, acceptedFileTypes, type FileUploaderProps, type UploadMode } from "./marketplace/FileUploader.tsx";
+export { FileUploader, acceptedFileTypes, fileInputStyle, type FileUploaderProps, type UploadMode } from "./marketplace/FileUploader.tsx";
+export { HTMLElement, type HTMLElementProps } from "./marketplace/HTMLElement.tsx";
 export { ProgressBar, progressPercentage, type ProgressBarProps, type ProgressBarType, type ProgressBarLabelType } from "./marketplace/ProgressBar.tsx";
 export { AccessibilityHelper, type AccessibilityHelperProps, type AccessibilityAttribute } from "./marketplace/AccessibilityHelper.tsx";
 export { ToggleShowPassword, resetTogglePasswordIds, DEFAULT_EYE_OPEN, DEFAULT_EYE_CLOSED, type ToggleShowPasswordProps } from "./marketplace/ToggleShowPassword.tsx";
@@ -118,6 +130,9 @@ export {
   type UniversalProps,
 } from "./universal.ts";
 export { systemText } from "./systemTexts.ts";
+
+// The app's own widgets (app content; see ./app/index.ts)
+export * from "./app/index.ts";
 
 /** Component names reserved for other segments — none since S8 built the composites. */
 export const RESERVED_COMPONENTS: Readonly<Record<string, readonly string[]>> = {};

@@ -5,14 +5,14 @@
  * filter), and — from P4 — a generated flow's *Retrieve from database*. Nothing else may read the
  * committed layer for a list.
  *
- * SETTLED 2026-09-15, against the running app (cloud dev, MxAdmin, one Main.Project changed in
+ * SETTLED 2026-09-15, against the running app (cloud dev, MxAdmin, one `Shop.Product` changed in
  * memory and never committed; the probe rolled it back and committed nothing):
  *
  *   A. retrieve by guid          → the SAME client instance, showing the UNCOMMITTED value
  *   B. xpath [Name = <original>] → still matches (the DB never saw the change), and the object it
  *                                  hands back reads the UNCOMMITTED value
  *   C. xpath [Name = <new value>]→ 0 rows
- *   D. a new, never-committed object → absent from //Main.Project (32 rows before and after)
+ *   D. a new, never-committed object → absent from //Shop.Product (32 rows before and after)
  *
  * So membership and constraints are evaluated on the database, while the objects returned are the
  * client's own — dirty values included. D6 as written ("database-style reads see committed only")

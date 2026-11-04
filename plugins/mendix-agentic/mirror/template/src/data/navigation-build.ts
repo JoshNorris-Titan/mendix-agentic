@@ -13,8 +13,8 @@
  * It turns out the whole navigation document IS in `model.mdp` (`Navigation$NavigationDocument`),
  * so this is READ, not transcribed, and `--check` keeps it honest. Two things come out of it:
  *
- *   home          the profile's *Home page* — where an unauthenticated visitor lands. For Titan
- *                 Time that is `Core.Login`, which is why the app opens on a login screen.
+ *   home          the profile's *Home page* — where an unauthenticated visitor lands. Usually the
+ *                 app's login page, which is why the app opens on a login screen.
  *   roleHomes     the *Role-based home pages*: one page or microflow per user role, which is where
  *                 the runtime sends you the moment you sign in. A microflow decides the page itself
  *                 (and builds what it needs on the way), exactly as a menu item's does.
@@ -36,8 +36,8 @@ export const NAVIGATION_FILE = resolve(UI_ROOT, "fixtures", "data", "navigation.
  * microflow, the page it actually shows, read from the flow.
  *
  * The page matters because the mirror has to RENDER something before it has a world to run a flow
- * in (src/app/landing.ts). Guessing it from the flow's name does not work — `Main.NAV_ProjectManager_Goto`
- * shows `Main.ProjectManagerDashboard`, which no naming rule gets you to — so it is read instead.
+ * in (src/app/landing.ts). Guessing it from the flow's name does not work — a `Shop.NAV_Home_Sales` may
+ * show `Shop.Order_Overview`, which no naming rule gets you to — so it is read instead.
  */
 export type NavigationTarget = { readonly page: string } | { readonly microflow: string; readonly shows: string | null };
 

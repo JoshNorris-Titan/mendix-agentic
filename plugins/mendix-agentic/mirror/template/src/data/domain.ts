@@ -1,8 +1,8 @@
 /**
  * The domain model, as the mirror needs it: every entity's attributes (name, type, default) and
  * every association (owner side, target, Reference / ReferenceSet). Read from the live-model
- * snapshots in `fixtures/domain/` (`ped_read_document` on `Main`, `Administration` and `Core` —
- * `Core` for `Core.LoginHelper`, which the app's login page is a data view over), plus the
+ * snapshots in `fixtures/domain/` (`ped_read_document` on each module the pull lists, the
+ * login page's own module included when that page is a data view over a helper entity), plus the
  * few `System` members the pages reach (System.User, System.UserRole, System.FileDocument,
  * System.Image, and the `System.owner` / `System.changedBy` / createdDate / changedDate members an
  * entity gets from its generalization flags). The System entries are written here by hand — the
@@ -24,11 +24,11 @@ export type AttributeKind =
   | "Binary";
 
 export interface AttributeInfo {
-  /** Qualified: "Main.Timesheet.Status". */
+  /** Qualified: "Shop.Order.Status". */
   qualifiedName: string;
   name: string;
   kind: AttributeKind;
-  /** Enumeration attributes: "Main.ENUM_TimesheetStatus". */
+  /** Enumeration attributes: "Shop.Enum_OrderStatus". */
   enumeration?: string;
   /** String attributes: the declared length (0 = unlimited). */
   length?: number;
@@ -41,7 +41,7 @@ export interface AttributeInfo {
 }
 
 export interface AssociationInfo {
-  /** Qualified: "Main.Timesheet_Account". */
+  /** Qualified: "Shop.Order_Customer". */
   qualifiedName: string;
   /** The entity that stores the reference (the model's `parent`). */
   from: string;
@@ -55,7 +55,7 @@ export interface AssociationInfo {
 
 export interface EntityInfo {
   qualifiedName: string;
-  /** The generalization, e.g. "System.User" for Administration.Account. */
+  /** The generalization, e.g. "System.User" for Admin.Account. */
   generalization?: string;
   persistable: boolean;
   attributes: ReadonlyMap<string, AttributeInfo>;
@@ -197,8 +197,8 @@ export class DomainModel {
     ]);
     // FileDocument's generalization is None with hasCreatedDate / hasChangedDate / hasOwner /
     // hasChangedBy all true (ped_read_document on the System domain model, 2026-09-15), so it has
-    // the same four system members every such entity gets. Eight captions across the 59 `Main`
-    // pages read `System.FileDocument.createdDate` (M5 P3).
+    // the same four system members every such entity gets. Captions on an app's pages read
+    // `System.FileDocument.createdDate` (M5 P3).
     sys("System.FileDocument", [
       ["FileID", "AutoNumber"],
       ["Name", "String"],
@@ -210,8 +210,8 @@ export class DomainModel {
       ["changedDate", "DateTime"],
     ]);
     sys("System.Image", [["PublicThumbnailPath", "String"]], "System.FileDocument");
-    // Language and TimeZone (2026-09-28, CC contacts): Core.Account_New / Core.Account_Edit pick
-    // them in combo boxes, whose captions read Description, and Core.SaveNewAccount sets the user's.
+    // Language and TimeZone (2026-09-28): an account page such as `Admin.Account_Edit` picks them
+    // in combo boxes, whose captions read Description, and its save flow sets the user's.
     sys("System.Language", [
       ["Code", "String"],
       ["Description", "String"],
@@ -235,8 +235,8 @@ export class DomainModel {
       builtin: true,
     });
     // A role's "manageable roles" (Project Security → user role → User management), as the runtime
-    // exposes them: from a role to the roles it may grant. Core.Account_New / Core.Account_Edit
-    // list the grantable roles through `System.grantableRoles[reversed()]` (src/data/xpath.ts).
+    // exposes them: from a role to the roles it may grant. An account page (`Admin.Account_New`)
+    // lists the grantable roles through `System.grantableRoles[reversed()]` (src/data/xpath.ts).
     this.associations.set("System.grantableRoles", {
       qualifiedName: "System.grantableRoles",
       from: "System.UserRole",
@@ -277,7 +277,7 @@ export class DomainModel {
     return undefined;
   }
 
-  /** An attribute by its qualified name, "Main.Timesheet.Status" (also inherited: "Administration.Account.Name"). */
+  /** An attribute by its qualified name, "Shop.Order.Status" (also inherited: "Admin.Account.Name"). */
   attributeByQualifiedName(qualified: string): { entity: string; info: AttributeInfo } | undefined {
     const dot = qualified.lastIndexOf(".");
     if (dot < 0) return undefined;

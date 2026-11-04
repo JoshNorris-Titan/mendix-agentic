@@ -11,8 +11,8 @@
  *                      they are reverted
  *   ERROR    exit 3   could not run (compiled file or Mendix Sass missing, bad config)
  *
- * "Input" = a file the compile reads (theme/graph.ts); a newer SCSS file nothing imports (the
- * instance marker theme/web/_instance-id.scss) is listed under newerNonInputs and never CHANGED.
+ * "Input" = a file the compile reads (theme/graph.ts); a newer SCSS file nothing imports (an
+ * orphan partial such as theme/web/_unused.scss) is listed under newerNonInputs and never CHANGED.
  *
  * Honours MIRROR_CHECKOUT (src/config.ts). `--json` prints the CssVerifyResult object (schema 1:
  * status, exitCode, message, checkout, checkoutOverridden, compiledCss {path, mtime, mtimeMs,

@@ -1,8 +1,8 @@
 /**
- * A ONE-SHEET .xlsx WRITER — the mirror's stand-in for the Java action `Main.JA_Xlsx_FromText`
- * (PROPOSED, Gate 2 of "export the reports to Excel", 2026-09-29). The Java action cannot run here
- * (DIVERGENCES: Java actions), so this is the SPECIFICATION it is written to at Gate 3, rule for
- * rule, and it produces the same file so Josh can open one in Excel before anything is ported.
+ * A ONE-SHEET .xlsx WRITER — the mirror's stand-in for a Java action that writes a sheet from text
+ * (a report's "export to Excel", 2026-09-29). A Java action cannot run here, so this is the
+ * SPECIFICATION the Java action is written to at Gate 3, rule for rule, and it produces the same
+ * file so the reviewer can open one in Excel before anything is ported.
  *
  * THE CONTRACT (identical in the Java):
  *   input   SheetName  — trimmed; the characters Excel refuses ([ ] : * ? / \) become spaces;
@@ -21,7 +21,7 @@
  *
  * The file is a plain ZIP of six XML parts, stored uncompressed — the smallest thing Excel,
  * LibreOffice and Numbers all open without a repair prompt. No library: the Java uses
- * java.util.zip, which the app already relies on in `Main.ZipFileDocuments`.
+ * java.util.zip, which the Java runtime always has.
  */
 
 export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";

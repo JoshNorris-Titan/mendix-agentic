@@ -1,8 +1,8 @@
 /**
  * The web theme's real input graph: every file the compile of `deployment/sass/main.scss` reads.
  * `css:verify` counts an SCSS file as "edited since Studio Pro compiled" only if it is in here, so
- * an inert file that nothing imports (e.g. `theme/web/_instance-id.scss`, rewritten by
- * `tt-instance.ps1 sync` in every checkout) can never make it CHANGED.
+ * an inert file that nothing imports (e.g. an orphan partial `theme/web/_unused.scss`, or a
+ * marker file a script rewrites in every checkout) can never make it CHANGED.
  *
  * Two sources, unioned:
  *   1. parsed  — walk `@use` / `@forward` / `@import` / `meta.load-css()` from the entry, resolving

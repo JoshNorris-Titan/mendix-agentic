@@ -2,8 +2,8 @@
  * A small XPath-constraint evaluator for list data sources (Pages$DatabaseSource,
  * CustomWidgets$CustomWidgetXPathSource) and, since M5 P4 step 1a, for a FLOW's database retrieve
  * (`Microflows$DatabaseRetrieveSource.XpathConstraint`) — so a sample list shows what the app would
- * list, e.g. the consultant dashboard's history gallery,
- * `[Main.Timesheet_Account = '[%CurrentUser%]' and StartDate != empty]`.
+ * list, e.g. a "my orders" gallery,
+ * `[Shop.Order_Customer = '[%CurrentUser%]' and OrderDate != empty]`.
  *
  * Supported: one or more `[…]` (joined with `and`); `and`, `or`, `not(…)`, parentheses; comparisons
  * `= != < <= > >=` between a member path (`Attr`, `Module.Assoc`, `Module.Assoc/Module.Entity/Attr`,
@@ -12,16 +12,16 @@
  * `[%Token%]`, or a VARIABLE `$Name` — optionally with a path from it, `$Var/Module.Assoc`,
  * `$Var/Attr`); a bare path (exists); a bare `$Var` as a condition; `contains(Attr, 'x')`,
  * `starts-with(Attr, 'x')` and `ends-with(Attr, 'x')` (the last added for the starter, 2026-10-22),
- * whose second argument may also be a variable (`contains(Name, $Helper/Search)` — `Main.NDS_ProjectSearch`; an EMPTY search term matches every row, as
+ * whose second argument may also be a variable (`contains(Name, $Helper/Search)` — a `Shop.NDS_ProductSearch`; an EMPTY search term matches every row, as
  * `like '%%'` does); and, since P6, a NESTED PREDICATE on a path step
- * (`Main.Assignment_Project/Main.Assignment[Main.Assignment_Account = $SelectedAccount and …]`),
+ * (`Shop.OrderLine_Product/Shop.OrderLine[Shop.OrderLine_Order = $SelectedOrder and …]`),
  * which keeps only the objects that step reaches that satisfy it — existential, like the path
- * itself, so a Project with no matching Assignment drops out. `Main.DS_ProjectsForConsultant` and
- * `Main.DS_ProjectsForTab` (the HR dashboard's project comboboxes) are what needed it. Since
+ * itself, so a Product with no matching OrderLine drops out. Combo boxes that list only the
+ * products a selected customer has ordered are what need it. Since
  * 2026-10-01 a step may also carry `[reversed()]`, which follows that association against its
  * direction — for a self-association, from the objects it points AT back to the objects that own
  * it: `[System.grantableRoles[reversed()]/System.UserRole/System.UserRoles = '[%CurrentUser%]']`
- * (Core.Account_New / Core.Account_Edit's role combo boxes) lists the roles one of the current
+ * (the role combo box of an account page such as `Admin.Account_Edit`) lists the roles one of the current
  * user's roles may grant.
  * STILL NOT supported, and REPORTED by `src/flows/read.ts` as an `XPathConstraint.error`: a
  * comparison of two members (`EndTime <= DueDate`), 2 constraints in the app, neither reachable from
@@ -35,18 +35,18 @@
  * constraints were refused with `unsupported character "$"`). A `$Name` value resolves through
  * `XPathContext.variable` — THE SEAM: a page source passes `src/data/runtime.ts`'s variable lookup
  * (the object in scope, an enclosing data container, a page parameter, `$currentUser`); a generated
- * flow passes its own scope, `(name) => scope[name]`, so `[Main.Timesheet_Account = $Account]` reads
- * the flow's `$Account`. An empty reference compares like `empty`. Three names are the evaluator's
+ * flow passes its own scope, `(name) => scope[name]`, so `[Shop.Order_Customer = $Customer]` reads
+ * the flow's `$Customer`. An empty reference compares like `empty`. Three names are the evaluator's
  * own, and work with or without a lookup:
  *   - `$currentUser`   — `XPathContext.currentUser`, the same object the `[%CurrentUser%]` token gives;
  *   - `$currentSession`— the mirror's ONE session (`CURRENT_SESSION`), which belongs to that user;
  *   - `id`             — as a path step, the object itself, so `[id = $currentUser]` and
- *                        `[id != $Assignment]` compare object identity (Mendix reserves `id`, so no
+ *                        `[id != $OrderLine]` compare object identity (Mendix reserves `id`, so no
  *                        attribute can be called that).
  * `System.Session_User` is a path step the mirror's domain model has no association for (there are
  * no `System.Session` objects in the sample data). It is resolved here instead: from an object it
  * reaches `CURRENT_SESSION` when that object IS the current user, and nothing otherwise — which
- * makes `Main.DS_ProjectsManaged`'s `[System.Session_User = $currentSession]` mean "the viewing
+ * makes a `Shop.DS_MyOrders`'s `[System.Session_User = $currentSession]` mean "the viewing
  * user's account", as it does in the app.
  */
 import Big from "big.js";
@@ -62,7 +62,7 @@ export class XPathUnsupportedError extends Error {
 
 /**
  * One step of a member path: a name, and — since P6 — an optional nested predicate that filters the
- * objects the step reaches (`Main.Assignment[Archived = false]`). `pred` is absent on every step of
+ * objects the step reaches (`Shop.OrderLine[Cancelled = false]`). `pred` is absent on every step of
  * a plain path, so a parse without predicates is unchanged.
  */
 export interface XStep {
@@ -268,7 +268,7 @@ export function parseXPath(src: string): XNode {
     }
     if (isName(t, "empty")) return { k: "empty" };
     if (isName(t, "true") || isName(t, "false")) {
-      // `true()` / `false()`, or bare `true` / `false` — the model writes both (Assignment_NewEdit.cbProject: `Archived = false`)
+      // `true()` / `false()`, or bare `true` / `false` — the model writes both (a combo box's `Archived = false`)
       if (peek().t === "p" && peek().v === "(") {
         expectP("(");
         expectP(")");
@@ -320,7 +320,7 @@ export function parseXPath(src: string): XNode {
       const pth = path();
       expectP(",");
       // The second argument is a string in a page source and a `$Variable` in several flows
-      // (Main.NDS_ProjectSearch, MxModelReflection.Find*) — both resolve to a string.
+      // (a `Shop.NDS_ProductSearch`, MxModelReflection.Find*) — both resolve to a string.
       const v = value();
       expectP(")");
       return { k: "fn", name: t.v as XFn, path: pth, value: v };
@@ -407,7 +407,7 @@ function tokenValue(ctx: XPathContext, name: string): Value | MirrorObject | und
   if (n === "currentdatetime") return ctx.now;
   if (n === "beginofcurrentday") return new Date(ctx.now.getFullYear(), ctx.now.getMonth(), ctx.now.getDate());
   // `[%UserRole_<Name>%]` — the id of a user role, which the client substitutes from security.
-  // `[System.UserRoles = '[%UserRole_ProjectManager%]']` (Main.Project_NewEdit's manager combobox,
+  // `[System.UserRoles = '[%UserRole_Manager%]']` (a `Shop.Store_NewEdit` manager combo box,
   // and the account retrieves of several flows) then compares against the sample data's own
   // System.UserRole objects. A role the dataset does not have is REPORTED, not treated as empty.
   const role = /^UserRole_(.+)$/.exec(name);
@@ -531,9 +531,9 @@ export function matchesXPath(node: XNode, obj: MirrorObject, ctx: XPathContext):
       if (arg !== undefined && typeof arg !== "string") throw new XPathUnsupportedError(`${node.name} needs a string, not ${typeof arg}`);
       // An EMPTY search term matches every row the path reaches (P6). Mendix compiles
       // `contains(a, b)` to `a like '%b%'`, so an empty `b` is `like '%%'`, which every value
-      // satisfies — and the app's own search flows depend on it: `Main.NDS_ConsultantSearch`'s
-      // `[contains(FullName, $Helper/ConsultantSearch) or FullName = '']` is how the Titan Manager
-      // dashboard lists every consultant before anything is typed. (An empty string reads as
+      // satisfies — and apps' own search flows depend on it: a `Shop.NDS_CustomerSearch`'s
+      // `[contains(FullName, $Helper/CustomerSearch) or FullName = '']` is how a search page
+      // lists every customer before anything is typed. (An empty string reads as
       // `undefined` in the store, which is the same thing.) A path that reaches NO object still
       // matches nothing, as every other comparison here does.
       const needle = (arg ?? "").toLowerCase();
