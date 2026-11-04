@@ -3,13 +3,13 @@
 
 # Backlog
 
-_54 tickets, 38 open._
+_55 tickets, 39 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 32 |
+| backlog | 33 |
 | ready | 4 |
 | in-progress | 2 |
 | done | 16 |
@@ -34,7 +34,7 @@ _54 tickets, 38 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 16/53 done_
+_in-progress · 16/54 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -91,6 +91,7 @@ _in-progress · 16/53 done_
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | backlog | P3 | S |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | backlog | P2 | M |
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | backlog | P2 | S |
+| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | backlog | P2 | M |
 
 ## Closed
 
