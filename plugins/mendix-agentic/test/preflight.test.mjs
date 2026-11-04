@@ -154,15 +154,30 @@ test("preflight hook: behind stops (or warns), unreachable asks once, a refused 
     out = hook("model-preflight.mjs", ev("t3", "s3"), w.env);
     assert.ok(!out.hookSpecificOutput.permissionDecision);
     assert.match(out.hookSpecificOutput.additionalContext, /only warns/);
-    // unreachable: asked once per session, then allowed with a note
+    // unreachable: asked on every write until one Josh allowed has landed
     git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
+    hook("before-write.mjs", ev("t4", "s4"), w.env);
     out = hook("model-preflight.mjs", ev("t4", "s4"), w.env);
     assert.equal(out.hookSpecificOutput.permissionDecision, "ask");
+    assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env), null, "a declined write owes no error check");
     out = hook("model-preflight.mjs", ev("t5", "s4"), w.env);
-    assert.ok(!out || !out.hookSpecificOutput.permissionDecision);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "ask", "a no (or no answer yet) is not a yes");
+    hook("before-write.mjs", ev("t5", "s4"), w.env);
+    hook("after-tool.mjs", { ...ev("t5", "s4"), hook_event_name: "PostToolUse" }, w.env); // Josh said yes: it ran
+    const gate = hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env);
+    assert.equal(gate.decision, "block", "the allowed write is a real write again");
+    out = hook("model-preflight.mjs", ev("t6", "s4"), w.env);
+    assert.ok(!out.hookSpecificOutput.permissionDecision);
+    assert.match(out.hookSpecificOutput.additionalContext, /Josh allowed/);
+    // the session's connection goes to another port than mcpPort
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7782/mcp" } } }));
+    out = hook("model-preflight.mjs", ev("t7", "s6"), w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
+    assert.match(out.hookSpecificOutput.permissionDecisionReason, /port 7782.*mcpPort 1/);
+    fs.rmSync(path.join(w.ws, ".mcp.json"));
     // switched off
     fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { enabled: false } }));
-    assert.equal(hook("model-preflight.mjs", ev("t6", "s5"), w.env), null);
+    assert.equal(hook("model-preflight.mjs", ev("t8", "s5"), w.env), null);
   } finally {
     w.done();
   }
@@ -187,6 +202,17 @@ test("builder brief: a builder may write only its brief's documents; others are 
     hook("before-write.mjs", { ...ev("Demo.ACT_A"), tool_use_id: "real-1" }, w.env);
     const gate = hook("error-gate.mjs", { hook_event_name: "SubagentStop", agent_id: "a1", cwd: w.ws }, w.env);
     assert.equal(gate.decision, "block");
+    // the builder can't widen its brief or reach Studio Pro from the shell
+    const sh = (command) => ({ hook_event_name: "PreToolUse", agent_type: "mendix-agentic:model-builder", tool_name: "Bash", tool_input: { command }, cwd: w.ws });
+    assert.equal(hook("builder-scope.mjs", sh("node ../gate-4-build/scripts/build-brief.mjs add Demo.ACT_B"), w.env).hookSpecificOutput.permissionDecision, "deny");
+    assert.equal(hook("builder-scope.mjs", sh("node scripts/mcp-call.mjs 7796 ped_update_document x"), w.env).hookSpecificOutput.permissionDecision, "deny");
+    assert.equal(hook("builder-scope.mjs", sh("curl -s http://localhost:7796/mcp"), w.env).hookSpecificOutput.permissionDecision, "deny");
+    assert.equal(hook("builder-scope.mjs", sh("node scripts/read-unit.mjs --summary Demo.ACT_A"), w.env), null);
+    assert.equal(hook("builder-scope.mjs", { ...sh("node build-brief.mjs add X"), agent_type: undefined }, w.env), null, "the parent may change the brief");
+    // a brief left from an earlier build
+    const bf = path.join(w.ws, ".claude", "state", "build-brief.json");
+    fs.writeFileSync(bf, JSON.stringify({ at: new Date(Date.now() - 13 * 3600000).toISOString(), documents: ["Demo.ACT_A"] }));
+    assert.match(hook("builder-scope.mjs", ev("Demo.ACT_A"), w.env).hookSpecificOutput.permissionDecisionReason, /older than 12 hours/);
   } finally {
     w.done();
   }
@@ -277,11 +303,45 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
   }
 });
 
-test("git guard lets the up-to-date check ask the server", () => {
+test("an unchecked write from before 1.3.0 is not erased by a later refused call", () => {
+  const w = workspace();
+  try {
+    const st = path.join(w.ws, ".claude", "state");
+    fs.mkdirSync(st, { recursive: true });
+    fs.writeFileSync(path.join(st, "ledger.json"), JSON.stringify({ pending: { "demo.act_a": { name: "Demo.ACT_A", type: "Microflows$Microflow", firstAt: 1, lastAt: 1, agentId: null } }, parked: {}, writes: [] }));
+    fs.writeFileSync(path.join(st, "refused.log"), "t-ref\n");
+    hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_use_id: "t-ref", tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws }, w.env);
+    assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env).decision, "block");
+  } finally {
+    w.done();
+  }
+});
+
+test("who sees what: a written page with no build before is NOT COMPARED, never a pass", () => {
+  const w = workspace();
+  try {
+    const rec = path.join(w.ws, ".claude", "state", "pages", "M.P");
+    fs.mkdirSync(rec, { recursive: true });
+    fs.writeFileSync(path.join(rec, "2099-01-01T00-00-00-000Z.json"), JSON.stringify({ page: "M.P", at: new Date().toISOString(), before: {}, build: { at: null, gates: null } }));
+    fs.mkdirSync(path.join(w.app, "deployment", "web", "pages"), { recursive: true });
+    fs.mkdirSync(path.join(w.app, "deployment", "model"), { recursive: true });
+    fs.writeFileSync(path.join(w.app, "deployment", "web", "pages", "M.P.js"), '$widgetId={"p.M.P.btnA$visibility"}, visible={ "name": "_hasSomeRole", "parameters": [{"value": "HR"}] }');
+    fs.writeFileSync(path.join(w.app, "deployment", "model", "model.mdp"), "x");
+    const r = spawnSync("node", [path.join(SCRIPTS, "role-visibility.mjs"), "check", "--since", "2000-01-01", "--allow-stale"], { cwd: w.ws, encoding: "utf8", env: { ...process.env, ...w.env } });
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.match(r.stdout, /NOT COMPARED/);
+  } finally {
+    w.done();
+  }
+});
+
+test("git guard lets the up-to-date check ask the server, but not run a program", () => {
   const w = workspace();
   try {
     const out = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git ls-remote origin refs/heads/main" }, cwd: w.app }, w.env);
     assert.equal(out, null);
+    const up = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git ls-remote --upload-pack=evil origin" }, cwd: w.ws }, w.env);
+    assert.ok(up && ["ask", "deny"].includes(up.hookSpecificOutput.permissionDecision));
   } finally {
     w.done();
   }

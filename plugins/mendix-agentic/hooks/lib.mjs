@@ -76,18 +76,41 @@ export function loadLedger(dir) {
   return l;
 }
 
-// Tool calls a suite hook refused (builder-scope.mjs, model-preflight.mjs), by tool_use_id.
+// Tool calls a suite hook refused or asked about (builder-scope.mjs, model-preflight.mjs), by
+// tool_use_id, one per line, appended so parallel hooks can't lose each other's lines. A call
+// that was asked about and then ran is taken back with a "-<id>" line (after-tool.mjs).
+const refusedFile = (dir) => path.join(stateDir(dir), "refused.log");
+
 export function recordRefused(dir, toolUseId) {
-  if (!toolUseId) return;
-  const file = path.join(stateDir(dir), "refused.json");
-  let ids = [];
-  try { ids = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
-  ids.push(toolUseId);
-  try { fs.writeFileSync(file, JSON.stringify(ids.slice(-200))); } catch {}
+  if (toolUseId) try { fs.appendFileSync(refusedFile(dir), `${toolUseId}\n`); } catch {}
+}
+
+export function unrecordRefused(dir, toolUseId) {
+  if (toolUseId) try { fs.appendFileSync(refusedFile(dir), `-${toolUseId}\n`); } catch {}
 }
 
 function loadRefused(dir) {
-  try { return new Set(JSON.parse(fs.readFileSync(path.join(stateDir(dir), "refused.json"), "utf8"))); } catch { return new Set(); }
+  const set = new Set();
+  try {
+    for (const line of fs.readFileSync(refusedFile(dir), "utf8").split("\n").slice(-2000)) {
+      if (!line) continue;
+      if (line.startsWith("-")) set.delete(line.slice(1));
+      else set.add(line);
+    }
+  } catch {}
+  return set;
+}
+
+// The port this workspace's Studio Pro connection really uses: .mcp.json's mendix URL.
+export function connectionPort(dir) {
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(dir, ".mcp.json"), "utf8"));
+    const url = m.mcpServers && m.mcpServers.mendix && m.mcpServers.mendix.url;
+    const port = url ? Number(new URL(url).port) : null;
+    return port || null;
+  } catch {
+    return null;
+  }
 }
 
 export function saveLedger(dir, ledger) {

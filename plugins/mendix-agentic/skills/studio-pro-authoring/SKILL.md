@@ -14,9 +14,10 @@ current record is `reference/tested-limits.md`.
 1. **Which app, and is it current: the suite checks before the session's first write.** It
    proves from outside the app that the connection's port is served by the Studio Pro holding
    this checkout (plus `identity.modules` / `identity.marker` when the project sets them), and
-   that the checkout isn't behind the server. A wrong app is refused; a checkout behind the
-   server is refused (or warned, `preflight.whenBehind: "warn"`); an unreachable server asks
-   Josh once. Run it yourself any time with `scripts/which-app.mjs` and
+   that the checkout isn't behind the server, and that `.mcp.json` points at `mcpPort`. A wrong
+   app is refused; a checkout behind the server is refused (or warned,
+   `preflight.whenBehind: "warn"`); an unreachable server asks Josh on each write until one he
+   allowed has run. Run it yourself any time with `scripts/which-app.mjs` and
    `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
    A Studio Pro left open on another app answers on the same port just as confidently.
 2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over

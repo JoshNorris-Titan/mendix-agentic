@@ -73,11 +73,11 @@ export function parseRequestQueues(text, port) {
 export function portOwner(port, run = execFileSync) {
   if (process.platform !== "win32") return null;
   try {
-    const pid = parseRequestQueues(run("netsh", ["http", "show", "servicestate", "view=requestq", "verbose=no"], { encoding: "utf8", timeout: 15000 }), port);
+    const pid = parseRequestQueues(run("netsh", ["http", "show", "servicestate", "view=requestq", "verbose=no"], { encoding: "utf8", timeout: 8000 }), port);
     if (pid) return pid;
   } catch {}
   try {
-    const pid = parseNetstat(run("netstat", ["-ano", "-p", "TCP"], { encoding: "utf8", timeout: 15000 }), port);
+    const pid = parseNetstat(run("netstat", ["-ano", "-p", "TCP"], { encoding: "utf8", timeout: 8000 }), port);
     return pid && pid !== 4 ? pid : null; // pid 4 is the HTTP listener, not a process we can name
   } catch {
     return null;
@@ -91,7 +91,7 @@ export function processName(pid, run = execFileSync) {
     try { process.kill(pid, 0); return "(running)"; } catch { return null; }
   }
   try {
-    const out = run("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", timeout: 15000 });
+    const out = run("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], { encoding: "utf8", timeout: 8000 });
     const m = out.match(/^"([^"]+)","(\d+)"/m);
     return m && Number(m[2]) === pid ? m[1] : null;
   } catch {

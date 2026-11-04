@@ -40,7 +40,8 @@ try {
         firstAt: prev ? prev.firstAt : now,
         lastAt: now,
         agentId: event.agent_id || null,
-        toolUseIds: [...((prev && prev.toolUseIds) || []), event.tool_use_id].filter(Boolean).slice(-50),
+        // An entry from before 1.3.0 has no ids: "legacy" keeps a later refused call from erasing it.
+        toolUseIds: [...(prev ? prev.toolUseIds || ["legacy"] : []), event.tool_use_id].filter(Boolean).slice(-50),
       };
       ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
     }

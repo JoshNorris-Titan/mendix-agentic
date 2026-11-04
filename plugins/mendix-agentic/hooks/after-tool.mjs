@@ -3,7 +3,9 @@
 // After a write: a one-line ledger (what is still unchecked, what is unsaved) replaces
 // Titan Time's four-line reminder, which repeated itself on every write.
 // After an error check that came back clean: clears exactly the documents it checked.
-import { readEvent, projectDir, loadProject, loadLedger, saveLedger, docKey, summary, reply, MCP_PREFIX } from "./lib.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { readEvent, projectDir, loadProject, loadLedger, saveLedger, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
@@ -62,7 +64,20 @@ if (tool === "ped_check_errors") {
   process.exit(0);
 }
 
-// A write tool.
+// A write tool. One the preflight asked Josh about ran, so he allowed it: it is a real write
+// again, and an unreachable server no longer asks for the rest of the session.
+if (event.tool_use_id) {
+  unrecordRefused(dir, event.tool_use_id);
+  try {
+    const file = path.join(stateDir(dir), "preflight.json");
+    const st = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (st.askedToolUseId && st.askedToolUseId === event.tool_use_id) {
+      st.unreachableAllowed = st.askedSession;
+      st.askedToolUseId = null;
+      fs.writeFileSync(file, JSON.stringify(st, null, 2));
+    }
+  } catch {}
+}
 const { pending, unsavedNames } = summary(dir, loadProject(dir));
 const parts = [];
 if (eventName === "PostToolUseFailure") {

@@ -7,13 +7,13 @@ const READ_TOOLS = new Set([
   "pg_read_page", "ped_get_schema", "ped_check_errors", "read_file", "glob", "query_handlers",
 ]);
 
-export async function connect(port) {
+export async function connect(port, { timeoutMs = 120000 } = {}) {
   const url = `http://localhost:${port}/mcp`;
   const base = { "content-type": "application/json", accept: "application/json, text/event-stream" };
   let session = null;
   let nextId = 1;
 
-  async function post(body, timeoutMs = 120000) {
+  async function post(body) {
     const headers = { ...base, ...(session ? { "mcp-session-id": session } : {}) };
     const r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs) });
     const text = await r.text();

@@ -36,10 +36,10 @@ if (!record || !record.before) process.exit(0); // a new page, or no before-reco
 
 let after;
 try {
-  const mcp = await connect(project.mcpPort);
+  const mcp = await connect(project.mcpPort, { timeoutMs: 40000 });
   after = JSON.parse(await mcp.call("pg_read_page", { moduleName: input.moduleName, pageName: input.pageName, depth: 200 }));
 } catch (e) {
-  say(`The page check after this write could not re-read ${name} (${e.message.split("\n")[0]}). Re-read it yourself and compare with ${path.relative(dir, file)} before going on.`);
+  say(`The page check after this write could not re-read ${name} (${e.message.split("\n")[0]}). Re-read it yourself and compare with ${file} (page-guard.mjs check) before going on.`);
   process.exit(0);
 }
 try { fs.writeFileSync(file.replace(/\.json$/, ".after.json"), JSON.stringify(after)); } catch {}
@@ -54,6 +54,6 @@ if (grid.length) {
   lines.push("Stripped inside a data grid (the connection can't write these back; they go on Josh's list to set by hand in Studio Pro, reported in the build report):");
   for (const f of grid) lines.push(`- ${f.text}`);
 }
-lines.push(`Before-value record: ${path.relative(dir, file)}. To put the page back exactly: node "${path.join(SCRIPTS, "page-guard.mjs")}" revert "${path.relative(dir, file)}" prints the pg_patch_page call.`);
+lines.push(`Before-value record: ${file}. To put the page back exactly: node "${path.join(SCRIPTS, "page-guard.mjs")}" revert "${file}" prints the pg_patch_page call.`);
 say(lines.join("\n"));
 process.exit(0);

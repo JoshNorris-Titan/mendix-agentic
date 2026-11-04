@@ -30,6 +30,9 @@ const READONLY_UNLESS = {
   branch: (r) => r.some((t) => /^-(d|D|m|M|c|C|f)$|^--(delete|move|copy|force|set-upstream-to|unset-upstream)/.test(t)),
   remote: (r) => r.length > 0 && !["-v", "--verbose", "show", "get-url"].includes(r[0]),
   config: (r) => !r.some((t) => /^(--get|--get-all|--get-regexp|--list|-l)$/.test(t)) && r.filter((t) => !t.startsWith("-")).length > 1,
+  // --upload-pack / -u name a program for git to run.
+  "ls-remote": (r) => r.some((t) => /^(-u|--upload-pack)(=|$)/.test(t)),
+  fetch: (r) => r.some((t) => /^--upload-pack(=|$)/.test(t)),
 };
 
 const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe", "iex", "invoke-expression", "xargs", "find", "eval", "start-process"]);

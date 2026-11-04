@@ -3,8 +3,10 @@
 // would write objects and refs into the checkout's .git). Read-only throughout.
 import { execFileSync } from "node:child_process";
 
-const git = (dir, args, timeout = 30000) =>
-  execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"] }).trim();
+// No credential prompt may hold a hook: a sign-in that would ask counts as unreachable.
+const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
+const git = (dir, args, timeout = 15000) =>
+  execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"], env: ENV }).trim();
 
 // Returns { status, branch, local, remote, ahead, dirty, detail }.
 //   current     same commit as the server

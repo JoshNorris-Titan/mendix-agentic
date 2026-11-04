@@ -38,9 +38,14 @@
         ]
       },
       {
-        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file)",
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler)|Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/builder-scope.mjs\"", "onFailure": "block", "timeout": 30 },
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/builder-scope.mjs\"", "onFailure": "block", "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler)",
+        "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/model-preflight.mjs\"", "timeout": 90 }
         ]
       }

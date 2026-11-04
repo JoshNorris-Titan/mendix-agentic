@@ -13,7 +13,8 @@
 //   node role-visibility.mjs compare <file> [--allow-stale]        a snapshot vs the build now
 //   node role-visibility.mjs self-test                             proves it can go red
 //
-// Exit 0 nothing changed, 1 a change (or a stale build, or a failed self-test), 2 nothing to compare.
+// Exit 0 nothing changed, 1 a change (or a stale build, or a failed self-test), 2 nothing to compare
+// or a written page that could not be compared.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -51,8 +52,11 @@ function report(before, after) {
   const { findings, notes } = compareGates(before, after);
   for (const n of notes) console.log(`  --    ${n}`);
   for (const f of findings) console.log(`  ${f}`);
-  console.log(findings.length ? `\n${findings.length} change(s) in who can see a widget. Each must be intended; a lost or changed gate is a blocker until Josh says otherwise.` : "\nNo change in who can see any widget.");
-  process.exit(findings.length ? 1 : 0);
+  if (findings.length) console.log(`\n${findings.length} change(s) in who can see a widget. Each must be intended; a lost or changed gate is a blocker until Josh says otherwise.`);
+  else if (notes.length) console.log(`\nNOT COMPARED: ${notes.length} page(s) above. No change found in the rest; this is not a pass for those.`);
+  else console.log("\nNo change in who can see any widget.");
+  // Exit 1 on any change, 2 when a written page could not be compared (never a pass).
+  process.exit(findings.length ? 1 : notes.length ? 2 : 0);
 }
 
 if (cmd === "self-test") {
@@ -94,7 +98,7 @@ if (cmd === "check") {
         latest = Math.max(latest, at);
         if (before[page] !== undefined) continue; // oldest record since `since` wins
         if (!r.build || !r.build.at) { noBuild.push(page); before[page] = null; continue; }
-        before[page] = r.build.gates || {};
+        before[page] = r.build.gates ?? null; // null: the page had no compiled file then
       }
     }
   }

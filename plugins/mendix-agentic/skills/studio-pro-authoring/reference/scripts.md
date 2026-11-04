@@ -137,7 +137,8 @@ node ds-smoke.mjs --prefix ACT_
 ## which-app.mjs, checkout-current.mjs, workspace-doctor.mjs: the right app, current
 
 Read-only. The first two also run by themselves before a session's first model write
-(`hooks/model-preflight.mjs`); run them by hand to see why a write was refused.
+(`hooks/model-preflight.mjs`, which also refuses a write when `.mcp.json` points at another port
+than `mcpPort`); run them by hand to see why a write was refused.
 
 ```text
 node which-app.mjs           exit 0 proven, 1 another app, 2 not proven
@@ -173,7 +174,9 @@ node role-visibility.mjs snapshot <file> [pages] | compare <file> | self-test
 The records come from `hooks/model-preflight.mjs` (before) and `hooks/after-page-write.mjs`
 (after, compared at once). `role-visibility.mjs` reads the compiled build
 (`deployment/web/pages/*.js`), so it needs Josh's save and a run; it refuses a build older than the
-model unless `--allow-stale`. Ported from Titan Time's `check_role_visibility.py`.
+model unless `--allow-stale`. `check` exits 0 no change, 1 a change or a stale build, 2 when a
+written page could not be compared (no build before its first write, or no compiled page now):
+NOT COMPARED is never a pass. Ported from Titan Time's `check_role_visibility.py`.
 
 ## probe-grid-styling.mjs: re-test the Data grid 2 trap
 
