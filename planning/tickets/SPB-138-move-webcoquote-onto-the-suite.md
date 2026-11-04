@@ -2,7 +2,7 @@
 id: SPB-138
 title: Move WebCoQuote onto the suite
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: L
@@ -39,3 +39,5 @@ port setting with Titan Time's, so the suite refuses writes until the right one 
 ## Notes
 
 From SPB-137 (2026-11-04, Titan Time's move, suite 1.10.0): (1) the suite refuses CLI git changes in the model repo, so the checkout's own changes (retired copies, CLAUDE.md) ride in Josh's next Studio Pro commit, not a branch; (2) if WebCoQuote's rules let Claude commit and push freely in its mirror or another side repo, list it in `git.freeRepos` (only plain `git -C <repo>` add/commit/push/branch shapes skip the question); (3) make the proof copy byte-identical to the real checkout (robocopy, dates included) or `css:verify` and line-ending-sensitive tests fail; (4) the doctor warns on agent files in the checkout until SPB-143; (5) the reviewer applies starter rules until SPB-144: carry WebCoQuote's model rules into every reviewer brief, as Titan's CLAUDE.md does; (6) its own screen-demo and pre-commit copies may need to stay until SPB-128/129, as Titan's did.
+
+2026-11-04: Gate 1 at `reviews/spb-138-gate-1.html`, waiting on approval. Found while reading: unlike Titan Time, none of WebCoQuote's tooling is in `Sales-main` (the workspace `.claude` holds it all, no junctions), so the move writes nothing into the model repo. `wq-proof` is a week behind and holds practice commits; Gate 1 question 4 proposes a fresh proof copy instead. Sort so far: retire `agents/model-code-reviewer.md`, `agents/model-builder.md`, `commands/*`, `hooks/guard-git.py`, `hooks/post-write-remind.sh`, `skills/model-code-review`, `skills/jira-board` (suite `my-tickets`); keep until SPB-128/129/131 `skills/screen-demo`, `skills/pre-commit-check`, `hooks/guard-exec.sh`; to check: `hooks/post-port-remind.sh` (no suite equivalent found yet).

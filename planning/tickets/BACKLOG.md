@@ -10,8 +10,8 @@ _52 tickets, 36 open._
 | Status | Count |
 | --- | --- |
 | backlog | 30 |
-| ready | 5 |
-| in-progress | 1 |
+| ready | 4 |
+| in-progress | 2 |
 | done | 16 |
 
 ## Now
@@ -19,6 +19,7 @@ _52 tickets, 36 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | in-progress | P1 | L |
 
 ## Ready to pick up
 
@@ -26,7 +27,6 @@ _52 tickets, 36 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | ready | P2 | M |
 | [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | ready | P2 | S |
-| [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | ready | P1 | L |
 | [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | ready | P1 | M |
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | ready | P1 | M |
 
@@ -78,7 +78,7 @@ _in-progress · 16/51 done_
 | [SPB-135](SPB-135-recheck-on-11-15-the-engine-abilities-only-ever.md) | Recheck on 11.15 the engine abilities only ever seen on 11.12 | spike | backlog | P2 | M |
 | [SPB-136](SPB-136-the-starter-writes-mirror-remote-false-when-the.md) | The starter writes mirror.remote false when the kickoff says no remote | task | backlog | P3 | S |
 | [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | done | P1 | L |
-| [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | ready | P1 | L |
+| [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | in-progress | P1 | L |
 | [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | ready | P1 | M |
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | ready | P1 | M |
 | [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | backlog | P2 | S |
