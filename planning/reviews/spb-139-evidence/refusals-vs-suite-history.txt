@@ -1,0 +1,1 @@
+refused: 148; equal to a past suite version: 144; no match: 4 (CLAUDE.md, fixtures/pull-model.mjs, src/config.ts, src/mcp.ts = SPB-126 sort rows r44-r47, all drop)

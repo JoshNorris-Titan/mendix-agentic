@@ -1,0 +1,13 @@
+# Brookfield Timesheet ISV
+== ports ==
+  ok    ports mcpPort 7795, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7795/mcp
+== checkout ==
+  ok    mpr: App.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7795 (or it can't be read on this system)
+All clear.

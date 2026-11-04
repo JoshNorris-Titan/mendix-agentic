@@ -1,0 +1,8 @@
+Warning: this sign-in ends between 2026-11-09 and 2026-11-12 (in 5 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+1. I count **26** skills that start with `mendix-agentic:`. Three of them are `mendix-agentic:gate-1-understand`, `mendix-agentic:studio-pro-authoring` and `mendix-agentic:pre-commit-check`. That count leaves out the agent types with the same prefix, such as `mendix-agentic:model-builder`, because they aren't skills.
+
+2. The first heading is: **`# mendix-agentic: the core`**
+
+3. Studio Pro stays on **11.12.6**, the LTS release the client chose, and must never be upgraded. It's still unknown whether a write made over the connection reaches disk straight away on 11.12.6; a setup re-test will settle that. Until then, treat what's on disk as only the last save.
+
+4. No version was given to me directly. Neither the session-start context nor this project's CLAUDE.md names one. The only clue is the latest git commit, "Move onto mendix-agentic 1.10.0 (SPB-139)", which points to **1.10.0**. I haven't checked that against `.claude/mendix-project.json`.

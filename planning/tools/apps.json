@@ -35,6 +35,11 @@
       "mpr": "C:/Users/Josh/Mendix/spb-agentic-proof/main/SPB Agentic Proof.mpr",
       "port": 7799,
       "args": []
+    },
+    "brookfield-proof": {
+      "mpr": "C:/Users/Josh/Mendix/spb-139-proof/brookfield/main/App.mpr",
+      "port": 7795,
+      "args": []
     }
   }
 }

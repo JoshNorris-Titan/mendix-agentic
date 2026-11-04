@@ -1,0 +1,12 @@
+SPB-139 proof copy C:\Users\Josh\Mendix\spb-139-proof\brookfield (robocopy of the real workspace, 2026-11-04 12:22, dates kept)
+
+run-app.ps1 -App brookfield-proof -Action start: Studio Pro showed
+  "The app cannot be deployed at this time because it contains errors. Please solve the errors listed in the Errors window."
+  then a Crash Report window. Proof Studio Pro (pid 12556) stopped.
+
+mx.exe check App.mpr (11.12.6):
+  [error] [CE1613] "The selected page 'MyFirstModule.Home_Web' no longer exists." at Navigation profile 'Responsive'
+  [error] [CE1613] "The selected page 'MyFirstModule.Home_Web' no longer exists." at Menu item
+  The app contains: 2 errors.
+
+Brookfield's work/setup.md: navigation is step 7 of its setup, not done yet ("Resume here": ... step 7 (layouts check, ..., pages 6b, navigation), then step 8).

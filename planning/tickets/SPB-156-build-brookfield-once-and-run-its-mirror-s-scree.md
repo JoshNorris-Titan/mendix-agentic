@@ -1,0 +1,26 @@
+---
+id: SPB-156
+title: "Build Brookfield once and run its mirror's screen tests and flows check"
+type: task
+status: backlog
+priority: P2
+epic: SPB-097
+estimate: S
+assignee: josh
+labels: [brookfield]
+depends_on: []
+requested_by: 
+---
+
+# SPB-156 — Build Brookfield once and run its mirror's screen tests and flows check
+
+## Context
+
+Split from SPB-139 (2026-11-04, Josh: move now, build later). Brookfield's app has never been built, so its mirror's screen tests (S2, 9 files) can't load (no deployment/web) and the flows check can't run. The build is refused today: mx check finds 2 errors, the Responsive navigation profile's home page and a menu item still point at the deleted MyFirstModule.Home_Web. Navigation is step 7 of Brookfield's own setup (work/setup.md), not done yet. Ready once Brookfield's navigation is set. Evidence of the refusal: planning/reviews/spb-139-evidence/proof-build-blocker.txt. Build without taking the screen: mxbuild or run-app.ps1 only when Josh isn't at the machine (run-app takes focus).
+
+## Acceptance criteria
+
+- [ ] Brookfield's model passes mx check (navigation set by its own setup), and the app has been built once
+- [ ] The mirror's screen tests (S2) and flows check run against the build; each failure is fixed or filed as Brookfield's own work
+
+## Notes
