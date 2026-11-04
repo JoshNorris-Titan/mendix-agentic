@@ -3,24 +3,22 @@
 
 # Backlog
 
-_51 tickets, 36 open._
+_52 tickets, 36 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 29 |
+| backlog | 30 |
 | ready | 5 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 15 |
+| done | 16 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | in-review | P1 | L |
 
 ## Ready to pick up
 
@@ -36,7 +34,7 @@ _51 tickets, 36 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 15/50 done_
+_in-progress · 16/51 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -79,7 +77,7 @@ _in-progress · 15/50 done_
 | [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | ready | P2 | S |
 | [SPB-135](SPB-135-recheck-on-11-15-the-engine-abilities-only-ever.md) | Recheck on 11.15 the engine abilities only ever seen on 11.12 | spike | backlog | P2 | M |
 | [SPB-136](SPB-136-the-starter-writes-mirror-remote-false-when-the.md) | The starter writes mirror.remote false when the kickoff says no remote | task | backlog | P3 | S |
-| [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | in-review | P1 | L |
+| [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | done | P1 | L |
 | [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | ready | P1 | L |
 | [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | ready | P1 | M |
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | ready | P1 | M |
@@ -90,6 +88,7 @@ _in-progress · 15/50 done_
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | backlog | P1 | M |
+| [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | backlog | P3 | S |
 
 ## Closed
 
@@ -110,3 +109,4 @@ _in-progress · 15/50 done_
 | [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | done | P1 | S |
 | [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | done | P1 | L |
 | [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.9.0 and starter 1.2.0 so projects can load them | chore | done | P1 | S |
+| [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | done | P1 | L |

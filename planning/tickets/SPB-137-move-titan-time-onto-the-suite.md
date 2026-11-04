@@ -2,7 +2,7 @@
 id: SPB-137
 title: Move Titan Time onto the suite
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -68,3 +68,5 @@ rules) and SPB-126 (mirror moves, `reviews/spb-126-sort/moves-titan-time.md`).
 - Personal skills `main` and `open-instance` (Titan only) moved to `~/.claude/skills-retired/`; `open-studio-pro` replaces them. The shared ones wait for the last project (SPB-102).
 
 **Evidence approved (Josh, 2026-11-04):** the doctor's five agent-file warnings count as passing, SPB-143 covers them; close approved. Page: `reviews/spb-137-evidence.html`.
+
+**Close-out review (2026-11-04).** Two fresh reviews of the workspace after the move. Fixed: `tt-instance.ps1` Tier-A list and `shared\` (a `sync` would have restored the old CLAUDE.md, hooks and agents; its doctor now passes, Tier-A current); the `commands` and `agents` junctions; a session opened inside `main\` has no suite, so `main\.claude\settings.json` denies git commit/push and the destructive forms there (30 rules; not `git -C * commit`, which the e2e loop uses), and both CLAUDE.md files say to start sessions at the workspace root; the workspace `CLAUDE.md` (loaded every session, missed at first) no longer names retired tools; the kept skills point at the suite's `check-logs` (with `--out`) and review; settings and shim comments. Backups in `reviews/spb-137-evidence/real-before/`. The long tail of stale mentions is SPB-148. Checkout now 27 uncommitted changes for Josh's Studio Pro commit; commit before any `tt-instance.ps1 new` (it clones committed files only).
