@@ -2,7 +2,7 @@
 id: SPB-112
 title: Merge the drifted copies into the suite, each merge shown to Josh
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -59,3 +59,4 @@ SPB-106 close-out (2026-11-03): the suite now has `next-ticket`, `my-tickets` an
 - Tests: `node --test plugins/mendix-agentic/test/*.test.mjs` 183/183 pass (`reviews/spb-112-tests.txt`), with new `open-studio-pro.test.mjs`, a lint-register exclude test and a screen-demo selector test.
 - Fresh-context review (high) of `git diff 3821f54 -- plugins/`: 3 should-fix, 5 nits. Fixed: (1) the "unsaved before 11.15" cutoff contradicted tested-limits (11.12.6 saves) — now older than 11.12.6, and access reductions "proven only on 11.15"; (2) the branch warning fired on every ticket branch — ticket branches (`<KEY>-<n>` anywhere in the name) never warn; (3) `pick`/`pickNth` waited 30 s for a missing popup header — guarded and capped; (4) preflight now passes `project.branch`; (6) the pid-4 port message no longer points only at another version; (8) after-commit says to run git in the checkout. Not changed: (5) `node:sqlite` needs a flag on Node 22.5–22.12, so the version refusal becomes a warning there (this machine has 22.22.3); (7) `mflayout.toml` still names the Titan Time flows the rules were measured on, as the sort approved (mf1).
 - Follow-ups filed: SPB-128 (screen demo targets), SPB-129 (pre-commit on 11.12), SPB-130 (screen-edit safety), SPB-131 (write guards); project rows on SPB-102.
+Josh approved the evidence page (reviews/spb-112-evidence.html) 2026-11-03.

@@ -1,6 +1,6 @@
 ---
 id: SPB-127
-title: Release suite 1.7.0 and starter 1.2.0 so projects can load them
+title: Release suite 1.8.0 and starter 1.2.0 so projects can load them
 type: chore
 status: ready
 priority: P1
@@ -26,3 +26,5 @@ Found closing SPB-111 (2026-11-03). The release branch and the last tags are men
 - [ ] A fresh install from `JoshNorris-Titan/mendix-agentic#release` in a scratch workspace reports suite 1.7.0, and its session start prints the core
 
 ## Notes
+
+SPB-112 close-out (2026-11-03): the suite is now 1.8.0 (the drifted copies merged; CHANGELOG entry written, not tagged). Release 1.8.0 in place of 1.7.0; the starter's `^1.7.0` dependency already accepts it.

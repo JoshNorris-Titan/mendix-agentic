@@ -23,3 +23,5 @@ From SPB-109 (2026-11-03). Both are on the approved settings list and the shared
 - [ ] 
 
 ## Notes
+
+SPB-112 close-out (2026-11-03): SPB-129 will read `tests.unitFolder` (propose a test folder where it is unset), so only `jira.board` may still need dropping.
