@@ -117,8 +117,9 @@ if ($Print) {
   foreach ($c in @(Get-Command claude -CommandType Application -All -ErrorAction SilentlyContinue)) {
     if ($c.Extension -eq '.exe') { $exe = $c.Source; break }
     if ($c.Extension -ne '.cmd') { continue }
-    $m = [regex]::Match((Get-Content -LiteralPath $c.Source -Raw), '"%dp0%\\?([^"]+\.exe)"')
-    if ($m.Success) { $p = Join-Path (Split-Path -Parent $c.Source) $m.Groups[1].Value; if (Test-Path -LiteralPath $p) { $exe = $p; break } }
+    $m = [regex]::Match((Get-Content -LiteralPath $c.Source -Raw), '"%dp0%\\?([^"]*\\)?claude\.exe"')
+    # only a claude.exe: a JS shim's first quoted exe is node.exe, which would read the prompt as code
+    if ($m.Success) { $p = Join-Path (Split-Path -Parent $c.Source) ($m.Groups[1].Value + 'claude.exe'); if (Test-Path -LiteralPath $p) { $exe = $p; break } }
   }
   if (-not $exe) { Refuse "no claude.exe found on the PATH or behind an npm claude.cmd (a claude that runs through node's cli.js isn't supported here; update it); $rerun" }
   "session: unattended in $($cfg.workspace), log $log"

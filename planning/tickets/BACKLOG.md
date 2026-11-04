@@ -3,15 +3,16 @@
 
 # Backlog
 
-_36 tickets, 24 open._
+_38 tickets, 26 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 19 |
+| backlog | 21 |
 | ready | 3 |
-| in-progress | 2 |
+| in-progress | 1 |
+| in-review | 1 |
 | done | 12 |
 
 ## Now
@@ -19,7 +20,7 @@ _36 tickets, 24 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | in-progress | P1 | S |
+| [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | in-review | P1 | S |
 
 ## Ready to pick up
 
@@ -33,7 +34,7 @@ _36 tickets, 24 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 12/35 done_
+_in-progress · 12/37 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -52,7 +53,7 @@ _in-progress · 12/35 done_
 | [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | done | P1 | L |
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | done | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | done | P1 | L |
-| [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | in-progress | P1 | S |
+| [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | in-review | P1 | S |
 | [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | ready | P2 | M |
 | [SPB-115](SPB-115-new-mendix-project-can-t-finish-its-workspace-st.md) | new-mendix-project can't finish its workspace step unattended | spike | backlog | P3 | S |
 | [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | backlog | P3 | S |
@@ -72,6 +73,8 @@ _in-progress · 12/35 done_
 | [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | backlog | P2 | M |
 | [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | backlog | P2 | S |
 | [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | backlog | P3 | S |
+| [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | backlog | P3 | S |
+| [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | backlog | P2 | S |
 
 ## Closed
 

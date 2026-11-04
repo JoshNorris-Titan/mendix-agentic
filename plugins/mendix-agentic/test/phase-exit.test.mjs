@@ -138,3 +138,22 @@ test("a child that ends by itself within the grace period is neither stopped nor
     assert.ok(!alive(s.childPid()));
   } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
 });
+
+test("a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const cases = [
+    ["C:/Users/someone/.claude/hooks/archive-flush-child.sh", false, /\(a Claude Code hook is kept\)$/],
+    ["/c/Users/someone/.claude/shell-snapshots/snapshot-bash-1.sh", true, /shell-snapshots/],
+  ];
+  for (const [arg, stopped, shape] of cases) {
+    const s = standIn({ waitMs: 4000, childArg: arg });
+    try {
+      const r = await phase(s, ["-GraceSeconds", "1"]);
+      assert.equal(r.status, 0, r.stdout);
+      const left = leftRunning(r.stdout);
+      assert.deepEqual(left.map((l) => [l.pid, l.stopped]), [[s.childPid(), stopped]], r.stdout);
+      assert.match(left[0].command, shape);
+      assert.equal(alive(s.childPid()), !stopped);
+    } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+  }
+});

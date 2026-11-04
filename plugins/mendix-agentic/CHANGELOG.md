@@ -12,12 +12,13 @@ A hands-off run no longer hangs when a phase leaves something running (SPB-113).
 - **What a session leaves running is stopped and recorded.** `session.ps1` tracks the processes the
   session starts. When it exits, they get 3 seconds to end by themselves; the ones still running are
   stopped, with a line for each, which the run keeps as the phase's `leftRunning` in
-  `<ticket>-run.json`. Studio Pro, the review page server and the suite's own hooks (an async hook
-  such as the backup push can outlive the session), with everything they started, are kept and named
-  as kept. A process started and orphaned
+  `<ticket>-run.json`. Studio Pro, the review page server and hooks (the suite's own, and any in a
+  `.claude` hooks folder: an async hook such as the backup push can outlive the session), with
+  everything they started, are kept and named as kept. A process started and orphaned
   in under two seconds can slip past the tracking; it can't hold the run up.
 - **The kickoff finds `claude` in PATH order**, as typing it does: a `claude.exe`, or the one npm's
   `claude.cmd` runs. A `claude` that runs through node's `cli.js` (an old install) is refused; update it.
+  The lines it prints reach the run as UTF-8.
 
 **What a project must do:** nothing.
 

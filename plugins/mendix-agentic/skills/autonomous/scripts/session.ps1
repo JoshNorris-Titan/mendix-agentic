@@ -8,14 +8,17 @@
 #   left running, stopped: <pid> <name> <command line>
 #   left running, not stopped: <pid> <name> <command line> (<why>)
 # Kept, with everything they started: Studio Pro and the review page server (serve.mjs), which the run needs after the
-# phase, and this plugin's own hooks (an async hook such as the backup push can still be running as the session exits;
-# stopping git mid-commit would leave the workspace's index locked).
+# phase, and hooks: this plugin's own and any in a .claude\...\hooks folder (an async hook such as the backup push can
+# still be running as the session exits; stopping git mid-commit would leave the workspace's index locked). A hook seen
+# only through a detached child started between two looks isn't recognised.
 # Usage: powershell -File session.ps1 -Exe <path> -Arguments <arg>... -Log <file> [-WorkDir <dir>] [-PollSeconds 2]
 #        [-GraceSeconds 3]
 # The exit code is the session's.
 param([Parameter(Mandatory)][string]$Exe, [string[]]$Arguments = @(), [Parameter(Mandatory)][string]$Log,
   [string]$WorkDir = (Get-Location).Path, [double]$PollSeconds = 2, [double]$GraceSeconds = 3)
 $ErrorActionPreference = 'Stop'
+# the lines below go to run.mjs, which reads them as UTF-8 (a command line can hold any character)
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
 $pluginRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path.TrimEnd('\')
 
 # one Windows command line from an argument list, quoted as the C runtime splits it again (CommandLineToArgvW rules)
@@ -67,6 +70,9 @@ function KeepReason($p) {
   if ($cmd.IndexOf("$pluginRoot\hooks\", [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $cmd -match 'suite-release\.mjs') {
     return "the suite's hook"
   }
+  # Josh's and a project's own hooks (~\.claude\hooks, <workspace>\.claude\hooks) and other plugins' hooks: an async or
+  # detaching one (archiving sessions as the session ends) is cut off the same way
+  if ($cmd -match '\\\.claude\\(.+\\)?hooks\\[^\\"]+\.(mjs|cjs|js|ps1|sh|py|cmd|bat)\b') { return 'a Claude Code hook' }
   return $null
 }
 # marks in $keep each tracked process that is kept, with its reason, and the descendants of a kept one with ''

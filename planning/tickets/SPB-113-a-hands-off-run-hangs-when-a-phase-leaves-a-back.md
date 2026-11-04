@@ -2,7 +2,7 @@
 id: SPB-113
 title: A hands-off run hangs when a phase leaves a background process running
 type: bug
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: S
@@ -27,9 +27,9 @@ hands-off run can hang with nothing on the review page and nothing in its log.
 
 ## Acceptance criteria
 
-- [ ] `run.mjs` moves on when a phase's session process exits, even if a process it started still holds its output
-- [ ] Processes a phase started and left running (such as the mirror's dev server) are stopped when the phase ends, and the run record says which
-- [ ] A test starts a phase whose session leaves a child process holding stdout, and the run moves on within seconds
+- [x] `run.mjs` moves on when a phase's session process exits, even if a process it started still holds its output
+- [x] Processes a phase started and left running (such as the mirror's dev server) are stopped when the phase ends, and the run record says which
+- [x] A test starts a phase whose session leaves a child process holding stdout, and the run moves on within seconds
 
 ## Notes
 
@@ -54,4 +54,18 @@ left (`left running, stopped: <pid> <name> <cmd>`), keeping Studio Pro and serve
 - AC2: "a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and
   named" passes (the child is gone, one `stopped` line with its pid); "a review page server ... is kept" passes.
 - AC3: same test runs a phase as `run.mjs` does (PowerShell → `session.ps1` → stand-in) and returns in under 20 s.
-- Full suite: 188/188 pass, `planning/reviews/spb-113-tests.txt`.
+- Full suite after the review fixes: 191/191 pass, `planning/reviews/spb-113-tests.txt`.
+
+**Reviews (fresh subagents, no session context):**
+- First: no high-severity bug. Fixed: (1) async hooks still running as the session exits (auto-push's git) would be
+  killed mid-commit, so hooks are now kept: the suite's own and any in a `.claude...hooks` folder, with their
+  descendants, and leftovers get a 3 s grace to end by themselves; (2) `claude` is found in PATH order; (3) a failed
+  process listing is skipped instead of ending `session.ps1`; (4) the serve.mjs match is exact; (5) a second sweep stops
+  what a leftover starts as it is stopped.
+- Second: no high-severity bug. Fixed: the shim lookup could pick `node.exe` from an old JS shim (now only
+  `claude.exe`, else refuse; checked against a sample JS shim); Josh's own detaching hooks (archive-flush) were
+  covered by the `.claude` hooks rule; the "left running" lines are now UTF-8. Filed: SPB-133 (the mirror page's
+  "open it" link reads `undefined/...` and nothing serves it during the wait). Accepted as documented: a leftover
+  whose starter came and went between two 2 s looks isn't seen (it can't hold the run up).
+- Tests added for each fix: hook kept (suite path with forward slashes, a personal `.claudehooks` script), a Bash-tool
+  shell-snapshot child still stopped, a child ending within the grace not listed.
