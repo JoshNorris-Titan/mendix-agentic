@@ -2,13 +2,13 @@
 id: SPB-102
 title: Move each project onto the suite
 type: story
-status: ready
+status: backlog
 priority: P1
 epic: SPB-097
 estimate: L
 assignee: josh
 labels: []
-depends_on: [SPB-101, SPB-109, SPB-110, SPB-111, SPB-127]
+depends_on: [SPB-101, SPB-109, SPB-110, SPB-111, SPB-127, SPB-137, SPB-138, SPB-139, SPB-140]
 requested_by: 
 ---
 
@@ -25,6 +25,7 @@ are removed from the project. Split into one ticket per project when it is groom
 - [ ] Each of the four projects runs on the suite with its own rules on top
 - [ ] No project keeps a private copy of a suite file
 - [ ] Each project's move was proven on a copy before its real checkout took it
+- [ ] Once the last project using each is on the suite, the personal copies `mendix-microflow-format`, `ticket-change-summary`, `open-instance` and `main` are deleted from `~/.claude/skills` (`demo` and `open-demo-instance` stay)
 
 ## Notes
 
@@ -55,3 +56,5 @@ Also from SPB-111: Titan Time's and WebCoQuote's own `CLAUDE.md` files restate r
 - **Personal copies** (SPB-112 Gate 1): delete `~/.claude/skills/mendix-microflow-format`, `ticket-change-summary`, `open-instance`, `main` and `webcoquote` once the last project using each is on the suite. `demo` and `open-demo-instance` stay.
 
 **From SPB-126 (2026-11-04, suite 1.9.0).** The suite's mirror engine now holds both mirrors' changes; the move recipes are `reviews/spb-126-sort/moves-titan-time.md` and `moves-webcoquote.md` (proven on copies in `C:\Users\Josh\Mendix\spb-126-proof\`). Titan Time also needs `pages["Core.Login"].defaultRole = "Anonymous"` in `fixtures/data/sample.json` with its login baseline renamed to `@Anonymous` (layout gates now apply). Brookfield's screen tests (S2) and flows check can't run until its app has been built once in Studio Pro (no `deployment/` in the checkout): build it before proving its move. Titan Time's 8 new test failures on the move are its own (4 TT-742/814/815/817 "before" proofs, 4 ProgressBar goldens): fix or retire them in the project.
+
+**Groomed 2026-11-04.** Split into SPB-137 (Titan Time), SPB-138 (WebCoQuote), SPB-139 (Brookfield) and SPB-140 (Ameristar Orion X); this ticket is now the roll-up and closes when they do. The Notes above are the shared facts those tickets point back to.

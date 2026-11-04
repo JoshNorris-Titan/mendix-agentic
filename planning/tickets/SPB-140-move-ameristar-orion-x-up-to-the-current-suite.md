@@ -1,0 +1,35 @@
+---
+id: SPB-140
+title: Move Ameristar Orion X up to the current suite
+type: story
+status: ready
+priority: P1
+epic: SPB-097
+estimate: M
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-140 — Move Ameristar Orion X up to the current suite
+
+## Context
+
+Split from SPB-102 (one ticket per project). Ameristar Orion X already loads the suite from
+GitHub, but at 1.1.0. Its mirror is not yet on the suite's engine (9 files to decide), and its
+`CLAUDE.md` still carries what the suite core now injects. The workspace is
+`C:\Users\Josh\Mendix\Ameristar Orion X`. The proof copy is
+`C:\Users\Josh\Mendix\spb-126-proof\ameristar`. Facts from SPB-109, SPB-110, SPB-111 and SPB-126
+are in SPB-102's Notes.
+
+## Acceptance criteria
+
+- [ ] The move is proven on the proof copy (doctor and mirror tests run) before the real workspace changes
+- [ ] The workspace records the current suite version with `upgrade-suite`, and a session started there loads it
+- [ ] The uncommitted `backup.autoPush: true` and `naming.rules: "starter"` lines are committed, and `conventions: "starter"` is set
+- [ ] `CLAUDE.md` is cut back to the project sections approved on SPB-111's evidence page
+- [ ] The mirror is on the suite's engine: `engine.mjs status` was run, Josh decided each of its 9 listed files, and `upgrade` was run; its tests pass or each failure is filed as Ameristar's own work
+- [ ] No file in the workspace is a private copy of a suite file, and `workspace-doctor.mjs` passes
+
+## Notes

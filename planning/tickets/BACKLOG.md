@@ -3,15 +3,15 @@
 
 # Backlog
 
-_40 tickets, 25 open._
+_44 tickets, 29 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 21 |
-| ready | 3 |
-| in-progress | 1 |
+| backlog | 22 |
+| ready | 5 |
+| in-progress | 2 |
 | done | 15 |
 
 ## Now
@@ -19,20 +19,23 @@ _40 tickets, 25 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | in-progress | P1 | L |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-102](SPB-102-move-each-project-onto-the-suite.md) | Move each project onto the suite | story | ready | P1 | L |
 | [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | ready | P2 | M |
 | [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | ready | P2 | S |
+| [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | ready | P1 | L |
+| [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | ready | P1 | M |
+| [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | ready | P1 | M |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 15/39 done_
+_in-progress · 15/43 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -40,7 +43,7 @@ _in-progress · 15/39 done_
 | [SPB-099](SPB-099-settle-the-suite-s-name-layout-and-the-project-s.md) | Settle the suite's name, layout and the project settings it reads | spike | done | P1 | M |
 | [SPB-100](SPB-100-split-mendix-starter-into-a-suite-plugin-and-a-s.md) | Split mendix-starter into a suite plugin and a starter plugin | story | done | P1 | L |
 | [SPB-101](SPB-101-projects-load-a-chosen-suite-version-and-are-tol.md) | Projects load a chosen suite version and are told when they are behind | story | done | P1 | M |
-| [SPB-102](SPB-102-move-each-project-onto-the-suite.md) | Move each project onto the suite | story | ready | P1 | L |
+| [SPB-102](SPB-102-move-each-project-onto-the-suite.md) | Move each project onto the suite | story | backlog | P1 | L |
 | [SPB-103](SPB-103-port-the-review-and-proof-additions-into-the-sui.md) | Port the review and proof additions into the suite | story | done | P1 | L |
 | [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | backlog | P1 | L |
 | [SPB-105](SPB-105-port-the-model-safety-and-workspace-additions-in.md) | Port the model-safety and workspace additions into the suite | story | done | P1 | M |
@@ -75,6 +78,10 @@ _in-progress · 15/39 done_
 | [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | ready | P2 | S |
 | [SPB-135](SPB-135-recheck-on-11-15-the-engine-abilities-only-ever.md) | Recheck on 11.15 the engine abilities only ever seen on 11.12 | spike | backlog | P2 | M |
 | [SPB-136](SPB-136-the-starter-writes-mirror-remote-false-when-the.md) | The starter writes mirror.remote false when the kickoff says no remote | task | backlog | P3 | S |
+| [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | in-progress | P1 | L |
+| [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | ready | P1 | L |
+| [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | ready | P1 | M |
+| [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | ready | P1 | M |
 
 ## Closed
 
