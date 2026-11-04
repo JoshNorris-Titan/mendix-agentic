@@ -2,7 +2,7 @@
 id: SPB-114
 title: "Studio Pro 11.12.6's connection stops answering after three module creations"
 type: bug
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M
