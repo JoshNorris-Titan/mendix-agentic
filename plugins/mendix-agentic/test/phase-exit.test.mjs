@@ -15,14 +15,14 @@ const WINDOWS = process.platform === "win32";
 
 // a stand-in session: starts a child that runs for a minute holding this process's output, waits `waitMs` (so a
 // tracker polling every couple of seconds sees the child), prints one line and exits with `code`
-function standIn({ waitMs = 0, code = 0, childArg = "x" } = {}) {
+function standIn({ waitMs = 0, code = 0, childArg = "x", childMs = 60000 } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-phase-"));
   const script = path.join(dir, "session.mjs");
   const pidFile = path.join(dir, "child.pid");
   fs.writeFileSync(script, `import { spawn } from "node:child_process";
 import fs from "node:fs";
 // detached: node on Windows otherwise ends its children with it, which a real leftover (a dev server) outlives
-const c = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)", ${JSON.stringify(childArg)}], { stdio: ["ignore", "inherit", "inherit"], detached: true, windowsHide: true });
+const c = spawn(process.execPath, ["-e", "setTimeout(() => {}, ${childMs})", ${JSON.stringify(childArg)}], { stdio: ["ignore", "inherit", "inherit"], detached: true, windowsHide: true });
 fs.writeFileSync(${JSON.stringify(pidFile)}, String(c.pid));
 c.unref();
 setTimeout(() => { console.log(JSON.stringify({ type: "result", subtype: "success" })); process.exit(${code}); }, ${waitMs});
@@ -106,5 +106,35 @@ test("a review page server the session left running is kept, and named as kept",
     assert.deepEqual(left.map((l) => [l.pid, l.stopped]), [[s.childPid(), false]], r.stdout);
     assert.match(left[0].command, /\(the review page server is kept\)$/);
     assert.ok(alive(s.childPid()));
+  } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+// as run.mjs starts a phase, with the stand-in as the session
+const phase = (s, extra = []) => runToExit("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(SCRIPTS, "session.ps1"),
+  "-Exe", process.execPath, "-Arguments", s.script, "-Log", path.join(s.dir, "s.jsonl"), "-WorkDir", os.tmpdir(), ...extra], { echo: false });
+
+test("the suite's own hook still running as the session exits (the backup push) is kept",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  // forward slashes, as a hook command can name its script
+  const hook = path.resolve(SCRIPTS, "..", "..", "..", "hooks", "auto-push.mjs").replace(/\\/g, "/");
+  const s = standIn({ waitMs: 4000, childArg: hook });
+  try {
+    const r = await phase(s, ["-GraceSeconds", "1"]);
+    assert.equal(r.status, 0, r.stdout);
+    const left = leftRunning(r.stdout);
+    assert.deepEqual(left.map((l) => [l.pid, l.stopped]), [[s.childPid(), false]], r.stdout);
+    assert.match(left[0].command, /\(the suite's hook is kept\)$/);
+    assert.ok(alive(s.childPid()));
+  } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("a child that ends by itself within the grace period is neither stopped nor listed",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const s = standIn({ waitMs: 3000, childMs: 4500 });
+  try {
+    const r = await phase(s, ["-GraceSeconds", "8"]);
+    assert.equal(r.status, 0, r.stdout);
+    assert.deepEqual(leftRunning(r.stdout), [], r.stdout);
+    assert.ok(!alive(s.childPid()));
   } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
 });

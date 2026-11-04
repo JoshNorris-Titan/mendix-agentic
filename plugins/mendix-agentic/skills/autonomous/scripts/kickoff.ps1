@@ -112,14 +112,15 @@ $plugin = @(if ($cfg.loadPlugin) { '--plugin-dir', $pluginRoot })
 if ($Print) {
   $log = Join-Path $logDir "$stamp.jsonl"
   # session.ps1 starts claude itself, so it needs the program, not npm's claude.cmd or claude.ps1 that run it
-  $exe = Get-Command claude -CommandType Application -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.exe' } | Select-Object -First 1 -ExpandProperty Source
-  if (-not $exe) {
-    foreach ($shim in @(Get-Command claude -CommandType Application -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.cmd' })) {
-      $m = [regex]::Match((Get-Content -LiteralPath $shim.Source -Raw), '"%dp0%\\?([^"]+\.exe)"')
-      if ($m.Success) { $p = Join-Path (Split-Path -Parent $shim.Source) $m.Groups[1].Value; if (Test-Path -LiteralPath $p) { $exe = $p; break } }
-    }
+  # in PATH order, as typing claude would find it: a claude.exe, or the claude.exe an npm claude.cmd runs
+  $exe = $null
+  foreach ($c in @(Get-Command claude -CommandType Application -All -ErrorAction SilentlyContinue)) {
+    if ($c.Extension -eq '.exe') { $exe = $c.Source; break }
+    if ($c.Extension -ne '.cmd') { continue }
+    $m = [regex]::Match((Get-Content -LiteralPath $c.Source -Raw), '"%dp0%\\?([^"]+\.exe)"')
+    if ($m.Success) { $p = Join-Path (Split-Path -Parent $c.Source) $m.Groups[1].Value; if (Test-Path -LiteralPath $p) { $exe = $p; break } }
   }
-  if (-not $exe) { Refuse "claude.exe isn't on the PATH or behind its npm shim; $rerun" }
+  if (-not $exe) { Refuse "no claude.exe found on the PATH or behind an npm claude.cmd (a claude that runs through node's cli.js isn't supported here; update it); $rerun" }
   "session: unattended in $($cfg.workspace), log $log"
   $cont = @(if ($SessionId) { '--resume', $SessionId })
   # an unattended session can't answer a permission prompt, so it gets the tools a run uses here, for this session

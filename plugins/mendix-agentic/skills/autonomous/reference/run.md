@@ -27,7 +27,7 @@ and notes for the ticket.
   then `powershell -File <scripts>/open-app.ps1`.
 - **What you leave running ends with your phase.** When your session exits, everything it started
   and left running (the mirror's dev server, a running app) is stopped and listed in the run's
-  record; Studio Pro and the review page server are kept. Nothing you start carries into the next
+  record; Studio Pro, the review page server and the suite's own hooks are kept. Nothing you start carries into the next
   phase, so start what a phase needs in that phase.
 - **Git:** never run git commands that change anything in the checkout. The only commit is
   `node <scripts>/commit.mjs` in Phase C.

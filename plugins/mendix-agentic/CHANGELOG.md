@@ -10,10 +10,14 @@ A hands-off run no longer hangs when a phase leaves something running (SPB-113).
   unattended session through `session.ps1`, which writes the session's output straight to its log
   and returns when the session exits, and `run.mjs` waits for the phase's exit, not its output.
 - **What a session leaves running is stopped and recorded.** `session.ps1` tracks the processes the
-  session starts and, when it exits, stops the ones still running and prints a line for each, which
-  the run keeps as the phase's `leftRunning` in `<ticket>-run.json`. Studio Pro and the review page
-  server, with everything they started, are kept and named as kept. A process started and orphaned
+  session starts. When it exits, they get 3 seconds to end by themselves; the ones still running are
+  stopped, with a line for each, which the run keeps as the phase's `leftRunning` in
+  `<ticket>-run.json`. Studio Pro, the review page server and the suite's own hooks (an async hook
+  such as the backup push can outlive the session), with everything they started, are kept and named
+  as kept. A process started and orphaned
   in under two seconds can slip past the tracking; it can't hold the run up.
+- **The kickoff finds `claude` in PATH order**, as typing it does: a `claude.exe`, or the one npm's
+  `claude.cmd` runs. A `claude` that runs through node's `cli.js` (an old install) is refused; update it.
 
 **What a project must do:** nothing.
 
