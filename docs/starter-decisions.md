@@ -298,6 +298,25 @@ studio-pro-box SPB-105 (sorted in SPB-098, approved by Josh). Six habits, suite 
   budget under its hook limit, git can't stop for a sign-in, and an unreachable server is asked
   about on each write until one Josh allowed has run.
 
+## Gate 1 and the ticket habits (adopted 2026-11-03)
+
+studio-pro-box SPB-106 (sorted in SPB-098, approved by Josh). Suite behaviour in 1.4.0:
+
+- **The suite carries its own Gate 1** (Josh's pick at SPB-098, against the recommendation to leave
+  it personal), so a project gets the whole workflow from the suite. **The suite's copy is the
+  original** of the shared core; the personal `gate-1` keeps a marked copy and a suite test fails
+  on drift while it is on the machine. Two copies stay because the personal one serves non-Mendix
+  repos.
+- **Gate 1 goes in the chat by default**; a project can choose a local page with questions
+  (`gate1.output`), as studio-pro-box does.
+- **The board is read, never written,** by `next-ticket` and `my-tickets`. Board order is Jira
+  rank. Gate 7 stays the only place the suite posts to a ticket.
+- **Outward-wording limits are checked by a hook, not just written down**, on ticket-system writes
+  and hands-off commits. They can't reach Josh's own Studio Pro commits; Gate 7 hands him a
+  message that keeps to them.
+- **The ticket key in commit messages is a warning, not a blocker**: Josh commits, and rewording
+  pushed history is his call.
+
 ## Skills to build (when unparked)
 
 Entry skill `new-mendix-project` runs scaffold-workspace, scaffold-guardrails, studio-pro-authoring,

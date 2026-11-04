@@ -35,6 +35,17 @@ summary at Gate 7 have something to check against. Josh approves the file, not a
    - **risk surface** (security, access rules, role grants, scheduled events, constants,
      Marketplace modules, anything cross-module, money paths) → level 4–5, and name the angles.
 
+## A bug: one cause, then the next from what Josh ruled out
+
+For a bug, **Approach** opens with **one** hypothesis for the cause: the specific evidence for it
+(the document, the flow step or the data, quoted from a live read, not paraphrased), what would
+**disprove** it, and an honest confidence. One, not a list of possibilities to cover every case.
+
+When Josh disagrees, don't try fixes to see what sticks. Say in one line what his disagreement
+rules out, form the **next** hypothesis from what is left, with its own evidence, disproof and
+confidence, and record the rejected one in the **Decision log** (rejected, and Josh's reason). Each
+round narrows the cause; a fix is planned only for a hypothesis Josh accepts or the evidence proves.
+
 ## Critique risky plans before Josh reads them
 
 When the tier is **risk surface**, launch one `mendix-agentic:plan-critic` agent on the plan file

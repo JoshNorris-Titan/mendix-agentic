@@ -97,6 +97,9 @@ B. DOCS
 S. SECRETS
   <BLOCKER constant/configuration — what kind of value, never the value | none found, with what was read>
 
+K. COMMIT KEYS
+  <the script's COMMIT KEYS line> ; MISSING <hash> <subject> for each
+
 DOC GAPS   (Josh picks)
   DOC   <element or file> — <what>
   DECLINED / NOT WORTH IT  <gap> — <why>

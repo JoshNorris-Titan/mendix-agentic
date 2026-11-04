@@ -1,0 +1,130 @@
+// SPB-106: the outward-wording limits (hooks/outward.mjs, hooks/outward-wording.mjs) and the ticket-key
+// check (skills/pre-commit-check/scripts/commit-keys.mjs). Each test builds its own temp folders.
+// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { findForbidden, outwardRules, inputText } from "../hooks/outward.mjs";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const HOOK = path.join(ROOT, "hooks", "outward-wording.mjs");
+const KEYS = path.join(ROOT, "skills", "pre-commit-check", "scripts", "commit-keys.mjs");
+const WQ = { outward: { forbid: ["mirror", "ui\\", "ported", "Claude", "agent"] } };
+
+test("outward rules: defaults, and an empty or missing list limits nothing", () => {
+  assert.deepEqual(outwardRules(null), { forbid: [], label: "AI Generated Summary" });
+  assert.deepEqual(outwardRules({ outward: { forbid: ["", " x "], label: "Bot note" } }), { forbid: ["x"], label: "Bot note" });
+  assert.deepEqual(findForbidden("Claude ported the mirror", outwardRules({})), []);
+});
+
+test("outward words: whole-word start, any ending, any case; the label line is exempt", () => {
+  const r = outwardRules(WQ);
+  assert.deepEqual(findForbidden("Built the screen in the model.", r), []);
+  assert.deepEqual(findForbidden("Checked in the MIRROR first", r), ["mirror"]);
+  assert.deepEqual(findForbidden("Claude's change, ported from ui\\src", r), ["ui\\", "ported", "Claude"]);
+  assert.deepEqual(findForbidden("This is supported now", r), []); // "ported" only at a word start
+  assert.deepEqual(findForbidden("Reagent levels fixed", r), []); // "agent" only at a word start
+  assert.deepEqual(findForbidden("Two agents reviewed it", r), ["agent"]);
+  const label = outwardRules({ outward: { forbid: ["AI", "Claude"] } });
+  assert.deepEqual(findForbidden("**AI Generated Summary**\n\nApprovers see who is waiting.", label), []);
+  assert.deepEqual(findForbidden("AI Generated Summary\nAI wrote this", label), ["AI"]);
+});
+
+test("inputText gathers every string in a tool call's input", () => {
+  assert.equal(inputText({ a: "x", b: [{ c: "y" }, 3], d: null }), "x\ny");
+});
+
+function hook(event, project) {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-out-"));
+  try {
+    fs.mkdirSync(path.join(ws, ".claude"));
+    if (project) fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(project));
+    const r = spawnSync("node", [HOOK], { input: JSON.stringify({ hook_event_name: "PreToolUse", cwd: ws, ...event }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+}
+
+test("outward-wording hook: refuses a ticket comment with a forbidden word, on any server name", () => {
+  const bad = { tool_name: "mcp__atlassian-webco__addCommentToJiraIssue", tool_input: { issueIdOrKey: "JJ4784-1", commentBody: "AI Generated Summary\n\nPorted from the mirror." } };
+  const out = hook(bad, WQ);
+  assert.equal(out.permissionDecision, "deny");
+  assert.match(out.permissionDecisionReason, /"mirror", "ported"/);
+  assert.equal(hook({ ...bad, tool_name: "mcp__atlassian__editJiraIssue", tool_input: { fields: { description: "the mirror" } } }, WQ).permissionDecision, "deny");
+});
+
+test("outward-wording hook: clean text, reads, other tools and workspaces with no list all pass", () => {
+  const clean = { tool_name: "mcp__atlassian__addCommentToJiraIssue", tool_input: { commentBody: "AI Generated Summary\n\nApprovers now see who is waiting on them." } };
+  assert.equal(hook(clean, WQ), null);
+  assert.equal(hook({ tool_name: "mcp__atlassian__getJiraIssue", tool_input: { issueIdOrKey: "the mirror" } }, WQ), null);
+  assert.equal(hook({ ...clean, tool_input: { commentBody: "the mirror" } }, { name: "no list" }), null);
+  assert.equal(hook({ ...clean, tool_input: { commentBody: "the mirror" } }, null), null);
+});
+
+test("hooks.json sends the Atlassian write tools to outward-wording.mjs", () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
+  const entry = cfg.hooks.PreToolUse.find((e) => e.hooks.some((h) => h.command.includes("outward-wording.mjs")));
+  assert.ok(entry);
+  const re = new RegExp(`^(?:${entry.matcher})$`);
+  for (const t of ["mcp__atlassian__addCommentToJiraIssue", "mcp__atlassian-webco__createJiraIssue", "mcp__atlassian__updateConfluencePage"]) assert.ok(re.test(t), t);
+  for (const t of ["mcp__atlassian__getJiraIssue", "mcp__mendix__pg_patch_page", "Bash"]) assert.ok(!re.test(t), t);
+});
+
+function repo() {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "mx-keys-"));
+  const git = (...a) => execFileSync("git", ["-C", d, ...a], { encoding: "utf8" }).trim();
+  git("init", "-q", "-b", "main");
+  git("config", "user.email", "t@example.com");
+  git("config", "user.name", "Test");
+  let n = 0;
+  const commit = (msg) => { fs.writeFileSync(path.join(d, `f${n++}.txt`), msg); git("add", "-A"); git("commit", "-q", "-m", msg); };
+  commit("init");
+  return { d, git, commit, done: () => fs.rmSync(d, { recursive: true, force: true }) };
+}
+const keys = (d, ...a) => spawnSync("node", [KEYS, "--checkout", d, ...a], { encoding: "utf8" });
+
+test("commit-keys: every commit on the ticket branch carries the key", () => {
+  const r = repo();
+  try {
+    r.git("switch", "-q", "-c", "ticket/TT-671");
+    r.commit("TT-671 Approvers see who is waiting");
+    r.commit("Changes\n\nfor TT-671");
+    const out = keys(r.d, "--key", "TT-671");
+    assert.equal(out.status, 0, out.stdout + out.stderr);
+    assert.match(out.stdout, /all 2 commit\(s\) .* carry TT-671/);
+    assert.match(out.stdout, /key not at the start/);
+  } finally { r.done(); }
+});
+
+test("commit-keys: a commit missing the key is listed and exits 1; TT-6710 doesn't count as TT-671", () => {
+  const r = repo();
+  try {
+    r.git("switch", "-q", "-c", "ticket/TT-671");
+    r.commit("TT-671 first");
+    r.commit("fix");
+    r.commit("TT-6710 other ticket");
+    const out = keys(r.d, "--key", "TT-671");
+    assert.equal(out.status, 1, out.stdout);
+    assert.match(out.stdout, /MISSING \w+ fix/);
+    assert.match(out.stdout, /MISSING \w+ TT-6710 other ticket/);
+    assert.match(out.stdout, /2 of 3 commit\(s\)/);
+  } finally { r.done(); }
+});
+
+test("commit-keys: no commits yet passes; on the base branch or outside git it can't tell", () => {
+  const r = repo();
+  try {
+    assert.equal(keys(r.d, "--key", "TT-1").status, 2); // on main itself
+    r.git("switch", "-q", "-c", "ticket/TT-1");
+    const none = keys(r.d, "--key", "TT-1");
+    assert.equal(none.status, 0);
+    assert.match(none.stdout, /no commits/);
+    const outside = fs.mkdtempSync(path.join(os.tmpdir(), "mx-nogit-"));
+    try { assert.equal(keys(outside, "--key", "TT-1").status, 2); } finally { fs.rmSync(outside, { recursive: true, force: true }); }
+    assert.equal(spawnSync("node", [KEYS], { encoding: "utf8" }).status, 2);
+  } finally { r.done(); }
+});

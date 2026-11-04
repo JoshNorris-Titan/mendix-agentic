@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2026-11-03)
+
+- **A new workspace's Gate 1 is the suite's** (`mendix-agentic:gate-1-understand`), not Josh's
+  personal skill, its gate notes name the board skills, and its project file has `jira.server`
+  ready beside `jira.site` and `jira.project`. Needs mendix-agentic 1.4.0.
+
 ## 1.0.1 (2026-11-03)
 
 - **A new workspace loads released versions from GitHub.** `scaffold-workspace` adds the marketplace

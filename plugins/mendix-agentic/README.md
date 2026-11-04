@@ -23,8 +23,12 @@ mendix-starter; its history is in `CHANGELOG.md`.
     each widget is compared at Gate 6 once the app has run (`role-visibility.mjs`);
   - a builder agent for Gate 4 (`model-builder`) that can write only the documents in its brief;
   - read-only review agents;
+  - outward-facing wording limits: a Jira or Confluence write, or a hands-off commit, with a word
+    the project forbids is refused (`outward-wording`);
   - an automatic backup of the workspace repo that never pushes a commit someone else authored.
-- **Working process:** the gates (plan, build, review, prove, summary), `screen-demo` (a
+- **Working process:** the gates (understand, plan, mirror, build, review, prove, summary; Gate 1
+  is the suite's own `gate-1-understand`), `next-ticket` and `my-tickets` (read-only on the board),
+  `screen-demo` (a
   captioned recording of the change in the real app when review closes), `handoff`,
   `design-options`, `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos).
@@ -64,6 +68,12 @@ mendix-starter; its history is in `CHANGELOG.md`.
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
+| `gate1.output` | `"chat"` | `"page"` puts the Gate 1 summary on a local page with answerable questions |
+| `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
+| `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
+| `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
+| `outward.forbid` | none | words never allowed in anything posted or committed |
+| `outward.label` | `"AI Generated Summary"` | the one required label line, exempt from `outward.forbid` |
 
 ## Using it
 

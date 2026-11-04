@@ -26,7 +26,8 @@ scheduled event, file, … Change: new / modified / deleted.
 ## Approach
 
 A few sentences. For a bug: the one hypothesis, the specific evidence for it (quoted, not
-paraphrased), what would disprove it, and a confidence.
+paraphrased), what would disprove it, and a confidence. If Josh has disagreed with an earlier
+hypothesis, say what his disagreement ruled out and how this one follows from it.
 
 ## Decision log
 

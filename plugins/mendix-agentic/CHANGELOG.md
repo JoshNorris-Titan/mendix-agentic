@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.4.0 (2026-11-03)
+
+The whole workflow now comes from the suite, starting at Gate 1, with four ticket habits from
+Titan Time and WebCoQuote.
+
+- **The suite has its own Gate 1** (`gate-1-understand`): say back in plain words what will
+  change, then stop for Josh's yes. A project no longer needs Josh's personal `gate-1` skill. The
+  suite's copy is the original of the shared wording; the personal skill carries the same core
+  between the same markers, and `test/gate-1-core.test.mjs` fails when they drift (on a machine
+  that has the personal copy). The summary goes in the chat; `"gate1": { "output": "page" }` puts it
+  on a local page with answerable questions instead.
+- **Take my next ticket** (`next-ticket`): the first To Do ticket assigned to Josh, in board
+  order, read in full with its comments, then Gate 1. **My tickets** (`my-tickets`): a read-only
+  list by status. Neither ever moves, assigns or comments on a ticket. They read the board from
+  `jira.site` and `jira.project`, and the connector from `jira.server` (default `"atlassian"`;
+  WebCoQuote's is `"atlassian-webco"`) and optional `jira.cloudId`.
+- **A bug's cause, one at a time** (Gate 2): one hypothesis with quoted evidence, what would
+  disprove it and a confidence; when Josh disagrees, the next one is built from what he ruled out,
+  never from trying fixes.
+- **Limits on outward wording:** `"outward": { "forbid": [...] }` lists words that must never
+  appear in anything posted or committed. A Jira or Confluence write with one in it is refused by
+  the new `outward-wording` hook, and a hands-off run refuses to commit a plan title with one.
+  The required `AI Generated Summary` line (or `outward.label`) is exempt. No list: nothing
+  changes.
+- **Ticket key in commit messages:** Gate 7 hands Josh the commit message with the key first, and
+  the pre-commit check (step K, `commit-keys.mjs`) warns about commits on the ticket's branch
+  missing it.
+
+**What a project does:** nothing to keep working. To use the board skills, set `jira.site`,
+`jira.project` and (if its connector isn't named `atlassian`) `jira.server`. WebCoQuote-style
+wording limits need `outward.forbid`. A project whose `CLAUDE.md` names `/gate-1` can point it at
+`mendix-agentic:gate-1-understand`; both still work.
+
 ## 1.3.1 (2026-11-03)
 
 - **The authoring guide records the Data grid 2 trap as confirmed on 11.12.6:** a write anywhere

@@ -22,6 +22,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { fingerprint } from "./gate-result.mjs";
+import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { commitSide } from "./side-repos.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -61,6 +62,12 @@ const gates = fs.existsSync(gatesFile) ? JSON.parse(fs.readFileSync(gatesFile, "
 for (const g of ["5", "6"]) if (gates[g] !== "green") red.push(`Gate ${g}: ${gates[g] ?? "no result recorded"}`);
 if (red.length) refuse(`a gate is red:\n  ${red.join("\n  ")}`);
 if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) refuse("the remote has no refs/notes/mx_metadata; Studio Pro couldn't merge or commit this later");
+// the commit message goes to the app's server: hold it to the project's outward-wording limits (SPB-106)
+const title = (fs.readFileSync(planPath(ticket), "utf8").match(/^# \S+ — (.+)$/m) ?? [])[1] ?? "box commit";
+let project = {};
+try { project = JSON.parse(fs.readFileSync(path.join(cfg.workspace, ".claude", "mendix-project.json"), "utf8")); } catch {}
+const forbidden = findForbidden(`${ticket}: ${title}`, outwardRules(project));
+if (forbidden.length) refuse(`the commit message "${ticket}: ${title}" has ${forbidden.map((w) => `"${w}"`).join(", ")} in it, which outward.forbid forbids; reword the plan's title line`);
 
 const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
 const ps = (script, ...args) => execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args], { encoding: "utf8" }).trim();
@@ -82,7 +89,6 @@ const check = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding:
 if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${(check.stdout + check.stderr).trim().split("\n").slice(-8).join("\n")}`);
 console.log(`mx check: ${check.stdout.trim().split("\n").pop()}`);
 
-const title = (fs.readFileSync(planPath(ticket), "utf8").match(/^# \S+ — (.+)$/m) ?? [])[1] ?? "box commit";
 const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {
   console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));

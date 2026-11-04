@@ -20,6 +20,12 @@
         ]
       },
       {
+        "matcher": "mcp__.*__(addCommentToJiraIssue|createJiraIssue|editJiraIssue|addWorklogToJiraIssue|transitionJiraIssue|createConfluencePage|updateConfluencePage|createConfluenceFooterComment|createConfluenceInlineComment)",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/outward-wording.mjs\"", "onFailure": "block", "timeout": 30 }
+        ]
+      },
+      {
         "matcher": "mcp__mendix__execute_handler",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 30 }

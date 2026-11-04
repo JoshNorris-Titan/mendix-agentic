@@ -155,7 +155,7 @@ the answer.
 
 | Gate | What happens | Stop? | Skill |
 |---|---|---|---|
-| 1 Understand | Say back what will change, plain language, no technical terms | Yes | `/gate-1` |
+| 1 Understand | Say back what will change, plain language, no technical terms | Yes | `mendix-agentic:gate-1-understand` |
 | 2 Plan | Plan file in `work/plans/`: requirements, documents, decisions, checks, review level; risky changes critiqued first | Yes | `mendix-agentic:gate-2-plan` |
 | 3 Mirror | Build it in the UI mirror; hand Josh running pages, before/after shots and what the mirror cannot show (skipped when nothing to show) | Yes | `mendix-agentic:gate-3-mirror` |
 | 4 Build | Build in the app; decision report; speak only when blocked | No | `mendix-agentic:gate-4-build` |
@@ -163,6 +163,8 @@ the answer.
 | 6 Prove | Error check, unit tests, each changed screen as each role (from the recording), with evidence | No | `mendix-agentic:gate-6-verify` |
 | 7 Summary | Ticket summary, reconciled; one process lesson; posted only as approved | Yes | `mendix-agentic:gate-7-summary` |
 
+- "Take my next ticket" (`mendix-agentic:next-ticket`) starts the top To Do ticket at Gate 1;
+  `mendix-agentic:my-tickets` lists Josh's tickets by status. Neither ever changes the board.
 - Screen questions at Gate 2: `/design-options` puts 3–5 designs on one local page; the pick goes
   in the decision log.
 - A change with no model document skips Gates 4–5 rather than scaling them down.

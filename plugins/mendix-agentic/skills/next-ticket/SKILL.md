@@ -1,0 +1,59 @@
+---
+name: next-ticket
+description: Take Josh's next ticket in a mendix-agentic workspace — the first ticket assigned to him in the project's To Do column, in board order — read it in full and start it at Gate 1. Read-only on the board. Use when Josh says "/next-ticket", "next ticket", "take my next ticket", "grab my next ticket", "what's my next Jira ticket", or "pick up the next ticket".
+---
+
+# Next ticket — take the top To Do ticket
+
+The board comes from `jira` in `.claude/mendix-project.json`:
+
+| Setting | What it is |
+| --- | --- |
+| `jira.site` | the site's hostname, e.g. `titanconsulting.atlassian.net` |
+| `jira.project` | the project key, e.g. `TT` |
+| `jira.server` | the Atlassian MCP server's name in this workspace (default `"atlassian"`); its tools are `mcp__<server>__…` |
+| `jira.cloudId` | optional; otherwise looked up from `jira.site` |
+
+No `jira.site` or `jira.project`: say "this workspace has no ticket board set" in one line and stop.
+
+## 1. Connect
+
+- `cloudId`: `jira.cloudId`, else the `id` from `mcp__<server>__getAccessibleAtlassianResources`
+  whose URL is `https://<jira.site>` (the hostname also works). Never reuse another site's id.
+- Not signed in: call `mcp__<server>__authenticate` and stop with a `# Next Steps` asking Josh to
+  finish the sign-in under an account that can see the site. A site missing from the accessible
+  resources means the sign-in covers a different site: the same step, choosing this site on the
+  consent screen.
+
+## 2. Find it
+
+`mcp__<server>__searchJiraIssuesUsingJql`:
+
+```
+project = <jira.project> AND assignee = currentUser() AND statusCategory = "To Do" ORDER BY Rank ASC
+```
+
+with `fields: ["summary", "status", "priority"]`, `maxResults: 50`.
+
+**The first result is the ticket.** Rank is the board's order, so "first" is what Josh put at the
+top. Don't re-sort by priority, age or your own judgment, and don't skip one that looks hard or
+dull. Nothing returned: say so in one line and stop. `currentUser()` is whoever signed the
+connector in; if the answer looks wrong, check with `mcp__<server>__atlassianUserInfo` and say who.
+
+## 3. Read it
+
+`mcp__<server>__getJiraIssue` on that key, with comments, as markdown. Also look for anything the
+workspace already holds on it: a plan file (`work/plans/<KEY>.md`), a handoff, memory. A note that
+says it is **parked or on hold** means: say that, and stop. Don't start it, and don't silently take
+the second ticket; ask.
+
+## 4. Start it
+
+One line: key, summary, link (`https://<jira.site>/browse/<KEY>`). Then run
+`mendix-agentic:gate-1-understand` on it.
+
+## Never
+
+- Move the ticket to another status, assign it, comment on it or edit it. Those are outward-facing;
+  Josh moves his own board. Gate 7 is the only place the suite posts to a ticket.
+- Start building. Taking a ticket enters it at Gate 1, like any other request.

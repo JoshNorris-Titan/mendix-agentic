@@ -21,10 +21,11 @@ live model over the Studio Pro connection.
 | **A** | Tests the change invalidated or lacks | no | `reference/change-set-and-tests.md` |
 | **B** | Docs and Documentation the change made wrong | no | `reference/docs-and-secrets.md` |
 | **S** | Secrets in constants, configurations, docs | no | `reference/docs-and-secrets.md` |
+| **K** | Commits on the ticket's branch missing the ticket key | no | below |
 | **D** | Write the missing and broken tests | **yes, without asking** | `reference/closing-gaps.md` |
 | **E** | Write the doc fixes | **yes, only what Josh picks** | `reference/closing-gaps.md` |
 
-**Find everything (0, A, B, S) before building anything (D, E).** Run D and E after Gate 5's
+**Find everything (0, A, B, S, K) before building anything (D, E).** Run D and E after Gate 5's
 fixes are in; a test written for logic the review is about to change is wasted.
 
 ## Rules
@@ -43,6 +44,20 @@ fixes are in; a test written for logic the review is about to change is wasted.
 - **No loosening an assertion to make a test pass.** A test that broke because the change is
   wrong goes back to Josh.
 
+## K. Ticket key in commit messages
+
+A later summary finds a ticket's changes by searching history for its key. When there is a
+ticket, check the commits already on its branch:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/commit-keys.mjs" --checkout <checkout> --key <KEY>
+```
+
+Quote its `COMMIT KEYS` line. Exit 1 lists each commit missing the key: a **warning** to Josh
+(name the commits; rewording pushed history is his call, never Claude's), not a blocker. Exit 2
+(on the base branch itself, no base found) is reported as "can't tell", with the reason. Then hand
+him the message for the commit he is about to make, key first (Gate 7 has the shape).
+
 ## Running the tests
 
 The app must be running with the change in it (on 11.15 it is saved, so a run picks it up):
@@ -58,6 +73,6 @@ report **NOT RUN: no Unit Testing module** and say which tests would have been a
 
 ## Output
 
-One report in the shape in `reference/closing-gaps.md` → *Report*: change set, A, B, S, the
+One report in the shape in `reference/closing-gaps.md` → *Report*: change set, A, B, S, K, the
 doc gaps for Josh to pick, tests written, docs written, then the bottom line (blockers, should
 fix, noted, state). Plain language; no raw payloads.

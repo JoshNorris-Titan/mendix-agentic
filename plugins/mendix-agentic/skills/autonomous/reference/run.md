@@ -105,7 +105,8 @@ when the project's own verify step never signs in to the local app as each role.
 - **What shows outside.** The plan's title (its `# <TICKET> — <title>` line) becomes the commit
   message on the app's server, and branch names are `ticket/<TICKET>`. Where the project's rules
   limit what outward-facing text may say (WebCoQuote: never the mirror, Claude or tooling), write
-  the plan's title to those rules. A commit through Studio Pro (`commitVia: studio-pro`) carries
+  the plan's title to those rules; with `outward.forbid` set, `commit.mjs` refuses a title that
+  breaks them. A commit through Studio Pro (`commitVia: studio-pro`) carries
   only that title; one through git (`commitVia: git`) adds a line naming the starter, so such a
   project commits through Studio Pro.
 - **A mirror with no remote** stays on this computer: `commit.mjs` commits it on `ticket/<TICKET>`
@@ -136,7 +137,7 @@ when the project's own verify step never signs in to the local app as each role.
    over the connection; security too when accounts, roles or access are involved).
 2. Write `work/plans/<TICKET>.md` from the starter's plan template, as `gate-2-plan` says. Under
    **What Josh approved at Gate 1** put the Gate 1 summary: bug or feature, then what changes for
-   the people using the app, in plain words with no technical terms (the `gate-1` rules). Josh
+   the people using the app, in plain words with no technical terms (the `gate-1-understand` rules). Josh
    approves Gates 1 and 2 together on one page.
 3. Decide Gate 3 now, because Josh approves it as part of the plan: if nothing a user sees
    changes, add a line on its own, `**Mirror:** skipped — <why, in plain words>`. Otherwise add
