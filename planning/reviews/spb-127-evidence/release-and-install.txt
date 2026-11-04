@@ -1,0 +1,13 @@
+ae29d99e13d2cadcd06c69f5e5a78350875dbd69	refs/heads/release
+4e7b49ebb629628e4465bcec79b378e66eb7be97	refs/tags/mendix-agentic--v1.9.0
+ae29d99e13d2cadcd06c69f5e5a78350875dbd69	refs/tags/mendix-agentic--v1.9.0^{}
+4d72f4a6950e407215af88c24b2cb9a82a4e53dc	refs/tags/mendix-starter--v1.2.0
+ae29d99e13d2cadcd06c69f5e5a78350875dbd69	refs/tags/mendix-starter--v1.2.0^{}
+
+Installed plugins:
+
+  ❯ mendix-agentic@mendix-agentic
+    Version: 1.9.0
+    Scope: project
+    Status: ✔ enabled
+
