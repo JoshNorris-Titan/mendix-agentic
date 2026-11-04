@@ -71,4 +71,3 @@ unchecked, prerelease order, `status` stopping on an older suite, an unparsable 
 indentation and line endings of the merged file, a damaged record silent at session start, the REFUSED heading. All fixed.
 
 Close-out (2026-11-03): Josh approved `reviews/spb-110-evidence.html` ("Approved, close it"). Board: SPB-126 to ready (criteria written, unblocked); SPB-104 kept in backlog behind SPB-126 (note there); nothing filed or cancelled; no decision records. The proof workspace `C:\Users\Josh\Mendix\spb-110-proof` is a throwaway copy, safe to delete.
-; nothing filed or cancelled; no decision records. The proof workspace `C:\Users\Josh\Mendix\spb-110-proof` is a throwaway copy, safe to delete.
