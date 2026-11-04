@@ -1,0 +1,174 @@
+test/P0/reference.test.ts > P0 — ui/baselines/ as committed > every page was shot with the same served stylesheets (one theme for the whole set)
+test/P1/account-email-rule.test.ts > TT-815: a new account > before: the model saves a username and email that are not addresses
+test/P1/assignment-hours-blank-day.test.ts > assignment hours: a blank day counts as 0 > the model's flow today throws on a blank day of an Exported entry (the cloud dev failure)
+test/P1/flows.test.ts > the runtime calls through flows.call: data sources and buttons > a button the role may not run does nothing; the guest gets the login-dialog marker instead
+test/P1/pending-filters.test.ts > TT-784 Pending filters > AFTER (1a): choosing a consultant who is not on the chosen project clears the project
+test/P1/pending-filters.test.ts > TT-784 Pending filters > BEFORE: the drop-downs change nothing
+test/P1/pending-week-window.test.ts > Pending tab, consultant one zone west of HR (week stored at 01:00, HR computes 00:00) > a rejection-only week shows (it still needs attention) but offers no button, and nothing is copied
+test/P1/pending-zero-drafts.test.ts > Pending tab: Submit 0-hour entries also closes drafts (model) > a Rejected entry on an assignment no longer active that week still shows, blocked, and is never touched
+test/P1/pending-zero-drafts.test.ts > Pending tab: Submit 0-hour entries also closes drafts (model) > a line on an inactive assignment that was submitted, sent back and redrafted still shows, and is never touched
+test/P1/pending-zero-drafts.test.ts > Pending tab: Submit 0-hour entries also closes drafts (model) > an inactive assignment's submitted or missing entry is not chased
+test/P1/pending-zero-drafts.test.ts > Pending tab: Submit 0-hour entries also closes drafts (window) > a Rejected entry on an assignment no longer active that week still shows, blocked, and is never touched
+test/P1/pending-zero-drafts.test.ts > Pending tab: Submit 0-hour entries also closes drafts (window) > a line on an inactive assignment that was submitted, sent back and redrafted still shows, and is never touched
+test/P1/pending-zero-drafts.test.ts > Pending tab: Submit 0-hour entries also closes drafts (window) > an inactive assignment's submitted or missing entry is not chased
+test/P1/project-manager-required.test.ts > TT-814: every project needs a project manager > before: the model saves a project with no manager when manager approval is off
+test/P1/shot-settled.browser.test.ts > a shot does not depend on the renderer's speed > Main.ConsultantDashboard: a normal shot and a 20×-throttled shot are the same pixels — and the committed reference
+test/P1/timesheet-recalc-editable-only.test.ts > bug #2: the week recount re-saves only lines the consultant may still change > Submit one line (SUB_AssignmentEntry_Submit): the submitted line's recount is still saved; the Exported line is not
+test/P1/tt-742-priority-email.test.ts > TT-742: before — the reset request runs the whole drain > the model's reset request calls Main.SEC_SendQueuesEmails, the same drain the scheduled event runs
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > Main.ACT_Customer_ApproveHelper on a link that was never opened in this visit
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > Main.ACT_Customer_ApproveHelper_All on a link that was never opened in this visit
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > Main.ACT_Customer_ApprovePage on a link that was never opened in this visit
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > Main.ACT_Customer_RejectPage on a link that was never opened in this visit
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > Main.ACT_Customer_ShowPage on a link that was never opened in this visit
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > the approver is no longer the contact on any open project
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > the approver still is the contact → the approval page opens
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > the project was archived with a week still awaiting the customer
+test/P1/tt-778.test.ts > TT-778 part 1 — a live link that covers no project > the project was archived with nothing awaiting the customer
+test/P1/tt-778.test.ts > TT-778 part 2 — the week label matches the week > CDT week, local midnight (05:00 UTC)
+test/P1/tt-778.test.ts > TT-778 part 2 — the week label matches the week > CST week at 05:00 UTC (walked back across DST)
+test/P1/tt-778.test.ts > TT-778 part 2 — the week label matches the week > CST week, local midnight (06:00 UTC)
+test/P1/tt-778.test.ts > TT-778 part 2 — the week label matches the week > UTC midnight (the dev 2025 weeks)
+test/P1/tt-817-popup-approve.test.ts > TT-817: approving one week from the review popup > before: the entry is approved but the timesheet still says Awaiting_Approval
+test/P1/username-case.test.ts > TT-799: a new account's username > before: the model saves it with the capitals HR typed
+test/P1/writable.test.tsx > Main.ConsultantDashboard: numbers, on-change stubs, buttons through flows.call > a button runs its hand-written override through flows.call and the page re-renders; an unregistered one is a marked stub
+test/P2/preflight.test.ts > (d) an unknown design property or option — W5, and W2's sort > fires on an unknown PROPERTY
+test/P2/request.test.ts > after the port, a fresh pull + reconcile reports in-sync (step 9's acceptance, offline) > a Data Grid 2 column reorder: ahead before the port, in-sync after it
+test/P2/request.test.ts > §3a's three edits — the ones `npm run patch` refuses today > 3. a DATA GRID 2 COLUMN REORDER (Project_Overview dataGrid2_1)
+test/P2/seed-check.test.ts > seed:check — byte identity, kept but not a gate > every pilot is still verbatim seed output
+test/P2/seed-check.test.ts > seed:check — byte identity, kept but not a gate > exits 0 today; a hand-built page is EDITED (1), not a usage error
+test/P2/seed-check.test.ts > the general verbatim check > gives every command ONE classification, so they cannot label a page differently
+test/P2/seed-check.test.ts > the path blurbs are measured, not guessed > each one says what its figure is and when it was taken
+test/P3/documents.test.ts > every Main page (the P3 acceptance) > 60 pages, 2,681 widgets, zero unmodelled, zero refused, zero design-property errors
+test/P3/documents.test.ts > every Main page (the P3 acceptance) > every page's layout is one the mirror renders
+test/P3/documents.test.ts > the unit index (M5 §3f) > a document's module comes from its container chain, and every Main page is in the registry
+test/P3/documents.test.ts > the unit index (M5 §3f) > every unit of the .mpr's tree has a file on disk, and the census is the plan's
+test/P3/pull-offline.test.ts > the fixture pull with Studio Pro closed (P3 step 2) > pulls every Main page from disk in a process that cannot open a socket
+test/P3/pull-offline.test.ts > the fixture pull with Studio Pro closed (P3 step 2) > writes the committed fixtures byte for byte
+test/P3/widgets.test.tsx > golden: P3 ProgressBar — expression values, max < 1 (ConsultantDetailsPopup.progressBar1) > mirror matches the real widget
+test/P3/widgets.test.tsx > golden: P3 ProgressBar — percentage label (inferred) > mirror matches the real widget
+test/P3/widgets.test.tsx > golden: P3 ProgressBar — static value (Project_Details_TitanManager.progressBar1) > mirror matches the real widget
+test/P3/widgets.test.tsx > golden: P3 ProgressBar — value above the maximum shows the widget's error alert (inferred) > mirror matches the real widget
+test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > 746 sequence flows, zero IsErrorHandler, zero ApplyEntityAccess
+test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > 90 expression split conditions + 1 rule split condition
+test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > is 56 documents: 45 microflows + 10 nanoflows + 1 rule
+test/P4/codegen.test.ts > P4 step 2 — the generator > generates 193 of the 222 flows in scope, and NAMES all 29 it refuses
+test/P4/codegen.test.ts > P4 step 2 — what the graph → program pass rests on > every sequence flow out of a split carries exactly one case, and a boolean split has both
+test/P4/generated.test.ts > P4 step 4 — the flows of the consultant's week, run against the mock store > Main.DS_Timesheet_Get retrieves the helper's week and fills the helper from it
+test/P4/generated.test.ts > P4 step 4 — the flows of the consultant's week, run against the mock store > Main.NOCH_LineItem_UpdateTotal totals a line item's week and rolls it up to the entry's day
+test/P4/journey.browser.test.ts > the milestone's journey: pick a week → add a line item → save → submit > runs end to end against the mock store, and the screens change because the generated flows ran
+test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > all of them, none refused
+test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > covers each shape §3i named
+test/S1/css-verify.test.ts > css:verify on a temporary copy > acceptance 1: a fresh copy → PASS, byte for byte (function and CLI)
+test/S3/layout-widgets.test.tsx > MenuBar role filter > keeps model positions after filtering and admits exactly the compiled roles
+test/S3/orphan-classes.test.ts > S3 orphan classes > every class on a Main/Core page is styled, pending, or allow-listed with a reason
+test/S3/topbar.test.tsx > golden: S3 Titan_TopBar_Layout shell with Reports-like content, as Administrator > mirror matches the real widget
+test/S3/topbar.test.tsx > golden: S3 Titan_TopBar_Layout shell with Reports-like content, as ProjectManager > mirror matches the real widget
+test/S4/action-roles.test.tsx > R3 DataResolver.canExecute follows the client's rule, per role > the reviewer's examples: excluded named roles cannot execute, allowed roles and the guest can
+test/S4/action-roles.test.tsx > R3 the action table > equals a fresh read of the compiled pages (build-stale, like the gates; else: node --import tsx src/data/gates-build.ts)
+test/S4/action-roles.test.tsx > R3 the action table > holds exactly the role lists the compiled actions carry, for every action of the mirrored pages and their layout
+test/S4/action-roles.test.tsx > R3 the mirrored Reports page > the report cards are NOT clickable for ProjectManager
+test/S4/gates.test.tsx > S4 gate table — read from the compiled pages, flagged build-stale > equals a fresh read of the checkout's compiled pages and layouts (else: node --import tsx src/data/gates-build.ts)
+test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/expr/Main.ConsultantDashboard: every expression parses and matches its compiled tree
+test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.AssignmentAttachment_Upload: every expression parses and matches its compiled tree
+test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.ConsultantDashboard: every expression parses and matches its compiled tree
+test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.CreateTimesheet: every expression parses and matches its compiled tree
+test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.HRDashboard: every expression parses and matches its compiled tree
+test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.Report_OnProject: every expression parses and matches its compiled tree
+test/S5/app.browser.test.ts > a page is a URL, and ?user= says who is looking at it > the old ?page= URL still lands, and is rewritten to the path in place
+test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference
+test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions
+test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 3. a second shot through the SAME long-lived session does not drift from the first
+test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (unresolved), and nothing written
+test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering
+test/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > c. a missing image (the top bar's logo: HTTP 404): shot fails and writes nothing
+test/S6/design-properties.test.tsx > golden: Main.ConsultantDashboard's 16 design-property widgets vs the compiled page > finds 16 widgets, covering every kind the app uses
+test/S6/design-properties.test.tsx > golden: Main.ConsultantDashboard's 16 design-property widgets vs the compiled page > key order, not definition order: txtWeekRange {Alignment, Size, Weight} → text-center d-block text-large text-bold
+test/S6/design-properties.test.tsx > golden: multi-entry Spacing follows the sub-key order (compiled evidence; model values inferred, not pulled) > Core.AdministratorDashboard.cntADG1
+test/S6/design-properties.test.tsx > rendered: the library components emit the compiled classes and style > Container (Dropdown + ToggleButtonGroup): container14
+test/S6/design-properties.test.tsx > rendered: the library components emit the compiled classes and style > Container (Spacing + Toggle): PreviousTimesheetsContainer
+test/S6/design-properties.test.tsx > rendered: the library components emit the compiled classes and style > Image (ToggleButtonGroup class + ColorPicker variable → style on the icon): image1
+test/S6/emit-guards.test.ts > finding 1: a pluggable widget's list items (Data Grid 2 columns) cannot be added, removed or reordered in the TSX > CONTROL: the seeded Project_Overview round-trips, and an in-place header edit emits exactly that change
+test/S6/emit-guards.test.ts > finding 1: a pluggable widget's list items (Data Grid 2 columns) cannot be added, removed or reordered in the TSX > SWAPPING two value-only columns is refused when emit is given the seed-time TSX (as patch and reconcile give it)
+test/S6/emit-guards.test.ts > finding 1: a pluggable widget's list items (Data Grid 2 columns) cannot be added, removed or reordered in the TSX > adding a column — even an empty `{}` — is refused
+test/S6/emit-guards.test.ts > finding 1: a pluggable widget's list items (Data Grid 2 columns) cannot be added, removed or reordered in the TSX > deleting a MIDDLE value-only column is refused (every later column would shift into its neighbour's template)
+test/S6/emit-guards.test.ts > finding 1: a pluggable widget's list items (Data Grid 2 columns) cannot be added, removed or reordered in the TSX > deleting the LAST column is refused (it used to emit a bare `{$Type, content: [], filter: []}` in its place)
+test/S6/m1.test.tsx > re-seeding the M1 pages reproduces S5's hand-built pages > Main.Reports: the checked-in seeded copy (test/S6/seeded/Main.Reports.tsx + .raw.json) is what seed produces today
+test/S6/m1.test.tsx > the seeded pages render the same DOM as the hand-built ones under <MirrorRuntime> > Main.Reports
+test/S6/unmodelled.test.tsx > <Unmodelled> > an unknown layout seeds to <Unmodelled type="Layout"> with the slot widgets as children
+test/S6/visibility.test.ts > attribute-based visibility → the compiler's expression > every attribute-visibility widget in the fixtures is covered (17)
+test/S6/visibility.test.ts > attribute-based visibility → the compiler's expression > matches the compiled tree wherever the build still has the widget's wrapper — and never mismatches
+test/S6/visibility.test.ts > attribute-based visibility → the compiler's expression > seed puts it in `visible` and pins the model form; emit writes the model form back until the TSX changes it
+test/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > a container's on-click action (TT-765): Main.Report_OnProject hdrProject's shape, after its widgets
+test/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > an action button's icon (TT-769): an icon-collection icon, after the tooltip and before the action
+test/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > an action button's nanoflow action (TT-767): Core.Login btnSignIn's shape, between icon and name
+test/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > emit itself stays strict: against the bare sidecar the same TSX is refused (so a sidecar that LOST a key still fails the round trip)
+test/S7/donor.test.ts > donor pages > a donor whose candidates carry literals the TSX does not say is refused, not copied
+test/S7/donor.test.ts > donor pages > the enumeration-mode donor wins over association-mode ones, and the TSX's values land
+test/S7/donor.test.ts > donor pages > with donors, every new widget gets a shape and the page emits
+test/S7/donor.test.ts > donor pages > without a donor, the stub page refuses its first-of-type widgets (DIVERGENCES H1)
+test/S7/patch-safety.test.ts > finding 11: a write inside an item template carries the §4.13 warning > a class inside galLineItems's item (Gallery), inside lvRejectedEntries's item (ListView), inside a Data Grid 2 column's content
+test/S7/patch-safety.test.ts > finding 14: renames — the name is validated, and references to it are warned about > renaming dvTimesheet, which $dvTimesheet expressions name: the rename op warns about each reference
+test/S7/patch-safety.test.ts > finding 17: renames and new widgets inside a Data Grid 2 column's content > --rename cntPOG2R0C0=cntManagerCell → one replace of /name (was: refused, "the TSX has 0 elements named")
+test/S7/patch-safety.test.ts > finding 17: renames and new widgets inside a Data Grid 2 column's content > a new Container inside a column's content → one add into that content list (was: refused, the sidecar has no entry)
+test/S7/patch-safety.test.ts > finding 1: a Data Grid 2 column deleted or reordered in the TSX is refused > CONTROL: a header edited in place is one replace inside the grid's object — with the §4.17 re-read warning (finding 10)
+test/S7/patch-safety.test.ts > finding 1: a Data Grid 2 column deleted or reordered in the TSX is refused > deleting the last (widget-free) column: refused, no ops (was: exit 0 and ONE replace …/columns/5 with a bare WidgetObject)
+test/S7/patch-safety.test.ts > finding 1: a Data Grid 2 column deleted or reordered in the TSX is refused > swapping two widget-free columns: refused as a reorder
+test/S7/reconcile.test.ts > reconcile > --fresh <dir>: one pull per page, by file name
+test/S7/reconcile.test.ts > reconcile > the committed tree: nothing stale, nothing unexplained, and only known pending pages ahead (the verify step)
+test/S7/stale-banner.browser.test.ts > the dev banner shows `stale`'s warning > the copy's initial state; STALE with the widget once a compiled class changes
+test/S7/stale.test.ts > Gate 3 finding 4: a widget whose design properties do not resolve never reads as in sync > CONTROL: the unedited fixture copy is in sync, exit 0; btnWeekPrev compiles Size Large
+test/S7/stale.test.ts > Gate 3 finding 4: a widget whose design properties do not resolve never reads as in sync > an unresolvable option with no visible class difference → CANNOT CHECK, exit 2 (never in sync)
+test/S7/stale.test.ts > a temporary copy of the checkout with one compiled class changed > dev start (translator/patch/vite-plugin.ts) warns with the same per-widget lines
+test/S7/stale.test.ts > a temporary copy of the checkout with one compiled class changed > the unedited copy is in sync (the copy keeps mtimes: the same build as the pull)
+test/S7/stale.test.ts > the real checkout > `npm run stale` on the real checkout: exit 0, IN SYNC
+test/S7/stale.test.ts > the real checkout > every mirrored page: every widget name and class in sync with the fixtures
+test/S7/stale.test.ts > the real checkout > no false alarm on the compiler's additions: Main.ConsultantDashboard (138 widgets) is in sync
+test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — a header filter's empty-selection caption — makes the comparison fail
+test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the per-item class expression — makes the comparison fail
+test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the selection (None) — makes the comparison fail
+test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the sort order — makes the comparison fail
+test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > mirror matches the real widget
+test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control a-class makes the comparison fail
+test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control b-nbsp makes the comparison fail
+test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control c-wrapper makes the comparison fail
+test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control d-tag makes the comparison fail
+test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > the case exercises what it names
+test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > the oracle renders something
+test/S8/listview.test.tsx > data control: lvRejectedEntries > adapter control — another object from the data source — makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > mirror matches the real widget
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control a-class makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control b-nbsp makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control c-wrapper makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control d-tag makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > the case exercises what it names
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > the oracle renders something
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > mirror matches the real widget
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control a-class makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control b-nbsp makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control c-wrapper makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control d-tag makes the comparison fail
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > the case exercises what it names
+test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > the oracle renders something
+test/S9/bindings.test.ts > Main.Assignment_NewEdit's page parameter: the two ways it is opened > the pilots' cases are exactly pilots.ts's
+test/S9/bindings.test.ts > fixtures/data/sample.json: Main.ProjectManagerDashboard's bindings = the microflows over the sample data, per role > ProjectManager: dataView1 (DS_AssignmentCount) per project row — Count = the project's assignments
+test/S9/matrix.test.ts > role groups (`shot --all`) — from the gate table > Main.ConsultantDashboard: --all = 3 widths × 6 role groups × 1 case(s)
+test/S9/pages.test.ts > stale: the fixtures and the compiled pages agree on every pilot > names and classes in sync
+test/S9/pages.test.ts > the pilots emit their fixture > Main.Assignment_NewEdit: emit(the page file, mirror-only props stripped as patch/reconcile do) reproduces the fixture
+test/S9/pages.test.ts > the pilots emit their fixture > Main.Assignment_NewEdit: the translator finds exactly src/pages/AssignmentNewEdit.tsx for it, and reconcile is in sync
+test/S9/pages.test.ts > the pilots emit their fixture > Main.ConsultantDashboard: emit(the page file, mirror-only props stripped as patch/reconcile do) reproduces the fixture
+test/S9/pages.test.ts > the pilots emit their fixture > Main.ConsultantDashboard: the translator finds exactly src/pages/ConsultantDashboard.tsx for it, and reconcile is in sync
+test/S9/render.test.tsx > every widget that renders carries its compiled static classes > Main.Project_Overview as Administrator
+test/S9/render.test.tsx > the content a designer needs to see > Main.ConsultantDashboard (Consultant): a week with entries, a line item, a rejected entry, and the five statuses in the history
+test/S9/render.test.tsx > the content a designer needs to see > Main.ProjectManagerDashboard (ProjectManager): Nadia's two projects, newest first, and two entries pending her approval
+test/S9/render.test.tsx > the content a designer needs to see > Main.Project_Overview (Administrator): every project in the grid
+test/S9/roles-collapsed.test.tsx > Main.ConsultantDashboard with the line-item row collapsed > Consultant: btnLineItemsCollapse present on that row (and btnLineItemsExpand gone)
+test/S9/roles-collapsed.test.tsx > Main.ConsultantDashboard with the line-item row collapsed > ProjectManager: btnLineItemsCollapse absent — its gate omits ProjectManager; the row (container3) is there
+test/S9/roles.test.tsx > Main.ConsultantDashboard: the [Consultant]-only regions render for Consultant and not for HR > Consultant: the Docs button on each of the week's two rows, and Review & Edit on the rejected entry
+test/S9/roles.test.tsx > Main.ConsultantDashboard: the [Consultant]-only regions render for Consultant and not for HR > HR: neither — while the rows and the rejected entry they sit in are there
+test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.ConsultantDashboard as Consultant (in their gates): btnAddTask, btnEntryDocs, btnLineItemDelete, btnLineItemsExpand, btnReviewRejected, btnSaveDraft present
+test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.ConsultantDashboard as ProjectManager: btnAddTask, btnEntryDocs, btnLineItemDelete, btnLineItemsCollapse, btnLineItemsExpand, btnReviewRejected, btnSaveDraft absent; the region each sits in rendered
+test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.Project_Overview as Administrator (in their gates): actionButton1, actionButton2, actionButton3, actionButton4, actionButton5 present
+test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.Project_Overview as ProjectManager: actionButton1, actionButton2, actionButton3, actionButton4, actionButton5 absent; the region each sits in rendered
+test/S9/roles.test.tsx > the gate table says what pilots.ts says > Main.ConsultantDashboard has 2 [Consultant]-only regions: btnEntryDocs, btnReviewRejected
+test/S9/shots.browser.test.ts > ?case= on Main.Assignment_NewEdit (the app at /) > the case switcher appears for it only, and opens the popup for a new assignment
+test/S9/shots.browser.test.ts > ?role= on Main.ConsultantDashboard (the app at /) > Consultant vs HR: the [Consultant]-only regions go, and the week is HR's own — empty

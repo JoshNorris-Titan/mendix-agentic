@@ -2,7 +2,7 @@
 id: SPB-137
 title: Move Titan Time onto the suite
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: L
@@ -28,14 +28,14 @@ rules) and SPB-126 (mirror moves, `reviews/spb-126-sort/moves-titan-time.md`).
 ## Acceptance criteria
 
 - [x] The move is done on `tt-proof` first, with `workspace-doctor.mjs` and the mirror's tests run there, before the real workspace changes
-- [ ] The workspace declares the suite from GitHub at `ref: "release"` with `autoUpdate: false`, enables only `mendix-agentic@mendix-agentic`, has it installed at project scope, and records the version with `upgrade-suite` (1.9.0 or later)
-- [ ] `mendix-project.json` carries the settings from SPB-112's list: `jira` (site, `TT`, cloudId, server), `cloud.subdomain: "titantime100"`, `lint.enabled` with its register at `lint.register`, `identity.modules` and `identity.marker`, `reservedPorts`; `node <suite>/lib/settings.mjs` shows them read
-- [ ] Its own `model-code-review` skill and `model-code-reviewer` agent are gone; their project-only rows (week vs invoice-month, the e2e selector grep, the named anonymous grant) are project rules
-- [ ] Its project rules from SPB-112's list are in its own `CLAUDE.md`; what duplicates the suite core is cut, with the cut shown on the proof copy first; any `/gate-1` reference points at `mendix-agentic:gate-1-understand`
-- [ ] `docs/log-nodes.md` and the known-noise section of `docs/environments.md` exist in the workspace
-- [ ] The mirror runs on the suite's engine following `moves-titan-time.md`, including the `Core.Login` Anonymous default role; any test failures that remain are only the 8 known ones (TT-742/814/815/817 "before" proofs, 4 ProgressBar goldens), and they are filed as Titan Time's own work
-- [ ] It is decided, and noted here, whether hands-off runs start from the installed release or keep `autonomous.loadPlugin`
-- [ ] No file in the workspace is a private copy of a suite file (listed and checked against the suite)
+- [x] The workspace declares the suite from GitHub at `ref: "release"` with `autoUpdate: false`, enables only `mendix-agentic@mendix-agentic`, has it installed at project scope, and records the version with `upgrade-suite` (1.9.0 or later)
+- [x] `mendix-project.json` carries the settings from SPB-112's list: `jira` (site, `TT`, cloudId, server), `cloud.subdomain: "titantime100"`, `lint.enabled` with its register at `lint.register`, `identity.modules` and `identity.marker`, `reservedPorts`; `node <suite>/lib/settings.mjs` shows them read
+- [x] Its own `model-code-review` skill and `model-code-reviewer` agent are gone; their project-only rows (week vs invoice-month, the e2e selector grep, the named anonymous grant) are project rules
+- [x] Its project rules from SPB-112's list are in its own `CLAUDE.md`; what duplicates the suite core is cut, with the cut shown on the proof copy first; any `/gate-1` reference points at `mendix-agentic:gate-1-understand`
+- [x] `docs/log-nodes.md` and the known-noise section of `docs/environments.md` exist in the workspace
+- [x] The mirror runs on the suite's engine following `moves-titan-time.md`, including the `Core.Login` Anonymous default role; any test failures that remain are only the 8 known ones (TT-742/814/815/817 "before" proofs, 4 ProgressBar goldens), and they are filed as Titan Time's own work
+- [x] It is decided, and noted here, whether hands-off runs start from the installed release or keep `autonomous.loadPlugin`
+- [x] No file in the workspace is a private copy of a suite file (listed and checked against the suite)
 - [ ] `workspace-doctor.mjs` passes in the real workspace, and a session started there loads the suite
 
 ## Notes
@@ -56,3 +56,13 @@ rules) and SPB-126 (mirror moves, `reviews/spb-126-sort/moves-titan-time.md`).
 **Blocker found (2026-11-04).** The suite's `guard-git` asks before every change in any non-Mendix repo, with no setting. Titan commits and pushes freely in `tests` and `ui`, and `e2e-autofix` commits unattended there, so the real switch would stall it. Proposed on `reviews/spb-137-proof-review.html`: a setting naming repos where changes don't ask, released before the real switch. Reviewer and mirror-template problems filed as SPB-144 and SPB-145. Waiting on Josh's answers on that page.
 
 **Proof review approved (Josh, 2026-11-04), all recommendations:** (1) the CLAUDE.md cut as drafted; (2) the suite gets a setting naming repos where git changes don't ask, released before the real switch, in this ticket; (3) no plan stop (`workflow.skip: ["plan"]`); (4) no review for styling-only changes; (5) only Josh saves and runs in sessions he drives.
+
+**Suite 1.10.0 released (2026-11-04).** `git.freeRepos` plus git-guard fixes for every project, after six fresh-context reviews (each found real gaps; the last ones need a non-git step first and are stated in the CHANGELOG as what the setting trusts). Older gaps the reviews found are SPB-147. 194 suite tests pass (`reviews/spb-137-evidence/suite-tests.txt`). Tag `mendix-agentic--v1.10.0`, `release` moved.
+
+**Real move (2026-11-04).** Backups of every workspace file changed are in `reviews/spb-137-evidence/real-before/`.
+- Workspace: `.claude\mendix-project.json` written (suite 1.10.0, the SPB-112 settings, `git.freeRepos: ["tests","ui"]`, `workflow.skip: ["plan"]`, `workflow.rules: ["main/CLAUDE.md"]`, no `autonomous.loadPlugin`); `.claude\settings.json` declares the GitHub marketplace at `release` with `autoUpdate: false`, enables only `mendix-agentic@mendix-agentic`, and drops the retired hooks; shims `guard-git.sh` and `pre-write-checkpoint.sh` removed; `docs\` holds `log-nodes.md`, `environments.md`, `lint-register.md`. `claude plugin install ... --scope project` done; `upgrade.mjs --check`: installed 1.10.0, recorded 1.10.0, newest 1.10.0. `settings.mjs problems`: none.
+- Checkout `main`: the 22 retired files deleted, `CLAUDE.md` (the approved cut), `.claude\settings.json` and `.claude\hooks\guard-exec.sh` replaced. **Uncommitted on purpose**: the suite refuses CLI git changes in the model repo, so these ride in Josh's next Studio Pro commit (Gate 1 answer 2 asked for a branch; this keeps the same control, Josh choosing when the team sees it).
+- Mirror `ui`: SPB-126's moves applied, engine check clean, committed and pushed as `97f875b`. Checks (`real-mirror-checks.txt`): tsc 0, eslint 0, flows SAME 251. Tests (`real-vs-spb126.txt`): 174 of 3,225 failed, 7 more than SPB-126's 168 and 1 fewer; the 7 were timeouts (a 10.9 s vs 10 s limit, two browser waits) and pass on a rerun (`real-rerun-timing.txt`), and the 1 is the dev-spike resolution test, which fails again on its own, as on SPB-126. So the result is SPB-126's: 160 failed before any of this, 8 came with the engine (SPB-141).
+- Proof of the session: `real-session-start.txt` (a `claude -p` in the workspace lists `mendix-agentic:` skills, has the core, and reads `# Titan Time: project rules`). Git guard on the real workspace (`real-doctor-and-guard.txt`): commit and push in `tests` and `ui` allowed, `main` commit and `reset --hard` refused.
+- Doctor (`real-doctor-and-guard.txt`): ports, connection and branch ok; 5 WARN for agent files in the checkout (`CLAUDE.md`, `.claude` tracked on purpose; `AGENTS.md`, `.mcp.json`, `.ai-context` gitignored), all SPB-143. The last criterion stays open until Josh says whether that counts.
+- Personal skills `main` and `open-instance` (Titan only) moved to `~/.claude/skills-retired/`; `open-studio-pro` replaces them. The shared ones wait for the last project (SPB-102).

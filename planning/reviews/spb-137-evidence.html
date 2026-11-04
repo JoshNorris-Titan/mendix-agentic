@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-137 Evidence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column. What changed for Josh, the checks against each criterion, what's on him, then the questions. Tokens match the other SPB pages. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --warn: #9a5b00; --warn-soft: #fbefdc; --ok: #2c7a3f;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    --warn: #f0b45a; --warn-soft: #33270f; --ok: #6fcf86;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  --warn: #f0b45a; --warn-soft: #33270f; --ok: #6fcf86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 800px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 34px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 68ch; }
+code { font: 500 0.88em var(--mono); }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header, section { display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; display: grid; gap: 12px; }
+.crit { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.crit li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.crit .m { font-weight: 700; color: var(--ok); }
+.crit li.open .m { color: var(--warn); }
+.crit .ev { color: var(--muted); font-size: 13.5px; display: block; margin-top: 2px; }
+ol.todo { margin: 0; padding-left: 1.3rem; display: grid; gap: 8px; }
+form { display: grid; gap: 20px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 80px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-137 · evidence · waiting for your approval</span>
+    <h1>Titan Time now works from the shared suite</h1>
+    <p>A Titan Time session now loads the published suite (1.10.0), follows Titan's own rules on top of it, and will hear when a newer suite is out. Its screen copy runs on the suite's shared engine. Its hands-off runs use the same installed suite. Its unattended end-to-end loop can still commit and push in its own repositories without asking you. Nothing about the app itself changed.</p>
+  </header>
+
+  <section>
+    <h2>Against each criterion</h2>
+    <ul class="crit">
+      <li><span class="m">✓</span><span>Rehearsed on a copy first. <span class="ev">A fresh copy at C:\Users\Josh\Mendix\spb-137-proof\titan-time; you approved the result on the proof review page.</span></span></li>
+      <li><span class="m">✓</span><span>Loads the published suite, only the suite, at project scope, version recorded. <span class="ev">Installed 1.10.0, recorded 1.10.0, newest 1.10.0.</span></span></li>
+      <li><span class="m">✓</span><span>Titan's settings are in place and read cleanly. <span class="ev">Ticket board, cloud app, lint and register, which-app checks, ports, plus no plan stop and the two free repositories.</span></span></li>
+      <li><span class="m">✓</span><span>Its old reviewer is gone; its own review rules are project rules. <span class="ev">Week vs invoice month, the test-repo selector search, the intended anonymous grant.</span></span></li>
+      <li><span class="m">✓</span><span>Its instruction file is the cut you approved (927 → 249 lines); Gate 1 points at the suite's.</span></li>
+      <li><span class="m">✓</span><span>Its log names, known harmless log messages and lint register exist.</span></li>
+      <li><span class="m">✓</span><span>The screen copy runs on the shared engine, with the same results as the proof. <span class="ev">Types, lint and flows clean. 174 failures on the first run: 7 were timeouts that pass on a rerun, and the rest are the same set as after the last ticket (160 older, 8 filed as SPB-141). Committed and pushed.</span></span></li>
+      <li><span class="m">✓</span><span>Hands-off runs use the installed suite (your Gate 1 answer).</span></li>
+      <li><span class="m">✓</span><span>No private copies left but the three you agreed to keep (SPB-142).</span></li>
+      <li class="open"><span class="m">!</span><span>The workspace check passes, and a session there loads the suite. <span class="ev">A real session lists the suite's skills, has its core rules, and reads Titan's new instruction file. The check has no problems except 5 warnings about agent files inside the app folder: two kept there on purpose, three not in the team repository so they can't ship. All five are SPB-143. Question 1.</span></span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What changed on the way</h2>
+    <div class="card">
+      <p><b>The suite's git setting took six reviews.</b> Each fresh reviewer found a real way around it, three of them into the app's own repository. A command now goes through without asking only when it is plain git, aimed at a listed repository, doing one of the e2e loop's everyday steps. The reviews also found older holes in the git guard that every project has. The cheap ones are fixed in 1.10.0; the rest are SPB-147 (P1).</p>
+      <p><b>The app folder's changes are uncommitted, not on a branch.</b> The suite refuses command-line git changes in the app's repository, so the 22 removals and 3 edits wait for your next Studio Pro commit. You still choose when the team sees them, which was the point of your Gate 1 answer.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>On you</h2>
+    <ol class="todo">
+      <li>Commit the app folder's 25 changes from Studio Pro when you're ready (the old tool copies removed, the new instruction file).</li>
+      <li>Renew this machine's Claude sign-in before 9 November (<code>claude auth login</code>). It ends between 9 and 12 November, and hands-off runs need it.</li>
+      <li>Optional: Claude Code flags six <code>git -C *</code> allow rules in Titan Time's <code>.claude\settings.local.json</code> as broader than they look.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. The workspace check's five warnings</legend>
+        <p class="why">They're all about agent files Titan keeps inside the app folder, and SPB-143 gives the suite a way to declare them.</p>
+        <label class="opt"><input type="radio" name="q1" value="Counts as passing; SPB-143 covers the warnings" checked><span>Counts as passing; SPB-143 covers the warnings <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Keep this ticket open until SPB-143 lands"><span>Keep this ticket open until SPB-143 lands</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. Close SPB-137?</legend>
+        <label class="opt"><input type="radio" name="q2" value="Approved, close it" checked><span>Approved, close it <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not yet, see my notes"><span>Not yet, see my notes</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Or just 'approved'."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = ['SPB-137 evidence answers', '1. Workspace check warnings: ' + pick('q1'), '2. Close: ' + pick('q2'), 'Notes: ' + (notes || '(none)')].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try { await navigator.clipboard.writeText(text); out.hidden = true; status.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.value = text; out.hidden = false; out.rows = 5; out.select(); status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.'; }
+});
+</script>

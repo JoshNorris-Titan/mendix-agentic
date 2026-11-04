@@ -1,0 +1,11 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser| test/S0/dev-spike.browser.test.ts > vite dev: resolution > the real widgets' react / react-dom / big.js resolve to this repo's single copy
+ FAIL  |browser| test/S0/dev-spike.browser.test.ts > vite dev: resolution > mendix/… resolves into the Mendix install, not the typings package
+ Test Files  1 failed | 3 passed (4)
+      Tests  2 failed | 42 passed (44)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser| test/S0/dev-spike.browser.test.ts > vite dev: resolution > the real widgets' react / react-dom / big.js resolve to this repo's single copy
+      Tests  1 failed | 4 passed (5)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |browser| test/S0/dev-spike.browser.test.ts > vite dev: resolution > the real widgets' react / react-dom / big.js resolve to this repo's single copy
+      Tests  1 failed | 4 passed (5)
