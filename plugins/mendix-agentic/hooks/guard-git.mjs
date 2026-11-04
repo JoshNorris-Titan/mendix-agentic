@@ -39,7 +39,7 @@ const READONLY_UNLESS = {
 
 const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe", "iex", "invoke-expression", "xargs", "find", "eval", "start-process"]);
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
-const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup"]);
+const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice"]);
 
 // git at a command position, also by path ("C:\Program Files\Git\cmd\git.exe") or after
 // PowerShell's call operator.
@@ -112,7 +112,7 @@ function destructive(sub, rest) {
     return "`git clean -f/-d/-x` deletes untracked files irrecoverably";
   if ((sub === "checkout" || sub === "restore") && (rest.includes("--") || rest.includes(".") || rest.some((t) => t.endsWith("/") || t.endsWith("\\"))))
     return `\`git ${sub}\` with a pathspec overwrites working-tree files irrecoverably`;
-  if ((sub === "checkout" || sub === "switch") && rest.some((t) => /^-[a-zA-Z]*f[a-zA-Z]*$/.test(t) && !/^-[bBcC]$/.test(t) || t === "--force" || t === "--discard-changes"))
+  if ((sub === "checkout" || sub === "switch") && rest.some((t) => /^-[a-zA-Z]*f[a-zA-Z]*$/.test(t) && !/^-[bBcC]/.test(t) || t === "--force" || t === "--discard-changes"))
     return `\`git ${sub} --force\` throws away uncommitted changes irrecoverably`;
   // restore writes the working tree unless it only unstages (--staged without --worktree)
   if (sub === "restore" && rest.some((t) => !t.startsWith("-")) && !(rest.some((t) => t === "--staged" || t === "-S") && !rest.some((t) => t === "--worktree" || t === "-W")))
@@ -227,19 +227,32 @@ function judge(event) {
   const start = nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
   vars.free = freeRepos(project, workspace);
   vars.start = start;
-  // A relative `git -C` path counts toward a free repo only when nothing in the command changes folder,
-  // so it resolves against the folder the command really starts in.
-  vars.movesDir = MOVES_DIR.test(cmd);
-  vars.anyGitEnv = /\bGIT_[A-Z_]+\s*=|\$env:GIT_|env:[\\/]?GIT_/i.test(cmd);
+  // A change can skip the question only when the whole command is plain git statements and nothing else
+  // (no variables, pipes, brackets, redirection, folder changes or other programs), so the folder it starts
+  // in is the folder git runs in, and nothing else can set where git writes.
+  vars.plain = vars.free.size > 0 && plainGitOnly(cmd, powershell);
   judgeCommand(cmd, start, powershell, vars, asks, 0);
   if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). ${project?.backup?.autoPush ? " The workspace backs itself up automatically at the end of each turn." : ""}`);
 }
 
-// A bash `NAME=value` word before a command, and a statement that starts with some and then runs git.
+// A statement that runs git after bash `NAME=value` words or a prefix command (env, time, command, nice...).
 const ASSIGN_WORD = /^[A-Za-z_][A-Za-z0-9_]*=/;
-const ASSIGN_GIT = /^\s*(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)\s+)+(?:\S*[\\/])?git(?:\.exe)?(?:\s|$)/i;
+const ASSIGN_GIT = /^\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)|env|sudo|time|nohup|exec|command|builtin|nice)\s+)+["']?(?:\S*[\\/])?git(?:\.exe)?["']?(?:\s|$)/i;
 const GIT_REDIRECT = /\bGIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\s*=|\$env:GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b|env:[\\/]?GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b/i;
-const MOVES_DIR = /(^|[\s;&|(`{])(cd|chdir|pushd|popd|set-location|sl|push-location|pop-location)(?=$|[\s;&|)`}])/i;
+
+// True when every statement is `git …` with nothing that could run, expand or redirect anything else.
+// Quoted text counts only when nothing inside it can expand (single quotes, or double quotes without $ or `).
+function plainGitOnly(cmd, powershell) {
+  if (/[\r\n]/.test(cmd)) return false;
+  // in PowerShell a backslash is a path separator, not an escape
+  const dq = powershell ? /"[^"$`]*"/g : /"[^"$`\\]*"/g;
+  const bare = cmd.replace(/'[^']*'/g, "''").replace(dq, '""');
+  if (/["'`$|<>(){}\[\]*?~!#%^]/.test(bare.replace(/''|""/g, ""))) return false;
+  if (!powershell && bare.includes("\\")) return false;
+  const statements = bare.replace(/&&/g, ";").split(";");
+  if (/&/.test(statements.join(""))) return false;
+  return statements.every((s) => /^\s*git(\.exe)?\s+\S/i.test(s));
+}
 
 // The repos a project lets git change without asking (git.freeRepos), as resolved repo roots. Each entry
 // must be a folder inside the workspace (not the workspace itself) that is the top of its own repo, and
@@ -261,50 +274,58 @@ function freeRepos(project, workspace) {
   return roots;
 }
 
-// Whether one git command may skip the question because it changes only a free repo, in an everyday way.
-// Conservative on purpose: anything it can't vouch for asks, as before.
-const FREE_SUBS = new Set(["add", "commit", "push", "checkout", "switch", "branch", "merge", "stash", "tag", "rm", "mv", "reset"]);
-function isFree(sub, rest, cTargets, otherTargets, globalConfig, vars) {
-  if (!vars.free?.size || globalConfig || vars.anyGitEnv || otherTargets || cTargets.length !== 1) return false;
-  if (!FREE_SUBS.has(sub)) return false;
+// Whether one git command may skip the question: a plain command (above), whose only top-level option is
+// one `-C` naming a listed repo, doing one of a few everyday things in exactly these shapes. Anything the
+// guard can't vouch for asks, as before. Note a free commit, push or checkout still runs that repo's own
+// git hooks, like any git command.
+const NAME = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
+function git1(root, args) {
+  return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+}
+function isFree(sub, rest, cTargets, otherTop, vars) {
+  if (!vars.plain || otherTop || cTargets.length !== 1) return false;
   let t = nativePath(cTargets[0]);
-  if (!path.isAbsolute(t)) {
-    if (vars.movesDir) return false;
-    t = path.resolve(vars.start, t);
-  }
+  if (!path.isAbsolute(t)) t = path.resolve(vars.start, t);
   const root = repoRoot(t);
-  const key = root && path.normalize(root).replace(/[\\/]+$/, "").toLowerCase();
-  if (!key || !vars.free.has(key)) return false;
-  const opts = rest.filter((x) => x.startsWith("-"));
-  const args = rest.filter((x) => !x.startsWith("-"));
+  const key = (p) => path.normalize(p).replace(/[\\/]+$/, "").toLowerCase();
+  if (!root || key(root) !== key(t) || !vars.free.has(key(root))) return false;
+  try {
+    // the repo's own config must not move its working tree or git folder elsewhere
+    const [top, gitDir] = git1(root, ["rev-parse", "--show-toplevel", "--absolute-git-dir"]).split(/\r?\n/);
+    if (key(nativePath(top)) !== key(root) || key(nativePath(gitDir)) !== key(path.join(root, ".git"))) return false;
+  } catch { return false; }
   switch (sub) {
+    case "add":
+      return rest.every((x) => !x.startsWith("-") || ["-A", "--all", "-u", "--update"].includes(x));
+    case "commit": {
+      for (let i = 0; i < rest.length; i++) {
+        const x = rest[i];
+        if (["-m", "-am", "--message"].includes(x)) { i++; continue; }
+        if (["-a", "--all", "-q", "--quiet"].includes(x)) continue;
+        if (x.startsWith("-")) return false;
+      }
+      return true;
+    }
     case "push": {
-      const ok = new Set(["-u", "--set-upstream", "-q", "--quiet", "-v", "--verbose", "--follow-tags", "--tags"]);
-      if (!opts.every((o) => ok.has(o))) return false;
-      if (args.slice(1).some((r) => r.startsWith("+") || r.startsWith(":"))) return false;
-      if (!args.length) return true;
-      let remotes = [];
-      try { remotes = execFileSync("git", ["-C", root, "remote"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split(/\r?\n/).filter(Boolean); } catch { return false; }
-      return remotes.includes(args[0]);
+      // `push [-u] <remote> [<branch> | HEAD:<branch>]`, to a remote of this repo whose push address is a network one
+      const args = rest.filter((x) => !["-u", "--set-upstream", "-q", "--quiet"].includes(x));
+      if (args.some((x) => x.startsWith("-")) || args.length < 1 || args.length > 2) return false;
+      if (!NAME.test(args[0]) || (args[1] && !(NAME.test(args[1]) || /^HEAD:[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(args[1])))) return false;
+      try {
+        if (!git1(root, ["remote"]).split(/\r?\n/).includes(args[0])) return false;
+        return /^(https?|ssh):\/\/|^[\w.-]+@[\w.-]+:/.test(git1(root, ["remote", "get-url", "--push", args[0]]));
+      } catch { return false; }
     }
     case "checkout":
-    case "switch": {
-      // a branch: `<branch>`, or `-b|-B|-c|-C <name> [<start>]`; never paths or a forced switch
-      if (rest.includes("--")) return false;
-      const create = opts.find((o) => ["-b", "-B", "-c", "-C"].includes(o));
-      if (opts.some((o) => o !== create && o !== "-q" && o !== "--quiet")) return false;
-      return create ? args.length >= 1 && args.length <= 2 : args.length === 1;
-    }
-    case "branch":
-      return !opts.some((o) => /^-(D|M|C|f)$|^--(force|delete|move|copy)/.test(o));
-    case "tag":
-      return !opts.some((o) => /^-(d|f)$|^--(delete|force)/.test(o));
-    case "merge":
-      return !opts.some((o) => /^-[sX]|^--(strategy|strategy-option)/.test(o));
-    case "stash":
-      return !args.length || ["push", "save", "pop", "apply", "list", "show"].includes(args[0]);
+      // create or reset a branch: `checkout -b|-B <name> [<start>]`
+      return ["-b", "-B"].includes(rest[0]) && rest.length >= 2 && rest.length <= 3 && rest.slice(1).every((x) => NAME.test(x));
+    case "switch":
+      // `switch -c|-C <name> [<start>]`, or `switch <existing branch>`
+      if (["-c", "-C"].includes(rest[0])) return rest.length >= 2 && rest.length <= 3 && rest.slice(1).every((x) => NAME.test(x));
+      if (rest.length !== 1 || !NAME.test(rest[0])) return false;
+      try { git1(root, ["show-ref", "--verify", "--quiet", `refs/heads/${rest[0]}`]); return true; } catch { return false; }
     default:
-      return true;
+      return false;
   }
 }
 
@@ -340,7 +361,7 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
 
     const targets = [];
     const cTargets = [];
-    let otherTargets = false;
+    let otherTop = false; // any top-level option but -C: the command then never skips the question
     const target = (v) => nativePath(expandTarget(v, vars));
     let sub = null, i = 1, globalConfig = false;
     while (i < toks.length) {
@@ -350,14 +371,14 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
       const m = /^--(work-tree|git-dir)(?:=(.*))?$/.exec(t);
       if (m) {
         const v = m[2] != null ? m[2] : toks[i + 1];
-        otherTargets = true;
+        otherTop = true;
         if (v != null) targets.push(m[1] === "git-dir" ? path.dirname(target(v)) : target(v));
         i += m[2] != null ? 1 : 2;
         continue;
       }
-      if (t === "-c" && i + 1 < toks.length) { globalConfig = true; i += 2; continue; }
-      if (/^--config-env(=|$)/.test(t)) { globalConfig = true; i += t.includes("=") ? 1 : 2; continue; }
-      if (t.startsWith("-")) { i += 1; continue; }
+      if (t === "-c" && i + 1 < toks.length) { globalConfig = otherTop = true; i += 2; continue; }
+      if (/^--config-env(=|$)/.test(t)) { globalConfig = otherTop = true; i += t.includes("=") ? 1 : 2; continue; }
+      if (t.startsWith("-")) { otherTop = true; i += 1; continue; }
       sub = t.toLowerCase();
       break;
     }
@@ -379,7 +400,7 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
       if (model == null && !readonly && sub !== "init" && sub !== "clone") deny(`cannot resolve a git repo for '${d}'; refusing 'git ${sub}'.`);
       if (model && !readonly) deny(MODEL_MSG(sub, repoRoot(d)));
     }
-    if (!readonly && !isFree(sub, rest, cTargets, otherTargets, globalConfig, vars)) asks.push(`git ${sub}`);
+    if (!readonly && !isFree(sub, rest, cTargets, otherTop, vars)) asks.push(`git ${sub}`);
   }
 }
 

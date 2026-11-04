@@ -3,13 +3,13 @@
 
 # Backlog
 
-_50 tickets, 35 open._
+_51 tickets, 36 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 28 |
+| backlog | 29 |
 | ready | 5 |
 | in-progress | 2 |
 | done | 15 |
@@ -35,7 +35,7 @@ _50 tickets, 35 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 15/49 done_
+_in-progress · 15/50 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -88,6 +88,7 @@ _in-progress · 15/49 done_
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | backlog | P1 | M |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
+| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | backlog | P1 | M |
 
 ## Closed
 

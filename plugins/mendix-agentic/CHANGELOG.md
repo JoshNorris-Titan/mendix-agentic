@@ -2,23 +2,30 @@
 
 ## 1.10.0 (2026-11-04)
 
-A project can name the repositories where Claude commits and pushes without being asked (SPB-137), and
-the git guard closes three gaps every project had.
+A project can name the side repositories where Claude commits and pushes without being asked
+(SPB-137), and the git guard closes gaps every project had.
 
-- **New setting `git.freeRepos`:** folders inside the workspace, each the top of its own git repository.
-  An everyday change there goes through instead of asking, when the command names the repo with one
-  `git -C` (a full path, or a relative one in a command that changes no folder) and is one of: `add`,
-  `commit`, `push` (to one of that repo's own remotes, without force, delete or `+` refspecs), switching
-  to or creating a branch, `branch`, `tag` and `merge` without force or delete options, `stash`, `rm`,
-  `mv`, and `reset` short of `--hard`. Anything else still asks: other subcommands, a `-c` setting, a
-  second target, a URL or path as the push destination, a command that sets any `GIT_` variable. An
-  entry that is the workspace itself, a plain folder, outside the workspace or a Mendix repo frees nothing.
+- **New setting `git.freeRepos`:** folders inside the workspace, each the top of its own git
+  repository. There a change goes through instead of asking only when the whole command is plain
+  `git -C <that repo> ...` statements (nothing else: no variables, pipes, brackets, redirection, folder
+  changes or other programs; joined only by `;` or `&&`), the only top-level option is that one `-C`,
+  and each statement is one of:
+  - `add` (paths, `-A`, `-u`);
+  - `commit` with `-m`, `-a`, `-q` and nothing else;
+  - `push [-u] <remote> [<branch> | HEAD:<branch>]`, where the remote is one of the repo's own and its
+    push address is a network one;
+  - `checkout -b|-B <name> [<start>]`, `switch -c|-C <name> [<start>]` or `switch <existing branch>`.
+
+  Everything else still asks, as before. An entry that is the workspace itself, a plain folder, outside
+  the workspace or a Mendix repo frees nothing, and a repo whose own config moves its working tree
+  elsewhere isn't free. A free commit or push still runs that repo's git hooks, as any git command does.
 - **Refused in every project now:** `git checkout`/`switch` with `-f`, `--force` or `--discard-changes`,
   and `git restore` on a file without `--staged` (each throws away uncommitted work; they used to ask).
-  A command that sets `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR` or `GIT_INDEX_FILE` is refused, since
-  it can point git at another repo; use `git -C`.
-- **Fixed:** a bash command with a `NAME=value` word before `git` (`X=1 git commit`) was never checked.
-  It is now judged like any other git command.
+  A command that assigns `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR` or `GIT_INDEX_FILE` is refused,
+  since it can point git at another repo; use `git -C`.
+- **Fixed:** git after bash `NAME=value` words or a prefix command (`env`, `time`, `command`, `nice`,
+  `builtin`, `sudo`, `nohup`, `exec`) was never checked. It is now judged like a bare `git`. Other
+  older gaps the reviews found are SPB-147.
 - **What a project must do:** nothing, unless it wants the setting. Titan Time lists its end-to-end
   test repo and its mirror (`"git": { "freeRepos": ["tests", "ui"] }`), where its own rules already
   allowed this and its unattended e2e loop commits.

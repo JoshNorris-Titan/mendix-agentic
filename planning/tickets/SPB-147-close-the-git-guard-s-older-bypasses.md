@@ -1,0 +1,27 @@
+---
+id: SPB-147
+title: "Close the git guard's older bypasses"
+type: bug
+status: backlog
+priority: P1
+epic: SPB-097
+estimate: M
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-147 — Close the git guard's older bypasses
+
+## Context
+
+Two fresh reviews of the git guard during SPB-137 (suite 1.10.0) found gaps that predate it and reach the Mendix checkout with more than read-only git. 1.10.0 closed NAME=value and prefix commands (env, time, command, nice...). Still open: git spelled as g\it in bash; top-level options that take a separate value (--namespace, --attr-source) hiding the real subcommand (git -C <app> --namespace status commit -am x commits); read-only commands that write (diff --output=<file> truncates the .mpr; remote -v set-url; config --unset/--remove-section/--rename-section/-e; reflog expire/delete; branch with clustered or shortened flags like -df, --dele, or a positional name creating a branch); read-only commands that run programs (-c core.fsmonitor=..., grep --open-files-in-pager, GIT_EXTERNAL_DIFF, GIT_CONFIG_COUNT); git variables set without a literal NAME= (SetEnvironmentVariable, New-Item Env:, read/printf -v then export); shortened long options (reset --har/--mer/--kee) slipping past the destructive check; popd and chained relative -C resolved differently from git.
+
+## Acceptance criteria
+
+- [ ] Each gap listed in Context has a test in `guard-git-paths.test.mjs` that fails on 1.10.0 and passes after
+- [ ] Against a Mendix repo, every listed input gets deny (or ask, where it changes only a side repo)
+- [ ] A fresh-context review of the change finds no new way past the guard into a Mendix repo
+
+## Notes
