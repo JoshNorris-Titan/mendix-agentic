@@ -1,0 +1,9 @@
+ask  |  git -C mirror add -A
+ask  |  git -C mirror commit -m "x"
+ask  |  git -C mirror push
+ask  |  git -C mirror push origin main
+deny  |  git -C main commit -m "x"
+deny  |  git -C main push
+deny  |  git -C mirror reset --hard
+deny  |  git -C main checkout -- App.mpr
+ask  |  git commit -m "workspace"

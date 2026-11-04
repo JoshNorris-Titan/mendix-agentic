@@ -23,3 +23,7 @@ Found on SPB-140 (2026-11-04). In Ameristar's mirror, test/poc/poc.test.ts 'POC 
 - [ ] 
 
 ## Notes
+
+## Notes
+
+From SPB-140's fresh-context review (2026-11-04): the cause reaches past the test. The test signs in as `RoleA`, but `fixtures/data/gates.json` allows `btnOpenAndLock` only for `Operations`; the app's roles are `Administrator`, `ConfigurationAdmin`, `Operations` (`fixtures/data/roles.ts`). `fixtures/data/sample.json` also sets `"defaultRole": "RoleA"` at the top (line 4) and on pages (lines 4909, 4921), so the mirror shows those pages as a role that doesn't exist and every role-gated action there does nothing. Fix the sample data's default role, not just the test.

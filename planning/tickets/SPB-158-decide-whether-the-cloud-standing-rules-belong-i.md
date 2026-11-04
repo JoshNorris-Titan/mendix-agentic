@@ -24,3 +24,5 @@ From SPB-139's review and evidence (Josh, 2026-11-04: ticket it for the suite). 
 - [ ] Whatever is decided is done for Brookfield and Ameristar, including the missing docs/environments.md pointer
 
 ## Notes
+
+From SPB-140 (2026-11-04, Ameristar): the same cut dropped Ameristar's "Environments and releases" rules (never restore a production backup into non-production, no secrets in the model or run configurations, read the Portal only through `cloud-read.mjs`, never the hosted deploy MCP, never deploy). Unlike Brookfield, Ameristar has `docs/environments.md`.
