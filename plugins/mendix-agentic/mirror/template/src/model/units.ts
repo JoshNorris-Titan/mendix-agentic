@@ -30,7 +30,7 @@ export interface Unit {
   file: string;
   /** `$Type`, e.g. `Forms$Page`. */
   type: string;
-  /** `Name`, e.g. `Customer_NewEdit` ("" for units that have none). */
+  /** `Name`, e.g. `Order_NewEdit` ("" for units that have none). */
   name: string;
   containerId: string;
   containmentName: string;

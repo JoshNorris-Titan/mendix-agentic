@@ -85,7 +85,7 @@ export function compiledFileNames(web: string, dir: "pages" | "layouts"): string
 }
 
 /**
- * The source text of `web/<rel>` (`pages/Main.Reports.js`, `layouts/…`), after the guard. With the
+ * The source text of `web/<rel>` (`pages/Shop.Reports.js`, `layouts/…`), after the guard. With the
  * guard passed, a missing file is that document's own absence (not in the build), and throws.
  */
 export function compiledSource(web: string, rel: string): string {

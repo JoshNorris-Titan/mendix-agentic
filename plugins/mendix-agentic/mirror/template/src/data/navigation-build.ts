@@ -36,7 +36,7 @@ export const NAVIGATION_FILE = resolve(UI_ROOT, "fixtures", "data", "navigation.
  * microflow, the page it actually shows, read from the flow.
  *
  * The page matters because the mirror has to RENDER something before it has a world to run a flow
- * in (src/app/landing.ts). Guessing it from the flow's name does not work — a `Shop.NAV_Home_Sales` may
+ * in (src/app/landing.ts). Guessing it from the flow's name does not work — a `Shop.NAV_Home_Staff` may
  * show `Shop.Order_Overview`, which no naming rule gets you to — so it is read instead.
  */
 export type NavigationTarget = { readonly page: string } | { readonly microflow: string; readonly shows: string | null };

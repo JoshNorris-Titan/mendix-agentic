@@ -22,59 +22,18 @@
  * empty text / validation / template, left in the sidecar, as the hand-built pages do.
  *
  * The component set is the library's (src/components/index.ts); every other type seeds to
- * `Unmodelled`. Prop names and value types are the components' own.
+ * `Unmodelled`. Prop names and value types are the components' own. The app's own widgets' specs
+ * come from src/components/app/specs.ts → APP_SPECS (app content) and win over the engine's for the
+ * same widget type. The rule type and the helpers are in ./spec-rules.ts, which APP_SPECS uses too.
  */
 import type { JsonValue } from "./ir.ts";
 import type { PropertyDefinition } from "../src/components/composites/definition-types.ts";
 import { WIDGET_DEFINITIONS } from "../src/components/composites/definitions.ts";
+import { APP_SPECS } from "../src/components/app/specs.ts";
 import { APP_LAYOUTS } from "../src/layouts/app/layouts.ts";
+import { caption, COMMON, INPUT, p, text, widgets, type Rule, type WidgetSpec } from "./spec-rules.ts";
 
-export type Rule =
-  | { t: "prop"; prop: string; as?: string; empty?: JsonValue; omitEmpty?: boolean }
-  | { t: "appearance" }
-  | { t: "visibility" }
-  | { t: "editability" }
-  | { t: "attributeRef" }
-  | { t: "widgets"; prop: string }
-  | { t: "object"; keys: Readonly<Record<string, Rule>>; strict: boolean }
-  | { t: "objects"; prop: string; keys: Readonly<Record<string, Rule>>; strict: boolean; itemType?: string }
-  | { t: "literal" };
-
-export interface WidgetSpec {
-  /** The model `$Type`. */
-  $Type: string;
-  /** For CustomWidgets$CustomWidget: the pluggable widget's id. */
-  widgetId?: string;
-  /** The library component. */
-  component: string;
-  keys: Readonly<Record<string, Rule>>;
-}
-
-const p = (prop: string, extra: Partial<Extract<Rule, { t: "prop" }>> = {}): Rule => ({ t: "prop", prop, ...extra });
-const caption = (prop: string, omitEmpty = false): Rule => ({ t: "prop", prop, as: "caption", ...(omitEmpty ? { omitEmpty } : {}) });
-const text = (prop: string, omitEmpty = true): Rule => ({ t: "prop", prop, as: "text", ...(omitEmpty ? { omitEmpty } : {}) });
-const widgets = (prop: string): Rule => ({ t: "widgets", prop });
-
-/** Keys every widget shares. */
-const COMMON: Readonly<Record<string, Rule>> = {
-  $Type: { t: "literal" },
-  name: p("name"),
-  appearance: { t: "appearance" },
-  conditionalVisibilitySettings: { t: "visibility" },
-};
-
-/** Keys every input widget (Pages$MemberWidget) shares — src/components/input.ts. */
-const INPUT: Readonly<Record<string, Rule>> = {
-  ...COMMON,
-  "ct:labelTemplate": caption("label"),
-  attributeRef: { t: "attributeRef" },
-  "ct:screenReaderLabel": caption("screenReaderLabel", true),
-  tabIndex: p("tabIndex"),
-  editable: p("editable"),
-  readOnlyStyle: p("readOnlyStyle"),
-  ariaRequired: p("ariaRequired"),
-  conditionalEditabilitySettings: { t: "editability" },
-};
+export type { Rule, WidgetSpec } from "./spec-rules.ts";
 
 /**
  * S8's composites — the pluggable widgets the mirror renders for real (src/components/composites/).
@@ -131,6 +90,8 @@ function compositeSpecs(): WidgetSpec[] {
 }
 
 export const SPECS: readonly WidgetSpec[] = [
+  // The app's own first, so its spec wins for a widget type the engine also knows.
+  ...APP_SPECS,
   {
     $Type: "Pages$DivContainer",
     component: "Container",
@@ -264,6 +225,106 @@ export const SPECS: readonly WidgetSpec[] = [
     keys: { ...COMMON, dataSource: p("dataSource"), widgets: widgets("children"), clickAction: p("clickAction"), pageSize: p("pageSize") },
   },
   {
+    // src/components/SnippetCall.tsx — the snippet's widgets come from fixtures/snippets/
+    // (measured on 11.12.0).
+    $Type: "Pages$SnippetCallWidget",
+    component: "SnippetCall",
+    keys: { ...COMMON, snippetCall: p("snippetCall"), tabIndex: p("tabIndex") },
+  },
+  {
+    // src/components/NavigationList.tsx (measured on 11.12.0).
+    $Type: "Pages$NavigationList",
+    component: "NavigationList",
+    keys: {
+      ...COMMON,
+      tabIndex: p("tabIndex"),
+      items: {
+        t: "objects",
+        prop: "items",
+        strict: true,
+        itemType: "Pages$NavigationListItem",
+        keys: {
+          $Type: { t: "literal" },
+          appearance: { t: "appearance" },
+          action: p("action"),
+          widgets: widgets("children"),
+        },
+      },
+    },
+  },
+  {
+    // src/components/marketplace/HTMLElement.tsx (measured on 11.12.0).
+    $Type: "CustomWidgets$CustomWidget",
+    widgetId: "com.mendix.widget.web.htmlelement.HTMLElement",
+    component: "HTMLElement",
+    keys: {
+      ...COMMON,
+      widgetId: { t: "literal" },
+      tabIndex: p("tabIndex"),
+      editable: p("editable"),
+      object: {
+        t: "object",
+        strict: true,
+        keys: {
+          tagName: p("tagName"),
+          tagNameCustom: p("tagNameCustom"),
+          tagUseRepeat: p("tagUseRepeat"),
+          tagContentMode: p("tagContentMode"),
+          "ct:tagContentHTML": caption("tagContentHTML"),
+          tagContentContainer: widgets("tagContentContainer"),
+          tagContentRepeatContainer: widgets("tagContentRepeatContainer"),
+          attributes: p("attributes"),
+          events: p("events"),
+        },
+      },
+    },
+  },
+  {
+    // src/components/GroupBox.tsx (measured on 11.12.0).
+    $Type: "Pages$GroupBox",
+    component: "GroupBox",
+    keys: {
+      ...COMMON,
+      "ct:caption": caption("caption"),
+      collapsible: p("collapsible"),
+      headerMode: p("headerMode"),
+      tabIndex: p("tabIndex"),
+      widgets: widgets("children"),
+    },
+  },
+  {
+    // src/components/FileManager.tsx — over the data view's FileDocument, no attribute (measured on 11.12.0).
+    $Type: "Pages$FileManager",
+    component: "FileManager",
+    keys: {
+      ...COMMON,
+      "ct:labelTemplate": caption("label"),
+      editable: p("editable"),
+      maxFileSize: p("maxFileSize"),
+      showFileInBrowser: p("showFileInBrowser"),
+      type: p("type"),
+      tabIndex: p("tabIndex"),
+      conditionalEditabilitySettings: { t: "editability" },
+    },
+  },
+  {
+    // src/components/StaticImageViewer.tsx — the core static image, not the Image pluggable widget
+    // (measured on 11.12.0).
+    $Type: "Pages$StaticImageViewer",
+    component: "StaticImageViewer",
+    keys: {
+      ...COMMON,
+      image: p("image"),
+      "ct:alternativeText": caption("alternativeText", true),
+      width: p("width"),
+      widthUnit: p("widthUnit"),
+      height: p("height"),
+      heightUnit: p("heightUnit"),
+      responsive: p("responsive"),
+      tabIndex: p("tabIndex"),
+    },
+  },
+  {
     $Type: "Pages$TabContainer",
     component: "TabContainer",
     keys: { ...COMMON, tabPages: widgets("children") },
@@ -275,7 +336,7 @@ export const SPECS: readonly WidgetSpec[] = [
       $Type: { t: "literal" },
       name: p("name"),
       "t:caption": text("caption", false),
-      // Studio Pro stores ct:badge AFTER widgets (TT-790's port read it back that way, 2026-10-15).
+      // Studio Pro stores ct:badge AFTER widgets (a port read it back that way, measured on 11.12.2, 2026-10-15).
       widgets: widgets("children"),
       "ct:badge": caption("badge", true),
       conditionalVisibilitySettings: { t: "visibility" },
@@ -352,7 +413,7 @@ export const SPECS: readonly WidgetSpec[] = [
     },
   },
   {
-    // `Core.Login` only. It renders a bare <div> around its content and sets attributes on whatever
+    // Seen on a login page only. It renders a bare <div> around its content and sets attributes on whatever
     // `targetSelector` matches inside it — on that page, the button ToggleShowPassword injects.
     $Type: "CustomWidgets$CustomWidget",
     widgetId: "com.mendix.widget.web.accessibilityhelper.AccessibilityHelper",
@@ -370,7 +431,7 @@ export const SPECS: readonly WidgetSpec[] = [
     },
   },
   {
-    // `Core.Login` only. It renders NOTHING where it sits: it appends the eye button to the parent
+    // Seen on a login page only. It renders NOTHING where it sits: it appends the eye button to the parent
     // of every password input in the document (see the component).
     $Type: "CustomWidgets$CustomWidget",
     widgetId: "incentro.toggleshowpassword.ToggleShowPassword",
@@ -442,16 +503,24 @@ export const SPECS: readonly WidgetSpec[] = [
           "ct:dropzoneAcceptedMessage": caption("dropzoneAcceptedMessage"),
           "ct:dropzoneRejectedMessage": caption("dropzoneRejectedMessage"),
           "ct:uploadInProgressMessage": caption("uploadInProgressMessage"),
+          // the next three captions, onUploadFailureFile and the custom buttons: a newer FileUploader
+          // version (measured on 11.12.0). A rule for a key the model's version lacks is never used.
+          "ct:uploadQueuedMessage": caption("uploadQueuedMessage"),
           "ct:uploadSuccessMessage": caption("uploadSuccessMessage"),
           "ct:uploadFailureGenericMessage": caption("uploadFailureGenericMessage"),
           "ct:uploadFailureInvalidFileFormatMessage": caption("uploadFailureInvalidFileFormatMessage"),
           "ct:uploadFailureFileIsTooBigMessage": caption("uploadFailureFileIsTooBigMessage"),
           "ct:uploadFailureTooManyFilesMessage": caption("uploadFailureTooManyFilesMessage"),
+          "ct:uploadLimitReachedMessage": caption("uploadLimitReachedMessage"),
           "ct:unavailableCreateActionMessage": caption("unavailableCreateActionMessage"),
           "ct:downloadButtonTextMessage": caption("downloadButtonTextMessage"),
           "ct:removeButtonTextMessage": caption("removeButtonTextMessage"),
+          "ct:retryButtonTextMessage": caption("retryButtonTextMessage"),
           "ct:removeSuccessMessage": caption("removeSuccessMessage"),
           "ct:removeErrorMessage": caption("removeErrorMessage"),
+          onUploadFailureFile: p("onUploadFailureFile"),
+          enableCustomButtons: p("enableCustomButtons"),
+          customButtons: p("customButtons"),
         },
       },
     },
@@ -471,10 +540,15 @@ export function specForComponent(component: string): WidgetSpec | undefined {
 
 /**
  * Layouts the library reproduces: layout → component, its placeholder props, and whether it takes
- * the page title. Atlas Core's two popup layouts (Atlas Core stays installed in every starter app)
- * plus the app's own, from src/layouts/app/layouts.ts (app content).
+ * the page title. Atlas Core's three content layouts (src/layouts/AtlasLayouts.tsx, from
+ * deployment/web/layouts/Atlas_Core.*.js, measured on 11.12.0) and its two popup layouts (Atlas
+ * Core stays installed in every app), plus the app's own, from src/layouts/app/layouts.ts (app
+ * content; an app entry of the same name wins).
  */
 export const LAYOUTS: Readonly<Record<string, { component: string; slots: readonly string[]; title: boolean }>> = {
+  "Atlas_Core.Atlas_TopBar": { component: "AtlasTopBarLayout", slots: ["Main"], title: false },
+  "Atlas_Core.Atlas_Default": { component: "AtlasDefaultLayout", slots: ["Main"], title: false },
+  "Atlas_Core.Atlas_SideBar": { component: "AtlasSideBarLayout", slots: ["Main", "Topbar"], title: false },
   "Atlas_Core.PopupLayout": { component: "PopupLayout", slots: ["Main"], title: true },
   "Atlas_Core.PopupLayout_noheader": { component: "PopupLayoutNoHeader", slots: ["Main"], title: true },
   ...APP_LAYOUTS,

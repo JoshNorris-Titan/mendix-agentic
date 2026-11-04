@@ -12,15 +12,17 @@
  *      `patchPage` returns `{ timedOut: true }` instead of throwing, and the caller settles by
  *      re-reading.
  *
- * Studio Pro 11.15 differences handled here: `ped_check_errors` takes
- * `filters: { documentType, documentNamePrefix }` (11.12.2 took `documents: [...]`), and a page
- * read is normalised to the disk reader's shape (src/mcp.ts → normalizeMcpPage).
+ * Studio Pro version differences handled here, behind `loadConfig().mendixVersion`:
+ * `ped_check_errors` takes `filters: { documentType, documentNamePrefix }` on 11.15 and
+ * `documents: [{ documentType, documentName }]` before it (measured on 11.12.0 and 11.12.2), and a
+ * page read is normalised to the disk reader's shape (src/mcp.ts → normalizeMcpPage).
  *
  * `PortClient` is the interface the port uses, so a test can inject recorded responses. Node only.
  */
 import type { JsonValue } from "../ir.ts";
 import type { PatchOp } from "../patch/ops.ts";
 import { loadConfig } from "../../src/config.ts";
+import { versionAtLeast } from "../../src/model/mendix-version.ts";
 import { McpClient, McpError, isTimeout, normalizeMcpPage, proveApp } from "../../src/mcp.ts";
 
 export { McpError, isTimeout } from "../../src/mcp.ts";
@@ -62,11 +64,13 @@ export class McpPortClient implements PortClient {
   readonly allowWrites: boolean;
   private readonly client: McpClient;
   private proven: string | undefined;
+  private readonly mendixVersion: string;
 
   constructor(options: McpOptions) {
     const cfg = loadConfig();
     this.expected = options.instance;
     this.allowWrites = options.allowWrites === true;
+    this.mendixVersion = cfg.mendixVersion;
     this.client = new McpClient({
       port: options.port ?? cfg.mcpPort,
       ...(options.url ? { url: options.url } : {}),
@@ -101,7 +105,11 @@ export class McpPortClient implements PortClient {
 
   async checkErrors(page: string): Promise<string> {
     await this.instance();
-    return this.call("ped_check_errors", { filters: { documentType: "Pages$Page", documentNamePrefix: page } });
+    // 11.15: `filters`; before 11.15: `documents` (measured on 11.12.x only).
+    if (versionAtLeast(this.mendixVersion, "11.15.0")) {
+      return this.call("ped_check_errors", { filters: { documentType: "Pages$Page", documentNamePrefix: page } });
+    }
+    return this.call("ped_check_errors", { documents: [{ documentType: "Pages$Page", documentName: page }] });
   }
 
   async patchPage(page: string, patches: readonly PatchOp[]): Promise<PatchOutcome> {

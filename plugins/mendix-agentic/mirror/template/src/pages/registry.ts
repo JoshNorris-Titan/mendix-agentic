@@ -8,7 +8,7 @@ import { PROPOSED_PAGES } from "./proposed.ts";
 export type PageKind = "content" | "popup";
 
 export interface MirroredPage {
-  /** Qualified name, e.g. "Main.Reports". */
+  /** Qualified name, e.g. "Shop.Order_Overview". */
   name: string;
   /** The model's page title. */
   title: string;
@@ -26,7 +26,7 @@ export const MIRRORED_PAGES: readonly MirroredPage[] = [
 ];
 
 /**
- * A page by qualified name ("Main.Reports") or bare name ("Reports", "customer_newedit"). Also finds
+ * A page by qualified name ("Shop.Order_Overview") or bare name ("Order_Overview", "order_overview"). Also finds
  * a PROPOSED page (./proposed.ts) — a Gate 2 page the model does not have yet — so the app can open it.
  */
 export function findPage(arg: string): MirroredPage | undefined {

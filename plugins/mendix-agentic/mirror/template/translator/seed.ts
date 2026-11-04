@@ -12,7 +12,7 @@
  *   (Gallery / Datagrid / Tooltip bodies) and in a layout grid's rows and columns;
  * - captions (`ct:` client templates, `{n}` parameters, every translation), dynamic classes and
  *   visibility as expression strings, design properties (./codecs.ts);
- * - `Pages$SnippetCallWidget` stays opaque: <Unmodelled type="Pages$SnippetCallWidget"> + sidecar.
+ * - `Pages$SnippetCallWidget` seeds to <SnippetCall snippetCall={…}>; the snippet itself is fixtures/snippets/.
  * A widget type the library has no component for — or a value its component cannot carry — seeds
  * to <Unmodelled> with its whole JSON in the sidecar and its nested widgets as children.
  */
@@ -26,7 +26,7 @@ import { isEmptyDefault, isWidget, LAYOUTS, specFor, type Rule, type WidgetSpec 
 import { hasHoleKey, macroFor, SIDECAR_FORMAT, type Hole, type Sidecar, type Template } from "./template.ts";
 
 export interface SeedOptions {
-  /** The page's qualified name ("Main.Reports"). Pages only; not part of the model JSON. */
+  /** The page's qualified name ("Shop.Order_Overview"). Pages only; not part of the model JSON. */
   page?: string;
   /** The import path from the written .tsx to `ui/src` (default "../../src", right for out/seed/). */
   importBase?: string;
@@ -272,6 +272,8 @@ class Seeder {
       }
       case "editability": {
         const ces = v as Record<string, JsonValue>;
+        // attribute-based ("editable when this value is …"): a readable condition, as for visibility
+        if (isPlainObject(v) && typeof ces.attribute === "string") return this.hole(`${prefix}editabilityCondition`, "attrEditability", v, b, widget, {});
         if (isPlainObject(v) && typeof ces.expression === "string" && ces.expression !== "") {
           return macro(this.object(ces, { expression: { t: "prop", prop: "editabilityCondition" } }, b, "literal", widget, "raw", prefix));
         }

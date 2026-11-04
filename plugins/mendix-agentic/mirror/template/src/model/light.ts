@@ -3,13 +3,14 @@
  * needs no running Studio Pro (M5 D3, P3 step 1).
  *
  * The projection is not a guess: it was derived by comparing this transform with `pg_read_page`
- * over all 59 `Main` pages and closing every difference, and `npm run oracle` re-proves that
- * equality against a running Studio Pro (M5 R4 — the disk format is undocumented, so the oracle
+ * over every page of one app's main module (59 pages, 11.12.2) and closing every difference, and
+ * `npm run oracle` re-proves that equality against a running Studio Pro (M5 R4 — the disk format is undocumented, so the oracle
  * is the only thing standing between a Studio Pro upgrade and silently wrong fixtures).
  *
  * The rules, all of them:
  *   1. `$ID` is dropped; `$Type` `Forms$X` becomes `Pages$X` (other prefixes are unchanged).
- *   2. A key becomes camelCase (`DataSource` → `dataSource`), through RENAMES first.
+ *   2. A key becomes camelCase (`DataSource` → `dataSource`), through RENAMES first (plus
+ *      RENAMES_BEFORE_11_15 on an app before 11.15, by `mirror`'s Studio Pro version).
  *   3. A key whose value is a `Texts$Text` is prefixed `t:`; a `Pages$ClientTemplate`, `ct:`.
  *   4. A property is OMITTED when it is null, a binary pointer, a `Pages$NoAction`, or the empty
  *      string — except the keys in KEEP_EMPTY, which `pg_read_page` emits even when empty.
@@ -25,7 +26,9 @@
  *
  * READ-ONLY, Node only. Erasable-only TypeScript.
  */
+import { loadConfig } from "../config.ts";
 import { items, isBinary, isElement, type BsonDocument, type BsonValue } from "./bson.ts";
+import { versionAtLeast } from "./mendix-version.ts";
 import PROPERTY_ORDER from "./property-order.json" with { type: "json" };
 
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -47,6 +50,25 @@ const RENAMES: Readonly<Record<string, string>> = {
   "Pages$ActionButton.CaptionTemplate": "caption",
   "Pages$GridSortItem.SortOrder": "sortDirection",
 };
+
+/**
+ * More renames, measured on 11.12.0 only (a group box's caption, a snippet call and its snippet).
+ * They apply to apps before 11.15 until `npm run oracle` on an 11.15 Studio Pro shows `pg_read_page`
+ * uses the same names there; then they move into RENAMES.
+ */
+const RENAMES_BEFORE_11_15: Readonly<Record<string, string>> = {
+  "Pages$GroupBox.CaptionTemplate": "caption",
+  "Pages$SnippetCallWidget.FormCall": "snippetCall",
+  "Pages$SnippetCall.Form": "snippet",
+};
+
+let renames: Readonly<Record<string, string>> | undefined;
+
+/** RENAMES for this app's Studio Pro version (read once from .claude/mendix-project.json). */
+function renamesNow(): Readonly<Record<string, string>> {
+  renames ??= versionAtLeast(loadConfig().mendixVersion, "11.15.0") ? RENAMES : { ...RENAMES, ...RENAMES_BEFORE_11_15 };
+  return renames;
+}
 
 /** `<projected $Type>.<projected key>` that `pg_read_page` emits even when the value is "". */
 const KEEP_EMPTY: ReadonlySet<string> = new Set([
@@ -101,7 +123,7 @@ function project(v: BsonValue): Json {
     const entries: Array<[string, Json]> = [["$Type", type]];
     for (const [rawKey, raw] of Object.entries(v)) {
       if (rawKey === "$ID" || rawKey === "$Type") continue;
-      const key = RENAMES[`${type}.${rawKey}`] ?? lowerFirst(rawKey);
+      const key = renamesNow()[`${type}.${rawKey}`] ?? lowerFirst(rawKey);
       if (key === "designProperties") {
         entries.push([key, designProperties(raw)]);
         continue;

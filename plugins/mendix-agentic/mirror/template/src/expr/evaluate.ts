@@ -74,8 +74,8 @@ export interface EvalHost {
   /** The caption of one enumeration value. Throws UnresolvedError for an unknown enumeration. */
   enumerationCaption(enumeration: string, value: string): string;
   /**
-   * The enumeration an attribute path reads (`("Entry", "Main.A_B/Main.B/Status")` →
-   * `"Main.ENUM_…"`), or undefined when the path does not end at an enumeration attribute. Only
+   * The enumeration an attribute path reads (`("Line", "Shop.OrderLine_Order/Shop.Order/Status")` →
+   * `"Shop.Enum_OrderStatus"`), or undefined when the path does not end at an enumeration attribute. Only
    * `getCaption(x)` with one argument needs it (see `enumerationOfArgument`); a host without it
    * turns that call into a marker.
    */

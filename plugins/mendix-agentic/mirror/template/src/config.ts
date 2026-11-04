@@ -2,8 +2,7 @@
  * Mirror configuration loader — Node side only (vite config, scripts).
  * Never import this from browser code: it reads the file system.
  *
- * Extracted from Titan Time's mirror (`ui/src/config.ts`) for the mendix-starter. What changed:
- * nothing about the app is written in this repo any more. Every app fact comes from the
+ * Nothing about the app is written in this repo. Every app fact comes from the
  * WORKSPACE's `.claude/mendix-project.json` (the file scaffold-workspace writes):
  *
  *   name              → `instance` (the app's name; reported, never used as a guard)
@@ -56,7 +55,7 @@ export interface ProjectFile {
   };
 }
 
-/** The resolved settings, in the shape Titan Time's `mirror.config.json` had (consumers read `file`). */
+/** The resolved settings, in the shape the older per-mirror `mirror.config.json` had (consumers read `file`). */
 export interface MirrorConfigFile {
   checkout: string;
   instance: string;
@@ -133,10 +132,12 @@ export interface BrowserSettings {
   mendixVersion: string;
   defaultRole: string | null;
   plannedRoles: readonly string[];
+  widgetVersions: Readonly<Record<string, string>>;
 }
 
-export function browserSettings(cfg: MirrorConfig): BrowserSettings {
-  return { name: cfg.instance, mendixVersion: cfg.mendixVersion, defaultRole: cfg.defaultRole, plannedRoles: cfg.plannedRoles };
+/** `widgetVersions` is read by the caller (vite.config.ts, from the checkout's widget packages). */
+export function browserSettings(cfg: MirrorConfig, widgetVersions: Readonly<Record<string, string>> = {}): BrowserSettings {
+  return { name: cfg.instance, mendixVersion: cfg.mendixVersion, defaultRole: cfg.defaultRole, plannedRoles: cfg.plannedRoles, widgetVersions };
 }
 
 export interface LoadConfigOptions {

@@ -16,7 +16,8 @@
  * TEXTS. `Texts$Text` documents inside `model.mdp` carry **no text at all** (measured: all 1,034 of
  * them have only `$ID` and `$Type`). The strings live in `deployment/model/i18n/*.properties`,
  * keyed by the text's `$ID` read as a .NET `Guid` — first three groups little-endian, which is what
- * `guidOf` swaps. `readTexts` returns that map; 49/49 of `Main`'s ShowMessage texts resolve.
+ * `guidOf` swaps. `readTexts` returns that map; on one app (11.12.2) 49/49 of its main module's
+ * ShowMessage texts resolved.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

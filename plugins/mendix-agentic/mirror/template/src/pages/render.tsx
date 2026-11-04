@@ -4,7 +4,7 @@
  *
  * A page is DATA, not code (eslint.config.js:4). Until 2026-09-19 the mirror held that data TWICE:
  * once as the model JSON in `fixtures/model/`, and once as `seed`'s TSX rendering of it in
- * `src/pages/` — 62 files, ~41,900 lines, every one of them derivable from the first. This file
+ * `src/pages/` — one file per page, every one of them derivable from the first. This file
  * removes the second copy for the pages nobody is editing.
  *
  * HOW IT CANNOT DRIFT. It does not re-implement `seed`; it IS `seed`, stopped one step earlier.
@@ -25,6 +25,10 @@
  * it; `npm run dematerialize -- <Page>` takes it away again once the edit has been ported. The
  * pages that are materialized today, and why each one is, are in `translator/patch/pages.ts` ->
  * `materializedPages`.
+ *
+ * SNIPPETS. A snippet placed on a page (a snippet call) is rendered the same way: its widgets
+ * (`fixtures/snippets/<Snippet>.json`) are seeded and interpreted by `renderSnippetWidgets`, which
+ * the SnippetCall component (src/components/SnippetCall.tsx) places in the snippet's widget-id scope.
  */
 import { createElement, Fragment, type ReactNode } from "react";
 import { isPlainObject, JsxElement, JsxExpression, JsxFragment, JsxText, type JsxChild, type PropValue } from "../../translator/ir.ts";
@@ -110,4 +114,22 @@ export function pageFromModel(page: string, model: unknown): PageComponent {
   return function InterpretedPage(): ReactNode {
     return toNode(root);
   };
+}
+
+/** Seeded IR per snippet: its top-level widgets, in order. */
+const snippetTrees = new Map<string, readonly JsxElement[]>();
+
+/**
+ * A snippet's widgets (`fixtures/snippets/<Snippet>.json`), seeded and rendered the way a page is.
+ * A snippet call compiles to a Fragment, so there is no wrapper element; the caller (SnippetCall)
+ * supplies the snippet's widget-id scope.
+ */
+export function renderSnippetWidgets(snippet: string, model: unknown): ReactNode {
+  let roots = snippetTrees.get(snippet);
+  if (roots === undefined) {
+    const content = (model as { widgets?: Array<{ widgets?: unknown[] }> }).widgets ?? [];
+    roots = content.flatMap((c) => c.widgets ?? []).map((w) => seedTree(w).root);
+    snippetTrees.set(snippet, roots);
+  }
+  return createElement(Fragment, null, ...roots.map(toNode));
 }

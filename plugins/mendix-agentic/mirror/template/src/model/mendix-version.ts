@@ -27,6 +27,9 @@ export interface MirrorSettings {
   mendixVersion: string;
   defaultRole: string | null;
   plannedRoles: readonly string[];
+  /** Each pluggable widget's version in this app's checkout (`widgets/*.mpk` → package.xml), keyed by
+   *  widget id, e.g. `com.mendix.widget.web.fileuploader.FileUploader` → `"2.5.0"`. */
+  widgetVersions: Readonly<Record<string, string>>;
 }
 
 declare const __MIRROR_SETTINGS__: MirrorSettings | undefined;
@@ -37,4 +40,4 @@ export const MIRROR_SETTINGS: MirrorSettings =
   typeof __MIRROR_SETTINGS__ !== "undefined"
     ? __MIRROR_SETTINGS__
     : ((globalThis as { __MIRROR_SETTINGS__?: MirrorSettings }).__MIRROR_SETTINGS__ ??
-      { name: "app", mendixVersion: "11.15.0", defaultRole: null, plannedRoles: [] });
+      { name: "app", mendixVersion: "11.15.0", defaultRole: null, plannedRoles: [], widgetVersions: {} });

@@ -29,12 +29,10 @@
  */
 import Big from "big.js";
 import { systemText } from "../components/systemTexts.ts";
-import enumerationsJson from "../../fixtures/data/enumerations.json";
-// Planned enumerations (a design's new option lists, Gate 2) until the model has them. Project content,
-// never written by generate or an upgrade; the suite ships it as `{ "enumerations": {} }`.
-import proposedEnumerationsJson from "../../fixtures/data/enumerations.proposed.json";
 import { constantValue } from "../data/constants.ts";
 import { appDomain } from "../data/domain.ts";
+// The model's enumerations with the planned ones over them (fixtures/data/enumerations.proposed.json).
+import { ENUMERATIONS, ENUMERATION_SOURCES } from "../data/enumerations.ts";
 import { currentNavigator } from "../data/navigation.ts";
 import { databaseRetrieve, DATABASE_READ_POLICY } from "../data/read-policy.ts";
 import { isMirrorObject, type MirrorObject, type ObjectView } from "../data/store.ts";
@@ -45,10 +43,6 @@ import type { MessageType } from "./effects.ts";
 import type { Flow, FlowArgs, FlowContext } from "./registry.ts";
 
 export type { Value };
-
-type EnumTable = { enumerations: Record<string, Array<{ value: string; caption: string }>> };
-/** The model's enumerations, with the planned ones over them (a planned value list replaces the model's). */
-const ENUMERATIONS = { ...(enumerationsJson as EnumTable).enumerations, ...(proposedEnumerationsJson as EnumTable).enumerations };
 
 /** A flow generated from the model: a `Flow` that always declares its signature. */
 export interface GeneratedFlow extends Flow {
@@ -241,7 +235,7 @@ export function flowRuntime(ctx: FlowContext, flowName: string): FlowRuntime {
     hasSomeRole: (roles) => roles.includes(ctx.role),
     enumerationCaption: (enumeration, value) => {
       const values = ENUMERATIONS[enumeration];
-      if (!values) throw new UnresolvedError(`enumeration ${enumeration} is not in fixtures/data/enumerations.json or enumerations.proposed.json`);
+      if (!values) throw new UnresolvedError(`enumeration ${enumeration} is not in ${ENUMERATION_SOURCES}`);
       return values.find((v) => v.value === value)?.caption ?? value;
     },
     isNew: (obj) => isMirrorObject(obj) && obj.$new === true,

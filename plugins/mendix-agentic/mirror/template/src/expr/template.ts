@@ -4,7 +4,7 @@
  *
  *   "{1} · {2} – {3}"  →  ((({1} + " · ") + {2}) + " – ") + {3}
  *
- * Verified on Main.ConsultantDashboard (txtWeekRange, txtStickySummary, …) by the oracle test.
+ * Verified on one app's page captions (11.12.2) by the oracle test.
  * Empty literal pieces are dropped; a template that is exactly one parameter is that parameter.
  *
  * A parameter becomes:

@@ -31,7 +31,7 @@ export interface CompiledCall {
 }
 
 export interface CompiledPage {
-  /** e.g. "Main.ConsultantDashboard" (from the widget ids, `p.{page}.{name}`), or "" when none. */
+  /** e.g. "Shop.Order_Overview" (from the widget ids, `p.{page}.{name}`), or "" when none. */
   page: string;
   elements: CompiledElement[];
   byId: ReadonlyMap<string, CompiledElement>;
@@ -185,7 +185,7 @@ export function isCompiledExpression(v: unknown): v is CompiledExpression {
   return typeof v === "object" && v !== null && typeof (v as CompiledExpression).expr === "object" && (v as CompiledExpression).expr !== null && typeof ((v as CompiledExpression).expr as ExprNode).type === "string";
 }
 
-/** The widget name of a compiled id: `p.Main.Page.txtX$visibility` → "txtX". */
+/** The widget name of a compiled id: `p.Shop.Order_Overview.txtX$visibility` → "txtX". */
 export function widgetNameOf(widgetId: string): string {
   const last = widgetId.split(".").pop() ?? widgetId;
   return last.split("$")[0]!;

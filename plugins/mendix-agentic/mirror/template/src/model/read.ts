@@ -24,7 +24,7 @@ function unit(index: UnitIndex, qualifiedName: string, type: string) {
 
 /**
  * Starter: a document marked *Exclude from project* is not part of the app: Studio Pro does not
- * compile it (POC on 11.15.0: three excluded FeedbackModule pages had no deployment/web/pages/*.js,
+ * compile it (seen on 11.15.0: three excluded pages of a Marketplace module had no deployment/web/pages/*.js,
  * 2026-10-22), so `stale` could never check it. The listers below leave such documents out.
  */
 function included(index: UnitIndex) {

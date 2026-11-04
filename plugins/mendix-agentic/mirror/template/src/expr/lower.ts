@@ -1,8 +1,8 @@
 /**
  * Lowering: a parsed model expression string (`SourceNode`) → the tree the page compiler writes
  * (`ExprNode`). Each rule below is a transformation the compiler PROVABLY makes — every one was
- * read off a pair (model string, compiled tree) for the same widget in
- * `Main.ConsultantDashboard` and is re-proved by the oracle test (test/S4/oracle.test.ts), which
+ * read off a pair (model string, compiled tree) for the same widget on
+ * one page (11.12.2) and is re-proved by the oracle test (test/S4/oracle.test.ts), which
  * also counts how often each rule fires. Nothing else is normalized.
  *
  *   L1  `a and b`            → conditional(a, b, literal false)      (txtLastSaved visibility)

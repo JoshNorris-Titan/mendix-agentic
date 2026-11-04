@@ -26,6 +26,10 @@
  * old shell): the dangerous failure is not a loud stub but a plausible wrong number, so how many
  * flows ran and how many did NOT stays on screen rather than behind a click. Everything else — the
  * provenance fields, the page list — folds away.
+ *
+ * THE BAR STARTS FOLDED into a pill (2026-10-11): open, it covered the bottom of every page. The pill
+ * keeps the count of stubs that did not run, so the dangerous number is still on screen. Opening it
+ * is remembered for the tab (sessionStorage, CHROME_OPEN_KEY); `?chrome=open` opens it for one load.
  */
 import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import sampleJson from "../../fixtures/data/sample.json";

@@ -1,7 +1,7 @@
 /**
  * Combobox — the *Combo box* pluggable widget (com.mendix.widget.web.combobox.Combobox 2.7.1),
  * composed as the compiled pages compose it (deployment/web/pages/Shop.Order_NewEdit.js,
- * cbCustomer / cbWarehouse / cbSalesRep):
+ * cbCustomer / cbWarehouse / cbCarrier):
  *
  *   <FormGroup class="mx-name-X {class} {design classes} {dynamic}" caption={label} labelFor={id} orientation …>
  *     <Combobox name="X" id={id} … />          ← the REAL widget: .widget-combobox › -input-container, -menu …
@@ -12,7 +12,7 @@
  * FormGroup — the compiler adds no type class for a Combobox, contract §3), the orientation and
  * label width come from the enclosing DataView, visibility removes the whole group, and
  * editability makes the value read-only — the compiler folds it into the association's
- * `isEditable`, i.e. the ReferenceValue's `readOnly` (cbSalesRep). The Combobox itself gets no
+ * `isEditable`, i.e. the ReferenceValue's `readOnly` (cbCarrier). The Combobox itself gets no
  * class and no style; it gets `name` and the element `id` the label points at.
  *
  * Props: universal ones; `label` (model `ct:labelTemplate`; undefined = no label), `editable`,

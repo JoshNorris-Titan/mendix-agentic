@@ -24,8 +24,8 @@
  *       (and recorded in the gate table, src/data/gates.ts).
  *   N4  a data view's conditional editability is not compiled onto the data view (its object
  *       property only says `editable: true`): the compiler pushes it DOWN into every input inside
- *       it, as that input's AttributeProperty `isEditable` (Main.Assignment_NewEdit.dvProjectDetails
- *       `false` → isEditable literal false on textBox9/10/11 and radioButtons1/2/3). So the data
+ *       it, as that input's AttributeProperty `isEditable` (a data view `dvOrderDetails` whose Editable is
+ *       `false` → isEditable literal false on each of its text boxes and radio buttons). So the data
  *       view's expression is compared with EACH such input. Only inputs whose own Editable is
  *       "Always", with no non-"Always" data view in between, are compared — how the compiler
  *       combines two conditions is not in the corpus; those, and pluggable inputs (their own
@@ -147,8 +147,8 @@ function isWidget(o: Record<string, unknown>): boolean {
  * The page compiler emits NO element for a widget whose *Visibility* expression is the literal
  * `false` — it is hidden for everyone, always. There is then nothing to compare it with, so its
  * expressions are skipped rather than reported as "not found in the compiled page". Measured over
- * all 59 `Main` pages (M5 P3): one such widget, `Main.TitanManagerDashboard.text3`, 0 compiled
- * elements. Its widgets' expressions are skipped with it (nothing under it compiles either).
+ * one app's 59 main-module pages (M5 P3, 11.12.2): one such widget, a text with literal `false`
+ * visibility, 0 compiled elements. Its widgets' expressions are skipped with it (nothing under it compiles either).
  */
 function droppedByCompiler(o: Record<string, unknown>): boolean {
   const cvs = o.conditionalVisibilitySettings as { expression?: unknown } | undefined;

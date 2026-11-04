@@ -21,7 +21,7 @@ export interface ProposedPage extends MirroredPage {
 
 /**
  * Example entry (a Gate 3 popup the model does not have yet):
- *   { name: "Main.Thing_NewEdit", title: "Thing", layout: "Atlas_Core.PopupLayout", kind: "popup",
- *     documents: ["Atlas_Core.PopupLayout"], menu: false, why: "TICKET-1: … Gate 4 creates it in Main → Things." },
+ *   { name: "Shop.Return_Edit", title: "Return", layout: "Atlas_Core.PopupLayout", kind: "popup",
+ *     documents: ["Atlas_Core.PopupLayout"], menu: false, why: "TICKET-1: … Gate 4 creates it in Shop → Returns." },
  */
 export const PROPOSED_PAGES: readonly ProposedPage[] = [];

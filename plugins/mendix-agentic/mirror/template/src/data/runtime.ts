@@ -60,8 +60,8 @@
  *                 (the client limits both to the page's objects — the mirror shows one page); Delete →
  *                 delete the object in scope; Close page / Show page / Create object → recorded client
  *                 effects (src/flows/effects.ts), a Show page carrying its mapped parameters, or the
- *                 object in scope when it maps none (pageArguments); a marker too where nothing navigates (./navigation.ts); a
- *                 microflow / nanoflow → flows.call with its mapped arguments (and, for a flow that
+ *                 object in scope when it maps none (pageArguments); a marker too where nothing
+ *                 navigates (./navigation.ts); a microflow / nanoflow → flows.call with its mapped arguments (and, for a flow that
  *                 declares its signature, the unmapped ones from the nearest object in scope). A stub,
  *                 a failure or an action type the mirror does not run is an unresolved marker.
  */

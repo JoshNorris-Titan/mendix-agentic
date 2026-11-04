@@ -83,8 +83,8 @@ export function checkoutAllow(cfg: MirrorConfig): string[] {
 
 /**
  * Two hashed chunks of the Mendix client that the composite widgets need (src/components/composites/
- * values.ts): the attribute-id registry and the sorting registry. Titan Time imported them by their
- * 11.12.2 file names (`mendix/BwrSXnTK`, `mendix/BF3BoJAt`), which every Mendix release renames
+ * values.ts): the attribute-id registry and the sorting registry. An older mirror imported them by
+ * their 11.12.2 file names (`mendix/BwrSXnTK`, `mendix/BF3BoJAt`), which every Mendix release renames
  * (11.15.0: `pbXk9a2G`, `CH38fxZ8`). The starter finds them the way the client itself does: from
  * the imports at the top of `AttributeMetaDataProperty.js`, which names both by what they export.
  */
@@ -201,8 +201,8 @@ function removeCacheOnClose(dir: string): Plugin {
  * A pluggable widget the mirror's library imports from the checkout's build
  * (`@checkout/deployment/web/widgets/…`: Datagrid and its filters, Gallery, Combobox) but THIS app's
  * build does not have: Studio Pro only compiles the widgets a project uses, so a new app usually
- * lacks most of them (the POC on 11.15 had no number filter and no gallery, 2026-10-22). Titan Time
- * had every one. Instead of failing the whole dev server on an import, the module resolves to a
+ * lacks most of them (a new app on 11.15 had no number filter and no gallery, 2026-10-22), while an
+ * older, larger app may have every one. Instead of failing the whole dev server on an import, the module resolves to a
  * stand-in whose every export renders an Unmodelled marker naming the missing file, so a page that
  * really uses the widget fails `shot` loudly and every other page renders. Added for the starter.
  */

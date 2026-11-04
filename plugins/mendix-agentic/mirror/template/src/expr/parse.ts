@@ -106,8 +106,8 @@ function lex(src: string): Tok[] {
       while (i < src.length && isIdent(src[i]!)) i++;
       const name = src.slice(start, i);
       // Path steps may be broken over lines: the model stores
-      // `$It/Main.AssignmentEntry_Assignment/\nMain.Assignment/…` (Main.DS_ApprovalHelper_PM,
-      // Main.DS_ApprovalHelper_MonthStatus). Whitespace — newlines included — is skipped on both
+      // `$Line/Shop.OrderLine_Order/\nShop.Order/…` (seen in data-source flows on 11.12.2).
+      // Whitespace — newlines included — is skipped on both
       // sides of a `/`; it cannot mean anything else, as `/` has no other use in an expression.
       const path: string[] = [];
       const slashAhead = (): number => {
