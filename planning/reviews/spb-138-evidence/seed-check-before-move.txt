@@ -1,0 +1,3 @@
+seed:all: 2 page(s) do not seed cleanly — nothing was written:
+  SalesQuotation.MyQuote_View does not seed cleanly — unmodelled {"com.mendix.widget.custom.richtext.RichText":1}, refused 0, design errors 0
+  SalesQuotation.QuoteDetail_NewEdit does not seed cleanly — unmodelled {"com.mendix.widget.custom.richtext.RichText":1}, refused 0, design errors 0

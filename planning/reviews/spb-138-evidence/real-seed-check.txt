@@ -1,0 +1,26 @@
+seed:all: 2 page(s) do not seed cleanly — they render with Unmodelled markers:
+  SalesQuotation.MyQuote_View does not seed cleanly — unmodelled {"com.mendix.widget.custom.richtext.RichText":1}, refused 0, design errors 0
+  SalesQuotation.QuoteDetail_NewEdit does not seed cleanly — unmodelled {"com.mendix.widget.custom.richtext.RichText":1}, refused 0, design errors 0
+seed:all: 40 file(s) differ — 40 out of date, 0 hand-edited (pending Gate 2 work)
+  STALE   fixtures/model/SalesQuotation.Account_Overview.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.ActionQuoteRequest_ChangeStatus.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.AllQuotes.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.Attachment_View.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.BusinessPartner_NewEdit.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.BusinessPartner_Overview.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.BusinessPartner_UserNewEdit.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.ContactMaster_NewEdit.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.ContactMaster_Overview.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.CustomerMaster_NewEdit.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.CustomerMaster_Overview.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.Homepage.json  the model on disk no longer produces this file
+  STALE   src/pages/Homepage.tsx  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.MyQuote_View.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.PricingOption_NewEdit.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.PricingOption_Overview.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.PricingScenarioOption_NewEdit.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.PricingScenarioOption_Overview.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.PricingScenario_NewEdit.json  the model on disk no longer produces this file
+  STALE   fixtures/model/SalesQuotation.PricingScenario_Overview.json  the model on disk no longer produces this file
+  rebuild with: npm run seed:all
+seed:all: VERDICT stale=40 pending=0

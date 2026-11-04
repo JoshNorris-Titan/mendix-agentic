@@ -2,7 +2,7 @@
 id: SPB-138
 title: Move WebCoQuote onto the suite
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: L
@@ -11,6 +11,7 @@ labels: []
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-138 — Move WebCoQuote onto the suite
 
@@ -27,14 +28,14 @@ port setting with Titan Time's, so the suite refuses writes until the right one 
 ## Acceptance criteria
 
 - [x] The move is done on `wq-proof` first, with `workspace-doctor.mjs` and the mirror's tests run there, before the real workspace changes
-- [ ] The workspace declares the suite from GitHub at `ref: "release"` with `autoUpdate: false`, enables only `mendix-agentic@mendix-agentic`, has it installed at project scope, and records the version with `upgrade-suite`
-- [ ] `mendix-project.json` carries `jira` (`webcoindustries.atlassian.net`, `JJ4784`, server `atlassian-webco`), `outward.forbid` (mirror, `ui\`, port*, Claude, agent*), `lint.enabled` with its register, `identity.modules: ["SalesQuotation"]` and `reservedPorts`; `node <suite>/lib/settings.mjs` shows them read
-- [ ] Its own `model-code-review` skill and `model-code-reviewer` agent are gone; any project-only rows are project rules
-- [ ] Its `CLAUDE.md` keeps mirror confidentiality and mirror port 5180, cuts what duplicates the suite core (shown on the proof copy first), and any `/gate-1` reference points at `mendix-agentic:gate-1-understand`
-- [ ] The mirror runs on the suite's engine following `moves-webcoquote.md`, and its tests pass or each failure is filed as WebCoQuote's own work
-- [ ] It is decided, and noted here, whether hands-off runs start from the installed release or keep `autonomous.loadPlugin`
-- [ ] No file in the workspace is a private copy of a suite file (listed and checked against the suite)
-- [ ] `workspace-doctor.mjs` passes in the real workspace, and a session started there loads the suite; the personal `webcoquote` skill in `~/.claude/skills` is deleted
+- [x] The workspace declares the suite from GitHub at `ref: "release"` with `autoUpdate: false`, enables only `mendix-agentic@mendix-agentic`, has it installed at project scope, and records the version with `upgrade-suite`
+- [x] `mendix-project.json` carries `jira` (`webcoindustries.atlassian.net`, `JJ4784`, server `atlassian-webco`), `outward.forbid` (mirror, `ui\`, port*, Claude, agent*), `lint.enabled` with its register, `identity.modules: ["SalesQuotation"]` and `reservedPorts`; `node <suite>/lib/settings.mjs` shows them read
+- [x] Its own `model-code-review` skill and `model-code-reviewer` agent are gone; any project-only rows are project rules
+- [x] Its `CLAUDE.md` keeps mirror confidentiality and mirror port 5180, cuts what duplicates the suite core (shown on the proof copy first), and any `/gate-1` reference points at `mendix-agentic:gate-1-understand`
+- [x] The mirror runs on the suite's engine following `moves-webcoquote.md`, and its tests pass or each failure is filed as WebCoQuote's own work
+- [x] It is decided, and noted here, whether hands-off runs start from the installed release or keep `autonomous.loadPlugin`
+- [x] No file in the workspace is a private copy of a suite file (listed and checked against the suite)
+- [x] `workspace-doctor.mjs` passes in the real workspace, and a session started there loads the suite; the personal `webcoquote` skill in `~/.claude/skills` is deleted
 
 ## Notes
 
@@ -46,3 +47,9 @@ From SPB-137 (2026-11-04, Titan Time's move, suite 1.10.0): (1) the suite refuse
 
 **Proof (2026-11-04)** on `C:\Users\Josh\Mendix\spb-138-proof\webcoquote` (robocopy of the real workspace, dates kept; `ui` with SPB-126's moves replayed from `spb-126-proof` as `spb126-moves.patch` plus 17 new files, CRLF files and `out/seed` copied byte for byte, then `engine.mjs upgrade` to 1.10.0). Settings written (`mendix-project.json` with jira, outward.forbid, identity, reservedPorts, lint, git.freeRepos, workflow.skip plan, mirror block; no loadPlugin), `settings.json` declares the suite and keeps `guard-exec.sh` (its git backstop removed, as Titan's) and `post-port-remind.sh`; retired `agents/*`, `commands/*`, `guard-git.py`, `post-write-remind.sh`, `model-code-review`, `jira-board`, `lint-rules/README.md` (its rows were Titan Time's; `docs/lint-register.md` starts with the two off rules only). `claude plugin install --scope project`; `upgrade.mjs --check` 1.10.0/1.10.0/1.10.0; `settings.mjs problems` []. Evidence in `reviews/spb-138-evidence/`: `proof-doctor.txt` (all clear), `proof-git-guard.txt` (ui add/commit allow; Sales-main commit/push, ui reset --hard, stash drop deny), `proof-mirror-tests.txt` (engine OK 1.10.0, tsc 0, eslint 0, flows SAME 96), `proof-vs-spb126.txt` (54 of 2,588 fail, the same 54 as SPB-126's after; filed SPB-152). CLAUDE.md cut 449 → 181 (`claude-md-cut.md`, `new-CLAUDE.md`). Changed from the SPB-112 list: `outward.forbid` uses port/ported/porting, not `port*` (it would refuse "Cloud Portal" in Gate 7's deploy checklist). Found: the suite's restore point (`git stash create` in the checkout) conflicts with WebCoQuote's "no pre-write checkpoint" rule; the mirror's `npm run port --apply` gets no suite restore point or error gate (filed SPB-151). Waiting on `reviews/spb-138-proof-review.html`.
 
+**Proof review approved (Josh, 2026-11-04), all recommendations:** (1) the CLAUDE.md cut as drafted; (2) take the suite's restore point (WebCoQuote's "no pre-write checkpoint" rule is dropped); (3) no plan stop (`workflow.skip: ["plan"]`); (4) `outward.forbid` with port/ported/porting.
+
+**Real move (2026-11-04).** Backups of every workspace file changed in `reviews/spb-138-evidence/real-before/`. Workspace files copied from the approved proof (`CLAUDE.md`, `README.md`, `docs/lint-register.md`, `.claude/mendix-project.json`, `.claude/settings.json`, the two kept hooks; retired files removed); `diff -rq` against the proof: identical. Mirror: the same moves replayed, tree identical to the proof's, `out/seed` mirrored; committed `c2320b2` in `ui` (no remote). `claude plugin install --scope project`; `upgrade.mjs --check` 1.10.0/1.10.0/1.10.0; `settings.mjs problems` []. Evidence: `real-doctor-and-guard.txt` (doctor all clear; hands-off `loadPlugin: false`, `proven: true`; git guard ui add/commit allow, Sales-main commit/push and destructive forms deny; guard-exec blocks `mxcli exec`); `real-mirror-checks.txt` (engine OK 1.10.0, tsc 0, eslint 0, flows SAME 96); `real-vs-spb126.txt` (the same 54 as SPB-126 plus 8 in three browser files whose page never loaded while a `claude -p` ran alongside; `real-rerun.txt`: all 23 tests in those files pass alone). `seed:all --check`: 40 fixtures stale against the checkout, from the model's commits since the mirror's last sync (2026-10-27; `086cab2` "Capital Letter in the Captions", `7753c07`, `416a088`): regenerating on the proof shows e.g. "Full name" → "Full Name"; Gate 2's `npm run sync` picks it up. The old engine can't run that check at all (it refuses RichText, `seed-check-before-move.txt`). `private-copies.txt`: only the 28 lint rules equal suite files (where `mxcli lint` reads rules, as Titan's); kept by decision: `screen-demo`, `pre-commit-check`, `guard-exec.sh`, `post-port-remind.sh`. Session start (`real-session-start.txt`): 26 `mendix-agentic:` skills, the core, `# WebCoQuote (the Sales app): project rules`, six gates with the plan step left out. Personal `webcoquote` skill moved to `~/.claude/skills-retired/` (as Titan's launchers). Hands-off runs start from the installed release (criterion 7). The proof copy's `ui` was regenerated with `seed:all` for the stale-fixture check; it is throwaway.
+
+
+After the proof review (2026-11-04): criterion 5 asked for mirror port 5180 in `CLAUDE.md`, and the cut had left it only in `screen-demo`; added one bullet under *Layout* (the dev server on 5180, off Titan Time's 5173–5174), real and proof copy, 184 lines. Evidence page `reviews/spb-138-evidence.html`, waiting on Josh.

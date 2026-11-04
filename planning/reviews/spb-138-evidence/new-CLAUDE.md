@@ -42,6 +42,9 @@ Mendix\WebCoQuote\          <- sessions run HERE. All agentic config lives here.
   confidently; the suite refuses the first write until the connection serves this app. Only an HTTP
   call or Studio Pro's log (`%LOCALAPPDATA%\Mendix\log\11.12.2\log.txt`) proves the server is up,
   never the Preferences dialog; toggling the server off and on fixes a disposed one.
+- **The mirror's dev server runs on port 5180**: `npm run dev -- --port 5180 --strictPort` from `ui\`,
+  so it never takes Titan Time's 5173–5174. Give Josh `http://localhost:5180/...` URLs; `screen-demo`
+  records that port.
 - **WebCoQuote's own tools that stay for now**, until the suite's versions ship: the `screen-demo`
   skill (it records the mirror, SPB-128), the `pre-commit-check` skill (SPB-129), the
   `guard-exec.sh` hook (SPB-131) and the `post-port-remind.sh` hook (SPB-151). Where a gate below

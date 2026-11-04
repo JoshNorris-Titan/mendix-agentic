@@ -1,6 +1,6 @@
 # WebCoQuote `CLAUDE.md`: the cut (SPB-138, proof copy)
 
-Old: `old-CLAUDE.md` (449 lines). New: `new-CLAUDE.md` (the proof copy's, 181 lines).
+Old: `old-CLAUDE.md` (449 lines). New: `new-CLAUDE.md` (the proof copy's, 184 lines).
 
 ## Kept as WebCoQuote's own rules
 

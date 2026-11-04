@@ -1,0 +1,12 @@
+tests: 2588, failed: 61, files failed: 34
+baseline (SPB-126 after) failing: 54; now failing: 62; new 8; gone 0
+NEW:
+  test/S5/app.browser.test.ts (file failed: the page never became ready within 60 s: stylesheets "absent", page "absent")
+  test/S5/blast-reach.browser.test.ts > blast's reach against real pixels, in a temporary copy of the checkout > 1. records a baseline of the page on the unedited copy
+  test/S5/blast-reach.browser.test.ts > blast's reach against real pixels, in a temporary copy of the checkout > 3. the page blast named moves pixels
+  test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference
+  test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions
+  test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 3. a second shot through the SAME long-lived session does not drift from the first
+  test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (asset), and nothing written
+  test/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering
+GONE:

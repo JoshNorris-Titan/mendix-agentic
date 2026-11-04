@@ -16,3 +16,4 @@ flows: SAME — 96 generated file(s) match the model
   rebuild with: npm run seed:all
 seed:all: VERDICT stale=40 pending=0
 == vitest
+vitest exit 1
