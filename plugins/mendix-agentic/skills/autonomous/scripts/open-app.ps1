@@ -1,8 +1,11 @@
 # Opens the workspace's app (config.ps1) in Studio Pro with that app's MCP port. All apps on one Studio Pro version share a
 # single MCP port setting, so this sets it just before launching, and only when no Studio Pro of that version is open.
-# Steps: refuse if a Studio Pro of the version is open (or one whose version can't be read); back up Settings.sqlite
-# and set the port (set-mcp-port.mjs) and, when the workspace names one, the run configuration (set-run-config.mjs); launch; wait until the app's .mpr.lock is rewritten after the launch and names a
-# live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
+# The steps are the ones Josh's own launch takes (open-studio-pro/scripts/launch-core.ps1), with a hands-off run's
+# arguments (autonomous.studioProArgs) instead of his (launch.args): refuse on a model saved by another Studio Pro
+# version, a taken port, too little free memory, the app already open, or a Studio Pro of the version open (or one
+# whose version can't be read); back up Settings.sqlite and set the port (set-mcp-port.mjs) and, when the workspace
+# names one, the run configuration (set-run-config.mjs); launch; wait until the app's .mpr.lock is rewritten after the
+# launch and names a live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
 # Usage: powershell -File open-app.ps1 [-App <app>] [-ExtraArgs '--flag1 --flag2']   (run from the workspace)
 param([string]$App, [string]$ExtraArgs = '')
 $ErrorActionPreference = 'Stop'
@@ -12,23 +15,17 @@ $a = $cfg.apps.$App
 if (-not $a) { throw "This workspace's app is '$($cfg.app)', not '$App'" }
 if (-not (Test-Path -LiteralPath $a.mpr)) { throw "$App's .mpr isn't at $($a.mpr); fix .claude/mendix-project.json" }
 
-$all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
-# an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess
-$unknown = @($all | Where-Object { -not $_.ExecutablePath })
-if ($unknown) { throw "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', '); elevated?). Close it first." }
-$open = @($all | Where-Object { $_.ExecutablePath -like "*\$($cfg.version)\*" })
-if ($open) { throw "A Studio Pro $($cfg.version) is already open (pid $($open.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
-$lock = "$($a.mpr).lock"
-function Get-LockHolder {
-  $id = try { (Get-Content -LiteralPath $lock -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
-  if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
-}
-$held = Get-LockHolder
-if ($held) { throw "$App is already open (studiopro pid $($held.Id))" }
+# the checks every launch shares (open-studio-pro/scripts): a model saved by another Studio Pro version, a taken
+# port, too little free memory (launch.mjs); the app already open, a Studio Pro of the version open (launch-core.ps1)
+. (Join-Path $here '..\..\open-studio-pro\scripts\launch-core.ps1')
+$checks = node --no-warnings (Join-Path $here '..\..\open-studio-pro\scripts\launch.mjs') --workspace $cfg.workspace --hands-off
+$p = try { "$checks" | ConvertFrom-Json } catch { throw "The launch checks couldn't be read: $checks" }
+if ($p.error) { throw $p.error }
+foreach ($w in @($p.warn)) { if ($w) { "warn: $w" } }
+$refuse = @(Get-OpenProblems $cfg.version $a.mpr $App) + @($p.refuse | Where-Object { $_ })
+if ($refuse.Count) { throw ($refuse -join ' ') }
 
-$set = node --no-warnings (Join-Path $here 'set-mcp-port.mjs') $cfg.version $a.port
-if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
-"port: $set"
+Set-VersionPort $cfg.version $a.port
 # a project with several run configurations names the one a run needs (autonomous.runConfiguration); Studio Pro's Run
 # uses whichever is active for the app, so make it the active one while no Studio Pro of the version is open
 if ($cfg.runConfiguration) {
@@ -55,20 +52,9 @@ if ($a.modelPort) {
   $extra += @("--web-server-port=$($a.modelPort)", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
   "model service: 127.0.0.1:$($a.modelPort), token in $tokenFile"
 }
-$launched = Get-Date
-Start-Process $cfg.studioPro -ArgumentList (@($a.args) + $extra + "`"$($a.mpr)`"") | Out-Null
-# the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
-# a lock left from an earlier session doesn't count, only one written after this launch
-$deadline = (Get-Date).AddMinutes(5); $owner = $null
-do {
-  Start-Sleep -Seconds 3
-  $fresh = (Test-Path -LiteralPath $lock) -and ((Get-Item -LiteralPath $lock -Force).LastWriteTime -ge $launched.AddSeconds(-2))
-  if ($fresh) { $owner = Get-LockHolder }
-} until ($owner -or (Get-Date) -gt $deadline)
-if (-not $owner) { throw "Timed out: $App's .mpr.lock wasn't rewritten by a running Studio Pro after the launch" }
+$owner = Start-AppInStudioPro $cfg.studioPro (@($a.args) + $extra) $a.mpr $App
 "lock: $App is held by studiopro pid $($owner.Id)"
 
-$deadline = (Get-Date).AddMinutes(4)
-do { Start-Sleep -Seconds 5; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
-"mcp: $ping"
-if (-not $ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open" }
+$mcp = Wait-AppMcp $a.port
+$mcp.line
+if (-not $mcp.ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $cfg.version $a.port) -join ' ')" }

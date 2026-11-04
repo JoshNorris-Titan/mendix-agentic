@@ -63,7 +63,7 @@ than calling it.
 | **MISSING** | Behaviour changed and no test calls it | Step D writes one, or the report says the change ships uncovered and why. |
 | **OK** | Covers the flow; asserts behaviour that did not change | List it: it is the regression evidence. |
 
-**BLIND is the one people miss.** Titan Time's example: reminder-window tests passed the window
+**BLIND is the one people miss.** An example: reminder-window tests passed the window
 boundaries in as constants, so they covered the selection but not the scheduled flow's `addDays`
 arithmetic; editing the flow back to a 24-hour window kept the suite green. Whenever a changed
 flow holds a literal, check whether a test holds the same literal.
