@@ -1,0 +1,4 @@
+A: 153 lines, 0 unparseable, last line type=result/success, log last written 2026-11-04T21:08:05.641Z, phase end 2026-11-04T21:08:07.089Z (+1.4 s), leftRunning []
+B: 138 lines, 0 unparseable, last line type=result/success, log last written 2026-11-04T21:22:41.226Z, phase end 2026-11-04T21:22:43.123Z (+1.9 s), leftRunning []
+C: 472 lines, 0 unparseable, last line type=result/success, log last written 2026-11-04T22:05:17.468Z, phase end 2026-11-04T22:05:19.196Z (+1.7 s), leftRunning []
+follow-up: 74 lines, 0 unparseable, last line type=result/success, log last written 2026-11-04T22:16:48.287Z
