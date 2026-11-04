@@ -153,7 +153,8 @@ export const PLANNED_ROLES: readonly UserRole[] = MIRROR_SETTINGS.plannedRoles.f
   (r, i, all) => r !== "Anonymous" && !PROJECT_ROLES.includes(r) && all.indexOf(r) === i,
 );
 
-export const USER_ROLES: readonly UserRole[] = [...PROJECT_ROLES, ...PLANNED_ROLES, "Anonymous"];
+// A model may itself have a user role named Anonymous; it is listed once, last.
+export const USER_ROLES: readonly UserRole[] = [...PROJECT_ROLES.filter((r) => r !== "Anonymous"), ...PLANNED_ROLES, "Anonymous"];
 
 /** One widget instance, as the compiled page names it. */
 export interface WidgetRef {

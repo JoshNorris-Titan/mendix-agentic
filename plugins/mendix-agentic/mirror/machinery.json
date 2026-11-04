@@ -61,7 +61,12 @@
   "seedIfMissing": [
     "src/components/app/index.ts",
     "src/components/app/specs.ts",
+    "src/layouts/app/index.ts",
+    "src/layouts/app/layouts.ts",
     "src/layouts/app/snippets.tsx",
+    "fixtures/data/roles.ts",
+    "fixtures/domain/index.ts",
+    "test/app-projects.ts",
     "fixtures/data/enumerations.proposed.json",
     "fixtures/data/gates.proposed.json"
   ],

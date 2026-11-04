@@ -97,6 +97,15 @@ export function mendixInternalChunks(mendixPackage: string): { attributeIds: str
   return { attributeIds: resolve(mendixPackage, `${ids}.js`), sorting: resolve(mendixPackage, `${sorting}.js`) };
 }
 
+/** The top-level chunk of the Mendix client package that defines `fn` (its file name changes every release). */
+export function chunkDefining(mendixPackage: string, fn: string): string {
+  const hits = readdirSync(mendixPackage)
+    .filter((f) => /^[A-Za-z0-9_-]{8}\.js$/.test(f))
+    .filter((f) => readFileSync(resolve(mendixPackage, f), "utf8").includes(`function ${fn}(`));
+  if (hits.length !== 1) throw new Error(`vite.config: expected one chunk defining ${fn} in ${mendixPackage}, found ${hits.length} (${hits.join(", ")})`);
+  return toPosix(resolve(mendixPackage, hits[0]!));
+}
+
 /** Shared resolution/serving config. Used by `vite`. */
 export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
   // Node code the dev server and Vitest load (plugins, the role list in src/context.ts) reads the same
@@ -111,6 +120,10 @@ export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
       alias: [
         { find: /^mendix-internal\/attribute-ids$/, replacement: toPosix(chunks.attributeIds) },
         { find: /^mendix-internal\/sorting$/, replacement: toPosix(chunks.sorting) },
+        // Two more hashed chunks the widget environment initialises (`setSystemTexts`, `startupLocalization`;
+        // 11.12.2: BVREe3yJ / CUBAEwgG, 11.15.0: DJyBlznO / BjsNiRLn), found by content.
+        { find: /^mendix-internal\/system-texts$/, replacement: chunkDefining(cfg.mendixPackage, "setSystemTexts") },
+        { find: /^mendix-internal\/localization$/, replacement: chunkDefining(cfg.mendixPackage, "startupLocalization") },
         { find: /^mendix(?=\/|$)/, replacement: mendixPackage },
         { find: /^@checkout(?=\/|$)/, replacement: toPosix(cfg.checkout) },
       ],
@@ -229,6 +242,8 @@ export function missingCheckoutWidgets(cfg: MirrorConfig): Plugin {
       if (!id.startsWith(PREFIX)) return null;
       const rel = id.slice(PREFIX.length);
       const name = JSON.stringify(rel.split("/").pop() ?? rel);
+      const base = (rel.split("/").pop() ?? "").replace(/\.[^.]+$/, "");
+      const exportName = /^[A-Za-z_$][\w$]*$/.test(base) ? base : undefined;
       return [
         `import { createElement } from "react";`,
         `import { Unmodelled } from "/src/components/Unmodelled.tsx";`,
@@ -236,6 +251,8 @@ export function missingCheckoutWidgets(cfg: MirrorConfig): Plugin {
         `Missing.__missingWidget = ${JSON.stringify(rel)};`,
         "export default Missing;",
         "export const Gallery = Missing;",
+        // The widget's own named export (`ProgressBar.mjs` → `ProgressBar`), which a golden imports.
+        ...(exportName && exportName !== "Gallery" ? [`export const ${exportName} = Missing;`] : []),
       ].join("\n");
     },
   };
