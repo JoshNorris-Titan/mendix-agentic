@@ -50,6 +50,9 @@ const { listPages, readPage, readLayoutInfo, listAppModules } = await import(pat
 const { seed, loadDesignDefinitions, pageNames } = await import(pathToFileURL(join(UI, "translator", "index.ts")).href);
 const { LAYOUTS } = await import(pathToFileURL(join(UI, "translator", "specs.ts")).href);
 const { APP_LAYOUTS } = await import(pathToFileURL(join(UI, "src", "layouts", "app", "layouts.ts")).href);
+const { ATLAS_LAYOUTS } = await import(pathToFileURL(join(UI, "src", "layouts", "layoutTable.ts")).href);
+// The stock Atlas layouts every app may use, then the app's own (an app entry under the same name wins).
+const ALL_LAYOUTS = { ...ATLAS_LAYOUTS, ...APP_LAYOUTS };
 const { seedCheckPage } = await import(pathToFileURL(join(UI, "translator", "cli.ts")).href);
 const { readPageTsxIndex, unparseableMessage, unparseablePageFile, HAND_BUILT_PAGES } = await import(pathToFileURL(join(UI, "translator", "patch", "pages.ts")).href);
 const { MATERIALIZED_PAGES } = await import(pathToFileURL(join(UI, "src", "pages", "materialized.ts")).href);
@@ -91,10 +94,10 @@ const MODULE = MODULES.join(", ");
 const EXTRA_PAGES = [...cfg.extraPages];
 
 /** The snippets each layout places, so the role matrix reads their gates too (registry.ts header). From src/layouts/app/layouts.ts. */
-const LAYOUT_DOCUMENTS = Object.fromEntries(Object.entries(APP_LAYOUTS).map(([k, v]) => [k, v.snippets ?? []]));
+const LAYOUT_DOCUMENTS = Object.fromEntries(Object.entries(ALL_LAYOUTS).map(([k, v]) => [k, v.snippets ?? []]));
 
 /** The layouts whose menu is the Responsive navigation (its items are role-filtered). From src/layouts/app/layouts.ts. */
-const LAYOUTS_WITH_MENU = new Set(Object.entries(APP_LAYOUTS).filter(([, v]) => v.menu).map(([k]) => k));
+const LAYOUTS_WITH_MENU = new Set(Object.entries(ALL_LAYOUTS).filter(([, v]) => v.menu).map(([k]) => k));
 
 /**
  * Pages whose `src/pages/*.tsx` this script does NOT write, and why. They have a file and it is

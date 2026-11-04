@@ -24,6 +24,7 @@
     "scripts/**",
     "test/S2/**",
     "test/golden/**",
+    "test/flows/**",
     "fixtures/pull-model.mjs",
     "fixtures/data/extract-enumerations.mjs",
     "docs/port-procedure.md",

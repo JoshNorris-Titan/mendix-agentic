@@ -334,7 +334,7 @@ const icon: Codec = {
     return o.image;
   },
   fromTsx(tsx) {
-    if (isPlainObject(tsx) && typeof tsx.glyph === "number") return { $Type: "Pages$GlyphIcon", code: tsx.glyph };
+    if (isPlainObject(tsx) && typeof tsx.glyph === "number") return { $Type: "Pages$GlyphIcon", code: tsx.glyph } as JsonValue;
     if (typeof tsx !== "string") throw new Error(`an icon prop must be a string (an icon-collection image) or { glyph, iconClass }, got ${JSON.stringify(tsx)}`);
     return { $Type: "Pages$IconCollectionIcon", image: tsx };
   },

@@ -289,6 +289,8 @@ export async function runPortCli(argv: readonly string[], log: Log = console.log
     runLog.push(...outcome.lines);
     exitCode = outcome.ok ? 0 : 1;
     writeFileSync(resolve(dir, "outcome.json"), `${JSON.stringify(outcome, null, 2)}\n`);
+  } else if (plan.mode === "no-op" && plan.status !== "refused") {
+    log("NOTHING TO SEND: the edit changes nothing in the model, so no request was built (an --apply would send nothing either).");
   } else if (plan.status !== "refused") {
     log("DRY RUN: the request is in plan.json and NOTHING was sent. Add --apply --i-have-a-gate --instance <id> to write it.");
   }
