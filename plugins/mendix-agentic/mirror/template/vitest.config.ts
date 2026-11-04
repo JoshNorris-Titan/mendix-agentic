@@ -34,9 +34,9 @@ import { APP_TEST_PROJECTS } from "./test/app-projects.ts";
 
 const cfg = loadConfig();
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Matches a module id under `dir`, whichever slash style or drive-letter case Vite reports. */
-const under = (dir: string) => new RegExp(escapeRe(toPosix(dir)).replace(/\//g, "[\\/]"), "i");
+const under = (dir: string) => new RegExp(escapeRe(toPosix(dir)).replace(/\//g, "[\\\\/]"), "i");
 
 export default mergeConfig(
   mirrorViteBase(cfg),

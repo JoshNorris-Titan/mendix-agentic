@@ -75,7 +75,7 @@ export interface Provenance {
   };
   /** S7: compiled pages vs fixtures (translator/patch/stale.ts). */
   stale: { inSync: boolean; pages: StalePage[]; error?: string };
-  /** The Mendix version check (project, install, build vs mirror.config.json). */
+  /** The Mendix version check (project, install, build vs .claude/mendix-project.json). */
   mendix: MendixVersionCheck;
   pages: Array<{ name: string; title: string; layout: string; kind: string }>;
 }

@@ -17,7 +17,7 @@
  *
  *  - The daemon records a FINGERPRINT of everything that (a) is loaded into its Node process at
  *    startup and (b) can change what a shot looks like OR how it is JUDGED: src/app/**, theme/**,
- *    src/config.ts, vite.config.ts, the page registry, mirror.config.json, package-lock.json, and
+ *    src/config.ts, vite.config.ts, the page registry, .claude/mendix-project.json, package-lock.json, and
  *    the two Node-side constant modules a shot's verdict is built out of — src/data/unresolved.ts
  *    (the marker query) and src/context.ts (USER_ROLES) — plus the identity of the checkout, the
  *    Mendix version and the shots directory. The client recomputes it and REFUSES to use a daemon
@@ -189,7 +189,7 @@ export async function daemonMismatch(cfg: MirrorConfig, r: DaemonRecord): Promis
   if (r.checkout !== cfg.checkout) return `it holds the checkout ${r.checkout}, this shot reads ${cfg.checkout}`;
   const mine = fingerprint(cfg);
   if (r.fingerprint !== mine)
-    return "the mirror's own code, its dependencies or its config changed since it started (src/app, theme/, src/config.ts, vite.config.ts, the page registry, src/data/unresolved.ts, src/context.ts, package-lock.json or mirror.config.json)";
+    return "the mirror's own code, its dependencies or its config changed since it started (src/app, theme/, src/config.ts, vite.config.ts, the page registry, src/data/unresolved.ts, src/context.ts, package-lock.json or .claude/mendix-project.json)";
   try {
     const { status, json } = await post(r.port, r.token, "/health", {}, 5_000);
     if (status !== 200) return `its health check answered HTTP ${status}`;

@@ -509,7 +509,7 @@ export async function openMirror(options: OpenOptions = {}): Promise<MirrorSessi
   const cfg = loadConfig();
   const log = options.log ?? (() => undefined);
   const mendix = checkMendixVersions(cfg);
-  if (!mendix.ok) throw new ShotFailure("version", `${mendix.message} — the golden-tested components cannot vouch for this build; re-point mirror.config.json (or MIRROR_MENDIX_INSTALL) at the matching install, or rebuild with it`);
+  if (!mendix.ok) throw new ShotFailure("version", `${mendix.message} — the golden-tested components cannot vouch for this build; re-point .claude/mendix-project.json (or MIRROR_MENDIX_INSTALL) at the matching install, or rebuild with it`);
   // W10: a Deploy for Eclipse build takes deployment/web/widgets/ (the real widget code the pages
   // import) with pages/ — say so, rather than let Vite fail on an unresolved import.
   const w10 = checkCompiledOutput(cfg.deploymentWeb);

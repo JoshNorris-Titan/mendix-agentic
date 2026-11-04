@@ -5,7 +5,7 @@
  *   node --import tsx src/data/gates-build.ts            → writes fixtures/data/gates.json
  *   node --import tsx src/data/gates-build.ts --check    → exit 1 when the file is out of date
  *
- * The checkout is `mirror.config.json`'s (or MIRROR_CHECKOUT). Only a `_hasSomeRole(…)` (or the
+ * The checkout is the configured one (or MIRROR_CHECKOUT). Only a `_hasSomeRole(…)` (or the
  * guest check `_isNamedUser()`) that is the WHOLE wrapper expression, or the condition of
  * `conditional(_hasSomeRole(…), X, false)`, is a gate. The action table (`actions`) is every
  * ActionProperty / ListActionProperty (top-level, or one level into an object list) whose

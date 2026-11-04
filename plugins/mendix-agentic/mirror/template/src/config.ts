@@ -395,7 +395,7 @@ export function readBuildInstallVersion(checkout: string): { version: string; so
 export interface MendixVersionCheck {
   /** True when every source could be read and all of them equal `pinned`. */
   ok: boolean;
-  /** `mirror.config.json` → mendixVersion. */
+  /** `.claude/mendix-project.json` → studioProVersion. */
   pinned: string;
   /** Each source: its version, or the reason it could not be read. */
   project: { version: string | null; source: string; error?: string };

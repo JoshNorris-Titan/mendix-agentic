@@ -80,7 +80,7 @@ export interface ReferenceManifest {
   /** sha256 of the checkout's theme-cache/web/theme.compiled.css (Studio Pro's last compile) — information only. */
   studioProCss: string | null;
   checkout: { instance: string; head: string | null };
-  /** mirror.config.json → mendixVersion, which the session checked project, install and build against. */
+  /** .claude/mendix-project.json → studioProVersion, which the session checked project, install and build against. */
   mendix: string;
   /**
    * How many unresolved markers the page showed — 0 for every page with sample data (a marker

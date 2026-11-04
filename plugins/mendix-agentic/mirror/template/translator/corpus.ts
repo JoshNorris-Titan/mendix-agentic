@@ -13,6 +13,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { jsonKind } from "./seed.ts";
+import { CORPUS_EXCLUDED } from "../src/pages/app-lists.ts";
+
 
 export interface CorpusFile {
   /** Path relative to ui/, forward slashes. */
@@ -29,10 +31,11 @@ export interface ExcludedFile {
 }
 
 /**
- * Files under fixtures/roundtrip/ that are not widget JSON, by path, with the reason. Starts empty;
- * add one here when a Gate 3 edit's before-value is a scalar rather than a widget.
+ * Files under fixtures/roundtrip/ that are not widget JSON, by path, with the reason: the app's own
+ * list, in src/pages/app-lists.ts → CORPUS_EXCLUDED (add one there when a Gate 3 edit's before-value
+ * is a scalar rather than a widget).
  */
-export const EXCLUDED: Readonly<Record<string, string>> = {};
+export const EXCLUDED: Readonly<Record<string, string>> = CORPUS_EXCLUDED;
 
 function walk(dir: string): string[] {
   // A folder that does not exist yet (a new app has no fixtures/expr or fixtures/roundtrip) is empty.
@@ -75,7 +78,7 @@ export function readCorpus(
     }
     const json = JSON.parse(readFileSync(f, "utf8")) as unknown;
     const kind = jsonKind(json);
-    if (!kind) throw new Error(`${path} is neither a page nor a widget, and is not in the EXCLUDED list (translator/corpus.ts)`);
+    if (!kind) throw new Error(`${path} is neither a page nor a widget, and is not in the EXCLUDED list (src/pages/app-lists.ts → CORPUS_EXCLUDED)`);
     files.push({ path, kind, ...(page ? { page } : {}), json });
   }
   for (const path of Object.keys(EXCLUDED)) {

@@ -24,7 +24,7 @@ export { MIRRORED_PAGES, MATERIALIZED_PAGES, isMaterialized, materializedPage };
  * `emit` instead (M5 P2 step 8, §3e), and `test/P2/seed-check.test.ts` holds this list to
  * `test/S9/pilots.ts` so the two cannot drift.
  */
-export const SEEDED_PAGES: readonly string[] = []; // app content: the app's seeded pilot pages
+export { SEEDED_PAGES } from "../../src/pages/app-lists.ts"; // the app's own list
 
 /**
  * The pages whose `src/pages/*.tsx` `npm run seed:all` does NOT write, and why. They are hand-built
@@ -36,7 +36,7 @@ export const SEEDED_PAGES: readonly string[] = []; // app content: the app's see
  * a file that `seed:all` must not touch even though it exists. Every one of them is in
  * `src/pages/materialized.ts`, and test/P7/materialized.test.ts holds that.
  */
-export const HAND_BUILT_PAGES: Readonly<Record<string, string>> = {}; // app content: page → why it is hand-built
+export { HAND_BUILT_PAGES } from "../../src/pages/app-lists.ts"; // the app's own list: page → why it is hand-built
 
 export class UsageError extends Error {}
 

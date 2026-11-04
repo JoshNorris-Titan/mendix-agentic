@@ -6,7 +6,7 @@
  * some into page props (e.g. the DatePicker button's `buttonLabel`).
  *
  * The file is imported as text (`?raw`) through the `@checkout` alias, so it follows
- * `mirror.config.json` and its override. Language: the first one listed.
+ * `.claude/mendix-project.json` and its override. Language: the first one listed.
  */
 import indexSource from "@checkout/deployment/web/index.js?raw";
 

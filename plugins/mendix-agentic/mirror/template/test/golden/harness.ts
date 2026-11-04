@@ -82,11 +82,11 @@ export function checkOracleVersion(cfg: MirrorConfig = loadConfig()): VersionRep
     throw new Error(
       [
         "MENDIX VERSION MISMATCH — the golden oracle cannot vouch for this project.",
-        `  mirror.config.json mendixVersion : ${report.pinned}`,
+        `  mendix-project.json studioProVersion : ${report.pinned}`,
         `  project (${report.project.source}) : ${report.project.version}`,
         `  oracle install (${report.install.source}) : ${report.install.version}`,
         `  build install (${report.build.source}) : ${report.build.version}`,
-        "Re-point mirror.config.json at the matching install, and re-verify the widget contract.",
+        "Re-point .claude/mendix-project.json at the matching install, and re-verify the widget contract.",
       ].join("\n"),
     );
   }

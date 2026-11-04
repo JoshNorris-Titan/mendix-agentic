@@ -188,7 +188,7 @@ export function assertSassInstalled(paths: Pick<SassPaths, "sassExe" | "sassSnap
     try {
       statSync(p);
     } catch {
-      throw new Error(`Mendix's Sass is missing: ${p} (mirror.config.json → mendixInstall)`);
+      throw new Error(`Mendix's Sass is missing: ${p} (.claude/mendix-project.json → mirror.mendixInstall)`);
     }
   }
 }

@@ -3,13 +3,13 @@
 
 # Backlog
 
-_38 tickets, 25 open._
+_40 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 21 |
+| backlog | 23 |
 | ready | 2 |
 | in-progress | 2 |
 | done | 13 |
@@ -32,7 +32,7 @@ _38 tickets, 25 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 13/37 done_
+_in-progress · 13/39 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -73,6 +73,8 @@ _in-progress · 13/37 done_
 | [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | backlog | P3 | S |
 | [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | backlog | P3 | S |
 | [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | backlog | P2 | S |
+| [SPB-135](SPB-135-recheck-on-11-15-the-engine-abilities-only-ever.md) | Recheck on 11.15 the engine abilities only ever seen on 11.12 | spike | backlog | P2 | M |
+| [SPB-136](SPB-136-the-starter-writes-mirror-remote-false-when-the.md) | The starter writes mirror.remote false when the kickoff says no remote | task | backlog | P3 | S |
 
 ## Closed
 
