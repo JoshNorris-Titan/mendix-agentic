@@ -1,0 +1,12 @@
+$ role-visibility.mjs self-test (real WebCoQuote proof build)
+  SELF-TEST OK   a dropped gate, an emptied role list and a changed condition are reported; an unchanged build is quiet
+exit 0
+$ role-visibility.mjs check
+STALE BUILD: the last build (2026-10-30T19:49:50.794Z) is older than the model (2026-11-03T23:57:08.588Z).
+It would report the state before the change. Josh saves and runs the app (F5) first, or pass --allow-stale.
+exit 1
+$ role-visibility.mjs check --allow-stale
+== pages written since 2026-10-30T19:51:58.000Z: SalesQuotation.RFQ_Worklist
+
+No change in who can see any widget.
+exit 0

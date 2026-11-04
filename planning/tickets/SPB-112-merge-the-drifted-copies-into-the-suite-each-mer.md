@@ -1,0 +1,46 @@
+---
+id: SPB-112
+title: Merge the drifted copies into the suite, each merge shown to Josh
+type: story
+status: ready
+priority: P1
+epic: SPB-097
+estimate: L
+assignee: josh
+labels: []
+depends_on: [SPB-100]
+requested_by: 
+---
+
+# SPB-112 — Merge the drifted copies into the suite, each merge shown to Josh
+
+## Context
+
+SPB-098 found the same skills improved separately in different places, and SPB-100's Gate 1 moved the
+merging out of the split so each merge's judgement (what is general, what is a project's own) is shown to
+Josh. Until this runs, the suite keeps the plugin's own copies, which is what the projects run today.
+
+The copies (newest first by file date, from SPB-098's Notes): the personal `mendix-microflow-format`
+(newer than the suite's); Titan Time's `deployment-summary`, `pre-commit-check`, `screen-demo` and
+`model-code-review` skill and reviewer agent; WebCoQuote's `pre-commit-check`, `screen-demo` and
+`model-code-review` skill and reviewer agent. Also from SPB-100: the toolkit commands that differ between
+Titan Time and WebCoQuote (`explore`, `snippet`, `validate-project`, `create-entity`), the lint rules README
+and `conv010`; the per-project "open Studio Pro" launchers (`open-instance`, `main`, `webcoquote`), which
+become one suite launcher reading `mendix-project.json`; and `ticket-change-summary`, which folds into
+`gate-7-summary`.
+
+## Acceptance criteria
+
+- [ ] Each copy's differences from the suite are listed and sorted as general (into the suite), the project's own (a project rule or setting), or obsolete, on a local page Josh approves before anything merges
+- [ ] The approved general changes are in the suite, released as a new suite version with a changelog entry
+- [ ] The toolkit's differing commands are in `lint-toolkit` with project names replaced by settings
+- [ ] One suite launcher opens a project's checkout in Studio Pro from its settings, shown on the throwaway app
+- [ ] `ticket-change-summary`'s job is part of `gate-7-summary`
+- [ ] The copies left in the personal skills folder are removed once the suite has their content; project copies are removed in SPB-102
+
+## Notes
+
+
+SPB-105 (2026-11-03, suite 1.3.0) put suite versions of these project copies in place; merge or retire them here: Titan Time `main/tools/check_role_visibility.py`, `page_edit_ledger.py`, `check_page_order.py`, `check_page_semantics.py` (suite: `role-visibility.mjs`, `page-guard.mjs` and the page-write hooks) and its `model-porter` agent; WebCoQuote's `model-builder` agent and `wq-instance.ps1 doctor` / `uptodate` (suite: `model-builder`, `workspace-doctor.mjs`, `checkout-current.mjs`). Titan Time's `npm run port` page writes go through `pg_patch_page` and will now get the suite's before-records too.
+
+SPB-106 close-out (2026-11-03): the suite now has `next-ticket`, `my-tickets` and `gate-1-understand` (1.4.0). Add to the copies to retire: Titan Time's `main/.claude/skills/next-task`, WebCoQuote's `.claude/skills/jira-board`, and the bug-hypothesis, outward-wording and commit-key paragraphs in WebCoQuote's `CLAUDE.md` (and Titan Time's bug paragraph, `main/CLAUDE.md` ~118), each replaced by the suite's version.

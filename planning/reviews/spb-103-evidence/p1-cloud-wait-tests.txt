@@ -1,0 +1,7 @@
+ok 1 - waits through the old build and a restart, then reports this commit running
+ok 2 - a later build that contains the commit counts
+ok 3 - an older build never counts; it times out with exit 4
+ok 4 - a stand-in that isn't on this machine is refused
+# pass 4
+# fail 0
+spb-starter cloud.proofOnDev = (not set: off)

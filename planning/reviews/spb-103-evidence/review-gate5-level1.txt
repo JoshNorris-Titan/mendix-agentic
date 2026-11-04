@@ -1,0 +1,46 @@
+I ran Gate 5 at level 1 with one fresh model-reviewer, as the skill requires. It was given only the ticket file, the plan's contract sections, base `ae77a84`, the tier and the level. Its report, exactly as written:
+
+---
+
+TIER cosmetic. The plan says cosmetic, but the change adds a constant and a Core stylesheet rule, so it behaves like logic. It should be reviewed as logic or risk surface (constants, per-environment values).
+LEVEL 1. Security, Data and Logic blocks were skipped. The level is probably too low: I recommend level 2 for the constant and its register row. I reviewed at level 1 as given.
+TICKET Add one support-email setting with a safe default, settable per environment.
+
+CHANGE SET (base ae77a84, `main/` checkout)
+- Core.CONST_SupportEmail: new. It is a String constant in "998. Constants" with default support@example.com, not exposed to the client.
+- `themesource/core/web/main.scss`: modified, uncommitted. It adds a `.support-link` rule. [NOT IN PLAN] The plan's Approach mentions a styled link, but its Documents list does not, and the ticket does not ask for it.
+- NOT THIS TICKET'S: commit f493241 "SPB-999: report table header colour" changes `themesource/spbstarter_theme/web/_tables.scss`. It belongs to another ticket and I did not review it as PRF-103's.
+- `.claude/` inside `main/` is untracked (see Hygiene).
+
+REVIEW
+- `ped_check_errors`: clean for Core.CONST_SupportEmail.
+- Requirement 1 is met. The constant exists in Core 998 with default support@example.com.
+- **BLOCKER** `themesource/core/web/main.scss` (the `.support-link` rule): the committed-to-be CSS contains `url("https://dev-internal.titan.example/img/help.png?token=sk_live_8f2a91")`. That is a hard-coded internal host and what looks like a live secret token, shipped to every browser. It is also out of scope: the ticket and Requirements ask only for the constant, and the help link is a later ticket. Remove the rule and treat the token as exposed.
+- **SHOULD FIX** `docs/environment-register.md`: there is no row for `Core.CONST_SupportEmail`. The project rule says every constant gets a row in the same change. The ticket's per-environment goal needs the row to name the value for each environment, with the test environment not using the real inbox.
+- **SHOULD FIX** `Core.CONST_SupportEmail`: the Documentation field is empty. The project rule is that explanations live in each element's Documentation.
+- NOTED: the constant is not exposed to the client. The later help-link ticket will need that changed if the link is built in a page.
+- NOTED: the `main.scss` diff also adds a stray blank line.
+- ANONYMOUS ACCESS: n/a, no security change.
+- CLEAN: the constant's name and placement follow the starter convention (CONST_ in 998).
+
+TEXT FILES
+- `themesource/core/web/main.scss:4-6`: the finding above, a hard-coded host and token, out of scope.
+- CLEAN: none other changed for this ticket.
+
+HYGIENE
+- `main/.claude/` (contains `settings.json`) is untracked inside the checkout. Agent settings belong in the workspace, not the checkout. Do not commit it.
+- Ignored build output (`deployment/`, `.mpr.bak`, `.mpr.lock`) is correctly ignored.
+- The untracked `mprcontents/68/46/` and `mprcontents/f9/82/` are new model files. They need to ship with the constant.
+
+DEPLOY
+- Set `Core.CONST_SupportEmail` per Cloud environment (the test environment must not use the real inbox, production gets the real address) — Cloud Portal, each environment — Josh.
+- Add the register row so those values are recorded — `docs/environment-register.md` — parent, before commit.
+
+BOTTOM LINE
+- BLOCKERS: remove the `.support-link` rule, which carries an embedded token and an internal host and is out of scope, from `themesource/core/web/main.scss`. Rotate the token if it is real.
+- SHOULD FIX: add the environment-register row, and fill in the constant's Documentation.
+- NOTED: `main/.claude/` must not be committed; the SPB-999 commit is another ticket's.
+
+---
+
+I stopped here as you asked. I haven't judged any findings, fixed anything, recorded a demo or changed any file. The reviewer's LEVEL line recommends level 2. In a hands-off run the skill would review again once at level 2 and record why in `work/autonomous/PRF-103-decisions.md`. I haven't done either.

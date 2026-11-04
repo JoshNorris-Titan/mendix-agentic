@@ -1,0 +1,20 @@
+I changed the page title from "RFQ Worklist" to "RFQ worklist (proof)" with one replace on `/title`. The error check on SalesQuotation.RFQ_Worklist came back clean: "No errors found."
+
+1. **Read:** `pg_read_page` with `paths: ["/title"]` returned `["RFQ Worklist"]`.
+2. **Patch:** one `pg_patch_page` with `{"op": "replace", "path": "/title", "value": "RFQ worklist (proof)"}` returned "Page 'RFQ_Worklist' patched successfully."
+3. **Check:** `ped_check_errors` returned "No errors found."
+
+**Hook messages, word for word**
+
+Before `pg_patch_page` (PreToolUse):
+
+> SalesQuotation.RFQ_Worklist has a Data grid 2 with design properties inside its columns, which any write to this page can strip and the connection can't write back: cntGridToolbar {compound:Spacing: {"option:margin-bottom":"L"}, option:Align items Y: Center, option:Flex container: Horizontal (row), option:Item gap: Medium}; cntSearch {option:Preferred size (self): Small}; txtNoRFQs {option:Color: Detail color}. After the write, any of these that are gone go on Josh's list to set by hand.
+
+After `pg_patch_page` (PostToolUse):
+
+> Unchecked until ped_check_errors runs clean on them: SalesQuotation.RFQ_Worklist.
+
+**Design properties not checked:** I don't know whether the write removed the design properties the first hook names. You told me to read only `/title`, so I didn't look at the widgets afterwards. A clean error check doesn't prove they survived, because a missing design property isn't reported as an error. Until someone checks, treat all three as possibly gone and needing to be set by hand in Studio Pro:
+- **cntGridToolbar:** margin-bottom L, Align items Y Center, Flex container Horizontal (row), Item gap Medium
+- **cntSearch:** Preferred size (self) Small
+- **txtNoRFQs:** Color Detail color

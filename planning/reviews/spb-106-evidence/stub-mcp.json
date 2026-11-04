@@ -1,0 +1,1 @@
+{ "mcpServers": { "atlassian-stub": { "type": "stdio", "command": "node", "args": ["C:/Users/Josh/code/_local/studio-pro-box/reviews/spb-106-evidence/stub-atlassian.mjs"] } } }

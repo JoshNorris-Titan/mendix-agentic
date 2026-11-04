@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-103 Evidence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+</style>
+
+<style>
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--muted); }
+td:first-child { white-space: nowrap; font-family: var(--mono); color: var(--accent); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+code { font-family: var(--mono); font-size: 13px; }
+</style>
+<main>
+  <header>
+    <span class="eyebrow">SPB-103 · Evidence · waiting for your approval</span>
+    <h1>The suite's review catches more, and proof has to earn its pass</h1>
+    <span class="kind">Feature · suite 1.2.0, built, not yet released</span>
+  </header>
+
+  <section class="summary">
+    <p>Today the suite's review only looks at the app's model, at a depth fixed back when the plan was written, and it takes the list of changed things on trust. Titan Time and WebCoQuote each learned to do better, and you chose ten of their habits for every project. After this, the review also reads any hand-written code, styling, documents and deployment files that changed (and says it skipped them when nothing changed), flags files that shouldn't be shipped and agent settings that wandered into the app, and works out from history which changes really belong to this ticket.</p>
+    <p>All ten are built and each was shown working on a test copy. Two fresh reviewers went over the change and found 24 problems between them, all now fixed. All 98 automated tests pass. Nothing has been released yet: that's your call below.</p>
+    <p class="moved"><b>Found along the way:</b> one of the starter's own tests can never fail (SPB-118). And Titan Time's history shows anonymous access removed in commits whose messages don't say so, among them three attachment flows in a "bugfixes" commit of 1 October.</p>
+  </section>
+
+  <section>
+    <h2>Each habit, and what showed it working</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Id</th><th>Habit</th><th>What showed it</th><th>Evidence file</th></tr></thead>
+      <tbody>
+<tr><td>r1</td><td>The review reads changed code, theme, docs and deployment files</td><td>Live review on SPB Starter reviewed the changed stylesheet line by line and caught a planted internal address and token as a blocker.</td><td><code>review-gate5-level1.txt</code></td></tr>
+<tr><td>r2</td><td>Flags files that shouldn&#x27;t ship and agent settings in the checkout</td><td>Same review flagged the agent settings folder inside the checkout, and the new model files that must ship.</td><td><code>review-gate5-level1.txt</code></td></tr>
+<tr><td>r3</td><td>Deploy checklist with who and where, “none” written out</td><td>Same review ended with each item&#x27;s owner and place (set the support email per environment in the Cloud Portal, Josh).</td><td><code>review-gate5-level1.txt</code></td></tr>
+<tr><td>r4</td><td>Level recommended after the build, then wait</td><td>Told the build was done, the session recommended level 4 (the plan said 1) from what was built, and stopped for your pick.</td><td><code>r4-gate4-finish.txt</code></td></tr>
+<tr><td>r5</td><td>Reviewer reads the ticket and says when the level is too low</td><td>Its report opens with its own reading of the ticket and recommends a deeper level than the 1 it was given.</td><td><code>review-gate5-level1.txt</code></td></tr>
+<tr><td>r6</td><td>Anonymous access still there after a security change</td><td>Replayed 756 commits of Titan Time&#x27;s history (proof copy): 15 removed anonymous access. Some deliberate, some under messages like “bugfixes”. Plus 13 automated tests.</td><td><code>r6-tt-history-scan.txt</code></td></tr>
+<tr><td>r7</td><td>Review covers only this ticket, from history</td><td>The review set another ticket&#x27;s commit aside as not this ticket&#x27;s.</td><td><code>review-gate5-level1.txt</code></td></tr>
+<tr><td>p1</td><td>Proof on cloud dev, off unless switched on</td><td>Off by default. The wait was tested against a stand-in for Mendix Cloud on this machine. There&#x27;s no cloud token on this account, so the live proof is SPB-117.</td><td><code>p1-cloud-wait-tests.txt</code></td></tr>
+<tr><td>p2</td><td>A passing test counts only once seen to fail</td><td>With the flow broken on purpose, one test went red as it should, and one stayed green: a starter test that can&#x27;t fail (SPB-118). Flow restored, all 23 pass.</td><td><code>p2-1 … p2-4</code></td></tr>
+<tr><td>p3</td><td>Lint register with reasons</td><td>A real lint run on Titan Time&#x27;s copy reported fast mode with zero access-rule findings and was refused. In full mode it found 163 more. The register caught a rule turned off with no reason.</td><td><code>p3-1 … p3-3</code></td></tr>
+      </tbody>
+    </table></div>
+    <p style="color:var(--muted);font-size:14px">Evidence files are in <code>reviews\spb-103-evidence\</code>. Full detail is in the ticket's Notes.</p>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. Release suite 1.2.0?</legend>
+        <p class="why">That means merging the branch into main, tagging it, moving the release branch and pushing to GitHub. Brookfield and Ameristar would then hear at session start that 1.2.0 is out. Nothing changes for them until they upgrade.</p>
+        <label class="opt"><input type="radio" name="q1" value="Release it" checked><span>Release it <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Hold it"><span>Hold it, I want to look first</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. Titan Time's lost anonymous access?</legend>
+        <p class="why">The replay found 15 commits that removed it. Several look deliberate. The 1 October "bugfixes" one, which took it off three attachment flows, may not be.</p>
+        <label class="opt"><input type="radio" name="q2" value="Ticket a check of the recent ones on Titan Time" checked><span>File a ticket to check the recent ones against Titan Time today <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Those were intended, leave it"><span>Those were intended, leave it</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Corrections, or just 'approved'."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = ['SPB-103 evidence answers', '1. Release 1.2.0: ' + pick('q1'), '2. Titan Time anonymous access: ' + pick('q2'), 'Notes: ' + (notes || '(none)')].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try { await navigator.clipboard.writeText(text); out.hidden = true; status.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.value = text; out.hidden = false; out.rows = 5; out.select(); status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.'; }
+});
+</script>

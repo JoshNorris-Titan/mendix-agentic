@@ -1,0 +1,33 @@
+---
+id: SPB-104
+title: Port the mirror and styling additions into the suite
+type: story
+status: backlog
+priority: P1
+epic: SPB-097
+estimate: L
+assignee: josh
+labels: []
+depends_on: [SPB-100, SPB-110]
+requested_by: 
+---
+
+# SPB-104 — Port the mirror and styling additions into the suite
+
+## Context
+
+Josh chose to port these mirror and styling practices into the suite. Approved on `reviews/spb-098-sort.html` (SPB-098, 2026-11-03); the ids are that page's. Where each practice lives today is in SPB-098's Notes and the project files named there.
+They belong with the mirror's machinery, which SPB-100 makes come from one versioned place.
+
+## Acceptance criteria
+
+- [ ] m1 Committed screenshot baselines for every mirror page, and a style change compared only on the pages it reaches
+- [ ] m2 Light mirror checks on every change; the fuller run starts in the background when the mirror is approved; a nightly run
+- [ ] m3 The full styling fast lane, starting with which screens a style rule reaches
+- [ ] m4 Writes made by the mirror's port script get the same tracking and error check as direct writes
+- [ ] m5 Each build hand-off carries a port report: how it ran, warnings, changes that can't be reverted exactly, departures from the approved mirror
+- [ ] m6 Captioned mirror demo videos at the mirror hand-off
+- [ ] Each is shown working on a proof copy with a mirror, with the evidence in Notes
+
+## Notes
+

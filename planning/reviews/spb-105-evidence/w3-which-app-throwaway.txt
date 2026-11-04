@@ -1,0 +1,6 @@
+$ node which-app.mjs   (spb-105-proof -> throwaway, 11.12.6)
+== SPB-105 proof (throwaway): C:\Users\Josh\Mendix\spb-throwaway
+  ok    ../spb-throwaway is open in Studio Pro, pid 10460
+  ok    port 7796 is served by that same Studio Pro
+PROVEN
+exit 0

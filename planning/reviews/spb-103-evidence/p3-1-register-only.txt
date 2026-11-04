@@ -1,0 +1,3 @@
+OFF       CONV010 (conv010_act_microflow_content.star.off) -- House rule ("ACT_ contains only UI actions") the codebase has never followed; a convention decision, not a correctness signal.
+UNRECORDED orphaned_elements.star.off is turned off with no row in docs/lint-register.md
+RESULT    the register or the run needs attention (lines above)

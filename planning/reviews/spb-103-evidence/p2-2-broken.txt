@@ -1,0 +1,8 @@
+STARTED   http://localhost:8080/unittests/start -> HTTP 204
+COMPLETED in 3s (module runtime 1375 ms)
+API       tests=23 failures=2  (the tests count can be stale; not used to prove discovery)
+TESTS     23 known to the module; 23 ran this run; 21 passed; 2 failed
+ALSO FAILED Core.UT_SUB_Migration_HasRun_FalseForUnknownName -- _2_Failed (an effect of the deliberate break, or a real failure: check it once the flow is put back)
+ALSO FAILED Core.UT_SUB_Migration_MarkApplied_WritesOneRowOnRepeat -- _2_Failed (an effect of the deliberate break, or a real failure: check it once the flow is put back)
+NOT RED   Core.UT_SUB_Migration_HasRun_TrueAfterMarkApplied -- it passed against the broken flow, so it cannot fail: the test is blind
+RESULT    see the lines above

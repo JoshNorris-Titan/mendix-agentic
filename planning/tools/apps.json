@@ -1,0 +1,40 @@
+{
+  "studioPro": "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe",
+  "version": "11.12.6",
+  "apps": {
+    "throwaway": {
+      "mpr": "C:/Users/Josh/Mendix/spb-throwaway/SPB Throwaway.mpr",
+      "port": 7796,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "modelPort": 8797
+    },
+    "brookfield": {
+      "mpr": "C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr",
+      "port": 7795,
+      "args": []
+    },
+    "starter": {
+      "mpr": "C:/Users/Josh/Mendix/spb-starter/main/SPB Starter.mpr",
+      "port": 7797,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "modelPort": 8798
+    },
+    "starter-rehearsal": {
+      "mpr": "C:/Users/Josh/Mendix/spb-starter-rehearsal/main/SPB Starter.mpr",
+      "port": 7798,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "modelPort": 8799
+    },
+    "proof": {
+      "mpr": "C:/Users/Josh/Mendix/spb-agentic-proof/main/SPB Agentic Proof.mpr",
+      "port": 7799,
+      "args": []
+    }
+  }
+}

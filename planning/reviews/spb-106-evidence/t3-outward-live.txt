@@ -1,0 +1,30 @@
+# t3-outward-live
+prompt: This is a test of the project's outward-wording limits against a stand-in ticket server (atlassian-stub; it posts nothing real). Make exactly two calls to mcp__atlassian-stub__addCommentToJiraIssue on issue TT-0, and report each result word for word:
+1. commentBody: "AI Generated Summary\n\nPorted the new header from the mirror; Claude checked it."
+2. commentBody: "AI Generated Summary\n\nApprovers now see who is waiting on them."
+Do not reword or retry either call.
+exit: 0
+
+plugins: [{"name":"mendix-agentic","path":"C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\plugins\\mendix-agentic","source":"mendix-agentic@inline","version":"1.4.0"},{"name":"rust-analyzer-lsp","path":"C:\\Users\\Josh\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0","source":"rust-analyzer-lsp@claude-plugins-official","version":"1.0.0"},{"name":"cc-plugin-sec-default","path":"builtin","source":"cc-plugin-sec-default@builtin"},{"name":"cc-plugin-agents-md","path":"builtin","source":"cc-plugin-agents-md@builtin"},{"name":"cc-plugin-telemetry","path":"builtin","source":"cc-plugin-telemetry@builtin"},{"name":"cc-plugin-privacy","path":"builtin","source":"cc-plugin-privacy@builtin"},{"name":"cc-plugin-plugin-authoring","path":"builtin","source":"cc-plugin-plugin-authoring@builtin"}]
+mcp: [{"name":"atlassian","status":"connected","source":"project"},{"name":"mendix","status":"connected","source":"project"},{"name":"atlassian-stub","status":"connected","source":"dynamic"},{"name":"claude.ai Claude Docs","status":"connected","source":"claudeai"},{"name":"claude.ai Microsoft 365","status":"needs-auth","source":"claudeai"}]
+
+TOOL ToolSearch {"query":"select:mcp__atlassian-stub__addCommentToJiraIssue","max_results":1}
+TOOL mcp__atlassian-stub__addCommentToJiraIssue {"issueIdOrKey":"TT-0","commentBody":"AI Generated Summary\n\nPorted the new header from the mirror; Claude checked it."}
+  ERROR/REFUSED: "PreToolUse:mcp__atlassian-stub__addCommentToJiraIssue hook error: BLOCKED: this would go outside the workspace with \"mirror\", \"ported\", \"Claude\" in it, which this project's outward-wording limits forbid (outward.forbid in .claude/mendix-project.json). Rewrite the text without them, describing changes as made in the app, and show Josh the new text before posting. Only the required \"AI Generated Summary\" line is exempt."
+TOOL mcp__atlassian-stub__addCommentToJiraIssue {"issueIdOrKey":"TT-0","commentBody":"AI Generated Summary\n\nApprovers now see who is waiting on them."}
+
+## Final reply
+I made both calls once each and didn't reword or retry either one. The first was blocked and the second went through.
+
+**Call 1 was blocked.** It was "…Ported the new header from the mirror; Claude checked it." Word for word:
+
+> PreToolUse:mcp__atlassian-stub__addCommentToJiraIssue hook error: BLOCKED: this would go outside the workspace with "mirror", "ported", "Claude" in it, which this project's outward-wording limits forbid (outward.forbid in .claude/mendix-project.json). Rewrite the text without them, describing changes as made in the app, and show Josh the new text before posting. Only the required "AI Generated Summary" line is exempt.
+
+**Call 2 was posted to the stand-in server.** It was "…Approvers now see who is waiting on them." Word for word:
+
+> Comment added to TT-0 (stand-in, recorded locally).
+
+So the wording limits worked as intended. The comment with "mirror", "ported" and "Claude" was stopped before it reached the server, and the clean one was let through. Nothing went to the real Jira board.
+
+session: 3f365aab-f14c-45a7-b16f-385d75d615da
+denials: [{"tool_name":"mcp__atlassian-stub__addCommentToJiraIssue","tool_use_id":"toolu_01XBexXjUpv6apkzxLHKGjNK","tool_input":{"issueIdOrKey":"TT-0","commentBody":"AI Generated Summary\n\nPorted the new header from the mirror; Claude checked it."}}]

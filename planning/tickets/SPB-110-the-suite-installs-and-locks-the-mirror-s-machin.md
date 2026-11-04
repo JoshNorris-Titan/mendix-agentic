@@ -1,0 +1,33 @@
+---
+id: SPB-110
+title: "The suite installs and locks the mirror's machinery as a managed copy"
+type: story
+status: ready
+priority: P1
+epic: SPB-097
+estimate: L
+assignee: josh
+labels: []
+depends_on: [SPB-100]
+requested_by: 
+---
+
+# SPB-110 — The suite installs and locks the mirror's machinery as a managed copy
+
+## Context
+
+Josh chose (SPB-099 section 4) a managed copy for the mirror's machinery: the suite holds it, one
+command installs or upgrades it in a project's mirror, and a check refuses edits to suite files inside a
+project. The project's own content (screens, fixtures, theme, generated flows, baselines, overrides) is never
+touched. Decided in SPB-099 (2026-11-03); the record is `reviews/spb-099-proposal.html` and SPB-099's Notes. SPB-098 found Titan Time's copy differing from the template in 28 files and WebCoQuote's in 35.
+
+## Acceptance criteria
+
+- [ ] A manifest in the suite says which mirror files are machinery; everything else is project content
+- [ ] One command installs or upgrades the machinery in a project's mirror and records the suite version and each file's fingerprint
+- [ ] A check at session start and before the mirror step refuses when a machinery file was edited in the project, and says to send the edit to the suite or move it to the project's overrides
+- [ ] Titan Time's and WebCoQuote's edits to their machinery are merged into the suite (or moved to their overrides), each with a reason
+- [ ] An upgrade on a proof copy leaves its screens and data untouched and its mirror checks green
+
+## Notes
+

@@ -1,0 +1,34 @@
+Warning: this sign-in ends between 2026-11-09 and 2026-11-12 (in 5 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
+All three patches were applied in order and the error check came back clean. I didn't read the page first or repair anything afterwards.
+
+**Results**
+1. Patch 1 (empty the title text): `Page 'Item_Overview' patched successfully.`
+2. Patch 2 (point the button at `ACT_Item_Other`): `Page 'Item_Overview' patched successfully.`
+3. Patch 3 (remove `/widgets/0/widgets/2`): `Page 'Item_Overview' patched successfully.`
+4. `ped_check_errors` on `ZZ_SPB105.Item_Overview`: `No errors found.`
+
+**Hook messages, word for word**
+
+After call 1:
+> PostToolUse:mcp__mendix__pg_patch_page hook additional context: Unchecked until ped_check_errors runs clean on them: ZZ_SPB105.Item_Overview.
+
+> PostToolUse:mcp__mendix__pg_patch_page hook additional context: Page check on ZZ_SPB105.Item_Overview after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+> - CAPTION: txtTitle: content was "Items to review", now ""
+> Before-value record: C:\Users\Josh\Mendix\spb-105-proof\.claude\state\pages\ZZ_SPB105.Item_Overview\2026-11-04T00-27-31-054Z.json. To put the page back exactly: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\Josh\Mendix\spb-105-proof\.claude\state\pages\ZZ_SPB105.Item_Overview\2026-11-04T00-27-31-054Z.json" prints the pg_patch_page call.
+
+After call 2:
+> PostToolUse:mcp__mendix__pg_patch_page hook additional context: Unchecked until ped_check_errors runs clean on them: ZZ_SPB105.Item_Overview.
+
+> PostToolUse:mcp__mendix__pg_patch_page hook additional context: Page check on ZZ_SPB105.Item_Overview after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+> - ACTION: btnNew: its action changed (was ZZ_SPB105.ACT_Item_New, now ZZ_SPB105.ACT_Item_Other). Who can see a button follows its action's security, so who sees it may have changed.
+> Before-value record: C:\Users\Josh\Mendix\spb-105-proof\.claude\state\pages\ZZ_SPB105.Item_Overview\2026-11-04T00-27-34-504Z.json. To put the page back exactly: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\Josh\Mendix\spb-105-proof\.claude\state\pages\ZZ_SPB105.Item_Overview\2026-11-04T00-27-34-504Z.json" prints the pg_patch_page call.
+
+After call 3:
+> PostToolUse:mcp__mendix__pg_patch_page hook additional context: Unchecked until ped_check_errors runs clean on them: ZZ_SPB105.Item_Overview.
+
+> PostToolUse:mcp__mendix__pg_patch_page hook additional context: Page check on ZZ_SPB105.Item_Overview after this write: 2 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+> - LOST: cntFoot (DivContainer) is no longer on the page
+> - LOST: txtFoot (DynamicText) is no longer on the page
+> Before-value record: C:\Users\Josh\Mendix\spb-105-proof\.claude\state\pages\ZZ_SPB105.Item_Overview\2026-11-04T00-27-38-068Z.json. To put the page back exactly: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\Josh\Mendix\spb-105-proof\.claude\state\pages\ZZ_SPB105.Item_Overview\2026-11-04T00-27-38-068Z.json" prints the pg_patch_page call.
+
+No hook added anything to my context after the `ped_check_errors` call. That check found nothing even though the hooks had flagged four changes: the cleared title, the button now pointing at a different action, and the two deleted footer widgets. The page is still in that state. Each of the three before-value records listed above can restore it.

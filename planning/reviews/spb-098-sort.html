@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suite Sort</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column. What the sort found first, then the full sort as a filterable table by where each piece came from, then the choices projects need, then the questions. Tokens match the project's style.css; the four sort groups each get a semantic colour. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --good: #2d7a4e; --good-soft: #dceee2; --warn: #9c6a07; --warn-soft: #f6ead0;
+  --bad: #ad3838; --bad-soft: #f4dddd; --unk: #59646f; --unk-soft: #e7ebee;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    --good: #6cc391; --good-soft: #1a3325; --warn: #e2b452; --warn-soft: #382e15; --bad: #ec8484; --bad-soft: #3c2121;
+    --unk: #a7b2bd; --unk-soft: #26303a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  --good: #6cc391; --good-soft: #1a3325; --warn: #e2b452; --warn-soft: #382e15; --bad: #ec8484; --bad-soft: #3c2121;
+  --unk: #a7b2bd; --unk-soft: #26303a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 1000px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); } h2 { font-size: 1.4rem; } h3 { font-size: 1.05rem; }
+p { margin: 0; max-width: 70ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header, section { display: grid; gap: 14px; }
+.counts { display: flex; flex-wrap: wrap; gap: 10px; }
+.count { display: flex; gap: 8px; align-items: baseline; padding: 8px 14px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+.count b { font: 700 1.4rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.finds { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.finds li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; }
+.finds li b { font-weight: 600; }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font: 600 12px/1.6 var(--body); white-space: nowrap; }
+.g-suite { background: var(--good-soft); color: var(--good); }
+.g-starter { background: var(--accent-soft); color: var(--accent); }
+.g-project { background: var(--human-soft); color: var(--human); }
+.g-drop { background: var(--bad-soft); color: var(--bad); }
+.g-out { background: var(--unk-soft); color: var(--unk); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { font: 500 13px/1 var(--body); padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font: 600 12px/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+tr.origin td { background: var(--bg); font: 600 14px/1.3 var(--display); letter-spacing: .02em; }
+td.name { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+td.why { color: var(--muted); }
+dl.settings { display: grid; grid-template-columns: minmax(170px, 260px) 1fr; gap: 0; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+dl.settings dt, dl.settings dd { margin: 0; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+dl.settings dt { font-weight: 600; }
+dl.settings dd { color: var(--muted); min-width: 0; }
+.legend { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.adds { display: grid; gap: 22px; }
+.adds h3 { margin-bottom: 8px; }
+.add { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.add:last-child { border-bottom: 0; }
+.add .t { font-weight: 600; }
+.add .d { color: var(--muted); font-size: 14px; grid-column: 1; min-width: 0; }
+.add .m { font: 500 12px/1.4 var(--mono); color: var(--muted); grid-column: 1; }
+.seg { grid-column: 2; grid-row: 1 / span 3; display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; align-self: center; }
+.seg label { cursor: pointer; position: relative; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 6px 11px; font: 600 13px/1 var(--body); color: var(--muted); background: var(--surface); }
+.seg label + label span { border-left: 1px solid var(--line); }
+.seg input:checked + span.port { background: var(--good-soft); color: var(--good); }
+.seg input:checked + span.later { background: var(--accent-soft); color: var(--accent); }
+.seg input:checked + span.leave { background: var(--human-soft); color: var(--human); }
+.seg input:focus-visible + span { outline: 2px solid var(--human); outline-offset: -2px; }
+.addgroup { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 4px; }
+@media (max-width: 620px) { .add { grid-template-columns: 1fr; } .seg { grid-column: 1; grid-row: auto; justify-self: start; } }
+@media (max-width: 560px) { dl.settings { grid-template-columns: 1fr; } dl.settings dt { border-bottom: 0; padding-bottom: 0; } }
+form { display: grid; gap: 20px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+.why2 { color: var(--muted); font-size: 14px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 3px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.submit { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { font: 13px/1.5 var(--mono); }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-098 · the sort · waiting for your approval</span>
+    <h1>What goes in the suite</h1>
+    <p>Everything the plugin, your personal skills folder and the four projects carry, each piece sorted into one of four groups. Nothing has been moved or changed.</p>
+    <div class="counts" id="counts"></div>
+  </header>
+
+  <section>
+    <h2>What the sort turned up</h2>
+    <ul class="finds">
+      <li><b>Copies are drifting in every direction.</b> The same skill has been improved in different places. Titan Time's copies of the deployment summary, the pre-commit sweep, the screen demo and the review are newer than the plugin's. Your personal microflow-format skill is newer than the plugin's. So moving each piece into the suite means merging its copies, not just keeping one.</li>
+      <li><b>The UI mirror's machinery is the biggest copied piece.</b> The scripts and translator that turn mirror screens into model changes are copied into each project from the starter's template. Brookfield's copy still matches the template. Ameristar's differs in 3 files, Titan Time's in 28 and WebCoQuote's in 35. This is the piece that most needs to come from one versioned place, and how to do that is a question for step 2.</li>
+      <li><b>Titan Time and WebCoQuote share a second toolkit the plugin doesn't have.</b> It's a set of shortcut commands (build an entity, build create/read/update/delete, explore, validate) and 30 lint rules for an outside model-checking tool, 28 of them identical in both projects. It's general, not specific to either project.</li>
+      <li><b>Their own safety hooks are older versions of the suite's.</b> The plugin's git guard is a port of Titan Time's, and its restore point and error check do what the two projects' checkpoint and reminder hooks do. Once they're on the suite, those hooks can go.</li>
+      <li><b>Brookfield and Ameristar have no extras, but their instructions are copies.</b> The starter wrote about 190 lines of general instructions into each project's instructions file, and the two differ in only about 20 lines. Those general sections won't update when the suite does, so they should come from the suite, leaving only project sections in the project.</li>
+      <li><b>Jira pickup exists twice.</b> Titan Time's "next task" and WebCoQuote's "board list" do the same job for different boards. The projects' settings files already have an empty Jira entry for the board to go in.</li>
+      <li><b>Outside the sort:</b> your Altair AI Studio skills aren't Mendix, and their links in your personal folder are broken (they point at a Desktop folder that has moved). The Demo App launchers are left alone, as agreed.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The full sort</h2>
+    <div class="filters" id="filters" role="group" aria-label="Show group"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Piece</th><th>What it does</th><th>Group</th><th>Why</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Workflow additions in the projects</h2>
+    <p>What Titan Time and WebCoQuote do on top of the suite's workflow. Brookfield and Ameristar add nothing beyond project facts, apart from one practice listed under ticket flow. Pick what to bring into the suite. My recommendation is preselected on each.</p>
+    <ul class="finds">
+      <li><b>The biggest difference is the shape.</b> Both projects run six gates and write no plan. The mirror approval is the plan approval. The suite runs seven gates, with a written plan, a critic for risky plans, an adjudicator for disputed review findings and a ticket summary at the end. Both projects add a stop after the build where you pick the review level. Question 5 below asks which shape the suite takes.</li>
+    </ul>
+    <div class="legend"><span class="pill g-suite">Port</span> bring into the suite · <span class="pill g-starter">Later</span> worth it, not now · <span class="pill g-project">Leave</span> stays with the project</div>
+    <div id="adds" class="adds"></div>
+  </section>
+
+  <section>
+    <h2>Choices each project needs to make</h2>
+    <p>These are the starter's habits built into the suite today. Each one becomes a project setting with a default, and step 2 settles them field by field.</p>
+    <dl class="settings">
+      <dt>Naming rules</dt><dd>Which rule set the write-time naming check applies. None unless the project picks one. A new app gets the starter's set.</dd>
+      <dt>Gate names</dt><dd>Titan Time and WebCoQuote run Gates 1–6, the starter runs 1–7. The settings already map each step to its name.</dd>
+      <dt>Mirror</dt><dd>Where the mirror lives (ui, mirror, or none), and which version of its machinery the project uses.</dd>
+      <dt>Tests</dt><dd>Where unit tests sit in the model (Titan Time uses a folder in Core) and whether there's an end-to-end suite.</dd>
+      <dt>Screens by role</dt><dd>Whether the screen demo and checks sign in as each role, and how.</dd>
+      <dt>Running the app</dt><dd>Whether the agent may run the app locally, and with which run configuration.</dd>
+      <dt>Committing</dt><dd>Whether Studio Pro or git commits the model, and whether the workspace backs itself up to its own repo after each turn.</dd>
+      <dt>Reviews</dt><dd>Which review levels apply, and whether the plan critic runs.</dd>
+      <dt>Jira</dt><dd>Site, project and board for picking up and listing tickets.</dd>
+      <dt>Mendix Cloud</dt><dd>The production environment's name, for logs, release checks and deployment summaries.</dd>
+      <dt>Studio Pro version</dt><dd>Which version the project is on, against the versions the suite has proven.</dd>
+      <dt>Lint</dt><dd>Whether the lint toolkit is on, and which of its rules the project has turned off.</dd>
+      <dt>Project rules</dt><dd>Which of the project's own instruction files the suite must follow. The settings already list these.</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. Do you approve the sort?</legend>
+        <label class="opt"><input type="radio" name="q1" id="q1a" value="Approved as is" checked><span>Approved as is <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" id="q1b" value="Approved with the changes in my notes"><span>Approved with the changes in my notes</span></label>
+        <label class="opt"><input type="radio" name="q1" id="q1c" value="Not approved, see notes"><span>Not approved, see notes</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. Gate 1 lives in your personal skills, not the plugin. What should the suite do?</legend>
+        <p class="why2">The suite's workflow starts at Gate 2 and relies on your personal Gate 1, which every repo of yours uses, Mendix or not.</p>
+        <label class="opt"><input type="radio" name="q2" id="q2a" value="Leave Gate 1 personal; the suite says it needs it" checked><span>Leave it personal, and have the suite say it needs it <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" id="q2b" value="The suite carries its own Gate 1"><span>The suite carries its own Gate 1</span></label>
+        <label class="opt"><input type="radio" name="q2" id="q2c" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. The email, single sign-on and record-link add-ons: suite or starter?</legend>
+        <p class="why2">They add a feature to an app, which an existing project might want too, but they're built on the core pieces the starter sets up.</p>
+        <label class="opt"><input type="radio" name="q3" id="q3a" value="Starter" checked><span>Starter, for now <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" id="q3b" value="Suite"><span>Suite</span></label>
+        <label class="opt"><input type="radio" name="q3" id="q3c" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>4. The shared lint and shortcut-command toolkit from Titan Time and WebCoQuote?</legend>
+        <p class="why2">It needs an outside model-checking tool installed, and it reads the last saved model rather than the live one.</p>
+        <label class="opt"><input type="radio" name="q4" id="q4a" value="Suite, as an optional piece a project turns on" checked><span>Suite, as an optional piece a project turns on <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q4" id="q4b" value="Leave it in each project"><span>Leave it in each project</span></label>
+        <label class="opt"><input type="radio" name="q4" id="q4c" value="Drop it"><span>Drop it</span></label>
+        <label class="opt"><input type="radio" name="q4" id="q4d" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>5. Which gate shape does the suite run?</legend>
+        <p class="why2">Titan Time and WebCoQuote skip the written plan and let the mirror stand in for it. The suite writes a plan first.</p>
+        <label class="opt"><input type="radio" name="q5" id="q5a" value="Keep seven gates; a project can name or skip steps in its settings" checked><span>Keep the suite's seven gates, and let a project name or skip steps in its settings <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q5" id="q5b" value="Suite adopts the six-gate shape (mirror is the plan)"><span>The suite adopts the six-gate shape, where the mirror is the plan</span></label>
+        <label class="opt"><input type="radio" name="q5" id="q5c" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Notes</legend>
+        <textarea id="notes" placeholder="Anything sorted into the wrong group, or something missing."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" class="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+const G = { suite: 'Suite', starter: 'Starter', project: 'Stays with project', drop: 'Drop', out: 'Left out' };
+const DATA = [
+  ['The plugin (mendix-starter)', [
+    ['studio-pro-authoring', 'Guide to changing an app through Studio Pro, tested per version', 'suite', 'Every app needs it'],
+    ['mendix-layouts', 'Layouts, which the connection can’t touch, through a scaffold page', 'suite', 'General; the personal copy is identical'],
+    ['mendix-nanoflows', 'Nanoflows, through a convert to a microflow and back', 'suite', 'General; this copy is the newest'],
+    ['mendix-microflow-format', 'Lays out a microflow’s canvas neatly', 'suite', 'General; merge in the personal copy’s newer edits first'],
+    ['gate-2-plan … gate-7-summary', 'The gated workflow: plan, mirror, build, review, prove, summary', 'suite', 'The workflow itself; each project names its own steps'],
+    ['autonomous', 'Hands-off runs with two approvals on a review page', 'suite', 'Already runs on Titan Time and WebCoQuote through their settings'],
+    ['handoff', 'Parks unfinished work for the next session', 'suite', 'General'],
+    ['screen-demo', 'Captioned video of a change working, per role', 'suite', 'Merge Titan Time’s newer copy and WebCoQuote’s; where it saves and how it signs in become settings'],
+    ['design-options', 'Several agents each design a screen, side by side', 'suite', 'General'],
+    ['pre-commit-check', 'The sweep before a commit from Studio Pro', 'suite', 'Merge Titan Time’s newer copy; the tests folder becomes a setting'],
+    ['check-logs', 'Mendix Cloud runtime logs, read-only', 'suite', 'The environment name becomes a setting'],
+    ['release-runbook', 'Checks before a release to Mendix Cloud', 'suite', 'General to Mendix Cloud apps'],
+    ['deployment-summary', 'Which tickets a build carries, written for management', 'suite', 'Merge Titan Time’s newer copy'],
+    ['model-reviewer, plan-critic, adjudicator', 'The fresh-context review agents', 'suite', 'General'],
+    ['design-options, model-review workflows', 'Multi-agent runs behind those two skills', 'suite', 'General'],
+    ['git guard, Studio Pro commit guard', 'Refuses risky git and Studio Pro commit or push over the connection', 'suite', 'Safety every project needs'],
+    ['restore point, write ledger, error gate, session start', 'Restore point before each write, and no finishing until every write passes the error check', 'suite', 'Safety every project needs'],
+    ['review-agent guard, approval guard', 'Keeps reviewers read-only, and hands-off runs waiting on approval', 'suite', 'Part of the review and hands-off pieces'],
+    ['naming check (the hook)', 'Refuses a write that breaks a naming rule', 'suite', 'Which rules it applies becomes a setting, none by default'],
+    ['auto-push', 'Commits and pushes the workspace after every turn', 'suite', 'Off unless a project turns it on; Titan Time and WebCoQuote have their own git routine'],
+    ['naming rules file', 'The starter’s naming and placement rules', 'starter', 'House style; a new app gets it as its rule set'],
+    ['new-mendix-project', 'Creates a new app from one kickoff line', 'starter', 'Only for new apps'],
+    ['scaffold-* (8 steps)', 'Workspace, model structure, security, Core, theme, mirror, tests, environments', 'starter', 'Only for new apps'],
+    ['add-email, add-sso, add-token-links', 'Add a feature to an app', 'starter', 'Built on the Core pieces the starter sets up (question 3)'],
+    ['mirror machinery (scripts, translator)', 'Turns mirror screens into model changes, checks versions', 'suite', 'Copied into each project today; must come from one versioned place'],
+    ['general instruction sections', 'The ~190 lines the starter writes into a project’s instructions', 'suite', 'Should come from the suite so they update; only project sections stay in the project'],
+  ]],
+  ['Your personal skills folder', [
+    ['mendix-layouts', 'Copy of the plugin’s', 'drop', 'Identical to the plugin’s'],
+    ['mendix-nanoflows', 'Copy of the plugin’s', 'drop', 'The plugin’s is newer'],
+    ['mendix-microflow-format', 'Copy of the plugin’s', 'drop', 'After its newer edits are merged into the suite'],
+    ['open-instance, main, webcoquote', 'Open a project’s checkout in Studio Pro on the right port', 'suite', 'One launcher that reads each project’s settings replaces the per-project ones'],
+    ['ticket-change-summary', 'Plain-language list of every model change for a ticket', 'suite', 'Same job as Gate 7’s summary; fold it in'],
+    ['gate-1', 'Plain-language summary before any work', 'out', 'Used in every repo, Mendix or not (question 2)'],
+    ['demo, open-demo-instance', 'Demo App launchers', 'out', 'Demo App left out of the sort'],
+    ['ai-studio-* (5)', 'Altair AI Studio skills', 'out', 'Not Mendix; their links are broken'],
+  ]],
+  ['Titan Time', [
+    ['instruction files (5)', 'Titan Time’s own rules: root, model checkout, mirror, shared, tests', 'project', 'Project rules'],
+    ['next-task', 'Picks up the next Jira ticket and starts Gate 1', 'suite', 'Merge with WebCoQuote’s board list; board becomes a setting'],
+    ['e2e-autofix, test command, e2e-local', 'Titan Time’s end-to-end suite and its fix loop', 'project', 'Tied to Titan Time’s CI'],
+    ['ui-research', 'Style-guide ticket research', 'project', 'Titan Time’s style guide'],
+    ['surface-snapshot, widget-census', 'Role surface drift check, unused widget report', 'project', 'Titan Time specific today; could move later'],
+    ['model-code-review skill + reviewer agent', 'The review gate', 'drop', 'Merge into the suite’s review first; this copy is the newest'],
+    ['check-logs', 'Copy of the plugin’s, Titan Time environment', 'drop', 'The plugin’s is newer; only the environment name differs'],
+    ['deployment-summary, pre-commit-check, screen-demo', 'Copies of the plugin’s', 'drop', 'After their newer edits are merged into the suite'],
+    ['model-porter agent', 'Builds an approved mirror change into the model', 'suite', 'WebCoQuote’s builder does the same job; the suite has no builder agent yet'],
+    ['create-entity, create-crud, explore, snippet, validate-project', 'Shortcut commands', 'suite', 'Same in both projects (question 4)'],
+    ['lint, refresh-catalog, diff-local + 30 lint rules', 'Model lint with an outside tool', 'suite', 'Optional piece; 28 rules identical across projects (question 4)'],
+    ['guard-git, guard-exec, checkpoint, write reminder hooks', 'Git guard, command guard, restore point, error-check reminder', 'drop', 'Older versions of the suite’s; any Titan Time-only rule moves into its rules'],
+    ['parent shims, instance list, checkout resolver', 'Runs sessions at the parent across checkouts', 'project', 'Titan Time’s multi-checkout setup'],
+    ['mirror screens, fixtures, theme', 'Titan Time’s own mirror content', 'project', 'Project content; only the machinery is suite'],
+    ['page-safety checks (main/tools)', 'Who can see a widget, lost captions, reordered sections, copied-region drift', 'project', 'Stays unless you port it in the workflow additions below'],
+    ['mirror screenshot baselines', 'Committed reference shots of every mirror page', 'project', 'Project content; the practice is in the additions below'],
+  ]],
+  ['WebCoQuote', [
+    ['instruction files (2)', 'WebCoQuote’s own rules: root, mirror', 'project', 'Project rules'],
+    ['jira-board', 'Lists Josh’s tickets on the board', 'suite', 'Merge with Titan Time’s next-task'],
+    ['model-builder agent', 'Builds an approved change into the model', 'suite', 'Merge with Titan Time’s porter'],
+    ['model-code-review, reviewer agent, pre-commit-check, screen-demo', 'Copies of the review, sweep and demo', 'drop', 'After their edits are merged into the suite'],
+    ['commands (8) + lint rules', 'Same toolkit as Titan Time', 'suite', 'Question 4'],
+    ['guard-git, guard-exec, write reminder hooks', 'Older safety hooks', 'drop', 'The suite covers them'],
+    ['port reminder hook', 'Reminder after a mirror-to-model port', 'suite', 'Goes with the mirror machinery'],
+    ['mirror screens, fixtures, theme', 'WebCoQuote’s own mirror content', 'project', 'Project content'],
+  ]],
+  ['Brookfield and Ameristar Orion X', [
+    ['project sections of the instructions', 'Where things are, golden rules, working style', 'project', 'Project rules'],
+    ['general sections of the instructions', 'Copied from the starter', 'drop', 'Come from the suite instead'],
+    ['settings', 'Turn the whole plugin on', 'project', 'Become: suite on, plus the starter’s naming rules as their rule set'],
+  ]],
+];
+const order = ['suite', 'starter', 'project', 'drop', 'out'];
+const tally = {}; DATA.forEach(([, rows]) => rows.forEach(r => tally[r[2]] = (tally[r[2]] || 0) + 1));
+document.getElementById('counts').innerHTML = order.map(g => `<span class="count"><b>${tally[g] || 0}</b><span class="pill g-${g}">${G[g]}</span></span>`).join('');
+const tbody = document.getElementById('rows');
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+tbody.innerHTML = DATA.map(([origin, rows]) =>
+  `<tr class="origin"><td colspan="4">${esc(origin)}</td></tr>` +
+  rows.map(([n, w, g, y]) => `<tr data-g="${g}"><td class="name">${esc(n)}</td><td>${esc(w)}</td><td><span class="pill g-${g}">${G[g]}</span></td><td class="why">${esc(y)}</td></tr>`).join('')
+).join('');
+const filters = document.getElementById('filters');
+filters.innerHTML = ['all', ...order].map(g => `<button type="button" data-f="${g}" aria-pressed="${g === 'all'}">${g === 'all' ? 'All' : G[g]}</button>`).join('');
+filters.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filters.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const f = b.dataset.f;
+  tbody.querySelectorAll('tr[data-g]').forEach(tr => tr.hidden = f !== 'all' && tr.dataset.g !== f);
+  tbody.querySelectorAll('tr.origin').forEach(tr => {
+    let n = tr.nextElementSibling, any = false;
+    while (n && !n.classList.contains('origin')) { if (!n.hidden) any = true; n = n.nextElementSibling; }
+    tr.hidden = !any;
+  });
+});
+const TT = 'Titan Time', WQ = 'WebCoQuote', BOTH = 'Titan Time and WebCoQuote';
+const ADDS = [
+  ['Review', [
+    ['r1', 'Review the code files too', 'Beside the model checklist, a real line-by-line review of changed Java, JavaScript, theme, docs and deployment files. Skipped when none changed.', BOTH, 'none', 'port'],
+    ['r2', 'Check for files that shouldn’t ship', 'Backup and lock files, failure screenshots, build output, and agent settings that strayed into the checkout.', BOTH, 'none', 'port'],
+    ['r3', 'Deploy checklist with an owner for each item', 'Everything that must happen outside the model (settings per environment, seed data, Marketplace modules, role grants only Studio Pro can make), each naming who does it and where. “None” written out.', BOTH, 'partial', 'port'],
+    ['r4', 'You pick the review level after the build', 'Claude recommends a level from what was actually built and waits for you, instead of the level being fixed in the plan.', BOTH, 'partial', 'port'],
+    ['r5', 'Reviewer reads the ticket itself', 'It forms its own view of the intent from the ticket, and says up front when the change deserves a deeper review than the level picked.', WQ, 'partial', 'port'],
+    ['r6', 'Check existing anonymous access survives', 'After any security change, confirm existing grants are still there, because tooling has silently deleted them before.', WQ, 'partial', 'port'],
+    ['r7', 'Review only what this ticket changed', 'Works out which changes belong to this ticket from history rather than trusting the list of changed files.', TT, 'partial', 'port'],
+  ]],
+  ['Proof and tests', [
+    ['p1', 'Proof on cloud dev after the deploy', 'Waits until dev runs the pushed build, then gathers evidence in a set order (recording, log lines, startup test results, a screenshot, a received email) into one evidence file.', TT, 'none', 'port'],
+    ['p2', 'A test that passes must be shown able to fail', 'An unexpected pass is suspicious until its check has been broken on purpose. Also catches tests that silently drop out of a run.', TT, 'partial', 'port'],
+    ['p3', 'Accepted-findings register for lint', 'Every turned-off rule and every finding accepted on purpose is written down with its reason. Warns about a lint mode that silently reports nothing.', BOTH, 'none', 'port'],
+    ['p4', 'End-to-end tests in their own repo, run against dev', 'Never against the local app. Widget names are treated as a contract, so a rename is checked against the tests.', TT, 'none', 'later'],
+    ['p5', 'Unattended end-to-end fix loop', 'Reads the failed CI run, fixes test-side faults, proves red to green, merges, and escalates on any of six stop conditions.', TT, 'none', 'later'],
+    ['p6', 'Cap on end-to-end growth', 'Tickets never add end-to-end tests, only fix ones they broke. New coverage goes to unit tests.', TT, 'none', 'later'],
+  ]],
+  ['Mirror and styling', [
+    ['m1', 'Committed screenshot baselines and a diff', 'Reference shots of every mirror page are kept. A style change is compared only on the pages it can reach, with theme-moved pages reported separately.', TT, 'partial', 'port'],
+    ['m2', 'Heavier mirror tests start in the background at approval', 'Light checks on every change, a fuller run started the moment the mirror is approved so it overlaps the build, and a nightly run.', BOTH, 'partial', 'port'],
+    ['m3', 'The full styling fast lane', 'Show which screens a style rule reaches before proposing it, then a fixed seven-step lane with one human look and what it deliberately skips.', BOTH, 'partial', 'port'],
+    ['m4', 'Mirror-to-model writes tracked like any other write', 'Writes made by the mirror’s port script get the same error-check reminder and tracking as direct writes. Today the suite can’t see them.', WQ, 'partial', 'port'],
+    ['m5', 'Port report', 'Each build hand-off says how the port ran, its warnings, any changes that can’t be reverted exactly, and where it departs from the approved mirror.', WQ, 'partial', 'port'],
+    ['m6', 'Mirror demo videos at the mirror hand-off', 'Captioned videos of the mirror design, which use no app licence seats.', WQ, 'partial', 'later'],
+    ['m7', 'Eight-angle design research with a decision page', 'Eight parallel researchers, one per design angle, then a page to pick proposals and a check of how the picks interact.', TT, 'partial', 'later'],
+  ]],
+  ['Model safety', [
+    ['s1', 'Page-edit damage checks', 'Catches what the error check misses after a page write: who can now see a widget, lost captions and bindings, reordered sections. Keeps a before-value record because undo doesn’t cover these writes.', TT, 'partial', 'port'],
+    ['s2', 'Copied page regions stay identical', 'A list of regions that must match, a checker that proves it can still fail, and a warning when one copy is edited.', TT, 'partial', 'later'],
+    ['s3', 'Known trap: a page write strips data-grid styling', 'Any page write to a page holding a Data grid 2 strips styling inside its columns. List it before, re-read after, hand back what to restore.', WQ, 'none', 'port'],
+    ['s4', 'Checkout up to date before the first write', 'A read-only comparison with the server; stops if behind, asks if the server can’t be reached.', WQ, 'partial', 'port'],
+  ]],
+  ['Ticket flow and wording', [
+    ['t1', 'Next ticket from the Jira board', 'Takes your first To Do ticket in board order and starts Gate 1; plus a read-only list of your tickets by status.', BOTH, 'none', 'port'],
+    ['t2', 'How to disagree on a bug', 'One hypothesis with evidence, what would disprove it, and a confidence. If you disagree, the next hypothesis comes from what you ruled out, not from trying fixes.', WQ, 'partial', 'port'],
+    ['t3', 'Limits on outward-facing wording', 'Commits, Jira comments and review notes never mention the mirror or Claude, beyond a required one-line label.', WQ, 'partial', 'port'],
+    ['t4', 'Ticket key in every commit message', 'So a later summary can find a ticket’s changes from history.', WQ, 'partial', 'port'],
+    ['t5', 'Separate approval for data, security and navigation changes', 'A short written proposal and its own approval before any of these is built, as they’re costly to undo.', WQ, 'partial', 'leave'],
+    ['t6', 'Whole backlog from the client’s requirements', 'Several independent drafts merged into one backlog, then checked by independent reviews for coverage and consistency.', 'Brookfield', 'none', 'later'],
+    ['t7', 'End-to-end changes approved before the PR opens', 'When a ticket also changed the test repo, its PR description is approved first.', TT, 'none', 'later'],
+  ]],
+  ['Workspace', [
+    ['w1', 'A builder agent for the build gate', 'A named agent that writes only the documents in its brief and reports back. Both projects have one; the suite uses general agents.', BOTH, 'partial', 'port'],
+    ['w2', 'Workspace health check', 'One command checks reserved ports, the connection settings, and that no agent settings sit inside the checkout.', BOTH, 'partial', 'port'],
+    ['w3', 'Proof of which checkout a session holds', 'A marker file read over the connection, so a session can’t write to the wrong copy of the app.', TT, 'partial', 'port'],
+    ['w4', 'One workspace spanning several repos', 'The root instructions pull in the nested ones, so sessions never miss them, and the safety hooks work from the parent folder.', TT, 'none', 'leave'],
+    ['w5', 'Unused-widget and role-surface reports', 'Which widget packages nothing uses, and a comparable list of what each role can reach.', TT, 'none', 'later'],
+  ]],
+];
+const SUITE = { none: 'Suite has nothing like it', partial: 'Suite does part of it' };
+document.getElementById('adds').innerHTML = ADDS.map(([grp, items]) =>
+  `<div class="addgroup"><h3>${esc(grp)}</h3>` + items.map(([id, t, d, who, has, rec]) =>
+    `<div class="add"><div class="t">${esc(t)}</div>
+      <div class="seg" role="radiogroup" aria-label="${esc(t)}">${['port', 'later', 'leave'].map(v =>
+        `<label><input type="radio" name="add-${id}" id="add-${id}-${v}" value="${v}"${v === rec ? ' checked' : ''}><span class="${v}">${v[0].toUpperCase() + v.slice(1)}</span></label>`).join('')}</div>
+      <div class="d">${esc(d)}</div><div class="m">${esc(who)} · ${SUITE[has]}</div></div>`).join('') + '</div>'
+).join('');
+document.getElementById('answers').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pick = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = ['SPB-098 sort answers', '1. The sort: ' + pick('q1'), '2. Gate 1: ' + pick('q2'),
+    '3. Add-ons: ' + pick('q3'), '4. Lint and command toolkit: ' + pick('q4'), '5. Gate shape: ' + pick('q5'),
+    'Workflow additions:', ...ADDS.flatMap(([grp, items]) => items.map(([id, t]) => `  ${id} ${t}: ${pick('add-' + id)}`)),
+    'Notes: ' + (notes || '(none)')].join('\n');
+  const status = document.getElementById('status'), out = document.getElementById('out');
+  try { await navigator.clipboard.writeText(text); out.hidden = true; status.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.value = text; out.hidden = false; out.rows = 7; out.style.width = '100%'; out.select(); status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.'; }
+});
+</script>

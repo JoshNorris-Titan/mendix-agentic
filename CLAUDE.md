@@ -1,0 +1,97 @@
+# CLAUDE.md
+
+Guidance for Claude Code working in this repository.
+
+## What this is
+
+The home of **Josh's agentic Mendix suite**: the tools, skills, hooks and workflow that let
+Claude Code build in a Mendix app through Studio Pro (over its MCP connection and the no-person
+Studio Pro tools), and the plan for getting that suite into every Mendix project Josh runs.
+
+Two goals:
+
+1. **The suite works on every project.** A ticket can run from plan to a pushed ticket branch
+   with Josh's only stops being the plan approval and the mirror review.
+2. **One versioned suite, with per-project rules on top.** Every project points at the suite
+   and picks up its updates when it is updated. Each project can still add its own rules,
+   and those win over the suite's defaults where they conflict.
+
+**Where things live.**
+
+- The marketplace, `mendix-agentic`, holds two plugins: the suite in `plugins/mendix-agentic/`
+  (every project turns it on) and the starter in `plugins/mendix-starter/` (new apps only; it
+  needs the suite). Each has its own version in `.claude-plugin/plugin.json` and its own
+  `CHANGELOG.md`. This repository is their source, not a Mendix workspace, so neither plugin is
+  enabled here.
+- `planning/` holds the plan (`PLAN.md`), the tickets, the review and evidence pages
+  (`reviews/`), the research notes and the scripts that open the research apps in Studio Pro
+  (`tools/`). It moved here from `C:\Users\Josh\code\_local\studio-pro-box` on 2026-11-03
+  (SPB-108). That folder is now an archive of the cloud-box research: its box pages, `spikes/`,
+  `box/` and the old tickets SPB-001 to SPB-096 are there, with their git history.
+- A project's own facts and rules are in its workspace: `.claude/mendix-project.json`
+  (checkout, Studio Pro version, ports, `workflow.rules`, gate names, mirror, tests) and the
+  project's own `CLAUDE.md` files.
+- Every turn here is committed and pushed to GitHub in the background (`.claude/settings.json`).
+
+**The projects**, in onboarding order: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X.
+Paths are in each project's `mendix-project.json`.
+
+**The cloud box is not a goal right now.** Don't propose box, cloud-trial or purchase work
+unless Josh brings it back.
+
+The workflow is copied from `C:\Users\Josh\Desktop\norris-family-and-friends` (by way of
+`efird-bean`) and works the same way. When in doubt about a process question, read that
+project's `PLAN.md` and `CLAUDE.md`.
+
+## Work through tickets
+
+Three skills drive the loop. They sit in `.claude/skills/` and read `planning/`; run them from
+the repository root. Use them rather than editing ticket files by eye:
+
+- **`now`**: "what should I work on", "what's next", "where did I leave off", or "take
+  the next ticket". Resumes what's in progress or picks the top of the ready queue.
+- **`finish`**: "I'm done with SPB-0XX", "mark it done", "close that ticket". Runs the
+  close-out review before marking anything done. Never mark a ticket done without it.
+- **`ticket`**: everything else. Open a ticket, file a bug, change a field, list by a
+  filter Josh names.
+
+Before starting work, find or create the ticket it belongs to. Move it to `in-progress`
+when starting and tick acceptance criteria as they become true. `ticket.js` refuses to
+mark a ticket `done` with unticked boxes.
+
+**When Josh isn't sure, file a ticket.** A "not sure" or "ticket it" becomes a decision
+ticket (usually a `spike`) with its trigger named in Context, and work carries on.
+
+**Gate 1 goes in a local page, every time.** When a session starts work on a ticket, it
+runs the `gate-1` skill and puts that summary on a local `.html` page in `planning/reviews/`
+with any open questions answerable on it (radio options with the recommended one preselected,
+a "Not sure, ticket it" option, a free-text box, and one "Copy answers" button). Open it in the
+browser, give the path, and wait for approval.
+
+## Rules for suite changes
+
+- **A suite change ships as a plugin release.** Bump the version in `plugin.json`, add a
+  `CHANGELOG.md` entry that says what a project gets and anything it must do, and run the
+  plugin's tests. A project never carries a private copy of a suite file; if a project needs
+  something different, it becomes a project rule or a setting in `mendix-project.json`, or
+  the suite grows a switch for it.
+- **Project rules stay in the project.** Don't write one project's rules into the suite.
+  If two projects need the same rule, that's the signal to move it into the suite.
+- **Proving a change on a project uses a copy, never the real checkout's branch history.**
+  Tests and spikes use the throwaway app from SPB-011, or a proof copy of the project
+  (as with `tt-proof` and `wq-proof`). The throwaway is `C:\Users\Josh\Mendix\spb-throwaway`
+  (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
+  (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
+  It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up
+  `Settings.sqlite` first), and confirms the lock file and MCP (SPB-059).
+
+**Before `done`, verify with evidence.** Move the ticket to `in-review` and record the
+evidence for each criterion in its Notes: a command run and its output, a screenshot path.
+When there's a diff, the review runs in a fresh subagent with none of this session's
+context. When the result is something Josh needs to see, the evidence goes on a local page
+for his approval.
+
+**Keep the pages true.** When a ticket's findings change what the suite can do, update
+`planning/research-notes.md` (and regenerate `planning/research-notes.html`, whose `<pre id="src">`
+holds the notes' text) and the plugin's own docs (`studio-pro-authoring`, `README.md`,
+`docs/starter-decisions.md`).

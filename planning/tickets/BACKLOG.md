@@ -1,0 +1,80 @@
+<!-- GENERATED FILE — do not edit by hand.
+     Regenerate with: node .claude/skills/ticket/ticket.js index -->
+
+# Backlog
+
+_27 tickets, 20 open._
+
+## Status
+
+| Status | Count |
+| --- | --- |
+| backlog | 12 |
+| ready | 6 |
+| in-progress | 2 |
+| done | 7 |
+
+## Now
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-108](SPB-108-move-this-plan-and-its-tickets-into-the-mendix-a.md) | Move this plan and its tickets into the mendix-agentic repository | chore | in-progress | P1 | S |
+
+## Ready to pick up
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | ready | P1 | M |
+| [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | ready | P1 | L |
+| [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | ready | P1 | M |
+| [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | ready | P1 | L |
+| [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | ready | P1 | S |
+| [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | ready | P2 | M |
+
+## By epic
+
+### SPB-097 — Split the suite from the starter so existing projects can take it
+
+_in-progress · 7/26 done_
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-098](SPB-098-inventory-what-the-plugin-and-each-project-carry.md) | Inventory what the plugin and each project carry, and sort every piece | spike | done | P1 | M |
+| [SPB-099](SPB-099-settle-the-suite-s-name-layout-and-the-project-s.md) | Settle the suite's name, layout and the project settings it reads | spike | done | P1 | M |
+| [SPB-100](SPB-100-split-mendix-starter-into-a-suite-plugin-and-a-s.md) | Split mendix-starter into a suite plugin and a starter plugin | story | done | P1 | L |
+| [SPB-101](SPB-101-projects-load-a-chosen-suite-version-and-are-tol.md) | Projects load a chosen suite version and are told when they are behind | story | done | P1 | M |
+| [SPB-102](SPB-102-move-each-project-onto-the-suite.md) | Move each project onto the suite | story | backlog | P1 | L |
+| [SPB-103](SPB-103-port-the-review-and-proof-additions-into-the-sui.md) | Port the review and proof additions into the suite | story | done | P1 | L |
+| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | backlog | P1 | L |
+| [SPB-105](SPB-105-port-the-model-safety-and-workspace-additions-in.md) | Port the model-safety and workspace additions into the suite | story | done | P1 | M |
+| [SPB-106](SPB-106-give-the-suite-its-own-gate-1-and-port-the-ticke.md) | Give the suite its own Gate 1 and port the ticket-flow additions | story | done | P1 | M |
+| [SPB-107](SPB-107-revisit-the-workflow-additions-parked-for-later.md) | Revisit the workflow additions parked for later | spike | backlog | P3 |  |
+| [SPB-108](SPB-108-move-this-plan-and-its-tickets-into-the-mendix-a.md) | Move this plan and its tickets into the mendix-agentic repository | chore | in-progress | P1 | S |
+| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | ready | P1 | M |
+| [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | ready | P1 | L |
+| [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | ready | P1 | M |
+| [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | ready | P1 | L |
+| [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | ready | P1 | S |
+| [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | ready | P2 | M |
+| [SPB-115](SPB-115-new-mendix-project-can-t-finish-its-workspace-st.md) | new-mendix-project can't finish its workspace step unattended | spike | backlog | P3 | S |
+| [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | backlog | P3 | S |
+| [SPB-117](SPB-117-prove-the-cloud-dev-proof-step-live-on-a-real-ti.md) | Prove the cloud-dev proof step live on a real Titan Time deploy | task | backlog | P2 | S |
+| [SPB-118](SPB-118-a-starter-unit-test-can-t-fail-when-the-migratio.md) | A starter unit test can't fail when the migration check is inverted | bug | backlog | P2 | S |
+| [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | backlog | P2 | S |
+| [SPB-120](SPB-120-app-run-mjs-crashes-with-a-stack-trace-on-11-12.md) | app-run.mjs crashes with a stack trace on 11.12.x instead of pointing at run-app.ps1 | bug | backlog | P3 | S |
+| [SPB-121](SPB-121-prove-the-who-can-see-this-button-check-live-on.md) | Prove the who-can-see-this-button check live on a real screen ticket | task | backlog | P2 | S |
+| [SPB-122](SPB-122-a-bug-plan-at-gate-2-doesn-t-check-the-authoring.md) | A bug plan at Gate 2 doesn't check the authoring guide's known traps | bug | backlog | P2 | S |
+| [SPB-123](SPB-123-check-the-wording-limit-commit-refusal-and-gate.md) | Check the wording-limit commit refusal and Gate 7's commit message on their first real use | task | backlog | P2 | S |
+
+## Closed
+
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-098](SPB-098-inventory-what-the-plugin-and-each-project-carry.md) | Inventory what the plugin and each project carry, and sort every piece | spike | done | P1 | M |
+| [SPB-099](SPB-099-settle-the-suite-s-name-layout-and-the-project-s.md) | Settle the suite's name, layout and the project settings it reads | spike | done | P1 | M |
+| [SPB-100](SPB-100-split-mendix-starter-into-a-suite-plugin-and-a-s.md) | Split mendix-starter into a suite plugin and a starter plugin | story | done | P1 | L |
+| [SPB-101](SPB-101-projects-load-a-chosen-suite-version-and-are-tol.md) | Projects load a chosen suite version and are told when they are behind | story | done | P1 | M |
+| [SPB-103](SPB-103-port-the-review-and-proof-additions-into-the-sui.md) | Port the review and proof additions into the suite | story | done | P1 | L |
+| [SPB-105](SPB-105-port-the-model-safety-and-workspace-additions-in.md) | Port the model-safety and workspace additions into the suite | story | done | P1 | M |
+| [SPB-106](SPB-106-give-the-suite-its-own-gate-1-and-port-the-ticke.md) | Give the suite its own Gate 1 and port the ticket-flow additions | story | done | P1 | M |
