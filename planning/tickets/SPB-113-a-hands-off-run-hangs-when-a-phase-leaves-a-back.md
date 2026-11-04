@@ -2,7 +2,7 @@
 id: SPB-113
 title: A hands-off run hangs when a phase leaves a background process running
 type: bug
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: S
