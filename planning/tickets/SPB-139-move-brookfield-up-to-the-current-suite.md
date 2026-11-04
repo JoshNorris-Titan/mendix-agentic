@@ -2,7 +2,7 @@
 id: SPB-139
 title: Move Brookfield up to the current suite
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -53,3 +53,7 @@ From SPB-137 (2026-11-04): moving from 1.1.0 to 1.10.0 brings a stricter git gua
 **Fresh-context review (2026-11-04)** of workspace `100c800` and mirror `039bbf5`: 6 findings, none against the safety rules. Fixed: (1) the mirror's `mendix` package was 11.15.0 before the move (copied from Ameristar), and the engine keeps a project's version, so it is pinned to 11.12.6 now (proof first: tsc 0, eslint 0, the same 2/2 tests and 9 S2 files; mirror `ed136a1`); (2) `mirror/CLAUDE.md` (engine file) says every git command asks, while `git.freeRepos` lets mirror saves through, so root `CLAUDE.md` now states the exception; (5) `work/flows/*.mjs` write the model by script, outside the restore point, so `CLAUDE.md` says never run them; (6) the stale "once set up" and the settings `_comment` naming the starter. Workspace `fa722a5`, pushed; `CLAUDE.md` 31 lines, copied to the proof; `settings.mjs problems` []. For Josh on the evidence page: (3) the mirror has no remote and the workspace backup ignores `/mirror/`, so its history is on this machine only (`mirror.remote` defaults to true); (4) the cut (as approved on SPB-111) leaves the Cloud standing rules (never deploy, read the Portal read-only, never restore production into non-production) to `release-runbook`/`check-logs`, which load on trigger, and the runbook points at a `docs/environments.md` Brookfield lacks. Left: `mirror/package.json` name `app-ui-mirror` (cosmetic).
 
 Evidence page `reviews/spb-139-evidence.html`, waiting on Josh.
+
+**Evidence approved (Josh, 2026-11-04):** close approved; the mirror backup is SPB-157; the Cloud rules question is SPB-158 (suite).
+
+**Close-out (2026-11-04).** Discovered: SPB-156 (first build), SPB-157 (mirror backup), SPB-158 (Cloud rules, suite), SPB-159 (mendix package vs Studio Pro version, suite); notes for SPB-140 and SPB-102. Invalidated: none. Deferred: none. Decision records: none exist. apps.json gained brookfield-proof.

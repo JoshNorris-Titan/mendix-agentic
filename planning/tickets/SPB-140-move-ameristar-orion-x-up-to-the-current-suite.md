@@ -35,3 +35,5 @@ are in SPB-102's Notes.
 ## Notes
 
 From SPB-137 (2026-11-04): moving from 1.1.0 to 1.10.0 brings a stricter git guard (forced checkout and `restore` on a file are refused, git behind `env`/`NAME=` is checked). Make the proof copy byte-identical to the real checkout (dates included) or `css:verify` and line-ending-sensitive mirror tests fail.
+
+From SPB-139 (2026-11-04, Brookfield): (1) check the app builds before planning on screen tests (mx check App.mpr; Brookfield's could not, SPB-156); run-app.ps1 takes the screen, so prefer an idle machine or mxbuild; (2) remove the proof copy's workspace origin so its backup can't push to the real repo; (3) engine.mjs status refusals can be checked against the template's git history (reviews/spb-139-evidence/refusals-vs-suite-history.mjs); (4) Ameristar's mirror mendix 11.15.0 matches its studioProVersion and it has a remote, so SPB-139's fixes 1 and 3 don't apply; (5) its cut drops the Cloud standing rules the same way (SPB-158); (6) if git.freeRepos lists the mirror, state the exception in root CLAUDE.md (mirror/CLAUDE.md says every git command asks).
