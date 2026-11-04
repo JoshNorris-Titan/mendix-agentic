@@ -3,13 +3,13 @@
 
 # Backlog
 
-_52 tickets, 36 open._
+_54 tickets, 38 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 30 |
+| backlog | 32 |
 | ready | 4 |
 | in-progress | 2 |
 | done | 16 |
@@ -34,7 +34,7 @@ _52 tickets, 36 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 16/51 done_
+_in-progress · 16/53 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -89,6 +89,8 @@ _in-progress · 16/51 done_
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | backlog | P1 | M |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | backlog | P3 | S |
+| [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | backlog | P2 | M |
+| [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | backlog | P2 | S |
 
 ## Closed
 
