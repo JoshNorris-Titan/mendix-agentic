@@ -111,7 +111,9 @@ describe("context.ts: the session's role gate", () => {
   it("the project's user roles, then the planned ones, then Anonymous", () => {
     // The app's own roles (fixtures/data/roles.ts, written by npm run generate), then the planned
     // roles the model does not have (mirror.plannedRoles), then Anonymous.
-    expect(USER_ROLES).toEqual([...PROJECT_ROLES, ...PLANNED_ROLES, "Anonymous"]);
+    // A model's own role named Anonymous is listed once, last.
+    expect(USER_ROLES).toEqual([...PROJECT_ROLES.filter((r) => r !== "Anonymous"), ...PLANNED_ROLES, "Anonymous"]);
+    expect(USER_ROLES.filter((r) => r === "Anonymous")).toHaveLength(1);
     for (const r of PLANNED_ROLES) expect(PROJECT_ROLES).not.toContain(r);
   });
 
