@@ -1,0 +1,48 @@
+---
+id: SPB-146
+title: "Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules"
+type: story
+status: backlog
+priority: P2
+epic: SPB-097
+estimate: M
+assignee: josh
+labels: [suite, skill]
+depends_on: []
+requested_by: 
+---
+
+# SPB-146 — Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules
+
+## Context
+
+Josh asked on 2026-11-04 for the `/next-task` skill he has used on Titan Time and other projects to
+be part of the suite, with the general structure set up once and the details left to each project:
+
+- **Each project keeps its own list** in a file it manages (the queue of what to do next, in order).
+- **Each project has its own rules for how that list gets filled** (for example, Titan Time from
+  its Jira board; another project by hand or from another source).
+- The suite skill reads the list, takes the top item, reads it in full, and starts it at Gate 1.
+
+Today the plan goes the other way: SPB-112 and SPB-137 retire Titan Time's `next-task` in favour
+of the suite's `next-ticket` (Jira only, board set in `mendix-project.json` under `jira`). That
+covers projects whose list *is* a Jira column, but not a list the project keeps itself or fills
+by its own rules. Without this ticket, `/next-task` disappears from Titan Time at SPB-137 and no
+project has a file-backed queue.
+
+Filed only, not worked (Josh, 2026-11-04).
+
+## Acceptance criteria
+
+- [ ] The suite has a `next-task` skill (plugin release: version bump, `CHANGELOG.md` entry, plugin tests pass).
+- [ ] Where a project's list lives is a setting in `.claude/mendix-project.json`, with a default path, and the suite ships a template for the list file's structure (ordered items, each with an id/title, source, and an on-hold/parked marker).
+- [ ] The rules for filling the list are a project rule (in the project's own `CLAUDE.md` or `workflow.rules`), not suite text; the skill reads and follows them, and the suite README says how a project writes them.
+- [ ] The skill takes the first item in list order without re-sorting or skipping; a parked or on-hold item makes it stop and ask; an empty or missing list says so in one line and stops.
+- [ ] The taken item starts at `mendix-agentic:gate-1-understand`; the skill never edits an outside board (status, assignee, comments).
+- [ ] How it relates to `next-ticket` is decided and written down (one calls the other, Jira becomes one fill rule, or both stay), and SPB-112 / SPB-137 are updated so Titan Time keeps a working `/next-task`.
+- [ ] Proven on the throwaway app (SPB-011) or a proof copy with a sample list, with the run recorded in Notes.
+
+## Notes
+
+- Existing pieces to build from: Titan Time's `main/.claude/skills/next-task/SKILL.md` (Jira rank order, parked check, Gate 1 hand-off) and the suite's `plugins/mendix-agentic/skills/next-ticket/SKILL.md`.
+- Related: SPB-112 (merge drifted copies), SPB-137 (move Titan Time onto the suite), `planning/reviews/spb-098-sort.html` (next-task / jira-board rows).

@@ -3,13 +3,13 @@
 
 # Backlog
 
-_49 tickets, 34 open._
+_50 tickets, 35 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 27 |
+| backlog | 28 |
 | ready | 5 |
 | in-progress | 2 |
 | done | 15 |
@@ -35,7 +35,7 @@ _49 tickets, 34 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 15/48 done_
+_in-progress · 15/49 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ _in-progress · 15/48 done_
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | backlog | P2 | S |
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | backlog | P1 | M |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
+| [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
 
 ## Closed
 
