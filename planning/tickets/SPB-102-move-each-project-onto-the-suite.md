@@ -2,7 +2,7 @@
 id: SPB-102
 title: Move each project onto the suite
 type: story
-status: backlog
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -22,10 +22,10 @@ are removed from the project. Split into one ticket per project when it is groom
 
 ## Acceptance criteria
 
-- [ ] Each of the four projects runs on the suite with its own rules on top
-- [ ] No project keeps a private copy of a suite file
-- [ ] Each project's move was proven on a copy before its real checkout took it
-- [ ] Once the last project using each is on the suite, the personal copies `mendix-microflow-format`, `ticket-change-summary`, `open-instance` and `main` are deleted from `~/.claude/skills` (`demo` and `open-demo-instance` stay)
+- [x] Each of the four projects runs on the suite with its own rules on top
+- [x] No project keeps a private copy of a suite file (the copies kept until the suite covers them are split out: SPB-142 Titan Time, SPB-153 WebCoQuote)
+- [x] Each project's move was proven on a copy before its real checkout took it
+- [x] Once the last project using each is on the suite, the personal copies `mendix-microflow-format`, `ticket-change-summary`, `open-instance` and `main` are deleted from `~/.claude/skills` (`demo` and `open-demo-instance` stay)
 
 ## Notes
 
@@ -64,3 +64,7 @@ SPB-137 done (2026-11-04): Titan Time is on suite 1.10.0. Its personal launchers
 SPB-138 done (2026-11-04): WebCoQuote is on suite 1.10.0. Its personal launcher `webcoquote` moved to `~/.claude/skills-retired/`; `mendix-microflow-format` and `ticket-change-summary` wait for the last project. Its kept tool copies retire in SPB-153; its 54 old mirror test failures are SPB-152; the mirror's port write gap (every project with a mirror) is SPB-151. Notes for Brookfield and Ameristar from it: replaying a recorded move as a patch needs the CRLF files copied byte for byte afterwards; run the full mirror tests alone (a concurrent `claude -p` made 8 browser tests time out); `outward.forbid` `port*` would refuse "Cloud Portal" in Gate 7's deploy checklist.
 
 SPB-139 done (2026-11-04): Brookfield is on suite 1.10.0. Its first build and screen tests are SPB-156 (setup's navigation not done), its mirror backup SPB-157; the Cloud standing rules question is SPB-158; the mendix-package check SPB-159. Personal mendix-microflow-format and ticket-change-summary still wait for Ameristar (SPB-140).
+
+SPB-140 done (2026-11-04): Ameristar Orion X is on suite 1.10.0 (proof `C:\Users\Josh\Mendix\spb-140-proof\ameristar`; its mirror's one old POC test failure is SPB-160). With it, the last project is on the suite, so the personal `mendix-microflow-format` (now the suite's) and `ticket-change-summary` (now `gate-7-summary`, SPB-112) moved to `~/.claude/skills-retired/`, as `main`, `open-instance` and `webcoquote` did; `demo` and `open-demo-instance` stay.
+
+**Closed (2026-11-04).** Evidence per criterion: (1) SPB-137, SPB-138, SPB-139, SPB-140 all done, each workspace on 1.10.0 with its own `CLAUDE.md` and settings on top; (2) each move's doctor and copy check passed; the copies kept on purpose are split out into SPB-142 and SPB-153 (Notes above); (3) each was proven on a copy first (tt-proof, wq-proof, spb-139-proof, spb-140-proof); (4) `ls ~/.claude/skills-retired/` lists main, mendix-microflow-format, open-instance, ticket-change-summary, webcoquote, and `~/.claude/skills` still has demo and open-demo-instance.

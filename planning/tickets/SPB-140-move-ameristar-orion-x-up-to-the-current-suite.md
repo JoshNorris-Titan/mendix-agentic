@@ -2,7 +2,7 @@
 id: SPB-140
 title: Move Ameristar Orion X up to the current suite
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -53,3 +53,7 @@ From SPB-139 (2026-11-04, Brookfield): (1) check the app builds before planning 
 **Fresh-context review (2026-11-04)** of workspace `b6d680c` and mirror `e8f329d`, 7 findings. (1, high) `git.freeRepos` also lets a named push to the mirror's remote through (`real-git-guard.txt`: `allow | git -C mirror push origin main`), while Gate 1 said "sending to GitHub would still ask". The suite has no commit-only switch. Interim fix: `git.freeRepos` and its `CLAUDE.md` rule removed, so every mirror git change asks (workspace `0a03374`, pushed; proof matches); Josh decides on the evidence page. (2) `CLAUDE.md` differs from the approved cut by the mirror line (item 4) and the freeRepos rule (now removed): on the evidence page. (3) "branch switch" overstated: moot with the rule removed. (4) settings `_comment` "asks before any other git change": true again. (5) mirror commit message says 9 files, `--take-suite all` replaced 147 (138 old suite copies): pushed history, recorded here. (6) the POC failure's cause is `sample.json`'s `defaultRole: "RoleA"`, a role the app lacks: added to SPB-160. (7) the cut leaves Cloud standing rules to skills that load on trigger: SPB-158.
 
 Evidence page `reviews/spb-140-evidence.html`, waiting on Josh.
+
+**Evidence approved (Josh, 2026-11-04), recommended answers:** (1) mirror saves and named pushes to its own remote go through: `git.freeRepos: ["mirror"]` back, with a `CLAUDE.md` rule naming the exact freed forms and the settings `_comment` updated (workspace commit after `0a03374`, pushed; `real-git-guard.txt`: mirror add/commit/`push origin main` allow, bare push asks, main denied); (2) keep the updated mirror line in `CLAUDE.md`. Close approved.
+
+**Close-out (2026-11-04).** Discovered: SPB-160 (Ameristar's POC test and its sample-data default role); an Ameristar note added to SPB-158. Invalidated: none. Deferred: none (SPB-114 and SPB-134 stay ready). Decision records: none exist. Also: SPB-102's roll-up closed with this, the epic's "all four projects" criterion ticked, and the personal `mendix-microflow-format` and `ticket-change-summary` retired to `~/.claude/skills-retired/`.
