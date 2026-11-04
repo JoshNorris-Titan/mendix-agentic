@@ -5,8 +5,9 @@
 //   * A Mendix repo (its git root holds a *.mpr) allows read-only git only. Josh commits
 //     from Studio Pro; a CLI commit loses metadata and can break Mendix Cloud deploys.
 //   * Any repo denies the forms whose only effect is to destroy uncommitted work.
-//   * Any other git command that changes something asks Josh first. The workspace's
-//     auto-push hook is not a tool call, so it is not affected.
+//   * Any other git command that changes something asks Josh first, except in a repo the
+//     project lists in git.freeRepos (never a Mendix repo). The workspace's auto-push hook
+//     is not a tool call, so it is not affected.
 //   * Anything that mentions git and cannot be parsed is denied. Fails closed.
 //   * Targets are resolved as the shell would: Git Bash's /c/... (and /cygdrive/c, /mnt/c,
 //     ~) become native paths; separators inside quotes do not split a statement; a
@@ -212,8 +213,22 @@ function judge(event) {
   const asks = [];
   const vars = new Map();
   vars.counts = assignmentCounts(cmd, powershell);
+  const workspace = nativePath(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
+  const project = loadProject(workspace);
+  vars.free = freeRepos(project, workspace);
   judgeCommand(cmd, nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd()), powershell, vars, asks, 0);
-  if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). ${loadProject(nativePath(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd()))?.backup?.autoPush ? " The workspace backs itself up automatically at the end of each turn." : ""}`);
+  if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). ${project?.backup?.autoPush ? " The workspace backs itself up automatically at the end of each turn." : ""}`);
+}
+
+// The repos a project lets git change without asking (git.freeRepos), as resolved repo roots.
+// A listed folder that isn't a repo, or is a Mendix repo, frees nothing.
+function freeRepos(project, workspace) {
+  const roots = new Set();
+  for (const rel of project?.git?.freeRepos ?? []) {
+    const root = repoRoot(path.resolve(workspace, rel));
+    if (root && !isModelRepo(root)) roots.add(path.normalize(root).toLowerCase());
+  }
+  return roots;
 }
 
 function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
@@ -276,14 +291,17 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
     const readonly = READONLY.has(sub) && !(READONLY_UNLESS[sub] && READONLY_UNLESS[sub](rest)) &&
       !(globalConfig && (sub === "fetch" || sub === "ls-remote"));
     const dirs = targets.length ? targets : [cwd];
+    let free = sub !== "init" && sub !== "clone";
     for (const tg of dirs) {
       if (targets.length && VARIABLE.test(tg)) deny(`git target '${tg}' contains an unexpanded variable; the guard cannot tell which repo it resolves to. Use a literal path.`);
       const d = path.isAbsolute(tg) ? tg : path.resolve(cwd, tg);
       const model = isModelRepo(d);
       if (model == null && !readonly && sub !== "init" && sub !== "clone") deny(`cannot resolve a git repo for '${d}'; refusing 'git ${sub}'.`);
       if (model && !readonly) deny(MODEL_MSG(sub, repoRoot(d)));
+      const root = repoRoot(d);
+      if (!root || !vars.free?.has(path.normalize(root).toLowerCase())) free = false;
     }
-    if (!readonly) asks.push(`git ${sub}`);
+    if (!readonly && !free) asks.push(`git ${sub}`);
   }
 }
 

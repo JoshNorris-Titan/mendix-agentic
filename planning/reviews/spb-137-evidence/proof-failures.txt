@@ -59,15 +59,6 @@ test/P4/journey.browser.test.ts > the milestone's journey: pick a week → add a
 test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > all of them, none refused
 test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > covers each shape §3i named
 test/S0/dev-spike.browser.test.ts > vite dev: resolution > the real widgets' react / react-dom / big.js resolve to this repo's single copy
-test/S1/css-verify.test.ts > css:verify on a temporary copy > acceptance 1: a fresh copy → PASS, byte for byte (function and CLI)
-test/S1/css-verify.test.ts > css:verify on a temporary copy > an input edited and then reverted → PASS (touched); a real edit to it → CHANGED (exit 2), with the first difference
-test/S1/css-verify.test.ts > css:verify on a temporary copy > an input only TOUCHED after the compile (same bytes) → PASS with a note, the file listed as touched (exit 0)
-test/S1/css-verify.test.ts > css:verify on a temporary copy > deleting an input of Studio Pro's compile → CHANGED, marked deleted (a deletion touches no mtime)
-test/S1/css-verify.test.ts > css:verify on a temporary copy > editing an input deep in the import graph → CHANGED, listing exactly that file
-test/S1/css-verify.test.ts > css:verify on a temporary copy > editing an input that is not in Studio Pro's source map (theme/web/main.scss) → CHANGED, listing exactly that file
-test/S1/css-verify.test.ts > css:verify on a temporary copy > touching SCSS the compile does not read (the instance marker, an orphan partial, a new unimported partial) leaves PASS
-test/S1/css-verify.test.ts > css:verify on a temporary copy > two css:verify runs at once in one process do not share (or delete) an output folder
-test/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > acceptance 3b: css:verify on the copy → CHANGED, listing exactly custom.scss (function and CLI, exit 2)
 test/S3/layout-widgets.test.tsx > MenuBar role filter > keeps model positions after filtering and admits exactly the compiled roles
 test/S3/orphan-classes.test.ts > S3 orphan classes > every class on a Main/Core page is styled, pending, or allow-listed with a reason
 test/S3/topbar.test.tsx > golden: S3 Titan_TopBar_Layout shell with Reports-like content, as Administrator > mirror matches the real widget
@@ -116,7 +107,6 @@ test/S7/patch-safety.test.ts > finding 17: renames and new widgets inside a Data
 test/S7/patch-safety.test.ts > finding 1: a Data Grid 2 column deleted or reordered in the TSX is refused > CONTROL: a header edited in place is one replace inside the grid's object — with the §4.17 re-read warning (finding 10)
 test/S7/patch-safety.test.ts > finding 1: a Data Grid 2 column deleted or reordered in the TSX is refused > deleting the last (widget-free) column: refused, no ops (was: exit 0 and ONE replace …/columns/5 with a bare WidgetObject)
 test/S7/patch-safety.test.ts > finding 1: a Data Grid 2 column deleted or reordered in the TSX is refused > swapping two widget-free columns: refused as a reorder
-test/S7/patch.test.ts > acceptance 1: one class changed → exactly one replace on that widget's appearance/class > one ledger command, in page_edit_ledger.py's real `record` CLI, recording that before-value
 test/S7/reconcile.test.ts > reconcile > --fresh <dir>: one pull per page, by file name
 test/S7/reconcile.test.ts > reconcile > the committed tree: nothing stale, nothing unexplained, and only known pending pages ahead (the verify step)
 test/S7/stale-banner.browser.test.ts > the dev banner shows `stale`'s warning > the copy's initial state; STALE with the widget once a compiled class changes

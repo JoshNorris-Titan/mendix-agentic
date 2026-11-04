@@ -9,7 +9,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
 
 - **Safety checks (hooks):**
   - a git guard: the Mendix checkout is never committed, destructive git is refused, and other
-    git changes ask first;
+    git changes ask first, except in repos the project lists in `git.freeRepos`;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
   - a restore point before every model write;
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
@@ -86,6 +86,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
+| `git.freeRepos` | none | side repositories (relative to the workspace) where the git guard lets commits and pushes through without asking; destructive forms are still refused, and a Mendix repo never counts |
 | `tests.unitFolder` | none | where unit tests sit in the model (recorded for the starter's layout; no suite step reads it yet) |
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
 | `jira.board` | none | the board to pick the next ticket from (not read yet: `next-ticket` narrows to the board's column with `jira.todo`) |

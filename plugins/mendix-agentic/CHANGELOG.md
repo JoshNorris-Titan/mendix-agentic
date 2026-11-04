@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.10.0 (2026-11-04)
+
+A project can name the repositories where Claude commits and pushes without being asked (SPB-137).
+
+- **New setting `git.freeRepos`:** folders relative to the workspace, each a git repository of its own.
+  In those, the git guard lets a change through (commit, push, branch, checkout of a branch) instead
+  of asking. The forms that only destroy uncommitted work (`reset --hard`, `checkout -- .`,
+  `clean -f`, `stash clear` and the like) are still refused there, and the Mendix checkout stays
+  read-only even if it is listed. A command that touches a listed repo and an unlisted one still asks.
+- **What a project must do:** nothing, unless it wants it. Titan Time lists its end-to-end test repo
+  and its mirror (`"git": { "freeRepos": ["tests", "ui"] }`), where its own rules already allowed
+  this and its unattended e2e loop commits.
 ## 1.9.0 (2026-11-04)
 
 The mirror's engine takes in what Titan Time, WebCoQuote and Ameristar changed in their own copies,

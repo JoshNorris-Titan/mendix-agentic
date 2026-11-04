@@ -119,3 +119,28 @@ test("git guard: git inside sub-commands and after heredocs is still judged", ()
     ["allow", (w) => `$head = (git -C "${w.app}" rev-parse HEAD)`],
   ]);
 });
+
+// git.freeRepos (SPB-137): a listed side repo takes changes without asking; destructive forms are still
+// refused there, an unlisted repo still asks, and listing the Mendix checkout frees nothing.
+test("git guard: git.freeRepos lets changes through in a listed side repo only", () => {
+  const w = workspace();
+  try {
+    const tests = path.join(w.ws, "tests");
+    const ui = path.join(w.ws, "ui");
+    for (const d of [tests, ui]) { fs.mkdirSync(d); git(d, "init", "-q", "-b", "main"); }
+    fs.mkdirSync(path.join(w.ws, ".claude"));
+    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ checkout: "app", git: { freeRepos: ["tests", "app"] } }));
+    const list = [
+      ["allow", `git -C "${tests}" commit -m x`],
+      ["allow", `git -C "${tests}" push origin main`],
+      ["allow", `cd "${tests}"; git checkout -b fix`],
+      ["deny", `git -C "${tests}" reset --hard`],
+      ["ask", `git -C "${ui}" commit -m x`],
+      ["ask", `git -C "${tests}" -C "${ui}" commit -m x`],
+      ["ask", `git -C "${w.ws}" commit -m x`],
+      ["deny", `git -C "${w.app}" commit -m x`],
+      ["ask", `git clone https://example.invalid/x.git "${path.join(tests, "sub")}"`],
+    ];
+    for (const [want, command] of list) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);
+  } finally { w.done(); }
+});

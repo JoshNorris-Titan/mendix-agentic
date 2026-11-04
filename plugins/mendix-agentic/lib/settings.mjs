@@ -90,6 +90,9 @@ function defaults(home) {
     "lint.exclude": { value: ["System"], kind: "strings" },
     allowRunApp: { value: false, kind: "boolean" },
     "backup.autoPush": { value: false, kind: "boolean" },
+    // Repositories, relative to the workspace, where the git guard lets a change through without asking
+    // (SPB-137: Titan Time's test and mirror repos, where its unattended e2e loop commits). Never a Mendix repo.
+    "git.freeRepos": { value: [], kind: "strings" },
     "tests.unitFolder": { value: null, kind: "string" },
     "jira.site": { value: "", kind: "text" },
     "jira.project": { value: "", kind: "text" },
