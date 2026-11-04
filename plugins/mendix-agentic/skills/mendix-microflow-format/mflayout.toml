@@ -1,4 +1,5 @@
-# Microflow layout rules for Titan Time.
+# Microflow layout rules. Measured on real Studio Pro canvases; the flows each
+# rule was taken from are named beside it.
 #
 # Declarative on purpose: the engine reads this file and holds no geometry of its
 # own. Adding a rule should mean editing this file, not mfformat.py. If this tool

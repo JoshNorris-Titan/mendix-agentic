@@ -4,6 +4,7 @@
 // couldn't see (a fast-mode catalog leaves access rules out, so the security rules find nothing).
 //
 //   node lint-register.mjs [--workspace <dir>] [--output <saved lint output>]
+//   node lint-register.mjs [--workspace <dir>] --command     the lint command for this project, and nothing else
 //
 // The register is `lint.register` in .claude/mendix-project.json (default docs/lint-register.md),
 // relative to the workspace. Its shape (the template is in ../reference/lint-register.md):
@@ -16,6 +17,8 @@
 // Turned-off rules are the project's .claude/lint-rules/*.star.off files.
 // --output is the text output of `mxcli lint` saved to a file (`mxcli lint -p <app>.mpr > out.txt`).
 // With it, each finding is matched against the accepted ones, and the catalog line is checked.
+// Modules in `lint.exclude` (default System, Mendix's own) are left out of the run (--exclude in the command)
+// and out of the count: a finding in one is not the project's, and is reported as EXCLUDED, not FINDING.
 //
 // Exit codes: 0 the register is complete and every finding is accepted; 1 the register is
 // missing a rule or a reason, or the lint run can't be trusted; 3 findings not in the register
@@ -29,7 +32,15 @@ const argv = process.argv.slice(2);
 const opts = {};
 for (let i = 0; i < argv.length; i++) if (argv[i].startsWith("--")) opts[argv[i].slice(2)] = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : true;
 const ws = resolve(typeof opts.workspace === "string" ? opts.workspace : process.env.CLAUDE_PROJECT_DIR || process.cwd());
-const regRel = projectSettings(ws).lint.register;
+const settings = projectSettings(ws);
+const regRel = settings.lint.register;
+const exclude = settings.lint.exclude;
+
+if (opts.command) {
+  if (!settings.mprPath) { console.log(`NO APP    no .mpr found in the checkout (${settings.checkoutDir}); set \`mpr\` in .claude/mendix-project.json`); process.exit(1); }
+  console.log(`mxcli lint -p "${settings.mprPath}"${exclude.map((m) => ` --exclude ${m}`).join("")}`);
+  process.exit(0);
+}
 const regPath = resolve(ws, regRel);
 const rulesDir = join(ws, ".claude", "lint-rules");
 
@@ -97,13 +108,17 @@ if (typeof opts.output === "string") {
     problems++;
   }
   const isAccepted = (f) => (accepted || []).some((r) => r[0] === f.rule && (r[1] === f.element || r[1] === "*" || (r[1].endsWith("*") && f.element.startsWith(r[1].slice(0, -1)))));
+  const excluded = (f) => exclude.includes(f.element.split(".")[0]);
+  const left = findings.filter(excluded);
+  if (left.length) out("EXCLUDED", `${left.length} finding(s) in ${[...new Set(left.map((f) => f.element.split(".")[0]))].join(", ")}, which lint.exclude leaves out: not counted. Run lint with ${exclude.map((m) => `--exclude ${m}`).join(" ")} (--command prints it).`);
   let ok = 0;
   for (const f of findings) {
+    if (excluded(f)) continue;
     if (isAccepted(f)) { ok++; continue; }
     out("FINDING", `${f.rule} ${f.element} -- ${f.text}`);
     unaccepted++;
   }
-  out("RUN", `${findings.length} finding(s): ${ok} accepted in the register, ${unaccepted} not`);
+  out("RUN", `${findings.length - left.length} finding(s): ${ok} accepted in the register, ${unaccepted} not`);
 }
 
 console.log(problems ? "RESULT    the register or the run needs attention (lines above)"

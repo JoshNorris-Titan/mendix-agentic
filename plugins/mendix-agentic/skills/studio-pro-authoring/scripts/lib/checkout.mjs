@@ -2,13 +2,14 @@
 // same branch using `git ls-remote`, which asks the server and writes nothing locally (a fetch
 // would write objects and refs into the checkout's .git). Read-only throughout.
 import { execFileSync } from "node:child_process";
+import { findWorkspace, readSettings } from "../../../../lib/settings.mjs";
 
 // No credential prompt may hold a hook: a sign-in that would ask counts as unreachable.
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
 const git = (dir, args, timeout = 8000) =>
   execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", timeout, stdio: ["ignore", "pipe", "pipe"], env: ENV }).trim();
 
-// Returns { status, branch, local, remote, ahead, dirty, detail }.
+// Returns { status, branch, local, remote, ahead, dirty, detail, expected, wrongBranch }.
 //   current     same commit as the server
 //   ahead       local commits not pushed yet; nothing is missing from the server
 //   behind      the server has a commit this checkout doesn't: update before writing
@@ -59,7 +60,50 @@ export function whenBehind(project) {
   return project && project.preflight && project.preflight.whenBehind === "warn" ? "warn" : "stop";
 }
 
+// The branch the workspace holding `dir` names (`branch`), or null when no settings are found from there up.
+export function projectBranch(dir) {
+  try {
+    const s = readSettings(findWorkspace(dir));
+    return s && !s.error ? s.branch : null;
+  } catch {
+    return null;
+  }
+}
+
+// One plain line when the checkout is on another branch than the project's, else null. A detached HEAD
+// ("HEAD") counts as another branch.
+export function branchWarning(actual, expected) {
+  if (!actual || !expected || actual === expected) return null;
+  return `the checkout is on ${actual === "HEAD" ? "no branch (detached)" : `branch ${actual}`}, not ${expected} (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.`;
+}
+
+// Compares two dotted versions ("11.12.6", "11.15"): negative, 0 or positive. Missing parts count as 0.
+export function compareVersions(a, b) {
+  const pa = String(a).split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+// The first Studio Pro version that saves an edit made over its connection to disk as it's made. Before it, an
+// edit is live in the open Studio Pro but on disk only once Studio Pro saves, so git can't see it yet.
+export const SAVES_ON_EDIT = "11.15";
+export function unsavedEditsNote(version) {
+  if (!version || compareVersions(version, SAVES_ON_EDIT) >= 0) return null;
+  return `Studio Pro ${version} keeps edits in memory until it saves: work made in it (by hand or over its connection) is live there but unsaved, and doesn't show in this list until Studio Pro saves.`;
+}
+
 export function describe(r) {
+  const line = describeStatus(r);
+  const warn = branchWarning(r.branch, r.expected);
+  return warn ? `${line}
+  WARN  ${warn}` : line;
+}
+
+function describeStatus(r) {
   const short = (s) => (s ? s.slice(0, 7) : "?");
   switch (r.status) {
     case "current": return `ok    ${r.branch} is at the server's commit (${short(r.remote)})`;

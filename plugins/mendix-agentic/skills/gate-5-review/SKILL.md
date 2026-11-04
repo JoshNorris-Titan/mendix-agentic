@@ -17,16 +17,16 @@ at the level picked when the build ended (`gate-4-build`: Josh's pick; in a hand
 
 | Level | Reviewers | Model |
 |---|---|---|
-| 1 | 1, quick pass: obvious breakage only | sonnet |
+| 1 | 1, quick pass: obvious breakage only (role grants, flow wiring, expression references, test selectors when `workflow.tests` is set) | sonnet |
 | 2 | 1, normal review | sonnet |
-| 3 | 1, thorough: edge cases, error paths, callers | inherit |
+| 3 | 1, thorough: edge cases, error paths, date boundaries, each role, blast radius (callers, snippet pages, enumeration consumers) | inherit |
 | 4 | 2, each owning an angle named when the level was picked (Gate 4; else the plan) | inherit |
-| 5 | 3, each owning an angle, exhaustively | inherit |
+| 5 | 3, each owning an angle, exhaustively: every row touching it, whatever the tier would skip, plus blast radius | inherit |
 
 Every reviewer is the `mendix-agentic:model-reviewer` agent. At levels 1–3 launch the one
 reviewer with the Agent tool. At levels 4–5 run the saved workflow `mendix-agentic:model-review`
 with `{"mode":"review","ticket":…,"ticketFile":…,"planPath":…,"base":…,"tier":…,"level":4|5,"angles":[the 2 or 3 angles from the level pick
-(Gate 4; else the plan)],"manualChanges":…}`; it runs one reviewer per angle in parallel and returns each report
+(Gate 4; else the plan)],"manualChanges":…,"changeList":… (before 11.15)}`; it runs one reviewer per angle in parallel and returns each report
 as written. If it lists a `missing` angle, rerun before judging. Each reviewer gets, as flat facts:
 
 - the ticket's id and **the path of a file holding its text** as the ticket system has it,
@@ -38,7 +38,10 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
 - the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
   the reviewer can work out from history what this ticket changed;
 - the tier, the level and, at 4–5, its angle;
-- anything Josh did by hand in Studio Pro that you know about.
+- anything Josh did by hand in Studio Pro that you know about;
+- on a version where writes aren't saved by themselves (before 11.15; `studioProVersion`), your
+  flat change list: element, module, new/modified/deleted. Nothing on disk shows unsaved work, so
+  the reviewer needs it, and verifies each line against the live model rather than trusting it.
 
 **Never** hand it the decision log, the approach, your verification evidence or any "already
 checked" reassurance. It checks that every requirement is met, that nothing outside the documents

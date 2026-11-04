@@ -55,8 +55,9 @@ For each group, decide which kind it is; that judgment is what the report is for
 | **One-off** | An ERROR seen once and not since the last restart | Grouped into one item |
 | **Expected** | Known noise, below | One line, or leave it out |
 
-Every **Critical** from the app is a Problem: the starter logs Critical only when a person must
-act (a failed scheduled job, queued batch, migration or start-up step).
+When `conventions` is `"starter"`, every **Critical** from the app is a Problem: the starter logs
+Critical only when a person must act (a failed scheduled job, queued batch, migration or start-up
+step). Otherwise a Critical is reported as a warning to look at, unless the table makes it a Problem.
 
 Expected noise on any Mendix Cloud app:
 - `RuntimeWatchdog: terminating container, goodbye` — CRITICAL by level, but the normal shutdown

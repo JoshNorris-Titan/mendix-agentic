@@ -1,6 +1,6 @@
 ---
 name: gate-7-summary
-description: Gate 7 of the mendix-agentic workflow — draft the ticket summary (Gate 1 wording, then one block per changed element), reconcile its change list against the reviewer's list and the app's uncommitted changes, add one process lesson, and post only the exact text Josh approves (to the ticket system if the workspace has one, otherwise as text to paste). Then retire the plan file. Use after Gate 6, or when Josh says "summarise it" / "gate 7".
+description: Gate 7 of the mendix-agentic workflow — draft the ticket summary (Gate 1 wording, then one block per changed element), reconcile its change list against the reviewer's list and the app's uncommitted changes, add one process lesson, and post only the exact text Josh approves (to the ticket system if the workspace has one, otherwise as text to paste). Then retire the plan file. Also answers "what changed for <KEY>-<n>" from committed history (after-commit mode). Use after Gate 6, when Josh says "summarise it" / "gate 7", or asks "what changed for <KEY>-123", "summarize ticket X", "list the changes I made for this ticket".
 ---
 
 # Gate 7 — ticket summary
@@ -14,9 +14,11 @@ before Josh sees it.
 1. **The intended change**: the plain-language wording from Gate 1, unchanged.
 2. **Summary of changes**: one block per changed element, microflows and pages both first class,
    each saying what changed and why. Include the decision report's choices, review fixes, and
-   tests or docs written. The global `ticket-change-summary` skill has the block shape; take the
-   content from this session's own record and live reads, not from git history (the work is
-   uncommitted).
+   tests or docs written. The block shape and its rules (headers `UPDATED` / `ADDED NEW
+   MICROFLOW` / `NEW PAGE` / `REMOVED`, "in order to" for flows, "so that" for pages, no layout
+   noise, most important first, leftovers flagged after the blocks) are in
+   `reference/block-shape.md`. Take the content from this session's own record and live reads, not
+   from git history (the work is uncommitted).
 3. **Deploy checklist**: Gate 5's DEPLOY list, every item saying what, who does it and where
    (Josh in Studio Pro, Josh in the Cloud Portal for a named environment, a data step against a
    named environment). When there is nothing, write **Deploy checklist: none**, never leave it out.
@@ -25,6 +27,11 @@ before Josh sees it.
 5. **Demo**: the local path of each `screen-demo` recording, as a line for Josh. Recordings are
    never attached or posted; when the summary goes to the ticket system, leave this line out of
    the posted text.
+
+**After the commit.** For "what changed for <KEY>-<n>" on work already committed (a later look,
+a handoff, a ticket from before this session), follow `reference/after-commit.md`: it finds the
+ticket's commits by key and rebuilds each element's before and after from history. That mode is
+only the write-up; sections 2 to 6 don't apply.
 
 ## 2. Reconcile three change lists
 

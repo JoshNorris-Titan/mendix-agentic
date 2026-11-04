@@ -45,8 +45,8 @@ run of this skill, two of ten commits named a ticket.
 ## 3. Commits to tickets
 
 With a ticket system (`jira.site` and `jira.project` in `.claude/mendix-project.json`, and its
-connector available): one search for every ticket in the project updated since the old build's
-date, asking for `summary`, `status` and `resolutiondate`, then a second search on the candidates
+connector available): one search, on the site `jira.cloudId` names (else `jira.site`), for every
+ticket in the project updated since the old build's date, asking for `summary`, `status` and `resolutiondate`, then a second search on the candidates
 for `comment`. A large reply is saved to a file; read it with Python and
 `sys.stdout.reconfigure(encoding="utf-8")`, because the Windows console is cp1252 and Gate 7
 summaries contain arrows. Without one: the `work/plans/` history and the Gate 7 summaries in
@@ -55,12 +55,15 @@ summaries contain arrows. Without one: the `work/plans/` history and the Gate 7 
 Match on, strongest first:
 
 1. **a ticket ID in the commit message**, or in a doc the commit changed;
-2. **what the commit touched** against the ticket's posted Gate 7 summary (*AI Generated Summary*:
-   its named microflows, pages, actions and theme files);
-3. **dates**: a summary posted the day before a commit, with nothing else to explain that commit.
+2. **what the commit touched** against the ticket's own record of what it changed (its named
+   microflows, pages, actions and theme files): the posted Gate 7 summary (*AI Generated Summary*),
+   or, when none was posted, the ticket's `EVIDENCE.md` under `<screenDemo.dir>\<project>\<ticket>\`
+   (where `cloud-dev-proof` writes it) and the ticket's own description;
+3. **dates**: a summary or `EVIDENCE.md` written the day before a commit, with nothing else to
+   explain that commit.
 
 Then exclude: a ticket marked Done **before** the old build's commit date is already in the target,
-and so is one Done after that date when **no commit falls in between**. A ticket still To Do with
+and so is one Done between that date and the first new commit when **no commit falls in between**. A ticket still To Do with
 nothing touching it is not in the build.
 
 Give Josh the table — ticket, what it changes in one plain line, ticket status — and say how each was
@@ -86,7 +89,8 @@ Cloud environment is refused, and this skill does not change that. The local run
 build (the checkout at `<new>` or later); say so in the page's footer. Rules that matter here:
 
 - **Probe before recording.** One throwaway script per role that signs in, screenshots and dumps the
-  `mx-name-*` classes, to find data in the state the ticket needs.
+  `mx-name-*` classes, to find data in the state the ticket needs. Delete the probe videos
+  afterwards.
 - **Look, don't change** when the data matters to someone. Hover a button that writes, caption what
   it does, and say it is not pressed; the page repeats that as the ticket's `note`.
 - **Changes outside the page** (a favicon, a tab title) have nothing to film in a headless browser:

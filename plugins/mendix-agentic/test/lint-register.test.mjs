@@ -131,3 +131,37 @@ test("output with no catalog line saying full mode is NO MODE; a STALE row fails
     assert.match(r.stdout, /STALE/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
+
+test("lint.exclude: findings in an excluded module are left out of the count; --command passes --exclude", () => {
+  const ws = workspace();
+  try {
+    const out = `Building catalog (full mode)...
+System
+------
+  ⚠ Entity has no access rules [SEC001]
+      at System.Session
+Main
+----
+  ⚠ Entity has no access rules [SEC001]
+      at Main.ApprovalToken
+2 issues: 0 errors, 2 warnings, 0 info
+`;
+    let r = run(ws, "--output", lintOut(ws, out));
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /EXCLUDED  1 finding\(s\) in System/);
+    assert.match(r.stdout, /1 finding\(s\): 1 accepted in the register, 0 not/);
+    fs.mkdirSync(path.join(ws, "main"));
+    fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
+    r = run(ws, "--command");
+    assert.equal(r.status, 0, r.stdout);
+    assert.match(r.stdout, /^mxcli lint -p ".*App\.mpr" --exclude System\s*$/);
+    // a project that sets its own list replaces the default, and System then counts like any module
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Lint test", lint: { exclude: ["Administration"] } }));
+    r = run(ws, "--command");
+    assert.match(r.stdout, /--exclude Administration\s*$/);
+    assert.doesNotMatch(r.stdout, /System/);
+    r = run(ws, "--output", lintOut(ws, out));
+    assert.equal(r.status, 3, r.stdout);
+    assert.match(r.stdout, /FINDING   SEC001 System\.Session/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});

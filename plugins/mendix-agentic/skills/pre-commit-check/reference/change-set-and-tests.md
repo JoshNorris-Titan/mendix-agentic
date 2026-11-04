@@ -70,6 +70,7 @@ flow holds a literal, check whether a test holds the same literal.
 
 ### Fixture rules to check on every touched or proposed test
 
+- Assert on the outcome the ticket asked for, not on the implementation's shape.
 - **Never commit an account** (`System.User` or any specialization): it throws an uncaught
   exception `(seen on 11.12.2; re-check)`. Create without commit, or retrieve one.
 - A Create Object's commit setting could not be changed in place; changing it meant removing

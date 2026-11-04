@@ -8,7 +8,7 @@ export const meta = {
   ],
 }
 
-// args (review):     { mode: 'review', ticket, ticketFile?, planPath, base?, tier, level: 4|5, angles: [2 or 3 strings], manualChanges?: string }
+// args (review):     { mode: 'review', ticket, ticketFile?, planPath, base?, tier, level: 4|5, angles: [2 or 3 strings], manualChanges?: string, changeList?: string }
 // args (adjudicate): { mode: 'adjudicate', ticket, disputes: [{ id, finding, reviewerEvidence, refutation }] }
 // The script never sees the plan's approach or decision log, and never passes them on.
 // Reports come back as the agents wrote them (plain text): Gate 5 shows every finding unsoftened.
@@ -40,6 +40,7 @@ if (mode === 'review') {
       `Your angle: ${angle}`,
       `Other reviewers own: ${others.join('; ')}. Anything you see in their angles goes under NOTED.`,
       `Done by hand in Studio Pro: ${a.manualChanges || 'nothing reported'}`,
+      ...(a.changeList ? [`The parent's change list (a claim: read each element live before trusting its line): ${a.changeList}`] : []),
       ``,
       `Return your report in your agent definition's Report format, as plain text.`,
     ].join('\n')
