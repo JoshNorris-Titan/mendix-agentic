@@ -86,7 +86,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
-| `git.freeRepos` | none | side repositories inside the workspace (each the top of its own repo) where a plain `git -C <repo>` add, commit, push to the repo's own network remote, or branch switch goes through without asking (the exact shapes are in the CHANGELOG's 1.10.0 entry); anything else asks, destructive forms are refused, and a Mendix repo never counts |
+| `git.freeRepos` | none | side repositories inside the workspace (each the top of its own repo) where a plain `git -C <repo>` add, commit, push to the repo's own network remote, or branch switch goes through without asking (the exact shapes are in the CHANGELOG's 1.10.0 entry); anything else asks, destructive forms are refused, and a Mendix repo never counts. It trusts the listed repo's own files (links, hooks, aliases): list only repos nothing untrusted writes into |
 | `tests.unitFolder` | none | where unit tests sit in the model (recorded for the starter's layout; no suite step reads it yet) |
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
 | `jira.board` | none | the board to pick the next ticket from (not read yet: `next-ticket` narrows to the board's column with `jira.todo`) |

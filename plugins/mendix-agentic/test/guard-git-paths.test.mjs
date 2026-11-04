@@ -218,6 +218,7 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["ask", `git -C tests push origin 'main'--force`],
       ["ask", `git -C tests commit -m 'x'--amend`],
       ["ask", `git -C tests commit -m '' -a`],
+      ["ask", `git -C tests Commit -m x`], // sixth review: another case runs an alias, not the built-in
       ["deny", `\${env:GIT\`_DIR} = '${w.app}\\.git'; git commit -am x`],
     ];
     for (const [want, command] of ps) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);

@@ -18,11 +18,17 @@ A project can name the side repositories where Claude commits and pushes without
 
   Everything else still asks, as before. An entry that is the workspace itself, a plain folder, outside
   the workspace or a Mendix repo frees nothing, and a repo whose own config or `.git` folder sends its
-  working tree, refs or objects elsewhere (`core.worktree`, a `commondir` file, a linked `.git`, `refs`
-  or `objects`) isn't free. In PowerShell, a quoted argument ending in `\` or a `"` inside single
+  working tree, refs or objects elsewhere (`core.worktree`, a `commondir` file, borrowed objects, a
+  linked `.git`, `refs` or `objects`) isn't free. In PowerShell, a quoted argument ending in `\` or a `"` inside single
   quotes (which PowerShell 5.1 passes to git as more arguments than it shows) and `@` splatting are not
   plain. In either shell a quoted piece must be a whole word of its own (not `'a'b` or `a'b'`) and not
-  empty. A free commit or push still runs that repo's git hooks, as any git command does.
+  empty.
+
+  **What it trusts:** the listed repo's own files. The guard stops git mistakes; it isn't a sandbox. A
+  link built with ordinary file commands (a junction in the working tree or deep inside `.git`), or an
+  alias or hook written into the repo's config, can make a free git command write elsewhere, just as
+  any non-git command could change those files directly. A free commit or push runs that repo's git
+  hooks, as any git command does. Leave a repo out of the list if anything untrusted can write into it.
 - **Refused in every project now:** `git checkout`/`switch` with `-f`, `--force` or `--discard-changes`,
   and `git restore` on a file without `--staged` (each throws away uncommitted work; they used to ask).
   Shortened and clustered forms count (`--f`, `--disc`, `-qW`, `--w`). A command whose text assigns
@@ -33,6 +39,7 @@ A project can name the side repositories where Claude commits and pushes without
   `time git`, `command git`, `nice git`, `builtin git`, `sudo git`, `nohup git`, `exec git`) was never
   checked; it is now judged like a bare `git`. Prefix commands with options of their own (`nice -n 5
   git`, `env -i git`) are not yet; they and the other older gaps the reviews found are SPB-147.
+  A subcommand is matched in its exact case, as git matches built-ins (`git Commit` runs an alias).
   PowerShell's curly quotes (“ ” ‘ ’) are now read as quotes, as PowerShell reads them; before, text
   between them could hide a git command from the guard.
 - **What a project must do:** nothing, unless it wants the setting. Titan Time lists its end-to-end

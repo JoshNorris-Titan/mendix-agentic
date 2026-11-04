@@ -337,6 +337,7 @@ function isFree(sub, rest, cTargets, otherTop, vars, cwd) {
     if (key(nativePath(top)) !== key(root) || key(nativePath(gitDir)) !== key(dotGit) || key(nativePath(common || "")) !== key(dotGit)) return false;
     // nor send its refs or objects elsewhere: no commondir file, and no linked .git, refs or objects folder
     if (fs.existsSync(path.join(dotGit, "commondir"))) return false;
+    try { if (fs.readFileSync(path.join(dotGit, "objects", "info", "alternates"), "utf8").trim()) return false; } catch {}
     for (const p of [dotGit, path.join(dotGit, "refs"), path.join(dotGit, "objects")]) {
       if (key(fs.realpathSync.native(p)) !== key(p)) return false;
     }
@@ -428,7 +429,9 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
       if (t === "-c" && i + 1 < toks.length) { globalConfig = otherTop = true; i += 2; continue; }
       if (/^--config-env(=|$)/.test(t)) { globalConfig = otherTop = true; i += t.includes("=") ? 1 : 2; continue; }
       if (t.startsWith("-")) { otherTop = true; i += 1; continue; }
-      sub = t.toLowerCase();
+      // exact case: git runs a built-in only when its case matches, and anything else as an alias
+      // (matched in any case), so `git Commit` is not `git commit`
+      sub = t;
       break;
     }
     if (sub == null) continue;
