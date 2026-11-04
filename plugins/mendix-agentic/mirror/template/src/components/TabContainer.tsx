@@ -29,7 +29,7 @@
  * - `data-roving-tabindex` / `tabindex` on the tab links are written by the client's roving tab
  *   index after mount: every visible tab link is managed, the first one gets 0, the rest -1.
  * - Ids: the real ones are `id_{random}_{n}-t{i}`; the mirror uses its deterministic element id.
- * - Clicking a tab switches to it (2026-09-28, CC contacts — before that the mirror's tabs were
+ * - Clicking a tab switches to it (2026-09-28 — before that the mirror's tabs were
  *   static and a second tab could not be reached). The first render is unchanged: the choice is
  *   state, starting from nothing, so the default page decides until a tab is clicked.
  * - Not reproduced: the invalid-field indicator (`span.mx-tabcontainer-indicator`, needs the

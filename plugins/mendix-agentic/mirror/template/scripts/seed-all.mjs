@@ -64,7 +64,7 @@ const argv = process.argv.slice(2);
  * then have to re-point the loader at it, and the loader lives in a generated file. A full run
  * cannot do that job while any page is mid-edit: the clobber guard refuses the WHOLE run, by
  * design, and "a page is mid-edit" is the normal state of a ticket — it is the state of this tree
- * today (Main.HRDashboard and the two stub pages). Blocking the loader on an unrelated page's
+ * whenever one page has a hand edit in flight. Blocking the loader on an unrelated page's
  * pending work would make materializing impossible exactly when it is needed.
  */
 const registriesOnly = argv.includes("--registries-only");
@@ -85,7 +85,6 @@ const defs = loadDesignDefinitions(cfg.checkout);
  * WHICH PAGES (starter): every page of the app's own modules — `.claude/mendix-project.json` →
  * `mirror.modules`, or, when that is absent, every module not installed from the Marketplace —
  * plus `mirror.extraPages` by name (a Marketplace page the app's navigation opens, say).
- * Titan Time hard-coded `Main` and six Core pages here.
  */
 const MODULES = cfg.modules.length ? [...cfg.modules] : listAppModules(cfg.checkout);
 const MODULE = MODULES.join(", ");
@@ -205,7 +204,7 @@ for (const qualified of pages) {
 
 // Starter: a page that does not seed cleanly is REPORTED, not fatal — it renders with <Unmodelled>
 // boxes where the library has no widget, and that list is exactly "what the mirror cannot show"
-// for Gate 3. `--strict` restores Titan Time's behaviour (nothing written, exit 2).
+// for Gate 3. `--strict` makes it fatal instead (nothing written, exit 2).
 if (noLayout.size > 0) {
   console.warn(`seed:all: ${noLayout.size} layout(s) have no mirror component yet (src/layouts/app/): ${[...noLayout].sort().join(", ")} — their pages render without layout chrome`);
 }
@@ -253,7 +252,7 @@ import { PROPOSED_PAGES } from "./proposed.ts";
 export type PageKind = "content" | "popup";
 
 export interface MirroredPage {
-  /** Qualified name, e.g. "Main.Reports". */
+  /** Qualified name, e.g. "Shop.Order_Overview". */
   name: string;
   /** The model's page title. */
   title: string;
@@ -276,7 +275,7 @@ export const MIRRORED_PAGES: readonly MirroredPage[] = [
 const REGISTRY_FOOTER = `];
 
 /**
- * A page by qualified name ("Main.Reports") or bare name ("Reports", "customer_newedit"). Also finds
+ * A page by qualified name ("Shop.Order_Overview") or bare name ("Order_Overview", "order_edit"). Also finds
  * a PROPOSED page (./proposed.ts) — a Gate 2 page the model does not have yet — so the app can open it.
  */
 export function findPage(arg: string): MirroredPage | undefined {

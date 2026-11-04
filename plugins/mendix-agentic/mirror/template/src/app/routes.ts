@@ -22,19 +22,19 @@
  *   /@mirror/*, /resources/*           S1's stylesheet routes (theme/vite-plugin.ts)
  *
  * WHY A PATH FOR THE APP AND A QUERY FOR THE PAGE ALONE (Josh, 2026-09-18: "can we have the pages
- * located at url addresses"). `/Main/Reports` is what the app's own URLs look like, it is
+ * located at url addresses"). `/Shop/Order_Overview` is what the app's own URLs look like, it is
  * bookmarkable and typeable, and it leaves the query string for the things that are genuinely
  * *about* a viewing rather than about which page it is — the role, the account, the case. The page
  * alone keeps its query because it is not a place you browse to: it is what `shot` loads, and
  * baselines/ is 200-odd PNGs of exactly that URL.
  *
- * ONE DOCUMENT, TWO DRESSES. There is no shell and no iframe (2026-09-17): `/Main/Reports` renders
+ * ONE DOCUMENT, TWO DRESSES. There is no shell and no iframe (2026-09-17): `/Shop/Order_Overview` renders
  * the same page document that `?render=` does and hangs the mirror's controls beside it, in a
  * shadow root so neither can style the other. Which form named the page is therefore also the
  * signal for whether the chrome is there — a path (or `?page=`) with, `?render=` without.
  *
  * THE DEV SERVER MUST FALL BACK TO index.html for a page path, and Vite's SPA history fallback
- * does: `/Main/Reports` has no extension and accepts HTML. Every mirror route above is either
+ * does: `/Shop/Order_Overview` has no extension and accepts HTML. Every mirror route above is either
  * prefixed (`/@…`, `/img/`, `/resources/`) or a file, so no page path can collide with one —
  * a page path is always exactly two segments, both Mendix identifiers.
  */
@@ -70,7 +70,7 @@ export const SESSION_MESSAGE = "mirror-session";
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /**
- * The app path for a qualified page name: "Main.Reports" → "/Main/Reports". A name with no module
+ * The app path for a qualified page name: "Shop.Order_Overview" → "/Shop/Order_Overview". A name with no module
  * gets one segment; nothing else about it is guessed at.
  */
 export function pathForPage(name: string): string {

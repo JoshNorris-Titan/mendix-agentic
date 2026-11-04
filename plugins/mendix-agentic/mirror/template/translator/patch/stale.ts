@@ -24,19 +24,24 @@
  * the widget itself, an input's `…$formGroup`, and the `…$visibility` wrapper a role or visibility
  * gate compiles to (which carries no class): dynamic classes are runtime, their static part counts.
  *
- * THREE MODEL WIDGETS THE COMPILER DOES NOT EMIT AS THEIR OWN ELEMENT (measured over all 59 `Main`
- * pages of the 2026-09-11 build, M5 P3 — the fixture set the disk reader widened this to):
+ * THREE MODEL WIDGETS THE COMPILER DOES NOT EMIT AS THEIR OWN ELEMENT (measured over all 59 pages of
+ * the first app's main module, 2026-09-11 build, M5 P3 — the fixture set the disk reader widened this to):
  *   - `Pages$TabPage`: 14 in the model, 0 compiled elements. A TabContainer renders its own tabs.
  *   - a widget whose *Visibility* expression is the literal `false`: 1 in the model
- *     (`Main.TitanManagerDashboard.text3`), 0 compiled elements. The compiler drops it.
+ *     (`Shop.Order_Overview.text3`), 0 compiled elements. The compiler drops it.
  *   Both are SKIPPED rather than reported "in the fixture, not in the compiled page".
  *   - `Pages$LayoutGrid`: the grid, each of its rows and each of its columns compile to Divs that
  *     all carry the GRID's widget id, so their classes arrive here as one set under the grid's
  *     name and cannot be told apart. The expected set is therefore the union of all three levels,
  *     plus the classes the compiler computes: `mx-layoutgrid`, `mx-layoutgrid-fluid`, `row`, the
- *     `col-lg…`/`col-md…`/`col…` weights, `align-children-center`, `no-gutters`, `align-self-*`
- *     — and `container-fluid`, which is compiled-only (DIVERGENCES C12) and so is tolerated
- *     either way.
+ *     `col-lg…`/`col-md…`/`col…` weights, `align-children-center` / `align-children-start`, `no-gutters`,
+ *     `align-self-*`, `mx-layoutgrid-fixed` for a FixedWidth grid — and `container-fluid`, which is
+ *     compiled-only (DIVERGENCES C12) and so is tolerated either way. A top-level FixedWidth grid
+ *     also carries `container` (measured on 11.12.0, n=2): required before 11.15, tolerated on
+ *     11.15 until it is measured there; a nested one may or may not, so it is tolerated.
+ *   - `Pages$DataView`: a label width above 0 compiles to `form-horizontal`; 0 is `form-vertical`
+ *     at the top level but inherits `form-horizontal` inside a horizontal data view, and nesting
+ *     is not tracked here, so 0 accepts either.
  *
  * WHICH SIDE IS OLDER. fixtures/SOURCE.md records the model save the fixtures were pulled from
  * (the `.mpr` mtime) and the build that was current then (the compiled pages' times). Against the
@@ -52,6 +57,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import type { MirrorConfig } from "../../src/config.ts";
+import { versionAtLeast } from "../../src/model/mendix-version.ts";
 import { mergeDesignDefinitions, resolveDesignProperties, type DesignDefinitions } from "../../src/components/designProperties.ts";
 import { readCompiledPage, widgetNameOf } from "../../src/expr/compiled.ts";
 import { checkCompiledOutput, W10_ADVICE } from "../../src/expr/compiled-files.ts";
@@ -110,6 +116,8 @@ export const DESIGN_TYPE: Readonly<Record<string, string>> = {
   Pages$CheckBox: "CheckBox",
   Pages$RadioButtonGroup: "RadioButtonGroup",
   Pages$DatePicker: "DatePicker",
+  Pages$GroupBox: "GroupBox",
+  Pages$StaticImageViewer: "StaticImageViewer",
 };
 
 /** The class the compiler adds to an input's form group (see the header for the counts). */
@@ -158,7 +166,8 @@ function weightClass(prefix: string, weight: JsonValue): string | undefined {
 /** Classes the compiler computes for a layout grid, its rows and its columns (see the header). */
 function layoutGridClasses(w: Record<string, JsonValue>, defs: DesignDefinitions, add: (c: string) => void, problems: string[]): void {
   add("mx-layoutgrid");
-  // FixedWidth → mx-layoutgrid-fixed (starter: compiled by Studio Pro 11.15.0 on the POC, 2026-10-22).
+  // FixedWidth → mx-layoutgrid-fixed (compiled by Studio Pro 11.15.0, 2026-10-22; the same on 11.12.0).
+  // A top-level FixedWidth grid's `container` is added in expectedClasses, which knows the nesting.
   add(w.width === "FixedWidth" ? "mx-layoutgrid-fixed" : "mx-layoutgrid-fluid");
   for (const row of Array.isArray(w.rows) ? (w.rows as Array<Record<string, JsonValue>>) : []) {
     layoutGridPart(row, defs, add, problems);
@@ -172,7 +181,7 @@ function layoutGridPart(o: Record<string, JsonValue>, defs: DesignDefinitions, a
   if (isRow) {
     add("row");
     if (o.verticalAlignment === "Center") add("align-children-center");
-    if (o.verticalAlignment === "Start") add("align-children-start"); // starter: 11.15.0, POC
+    if (o.verticalAlignment === "Start") add("align-children-start"); // seen on 11.15.0 and 11.12.0
     if (o.spacingBetweenColumns === false) add("no-gutters");
   } else {
     for (const [prefix, key] of [["col-lg", "weight"], ["col-md", "tabletWeight"], ["col", "phoneWeight"]] as const) {
@@ -223,6 +232,8 @@ export function expectedClasses(
   defs: DesignDefinitions,
   /** For a layout grid nested in another grid: the row and column it sits in (see the header). */
   enclosing?: readonly Record<string, JsonValue>[],
+  /** The app's Studio Pro version (`loadConfig().mendixVersion`): `container` on a fixed grid is version-switched. */
+  mendixVersion = "11.15.0",
 ): { expected: Set<string>; either?: string[]; tolerate?: string[]; problem?: string } {
   const appearance = isPlainObject(w.appearance) ? (w.appearance as Record<string, JsonValue>) : {};
   const expected = new Set(tokens(typeof appearance.class === "string" ? appearance.class : ""));
@@ -258,8 +269,15 @@ export function expectedClasses(
     const enclosingClasses = new Set<string>();
     for (const part of enclosing ?? []) layoutGridPart(part, defs, (c) => enclosingClasses.add(c), gridProblems);
     if (gridProblems.length) problem = `${problem ? `${problem}; ` : ""}a row or column's design properties do not resolve (${gridProblems.join("; ")})`;
+    // `container`: a top-level FixedWidth grid carries it; one nested in another grid's column does
+    // not (src/layouts/LayoutGrid.tsx omits it there). Measured on 11.12.x only, n=2: required
+    // before 11.15, tolerated on 11.15 until an 11.15 build is checked; always tolerated when nested.
+    const nestedGrid = (enclosing?.length ?? 0) > 0;
+    const fixed = w.width === "FixedWidth";
+    const requireContainer = fixed && !nestedGrid && !versionAtLeast(mendixVersion, "11.15.0");
+    if (requireContainer) expected.add("container");
     // `container-fluid` is compiled-only (C12): tolerated whether or not the compiler added it.
-    return { expected, tolerate: ["container-fluid", ...enclosingClasses], ...(problem ? { problem } : {}) };
+    return { expected, tolerate: ["container-fluid", ...(fixed && !requireContainer ? ["container"] : []), ...enclosingClasses], ...(problem ? { problem } : {}) };
   }
   const fg = FORM_GROUP_CLASS[String(w.$Type)];
   if (fg) expected.add(fg);
@@ -268,7 +286,10 @@ export function expectedClasses(
   if (w.$Type === "Pages$RadioButtonGroup" && w.renderHorizontal !== false) expected.add("inline");
   if (w.$Type === "Pages$CheckBox" && w.labelPosition === "AfterControl") expected.add("label-after");
   if (w.$Type === "Pages$DataView") {
-    if (typeof w.labelWidth === "number") expected.add(w.labelWidth > 0 ? "form-horizontal" : "form-vertical");
+    // Label width 0 is `form-vertical` at the top level but inherits `form-horizontal` inside a
+    // horizontal data view (src/components/DataView.tsx); this check does not track nesting.
+    if (typeof w.labelWidth === "number" && w.labelWidth > 0) expected.add("form-horizontal");
+    else if (typeof w.labelWidth === "number") return { expected, either: ["form-horizontal", "form-vertical"], ...(problem ? { problem } : {}) };
     else return { expected, either: ["form-horizontal", "form-vertical"], ...(problem ? { problem } : {}) };
   }
   return { expected, ...(problem ? { problem } : {}) };
@@ -356,7 +377,7 @@ export function checkStale(cfg: MirrorConfig, options: StaleOptions = {}): Stale
       if (notCompiledAsAnElement(w.json)) continue;
       result.checked++;
       const have = got.get(name);
-      const { expected, either, tolerate: tolerated, problem } = expectedClasses(w.json, defs, enclosing.get(name));
+      const { expected, either, tolerate: tolerated, problem } = expectedClasses(w.json, defs, enclosing.get(name), cfg.mendixVersion);
       if (problem) result.problems.push(`${name}: ${problem}`);
       if (!have) {
         result.widgets.push({ widget: name, kind: "missing-from-compiled", fixture: [...expected].join(" ") });

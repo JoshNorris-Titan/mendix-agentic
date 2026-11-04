@@ -5,7 +5,7 @@
  *   /img/<path>                    the checkout's deployment/web/img/<path> — the compiled pages'
  *                                  static images are `img/…` relative to the app root (the page
  *                                  document sets `<base href="/">`, as the Mendix client does), e.g.
- *                                  the Titan logo in the top bar
+ *                                  the app logo in the top bar
  *   /@mirror-app/provenance.json   ./provenance.ts → Provenance: checkout, HEAD, Studio Pro's
  *                                  compile time, css:verify (with the CHANGED files), the gate
  *                                  table's build-staleness, the Mendix version check

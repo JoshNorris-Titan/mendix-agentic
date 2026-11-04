@@ -1,5 +1,5 @@
 /**
- * Page-side stylesheet API (S1). The one way a mirror page gets Titan Time's CSS; S3's layouts and
+ * Page-side stylesheet API (S1). The one way a mirror page gets the app's CSS; S3's layouts and
  * S5's app shell call it. Browser-only module; runs under `vite dev` (theme/vite-plugin.ts).
  *
  *     import { installMirrorStylesheets } from "../../theme/client.ts";

@@ -152,7 +152,7 @@ export async function run(mode, argv, log = console.log) {
     writeFileSync(file, out.tsx);
     log(`materialize: wrote ${rel(file)} (${out.tsx.split("\n").length} lines) and listed it in ${rel(LIST_FILE)}`);
     if (isFrozenDocument(page)) {
-      log(`materialize: ${page} is a frozen PDF document (ST-28): its look is pinned in core/_document-pdf.scss, and port refuses it without --frozen-ok "<why>".`);
+      log(`materialize: ${page} is a frozen PDF document: its look is pinned in the document stylesheet, and port refuses it without --frozen-ok "<why>".`);
     }
     const code = regenerate(log);
     if (code !== 0) {

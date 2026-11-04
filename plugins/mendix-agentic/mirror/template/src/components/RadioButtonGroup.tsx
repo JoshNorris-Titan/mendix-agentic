@@ -16,7 +16,7 @@
  * - Tab index: the checked option (or the first, when nothing is checked) gets the widget's tab
  *   index — none when the model's is 0 — and every other option `tabindex="-1"`.
  * - `renderHorizontal` → `inline` on the FormGroup: all 26 compiled radio groups carry it and all
- *   Titan radio groups are horizontal; the vertical form is not in any compiled page.
+ *   radio groups in the app this was measured on are horizontal; the vertical form is not in any compiled page.
  */
 import type { ReactNode } from "react";
 import { EMPTY_CAPTION } from "./Text.tsx";

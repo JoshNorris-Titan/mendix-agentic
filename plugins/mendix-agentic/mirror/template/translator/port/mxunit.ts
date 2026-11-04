@@ -7,7 +7,7 @@
  * the commands. **Nothing here runs git, and nothing here writes** — the gated session runs them.
  *
  * Layout: `<checkout>/mprcontents/<id[0:2]>/<id[2:4]>/<id>.mxunit`, one BSON document per file
- * (plan §3f: 2,118 files in `main`, 194 of them `Forms$Page`). Measured 2026-09-15 on `main`, and
+ * (plan §3f: 2,118 files in the first app measured, 194 of them `Forms$Page`). Measured 2026-09-15, and
  * this is the part the plan states loosely ("find it by the page's document ID"):
  *   - the document's id is the FILE NAME. `$ID` inside is a 16-byte binary, not the canonical GUID;
  *   - **there is no module/folder containment in `mprcontents`.** `Projects$ModuleImpl` carries only
@@ -16,9 +16,11 @@
  *     from the `.mxunit` files alone.
  * What is resolvable: 191 of the 194 page names are unique in the whole checkout (the three that are
  * not — `Account_New`, `Account_Edit`, `Account_Overview` — are Administration's and
- * MxModelReflection's, and none of them is a `Main` page). So `findPageUnit` matches by page NAME,
- * and when more than one document carries it, narrows by the page's own content (widget names taken
- * from the `pg_read_page` read, which are unique per page). It throws rather than guess: an
+ * MxModelReflection's, and none of them is the app's own page). So `findPageUnit` matches by page
+ * NAME; when more than one document carries it, it asks the `.mpr`'s unit index
+ * (../../src/model/units.ts, which does know the module) first, and only when that cannot answer
+ * (no readable `.mpr`) narrows by the page's own content (widget names taken from the
+ * `pg_read_page` read, which are unique per page). The index step was measured on 11.12.0. It throws rather than guess: an
  * ambiguous answer must never be handed to `git checkout`.
  *
  * The BSON decode is a small local copy (top-level fields only) rather than a dependency on
@@ -27,6 +29,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { isPlainObject, type JsonValue } from "../ir.ts";
+import { readUnitIndex } from "../../src/model/units.ts";
 
 export interface MxunitHeader {
   $Type?: string;
@@ -134,7 +137,7 @@ export function mxunitGitPath(id: string): string {
 }
 
 export interface PageUnit {
-  /** The page as asked for ("Main.Customer_NewEdit"). */
+  /** The page as asked for ("Shop.Order_NewEdit"). */
   page: string;
   /** The document id — the `.mxunit` file's name. */
   id: string;
@@ -143,7 +146,7 @@ export interface PageUnit {
   /** Checkout-relative path with forward slashes — what `git checkout --` takes. */
   gitPath: string;
   /** How it was resolved, for the port's output. */
-  how: "unique name" | "name + page content";
+  how: "unique name" | "name + .mpr index" | "name + page content";
 }
 
 interface PageDoc {
@@ -209,6 +212,17 @@ export function findPageUnit(checkout: string, page: string, content?: JsonValue
   if (named.length === 1) {
     const p = named[0]!;
     return { page, id: p.id, file: p.file, gitPath: mxunitGitPath(p.id), how: "unique name" };
+  }
+  // Same-named pages in two modules (a stock module's page copied into the app's own module, e.g.
+  // Administration.Account_Overview and Shop.Account_Overview). mprcontents carries no module
+  // containment, but the .mpr's unit index does: ask it first, and fall back to the widget names
+  // only when it cannot answer.
+  try {
+    const indexed = readUnitIndex(checkout).find(page, "Forms$Page");
+    const hit = indexed && named.find((p) => p.id.replace(/-/g, "").toLowerCase() === indexed.id.toLowerCase());
+    if (hit) return { page, id: hit.id, file: hit.file, gitPath: mxunitGitPath(hit.id), how: "name + .mpr index" };
+  } catch {
+    // no readable .mpr (a test copy without one): the widget names below decide
   }
   if (content === undefined) {
     throw new Error(

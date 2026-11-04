@@ -30,6 +30,9 @@
 import Big from "big.js";
 import { systemText } from "../components/systemTexts.ts";
 import enumerationsJson from "../../fixtures/data/enumerations.json";
+// Planned enumerations (a design's new option lists, Gate 2) until the model has them. Project content,
+// never written by generate or an upgrade; the suite ships it as `{ "enumerations": {} }`.
+import proposedEnumerationsJson from "../../fixtures/data/enumerations.proposed.json";
 import { constantValue } from "../data/constants.ts";
 import { appDomain } from "../data/domain.ts";
 import { currentNavigator } from "../data/navigation.ts";
@@ -43,7 +46,9 @@ import type { Flow, FlowArgs, FlowContext } from "./registry.ts";
 
 export type { Value };
 
-const ENUMERATIONS = (enumerationsJson as { enumerations: Record<string, Array<{ value: string; caption: string }>> }).enumerations;
+type EnumTable = { enumerations: Record<string, Array<{ value: string; caption: string }>> };
+/** The model's enumerations, with the planned ones over them (a planned value list replaces the model's). */
+const ENUMERATIONS = { ...(enumerationsJson as EnumTable).enumerations, ...(proposedEnumerationsJson as EnumTable).enumerations };
 
 /** A flow generated from the model: a `Flow` that always declares its signature. */
 export interface GeneratedFlow extends Flow {
@@ -67,7 +72,7 @@ export interface CommitOption {
 export interface RetrieveOptions {
   /** The model's XPath constraint, verbatim. */
   xpath?: string;
-  /** The flow's own variables the constraint reads (`[Main.Timesheet_Account = $Account]`). */
+  /** The flow's own variables the constraint reads (`[Shop.Order_Customer = $Customer]`). */
   variables?: Readonly<Record<string, Value>>;
   /** `[[qualified attribute, "Ascending" | "Descending"], …]`. */
   sort?: ReadonlyArray<readonly [string, string]>;
@@ -75,8 +80,8 @@ export interface RetrieveOptions {
 
 /**
  * How many times one `while` loop may test its condition before `f.loopGuard` gives up. The app's
- * own loops are bounded by data (the longest, `Main.SUB_Pending_BuildWeeksWithGaps`, runs
- * `@Core.CONST_PendingLookbackWeeks` = 26 times); this is only the stop that keeps a condition the
+ * own loops are bounded by data (a loop that walks back one week at a time runs as many times as a
+ * lookback constant such as `@Shop.CONST_LookbackWeeks` says); this is only the stop that keeps a condition the
  * mock store never satisfies from hanging the page.
  */
 export const LOOP_CEILING = 10_000;
@@ -99,7 +104,7 @@ export interface FlowRuntime {
   token(name: string): Value;
   /** `@Module.Constant` — the build's default value; an unknown name throws, never guesses. */
   constant(name: string): Value;
-  /** `Main.ENUM_X.Draft` → `"Draft"`. */
+  /** `Shop.ENUM_OrderStatus.Draft` → `"Draft"`. */
   enumValue(qualified: string): string;
   eq(a: Value, b: Value): Value;
   ne(a: Value, b: Value): Value;
@@ -236,7 +241,7 @@ export function flowRuntime(ctx: FlowContext, flowName: string): FlowRuntime {
     hasSomeRole: (roles) => roles.includes(ctx.role),
     enumerationCaption: (enumeration, value) => {
       const values = ENUMERATIONS[enumeration];
-      if (!values) throw new UnresolvedError(`enumeration ${enumeration} is not in fixtures/data/enumerations.json`);
+      if (!values) throw new UnresolvedError(`enumeration ${enumeration} is not in fixtures/data/enumerations.json or enumerations.proposed.json`);
       return values.find((v) => v.value === value)?.caption ?? value;
     },
     isNew: (obj) => isMirrorObject(obj) && obj.$new === true,

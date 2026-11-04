@@ -1,9 +1,9 @@
 /**
- * A flow's *Show message*, on screen (2026-09-28, CC contacts).
+ * A flow's *Show message*, on screen (2026-09-28).
  *
  * Until now the mirror only RECORDED a `showMessage` effect (src/flows/effects.ts) and drew
  * nothing, so every "Information" / "Warning" / "Error" the app's flows raise was invisible — and a
- * Gate 2 proposal that answers with a message (the CC contacts email MOCK does) could not be seen.
+ * Gate 2 proposal that answers with a message (an email MOCK does) could not be seen.
  *
  * This draws the Mendix client's message dialog as plain DOM beside #root: the same
  * `.modal-dialog.mx-dialog` shape the theme styles (header with the type, body with the text, one

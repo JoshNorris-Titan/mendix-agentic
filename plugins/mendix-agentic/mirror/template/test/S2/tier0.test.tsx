@@ -50,12 +50,12 @@ golden({
   mirror: () => <Container name="cntRow" renderMode="Div" style={{ marginLeft: "4px" }} />,
 });
 
-// Main.Reports.cardReportMonthlyHours: a clickable card (onClickAction = a PageClientAction).
+// Shop.Order_Overview.cardMonthlySales: a clickable card (onClickAction = a PageClientAction).
 golden({
   name: "S2 Container clickable (onClickAction)",
-  oracle: () => <MxContainer class="mx-name-cardReportMonthlyHours cardhover card15pxpad" renderMode="div" onClick={S.action()} content={[]} ariaHidden={false} />,
+  oracle: () => <MxContainer class="mx-name-cardMonthlySales cardhover card15pxpad" renderMode="div" onClick={S.action()} content={[]} ariaHidden={false} />,
   mirror: () => (
-    <Container name="cardReportMonthlyHours" class="cardhover card15pxpad" onClickAction={{ $Type: "Pages$PageClientAction", page: "Main.Report_MonthlyHours" }} />
+    <Container name="cardMonthlySales" class="cardhover card15pxpad" onClickAction={{ $Type: "Pages$PageClientAction", page: "Shop.Report_MonthlySales" }} />
   ),
 });
 
@@ -92,7 +92,7 @@ golden({
   mirror: () => <Text name="txtEmpty" />,
 });
 
-// Main.ConsultantDashboard.txtWeekRange: "{1} · {2} – {3}" — an expression, an attribute
+// Shop.Dashboard.txtWeekRange: "{1} · {2} – {3}" — an expression, an attribute
 // (StartDate, custom "MMM d") and another expression. The compiled caption is
 // `{1} + " · " + _format($currentObject/StartDate, {custom "MMM d"}) + " – " + {3}`.
 const WEEK_RANGE_1 = "if $currentObject/StartDate <= [%CurrentDateTime%] then 'This week' else 'Later'";
@@ -107,14 +107,14 @@ golden({
           template: "{1} · {2} – {3}",
           parameters: [
             { expression: WEEK_RANGE_1 },
-            { attribute: "Main.Timesheet.StartDate", formattingInfo: { dateFormat: "Custom", customDateFormat: "MMM d" } },
+            { attribute: "Shop.Order.OrderDate", formattingInfo: { dateFormat: "Custom", customDateFormat: "MMM d" } },
             { expression: WEEK_RANGE_3 },
           ],
         }}
       </Text>,
       {
         evaluator: stubEvaluator({ [WEEK_RANGE_1]: "This week", [WEEK_RANGE_3]: "11" }),
-        data: { attributes: { "Main.Timesheet.StartDate": { value: new Date(Date.UTC(2026, 0, 5)), displayValue: "Jan 5" } } },
+        data: { attributes: { "Shop.Order.OrderDate": { value: new Date(Date.UTC(2026, 0, 5)), displayValue: "Jan 5" } } },
       },
     ),
 });
@@ -125,8 +125,8 @@ golden({
   name: "S2 Text caption {1} with an empty attribute (U+00A0)",
   oracle: () => <MxText class="mx-name-txtName" renderMode="span" caption={S.dynamic<string | undefined>(undefined)} />,
   mirror: () =>
-    mirror(<Text name="txtName">{{ template: "{1}", parameters: [{ attribute: "Main.Customer.CompanyName" }] }}</Text>, {
-      data: { attributes: { "Main.Customer.CompanyName": { value: undefined, displayValue: "" } } },
+    mirror(<Text name="txtName">{{ template: "{1}", parameters: [{ attribute: "Shop.Customer.CompanyName" }] }}</Text>, {
+      data: { attributes: { "Shop.Customer.CompanyName": { value: undefined, displayValue: "" } } },
     }),
 });
 
@@ -137,17 +137,17 @@ golden({
   mirror: () =>
     mirror(
       <Text name="txtHours" renderMode="Paragraph">
-        {{ template: "Hours: {1} (week {2})", parameters: [{ attribute: "Main.Timesheet.TotalHours" }, { expression: "$currentObject/WeekLabel" }] }}
+        {{ template: "Hours: {1} (week {2})", parameters: [{ attribute: "Shop.Order.TotalHours" }, { expression: "$currentObject/WeekLabel" }] }}
       </Text>,
       {
         evaluator: stubEvaluator({ "$currentObject/WeekLabel": "" }),
-        data: { attributes: { "Main.Timesheet.TotalHours": { value: undefined, displayValue: "" } } },
+        data: { attributes: { "Shop.Order.TotalHours": { value: undefined, displayValue: "" } } },
       },
     ),
 });
 
 // --------------------------------------------------------------------------------- Label
-// Core.Account_Edit.label4: class "mx-name-label4 alert alert-warning", style width 100%.
+// Admin.Account_Edit.label4: class "mx-name-label4 alert alert-warning", style width 100%.
 
 golden({
   name: "S2 Label with class and style",

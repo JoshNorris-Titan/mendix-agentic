@@ -24,7 +24,7 @@
  * equal to it (when it has none, e.g. `:root`, `body`).
  *
  * TOKENS. When the changed / matched declarations are custom properties — on `:root`, on a class
- * (`.tt-row { --tt-gap-x: … }`), inside `@media`, anywhere — blast follows them: the tokens
+ * (`.my-row { --my-gap-x: … }`), inside `@media`, anywhere — blast follows them: the tokens
  * declared, plus every custom property defined from them (transitively), and then every rule whose
  * declarations use `var(--token)` — those rules' selectors are what reaches pages. For each
  * declared token it compares the EFFECTIVE value before → after in every SCOPE that declares it: a
@@ -893,14 +893,14 @@ export function formatBlast(r: BlastReport, verbose = false): string[] {
   } else {
     listPages("pages reached", r.pages, ["rule", "token"]);
   }
-  // ST-28: the two PDF documents are frozen. They pin every token they read in
-  // core/_document-pdf.scss, so a token change is answered there -- but a rule that reaches them
+  // The frozen PDF documents (src/layouts/documentPageClasses.ts). They pin every token they read in
+  // the document stylesheet, so a token change is answered there -- but a rule that reaches them
   // directly, or an edit to that file, changes a customer-facing document.
   const frozen = r.pages.map((p) => p.page).filter((p) => isFrozenDocument(p));
   if (frozen.length > 0) {
     out.push("");
-    out.push(`FROZEN PDF DOCUMENTS in reach (ST-28): ${frozen.join(", ")}`);
-    out.push("  their look is pinned in core/_document-pdf.scss; a change that moves them is accepted only on a before/after cloud-generated PDF.");
+    out.push(`FROZEN PDF DOCUMENTS in reach: ${frozen.join(", ")}`);
+    out.push("  their look is pinned in the document stylesheet; a change that moves them is accepted only on a before/after cloud-generated PDF.");
   }
   return out;
 }

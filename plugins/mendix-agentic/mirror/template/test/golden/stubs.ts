@@ -290,7 +290,7 @@ export function glyph(iconClass: string): DynamicValue<WebIcon> {
 /**
  * TextBox props beyond its value, defaulted to what the compiled pages pass
  * (`deployment/web/pages/*.js`: all 350 TextBoxes pass `mask={""}`, and e.g.
- * Main.Customer_NewEdit.textBox1 passes `autocomplete="on"`, `submitDelay={300}`,
+ * Shop.Customer_Edit.textBox1 passes `autocomplete="on"`, `submitDelay={300}`,
  * `readOnlyStyle="control"`, an empty placeholder). Note: MaskedInput passes `mask` through, so
  * the real input carries a `mask=""` attribute.
  */

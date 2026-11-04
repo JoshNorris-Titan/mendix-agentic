@@ -48,11 +48,17 @@ import {
   type ObjectScope,
   type WidgetRef,
 } from "../../context.ts";
-import { attributeNameOf, knowsAttributeId, rememberAttributeId } from "../../data/attribute-ids.ts";
+import { attributeNameOf, attributePathOf, knowsAttributeId, rememberAttributeId } from "../../data/attribute-ids.ts";
 import { appDomain, type AttributeInfo } from "../../data/domain.ts";
 import { formatAttribute } from "../../data/runtime.ts";
 import type { Value } from "../../expr/evaluate.ts";
-import { o as registerFilterAttribute, s as ensureAttributeId, t as registerAttributeType } from "mendix-internal/attribute-ids";
+import {
+  n as ensureAssociationId,
+  o as registerFilterAttribute,
+  r as registerAssociationType,
+  s as ensureAttributeId,
+  t as registerAttributeType,
+} from "mendix-internal/attribute-ids";
 import { r as registerSortingAttribute } from "mendix-internal/sorting";
 import { IdScopeContext } from "../universal.ts";
 
@@ -234,24 +240,24 @@ export interface AttributeArgs {
   /**
    * `attributeRef.entityRef` — association steps from the object in scope to the attribute's
    * object (M5 §3i's indirect `AttributeRef`). The resolver follows them; the id registered for
-   * the attribute is per path, so `Assignment/Project.Name` and a direct `Project.Name` on the
+   * the attribute is per path, so `OrderLine_Order/Order.Number` and a direct `Order.Number` on the
    * same grid are different columns.
    */
   entityRef?: ModelJson;
 }
 
 /** The qualified attribute name behind a registered attribute id (a ListValue sort order and a filter hold ids). */
-export { attributeNameOf };
+export { attributeNameOf, attributePathOf };
 
 /** The client-registry id of an attribute on a data source, registered as the client registers it. */
-function registeredId(info: AttributeInfo, qualifiedName: string, dataSourceKey: string, universe: unknown[] | undefined): string {
+function registeredId(info: AttributeInfo, qualifiedName: string, dataSourceKey: string, universe: unknown[] | undefined, entityRef?: unknown): string {
   const id = ensureAttributeId(qualifiedName, dataSourceKey);
   if (!knowsAttributeId(id)) {
     const type = CLIENT_TYPES[info.kind] ?? info.kind;
     registerAttributeType(id, type, info.kind === "DateTime" && info.localizeDate === false, type === "Enum" ? universe : undefined);
     registerSortingAttribute(id, true);
     registerFilterAttribute(id, true);
-    rememberAttributeId(id, qualifiedName);
+    rememberAttributeId(id, qualifiedName, entityRef);
   }
   return id;
 }
@@ -272,13 +278,33 @@ function pathKey(a: AttributeArgs): string {
   return steps?.length ? `/${steps.map((s) => s.association ?? "?").join("/")}` : "";
 }
 
+/**
+ * `AssociationMetaData` — a filter's linked association (the Drop-down filter's `refEntity`): the
+ * registered association id and whether it can be filtered; no values. The client registers the id
+ * from `<association>/<endpoint entity>`, prefixed by the steps before it, per data source and per
+ * selectable-objects source (mendix/AssociationMetaDataProperty.js; the same calls and the same export
+ * letters on 11.12.2 and 11.15.0).
+ */
+export function associationMetaData(a: { path: ModelJson; widget: WidgetRef; dataSourceKey: string; selectableObjectsKey?: string }): Record<string, unknown> {
+  const steps = (a.path.steps as Array<{ association: string; destinationEntity?: string }> | undefined) ?? [];
+  const last = steps[steps.length - 1];
+  const info = last ? appDomain().association(last.association) : undefined;
+  if (!last || !info) throw new Error(`widget "${a.widget.name}": association ${last?.association ?? "(none)"} is not in the domain model`);
+  const before = steps.slice(0, -1).map((s) => s.association);
+  const full = [...before, last.association, last.destinationEntity ?? info.to].join("/");
+  const id = ensureAssociationId(full, a.dataSourceKey, a.selectableObjectsKey);
+  registerAssociationType(id, info.type);
+  registerFilterAttribute(id, true);
+  return { id, filterable: true };
+}
+
 /** `AttributeMetaData` — a filter's linked attribute: type, universe, formatter; no values. */
 export function attributeMetaData(a: AttributeArgs): Record<string, unknown> {
   const info = attributeInfo(a.attribute);
   const meta = metaState(a);
   const universe = meta.universe?.map((u) => universeValue(info, u.value));
   return {
-    id: registeredId(info, a.attribute, `${a.dataSourceKey}${pathKey(a)}`, universe),
+    id: registeredId(info, a.attribute, `${a.dataSourceKey}${pathKey(a)}`, universe, a.entityRef),
     type: CLIENT_TYPES[info.kind] ?? info.kind,
     sortable: true,
     filterable: true,
@@ -421,20 +447,22 @@ export function selectionValue(type: "Single" | "Multi", selected: readonly Item
 /**
  * A `ReferenceValue` (Reference) or `ReferenceSetValue` (ReferenceSet) — the object(s) an association
  * points at. `setValue(item | items | undefined)` hands `write` the object ids (an item's id is its
- * object's `$id`); read-only, or no `write`, and it is ignored.
+ * object's `$id`); read-only, or no `write`, and it is ignored. `validation`: the owner's validation
+ * feedback on the association, which the real widget shows under its control.
  */
 export function referenceValue(
   type: "Reference" | "ReferenceSet",
   targets: readonly Item[],
   readOnly: boolean,
   write?: (ids: string | readonly string[] | null) => void,
+  validation?: string,
 ): Record<string, unknown> {
   return {
     status: "available",
     type,
     value: type === "Reference" ? targets[0] : [...targets],
     readOnly,
-    validation: undefined,
+    validation,
     setValue(value: Item | readonly Item[] | undefined) {
       if (readOnly || !write) return;
       if (type === "Reference") write(value && !Array.isArray(value) ? (value as Item).id : null);

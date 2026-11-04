@@ -27,6 +27,7 @@ import {
   ExpressionContext,
   literalOnlyEvaluator,
   PageContext,
+  PLANNED_ROLES,
   SessionContext,
   staticDataResolver,
   USER_ROLES,
@@ -77,8 +78,8 @@ describe("context.ts: an installed evaluator", () => {
     };
     const customer = { id: 7 };
     const r = await render(
-      <PageContext.Provider value={{ qualifiedName: "Main.Reports" }}>
-        <DataContext.Provider value={staticDataResolver({ object: () => ({ object: customer, entity: "Main.Customer" }) })}>
+      <PageContext.Provider value={{ qualifiedName: "Shop.Order_Overview" }}>
+        <DataContext.Provider value={staticDataResolver({ object: () => ({ object: customer, entity: "Shop.Customer" }) })}>
           <ExpressionContext.Provider value={evaluator}>
             <DataView name="dv" labelWidth={0} dataSource={{ $Type: "Pages$DataViewSource" }}>
               <Container name="cntStatus" class="status-badge" dynamicClass="$currentObject/Status" visible="$currentObject/Shown" />
@@ -89,7 +90,7 @@ describe("context.ts: an installed evaluator", () => {
     );
     expect(r.container.querySelector(".mx-name-cntStatus")!.className).toBe("mx-name-cntStatus status-badge badge-approved");
     expect(seen.map((s) => s.kind)).toEqual(["visible", "dynamicClass"]);
-    expect(seen[0]!.widget).toEqual({ name: "cntStatus", widgetId: "p.Main.Reports.cntStatus" });
+    expect(seen[0]!.widget).toEqual({ name: "cntStatus", widgetId: "p.Shop.Order_Overview.cntStatus" });
     expect(seen[0]!.scope?.object).toBe(customer);
     expect(seen[1]!.source).toBe("$currentObject/Status");
     await r.unmount();
@@ -107,28 +108,30 @@ describe("context.ts: an installed evaluator", () => {
 });
 
 describe("context.ts: the session's role gate", () => {
-  it("the project's user roles, then Anonymous", () => {
-    // Starter: the app's own roles (fixtures/data/roles.ts, written by npm run generate), then Anonymous.
-    expect(USER_ROLES).toEqual([...PROJECT_ROLES, "Anonymous"]);
+  it("the project's user roles, then the planned ones, then Anonymous", () => {
+    // The app's own roles (fixtures/data/roles.ts, written by npm run generate), then the planned
+    // roles the model does not have (mirror.plannedRoles), then Anonymous.
+    expect(USER_ROLES).toEqual([...PROJECT_ROLES, ...PLANNED_ROLES, "Anonymous"]);
+    for (const r of PLANNED_ROLES) expect(PROJECT_ROLES).not.toContain(r);
   });
 
   it("a gated-off widget is absent and its own expressions are never evaluated", async () => {
-    const session = { role: "HR" as const, isAllowed: (w: WidgetRef) => w.name !== "btnConsultantOnly" };
+    const session = { role: "Viewer" as const, isAllowed: (w: WidgetRef) => w.name !== "btnAdminOnly" };
     const r = await render(
       <SessionContext.Provider value={session}>
         <Container name="cnt">
-          <Container name="btnConsultantOnly" visible="$currentObject/IsMine" dynamicClass="$x" />
+          <Container name="btnAdminOnly" visible="$currentObject/IsMine" dynamicClass="$x" />
           <Text name="txtAlways">Always</Text>
         </Container>
       </SessionContext.Provider>,
     );
-    expect(r.container.querySelector(".mx-name-btnConsultantOnly")).toBeNull();
+    expect(r.container.querySelector(".mx-name-btnAdminOnly")).toBeNull();
     expect(r.container.querySelector(".mx-name-txtAlways")).not.toBeNull();
     await r.unmount();
   });
 
   it("gates tab pages too", async () => {
-    const session = { role: "Consultant" as const, isAllowed: (w: WidgetRef) => w.name !== "tabAdmin" };
+    const session = { role: "Editor" as const, isAllowed: (w: WidgetRef) => w.name !== "tabAdmin" };
     const r = await render(
       <SessionContext.Provider value={session}>
         <TabContainer name="tabs">
@@ -145,7 +148,7 @@ describe("context.ts: the session's role gate", () => {
 
 describe("context.ts: the data resolver", () => {
   it("default: data throws, actions are executable", async () => {
-    await expect(render(<TextBox name="tb" attribute="Main.Customer.CompanyName" />)).rejects.toThrow(/no data resolver is installed/);
+    await expect(render(<TextBox name="tb" attribute="Shop.Customer.CompanyName" />)).rejects.toThrow(/no data resolver is installed/);
     await expect(render(<DataView name="dv" labelWidth={0} dataSource={{}} />)).rejects.toThrow(/no data resolver is installed/);
     await expect(render(<ListView name="lv" dataSource={{}} />)).rejects.toThrow(/no data resolver is installed/);
     expect(defaultDataResolver.canExecute({ action: true, widget, scope: undefined })).toBe(true);
@@ -162,7 +165,7 @@ describe("context.ts: the data resolver", () => {
   });
 
   it("staticDataResolver refuses an attribute it does not know", async () => {
-    await expect(render(mirror(<TextBox name="tb" attribute="Main.X.Unknown" />))).rejects.toThrow(/no state for attribute Main\.X\.Unknown/);
+    await expect(render(mirror(<TextBox name="tb" attribute="Shop.X.Unknown" />))).rejects.toThrow(/no state for attribute Main\.X\.Unknown/);
   });
 
   it("the attribute request carries the formatting info and the widget's raw model JSON", async () => {
@@ -274,7 +277,7 @@ describe("hand fixtures are substantive", () => {
 });
 
 describe("captions with parameters", () => {
-  const TEMPLATE = { template: "{1} of {2}", parameters: [{ attribute: "Main.X.Done" }, { expression: "$currentObject/Total" }] };
+  const TEMPLATE = { template: "{1} of {2}", parameters: [{ attribute: "Shop.X.Done" }, { expression: "$currentObject/Total" }] };
 
   it("a plain string caption never reaches the resolver or the evaluator", async () => {
     // No providers: the default resolver and evaluator would throw if asked.
@@ -286,7 +289,7 @@ describe("captions with parameters", () => {
   it("without a resolver or an evaluator, a parameterized caption throws", async () => {
     await expect(render(<Text name="t">{TEMPLATE}</Text>)).rejects.toThrow(/no data resolver is installed/);
     await expect(
-      render(mirror(<Text name="t">{TEMPLATE}</Text>, { data: { attributes: { "Main.X.Done": { displayValue: "1" } } } })),
+      render(mirror(<Text name="t">{TEMPLATE}</Text>, { data: { attributes: { "Shop.X.Done": { displayValue: "1" } } } })),
     ).rejects.toThrow(/no expression evaluator is installed/);
   });
 
@@ -299,15 +302,15 @@ describe("captions with parameters", () => {
   it("the evaluator gets kind 'caption' with the widget and scope; the resolver gets the parameter's formatting and locating JSON", async () => {
     const evaluated: ExpressionRequest[] = [];
     const attributes: unknown[] = [];
-    const entityRef = { steps: [{ association: "Main.Timesheet_Consultant" }] };
+    const entityRef = { steps: [{ association: "Shop.Order_Customer" }] };
     const sourceVariable = { pageParameter: "Helper" };
     const r = await render(
-      <PageContext.Provider value={{ qualifiedName: "Main.Reports" }}>
+      <PageContext.Provider value={{ qualifiedName: "Shop.Order_Overview" }}>
         <DataContext.Provider
           value={staticDataResolver({
             object: () => ({ object: "ts-1" }),
             attributes: {
-              "Main.Consultant.Name": (req) => {
+              "Shop.Customer.Name": (req) => {
                 attributes.push(req);
                 return { displayValue: "Ada" };
               },
@@ -320,7 +323,7 @@ describe("captions with parameters", () => {
                 {{
                   template: "{1}: {2} weeks",
                   parameters: [
-                    { attribute: "Main.Consultant.Name", formattingInfo: { enumFormat: "Text" }, entityRef, sourceVariable },
+                    { attribute: "Shop.Customer.Name", formattingInfo: { enumFormat: "Text" }, entityRef, sourceVariable },
                     { expression: "$currentObject/Weeks" },
                   ],
                 }}
@@ -332,9 +335,9 @@ describe("captions with parameters", () => {
     );
     expect(r.container.querySelector(".mx-name-txtWho")!.textContent).toBe("Ada: 3 weeks");
     expect(evaluated).toHaveLength(1);
-    expect(evaluated[0]).toMatchObject({ source: "$currentObject/Weeks", kind: "caption", widget: { name: "txtWho", widgetId: "p.Main.Reports.txtWho" } });
+    expect(evaluated[0]).toMatchObject({ source: "$currentObject/Weeks", kind: "caption", widget: { name: "txtWho", widgetId: "p.Shop.Order_Overview.txtWho" } });
     expect(evaluated[0]!.scope?.object).toBe("ts-1");
-    expect(attributes[0]).toMatchObject({ attribute: "Main.Consultant.Name", formattingInfo: { enumFormat: "Text" }, raw: { entityRef, sourceVariable } });
+    expect(attributes[0]).toMatchObject({ attribute: "Shop.Customer.Name", formattingInfo: { enumFormat: "Text" }, raw: { entityRef, sourceVariable } });
     await r.unmount();
   });
 
@@ -358,10 +361,10 @@ describe("captions with parameters", () => {
     const r = await render(
       mirror(
         <TabContainer name="tabs">
-          <TabPage name="tabOpen" caption="Open" badge={{ template: "{1}", parameters: [{ attribute: "Main.X.OpenCount" }] }} />
-          <TabPage name="tabDone" caption="Done" badge={{ template: "{1}", parameters: [{ attribute: "Main.X.DoneCount" }] }} />
+          <TabPage name="tabOpen" caption="Open" badge={{ template: "{1}", parameters: [{ attribute: "Shop.X.OpenCount" }] }} />
+          <TabPage name="tabDone" caption="Done" badge={{ template: "{1}", parameters: [{ attribute: "Shop.X.DoneCount" }] }} />
         </TabContainer>,
-        { data: { attributes: { "Main.X.OpenCount": { displayValue: "4" }, "Main.X.DoneCount": { displayValue: "" } } } },
+        { data: { attributes: { "Shop.X.OpenCount": { displayValue: "4" }, "Shop.X.DoneCount": { displayValue: "" } } } },
       ),
     );
     const badges = [...r.container.querySelectorAll(".mx-tabcontainer-badge")].map((b) => [b.textContent, b.getAttribute("style")]);

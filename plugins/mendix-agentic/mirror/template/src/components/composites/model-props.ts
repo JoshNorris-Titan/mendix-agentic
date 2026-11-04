@@ -12,7 +12,7 @@ import type { Caption } from "../caption.ts";
 
 /**
  * An *attribute* property: the qualified attribute name, or — when the model reads the attribute
- * over association steps (`Assignment_Project/Project.Name`, M5 §3i's indirect `AttributeRef`) —
+ * over association steps (`OrderLine_Product/Product.Name`, M5 §3i's indirect `AttributeRef`) —
  * the name with those steps, which the resolver follows from the object in scope.
  */
 export type AttributeProp = string | { attribute: string; entityRef: ModelJson };

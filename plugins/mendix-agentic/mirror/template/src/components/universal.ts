@@ -69,6 +69,11 @@ export interface UniversalProps {
   raw?: RawProps;
 }
 
+/** The static class tokens, joined, each once (first occurrence wins) — the page compiler's own dedupe. */
+export function uniqueClasses(...parts: Array<string | false | null | undefined>): string {
+  return [...new Set(parts.flatMap((p) => (p ? p.split(/\s+/) : [])).filter(Boolean))].join(" ");
+}
+
 /** Joins class fragments with single spaces, skipping empty ones (the same result as Mendix's classnames). */
 export function joinClasses(...parts: Array<string | false | null | undefined>): string {
   let out = "";
@@ -133,7 +138,10 @@ export function useUniversal(props: UniversalProps, designType?: string): Resolv
   return {
     ...base,
     visible: true,
-    className: joinClasses(`mx-name-${props.name}`, props.class, design.classes, dynamic),
+    // The compiler drops a design-property class the Class property already has, keeping the first
+    // occurrence (Class "card" plus a Card style gives "card" once; "d-block" twice gives it once).
+    // Dynamic classes are left out of the dedupe, as the compiler leaves them.
+    className: joinClasses(uniqueClasses(`mx-name-${props.name}`, props.class, design.classes), dynamic),
   };
 }
 

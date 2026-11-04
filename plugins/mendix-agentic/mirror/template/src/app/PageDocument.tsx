@@ -15,7 +15,7 @@
  * `?render=` leaves out entirely. `?role=` is read by <MirrorRuntime> when the page renders; a history
  * change (popstate) re-renders with a new key — the page the URL names now, so a pushState to
  * another page and back navigates in place — and the runtime is rebuilt. In the app that page is
- * the PATH (`/Main/Reports`); alone it is still `?render=`, which every baseline was taken through.
+ * the PATH (`/Shop/Order_Overview`); alone it is still `?render=`, which every baseline was taken through.
  *
  * THE DOCUMENT WORLD (M5 P1, src/data/world.ts): at boot the document installs ONE world — the D6
  * session over fixtures/data/sample.json — mirrored to sessionStorage. Every page rendered in this
@@ -30,6 +30,9 @@
  * loaded (a face that failed is listed in `data-mirror-font-errors`, which fails a shot), the page
  * rendered, two frames painted (the popup window places itself in an effect), and
  * `document.fonts.ready` resolved again after that.
+ *
+ * THE DEVICE PROFILE: `profile-<device>` goes on #root before the first render, as the client's
+ * setupProfile does (./profile.ts), so the theme's hide-per-device rules apply.
  */
 import { createRoot } from "react-dom/client";
 import { resetTogglePasswordIds } from "../components/marketplace/ToggleShowPassword.tsx";
@@ -40,6 +43,7 @@ import { loadPage, loadedPage } from "../pages/pages.ts";
 import { findPage, MIRRORED_PAGES, type MirroredPage } from "../pages/registry.ts";
 import { installMirrorStylesheets } from "../../theme/client.ts";
 import { showMessageDialog } from "./messageDialog.ts";
+import { applyProfile } from "./profile.ts";
 import { downloadInBrowser } from "../data/files.ts";
 import { PAGE_PARAM, pageFromUrl, RENDER_PARAM, SESSION_MESSAGE, urlForPage } from "./routes.ts";
 
@@ -52,8 +56,8 @@ declare global {
 
 /**
  * The browser tab's title for a page, as the app's start page (`theme/web/index.html`) rewrites it:
- * the page title alone, trimmed, every word capitalized — "Consultant dashboard" → "Consultant
- * Dashboard", with "HR" and "0-hour" left as they are.
+ * the page title alone, trimmed, every word capitalized — "Order overview" → "Order
+ * Overview", with "VAT" and "0-day" left as they are.
  */
 export function tabTitle(pageTitle: string): string {
   return pageTitle.trim().replace(/(^|\s)([a-z])/g, (_, space: string, letter: string) => space + letter.toUpperCase());
@@ -81,6 +85,29 @@ function installWorld(): MirrorWorld {
   world.effects.subscribe(tell);
   tell();
   return world;
+}
+
+/**
+ * A page opened from another page starts with FRESH state holders (2026-10-22, measured on 11.15.0).
+ * Tabs, chips and steps often change a page's non-persistent holder in place (a set-state override in
+ * src/flows/overrides/), while in the app the action that opens the page creates a new holder each
+ * time. The mirror binds the same sample holder every time, so before opening a page every object its
+ * dataset entry binds to a parameter the navigation does NOT carry loses its uncommitted changes — a
+ * step-by-step page opened for the next record starts at its first step again. Back (popstate) keeps
+ * the state, as the browser's Back does in the app. Pure logic, so it is not behind a version switch.
+ */
+function freshHolders(world: MirrorWorld, page: string, args: Readonly<Record<string, string | null>> | undefined): void {
+  const params = SAMPLE_DATA.pages[page]?.parameters ?? {};
+  const ids = new Set<string>();
+  const walk = (b: unknown): void => {
+    if (typeof b === "string") ids.add(b);
+    else if (Array.isArray(b)) b.forEach(walk);
+    else if (b !== null && typeof b === "object") for (const v of Object.values(b as Record<string, unknown>)) walk(v);
+  };
+  for (const [name, binding] of Object.entries(params)) if (!args || !(name in args)) walk(binding);
+  const uncommitted = new Set(world.objects.changes().uncommitted);
+  const drop = [...ids].filter((id) => uncommitted.has(id));
+  if (drop.length > 0) world.objects.rollback(drop);
 }
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
@@ -134,11 +161,13 @@ export async function bootPageDocument(host: HTMLElement, name: string, options:
     // popup window measures its styled size when it mounts, and places itself from that.
     await installMirrorStylesheets();
     await loadDeclaredFonts();
+    // The client's setupProfile: `profile-<device>` on #root, before the first render (./profile.ts).
+    applyProfile(host);
     const root = createRoot(host);
     const render = () => {
       // The *Toggle show password* widget numbers the button it injects from a module counter, and
       // this document renders many pages in place. Reset it per render so the id depends on the page
-      // being shown and not on how many pages were visited before it — a `shot` of `Core.Login`
+      // being shown and not on how many pages were visited before it — a `shot` of the login page
       // reached through the menu must match one loaded cold.
       resetTogglePasswordIds();
       // The page the URL names NOW — the path for the app, `?render=` for the page alone
@@ -161,7 +190,7 @@ export async function bootPageDocument(host: HTMLElement, name: string, options:
     // How many pages THIS document pushed, STAMPED ON THE HISTORY ENTRY rather than counted in a
     // variable. `closePage` may only go back through those: a page the mirror opened has something
     // to return to, a page opened cold does not. Without the depth, Cancel on a popup rendered
-    // standalone (`?render=Main.Customer_NewEdit`, which is every `shot` and every popup test)
+    // standalone (`?render=Shop.Customer_NewEdit`, which is every `shot` and every popup test)
     // walked the document off its only history entry and onto about:blank.
     //
     // It is on the entry because a COUNTER cannot survive Forward: `popstate` fires for Back and
@@ -173,7 +202,7 @@ export async function bootPageDocument(host: HTMLElement, name: string, options:
       const target = findPage(name);
       if (!target) {
         // Loud, never silent: a menu item or a button pointed at a page the mirror does not have
-        // (`Core.AdministratorDashboard` is in the menu and is not mirrored). The click must not
+        // (say an `Admin.Account_Overview` that is in the menu and is not mirrored). The click must not
         // look like it worked.
         const message = `"${name}" is not a mirrored page — nothing to navigate to`;
         html.dataset.mirrorNavigationError = message;
@@ -197,6 +226,8 @@ export async function bootPageDocument(host: HTMLElement, name: string, options:
     };
     installNavigator({
       showPage(page, args, mode) {
+        // Opened from ANOTHER page: its state holders start fresh (see freshHolders).
+        if (page !== pageFromUrl(param, location.pathname, location.search)) freshHolders(world, page, args);
         // The arguments first: <MirrorRuntime> reads them as it renders the page they were sent to.
         carryArguments(page, args);
         show(page, mode);
@@ -211,10 +242,22 @@ export async function bootPageDocument(host: HTMLElement, name: string, options:
     });
 
     // The flows' own `showPage` / `closePage` (src/flows/effects.ts) drive it, so a menu item that
-    // runs `Main.NAV_HRDashboard` lands on the page THAT FLOW opened, with the helper it created —
+    // runs `Shop.NAV_OrderDashboard` lands on the page THAT FLOW opened, with the helper it created —
     // no second list of what each menu item leads to. Effects stay recorded; this only reads them.
     let seen = world.effects.entries().length;
+    // The log notifies once PER EFFECT, while the flow is still running, so without this every
+    // batch below would be one effect long and a close followed by a show would race as described.
+    // A flow runs synchronously: one microtask later its whole batch is in the log (2026-10-26).
+    let scheduled = false;
     world.effects.subscribe(() => {
+      if (scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        applyFresh();
+      });
+    });
+    const applyFresh = (): void => {
       const all = world.effects.entries();
       if (all.length < seen) seen = 0; // the log was cleared (a session reset)
       const fresh = all.slice(seen);
@@ -225,8 +268,8 @@ export async function bootPageDocument(host: HTMLElement, name: string, options:
       if (!nav) return;
       // THE BATCH IS APPLIED AS ITS NET MOVE, not one effect at a time. `history.back()` is
       // ASYNCHRONOUS (popstate arrives on a later task) while `pushState` is synchronous, so a flow
-      // that closes a page and then shows one — `Main.NACT_ChangeLog_Back` and five others do
-      // exactly that — would push the target and then let the queued traversal walk straight off it.
+      // that closes a page and then shows one — a Back button's flow
+      // typically does exactly that — would push the target and then let the queued traversal walk straight off it.
       // The user would land on the page they had just left, with the carried arguments dropped, and
       // the behaviour banner would show the flow as having run correctly.
       //
@@ -256,7 +299,7 @@ export async function bootPageDocument(host: HTMLElement, name: string, options:
       // to unstack, so going back once per recorded close would walk the document off pages the user
       // never opened.
       else if (closes > 0) nav.closePage();
-    });
+    };
 
     window.addEventListener("popstate", () => {
       // Nothing to count: the entry we landed on carries its own depth (see `depth` above).

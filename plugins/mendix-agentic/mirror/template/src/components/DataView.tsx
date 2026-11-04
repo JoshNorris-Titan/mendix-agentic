@@ -75,13 +75,17 @@ export function DataView(props: DataViewProps): ReactNode {
     editable: editable && parentForm.editable,
   };
 
+  // A data view with label width 0 nested in a horizontal one compiles `form-horizontal` (one case
+  // measured on 11.12.2, no counter-example; not yet rechecked on 11.15); a top-level one with 0 is
+  // `form-vertical`. Inputs inside still take this view's own label width.
+  const horizontal = props.labelWidth > 0 || parentForm.labelWidth > 0;
   const message = props.noEntityMessage ?? "";
   const hasFooter = Children.count(props.footer) > 0;
   const showFooter = props.showFooter ?? true;
 
   return (
     <div
-      className={joinClasses("mx-dataview", u.className, props.labelWidth > 0 ? "form-horizontal" : "form-vertical")}
+      className={joinClasses("mx-dataview", u.className, horizontal ? "form-horizontal" : "form-vertical")}
       style={u.style}
     >
       <div className="mx-dataview-content">

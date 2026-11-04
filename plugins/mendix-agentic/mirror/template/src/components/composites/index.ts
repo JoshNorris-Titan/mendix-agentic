@@ -10,7 +10,7 @@
  *
  * What the composites do NOT reproduce:
  * - export, personalization storage, `reload` / refresh intervals;
- * - validation messages on a Combobox (the group never shows `has-error`).
+ * - `has-error` on a Combobox's group (its validation message itself is shown).
  * Paging, "Load more", sorting and selection DO work: the list and the selection are React state.
  * Since M5 P1 a filter FILTERS (the list's condition goes to DataResolver.list, src/data/filter.ts),
  * a Combobox's choice writes its association, and an action runs (./values.ts → the setters).

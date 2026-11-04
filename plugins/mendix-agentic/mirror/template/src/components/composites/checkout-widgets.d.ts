@@ -47,13 +47,17 @@ declare module "@checkout/deployment/web/widgets/com/mendix/widget/web/combobox/
  * registered (AttributeMetaDataProperty.js makes exactly these calls). The chunk file names change
  * with every Mendix release, so vite.config.ts → mendixInternalChunks finds them per install and
  * aliases them to these two stable names.
- * - attribute-ids: `s` ensureAttributeId, `t` registerAttributeType, `o` registerFilterAttribute.
+ * - attribute-ids: `s` ensureAttributeId, `t` registerAttributeType, `o` registerFilterAttribute,
+ *   `n` ensureAssociationId, `r` registerAssociationType (AssociationMetaDataProperty.js; the same
+ *   letters on 11.12.2 and 11.15.0).
  * - sorting: `r` registerSortingAttribute.
  */
 declare module "mendix-internal/attribute-ids" {
   export const s: (attributePath: string, dataSourceId: string) => string;
   export const t: (id: string, attributeType: string, isUnlocalizedDate?: boolean, enumUniverse?: readonly unknown[]) => void;
   export const o: (id: string, filterable: boolean) => void;
+  export const n: (associationPath: string, dataSourceId?: string, selectableObjectsId?: string) => string;
+  export const r: (id: string, associationType: unknown) => void;
 }
 declare module "mendix-internal/sorting" {
   export const r: (id: string, sortable: boolean) => void;

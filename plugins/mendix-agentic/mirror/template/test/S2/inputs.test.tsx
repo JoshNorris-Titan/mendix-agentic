@@ -6,9 +6,9 @@
  *   <$FormGroup class="mx-name-X {type class}" control={[<$Control id=… readOnlyStyle="control|text" …/>]}
  *               caption=… labelFor=… orientation="vertical|horizontal" width={N} hasError=… />
  *
- * Control props are copied from real compiled pages (Main.Customer_NewEdit.textBox1,
- * Main.AssignmentAttachment_Upload.textArea2, Core.Account_Edit.checkBox1,
- * Main.Assignment_NewEdit.dpStartDate, the Email_Connector radio groups), values from stubs.ts.
+ * Control props are copied from real compiled pages (Shop.Customer_Edit.textBox1,
+ * Shop.Attachment_Upload.textArea2, Admin.Account_Edit.checkBox1,
+ * Shop.Order_Edit.dpStartDate, the Email_Connector radio groups), values from stubs.ts.
  *
  * The mirror gets the same situation the way a page would: the form settings a DataView passes
  * down (FormContext), model properties on the input, and the attribute's state from a static
@@ -118,7 +118,7 @@ const textBox: InputSpec = {
   name: "textBox1",
   caption: "Company",
   groupClass: "mx-textbox",
-  attribute: "Main.Customer.CompanyName",
+  attribute: "Shop.Customer.CompanyName",
   state: (s) => ({ value: "Acme Ltd", displayValue: "Acme Ltd", maxLength: 200, validation: s.validation }),
   oracleControl: (s, id) => (
     <MxTextBox
@@ -130,7 +130,7 @@ const textBox: InputSpec = {
       })}
     />
   ),
-  mirrorInput: (p) => <TextBox {...p} attribute="Main.Customer.CompanyName" />,
+  mirrorInput: (p) => <TextBox {...p} attribute="Shop.Customer.CompanyName" />,
 };
 for (const c of CASES) register(textBox, c);
 
@@ -182,7 +182,7 @@ const textArea: InputSpec = {
   name: "textArea2",
   caption: "Notes",
   groupClass: "mx-textarea",
-  attribute: "Main.ExpenseReport.Notes",
+  attribute: "Shop.Order.Notes",
   state: (s) => ({ value: NOTES, displayValue: NOTES, validation: s.validation }),
   oracleControl: (s, id) => (
     <MxTextArea
@@ -197,7 +197,7 @@ const textArea: InputSpec = {
       submitDelay={300}
     />
   ),
-  mirrorInput: (p) => <TextArea {...p} attribute="Main.ExpenseReport.Notes" />,
+  mirrorInput: (p) => <TextArea {...p} attribute="Shop.Order.Notes" />,
 };
 for (const c of CASES) register(textArea, c);
 
@@ -232,14 +232,14 @@ golden({
       <TextArea
         name="txtRejectionComment"
         class="dangertextarea"
-        attribute="Main.AssignmentEntry.RejectionComment"
+        attribute="Shop.Order.RejectionComment"
         label="Comment"
         numberOfLines={3}
         placeholder="Why?"
         maxLengthCode={25}
         counterMessage="{1} of {2} characters"
       />,
-      { data: { attributes: { "Main.AssignmentEntry.RejectionComment": { value: "Hours do not match", displayValue: "Hours do not match" } } } },
+      { data: { attributes: { "Shop.Order.RejectionComment": { value: "Hours do not match", displayValue: "Hours do not match" } } } },
     ),
 });
 
@@ -295,7 +295,7 @@ register(checkBoxAfter, "vertical");
 // ---------------------------------------------------------------------- RadioButtonGroup
 
 const approvalFrom: S.StubFormatter<string> = {
-  format: (v) => (v === "Manager" ? "Project manager" : v === "Customer" ? "Customer" : ""),
+  format: (v) => (v === "Manager" ? "Line manager" : v === "Customer" ? "Customer" : ""),
   parse: (s) => ({ valid: true, value: s }),
 };
 const radio: InputSpec = {
@@ -303,13 +303,13 @@ const radio: InputSpec = {
   name: "rbApprovalFrom",
   caption: "Approval from",
   groupClass: "mx-radiobuttons inline",
-  attribute: "Main.Project.ApprovalFrom",
+  attribute: "Shop.Order.ApprovalFrom",
   state: (s) => ({
     value: "Manager",
-    displayValue: "Project manager",
+    displayValue: "Line manager",
     validation: s.validation,
     universe: [
-      { value: "Manager", caption: "Project manager" },
+      { value: "Manager", caption: "Line manager" },
       { value: "Customer", caption: "Customer" },
     ],
   }),
@@ -321,7 +321,7 @@ const radio: InputSpec = {
       readOnlyStyle={s.compiledReadOnlyStyle}
     />
   ),
-  mirrorInput: (p) => <RadioButtonGroup {...p} attribute="Main.Project.ApprovalFrom" />,
+  mirrorInput: (p) => <RadioButtonGroup {...p} attribute="Shop.Order.ApprovalFrom" />,
 };
 for (const c of CASES) register(radio, c);
 
@@ -331,7 +331,7 @@ register(
     ...radio,
     widget: "RadioButtonGroup no value",
     name: "rbEmpty",
-    state: () => ({ value: undefined, displayValue: "", universe: [{ value: "Manager", caption: "Project manager" }, { value: "Customer", caption: "Customer" }] }),
+    state: () => ({ value: undefined, displayValue: "", universe: [{ value: "Manager", caption: "Line manager" }, { value: "Customer", caption: "Customer" }] }),
     oracleControl: (s, id) => (
       <MxRadio key={id} id={id} value={S.editable(undefined, { universe: ["Manager", "Customer"], formatter: approvalFrom })} readOnlyStyle={s.compiledReadOnlyStyle} />
     ),
@@ -348,7 +348,7 @@ const datePicker: InputSpec = {
   name: "dpStartDate",
   caption: "Start date",
   groupClass: "mx-datepicker",
-  attribute: "Main.Assignment.StartDate",
+  attribute: "Shop.Order.StartDate",
   state: (s) => ({ value: START, displayValue: "01/05/2026", formatPlaceholder: "mm/dd/yyyy", validation: s.validation }),
   oracleControl: (s, id) => (
     <MxDatePicker
@@ -363,7 +363,7 @@ const datePicker: InputSpec = {
     />
   ),
   mirrorInput: (p) => (
-    <DatePicker {...p} attribute="Main.Assignment.StartDate" formattingInfo={{ dateFormat: "Custom", customDateFormat: "MM/dd/yyyy" }} />
+    <DatePicker {...p} attribute="Shop.Order.StartDate" formattingInfo={{ dateFormat: "Custom", customDateFormat: "MM/dd/yyyy" }} />
   ),
 };
 for (const c of CASES) register(datePicker, c);
@@ -387,7 +387,7 @@ register(
         readOnlyStyle={s.compiledReadOnlyStyle}
       />
     ),
-    mirrorInput: (p) => <DatePicker {...p} attribute="Main.Assignment.StartDate" placeholder="Pick a date" />,
+    mirrorInput: (p) => <DatePicker {...p} attribute="Shop.Order.StartDate" placeholder="Pick a date" />,
   },
   "vertical",
 );
@@ -415,8 +415,8 @@ golden({
     mirror(
       <TextBox
         name="txtHours"
-        attribute="Main.AssignmentEntry.Monday"
-        label={{ template: "Hours for {1}", parameters: [{ attribute: "Main.Timesheet.StartDate", formattingInfo: { dateFormat: "Custom", customDateFormat: "MMM d" } }] }}
+        attribute="Shop.OrderLine.Monday"
+        label={{ template: "Hours for {1}", parameters: [{ attribute: "Shop.Order.OrderDate", formattingInfo: { dateFormat: "Custom", customDateFormat: "MMM d" } }] }}
         placeholder={{ template: "Max {1}", parameters: [{ expression: "toString($Config/MaxDailyHours)" }] }}
         screenReaderLabel={{ template: "Hours, {1}", parameters: [{ expression: "'Monday'" }] }}
       />,
@@ -424,8 +424,8 @@ golden({
         evaluator: stubEvaluator({ "toString($Config/MaxDailyHours)": "24", "'Monday'": "Monday" }),
         data: {
           attributes: {
-            "Main.AssignmentEntry.Monday": { value: "7.5", displayValue: "7.5" },
-            "Main.Timesheet.StartDate": { value: new Date(Date.UTC(2026, 0, 5)), displayValue: "Jan 5" },
+            "Shop.OrderLine.Monday": { value: "7.5", displayValue: "7.5" },
+            "Shop.Order.OrderDate": { value: new Date(Date.UTC(2026, 0, 5)), displayValue: "Jan 5" },
           },
         },
       },

@@ -47,7 +47,7 @@
  * that produced deployment/web used that same install (deployment/web/rollup.config.mjs), and
  * all three equal .claude/mendix-project.json → studioProVersion.
  */
-import { act, type ReactElement } from "react";
+import { act, isValidElement, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { describe, expect, it } from "vitest";
 import {
@@ -131,6 +131,49 @@ export interface GoldenResult {
   mirrorHtml: string;
   /** True when the oracle rendered nothing (no node after N1/N2). */
   oracleEmpty: boolean;
+  /** The widget the oracle element tree uses that is NOT in this app's build (a vite stub), if any. */
+  missingWidget?: string | undefined;
+}
+
+/**
+ * A golden compares a mirror component with the REAL widget's code from the app's build
+ * (deployment/web/widgets). An app's build holds only the widgets its pages use; for any other
+ * widget the dev/test resolver substitutes a placeholder tagged `__missingWidget` (vite.config.ts →
+ * missingCheckoutWidgets), so there is no oracle. Such a case is SKIPPED with that reason, never
+ * compared against the placeholder and never failed. It starts running by itself the day the
+ * widget is in the build.
+ */
+export function skipIfOracleMissing<T extends { missingWidget?: string | undefined }>(ctx: { skip: (note?: string) => never }, r: T): T {
+  if (r.missingWidget) ctx.skip(`widget ${r.missingWidget} is not in this app's build (deployment/web/widgets), so there is no real widget to compare against`);
+  return r;
+}
+
+/**
+ * The name of a build-absent widget used anywhere in an oracle element tree, or undefined. The
+ * decision is made from the MODULE, not from rendered output: vite.config.ts →
+ * missingCheckoutWidgets tags every stub it generates with `__missingWidget`. The tree is walked
+ * (props, arrays, nested elements) because a hidden case wraps the widget in a visibility wrapper
+ * that renders nothing, and an output check would then see an empty DOM and call the case a pass.
+ */
+export function missingWidgetOf(node: unknown, depth = 0): string | undefined {
+  if (depth > 8 || node === null || typeof node !== "object") return undefined;
+  if (Array.isArray(node)) {
+    for (const n of node) {
+      const f = missingWidgetOf(n, depth + 1);
+      if (f) return f;
+    }
+    return undefined;
+  }
+  if (isValidElement(node)) {
+    const t = (node as ReactElement).type as unknown as { __missingWidget?: unknown };
+    if ((typeof t === "function" || typeof t === "object") && t !== null && typeof t.__missingWidget === "string") return t.__missingWidget;
+    return missingWidgetOf((node as ReactElement).props, depth + 1);
+  }
+  for (const v of Object.values(node as Record<string, unknown>)) {
+    const f = missingWidgetOf(v, depth + 1);
+    if (f) return f;
+  }
+  return undefined;
 }
 
 /** True when a rendered DOM holds nothing at all (no node after N1/N2). */
@@ -165,6 +208,7 @@ export async function runGolden(oracle: ReactElement, mirror: ReactElement): Pro
       oracleHtml: o.container.innerHTML,
       mirrorHtml: m.container.innerHTML,
       oracleEmpty: isEmptyRender(o.container),
+      missingWidget: missingWidgetOf(oracle),
     };
   } finally {
     await o.unmount();
@@ -193,19 +237,19 @@ export function golden(c: GoldenCase): void {
     let result: Promise<GoldenResult> | undefined;
     const get = () => (result ??= runGolden(c.oracle(), c.mirror()));
 
-    it("mirror matches the real widget", async () => {
-      const r = await get();
+    it("mirror matches the real widget", async (ctx) => {
+      const r = skipIfOracleMissing(ctx, await get());
       expect(r.comparison.diffs, `oracle: ${r.oracleHtml}\nmirror: ${r.mirrorHtml}`).toEqual([]);
     });
 
-    it(c.expectEmpty ? "the oracle renders nothing (expectEmpty)" : "the oracle renders something", async () => {
-      const r = await get();
+    it(c.expectEmpty ? "the oracle renders nothing (expectEmpty)" : "the oracle renders something", async (ctx) => {
+      const r = skipIfOracleMissing(ctx, await get());
       expectOracleContent(r.oracleEmpty, c.expectEmpty, r.oracleHtml);
     });
 
     for (const id of CONTROL_IDS) {
-      it(`negative control ${id} makes the comparison fail`, async () => {
-        const r = await get();
+      it(`negative control ${id} makes the comparison fail`, async (ctx) => {
+        const r = skipIfOracleMissing(ctx, await get());
         const ctl = r.controls.find((x) => x.id === id)!;
         expect(ctl.failed, `negative control ${id} (${ctl.mutation}) PASSED — harness bug`).toBe(true);
       });

@@ -1,7 +1,7 @@
 /**
- * `npm run generate` — build the mirror from the app's own model and compiled theme. New for the
- * starter: Titan Time ran these steps by hand (fixtures/SOURCE.md records them); a new app runs
- * them in one go on day one and after any model change it wants the mirror to follow.
+ * `npm run generate` — build the mirror from the app's own model and compiled theme. It runs the
+ * steps that were once run by hand (fixtures/SOURCE.md records them) in one go, on day one and
+ * after any model change it wants the mirror to follow.
  *
  * Steps, in order (each one is a separate process, so one failure does not hide the next):
  *   1. pages      — every page of the app's modules, from disk (no Studio Pro needed)
@@ -86,8 +86,8 @@ step("gates", () => run("gates", tsx("src/data/gates-build.ts")));
 step("images", () => run("images", tsx("src/data/images-build.ts")));
 step("navigation", () => run("navigation", tsx("src/data/navigation-build.ts")));
 step("source", () => {
-  // fixtures/SOURCE.md: the table `stale` and `sync` read (translator/patch/provenance.ts). Titan
-  // Time wrote it by hand after each pull; here the pull writes it, from real mtimes.
+  // fixtures/SOURCE.md: the table `stale` and `sync` read (translator/patch/provenance.ts). The
+  // pull writes it here, from real mtimes, instead of it being kept by hand.
   const t0 = Date.now();
   try {
     const pad = (n) => String(n).padStart(2, "0");

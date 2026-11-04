@@ -13,7 +13,7 @@
  *   documents    the same `dataSources` for a layout's or snippet's widgets, keyed by the layout /
  *                snippet (its widget ids are `l.{document}.{name}` / `p.{document}.{name}`)
  *   microflows   microflow / nanoflow name → binding: what that data-source flow returns wherever it
- *                is used (e.g. Main.SUB_GrabMyAccount → the viewer's account), when no widget
+ *                is used (e.g. Admin.SUB_GetMyAccount → the viewer's account), when no widget
  *                binding says otherwise
  *
  * A Binding is an object `$id`, `null` (no object), an array of ids (a list), "$currentUser", or a

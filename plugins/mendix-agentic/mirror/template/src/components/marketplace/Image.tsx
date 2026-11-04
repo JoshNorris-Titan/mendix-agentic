@@ -18,11 +18,11 @@
  *   unit "auto" leaves no width; height unit "auto" leaves no height on the `<img>`).
  *
  * Props are the widget's properties, as the model stores them
- * (fixtures/expr/Main.ConsultantDashboard.json → image1, imgHistoryDelete) and the pages compile them:
+ * (fixtures/expr/Shop.Order_Overview.json → image1, imgOrderDelete) and the pages compile them:
  * - `imageObject` (datasource "image"): a static image — the model's reference AND the URI the
  *   compiler emits (like Icon's ImageIcon: the file name is not in the model), e.g.
- *   `{ image: "Titan_Theme.Image_collection.Titan_horizontal__tc_and_globe__white_words",
- *      uri: "img/Titan_Theme$Image_collection$Titan_horizontal__tc_and_globe__white_words.svg" }`.
+ *   `{ image: "Shop_Theme.Image_collection.logo_horizontal_white",
+ *      uri: "img/Shop_Theme$Image_collection$logo_horizontal_white.svg" }`.
  *   The URI is relative to the app root (the client sets `<base href>`); the page serving it must
  *   resolve `img/…` against the checkout's deployment/web.
  * - `imageIcon` (datasource "icon"): an IconValue (./Icon.tsx), e.g. "Atlas_Core.Atlas.trash-can".
@@ -52,7 +52,7 @@ export interface ImageProps extends UniversalProps {
   datasource: ImageDatasource;
   /**
    * Static image (datasource "image"): the model's reference alone
-   * (`"Main.Images.Titan_Consulting_logo"`, whose URI is looked up in the build's image table —
+   * (`"Shop.Images.CompanyLogo"`, whose URI is looked up in the build's image table —
    * the model carries no file extension), or the reference and URI together.
    */
   imageObject?: StaticImage | string;

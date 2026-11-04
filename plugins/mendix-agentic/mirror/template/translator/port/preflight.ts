@@ -228,7 +228,7 @@ export interface DesignSite {
 /**
  * Every non-empty `appearance.designProperties` map on a page — **not only a widget's**. Studio Pro
  * puts them on layout-grid ROWS and COLUMNS too (`Pages$LayoutGridRow` / `Pages$LayoutGridColumn`,
- * which are not widgets), and W2 re-sorts those as well: `Main.AssignmentEntry_PDF` holds 3 on
+ * which are not widgets), and W2 re-sorts those as well: one measured document page held 3 on
  * widgets and 5 on rows/columns. Checking only widgets would validate — and sort-check — five
  * eighths of that page.
  */
@@ -310,7 +310,7 @@ export function sortDesignProperties(page: JsonValue): { page: JsonValue; sorted
   return { page: visit(page, "", "$page"), sorted };
 }
 
-function checkDesignProperties(emitted: JsonValue, defs: DesignDefinitions, sortedRequired: boolean): PreflightCheck {
+function checkDesignProperties(emitted: JsonValue, defs: DesignDefinitions, sortedRequired: boolean, reportUnsorted: boolean): PreflightCheck {
   const problems: PreflightProblem[] = [];
   const notes: string[] = [];
   const sites = designSites(emitted);
@@ -336,7 +336,7 @@ function checkDesignProperties(emitted: JsonValue, defs: DesignDefinitions, sort
         }
       }
     }
-    if (!designKeysSorted(site.values)) {
+    if (reportUnsorted && !designKeysSorted(site.values)) {
       const detail = `designProperties keys are not sorted (${Object.keys(site.values).join(", ")}${Object.values(site.values).some((v) => isPlainObject(v)) ? ", or a compound value's sub-keys are not" : ""}) — W2: Studio Pro re-sorts them on write, so the write is not its own fixed point`;
       if (sortedRequired) {
         problems.push({
@@ -344,7 +344,7 @@ function checkDesignProperties(emitted: JsonValue, defs: DesignDefinitions, sort
           widget: site.widget,
           pointer: site.pointer,
           detail,
-          fix: "the port sorts them for you before sending (sortDesignProperties); this fires only when a caller hands in an unsorted page",
+          fix: "an unavoidable normalization: a whole-page write is re-sorted by Studio Pro, which reorders this widget's compiled classes (and MCP can then no longer revert the page exactly). Make the edit op-by-op, or re-run with --allow-normalize to send the maps sorted and accept the reorder (reported as W2)",
         });
       } else {
         notes.push(`${site.widget} at ${site.pointer}: ${detail}. An op-by-op write sends parts of a page, not the whole of it, so this is not a refusal here — it will show up as the reported W2 normalization after the write.`);
@@ -481,11 +481,17 @@ export interface PreflightInput {
   widgetDefinitions: WidgetDefinitions;
   /**
    * Whether an unsorted `designProperties` map is a refusal (W2). True for a root replace — the
-   * port sorts the whole page first, so an unsorted one means a caller bypassed that. False for
+   * port sends the page as edited unless --allow-normalize, so an unsorted map would be re-sorted
+   * by Studio Pro on the write. False for
    * op-by-op, which sends parts of a page and cannot be asked to sort maps it does not touch; W2
    * then surfaces as a reported post-write normalization instead. Default: true.
    */
   sortedRequired?: boolean;
+  /**
+   * False when nothing is to be sent (a no-op port): an unsorted map is then neither a refusal nor a
+   * note, because no write will ever touch it. Default: true.
+   */
+  reportUnsorted?: boolean;
 }
 
 /** Runs checks a–e. `ok` is false when ANY problem is found: the caller must not write. */
@@ -494,7 +500,7 @@ export function preflight(input: PreflightInput): PreflightResult {
     checkRoundtrip(input.page, input.fresh, input.designDefinitions),
     checkDuplicateNames(input.request),
     checkReferences(input.request),
-    checkDesignProperties(input.request, input.designDefinitions, input.sortedRequired !== false),
+    checkDesignProperties(input.request, input.designDefinitions, input.sortedRequired !== false, input.reportUnsorted !== false),
     checkPluggableType(
       [
         { label: "as read", page: input.fresh },

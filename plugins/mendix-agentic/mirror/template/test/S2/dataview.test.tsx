@@ -5,7 +5,7 @@
  *
  * Oracle props: compiled DataViews pass class "mx-name-X form-horizontal|form-vertical", object,
  * emptyMessage, body, and footer + hideFooter only when there are footer widgets. Never a
- * tabIndex — so never `data-focusindex` (Main.Customer_NewEdit.dataView1).
+ * tabIndex — so never `data-focusindex` (Shop.Customer_Edit.dataView1).
  */
 import { ActionButton as MxActionButton } from "mendix/widgets/web/ActionButton";
 import { DataView as MxDataView } from "mendix/widgets/web/DataView";
@@ -17,8 +17,8 @@ import { golden } from "../golden/harness.ts";
 import * as S from "../golden/stubs.ts";
 import { mirror, wid } from "./env.tsx";
 
-const COMPANY = { "Main.Customer.CompanyName": { value: "Acme Ltd", displayValue: "Acme Ltd", maxLength: 200 } };
-const CUSTOMER_SOURCE = { $Type: "Pages$DataViewSource", entityRef: { entity: "Main.Customer" }, sourceVariable: { pageParameter: "Customer" } };
+const COMPANY = { "Shop.Customer.CompanyName": { value: "Acme Ltd", displayValue: "Acme Ltd", maxLength: 200 } };
+const CUSTOMER_SOURCE = { $Type: "Pages$DataViewSource", entityRef: { entity: "Shop.Customer" }, sourceVariable: { pageParameter: "Customer" } };
 
 function oracleTextBox(orientation: "vertical" | "horizontal", opts: { readOnly?: boolean; readOnlyStyle?: "control" | "text" } = {}) {
   return (
@@ -42,14 +42,14 @@ function oracleTextBox(orientation: "vertical" | "horizontal", opts: { readOnly?
   );
 }
 
-// AssignmentAttachment_Upload.dataView1: labelWidth 3 → "form-horizontal", inputs horizontal width 3.
+// Shop.Attachment_Upload.dataView1: labelWidth 3 → "form-horizontal", inputs horizontal width 3.
 golden({
   name: "S2 DataView horizontal (labelWidth 3) with a TextBox",
   oracle: () => <MxDataView {...S.dataViewProps()} class="mx-name-dataView1 form-horizontal" body={[oracleTextBox("horizontal")]} />,
   mirror: () =>
     mirror(
       <DataView name="dataView1" labelWidth={3} dataSource={CUSTOMER_SOURCE}>
-        <TextBox name="textBox1" attribute="Main.Customer.CompanyName" label="Company" />
+        <TextBox name="textBox1" attribute="Shop.Customer.CompanyName" label="Company" />
       </DataView>,
       { data: { attributes: COMPANY } },
     ),
@@ -62,7 +62,7 @@ golden({
   mirror: () =>
     mirror(
       <DataView name="dataView1" labelWidth={0} dataSource={CUSTOMER_SOURCE}>
-        <TextBox name="textBox1" attribute="Main.Customer.CompanyName" label="Company" />
+        <TextBox name="textBox1" attribute="Shop.Customer.CompanyName" label="Company" />
       </DataView>,
       { data: { attributes: COMPANY } },
     ),
@@ -135,7 +135,7 @@ golden({
   mirror: () =>
     mirror(
       <DataView name="dataView1" labelWidth={0} dataSource={CUSTOMER_SOURCE} footer={mirrorFooter()}>
-        <TextBox name="textBox1" attribute="Main.Customer.CompanyName" label="Company" />
+        <TextBox name="textBox1" attribute="Shop.Customer.CompanyName" label="Company" />
       </DataView>,
       { data: { attributes: COMPANY } },
     ),
@@ -157,7 +157,7 @@ golden({
   mirror: () =>
     mirror(
       <DataView name="dataView1" labelWidth={3} readOnlyStyle="Text" editability="Never" dataSource={CUSTOMER_SOURCE}>
-        <TextBox name="textBox1" attribute="Main.Customer.CompanyName" label="Company" />
+        <TextBox name="textBox1" attribute="Shop.Customer.CompanyName" label="Company" />
       </DataView>,
       { data: { attributes: COMPANY } },
     ),
@@ -172,7 +172,7 @@ golden({
   mirror: () =>
     mirror(
       <DataView name="dataView1" labelWidth={0} editability="Conditional" editabilityCondition="false" dataSource={CUSTOMER_SOURCE}>
-        <TextBox name="textBox1" attribute="Main.Customer.CompanyName" label="Company" />
+        <TextBox name="textBox1" attribute="Shop.Customer.CompanyName" label="Company" />
       </DataView>,
       { data: { attributes: COMPANY } },
     ),

@@ -19,14 +19,23 @@
  * BUILD-STALE: the table reflects the compiled pages of the LAST Studio Pro build (F5), not the live
  * model. The file records every source file's mtime; `gateTableStaleness()` (gates-build.ts, Node)
  * compares them with the checkout now.
+ *
+ * PROPOSED ACCESS: a design may give roles access the model does not have yet — a planned role
+ * (`mirror.plannedRoles` in .claude/mendix-project.json), or more access for an existing one. It
+ * writes them in fixtures/data/gates.proposed.json (by hand; optional — a mirror without the file
+ * loads, Vite's `import.meta.glob` finding no match), and the mirror runs with APP_GATES: the
+ * compiled table with those roles ADDED. COMPILED_GATES stays exactly the build, which is what the
+ * tests compare with the compiled pages. Every planned role also passes every signed-in-only
+ * (`_isNamedUser()`) check, as any named role does.
  */
 import gatesJson from "../../fixtures/data/gates.json";
 import type { UserRole } from "../context.ts";
+import { MIRROR_SETTINGS } from "../model/mendix-version.ts";
 
 export interface Gate {
   /** The user roles `_hasSomeRole` lists, in the compiled order. */
   roles: string[];
-  /** The compiled file it came from, e.g. "pages/Main.ConsultantDashboard.js". */
+  /** The compiled file it came from, e.g. "pages/Shop.Order_Overview.js". */
   file: string;
   /** True when the wrapper also carries a visibility expression (`_hasSomeRole(…) and …`). */
   combined: boolean;
@@ -76,8 +85,61 @@ export interface GateTable {
   actions?: Record<string, ActionEntry>;
 }
 
-/** The table shipped in fixtures/data/gates.json. */
+/** The table shipped in fixtures/data/gates.json (exactly the build: the tests compare it with the compiled pages). */
 export const COMPILED_GATES: GateTable = gatesJson as GateTable;
+
+/** fixtures/data/gates.proposed.json: role additions a design proposes, merged over the compiled table. */
+export interface ProposedGates {
+  $comment?: string;
+  /** Proposed roles that pass every guest check (`_isNamedUser()`), beside `mirror.plannedRoles`. */
+  namedRoles?: string[];
+  /** Widget id → roles added to its gate. */
+  gates?: Record<string, string[]>;
+  /** Widget id → compiled property → roles added to that action's `allowedRoles`. */
+  actions?: Record<string, Record<string, string[]>>;
+}
+
+/** The proposed file's contents, or undefined when there is none (or in plain Node, which has no import.meta.glob). */
+function proposedFile(): ProposedGates | undefined {
+  try {
+    const found = import.meta.glob<ProposedGates>("../../fixtures/data/gates.proposed.json", { eager: true, import: "default" });
+    return Object.values(found)[0];
+  } catch {
+    return undefined;
+  }
+}
+
+const added = (have: readonly string[], more: readonly string[]): string[] => [...have, ...more.filter((r, i) => !have.includes(r) && more.indexOf(r) === i)];
+
+/** `table` with the proposed roles added (a gate or action the build does not have is ignored: there is nothing to widen). */
+export function withProposed(table: GateTable, proposed: ProposedGates, plannedRoles: readonly string[] = []): GateTable {
+  const gates = { ...table.gates };
+  // A guest check admits every named role, so a planned role joins all of them.
+  const named = added(plannedRoles, proposed.namedRoles ?? []);
+  if (named.length) {
+    for (const [id, gate] of Object.entries(gates)) if (gate.namedUser) gates[id] = { ...gate, roles: added(gate.roles, named) };
+  }
+  for (const [id, roles] of Object.entries(proposed.gates ?? {})) {
+    const gate = gates[id];
+    if (gate) gates[id] = { ...gate, roles: added(gate.roles, roles) };
+  }
+  if (!table.actions) return { ...table, gates };
+  const actions = { ...table.actions };
+  for (const [id, props] of Object.entries(proposed.actions ?? {})) {
+    const entry = actions[id];
+    if (!entry) continue;
+    const properties = { ...entry.properties };
+    for (const [prop, roles] of Object.entries(props)) {
+      const action = properties[prop];
+      if (action) properties[prop] = { ...action, allowedRoles: added(action.allowedRoles, roles) };
+    }
+    actions[id] = { ...entry, properties };
+  }
+  return { ...table, gates, actions };
+}
+
+/** What the mirror runs with: the compiled table plus the proposed additions (gates.proposed.json, the planned roles). */
+export const APP_GATES: GateTable = withProposed(COMPILED_GATES, proposedFile() ?? {}, MIRROR_SETTINGS.plannedRoles);
 
 /**
  * The gate for a widget id, or undefined when the widget is not gated. A repeated snippet
@@ -106,7 +168,7 @@ export function actionFor(table: GateTable, widgetId: string, property: string |
   return all.length === 1 ? all[0] : undefined;
 }
 
-/** The guest's role: the app's anonymous users (the customer) are Anonymous. */
+/** The guest's role: the app's signed-out visitors are Anonymous. */
 export const GUEST_ROLE: UserRole = "Anonymous";
 
 /**
@@ -130,8 +192,8 @@ export function actionExecutable(action: ActionGate | undefined, role: UserRole 
 }
 
 /**
- * The document of a compiled widget id — `l.Titan_Theme.Snip_MyProfile.dataView1` →
- * "Titan_Theme.Snip_MyProfile" — or undefined for an id with no document (`p.{name}`).
+ * The document of a compiled widget id — `l.Shop.Snip_CustomerCard.dataView1` →
+ * "Shop.Snip_CustomerCard" — or undefined for an id with no document (`p.{name}`).
  */
 export function documentOf(widgetId: string): string | undefined {
   const parts = widgetId.split(".");

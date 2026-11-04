@@ -4,7 +4,7 @@
  *
  *   shot <page> [--role R] [--width W] [--case C] [--all] [--baseline]
  *     One PNG + one computed-style dump by default: width 1280, the page's default role, the default case.
- *     --case      one of the page's cases (src/data/cases.ts — e.g. Main.Assignment_NewEdit "new":
+ *     --case      one of the page's cases (src/data/cases.ts — e.g. Shop.Order_NewEdit "new":
  *                 opened for a new object); --all shoots the default case and every case
  *     --all       the matrix: every width (1280, 768, 390) × every role group (roles whose visible
  *                 widgets differ, from the gate table — src/app/matrix.ts); --role / --width pin one axis
@@ -611,7 +611,7 @@ async function selectReachedBy(cfg: MirrorConfig, arg: string, io: Io): Promise<
  * A DIFFERS taken under concurrency is RE-SHOT ALONE before it is believed. `results` is edited in
  * place; the page names that could NOT be confirmed are returned (and logged).
  *
- * Measured 2026-09-19: a full sweep at `--jobs 4` reported Main.Assignment_Overview DIFFERS by
+ * Measured 2026-09-19: a full sweep at `--jobs 4` reported one overview page DIFFERS by
  * 1,477 px; the same page alone came back SAME three times running, and the whole sweep at
  * `--jobs 1` came back same=62. A separate run flagged a different page (15 px). So concurrent
  * contexts do occasionally settle differently — fonts, animations and the two-pass composite all

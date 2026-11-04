@@ -57,14 +57,17 @@ import {
   type WidgetRef,
 } from "../../context.ts";
 import { appDomain } from "../../data/domain.ts";
+import type { MirrorObject } from "../../data/index.ts";
 import { useCaptionResolver, type Caption } from "../caption.ts";
 import { IdScopeContext, type ResolvedUniversal } from "../universal.ts";
 import type { PropertyDefinition, WidgetDefinition } from "./definition-types.ts";
 import { WIDGET_DEFINITIONS } from "./definitions.ts";
 import {
   actionValue,
+  associationMetaData,
   attributeMetaData,
   attributeNameOf,
+  attributePathOf,
   dynamic,
   editableAttribute,
   initialView,
@@ -167,6 +170,15 @@ function convert(
     case "association": {
       if (!set) return undefined;
       const path = v as ModelJson;
+      // `isMetaData` (the Drop-down filter's refEntity): the page compiler passes the registered id, not a value.
+      if (p.isMetaData) {
+        return associationMetaData({
+          path,
+          widget: env.widget,
+          dataSourceKey: `${env.widget.widgetId}/${bound?.name ?? key}`,
+          ...(p.selectableObjects ? { selectableObjectsKey: `${env.widget.widgetId}/${p.selectableObjects}` } : {}),
+        });
+      }
       const steps = (path.steps as Array<{ association: string }> | undefined) ?? [];
       const last = steps[steps.length - 1];
       const info = last ? appDomain().association(last.association) : undefined;
@@ -187,7 +199,12 @@ function convert(
           { value: ids },
         );
       };
-      return referenceValue(info.type, targets.map((s, i) => env.registry.add(s, i)), env.readOnly, write);
+      // The association's validation message (a microflow's *Show validation message* on it): read off
+      // the object in scope when the path is that object's own association. The real widget renders it
+      // as the client does — the alert under the control, and aria-invalid.
+      const owner = before.length === 0 ? env.scope?.object : undefined;
+      const validation = owner && typeof owner === "object" && "$validation" in owner ? (owner as MirrorObject).$validation?.[last!.association] : undefined;
+      return referenceValue(info.type, targets.map((s, i) => env.registry.add(s, i)), env.readOnly, write, validation);
     }
 
     case "expression": {
@@ -269,7 +286,7 @@ function convertAll(
     if (!known.has(k) && props[k] !== undefined) throw new Error(`widget "${env.widget.name}": "${k}" is not a property of this widget`);
   }
   // An action another property runs on change is folded into that property by the compiler (the
-  // XML's onChange="…": Main.Assignment_NewEdit.cbProject's onChangeDatabaseEvent rides on its
+  // XML's onChange="…": Shop.Order_NewEdit.cbCustomer's onChangeDatabaseEvent rides on its
   // optionsSourceDatabaseItemSelection) and is not passed on its own.
   const folded = new Set(defs.map((p) => p.onChange).filter((x): x is string => x !== undefined));
   for (const p of defs) {
@@ -363,7 +380,14 @@ export function usePluggableProps(
         ),
       registry,
       sortValue: (item, attributeId) =>
-        resolver.attribute({ attribute: attributeNameOf(attributeId), formattingInfo: undefined, widget: u.widget, scope: registry.scopeOf(item), raw: undefined }).value,
+        resolver.attribute({
+          attribute: attributeNameOf(attributeId),
+          formattingInfo: undefined,
+          widget: u.widget,
+          scope: registry.scopeOf(item),
+          // A column read over association steps sorts by the value at the end of the path.
+          raw: attributePathOf(attributeId) === undefined ? undefined : ({ entityRef: attributePathOf(attributeId) } as ModelJson),
+        }).value,
     });
   }
   const out = convertAll(env, def.properties, model, lists, undefined);

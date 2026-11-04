@@ -3,7 +3,8 @@
  *
  * Order: an explicit `role` (tests, or a page that pins one) → THE ACCOUNT `?user=` NAMED →
  * `?role=<Role>` in the URL → the STORED sign-in (./signin.ts) → the dataset's `defaultRole` for
- * the page → the dataset's `defaultRole` → DEFAULT_ROLE ("Consultant"). An unknown `?role=` value
+ * the page → the dataset's `defaultRole` → DEFAULT_ROLE (the project's configured fallback,
+ * `mirror.defaultRole`, else the model's first role that is not Anonymous). An unknown `?role=` value
  * is not silently ignored: the role falls back as above and the problem is returned so
  * <MirrorRuntime> can show it as an unresolved marker.
  *
@@ -17,7 +18,7 @@
  * an unresolved marker rather than quietly picking one of the two.
  *
  * `$currentUser` FOLLOWS WHOEVER DECIDED THE ROLE. A choice made by the sign-in carries that
- * account (`account` below), so signing in as Wendy Cruz shows Wendy Cruz's data — the whole point
+ * account (`account` below), so signing in as `ada.lovelace` shows that account's data — the whole point
  * of having logins. A choice made by a prop, `?role=` or a dataset default carries none, and the
  * runtime falls back to the dataset's one account per role, exactly as before. The two cannot
  * disagree, because only one of them ever answers.
@@ -28,7 +29,7 @@ import type { MirrorLogin } from "./accounts.ts";
 import type { Dataset } from "./dataset.ts";
 import { DEFAULT_ROLE, isUserRole } from "./runtime.ts";
 
-/** The `role` query parameter's value, or undefined. Pass a search string ("?role=HR") or omit for the current location. */
+/** The `role` query parameter's value, or undefined. Pass a search string ("?role=Administrator") or omit for the current location. */
 export function roleParam(search: string | undefined = globalThis.location?.search): string | undefined {
   if (!search) return undefined;
   const v = new URLSearchParams(search).get("role");

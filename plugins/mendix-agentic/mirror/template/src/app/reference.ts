@@ -54,6 +54,8 @@ export function referenceRoot(cfg: MirrorConfig): string {
   const override = process.env[REFERENCE_DIR_ENV];
   if (override) {
     if (!isAbsolute(override)) throw new Error(`${REFERENCE_DIR_ENV} must be an absolute path, got "${override}"`);
+    // the reference folder is rmSync'd recursively on update: never inside the model checkout.
+    assertNotRealCheckout(resolve(override), cfg);
     return resolve(override);
   }
   return resolve(cfg.uiRoot, "baselines");

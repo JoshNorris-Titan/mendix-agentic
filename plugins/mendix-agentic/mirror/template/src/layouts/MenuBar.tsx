@@ -13,9 +13,10 @@
  * ROLE FILTER (what the client does, reproduced): items are numbered FIRST (`stableId` = the item's
  * position in the model's menu, "i" or "i-j"), THEN every item whose action is not authorized for
  * the user is dropped, and a parent left with no children is dropped too. So the anchors keep
- * their model position: a Consultant sees only "My Timesheets", as `mx-name-menuBar2-1`.
- * "Authorized" = the session's role is in the action's compiled `allowedRoles` (./roles.ts). An
- * item without an action is always kept.
+ * their model position: a role that may open only the second item sees only that item, as
+ * `mx-name-menuBar2-1`. "Authorized" = the session's role is in the action's compiled
+ * `allowedRoles` (./roles.ts). An item without an action, or whose compiled action carries no
+ * `allowedRoles` list, is always kept.
  *
  * A CLICK RUNS THE ITEM'S ACTION (mirror navigation) — see `onRun` in MenuBar below.
  *
@@ -33,8 +34,9 @@ import { roleAllowed } from "./roles.ts";
 export interface MenuItemAction {
   /** The model's action, as the navigation document stores it (opaque), e.g. `{ $Type: "Forms$MicroflowAction", … }`. */
   model?: ModelJson;
-  /** COMPILED-ONLY: the action's `allowedRoles` in deployment/web/layouts/*.js (derived from its security). */
-  allowedRoles: readonly UserRole[];
+  /** COMPILED-ONLY: the action's `allowedRoles` in deployment/web/layouts/*.js (derived from its security);
+   *  absent = the compiled action carries none, and every role sees the item. */
+  allowedRoles?: readonly UserRole[];
 }
 
 /** One menu item (Menus$MenuItem). */
@@ -70,7 +72,7 @@ function identify(items: readonly MenuItem[], prefix: string): Identified[] {
 }
 
 function filter(menu: Identified, role: UserRole | undefined): Identified[] {
-  if (menu.item.action && !roleAllowed(role, menu.item.action.allowedRoles)) return [];
+  if (menu.item.action?.allowedRoles && !roleAllowed(role, menu.item.action.allowedRoles)) return [];
   if (menu.items) {
     const kept = menu.items.flatMap((m) => filter(m, role));
     return kept.length ? [{ ...menu, items: kept }] : [];

@@ -91,7 +91,7 @@ export function reconcilePage(o: ReconcileInput): PageReconcile {
   // guard, and pg_patch_page's limitation is `patch`'s problem. Since M5 P2 the port carries such a
   // reorder as a whole-page root replace, so a TSX that holds one is a legitimate pending edit and
   // a legitimate landed one; without this, reconcile exits 2 on it and says nothing about the page
-  // (found while checking P2 step 9's own acceptance offline — Main.Project_Overview).
+  // (found while checking P2 step 9's own acceptance offline — on a page like Shop.Order_Overview).
   const edit = prepareEdit({ page: o.page, baseline: o.ancestor, tsx: o.tsx, tsxFile: o.tsxFile, allowListReorder: true, ...(o.designDefinitions ? { designDefinitions: o.designDefinitions } : {}) });
   if (edit.refusals.length || edit.edited === undefined) {
     // EVERY refusal must be the stub-shape one. One unrelated refusal in the list makes the whole

@@ -22,12 +22,12 @@
  *   static      staticCurrentValue / staticMinValue / staticMaxValue      (numbers)
  *   expression  expressionCurrentValue / expressionMinValue / expressionMaxValue (expression sources)
  *   dynamic     dynamicCurrentValue / …                                    (attributes)
- * The app uses `static` (Project_Details_TitanManager) and `expression` (ConsultantDetailsPopup);
+ * Seen in use: `static` (on a details page) and `expression` (on a popup);
  * `dynamic` is not reproduced — it needs an attribute per bound value, which no page uses.
  *
  * NOTE (M5 §3j W3): `type` is a pluggable-widget property keyed `type`, which `pg_patch_page`
  * silently resets to its default. P2 refuses every MCP write to a page holding a non-default one —
- * today `Main.ConsultantDetailsPopup`. Nothing here changes that; the mirror only renders it.
+ * today a popup page. Nothing here changes that; the mirror only renders it.
  */
 import type { ReactNode } from "react";
 import { evaluateString, useExpressionEvaluator, useDataResolver, type ModelJson } from "../../context.ts";

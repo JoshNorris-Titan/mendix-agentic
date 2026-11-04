@@ -8,9 +8,9 @@
  *       {the layout's content: its `Main` region, which fills the page's `Main` placeholder}
  *
  * "Page classes" is the compiled page's `classes` export: the layout's *Class* followed by the
- * page's own *Class* — e.g. every Titan_TopBar_Layout page has
- * "layout-atlas layout-atlas-responsive-topbar full-width-layout" (Titan_TopBar_Layout's Class), and
- * one adds "task-page". A few hundred compiled theme rules key off these on `.mx-page`.
+ * page's own *Class* — e.g. every page on Atlas_Core.Atlas_TopBar has
+ * "layout-atlas layout-atlas-responsive-topbar" (that layout's Class), and a page with a Class of
+ * its own adds it after. A few hundred compiled theme rules key off these on `.mx-page`.
  *
  * Popups have no `.mx-page`: see ./PopupWindow.tsx.
  */

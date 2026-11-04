@@ -1,8 +1,8 @@
 /**
  * The one Studio Pro connection client the mirror uses (Node only) — added for the starter.
  *
- * Titan Time had three copies of this (fixtures/pull-model.mjs, scripts/oracle.mjs and
- * translator/port/mcp.ts), each proving the instance with a Titan-only marker file
+ * Earlier mirrors had three copies of this (fixtures/pull-model.mjs, scripts/oracle.mjs and
+ * translator/port/mcp.ts), each proving the instance with a marker file written into the checkout
  * (`/theme/web/_instance-id.scss`). Here there is one client and one proof:
  *
  *   1. **Read-only unless told otherwise.** Only the tools in READ_TOOLS are allowed. The single

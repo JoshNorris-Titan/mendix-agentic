@@ -8,7 +8,7 @@
  * A bare `<div>` — no class, no name, no attributes of its own. Everything it does is to OTHER
  * elements: it runs `targetSelector` inside itself and, for each attribute in *Attributes list*,
  * either sets it to the attribute's value or removes it, depending on that entry's *Condition*.
- * `Core.Login` uses it (`ahPwdToggleA11y`) to label the password toggle the other marketplace
+ * the app's login page uses it (`ahPwdToggleA11y`) to label the password toggle the other marketplace
  * widget injects, which has no accessible name of its own.
  *
  * WHAT IS REPRODUCED: the div, and the attributes — applied after the content has rendered, which
@@ -38,7 +38,7 @@ export interface AccessibilityAttribute {
   /** *Value* as an expression, evaluated by the mirror's evaluator. */
   valueExpression?: string;
   /**
-   * *Condition* — true sets the attribute, false removes it. An expression; on `Core.Login` both
+   * *Condition* — true sets the attribute, false removes it. An expression; on the app's login page both
    * entries are the literal `true`. The client also has a "loading" state (a value not yet
    * available), during which it applies nothing at all; the mirror has no loading.
    */

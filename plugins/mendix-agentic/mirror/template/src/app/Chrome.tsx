@@ -19,7 +19,7 @@
  *
  * IT IS NEVER IN THE PAGE ALONE. `?render=` boots the page document with no chrome at all, and that
  * is what `shot`, `diff` and every baseline in `baselines/` capture. This component is only mounted
- * for a page's own URL (`/Main/Reports`, see ./boot.tsx), so nothing here can move a pixel of a screenshot. test/S5 holds
+ * for a page's own URL (`/Shop/Order_Overview`, see ./boot.tsx), so nothing here can move a pixel of a screenshot. test/S5 holds
  * that: `?render=` must contain zero mirror nodes.
  *
  * THE BEHAVIOUR STRIP IS ALWAYS VISIBLE, and that is deliberate (M5 plan R2, carried over from the
@@ -68,6 +68,19 @@ const S = {
   button: { padding: "2px 9px", border: "1px solid #444c56", borderRadius: "6px", background: "#2d333b", color: "#e6edf3", cursor: "pointer" },
   collapsed: { left: "auto", right: "8px", bottom: "8px", border: "1px solid #30363d", borderRadius: "6px", padding: "4px", background: "transparent", boxShadow: "none" },
 } satisfies Record<string, CSSProperties>;
+
+/** sessionStorage key: the bar was opened in this tab. */
+export const CHROME_OPEN_KEY = "mirror:chrome-open";
+
+/** Whether this load opens the bar: `?chrome=open`, or it was left open in this tab. */
+function chromeWantedOpen(): boolean {
+  if (new URLSearchParams(location.search).get("chrome") === "open") return true;
+  try {
+    return sessionStorage.getItem(CHROME_OPEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 const DATASET = sampleJson as unknown as RoleDefaults;
 
@@ -159,7 +172,20 @@ export function Chrome(): ReactNode {
   const [open, setOpen] = useState(false);
   // Collapsed, the bar is a single line you can push out of the way — because it overlays the page
   // rather than pushing it up, the bottom rows of a long page are behind it until you do.
-  const [collapsed, setCollapsed] = useState(false);
+  // COLLAPSED BY DEFAULT (2026-10-11): the full bar covered 90-280px of the page's bottom and got in
+  // the way of looking at it. The pill still carries the one number that must not hide, the count of
+  // stubs that did not run. Opening it is remembered for the tab (sessionStorage), so a reload keeps
+  // it open; `?chrome=open` opens it for that load. `?render=` has no chrome at all.
+  const [collapsed, setCollapsedState] = useState(() => !chromeWantedOpen());
+  const setCollapsed = (v: boolean): void => {
+    setCollapsedState(v);
+    try {
+      if (v) sessionStorage.removeItem(CHROME_OPEN_KEY);
+      else sessionStorage.setItem(CHROME_OPEN_KEY, "1");
+    } catch {
+      /* no storage: the choice lasts until the next load */
+    }
+  };
   // Reported by boot (src/app/boot.tsx) when `?user=` named nobody, or the path named no page.
   const signInError = typeof document === "undefined" ? undefined : (document.documentElement.dataset.mirrorSignInError ?? document.documentElement.dataset.mirrorUrlError);
   const level = provenanceLevel(p);
@@ -173,7 +199,7 @@ export function Chrome(): ReactNode {
     () => "",
   );
 
-  // A page is a PATH now (/Main/Reports, src/app/routes.ts), so this assigns a whole URL rather
+  // A page is a PATH now (/Shop/Order_Overview, src/app/routes.ts), so this assigns a whole URL rather
   // than a search string. It still RELOADS, as it always did: the picker is the way to open a page
   // cold, and the app's own menu is the way to navigate in place.
   const goto = (name: string, search: string = location.search) => {
@@ -213,7 +239,7 @@ export function Chrome(): ReactNode {
   /**
    * Signing out from the chrome does WHAT THE APP'S OWN SIGN OUT DOES: ends the session and goes to
    * the navigation profile's home page (`Pages$SignOutClientAction`, src/data/runtime.ts → the same
-   * `targetFor(undefined)`). Dropping the sign-in alone left you looking at the HR dashboard as
+   * `targetFor(undefined)`). Dropping the sign-in alone left you looking at a role-gated page as
    * nobody, and a reload kept you there because the page is pinned in the URL — two sign-out buttons in one
    * document behaving differently, when the whole point of the chrome's is to reach the app's.
    */
@@ -229,8 +255,8 @@ export function Chrome(): ReactNode {
     else location.assign(`${location.pathname}${q.toString() ? `?${q.toString()}` : ""}`);
   };
 
-  // A page its openers open more than one way (src/data/cases.ts) — Main.Assignment_NewEdit for an
-  // existing assignment or a new one. Which one is a page PARAMETER question, not a navigation one,
+  // A page its openers open more than one way (src/data/cases.ts) — Shop.Order_NewEdit for an
+  // existing order or a new one. Which one is a page PARAMETER question, not a navigation one,
   // so it reloads rather than navigating: the runtime reads `?case=` when it builds.
   const cases = casesFor(current, DATASET);
   const currentCase = new URLSearchParams(location.search).get("case") ?? "";

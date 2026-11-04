@@ -6,10 +6,10 @@
  *                                                   pre-flight, write the plan and the ledger, STOP.
  *   npm run port -- <Page> --fresh <file>           the same, against a saved read (no Studio Pro)
  *   npm run port -- <Page> --tsx <file>             port that TSX instead of the registry page's
- *   npm run port -- <Page> --no-tsx                 no TSX at all: an IDENTITY port. The request is
- *                                                   the page as it was read, so it proves the
- *                                                   read/emit round trip writes nothing — without
- *                                                   the page file being involved at all
+ *   npm run port -- <Page> --no-tsx                 no TSX at all: an IDENTITY port, a no-op: the
+ *                                                   page as it was read is pre-flighted (the
+ *                                                   read/emit round trip) and nothing is sent —
+ *                                                   without the page file being involved at all
  *   npm run port -- <Page> --donor <Other.Page>     (repeatable) when the TSX adds the FIRST widget of
  *                                                   a type this page does not carry, take its proven
  *                                                   pg_read_page shape from that page's live read —
@@ -24,9 +24,15 @@
  *                                                   gated change: `--apply` also needs `--i-have-a-gate`,
  *                                                   and the instance must be named explicitly — the
  *                                                   port refuses to write to the configured `main`.
- *   npm run port -- <Page> --apply … --identity     send an identity write (a proof; it changes nothing)
+ *   npm run port -- <Page> --allow-normalize        accept a normalization a whole-page write cannot avoid (a root
+ *                                                   replace of a page with unsorted design-property maps is REFUSED
+ *                                                   without it)
+ *   npm run port -- <Page> --apply … --identity     only matters for a page whose plan holds a byte-identical
+ *                                                   request; an unchanged page is a no-op (nothing is sent)
  *
- *   npm run port -- <Page> --frozen-ok "<why>"    required for the two frozen PDF documents (ST-28)
+ *   npm run port -- <Page> --frozen-ok "<why>"    required for the frozen PDF documents
+ *
+ * `--out` inside the model checkout (or any folder holding a .mpr) is refused before anything is read.
  *
  * Exit: 0 ready / applied and verified · 1 refused, or a write that did not verify · 2 usage.
  *
@@ -39,7 +45,7 @@
 import { isFrozenDocument } from "../../src/layouts/documentPageClasses.ts";
 import { mkdirSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { loadConfig } from "../../src/config.ts";
+import { assertNotRealCheckout, loadConfig } from "../../src/config.ts";
 import type { JsonValue } from "../ir.ts";
 import { loadDesignDefinitions } from "../design-defs.ts";
 import { isMaterialized, pageTsxFile, readJson, registryPage, UsageError } from "../patch/pages.ts";
@@ -57,7 +63,7 @@ export interface PortCliDeps {
 
 const USAGE = [
   "usage: npm run port -- <Page> [--tsx <file> | --no-tsx] [--fresh <file>] [--donor <Module.Page>[=<file>]]… [--rename old=new]… [--mode auto|op-by-op|root-replace]",
-  "                          [--out <dir>] [--apply --i-have-a-gate --instance <id> [--port <n>]] [--identity] [--frozen-ok <why>]",
+  "                          [--out <dir>] [--apply --i-have-a-gate --instance <id> [--port <n>]] [--identity] [--allow-normalize] [--frozen-ok <why>]",
   "A model write is a gated change (Gate 4, build in the model, in the suite's gated workflow). Without --apply nothing is sent.",
 ].join("\n");
 
@@ -101,22 +107,23 @@ export async function runPortCli(argv: readonly string[], log: Log = console.log
   let renames: Array<{ from: string; to: string }>;
   let apply: boolean;
   let identity: boolean;
+  let allowNormalize: boolean;
   let instance: string;
   let port: number;
   let donorArgs: Array<{ page: string; file?: string }>;
   try {
-    const p = parseArgs(argv, ["--tsx", "--fresh", "--donor", "--rename", "--mode", "--out", "--instance", "--port", "--frozen-ok"], ["--apply", "--i-have-a-gate", "--identity", "--no-tsx"]);
+    const p = parseArgs(argv, ["--tsx", "--fresh", "--donor", "--rename", "--mode", "--out", "--instance", "--port", "--frozen-ok"], ["--apply", "--i-have-a-gate", "--identity", "--no-tsx", "--allow-normalize"]);
     if (p.positional.length !== 1) throw new UsageError(`port takes ONE page (got ${p.positional.length})`);
     page = registryPage(p.positional[0]!).name;
-    // ST-28: the two PDF documents are frozen. Their look is owned by core/_document-pdf.scss and
+    // The PDF documents are frozen. Their look is owned by the document stylesheet and
     // proven only on a real cloud-generated PDF, so a page port -- the path a bulk restyle takes --
     // is refused unless it says why, in words that go into the log.
     if (isFrozenDocument(page)) {
       const why = one(p, "--frozen-ok")?.trim();
       if (!why) {
-        throw new UsageError(`${page} is a frozen PDF document (ST-28): its look is pinned in core/_document-pdf.scss and a change is accepted only on a before/after cloud-generated PDF. Port it only as part of a gated change to the document itself, with --frozen-ok "<ticket and reason>".`);
+        throw new UsageError(`${page} is a frozen PDF document: its look is pinned in the document stylesheet and a change is accepted only on a before/after cloud-generated PDF. Port it only as part of a gated change to the document itself, with --frozen-ok "<ticket and reason>".`);
       }
-      log(`port: ${page} is a frozen PDF document (ST-28) — ported under --frozen-ok: ${why}`);
+      log(`port: ${page} is a frozen PDF document — ported under --frozen-ok: ${why}`);
     }
     const tsxArg = one(p, "--tsx");
     // An INTERPRETED page has no src/pages/*.tsx, so there is no edit to carry into the model —
@@ -133,6 +140,14 @@ export async function runPortCli(argv: readonly string[], log: Log = console.log
     if (!MODES.includes(m)) throw new UsageError(`--mode must be one of ${MODES.join(", ")}`);
     mode = m;
     outDir = one(p, "--out") ? resolve(one(p, "--out")!) : undefined;
+    if (outDir) {
+      // never write a plan or ledger inside the model checkout (refused before the model is read)
+      try {
+        assertNotRealCheckout(outDir, cfg);
+      } catch (e) {
+        throw new UsageError(`--out: ${(e as Error).message}`);
+      }
+    }
     renames = (p.values.get("--rename") ?? []).map((r) => {
       const mm = /^([^=\s]+)=([^=\s]+)$/.exec(r);
       if (!mm) throw new UsageError(`--rename needs old=new, got "${r}"`);
@@ -150,6 +165,7 @@ export async function runPortCli(argv: readonly string[], log: Log = console.log
     });
     apply = p.flags.has("--apply");
     identity = p.flags.has("--identity");
+    allowNormalize = p.flags.has("--allow-normalize");
     instance = one(p, "--instance") ?? cfg.instance;
     port = Number(one(p, "--port") ?? cfg.mcpPort);
     if (apply) {
@@ -218,6 +234,7 @@ export async function runPortCli(argv: readonly string[], log: Log = console.log
     instance,
     uiRoot: cfg.uiRoot,
     mode,
+    ...(allowNormalize ? { allowNormalize: true } : {}),
   });
 
   const dir = outDir ?? resolve(cfg.uiRoot, "out", "ports", `${page}-${plan.runId}`);

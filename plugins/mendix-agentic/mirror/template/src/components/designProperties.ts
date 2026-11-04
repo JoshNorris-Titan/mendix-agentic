@@ -20,7 +20,7 @@
  * THE COMPILED RULE — verified against deployment/web/pages/*.js (test/S6/design-properties.test.ts):
  *   static class = "mx-name-{name} {Class} {design classes}", then the dynamic classes at runtime.
  *   Design classes follow the MODEL KEY ORDER (not the order of design-properties.json): e.g.
- *   Main.ConsultantDashboard.txtWeekRange {Alignment: Center, Size: Large, Weight: Bold} →
+ *   Shop.Order_Overview.txtDateRange {Alignment: Center, Size: Large, Weight: Bold} →
  *   "mx-name-txtWeekRange text-center d-block text-large text-bold". Per value:
  *   - Toggle true → the property's `class`; false → nothing.
  *   - An option → the option's `class` (may be several classes, e.g. "text-center d-block"); an
@@ -40,7 +40,7 @@
  * toggles, `{"toggle:Right": true, "toggle:Left": true, "toggle:Bottom": true}`, and compiles to
  * each selected option's class in the sub-key order —
  * `div-border-toggle-right div-border-toggle-left div-border-toggle-bottom`
- * (Main.MonthlyExportPDF, model ⇄ deployment/web/pages/Main.MonthlyExportPDF.js; the four values
+ * (Shop.Invoice_PrintPDF, model ⇄ deployment/web/pages/Shop.Invoice_PrintPDF.js; the four values
  * the app uses are All, Right, Right+Bottom and Right+Left+Bottom, all four in the compiled page).
  *
  * NOT VERIFIED — throws instead of guessing: a compound kind that is neither Spacing nor a

@@ -21,7 +21,7 @@
  *      marker class, the marker text or an input value) — UNLESS the page has no sample data
  *      (`hasSampleData`, which re-reads fixtures/data/sample.json PER SHOT, so a long-lived
  *      `shot --serve` cannot gate on a dataset that was replaced hours ago): since M5 P3 the
- *      mirror holds all 59 `Main` pages, and a page the dataset does not name shows a marker for
+ *      mirror holds every page of the page modules, and a page the dataset does not name shows a marker for
  *      every microflow / nanoflow data source. That is loud and allowed until the page enters
  *      Gate 3 and gets sample data; the markers are COUNTED into the shot (`unresolved`) and
  *      written into the reference manifest, so a page cannot quietly gain new ones. Also FAIL when
@@ -50,7 +50,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { PNG } from "pngjs";
 import { createServer, type ViteDevServer } from "vite";
-import { checkMendixVersions, loadConfig, type MendixVersionCheck, type MirrorConfig } from "../config.ts";
+import { assertNotRealCheckout, checkMendixVersions, loadConfig, type MendixVersionCheck, type MirrorConfig } from "../config.ts";
 import { USER_ROLES, type UserRole } from "../context.ts";
 import type { GateTable } from "../data/gates.ts";
 import { checkCompiledOutput, CompiledOutputMissing } from "../expr/compiled-files.ts";
@@ -344,7 +344,7 @@ const HOLD_TIMEOUT_MS = 30_000;
  * WHY (M5 P1; it reproduced at 86e8d92, before P1). Playwright's full-page screenshot is ONE
  * `Page.captureScreenshot` with `captureBeyondViewport`, which enlarges the view to the page's height
  * for the copy. Whether the renderer's main thread runs a lifecycle update for the enlarged view
- * before the copy is taken is a race. On Main.ConsultantDashboard that update re-composites the nested
+ * before the copy is taken is a race. On one dashboard page that update re-composites the nested
  * line-item row, a squashed layer (the page's `backface-visibility: hidden` links make it one): the
  * recorded pictures and the layer geometry are identical, the raster is not — ±1 at the anti-aliased
  * corners of the row's inputs, 79 pixels. A renderer fast enough to win the race copied that
@@ -412,7 +412,7 @@ const AGREED_COPY_TRIES = 5;
 /**
  * The rows below the viewport, copied until two consecutive held copies are byte-identical.
  *
- * WHY (2026-10-07, Main.Report_OnProject). Holding the main thread stops a relayout during the
+ * WHY (2026-10-07, a report page). Holding the main thread stops a relayout during the
  * enlarged copy, but about one copy in eighteen of that page still came back with the rows below
  * the fold drawn 1–3 px lower (2422 pixels): the same compositor race captureSettled describes,
  * on a page whose layout depends on the viewport's height (a 1100 px viewport renders it
@@ -670,7 +670,9 @@ export interface PlanOptions {
 
 /** The sample dataset's role defaults (fixtures/data/sample.json). */
 export function readRoleDefaults(cfg: MirrorConfig): RoleDefaults {
-  return JSON.parse(readFileSync(sampleDataFile(cfg), "utf8")) as RoleDefaults;
+  const dataset = JSON.parse(readFileSync(sampleDataFile(cfg), "utf8")) as RoleDefaults;
+  // The project's `mirror.defaultRole` comes after the dataset's own default (matrix.ts → defaultRoleFor).
+  return dataset.defaultRole === undefined && cfg.defaultRole !== null ? { ...dataset, defaultRole: cfg.defaultRole as UserRole } : dataset;
 }
 
 /**
@@ -712,6 +714,8 @@ export function shotRoot(cfg: MirrorConfig): string {
   const override = process.env[SHOTS_DIR_ENV];
   if (override) {
     if (!isAbsolute(override)) throw new Error(`${SHOTS_DIR_ENV} must be an absolute path, got "${override}"`);
+    // setDir / writeShotSet / the diff folders rmSync this root recursively: never inside the model checkout.
+    assertNotRealCheckout(resolve(override), cfg);
     return resolve(override);
   }
   return resolve(cfg.uiRoot, "out", "shots");

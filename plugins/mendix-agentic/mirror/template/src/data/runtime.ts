@@ -12,8 +12,8 @@
  *                   `source: "context"` records no source variable for it). With several
  *                   parameters the entity the association path starts from picks one, and an
  *                   ambiguous or unbound one is unresolved.
- *   $<widget>       the object of the enclosing data container with that name (`$dvTimesheet`)
- *   $<parameter>    a page parameter (`$TimesheetHelper`), bound in the dataset's `pages` entry
+ *   $<widget>       the object of the enclosing data container with that name (`$dvOrder`)
+ *   $<parameter>    a page parameter (`$OrderSearch`), bound in the dataset's `pages` entry
  *   $currentUser    the current user's account
  * Anything else is unresolved.
  *
@@ -46,7 +46,10 @@
  *     attribute may sit at the end of an association path — its `attributeRef.entityRef` steps);
  *   - anything else (listen-to-widget without a binding) → unresolved.
  *   A list widget's filter (ObjectRequest.filter) applies to every list; on a database source it is
- *   part of the query.
+ *   part of the query. A filter on a column that shows a linked item's value reads that item
+ *   (./attribute-ids.ts → attributePathOf).
+ *
+ * ROLE GATES: APP_GATES (./gates.ts) — the compiled table with any proposed access added.
  *
  * WRITES (M5 P1):
  *   setAttribute  the attribute (or association) of the object the request locates — parsed from text
@@ -56,7 +59,8 @@
  *   execute       Save changes → commit every uncommitted change; Cancel changes → roll every one back
  *                 (the client limits both to the page's objects — the mirror shows one page); Delete →
  *                 delete the object in scope; Close page / Show page / Create object → recorded client
- *                 effects (src/flows/effects.ts); a marker too where nothing navigates (./navigation.ts); a
+ *                 effects (src/flows/effects.ts), a Show page carrying its mapped parameters, or the
+ *                 object in scope when it maps none (pageArguments); a marker too where nothing navigates (./navigation.ts); a
  *                 microflow / nanoflow → flows.call with its mapped arguments (and, for a flow that
  *                 declares its signature, the unmapped ones from the nearest object in scope). A stub,
  *                 a failure or an action type the mirror does not run is an unresolved marker.
@@ -103,7 +107,7 @@ import { attributeParameterTree, templatePieces, type RawTemplateParameter } fro
 import { bindingTier, boundObjects, callSiteBinding, chosenBinding, scopeObjectId, type BindingLookup } from "../flows/adapter.ts";
 import { flowArgs, type ArgsHost } from "../flows/args.ts";
 import { createFlows, FlowStubError, type CallSite, type FlowContext, type FlowKind, type FlowResult, type Flows, type FlowsOptions } from "../flows/registry.ts";
-import { attributeNameOf } from "./attribute-ids.ts";
+import { attributeNameOf, attributePathOf } from "./attribute-ids.ts";
 import { CASE_PARAM, pageCases } from "./cases.ts";
 import { bindingFor, SAMPLE_DATA, type Binding, type Dataset } from "./dataset.ts";
 import { constantValue } from "./constants.ts";
@@ -111,20 +115,26 @@ import { appDomain, type AttributeInfo } from "./domain.ts";
 import { targetFor } from "./home.ts";
 import { currentNavigator } from "./navigation.ts";
 import { signOut } from "./signin.ts";
-import enumerationsJson from "../../fixtures/data/enumerations.json";
+import { ENUMERATION_SOURCES, ENUMERATIONS } from "./enumerations.ts";
 import { filterPredicate, FilterUnsupportedError, type ObjectPredicate } from "./filter.ts";
-import { actionExecutable, actionFor, COMPILED_GATES, gateFor, GUEST_ROLE, roleAllowed, type GateTable } from "./gates.ts";
+import { actionExecutable, actionFor, APP_GATES, gateFor, GUEST_ROLE, roleAllowed, type GateTable } from "./gates.ts";
 import { databaseRetrieve } from "./read-policy.ts";
 import type { MemberValue } from "./object-session.ts";
 import { isMirrorObject, parseDate, type MirrorObject, type ObjectView } from "./store.ts";
+import { MIRROR_SETTINGS } from "../model/mendix-version.ts";
 import { UNRESOLVED_CLASS, UNRESOLVED_TEXT, UnresolvedRegistry, type UnresolvedKind } from "./unresolved.ts";
 import { createWorld, storeFor, type MirrorWorld } from "./world.ts";
 import { matchesXPath, parseXPath, XPathUnsupportedError } from "./xpath.ts";
 
 export { storeFor };
 
-/** The role when nothing names one. */
-export const DEFAULT_ROLE: UserRole = "Consultant";
+/**
+ * The role when nothing names one (src/data/session.ts: after the page's and the dataset's
+ * `defaultRole`): the project's `mirror.defaultRole` (.claude/mendix-project.json, through
+ * MIRROR_SETTINGS), else the first role the model lists that is not Anonymous, else Anonymous
+ * (an app with no roles yet, before the first generate).
+ */
+export const DEFAULT_ROLE: UserRole = MIRROR_SETTINGS.defaultRole ?? USER_ROLES.find((r) => r !== GUEST_ROLE) ?? GUEST_ROLE;
 
 /** An ObjectScope the mirror created: it remembers which data container made it. */
 export interface MirrorScope extends ObjectScope {
@@ -134,7 +144,7 @@ export interface MirrorScope extends ObjectScope {
 }
 
 export interface RuntimeOptions {
-  /** Qualified page name, e.g. "Main.Customer_NewEdit". */
+  /** Qualified page name, e.g. "Shop.Customer_NewEdit". */
   page: string;
   role: UserRole;
   /**
@@ -156,7 +166,7 @@ export interface RuntimeOptions {
   bindings?: Readonly<Record<string, Binding>>;
   /** Default: the dataset's `now`. */
   now?: Date;
-  /** Default: fixtures/data/gates.json. */
+  /** Default: APP_GATES — fixtures/data/gates.json with fixtures/data/gates.proposed.json's additions. */
   gates?: GateTable;
   /** Default: a new registry. */
   registry?: UnresolvedRegistry;
@@ -190,10 +200,6 @@ export interface MirrorRuntimeParts {
   /** The evaluation host for a scope — to evaluate a compiled tree directly (src/expr/evaluate.ts). */
   hostFor(scope: ObjectScope | null | undefined): EvalHost;
 }
-
-type EnumTable = { enumerations: Record<string, Array<{ value: string; caption: string }>> };
-// The app's enumerations (fixtures/data/enumerations.json, written by npm run generate).
-const ENUMERATIONS = { ...(enumerationsJson as EnumTable).enumerations };
 
 /** Compiled expressions, by source — pure, so shared by every runtime (a runtime is rebuilt per version). */
 const COMPILED = new Map<string, ExprNode | ExpressionSyntaxError>();
@@ -239,7 +245,7 @@ export function formatAttribute(info: AttributeInfo, value: Value, formatting: F
   switch (info.kind) {
     case "Enumeration": {
       const values = ENUMERATIONS[info.enumeration ?? ""];
-      if (!values) throw new UnresolvedError(`enumeration ${info.enumeration} is not in fixtures/data/enumerations.json`);
+      if (!values) throw new UnresolvedError(`enumeration ${info.enumeration} is not in ${ENUMERATION_SOURCES}`);
       return values.find((v) => v.value === value)?.caption ?? String(value);
     }
     case "Decimal":
@@ -270,7 +276,7 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
   /** This version's working view: every in-memory read. */
   const store = objects.working();
   const registry = options.registry ?? new UnresolvedRegistry();
-  const gates = options.gates ?? COMPILED_GATES;
+  const gates = options.gates ?? APP_GATES;
   const locale = options.locale ?? EN_US;
   const role = options.role;
   const now = options.now ?? parseDate(dataset.now);
@@ -302,7 +308,7 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
   };
   const flows = createFlows({ ...(options.flows ?? world.flows), pins: bindingTier(lookup, "pinned"), bindings: bindingTier(lookup, "dataset"), onCall: world.recordFlowCall });
   // Who `$currentUser` is: the signed-in account when one decided the role, else the dataset's one
-  // account for it. Signing in as a SECOND project manager therefore shows that manager's data
+  // account for it. Signing in as a SECOND account of the same role therefore shows that account's data
   // rather than the dataset's nominated one, which is the whole reason the logins exist.
   const userId = options.user ?? dataset.users[role];
   const user = userId ? store.get(userId) : undefined;
@@ -331,7 +337,8 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
   /**
    * The PAGE's own context object — what `$currentObject` means for a widget that is not inside any
    * data container. A page parameter is a context in the client: a widget placed directly on the
-   * page reads it without a data view (`Main.HRDashboard`'s week-filter Comboboxes, `source:
+   * page reads it without a data view (a `Shop.Order_Overview` whose date-filter Comboboxes sit on
+   * the page itself, `source:
    * "context"`, whose association steps start on the page parameter's entity). A pluggable widget
    * records no source variable for it — the context is implicit — so the entity the path starts
    * from is what names the parameter when the page has several.
@@ -393,10 +400,10 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     variable: (name) => variable(name, scope),
     attribute: (obj, name) => {
       if (!isMirrorObject(obj)) throw new UnresolvedError(`cannot read ${name} from a non-object`);
-      // A one-step path to an ASSOCIATION (`$currentObject/Main.Assignment_Customer`, compiled as
-      // `path: "Main.Assignment_Customer"`) reads the reference itself: the object it points at, or
-      // the list of a reference set — what the client compares with `empty`. Added by S8 for the
-      // Combobox editability expressions on Main.Assignment_NewEdit (cbProject, cbConsultant).
+      // A one-step path to an ASSOCIATION (`$currentObject/Shop.Order_Customer`, compiled as
+      // `path: "Shop.Order_Customer"`) reads the reference itself: the object it points at, or
+      // the list of a reference set — what the client compares with `empty`. Added by S8 for
+      // Combobox editability expressions such as `$currentObject/Shop.Order_Customer != empty`.
       if (name.includes(".") && domain.association(name)) {
         const r = store.follow(obj, name);
         return r.isList ? r.objects : r.objects[0];
@@ -413,7 +420,7 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     hasSomeRole: (roles) => roles.includes(role),
     enumerationCaption: (enumeration, value) => {
       const values = ENUMERATIONS[enumeration];
-      if (!values) throw new UnresolvedError(`enumeration ${enumeration} is not in fixtures/data/enumerations.json`);
+      if (!values) throw new UnresolvedError(`enumeration ${enumeration} is not in ${ENUMERATION_SOURCES}`);
       return values.find((v) => v.value === value)?.caption ?? value;
     },
     // `getCaption(x)` with one argument (src/expr/evaluate.ts). A compiled path alternates
@@ -597,6 +604,38 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
   };
 
   /**
+   * The objects a Show page action hands its page, by page-parameter name.
+   *
+   * EXPLICIT: each Pages$PageParameterMapping is valued like a flow argument (../flows/args.ts) in the
+   * button's scope — its `variable` (a page parameter or data container; seen on 11.12.2), or its
+   * `argument` expression (`$currentObject`, `$currentObject/Shop.OrderLine_Order`). A value that
+   * is not an object is passed as null.
+   * IMPLICIT (no mappings): the client hands the object in scope (a list row, a data view's object) to
+   * the page's parameter of that entity, keyed by the entity's short name (the parameter's usual
+   * name) and its qualified name, as the target page may declare either. The key is a guess at the
+   * parameter's name; explicit mappings always win over it.
+   */
+  const pageArguments = (mappings: unknown[] | undefined, scope: ObjectScope | null | undefined): Record<string, MirrorObject | null> | undefined => {
+    const list = (mappings ?? []) as Array<{ parameter?: string; variable?: { pageParameter?: string; widget?: string } | null; argument?: string; expression?: string }>;
+    if (list.length > 0) {
+      const settings = {
+        parameterMappings: list.map((m) => ({
+          parameter: m.parameter,
+          // An empty PageVariable (neither a parameter nor a widget) beside an `argument` is no variable.
+          ...(m.variable && (m.variable.pageParameter || m.variable.widget) ? { variable: m.variable } : {}),
+          expression: m.expression ?? m.argument,
+        })),
+      };
+      const out: Record<string, MirrorObject | null> = {};
+      for (const [k, v] of Object.entries(flowArgs(settings, undefined, scope, argsHost))) out[k] = isMirrorObject(v) ? v : null;
+      return out;
+    }
+    const inScope = scope ? objectOf(scope) : undefined;
+    if (!inScope) return undefined;
+    return { [inScope.$entity.slice(inScope.$entity.lastIndexOf(".") + 1)]: inScope, [inScope.$entity]: inScope };
+  };
+
+  /**
    * Calls a flow at a call site. Its arguments are built only for a flow that reads them — a
    * sample binding is the flow's fixed result and a stub runs nothing, so neither evaluates a
    * mapping (which could otherwise mark a data source the binding answers).
@@ -633,7 +672,7 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
 
   /**
    * Sorts by the keys, reading through `view`. A sort attribute at the end of an association path
-   * (`attributeRef.entityRef` steps, e.g. Project → Customer → CompanyName) is read from the object the
+   * (`attributeRef.entityRef` steps, e.g. OrderLine → Order → Customer → Name) is read from the object the
    * path reaches; a path that reaches nothing sorts as an empty value (first when ascending — the
    * mirror's order for empties, see compareValues).
    */
@@ -655,7 +694,11 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     const ds = req.dataSource as ModelJson & { $Type?: string };
     const type = ds.$Type ?? "";
     // A list widget's filter (M5 P1, ./filter.ts): part of a database query; applied to any other list afterwards.
-    const filter: ObjectPredicate | undefined = filterPredicate(req.filter, attributeNameOf);
+    // A column over a linked item's value is read from the item its association steps reach.
+    const filter: ObjectPredicate | undefined = filterPredicate(req.filter, attributeNameOf, (o, view, id) => {
+      const path = attributePathOf(id);
+      return path === undefined ? o : followSteps(o, path, view)[0];
+    });
     const filtered = (list: MirrorObject[]) => (filter ? list.filter((o) => filter(o, store)) : list);
 
     // A microflow / nanoflow: through the flow registry (D7). It runs while the page renders; a
@@ -686,8 +729,8 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     // source whose `entityRef` is INDIRECT (`DomainModels$IndirectEntityRef`, a path of steps from a
     // page parameter or a widget) rather than an entity to query. Studio Pro writes the list kinds
     // as `…XPathSource` either way, so the entityRef is what tells them apart: an indirect one is
-    // "the Projects of THIS Customer" (Main.CustomerDetailsPopup's listView1, the change-log grid on
-    // Main.AssignmentEntry_ChangeLog), which is an association step, not a database query.
+    // "the order lines of THIS order" (a list view on an order's detail pop-up, a history grid over
+    // one record's changes), which is an association step, not a database query.
     const indirect = (ds.entityRef as { $Type?: string } | undefined)?.$Type === "DomainModels$IndirectEntityRef";
     const sv = ds.sourceVariable as { pageParameter?: string; widget?: string } | null | undefined;
     if (type === "Pages$DataViewSource" || type === "Pages$AssociationSource" || (indirect && sv && (type === "Pages$ListViewXPathSource" || type === "CustomWidgets$CustomWidgetXPathSource"))) {
@@ -704,7 +747,8 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     }
 
     // A DATABASE-STYLE read: only through the one seam (./read-policy.ts).
-    // A list view's XPath source on a direct entity is a database read too (seen on Ameristar Orion X).
+    // A list view's XPath source on a direct entity is a database read too (seen on 11.15.0); an
+    // indirect one was handled above as an association step.
     if (wantList && (type === "Pages$DatabaseSource" || type === "CustomWidgets$CustomWidgetXPathSource" || type === "Pages$ListViewXPathSource")) {
       const entity = (ds.entityRef as { entity?: string } | undefined)?.entity;
       if (!entity) throw new UnresolvedError(`${type} without an entity`);
@@ -907,7 +951,7 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
             return;
           case "Pages$SignOutClientAction": {
             // The client ends the session and the runtime sends the browser to the navigation
-            // profile's home page — which for this app is `Core.Login`. The mirror has no session to
+            // profile's home page — usually the app's login page. The mirror has no session to
             // end, so it drops who is signed in (src/data/signin.ts) and goes to that same page.
             signOut();
             const home = targetFor(undefined);
@@ -928,9 +972,9 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
           // names the page `form`, not `page`.
           case "Pages$PageClientAction":
           case "Forms$FormAction": {
-            const settings = action.pageSettings as { page?: string; form?: string } | undefined;
+            const settings = action.pageSettings as { page?: string; form?: string; parameterMappings?: unknown[] } | undefined;
             const page = String(settings?.page ?? settings?.form ?? "(no page)");
-            effects.showPage(page);
+            effects.showPage(page, pageArguments(settings?.parameterMappings, req.scope));
             // The effect is recorded either way. It is only a MARKER where nothing acts on it — a
             // test, `seed`, a bare render. Where a navigator is installed (the page document) the
             // click really does open the page, and calling that unresolved would be a lie.

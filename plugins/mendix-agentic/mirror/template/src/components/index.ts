@@ -3,7 +3,7 @@
  * translator (S6) import from here only.
  *
  * Marketplace widgets (S3, ./marketplace/): `Badge`, `Image`, `Tooltip`, (M5 P3) `FileUploader`, and
- * — for `Core.Login` — `AccessibilityHelper` and `ToggleShowPassword`
+ * — for the login page — `AccessibilityHelper` and `ToggleShowPassword`
  * and `ProgressBar` — exported below.
  * Composites (S8, ./composites/): `Datagrid` + its four filters, `Gallery`, `Combobox` — each renders
  * the real pluggable widget through an adapter (./composites/index.ts). They were the names S2

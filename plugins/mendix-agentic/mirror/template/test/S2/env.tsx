@@ -8,7 +8,7 @@
  *   DatePicker reads are real; month/day names are not used unless the calendar opens.
  *
  * MIRROR SIDE — `mirror(el, opts)` wraps a mirror tree in the providers a page would have: the
- * page name (so widget ids are `p.Main.S2Test.{name}`), a static data resolver, and optionally
+ * page name (so widget ids are `p.Shop.S2Test.{name}`), a static data resolver, and optionally
  * the form settings a DataView gives its inputs.
  */
 import indexSource from "@checkout/deployment/web/index.js?raw";
@@ -44,7 +44,7 @@ startupLocalization(
 );
 
 /** The page every mirror case renders on. */
-export const PAGE = "Main.S2Test";
+export const PAGE = "Shop.S2Test";
 
 /** The compiled widget id (and the mirror's element id outside list items) for `name`. */
 export function wid(name: string): string {

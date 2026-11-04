@@ -12,7 +12,7 @@
  * floating-ui) is not reproduced — see src/layouts/DIVERGENCES.md. The trigger gets no attributes
  * while closed (the widget's `aria-describedby` is set only when open), for every *Open on*.
  *
- * Props are the model's (fixtures/expr/Main.ConsultantDashboard.json → tipHistoryStatus: `object`
+ * Props are the model's (fixtures/expr/Shop.Order_Overview.json → tipHistoryStatus: `object`
  * keys `trigger`, `renderMethod`, `htmlMessage`, `ct:textMessage`, `tooltipPosition`,
  * `arrowPosition`, `openOn`). The widget never renders *Style* (it passes it nowhere), nor
  * *Tab index*; the messages are carried, not rendered.

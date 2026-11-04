@@ -14,8 +14,8 @@
  * `sourceVariable` → `sourceVariable` when present) or `expression`, and `formattingInfo`;
  * `t:fallback` → `fallback`. A template with no parameters is a plain string.
  *
- * How the compiled page does it (verified in deployment/web/pages/*.js, Main.ConsultantDashboard
- * txtWeekRange "{1} · {2} – {3}"): the compiler turns the template into ONE string expression,
+ * How the compiled page does it (verified in deployment/web/pages/*.js, Shop.Order_Overview
+ * txtDateRange "{1} · {2} – {3}"): the compiler turns the template into ONE string expression,
  * the literal pieces joined with `+` to each parameter —
  *   expression parameter → the expression itself;
  *   attribute parameter  → the attribute formatted by type: a string as is, an enumeration through
@@ -51,7 +51,7 @@ import {
 } from "../context.ts";
 
 export interface CaptionAttributeParameter {
-  /** `attributeRef.attribute`, e.g. "Main.Timesheet.StartDate". */
+  /** `attributeRef.attribute`, e.g. "Shop.Order.OrderDate". */
   attribute: string;
   formattingInfo?: FormattingInfo;
   /** `attributeRef.entityRef` — association steps to the attribute's object. */

@@ -1,8 +1,9 @@
 /**
- * The fixtures' provenance, read from fixtures/SOURCE.md — the pre-build snapshot's table:
+ * The fixtures' provenance, read from fixtures/SOURCE.md (written by `npm run generate`'s `source`
+ * step) — the pre-build snapshot's table:
  *
  *   | HEAD | `63649273…` |
- *   | `Titan Timee.mpr` mtime | 2026-09-11 20:56:36 (…) |
+ *   | `App.mpr` mtime | 2026-09-11 20:56:36 (…) |
  *   | `theme-cache/web/theme.compiled.css` mtime | 2026-09-11 21:01:24 |
  *   | `deployment/web/pages/*.js` | 190 files, compiled 21:01:28–21:01:36; … |
  *

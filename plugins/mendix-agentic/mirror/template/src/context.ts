@@ -7,17 +7,17 @@
  * THE CONTRACT (S4 implements these; signatures are exact)
  * ─────────────────────────────────────────────────────────────────────────────────────────────
  *
- *   type UserRole = "Administrator" | "TitanManager" | "HR" | "Consultant" | "ProjectManager" | "Anonymous";
+ *   type UserRole = string;   // the app's own roles (fixtures/data/roles.ts), the planned ones, "Anonymous"
  *
  *   interface WidgetRef {
  *     name: string;       // Studio Pro widget name, e.g. "btnSave"
- *     widgetId: string;   // compiled widget id, "{p|l}.{Module.Document}.{name}", e.g. "p.Main.Reports.btnSave",
- *                         // "l.Titan_Theme.Titan_TopBar_Layout.menuBar2" (see PageInfo for the scopes)
+ *     widgetId: string;   // compiled widget id, "{p|l}.{Module.Document}.{name}", e.g. "p.Shop.Order_Edit.btnSave",
+ *                         // "l.Atlas_Core.Atlas_TopBar.menuBar2" (see PageInfo for the scopes)
  *   }
  *
  *   interface ObjectScope {            // what a data container gives its children
  *     object: unknown;                 // opaque handle, owned by the data resolver
- *     entity?: string;                 // e.g. "Main.Customer" (informational)
+ *     entity?: string;                 // e.g. "Shop.Order" (informational)
  *     parent?: ObjectScope | null;     // the enclosing container's scope
  *   }
  *   // In context: ObjectScope = an object is in scope; null = the container has NO object
@@ -135,17 +135,25 @@
  */
 import { createContext, useContext } from "react";
 import { PROJECT_ROLES } from "../fixtures/data/roles.ts";
+import { MIRROR_SETTINGS } from "./model/mendix-version.ts";
 
 /** Opaque model JSON the mirror carries but does not interpret (a data source, an action, …). */
 export type ModelJson = Readonly<Record<string, unknown>>;
 
 /**
  * A project user role name, or "Anonymous" (no signed-in user). The roles are the app's own, read
- * from the model's project security by `npm run generate` into fixtures/data/roles.ts.
+ * from the model's project security by `npm run generate` into fixtures/data/roles.ts, then the
+ * roles a design plans that the app does not have yet (`.claude/mendix-project.json` →
+ * `mirror.plannedRoles`, through MIRROR_SETTINGS), then "Anonymous".
  */
 export type UserRole = string;
 
-export const USER_ROLES: readonly UserRole[] = [...PROJECT_ROLES, "Anonymous"];
+/** `mirror.plannedRoles` that the model does not already have, in the order given. */
+export const PLANNED_ROLES: readonly UserRole[] = MIRROR_SETTINGS.plannedRoles.filter(
+  (r, i, all) => r !== "Anonymous" && !PROJECT_ROLES.includes(r) && all.indexOf(r) === i,
+);
+
+export const USER_ROLES: readonly UserRole[] = [...PROJECT_ROLES, ...PLANNED_ROLES, "Anonymous"];
 
 /** One widget instance, as the compiled page names it. */
 export interface WidgetRef {
@@ -159,7 +167,7 @@ export interface WidgetRef {
 export interface ObjectScope {
   /** Opaque object handle, owned by the data resolver. */
   object: unknown;
-  /** Entity, e.g. "Main.Customer" — informational. */
+  /** Entity, e.g. "Shop.Order" — informational. */
   entity?: string;
   /** The enclosing container's scope. */
   parent?: ObjectScope | null;
@@ -176,21 +184,27 @@ export type IdPrefix = "p" | "l";
 /**
  * The document whose widgets are in scope — the page, or a layout / snippet placed around or in
  * it — as the compiler names its widget ids (verified in deployment/web/pages/*.js and layouts/*.js):
- *   page                      p.{Module.Page}.{name}          p.Main.Reports.cntPage
- *   layout                    l.{Module.Layout}.{name}        l.Titan_Theme.Titan_TopBar_Layout.menuBar2
- *   snippet in a layout       l.{Module.Snippet}.{name}       l.Titan_Theme.Snip_MyProfile.dataView1
+ *   page                      p.{Module.Page}.{name}          p.Shop.Order_Overview.cntPage
+ *   layout                    l.{Module.Layout}.{name}        l.Atlas_Core.Atlas_TopBar.menuBar2
+ *   snippet in a layout       l.{Module.Snippet}.{name}       l.Admin.Snip_MyAccount.dataView1
  *   snippet on a page         p.{Module.Snippet}.{name}       p.WorkflowCommons.Snip_UserTask_DueDate_Warning.container1
  *   … placed again (2nd+)     ….{name}.{N}                    p.WorkflowCommons.Snip_Account_InactiveIndicator.actionButton2.792
  * `{ qualifiedName }` alone is a page (prefix "p", no instance) — the shape every existing caller uses.
  * Build with pageScope / layoutScope / snippetScope below.
  */
 export interface PageInfo {
-  /** Qualified name of the document in scope, e.g. "Main.Customer_NewEdit". Empty when unknown. */
+  /** Qualified name of the document in scope, e.g. "Shop.Order_Edit". Empty when unknown. */
   qualifiedName: string;
   /** The id prefix. Default "p". */
   idPrefix?: IdPrefix;
   /** A repeated snippet placement's compiled suffix (the build's `.N`, a compiler counter). Default none. */
   instance?: string;
+  /**
+   * True for the widgets of a snippet (snippetScope). A full-width layout grid there is drawn
+   * without the outer `container-fluid` wrapper a page's top-level grid gets, as the Mendix
+   * client does (src/layouts/LayoutGrid.tsx; measured on 11.12.2).
+   */
+  snippet?: boolean;
 }
 
 export const PageContext = createContext<PageInfo>({ qualifiedName: "" });
@@ -218,7 +232,7 @@ export function layoutScope(qualifiedName: string): PageInfo {
 
 /** The scope of a snippet's widgets placed in `host` (a page or layout scope): the host's prefix, the snippet's name. */
 export function snippetScope(host: PageInfo, snippet: string, instance?: string): PageInfo {
-  return { qualifiedName: snippet, idPrefix: host.idPrefix ?? "p", ...(instance ? { instance } : {}) };
+  return { qualifiedName: snippet, idPrefix: host.idPrefix ?? "p", ...(instance ? { instance } : {}), snippet: true };
 }
 
 // -------------------------------------------------------------------------------- session
@@ -393,7 +407,7 @@ export interface WriteResult {
 }
 
 export interface AttributeRequest {
-  /** The model's `attributeRef.attribute`, e.g. "Main.Customer.CompanyName". */
+  /** The model's `attributeRef.attribute`, e.g. "Shop.Customer.CompanyName". */
   attribute: string;
   formattingInfo: FormattingInfo | undefined;
   widget: WidgetRef;

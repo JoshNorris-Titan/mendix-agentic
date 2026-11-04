@@ -22,12 +22,12 @@ golden({
   oracle: () => handFixture(twoTabs),
   mirror: () =>
     mirror(
-      <TabContainer name="tabEntryDetails">
-        <TabPage name="tabTimeSheet" caption="Time Sheet">
-          <Text name="txtTimeSheet">Hours this week</Text>
+      <TabContainer name="tabOrderDetails">
+        <TabPage name="tabLines" caption="Order lines">
+          <Text name="txtLines">Items in this order</Text>
         </TabPage>
-        <TabPage name="tabExpenseReport" caption="Expense Report" badge="3">
-          <Text name="txtExpenses">Expenses</Text>
+        <TabPage name="tabShipping" caption="Shipping" badge="3">
+          <Text name="txtShipping">Delivery address</Text>
         </TabPage>
       </TabContainer>,
     ),

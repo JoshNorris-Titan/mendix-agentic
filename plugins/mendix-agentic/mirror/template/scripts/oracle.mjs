@@ -16,9 +16,11 @@
  *   npm run oracle -- --all            every page of the app's modules
  *   npm run oracle -- --write-order    also rewrite src/model/property-order.json from the pull
  *   npm run oracle -- --save <dir>     save the MCP pull (JSON per page) for offline comparison
+ *                                      (never inside the Mendix app's folder: assertNotRealCheckout)
  *   npm run oracle -- --from <dir>     compare against a saved pull instead of calling Studio Pro
  *
- * Exit: 0 identical (or skipped) · 1 a page differs · 2 usage / the pull failed.
+ * Exit: 0 identical (or skipped) · 1 a page differs, or `--write-order` kept a type's recorded
+ * order because the pull's orders for it disagree · 2 usage / the pull failed.
  *
  * READ-ONLY on both sides: the MCP client refuses every tool that is not a read, and the disk
  * reader only reads. The app is proved before the first read (src/mcp.ts → proveApp).
@@ -31,7 +33,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const UI = resolve(fileURLToPath(import.meta.url), "..", "..");
-const { loadConfig } = await import(pathToFileURL(join(UI, "src", "config.ts")).href);
+const { loadConfig, assertNotRealCheckout } = await import(pathToFileURL(join(UI, "src", "config.ts")).href);
 const { listPages, readPage, listAppModules } = await import(pathToFileURL(join(UI, "src", "model", "read.ts")).href);
 const { clientFor, proveApp, normalizeMcpPage } = await import(pathToFileURL(join(UI, "src", "mcp.ts")).href);
 const { MIRRORED_PAGES } = await import(pathToFileURL(join(UI, "src", "pages", "registry.ts")).href);
@@ -186,6 +188,7 @@ async function main() {
   }
 
   if (save) {
+    assertNotRealCheckout(resolve(save), cfg);
     mkdirSync(save, { recursive: true });
     for (const [qn, page] of pulled) writeFileSync(join(save, `${qn}.json`), `${JSON.stringify(page, null, 2)}\n`);
     console.log(`oracle: saved ${pulled.size} page(s) to ${save}`);
@@ -195,18 +198,29 @@ async function main() {
     const byType = new Map();
     for (const page of pulled.values()) collectOrders(page, byType);
     // Starter: MERGE into the table instead of replacing it. A young app's pages use few widget
-    // types, and replacing would drop the order of every type it does not use yet (Titan Time's
+    // types, and replacing would drop the order of every type it does not use yet (the shipped
     // table came from 60+ pages). A type the pull saw takes the pulled order; the rest are kept.
+    // A type whose orders disagree between pages (a pluggable widget's object keys can: its
+    // definition order varies, seen on 11.12) keeps its recorded order, named on stderr and
+    // counted, and the run exits 1 so a real reader change after an upgrade is not swallowed.
     const file = join(UI, "src", "model", "property-order.json");
     const before = JSON.parse(readFileSync(file, "utf8"));
     const table = { ...before };
-    for (const t of byType.keys()) table[t] = mergeOrder(byType.get(t));
+    const kept = [];
+    for (const t of byType.keys()) {
+      try {
+        table[t] = mergeOrder(byType.get(t));
+      } catch (e) {
+        kept.push(t);
+        console.error(`oracle: ${t}: ${e.message} — kept its recorded order`);
+      }
+    }
     const sorted = Object.fromEntries(Object.keys(table).sort().map((t) => [t, table[t]]));
     writeFileSync(file, `${JSON.stringify(sorted, null, 2)}\n`);
     const changed = [...byType.keys()].filter((t) => JSON.stringify(before[t]) !== JSON.stringify(table[t]));
-    console.log(`oracle: merged ${byType.size} type(s) from ${pulled.size} page(s) into src/model/property-order.json; ${changed.length} changed${changed.length ? `: ${changed.sort().join(", ")}` : ""}`);
+    console.log(`oracle: merged ${byType.size} type(s) from ${pulled.size} page(s) into src/model/property-order.json; ${changed.length} changed${changed.length ? `: ${changed.sort().join(", ")}` : ""}${kept.length ? `; ${kept.length} kept their recorded order (orders disagree): ${kept.sort().join(", ")}` : ""}`);
     console.log("oracle: re-run without --write-order to compare (the table is loaded at import time).");
-    return 0;
+    return kept.length ? 1 : 0;
   }
 
   let differing = 0;

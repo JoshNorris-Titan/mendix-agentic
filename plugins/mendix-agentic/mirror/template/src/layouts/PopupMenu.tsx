@@ -1,6 +1,6 @@
 /**
  * PopupMenu — the *Pop-up menu* pluggable widget (com.mendix.widget.web.popupmenu.PopupMenu), used
- * by the layouts' profile snippet (Titan_Theme.Snip_MyProfile.pop_upMenu1). Golden:
+ * by a layout's profile snippet (the signed-in user's menu). Golden:
  * deployment/web/widgets/com/mendix/widget/web/popupmenu/PopupMenu.mjs.
  *
  * CLOSED, which is what every page shows until the trigger is clicked:

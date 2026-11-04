@@ -51,7 +51,7 @@ export function boot(): void {
   const legacy = q.get(PAGE_PARAM);
   const fromPath = pageFromPath(location.pathname);
   if (fromPath === undefined && location.pathname !== "/" && !legacy) {
-    report("mirrorUrlError", `${location.pathname} is not a page URL (a page is /<Module>/<Page>, e.g. /Main/Reports)`, "error");
+    report("mirrorUrlError", `${location.pathname} is not a page URL (a page is /<Module>/<Page>, e.g. /Shop/Order_Overview)`, "error");
   }
   const named = fromPath ?? (legacy !== null && legacy !== "" ? legacy : undefined);
   if (named !== undefined && !findPage(named)) {

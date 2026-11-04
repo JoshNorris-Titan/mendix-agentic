@@ -8,7 +8,8 @@
  *   TSX       parsed, never run (translator/parse.ts); its root must be `<MirrorRuntime page>` of
  *             THIS page (a TSX of another page is refused, not diffed). Three adjustments before `emit`:
  *   1. MIRROR-ONLY PROPS are dropped: props the mirror needs that are not model data (DIVERGENCES.md
- *      — today PopupLayout's pop-up settings `popupResizable`, `popupWidth`, `popupHeight`, C14). Each is reported.
+ *      — today a pop-up layout's settings `popupResizable`, `popupWidth`, `popupHeight`, C14, on
+ *      PopupLayout and on every app layout flagged `popup: true` in src/layouts/app/layouts.ts). Each is reported.
  *   2. RENAMES (`--rename old=new`): the element named `new` is emitted as `old` (its sidecar entry),
  *      and the output is renamed afterwards, so the diff sees one widget whose `name` changed —
  *      pg_patch_page's proven `replace …/name`. Without the flag a new name is a NEW widget.
@@ -37,33 +38,29 @@ import { clone, isPlainObject, JsxElement, JsxFragment, type JsonValue, type Pro
 import { parseModule, TsxParseError } from "../parse.ts";
 import { seed, type SeedResult } from "../seed.ts";
 import { LAYOUTS, specForComponent } from "../specs.ts";
+import { APP_LAYOUTS, type AppLayout } from "../../src/layouts/app/layouts.ts";
 import { isChildHole, isHole, isMacroHole, MACROS, type Sidecar, type Template } from "../template.ts";
 import type { DesignDefinitions } from "../../src/components/designProperties.ts";
 import { WIDGET_DEFINITIONS } from "../../src/components/composites/definitions.ts";
 import type { PropertyDefinition } from "../../src/components/composites/definition-types.ts";
 import { getAt, indexWidgets } from "./tree.ts";
 
-/** Props the mirror needs that are not model data — dropped before emit, with the DIVERGENCES.md entry. */
-export const MIRROR_ONLY_PROPS: ReadonlyArray<{ component: string; prop: string; divergence: string; why: string }> = [
-  {
-    component: "PopupLayout",
-    prop: "popupResizable",
-    divergence: "C14",
-    why: "pop-up size/resizable is not in pg_read_page output; the compiler writes it into every opener's openPage config",
-  },
-  {
-    component: "PopupLayout",
-    prop: "popupWidth",
-    divergence: "C14",
-    why: "pop-up size/resizable is not in pg_read_page output; the compiler writes it into every opener's openPage config",
-  },
-  {
-    component: "PopupLayout",
-    prop: "popupHeight",
-    divergence: "C14",
-    why: "pop-up size/resizable is not in pg_read_page output; the compiler writes it into every opener's openPage config",
-  },
+const POPUP_SIZE_WHY = "pop-up size/resizable is not in pg_read_page output; the compiler writes it into every opener's openPage config";
+
+/** The pop-up layout components: Atlas's own, and every app layout flagged `popup: true` (src/layouts/app/layouts.ts). */
+const POPUP_COMPONENTS: readonly string[] = [
+  ...new Set([
+    "PopupLayout",
+    ...Object.values(APP_LAYOUTS)
+      .filter((l) => (l as AppLayout & { popup?: boolean }).popup === true)
+      .map((l) => l.component),
+  ]),
 ];
+
+/** Props the mirror needs that are not model data — dropped before emit, with the DIVERGENCES.md entry. */
+export const MIRROR_ONLY_PROPS: ReadonlyArray<{ component: string; prop: string; divergence: string; why: string }> = POPUP_COMPONENTS.flatMap((component) =>
+  (["popupResizable", "popupWidth", "popupHeight"] as const).map((prop) => ({ component, prop, divergence: "C14", why: POPUP_SIZE_WHY })),
+);
 
 export interface Refusal {
   /** The widget it concerns ("$page", or a name). */
@@ -409,8 +406,8 @@ function definitionHoles(template: Template, el: JsxElement): string[] {
  * SPEC HOLES, for a library widget (an action button, a container…). `pg_read_page` leaves a
  * property out of a widget's JSON when it holds nothing — an action button with no action has no
  * `action` key, one with no icon no `icon`, a container with no on-click action no `onClickAction`
- * (fixtures/model/*) — so a Gate 2 edit that GIVES an existing widget one (TT-765's sortable
- * headings, TT-767's blocked-action buttons, TT-769's checkmark) had no hole to land in, and emit
+ * (fixtures/model/*) — so a Gate 2 edit that GIVES an existing widget one (a sortable
+ * heading, a blocked-action button, a checkmark) had no hole to land in, and emit
  * refused it as "no sidecar hole reads it". The widget's spec (../specs.ts) names the key and how its
  * prop is read, so a hole is built exactly as seed would build it (../seed.ts `rule` → `hole`, the
  * same as emit's `addedItemKeys` for a Data grid 2 column): every value comes from the TSX, and it is
@@ -454,7 +451,7 @@ function specHoles(template: Template, el: JsxElement): string[] {
  * Raw keys an EXISTING library widget may be given although its model shape has none — the `raw`
  * counterpart of `specHoles`. Spec holes cover only the props a spec names; a key the spec does not
  * name is seeded into `raw` verbatim, so when the model's widget stores nothing for it there is no
- * hole either, and emit refused the edit as "raw has a key no sidecar hole reads" (TT-789: an On change
+ * hole either, and emit refused the edit as "raw has a key no sidecar hole reads" (seen 2026-10-15: an On change
  * nanoflow for two date pickers that had none).
  *
  * Each entry names the widget types, the key, the keys it is stored right after (the first one the
@@ -470,17 +467,17 @@ export const PROVEN_RAW_KEYS: ReadonlyArray<{ $Types: readonly string[]; key: st
     $Types: ["Pages$TextBox", "Pages$DatePicker"],
     key: "onChangeAction",
     after: ["validation", "attributeRef"],
-    seen: "Main.AssignmentEntry_RejectionReview:txtDaySun (…, attributeRef, validation, onChangeAction, ct:placeholderTemplate, …)",
+    seen: "a text box with an On change, measured on 11.12.2 (…, attributeRef, validation, onChangeAction, ct:placeholderTemplate, …)",
   },
   {
-    // TT-796: On enter on the timesheet hours boxes. No widget in the model stored one yet, so its
+    // On enter on a text box (2026-10). No widget in the model stored one yet, so its
     // place is the metamodel's (InputWidget declares On change, On enter, On leave in that order),
     // not an observed one: `unproven` until a pulled fixture stores it, when it becomes `seen`. The
     // port's byte-exact post-write check is what proves it, and reverts the page if it is wrong.
     $Types: ["Pages$TextBox"],
     key: "onEnterAction",
     after: ["onChangeAction", "validation", "attributeRef"],
-    unproven: "TT-796: first written by the port to Main.ConsultantDashboard / Main.CreateTimesheet txtDay* / txtLine*",
+    unproven: "first written by the port to two pages' quantity text boxes (2026-10, 11.12.2)",
   },
 ];
 
@@ -606,7 +603,7 @@ const KNOWN_OMITTED: ReadonlyArray<{ widgetId: string; key: string; when: (json:
     widgetId: "com.mendix.widget.web.combobox.Combobox",
     key: "/object/ct:noOptionsText",
     when: (j) => getAt(j, "/object/filterType") === "none",
-    seen: "TT-748 port of Main.Report_MonthlyHours, 2026-09-23: three filterType=none combo boxes sent with it, read back without it; every combo box in the model filters and has it",
+    seen: "an earlier port, 2026-09-23, 11.12.2: three filterType=none combo boxes sent with it, read back without it; every combo box in the model filters and has it",
   },
 ];
 
@@ -615,29 +612,29 @@ const KNOWN_OMITTED: ReadonlyArray<{ widgetId: string; key: string; when: (json:
  * page (or a donor) shows it. A new widget's shape comes from its nearest sibling of the type, so a
  * new link button beside an action button with a microflow inherited the sibling's `action` key and
  * was refused for lacking it — though "Do nothing" is stored as no `action` key at all. Each entry
- * names a real widget in fixtures/model/ that lacks the key in that configuration, and
- * test/S7/added-keys.test.ts re-checks every entry against the fixtures, so one cannot rot into
- * a guess. `when` narrows it to the configuration the evidence covers.
+ * names a real widget that lacks the key in that configuration — a stock module's page where one
+ * shows it, so the witness can be re-checked in any app — or says where the entry came from when no
+ * stock page can show it. `when` narrows it to the configuration the evidence covers.
  */
 export const PROVEN_OPTIONAL: ReadonlyArray<{ $Type: string; widgetId?: string; key: string; when: (json: JsonValue) => boolean; seen: string }> = [
   {
     $Type: "Pages$ActionButton",
     key: "/action",
     when: () => true,
-    seen: "Main.HRDashboard:btnWeekProjectTip", // a button whose On click is "Do nothing" has no `action` key
+    seen: "engine origin (not re-provable from a stock page: every stock button has an action)", // a button whose On click is "Do nothing" has no `action` key
   },
   {
     $Type: "Pages$ActionButton",
     key: "/icon",
     when: () => true,
-    seen: "Main.HRDashboard:btnWeekProjectTip",
+    seen: "Administration.Account_Edit:saveButton1",
   },
   {
     $Type: "CustomWidgets$CustomWidget",
     widgetId: "com.mendix.widget.web.combobox.Combobox",
     key: "/object/attributeEnumeration",
     when: (j) => getAt(j, "/object/optionsSourceType") !== "enumeration",
-    seen: "Main.Report_OnProject:cbFltCustomer", // every association-mode combo box in the model lacks it
+    seen: "Administration.Account_New:comboBox1", // every association-mode combo box in the model lacks it
   },
 ];
 
@@ -907,10 +904,10 @@ export function prepareEdit(o: EditOptions): EditedPage {
         }
       }
     }
-    // An editability condition on an input whose shape has none (TT-791, 2026-10-15): every input in
+    // An editability condition on an input whose shape has none (2026-10-15, 11.12.2): every input in
     // the model stores `conditionalEditabilitySettings` even when Editable is Always, as the empty
     // `{ $Type, conditions: [] }`; a Conditional one adds `expression` to that same object
-    // (Main.Assignment_NewEdit:dpStartDate). So the empty object is swapped in place for the
+    // (seen on a date picker, measured on 11.12.2). So the empty object is swapped in place for the
     // standard editability macro — the key keeps its position, and only that exact empty shape
     // qualifies, so no model value is ever overwritten.
     if (el.has("editabilityCondition") && isPlainObject(t) && !holePaths(t as Template).has("editabilityCondition")) {

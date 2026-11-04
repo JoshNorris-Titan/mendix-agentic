@@ -7,18 +7,16 @@
  * shape anyone would use anywhere. **Never put a real environment's password in this file** — `ui/`
  * is a pushed GitHub repo and `fixtures/data/sample.json` is committed.
  *
- * EVERY ACCOUNT WITH A ROLE CAN SIGN IN (Josh, 2026-09-17: "any accounts that operate as a PM by
- * their role, doesn't have to be just one account"). Nothing is special-cased and nothing is
- * invented: the list is every account (any System.User specialization) in `fixtures/data/sample.json` that holds a
- * user role, the username is the account's own `Name`, and the role is read off the account. So the
- * table cannot drift from the data, and a role with three accounts gives you three people to be —
- * which is the point: Nadia Foster and Aaron Blake are both project managers and their dashboards
- * are not the same, because the data follows the viewer (DIVERGENCES E6).
+ * EVERY ACCOUNT WITH A ROLE CAN SIGN IN. Nothing is special-cased and nothing is invented: the
+ * list is every account (any System.User specialization) in `fixtures/data/sample.json` that holds
+ * a user role, the username is the account's own `Name`, and the role is read off the account. So
+ * the table cannot drift from the data, and a role with three accounts gives you three people to
+ * be — which is the point: two accounts with the same role can see different data, because the
+ * data follows the viewer.
  *
- * The `demo_*` accounts get no special treatment. They are simply four of the nine, and the
- * `users` map in `sample.json` — the `$currentUser` for a page opened COLD with `?role=…`, which is
- * what every `shot` and every test uses — is left exactly as it is. Signing in overrides it; it
- * remains the answer when nobody has.
+ * The `users` map in `sample.json` — the `$currentUser` for a page opened COLD with `?role=…`,
+ * which is what every `shot` and every test uses — is left exactly as it is. Signing in overrides
+ * it; it remains the answer when nobody has.
  *
  * ONE ROLE EACH. The mirror views one role at a time (DIVERGENCES C8), so an account holding two
  * would have to choose, and choosing silently is how a page ends up gated wrong with nobody the
@@ -29,9 +27,8 @@ import { SAMPLE_DATA } from "./dataset.ts";
 import { appDomain } from "./domain.ts";
 
 /**
- * Starter: the entities whose objects are sign-ins — every entity that specializes `System.User`
- * (directly or through another specialization). Titan Time read `Administration.Account` only; a
- * starter app keeps its accounts wherever its model does (L4 puts them in Core).
+ * The entities whose objects are sign-ins — every entity that specializes `System.User` (directly
+ * or through another specialization), wherever the app's model keeps its accounts.
  */
 function userEntities(): string[] {
   const domain = appDomain();
@@ -45,7 +42,7 @@ function userEntities(): string[] {
 
 /** One sign-in the mirror accepts. */
 export interface MirrorLogin {
-  /** The username typed on `Core.Login` — the account's own `Name`. */
+  /** The username typed on the app's login page — the account's own `Name`. */
   readonly username: string;
   /** Fake. See the header. */
   readonly password: string;
@@ -100,9 +97,11 @@ export function loginsForRole(role: UserRole): readonly MirrorLogin[] {
 
 /** The sign-in for a username and password, or undefined — which is "Invalid Credentials". */
 export function findLogin(username: string, password: string): MirrorLogin | undefined {
-  // Mendix matches the user name case-insensitively and the password exactly. Same here.
-  const name = username.trim().toLowerCase();
-  return MIRROR_LOGINS.find((l) => l.username.toLowerCase() === name && l.password === password);
+  // The runtime looks the user up by name in the database, so case follows the database: PostgreSQL
+  // (every Mendix Cloud environment) matches EXACTLY, HSQLDB (local F5) ignores case. The mirror
+  // follows production, so a name typed in the wrong case fails here as it does in the cloud. The
+  // password is matched exactly everywhere.
+  return MIRROR_LOGINS.find((l) => l.username === username && l.password === password);
 }
 
 /**

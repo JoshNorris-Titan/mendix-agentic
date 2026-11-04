@@ -2,7 +2,7 @@
  * S2 matrix — ActionButton ×{button+icon, button no icon, link, link with ignored style,
  * disabled}, plus a disabled link and an icon-only button with a tooltip.
  *
- * Oracle props are the compiled pages' (e.g. Main.Customer_NewEdit.actionButton1): buttonId =
+ * Oracle props are the compiled pages' (e.g. Shop.Customer_Edit.actionButton1): buttonId =
  * the widget id, class "mx-name-X {class}", renderType "button"|"link", buttonClass "btn-{style}"
  * (passed for links too — and ignored), caption, tooltip, action, icon; `role` on links (the
  * model's ariaRole, lower-cased: 224 "button", 6 "link" across the compiled pages).
@@ -58,7 +58,7 @@ golden({
     ),
 });
 
-// ConsultantDashboard.btnWeekPrev: renderType Link, ariaRole Button, icon, tooltip, class btn-lg.
+// Shop.Dashboard.btnWeekPrev: renderType Link, ariaRole Button, icon, tooltip, class btn-lg.
 golden({
   name: "S2 ActionButton link",
   oracle: () => (
@@ -205,9 +205,9 @@ golden({
   mirror: () =>
     mirror(
       <ActionButton name="btnRemind" icon="Atlas_Core.Atlas.alarm-bell" action={true}>
-        {{ template: "Remind ({1} pending)", parameters: [{ attribute: "Main.ApprovalHelper.PendingCount", formattingInfo: { decimalPrecision: 0 } }] }}
+        {{ template: "Remind ({1} pending)", parameters: [{ attribute: "Shop.OrderSummary.PendingCount", formattingInfo: { decimalPrecision: 0 } }] }}
       </ActionButton>,
-      { data: { attributes: { "Main.ApprovalHelper.PendingCount": { value: 3, displayValue: "3" } } } },
+      { data: { attributes: { "Shop.OrderSummary.PendingCount": { value: 3, displayValue: "3" } } } },
     ),
 });
 

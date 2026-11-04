@@ -6,7 +6,7 @@
  * IT RENDERS NOTHING WHERE IT SITS. The widget's own component returns `null`. What it does instead
  * is wait for an `input[type="password"]` to appear anywhere in the document and append a button to
  * **that input's parent** — so the eye appears next to the password box, not where the widget is
- * placed on the page. `Core.Login` places it in `cntLoginFieldPwd`, beside `textBox2`, which is why
+ * placed on the page. The app's login page places it in `cntLoginFieldPwd`, beside `textBox2`, which is why
  * the two end up in the same container.
  *
  * The markup it appends, verbatim from the widget's `insertAdjacentHTML`:
@@ -53,7 +53,7 @@ export function resetTogglePasswordIds(): void {
 
 export interface ToggleShowPasswordProps extends UniversalProps {
   /**
-   * *Eye open* — the model's static image reference (`Titan_Theme.Image_collection.password_eye_open`),
+   * *Eye open* — the model's static image reference (`Shop_Theme.Image_collection.eye_open`),
    * resolved to its compiled `img/…` URI by the image table. The widget's own bundled asset when the
    * model sets none, which is what its `eyeOpen ? eyeOpen.value.uri : defaultEyeOpenIcon` does.
    */

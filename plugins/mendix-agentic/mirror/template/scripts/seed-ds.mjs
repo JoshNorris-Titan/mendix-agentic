@@ -1,7 +1,7 @@
 /**
  * `npm run seed:ds` — one sample binding for every list whose data source is a flow the mirror
  * cannot run, so a fresh mirror shows the list's written empty state instead of an "unresolved"
- * marker (seen on Ameristar Orion X: `Core.Account_Overview` → `Core.DS_Account_Rows`, 2026-10-22).
+ * marker (seen on 11.15.0, 2026-10-22: a list on `Admin.Account_Overview` fed by `Admin.DS_Account_Rows`).
  *
  * Reads `fixtures/model/*.json` (written by `npm run generate`). For each list widget (list view,
  * or a pluggable widget's data source) fed by a microflow or nanoflow, it adds

@@ -8,8 +8,8 @@
  * single look. The daemon holds the session open so the second look costs what the work costs.
  *
  *   npm run shot -- --serve            # foreground; Ctrl-C to stop
- *   npm run shot -- Main.Reports       # uses the daemon when one is running
- *   npm run shot -- Main.Reports --no-daemon
+ *   npm run shot -- Shop.Order_Overview # uses the daemon when one is running
+ *   npm run shot -- Shop.Order_Overview --no-daemon
  *
  * THE STALENESS CONTRACT, which is the whole reason this file is careful. A daemon that quietly
  * serves a shot from an old checkout, an old theme pipeline or an old widget registry is worse than

@@ -4,8 +4,8 @@
  *
  * A dataset (fixtures/data/sample.json, see its `$comment`) lists objects per entity:
  *
- *   "objects": { "Main.Timesheet": [ { "$id": "ts-1", "StartDate": "2026-09-06", "Status": "Draft",
- *                                      "Main.Timesheet_Account": "acct-marcus" } ] }
+ *   "objects": { "Shop.Order": [ { "$id": "order-1", "OrderDate": "2026-09-06", "Status": "Draft",
+ *                                  "Shop.Order_Customer": "cust-ada" } ] }
  *
  * - An attribute is keyed by its short name; omitted = the domain model's default value (what a new
  *   Mendix object has): "0" numbers, false booleans, empty strings / dates / enumerations.
@@ -17,10 +17,10 @@
  *   An owner-Both association may be stored on either side (the `to` object then holds `from` ids);
  *   both directions read both (`follow`).
  * - Every attribute value is checked when the object is added: a number, a date, a boolean, one of
- *   the enumeration's values (fixtures/data/enumerations.json) — a typo such as "Aproved" is an error.
+ *   the enumeration's values (./enumerations.ts: the model's and the proposed ones) — a typo such as "Aproved" is an error.
  * - `$new: true` marks an object as not yet committed (`isNew`); `$validation: { Attr: "message" }`
  *   gives an input its invalid state.
- * - `$entity` may name a specialization (e.g. an Administration.Account listed under System.User).
+ * - `$entity` may name a specialization (e.g. an `Admin.Account` listed under System.User).
  *
  * READING (`ObjectView`): `get`, `require`, `all`, `value`, `follow` — the one read API. `DataStore`
  * is the SEED: built once per dataset (src/data/runtime.ts → storeFor caches it), frozen, and sealed
@@ -31,11 +31,8 @@
 import Big from "big.js";
 import { UnresolvedError, type Value } from "../expr/evaluate.ts";
 import type { AttributeInfo, DomainModel } from "./domain.ts";
-import enumerationsJson from "../../fixtures/data/enumerations.json";
-
-type EnumTable = { enumerations: Record<string, Array<{ value: string; caption: string }>> };
-// The app's enumerations (fixtures/data/enumerations.json, written by npm run generate).
-const ENUMERATIONS = { ...(enumerationsJson as EnumTable).enumerations };
+// The model's enumerations with the proposed ones over them.
+import { ENUMERATION_SOURCES, ENUMERATIONS } from "./enumerations.ts";
 
 /** One sample object. */
 export interface MirrorObject {
@@ -270,7 +267,7 @@ export function typedValue(info: AttributeInfo, raw: unknown, where: string): Va
     case "Enumeration": {
       if (raw === "") return undefined;
       const values = ENUMERATIONS[info.enumeration ?? ""];
-      if (!values) throw new Error(`${where}: enumeration ${info.enumeration ?? "(none)"} is not in fixtures/data/enumerations.json, so ${JSON.stringify(raw)} cannot be checked`);
+      if (!values) throw new Error(`${where}: enumeration ${info.enumeration ?? "(none)"} is not in ${ENUMERATION_SOURCES}, so ${JSON.stringify(raw)} cannot be checked`);
       if (typeof raw !== "string" || !values.some((v) => v.value === raw)) {
         throw new Error(`${where}: ${JSON.stringify(raw)} is not a value of ${info.enumeration} (${values.map((v) => v.value).join(", ")})`);
       }

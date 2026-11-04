@@ -6,7 +6,7 @@
  * page would give it, built by ./adapter.ts from the model props and S4's sample data.
  *
  *   <Datagrid name="dataGrid2_1" datasource={…} columns={[{ showContentAs: "attribute",
- *     attribute: "Main.Project.Name", header: "Name", filter: <DatagridTextFilter …/>, … }]}
+ *     attribute: "Shop.Product.Name", header: "Name", filter: <DatagridTextFilter …/>, … }]}
  *     filtersPlaceholder={<ActionButton …/>} pageSize={20} … />
  *
  * Props: universal ones, plus one per property of the model's `object` (./model-props.ts):

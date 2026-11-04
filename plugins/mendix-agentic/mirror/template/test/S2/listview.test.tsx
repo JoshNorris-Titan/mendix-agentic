@@ -93,12 +93,12 @@ golden({
   mirror: () =>
     mirror(
       <ListView name="lvLines" items={LINES}>
-        <TextBox name="txtLineItemName" attribute="Main.LineItem.Name" />
+        <TextBox name="txtLineItemName" attribute="Shop.OrderLine.Name" />
       </ListView>,
       {
         data: {
           attributes: {
-            "Main.LineItem.Name": (req: AttributeRequest) => {
+            "Shop.OrderLine.Name": (req: AttributeRequest) => {
               const line = req.scope?.object as { name: string };
               return { value: line.name, displayValue: line.name, maxLength: 200 };
             },

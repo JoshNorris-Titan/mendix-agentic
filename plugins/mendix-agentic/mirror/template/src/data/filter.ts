@@ -11,7 +11,8 @@
  *              { type: "function", name: "not", arg: condition }
  *              { type: "function", name: OP, arg1: value, arg2: value }
  *                 OP: = != > < >= <= contains starts-with ends-with day:= day:!= day:> day:< day:>= day:<=
- *   value      { type: "attribute", attributeId }          — an id the mirror registered (values.ts)
+ *   value      { type: "attribute", attributeId }          — an id the mirror registered (values.ts); read
+ *                                                            over its association steps when the column has them
  *              { type: "association", associationId }      — not registered by the mirror: unsupported
  *              { type: "literal", value, valueType }       — string, boolean, Big ("Numeric"), Date
  *                                                            ("DateTime"), undefined (empty), an item id
@@ -43,40 +44,52 @@ type Node = { readonly type: string; readonly [key: string]: unknown };
 /** Maps a registered attribute id back to the qualified attribute name (values.ts → attributeNameOf). */
 export type AttributeNames = (attributeId: string) => string;
 
+/**
+ * The object an attribute id is read from, starting at `o`: `o` itself for a direct attribute, the object its
+ * association steps reach otherwise (undefined: the path reaches nothing, which reads as an empty value).
+ */
+export type AttributeOwner = (o: MirrorObject, view: ObjectView, attributeId: string) => MirrorObject | undefined;
+
+const SELF: AttributeOwner = (o) => o;
+
 /** A FilterCondition (or undefined: no filter) → a predicate, or undefined when nothing is filtered. */
-export function filterPredicate(condition: unknown, attributeName: AttributeNames): ObjectPredicate | undefined {
+export function filterPredicate(condition: unknown, attributeName: AttributeNames, owner: AttributeOwner = SELF): ObjectPredicate | undefined {
   if (condition === undefined || condition === null) return undefined;
-  return build(condition as Node, attributeName);
+  return build(condition as Node, attributeName, owner);
 }
 
-function build(node: Node, attributeName: AttributeNames): ObjectPredicate {
+function build(node: Node, attributeName: AttributeNames, owner: AttributeOwner): ObjectPredicate {
   if (node.type !== "function") throw new FilterUnsupportedError(`a filter condition of type ${String(node.type)}`);
   const name = String(node.name);
   switch (name) {
     case "and":
     case "or": {
-      const parts = (node.args as Node[]).map((a) => build(a, attributeName));
+      const parts = (node.args as Node[]).map((a) => build(a, attributeName, owner));
       return name === "and" ? (o, v) => parts.every((p) => p(o, v)) : (o, v) => parts.some((p) => p(o, v));
     }
     case "not": {
-      const inner = build(node.arg as Node, attributeName);
+      const inner = build(node.arg as Node, attributeName, owner);
       return (o, v) => !inner(o, v);
     }
     default: {
-      const left = operand(node.arg1 as Node, attributeName);
-      const right = operand(node.arg2 as Node, attributeName);
+      const left = operand(node.arg1 as Node, attributeName, owner);
+      const right = operand(node.arg2 as Node, attributeName, owner);
       const test = comparison(name);
       return (o, v) => test(left(o, v), right(o, v));
     }
   }
 }
 
-function operand(node: Node, attributeName: AttributeNames): (o: MirrorObject, v: ObjectView) => Value {
+function operand(node: Node, attributeName: AttributeNames, owner: AttributeOwner): (o: MirrorObject, v: ObjectView) => Value {
   switch (node.type) {
     case "attribute": {
-      const qualified = attributeName(String(node.attributeId));
+      const id = String(node.attributeId);
+      const qualified = attributeName(id);
       const short = qualified.slice(qualified.lastIndexOf(".") + 1);
-      return (o, v) => v.value(o, short);
+      return (o, v) => {
+        const target = owner(o, v, id);
+        return target ? v.value(target, short) : undefined;
+      };
     }
     case "literal": {
       const value = node.value as Value;

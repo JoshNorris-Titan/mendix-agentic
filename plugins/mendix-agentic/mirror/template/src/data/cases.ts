@@ -1,14 +1,13 @@
 /**
- * Page CASES — the ways one page is opened that change what it shows (S9). Titan Time opens
- * Main.Assignment_NewEdit two ways: an open-page action passes an EXISTING assignment
- * (Main.Assignment_Overview's edit button, Main.TitanManager_ConsultantAssignment_Popup), and a
- * create-object action passes a NEW, empty one (the "New Assignment" buttons on
- * Main.Assignment_Overview and Main.TitanManagerDashboard) — deployment/web/pages/*.js, their
+ * Page CASES — the ways one page is opened that change what it shows (S9). An edit page such as
+ * `Shop.Order_NewEdit` is often opened two ways: an open-page action passes an EXISTING order (the
+ * edit button on `Shop.Order_Overview`, a row click on `Shop.Customer_Detail`), and a create-object
+ * action passes a NEW, empty one (a "New order" button) — deployment/web/pages/*.js, their
  * `openPage` / `createObject` configs. The page is the same; its page parameter is not.
  *
  * The sample dataset expresses a case as a binding choice, `byCase` (src/data/dataset.ts):
  *
- *   "parameters": { "Assignment": { "byCase": { "new": "asg-draft" }, "default": "asg-yolanda-titan" } }
+ *   "parameters": { "Order": { "byCase": { "new": "order-draft" }, "default": "order-1001" } }
  *
  * and `?case=new` in the URL picks it (the page document, the shell, `shot --case`). No `?case=` is
  * the default case. A page's cases are the `byCase` keys in its `pages` entry; an unknown `?case=`

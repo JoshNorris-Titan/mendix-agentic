@@ -46,7 +46,7 @@ import { joinClasses, useElementId, useUniversal, type UniversalProps } from "./
 export type ReadOnlyStyle = "Inherit" | "Control" | "Text";
 
 export interface InputProps extends UniversalProps {
-  /** The attribute (model `attributeRef.attribute`), e.g. "Main.Customer.CompanyName". */
+  /** The attribute (model `attributeRef.attribute`), e.g. "Shop.Customer.CompanyName". */
   attribute: string;
   /** The label caption (model `ct:labelTemplate`). Undefined = the widget has no label. */
   label?: Caption;
@@ -162,7 +162,7 @@ export function useInput(
     onFocus: () => {
       atFocus.current = { value: state.value };
       // The input's *On enter* action (model `onEnterAction`, compiled `onEnterEvent`), run as the
-      // client runs it: when the control gets focus (TT-796).
+      // client runs it: when the control gets focus.
       const enter = props.raw?.onEnterAction as ModelJson | undefined;
       if (enter && enter.$Type !== "Pages$NoClientAction") {
         resolver.execute({ action: enter, widget: u.widget, scope: u.scope, property: "onEnterEvent" });

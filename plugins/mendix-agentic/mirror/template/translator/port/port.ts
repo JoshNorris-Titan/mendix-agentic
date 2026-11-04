@@ -19,7 +19,10 @@
  *           safer, and a real loss of audit granularity: `revert.ts` → GRANULARITY says so, and the
  *           port prints it every run.
  *   step 7  **op-by-op stays the default** for edits it can express (D2); root replace is the
- *           escape hatch. Steps 2–5 apply to BOTH — op-by-op shares W3, W5 and W6.
+ *           escape hatch. Steps 2–5 apply to BOTH — op-by-op shares W3, W5 and W6. An edit that
+ *           adds up to nothing is a **no-op**: no request is built and nothing is sent. A root
+ *           replace sends the page as edited, never re-sorted, unless `allowNormalize`
+ *           (`--allow-normalize`): a page with unsorted design-property maps is refused without it.
  *
  * What this never does: write to a checkout, run git, or decide on its own that a page may be
  * written. `runPort` needs a client built with `allowWrites: true` (./mcp.ts) and an explicit
@@ -43,7 +46,8 @@ export const PORT_FORMAT = "mendix-mirror/port@1";
 export const LEDGER_FORMAT = "mendix-mirror/port-ledger@1";
 
 export type PortMode = "auto" | "root-replace" | "op-by-op";
-export type ChosenMode = "root-replace" | "op-by-op";
+/** `no-op`: the edit changes nothing, so nothing is sent (no request, zero ops). */
+export type ChosenMode = "root-replace" | "op-by-op" | "no-op";
 
 export interface PortRequest {
   moduleName: string;
@@ -124,6 +128,13 @@ export interface PortInput {
   instance: string;
   uiRoot: string;
   mode?: PortMode;
+  /**
+   * Accept a normalization a whole-page write cannot avoid. Without it, a root replace of a page
+   * whose design-property maps are not in sorted order is REFUSED (Studio Pro re-sorts them on a
+   * whole-page write, which reorders the widgets' compiled classes). With it, the maps are sent
+   * sorted and each is reported as W2. Never needed for op-by-op or a no-op.
+   */
+  allowNormalize?: boolean;
   /**
    * Donor pages (`--donor`): other pages' reads, searched ONLY for the first widget of a type this
    * page does not carry yet (../patch/edit.ts → `DonorPage`). Read live, like `fresh`, on a real port.
@@ -241,19 +252,34 @@ export function planPort(input: PortInput): PortPlan {
     warnings.push(...edit.warnings);
   }
 
-  // ---- step 2d (W2): the root-replace candidate is the page with every designProperties map
-  // sorted. Its W2 warnings are only TRUE if root replace is what gets chosen below — op-by-op
-  // throws `sortedPage` away and sends ops against `input.fresh` — so they are emitted after
-  // step 7, not here.
+  // ---- step 2d (W2): the root-replace candidate. A port never reorders what it was not asked to
+  // change, so the candidate is the edited page AS IT IS (the TSX is seeded from the read, so every
+  // key the designer did not touch keeps the model's own order). `sorted` lists the design-property
+  // maps in it that are not in sorted order: Studio Pro re-sorts those on a whole-page write, so
+  // sending the page would reorder the widgets' compiled classes. That is refused unless
+  // `allowNormalize`, in which case the sorted page is what goes on the wire and each re-sort is a
+  // W2 warning. Either way this only matters if root replace is what gets chosen below — op-by-op
+  // sends ops against the read — and a no-op sends nothing at all.
   const { page: sortedPage, sorted } = sortDesignProperties(edited);
+  const rootValue = input.allowNormalize ? sortedPage : edited;
 
   // ---- step 7 (D2): op-by-op is the default; root replace is the escape hatch
-  let chosen: ChosenMode = "root-replace";
+  let chosen = "root-replace" as ChosenMode; // reassigned in the `noOp` closure, which TS does not track
   let why = "";
-  let sent: JsonValue = sortedPage;
-  let request: PortRequest | null = rootReplace(input.page, sortedPage);
+  let sent: JsonValue = rootValue;
+  let request = rootReplace(input.page, rootValue) as PortRequest | null;
+  const noOp = (reason: string): void => {
+    chosen = "no-op";
+    why = reason;
+    sent = input.fresh;
+    request = null;
+  };
 
-  if (mode !== "root-replace" && input.tsx !== undefined) {
+  if (identical(edited, input.fresh)) {
+    // An identity port, or an edit that emits exactly the page that was read: nothing to send. It
+    // must not become a root replace — that would rewrite (and re-sort) properties nobody changed.
+    noOp(input.tsx === undefined ? "no TSX edit was given: this is an identity port — nothing is sent (zero ops); the read/emit round trip is proven by the pre-flight, not by a write." : "the TSX emits exactly the page that was read: nothing is sent (zero ops).");
+  } else if (mode !== "root-replace" && input.tsx !== undefined) {
     patch = buildPatch({
       page: input.page,
       baseline: input.fresh,
@@ -269,7 +295,7 @@ export function planPort(input: PortInput): PortPlan {
       runId,
     }).file;
     // pg_patch_page refuses a `replace` whose value is a list ("Invalid input"; seen on 11.15.0,
-    // Ameristar Orion X, a caption's parameters): such a patch is an op-by-op refusal, so auto falls back.
+    // a caption's parameters): such a patch is an op-by-op refusal, so auto falls back.
     const listReplaces = patch.status === "ops" && patch.pgPatchPage ? patch.pgPatchPage.patches.filter((o) => o.op === "replace" && o.path !== "" && Array.isArray((o as { value?: unknown }).value)) : [];
     if (listReplaces.length) {
       patch.refusals.push(...listReplaces.map((o) => ({ widget: "$page", reason: `op ${o.path} replaces a whole list, which pg_patch_page refuses`, fix: "root replace (auto falls back to it)" })));
@@ -281,7 +307,7 @@ export function planPort(input: PortInput): PortPlan {
       request = { moduleName: patch.pgPatchPage.moduleName, pageName: patch.pgPatchPage.pageName, patches: patch.pgPatchPage.patches };
       sent = applyOps(input.fresh, patch.pgPatchPage.patches);
     } else if (patch.status === "no-change") {
-      why = "the TSX emits exactly the page that was read: there is nothing op-by-op could send.";
+      noOp("the TSX's changes amount to no model change: nothing is sent (zero ops).");
       opByOpRefusals.push(...patch.refusals);
     } else {
       opByOpRefusals.push(...patch.refusals);
@@ -297,8 +323,6 @@ export function planPort(input: PortInput): PortPlan {
     }
   } else if (mode === "root-replace") {
     why = "--mode root-replace was asked for.";
-  } else {
-    why = "no TSX edit was given: this is an identity port — the proof that a read/emit round trip writes nothing.";
   }
 
   // ---- the chosen mode's own warnings. Each half is only true for the mode that is actually sent.
@@ -308,8 +332,9 @@ export function planPort(input: PortInput): PortPlan {
     // dropped on the floor, though the `why` above sells op-by-op ON them.
     for (const w of patchWarnings(patch)) if (!warnings.includes(w)) warnings.push(w);
   } else if (chosen === "root-replace") {
-    // step 2d (W2): the sorted page is what goes on the wire, so every re-sort is a real diff.
-    for (const s of sorted) {
+    // step 2d (W2): only with --allow-normalize is the sorted page what goes on the wire, so only
+    // then is every re-sort a real diff. Without it the pre-flight below refuses.
+    if (input.allowNormalize) for (const s of sorted) {
       warnings.push(
         `W2 — ${s.widget}'s designProperties keys were re-sorted before sending (${s.before.join(", ")} → ${s.after.join(", ")}). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order follows the model key order, so this DOES reorder this widget's classes — re-pull the fixture and re-seed the page afterwards.`,
       );
@@ -325,9 +350,10 @@ export function planPort(input: PortInput): PortPlan {
     designDefinitions: input.designDefinitions,
     widgetDefinitions: input.widgetDefinitions,
     sortedRequired: chosen === "root-replace",
+    reportUnsorted: chosen !== "no-op",
   });
 
-  const identity = identical(sent, input.fresh);
+  const identity = chosen === "no-op" || identical(sent, input.fresh);
   const changes = describeChanges(input.fresh, sent);
   const ledger: PortLedger = {
     $ledger: LEDGER_FORMAT,
@@ -355,6 +381,11 @@ export function planPort(input: PortInput): PortPlan {
   );
   for (const c of pf.checks) summary.push(`  pre-flight ${c.ok ? "PASS" : "REFUSE"}  ${c.check} — ${c.what}`);
   for (const p of pf.problems) summary.push(`  REFUSED ${p.widget}${p.pointer ? ` (${p.pointer})` : ""}: ${p.detail}`);
+  if (chosen === "root-replace" && !input.allowNormalize && !pf.ok && sorted.length) {
+    summary.push(
+      `REFUSED — root replace would reorder the design properties of ${sorted.length} widget(s) the edit did not ask to change (${[...new Set(sorted.map((s) => s.widget))].join(", ")}): Studio Pro re-sorts a map's keys on a whole-page write, which reorders those widgets' compiled classes and means MCP can no longer revert the page exactly. Nothing is sent. Express the edit op-by-op, or re-run with --allow-normalize to accept the re-sort (it is then reported as W2).`,
+    );
+  }
   notes.push(...pf.notes);
   notes.push(...GRANULARITY);
   if (ledger.revert.git.problem) warnings.push(`the git revert path could not be resolved: ${ledger.revert.git.problem}`);
@@ -468,8 +499,12 @@ export async function runPort(plan: PortPlan, client: PortClient, options: RunOp
 
   const served = await client.instance();
   log(`instance: the server serves "${served}" (guarded, plan §0 rule 3)`);
-  if (plan.status === "refused" || !plan.request) {
+  if (plan.status === "refused") {
     log("REFUSED by pre-flight: nothing was sent.");
+    return out;
+  }
+  if (plan.mode === "no-op" || !plan.request) {
+    log("NOTHING TO SEND: the edit changes nothing in the model (an identity port writes nothing, so there is nothing to prove by writing). No request was built.");
     return out;
   }
   if (plan.identity && !options.allowIdentity) {

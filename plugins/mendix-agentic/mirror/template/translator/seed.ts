@@ -412,7 +412,7 @@ export function typeLabel(w: Record<string, unknown>): string {
   return w.$Type === "CustomWidgets$CustomWidget" && typeof w.widgetId === "string" ? w.widgetId : String(w.$Type);
 }
 
-/** The TSX names for a page: "Main.Customer_NewEdit" → CUSTOMER_NEWEDIT, CustomerNewEditPage. */
+/** The TSX names for a page: "Shop.Order_NewEdit" → ORDER_NEWEDIT, OrderNewEditPage. */
 export function pageNames(qualified: string): { constant: string; component: string } {
   const short = qualified.slice(qualified.indexOf(".") + 1);
   const words = short.split(/[^A-Za-z0-9]+/).filter(Boolean);

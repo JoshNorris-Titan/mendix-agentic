@@ -44,8 +44,8 @@ for (const [q, unit] of index.documentsOfType("Enumerations$Enumeration")) {
 }
 
 // The qualified names the mirror needs.
-// Starter: every enumeration of every module. Titan Time wrote only the ones its domain fixtures
-// and compiled pages named, to keep a large file small; a new app's are few, and writing all of
+// Starter: every enumeration of every module. An earlier version wrote only the ones the domain
+// fixtures and compiled pages named, to keep a large file small; a new app's are few, and writing all of
 // them means a Gate 3 proposal that uses an existing enumeration finds it already here.
 const needed = new Set(byQualifiedName.keys());
 

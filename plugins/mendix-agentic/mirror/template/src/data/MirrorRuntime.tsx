@@ -3,11 +3,11 @@
  * the page name (PageContext), the session (role + role gates), the expression evaluator and the
  * data resolver (src/context.ts), plus the unresolved-marker banner. S5 wraps every page in it.
  *
- *   <MirrorRuntime page="Main.Customer_NewEdit">          ← role from ?role=, else the defaults
+ *   <MirrorRuntime page="Shop.Customer_NewEdit">          ← role from ?role=, else the defaults
  *     <Container name="cntPage" …>…</Container>
  *   </MirrorRuntime>
  *
- *   <MirrorRuntime page="Main.ConsultantDashboard" role="HR" now="2026-09-09T10:30">  ← tests
+ *   <MirrorRuntime page="Shop.Order_Overview" role="Administrator" now="2026-09-09T10:30">  ← tests
  *
  * Props:
  *   page        qualified page name; widget ids become `p.{page}.{name}` (the compiled ids, so the
@@ -20,7 +20,7 @@
  *               (./navigation.ts — `Show page` passes its objects to the page it opens)
  *   bindings    data-source bindings by widget name (or `<widget>#<property>`), overriding the dataset's
  *   now         the clock (default: the dataset's `now`)
- *   gates       the role-gate table (default fixtures/data/gates.json)
+ *   gates       the role-gate table (default APP_GATES: fixtures/data/gates.json plus gates.proposed.json)
  *   registry    an UnresolvedRegistry to record into (default: a new one per runtime)
  *   world       the world (./world.ts) whose session the page reads and writes — default: the page
  *               document's world when one is installed for this dataset, else a world of this

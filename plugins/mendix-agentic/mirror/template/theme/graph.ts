@@ -8,8 +8,8 @@
  *   1. parsed  — walk `@use` / `@forward` / `@import` / `meta.load-css()` from the entry, resolving
  *      each URL the way Dart Sass does (relative to the importing file; `.scss`/`.sass`/`.css`;
  *      partials `_x`; `index` files; `.import.*` files for `@import`). No load paths: Studio Pro
- *      passes none. Comments are stripped first (titan_theme's main.scss has a commented-out
- *      `//@import`), without touching strings or `url(…)`.
+ *      passes none. Comments are stripped first (a theme's main.scss can hold a commented-out
+ *      `//@import`, seen on 11.12.2), without touching strings or `url(…)`.
  *   2. mapped  — the `sources` of Studio Pro's own `theme-cache/web/theme.compiled.css.map`: every
  *      file that contributed output to the stylesheet Studio Pro compiled. It is NOT complete on
  *      its own — a file that emits no CSS itself (the entry `deployment/sass/main.scss`,
@@ -186,7 +186,7 @@ export function studioProMapSources(checkout: string): string[] | null {
       if (typeof s !== "string" || s.startsWith("data:")) continue;
       if (s.startsWith("file:")) out.push(fileURLToPath(s));
       else {
-        const p = decodeURIComponent(s); // Sass writes relative URLs: `Titan%20Time`, forward slashes
+        const p = decodeURIComponent(s); // Sass writes relative URLs: `My%20App`, forward slashes
         out.push(isAbsolute(p) ? resolve(p) : resolve(root, p));
       }
     }

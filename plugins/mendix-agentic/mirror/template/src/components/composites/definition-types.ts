@@ -34,6 +34,11 @@ export interface PropertyDefinition {
   /** association: the `selectableObjects` data source property. */
   selectableObjects?: string;
   /**
+   * Present (true) when the XML says `isMetaData="true"` (the Drop-down filter's `refEntity`): the page
+   * compiler passes the association's registered ID (`AssociationMetaDataProperty`), not a value.
+   */
+  isMetaData?: true;
+  /**
    * The action property this one runs on change (). The page compiler folds that action
    * INTO this property's value and does not pass it as a prop of its own.
    */

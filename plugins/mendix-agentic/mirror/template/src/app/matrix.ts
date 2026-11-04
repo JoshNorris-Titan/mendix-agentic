@@ -21,6 +21,7 @@
  * Node- and browser-safe: no file system, no JSON imports (the caller passes the table).
  */
 import { USER_ROLES, type UserRole } from "../context.ts";
+import { MIRROR_SETTINGS } from "../model/mendix-version.ts";
 import { pageCases, type CaseCarrier } from "../data/cases.ts";
 import type { GateTable } from "../data/gates.ts";
 import type { MenuItem } from "../layouts/MenuBar.tsx";
@@ -47,14 +48,25 @@ export interface RoleDefaults {
   pages?: Readonly<Record<string, ({ defaultRole?: UserRole } & CaseCarrier) | undefined>>;
 }
 
-/** The role a page is shown as when none is named: the dataset's page default, its default, else Consultant (as src/data/session.ts). */
+/**
+ * The role a page is shown as when none is named: the dataset's page default, its default, the
+ * project's `mirror.defaultRole` (in Node `readRoleDefaults` folds it into `dataset.defaultRole`; in
+ * the browser it is `MIRROR_SETTINGS.defaultRole`), else the first role the model lists that is not
+ * Anonymous — the same order as the runtime's (src/data/runtime.ts). No role name is written here.
+ */
 export function defaultRoleFor(page: string, dataset: RoleDefaults): UserRole {
-  return dataset.pages?.[page]?.defaultRole ?? dataset.defaultRole ?? "Consultant";
+  return (
+    dataset.pages?.[page]?.defaultRole ??
+    dataset.defaultRole ??
+    (MIRROR_SETTINGS.defaultRole as UserRole | null) ??
+    USER_ROLES.find((r) => r !== "Anonymous") ??
+    USER_ROLES[0]!
+  );
 }
 
 /**
  * The page's cases besides the default one (S9, src/data/cases.ts): the `byCase` keys of its
- * dataset entry — e.g. Main.Assignment_NewEdit → ["new"]. `shot --all` shoots each of them too.
+ * dataset entry — e.g. Shop.Order_NewEdit → ["new"]. `shot --all` shoots each of them too.
  */
 export function casesFor(page: string, dataset: RoleDefaults): string[] {
   return pageCases(dataset.pages?.[page]);
@@ -89,7 +101,7 @@ export function roleGroups(
   for (const role of USER_ROLES) {
     const visible = {
       gates: ids.filter((id) => table.gates[id]!.roles.includes(role)),
-      menu: page.menu ? menu.filter((m) => !m.action || m.action.allowedRoles.includes(role)).map((m) => m.caption) : [],
+      menu: page.menu ? menu.filter((m) => !m.action?.allowedRoles || m.action.allowedRoles.includes(role)).map((m) => m.caption) : [],
     };
     const key = JSON.stringify(visible);
     const g = groups.get(key);

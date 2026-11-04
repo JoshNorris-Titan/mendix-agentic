@@ -8,7 +8,7 @@
  *     <div class="row {row class}">
  *       <div class="col-lg{-w} col-md{-tw} col{-pw} [align-self-center] {column class}">…</div>
  *
- * Model → class, verified against the compiled Titan_TopBar_Layout (model read from disk, the last
+ * Model → class, verified against a compiled top-bar layout (11.12.2, model read from disk, the last
  * save): Weight 4 / TabletWeight 12 / PhoneWeight -1 → `col-lg-4 col-md-12 col`; -1/-1/-1 +
  * VerticalAlignment Center → `col-lg col-md col align-self-center`; -2/-2/-1 + Center →
  * `col-lg-auto col-md-auto col align-self-center`. So a weight of -1 is auto-fill (no number), -2
@@ -17,16 +17,23 @@
  * false → `no-gutters`, then the row's own Class and design classes. All four class strings are in
  * the build ("row align-children-center no-gutters", "row no-gutters", "row primaryborderbottom",
  * "row spacing-outer-top-none …"); no compiled row combines an alignment with a Class, so the
- * order BETWEEN those two is not verified — nothing in this app has both.
+ * order BETWEEN those two is not verified — no measured app had both.
  * Column: VerticalAlignment Center → `align-self-center`, Start → `align-self-start` (both in the
  * build); `End` occurs in the round-trip corpus only (older model states) and throws rather than
  * guess a class. Row HorizontalAlignment is `None` everywhere, so no value of it is reproduced.
- * Grid *Width*: FullWidth → `mx-layoutgrid-fluid`. Every one of the build's 310 compiled grids is
- * fluid, so `FixedWidth` — in the corpus only — throws.
+ * Grid *Width*: FullWidth → `mx-layoutgrid-fluid`; FixedWidth → `mx-layoutgrid-fixed`, plus
+ * `container` when the grid is not nested in another grid (measured on 11.12.0: the new-app
+ * template's Home_Web page, a fixed grid at the top and two nested ones). Seen on 11.15.0: a fixed
+ * grid compiled to `mx-layoutgrid-fixed` with no `container` — whether that grid was nested is not
+ * known, so on 11.15 the mirror adds no `container` until it is rechecked.
  *
- * `containerFluid` is COMPILED-ONLY: whether the compiler adds `container-fluid` to the grid. It is
- * not the Width property — all three grids in the TopBar layout and Snip_MyProfile are FullWidth,
- * and only the layout's own has it (89 compiled grids have it, 150 do not). Rule not determined.
+ * `container-fluid` is COMPILED-ONLY (not the Width property). Measured on 11.12.0: the compiler
+ * adds it to a FullWidth grid that is NOT nested in another grid, and never to a nested one (35 of
+ * 35 outermost grids had it, 0 of 16 nested ones, whatever sat between them — a data view or a
+ * container). A snippet's outermost grid compiled without it (a profile snippet, S3 golden), so
+ * inside a snippet the default is none (inferred: no measured snippet had a grid to contradict
+ * it). That is the default on 11.12 (measured on 11.12.x only); on 11.15 the rule is not yet
+ * measured and the default stays none. The `containerFluid` prop overrides either way.
  *
  * TWO WAYS TO GIVE THE ROWS. The hand-built layouts nest `<LayoutGridRow>` / `<LayoutGridColumn>`
  * as children. A SEEDED page passes `rows` instead (M5 P3): rows and columns are not widgets in the
@@ -34,8 +41,9 @@
  * as one structured prop of the grid, the way it already carries a Data grid 2's columns. Both
  * render the same DOM.
  */
-import type { CSSProperties, ReactNode } from "react";
-import { evaluateBoolean, useExpressionEvaluator } from "../context.ts";
+import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
+import { evaluateBoolean, useExpressionEvaluator, usePage } from "../context.ts";
+import { MIRROR_SETTINGS, versionAtLeast } from "../model/mendix-version.ts";
 import type { DesignProperties } from "../components/designProperties.ts";
 import { joinClasses, resolveNonWidgetDesign, useUniversal, type UniversalProps } from "../components/universal.ts";
 
@@ -77,9 +85,9 @@ export interface LayoutGridColumnSpec {
 }
 
 export interface LayoutGridProps extends UniversalProps {
-  /** *Width*. Every compiled grid in the build is FullWidth (→ `mx-layoutgrid-fluid`). */
+  /** *Width*. FullWidth → `mx-layoutgrid-fluid`; FixedWidth → `mx-layoutgrid-fixed` (+ `container`, see the header). Default FullWidth. */
   width?: "FullWidth" | "FixedWidth";
-  /** COMPILED-ONLY — see the header. */
+  /** COMPILED-ONLY — see the header. Unset: the version's default rule. */
   containerFluid?: boolean;
   /** The rows, as a seeded page gives them. Mutually exclusive with `children`. */
   rows?: readonly LayoutGridRowSpec[];
@@ -88,31 +96,46 @@ export interface LayoutGridProps extends UniversalProps {
   children?: ReactNode;
 }
 
+/** True inside another grid: a nested grid never gets `container` / `container-fluid` (see the header). */
+const NestedGrid = createContext(false);
+
+/** The outermost-grid rules (header) were measured on 11.12.0; 11.15 keeps the earlier behaviour until rechecked. */
+const OUTERMOST_GRID_RULES = !versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0");
+
 export function LayoutGrid(props: LayoutGridProps): ReactNode {
   const u = useUniversal(props, "LayoutGrid");
   const evaluator = useExpressionEvaluator();
+  const nested = useContext(NestedGrid);
+  const inSnippet = usePage().snippet === true;
   if (!u.visible) return null;
-  // FixedWidth → `mx-layoutgrid-fixed` in place of `-fluid` (starter: compiled by Studio Pro 11.15.0,
-  // POC MyFirstModule.Home_Web layoutGrid2, 2026-10-22). Titan Time had no fixed grid and threw.
+  // FixedWidth → `mx-layoutgrid-fixed` in place of `-fluid` (compiled by 11.15.0, 2026-10-22, and by 11.12.0).
   if (props.width !== undefined && props.width !== "FullWidth" && props.width !== "FixedWidth") {
     throw new Error(`LayoutGrid "${props.name}": width "${props.width as string}" is not reproduced`);
   }
-  const widthClass = props.width === "FixedWidth" ? "mx-layoutgrid-fixed" : "mx-layoutgrid-fluid";
+  const fixed = props.width === "FixedWidth";
+  const widthClass = fixed ? "mx-layoutgrid-fixed" : "mx-layoutgrid-fluid";
+  // `container` (FixedWidth) / `container-fluid` (FullWidth): outermost grids only (header).
+  const containerClass = fixed
+    ? OUTERMOST_GRID_RULES && !nested && "container"
+    : (props.containerFluid ?? (OUTERMOST_GRID_RULES && !nested && !inSnippet)) && "container-fluid";
   if (props.rows !== undefined && props.children !== undefined) {
     throw new Error(`LayoutGrid "${props.name}": give the rows as \`rows\` or as children, not both`);
   }
-  // Compiled order: "mx-name-X mx-layoutgrid mx-layoutgrid-fluid [container-fluid] {class}".
+  // Compiled order: "mx-name-X mx-layoutgrid mx-layoutgrid-fluid [container-fluid] {class}", and for
+  // FixedWidth (11.12.0) "mx-name-X mx-layoutgrid mx-layoutgrid-fixed [container] {class}".
   const [nameClass, ...rest] = u.className.split(" ");
   const shown = (visible: boolean | string | undefined): boolean =>
     visible === undefined || (typeof visible === "boolean" ? visible : evaluateBoolean(evaluator, { source: visible, kind: "visible", widget: u.widget, scope: u.scope }));
   return (
-    <div className={joinClasses(nameClass, "mx-layoutgrid", widthClass, props.containerFluid && "container-fluid", rest.join(" "))} style={u.style}>
-      {props.rows
-        ? props.rows
-            .filter((row) => shown(row.visible))
-            .map((row, i) => <LayoutGridRow key={i} {...row} columns={(row.columns ?? []).filter((column) => shown(column.visible))} />)
-        : props.children}
-    </div>
+    <NestedGrid.Provider value={true}>
+      <div className={joinClasses(nameClass, "mx-layoutgrid", widthClass, containerClass, rest.join(" "))} style={u.style}>
+        {props.rows
+          ? props.rows
+              .filter((row) => shown(row.visible))
+              .map((row, i) => <LayoutGridRow key={i} {...row} columns={(row.columns ?? []).filter((column) => shown(column.visible))} />)
+          : props.children}
+      </div>
+    </NestedGrid.Provider>
   );
 }
 
@@ -124,7 +147,7 @@ export function LayoutGridRow(props: LayoutGridRowProps): ReactNode {
   if (props.horizontalAlignment !== undefined && props.horizontalAlignment !== "None") {
     throw new Error(`layout grid row: horizontal alignment "${props.horizontalAlignment as string}" is not reproduced (every row in the app is None)`);
   }
-  // Start → `align-children-start` (starter: compiled by Studio Pro 11.15.0, POC FeedbackModule.ShareFeedback, 2026-10-22).
+  // Start → `align-children-start` (compiled by 11.15.0, the new-app template's FeedbackModule.ShareFeedback, 2026-10-22).
   if (props.verticalAlignment !== undefined && props.verticalAlignment !== "None" && props.verticalAlignment !== "Center" && props.verticalAlignment !== "Start") {
     throw new Error(`layout grid row: vertical alignment "${props.verticalAlignment as string}" is not reproduced`);
   }

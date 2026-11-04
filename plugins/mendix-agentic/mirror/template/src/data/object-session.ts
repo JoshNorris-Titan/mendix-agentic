@@ -19,7 +19,8 @@
  *                the committed layer at once, so it sees them, as D6 says it must.
  *
  * The operations, and where the mirror follows Mendix rather than a naive store:
- *   create(entity, values)   a new object in working, `$new: true`, id `new:<entity>:<n>`
+ *   create(entity, values)   a new object in working, `$new: true`, id `new:<entity>:<n>`; each
+ *                            AutoNumber gets the highest number the session can see + 1
  *   set(id, member, value)   an attribute (typed: string, Big, Date, boolean, undefined = empty) or an
  *                            association (an id, ids, objects, or null) on the object's working copy;
  *                            checked against the domain model like a sample object. Setting a member
@@ -166,7 +167,7 @@ export class ObjectSession {
    * The version counter of changes made OUTSIDE a data source's run — a click, typing, a reset.
    * `src/data/world.ts` re-runs a data-source flow only when this moves, which is plan R1's "run the
    * data-source flows once and then freeze": a `DS_` microflow that creates its own result object
-   * (Main.DS_Timesheet_TotalHours creates a TimesheetHelper) would otherwise create another on every
+   * (a `Shop.DS_Basket_Totals` that creates a `Shop.BasketTotals` helper) would otherwise create another on every
    * render and never settle.
    */
   externalVersion = (): number => this.external;
@@ -184,8 +185,8 @@ export class ObjectSession {
   /**
    * Runs `fn` with changes ALLOWED but the notification DEFERRED to a microtask (M5 P4, plan R1).
    * A data-source flow runs while React renders, and several of the app's `DS_` microflows write —
-   * `Main.DS_Timesheet_Get` fills the TimesheetHelper's week and creates the timesheet when there is
-   * none. Telling the subscribers synchronously would re-render from inside a render; deferring it
+   * a `Shop.DS_Order_Current` that fills its `Shop.OrderSearch` helper's dates and creates the
+   * customer's open order when there is none. Telling the subscribers synchronously would re-render from inside a render; deferring it
    * makes the write a normal store change that React picks up on the next pass, and the second pass
    * writes the same values, changes nothing (see `set`) and settles. `src/data/world.ts` bounds the
    * passes, so a flow that never settles is a loud marker rather than a render loop.
@@ -252,6 +253,20 @@ export class ObjectSession {
     if (!this.domain.entity(entity)) throw new Error(`create: unknown entity ${entity}`);
     const id = `new:${entity}:${++this.created}`;
     let obj = checkedObject(this.domain, { $id: id, $entity: entity, $new: true }, `session object ${id}`);
+    // An AutoNumber takes the next number of its entity's sequence when the object is created. The
+    // mirror has no sequence, so it is one more than the highest the session can see of the entity
+    // that declares the attribute (a specialization shares its generalization's sequence). Objects
+    // the session cannot see may already hold that number: the mirror does not reproduce the gap.
+    for (const owner of this.domain.lineage(entity)) {
+      for (const info of this.domain.entity(owner)?.attributes.values() ?? []) {
+        if (info.kind !== "AutoNumber") continue;
+        const seen = this.working()
+          .all(owner)
+          .map((o) => Number(o[info.name] ?? 0))
+          .filter((n) => Number.isFinite(n));
+        obj = this.withMember(obj, info.name, String(Math.max(0, ...seen) + 1));
+      }
+    }
     for (const [member, value] of Object.entries(values)) obj = this.withMember(obj, member, value);
     this.workingLayer = new Map(this.workingLayer).set(id, obj);
     this.bump();
@@ -399,7 +414,8 @@ export class ObjectSession {
     if (member.includes(".")) {
       const raw = this.referenceRaw(obj, member, value, where);
       if (sameReference(obj[member], raw)) return obj;
-      return checkedObject(this.domain, { ...(obj as RawObject), [member]: raw }, `session object ${obj.$id}`);
+      // A changed reference clears its own validation message, as an attribute does and as the client does.
+      return withValidation(checkedObject(this.domain, { ...(obj as RawObject), [member]: raw }, `session object ${obj.$id}`), member, undefined);
     }
     const info = this.domain.attribute(obj.$entity, member);
     if (!info) throw new Error(`${where}: ${obj.$entity} has no attribute ${member}`);

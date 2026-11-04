@@ -15,8 +15,8 @@
  * model does not set `linkedDs`.
  *
  * Props: universal ones, plus one per property of the model's `object` (./model-props.ts), e.g.
- * `attrChoice`, `attributes` (`[{ attribute: "Main.Timesheet.StartDate" }]`), `attr`
- * ("Main.Timesheet.Status"), `defaultFilter`, `placeholder` and the other caption texts.
+ * `attrChoice`, `attributes` (`[{ attribute: "Shop.Order.OrderDate" }]`), `attr`
+ * ("Shop.Order.Status"), `defaultFilter`, `placeholder` and the other caption texts.
  * `tabIndex` is passed when non-zero.
  */
 import RealDateFilter from "@checkout/deployment/web/widgets/com/mendix/widget/web/datagriddatefilter/DatagridDateFilter.mjs";
