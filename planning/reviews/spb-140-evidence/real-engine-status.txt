@@ -1,0 +1,182 @@
+mirror: C:\Users\Josh\Mendix\Ameristar Orion X\mirror
+engine: not managed yet -> suite 1.10.0
+add (18):
+  scripts/engine-check.mjs
+  scripts/seed-ds.mjs
+  src/app/profile.ts
+  src/components/FileManager.tsx
+  src/components/GroupBox.tsx
+  src/components/NavigationList.tsx
+  src/components/SnippetCall.tsx
+  src/components/StaticImageViewer.tsx
+  src/components/marketplace/HTMLElement.tsx
+  src/data/enumerations.ts
+  src/layouts/AtlasLayouts.tsx
+  src/layouts/NavigationTree.tsx
+  src/layouts/SidebarToggle.tsx
+  src/layouts/layoutTable.ts
+  src/model/mendix-version.ts
+  test/flows/codegen-cast.test.ts
+  translator/glyphicons.ts
+  translator/spec-rules.ts
+add the project's starting file (the project's from now on) (6):
+  src/components/app/index.ts
+  src/components/app/specs.ts
+  src/layouts/app/snippets.tsx
+  test/app-projects.ts
+  src/pages/app-lists.ts
+  fixtures/data/gates.proposed.json
+merge into package.json (3):
+  script engine:check added
+  script presync added
+  script seed:ds added
+unchanged: 72 (72 already identical to the suite's)
+REFUSED: 147 change(s) the project made to the suite's engine would be replaced; nothing was written:
+  CLAUDE.md: differs from the suite's engine file
+  docs/port-procedure.md: differs from the suite's engine file
+  eslint.config.js: differs from the suite's engine file
+  fixtures/data/extract-enumerations.mjs: differs from the suite's engine file
+  fixtures/pull-model.mjs: differs from the suite's engine file
+  index.html: differs from the suite's engine file
+  scripts/css-verify.mjs: differs from the suite's engine file
+  scripts/generate.mjs: differs from the suite's engine file
+  scripts/materialize.mjs: differs from the suite's engine file
+  scripts/oracle.mjs: differs from the suite's engine file
+  scripts/roundtrip.mjs: differs from the suite's engine file
+  scripts/seed-all.mjs: differs from the suite's engine file
+  src/app/Chrome.tsx: differs from the suite's engine file
+  src/app/PageDocument.tsx: differs from the suite's engine file
+  src/app/blast.ts: differs from the suite's engine file
+  src/app/boot.tsx: differs from the suite's engine file
+  src/app/cli.ts: differs from the suite's engine file
+  src/app/landing.ts: differs from the suite's engine file
+  src/app/matrix.ts: differs from the suite's engine file
+  src/app/messageDialog.ts: differs from the suite's engine file
+  src/app/provenance.ts: differs from the suite's engine file
+  src/app/reference.ts: differs from the suite's engine file
+  src/app/routes.ts: differs from the suite's engine file
+  src/app/shot-core.ts: differs from the suite's engine file
+  src/app/shot-daemon.ts: differs from the suite's engine file
+  src/app/vite-plugin.ts: differs from the suite's engine file
+  src/components/DataView.tsx: differs from the suite's engine file
+  src/components/RadioButtonGroup.tsx: differs from the suite's engine file
+  src/components/TabContainer.tsx: differs from the suite's engine file
+  src/components/caption.ts: differs from the suite's engine file
+  src/components/composites/Combobox.tsx: differs from the suite's engine file
+  src/components/composites/Datagrid.tsx: differs from the suite's engine file
+  src/components/composites/KeyboardShortcut.tsx: differs from the suite's engine file
+  src/components/composites/adapter.ts: differs from the suite's engine file
+  src/components/composites/checkout-widgets.d.ts: differs from the suite's engine file
+  src/components/composites/definition-types.ts: differs from the suite's engine file
+  src/components/composites/filters.tsx: differs from the suite's engine file
+  src/components/composites/index.ts: differs from the suite's engine file
+  src/components/composites/values.ts: differs from the suite's engine file
+  src/components/designProperties.ts: differs from the suite's engine file
+  src/components/index.ts: differs from the suite's engine file
+  src/components/input.ts: differs from the suite's engine file
+  src/components/marketplace/AccessibilityHelper.tsx: differs from the suite's engine file
+  src/components/marketplace/FileUploader.tsx: differs from the suite's engine file
+  src/components/marketplace/Image.tsx: differs from the suite's engine file
+  src/components/marketplace/ProgressBar.tsx: differs from the suite's engine file
+  src/components/marketplace/ToggleShowPassword.tsx: differs from the suite's engine file
+  src/components/marketplace/Tooltip.tsx: differs from the suite's engine file
+  src/components/marketplace/index.ts: differs from the suite's engine file
+  src/components/systemTexts.ts: differs from the suite's engine file
+  src/components/universal.ts: differs from the suite's engine file
+  src/config.ts: differs from the suite's engine file
+  src/context.ts: differs from the suite's engine file
+  src/data/MirrorRuntime.tsx: differs from the suite's engine file
+  src/data/accounts.ts: differs from the suite's engine file
+  src/data/attribute-ids.ts: differs from the suite's engine file
+  src/data/cases.ts: differs from the suite's engine file
+  src/data/dataset.ts: differs from the suite's engine file
+  src/data/domain.ts: differs from the suite's engine file
+  src/data/files.ts: differs from the suite's engine file
+  src/data/filter.ts: differs from the suite's engine file
+  src/data/gates-build.ts: differs from the suite's engine file
+  src/data/gates.ts: differs from the suite's engine file
+  src/data/home.ts: differs from the suite's engine file
+  src/data/images-build.ts: differs from the suite's engine file
+  src/data/images.ts: differs from the suite's engine file
+  src/data/index.ts: differs from the suite's engine file
+  src/data/navigation-build.ts: differs from the suite's engine file
+  src/data/navigation.ts: differs from the suite's engine file
+  src/data/object-session.ts: differs from the suite's engine file
+  src/data/read-policy.ts: differs from the suite's engine file
+  src/data/runtime.ts: differs from the suite's engine file
+  src/data/session.ts: differs from the suite's engine file
+  src/data/signin.ts: differs from the suite's engine file
+  src/data/store.ts: differs from the suite's engine file
+  src/data/world.ts: differs from the suite's engine file
+  src/data/xlsx.ts: differs from the suite's engine file
+  src/data/xpath.ts: differs from the suite's engine file
+  src/expr/compiled-files.ts: differs from the suite's engine file
+  src/expr/compiled.ts: differs from the suite's engine file
+  src/expr/evaluate.ts: differs from the suite's engine file
+  src/expr/lower.ts: differs from the suite's engine file
+  src/expr/oracle.ts: differs from the suite's engine file
+  src/expr/parse.ts: differs from the suite's engine file
+  src/expr/template.ts: differs from the suite's engine file
+  src/flows/args.ts: differs from the suite's engine file
+  src/flows/codegen/emit.ts: differs from the suite's engine file
+  src/flows/codegen/expression.ts: differs from the suite's engine file
+  src/flows/codegen/index.ts: differs from the suite's engine file
+  src/flows/read.ts: differs from the suite's engine file
+  src/flows/registry.ts: differs from the suite's engine file
+  src/flows/runtime.ts: differs from the suite's engine file
+  src/layouts/LayoutGrid.tsx: differs from the suite's engine file
+  src/layouts/MenuBar.tsx: differs from the suite's engine file
+  src/layouts/MxPage.tsx: differs from the suite's engine file
+  src/layouts/PopupLayout.tsx: differs from the suite's engine file
+  src/layouts/PopupMenu.tsx: differs from the suite's engine file
+  src/layouts/ScrollContainer.tsx: differs from the suite's engine file
+  src/layouts/SimpleLayouts.tsx: differs from the suite's engine file
+  src/layouts/index.ts: differs from the suite's engine file
+  src/layouts/scope.tsx: differs from the suite's engine file
+  src/mcp.ts: differs from the suite's engine file
+  src/model/light.ts: differs from the suite's engine file
+  src/model/mdp.ts: differs from the suite's engine file
+  src/model/read.ts: differs from the suite's engine file
+  src/model/units.ts: differs from the suite's engine file
+  src/pages/render.tsx: differs from the suite's engine file
+  test/S2/actionbutton.test.tsx: differs from the suite's engine file
+  test/S2/contract.test.tsx: differs from the suite's engine file
+  test/S2/dataview.test.tsx: differs from the suite's engine file
+  test/S2/env.tsx: differs from the suite's engine file
+  test/S2/fixtures/TabContainer.hidden-tab.html: differs from the suite's engine file
+  test/S2/fixtures/TabContainer.two-tabs.html: differs from the suite's engine file
+  test/S2/inputs.test.tsx: differs from the suite's engine file
+  test/S2/listview.test.tsx: differs from the suite's engine file
+  test/S2/tabcontainer.test.tsx: differs from the suite's engine file
+  test/S2/tier0.test.tsx: differs from the suite's engine file
+  test/golden/harness.ts: differs from the suite's engine file
+  test/golden/stubs.ts: differs from the suite's engine file
+  theme/client.ts: differs from the suite's engine file
+  theme/graph.ts: differs from the suite's engine file
+  theme/inter.ts: differs from the suite's engine file
+  theme/sass.ts: differs from the suite's engine file
+  theme/verify.ts: differs from the suite's engine file
+  translator/cli.ts: differs from the suite's engine file
+  translator/codecs.ts: differs from the suite's engine file
+  translator/corpus.ts: differs from the suite's engine file
+  translator/emit.ts: differs from the suite's engine file
+  translator/index.ts: differs from the suite's engine file
+  translator/patch/cli.ts: differs from the suite's engine file
+  translator/patch/edit.ts: differs from the suite's engine file
+  translator/patch/ops.ts: differs from the suite's engine file
+  translator/patch/pages.ts: differs from the suite's engine file
+  translator/patch/provenance.ts: differs from the suite's engine file
+  translator/patch/reconcile.ts: differs from the suite's engine file
+  translator/patch/stale.ts: differs from the suite's engine file
+  translator/port/cli.ts: differs from the suite's engine file
+  translator/port/mcp.ts: differs from the suite's engine file
+  translator/port/mpk.ts: differs from the suite's engine file
+  translator/port/mxunit.ts: differs from the suite's engine file
+  translator/port/port.ts: differs from the suite's engine file
+  translator/port/preflight.ts: differs from the suite's engine file
+  translator/seed.ts: differs from the suite's engine file
+  translator/specs.ts: differs from the suite's engine file
+  translator/template.ts: differs from the suite's engine file
+  vite.config.ts: differs from the suite's engine file
+  vitest.config.ts: differs from the suite's engine file
+Send the change to the suite (mendix-agentic's mirror/template), where every project gets it, or move it into the project's own files (a behaviour override in src/flows/overrides/, a proposed page, DIVERGENCES.md). Then put the suite's file back with `engine.mjs upgrade --take-suite <path>`.

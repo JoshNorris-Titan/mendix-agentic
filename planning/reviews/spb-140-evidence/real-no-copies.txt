@@ -1,0 +1,14 @@
+.gitattributes  ==  mendix-starter\skills\scaffold-workspace\templates\gitattributes
+mirror\.gitignore  ==  mendix-agentic\mirror\template\.gitignore
+mirror\fixtures\data\gates.proposed.json  ==  mendix-agentic\mirror\template\fixtures\data\gates.proposed.json
+mirror\package-lock.json  ==  mendix-agentic\mirror\template\package-lock.json
+mirror\src\components\app\index.ts  ==  mendix-agentic\mirror\template\src\components\app\index.ts
+mirror\src\components\app\specs.ts  ==  mendix-agentic\mirror\template\src\components\app\specs.ts
+mirror\src\components\composites\definitions.ts  ==  mendix-agentic\mirror\template\src\components\composites\definitions.ts
+mirror\src\layouts\app\snippets.tsx  ==  mendix-agentic\mirror\template\src\layouts\app\snippets.tsx
+mirror\src\layouts\documentPageClasses.ts  ==  mendix-agentic\mirror\template\src\layouts\documentPageClasses.ts
+mirror\src\pages\app-lists.ts  ==  mendix-agentic\mirror\template\src\pages\app-lists.ts
+mirror\test\app-projects.ts  ==  mendix-agentic\mirror\template\test\app-projects.ts
+work\theme-staging\theme\web\main.scss  ==  mendix-starter\skills\scaffold-theme\templates\theme\web\main.scss
+work\theme-staging\themesource\orionx_theme\settings.json  ==  mendix-starter\skills\scaffold-theme\templates\themesource\settings.json
+13 workspace file(s) outside main/ equal a plugin file (engine-managed mirror files excluded)

@@ -1,0 +1,5 @@
+engine OK: suite 1.10.0, no engine file changed in C:\Users\Josh\Mendix\spb-140-proof\ameristar\mirror
+tsc 0
+eslint 0
+tsc exit 0
+eslint exit 0

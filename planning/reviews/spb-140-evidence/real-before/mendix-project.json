@@ -1,0 +1,13 @@
+{
+  "suite": "1.1.0",
+  "_comment": "Project facts the mendix-starter hooks and skills read. The checkout path is relative to the workspace root.",
+  "name": "Ameristar Orion X",
+  "checkout": "main",
+  "mpr": "App.mpr",
+  "mcpPort": 7790,
+  "studioProVersion": "11.15.0",
+  "allowRunApp": true,
+  "backup": { "autoPush": true },
+  "naming": { "rules": "starter" },
+  "jira": { "site": "", "project": "" }
+}

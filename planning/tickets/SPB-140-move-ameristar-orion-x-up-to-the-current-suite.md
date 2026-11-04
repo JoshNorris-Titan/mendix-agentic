@@ -2,7 +2,7 @@
 id: SPB-140
 title: Move Ameristar Orion X up to the current suite
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: M
@@ -25,7 +25,7 @@ are in SPB-102's Notes.
 
 ## Acceptance criteria
 
-- [ ] The move is proven on the proof copy (doctor and mirror tests run) before the real workspace changes
+- [x] The move is proven on the proof copy (doctor and mirror tests run) before the real workspace changes
 - [ ] The workspace records the current suite version with `upgrade-suite`, and a session started there loads it
 - [ ] The uncommitted `backup.autoPush: true` and `naming.rules: "starter"` lines are committed, and `conventions: "starter"` is set
 - [ ] `CLAUDE.md` is cut back to the project sections approved on SPB-111's evidence page
