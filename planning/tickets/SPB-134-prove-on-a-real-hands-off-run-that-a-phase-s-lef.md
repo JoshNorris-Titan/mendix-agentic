@@ -30,3 +30,5 @@ SPB-113 (mendix-agentic 1.8.1) was proven with stand-in sessions only (test/phas
 Groomed at SPB-127 close-out (2026-11-04): 1.9.0 is released, so this can run on the next real hands-off run.
 
 **Gate 1 (2026-11-04):** `planning/reviews/spb-134-gate-1.html`, waiting for Josh. Suite on main is 1.11.2 (the run loads it from the repository); spb-starter has no `backup` block, so `backup.autoPush` is its default, off.
+
+Gate 1 approved by Josh (2026-11-04): "go, all recommended" (screen-change practice ticket I write; Titan Time left open; backup push off, its check not applicable).
