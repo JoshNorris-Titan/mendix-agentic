@@ -86,6 +86,8 @@ function defaults(home) {
     conventions: { value: null, kind: ["starter"] },
     "lint.enabled": { value: false, kind: "boolean" },
     "lint.register": { value: "docs/lint-register.md", kind: "string" },
+    // Modules every lint run leaves out (SPB-112): System is Mendix's own, never the project's.
+    "lint.exclude": { value: ["System"], kind: "strings" },
     allowRunApp: { value: false, kind: "boolean" },
     "backup.autoPush": { value: false, kind: "boolean" },
     "tests.unitFolder": { value: null, kind: "string" },
@@ -99,6 +101,7 @@ function defaults(home) {
     "outward.forbid": { value: [], kind: "strings" },
     "outward.label": { value: DEFAULT_LABEL, kind: "string" },
     "cloud.appId": { value: null, kind: "string" },
+    "cloud.subdomain": { value: null, kind: "string" },
     "cloud.environments.dev": { value: "Development", kind: "string" },
     "cloud.environments.production": { value: null, kind: "string" },
     "cloud.proofOnDev": { value: false, kind: "boolean" },
@@ -106,6 +109,12 @@ function defaults(home) {
     "preflight.enabled": { value: true, kind: "boolean" },
     "preflight.whenBehind": { value: "stop", kind: ["stop", "warn"] },
     reservedPorts: { value: [], kind: "ports" },
+    // The branch the checkout should be on (SPB-112): checkout-current and the launcher warn on another.
+    branch: { value: "main", kind: "string" },
+    // Josh's own Studio Pro launch (open-studio-pro, SPB-112): extra arguments, and the free memory it needs.
+    // A hands-off run keeps its own autonomous.studioProArgs.
+    "launch.args": { value: [], kind: "strings" },
+    "launch.minFreeRamGB": { value: 1.5, kind: "number" },
     // Read before SPB-109 and kept: where Gate 1's summary goes (SPB-106), the Studio Pro install a run uses
     // (default C:/Program Files/Mendix/<studioProVersion>, config.mjs), the log environment (check-logs) and
     // the suite version the project records (upgrade-suite).
@@ -124,6 +133,7 @@ const KINDS = {
   text: (v) => typeof v === "string",
   boolean: (v) => typeof v === "boolean",
   port: isPort,
+  number: (v) => typeof v === "number" && Number.isFinite(v) && v >= 0,
   ports: (v) => Array.isArray(v) && v.every(isPort),
   strings: (v) => Array.isArray(v) && v.every(nonEmpty),
   marker: (v) => isObj(v) && nonEmpty(v.path) && (v.contains === undefined || typeof v.contains === "string"),
@@ -132,7 +142,7 @@ const KINDS = {
 };
 const valid = (kind, v) => (Array.isArray(kind) ? kind.includes(v) : KINDS[kind](v));
 const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.stringify(k)).join(" or ") : {
-  string: "a non-empty text", text: "a text", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
+  string: "a non-empty text", text: "a text", number: "a number", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
   strings: "a list of non-empty texts", marker: '{ "path", "contains" }', steps: `names for ${STEPS.map((s) => s.key).join(", ")}`,
   skip: `a list of ${SKIPPABLE.join(", ")}`,
 }[kind]);

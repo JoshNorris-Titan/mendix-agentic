@@ -3,13 +3,13 @@
 
 # Backlog
 
-_31 tickets, 20 open._
+_35 tickets, 24 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 14 |
+| backlog | 18 |
 | ready | 4 |
 | in-progress | 2 |
 | done | 11 |
@@ -34,7 +34,7 @@ _31 tickets, 20 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 11/30 done_
+_in-progress · 11/34 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -68,6 +68,10 @@ _in-progress · 11/30 done_
 | [SPB-125](SPB-125-read-jira-board-and-tests-unitfolder-or-drop-the.md) | Read jira.board and tests.unitFolder, or drop them from the settings list | chore | backlog | P3 | S |
 | [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | ready | P1 | L |
 | [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.7.0 and starter 1.2.0 so projects can load them | chore | ready | P1 | S |
+| [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | backlog | P1 | M |
+| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | backlog | P1 | M |
+| [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | backlog | P2 | M |
+| [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | backlog | P2 | S |
 
 ## Closed
 
