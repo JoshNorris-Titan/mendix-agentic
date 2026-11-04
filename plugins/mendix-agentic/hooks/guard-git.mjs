@@ -23,7 +23,7 @@ const READONLY = new Set([
   "status", "diff", "log", "show", "rev-parse", "branch", "ls-files", "ls-tree",
   "cat-file", "for-each-ref", "describe", "blame", "shortlog", "remote", "rev-list",
   "name-rev", "check-ignore", "check-attr", "config", "count-objects", "grep",
-  "whatchanged", "reflog", "fetch", "version", "help", "verify-pack", "cherry", "merge-base",
+  "whatchanged", "reflog", "fetch", "version", "help", "verify-pack", "cherry", "merge-base", "ls-remote",
 ]);
 // `branch`, `remote` and `config` can also write. Their write forms ask.
 const READONLY_UNLESS = {

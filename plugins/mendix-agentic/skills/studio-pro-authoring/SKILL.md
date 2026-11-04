@@ -11,9 +11,14 @@ current record is `reference/tested-limits.md`.
 
 ## Before the first write
 
-1. **Prove which app you are connected to.** `list_modules` and compare with
-   `.claude/mendix-project.json`. A Studio Pro left open on another app answers on the same
-   kind of port.
+1. **Which app, and is it current: the suite checks before the session's first write.** It
+   proves from outside the app that the connection's port is served by the Studio Pro holding
+   this checkout (plus `identity.modules` / `identity.marker` when the project sets them), and
+   that the checkout isn't behind the server. A wrong app is refused; a checkout behind the
+   server is refused (or warned, `preflight.whenBehind: "warn"`); an unreachable server asks
+   Josh once. Run it yourself any time with `scripts/which-app.mjs` and
+   `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
+   A Studio Pro left open on another app answers on the same port just as confidently.
 2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over
    the connection: `read_file /skills/<name>/SKILL.md`. The chapter table below names the right
    one. Mendix's skills teach the mechanics; this skill's chapters say where the starter differs.
@@ -39,6 +44,12 @@ current record is `reference/tested-limits.md`.
 - **A timeout is not a failure.** A write that times out can still land. Re-read the document
   and classify what happened; never re-send blindly.
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill.
+- **Page writes are checked for you.** Before each `pg_patch_page` the suite keeps the page as a
+  before-value record; after it, it reports what the write lost that the error check can't see:
+  widgets, captions, bindings, actions (who can see a button follows its action's security),
+  order, styling. Each finding must be what you meant; repair the rest at once.
+  `scripts/page-guard.mjs revert <record>` prints the call that puts the page back exactly.
+  Widgets with no name can't be followed, which is one more reason to name every widget.
 
 ## Saving, committing, running
 
@@ -64,7 +75,8 @@ current record is `reference/tested-limits.md`.
 
 | Trap | What to do |
 |---|---|
-| Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Record before-values of anything you change. |
+| Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Pages also get a before-value record the connection can restore (`page-guard.mjs revert`); for other documents, note the before-value of anything you change. |
+| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. WebCoQuote also saw a write elsewhere on such a page strip the ones in column content (11.12.2). Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. Re-test per version: `scripts/probe-grid-styling.mjs`. |
 | An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
 | Removing access | Works on 11.15.0 (roles and rules both). On 11.12.2 it did not; there, report reductions as a manual step. |
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
@@ -96,6 +108,8 @@ current record is `reference/tested-limits.md`.
 
 ## When the connection itself is the question
 
+`scripts/which-app.mjs` proves which app the connection serves; `scripts/workspace-doctor.mjs`
+checks ports, `.mcp.json`, and the checkout for agent settings that strayed into it.
 `scripts/mcp-call.mjs <port> tools` lists the tools and their schemas;
 `scripts/probe-readonly.mjs <port> <module>` re-runs the read-only part of the connection test.
 After a Studio Pro upgrade, re-run the test and update `reference/tested-limits.md` before

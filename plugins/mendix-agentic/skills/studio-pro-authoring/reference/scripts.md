@@ -133,3 +133,51 @@ node ds-smoke.mjs --prefix ACT_
   the changed documents: access rules, page and flow roles, the guest user role itself. `LOST`
   lines exit 1; `ADDED` lines are new anonymous access to review. Reads the files on disk, so on
   11.12.2 it sees the last save. Titan Time, 30 commits and 152 changed documents: 3 s.
+
+## which-app.mjs, checkout-current.mjs, workspace-doctor.mjs: the right app, current
+
+Read-only. The first two also run by themselves before a session's first model write
+(`hooks/model-preflight.mjs`); run them by hand to see why a write was refused.
+
+```text
+node which-app.mjs           exit 0 proven, 1 another app, 2 not proven
+node checkout-current.mjs    exit 0 current or only ahead, 1 behind the server, 2 server not reached
+node workspace-doctor.mjs    exit 0 all clear, 1 a warning
+```
+
+- `which-app.mjs` proves from outside the app: the checkout's `.mpr.lock` names a running Studio
+  Pro, and Windows' HTTP listener table (`netsh http show servicestate view=requestq`) says that
+  same process serves `mcpPort`. A Studio Pro serving the port that does not hold this checkout is
+  WRONG. Optional checks over the connection: `identity.modules` (each must be in `list_modules`)
+  and `identity.marker` (`{ "path": "/theme/web/_instance-id.scss", "contains": "instance: main" }`,
+  for a project that already keeps a marker inside its app; the suite never writes one).
+- `checkout-current.mjs` compares HEAD with the server's head of the same branch by
+  `git ls-remote` (nothing fetched, nothing written) and lists uncommitted files.
+- `workspace-doctor.mjs`: the project's ports are unique and not Mendix's own (8080, 8090, plus
+  `reservedPorts`); `.mcp.json` points at `mcpPort`; the checkout has its `.mpr` and no
+  `CLAUDE.md`, `AGENTS.md`, `.claude`, `.mcp.json`, `.ai-context`, `.cursor*` or Copilot file
+  inside it; then `which-app`.
+
+## page-guard.mjs, role-visibility.mjs: what a page write lost
+
+```text
+node page-guard.mjs list [Module.Page]            before-value records, newest first
+node page-guard.mjs check Module.Page [record]    live page vs a record (default: the oldest since the last commit)
+node page-guard.mjs grid-styling Module.Page      design properties inside Data grid 2 now
+node page-guard.mjs revert <record>               prints the pg_patch_page call that restores it
+node page-guard.mjs self-test
+node role-visibility.mjs check [--since ISO] [--allow-stale]
+node role-visibility.mjs snapshot <file> [pages] | compare <file> | self-test
+```
+
+The records come from `hooks/model-preflight.mjs` (before) and `hooks/after-page-write.mjs`
+(after, compared at once). `role-visibility.mjs` reads the compiled build
+(`deployment/web/pages/*.js`), so it needs Josh's save and a run; it refuses a build older than the
+model unless `--allow-stale`. Ported from Titan Time's `check_role_visibility.py`.
+
+## probe-grid-styling.mjs: re-test the Data grid 2 trap
+
+Writes to the page it is given: throwaway app or proof copy only, with Josh's approval.
+`node probe-grid-styling.mjs <port> <Module.Page>` reports WRITE (does a design property inside
+the grid stick?) and STRIP (do existing ones survive an unrelated write?), and puts back what it
+wrote. Record the lines in `tested-limits.md` for the version.

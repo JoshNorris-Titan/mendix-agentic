@@ -52,9 +52,43 @@ Josh moves it (seen on 11.12.2; re-check). `"widgets":[]` is rejected: a contain
 
 ## Patching a page
 
-Read the part you will change, note its current value (Ctrl+Z in Studio Pro does not undo a
-connection write), then send targeted operations. Paths must point at existing elements; append
-with `/-`; list several removes from one array highest index first; never replace a whole array.
+Read the part you will change, then send targeted operations. Paths must point at existing
+elements; append with `/-`; list several removes from one array highest index first; never
+replace a whole array.
+
+**The suite keeps the before-value for you.** Ctrl+Z in Studio Pro does not undo a connection
+write, so before every `pg_patch_page` the page is read and kept in
+`.claude/state/pages/<Module.Page>/`, with who could see each widget in the last build. After the
+write the page is compared with it, and you are told what was lost that `ped_check_errors` can't
+see:
+
+| Finding | Means |
+|---|---|
+| `LOST` | a named widget is gone (and what it ran) |
+| `CAPTION` | a caption, text, header or placeholder is gone or changed |
+| `BINDING` | a widget no longer shows or reads an attribute or entity (a grid's columns count as the grid's) |
+| `ACTION` | a button's action changed; who can see it follows the action's security, so it may have changed |
+| `VISIBILITY` | a widget's own visibility roles or condition changed |
+| `ORDER` | named siblings changed order, or a widget moved to another parent |
+| `STYLE` | a class or design property is gone or changed |
+| `GRID-STYLE` | a design property inside a Data grid 2 is gone; only Josh can set it back, by hand |
+
+Each finding must be what the change meant; anything else is damage to repair before going on.
+Additions are the edit itself and aren't reported. To put a page back exactly, run
+`scripts/page-guard.mjs revert <record>` and send the call it prints (a root replace from the
+record, proven byte-exact on 11.12.6), then `page-guard.mjs check <Module.Page> <record>`.
+
+**Pages with a Data grid 2.** A design property on a widget inside the grid can't be written over
+the connection: `pg_patch_page` says `patched successfully` and saves nothing (11.12.2 and
+11.12.6). WebCoQuote also lost the ones in column content when a write went elsewhere on the page
+(11.12.2, 2026-10-15); the toolbar's and empty message's survived the same kind of write
+(2026-11-03). Before writing such a page you're told which exist; after, which are gone. Put the
+gone ones in the build report for Josh, with page, widget and value. If a widget in a column
+needs styling the project owns, a class (`appearance/class`) does persist there.
+
+**Who can see a button** is checked once Josh has saved and run the app (Gate 6):
+`scripts/role-visibility.mjs check` compares each written page's gates in the build before the
+write with the build now.
 
 Example: add a named section inside a data view whose object is the page's holder. The section
 shows only in edit mode.

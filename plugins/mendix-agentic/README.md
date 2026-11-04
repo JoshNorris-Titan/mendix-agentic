@@ -14,6 +14,14 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a restore point before every model write;
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
   - a write-time naming check;
+  - before a session's first model write, proof of which app the connection serves (from outside
+    the app) and that the checkout isn't behind the server (`which-app.mjs`,
+    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json` and stray agent
+    settings in one go;
+  - before every page write a before-value record, and after it a report of what the write lost
+    that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
+    each widget is compared at Gate 6 once the app has run (`role-visibility.mjs`);
+  - a builder agent for Gate 4 (`model-builder`) that can write only the documents in its brief;
   - read-only review agents;
   - an automatic backup of the workspace repo that never pushes a commit someone else authored.
 - **Working process:** the gates (plan, build, review, prove, summary), `screen-demo` (a
@@ -51,6 +59,11 @@ mendix-starter; its history is in `CHANGELOG.md`.
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
 | `cloud.environments.dev` | `"Development"` | the dev environment's name, as the Portal shows it |
+| `preflight.enabled` | `true` | `false` switches off the first-write checks and the page records |
+| `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
+| `identity.modules` | none | modules the connection's app must have, checked before the first write |
+| `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
+| `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
 
 ## Using it
 

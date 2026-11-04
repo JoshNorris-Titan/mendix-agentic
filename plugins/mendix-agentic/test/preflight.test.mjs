@@ -1,0 +1,288 @@
+// SPB-105: which app, checkout current, workspace doctor, page checks, who-sees-what, the
+// builder's brief, and refused writes leaving the error gate alone.
+// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const HOOKS = path.join(ROOT, "hooks");
+const SCRIPTS = path.join(ROOT, "skills", "studio-pro-authoring", "scripts");
+const lib = (f) => import(path.join(SCRIPTS, "lib", f).replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
+
+function hook(name, event, env = {}) {
+  const r = spawnSync("node", [path.join(HOOKS, name)], { input: JSON.stringify(event), encoding: "utf8", env: { ...process.env, ...env } });
+  assert.equal(r.status, 0, `${name} exited ${r.status}: ${r.stderr}`);
+  return r.stdout ? JSON.parse(r.stdout) : null;
+}
+
+function repo(dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  git(dir, "init", "-q", "-b", "main");
+  git(dir, "config", "user.email", "t@example.com");
+  git(dir, "config", "user.name", "Test");
+}
+
+// A workspace whose checkout is a clone of a local bare "server".
+function workspace(project = {}) {
+  const ws = tmp("mx-pf-");
+  const server = path.join(ws, "server.git");
+  const seed = path.join(ws, "seed");
+  repo(seed);
+  fs.writeFileSync(path.join(seed, "Demo.mpr"), "index");
+  git(seed, "add", "-A");
+  git(seed, "commit", "-q", "-m", "one");
+  execFileSync("git", ["clone", "-q", "--bare", seed, server]);
+  const app = path.join(ws, "app");
+  execFileSync("git", ["clone", "-q", server, app]);
+  git(app, "config", "user.email", "t@example.com");
+  git(app, "config", "user.name", "Test");
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 1, ...project }));
+  const advanceServer = () => {
+    fs.writeFileSync(path.join(seed, "b.txt"), "b");
+    git(seed, "add", "-A");
+    git(seed, "commit", "-q", "-m", "two");
+    git(seed, "push", "-q", server, "main");
+  };
+  return { ws, app, server, advanceServer, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+}
+
+test("which app: the listener table and netstat name the process on the connection port", async () => {
+  const { parseRequestQueues, parseNetstat } = await lib("app-identity.mjs");
+  const netsh = `Request queue name: Request queue is unnamed.
+    Processes:
+        ID: 3420, image: <?>
+    URL groups:
+            Registered URLs:
+                HTTP://127.0.0.1:28390:127.0.0.1/
+
+Request queue name: Request queue is unnamed.
+    Processes:
+        ID: 10460, image: C:\\Program Files\\Mendix\\11.12.6\\modeler\\studiopro.exe
+    URL groups:
+            Registered URLs:
+                HTTP://LOCALHOST:7796/MCP/
+`;
+  assert.equal(parseRequestQueues(netsh, 7796), 10460);
+  assert.equal(parseRequestQueues(netsh, 779), null); // a prefix of the port is not the port
+  assert.equal(parseRequestQueues(netsh, 7782), null);
+  assert.equal(parseNetstat("  TCP    0.0.0.0:7796   0.0.0.0:0   LISTENING   4\n  TCP 127.0.0.1:50141 127.0.0.1:8797 ESTABLISHED 1988", 7796), 4);
+  assert.equal(parseNetstat("  TCP    127.0.0.1:50141   127.0.0.1:7796   ESTABLISHED   1988", 7796), null);
+});
+
+test("which app: proven, another app, not open, and the optional module and marker checks", async () => {
+  const { proveApp } = await lib("app-identity.mjs");
+  const w = workspace();
+  try {
+    const project = { name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 7796, checkoutDir: w.app };
+    const name = (pid) => ({ 100: "studiopro.exe", 200: "studiopro.exe", 300: "node.exe" })[pid] || null;
+    // not open: no lock; a Studio Pro on the port is then another app
+    let r = await proveApp(project, { owner: () => 200, name });
+    assert.equal(r.status, "wrong");
+    r = await proveApp(project, { owner: () => null, name });
+    assert.equal(r.status, "unknown");
+    fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), "\uFEFF" + JSON.stringify({ SessionId: "x", ProcessId: 100 }));
+    r = await proveApp(project, { owner: () => 100, name });
+    assert.equal(r.status, "proven", r.lines.join("\n"));
+    r = await proveApp(project, { owner: () => 200, name });
+    assert.equal(r.status, "wrong");
+    r = await proveApp(project, { owner: () => 300, name }); // not a Studio Pro on the port
+    assert.equal(r.status, "unknown");
+    const mcp = { call: async (tool, args) => (tool === "list_modules" ? '{"modules":[{"moduleName":"Sales"},{"moduleName":"SalesQuotationX"}]}' : args.path === "/m" ? "// instance: main" : "nope") };
+    r = await proveApp({ ...project, identity: { modules: ["Sales"] } }, { owner: () => 100, name, mcp });
+    assert.equal(r.status, "proven");
+    r = await proveApp({ ...project, identity: { modules: ["SalesQuotation"] } }, { owner: () => 100, name, mcp });
+    assert.equal(r.status, "wrong", "a module named only as a prefix of another does not count");
+    r = await proveApp({ ...project, identity: { marker: { path: "/m", contains: "instance: main" } } }, { owner: () => 100, name, mcp });
+    assert.equal(r.status, "proven");
+    r = await proveApp({ ...project, identity: { marker: { path: "/m", contains: "instance: other" } } }, { owner: () => 100, name, mcp });
+    assert.equal(r.status, "wrong");
+    r = await proveApp({ ...project, identity: { modules: ["Sales"] } }, { owner: () => 100, name });
+    assert.equal(r.status, "unknown", "a module check with no connection can't prove anything");
+  } finally {
+    w.done();
+  }
+});
+
+test("checkout current: current, ahead, behind, unreachable; read-only", async () => {
+  const { checkoutCurrent, whenBehind } = await lib("checkout.mjs");
+  const w = workspace();
+  try {
+    assert.equal(checkoutCurrent(w.app).status, "current");
+    git(w.app, "commit", "-q", "--allow-empty", "-m", "local");
+    let r = checkoutCurrent(w.app);
+    assert.equal(r.status, "ahead");
+    assert.equal(r.ahead, 1);
+    const refsBefore = git(w.app, "for-each-ref");
+    w.advanceServer();
+    r = checkoutCurrent(w.app);
+    assert.equal(r.status, "behind");
+    assert.equal(git(w.app, "for-each-ref"), refsBefore, "nothing fetched into the checkout");
+    git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
+    assert.equal(checkoutCurrent(w.app).status, "unreachable");
+    assert.equal(whenBehind({}), "stop");
+    assert.equal(whenBehind({ preflight: { whenBehind: "warn" } }), "warn");
+  } finally {
+    w.done();
+  }
+});
+
+test("preflight hook: behind stops (or warns), unreachable asks once, a refused write leaves the error gate alone", () => {
+  const w = workspace();
+  try {
+    const ev = (id, session = "s1") => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws });
+    // current: no decision
+    let out = hook("model-preflight.mjs", ev("t1"), w.env);
+    assert.ok(!out || !out.hookSpecificOutput.permissionDecision);
+    // behind: denied in a new session, and the refused call doesn't owe an error check
+    w.advanceServer();
+    hook("before-write.mjs", ev("t2", "s2"), w.env);
+    out = hook("model-preflight.mjs", ev("t2", "s2"), w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
+    assert.match(out.hookSpecificOutput.permissionDecisionReason, /BEHIND/);
+    assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env), null, "a refused write must not block the stop");
+    // the project only warns
+    const pj = path.join(w.ws, ".claude", "mendix-project.json");
+    fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { whenBehind: "warn" } }));
+    out = hook("model-preflight.mjs", ev("t3", "s3"), w.env);
+    assert.ok(!out.hookSpecificOutput.permissionDecision);
+    assert.match(out.hookSpecificOutput.additionalContext, /only warns/);
+    // unreachable: asked once per session, then allowed with a note
+    git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
+    out = hook("model-preflight.mjs", ev("t4", "s4"), w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "ask");
+    out = hook("model-preflight.mjs", ev("t5", "s4"), w.env);
+    assert.ok(!out || !out.hookSpecificOutput.permissionDecision);
+    // switched off
+    fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { enabled: false } }));
+    assert.equal(hook("model-preflight.mjs", ev("t6", "s5"), w.env), null);
+  } finally {
+    w.done();
+  }
+});
+
+test("builder brief: a builder may write only its brief's documents; others are untouched", () => {
+  const w = workspace();
+  try {
+    const ev = (name, agentType = "mendix-agentic:model-builder") => ({ hook_event_name: "PreToolUse", agent_type: agentType, agent_id: "a1", tool_use_id: `t-${name}`, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: name }, cwd: w.ws });
+    let out = hook("builder-scope.mjs", ev("Demo.ACT_A"), w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "deny", "no brief: refused");
+    execFileSync("node", [path.join(ROOT, "skills", "gate-4-build", "scripts", "build-brief.mjs"), "set", "Demo.ACT_A", "Demo"], { cwd: w.ws, env: { ...process.env, ...w.env } });
+    assert.equal(hook("builder-scope.mjs", ev("Demo.act_a"), w.env), null, "names compare without case");
+    hook("before-write.mjs", ev("Demo.ACT_B"), w.env);
+    out = hook("builder-scope.mjs", ev("Demo.ACT_B"), w.env);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
+    assert.match(out.hookSpecificOutput.permissionDecisionReason, /not in your brief/);
+    assert.equal(hook("error-gate.mjs", { hook_event_name: "SubagentStop", agent_id: "a1", cwd: w.ws }, w.env), null, "the refused write owes no error check");
+    assert.equal(hook("builder-scope.mjs", ev("Demo.ACT_B", "general-purpose"), w.env), null, "other agents are not bound by the brief");
+    assert.equal(hook("builder-scope.mjs", { ...ev("Demo.ACT_B"), agent_type: undefined }, w.env), null, "the main session is not bound");
+    // a real write that was later refused again still owes its check
+    hook("before-write.mjs", { ...ev("Demo.ACT_A"), tool_use_id: "real-1" }, w.env);
+    const gate = hook("error-gate.mjs", { hook_event_name: "SubagentStop", agent_id: "a1", cwd: w.ws }, w.env);
+    assert.equal(gate.decision, "block");
+  } finally {
+    w.done();
+  }
+});
+
+// Page shapes as the connection returns them (11.12.6, read 2026-11-03).
+const tpl = (text) => ({ $Type: "Pages$ClientTemplate", "t:template": { $Type: "Texts$Text", translations: [{ $Type: "Texts$Translation", languageCode: "en_US", text }] }, parameters: [] });
+const ap = (dp = {}, cls = "") => ({ $Type: "Pages$Appearance", class: cls, style: "", dynamicClasses: "", designProperties: dp });
+function page() {
+  return { title: "Items", layout: "Atlas_Core.Atlas_Default", parameters: [], variables: [], widgets: [{ $Type: "Pages$Content", slot: "Main", widgets: [
+    { $Type: "Pages$DivContainer", name: "cntHead", appearance: ap({ "option:Item gap": "Large" }), widgets: [
+      { $Type: "Pages$DynamicText", name: "txtTitle", appearance: ap(), "ct:content": tpl("Items to review") },
+      { $Type: "Pages$ActionButton", name: "btnNew", appearance: ap(), "ct:caption": tpl("New item"), action: { $Type: "Pages$MicroflowClientAction", microflowSettings: { $Type: "Pages$MicroflowSettings", microflow: "ZZ.ACT_Item_New" } } },
+    ] },
+    { $Type: "Pages$DivContainer", name: "cntBody", appearance: ap(), widgets: [
+      { $Type: "CustomWidgets$CustomWidget", name: "dgItems", widgetId: "com.mendix.widget.web.datagrid.Datagrid", appearance: ap({ "toggle:Striped": true }), object: {
+        datasource: { $Type: "CustomWidgets$CustomWidgetXPathSource", entityRef: { $Type: "DomainModels$DirectEntityRef", entity: "ZZ.Item" } },
+        columns: [
+          { $Type: "CustomWidgets$WidgetObject", showContentAs: "attribute", attribute: { $Type: "DomainModels$AttributeRef", attribute: "ZZ.Item.Name" }, content: [], "ct:header": tpl("Name") },
+          { $Type: "CustomWidgets$WidgetObject", showContentAs: "customContent", content: [{ $Type: "Pages$DynamicText", name: "txtBadge", appearance: ap({ "option:Weight": "Bold", "compound:Spacing": { "option:margin-top": "M" } }), "ct:content": tpl("Open") }] },
+        ] } },
+    ] },
+    { $Type: "Pages$DivContainer", name: "cntFoot", appearance: ap(), widgets: [] },
+  ] }] };
+}
+
+test("page facts: each kind of loss is reported, additions and an identical page are quiet", async () => {
+  const { extractFacts, compareFacts, gridStyling } = await lib("page-facts.mjs");
+  const base = extractFacts(page());
+  const kinds = (mutate) => { const p = page(); mutate(p.widgets[0].widgets); return compareFacts(base, extractFacts(p)).map((f) => f.kind).sort(); };
+  assert.deepEqual(kinds(() => {}), []);
+  assert.deepEqual(kinds((w) => w.push({ $Type: "Pages$DivContainer", name: "cntNew", appearance: ap(), widgets: [] })), [], "an addition is the edit itself");
+  assert.deepEqual(kinds((w) => { w[0].widgets[0]["ct:content"]["t:template"].translations[0].text = ""; }), ["CAPTION"]);
+  assert.deepEqual(kinds((w) => { w[0].widgets[1].action.microflowSettings.microflow = "ZZ.ACT_Other"; }), ["ACTION"]);
+  assert.deepEqual(kinds((w) => { w.splice(2, 1); }), ["LOST"]);
+  assert.deepEqual(kinds((w) => { [w[1], w[2]] = [w[2], w[1]]; }), ["ORDER"]);
+  assert.deepEqual(kinds((w) => { w[1].widgets[0].object.columns[0].attribute.attribute = "ZZ.Item.Other"; }), ["BINDING"]);
+  assert.deepEqual(kinds((w) => { w[0].appearance.designProperties = {}; }), ["STYLE"]);
+  assert.deepEqual(kinds((w) => { w[1].widgets[0].object.columns[1].content[0].appearance.designProperties = {}; }), ["GRID-STYLE"]);
+  assert.deepEqual(kinds((w) => { w[1].widgets.push(w[0].widgets.pop()); }), ["ORDER"], "a widget moved to another parent");
+  assert.deepEqual(gridStyling(base).map((g) => g.widget), ["txtBadge"], "the grid's own styling is not inside its columns");
+});
+
+test("page guard self-test passes", () => {
+  const r = spawnSync("node", [path.join(SCRIPTS, "page-guard.mjs"), "self-test"], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout, /FAIL/);
+});
+
+test("who sees what: compiled gates are read, compared and can go red", async () => {
+  const { extractGates, compareGates, selfTest } = await lib("role-gates.mjs");
+  const compiled = (roles, expr = "x") => `React.createElement(V, { $widgetId={"p.Mod.Page.btnA$visibility"}, visible={ "name": "_hasSomeRole", "parameters": [${roles.map((r) => `{"value": "${r}"}`).join(", ")}], "e": "${expr}" } }) React.createElement(V, { $widgetId={"p.Mod.Page.cntB$visibility"}, visible={ "e": "${expr}" } })`;
+  const before = { "Mod.Page": extractGates(compiled(["HR", "Administrator"])) };
+  assert.deepEqual(before["Mod.Page"]["p.Mod.Page.btnA"].roles, ["Administrator", "HR"]);
+  assert.deepEqual(before["Mod.Page"]["p.Mod.Page.cntB"].roles, []);
+  assert.equal(compareGates(before, { "Mod.Page": extractGates(compiled(["HR", "Administrator"])) }).findings.length, 0, "an unchanged build is quiet");
+  assert.match(compareGates(before, { "Mod.Page": extractGates(compiled(["HR"])) }).findings[0], /^ROLES/);
+  assert.match(compareGates(before, { "Mod.Page": extractGates(compiled(["HR", "Administrator"], "y")) }).findings[0], /^CONDITION/);
+  const gone = compareGates(before, { "Mod.Page": {} }).findings;
+  assert.equal(gone.length, 2);
+  assert.match(gone[0], /^LOST/);
+  assert.equal(compareGates(before, { "Mod.Page": null }).findings.length, 0, "a page with no build is noted, not read as every gate lost");
+  assert.deepEqual(selfTest(before), []);
+});
+
+test("workspace doctor: strays inside the checkout, a connection on the wrong port, clashing ports", async () => {
+  const w = workspace({ mcpPort: 7796, autonomous: { reviewPort: 7796, modelPort: 8080 } });
+  try {
+    const { doctor } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+    const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7782/mcp" } } }));
+    fs.mkdirSync(path.join(w.app, ".claude"));
+    fs.writeFileSync(path.join(w.app, "CLAUDE.md"), "x");
+    const r = doctor(w.ws, project);
+    const text = r.lines.join("\n");
+    assert.match(text, /autonomous.reviewPort 7796 is the same port as mcpPort/);
+    assert.match(text, /autonomous.modelPort 8080 is a reserved port/);
+    assert.match(text, /mendix server is http:\/\/localhost:7782\/mcp, mcpPort says http:\/\/localhost:7796\/mcp/);
+    assert.match(text, /inside the checkout: CLAUDE.md/);
+    assert.match(text, /inside the checkout: \.claude/);
+    assert.equal(r.bad, 5);
+    fs.rmSync(path.join(w.app, ".claude"), { recursive: true });
+    fs.rmSync(path.join(w.app, "CLAUDE.md"));
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    assert.equal(doctor(w.ws, { ...project, autonomous: {} }).bad, 0);
+  } finally {
+    w.done();
+  }
+});
+
+test("git guard lets the up-to-date check ask the server", () => {
+  const w = workspace();
+  try {
+    const out = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git ls-remote origin refs/heads/main" }, cwd: w.app }, w.env);
+    assert.equal(out, null);
+  } finally {
+    w.done();
+  }
+});

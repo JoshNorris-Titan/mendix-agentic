@@ -40,8 +40,9 @@ try {
         firstAt: prev ? prev.firstAt : now,
         lastAt: now,
         agentId: event.agent_id || null,
+        toolUseIds: [...((prev && prev.toolUseIds) || []), event.tool_use_id].filter(Boolean).slice(-50),
       };
-      ledger.writes.push({ at: now, name: d.name });
+      ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
     }
     saveLedger(dir, ledger);
   }

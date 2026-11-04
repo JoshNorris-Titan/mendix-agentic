@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.3.0 (2026-11-03)
+
+Model-safety and workspace habits from Titan Time and WebCoQuote, now in every project.
+
+- **Before a session's first model write, the suite proves which app it is writing to**, from
+  outside the app: the checkout's lock names a running Studio Pro, and Windows says that same
+  process serves the connection port. A Studio Pro open on another app is refused. A project can
+  add `identity.modules` and, if it already keeps one inside its app, `identity.marker`; the suite
+  never writes into the app. `which-app.mjs` runs the same check by hand.
+- **And that the checkout is the current version of the app**: `git ls-remote` against the
+  server, read-only. Behind is refused (`preflight.whenBehind: "warn"` makes it a warning);
+  a server that can't be reached asks Josh once per session. `checkout-current.mjs` by hand.
+- **Every page write is recorded and checked.** Before `pg_patch_page` the page is kept as a
+  before-value record (`.claude/state/pages/`), with who could see each widget in the last build.
+  After it, Claude is told what the write lost that the error check can't see: widgets,
+  captions, bindings, actions, visibility settings, order, styling. `page-guard.mjs revert`
+  prints the call that puts the page back exactly.
+- **Data grid 2 styling:** a design property inside a Data grid 2 can't be written over the
+  connection (it reports success and saves nothing; 11.12.2 and 11.12.6). Before a write to such
+  a page the suite lists them; after, it reports any gone, for Josh to set by hand. The authoring
+  guide carries the trap, and `probe-grid-styling.mjs` re-tests it on each Studio Pro version.
+- **Who can see each widget** is compared at Gate 6, after the app has run on the change
+  (`role-visibility.mjs check`, ported from Titan Time). It refuses a build older than the model.
+- **One workspace health check:** `workspace-doctor.mjs` (ports, `.mcp.json` against `mcpPort`,
+  no agent settings inside the checkout, which app).
+- **A Gate 4 builder agent**, `model-builder`. Gate 4 records the documents in its brief
+  (`gate-4-build/scripts/build-brief.mjs`) and the suite refuses a builder's write to any other.
+- **Fix:** a model write that one of the suite's hooks refused no longer counts as written, so
+  it no longer holds the end of the turn for an error check.
+- **The git guard allows `git ls-remote`** (read-only).
+- **What a project must do:** nothing. A project that keeps a marker inside its app (Titan Time's
+  `_instance-id.scss`) can name it in `identity.marker`; a project with agent settings inside its
+  checkout will now hear about it from the doctor.
+
 ## 1.2.0 (2026-11-03)
 
 Review and proof habits from Titan Time and WebCoQuote, now in every project.

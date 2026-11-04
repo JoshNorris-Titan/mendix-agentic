@@ -5,6 +5,10 @@ detail page. The starter never uses Data grid 2 for new tables. Tables are hand-
 and never send an unbounded list to the browser. Read `pages.md` first for naming, holders and
 ACT_ buttons.
 
+A project that does use Data grid 2 (WebCoQuote, existing pages anywhere): styling inside the grid
+can't be written over the connection and can be lost by other writes to the page. `pages.md`,
+*Pages with a Data grid 2*, says what the suite checks and what goes to Josh.
+
 ## Mechanics: read Studio Pro's `page-gen-common` skill first
 
 `read_file /skills/page-gen-common/SKILL.md`, then `references/common-objects.md`,

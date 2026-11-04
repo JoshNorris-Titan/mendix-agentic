@@ -41,6 +41,10 @@ documentName}]` (no `filters`); `ped_read_document` has no `depth`; `ped_get_sch
 | Studio Pro skills | Over `read_skill` (16 core skills, incl. `domain-model-common`), not `/skills/` files. |
 | `/version-control/*` | Not served (roots: `/jsactions`, `/theme`, `/themesource`, `/pagegen/*`). Use `git -C <checkout> status` instead. |
 | Port | Bound 7795 (Preferences said 7791). |
+| **Data grid 2 styling** (2026-11-03, SPB throwaway, `probe-grid-styling.mjs 7796 ZZ_SPB105.Item_Overview`) | WRITE: a design property outside the grid sticks (`option:Size: Small` on a button); inside a column's content it is dropped silently (`patched successfully`, reads back `{}`). STRIP (an unrelated write stripping existing ones): not yet run; needs one set by hand in Studio Pro first. |
+| Who serves the port | Windows' HTTP listener holds it (`netstat` names pid 4); `netsh http show servicestate view=requestq` names the Studio Pro process, which matches the `.mpr.lock` pid. `which-app.mjs` relies on this. |
+| A page as read | Text is `{ $Type: Pages$ClientTemplate, "t:template": { translations: [{ text }] } }`; design properties are `"option:<Name>": value`, `"toggle:<Name>": bool`, `"compound:Spacing": { "option:margin-top": … }`. An unprefixed name (`"Item gap"`) is ignored on write. |
+| Root replace from a page read | Byte-identical read-back after a three-write change was reverted from the before-record (`page-guard.mjs revert`). |
 
 ## Studio Pro 11.15.0 — Ameristar Orion X POC, 2026-10-22
 
@@ -133,6 +137,14 @@ Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studi
   lands and reads back. Not `canvasWidth`: that is only the editor canvas in Studio Pro (Josh set it
   thinking it was the popup width). A builder that reports "the page tools cannot reach popup width"
   is wrong; set it.
+
+## Studio Pro 11.12.2 — WebCoQuote proof copy, 2026-11-03
+
+| What | Result |
+|---|---|
+| **Data grid 2 styling** (`probe-grid-styling.mjs 7782 SalesQuotation.RFQ_Worklist`) | WRITE: outside the grid sticks (`option:Card style` on a layout grid); inside the grid dropped silently (`option:Align self` on a filter). STRIP: a widget added outside the grid left the toolbar's and empty message's design properties intact (3 widgets, all SURVIVED). Column-content styling had already been stripped on that copy, so the column-content strip WebCoQuote saw on 2026-10-15 was not re-run. |
+| Port | Bound 7782 (Preferences said 7790; the workspace said 7787). `which-app.mjs` reported "nothing listening on 7787" rather than trusting the setting. |
+| `list_modules` | Answered `Backend failed ... 400` once during start-up; page reads worked. |
 
 ## Studio Pro 11.12.2 — Titan Time (carried over, not re-tested)
 

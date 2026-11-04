@@ -18,8 +18,21 @@ document in the plan is built, each has a clean error check, and the decision re
   errors remain, stop and report them.
 - On 11.15 every write is saved as it lands. A restore point is taken before each write; reverting
   is Josh's step, with Studio Pro closed.
-- Segments from the plan go to subagents as planned. Each subagent prompt carries its scope, the
-  contract it must honour, what is not its job, and that it may not launch subagents.
+- **Before the first write the suite checks the app and the checkout** (which app the connection
+  serves, and that the checkout isn't behind the server). A refusal stops the build: report it
+  under `# Next Steps` with the line it gave. A project that set `preflight.whenBehind: "warn"`
+  gets a warning instead; say so in the report.
+- **Pages:** after each page write the suite reports what the write lost (`studio-pro-authoring`,
+  `reference/pages.md`). Repair what wasn't meant at once. Design properties stripped inside a
+  Data grid 2 can't be written back: list them in the report for Josh (page, widget, value).
+- **Segments from the plan go to `mendix-agentic:model-builder` subagents.** Before launching
+  them, record the documents they may write:
+  `node scripts/build-brief.mjs set <Module.Doc> ...`, in this skill's folder (a module name
+  stands for its domain model). The suite refuses a builder's write to anything else. Each brief
+  carries the segment's scope, its documents, the contract it must honour and what is not its
+  job. A builder that reports needing another document is a deviation: if you accept it,
+  `build-brief.mjs add <doc>` and send it back; either way it goes in the report. When the
+  build is done, `build-brief.mjs clear`.
 
 ## The decision report — this gate's deliverable
 

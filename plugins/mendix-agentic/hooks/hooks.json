@@ -36,6 +36,13 @@
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/before-write.mjs\"", "timeout": 60 }
         ]
+      },
+      {
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file)",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/builder-scope.mjs\"", "onFailure": "block", "timeout": 30 },
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/model-preflight.mjs\"", "timeout": 90 }
+        ]
       }
     ],
     "PostToolUse": [
@@ -44,6 +51,12 @@
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-tool.mjs\"", "timeout": 30 }
         ]
+      },
+      {
+        "matcher": "mcp__mendix__pg_patch_page",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
+        ]
       }
     ],
     "PostToolUseFailure": [
@@ -51,6 +64,12 @@
         "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page)",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-tool.mjs\"", "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "mcp__mendix__pg_patch_page",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
         ]
       }
     ],

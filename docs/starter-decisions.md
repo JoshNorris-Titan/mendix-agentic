@@ -272,6 +272,26 @@ now suite behaviour in 1.2.0:
 - **Proof on cloud dev** (`cloud-dev-proof`) is off unless a project turns it on; the wait is
   GET-only and tested against a local stand-in. Its first live use is studio-pro-box SPB-117.
 
+## Model-safety and workspace habits from Titan Time and WebCoQuote (adopted 2026-11-03)
+
+studio-pro-box SPB-105 (sorted in SPB-098, approved by Josh). Six habits, suite behaviour in 1.3.0:
+
+- **Which app is proven from outside the app** (Josh's pick): the `.mpr.lock` pid must be the
+  process Windows' HTTP listener names for the connection port. netstat can't say, because the
+  listener holds the port as pid 4. Titan Time's marker file inside the app is allowed as an
+  extra check a project names (`identity.marker`), never required, because WebCoQuote forbids
+  writing anything inside its app.
+- **A checkout behind the server stops the first write** (Josh's pick: stop by default, a project
+  can turn it down to a warning). An unreachable server asks once per session.
+- **Pages get a before-value record and an after-write report** automatically, in hooks, rather
+  than a procedure Claude must remember. Only losses and moves are reported; additions are the
+  edit. A root replace from the record restored a page byte-exact (11.12.6).
+- **Who can see a button is checked in the verify step, after Josh saves and runs** (Josh's pick):
+  it needs the compiled build, so the hook records the before-state and Gate 6 compares.
+- **Data grid 2 styling** is a known trap, re-tested per version by `probe-grid-styling.mjs`.
+- **The builder's brief is enforced**, not just written: the suite refuses a `model-builder`
+  write outside `build-brief.json`.
+
 ## Skills to build (when unparked)
 
 Entry skill `new-mendix-project` runs scaffold-workspace, scaffold-guardrails, studio-pro-authoring,

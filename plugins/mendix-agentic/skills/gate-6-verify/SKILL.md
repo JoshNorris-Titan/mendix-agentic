@@ -48,6 +48,15 @@ For every page in the plan's documents list, and every page that shows data the 
 
 This is a one-off look, not a stored test suite.
 
+## 3a. Who can see each widget, on every page written
+
+If any page was written, once Josh has saved and the app has run on the change (step 2's
+restart), run `studio-pro-authoring/scripts/role-visibility.mjs check` and quote it. It compares
+who could see each widget in the build before each page's first write with the build now.
+`LOST`, `ROLES` and `CONDITION` lines must each be meant; one that isn't is a blocker. `STALE
+BUILD` means the app hasn't run on the change: run it and check again. No build before the write
+is reported as such, never as passed.
+
 ## 4. The pre-commit sweep
 
 Run `mendix-agentic:pre-commit-check` (checks A, B, S, then D): which tests and docs this change
@@ -94,6 +103,7 @@ never counts as passed.
 ```
 ERROR CHECK  <result as returned>
 UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>
+WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written
 SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
 NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>>
 NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>

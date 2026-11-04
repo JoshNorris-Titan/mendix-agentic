@@ -5,8 +5,12 @@
 // never commits it.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const MCP_PREFIX = "mcp__mendix__";
+
+// The suite's authoring scripts, for messages that tell Claude what to run.
+export const SCRIPTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "studio-pro-authoring", "scripts");
 
 // Studio Pro connection tools that change the model. write_file and
 // install_marketplace_module change the checkout but are not documents the error check
@@ -54,12 +58,36 @@ export function stateDir(dir) {
 const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null, lastCheckId: null, lastCheckAt: null };
 
 export function loadLedger(dir) {
+  let l;
   try {
-    const l = JSON.parse(fs.readFileSync(path.join(stateDir(dir), "ledger.json"), "utf8"));
-    return { ...EMPTY_LEDGER, ...l };
+    l = { ...EMPTY_LEDGER, ...JSON.parse(fs.readFileSync(path.join(stateDir(dir), "ledger.json"), "utf8")) };
   } catch {
     return structuredClone(EMPTY_LEDGER);
   }
+  // A write another hook refused never reached Studio Pro. before-write.mjs runs beside those
+  // hooks and records it anyway, so drop what only refused calls put there.
+  const refused = loadRefused(dir);
+  if (refused.size) {
+    for (const [k, p] of Object.entries(l.pending)) {
+      if (Array.isArray(p.toolUseIds) && p.toolUseIds.length && p.toolUseIds.every((id) => refused.has(id))) delete l.pending[k];
+    }
+    l.writes = l.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId));
+  }
+  return l;
+}
+
+// Tool calls a suite hook refused (builder-scope.mjs, model-preflight.mjs), by tool_use_id.
+export function recordRefused(dir, toolUseId) {
+  if (!toolUseId) return;
+  const file = path.join(stateDir(dir), "refused.json");
+  let ids = [];
+  try { ids = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
+  ids.push(toolUseId);
+  try { fs.writeFileSync(file, JSON.stringify(ids.slice(-200))); } catch {}
+}
+
+function loadRefused(dir) {
+  try { return new Set(JSON.parse(fs.readFileSync(path.join(stateDir(dir), "refused.json"), "utf8"))); } catch { return new Set(); }
 }
 
 export function saveLedger(dir, ledger) {
