@@ -2,7 +2,7 @@
 id: SPB-134
 title: "Prove on a real hands-off run that a phase's leftovers are stopped and recorded"
 type: task
-status: backlog
+status: ready
 priority: P2
 epic: SPB-097
 estimate: S
@@ -20,6 +20,11 @@ SPB-113 (mendix-agentic 1.8.1) was proven with stand-in sessions only (test/phas
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] A real hands-off run on suite 1.9.0 or later (spb-starter or a proof copy, never a real checkout) runs a ticket whose Phase B starts the mirror's dev server
+- [ ] Phase B moves on within seconds of its session's result (timestamps from the run log)
+- [ ] `<ticket>-run.json`'s phase B `leftRunning` names the vite process as stopped, and Studio Pro and the backup-push hook (if `backup.autoPush`) were kept running
+- [ ] The phase's session log is complete stream-json (it parses to the end, with its result line)
 
 ## Notes
+
+Groomed at SPB-127 close-out (2026-11-04): 1.9.0 is released, so this can run on the next real hands-off run.

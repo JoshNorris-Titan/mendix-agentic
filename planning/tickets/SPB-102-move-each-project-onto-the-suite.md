@@ -2,7 +2,7 @@
 id: SPB-102
 title: Move each project onto the suite
 type: story
-status: backlog
+status: ready
 priority: P1
 epic: SPB-097
 estimate: L

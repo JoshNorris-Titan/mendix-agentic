@@ -2,7 +2,7 @@
 id: SPB-127
 title: Release suite 1.9.0 and starter 1.2.0 so projects can load them
 type: chore
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: S
@@ -38,3 +38,5 @@ Evidence (2026-11-04), page `planning/reviews/spb-127-evidence.html`:
 - Tests: `node --test plugins/mendix-agentic/test/*.test.mjs` 192 pass, 0 fail (`spb-127-evidence/suite-tests.txt`); plugins/ unchanged between that run and the tagged commit ae29d99. The starter has no tests.
 - Release: both tags annotated on ae29d99; `release` moved 66f3c31..ae29d99, then the tags pushed (`spb-127-evidence/release-and-install.txt`, from `git ls-remote`).
 - Fresh install: throwaway `CLAUDE_CONFIG_DIR` and scratch workspace under %TEMP%\claude\spb127; `marketplace add JoshNorris-Titan/mendix-agentic#release --scope project` + `plugin install` → `mendix-agentic@mendix-agentic Version: 1.9.0`. The installed `hooks/session-start.mjs`, run with a SessionStart event in that workspace (with a minimal `mendix-project.json`; without one it stays silent by design), printed the core, matching the installed `core.md`, then "This session" (`spb-127-evidence/session-start-from-release.txt`). The machine's real config was not touched.
+
+Close-out (2026-11-04): unblocked SPB-102 (moved to ready) and SPB-134 (criteria written, moved to ready). Nothing invalidated; no decision records exist. Fresh-install proof without touching the machine record: a throwaway CLAUDE_CONFIG_DIR (noted here, not yet in the README).
