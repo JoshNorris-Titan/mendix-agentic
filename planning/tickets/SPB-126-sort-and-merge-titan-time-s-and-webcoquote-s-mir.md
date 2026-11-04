@@ -2,7 +2,7 @@
 id: SPB-126
 title: "Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite"
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -22,7 +22,7 @@ Moved out of SPB-110 at its Gate 1 (Josh, 2026-11-03). About 70 engine files dif
 
 - [x] Every engine file that differs in Titan Time's and WebCoQuote's mirrors (`engine.mjs status`) is on a local page, each sorted as into the suite, the project's own (moved to its overrides or own files), or dropped for the suite's, with a reason; Josh approves the page before anything merges
 - [x] The approved changes are in the suite's `mirror/template`, released as a suite version, with the template's own checks green on a proof copy
-- [ ] On proof copies of both mirrors, `engine.mjs upgrade` runs with no refusal left, and each mirror's checks are green
+- [x] On proof copies of both mirrors, `engine.mjs upgrade` runs with no refusal left, and each mirror's checks are green
 
 ## Notes
 
@@ -52,3 +52,5 @@ Engine bugs the proofs found and fixed: content files never reached existing mir
 Cold review 1 (fresh agent, `git diff 40cb6f3 -- plugins/`, level high): 10 findings. Fixed: planned "Anonymous" widened guest gates (filtered); MIRROR_SETTINGS stale outside vite (lazy getters; loadConfig sets the global copy); light.ts loadConfig could throw and cached across apps (fallback, per-version cache); mirrorViteBase built twice; system-texts/localization lookups now optional for the dev server; stand-in named export can't clash or be a reserved word; `pull-model --out` with no folder exits 2; dead branch in stale.ts. Taken back: making `?user=` exact (both projects' S4/signin tests expect it loose; documented). Not changed: the duplicated optional `import.meta.glob` reader (tidy-up).
 
 Cold review 2 (fresh agent, `git diff fb36093 -- plugins/`, the fixes, level high): 10 findings. Fixed: light.ts swallowed every config error into the 11.15 renames (now only a missing project file falls back) and re-read the config per key (cached per workspace); loadConfig only set the Node settings once, so a second app kept the first's (now the last loaded wins, built with `browserSettings`, keeping vite's widget versions for the same app); `?user=` could pick a case-variant account (exact match first); the stand-in's named export is now an alias (`export { Missing as <name> }`), so no name or reserved word can break it; browser `MIRROR_SETTINGS` built new objects per read (define read once); the 1.9.0 changelog now covers these. Kept: the attribute-id and sorting chunk lookups still stop the dev server when a release moves them (every grid, gallery and filter needs them; noted in vite.config.ts).
+
+Criterion 3 (2026-11-04, `reviews/spb-126-evidence.html`, Josh: "Approved, go with the recommendations"): on 1.9.0 all four proof copies report engine OK, tsc 0, lint 0, and `upgrade --dry-run` refuses nothing (`reviews/spb-126-evidence/upgrade-refusals.txt`, `checks-*.txt`). Flows check SAME on Titan Time (251), WebCoQuote (96), Ameristar (101). Tests by name against untouched copies: WebCoQuote 55 -> 54 failing, 0 new; Ameristar the same 1 failing (593/594); Titan Time 164 -> 168 failing, 8 new, all project-side (4 TT-742/814/815/817 "before" proofs on the older model, 4 ProgressBar goldens in a file that could not load before). Josh accepted "the same as before or better" as green for this criterion. Brookfield's screen tests and flows check can't run (its app was never built); noted on SPB-102. Suite tests 192/192 (`suite-tests.txt`).

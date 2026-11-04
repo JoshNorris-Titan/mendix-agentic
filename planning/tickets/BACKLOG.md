@@ -3,7 +3,7 @@
 
 # Backlog
 
-_40 tickets, 27 open._
+_40 tickets, 26 open._
 
 ## Status
 
@@ -12,28 +12,26 @@ _40 tickets, 27 open._
 | backlog | 23 |
 | ready | 2 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 13 |
+| done | 14 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | in-review | P1 | L |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | ready | P2 | M |
-| [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.8.0 and starter 1.2.0 so projects can load them | chore | ready | P1 | S |
+| [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.9.0 and starter 1.2.0 so projects can load them | chore | ready | P1 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 13/39 done_
+_in-progress · 14/39 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -65,8 +63,8 @@ _in-progress · 13/39 done_
 | [SPB-123](SPB-123-check-the-wording-limit-commit-refusal-and-gate.md) | Check the wording-limit commit refusal and Gate 7's commit message on their first real use | task | backlog | P2 | S |
 | [SPB-124](SPB-124-the-starter-s-mirror-scripts-read-the-project-se.md) | The starter's mirror scripts read the project settings through the suite's reader | chore | backlog | P3 | S |
 | [SPB-125](SPB-125-read-jira-board-and-tests-unitfolder-or-drop-the.md) | Read jira.board and tests.unitFolder, or drop them from the settings list | chore | backlog | P3 | S |
-| [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | in-review | P1 | L |
-| [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.8.0 and starter 1.2.0 so projects can load them | chore | ready | P1 | S |
+| [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | done | P1 | L |
+| [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.9.0 and starter 1.2.0 so projects can load them | chore | ready | P1 | S |
 | [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | backlog | P1 | M |
 | [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | backlog | P1 | M |
 | [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | backlog | P2 | M |
@@ -94,3 +92,4 @@ _in-progress · 13/39 done_
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | done | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | done | P1 | L |
 | [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | done | P1 | S |
+| [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | done | P1 | L |

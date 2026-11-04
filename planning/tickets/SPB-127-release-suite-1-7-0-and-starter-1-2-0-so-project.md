@@ -1,6 +1,6 @@
 ---
 id: SPB-127
-title: Release suite 1.8.0 and starter 1.2.0 so projects can load them
+title: Release suite 1.9.0 and starter 1.2.0 so projects can load them
 type: chore
 status: ready
 priority: P1
@@ -30,3 +30,5 @@ Found closing SPB-111 (2026-11-03). The release branch and the last tags are men
 SPB-112 close-out (2026-11-03): the suite is now 1.8.0 (the drifted copies merged; CHANGELOG entry written, not tagged). Release 1.8.0 in place of 1.7.0; the starter's `^1.7.0` dependency already accepts it.
 
 SPB-113 (2026-11-03): the suite is now 1.8.1 (a phase ends when its session exits). Release 1.8.1 in place of 1.8.0.
+
+SPB-126 (2026-11-04): the suite is now 1.9.0 (both mirrors' engine changes merged, `seedIfMissing`). Release 1.9.0 in place of 1.8.1.
