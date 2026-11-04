@@ -6,12 +6,15 @@ A hands-off phase no longer waits on a background command its session left runni
 
 - A session that has written its result but stays alive (`claude -p` waits on a command started with the Bash
   tool's `run_in_background`, such as the mirror's shot daemon, until its 10-minute background limit) is ended
-  10 s after its result, unless a new turn has started since. It counts by that result, and the phase's record in
+  about 10 s after its result, unless a new turn has started since (a background task's news alone isn't one). It
+  counts by that result, and the phase's record in
   `<ticket>-run.json` gets `endedByRun` (seconds after the result; `null` when the session exited by itself).
 - Each session now runs in its own Windows job object, so everything it starts is found when it ends, however
   briefly the shell that started it lived. The background command's whole tree (npm, node, Chromium) is stopped and
   named in `leftRunning`; before, it lived on unnoticed. Studio Pro, the review page server and hooks are still
-  kept.
+  kept, and so is any `git` process (a hook's detached commit or push, which the job now finds).
+- A session ended this way doesn't run its SessionEnd hooks. The suite has none; a project or personal one is
+  skipped for that phase.
 - Nothing for a project to do.
 
 ## 1.11.2 (2026-11-04)

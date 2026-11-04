@@ -23,7 +23,7 @@ SPB-113 (mendix-agentic 1.8.1) was proven with stand-in sessions only (test/phas
 
 - [x] A real hands-off run on suite 1.9.0 or later (spb-starter or a proof copy, never a real checkout) runs a ticket whose Phase B starts the mirror's dev server
 - [x] Phase B moves on within seconds of its session's result (timestamps from the run log)
-- [ ] `<ticket>-run.json`'s phase B `leftRunning` names the vite process as stopped, and Studio Pro and the backup-push hook (if `backup.autoPush`) were kept running
+- [x] `<ticket>-run.json`'s phase B `leftRunning` names the vite process as stopped, and Studio Pro and the backup-push hook (if `backup.autoPush`) were kept running
 - [x] The phase's session log is complete stream-json (it parses to the end, with its result line)
 
 ## Notes
@@ -41,3 +41,5 @@ Gate 1 approved by Josh (2026-11-04): "go, all recommended" (screen-change pract
 - AC4: all three phase logs parse to the end, 0 bad lines, last line the `result` (153, 138, 472 lines).
 
 Evidence page answered by Josh (2026-11-04): keep it blocked on SPB-163; close it when the fix's rerun passes.
+
+**AC3 closed by SPB-163's rerun (2026-11-04, suite 1.11.3):** the follow-up recipe rerun on the fixed `session.ps1` (`planning/reviews/spb-163-evidence/rerun-3-final-output.txt`): ended 11 s after its result, the shot daemon's whole tree (npm, node, Chromium) stopped and named in the `left running` lines run.mjs records as `leftRunning`; kept processes (review page server, hooks) proven by SPB-163's tests; `backup.autoPush` off, not applicable. Evidence page `planning/reviews/spb-163-evidence.html`.

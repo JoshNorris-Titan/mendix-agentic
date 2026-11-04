@@ -4,7 +4,7 @@
 # started, up to its 10-minute background limit) is ended -ResultGraceSeconds after its result, unless a new turn has
 # started in the log since; it then counts by that result (exit 0 unless the result is an error), and this prints
 #   session ended by the run: <seconds> s after its result
-# (SPB-163). What the session starts is found two ways: the session is put in a job object of its own as it starts, so
+# (SPB-163). Stopping it skips its SessionEnd hooks (the suite has none). What the session starts is found two ways: the session is put in a job object of its own as it starts, so
 # every process started under it is in that job however briefly its starter lived (the Bash tool's background shell
 # comes and goes in under a second); and every -PollSeconds the processes it starts are tracked by parent, which still
 # works if the job can't be made. When the session exits, what it started gets -GraceSeconds to end
@@ -12,7 +12,7 @@
 #   left running, stopped: <pid> <name> <command line>
 #   left running, not stopped: <pid> <name> <command line> (<why>)
 # Kept, with everything they started: Studio Pro and the review page server (serve.mjs), which the run needs after the
-# phase, and hooks: this plugin's own and any in a .claude\...\hooks folder (an async hook such as the backup push can
+# phase, git (mid-write it would leave the index locked), and hooks: this plugin's own and any in a .claude\...\hooks folder (an async hook such as the backup push can
 # still be running as the session exits; stopping git mid-commit would leave the workspace's index locked). A hook seen
 # only through a detached child started between two looks (found through the job alone) isn't recognised.
 # Usage: powershell -File session.ps1 -Exe <path> -Arguments <arg>... -Log <file> [-WorkDir <dir>] [-PollSeconds 2]
@@ -90,7 +90,7 @@ function TrackJob($procs) {
   }
 }
 # reads what the session added to its log since the last look, whole lines only. A result line starts the wait for the
-# session to exit; any other line but a hook event means a new turn has started, which clears it
+# session to exit; a line of a new turn clears it
 function ReadLog {
   try {
     $fs = [IO.File]::Open($Log, 'Open', 'Read', 'ReadWrite, Delete')
@@ -113,7 +113,11 @@ function ReadLog {
     if ($line -match '"type":"result"') { try { $m = $line | ConvertFrom-Json } catch { $m = $null } }
     if ($m -and $m.type -eq 'result') {
       $script:resultAt = Get-Date; $script:resultOk = -not $m.is_error
-    } elseif ($line -notmatch '"subtype":"hook_(started|progress|response)"') { $script:resultAt = $null }
+    } elseif ($line -notmatch '"subtype":"(hook_(started|progress|response)|task_[a-z_]+|background_tasks_changed)"') {
+      # a new turn writes its init, thinking and assistant lines; hook events and a background task's news (it started,
+      # ended or changed) come without one
+      $script:resultAt = $null
+    }
   }
 }
 # adds to $tracked every process whose parent is tracked and that started after it. A process id can be reused once its
@@ -143,6 +147,9 @@ function Leftovers($procs) {
 function KeepReason($p) {
   $cmd = "$($p.CommandLine)".Replace('/', '\')
   if ($p.Name -eq 'studiopro.exe') { return 'Studio Pro' }
+  # git mid-write (a hook's detached commit or push, found through the job after its starter exited) would leave the
+  # workspace's index locked; a session's own git commands have ended by the time it does
+  if ($p.Name -match '^git(-[a-z0-9-]+)?\.exe$') { return 'a git command' }
   if ($p.Name -eq 'node.exe' -and $cmd -match '(^|[\\/\s"])serve\.mjs("|\s|$)') { return 'the review page server' }
   if ($cmd.IndexOf("$pluginRoot\hooks\", [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $cmd -match 'suite-release\.mjs') {
     return "the suite's hook"

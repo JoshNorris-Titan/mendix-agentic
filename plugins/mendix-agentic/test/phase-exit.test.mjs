@@ -216,10 +216,11 @@ test("an ended session whose result is an error exits 1",
   } finally { kill(s.bgPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
 });
 
-test("a new turn after the result (a task notification) clears the wait; the session ending by itself is not ended",
+test("a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended",
   { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
   const s = backgrounding({
-    after: [[1000, { type: "system", subtype: "task_notification" }], [6000, { stop_reason: "end_turn", type: "result", subtype: "success", is_error: false }]],
+    after: [[1000, { type: "system", subtype: "task_notification" }], [1200, { type: "system", subtype: "init" }],
+      [1400, { type: "assistant", message: {} }], [6000, { stop_reason: "end_turn", type: "result", subtype: "success", is_error: false }]],
     liveMs: 7500, exitCode: 0,
   });
   try {
@@ -255,4 +256,16 @@ process.exit(r.status);
     await new Promise((res) => setTimeout(res, 1500));
     assert.ok(alive(s.childPid()), "the kept review page server should outlive the runner");
   } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("a background task's news after the result, with no new turn, doesn't clear the wait",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const s = backgrounding({ after: [[1000, { type: "system", subtype: "task_notification" }], [1500, { type: "system", subtype: "background_tasks_changed", tasks: [] }]] });
+  const t0 = Date.now();
+  try {
+    const r = await phase(s, ["-ResultGraceSeconds", "3"]);
+    assert.ok(Date.now() - t0 < 25000, `took ${Date.now() - t0} ms`);
+    assert.equal(r.status, 0, r.stdout);
+    assert.notEqual(endedByRun(r.stdout), null, r.stdout);
+  } finally { kill(s.bgPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
 });
