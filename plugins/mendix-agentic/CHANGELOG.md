@@ -23,9 +23,12 @@ A project can name the side repositories where Claude commits and pushes without
   and `git restore` on a file without `--staged` (each throws away uncommitted work; they used to ask).
   A command that assigns `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR` or `GIT_INDEX_FILE` is refused,
   since it can point git at another repo; use `git -C`.
-- **Fixed:** git after bash `NAME=value` words or a prefix command (`env`, `time`, `command`, `nice`,
-  `builtin`, `sudo`, `nohup`, `exec`) was never checked. It is now judged like a bare `git`. Other
-  older gaps the reviews found are SPB-147.
+- **Fixed:** git straight after bash `NAME=value` words or a bare prefix command (`env git`,
+  `time git`, `command git`, `nice git`, `builtin git`, `sudo git`, `nohup git`, `exec git`) was never
+  checked; it is now judged like a bare `git`. Prefix commands with options of their own (`nice -n 5
+  git`, `env -i git`) are not yet; they and the other older gaps the reviews found are SPB-147.
+  PowerShell's curly quotes (“ ” ‘ ’) are now read as quotes, as PowerShell reads them; before, text
+  between them could hide a git command from the guard.
 - **What a project must do:** nothing, unless it wants the setting. Titan Time lists its end-to-end
   test repo and its mirror (`"git": { "freeRepos": ["tests", "ui"] }`), where its own rules already
   allowed this and its unattended e2e loop commits.

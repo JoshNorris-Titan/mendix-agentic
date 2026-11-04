@@ -136,6 +136,9 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
     git(tests, "remote", "add", "local", w.app);
     git(tests, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "start");
     git(tests, "branch", "old");
+    git(tests, "remote", "add", "multi", "https://example.invalid/y.git");
+    git(tests, "remote", "set-url", "--add", "--push", "multi", "https://example.invalid/y.git");
+    git(tests, "remote", "set-url", "--add", "--push", "multi", w.app);
     fs.mkdirSync(path.join(w.ws, "docs"));
     fs.mkdirSync(path.join(w.ws, ".claude"));
     fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"),
@@ -187,6 +190,16 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["ask", `git -C "${tests}" checkout -bfix`], // the branch name is attached to -b: not a forced checkout
       ["deny", `git -C "${w.app}" commit -m x`],
       ["deny", `$env:GIT_DIR = "${w.app}\\.git"; git -C "${tests}" commit -m x`],
+      // third review: curly quotes, a second push address, shortened options, quoted mentions
+      ["deny", `git -C tests commit -m “'”; git -C "${w.app}" commit -am x; git -C tests commit -m “'”`],
+      ["deny", `git status “'”; git -C "${w.app}" commit -am x; git status “'”`],
+      ["ask", `git -C tests push multi main`],
+      ["deny", `git -C tests checkout --forc main`],
+      ["deny", `git -C tests switch --discard main`],
+      ["deny", `git -C tests restore --staged --work a.js`],
+      ["deny", `git -C tests restore --pathspec-from-file=list`],
+      ["ask", `git -C tests restore --stag a.js`],
+      ["allow", `git -C tests commit -m "docs: say GIT_DIR=x is refused"`],
     ];
     for (const [want, command] of ps) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);
     const bash = [
@@ -197,6 +210,8 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["deny", `true || cd docs; git -C tests commit -m x`], // the guard follows the cd, finds no repo at docs/tests, refuses
       ["deny", `export GIT_DIR="${bashPath(w.app)}/.git"; git -C tests commit -m x`],
       ["deny", `GIT_DIR="${bashPath(w.app)}/.git" git commit -m x`],
+      ["ask", `git -C tests add "'" ; mv tests t0 ; git -C tests commit -am "'"`],
+      ["deny", `export GIT_DIR+="${bashPath(w.app)}/.git"; git -C tests commit -am x`],
       // a NAME=value word before git no longer hides the command from the guard
       ["deny", `X=1 git -C "${bashPath(w.app)}" commit -m x`],
       ["ask", `X=1 git -C "${bashPath(ui)}" commit -m x`],

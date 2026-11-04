@@ -112,11 +112,17 @@ function destructive(sub, rest) {
     return "`git clean -f/-d/-x` deletes untracked files irrecoverably";
   if ((sub === "checkout" || sub === "restore") && (rest.includes("--") || rest.includes(".") || rest.some((t) => t.endsWith("/") || t.endsWith("\\"))))
     return `\`git ${sub}\` with a pathspec overwrites working-tree files irrecoverably`;
-  if ((sub === "checkout" || sub === "switch") && rest.some((t) => /^-[a-zA-Z]*f[a-zA-Z]*$/.test(t) && !/^-[bBcC]/.test(t) || t === "--force" || t === "--discard-changes"))
+  // git accepts any unambiguous shortening of a long option (--forc, --disc), so match those too
+  const long = (t, full, min) => t.length >= min && full.startsWith(t.split("=")[0]);
+  if ((sub === "checkout" || sub === "switch") && rest.some((t) => (/^-[a-zA-Z]*f[a-zA-Z]*$/.test(t) && !/^-[bBcC]/.test(t)) || long(t, "--force", 4) || long(t, "--discard-changes", 4)))
     return `\`git ${sub} --force\` throws away uncommitted changes irrecoverably`;
   // restore writes the working tree unless it only unstages (--staged without --worktree)
-  if (sub === "restore" && rest.some((t) => !t.startsWith("-")) && !(rest.some((t) => t === "--staged" || t === "-S") && !rest.some((t) => t === "--worktree" || t === "-W")))
-    return "`git restore` on a file overwrites its working-tree changes irrecoverably";
+  if (sub === "restore") {
+    const staged = rest.some((t) => t === "-S" || long(t, "--staged", 5));
+    const worktree = rest.some((t) => t === "-W" || long(t, "--worktree", 4));
+    const paths = rest.some((t) => !t.startsWith("-") || long(t, "--pathspec-from-file", 4));
+    if (paths && !(staged && !worktree)) return "`git restore` on a file overwrites its working-tree changes irrecoverably";
+  }
   if (sub === "stash" && ["drop", "clear"].includes(rest[0]))
     return `\`git stash ${rest[0]}\` deletes stashed work irrecoverably`;
   return null;
@@ -213,15 +219,18 @@ const cdTarget = (toks) => {
 };
 
 function judge(event) {
-  const cmd = (event.tool_input && event.tool_input.command) || "";
+  let cmd = (event.tool_input && event.tool_input.command) || "";
   if (typeof cmd !== "string" || !cmd.trim() || !GIT_WORD.test(cmd)) return;
   const powershell = /powershell/i.test(event.tool_name || "");
+  // PowerShell reads curly quotes as quotes; read them the same way so quoted text means the same thing
+  if (powershell) cmd = cmd.replace(/[“”„]/g, '"').replace(/[‘’‚‛]/g, "'");
   const asks = [];
   const vars = new Map();
   vars.counts = assignmentCounts(cmd, powershell);
   // Setting where git keeps its repo or index points git somewhere other than the repo the guard
-  // resolves, so it is refused outright for any command that runs git.
-  if (GIT_REDIRECT.test(cmd)) deny("this command sets a git location variable (GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or GIT_INDEX_FILE), which can point git at another repo. Use git -C <repo> instead.");
+  // resolves, so it is refused outright for any command that runs git. Quoted text (a commit message
+  // that mentions one) doesn't count.
+  if (GIT_REDIRECT.test(cmd.replace(/'[^']*'|"[^"]*"/g, "''"))) deny("this command sets a git location variable (GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or GIT_INDEX_FILE), which can point git at another repo. Use git -C <repo> instead.");
   const workspace = nativePath(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
   const project = loadProject(workspace);
   const start = nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -238,19 +247,30 @@ function judge(event) {
 // A statement that runs git after bash `NAME=value` words or a prefix command (env, time, command, nice...).
 const ASSIGN_WORD = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const ASSIGN_GIT = /^\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)|env|sudo|time|nohup|exec|command|builtin|nice)\s+)+["']?(?:\S*[\\/])?git(?:\.exe)?["']?(?:\s|$)/i;
-const GIT_REDIRECT = /\bGIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\s*=|\$env:GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b|env:[\\/]?GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b/i;
+const GIT_REDIRECT = /\bGIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\s*\+?=|\$env:GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b|env:[\\/]?GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b/i;
 
 // True when every statement is `git …` with nothing that could run, expand or redirect anything else.
 // Quoted text counts only when nothing inside it can expand (single quotes, or double quotes without $ or `).
+// One left-to-right scan: printable ASCII only; outside quotes only plain word characters, `;` and `&&`;
+// inside double quotes nothing that expands ($, `, and in bash \). Statements are split by the same scan.
 function plainGitOnly(cmd, powershell) {
-  if (/[\r\n]/.test(cmd)) return false;
-  // in PowerShell a backslash is a path separator, not an escape
-  const dq = powershell ? /"[^"$`]*"/g : /"[^"$`\\]*"/g;
-  const bare = cmd.replace(/'[^']*'/g, "''").replace(dq, '""');
-  if (/["'`$|<>(){}\[\]*?~!#%^]/.test(bare.replace(/''|""/g, ""))) return false;
-  if (!powershell && bare.includes("\\")) return false;
-  const statements = bare.replace(/&&/g, ";").split(";");
-  if (/&/.test(statements.join(""))) return false;
+  if (!/^[\x20-\x7E]*$/.test(cmd)) return false;
+  const statements = [""];
+  let quote = null;
+  for (let i = 0; i < cmd.length; i++) {
+    const c = cmd[i];
+    if (quote) {
+      if (c === quote) { quote = null; statements[statements.length - 1] += "Q"; continue; }
+      if (quote === '"' && (c === "$" || c === "`" || (!powershell && c === "\\"))) return false;
+      continue;
+    }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === ";") { statements.push(""); continue; }
+    if (c === "&" && cmd[i + 1] === "&") { statements.push(""); i++; continue; }
+    if (!/[A-Za-z0-9 _.\/:@=+,-]/.test(c) && !(powershell && c === "\\")) return false;
+    statements[statements.length - 1] += c;
+  }
+  if (quote) return false;
   return statements.every((s) => /^\s*git(\.exe)?\s+\S/i.test(s));
 }
 
@@ -282,10 +302,10 @@ const NAME = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
 function git1(root, args) {
   return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 }
-function isFree(sub, rest, cTargets, otherTop, vars) {
+function isFree(sub, rest, cTargets, otherTop, vars, cwd) {
   if (!vars.plain || otherTop || cTargets.length !== 1) return false;
   let t = nativePath(cTargets[0]);
-  if (!path.isAbsolute(t)) t = path.resolve(vars.start, t);
+  if (!path.isAbsolute(t)) t = path.resolve(cwd, t);
   const root = repoRoot(t);
   const key = (p) => path.normalize(p).replace(/[\\/]+$/, "").toLowerCase();
   if (!root || key(root) !== key(t) || !vars.free.has(key(root))) return false;
@@ -313,7 +333,9 @@ function isFree(sub, rest, cTargets, otherTop, vars) {
       if (!NAME.test(args[0]) || (args[1] && !(NAME.test(args[1]) || /^HEAD:[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(args[1])))) return false;
       try {
         if (!git1(root, ["remote"]).split(/\r?\n/).includes(args[0])) return false;
-        return /^(https?|ssh):\/\/|^[\w.-]+@[\w.-]+:/.test(git1(root, ["remote", "get-url", "--push", args[0]]));
+        // git pushes to every push address, so every one must be a network one
+        const urls = git1(root, ["remote", "get-url", "--push", "--all", args[0]]).split(/\r?\n/).filter(Boolean);
+        return urls.length > 0 && urls.every((u) => /^(https?|ssh):\/\/|^[\w.-]+@[\w.-]+:/.test(u));
       } catch { return false; }
     }
     case "checkout":
@@ -400,7 +422,7 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
       if (model == null && !readonly && sub !== "init" && sub !== "clone") deny(`cannot resolve a git repo for '${d}'; refusing 'git ${sub}'.`);
       if (model && !readonly) deny(MODEL_MSG(sub, repoRoot(d)));
     }
-    if (!readonly && !isFree(sub, rest, cTargets, otherTop, vars)) asks.push(`git ${sub}`);
+    if (!readonly && !isFree(sub, rest, cTargets, otherTop, vars, cwd)) asks.push(`git ${sub}`);
   }
 }
 
