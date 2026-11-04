@@ -25,3 +25,6 @@ Found in SPB-137. mirror/template/CLAUDE.md says Gate 3 happens here and the bui
 - [ ] Titan Time's `main\CLAUDE.md` drops its *Gate numbers* correction once its mirror has the fixed engine file
 
 ## Notes
+
+From SPB-138's close-out review (2026-11-04), more of the mirror manual (`mirror/template/CLAUDE.md`, an engine file a project can't edit) that is wrong for a project like WebCoQuote: *Building pages* forbids layout grids and Data grid 2 (house style; WebCoQuote is Atlas-first, see SPB-149's standard mode); the dev server is given as 5173 with no setting (WebCoQuote runs on 5180, Titan on 5173–5174); *Git* says every command asks first, ignoring `git.freeRepos`; and `docs/port-procedure.md` says `--apply` needs "Josh's Gate 4 approval". WebCoQuote's root `CLAUDE.md` lists these overrides as a stopgap.
+

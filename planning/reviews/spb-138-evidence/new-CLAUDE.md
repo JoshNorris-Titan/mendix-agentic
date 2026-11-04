@@ -34,7 +34,12 @@ Mendix\WebCoQuote\          <- sessions run HERE. All agentic config lives here.
 
 - **Never write inside `Sales-main` on disk**: no config, no marker file, no `.gitignore` edit, no
   scripts, no mirror output, plan or ledger files. The model changes only over the Studio Pro
-  connection. This is also what keeps the mirror private.
+  connection. This is also what keeps the mirror private. One exception, Josh's (2026-11-04,
+  SPB-138): the suite's restore point before each model write (`git stash create`) adds a snapshot
+  object to `Sales-main\.git`. It is never committed or pushed and nobody else sees it; it isn't a
+  breach of this rule.
+- **Before the first connection call of a session, read `mendix://studio-pro/system-prompt`** (the
+  server requires it), and `ped_get_schema` before writing a document type you haven't written yet.
 - The checkout sits inside the workspace, so a search from the workspace root walks the whole model
   folder too. Point searches at `.claude`, `.ai-context`, `docs` or `ui` unless you mean the model.
 - One checkout, `main`, on MCP port **7787**. Titan Time (7782) and the Demo App (7785–7786) share
@@ -45,6 +50,12 @@ Mendix\WebCoQuote\          <- sessions run HERE. All agentic config lives here.
 - **The mirror's dev server runs on port 5180**: `npm run dev -- --port 5180 --strictPort` from `ui\`,
   so it never takes Titan Time's 5173–5174. Give Josh `http://localhost:5180/...` URLs; `screen-demo`
   records that port.
+- **`ui\CLAUDE.md` is the suite's engine manual, written for every project; where it differs from
+  this file, this file wins:** its gate numbers are the suite's (its Gate 3 is WebCoQuote's Gate 2,
+  its Gate 4 is Gate 3, its Gate 6 is Gate 5); its *Building pages* rules against layout grids and
+  Data grid 2 don't apply here (see *Design direction*); its dev-server port is 5180 here, not 5173;
+  and commits in `ui\` go through without asking (`git.freeRepos`; still never a remote). This
+  mirror's own notes, divergences and state are in `ui\DIVERGENCES.md`.
 - **WebCoQuote's own tools that stay for now**, until the suite's versions ship: the `screen-demo`
   skill (it records the mirror, SPB-128), the `pre-commit-check` skill (SPB-129), the
   `guard-exec.sh` hook (SPB-131) and the `post-port-remind.sh` hook (SPB-151). Where a gate below
@@ -168,7 +179,8 @@ local app closes this gate**: WebCoQuote's recordings are of the mirror (Gate 2)
   check in the running app: list the specific clicks for him to try.
 - **Claude doesn't look at the changed screens in the local app** (it never runs it); they were
   approved in the mirror at Gate 2.
-- Then WebCoQuote's `pre-commit-check`: which docs the change made wrong (doc gaps stay Josh's pick).
+- Then WebCoQuote's `pre-commit-check`: which docs the change made wrong (doc gaps stay Josh's pick),
+  lint checked against `docs\lint-register.md`, and the suite's secrets check (its check S).
 
 ### Gate 6: summary
 

@@ -2,7 +2,7 @@
 id: SPB-138
 title: Move WebCoQuote onto the suite
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -11,6 +11,7 @@ labels: []
 depends_on: []
 requested_by: 
 ---
+
 
 
 # SPB-138 — Move WebCoQuote onto the suite
@@ -55,3 +56,6 @@ From SPB-137 (2026-11-04, Titan Time's move, suite 1.10.0): (1) the suite refuse
 After the proof review (2026-11-04): criterion 5 asked for mirror port 5180 in `CLAUDE.md`, and the cut had left it only in `screen-demo`; added one bullet under *Layout* (the dev server on 5180, off Titan Time's 5173–5174), real and proof copy, 184 lines. Evidence page `reviews/spb-138-evidence.html`, waiting on Josh.
 
 **Evidence approved (Josh, 2026-11-04):** close approved; the mirror being three model commits behind is left for the next ticket's Gate 2 sync. Page: `reviews/spb-138-evidence.html`.
+
+**Close-out review (2026-11-04).** One fresh-context review of the real workspace (10 findings, none against the safety rules). Fixed in the workspace: (1) `ui\CLAUDE.md` is now the suite's manual and contradicts WebCoQuote (layout grids and Data grid 2 banned, port 5173, the suite's gate numbers, git asks first), and the old manual's state-of-the-mirror notes were lost: root `CLAUDE.md` *Layout* now lists each override, and the notes are in a new `ui\DIVERGENCES.md` (4 divergence rows plus the notes, dated; committed `7ac71b1`); (2) `post-port-remind.sh` wrote to stderr on exit 0, which Claude never sees: it now returns `additionalContext` JSON (tested: fires on `port --apply`, silent otherwise); (3) the read-`mendix://studio-pro/system-prompt`-first rule is back in `CLAUDE.md`; (4) the kept `pre-commit-check` pointed at the deleted lint README and had no secrets check: it now runs lint through `lint-register.mjs` and the suite's check S, and Gate 5 says so; (5) the restore point's snapshot in `Sales-main\.git` is recorded as Josh's exception in `CLAUDE.md` and `README.md`; (7) README port instructions name all four places and the `atlassian-webco` server; (8) `.ai-context` pointers to `/snippet`, `/diff-local`, `/refresh-catalog` now point at `lint-toolkit` references; (9) `guard-exec.sh` header describes `git.freeRepos`, cites SPB-131/SPB-153. Suite-side, filed: SPB-154 (session note names a skipped step by the suite's gate number), SPB-155 (the system-prompt rule is missing from the suite's core and authoring skill), and SPB-145 extended with the mirror-manual conflicts. Left: (10) `.claude\settings.json.bak-2026-10-30`, Josh's own backup, inert. `CLAUDE.md` is now 196 lines (`new-CLAUDE.md`). After the fixes: doctor all clear, `settings.mjs problems` [], engine OK 1.10.0. Board: SPB-153 filed (retire WebCoQuote's four kept copies), SPB-102 noted; nothing cancelled or deferred; no decision records exist.
+
