@@ -2,7 +2,7 @@
 id: SPB-110
 title: "The suite installs and locks the mirror's machinery as a managed copy"
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: L
@@ -31,3 +31,10 @@ touched. Decided in SPB-099 (2026-11-03); the record is `reviews/spb-099-proposa
 
 ## Notes
 
+**Research (2026-11-03), for Gate 1 (`reviews/spb-110-gate-1.html`).** `diff -rq` of the starter's
+`scaffold-mirror/template` against each mirror, limited to engine paths (`src/{app,components,data,expr,model,layouts,pages,flows}`,
+`translator`, `scripts`, `theme`, `test/{S2,golden}`, root config): Titan Time `ui/` 68 files, WebCoQuote `ui/` 160,
+Ameristar `mirror/` 20 (about 12 of them engine rather than project content). SPB-098's 28/35 counted `scripts/` and
+`translator/` only. Drift runs both ways: e.g. the template's `translator/port/port.ts` has the Ameristar list-replace
+fallback that Titan Time lacks, and Titan Time's still says `titan-mirror/port@1`. File dates are no guide (the split rewrote
+the template's mtimes). Brookfield's mirror is `C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror`.
