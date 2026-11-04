@@ -65,15 +65,21 @@ that shows those lines. The fix: in that Studio Pro, Preferences > AI > MCP Serv
 and on again and watch for a fresh `MCP server started` line; or close Studio Pro and launch
 again. The log is one file per version, shared by every Studio Pro of it.
 
-## 5. When Studio Pro stops answering mid-session
-
-`scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run]`) checks that this app's Studio Pro
-still answers on its port, and prints `answering` at once if it does. If it doesn't, it closes that one Studio
-Pro (found by the app's `.mpr.lock`), force-stops it after 30 s, because a hung one won't close, and opens the
-app again through `open-studio-pro.ps1` on the same port. A running session's connection picks it up by
-itself, so no `/mcp` is needed. Anything unsaved in that Studio Pro is lost; writes over the connection are
-already on disk. The starter's model-structure step runs it after every module creation (SPB-114). Run it
-before retrying any connection call that timed out.
-
 A hands-off run opens Studio Pro through `autonomous/scripts/open-app.ps1`, which takes the same
 steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own arguments.
+
+## 5. When Studio Pro stops answering (new-app setup only)
+
+`scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run]`) checks that this app's Studio Pro
+still answers on its port, and prints `answering` at once if it does. It tries 3 times, 30 s apart, so a busy
+or still-loading Studio Pro isn't taken for a hung one. If none of the tries answers, it first checks the app
+could be opened again; any launch refusal stops it there with nothing closed. Then it asks that one Studio Pro
+(the app's `.mpr.lock` pid, and only if its command line names this `.mpr`) to close. After 20 s it
+force-stops it, because a hung one won't close, and opens the app again on the same port: through
+`open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
+A running session's connection picks it up by itself, so no `/mcp` is needed. Run it with a 10-minute command
+timeout; a timeout counts as exit 1.
+
+**It force-stops Studio Pro, and anything unsaved in it is lost.** Only the starter's setup of a new app runs it
+on its own: its model-structure step runs it after every module creation (SPB-114). In any other project, or
+any other step, run it only when Josh asks; otherwise tell him Studio Pro isn't answering and stop.

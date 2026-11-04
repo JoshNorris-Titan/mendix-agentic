@@ -24,3 +24,9 @@ revive.mjs live:
 - Studio Pro suspended (NtSuspendProcess) to look like the freeze: dry run -> "not answering ... dry run: would close
   studiopro pid 17496 ...", exit 1, 41 s; real run -> force-stopped 17496, reopened as 27252, "restarted: answering
   again on port 7799", exit 0, 121 s; list_modules afterwards still shows SPB114Fresh_Theme.
+
+revive.mjs after the first review (suite 1.11.1: 3 pings 30 s apart, reopen checks before closing, holder must have
+this .mpr on its command line), live on the fresh app:
+- healthy: "answering: port 7799", exit 0
+- suspended pid 37184: "not answering: port 7799, 3 tries 30 s apart", "didn't close when asked; force-stopping it",
+  "force-stopped: studiopro pid 37184", reopened as pid 6576, "restarted: answering again on port 7799", exit 0, 161 s

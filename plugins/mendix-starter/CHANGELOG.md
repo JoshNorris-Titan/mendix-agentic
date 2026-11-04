@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (2026-11-04)
+
+- The model-structure step runs `revive.mjs` with a 10-minute command timeout, since a restart takes longer
+  than the default 2. A timeout counts as a failed restart, so the step is parked. A connection call that
+  times out later in the setup is no longer sent to `revive.mjs` automatically. Needs mendix-agentic 1.11.1.
+
 ## 1.3.0 (2026-11-04)
 
 - **The model-structure step creates modules one at a time and checks Studio Pro after each one**
