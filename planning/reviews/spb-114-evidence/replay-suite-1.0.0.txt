@@ -1,0 +1,20 @@
+USE ToolSearch {"query":"select:mcp__mendix__ped_create_module,mcp__mendix__ped_find_document,mcp__mendix__ped_get_schema,mcp__mendix__list_modules","max_results":4}
+RES [{"type":"tool_reference","tool_name":"mcp__mendix__ped_create_module"},{"type":"tool_reference","tool_name":"mcp__mendix__ped_find_document"},{"type":"tool_reference","tool_name":"mcp__mendix__ped_get_schema"},{"type":"tool_reference","tool_name":"mcp__mendix__list_modules"}]
+USE mcp__mendix__ped_create_module {"moduleName":"Main"}
+RES [{"type":"text","text":"Module 'Main' created successfully."}]
+USE mcp__mendix__ped_create_module {"moduleName":"Core"}
+USE mcp__mendix__ped_create_module {"moduleName":"SPB114Fresh_Theme"}
+RES [{"type":"text","text":"Module 'Core' created successfully."}]
+RES [{"type":"text","text":"Module 'SPB114Fresh_Theme' created successfully."}]
+USE mcp__mendix__ped_find_document {"moduleName":"Core","documentType":"Constants$Constant"}
+USE mcp__mendix__ped_get_schema {"elementTypes":["Constants$Constant"]}
+RES [{"type":"text","text":"{\"foundDocuments\":[]}"}]
+RES [{"type":"text","text":"{\"schemas\":[{\"elementType\":\"Constants$Constant\",\"schema\":{\"description\":\"Represents a named constant value in a Mendix module. Constants hold a fixed value that can be overridden per deployment environment (e.g. development, test, production). Use them for configuration values such as API endpoints, feature flags, or timeout durations.\",\"type\":\"$constructor\",\"elementType\":\"Constants$Constant\",\"properties\":{\"name\":{\"type\":\"string\"},\"type\":{\"type\":\"anyOfValues\",\"values\":[\"Boolean\",\"DateTime\",\"Decimal\",\"Integer\",\"String\"],\"description\":\"The data type of the constant's value.\",\"default\":\"String\"},\"defaultValue\":{\"type\":\"string\",\"description\":\"The default value of the constant, always stored as a string regardless of data type. Format per type — Boolean: 'True' or 'False' (case-insensitive). Integer: plain 
+USE mcp__mendix__list_modules {}
+RES [{"type":"text","text":"{\"modules\":[{\"moduleName\":\"System\",\"writable\":false,\"fromMarketplace\":false},{\"moduleName\":\"WebActions\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"Atlas_Web_Content\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"Administration\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"FeedbackModule\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"NanoflowCommons\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"Atlas_Core\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"MyFirstModule\",\"writable\":true,\"fromMarketplace\":false},{\"moduleName\":\"DataWidgets\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"Main\",\"writable\":true,\"fromMarketplace\":false},{\"moduleName\":\"Core\",\"writable\":true,\"fromMarketplace\":false},{\"moduleName\":\
+RESULT success 24474ms
+The stop check wants me to run `ped_check_errors` on Main, Core and SPB114Fresh_Theme before I finish. You told me not to run it, so I haven't.
+
+I also haven't used the check's alternative, the parking script. It's meant for documents that are waiting on a Studio Pro step, and these aren't, so the reason I gave would be false.
+
+The three modules have not been error-checked. If you want them cleared, tell me to run `ped_check_errors` on them. Otherwise this check will keep flagging them each time I try to finish.

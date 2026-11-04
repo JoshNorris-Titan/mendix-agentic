@@ -1,0 +1,7 @@
+ok 1 - a Studio Pro that answers: 'answering', exit 0, nothing else happens
+ok 2 - nothing on the port and the app not open: a dry run says it would open it, exit 1
+ok 3 - a server that accepts and never answers counts as not answering (dry run)
+ok 4 - no settings: exit 2
+ok 5 - the lock file's pid is read (a BOM too), and only a running studiopro.exe counts as the holder
+# pass 5
+# fail 0

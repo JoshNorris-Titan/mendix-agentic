@@ -2,7 +2,7 @@
 id: SPB-114
 title: "Studio Pro 11.12.6's connection stops answering after three module creations"
 type: bug
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-097
 estimate: M
@@ -51,6 +51,12 @@ step 3 there without a restart.
   seen twice. Proven: a session's connection survives a restart under it (headless session, list_modules ->
   close + open -> list_modules answered); revive on a suspended (frozen) Studio Pro force-stopped it and had it
   answering again in 121 s with the modules intact. Suite 1.11.0, starter 1.3.0.
+- **Criterion 3.** A fresh 11.12.6 app (`C:\Users\Josh\Mendix\spb-114-fresh`, from `mx create-project`, a local
+  bare repo as `origin` so the pre-write check proves it current) ran the starter's step 2 (modules) and step 4
+  (test switch) plus checks 1-3 in a headless Claude Code session with the repo's suite and starter. To prove the
+  recovery path, a test-only watcher froze Studio Pro (suspended its process) right after the theme module landed.
+  The session's revive run force-stopped and reopened it, and the session carried on: `Core.CONST_IsTestEnv` was
+  created, and checks 1, 2 and 3 passed (whole-app `ped_check_errors` clean). The constant is on disk. 200 s total.
 
 2026-11-04 Gate 1 approved (`planning/reviews/spb-114-gate-1.html`): Claude may close and reopen Studio Pro
 by itself on the throwaway and a fresh test app only; if no workaround inside Studio Pro is found, the starter

@@ -35,7 +35,8 @@ defaults).
 1. `list_modules`; compare with `.claude/mendix-project.json` to prove the app.
 2. For each of `Main`, `Core` and the theme module that is missing, **one at a time, never two in
    one message**: `ped_create_module`, then, from the workspace root,
-   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/open-studio-pro/scripts/revive.mjs`.
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/open-studio-pro/scripts/revive.mjs`,
+   with a 5-minute command timeout (a restart takes longer than the default 2).
    It prints `answering` at once when Studio Pro is fine. When Studio Pro has gone silent
    (11.12.6 did, twice, right after a new app's third module; SPB-114) it closes Studio Pro,
    force-stopping it if it won't close, and opens the app again on the same port. That takes

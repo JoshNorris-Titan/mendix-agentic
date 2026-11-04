@@ -1,0 +1,7 @@
+// node seq.mjs <port> '<json steps>'  steps: [[{tool,args},...], ...]  each inner array runs in parallel on ONE session
+const [port,stepsJson]=process.argv.slice(2);const steps=JSON.parse(stepsJson);
+const url=`http://localhost:${port}/mcp`;let s,id=1;
+async function rpc(m,p,n,to=60000){const r=await fetch(url,{method:"POST",signal:AbortSignal.timeout(to),headers:{"Content-Type":"application/json",Accept:"application/json, text/event-stream",...(s&&{"Mcp-Session-Id":s})},body:JSON.stringify({jsonrpc:"2.0",method:m,...(p&&{params:p}),...(!n&&{id:id++})})});s=r.headers.get("mcp-session-id")??s;if(n)return;const t=await r.text();return t.includes("data:")?JSON.parse(t.split("\n").filter(l=>l.startsWith("data:")).map(l=>l.slice(5)).pop()):JSON.parse(t);}
+const call=async({tool,args={}})=>{const t0=Date.now();try{const r=await rpc("tools/call",{name:tool,arguments:args});const txt=(r.result?.content??[]).map(c=>c.text).join(" ").slice(0,100);console.log(new Date().toISOString(),tool,JSON.stringify(args),`${Date.now()-t0}ms`,r.result?.isError?"ERROR":"ok",txt);return true}catch(e){console.log(new Date().toISOString(),tool,JSON.stringify(args),`${Date.now()-t0}ms`,"FAIL",e.name);return false}};
+await rpc("initialize",{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"spb114",version:"1"}});await rpc("notifications/initialized",undefined,true);
+for(const [i,step] of steps.entries()){console.log(`-- step ${i+1}: ${step.length} call(s) at once`);const ok=await Promise.all(step.map(call));if(ok.includes(false))process.exit(2);}
