@@ -120,6 +120,14 @@ function defaults(home) {
     // the suite version the project records (upgrade-suite).
     "gate1.output": { value: "chat", kind: ["chat", "page"] },
     "mirror.mendixInstall": { value: null, kind: "string" },
+    // Read by the mirror's engine (mirror/template/src/config.ts, SPB-126); listed here so they are checked and documented.
+    "mirror.modules": { value: [], kind: "strings" },
+    "mirror.extraPages": { value: [], kind: "strings" },
+    "mirror.defaultRole": { value: null, kind: "string" },
+    "mirror.plannedRoles": { value: [], kind: "strings" },
+    "mirror.corpusFolders": { value: [], kind: "strings" },
+    "mirror.stylingFastLane": { value: true, kind: "boolean" },
+    "mirror.remote": { value: true, kind: "boolean" },
     "cloud.logEnvironment": { value: null, kind: "string" },
     suite: { value: null, kind: "string" },
   };

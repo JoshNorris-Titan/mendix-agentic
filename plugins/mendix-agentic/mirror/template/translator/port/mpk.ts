@@ -272,3 +272,46 @@ export function loadWidgetDefinitions(checkout: string): WidgetDefinitions {
 export function clearWidgetDefinitionCache(): void {
   defsCache.clear();
 }
+
+/** The version in an `.mpk`'s package.xml (`<clientModule … version="2.5.0">`), or null. */
+export function readMpkVersion(file: string): string | null {
+  const buf = readFileSync(file);
+  for (const e of readCentralDirectory(buf)) {
+    if (e.name.toLowerCase() !== "package.xml") continue;
+    const m = /<clientModule\b[^>]*\bversion="([^"]+)"/.exec(readEntry(buf, e).toString("utf8"));
+    return m?.[1] ?? null;
+  }
+  return null;
+}
+
+/**
+ * Each pluggable widget's version in a checkout, by `widgetId` (`com.mendix.widget.web.fileuploader.FileUploader`
+ * → `"2.5.0"`). A widget's look can change between its versions (the file uploader's hidden file box did,
+ * between 2.0.0 and 2.5.0), so components that differ read this (src/model/mendix-version.ts →
+ * MIRROR_SETTINGS.widgetVersions, filled by vite.config.ts). An `.mpk` this cannot read is left out;
+ * a checkout with no widgets folder gives `{}`.
+ */
+export function loadWidgetVersions(checkout: string): Record<string, string> {
+  const dir = join(checkout, "widgets");
+  let files: string[];
+  try {
+    files = readdirSync(dir).filter((f) => f.endsWith(".mpk"));
+  } catch {
+    return {};
+  }
+  const out: Record<string, string> = {};
+  for (const f of files) {
+    try {
+      const file = join(dir, f);
+      const version = readMpkVersion(file);
+      if (!version) continue;
+      for (const xml of readMpkWidgetXml(file)) {
+        const id = /<widget\b[^>]*\bid="([^"]+)"/.exec(xml)?.[1];
+        if (id) out[id] = version;
+      }
+    } catch {
+      // unreadable package: the component falls back to its default for an unknown version
+    }
+  }
+  return out;
+}

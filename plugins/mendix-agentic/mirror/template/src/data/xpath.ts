@@ -566,9 +566,9 @@ export function matchesXPath(node: XNode, obj: MirrorObject, ctx: XPathContext):
       const v = node.value;
       const right: Value = valueOf(ctx, v);
       // A path through an association that reaches NO object: no object satisfies a comparison — the
-      // comparison is existential (Mendix docs, XPath not(): "`[Sales.Customer_Order/Sales.Order/
-      // TotalPrice <= 30000]` returns only customers with at least one order … excluding those with no
-      // orders"; only `not(…)` includes them). So `!=` does not match either (Gate 3 R6). `= empty`
+      // comparison is existential (Mendix docs, XPath not(): a comparison
+      // through a customer's orders returns only customers with at least one order, excluding those
+      // with none; only `not(…)` includes them). So `!=` does not match either (Gate 3 R6). `= empty`
       // keeps matching and `!= empty` keeps not matching, as before: the docs do not say how a
       // comparison with `empty` treats a path that reaches nothing (unverified).
       if (r.values.length === 0) return v.k === "empty" && node.op === "=";

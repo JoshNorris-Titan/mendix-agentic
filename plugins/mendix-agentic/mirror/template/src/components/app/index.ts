@@ -11,8 +11,8 @@
  *      ../universal.ts), and export it below by name.
  *   2. Add it to APP_WIDGETS: the widget's type id (its `widgetId` in the model, e.g.
  *      "com.example.widget.ShippingLabel") → the component.
- *   3. Give the translator its spec in ./specs.ts → APP_SPECS (widget type id → spec, the shape
- *      translator/specs.ts uses), so a page holding the widget seeds to it.
+ *   3. Give the translator its spec in ./specs.ts → APP_SPECS (a list of `WidgetSpec`, built with the
+ *      helpers in translator/spec-rules.ts), so a page holding the widget seeds to it.
  */
 import type { ComponentType } from "react";
 

@@ -2,7 +2,7 @@
   "name": "app-ui-mirror",
   "version": "0.1.0",
   "private": true,
-  "description": "React mirror of a Mendix app, generated from the app's own model and compiled theme. Styling and proposed structure only; never evidence about behaviour. Generic machinery extracted from Titan Time's ui/ for the mendix-starter.",
+  "description": "React mirror of a Mendix app, generated from the app's own model and compiled theme. Styling and proposed structure only; never evidence about behaviour. The engine is installed and upgraded by the mendix-agentic suite.",
   "type": "module",
   "engines": {
     "node": ">=22.22.2"

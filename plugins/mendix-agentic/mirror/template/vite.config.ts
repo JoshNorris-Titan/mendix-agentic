@@ -43,6 +43,7 @@ import { pathToFileURL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, searchForWorkspaceRoot, type Plugin, type PluginOption, type UserConfig } from "vite";
 import { browserSettings, loadConfig, toPosix, type MirrorConfig } from "./src/config.ts";
+import { loadWidgetVersions } from "./translator/port/mpk.ts";
 
 /** Segment-owned dev-server plugins, loaded when present. Owner in the comment. */
 export const SEGMENT_PLUGINS: readonly string[] = [
@@ -100,7 +101,8 @@ export function mendixInternalChunks(mendixPackage: string): { attributeIds: str
 export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
   // Node code the dev server and Vitest load (plugins, the role list in src/context.ts) reads the same
   // settings the browser gets through the define below (src/model/mendix-version.ts → MIRROR_SETTINGS).
-  (globalThis as { __MIRROR_SETTINGS__?: unknown }).__MIRROR_SETTINGS__ = browserSettings(cfg);
+  const settings = browserSettings(cfg, loadWidgetVersions(cfg.checkout));
+  (globalThis as { __MIRROR_SETTINGS__?: unknown }).__MIRROR_SETTINGS__ = settings;
   const mendixPackage = toPosix(cfg.mendixPackage);
   const chunks = mendixInternalChunks(cfg.mendixPackage);
   return {
@@ -136,7 +138,7 @@ export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
       // Mendix's client chunks read process.env.NODE_ENV at module top level.
       "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV ?? "development"),
       // The project's settings browser code may read (src/model/mendix-version.ts → MIRROR_SETTINGS).
-      __MIRROR_SETTINGS__: JSON.stringify(browserSettings(cfg)),
+      __MIRROR_SETTINGS__: JSON.stringify(settings),
     },
   };
 }

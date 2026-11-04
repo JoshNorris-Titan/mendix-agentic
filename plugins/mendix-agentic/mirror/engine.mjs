@@ -26,6 +26,10 @@
 // project's Studio Pro version). A project script under a suite script's name is a conflict, named
 // `package.json#scripts.<name>` for --take-suite. Run `npm install` after an upgrade that changed it.
 //
+// A few project files the engine imports (`seedIfMissing` in the manifest: the app's own widgets and specs, the
+// planned pick lists and roles) are added as the template's empty starting copy when the mirror has none; an
+// existing one is never read, replaced or recorded.
+//
 // upgrade also refuses a suite older than the one that installed the mirror's engine (--allow-older to go back).
 // Problems that stop the command before any comparison (no settings, no mirror, a damaged record) print
 // `CANNOT RUN:`, never `REFUSED:`, which always means an engine file the project changed.
@@ -188,7 +192,7 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
   const locked = lock?.files ?? {};
   const { engine, merged, all } = classify(template, manifest);
   const taken = (p) => takeSuite === "all" || takeSuite.has(p);
-  const r = { version, from: lock?.version ?? null, older: false, add: [], update: [], remove: [], untrack: [], adopt: [], keep: [], conflicts: [], packages: [], notes: [] };
+  const r = { version, from: lock?.version ?? null, older: false, add: [], update: [], remove: [], untrack: [], adopt: [], keep: [], seed: [], conflicts: [], packages: [], notes: [] };
   if (lock?.version && compareVersions(version, lock.version) < 0 && !allowOlder) r.older = true;
   const conflict = (p, why) => (taken(p) ? null : r.conflicts.push({ path: p, why }));
   for (const p of engine) {
@@ -224,6 +228,10 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
       r.packages.push({ path: p, next: (JSON.stringify(m.next, null, indent) + "\n").replace(/\n/g, eol), changes: m.changes });
     }
   }
+  // Project files the engine needs to exist (an empty starting copy): added when missing, never overwritten, never recorded.
+  for (const p of manifest.raw.seedIfMissing ?? []) {
+    if (all.includes(p) && fingerprint(path.join(mirror, p)) == null) r.seed.push(p);
+  }
   const now = new Set(engine), shipped = new Set(all);
   for (const p of Object.keys(locked)) {
     if (now.has(p)) continue;
@@ -241,7 +249,7 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
 export function apply(mirror, p, { template = TEMPLATE } = {}) {
   if (p.conflicts.length) throw new Error(`refused: ${p.conflicts.length} conflict(s)`);
   if (p.older) throw new Error(`refused: the mirror's engine is from a newer suite (${p.from})`);
-  for (const f of [...p.add, ...p.update]) {
+  for (const f of [...p.add, ...p.update, ...(p.seed ?? [])]) {
     const to = path.join(mirror, f);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(path.join(template, f), to);
@@ -342,6 +350,7 @@ async function main(argv) {
   console.log(`engine: ${p.from ? `suite ${p.from}` : "not managed yet"} -> suite ${p.version}${p.older ? " (OLDER: upgrade will stop unless --allow-older)" : ""}`);
   list("add", p.add); list("update", p.update); list("remove", p.remove);
   list("no longer engine (left in place as the project's)", p.untrack);
+  list("add the project's starting file (the project's from now on)", p.seed);
   for (const pkg of p.packages) list(`merge into ${pkg.path}`, pkg.changes);
   list("versions the project keeps (check they still work with this engine)", p.notes);
   console.log(`unchanged: ${p.keep.length + p.adopt.length}${p.adopt.length && !p.from ? ` (${p.adopt.length} already identical to the suite's)` : ""}`);

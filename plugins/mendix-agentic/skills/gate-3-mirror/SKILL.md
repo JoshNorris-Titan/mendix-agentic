@@ -89,6 +89,9 @@ with the screenshot approved here.
 
 ## The styling fast lane
 
+**Off when `mirror.stylingFastLane` is `false`** in the project's settings (the app's checkout is never
+written from the mirror): every styling change then goes through Gate 1 like any other change.
+
 A change that touches only the theme's SCSS skips the gates. Before the edit,
 `npm run blast -- "<selector>"` in the mirror and report the screens it reaches; after it,
 `npm run blast -- <scss file>`, `npm run css:verify` and the theme checks

@@ -323,3 +323,30 @@ test("second review: engines kept, pinned versions reported, sync guard checked,
   put(newer, ".mendix-agentic/engine.json", JSON.stringify(lock));
   assert.match(E.sessionLines(newer)[0], /can't be checked/);
 });
+
+test("a starting file the engine imports is added when the mirror has none, and an existing one is never touched", () => {
+  const root = tmp("mx-suite-");
+  const files = { ...BASE, "src/components/app/index.ts": "export const APP_WIDGETS = {};\n", "fixtures/data/gates.proposed.json": "{}\n" };
+  for (const [p, t] of Object.entries(files)) put(path.join(root, "template"), p, t);
+  put(root, "machinery.json", JSON.stringify({
+    machinery: ["src/**", "scripts/**", "package.json"],
+    content: ["src/pages/registry.ts", "src/flows/overrides/**", "src/components/app/**", "fixtures/data/gates.proposed.json"],
+    seedIfMissing: ["src/components/app/index.ts", "fixtures/data/gates.proposed.json"],
+    notInstalled: ["NOTES.md"],
+  }));
+  const s = { template: path.join(root, "template"), manifest: E.readManifest(path.join(root, "machinery.json")), version: "1.0.0" };
+  const m = mirrorFrom(s);
+  // An older mirror: no app widgets file yet, its own planned gates.
+  fs.rmSync(path.join(m, "src/components/app/index.ts"));
+  put(m, "fixtures/data/gates.proposed.json", '{ "gates": { "p.Shop.Order_Edit.btnSave": ["Planner"] } }\n');
+  const p = E.plan(m, s);
+  assert.deepEqual(p.seed, ["src/components/app/index.ts"]);
+  const lock = E.apply(m, p, s);
+  assert.equal(read(m, "src/components/app/index.ts"), "export const APP_WIDGETS = {};\n");
+  assert.equal(read(m, "fixtures/data/gates.proposed.json"), '{ "gates": { "p.Shop.Order_Edit.btnSave": ["Planner"] } }\n');
+  assert.ok(!("src/components/app/index.ts" in lock.files), "a starting file is the project's: never recorded");
+  // The project edits its starting file; the next upgrade leaves it alone.
+  put(m, "src/components/app/index.ts", "export const APP_WIDGETS = { mine: 1 };\n");
+  assert.deepEqual(E.plan(m, s).seed, []);
+  assert.deepEqual(E.check(m).edited, []);
+});

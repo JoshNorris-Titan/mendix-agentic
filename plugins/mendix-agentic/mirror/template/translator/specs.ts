@@ -31,6 +31,7 @@ import type { PropertyDefinition } from "../src/components/composites/definition
 import { WIDGET_DEFINITIONS } from "../src/components/composites/definitions.ts";
 import { APP_SPECS } from "../src/components/app/specs.ts";
 import { APP_LAYOUTS } from "../src/layouts/app/layouts.ts";
+import { ATLAS_LAYOUTS } from "../src/layouts/layoutTable.ts";
 import { caption, COMMON, INPUT, p, text, widgets, type Rule, type WidgetSpec } from "./spec-rules.ts";
 
 export type { Rule, WidgetSpec } from "./spec-rules.ts";
@@ -540,17 +541,14 @@ export function specForComponent(component: string): WidgetSpec | undefined {
 
 /**
  * Layouts the library reproduces: layout → component, its placeholder props, and whether it takes
- * the page title. Atlas Core's three content layouts (src/layouts/AtlasLayouts.tsx, from
- * deployment/web/layouts/Atlas_Core.*.js, measured on 11.12.0) and its two popup layouts (Atlas
- * Core stays installed in every app), plus the app's own, from src/layouts/app/layouts.ts (app
- * content; an app entry of the same name wins).
+ * the page title. Atlas Core's two popup layouts and its content layouts (ATLAS_LAYOUTS,
+ * src/layouts/layoutTable.ts; Atlas Core stays installed in every app), plus the app's own, from
+ * src/layouts/app/layouts.ts (app content; an app entry of the same name wins).
  */
 export const LAYOUTS: Readonly<Record<string, { component: string; slots: readonly string[]; title: boolean }>> = {
-  "Atlas_Core.Atlas_TopBar": { component: "AtlasTopBarLayout", slots: ["Main"], title: false },
-  "Atlas_Core.Atlas_Default": { component: "AtlasDefaultLayout", slots: ["Main"], title: false },
-  "Atlas_Core.Atlas_SideBar": { component: "AtlasSideBarLayout", slots: ["Main", "Topbar"], title: false },
   "Atlas_Core.PopupLayout": { component: "PopupLayout", slots: ["Main"], title: true },
   "Atlas_Core.PopupLayout_noheader": { component: "PopupLayoutNoHeader", slots: ["Main"], title: true },
+  ...ATLAS_LAYOUTS,
   ...APP_LAYOUTS,
 };
 

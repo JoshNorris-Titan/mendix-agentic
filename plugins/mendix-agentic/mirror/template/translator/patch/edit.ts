@@ -38,7 +38,7 @@ import { clone, isPlainObject, JsxElement, JsxFragment, type JsonValue, type Pro
 import { parseModule, TsxParseError } from "../parse.ts";
 import { seed, type SeedResult } from "../seed.ts";
 import { LAYOUTS, specForComponent } from "../specs.ts";
-import { APP_LAYOUTS, type AppLayout } from "../../src/layouts/app/layouts.ts";
+import { APP_LAYOUTS } from "../../src/layouts/app/layouts.ts";
 import { isChildHole, isHole, isMacroHole, MACROS, type Sidecar, type Template } from "../template.ts";
 import type { DesignDefinitions } from "../../src/components/designProperties.ts";
 import { WIDGET_DEFINITIONS } from "../../src/components/composites/definitions.ts";
@@ -52,7 +52,7 @@ const POPUP_COMPONENTS: readonly string[] = [
   ...new Set([
     "PopupLayout",
     ...Object.values(APP_LAYOUTS)
-      .filter((l) => (l as AppLayout & { popup?: boolean }).popup === true)
+      .filter((l) => (l as { popup?: boolean }).popup === true) // read loosely: older app files declare no `popup` field
       .map((l) => l.component),
   ]),
 ];

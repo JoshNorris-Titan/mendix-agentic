@@ -35,7 +35,7 @@ for (const [p, fp] of Object.entries(record.files ?? {})) {
 }
 // The scripts that run this check (package.json is the app's own, but these belong to the suite).
 let scripts = {};
-try { scripts = JSON.parse(fs.readFileSync(path.join(MIRROR, "package.json"), "utf8")).scripts ?? {}; } catch {}
+try { scripts = JSON.parse(fs.readFileSync(path.join(MIRROR, "package.json"), "utf8")).scripts ?? {}; } catch { /* unreadable: every guard script then counts as deleted */ }
 for (const [k, cmd] of Object.entries(record.scripts ?? {})) {
   if (scripts[k] !== cmd) changed.push(`package.json#scripts.${k} (${scripts[k] == null ? "deleted" : "edited"})`);
 }

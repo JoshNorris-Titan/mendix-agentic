@@ -1,5 +1,7 @@
 # Extraction of the UI mirror from Titan Time
 
+> **Maintainer history, not installed.** This records how the template was first extracted (2026-10-22). Since SPB-126 (2026-11-04) the template carries no project names; the app names below are history only and must not reappear in the template's files.
+
 What this folder is: the generic machinery of Titan Time's UI mirror (`C:\Users\Josh\Mendix\Titan
 Time\ui`, read-only source), made app-independent so `scaffold-mirror` can give every new app a
 mirror on day one. Written 2026-10-22. This file is for whoever maintains the template; it is not

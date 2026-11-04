@@ -109,6 +109,13 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `branch` | `"main"` | the branch the checkout should be on; the launcher, first-write check and doctor warn on another one that isn't a ticket branch |
 | `launch.args` | none | extra arguments for Josh's own Studio Pro launch (`open-studio-pro`); hands-off runs keep `autonomous.studioProArgs` |
 | `launch.minFreeRamGB` | `1.5` | the free memory `open-studio-pro` needs before it launches |
+| `mirror.modules` | `[]` (every module not from the Marketplace) | the modules whose pages the mirror holds |
+| `mirror.extraPages` | `[]` | single pages from other modules the mirror also holds |
+| `mirror.defaultRole` | `null` (the first role that is not Anonymous) | the role mirror pages are shown as when neither the page nor the sample data names one |
+| `mirror.plannedRoles` | `[]` | roles a design plans that the app does not have yet; the mirror offers them |
+| `mirror.corpusFolders` | `[]` | extra folders of saved pages the translator's round-trip test reads |
+| `mirror.stylingFastLane` | `true` | `false`: no styling fast lane, because the app's checkout is never written from the mirror |
+| `mirror.remote` | `true` | `false`: the mirror repo never gets a remote and is never pushed |
 | `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
 
 **The core.** `core.md` holds the rules that are true in every session, and session start gives it to

@@ -165,7 +165,7 @@ describe("context.ts: the data resolver", () => {
   });
 
   it("staticDataResolver refuses an attribute it does not know", async () => {
-    await expect(render(mirror(<TextBox name="tb" attribute="Shop.X.Unknown" />))).rejects.toThrow(/no state for attribute Main\.X\.Unknown/);
+    await expect(render(mirror(<TextBox name="tb" attribute="Shop.X.Unknown" />))).rejects.toThrow(/no state for attribute Shop\.X\.Unknown/);
   });
 
   it("the attribute request carries the formatting info and the widget's raw model JSON", async () => {
