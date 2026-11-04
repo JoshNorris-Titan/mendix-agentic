@@ -2,16 +2,26 @@
 
 ## 1.10.0 (2026-11-04)
 
-A project can name the repositories where Claude commits and pushes without being asked (SPB-137).
+A project can name the repositories where Claude commits and pushes without being asked (SPB-137), and
+the git guard closes three gaps every project had.
 
-- **New setting `git.freeRepos`:** folders relative to the workspace, each a git repository of its own.
-  In those, the git guard lets a change through (commit, push, branch, checkout of a branch) instead
-  of asking. The forms that only destroy uncommitted work (`reset --hard`, `checkout -- .`,
-  `clean -f`, `stash clear` and the like) are still refused there, and the Mendix checkout stays
-  read-only even if it is listed. A command that touches a listed repo and an unlisted one still asks.
-- **What a project must do:** nothing, unless it wants it. Titan Time lists its end-to-end test repo
-  and its mirror (`"git": { "freeRepos": ["tests", "ui"] }`), where its own rules already allowed
-  this and its unattended e2e loop commits.
+- **New setting `git.freeRepos`:** folders inside the workspace, each the top of its own git repository.
+  An everyday change there goes through instead of asking, when the command names the repo with one
+  `git -C` (a full path, or a relative one in a command that changes no folder) and is one of: `add`,
+  `commit`, `push` (to one of that repo's own remotes, without force, delete or `+` refspecs), switching
+  to or creating a branch, `branch`, `tag` and `merge` without force or delete options, `stash`, `rm`,
+  `mv`, and `reset` short of `--hard`. Anything else still asks: other subcommands, a `-c` setting, a
+  second target, a URL or path as the push destination, a command that sets any `GIT_` variable. An
+  entry that is the workspace itself, a plain folder, outside the workspace or a Mendix repo frees nothing.
+- **Refused in every project now:** `git checkout`/`switch` with `-f`, `--force` or `--discard-changes`,
+  and `git restore` on a file without `--staged` (each throws away uncommitted work; they used to ask).
+  A command that sets `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR` or `GIT_INDEX_FILE` is refused, since
+  it can point git at another repo; use `git -C`.
+- **Fixed:** a bash command with a `NAME=value` word before `git` (`X=1 git commit`) was never checked.
+  It is now judged like any other git command.
+- **What a project must do:** nothing, unless it wants the setting. Titan Time lists its end-to-end
+  test repo and its mirror (`"git": { "freeRepos": ["tests", "ui"] }`), where its own rules already
+  allowed this and its unattended e2e loop commits.
 ## 1.9.0 (2026-11-04)
 
 The mirror's engine takes in what Titan Time, WebCoQuote and Ameristar changed in their own copies,

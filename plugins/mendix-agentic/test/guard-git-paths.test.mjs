@@ -120,27 +120,74 @@ test("git guard: git inside sub-commands and after heredocs is still judged", ()
   ]);
 });
 
-// git.freeRepos (SPB-137): a listed side repo takes changes without asking; destructive forms are still
-// refused there, an unlisted repo still asks, and listing the Mendix checkout frees nothing.
-test("git guard: git.freeRepos lets changes through in a listed side repo only", () => {
+// git.freeRepos (SPB-137): a listed side repo takes everyday changes without asking, named by its own
+// `git -C` path. Anything the guard can't vouch for still asks; destructive forms and the Mendix
+// checkout are refused as everywhere; listing the checkout, the workspace or a plain folder frees nothing.
+// The cases after the first block are from the review of 1.10.0.
+test("git guard: git.freeRepos lets everyday changes through in a listed side repo only", () => {
   const w = workspace();
   try {
     const tests = path.join(w.ws, "tests");
     const ui = path.join(w.ws, "ui");
-    for (const d of [tests, ui]) { fs.mkdirSync(d); git(d, "init", "-q", "-b", "main"); }
+    for (const d of [tests, ui]) {
+      fs.mkdirSync(d); git(d, "init", "-q", "-b", "main");
+      git(d, "remote", "add", "origin", "https://example.invalid/x.git");
+    }
+    fs.mkdirSync(path.join(w.ws, "docs"));
     fs.mkdirSync(path.join(w.ws, ".claude"));
-    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ checkout: "app", git: { freeRepos: ["tests", "app"] } }));
-    const list = [
+    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"),
+      JSON.stringify({ checkout: "app", git: { freeRepos: ["tests", "app", "docs", ".", "..", w.app] } }));
+    const ps = [
+      // everyday work in the listed repo, by absolute or (with no folder change) relative -C
       ["allow", `git -C "${tests}" commit -m x`],
-      ["allow", `git -C "${tests}" push origin main`],
-      ["allow", `cd "${tests}"; git checkout -b fix`],
-      ["deny", `git -C "${tests}" reset --hard`],
+      ["allow", `git -C "${tests}" add a.js`],
+      ["allow", `git -C tests commit -m x`],
+      ["allow", `git -C tests checkout -B fix/x origin/main`],
+      ["allow", `git -C tests push -u origin fix/x`],
+      ["allow", `git -C "${tests}" push`],
+      // still asks: other repos, other forms
       ["ask", `git -C "${ui}" commit -m x`],
       ["ask", `git -C "${tests}" -C "${ui}" commit -m x`],
       ["ask", `git -C "${w.ws}" commit -m x`],
+      ["ask", `git -C "${path.join(w.ws, "docs")}" commit -m x`],
+      ["ask", `git commit -m x`],
+      ["ask", `git -C "${tests}" push --force origin main`],
+      ["ask", `git -C "${tests}" push https://git.api.example/abc.git HEAD:main`],
+      ["ask", `git -C "${tests}" push "${w.app}" HEAD:refs/heads/x`],
+      ["ask", `git -C "${tests}" push origin :main`],
+      ["ask", `git -C "${tests}" push origin +main`],
+      ["ask", `git -C "${tests}" submodule foreach "git -C '${w.app}' commit -am x"`],
+      ["ask", `git -C "${tests}" -c alias.z="!git commit -am x" z`],
+      ["ask", `git -C "${tests}" -c core.worktree="${w.app}" checkout main`],
+      ["ask", `git -C "${tests}" rebase --exec "git commit -am x" HEAD~1`],
+      ["ask", `git -C "${tests}" checkout HEAD a.js`],
+      ["ask", `git -C "${tests}" branch -D old`],
+      // the guard follows Push-Location but not Pop-Location, finds no repo at tests\tests, and refuses: safe
+      ["deny", `Push-Location tests; Pop-Location; git -C tests commit -m x`],
+      // refused everywhere
+      ["deny", `git -C "${tests}" reset --hard`],
+      ["deny", `git -C "${tests}" checkout -f main`],
+      ["deny", `git -C "${tests}" switch --discard-changes main`],
+      ["deny", `git -C "${tests}" restore a.js`],
+      ["ask", `git -C "${tests}" restore --staged a.js`], // only unstages: not refused, not on the free list
       ["deny", `git -C "${w.app}" commit -m x`],
-      ["ask", `git clone https://example.invalid/x.git "${path.join(tests, "sub")}"`],
+      ["deny", `$env:GIT_DIR = "${w.app}\\.git"; git -C "${tests}" commit -m x`],
     ];
-    for (const [want, command] of list) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);
+    for (const [want, command] of ps) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);
+    const bash = [
+      // a folder change anywhere stops a relative -C counting as free; here the guard also follows the cd,
+      // finds no repo at tests/tests and refuses, which is safe
+      ["deny", `true || cd tests; git -C tests commit -m x`],
+      ["deny", `cd tests | cat; git -C tests commit -m x`],
+      ["deny", `pushd tests; popd; git -C tests commit -m x`],
+      // an absolute -C names its repo whatever the folder, so it still counts
+      ["allow", `true || cd docs; git -C "${bashPath(tests)}/../tests" commit -m x`],
+      ["deny", `export GIT_DIR="${bashPath(w.app)}/.git"; git -C tests commit -m x`],
+      ["deny", `GIT_DIR="${bashPath(w.app)}/.git" git commit -m x`],
+      // a NAME=value word before git no longer hides the command from the guard
+      ["deny", `X=1 git -C "${bashPath(w.app)}" commit -m x`],
+      ["ask", `X=1 git -C "${bashPath(ui)}" commit -m x`],
+    ];
+    for (const [want, command] of bash) assert.equal(decide("Bash", command, w.ws, w.env), want, command);
   } finally { w.done(); }
 });
