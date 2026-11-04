@@ -2,7 +2,7 @@
 id: SPB-127
 title: Release suite 1.9.0 and starter 1.2.0 so projects can load them
 type: chore
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: S
@@ -12,7 +12,7 @@ depends_on: []
 requested_by: 
 ---
 
-# SPB-127 — Release suite 1.7.0 and starter 1.2.0 so projects can load them
+# SPB-127 — Release suite 1.9.0 and starter 1.2.0 so projects can load them
 
 ## Context
 
@@ -22,8 +22,8 @@ Found closing SPB-111 (2026-11-03). The release branch and the last tags are men
 
 - [ ] Josh has said go to publishing these versions
 - [ ] Tests pass on the commit being released (`node --test plugins/mendix-agentic/test/*.test.mjs`)
-- [ ] `mendix-agentic--v1.7.0` and `mendix-starter--v1.2.0` are tagged, `release` points at that commit, and the tags are pushed last (suite README, Releasing)
-- [ ] A fresh install from `JoshNorris-Titan/mendix-agentic#release` in a scratch workspace reports suite 1.7.0, and its session start prints the core
+- [ ] `mendix-agentic--v1.9.0` and `mendix-starter--v1.2.0` are tagged, `release` points at that commit, and the tags are pushed last (suite README, Releasing)
+- [ ] A fresh install from `JoshNorris-Titan/mendix-agentic#release` in a scratch workspace reports suite 1.9.0, and its session start prints the core
 
 ## Notes
 
