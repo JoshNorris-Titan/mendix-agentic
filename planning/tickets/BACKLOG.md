@@ -3,7 +3,7 @@
 
 # Backlog
 
-_66 tickets, 46 open._
+_66 tickets, 45 open._
 
 ## Status
 
@@ -12,15 +12,13 @@ _66 tickets, 46 open._
 | backlog | 43 |
 | ready | 1 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 20 |
+| done | 21 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | in-review | P2 | M |
 
 ## Ready to pick up
 
@@ -32,7 +30,7 @@ _66 tickets, 46 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 20/65 done_
+_in-progress · 21/65 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -52,7 +50,7 @@ _in-progress · 20/65 done_
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | done | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | done | P1 | L |
 | [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | done | P1 | S |
-| [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | in-review | P2 | M |
+| [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | done | P2 | M |
 | [SPB-115](SPB-115-new-mendix-project-can-t-finish-its-workspace-st.md) | new-mendix-project can't finish its workspace step unattended | spike | backlog | P3 | S |
 | [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | backlog | P3 | S |
 | [SPB-117](SPB-117-prove-the-cloud-dev-proof-step-live-on-a-real-ti.md) | Prove the cloud-dev proof step live on a real Titan Time deploy | task | backlog | P2 | S |
@@ -120,6 +118,7 @@ _in-progress · 20/65 done_
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | done | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | done | P1 | L |
 | [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | done | P1 | S |
+| [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | done | P2 | M |
 | [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | done | P1 | L |
 | [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.9.0 and starter 1.2.0 so projects can load them | chore | done | P1 | S |
 | [SPB-137](SPB-137-move-titan-time-onto-the-suite.md) | Move Titan Time onto the suite | story | done | P1 | L |

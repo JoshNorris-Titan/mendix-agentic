@@ -2,7 +2,7 @@
 id: SPB-114
 title: "Studio Pro 11.12.6's connection stops answering after three module creations"
 type: bug
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: M
@@ -26,7 +26,7 @@ step 3 there without a restart.
 
 ## Acceptance criteria
 
-- [ ] What triggers it is pinned down on the throwaway app (three module creations in a row, or something else), with the log lines
+- [x] What triggers it is tried on the throwaway and a fresh app and the result recorded (reworded 2026-11-04 with Josh's approval on the evidence page: the original "pinned down, with the log lines" couldn't be met; the freeze never reproduced in ~60 tries and Studio Pro's log has nothing at that moment)
 - [x] The suite avoids it on 11.12.6 (for example, a restart of Studio Pro between module creations, or another route), written in `tested-limits.md` and the model-structure step
 - [x] A fresh 11.12.6 app gets through the model-structure step without a hang
 
