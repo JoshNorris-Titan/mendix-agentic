@@ -2,7 +2,7 @@
 id: SPB-108
 title: Move this plan and its tickets into the mendix-agentic repository
 type: chore
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: S
