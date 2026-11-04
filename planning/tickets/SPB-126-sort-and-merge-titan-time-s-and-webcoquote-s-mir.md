@@ -33,3 +33,7 @@ the template is newer, but Ameristar has its own engine changes (proposed enumer
 Those two are decided in their own moves (SPB-102), but the same sort page can carry them.
 
 **Gate 1 (2026-11-03):** `reviews/spb-126-gate-1.html`. `engine.mjs status` against suite 1.8.1, read-only: Titan Time `ui/` 44 differ, 4 to add; WebCoQuote `ui/` 143 differ, 5 to add (same as 1.6.0). Both keep their own `mendix` package (11.12.2, 11.12.0; the suite engine is built on 11.15.0). Waiting for approval; questions: Ameristar/Brookfield on the same page, fresh proof copies.
+
+**Gate 1 approved 2026-11-03** (`reviews/spb-126-gate-1.html`), all recommendations: Ameristar and Brookfield rows go on the same sort page and in this release; proofs run on fresh copies taken now, in their own folder.
+
+**The sort, method (2026-11-03).** `engine.mjs status` against 1.8.1: tt 44, wq 143, am 11, bf 6 differ (204 rows, 146 distinct files). Each row checked against the project's own starting point (tt `b59a2b5`, last commit before the 2026-10-22 extraction; wq `a8db79c`, scaffolded from Titan Time 2026-10-09; am `103d796`, generated from the template) and against every blob in the template's git history. 46 rows are plainly the suite's newer file (the project never changed it, or it equals an older template version): tt 36, wq 2, am 6, bf 2. The other 158 (tt 8, wq 141, am 5, bf 4) go to five read-only agents by area; none of wq's match any Titan Time version, so they are WebCoQuote's own (many are its confidentiality scrub of Titan names in comments).
