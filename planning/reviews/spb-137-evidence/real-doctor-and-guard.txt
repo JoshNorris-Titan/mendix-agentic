@@ -1,0 +1,29 @@
+﻿== doctor
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  WARN  agent settings inside the checkout: CLAUDE.md (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: AGENTS.md (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: .mcp.json (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: .ai-context (they would ship with the app; move them to the workspace)
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7782 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+5 warning(s).
+== hands-off settings
+{"studioPro":"C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe","version":"11.12.2","workspace":"C:\\Users\\Josh\\Mendix\\Titan Time","app":"titan-time","proven":true,"loadPlugin":false,"runConfiguration":"Configuration","apps":{"titan-time":{"mpr":"C:\\Users\\Josh\\Mendix\\Titan Time\\main\\Titan Timee.mpr","port":7782,"args":["--enable-automation-mode"],"modelPort":8782}}}
+== git guard (installed 1.10.0)
+allow  git -C tests commit -m x
+allow  git -C tests push -u origin fix/x
+allow  git -C ui commit -m x
+deny   git -C main commit -m x
+deny   git -C tests reset --hard
+allow  git -C main status
