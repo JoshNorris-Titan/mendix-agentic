@@ -54,7 +54,9 @@ its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
    `run done`, `run parked` or `run stopped` and a reason; its record is in
    `.claude/state/autonomous/tickets/<TICKET>-run.json`. A phase ends when its session does: whatever
    the session left running (such as the mirror's dev server) is stopped then, and listed in that
-   phase's `leftRunning`. Studio Pro, the review page server and hooks are kept.
+   phase's `leftRunning`. Studio Pro, the review page server and hooks are kept. A session still
+   waiting on a background command 10 s after its result is ended there (`endedByRun`) and counts
+   by that result.
 
 A stopped run picks up with `--from B|C`. A parked ticket's page says what was missing; the
 checkout is back at its restore point and nothing was pushed.

@@ -24,7 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, planPath, validTicket } from "./approvals.mjs";
 import { leaveSide } from "./side-repos.mjs";
-import { leftRunning, runToExit } from "./exit-wait.mjs";
+import { endedByRun, leftRunning, runToExit } from "./exit-wait.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -77,6 +77,8 @@ async function phase(name, prompt, first) {
   rec.end = now(); rec.exit = r.status;
   // what the session left running, stopped as it ended (session.ps1)
   rec.leftRunning = leftRunning(r.stdout);
+  // a session that wrote its result but stayed alive, ended by session.ps1 (SPB-163); it counts by that result
+  rec.endedByRun = endedByRun(r.stdout);
   rec.log = /log (\S+\.jsonl)/.exec(r.stdout ?? "")?.[1] ?? null;
   // the session to continue is the one the log's init line names (claude -p --resume can hand back a new id, and
   // hook events before init may still carry the old one)

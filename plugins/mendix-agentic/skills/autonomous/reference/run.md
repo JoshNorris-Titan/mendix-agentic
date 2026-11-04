@@ -28,7 +28,9 @@ and notes for the ticket.
 - **What you leave running ends with your phase.** When your session exits, everything it started
   and left running (the mirror's dev server, a running app) is stopped and listed in the run's
   record; Studio Pro, the review page server and hooks are kept. Nothing you start carries into the next
-  phase, so start what a phase needs in that phase.
+  phase, so start what a phase needs in that phase. A command you start in the background doesn't hold
+  your session open: 10 s after your final result the session is ended and that command stopped, so
+  finish what you need from it before you end your turn.
 - **Git:** never run git commands that change anything in the checkout. The only commit is
   `node <scripts>/commit.mjs` in Phase C.
 - **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any

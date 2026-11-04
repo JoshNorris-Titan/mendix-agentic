@@ -1,21 +1,26 @@
 # Runs one unattended session (kickoff.ps1 -Print) and returns when its process exits, not when its output closes (SPB-113).
 # The session's output goes straight into the log file, so nothing it leaves running can hold a pipe this script waits
-# on. While it runs, the processes it starts are tracked every -PollSeconds, by parent, so a leftover is still found
-# after the shell that started it has gone. A process started and orphaned between two looks (its starter came and went
-# in under -PollSeconds) isn't seen; it can't hold the run up, since nothing here waits on a pipe. When the session
-# exits, what it started gets -GraceSeconds to end by itself; whatever is still running then is stopped and named, one
-# line each, which run.mjs records in the phase:
+# on. A session that has written its result but stays alive (claude -p waits on a background command the session
+# started, up to its 10-minute background limit) is ended -ResultGraceSeconds after its result, unless a new turn has
+# started in the log since; it then counts by that result (exit 0 unless the result is an error), and this prints
+#   session ended by the run: <seconds> s after its result
+# (SPB-163). What the session starts is found two ways: this script puts itself in a job object before starting the
+# session, so every process started under it is in that job however briefly its starter lived (the Bash tool's
+# background shell comes and goes in under a second); and every -PollSeconds the processes it starts are tracked by
+# parent, which still works if the job can't be made. When the session exits, what it started gets -GraceSeconds to end
+# by itself; whatever is still running then is stopped and named, one line each, which run.mjs records in the phase:
 #   left running, stopped: <pid> <name> <command line>
 #   left running, not stopped: <pid> <name> <command line> (<why>)
 # Kept, with everything they started: Studio Pro and the review page server (serve.mjs), which the run needs after the
 # phase, and hooks: this plugin's own and any in a .claude\...\hooks folder (an async hook such as the backup push can
 # still be running as the session exits; stopping git mid-commit would leave the workspace's index locked). A hook seen
-# only through a detached child started between two looks isn't recognised.
+# only through a detached child started between two looks (found through the job alone) isn't recognised.
 # Usage: powershell -File session.ps1 -Exe <path> -Arguments <arg>... -Log <file> [-WorkDir <dir>] [-PollSeconds 2]
-#        [-GraceSeconds 3]
+#        [-GraceSeconds 3] [-ResultGraceSeconds 10]
 # The exit code is the session's.
 param([Parameter(Mandatory)][string]$Exe, [string[]]$Arguments = @(), [Parameter(Mandatory)][string]$Log,
-  [string]$WorkDir = (Get-Location).Path, [double]$PollSeconds = 2, [double]$GraceSeconds = 3)
+  [string]$WorkDir = (Get-Location).Path, [double]$PollSeconds = 2, [double]$GraceSeconds = 3,
+  [double]$ResultGraceSeconds = 10)
 $ErrorActionPreference = 'Stop'
 # the lines below go to run.mjs, which reads them as UTF-8 (a command line can hold any character)
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false
@@ -38,6 +43,69 @@ function Quote([string]$a) {
 function Snapshot {
   try { @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, CreationDate, Name, CommandLine -ErrorAction Stop) }
   catch { $null }
+}
+# a job object holding this script and so everything started under it; no kill-on-close, so what is kept (Studio Pro)
+# outlives it. A job nested in another (node puts its children in one) works on Windows 8 and later
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public static class MxSessionJob {
+  [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr attrs, string name);
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+  [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+  [DllImport("kernel32.dll", SetLastError = true)] static extern bool QueryInformationJobObject(IntPtr job, int cls, IntPtr info, int length, IntPtr returned);
+  // the job, or IntPtr.Zero when it can't be made or joined
+  public static IntPtr Enter() {
+    IntPtr job = CreateJobObject(IntPtr.Zero, null);
+    if (job == IntPtr.Zero) return job;
+    return AssignProcessToJobObject(job, GetCurrentProcess()) ? job : IntPtr.Zero;
+  }
+  // the ids of the processes in the job now (JobObjectBasicProcessIdList), or null when the query fails
+  public static int[] Members(IntPtr job) {
+    int room = 8192, size = 8 + room * IntPtr.Size;
+    IntPtr buf = Marshal.AllocHGlobal(size);
+    try {
+      if (!QueryInformationJobObject(job, 3, buf, size, IntPtr.Zero)) return null;
+      int count = Marshal.ReadInt32(buf, 4);
+      int[] ids = new int[count];
+      for (int i = 0; i < count; i++) ids[i] = (int)Marshal.ReadIntPtr(buf, 8 + i * IntPtr.Size).ToInt64();
+      return ids;
+    } finally { Marshal.FreeHGlobal(buf); }
+  }
+}
+"@
+# adds to $tracked every process in the job but this script
+function TrackJob($procs) {
+  if ($job -eq [IntPtr]::Zero) { return }
+  $ids = [MxSessionJob]::Members($job); if (-not $ids) { return }
+  $inJob = @{}; foreach ($i in $ids) { $inJob[[int]$i] = $true }
+  foreach ($p in $procs) {
+    $id = [int]$p.ProcessId
+    if ($id -ne $PID -and $inJob.ContainsKey($id) -and -not $tracked.ContainsKey($id)) { $tracked[$id] = $p }
+  }
+}
+# reads what the session added to its log since the last look, whole lines only. A result line starts the wait for the
+# session to exit; any other line but a hook event means a new turn has started, which clears it
+function ReadLog {
+  try {
+    $fs = [IO.File]::Open($Log, 'Open', 'Read', 'ReadWrite, Delete')
+    try {
+      if ($fs.Length -le $script:logPos) { return }
+      $null = $fs.Seek($script:logPos, 'Begin')
+      $buf = New-Object byte[] ([int][Math]::Min($fs.Length - $script:logPos, 64MB))
+      $n = $fs.Read($buf, 0, $buf.Length)
+    } finally { $fs.Dispose() }
+  } catch { return }
+  if ($n -le 0) { return }
+  $end = [Array]::LastIndexOf($buf, [byte]10, $n - 1)
+  if ($end -lt 0) { return }
+  $script:logPos += $end + 1
+  foreach ($line in [Text.Encoding]::UTF8.GetString($buf, 0, $end + 1) -split "`n") {
+    if (-not $line.Trim()) { continue }
+    # the result's keys come in no fixed order; inside a string its quotes would be escaped
+    if ($line -match '"type":"result"') {
+      $script:resultAt = Get-Date; $script:resultOk = $line -notmatch '"is_error":true'
+    } elseif ($line -notmatch '"subtype":"hook_(started|progress|response)"') { $script:resultAt = $null }
+  }
 }
 # adds to $tracked every process whose parent is tracked and that started after it. A process id can be reused once its
 # process ends: a child older than its tracked parent, or whose parent's id now belongs to a newer process, isn't ours
@@ -89,17 +157,32 @@ function UpdateKeep {
 # script's own
 $start = @{ FilePath = $Exe; WorkingDirectory = $WorkDir; NoNewWindow = $true; PassThru = $true; RedirectStandardOutput = $Log }
 if ($Arguments.Count) { $start.ArgumentList = ($Arguments | ForEach-Object { Quote $_ }) -join ' ' }
+$job = [MxSessionJob]::Enter()
+if ($job -eq [IntPtr]::Zero) {
+  [Console]::Error.WriteLine("session.ps1: no job object (error $([Runtime.InteropServices.Marshal]::GetLastWin32Error())); tracking by parent only")
+}
 $proc = Start-Process @start
 $null = $proc.Handle  # keeps the exit code readable after the process is gone
 
-$tracked = @{}
+$tracked = @{}; $logPos = 0; $resultAt = $null; $resultOk = $false; $ended = $null
 $self = try { Get-CimInstance Win32_Process -Filter "ProcessId = $($proc.Id)" -ErrorAction Stop } catch { $null }
 if ($self) { $tracked[[int]$proc.Id] = $self }
 while (-not $proc.HasExited) {
-  $s = Snapshot; if ($s) { Track $s }
+  $s = Snapshot; if ($s) { Track $s; TrackJob $s }
+  ReadLog
+  if ($resultAt -and ((Get-Date) - $resultAt).TotalSeconds -ge $ResultGraceSeconds) {
+    # its result is written and no new turn has started: what it still waits on is stopped below with the rest
+    $ended = [Math]::Round(((Get-Date) - $resultAt).TotalSeconds)
+    try { Stop-Process -Id $proc.Id -Force -ErrorAction Stop } catch {}
+    [void]$proc.WaitForExit(5000)
+    break
+  }
   [void]$proc.WaitForExit([int]($PollSeconds * 1000))
 }
-$code = $proc.ExitCode
+if ($null -ne $ended) {
+  "session ended by the run: $ended s after its result"
+  $code = if ($resultOk) { 0 } else { 1 }
+} else { $code = $proc.ExitCode }
 
 # what the session started gets the grace period to end by itself (what is kept isn't waited for)
 $keep = @{}; $named = @{}
@@ -107,7 +190,7 @@ $deadline = (Get-Date).AddSeconds($GraceSeconds)
 do {
   $s = Snapshot
   if ($s) {
-    Track $s; UpdateKeep
+    Track $s; TrackJob $s; UpdateKeep
     if (-not @(Leftovers $s | Where-Object { -not $keep.ContainsKey([int]$_.ProcessId) }).Count) { break }
   }
   Start-Sleep -Milliseconds 500
@@ -116,7 +199,7 @@ do {
 # then stop what's left; a second look catches anything a leftover started as it was being stopped
 for ($pass = 0; $pass -lt 3; $pass++) {
   $s = Snapshot; if (-not $s) { Start-Sleep -Milliseconds 500; continue }
-  Track $s; UpdateKeep
+  Track $s; TrackJob $s; UpdateKeep
   $todo = @(Leftovers $s | Where-Object { -not $named.ContainsKey([int]$_.ProcessId) })
   if (-not $todo.Count) { break }
   foreach ($p in $todo) {
@@ -127,6 +210,8 @@ for ($pass = 0; $pass -lt 3; $pass++) {
       if ($keep[[int]$p.ProcessId]) { "left running, not stopped: $($p.ProcessId) $($p.Name) $cmd ($($keep[[int]$p.ProcessId]) is kept)" }
       continue
     }
+    # the console host Windows gives a hidden shell lives as long as what it hosts; it is stopped, but not named
+    if ($p.Name -eq 'conhost.exe') { try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch {}; continue }
     try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; "left running, stopped: $($p.ProcessId) $($p.Name) $cmd" }
     catch {
       # it may have ended on its own as its parent was stopped

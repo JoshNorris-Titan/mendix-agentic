@@ -23,7 +23,7 @@ Found on SPB-134's follow-up (2026-11-04, spb-starter, suite 1.11.2 from the rep
 
 - [ ] A phase whose session ends its turn while a background command it started is still running moves on within seconds of the session's result, not at the 10-minute background limit
 - [ ] What that background command left running (the shot daemon's npm, node and Chromium tree) is stopped when the phase ends and named in the phase's `leftRunning`; Studio Pro, the review page server and hooks are still kept
-- [ ] A test reproduces it with a stand-in session that backgrounds a command through a shell that exits at once, and the run moves on and names the leftover
+- [x] A test reproduces it with a stand-in session that backgrounds a command through a shell that exits at once, and the run moves on and names the leftover
 - [ ] Proven once with a real `claude -p` session on spb-starter or a proof copy (the SPB-134 follow-up, `planning/reviews/spb-134-evidence/followup.ps1`, is the recipe)
 
 ## Notes
@@ -31,3 +31,5 @@ Found on SPB-134's follow-up (2026-11-04, spb-starter, suite 1.11.2 from the rep
 SPB-134 (2026-11-04): Josh chose to keep SPB-134 blocked on this ticket; its AC3 closes when this ticket's real rerun (the last criterion) passes, so record that rerun's evidence on SPB-134 too.
 
 **Gate 1 (2026-11-04):** `planning/reviews/spb-163-gate-1.html`, waiting for Josh.
+
+Gate 1 approved by Josh (2026-11-04): "go, all recommended" (10 s after the session's result, then it is ended; each session runs in its own job object so nothing it starts escapes; an ended session counts by its own result, with a note in the record).

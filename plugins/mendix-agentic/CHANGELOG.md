@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.11.3 (2026-11-04)
+
+A hands-off phase no longer waits on a background command its session left running (SPB-163):
+
+- A session that has written its result but stays alive (`claude -p` waits on a command started with the Bash
+  tool's `run_in_background`, such as the mirror's shot daemon, until its 10-minute background limit) is ended
+  10 s after its result, unless a new turn has started since. It counts by that result, and the phase's record in
+  `<ticket>-run.json` gets `endedByRun` (seconds after the result; `null` when the session exited by itself).
+- Each session now runs in its own Windows job object, so everything it starts is found when it ends, however
+  briefly the shell that started it lived. The background command's whole tree (npm, node, Chromium) is stopped and
+  named in `leftRunning`; before, it lived on unnoticed. Studio Pro, the review page server and hooks are still
+  kept.
+- Nothing for a project to do.
+
 ## 1.11.2 (2026-11-04)
 
 `revive.mjs`, after a second review and a live run on a machine short of memory (SPB-114):

@@ -27,3 +27,10 @@ export function leftRunning(out) {
   return [...(out ?? "").matchAll(/^left running, (stopped|not stopped): (\d+) (\S+) ?(.*)$/gm)]
     .map(([, s, pid, name, rest]) => ({ pid: Number(pid), name, command: rest.trim(), stopped: s === "stopped" }));
 }
+
+// seconds after its result that session.ps1 ended a session still running (waiting on a background command it started),
+// or null when the session exited by itself (SPB-163)
+export function endedByRun(out) {
+  const m = /^session ended by the run: (\d+) s after its result$/m.exec(out ?? "");
+  return m ? Number(m[1]) : null;
+}

@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "autonomous", "scripts");
-const { runToExit, leftRunning } = await import(pathToFileURL(path.join(SCRIPTS, "exit-wait.mjs")).href);
+const { runToExit, leftRunning, endedByRun } = await import(pathToFileURL(path.join(SCRIPTS, "exit-wait.mjs")).href);
 const WINDOWS = process.platform === "win32";
 
 // a stand-in session: starts a child that runs for a minute holding this process's output, waits `waitMs` (so a
@@ -156,4 +156,83 @@ test("a personal or project hook in a .claude hooks folder is kept; a command ru
       assert.equal(alive(s.childPid()), !stopped);
     } finally { kill(s.childPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
   }
+});
+
+// SPB-163: a stand-in for claude -p with a background command still running. It starts a long-lived command through a
+// shell that exits at once (as the Bash tool's run_in_background does), writes its result and then stays alive, as
+// claude -p does until its background limit. `after` lists [ms, line] the stand-in writes after its result.
+function backgrounding({ after = [], liveMs = 60000, exitCode = 0, result = { type: "result", subtype: "success", is_error: false } } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-bg-"));
+  const script = path.join(dir, "session.mjs");
+  const bg = path.join(dir, "background.mjs");
+  const pidFile = path.join(dir, "bg.pid");
+  fs.writeFileSync(bg, `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(() => {}, 60000);`);
+  fs.writeFileSync(script, `import { spawn } from "node:child_process";
+import fs from "node:fs";
+const sh = spawn("cmd.exe", ['/d /s /c start "" /b "' + process.execPath + '" "' + ${JSON.stringify(bg)} + '"'], { shell: false, windowsVerbatimArguments: true, stdio: "ignore", windowsHide: true });
+const until = Date.now() + 15000;
+const wait = () => {
+  if (!fs.existsSync(${JSON.stringify(pidFile)})) { if (Date.now() < until) return setTimeout(wait, 100); }
+  // the result keys in the order claude writes them: not "type" first
+  const r = ${JSON.stringify(result)};
+  console.log(JSON.stringify({ duration_ms: 1, stop_reason: "end_turn", ...r }));
+  console.log(JSON.stringify({ type: "system", subtype: "hook_response", hook_name: "Stop" }));
+  for (const [ms, line] of ${JSON.stringify(after)}) setTimeout(() => console.log(JSON.stringify(line)), ms);
+  setTimeout(() => process.exit(${exitCode}), ${liveMs});
+};
+wait();
+`);
+  const bgPid = () => { try { return Number(fs.readFileSync(pidFile, "utf8")); } catch { return 0; } };
+  return { dir, script, bgPid };
+}
+
+test("a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const s = backgrounding();
+  const t0 = Date.now();
+  const r = await phase(s, ["-ResultGraceSeconds", "3"]);
+  const took = Date.now() - t0;
+  const pid = s.bgPid();
+  try {
+    assert.ok(pid, "the background command should have started");
+    // the stand-in would live 60 s: 3 s after its result, then a look and the stopping
+    assert.ok(took < 25000, `took ${took} ms`);
+    assert.equal(r.status, 0, r.stdout);
+    assert.ok(endedByRun(r.stdout) >= 3, r.stdout);
+    const left = leftRunning(r.stdout).filter((l) => l.pid === pid);
+    assert.deepEqual(left.map((l) => [l.name, l.stopped]), [["node.exe", true]], r.stdout);
+    assert.match(left[0].command, /background\.mjs/);
+    assert.ok(!alive(pid), "the background command should have been stopped");
+  } finally { kill(pid); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("an ended session whose result is an error exits 1",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const s = backgrounding({ result: { type: "result", subtype: "error_during_execution", is_error: true } });
+  try {
+    const r = await phase(s, ["-ResultGraceSeconds", "2"]);
+    assert.equal(r.status, 1, r.stdout);
+    assert.notEqual(endedByRun(r.stdout), null, r.stdout);
+  } finally { kill(s.bgPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("a new turn after the result (a task notification) clears the wait; the session ending by itself is not ended",
+  { skip: !WINDOWS && "session.ps1 is Windows PowerShell" }, async () => {
+  const s = backgrounding({
+    after: [[1000, { type: "system", subtype: "task_notification" }], [6000, { stop_reason: "end_turn", type: "result", subtype: "success", is_error: false }]],
+    liveMs: 7500, exitCode: 0,
+  });
+  try {
+    const r = await phase(s, ["-ResultGraceSeconds", "4"]);
+    assert.equal(r.status, 0, r.stdout);
+    assert.equal(endedByRun(r.stdout), null, r.stdout);
+    // the background command is still found and stopped as the session exits
+    assert.deepEqual(leftRunning(r.stdout).filter((l) => l.pid === s.bgPid()).map((l) => l.stopped), [true], r.stdout);
+  } finally { kill(s.bgPid()); fs.rmSync(s.dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); }
+});
+
+test("ended-by-the-run lines parse", () => {
+  assert.equal(endedByRun("x\nsession ended by the run: 11 s after its result\nleft running, stopped: 1 a b\n"), 11);
+  assert.equal(endedByRun("nothing here"), null);
+  assert.equal(endedByRun(undefined), null);
 });
