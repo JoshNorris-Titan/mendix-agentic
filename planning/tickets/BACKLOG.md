@@ -3,13 +3,13 @@
 
 # Backlog
 
-_29 tickets, 20 open._
+_30 tickets, 21 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 14 |
+| backlog | 15 |
 | ready | 4 |
 | in-progress | 2 |
 | done | 9 |
@@ -34,7 +34,7 @@ _29 tickets, 20 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 9/28 done_
+_in-progress · 9/29 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -66,6 +66,7 @@ _in-progress · 9/28 done_
 | [SPB-123](SPB-123-check-the-wording-limit-commit-refusal-and-gate.md) | Check the wording-limit commit refusal and Gate 7's commit message on their first real use | task | backlog | P2 | S |
 | [SPB-124](SPB-124-the-starter-s-mirror-scripts-read-the-project-se.md) | The starter's mirror scripts read the project settings through the suite's reader | chore | backlog | P3 | S |
 | [SPB-125](SPB-125-read-jira-board-and-tests-unitfolder-or-drop-the.md) | Read jira.board and tests.unitFolder, or drop them from the settings list | chore | backlog | P3 | S |
+| [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | backlog | P1 | L |
 
 ## Closed
 

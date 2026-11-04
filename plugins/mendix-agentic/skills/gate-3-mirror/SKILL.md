@@ -16,6 +16,18 @@ Say so in one line and go to Gate 4.
 
 ## 1. Start current
 
+First, the engine check (the mirror folder is the project's `workflow.mirror`, `mirror/` by default):
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/mirror/engine.mjs" check --workspace "${CLAUDE_PROJECT_DIR}"
+```
+
+A `REFUSED:` means an engine file (one the suite installs and records) was changed in this project.
+Stop and tell Josh which: the change goes to the suite, or into the project's own files (an
+override, a proposed page, `DIVERGENCES.md`), before this gate runs. Never restore the suite's file
+without his word; that would throw his project's change away. `not managed` (a mirror the suite has
+not installed its engine in yet) is fine. `npm run sync` runs the same check inside the mirror.
+
 In `mirror/`: `npm run sync`. If it reports OUT OF SYNC, `npm run generate` first. The mirror is
 generated from the app, so it is stale after any model write; never build on a stale mirror.
 

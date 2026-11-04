@@ -23,11 +23,11 @@ touched. Decided in SPB-099 (2026-11-03); the record is `reviews/spb-099-proposa
 
 ## Acceptance criteria
 
-- [ ] A manifest in the suite says which mirror files are machinery; everything else is project content
-- [ ] One command installs or upgrades the machinery in a project's mirror and records the suite version and each file's fingerprint
-- [ ] A check at session start and before the mirror step refuses when a machinery file was edited in the project, and says to send the edit to the suite or move it to the project's overrides
-- [ ] Titan Time's and WebCoQuote's edits to their machinery are merged into the suite (or moved to their overrides), each with a reason
-- [ ] An upgrade on a proof copy leaves its screens and data untouched and its mirror checks green
+- [x] A manifest in the suite says which mirror files are machinery; everything else is project content
+- [x] One command installs or upgrades the machinery in a project's mirror and records the suite version and each file's fingerprint
+- [x] A check at session start and before the mirror step refuses when a machinery file was edited in the project, and says to send the edit to the suite or move it to the project's overrides
+- [x] ~~Titan Time's and WebCoQuote's edits to their machinery are merged into the suite (or moved to their overrides), each with a reason~~ Moved to SPB-126 by Josh at Gate 1 (2026-11-03)
+- [x] An upgrade on a proof copy leaves its screens and data untouched and its mirror checks green
 
 ## Notes
 

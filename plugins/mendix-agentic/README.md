@@ -114,6 +114,26 @@ in `.claude/mendix-project.json`. New-app setup and the email, SSO and record-li
 `mendix-starter` plugin. Decisions behind every piece are in `docs/starter-decisions.md` at the
 repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`.
 
+## The mirror's engine
+
+The mirror's engine (the components, the data and flow runtime, the translator and port, the scripts,
+the tests, the mirror's `CLAUDE.md`) is the suite's, in `mirror/template`. `mirror/machinery.json` says
+which files are engine; everything else in a project's mirror is the project's own (its screens,
+sample data, generated pages and flows, overrides, layouts, menu, baselines) and is never touched.
+
+```
+node mirror/engine.mjs status  --workspace <ws>   what is installed, what an upgrade would do
+node mirror/engine.mjs upgrade --workspace <ws>   install or upgrade the engine; records .mendix-agentic/engine.json
+node mirror/engine.mjs check   --workspace <ws>   refuses when an engine file was edited in the project
+```
+
+`upgrade` writes nothing while any engine file would replace a change the project made (an edit since
+the suite installed it or, the first time, any engine file that differs from the suite's). Each one
+goes to the suite or into the project's own files, as Josh decides, and `--take-suite <path>` then
+puts the suite's file back. In the mirror, `npm run sync` (and `npm run engine:check`) refuses while
+an engine file is changed; Gate 3 and session start say so too. New apps get their mirror this way
+from the starter; `upgrade-suite` upgrades the engine after the suite.
+
 ## Versions and upgrades
 
 **A real project loads a released version from GitHub.** Its `.claude/settings.json` declares the

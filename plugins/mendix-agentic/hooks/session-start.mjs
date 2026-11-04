@@ -20,6 +20,11 @@ if (project.name) lines.push(`Mendix workspace: ${project.name} (checkout: ${pro
 // The project's own workflow and any safety-floor exception, once per session (lib/settings.mjs).
 lines.push(...sessionNotes(project));
 if (pending.length) lines.push(`Model documents written but not yet through a clean ped_check_errors: ${pending.join(", ")}.`);
+// The mirror's engine, when the suite manages it here (mirror/engine.mjs, SPB-110).
+try {
+  const { sessionLines } = await import("../mirror/engine.mjs");
+  lines.push(...sessionLines(settings?.mirrorDir));
+} catch {}
 const parked = Object.values(loadLedger(dir).parked || {});
 if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);
 if (unsavedNames && unsavedNames.length) lines.push(`Written since Josh's last save, live in Studio Pro but not on disk: ${unsavedNames.join(", ")}. Disk reads of these are stale.`);

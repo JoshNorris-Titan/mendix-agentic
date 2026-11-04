@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Creates <workspace>/mirror/ from the starter's mirror template, and checks what the mirror
+// Creates <workspace>/mirror/ from the suite's mirror (mendix-agentic mirror/template), and checks what the mirror
 // needs before `npm install` and `npm run generate` can work. Copies files only: it never runs
 // git, npm, or anything against the Mendix checkout or Studio Pro.
 //
@@ -8,16 +8,16 @@
 // --before-build: the app has not been built yet (a setup helper copying early); the "app built"
 // check is NOT RUN instead of FAILED, and generate waits for the first app run.
 //
-// Template, first that exists: --template; <this skill>/template/; <plugin>/../mirror-template/
-// (the starter repo layout). Prints one line per check, PASSED / FAILED / NOT RUN; exit 1 when
+// Template: --template, else the suite's mirror/template (found through scripts/suite.mjs). After the copy,
+// the suite's mirror/engine.mjs records the engine files as the suite's (.mendix-agentic/engine.json). Prints one line per check, PASSED / FAILED / NOT RUN; exit 1 when
 // any check failed.
 import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SKILL = resolve(HERE, "..");
-const PLUGIN = resolve(SKILL, "..", "..");
+const PLUGIN = resolve(HERE, "..", "..", "..");
 // EXTRACTION.md is the template maintainer's notes, not part of an app's mirror.
 const SKIP = new Set(["node_modules", "out", ".cache", "test-results", "playwright-report", "EXTRACTION.md"]);
 
@@ -86,19 +86,32 @@ else if (project?.checkout) {
   report(ok ? "PASSED" : "FAILED", "workspace ignores mirror/", ok ? "" : `add "/mirror/" to ${gi}`);
 }
 
-// 6. Copy the template.
+// 6. Copy the template: the suite's mirror (mirror/template), then record the engine as the suite's
+// (mirror/engine.mjs upgrade), so later suite versions can upgrade it and edits to it are caught.
 const target = join(workspace, "mirror");
-const template = [opt("--template"), join(SKILL, "template"), resolve(PLUGIN, "..", "mirror-template")]
+let suiteRoot = null;
+{
+  const r = spawnSync(process.execPath, [join(PLUGIN, "scripts", "suite.mjs"), "--root"], { encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: workspace } });
+  if (r.status === 0 && r.stdout.trim()) suiteRoot = r.stdout.trim();
+}
+const template = [opt("--template"), suiteRoot && join(suiteRoot, "mirror", "template")]
   .filter(Boolean)
   .map((p) => resolve(p))
   .find((p) => existsSync(join(p, "package.json")) && existsSync(join(p, "scripts", "generate.mjs")));
 if (checkOnly) report("NOT RUN", "copy template", "--check-only");
-else if (!template) report("FAILED", "copy template", "no mirror template found (pass --template <path>)");
+else if (!template) report("FAILED", "copy template", "no mirror template found: the mendix-agentic suite has no mirror/template (pass --template <path>)");
 else if (existsSync(target) && readdirSync(target).length > 0) report("FAILED", "copy template", `${target} exists and is not empty; nothing copied`);
 else if (results.includes("FAILED")) report("NOT RUN", "copy template", "a check above failed");
 else {
   cpSync(template, target, { recursive: true, filter: (src) => !SKIP.has(src.split(/[\\/]/).pop()) });
   report("PASSED", "copy template", `${template} -> ${target}`);
+  const engine = join(dirname(template), "engine.mjs");
+  if (opt("--template") || !existsSync(engine)) report("NOT RUN", "record engine", "a template from --template is not the suite's; no engine record");
+  else {
+    const r = spawnSync(process.execPath, [engine, "upgrade", "--mirror", target], { encoding: "utf8" });
+    const last = (r.stdout || r.stderr || "").trim().split(/\r?\n/).pop();
+    report(r.status === 0 ? "PASSED" : "FAILED", "record engine", last);
+  }
 }
 
 const failed = results.filter((r) => r === "FAILED").length;

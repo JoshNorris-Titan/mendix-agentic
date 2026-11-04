@@ -28,7 +28,7 @@ decided** (Josh, 2026-10-22): built-in Send Email activity vs Email Connector te
 per app when email is first needed; `add-email` presents both.
 
 **Mirror finished (plugin 0.5.0):** `scaffold-mirror` with its template in
-`plugins/mendix-starter/skills/scaffold-mirror/template/` (inventory in its `EXTRACTION.md`); read path proven on
+`plugins/mendix-starter/skills/scaffold-mirror/template/` (since mendix-agentic 1.6.0 the suite's `mirror/template`, a managed copy, SPB-110; inventory in its `EXTRACTION.md`); read path proven on
 11.15 against the POC. Still open: the port's write step (untested), the starter's layout
 components (written on the first app), generating the navigation menu, and the undecided items
 in the mirror report (axe scan, mirror backup, a `gate-3-mirror` skill, the Gate 3 turn cap).

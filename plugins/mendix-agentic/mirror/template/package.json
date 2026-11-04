@@ -11,6 +11,8 @@
     "dev": "vite",
     "generate": "node --import tsx scripts/generate.mjs",
     "pull": "node --import tsx fixtures/pull-model.mjs",
+    "engine:check": "node scripts/engine-check.mjs",
+    "presync": "node scripts/engine-check.mjs",
     "sync": "node --import tsx scripts/sync.mjs",
     "stale": "node --import tsx scripts/stale.mjs",
     "css:verify": "node --import tsx scripts/css-verify.mjs",

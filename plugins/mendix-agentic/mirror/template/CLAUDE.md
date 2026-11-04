@@ -23,6 +23,17 @@ remote (`JoshNorris-Titan/<app-kebab>-mirror`); nothing else in git is pre-appro
 write to the Mendix model from here** except through `npm run port --apply` at Gate 4
 (`docs/port-procedure.md`).
 
+## The engine is the suite's
+
+The engine (`src/app`, `src/components`, `src/data`, `src/expr`, `src/model`, the runtime parts of
+`src/flows`, `src/layouts` and `src/pages`, `translator/`, `theme/*.ts`, `scripts/`, the tests, the
+config files and this file) is installed and upgraded by the mendix-agentic suite, which records
+each file's fingerprint in `.mendix-agentic/engine.json`. **Don't edit those files here.**
+`npm run sync` refuses while one is changed. A fix that every project needs goes to the suite; a
+behaviour this app needs goes in its own files: an override in `src/flows/overrides/`, a proposed
+page, the menu, the layouts in `src/layouts/app/`, sample data, `DIVERGENCES.md`. The list of which
+files are which is the suite's `mirror/machinery.json`.
+
 ## Start with `npm run sync`
 
 Once per session. **IN SYNC**, **PENDING** (work in flight; it names what clears it) or **OUT OF

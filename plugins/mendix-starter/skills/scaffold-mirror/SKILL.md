@@ -1,6 +1,6 @@
 ---
 name: scaffold-mirror
-description: Give a new Mendix app its UI mirror on day one, step 7 of new-mendix-project — creates <workspace>\mirror\ from the starter's mirror template as its own repo (gitignored by the workspace) with a private GitHub remote, installs it, generates it from the app's own model and compiled theme, adds the shipped components for the starter's four layouts, starts the dev server, and adds the manual text for Gate 3 (build it in the mirror) and the styling fast lane. Use when new-mendix-project reaches the mirror step, when Josh says "set up the mirror", "scaffold-mirror", or when an app's mirror has to be rebuilt from scratch.
+description: Give a new Mendix app its UI mirror on day one, step 7 of new-mendix-project — creates <workspace>\mirror\ from the suite's mirror as its own repo (gitignored by the workspace) with a private GitHub remote, installs it, generates it from the app's own model and compiled theme, adds the shipped components for the starter's four layouts, starts the dev server, and adds the manual text for Gate 3 (build it in the mirror) and the styling fast lane. Use when new-mendix-project reaches the mirror step, when Josh says "set up the mirror", "scaffold-mirror", or when an app's mirror has to be rebuilt from scratch.
 ---
 
 # Set up the UI mirror
@@ -9,7 +9,10 @@ description: Give a new Mendix app its UI mirror on day one, step 7 of new-mendi
 
 The mirror is a React copy of the app where a change is built and shown to Josh (Gate 3) before
 it is built in the model. It is generated from **this app's** model and compiled theme; only the
-generic machinery comes from the template (extracted from Titan Time). Titan Time's pages, sample
+generic machinery (the engine) comes from the mendix-agentic suite's `mirror/template` (extracted from
+Titan Time), and stays the suite's: it is recorded in the mirror's `.mendix-agentic/engine.json`,
+upgraded with the suite (`upgrade-suite`), and `npm run sync` refuses when an engine file was edited
+here. Which files are engine is the suite's `mirror/machinery.json`. Titan Time's pages, sample
 data, behaviour overrides and divergence list are not part of it.
 
 | Reference | Read it for |
@@ -17,7 +20,7 @@ data, behaviour overrides and divergence list are not part of it.
 | `reference/manual-text.md` | the exact text for the workspace manual: Gate 3 and the styling fast lane |
 | `reference/layouts.md` | the layout components (step 6): templates, registration, the menu |
 | `reference/troubleshooting.md` | what each generate step reads, and what to do when one fails |
-| `template/EXTRACTION.md` | what came from Titan Time, what was proven on 11.15, what is left |
+| the suite's `mirror/template/EXTRACTION.md` | what came from Titan Time, what was proven on 11.15, what is left |
 
 `<plugin>` is this plugin's folder; `<ws>` the workspace root; `<app>` the checkout;
 `<app-kebab>` the app name in lower-case kebab form (`Ameristar Orion X` → `ameristar-orion-x`).
@@ -40,7 +43,8 @@ data, behaviour overrides and divergence list are not part of it.
    node "${CLAUDE_PLUGIN_ROOT}/skills/scaffold-mirror/scripts/create-mirror.mjs" --workspace <ws>
    ```
    Every line must be PASSED. It checks the project file, Node, the Mendix install for
-   `studioProVersion`, that the app has been built, and that the workspace ignores `/mirror/`.
+   `studioProVersion`, that the app has been built, and that the workspace ignores `/mirror/`,
+   then copies the suite's mirror and records its engine files as the suite's.
    Before the first build, add `--before-build` (the "app built" line is then NOT RUN); run
    `--check-only` again before step 4.
 2. **Repo**: in `<ws>\mirror\`, `git init -b main`. The first commit comes after step 8.
@@ -96,7 +100,7 @@ data, behaviour overrides and divergence list are not part of it.
 
 Report each as **passed / failed / parked / not run**, with the command and its last lines:
 
-1. **Copy**: `create-mirror.mjs` printed `6 passed, 0 failed` (or `5 passed, 0 failed, 1 not run`
+1. **Copy**: `create-mirror.mjs` printed `7 passed, 0 failed` (or `6 passed, 0 failed, 1 not run`
    with `--before-build`, then `--check-only` shows "app built" PASSED before step 4).
 2. **Install**: `npm ci` exited 0.
 3. **Generate**: `generate: 12 passed, 0 failed, 0 not run`.
