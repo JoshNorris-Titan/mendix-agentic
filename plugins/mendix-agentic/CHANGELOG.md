@@ -1,21 +1,32 @@
 # Changelog
 
+## 1.11.2 (2026-11-04)
+
+`revive.mjs`, after a second review and a live run on a machine short of memory (SPB-114):
+
+- It no longer refuses a Studio Pro that Josh opened from the Start menu. The one it stops is the lock file's
+  pid, of the project's version, with this app's `.mpr` or no `.mpr` at all on its command line. 1.11.1
+  required the `.mpr`, so it would have refused exactly the new-app first session it exists for.
+- More checks before it closes anything, each of which now stops it with Studio Pro untouched:
+  - the app open in another Studio Pro version (Josh closes that one himself);
+  - the port held by something other than this Studio Pro;
+  - too little free memory to reopen, counting what the frozen Studio Pro frees. In 1.11.1 it could close
+    Studio Pro and then have the reopen refused for memory.
+- Timings: 3 tries 20 s apart (was 30 s), force-stop after 20 s (was 30 s), reopen allowed 3.5 minutes. The
+  worst case, about 9.5 minutes, now really fits the 10-minute command timeout.
+
 ## 1.11.1 (2026-11-04)
 
 `revive.mjs` is safer, and only the new-app setup runs it on its own (SPB-114 review):
 
-- It tries 3 times, 20 s apart, before it treats Studio Pro as hung, so a busy or still-loading one is left
+- It tries 3 times, 30 s apart, before it treats Studio Pro as hung, so a busy or still-loading one is left
   alone.
 - It checks that the app could be opened again before it closes anything; a launch refusal now stops it with
-  Studio Pro untouched. That includes another Studio Pro of the version being open, the app being open in
-  another version (Josh closes that one himself), the port being held by something other than this
-  Studio Pro, and too little free memory, counting what the frozen Studio Pro frees when it closes.
-- The Studio Pro it stops is the lock file's pid, of the project's version, with this app's `.mpr` on its
-  command line or no `.mpr` at all (Josh's own launch from the Start menu). It never stops one that names
-  another app and happens to reuse a dead lock file's pid.
-- It asks Studio Pro to close and force-stops it after 20 s (30 s in 1.11.0).
+  Studio Pro untouched.
+- It stops only the Studio Pro whose command line names this app's `.mpr`, never one that happens to reuse
+  a dead lock file's pid.
 - In a hands-off run it reopens this workspace, even with another `MENDIX_WORKSPACE` set.
-- Its worst case, about 9.5 minutes, fits a 10-minute command timeout.
+- Its worst case fits a 10-minute command timeout.
 - 1.11.0 said to run it before retrying any timed-out call. That is withdrawn: outside the starter's setup,
   run it only when Josh asks, because it force-stops Studio Pro.
 

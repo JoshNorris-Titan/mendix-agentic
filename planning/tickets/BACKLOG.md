@@ -3,13 +3,13 @@
 
 # Backlog
 
-_64 tickets, 44 open._
+_66 tickets, 46 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 41 |
+| backlog | 43 |
 | ready | 1 |
 | in-progress | 1 |
 | in-review | 1 |
@@ -32,7 +32,7 @@ _64 tickets, 44 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 20/63 done_
+_in-progress · 20/65 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -99,6 +99,8 @@ _in-progress · 20/63 done_
 | [SPB-158](SPB-158-decide-whether-the-cloud-standing-rules-belong-i.md) | Decide whether the Cloud standing rules belong in every session | spike | backlog | P2 | S |
 | [SPB-159](SPB-159-the-doctor-or-engine-flags-a-mirror-whose-mendix.md) | The doctor or engine flags a mirror whose mendix package differs from the project's Studio Pro version | bug | backlog | P3 | S |
 | [SPB-160](SPB-160-ameristar-s-poc-test-for-passing-an-order-to-the.md) | Ameristar's POC test for passing an order to the page a button opens fails | bug | backlog | P3 | S |
+| [SPB-161](SPB-161-11-12-6-writes-are-reported-as-unsaved-though-th.md) | 11.12.6 writes are reported as unsaved though they are on disk | bug | backlog | P3 | S |
+| [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | backlog | P3 | S |
 
 ## Closed
 

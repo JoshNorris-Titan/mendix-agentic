@@ -28,7 +28,7 @@ step 3 there without a restart.
 
 - [ ] What triggers it is pinned down on the throwaway app (three module creations in a row, or something else), with the log lines
 - [x] The suite avoids it on 11.12.6 (for example, a restart of Studio Pro between module creations, or another route), written in `tested-limits.md` and the model-structure step
-- [ ] A fresh 11.12.6 app gets through the model-structure step without a hang
+- [x] A fresh 11.12.6 app gets through the model-structure step without a hang
 
 ## Notes
 
@@ -57,7 +57,7 @@ step 3 there without a restart.
   recovery path, a test-only watcher froze Studio Pro (suspended its process) right after the theme module landed.
   The session's revive run force-stopped and reopened it, and the session carried on: `Core.CONST_IsTestEnv` was
   created, and checks 1, 2 and 3 passed (whole-app `ped_check_errors` clean). The constant is on disk. 200 s total.
-- **Reviews (fresh subagents, no context), two rounds; all findings fixed in suite 1.11.1 / starter 1.3.1:**
+- **Reviews (fresh subagents, no context), two rounds; round 1 fixed in suite 1.11.1 / starter 1.3.1, round 2 and the memory check in suite 1.11.2:**
   - **Round 1.** Fixed:
     - The suite docs had told every project to run revive after any timeout. That is beyond Gate 1, so now
       only the starter's setup runs it on its own; anywhere else, only when Josh asks.
@@ -77,6 +77,19 @@ step 3 there without a restart.
     - The 1.11.0 changelog entry had been edited in place. Restored.
   - **Left as is:** a hands-off reopen has a few launcher checks (run configuration, settings) that revive
     doesn't repeat; the kickoff already passed them. Documented in revive.mjs.
+- **Final-code end-to-end, two runs:**
+  - **Run 1** (1.5 GB free): revive force-stopped the frozen Studio Pro, then the launcher refused the reopen
+    for memory (`launch.minFreeRamGB` 1.5). The session parked the three modules, as the step says. Fix: revive
+    now checks memory before closing, counting the frozen Studio Pro's own memory as freed. A reopen that
+    wouldn't fit is refused with nothing closed.
+  - **Run 2** (`spb-114-evidence/fresh-app-model-structure-e2e-final.txt`): the freeze fired at 14:54:25 after
+    the theme module. revive made 3 tries, force-stopped pid 14428 and reopened it as pid 20116. The session then
+    created `Core.CONST_IsTestEnv`, and checks 1, 2 and 3 passed. 219 s.
+  - Revive live with the memory check: 155 s, exit 0.
+  - Suite tests 202/202.
+- **Filed** from the runs (both existed before this ticket):
+  - SPB-161: the after-tool hook calls 11.12.6 writes unsaved.
+  - SPB-162: model-structure check 3's argument shape on 11.12.
 
 2026-11-04 Gate 1 approved (`planning/reviews/spb-114-gate-1.html`): Claude may close and reopen Studio Pro
 by itself on the throwaway and a fresh test app only; if no workaround inside Studio Pro is found, the starter
