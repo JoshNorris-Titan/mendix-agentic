@@ -62,12 +62,29 @@ const RENAMES_BEFORE_11_15: Readonly<Record<string, string>> = {
   "Pages$SnippetCall.Form": "snippet",
 };
 
-let renames: Readonly<Record<string, string>> | undefined;
+const renamesByVersion = new Map<string, Readonly<Record<string, string>>>();
 
-/** RENAMES for this app's Studio Pro version (read once from .claude/mendix-project.json). */
+/** This app's Studio Pro version: the settings in force, else .claude/mendix-project.json, else 11.15.0
+ *  (a transform must not fail because a project file is missing or unreadable). */
+function versionNow(): string {
+  const set = (globalThis as { __MIRROR_SETTINGS__?: { mendixVersion?: string } }).__MIRROR_SETTINGS__?.mendixVersion;
+  if (set) return set;
+  try {
+    return loadConfig().mendixVersion;
+  } catch {
+    return "11.15.0";
+  }
+}
+
+/** RENAMES for this app's Studio Pro version (per version, so a run that switches apps is not stale). */
 function renamesNow(): Readonly<Record<string, string>> {
-  renames ??= versionAtLeast(loadConfig().mendixVersion, "11.15.0") ? RENAMES : { ...RENAMES, ...RENAMES_BEFORE_11_15 };
-  return renames;
+  const v = versionNow();
+  let r = renamesByVersion.get(v);
+  if (!r) {
+    r = versionAtLeast(v, "11.15.0") ? RENAMES : { ...RENAMES, ...RENAMES_BEFORE_11_15 };
+    renamesByVersion.set(v, r);
+  }
+  return r;
 }
 
 /** `<projected $Type>.<projected key>` that `pg_read_page` emits even when the value is "". */

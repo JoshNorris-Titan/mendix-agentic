@@ -47,6 +47,10 @@ async function mcp() {
 /** `--out <dir>` writes the pull somewhere else, instead of `fixtures/`. */
 const argv = process.argv.slice(2);
 const outAt = argv.indexOf('--out');
+if (outAt >= 0 && (argv[outAt + 1] === undefined || argv[outAt + 1].startsWith('--'))) {
+  console.error('pull-model: --out needs a folder');
+  process.exit(2);
+}
 const OUT_ROOT = outAt >= 0 ? resolve(argv[outAt + 1]) : HERE;
 assertNotRealCheckout(OUT_ROOT, cfg);
 const [cmd, ...rest] = argv.filter((a, i) => !(outAt >= 0 && (i === outAt || i === outAt + 1)));

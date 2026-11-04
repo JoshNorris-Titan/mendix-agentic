@@ -34,10 +34,22 @@ export interface MirrorSettings {
 
 declare const __MIRROR_SETTINGS__: MirrorSettings | undefined;
 
-/** The browser's copy of the project's settings. Outside vite (Node, Vitest) it is the 11.15.0 default
- *  unless a test sets `globalThis.__MIRROR_SETTINGS__`. */
-export const MIRROR_SETTINGS: MirrorSettings =
-  typeof __MIRROR_SETTINGS__ !== "undefined"
-    ? __MIRROR_SETTINGS__
-    : ((globalThis as { __MIRROR_SETTINGS__?: MirrorSettings }).__MIRROR_SETTINGS__ ??
-      { name: "app", mendixVersion: "11.15.0", defaultRole: null, plannedRoles: [], widgetVersions: {} });
+const DEFAULTS: MirrorSettings = { name: "app", mendixVersion: "11.15.0", defaultRole: null, plannedRoles: [], widgetVersions: {} };
+
+/** The settings in force at this moment: vite's define in the browser, else the global copy that
+ *  vite.config.ts and src/config.ts → loadConfig() set in Node, else the 11.15.0 defaults. */
+function current(): MirrorSettings {
+  if (typeof __MIRROR_SETTINGS__ !== "undefined") return __MIRROR_SETTINGS__;
+  return (globalThis as { __MIRROR_SETTINGS__?: MirrorSettings }).__MIRROR_SETTINGS__ ?? DEFAULTS;
+}
+
+/** The project's settings, read at each use, so Node code that loads the config after importing this
+ *  module still sees them. A value computed at a module's top level is fixed when that module loads:
+ *  in a plain Node script, call loadConfig() before importing what reads roles or the version. */
+export const MIRROR_SETTINGS: MirrorSettings = {
+  get name() { return current().name; },
+  get mendixVersion() { return current().mendixVersion; },
+  get defaultRole() { return current().defaultRole; },
+  get plannedRoles() { return current().plannedRoles; },
+  get widgetVersions() { return current().widgetVersions; },
+};

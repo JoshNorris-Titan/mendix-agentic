@@ -193,6 +193,18 @@ export function loadConfig(options: LoadConfigOptions = {}): MirrorConfig {
     mendixInstall = resolve(installOverride);
     if (!existsSync(mendixInstall)) throw new Error(`${INSTALL_ENV} points at a folder that does not exist: ${mendixInstall}`);
   }
+  // Plain Node scripts read the same settings browser code gets from vite (src/model/mendix-version.ts →
+  // MIRROR_SETTINGS); vite.config.ts replaces this copy with one that carries the widget versions too.
+  const g = globalThis as { __MIRROR_SETTINGS__?: unknown };
+  if (g.__MIRROR_SETTINGS__ === undefined) {
+    g.__MIRROR_SETTINGS__ = {
+      name: project.name,
+      mendixVersion: project.studioProVersion,
+      defaultRole: project.mirror?.defaultRole ?? null,
+      plannedRoles: project.mirror?.plannedRoles ?? [],
+      widgetVersions: {},
+    };
+  }
   const mendixNodeModules = resolve(mendixInstall, "modeler", "tools", "node", "node_modules");
   const mendixPackage = resolve(mendixNodeModules, "mendix");
   const deployment = resolve(checkout, "deployment");

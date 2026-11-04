@@ -111,8 +111,8 @@ export function findLogin(username: string, password: string): MirrorLogin | und
  * page of the app and must behave like it.
  */
 export function loginForUsername(username: string): MirrorLogin | undefined {
-  const name = username.trim().toLowerCase();
-  return MIRROR_LOGINS.find((l) => l.username.toLowerCase() === name);
+  // Exact, as on the sign-in page (findLogin): one rule for both ways in.
+  return MIRROR_LOGINS.find((l) => l.username === username);
 }
 
 /** The sign-in for an account id — how a restored session knows who it is. */

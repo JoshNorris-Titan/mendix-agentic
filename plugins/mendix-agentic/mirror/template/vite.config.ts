@@ -106,6 +106,23 @@ export function chunkDefining(mendixPackage: string, fn: string): string {
   return toPosix(resolve(mendixPackage, hits[0]!));
 }
 
+/** JavaScript's reserved words: never a name for a generated `export const`. */
+const RESERVED = new Set(
+  ("break case catch class const continue debugger default delete do else enum export extends false finally for function if " +
+    "import in instanceof new null return super switch this throw true try typeof var void while with yield let static " +
+    "implements interface package private protected public await").split(" "),
+);
+
+/** The alias for the chunk defining `fn`, or none (with a warning) when this release has no single such chunk. */
+function optionalChunkAlias(find: RegExp, mendixPackage: string, fn: string): Array<{ find: RegExp; replacement: string }> {
+  try {
+    return [{ find, replacement: chunkDefining(mendixPackage, fn) }];
+  } catch (err) {
+    console.warn(`mirror: ${err instanceof Error ? err.message : String(err)}; imports of ${find.source} will fail`);
+    return [];
+  }
+}
+
 /** Shared resolution/serving config. Used by `vite`. */
 export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
   // Node code the dev server and Vitest load (plugins, the role list in src/context.ts) reads the same
@@ -122,8 +139,10 @@ export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
         { find: /^mendix-internal\/sorting$/, replacement: toPosix(chunks.sorting) },
         // Two more hashed chunks the widget environment initialises (`setSystemTexts`, `startupLocalization`;
         // 11.12.2: BVREe3yJ / CUBAEwgG, 11.15.0: DJyBlznO / BjsNiRLn), found by content.
-        { find: /^mendix-internal\/system-texts$/, replacement: chunkDefining(cfg.mendixPackage, "setSystemTexts") },
-        { find: /^mendix-internal\/localization$/, replacement: chunkDefining(cfg.mendixPackage, "startupLocalization") },
+        // Only the widget tests and a test page import these, so a release that moves them must not stop
+        // the dev server or `shot`: when one can't be found its alias is left out and only its importer fails.
+        ...optionalChunkAlias(/^mendix-internal\/system-texts$/, cfg.mendixPackage, "setSystemTexts"),
+        ...optionalChunkAlias(/^mendix-internal\/localization$/, cfg.mendixPackage, "startupLocalization"),
         { find: /^mendix(?=\/|$)/, replacement: mendixPackage },
         { find: /^@checkout(?=\/|$)/, replacement: toPosix(cfg.checkout) },
       ],
@@ -246,7 +265,9 @@ export function missingCheckoutWidgets(cfg: MirrorConfig): Plugin {
       const rel = id.slice(PREFIX.length);
       const name = JSON.stringify(rel.split("/").pop() ?? rel);
       const base = (rel.split("/").pop() ?? "").replace(/\.[^.]+$/, "");
-      const exportName = /^[A-Za-z_$][\w$]*$/.test(base) ? base : undefined;
+      // A plain identifier that clashes with nothing in the stand-in and is not a reserved word.
+      const taken = new Set(["Missing", "Gallery", "createElement", "Unmodelled", "default"]);
+      const exportName = /^[A-Za-z_$][\w$]*$/.test(base) && !taken.has(base) && !RESERVED.has(base) ? base : undefined;
       return [
         `import { createElement } from "react";`,
         `import { Unmodelled } from "/src/components/Unmodelled.tsx";`,
@@ -255,7 +276,7 @@ export function missingCheckoutWidgets(cfg: MirrorConfig): Plugin {
         "export default Missing;",
         "export const Gallery = Missing;",
         // The widget's own named export (`ProgressBar.mjs` → `ProgressBar`), which a golden imports.
-        ...(exportName && exportName !== "Gallery" ? [`export const ${exportName} = Missing;`] : []),
+        ...(exportName ? [`export const ${exportName} = Missing;`] : []),
       ].join("\n");
     },
   };
@@ -276,12 +297,13 @@ async function loadSegmentPlugins(uiRoot: string): Promise<PluginOption[]> {
 export default defineConfig(async ({ command }) => {
   const cfg = loadConfig();
   const cacheDir = command === "serve" ? newServerCacheDir(cfg.uiRoot) : undefined;
+  const base = mirrorViteBase(cfg);
   return {
-    ...mirrorViteBase(cfg),
+    ...base,
     ...(cacheDir ? { cacheDir } : {}),
     plugins: [appTitle(cfg), missingCheckoutWidgets(cfg), react(), ...(cacheDir ? [removeCacheOnClose(cacheDir)] : []), ...(await loadSegmentPlugins(cfg.uiRoot))],
     server: {
-      ...mirrorViteBase(cfg).server,
+      ...base.server,
       host: "127.0.0.1",
     },
   };

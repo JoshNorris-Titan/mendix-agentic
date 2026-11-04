@@ -115,7 +115,8 @@ const added = (have: readonly string[], more: readonly string[]): string[] => [.
 export function withProposed(table: GateTable, proposed: ProposedGates, plannedRoles: readonly string[] = []): GateTable {
   const gates = { ...table.gates };
   // A guest check admits every named role, so a planned role joins all of them.
-  const named = added(plannedRoles, proposed.namedRoles ?? []);
+  // The guest is never a named user, whatever a setting says ("Anonymous" is GUEST_ROLE, below).
+  const named = added(plannedRoles, proposed.namedRoles ?? []).filter((r) => r !== "Anonymous");
   if (named.length) {
     for (const [id, gate] of Object.entries(gates)) if (gate.namedUser) gates[id] = { ...gate, roles: added(gate.roles, named) };
   }

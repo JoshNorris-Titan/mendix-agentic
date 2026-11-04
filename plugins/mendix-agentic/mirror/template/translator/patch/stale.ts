@@ -287,9 +287,9 @@ export function expectedClasses(
   if (w.$Type === "Pages$CheckBox" && w.labelPosition === "AfterControl") expected.add("label-after");
   if (w.$Type === "Pages$DataView") {
     // Label width 0 is `form-vertical` at the top level but inherits `form-horizontal` inside a
-    // horizontal data view (src/components/DataView.tsx); this check does not track nesting.
+    // horizontal data view (src/components/DataView.tsx); this check does not track nesting, so label
+    // width 0 (or none) accepts either (a top-level one compiled horizontal is not caught here).
     if (typeof w.labelWidth === "number" && w.labelWidth > 0) expected.add("form-horizontal");
-    else if (typeof w.labelWidth === "number") return { expected, either: ["form-horizontal", "form-vertical"], ...(problem ? { problem } : {}) };
     else return { expected, either: ["form-horizontal", "form-vertical"], ...(problem ? { problem } : {}) };
   }
   return { expected, ...(problem ? { problem } : {}) };
