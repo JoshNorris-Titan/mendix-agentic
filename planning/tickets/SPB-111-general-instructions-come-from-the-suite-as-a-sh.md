@@ -2,7 +2,7 @@
 id: SPB-111
 title: General instructions come from the suite as a short core at session start
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
