@@ -75,7 +75,7 @@ export function chooseRole(options: { role?: UserRole; search?: string; dataset?
   // reported rather than obeyed, because showing one role's pages as another role's account is
   // exactly the kind of quiet nonsense the markers exist for.
   const user = userParam(options.search);
-  if (user !== undefined && options.signedIn && options.signedIn.username === user) {
+  if (user !== undefined && options.signedIn && options.signedIn.username.toLowerCase() === user.trim().toLowerCase()) {
     const disagrees = param !== undefined && isUserRole(param) && param !== options.signedIn.role;
     const choice: RoleChoice = { role: options.signedIn.role, from: "url-user", account: options.signedIn.account };
     const why = disagrees ? `?user=${user} is ${options.signedIn.role} and ?role=${param} disagrees; showing ${options.signedIn.role}` : problem;

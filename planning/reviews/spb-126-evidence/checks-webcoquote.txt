@@ -9,7 +9,15 @@ exit 0
            SalesQuotation.SUB_RFQHeader_SendEmail: a activity node has 2 outgoing sequence flows
 flows: SAME — 96 generated file(s) match the model
 == vitest
-⎯⎯⎯⎯⎯⎯ Failed Tests 54 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 55 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > one folder per mirrored page, and nothing else
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.AllQuotes: the default shot's PNG + manifest.json only; hashes hold
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.QuoteHeader_ReadOnlyView: the default shot's PNG + manifest.json only; hashes hold
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.RFQHeader_Change: the default shot's PNG + manifest.json only; hashes hold
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.RFQItems_EditRequest: the default shot's PNG + manifest.json only; hashes hold
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.ScenarioDescription_NewEdit: the default shot's PNG + manifest.json only; hashes hold
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.VendorMaster_New: the default shot's PNG + manifest.json only; hashes hold
+ FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > every page was shot with the same served stylesheets (one theme for the whole set)
  FAIL  |unit| test/P2/seed-check.test.ts > seed:check — byte identity, kept but not a gate > an interpreted page is checked against its own fixture and reports no line
  FAIL  |unit| test/P2/seed-check.test.ts > the general verbatim check > gives every command ONE classification, so they cannot label a page differently
  FAIL  |unit| test/P3/documents.test.ts > the unit index (M5 §3f) > every unit of the .mpr's tree has a file on disk, and the census is pinned
@@ -19,14 +27,15 @@ flows: SAME — 96 generated file(s) match the model
  FAIL  |unit| test/P3/pull-offline.test.ts > the fixture pull with Studio Pro closed (P3 step 2) > pulls every page of the app's own module from disk in a process that cannot open a socket
  FAIL  |unit| test/P3/pull-offline.test.ts > the fixture pull with Studio Pro closed (P3 step 2) > writes the committed fixtures byte for byte
  FAIL  |unit| test/P6/pages.test.tsx > the data comes from the model: generated flows, not hand-written bindings > every binding in the sample data is listed in BINDINGS with its reason
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > one folder per mirrored page, and nothing else
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.AllQuotes: the default shot's PNG + manifest.json only; hashes hold
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.QuoteHeader_ReadOnlyView: the default shot's PNG + manifest.json only; hashes hold
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.RFQHeader_Change: the default shot's PNG + manifest.json only; hashes hold
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.RFQItems_EditRequest: the default shot's PNG + manifest.json only; hashes hold
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.ScenarioDescription_NewEdit: the default shot's PNG + manifest.json only; hashes hold
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > SalesQuotation.VendorMaster_New: the default shot's PNG + manifest.json only; hashes hold
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > every page was shot with the same served stylesheets (one theme for the whole set)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.AllQuotes: every expression parses and matches its compiled tree (known gaps aside)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.MyQuote_View: every expression parses and matches its compiled tree (known gaps aside)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.PricingScenario_NewEdit: every expression parses and matches its compiled tree (known gaps aside)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios: every expression parses and matches its compiled tree (known gaps aside)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: every expression parses and matches its compiled tree (known gaps aside)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQItems_View: every expression parses and matches its compiled tree (known gaps aside)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQRequest_New: every expression parses and matches its compiled tree (known gaps aside)
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > the known gaps are real: each listed comparison is still not a match (an entry that starts matching must be deleted)
+ FAIL  |unit| test/S4/signin.test.tsx > 3. ?user= signs in from the URL > the username is matched the way Mendix matches it — case-insensitively, without a password
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_TopBar > has the same items in the same order
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_Default > has the same items in the same order
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_SideBar > has the same items in the same order
@@ -56,13 +65,5 @@ flows: SAME — 96 generated file(s) match the model
  FAIL  |unit| test/S7/stale.test.ts > a temporary copy of the checkout with one compiled class changed > dev start (translator/patch/vite-plugin.ts) warns with the same per-widget lines
  FAIL  |unit| test/S9/render.test.tsx > every widget that renders carries its compiled static classes > SalesQuotation.MyQuote_View
  FAIL  |unit| test/S9/render.test.tsx > every widget that renders carries its compiled static classes > SalesQuotation.RFQ_Worklist
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.AllQuotes: every expression parses and matches its compiled tree (known gaps aside)
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.MyQuote_View: every expression parses and matches its compiled tree (known gaps aside)
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.PricingScenario_NewEdit: every expression parses and matches its compiled tree (known gaps aside)
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios: every expression parses and matches its compiled tree (known gaps aside)
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: every expression parses and matches its compiled tree (known gaps aside)
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQItems_View: every expression parses and matches its compiled tree (known gaps aside)
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQRequest_New: every expression parses and matches its compiled tree (known gaps aside)
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > the known gaps are real: each listed comparison is still not a match (an entry that starts matching must be deleted)
- Test Files  12 failed | 90 passed (102)
-      Tests  54 failed | 2483 passed | 51 skipped (2588)
+ Test Files  13 failed | 89 passed (102)
+      Tests  55 failed | 2482 passed | 51 skipped (2588)

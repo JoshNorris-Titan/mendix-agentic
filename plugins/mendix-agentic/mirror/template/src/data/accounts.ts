@@ -111,8 +111,10 @@ export function findLogin(username: string, password: string): MirrorLogin | und
  * page of the app and must behave like it.
  */
 export function loginForUsername(username: string): MirrorLogin | undefined {
-  // Exact, as on the sign-in page (findLogin): one rule for both ways in.
-  return MIRROR_LOGINS.find((l) => l.username === username);
+  // Loose on purpose (case and surrounding spaces ignored): `?user=` is the mirror's own shortcut, typed
+  // into a URL, and projects' tests rely on it. The sign-in PAGE (findLogin) matches exactly, as the cloud does.
+  const name = username.trim().toLowerCase();
+  return MIRROR_LOGINS.find((l) => l.username.toLowerCase() === name);
 }
 
 /** The sign-in for an account id — how a restored session knows who it is. */

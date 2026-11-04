@@ -9,8 +9,7 @@ exit 0
            activity "Change 'WorkflowUserTask' (WorkflowUserTask_Assignees, WorkflowUserTask_TargetUsers)": a change item with operation Add (only Set is printed)
 flows: SAME — 251 generated file(s) match the model
 == vitest
-⎯⎯⎯⎯⎯⎯ Failed Tests 169 ⎯⎯⎯⎯⎯⎯
- FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > Core.Login: the default shot's PNG + manifest.json only; hashes hold
+⎯⎯⎯⎯⎯⎯ Failed Tests 168 ⎯⎯⎯⎯⎯⎯
  FAIL  |unit| test/P0/reference.test.ts > P0 — ui/baselines/ as committed > every page was shot with the same served stylesheets (one theme for the whole set)
  FAIL  |unit| test/P1/account-email-rule.test.ts > TT-815: a new account > before: the model saves a username and email that are not addresses
  FAIL  |unit| test/P1/assignment-hours-blank-day.test.ts > assignment hours: a blank day counts as 0 > the model's flow today throws on a blank day of an Exported entry (the cloud dev failure)
@@ -84,6 +83,7 @@ flows: SAME — 251 generated file(s) match the model
  FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/expr/Main.ConsultantDashboard: every expression parses and matches its compiled tree
  FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.HRDashboard: every expression parses and matches its compiled tree
  FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.Report_OnProject: every expression parses and matches its compiled tree
+ FAIL  |unit| test/S4/signin.test.tsx > 3. ?user= signs in from the URL > the username is matched the way Mendix matches it — case-insensitively, without a password
  FAIL  |unit| test/S6/design-properties.test.tsx > golden: Main.ConsultantDashboard's 16 design-property widgets vs the compiled page > finds 16 widgets, covering every kind the app uses
  FAIL  |unit| test/S6/design-properties.test.tsx > golden: Main.ConsultantDashboard's 16 design-property widgets vs the compiled page > key order, not definition order: txtWeekRange {Alignment, Size, Weight} → text-center d-block text-large text-bold
  FAIL  |unit| test/S6/design-properties.test.tsx > golden: multi-entry Spacing follows the sub-key order (compiled evidence; model values inferred, not pulled) > Core.AdministratorDashboard.cntADG1
@@ -125,6 +125,27 @@ flows: SAME — 251 generated file(s) match the model
  FAIL  |unit| test/S7/stale.test.ts > a temporary copy of the checkout with one compiled class changed > dev start (translator/patch/vite-plugin.ts) warns with the same per-widget lines
  FAIL  |unit| test/S7/stale.test.ts > Gate 3 finding 4: a widget whose design properties do not resolve never reads as in sync > CONTROL: the unedited fixture copy is in sync, exit 0; btnWeekPrev compiles Size Large
  FAIL  |unit| test/S7/stale.test.ts > Gate 3 finding 4: a widget whose design properties do not resolve never reads as in sync > an unresolvable option with no visible class difference → CANNOT CHECK, exit 2 (never in sync)
+ FAIL  |unit| test/S9/bindings.test.ts > fixtures/data/sample.json: Main.ProjectManagerDashboard's bindings = the microflows over the sample data, per role > ProjectManager: dataView1 (DS_AssignmentCount) per project row — Count = the project's assignments
+ FAIL  |unit| test/S9/bindings.test.ts > Main.Assignment_NewEdit's page parameter: the two ways it is opened > the pilots' cases are exactly pilots.ts's
+ FAIL  |unit| test/S9/matrix.test.ts > role groups (`shot --all`) — from the gate table > Main.ConsultantDashboard: --all = 3 widths × 6 role groups × 1 case(s)
+ FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.Assignment_NewEdit: emit(the page file, mirror-only props stripped as patch/reconcile do) reproduces the fixture
+ FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.Assignment_NewEdit: the translator finds exactly src/pages/AssignmentNewEdit.tsx for it, and reconcile is in sync
+ FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.ConsultantDashboard: emit(the page file, mirror-only props stripped as patch/reconcile do) reproduces the fixture
+ FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.ConsultantDashboard: the translator finds exactly src/pages/ConsultantDashboard.tsx for it, and reconcile is in sync
+ FAIL  |unit| test/S9/pages.test.ts > stale: the fixtures and the compiled pages agree on every pilot > names and classes in sync
+ FAIL  |unit| test/S9/render.test.tsx > the content a designer needs to see > Main.ConsultantDashboard (Consultant): a week with entries, a line item, a rejected entry, and the five statuses in the history
+ FAIL  |unit| test/S9/render.test.tsx > the content a designer needs to see > Main.ProjectManagerDashboard (ProjectManager): Nadia's two projects, newest first, and two entries pending her approval
+ FAIL  |unit| test/S9/render.test.tsx > the content a designer needs to see > Main.Project_Overview (Administrator): every project in the grid
+ FAIL  |unit| test/S9/render.test.tsx > every widget that renders carries its compiled static classes > Main.Project_Overview as Administrator
+ FAIL  |unit| test/S9/roles-collapsed.test.tsx > Main.ConsultantDashboard with the line-item row collapsed > Consultant: btnLineItemsCollapse present on that row (and btnLineItemsExpand gone)
+ FAIL  |unit| test/S9/roles-collapsed.test.tsx > Main.ConsultantDashboard with the line-item row collapsed > ProjectManager: btnLineItemsCollapse absent — its gate omits ProjectManager; the row (container3) is there
+ FAIL  |unit| test/S9/roles.test.tsx > the gate table says what pilots.ts says > Main.ConsultantDashboard has 2 [Consultant]-only regions: btnEntryDocs, btnReviewRejected
+ FAIL  |unit| test/S9/roles.test.tsx > Main.ConsultantDashboard: the [Consultant]-only regions render for Consultant and not for HR > Consultant: the Docs button on each of the week's two rows, and Review & Edit on the rejected entry
+ FAIL  |unit| test/S9/roles.test.tsx > Main.ConsultantDashboard: the [Consultant]-only regions render for Consultant and not for HR > HR: neither — while the rows and the rejected entry they sit in are there
+ FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.Project_Overview as ProjectManager: actionButton1, actionButton2, actionButton3, actionButton4, actionButton5 absent; the region each sits in rendered
+ FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.Project_Overview as Administrator (in their gates): actionButton1, actionButton2, actionButton3, actionButton4, actionButton5 present
+ FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.ConsultantDashboard as ProjectManager: btnAddTask, btnEntryDocs, btnLineItemDelete, btnLineItemsCollapse, btnLineItemsExpand, btnReviewRejected, btnSaveDraft absent; the region each sits in rendered
+ FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.ConsultantDashboard as Consultant (in their gates): btnAddTask, btnEntryDocs, btnLineItemDelete, btnLineItemsExpand, btnReviewRejected, btnSaveDraft present
  FAIL  |unit| test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the per-item class expression — makes the comparison fail
  FAIL  |unit| test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the sort order — makes the comparison fail
  FAIL  |unit| test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the selection (None) — makes the comparison fail
@@ -151,35 +172,11 @@ flows: SAME — 251 generated file(s) match the model
  FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control b-nbsp makes the comparison fail
  FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control c-wrapper makes the comparison fail
  FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control d-tag makes the comparison fail
- FAIL  |unit| test/S9/bindings.test.ts > fixtures/data/sample.json: Main.ProjectManagerDashboard's bindings = the microflows over the sample data, per role > ProjectManager: dataView1 (DS_AssignmentCount) per project row — Count = the project's assignments
- FAIL  |unit| test/S9/bindings.test.ts > Main.Assignment_NewEdit's page parameter: the two ways it is opened > the pilots' cases are exactly pilots.ts's
- FAIL  |unit| test/S9/matrix.test.ts > role groups (`shot --all`) — from the gate table > Main.ConsultantDashboard: --all = 3 widths × 6 role groups × 1 case(s)
-     50|     it(`${p.page}: --all = ${WIDTHS.length} widths × ${ROLE_GROUPS[p.p…
- FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.Assignment_NewEdit: emit(the page file, mirror-only props stripped as patch/reconcile do) reproduces the fixture
- FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.Assignment_NewEdit: the translator finds exactly src/pages/AssignmentNewEdit.tsx for it, and reconcile is in sync
- FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.ConsultantDashboard: emit(the page file, mirror-only props stripped as patch/reconcile do) reproduces the fixture
- FAIL  |unit| test/S9/pages.test.ts > the pilots emit their fixture > Main.ConsultantDashboard: the translator finds exactly src/pages/ConsultantDashboard.tsx for it, and reconcile is in sync
- FAIL  |unit| test/S9/pages.test.ts > stale: the fixtures and the compiled pages agree on every pilot > names and classes in sync
- FAIL  |unit| test/S9/render.test.tsx > the content a designer needs to see > Main.ConsultantDashboard (Consultant): a week with entries, a line item, a rejected entry, and the five statuses in the history
- FAIL  |unit| test/S9/render.test.tsx > the content a designer needs to see > Main.ProjectManagerDashboard (ProjectManager): Nadia's two projects, newest first, and two entries pending her approval
- FAIL  |unit| test/S9/render.test.tsx > the content a designer needs to see > Main.Project_Overview (Administrator): every project in the grid
- FAIL  |unit| test/S9/render.test.tsx > every widget that renders carries its compiled static classes > Main.Project_Overview as Administrator
- FAIL  |unit| test/S9/roles-collapsed.test.tsx > Main.ConsultantDashboard with the line-item row collapsed > Consultant: btnLineItemsCollapse present on that row (and btnLineItemsExpand gone)
- FAIL  |unit| test/S9/roles-collapsed.test.tsx > Main.ConsultantDashboard with the line-item row collapsed > ProjectManager: btnLineItemsCollapse absent — its gate omits ProjectManager; the row (container3) is there
- FAIL  |unit| test/S9/roles.test.tsx > the gate table says what pilots.ts says > Main.ConsultantDashboard has 2 [Consultant]-only regions: btnEntryDocs, btnReviewRejected
- FAIL  |unit| test/S9/roles.test.tsx > Main.ConsultantDashboard: the [Consultant]-only regions render for Consultant and not for HR > Consultant: the Docs button on each of the week's two rows, and Review & Edit on the rejected entry
- FAIL  |unit| test/S9/roles.test.tsx > Main.ConsultantDashboard: the [Consultant]-only regions render for Consultant and not for HR > HR: neither — while the rows and the rejected entry they sit in are there
- FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.Project_Overview as ProjectManager: actionButton1, actionButton2, actionButton3, actionButton4, actionButton5 absent; the region each sits in rendered
- FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.Project_Overview as Administrator (in their gates): actionButton1, actionButton2, actionButton3, actionButton4, actionButton5 present
- FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.ConsultantDashboard as ProjectManager: btnAddTask, btnEntryDocs, btnLineItemDelete, btnLineItemsCollapse, btnLineItemsExpand, btnReviewRejected, btnSaveDraft absent; the region each sits in rendered
- FAIL  |unit| test/S9/roles.test.tsx > ProjectManager loses every region whose gate omits it > Main.ConsultantDashboard as Consultant (in their gates): btnAddTask, btnEntryDocs, btnLineItemDelete, btnLineItemsExpand, btnReviewRejected, btnSaveDraft present
  FAIL  |browser| test/P1/shot-settled.browser.test.ts > a shot does not depend on the renderer's speed > Main.ConsultantDashboard: a normal shot and a 20×-throttled shot are the same pixels — and the committed reference
-     44|     expect(diffPixels(fast.png, slow.png).changed, "normal vs 20× CPU-…
  FAIL  |browser| test/P4/journey.browser.test.ts > the milestone's journey: pick a week → add a line item → save → submit > runs end to end against the mock store, and the screens change because the generated flows ran
- FAIL  |browser| test/S0/dev-spike.browser.test.ts > vite dev: resolution > the real widgets' react / react-dom / big.js resolve to this repo's single copy
  FAIL  |browser| test/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > c. a missing image (the top bar's logo: HTTP 404): shot fails and writes nothing
  FAIL  |browser| test/S7/stale-banner.browser.test.ts > the dev banner shows `stale`'s warning > the copy's initial state; STALE with the widget once a compiled class changes
  FAIL  |browser| test/S9/shots.browser.test.ts > ?role= on Main.ConsultantDashboard (the app at /) > Consultant vs HR: the [Consultant]-only regions go, and the week is HR's own — empty
  FAIL  |browser| test/S9/shots.browser.test.ts > ?case= on Main.Assignment_NewEdit (the app at /) > the case switcher appears for it only, and opens the popup for a new assignment
  Test Files  54 failed | 112 passed (166)
-      Tests  169 failed | 3054 passed | 1 skipped | 1 todo (3225)
+      Tests  168 failed | 3055 passed | 1 skipped | 1 todo (3225)
