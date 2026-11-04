@@ -103,7 +103,7 @@ function cmdFinish(id, flags) {
       console.log(`  ${d}${status ? `  — ${status[1].trim().slice(0, 60)}` : ""}`);
     }
   } else {
-    console.log("\nDECISION RECORDS — decisions/ does not exist yet.");
+    console.log("\nDECISION RECORDS — planning/decisions/ does not exist yet.");
   }
 
   if (problems.length) {

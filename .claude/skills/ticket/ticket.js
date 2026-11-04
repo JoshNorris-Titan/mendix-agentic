@@ -117,7 +117,7 @@ function buildIndex(all) {
 function cmdIndex() {
   const { tickets, problems } = loadAll();
   fs.writeFileSync(INDEX_FILE, buildIndex(tickets), "utf8");
-  console.log(`Wrote ${path.relative(L.ROOT, INDEX_FILE)} — ${tickets.length} tickets.`);
+  console.log(`Wrote planning/${path.relative(L.ROOT, INDEX_FILE).split(path.sep).join("/")} — ${tickets.length} tickets.`);
   if (problems.length) {
     console.log(`\n${problems.length} file problem(s) — run validate:`);
     problems.forEach((p) => console.log(`  ${p}`));

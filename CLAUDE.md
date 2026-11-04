@@ -26,8 +26,8 @@ Two goals:
 - `planning/` holds the plan (`PLAN.md`), the tickets, the review and evidence pages
   (`reviews/`), the research notes and the scripts that open the research apps in Studio Pro
   (`tools/`). It moved here from `C:\Users\Josh\code\_local\studio-pro-box` on 2026-11-03
-  (SPB-108). That folder is now an archive of the cloud-box research: its box pages, `spikes/`,
-  `box/` and the old tickets SPB-001 to SPB-096 are there, with their git history.
+  (SPB-108). That folder is now an archive of the cloud-box research: its box pages, `spikes/`
+  and `box/` are there, and the old tickets SPB-001 to SPB-096 are in that folder's git history.
 - A project's own facts and rules are in its workspace: `.claude/mendix-project.json`
   (checkout, Studio Pro version, ports, `workflow.rules`, gate names, mirror, tests) and the
   project's own `CLAUDE.md` files.

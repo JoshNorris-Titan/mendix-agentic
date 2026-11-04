@@ -308,7 +308,7 @@ studio-pro-box SPB-106 (sorted in SPB-098, approved by Josh). Suite behaviour in
   on drift while it is on the machine. Two copies stay because the personal one serves non-Mendix
   repos.
 - **Gate 1 goes in the chat by default**; a project can choose a local page with questions
-  (`gate1.output`), as studio-pro-box does.
+  (`gate1.output`), as the suite's own plan does (`planning/` in this repository).
 - **The board is read, never written,** by `next-ticket` and `my-tickets`. Board order is Jira
   rank. Gate 7 stays the only place the suite posts to a ticket.
 - **Outward-wording limits are checked by a hook, not just written down**, on ticket-system writes
