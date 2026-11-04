@@ -3,13 +3,13 @@
 
 # Backlog
 
-_56 tickets, 40 open._
+_57 tickets, 41 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 34 |
+| backlog | 35 |
 | ready | 4 |
 | in-progress | 1 |
 | in-review | 1 |
@@ -35,7 +35,7 @@ _56 tickets, 40 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 16/55 done_
+_in-progress · 16/56 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ _in-progress · 16/55 done_
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | backlog | P2 | S |
 | [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | backlog | P2 | M |
 | [SPB-152](SPB-152-webcoquote-s-54-mirror-tests-that-already-failed.md) | WebCoQuote's 54 mirror tests that already failed before the suite move | task | backlog | P3 | M |
+| [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | backlog | P2 | S |
 
 ## Closed
 

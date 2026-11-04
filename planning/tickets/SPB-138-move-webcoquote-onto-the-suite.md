@@ -53,3 +53,5 @@ From SPB-137 (2026-11-04, Titan Time's move, suite 1.10.0): (1) the suite refuse
 
 
 After the proof review (2026-11-04): criterion 5 asked for mirror port 5180 in `CLAUDE.md`, and the cut had left it only in `screen-demo`; added one bullet under *Layout* (the dev server on 5180, off Titan Time's 5173–5174), real and proof copy, 184 lines. Evidence page `reviews/spb-138-evidence.html`, waiting on Josh.
+
+**Evidence approved (Josh, 2026-11-04):** close approved; the mirror being three model commits behind is left for the next ticket's Gate 2 sync. Page: `reviews/spb-138-evidence.html`.
