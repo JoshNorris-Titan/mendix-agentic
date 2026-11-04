@@ -49,6 +49,15 @@ flows: SAME — 251 generated file(s) match the model
  FAIL  |unit| test/P2/seed-check.test.ts > seed:check — byte identity, kept but not a gate > exits 0 today; a hand-built page is EDITED (1), not a usage error
  FAIL  |unit| test/P2/seed-check.test.ts > the general verbatim check > gives every command ONE classification, so they cannot label a page differently
  FAIL  |unit| test/P2/seed-check.test.ts > the path blurbs are measured, not guessed > each one says what its figure is and when it was taken
+ FAIL  |unit| test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > is 56 documents: 45 microflows + 10 nanoflows + 1 rule
+ FAIL  |unit| test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > 746 sequence flows, zero IsErrorHandler, zero ApplyEntityAccess
+ FAIL  |unit| test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > 90 expression split conditions + 1 rule split condition
+ FAIL  |unit| test/P4/codegen.test.ts > P4 step 2 — the generator > generates 193 of the 222 flows in scope, and NAMES all 29 it refuses
+ FAIL  |unit| test/P4/codegen.test.ts > P4 step 2 — what the graph → program pass rests on > every sequence flow out of a split carries exactly one case, and a boolean split has both
+ FAIL  |unit| test/P4/generated.test.ts > P4 step 4 — the flows of the consultant's week, run against the mock store > Main.DS_Timesheet_Get retrieves the helper's week and fills the helper from it
+ FAIL  |unit| test/P4/generated.test.ts > P4 step 4 — the flows of the consultant's week, run against the mock store > Main.NOCH_LineItem_UpdateTotal totals a line item's week and rolls it up to the entry's day
+ FAIL  |unit| test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > all of them, none refused
+ FAIL  |unit| test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > covers each shape §3i named
  FAIL  |unit| test/P3/documents.test.ts > the unit index (M5 §3f) > every unit of the .mpr's tree has a file on disk, and the census is the plan's
  FAIL  |unit| test/P3/documents.test.ts > the unit index (M5 §3f) > a document's module comes from its container chain, and every Main page is in the registry
  FAIL  |unit| test/P3/documents.test.ts > every Main page (the P3 acceptance) > 60 pages, 2,681 widgets, zero unmodelled, zero refused, zero design-property errors
@@ -59,15 +68,6 @@ flows: SAME — 251 generated file(s) match the model
  FAIL  |unit| test/P3/widgets.test.tsx > golden: P3 ProgressBar — expression values, max < 1 (ConsultantDetailsPopup.progressBar1) > mirror matches the real widget
  FAIL  |unit| test/P3/widgets.test.tsx > golden: P3 ProgressBar — percentage label (inferred) > mirror matches the real widget
  FAIL  |unit| test/P3/widgets.test.tsx > golden: P3 ProgressBar — value above the maximum shows the widget's error alert (inferred) > mirror matches the real widget
- FAIL  |unit| test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > is 56 documents: 45 microflows + 10 nanoflows + 1 rule
- FAIL  |unit| test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > 746 sequence flows, zero IsErrorHandler, zero ApplyEntityAccess
- FAIL  |unit| test/P4/census.test.ts > P4 census — the 55-flow closure of the six originally mirrored pages (plan §3h) > 90 expression split conditions + 1 rule split condition
- FAIL  |unit| test/P4/codegen.test.ts > P4 step 2 — the generator > generates 193 of the 222 flows in scope, and NAMES all 29 it refuses
- FAIL  |unit| test/P4/codegen.test.ts > P4 step 2 — what the graph → program pass rests on > every sequence flow out of a split carries exactly one case, and a boolean split has both
- FAIL  |unit| test/P4/generated.test.ts > P4 step 4 — the flows of the consultant's week, run against the mock store > Main.DS_Timesheet_Get retrieves the helper's week and fills the helper from it
- FAIL  |unit| test/P4/generated.test.ts > P4 step 4 — the flows of the consultant's week, run against the mock store > Main.NOCH_LineItem_UpdateTotal totals a line item's week and rolls it up to the entry's day
- FAIL  |unit| test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > all of them, none refused
- FAIL  |unit| test/P4/xpath-flow-variables.test.ts > P4 step 1a — every XpathConstraint in the closure parses > covers each shape §3i named
  FAIL  |unit| test/S3/layout-widgets.test.tsx > MenuBar role filter > keeps model positions after filtering and admits exactly the compiled roles
  FAIL  |unit| test/S3/orphan-classes.test.ts > S3 orphan classes > every class on a Main/Core page is styled, pending, or allow-listed with a reason
  FAIL  |unit| test/S3/topbar.test.tsx > golden: S3 Titan_TopBar_Layout shell with Reports-like content, as Administrator > mirror matches the real widget
@@ -83,7 +83,6 @@ flows: SAME — 251 generated file(s) match the model
  FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/expr/Main.ConsultantDashboard: every expression parses and matches its compiled tree
  FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.HRDashboard: every expression parses and matches its compiled tree
  FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.Report_OnProject: every expression parses and matches its compiled tree
- FAIL  |unit| test/S4/signin.test.tsx > 3. ?user= signs in from the URL > the username is matched the way Mendix matches it — case-insensitively, without a password
  FAIL  |unit| test/S6/design-properties.test.tsx > golden: Main.ConsultantDashboard's 16 design-property widgets vs the compiled page > finds 16 widgets, covering every kind the app uses
  FAIL  |unit| test/S6/design-properties.test.tsx > golden: Main.ConsultantDashboard's 16 design-property widgets vs the compiled page > key order, not definition order: txtWeekRange {Alignment, Size, Weight} → text-center d-block text-large text-bold
  FAIL  |unit| test/S6/design-properties.test.tsx > golden: multi-entry Spacing follows the sub-key order (compiled evidence; model values inferred, not pulled) > Core.AdministratorDashboard.cntADG1
@@ -174,8 +173,9 @@ flows: SAME — 251 generated file(s) match the model
  FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control d-tag makes the comparison fail
  FAIL  |browser| test/P1/shot-settled.browser.test.ts > a shot does not depend on the renderer's speed > Main.ConsultantDashboard: a normal shot and a 20×-throttled shot are the same pixels — and the committed reference
  FAIL  |browser| test/P4/journey.browser.test.ts > the milestone's journey: pick a week → add a line item → save → submit > runs end to end against the mock store, and the screens change because the generated flows ran
- FAIL  |browser| test/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > c. a missing image (the top bar's logo: HTTP 404): shot fails and writes nothing
+ FAIL  |browser| test/S0/dev-spike.browser.test.ts > vite dev: resolution > the real widgets' react / react-dom / big.js resolve to this repo's single copy
  FAIL  |browser| test/S7/stale-banner.browser.test.ts > the dev banner shows `stale`'s warning > the copy's initial state; STALE with the widget once a compiled class changes
+ FAIL  |browser| test/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > c. a missing image (the top bar's logo: HTTP 404): shot fails and writes nothing
  FAIL  |browser| test/S9/shots.browser.test.ts > ?role= on Main.ConsultantDashboard (the app at /) > Consultant vs HR: the [Consultant]-only regions go, and the week is HR's own — empty
  FAIL  |browser| test/S9/shots.browser.test.ts > ?case= on Main.Assignment_NewEdit (the app at /) > the case switcher appears for it only, and opens the popup for a new assignment
  Test Files  54 failed | 112 passed (166)

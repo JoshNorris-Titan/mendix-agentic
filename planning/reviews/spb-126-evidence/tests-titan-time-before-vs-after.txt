@@ -1,4 +1,4 @@
-before 164 failing, after 168 failing; new 9, gone 5
+before 164 failing, after 168 failing; new 8, gone 4
 NEW:
 TEST test/P1/account-email-rule.test.ts :: TT-815: a new account before: the model saves a username and email that are not addresses
 TEST test/P1/project-manager-required.test.ts :: TT-814: every project needs a project manager before: the model saves a project with no manager when manager approval is off
@@ -8,7 +8,5 @@ TEST test/P3/widgets.test.tsx :: golden: P3 ProgressBar — static value (Projec
 TEST test/P3/widgets.test.tsx :: golden: P3 ProgressBar — expression values, max < 1 (ConsultantDetailsPopup.progressBar1) mirror matches the real widget
 TEST test/P3/widgets.test.tsx :: golden: P3 ProgressBar — percentage label (inferred) mirror matches the real widget
 TEST test/P3/widgets.test.tsx :: golden: P3 ProgressBar — value above the maximum shows the widget's error alert (inferred) mirror matches the real widget
-TEST test/S4/signin.test.tsx :: 3. ?user= signs in from the URL the username is matched the way Mendix matches it — case-insensitively, without a password
 
-After this run, test/S4/signin.test.tsx (the ?user= sign-in matched loosely, as both projects expect) went back to passing: `vitest run --project unit test/S4/signin.test.tsx` 14 passed on both copies.
-So 8 new: 4 TT-742/814/815/817 "before" proofs (they assert the older model; the flows were regenerated from the newer build) and 4 ProgressBar goldens (before the upgrade the whole file failed to load: no ProgressBar in the build).
+The 8 new: 4 TT-742/814/815/817 "before" proofs (they assert the older model; the flows were regenerated from the newer build) and 4 ProgressBar goldens (before the upgrade the whole file failed to load: no ProgressBar in the build).

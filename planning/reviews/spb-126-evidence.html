@@ -139,7 +139,7 @@ code { font: 500 12.5px/1.4 var(--mono); }
 
   <section>
     <h2>Fresh-context review</h2>
-    <p>A reviewer with none of this session's context found 10 issues in the suite's change. 9 are fixed; the tenth (a small file reader written twice) is left as tidy-up. One fix was taken back: both projects' tests rely on the mirror's sign-in link (<code>?user=</code>) ignoring capital letters, so the link stays loose while the sign-in page itself matches exactly, as the cloud does. <span id="rev2">A second review of the fixes is running.</span></p>
+    <p>A reviewer with none of this session's context found 10 issues in the suite's change. 9 are fixed; the tenth (a small file reader written twice) is left as tidy-up. One fix was taken back: both projects' tests rely on the mirror's sign-in link (<code>?user=</code>) ignoring capital letters, so the link stays loose while the sign-in page itself matches exactly, as the cloud does. <span id="rev2">A second fresh review, of the fixes, found 10 smaller issues; 9 are fixed (one config error no longer passes silently, the settings follow the last app loaded, the link sign-in tries an exact match first, among others) and one is kept on purpose: the two client pieces every grid and filter needs still stop the preview server when a release moves them, so it gets noticed at once. After the fixes the four copies were checked again and gave the numbers above.</span></p>
   </section>
 
   <section>
