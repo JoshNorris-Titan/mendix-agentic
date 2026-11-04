@@ -63,7 +63,7 @@ name them in a `workflow` block in `.claude/mendix-project.json`:
 ```
 
 `workflow.skip` (a list of `"plan"`, `"mirror"`) is read the same way in a run: `"mirror"` skips
-Phase B, as a plan that skips the mirror does. `"plan"` changes nothing in a run: Phase A's plan
+Phase B (`run.mjs` goes straight from the plan approval to Phase C), as a plan that skips the mirror does. `"plan"` changes nothing in a run: Phase A's plan
 file is what Josh approves on the review page, so a run always writes it. Every setting reaches the
 run through `config.mjs`, which reads the suite's one settings reader (`lib/settings.mjs`).
 
@@ -145,7 +145,7 @@ when the project's own verify step never signs in to the local app as each role.
    the people using the app, in plain words with no technical terms (the `gate-1-understand` rules). Josh
    approves Gates 1 and 2 together on one page.
 3. Decide Gate 3 now, because Josh approves it as part of the plan: if nothing a user sees
-   changes, add a line on its own, `**Mirror:** skipped — <why, in plain words>`. Otherwise add
+   changes, or the project leaves the mirror step out (`"mirror"` in `workflow.skip`), add a line on its own, `**Mirror:** skipped — <why, in plain words>`. Otherwise add
    `**Mirror:** <the pages and roles it will show>`.
 4. For a risk-surface plan, run the `mendix-agentic:plan-critic` agent on the plan file and put
    its findings and your verdicts under **Review → Plan critique**, as `gate-2-plan` says.

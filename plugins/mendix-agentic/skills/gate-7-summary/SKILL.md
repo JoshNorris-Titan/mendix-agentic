@@ -66,7 +66,8 @@ the summary stays in chat; that is a complete outcome.
 **Hand Josh the commit message** for his Studio Pro commit, in its own fenced block, ticket key
 first: `<KEY> <what changed, in a few plain words>` (e.g. `TT-671 Approvers see who is waiting on
 them`; a hands-off run's `<KEY>: <title>` carries the key too). A later summary finds the ticket's changes by searching history for the key, so it has to
-be there. No ticket: say so and offer a message without one.
+be there. No ticket: say so and offer a message without one. A project that sets
+`"commits": { "ticketKey": false }` gets the message without the key.
 
 **Outward-facing wording.** Anything posted or committed (the comment, the commit message) keeps
 to the project's limits in `outward.forbid` (`.claude/mendix-project.json`): none of those words,

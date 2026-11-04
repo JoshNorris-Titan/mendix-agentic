@@ -105,6 +105,33 @@ test("settings: a value of the wrong kind is reported and falls back to its defa
   assert.ok(S.sessionNotes(s).some((l) => /backup\.autoPush/.test(l)));
 });
 
+test("settings: a block given as something else is reported, not silently replaced", () => {
+  const s = S.normalize({ backup: true, naming: "starter", identity: ["Main"], cloud: { environments: "Prod" } }, null);
+  assert.equal(s.backup.autoPush, false);
+  assert.equal(s.naming.rules, null);
+  for (const parent of ["backup", "naming", "identity", "cloud.environments"]) {
+    assert.ok(s.problems.some((p) => p.startsWith(`${parent} in `) && /must be a block/.test(p)), `${parent}: ${s.problems.join(" | ")}`);
+  }
+  assert.equal(s.problems.length, 4); // once per parent, not once per field under it
+  // a hands-off run refuses rather than run on a setting it couldn't read
+  const w = workspace({ name: "Demo", backup: true, autonomous: { app: "demo", reviewPort: 8810, modelPort: 8798 } });
+  try {
+    const r = spawnSync("node", [path.join(PLUGIN, "skills", "autonomous", "scripts", "config.mjs")], { encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: w.ws } });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /REFUSED: backup in .* must be a block/);
+  } finally { w.done(); }
+});
+
+test("naming: with no rule set named, a badly named write still gets its ledger entry and restore point", () => {
+  const w = workspace({ name: "Demo" });
+  try {
+    run("before-write.mjs", badFlow, w.env);
+    const ledger = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "state", "ledger.json"), "utf8"));
+    assert.deepEqual(Object.keys(ledger.pending), ["main.saveorder"]);
+    assert.match(fs.readFileSync(path.join(w.ws, ".claude", "state", "checkpoints.log"), "utf8"), /ped_create_document/);
+  } finally { w.done(); }
+});
+
 test("settings: the hooks and the hands-off runner agree the checkout is main by default", () => {
   const w = workspace({ name: "Demo", mcpPort: 7796, studioProVersion: "11.12.6", autonomous: { app: "demo", reviewPort: 8810, modelPort: 8798 } });
   try {
@@ -129,8 +156,16 @@ test("settings: nothing else in the suite parses the settings file itself", () =
       if (e.isDirectory()) { if (!["test", "node_modules", "lib"].includes(rel)) walk(p); continue; }
       if (!/\.(mjs|js)$/.test(e.name) || WRITERS.has(rel)) continue;
       const lines = fs.readFileSync(p, "utf8").split("\n");
+      // a read on the line that names the file, or a later read of a variable that holds its path
+      const held = [];
       lines.forEach((l, i) => {
-        if (/mendix-project\.json/.test(l) && /(JSON\.parse|readFileSync|readJson)\(/.test(l)) offenders.push(`${rel}:${i + 1}`);
+        if (!/mendix-project\.json/.test(l)) return;
+        if (/(JSON\.parse|readFileSync|readJson)\(/.test(l)) offenders.push(`${rel}:${i + 1}`);
+        const m = l.match(/(?:const|let|var)\s+(\w+)\s*=/);
+        if (m) held.push(m[1]);
+      });
+      lines.forEach((l, i) => {
+        for (const v of held) if (new RegExp(`(readFileSync|readJson|JSON\\.parse)\\(\\s*${v}\\b`).test(l)) offenders.push(`${rel}:${i + 1}`);
       });
     }
   };
@@ -217,6 +252,16 @@ test("safety floor: no project setting turns a floor check off, except the named
     const rev = { hook_event_name: "PreToolUse", tool_name: "Write", agent_type: "mendix-agentic:model-reviewer", tool_input: { file_path: path.join(w.ws, "CLAUDE.md"), content: "x" } };
     assert.equal(decision(run("guard-reviewers.mjs", rev, w.env)), "deny");
   } finally { w.done(); }
+
+  // The Studio Pro commit exception is for a hands-off run's own commit route: in a session, Claude still
+  // can't commit or push over the connection.
+  const v = workspace({ name: "Demo", autonomous: { app: "demo", reviewPort: 8810, modelPort: 8798, commitVia: "studio-pro" } });
+  try {
+    assert.deepEqual(S.floorExceptions(loadProject(v.ws)).map((x) => x.field), ["autonomous.commitVia"]);
+    const h = (name) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload: {} } });
+    assert.equal(decision(run("guard-handlers.mjs", h("vc_commit"), v.env)), "deny");
+    assert.equal(decision(run("guard-handlers.mjs", h("vc_push"), v.env)), "deny");
+  } finally { v.done(); }
 
   // The named exceptions are exactly two, and each is reported when it is in effect.
   assert.deepEqual(S.FLOOR.flatMap((f) => f.exceptions.map((x) => x.field)), ["autonomous.commitVia", "preflight.enabled"]);

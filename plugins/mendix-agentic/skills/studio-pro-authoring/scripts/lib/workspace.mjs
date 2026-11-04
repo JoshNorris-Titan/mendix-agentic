@@ -5,10 +5,14 @@ import { findWorkspace, readSettings, normalize } from "../../../../lib/settings
 
 export { findWorkspace };
 
-// No workspace, or a file that doesn't parse: the defaults alone (checkoutDir null).
+// No workspace: the defaults alone (checkoutDir null). A file that doesn't parse: the defaults for that
+// workspace (checkoutDir <root>/main), with the parse error in `problems`.
 export function readProject(root) {
   const s = root ? readSettings(root) : null;
-  return s && !s.error ? s : normalize({}, null);
+  if (s && !s.error) return s;
+  const d = normalize({}, root || null);
+  if (s && s.error) d.problems.push(s.error);
+  return d;
 }
 
 // Arguments as --name value / --flag, plus positionals. Names in `flags` never take a value.

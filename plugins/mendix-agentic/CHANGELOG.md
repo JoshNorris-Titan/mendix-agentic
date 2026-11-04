@@ -27,8 +27,17 @@ the safety floor is written down and tested.
   A `workflow` block with no `steps` no longer counts as "a project with its own way of working" in
   a hands-off run.
 - **`workflow.roleScreens` defaults to `false`** for a project that doesn't set it, as approved
-  (hands-off runs used to default it on). New apps from the starter set it on.
-- **`screenDemo.dir`** sets where demo videos go (default `Desktoprtifactsecordings`).
+  (hands-off runs used to default it on). New apps from the starter set it on. **Do this:** a
+  project whose hands-off runs should sign in as each role sets `"workflow": { "roleScreens": true }`
+  (none does today: Titan Time and WebCoQuote set it off, and Brookfield and Ameristar have no runs).
+- **`workflow.skip: ["mirror"]` also skips a hands-off run's Phase B**, whatever the plan says.
+- **A setting given in the wrong shape is reported**, not silently replaced: `"backup": true` (not a
+  block) or `"preflight": { "whenBehind": "never" }` falls back to the default and session start
+  names it; a hands-off run refuses until it is fixed.
+- **`review.planCritic: false`** stops Gate 2's plan critic; **`commits.ticketKey: false`** drops the
+  ticket key from Gate 7's commit message. `jira.board` and `tests.unitFolder` are recorded but not
+  read by any step yet.
+- **`screenDemo.dir`** sets where demo videos go (default `Desktop\artifacts\recordings`).
   `cloud.environments.production` names production for `check-logs` (after `cloud.logEnvironment`).
 - **Which rules win, and the safety floor**, are in `core.md` (SPB-111 puts it in front of every
   session). A test runs the floor hooks against a project file with every setting at its loosest,

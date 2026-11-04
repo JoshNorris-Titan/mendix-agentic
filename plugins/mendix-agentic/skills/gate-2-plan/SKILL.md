@@ -55,7 +55,8 @@ round narrows the cause; a fix is planned only for a hypothesis Josh accepts or 
 ## Critique risky plans before Josh reads them
 
 When the tier is **risk surface**, launch one `mendix-agentic:plan-critic` agent on the plan file
-before showing it. Hand it the plan file's path and nothing else. Put its findings in the plan
+before showing it, unless the project turns the critic off (`"review": { "planCritic": false }`;
+then say in one line that the plan had no critique). Hand it the plan file's path and nothing else. Put its findings in the plan
 under **Review → Plan critique**, each with your verdict (accepted and changed, or rejected and
 why). Josh then reads one document, not two.
 

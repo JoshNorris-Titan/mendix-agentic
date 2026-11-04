@@ -46,13 +46,13 @@ function load() {
   // A project that names its own steps for a run (`workflow.steps`) works its own way, and then needs its rules
   // files, its mirror and a step for each part of the run. A workflow block that only sets other fields
   // (skip, tests, roleScreens) keeps the suite's gates.
+  // a run can't go on with a setting it can't read: the hooks fall back to the default, a run refuses
+  if (project.problems.length) throw new Error(project.problems.join("; "));
   const STEPS = ["plan", "mirror", "build", "review", "verify", "summary"];
   const own = project.raw.workflow?.steps ? project.workflow : null;
   if (own && !(project.raw.workflow.rules?.length && project.raw.workflow.mirror && STEPS.every((s) => own.steps[s]))) {
     throw new Error(`the "workflow" block in .claude/mendix-project.json needs rules, mirror and steps for ${STEPS.join(", ")} (reference/run.md)`);
   }
-  // a run can't go on with a setting it can't read: the hooks fall back to the default, a run refuses
-  if (project.problems.length) throw new Error(project.problems.join("; "));
   const workflow = own;
   if (auto.runConfiguration !== undefined && !(typeof auto.runConfiguration === "string" && auto.runConfiguration)) throw new Error("autonomous.runConfiguration in .claude/mendix-project.json must be a run configuration's name");
   if (auto.commitVia && !["git", "studio-pro"].includes(auto.commitVia)) {

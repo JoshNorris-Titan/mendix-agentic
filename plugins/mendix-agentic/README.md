@@ -57,7 +57,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
 
 **Settings** in `.claude/mendix-project.json`. Every hook, skill script and hands-off run reads them
 through one reader, `lib/settings.mjs` (`node lib/settings.mjs [field | steps | floor]` prints them
-for a workspace). Each is optional; "existing" is what a project gets when it doesn't set the
+for a workspace when run in it, or with `--workspace <dir>`). Each is optional; "existing" is what a project gets when it doesn't set the
 field, and anything added since 1.4.0 starts off. The starter writes a new app's own values.
 
 | Setting | Existing | What it does |
@@ -75,7 +75,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `workflow.skip` | none | steps the project leaves out: `"plan"` (no plan stop; Gate 1's approval is the go-ahead), `"mirror"` |
 | `workflow.mirror` | `"mirror"`, if it exists | the mirror's folder |
 | `workflow.tests` | none | an end-to-end test repository |
-| `workflow.roleScreens` | `false` | checks and demos sign in to the local app as each role |
+| `workflow.roleScreens` | `false` | a hands-off run's verify step signs in to the local app as each role |
 | `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build |
 | `review.planCritic` | `true` | a critic reads risky plans before Josh does |
 | `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
@@ -83,9 +83,9 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
-| `tests.unitFolder` | none | where unit tests sit in the model |
+| `tests.unitFolder` | none | where unit tests sit in the model (recorded for the starter's layout; no suite step reads it yet) |
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
-| `jira.board` | none | the board to pick the next ticket from |
+| `jira.board` | none | the board to pick the next ticket from (not read yet: `next-ticket` narrows to the board's column with `jira.todo`) |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
 | `jira.todo` | `statusCategory = "To Do"` | JQL for the board's To Do column, when it is narrower |
@@ -97,7 +97,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `cloud.environments.dev` | `"Development"` | the dev environment's name, as the Portal shows it |
 | `cloud.environments.production` | none (`"Production"` for logs) | the production environment's name |
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
-| `screenDemo.dir` | `Desktoprtifactsecordings` | where demo videos are saved |
+| `screenDemo.dir` | `Desktop\artifacts\recordings` | where demo videos are saved |
 | `preflight.enabled` | `true` | `false` switches off the first-write checks and the page records (a named exception to the safety floor; every session says so) |
 | `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |

@@ -89,8 +89,9 @@ the narration between gates, not the gates themselves.
 - **A ticket from the board** (`next-ticket`) is read in full, comments included, before anything
   is said.
 - **The project's workflow.** Session start says when a project renames steps (`workflow.steps`) or
-  leaves one out (`workflow.skip`); `node lib/settings.mjs steps`, from the plugin's folder, prints
-  them. Call each step by the project's name for it (`workflow.steps.understand`, or
+  leaves one out (`workflow.skip`); run in the workspace,
+  `node "<suite>/lib/settings.mjs" steps` prints them (`<suite>` is two folders up from this skill's
+  base directory). Call each step by the project's name for it (`workflow.steps.understand`, or
   `workflow.steps.plan` where the project folds this step into its plan step, e.g. `"Gate 1"`).
   When the project leaves out the plan step, say in the summary that approval here is the go-ahead
   for the build. After approval, still run `mendix-agentic:gate-2-plan`: it writes the plan file as

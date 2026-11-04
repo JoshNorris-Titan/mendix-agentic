@@ -158,6 +158,14 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
   const problems = [];
   for (const [field, { value, kind }] of Object.entries(defaults(home))) {
     const given = getPath(raw, field);
+    // a parent set to something that isn't a block ("backup": true) hides the field: say so, once per parent
+    const parts = field.split(".");
+    for (let i = 1; i < parts.length; i++) {
+      const parent = parts.slice(0, i).join(".");
+      const v = getPath(raw, parent);
+      const msg = `${parent} in ${SETTINGS_FILE.replace(/\\/g, "/")} must be a block ({ ... }); using the defaults for its fields`;
+      if (v !== undefined && v !== null && !isObj(v) && !problems.includes(msg)) problems.push(msg);
+    }
     if (given === undefined || given === null) {
       if (value !== undefined) setPath(s, field, structuredClone(value));
     } else if (!valid(kind, given)) {

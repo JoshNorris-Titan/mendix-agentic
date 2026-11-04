@@ -15,7 +15,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { readEvent, reply } from "./lib.mjs";
+import { readEvent, reply, loadProject } from "./lib.mjs";
 
 // Read-only subcommands. An allow-list: a subcommand git adds later, or a local alias,
 // is treated as a change rather than silently passed.
@@ -213,7 +213,7 @@ function judge(event) {
   const vars = new Map();
   vars.counts = assignmentCounts(cmd, powershell);
   judgeCommand(cmd, nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd()), powershell, vars, asks, 0);
-  if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). The workspace backs itself up automatically at the end of each turn.`);
+  if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). ${loadProject(nativePath(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd()))?.backup?.autoPush ? " The workspace backs itself up automatically at the end of each turn." : ""}`);
 }
 
 function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {

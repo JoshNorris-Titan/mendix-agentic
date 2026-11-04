@@ -54,8 +54,8 @@ change. Make data only through the test accounts the project's rules name, and o
 user would. No production reads for this.
 
 ## 3. Write the evidence file
-`Desktop\artifacts\recordings\<project>\<ticket>\EVIDENCE.md`, the folder `screen-demo` saves to
-(not a setting yet), with screenshots and log excerpts beside it, referenced by relative path.
+`<screenDemo.dir>\<project>\<ticket>\EVIDENCE.md` (default `Desktop\artifacts\recordings`), the
+folder `screen-demo` saves to, with screenshots and log excerpts beside it, referenced by relative path.
 Open it for Josh. It is private, like the recordings: never attached or posted.
 
 ```

@@ -32,5 +32,6 @@ setting below loosens one, or Josh's word for that session only.
   checkout is proven current.** Named exception: `preflight.enabled: false`. Session start then
   says once that the checks are off; check by hand before writing.
 
-`node lib/settings.mjs floor`, from the plugin's folder, lists the floor and the exceptions a
-project has in effect.
+Run in the workspace, `node "<suite>/lib/settings.mjs" floor` lists the floor and the exceptions
+the project has in effect (`<suite>` is the mendix-agentic plugin's folder; `--workspace <dir>` names
+another workspace).

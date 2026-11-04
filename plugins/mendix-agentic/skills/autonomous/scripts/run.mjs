@@ -106,7 +106,8 @@ async function waitFor(gate, page) {
   say(`the ${page} is approved`);
 }
 
-const mirrorSkipped = () => fs.existsSync(planPath(ticket)) && /^\*\*Mirror:\*\* skipped/m.test(fs.readFileSync(planPath(ticket), "utf8"));
+// the plan skips the mirror, or the project leaves the mirror step out altogether (workflow.skip, lib/settings.mjs)
+const mirrorSkipped = () => cfg.skip.includes("mirror") || (fs.existsSync(planPath(ticket)) && /^\*\*Mirror:\*\* skipped/m.test(fs.readFileSync(planPath(ticket), "utf8")));
 if (!from) {
   phase("A", `Ticket ${ticket}: run Phase A of the mendix-agentic:autonomous skill, Gates 1 and 2. The ticket is work/tickets/${ticket}.md.`, true);
   if (!fs.existsSync(path.join(served, "plan.html"))) finish("stopped: phase A ended without writing the plan page", 1);

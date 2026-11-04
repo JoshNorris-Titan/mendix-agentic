@@ -1,6 +1,6 @@
 ---
 name: screen-demo
-description: Record a short captioned video of a change working in the real app (the local run), signed in as each role the change touches, in a hidden browser so nothing takes over Josh's screen; saved privately under Desktop\artifacts\recordings and opened for him. Runs when Gate 5 closes, before Gate 6, and its stills are Gate 6's look at the changed screens. Use at the end of Gate 5, or when Josh says "/screen-demo", "record a demo", "make a video of it working", "show me it working" as a video.
+description: Record a short captioned video of a change working in the real app (the local run), signed in as each role the change touches, in a hidden browser so nothing takes over Josh's screen; saved privately under Desktop\artifacts\recordings (or the project's screenDemo.dir) and opened for him. Runs when Gate 5 closes, before Gate 6, and its stills are Gate 6's look at the changed screens. Use at the end of Gate 5, or when Josh says "/screen-demo", "record a demo", "make a video of it working", "show me it working" as a video.
 ---
 
 # Screen demo — a captioned recording of the real app
@@ -34,7 +34,8 @@ finished file opens.
 - **Accounts** are the Core 996 `OneAccountPerRole` seed: `<role>.1@example.invalid`. If sign-in
   says they don't exist, the seed has not run on this database; that is Josh's step (Test
   Utilities page, as Administrator), or Claude runs it on camera in an Administrator demo.
-- **Private.** Recordings live only under `Desktop\artifacts\recordings\<project>\<ticket>\`.
+- **Private.** Recordings live only under `<screenDemo.dir>\<project>\<ticket>\`
+  (`screenDemo.dir` in `.claude/mendix-project.json`, default `Desktop\artifacts\recordings`).
   Never attach, upload or post them; Gate 7 cites the local path only.
 - **Captions tell the truth** in plain language (Gate 1 vocabulary: what the person sees and does,
   no page, flow, entity or widget names). Where the local run can't show something (mail isn't
