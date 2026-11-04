@@ -2,7 +2,7 @@
 id: SPB-109
 title: The suite reads the approved project settings and keeps the safety floor
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M

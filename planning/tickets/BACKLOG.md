@@ -10,8 +10,8 @@ _27 tickets, 19 open._
 | Status | Count |
 | --- | --- |
 | backlog | 12 |
-| ready | 6 |
-| in-progress | 1 |
+| ready | 5 |
+| in-progress | 2 |
 | done | 8 |
 
 ## Now
@@ -19,12 +19,12 @@ _27 tickets, 19 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | in-progress | P1 | M |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | ready | P1 | M |
 | [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | ready | P1 | L |
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | ready | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | ready | P1 | L |
@@ -50,7 +50,7 @@ _in-progress · 8/26 done_
 | [SPB-106](SPB-106-give-the-suite-its-own-gate-1-and-port-the-ticke.md) | Give the suite its own Gate 1 and port the ticket-flow additions | story | done | P1 | M |
 | [SPB-107](SPB-107-revisit-the-workflow-additions-parked-for-later.md) | Revisit the workflow additions parked for later | spike | backlog | P3 |  |
 | [SPB-108](SPB-108-move-this-plan-and-its-tickets-into-the-mendix-a.md) | Move this plan and its tickets into the mendix-agentic repository | chore | done | P1 | S |
-| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | ready | P1 | M |
+| [SPB-109](SPB-109-the-suite-reads-the-approved-project-settings-an.md) | The suite reads the approved project settings and keeps the safety floor | story | in-progress | P1 | M |
 | [SPB-110](SPB-110-the-suite-installs-and-locks-the-mirror-s-machin.md) | The suite installs and locks the mirror's machinery as a managed copy | story | ready | P1 | L |
 | [SPB-111](SPB-111-general-instructions-come-from-the-suite-as-a-sh.md) | General instructions come from the suite as a short core at session start | story | ready | P1 | M |
 | [SPB-112](SPB-112-merge-the-drifted-copies-into-the-suite-each-mer.md) | Merge the drifted copies into the suite, each merge shown to Josh | story | ready | P1 | L |
