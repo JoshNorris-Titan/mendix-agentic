@@ -279,3 +279,47 @@ test("the CLI says CANNOT RUN, not REFUSED, for a missing mirror or a missing op
   assert.match(r.stdout, /CANNOT RUN: --take-suite needs a value/);
   assert.equal(fs.existsSync(path.join(m, ".mendix-agentic")), false);
 });
+
+test("second review: engines kept, pinned versions reported, sync guard checked, prereleases ordered, damaged record reported", () => {
+  const suitePkg = JSON.stringify({ engines: { node: ">=22" }, scripts: {}, devDependencies: { vite: "^9", mendix: "11.15.0" } });
+  const m = E.mergePackage(JSON.stringify({ engines: { node: ">=24" }, devDependencies: { vite: "^8", mendix: "11.12.6" } }), suitePkg);
+  assert.equal(m.next, null);
+  assert.equal(m.notes.length, 2);
+  assert.match(m.notes.join("\n"), /vite: the project keeps \^8; the suite's engine is built against \^9/);
+  assert.equal(E.compareVersions("1.6.0", "1.6.0-beta.1") > 0, true);
+  assert.equal(E.compareVersions("1.6.0-rc", "1.6.0") < 0, true);
+  assert.equal(E.compareVersions("1.10.0", "1.9.0") > 0, true);
+
+  const r = tmp("mx-guard-");
+  fs.cpSync(E.TEMPLATE, r, { recursive: true, filter: (p) => !/node_modules|EXTRACTION\.md$/.test(p) });
+  put(r, "package.json", read(r, "package.json").replace(/\n/g, "\r\n"));
+  assert.equal(cli("upgrade", "--mirror", r).status, 0);
+  assert.deepEqual(Object.keys(E.readLock(r).scripts).sort(), ["engine:check", "presync"]);
+  const pkg = JSON.parse(read(r, "package.json"));
+  delete pkg.scripts.presync;
+  put(r, "package.json", JSON.stringify(pkg, null, 2));
+  assert.deepEqual(E.check(r).deleted, ["package.json#scripts.presync"]);
+  const inMirror = spawnSync(process.execPath, [path.join(r, "scripts", "engine-check.mjs")], { encoding: "utf8" });
+  assert.equal(inMirror.status, 1);
+  assert.match(inMirror.stderr, /package\.json#scripts\.presync \(deleted\)/);
+
+  const s = suite({ ...BASE, "package.json": JSON.stringify({ scripts: { a: "x" } }) });
+  const mf = path.join(path.dirname(s.template), "machinery.json");
+  fs.writeFileSync(mf, JSON.stringify({ machinery: ["src/**", "scripts/**"], content: [], merged: ["package.json"] }));
+  s.manifest = E.readManifest(mf);
+  const crlf = mirrorFrom(s);
+  put(crlf, "package.json", '{\r\n    "scripts": {}\r\n}\r\n');
+  install(crlf, s);
+  assert.match(read(crlf, "package.json"), /^\{\r\n    "scripts": \{\r\n        "a": "x"/);
+
+  const newer = mirrorFrom(suite(BASE, "2.0.0"));
+  install(newer, suite(BASE, "2.0.0"));
+  const st = cli("status", "--mirror", newer);
+  assert.equal(st.status, 0, st.stdout);
+  assert.match(st.stdout, /OLDER/);
+  assert.match(cli("upgrade", "--mirror", newer).stdout, /CANNOT RUN: .*newer than the suite/);
+  const lock = E.readLock(newer);
+  lock.files["../x"] = "y";
+  put(newer, ".mendix-agentic/engine.json", JSON.stringify(lock));
+  assert.match(E.sessionLines(newer)[0], /can't be checked/);
+});

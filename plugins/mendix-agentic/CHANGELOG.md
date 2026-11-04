@@ -12,8 +12,9 @@ The mirror's engine is the suite's, installed and upgraded as a managed copy, an
   `.mendix-agentic/engine.json`, and never touches the project's own files. It refuses, writing
   nothing, when an engine file would replace a change the project made, and lists each one. In
   `package.json` it adds the suite's scripts and missing dependencies and never changes a version
-  (the `mendix` package follows the project's Studio Pro version). An older suite can't overwrite a
-  newer engine.
+  (the `mendix` package follows the project's Studio Pro version), listing each dependency the project
+  pins differently from the suite. The `presync` and `engine:check` scripts are checked like engine
+  files. An older suite can't overwrite a newer engine.
 - **An edited engine file is refused**: `npm run sync` in the mirror runs `scripts/engine-check.mjs`
   first (also `npm run engine:check`), Gate 3 runs `engine.mjs check` before it starts, and session
   start names the file.

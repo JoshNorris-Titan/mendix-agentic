@@ -111,23 +111,30 @@ function inside(dir, rel) {
   return full !== root && full.startsWith(root + path.sep);
 }
 
-const versionParts = (v) => String(v).split(/[.-]/).map((x) => (/^\d+$/.test(x) ? Number(x) : 0));
+/** Semver order: the numbers first; a prerelease ("1.6.0-beta.1") comes before its release. */
 export function compareVersions(a, b) {
-  const x = versionParts(a), y = versionParts(b);
-  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
-  return 0;
+  const [ca, pa] = String(a).split(/-(.*)/s), [cb, pb] = String(b).split(/-(.*)/s);
+  const x = ca.split(".").map(Number), y = cb.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+  if (!pa && !pb) return 0;
+  if (!pa) return 1;
+  if (!pb) return -1;
+  return pa.localeCompare(pb, undefined, { numeric: true });
 }
 
 const DEP_KEYS = ["dependencies", "devDependencies"];
+/** package.json scripts that run the engine check; changed or removed, they're reported like an edited engine file. */
+export const GUARD_SCRIPTS = ["presync", "engine:check"];
 /**
  * The suite's part of package.json merged into the project's: { next, changes, conflicts }; `next` is null when
  * nothing changes. The suite's scripts are set; a project script with a suite script's name and a different
- * command is a conflict unless taken; a dependency the project lacks is added, and no version is changed;
- * `engines` follows the suite.
+ * command is a conflict unless taken; a dependency the project lacks is added, and no version is changed (each
+ * dependency the project pins differently from the suite is listed in `notes`); `engines` is added only when the
+ * project has none.
  */
 export function mergePackage(projectText, suiteText, taken = () => false) {
   const proj = JSON.parse(projectText), suite = JSON.parse(suiteText);
-  const changes = [], conflicts = [];
+  const changes = [], conflicts = [], notes = [];
   const next = structuredClone(proj);
   next.scripts ??= {};
   for (const [name, cmd] of Object.entries(suite.scripts ?? {})) {
@@ -141,12 +148,16 @@ export function mergePackage(projectText, suiteText, taken = () => false) {
     changes.push(`script ${name} ${have == null ? "added" : "replaced"}`);
   }
   for (const key of DEP_KEYS) for (const [name, ver] of Object.entries(suite[key] ?? {})) {
-    if (DEP_KEYS.some((k) => proj[k]?.[name] != null)) continue;
+    const have = DEP_KEYS.map((k) => proj[k]?.[name]).find((v) => v != null);
+    if (have != null) {
+      if (have !== ver) notes.push(`${name}: the project keeps ${have}; the suite's engine is built against ${ver}${name === "mendix" ? " (follows the project's Studio Pro version)" : ""}`);
+      continue;
+    }
     (next[key] ??= {})[name] = ver;
     changes.push(`${key === "dependencies" ? "dependency" : "dev dependency"} ${name}@${ver} added`);
   }
-  if (suite.engines && JSON.stringify(suite.engines) !== JSON.stringify(proj.engines)) { next.engines = suite.engines; changes.push("engines set to the suite's"); }
-  return { next: changes.length ? next : null, changes, conflicts };
+  if (suite.engines && proj.engines == null) { next.engines = suite.engines; changes.push("engines added"); }
+  return { next: changes.length ? next : null, changes, conflicts, notes };
 }
 
 /** Engine files edited or deleted in the mirror since the suite installed them. */
@@ -158,6 +169,12 @@ export function check(mirror) {
     const now = fingerprint(path.join(mirror, p));
     if (now == null) deleted.push(p);
     else if (now !== fp) edited.push(p);
+  }
+  let scripts = {};
+  try { scripts = JSON.parse(fs.readFileSync(path.join(mirror, "package.json"), "utf8")).scripts ?? {}; } catch {}
+  for (const [k, cmd] of Object.entries(lock.scripts ?? {})) {
+    if (scripts[k] == null) deleted.push(`package.json#scripts.${k}`);
+    else if (scripts[k] !== cmd) edited.push(`package.json#scripts.${k}`);
   }
   return { managed: true, version: lock.version, edited, deleted };
 }
@@ -171,7 +188,7 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
   const locked = lock?.files ?? {};
   const { engine, merged, all } = classify(template, manifest);
   const taken = (p) => takeSuite === "all" || takeSuite.has(p);
-  const r = { version, from: lock?.version ?? null, older: false, add: [], update: [], remove: [], untrack: [], adopt: [], keep: [], conflicts: [], packages: [] };
+  const r = { version, from: lock?.version ?? null, older: false, add: [], update: [], remove: [], untrack: [], adopt: [], keep: [], conflicts: [], packages: [], notes: [] };
   if (lock?.version && compareVersions(version, lock.version) < 0 && !allowOlder) r.older = true;
   const conflict = (p, why) => (taken(p) ? null : r.conflicts.push({ path: p, why }));
   for (const p of engine) {
@@ -195,9 +212,17 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
     try { here = fs.readFileSync(path.join(mirror, p), "utf8"); } catch {}
     if (here == null) { r.add.push(p); (r.mergedAdded ??= []).push(p); continue; }
     let m;
-    try { m = mergePackage(here, suiteText, taken); } catch (e) { conflict(p, `can't be merged: ${e.message}`); continue; }
+    try { m = mergePackage(here, suiteText, taken); } catch (e) {
+      if (taken(p)) { r.update.push(p); (r.mergedAdded ??= []).push(p); } else conflict(p, `can't be merged: ${e.message}`);
+      continue;
+    }
     r.conflicts.push(...m.conflicts);
-    if (m.next) r.packages.push({ path: p, next: JSON.stringify(m.next, null, 2) + "\n", changes: m.changes });
+    r.notes.push(...m.notes.map((n) => `${p}: ${n}`));
+    if (m.next) {
+      const indent = (/\n([ \t]+)"/.exec(here) || [, "  "])[1];
+      const eol = here.includes("\r\n") ? "\r\n" : "\n";
+      r.packages.push({ path: p, next: (JSON.stringify(m.next, null, indent) + "\n").replace(/\n/g, eol), changes: m.changes });
+    }
   }
   const now = new Set(engine), shipped = new Set(all);
   for (const p of Object.keys(locked)) {
@@ -226,12 +251,19 @@ export function apply(mirror, p, { template = TEMPLATE } = {}) {
   const files = {};
   const merged = new Set((p.packages ?? []).map((x) => x.path).concat(p.mergedAdded ?? []));
   for (const f of [...p.add, ...p.update, ...p.adopt, ...p.keep].sort()) if (!merged.has(f)) files[f] = fingerprint(path.join(mirror, f));
+  // The scripts that make `npm run sync` refuse: package.json is the project's, but these are checked too.
+  let guard = {};
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(mirror, "package.json"), "utf8"));
+    for (const k of GUARD_SCRIPTS) if (pkg.scripts?.[k] != null) guard[k] = pkg.scripts[k];
+  } catch {}
   const lock = {
     $comment: "Written by the mendix-agentic suite (mirror/engine.mjs). The engine files below are the suite's: change them in the suite, not here. `npm run engine:check` (and every `npm run sync`) refuses when one was edited.",
     suite: "mendix-agentic",
     version: p.version,
     installed: new Date().toISOString(),
     files,
+    scripts: guard,
   };
   fs.mkdirSync(path.join(mirror, path.dirname(LOCK)), { recursive: true });
   fs.writeFileSync(path.join(mirror, LOCK), JSON.stringify(lock, null, 2) + "\n");
@@ -246,7 +278,8 @@ export const HOW_TO_FIX =
 /** One or two lines for the session start; empty when there is nothing to say. */
 export function sessionLines(mirror) {
   if (!mirror || !fs.existsSync(mirror)) return [];
-  const c = check(mirror);
+  let c;
+  try { c = check(mirror); } catch (e) { return [`The mirror's engine can't be checked: ${e.message}. The mirror step (Gate 3) won't run until it's fixed.`]; }
   if (!c.managed) return [];
   const bad = [...c.edited, ...c.deleted];
   if (!bad.length) return [];
@@ -304,15 +337,16 @@ async function main(argv) {
     const ts = v == null ? new Set() : v === "all" ? "all" : new Set(v.split(",").map((s) => s.trim().replace(/\\/g, "/")).filter(Boolean));
     p = plan(mirror, { takeSuite: ts, allowOlder: argv.includes("--allow-older") });
   } catch (e) { console.log(`CANNOT RUN: ${e.message}`); return 1; }
-  if (p.older) { console.log(`CANNOT RUN: this mirror's engine came from suite ${p.from}, newer than the suite running this (${p.version}): an older copy of the suite. Pass --allow-older to go back on purpose.`); return 1; }
+  if (p.older && cmd === "upgrade") { console.log(`CANNOT RUN: this mirror's engine came from suite ${p.from}, newer than the suite running this (${p.version}): an older copy of the suite. Pass --allow-older to go back on purpose.`); return 1; }
   console.log(`mirror: ${mirror}`);
-  console.log(`engine: ${p.from ? `suite ${p.from}` : "not managed yet"} -> suite ${p.version}`);
+  console.log(`engine: ${p.from ? `suite ${p.from}` : "not managed yet"} -> suite ${p.version}${p.older ? " (OLDER: upgrade will stop unless --allow-older)" : ""}`);
   list("add", p.add); list("update", p.update); list("remove", p.remove);
   list("no longer engine (left in place as the project's)", p.untrack);
   for (const pkg of p.packages) list(`merge into ${pkg.path}`, pkg.changes);
+  list("versions the project keeps (check they still work with this engine)", p.notes);
   console.log(`unchanged: ${p.keep.length + p.adopt.length}${p.adopt.length && !p.from ? ` (${p.adopt.length} already identical to the suite's)` : ""}`);
   if (p.conflicts.length) {
-    console.log(`REFUSED: ${p.conflicts.length} engine file(s) would replace a change the project made; nothing was written:`);
+    console.log(`REFUSED: ${p.conflicts.length} change(s) the project made to the suite's engine would be replaced; nothing was written:`);
     for (const c of p.conflicts) console.log(`  ${c.path}: ${c.why}`);
     console.log(HOW_TO_FIX);
     return 1;

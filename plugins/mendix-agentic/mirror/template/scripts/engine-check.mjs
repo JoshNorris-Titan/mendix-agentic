@@ -33,6 +33,12 @@ for (const [p, fp] of Object.entries(record.files ?? {})) {
   const now = fingerprint(path.join(MIRROR, p));
   if (now !== fp) changed.push(`${p} (${now == null ? "deleted" : "edited"})`);
 }
+// The scripts that run this check (package.json is the app's own, but these belong to the suite).
+let scripts = {};
+try { scripts = JSON.parse(fs.readFileSync(path.join(MIRROR, "package.json"), "utf8")).scripts ?? {}; } catch {}
+for (const [k, cmd] of Object.entries(record.scripts ?? {})) {
+  if (scripts[k] !== cmd) changed.push(`package.json#scripts.${k} (${scripts[k] == null ? "deleted" : "edited"})`);
+}
 if (!changed.length) {
   console.log(`engine-check: OK, mendix-agentic ${record.version}, ${Object.keys(record.files ?? {}).length} engine files unchanged`);
   process.exit(0);
