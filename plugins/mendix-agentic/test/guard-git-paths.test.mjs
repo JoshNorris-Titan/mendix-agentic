@@ -199,7 +199,19 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["deny", `git -C tests restore --staged --work a.js`],
       ["deny", `git -C tests restore --pathspec-from-file=list`],
       ["ask", `git -C tests restore --stag a.js`],
-      ["allow", `git -C tests commit -m "docs: say GIT_DIR=x is refused"`],
+      ["deny", `git -C tests commit -m "docs: GIT_DIR=x"`], // raw-text check: quoting can't hide an assignment
+      ["allow", `git -C tests commit -m "docs: say GIT_DIR is refused"`],
+      // fourth review: PowerShell 5.1 quoting, splatting, shortened and clustered options
+      ["ask", `git -C tests commit -m 'x\\" --allow-empty --no-verify'`],
+      ["ask", `git -C tests commit -m "x\\" --amend`],
+      ["ask", `git -C tests add @x`],
+      ["deny", `Set-Item 'env:GIT_DIR' '${w.app}\\.git'; git commit -m x`],
+      ["deny", `git -C tests checkout --f main`],
+      ["deny", `git -C tests restore --staged --w a.js`],
+      ["deny", `git -C tests restore --staged -qW a.js`],
+      ["ask", `git -C tests restore --st a.js`],
+      ["ask", `git -C tests restore -Sq a.js`],
+      ["ask", `git -C tests checkout -qbfix`],
     ];
     for (const [want, command] of ps) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);
     const bash = [
@@ -221,5 +233,19 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["deny", `time git -C "${bashPath(w.app)}" commit -m x`],
     ];
     for (const [want, command] of bash) assert.equal(decide("Bash", command, w.ws, w.env), want, command);
+  } finally { w.done(); }
+});
+
+// A free repo whose .git sends refs or objects elsewhere (a commondir file) is not free (fourth review).
+test("git guard: git.freeRepos ignores a repo whose .git points into another", () => {
+  const w = workspace();
+  try {
+    const tests = path.join(w.ws, "tests");
+    fs.mkdirSync(tests); git(tests, "init", "-q", "-b", "main");
+    fs.mkdirSync(path.join(w.ws, ".claude"));
+    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ checkout: "app", git: { freeRepos: ["tests"] } }));
+    assert.equal(decide("PowerShell", `git -C tests commit -m x`, w.ws, w.env), "allow");
+    fs.writeFileSync(path.join(tests, ".git", "commondir"), path.join(w.app, ".git"));
+    assert.equal(decide("PowerShell", `git -C tests commit -m x`, w.ws, w.env), "ask");
   } finally { w.done(); }
 });

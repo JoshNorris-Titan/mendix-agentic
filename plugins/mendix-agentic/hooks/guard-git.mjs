@@ -112,14 +112,22 @@ function destructive(sub, rest) {
     return "`git clean -f/-d/-x` deletes untracked files irrecoverably";
   if ((sub === "checkout" || sub === "restore") && (rest.includes("--") || rest.includes(".") || rest.some((t) => t.endsWith("/") || t.endsWith("\\"))))
     return `\`git ${sub}\` with a pathspec overwrites working-tree files irrecoverably`;
-  // git accepts any unambiguous shortening of a long option (--forc, --disc), so match those too
+  // git accepts any shortening of a long option (--f, --forc, --disc), so match those too; a shortening
+  // git finds ambiguous is an error there, so refusing it costs nothing
   const long = (t, full, min) => t.length >= min && full.startsWith(t.split("=")[0]);
-  if ((sub === "checkout" || sub === "switch") && rest.some((t) => (/^-[a-zA-Z]*f[a-zA-Z]*$/.test(t) && !/^-[bBcC]/.test(t)) || long(t, "--force", 4) || long(t, "--discard-changes", 4)))
+  // the letters of a short-option cluster (-qW), up to one that takes a value (-bname, -sHEAD)
+  const shorts = (t, valued) => {
+    if (!/^-[a-zA-Z]/.test(t) || t.startsWith("--")) return [];
+    const out = [];
+    for (const c of t.slice(1)) { out.push(c); if (valued.includes(c)) break; }
+    return out;
+  };
+  if ((sub === "checkout" || sub === "switch") && rest.some((t) => shorts(t, "bBcCo").includes("f") || long(t, "--force", 3) || long(t, "--discard-changes", 3)))
     return `\`git ${sub} --force\` throws away uncommitted changes irrecoverably`;
   // restore writes the working tree unless it only unstages (--staged without --worktree)
   if (sub === "restore") {
-    const staged = rest.some((t) => t === "-S" || long(t, "--staged", 5));
-    const worktree = rest.some((t) => t === "-W" || long(t, "--worktree", 4));
+    const staged = rest.some((t) => shorts(t, "s").includes("S") || long(t, "--staged", 4));
+    const worktree = rest.some((t) => shorts(t, "s").includes("W") || long(t, "--worktree", 3));
     const paths = rest.some((t) => !t.startsWith("-") || long(t, "--pathspec-from-file", 4));
     if (paths && !(staged && !worktree)) return "`git restore` on a file overwrites its working-tree changes irrecoverably";
   }
@@ -228,9 +236,9 @@ function judge(event) {
   const vars = new Map();
   vars.counts = assignmentCounts(cmd, powershell);
   // Setting where git keeps its repo or index points git somewhere other than the repo the guard
-  // resolves, so it is refused outright for any command that runs git. Quoted text (a commit message
-  // that mentions one) doesn't count.
-  if (GIT_REDIRECT.test(cmd.replace(/'[^']*'|"[^"]*"/g, "''"))) deny("this command sets a git location variable (GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or GIT_INDEX_FILE), which can point git at another repo. Use git -C <repo> instead.");
+  // resolves, so it is refused outright for any command that runs git. Checked on the raw text: quoting
+  // can't hide one (a commit message that writes one as an assignment is refused too).
+  if (GIT_REDIRECT.test(cmd)) deny("this command sets a git location variable (GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or GIT_INDEX_FILE), which can point git at another repo. Use git -C <repo> instead.");
   const workspace = nativePath(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
   const project = loadProject(workspace);
   const start = nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -260,14 +268,21 @@ function plainGitOnly(cmd, powershell) {
   for (let i = 0; i < cmd.length; i++) {
     const c = cmd[i];
     if (quote) {
-      if (c === quote) { quote = null; statements[statements.length - 1] += "Q"; continue; }
+      if (c === quote) {
+        // PowerShell 5.1 hands git a quoted argument ending in \ or holding " without escaping it, so git
+        // would split it into more arguments than the guard sees
+        if (powershell && cmd[i - 1] === "\\") return false;
+        quote = null; statements[statements.length - 1] += "Q"; continue;
+      }
       if (quote === '"' && (c === "$" || c === "`" || (!powershell && c === "\\"))) return false;
+      if (powershell && quote === "'" && c === '"') return false;
       continue;
     }
     if (c === "'" || c === '"') { quote = c; continue; }
     if (c === ";") { statements.push(""); continue; }
     if (c === "&" && cmd[i + 1] === "&") { statements.push(""); i++; continue; }
     if (!/[A-Za-z0-9 _.\/:@=+,-]/.test(c) && !(powershell && c === "\\")) return false;
+    if (powershell && c === "@") return false; // splatting
     statements[statements.length - 1] += c;
   }
   if (quote) return false;
@@ -311,8 +326,14 @@ function isFree(sub, rest, cTargets, otherTop, vars, cwd) {
   if (!root || key(root) !== key(t) || !vars.free.has(key(root))) return false;
   try {
     // the repo's own config must not move its working tree or git folder elsewhere
-    const [top, gitDir] = git1(root, ["rev-parse", "--show-toplevel", "--absolute-git-dir"]).split(/\r?\n/);
-    if (key(nativePath(top)) !== key(root) || key(nativePath(gitDir)) !== key(path.join(root, ".git"))) return false;
+    const [top, gitDir, common] = git1(root, ["rev-parse", "--show-toplevel", "--absolute-git-dir", "--path-format=absolute", "--git-common-dir"]).split(/\r?\n/);
+    const dotGit = path.join(root, ".git");
+    if (key(nativePath(top)) !== key(root) || key(nativePath(gitDir)) !== key(dotGit) || key(nativePath(common || "")) !== key(dotGit)) return false;
+    // nor send its refs or objects elsewhere: no commondir file, and no linked .git, refs or objects folder
+    if (fs.existsSync(path.join(dotGit, "commondir"))) return false;
+    for (const p of [dotGit, path.join(dotGit, "refs"), path.join(dotGit, "objects")]) {
+      if (key(fs.realpathSync.native(p)) !== key(p)) return false;
+    }
   } catch { return false; }
   switch (sub) {
     case "add":

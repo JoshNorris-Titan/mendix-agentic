@@ -17,12 +17,17 @@ A project can name the side repositories where Claude commits and pushes without
   - `checkout -b|-B <name> [<start>]`, `switch -c|-C <name> [<start>]` or `switch <existing branch>`.
 
   Everything else still asks, as before. An entry that is the workspace itself, a plain folder, outside
-  the workspace or a Mendix repo frees nothing, and a repo whose own config moves its working tree
-  elsewhere isn't free. A free commit or push still runs that repo's git hooks, as any git command does.
+  the workspace or a Mendix repo frees nothing, and a repo whose own config or `.git` folder sends its
+  working tree, refs or objects elsewhere (`core.worktree`, a `commondir` file, a linked `.git`, `refs`
+  or `objects`) isn't free. In PowerShell, a quoted argument ending in `\` or a `"` inside single
+  quotes (which PowerShell 5.1 passes to git as more arguments than it shows) and `@` splatting are not
+  plain. A free commit or push still runs that repo's git hooks, as any git command does.
 - **Refused in every project now:** `git checkout`/`switch` with `-f`, `--force` or `--discard-changes`,
   and `git restore` on a file without `--staged` (each throws away uncommitted work; they used to ask).
-  A command that assigns `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR` or `GIT_INDEX_FILE` is refused,
-  since it can point git at another repo; use `git -C`.
+  Shortened and clustered forms count (`--f`, `--disc`, `-qW`, `--w`). A command whose text assigns
+  `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR` or `GIT_INDEX_FILE` (`NAME=`, `$env:NAME`, `env:NAME`),
+  quoted or not, is refused, since it can point git at another repo; use `git -C`. That includes a
+  commit message that writes one that way.
 - **Fixed:** git straight after bash `NAME=value` words or a bare prefix command (`env git`,
   `time git`, `command git`, `nice git`, `builtin git`, `sudo git`, `nohup git`, `exec git`) was never
   checked; it is now judged like a bare `git`. Prefix commands with options of their own (`nice -n 5
