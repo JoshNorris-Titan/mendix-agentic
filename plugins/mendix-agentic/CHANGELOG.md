@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.6.0 (2026-11-03)
+
+The mirror's engine is the suite's, installed and upgraded as a managed copy, and locked.
+
+- **The mirror template moved here from the starter** (`mirror/template`). `mirror/machinery.json`
+  says which of its files are engine and which are only a new app's starting point (screens, sample
+  data, generated pages and flows, layouts, menu, overrides). `package.json` is the project's, merged.
+- **`mirror/engine.mjs`** installs or upgrades the engine in a project's mirror (`status`, `upgrade`,
+  `check`), records the suite version and each file's fingerprint in the mirror's
+  `.mendix-agentic/engine.json`, and never touches the project's own files. It refuses, writing
+  nothing, when an engine file would replace a change the project made, and lists each one. In
+  `package.json` it adds the suite's scripts and missing dependencies and never changes a version
+  (the `mendix` package follows the project's Studio Pro version). An older suite can't overwrite a
+  newer engine.
+- **An edited engine file is refused**: `npm run sync` in the mirror runs `scripts/engine-check.mjs`
+  first (also `npm run engine:check`), Gate 3 runs `engine.mjs check` before it starts, and session
+  start names the file.
+- **`upgrade-suite`** has a step for the mirror's engine after the suite.
+- **What a project gets:** nothing changes in a mirror until `engine.mjs upgrade` runs there. A mirror
+  the suite has never managed passes every check with a "not managed" note. **Do this** (when a
+  project moves onto the suite): run `engine.mjs status`; Josh decides each listed file; then
+  `upgrade`, `npm install` and the mirror's checks. Titan Time and WebCoQuote wait for SPB-126.
+
 ## 1.5.0 (2026-11-03)
 
 Every part of the suite reads a project's settings the same way, with the approved defaults, and

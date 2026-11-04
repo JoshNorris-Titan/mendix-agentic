@@ -28,7 +28,7 @@ are removed from the project. Split into one ticket per project when it is groom
 
 ## Notes
 
-SPB-110 (2026-11-03): each project's move includes bringing its mirror under the suite's engine (`mirror/engine.mjs status`, Josh decides each listed file, then `upgrade`). Ameristar lists 10 files and Brookfield 5; Titan Time's and WebCoQuote's are sorted in SPB-126 first.
+SPB-110 (2026-11-03): each project's move includes bringing its mirror under the suite's engine (`mirror/engine.mjs status`, Josh decides each listed file, then `upgrade`). Ameristar lists 9 files and Brookfield 4; Titan Time's and WebCoQuote's are sorted in SPB-126 first.
 
 
 From SPB-101 (2026-11-03): moving a project onto the suite now means declaring the marketplace as `{ "source": "github", "repo": "JoshNorris-Titan/mendix-agentic", "ref": "release" }` with `"autoUpdate": false`, enabling `mendix-agentic@mendix-agentic` only, running `claude plugin install mendix-agentic@mendix-agentic --scope project`, and recording the version with the `upgrade-suite` script (suite README, *Versions and upgrades*). Brookfield and Ameristar Orion X are already loading 1.1.0 this way; Titan Time and WebCoQuote are still to do. Titan Time's and WebCoQuote's hands-off runs use `autonomous.loadPlugin`, which loads the suite from the folder the kickoff runs from. Decide here whether they then kick off from the installed release instead. Never declare a laptop-folder `mendix-agentic` marketplace in any project: it replaces the GitHub one for the whole machine.

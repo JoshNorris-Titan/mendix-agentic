@@ -2,6 +2,7 @@
   "$comment": [
     "Which files of a project's mirror are the suite's engine (SPB-110). The engine is every file in ./template whose path matches `machinery` and not `content`. Everything else in a mirror is the project's own: a file the suite does not ship is never touched, even inside an engine folder.",
     "`content` lists the files the template ships only as a starting point for a new app: generated from the app (pages, flows, fixtures, widget definitions, key order), or filled in by the project (layouts, menu, overrides, proposed pages, sample data, divergences). They are copied when a mirror is created and never again.",
+    "`merged` files are the project's, but an upgrade merges the suite's part into them: in package.json the suite's npm scripts are set (a project script under the same name as a suite one is a conflict) and any dependency the project lacks is added. A version the project set (the `mendix` package follows its Studio Pro version) is never changed. Run `npm install` after.",
     "`notInstalled` stays in the suite: the template maintainer's notes.",
     "Patterns: `*` matches within one folder, `**` any depth. Paths use `/`."
   ],
@@ -27,16 +28,13 @@
     "fixtures/data/extract-enumerations.mjs",
     "docs/port-procedure.md",
     "CLAUDE.md",
-    "package.json",
-    "package-lock.json",
     "tsconfig.json",
     "vite.config.ts",
     "vitest.config.ts",
     "eslint.config.js",
     "index.html",
     ".nvmrc",
-    ".gitattributes",
-    ".gitignore"
+    ".gitattributes"
   ],
   "content": [
     "src/flows/generated/**",
@@ -51,7 +49,14 @@
     "src/pages/proposed/**",
     "src/model/property-order.json",
     "src/components/composites/definitions.ts",
-    "src/components/composites/model-props.ts"
+    "src/components/composites/model-props.ts",
+    "package-lock.json",
+    ".gitignore"
   ],
-  "notInstalled": ["EXTRACTION.md"]
+  "notInstalled": [
+    "EXTRACTION.md"
+  ],
+  "merged": [
+    "package.json"
+  ]
 }

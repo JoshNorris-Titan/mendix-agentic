@@ -120,6 +120,8 @@ The mirror's engine (the components, the data and flow runtime, the translator a
 the tests, the mirror's `CLAUDE.md`) is the suite's, in `mirror/template`. `mirror/machinery.json` says
 which files are engine; everything else in a project's mirror is the project's own (its screens,
 sample data, generated pages and flows, overrides, layouts, menu, baselines) and is never touched.
+`package.json` is the project's too, but an upgrade merges in the suite's npm scripts and any
+dependency it lacks, never changing a version the project set; run `npm install` after.
 
 ```
 node mirror/engine.mjs status  --workspace <ws>   what is installed, what an upgrade would do
@@ -130,7 +132,8 @@ node mirror/engine.mjs check   --workspace <ws>   refuses when an engine file wa
 `upgrade` writes nothing while any engine file would replace a change the project made (an edit since
 the suite installed it or, the first time, any engine file that differs from the suite's). Each one
 goes to the suite or into the project's own files, as Josh decides, and `--take-suite <path>` then
-puts the suite's file back. In the mirror, `npm run sync` (and `npm run engine:check`) refuses while
+puts the suite's file back. It also stops (`CANNOT RUN:`) rather than let an older copy of the suite
+overwrite a newer engine (`--allow-older` to go back on purpose). In the mirror, `npm run sync` (and `npm run engine:check`) refuses while
 an engine file is changed; Gate 3 and session start say so too. New apps get their mirror this way
 from the starter; `upgrade-suite` upgrades the engine after the suite.
 

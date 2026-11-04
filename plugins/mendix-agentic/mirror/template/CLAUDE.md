@@ -31,8 +31,11 @@ config files and this file) is installed and upgraded by the mendix-agentic suit
 each file's fingerprint in `.mendix-agentic/engine.json`. **Don't edit those files here.**
 `npm run sync` refuses while one is changed. A fix that every project needs goes to the suite; a
 behaviour this app needs goes in its own files: an override in `src/flows/overrides/`, a proposed
-page, the menu, the layouts in `src/layouts/app/`, sample data, `DIVERGENCES.md`. The list of which
-files are which is the suite's `mirror/machinery.json`.
+page, the menu, the layouts in `src/layouts/app/`, sample data, `DIVERGENCES.md`. Notes about this
+app's mirror go in `DIVERGENCES.md` or the workspace's own `CLAUDE.md`, not here. `package.json` is
+this app's: an upgrade adds the suite's scripts and any dependency it lacks, and never changes a
+version (the `mendix` package follows the app's Studio Pro version). The list of which files are
+which is the suite's `mirror/machinery.json`.
 
 ## Start with `npm run sync`
 

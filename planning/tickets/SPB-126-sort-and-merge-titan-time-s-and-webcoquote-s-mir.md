@@ -16,7 +16,7 @@ requested_by:
 
 ## Context
 
-Moved out of SPB-110 at its Gate 1 (Josh, 2026-11-03). About 68 engine files differ in Titan Time's ui/ and 160 in WebCoQuote's ui/ from the suite's mirror engine, in both directions (the template has fixes the projects lack, e.g. the Ameristar list-replace fallback in translator/port/port.ts; the projects have changes the template lacks). Each file needs a call on a sort page Josh approves before anything merges: into the suite, the project's override, or dropped. Until then neither project can switch to the managed engine (SPB-110).
+Moved out of SPB-110 at its Gate 1 (Josh, 2026-11-03). About 70 engine files differ in Titan Time's ui/ and 160 in WebCoQuote's ui/ (by a plain diff; against the 1.6.0 engine list, 44 and 143, see Notes) from the suite's mirror engine, in both directions (the template has fixes the projects lack, e.g. the Ameristar list-replace fallback in translator/port/port.ts; the projects have changes the template lacks). Each file needs a call on a sort page Josh approves before anything merges: into the suite, the project's override, or dropped. Until then neither project can switch to the managed engine (SPB-110).
 
 ## Acceptance criteria
 
@@ -26,8 +26,8 @@ Moved out of SPB-110 at its Gate 1 (Josh, 2026-11-03). About 68 engine files dif
 
 ## Notes
 
-Numbers against the 1.6.0 engine (`engine.mjs status`, read-only, 2026-11-03): Titan Time `ui/` 47 differ and 4
-missing; WebCoQuote `ui/` 146 differ and 5 missing. Ameristar (10) and Brookfield (5) differ too, mostly where
+Numbers against the 1.6.0 engine (`engine.mjs status`, read-only, 2026-11-03): Titan Time `ui/` 44 differ and 4
+missing; WebCoQuote `ui/` 143 differ and 5 missing. Ameristar (9) and Brookfield (4) differ too, mostly where
 the template is newer, but Ameristar has its own engine changes (proposed enumerations in `src/data/runtime.ts`,
 `store.ts`, `src/flows/runtime.ts`; page parameters and fresh holders in `runtime.ts` and `PageDocument.tsx`).
 Those two are decided in their own moves (SPB-102), but the same sort page can carry them.

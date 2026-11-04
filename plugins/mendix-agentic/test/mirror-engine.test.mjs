@@ -47,8 +47,9 @@ test("the real template: every file is engine, content or not installed, and the
   const { engine, content, skipped } = E.classify();
   assert.ok(engine.length > 150, `engine: ${engine.length}`);
   assert.deepEqual(skipped, ["EXTRACTION.md"]);
-  for (const p of ["src/data/store.ts", "translator/port/port.ts", "scripts/engine-check.mjs", "package.json", "CLAUDE.md"]) assert.ok(engine.includes(p), p);
-  for (const p of ["src/pages/registry.ts", "src/flows/overrides/index.ts", "src/layouts/navigation.ts", "fixtures/data/sample.json", "DIVERGENCES.md", "src/model/property-order.json"]) assert.ok(content.includes(p), p);
+  for (const p of ["src/data/store.ts", "translator/port/port.ts", "scripts/engine-check.mjs", "CLAUDE.md"]) assert.ok(engine.includes(p), p);
+  assert.deepEqual(E.classify().merged, ["package.json"]);
+  for (const p of ["src/pages/registry.ts", "src/flows/overrides/index.ts", "src/layouts/navigation.ts", "fixtures/data/sample.json", "DIVERGENCES.md", "src/model/property-order.json", "package-lock.json", ".gitignore"]) assert.ok(content.includes(p), p);
   const m = E.readManifest();
   for (const g of m.raw.machinery) assert.ok(engine.some((p) => new RegExp(`^${g.replace(/\./g, "\\.").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000\/?/g, ".*")}$`).test(p)), `machinery pattern ${g} matches no file`);
   const pkg = JSON.parse(read(E.TEMPLATE, "package.json"));
@@ -197,4 +198,84 @@ test("the session-start hook says so when the project's mirror engine was edited
   assert.doesNotMatch(start(), /engine/);
   put(m, "src/data/store.ts", "changed\n");
   assert.match(start(), /The mirror's engine was changed in this project \(src\/data\/store\.ts\)/);
+});
+
+test("package.json is merged: suite scripts and missing dependencies come in, the project's versions and scripts stay", () => {
+  const suitePkg = JSON.stringify({ engines: { node: ">=22" }, scripts: { sync: "node sync", presync: "node check" }, devDependencies: { mendix: "11.15.0", vite: "^8" } });
+  const project = JSON.stringify({ scripts: { sync: "node sync", verify: "node mine" }, devDependencies: { mendix: "11.12.6" } });
+  const m = E.mergePackage(project, suitePkg);
+  assert.deepEqual(m.conflicts, []);
+  assert.equal(m.next.devDependencies.mendix, "11.12.6");
+  assert.equal(m.next.devDependencies.vite, "^8");
+  assert.equal(m.next.scripts.presync, "node check");
+  assert.equal(m.next.scripts.verify, "node mine");
+  const clash = E.mergePackage(JSON.stringify({ scripts: { sync: "node my-sync" } }), suitePkg);
+  assert.deepEqual(clash.conflicts.map((c) => c.path), ["package.json#scripts.sync"]);
+  assert.equal(E.mergePackage(JSON.stringify({ scripts: { sync: "node my-sync" } }), suitePkg, (p) => p === "package.json#scripts.sync").next.scripts.sync, "node sync");
+});
+
+test("the real engine: a project on another Studio Pro version keeps its mendix package and passes the check", () => {
+  const m = tmp("mx-pkg-");
+  fs.cpSync(E.TEMPLATE, m, { recursive: true, filter: (p) => !/node_modules|EXTRACTION\.md$/.test(p) });
+  const pkg = JSON.parse(read(m, "package.json"));
+  pkg.devDependencies.mendix = "11.12.6";
+  delete pkg.scripts.presync;
+  pkg.scripts.mine = "node mine";
+  put(m, "package.json", JSON.stringify(pkg, null, 2));
+  put(m, ".gitignore", read(m, ".gitignore") + "local/\n");
+  const up = cli("upgrade", "--mirror", m);
+  assert.equal(up.status, 0, up.stdout);
+  assert.match(up.stdout, /script presync added/);
+  const after = JSON.parse(read(m, "package.json"));
+  assert.equal(after.devDependencies.mendix, "11.12.6");
+  assert.equal(after.scripts.mine, "node mine");
+  assert.equal(after.scripts.presync, "node scripts/engine-check.mjs");
+  assert.ok(!("package.json" in E.readLock(m).files));
+  after.devDependencies.extra = "1.0.0";
+  put(m, "package.json", JSON.stringify(after, null, 2));
+  assert.equal(cli("check", "--mirror", m).status, 0);
+});
+
+test("a file the suite stops calling engine is left in place, untracked, never deleted", () => {
+  const s1 = suite(BASE);
+  const m = mirrorFrom(s1);
+  install(m, s1);
+  const s2 = suite(BASE, "1.1.0");
+  const manifest = JSON.parse(fs.readFileSync(path.join(path.dirname(s2.template), "machinery.json"), "utf8"));
+  manifest.content.push("src/app/shell.tsx");
+  fs.writeFileSync(path.join(path.dirname(s2.template), "machinery.json"), JSON.stringify(manifest));
+  s2.manifest = E.readManifest(path.join(path.dirname(s2.template), "machinery.json"));
+  const p = E.plan(m, s2);
+  assert.deepEqual(p.remove, []);
+  assert.deepEqual(p.untrack, ["src/app/shell.tsx"]);
+  E.apply(m, p, s2);
+  assert.equal(read(m, "src/app/shell.tsx"), "shell v1\n");
+  assert.ok(!("src/app/shell.tsx" in E.readLock(m).files));
+});
+
+test("an older suite can't overwrite a newer engine, and a damaged record stops everything", () => {
+  const s = suite(BASE, "1.7.0");
+  const m = mirrorFrom(s);
+  install(m, s);
+  const older = E.plan(m, suite(BASE, "1.6.0"));
+  assert.equal(older.older, true);
+  assert.throws(() => E.apply(m, older), /newer suite/);
+  assert.equal(E.plan(m, { ...suite(BASE, "1.6.0"), allowOlder: true }).older, false);
+  const lock = E.readLock(m);
+  lock.files["../outside.txt"] = "x";
+  put(m, ".mendix-agentic/engine.json", JSON.stringify(lock));
+  assert.throws(() => E.readLock(m), /outside the mirror/);
+  const c = cli("check", "--mirror", m);
+  assert.equal(c.status, 1);
+  assert.match(c.stdout, /^CANNOT RUN:/);
+});
+
+test("the CLI says CANNOT RUN, not REFUSED, for a missing mirror or a missing option value", () => {
+  const nope = path.join(tmp("mx-none-"), "nope");
+  assert.match(cli("check", "--mirror", nope).stdout, /^CANNOT RUN: .* does not exist/);
+  const m = mirrorFrom(suite(BASE));
+  const r = cli("upgrade", "--mirror", m, "--take-suite", "--dry-run");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /CANNOT RUN: --take-suite needs a value/);
+  assert.equal(fs.existsSync(path.join(m, ".mendix-agentic")), false);
 });

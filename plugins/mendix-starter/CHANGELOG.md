@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-11-03)
+
+- **A new app's mirror comes from the suite**: `create-mirror.mjs` copies mendix-agentic's
+  `mirror/template` (it moved there from `scaffold-mirror/template`) and records the engine files as
+  the suite's, so the app's mirror upgrades with the suite and an edit to the engine is caught. It
+  prints one more line, `record engine` (`7 passed`). Needs mendix-agentic 1.6.0.
+
 ## 1.0.3 (2026-11-03)
 
 - **A new workspace's project file turns on what used to be on by default**: the backup after every

@@ -26,7 +26,9 @@ A `REFUSED:` means an engine file (one the suite installs and records) was chang
 Stop and tell Josh which: the change goes to the suite, or into the project's own files (an
 override, a proposed page, `DIVERGENCES.md`), before this gate runs. Never restore the suite's file
 without his word; that would throw his project's change away. `not managed` (a mirror the suite has
-not installed its engine in yet) is fine. `npm run sync` runs the same check inside the mirror.
+not installed its engine in yet) is fine. `CANNOT RUN:` is a different problem, named on the line
+(no mirror folder, an unreadable settings file, a damaged engine record): fix that or tell Josh;
+it says nothing about an engine edit. `npm run sync` runs the same check inside the mirror.
 
 In `mirror/`: `npm run sync`. If it reports OUT OF SYNC, `npm run generate` first. The mirror is
 generated from the app, so it is stale after any model write; never build on a stale mirror.

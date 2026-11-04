@@ -43,7 +43,8 @@ says when a newer release is out; this is the one step that moves the project to
    It replaces only the suite's engine files and never the project's screens, data, look, overrides
    or baselines. A `REFUSED:` lists engine files the project changed; nothing was written. Each
    change goes to the suite or into the project's own files, as Josh decides; only then
-   `--take-suite <path>` for it. After the upgrade, in the mirror: `npm ci`, then `npm run sync`,
+   `--take-suite <path>` for it. After the upgrade, in the mirror: `npm install` if it says
+   `package.json changed` (else `npm ci`), then `npm run sync`,
    `npm test`, `npm run typecheck`. The mirror is its own repo: committing it asks Josh.
 
    A mirror the suite has never managed (`not managed yet`) is brought under it the same way. The
