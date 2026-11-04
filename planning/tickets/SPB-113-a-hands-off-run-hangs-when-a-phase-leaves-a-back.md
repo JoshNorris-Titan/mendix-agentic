@@ -2,7 +2,7 @@
 id: SPB-113
 title: A hands-off run hangs when a phase leaves a background process running
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: S
@@ -69,3 +69,5 @@ left (`left running, stopped: <pid> <name> <cmd>`), keeping Studio Pro and serve
   whose starter came and went between two 2 s looks isn't seen (it can't hold the run up).
 - Tests added for each fix: hook kept (suite path with forward slashes, a personal `.claudehooks` script), a Bash-tool
   shell-snapshot child still stopped, a child ending within the grace not listed.
+
+**Close-out (2026-11-03):** evidence page `planning/reviews/spb-113-evidence.html`, approved by Josh. Filed SPB-133 (mirror page links) and SPB-134 (prove on a real run); SPB-127 now releases 1.8.1. Nothing cancelled or deferred; no decision record affected.
