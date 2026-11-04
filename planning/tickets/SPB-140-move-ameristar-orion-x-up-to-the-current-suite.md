@@ -2,7 +2,7 @@
 id: SPB-140
 title: Move Ameristar Orion X up to the current suite
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
@@ -37,3 +37,5 @@ are in SPB-102's Notes.
 From SPB-137 (2026-11-04): moving from 1.1.0 to 1.10.0 brings a stricter git guard (forced checkout and `restore` on a file are refused, git behind `env`/`NAME=` is checked). Make the proof copy byte-identical to the real checkout (dates included) or `css:verify` and line-ending-sensitive mirror tests fail.
 
 From SPB-139 (2026-11-04, Brookfield): (1) check the app builds before planning on screen tests (mx check App.mpr; Brookfield's could not, SPB-156); run-app.ps1 takes the screen, so prefer an idle machine or mxbuild; (2) remove the proof copy's workspace origin so its backup can't push to the real repo; (3) engine.mjs status refusals can be checked against the template's git history (reviews/spb-139-evidence/refusals-vs-suite-history.mjs); (4) Ameristar's mirror mendix 11.15.0 matches its studioProVersion and it has a remote, so SPB-139's fixes 1 and 3 don't apply; (5) its cut drops the Cloud standing rules the same way (SPB-158); (6) if git.freeRepos lists the mirror, state the exception in root CLAUDE.md (mirror/CLAUDE.md says every git command asks).
+
+2026-11-04: Gate 1 at `reviews/spb-140-gate-1.html`, waiting on approval. Found while reading: `engine.mjs status` against 1.10.0 refuses 147 files; 138 equal a past suite template version (SPB-139's history check, pointed at Ameristar), and the other 9 are the ticket's 9. Five (`CLAUDE.md`, `fixtures/pull-model.mjs`, `src/config.ts`, `src/mcp.ts`, `src/data/xpath.ts`) are older suite copies; four (`src/app/PageDocument.tsx`, `src/data/runtime.ts`, `src/data/store.ts`, `src/flows/runtime.ts`, uncommitted) carry the POC changes SPB-126 merged into the suite (proposed enumerations via `src/data/enumerations.ts`, page parameter mappings, fresh holders). Recommendation: `--take-suite all`. The old `runtime.ts` hard-coded `DEFAULT_ROLE = "Consultant"` (a Titan leftover); the suite takes the first non-Anonymous role (Administrator) unless `mirror.defaultRole` is set; watch the proof's tests for it. `CLAUDE.md` is identical (LF) to SPB-111's `ameristar-before.md`, so the cut is `ameristar-after.md`. The app is built (`main/deployment/web`, 2026-10-27), so S2 tests can load. The mirror holds 186 uncommitted changes (155 untracked, POC work) and has a GitHub remote. Workspace: only the uncommitted settings lines; `.env.testaccounts` is ignored. The open Studio Pro is Titan Time (11.12.2); Ameristar's lock file is stale (PID 17880 not running).
