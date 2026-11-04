@@ -212,6 +212,13 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["ask", `git -C tests restore --st a.js`],
       ["ask", `git -C tests restore -Sq a.js`],
       ["ask", `git -C tests checkout -qbfix`],
+      // fifth review: PowerShell 5.1 splits a word that starts with a quote at the closing quote
+      ["ask", `git -C 'app'--namespace=a/../tests commit -am x`],
+      ["ask", `git -C "app"--namespace=a/../tests add -A`],
+      ["ask", `git -C tests push origin 'main'--force`],
+      ["ask", `git -C tests commit -m 'x'--amend`],
+      ["ask", `git -C tests commit -m '' -a`],
+      ["deny", `\${env:GIT\`_DIR} = '${w.app}\\.git'; git commit -am x`],
     ];
     for (const [want, command] of ps) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);
     const bash = [

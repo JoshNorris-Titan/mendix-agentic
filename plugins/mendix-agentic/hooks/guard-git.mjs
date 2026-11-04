@@ -122,7 +122,7 @@ function destructive(sub, rest) {
     for (const c of t.slice(1)) { out.push(c); if (valued.includes(c)) break; }
     return out;
   };
-  if ((sub === "checkout" || sub === "switch") && rest.some((t) => shorts(t, "bBcCo").includes("f") || long(t, "--force", 3) || long(t, "--discard-changes", 3)))
+  if ((sub === "checkout" || sub === "switch") && rest.some((t) => shorts(t, "bBcCo").includes("f") || long(t, "--force", 3) || (sub === "switch" && long(t, "--discard-changes", 3))))
     return `\`git ${sub} --force\` throws away uncommitted changes irrecoverably`;
   // restore writes the working tree unless it only unstages (--staged without --worktree)
   if (sub === "restore") {
@@ -238,7 +238,7 @@ function judge(event) {
   // Setting where git keeps its repo or index points git somewhere other than the repo the guard
   // resolves, so it is refused outright for any command that runs git. Checked on the raw text: quoting
   // can't hide one (a commit message that writes one as an assignment is refused too).
-  if (GIT_REDIRECT.test(cmd)) deny("this command sets a git location variable (GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or GIT_INDEX_FILE), which can point git at another repo. Use git -C <repo> instead.");
+  if (GIT_REDIRECT.test(cmd) || (powershell && GIT_REDIRECT.test(cmd.replace(/`/g, "")))) deny("this command sets a git location variable (GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or GIT_INDEX_FILE), which can point git at another repo. Use git -C <repo> instead.");
   const workspace = nativePath(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
   const project = loadProject(workspace);
   const start = nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -272,13 +272,19 @@ function plainGitOnly(cmd, powershell) {
         // PowerShell 5.1 hands git a quoted argument ending in \ or holding " without escaping it, so git
         // would split it into more arguments than the guard sees
         if (powershell && cmd[i - 1] === "\\") return false;
+        // a quoted word stands alone: PowerShell 5.1 splits 'a'b into two arguments where bash joins
+        // them, and drops an empty '' entirely, so neither is plain
+        if (cmd[i - 1] === quote || (i + 1 < cmd.length && !/[\s;&]/.test(cmd[i + 1]))) return false;
         quote = null; statements[statements.length - 1] += "Q"; continue;
       }
       if (quote === '"' && (c === "$" || c === "`" || (!powershell && c === "\\"))) return false;
       if (powershell && quote === "'" && c === '"') return false;
       continue;
     }
-    if (c === "'" || c === '"') { quote = c; continue; }
+    if (c === "'" || c === '"') {
+      if (i > 0 && !/[\s;&]/.test(cmd[i - 1])) return false; // a quote opens only at the start of a word
+      quote = c; continue;
+    }
     if (c === ";") { statements.push(""); continue; }
     if (c === "&" && cmd[i + 1] === "&") { statements.push(""); i++; continue; }
     if (!/[A-Za-z0-9 _.\/:@=+,-]/.test(c) && !(powershell && c === "\\")) return false;
