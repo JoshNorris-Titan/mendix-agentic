@@ -39,3 +39,5 @@ Gate 1 approved by Josh (2026-11-04): "go, all recommended" (screen-change pract
 - AC2: each phase ended 1.4 s (A), 1.9 s (B), 1.7 s (C) after its session log's last write (`session-logs.txt`).
 - AC3 (not met): every phase's `leftRunning` is `[]`, because nothing was left; Studio Pro was kept (pid 16024 through A to C, until the commit closed it); `backup.autoPush` off, not applicable. Josh chose a follow-up (option 1): one real `claude -p` session through `session.ps1`, as `kickoff.ps1 -Print` starts it, that started the shot daemon with the Bash tool's `run_in_background` and ended its turn (`followup.ps1`). It failed: `claude -p` stayed alive 10 minutes until its background limit, and the daemon's tree survived with no `left running` line (`followup-hang-processes.txt`, `followup-session-ps1-output.txt`). Stopped by hand afterwards (`taskkill /PID 33788 /T`). Filed SPB-163.
 - AC4: all three phase logs parse to the end, 0 bad lines, last line the `result` (153, 138, 472 lines).
+
+Evidence page answered by Josh (2026-11-04): keep it blocked on SPB-163; close it when the fix's rerun passes.

@@ -27,3 +27,5 @@ Found on SPB-134's follow-up (2026-11-04, spb-starter, suite 1.11.2 from the rep
 - [ ] Proven once with a real `claude -p` session on spb-starter or a proof copy (the SPB-134 follow-up, `planning/reviews/spb-134-evidence/followup.ps1`, is the recipe)
 
 ## Notes
+
+SPB-134 (2026-11-04): Josh chose to keep SPB-134 blocked on this ticket; its AC3 closes when this ticket's real rerun (the last criterion) passes, so record that rerun's evidence on SPB-134 too.
