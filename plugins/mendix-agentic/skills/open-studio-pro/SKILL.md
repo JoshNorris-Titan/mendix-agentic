@@ -65,5 +65,15 @@ that shows those lines. The fix: in that Studio Pro, Preferences > AI > MCP Serv
 and on again and watch for a fresh `MCP server started` line; or close Studio Pro and launch
 again. The log is one file per version, shared by every Studio Pro of it.
 
+## 5. When Studio Pro stops answering mid-session
+
+`scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run]`) checks that this app's Studio Pro
+still answers on its port, and prints `answering` at once if it does. If it doesn't, it closes that one Studio
+Pro (found by the app's `.mpr.lock`), force-stops it after 30 s, because a hung one won't close, and opens the
+app again through `open-studio-pro.ps1` on the same port. A running session's connection picks it up by
+itself, so no `/mcp` is needed. Anything unsaved in that Studio Pro is lost; writes over the connection are
+already on disk. The starter's model-structure step runs it after every module creation (SPB-114). Run it
+before retrying any connection call that timed out.
+
 A hands-off run opens Studio Pro through `autonomous/scripts/open-app.ps1`, which takes the same
 steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own arguments.

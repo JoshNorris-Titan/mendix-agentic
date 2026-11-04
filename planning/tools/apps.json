@@ -40,6 +40,11 @@
       "mpr": "C:/Users/Josh/Mendix/spb-139-proof/brookfield/main/App.mpr",
       "port": 7795,
       "args": []
+    },
+    "spb114-fresh": {
+      "mpr": "C:/Users/Josh/Mendix/spb-114-fresh/main/SPB114 Fresh.mpr",
+      "port": 7799,
+      "args": []
     }
   }
 }

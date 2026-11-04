@@ -27,10 +27,35 @@ step 3 there without a restart.
 ## Acceptance criteria
 
 - [ ] What triggers it is pinned down on the throwaway app (three module creations in a row, or something else), with the log lines
-- [ ] The suite avoids it on 11.12.6 (for example, a restart of Studio Pro between module creations, or another route), written in `tested-limits.md` and the model-structure step
+- [x] The suite avoids it on 11.12.6 (for example, a restart of Studio Pro between module creations, or another route), written in `tested-limits.md` and the model-structure step
 - [ ] A fresh 11.12.6 app gets through the model-structure step without a hang
 
 ## Notes
+
+2026-11-04 findings (evidence in `planning/reviews/spb-114-evidence/`):
+
+- **Criterion 1, falsified as written.** The trigger isn't "three module creations in a row", and nothing
+  sets it off on purpose. About 60 module creations, all answered: 5 in a row on the throwaway (with automation
+  mode); the proof's exact names (Main, Core, `<App>_Theme`) back to back; the same on a fresh `mx create-project`
+  app opened like the proof (git repo, no automation mode); two creations at once, then find + schema at once (the
+  proof's real pattern, read from its transcript: Core and Theme were sent 64 ms apart, and the hang started on the
+  next pair); 10 rounds of that; with the hook's `git stash create` before each write; and a replay through a
+  headless Claude Code session with suite 1.0.0's hooks (the version the proof ran). Studio Pro's log (one file per
+  version, `%LOCALAPPDATA%\Mendix\log\11.12.6\log.0.txt`) has nothing at 14:54:29 local, the moment of the proof's
+  hang. Both real sightings (SPB-077 on SPB Starter, 2026-10-28; the proof, 2026-11-03) were a brand-new app's first
+  session, with the hang on the call after the theme module.
+- **Criterion 2, approved fallback (Gate 1 q2).** New suite tool `open-studio-pro/scripts/revive.mjs`: it pings,
+  and if Studio Pro is silent it force-stops that one Studio Pro and reopens the app on the same port. The starter's
+  step 2 creates modules one at a time and runs it after each. I chose "check, restart only when silent" over
+  "always restart between modules", because the second costs about 3 minutes on every new app for a freeze
+  seen twice. Proven: a session's connection survives a restart under it (headless session, list_modules ->
+  close + open -> list_modules answered); revive on a suspended (frozen) Studio Pro force-stopped it and had it
+  answering again in 121 s with the modules intact. Suite 1.11.0, starter 1.3.0.
+
+2026-11-04 Gate 1 approved (`planning/reviews/spb-114-gate-1.html`): Claude may close and reopen Studio Pro
+by itself on the throwaway and a fresh test app only; if no workaround inside Studio Pro is found, the starter
+restarts Studio Pro by itself between module creations. Variable to rule out: the proof app ran without
+`--enable-automation-mode`, the throwaway runs with it.
 
 The hung Studio Pro was left running for Josh to close (PID 30676 on 2026-11-03). Ledger:
 `C:\Users\Josh\Mendix\spb-agentic-proof\work\setup.md`, "Step 3".

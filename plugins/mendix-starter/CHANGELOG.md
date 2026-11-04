@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-11-04)
+
+- **The model-structure step creates modules one at a time and checks Studio Pro after each one**
+  with the suite's `revive.mjs`. If Studio Pro has gone silent (11.12.6 did, twice, after a new app's
+  third module), it is restarted by itself and the setup carries on with nobody stepping in (SPB-114).
+  Needs mendix-agentic 1.11.0.
+
 ## 1.2.0 (2026-11-03)
 
 - **A new app's `CLAUDE.md` holds only its own sections**: name, purpose, where things are, and its

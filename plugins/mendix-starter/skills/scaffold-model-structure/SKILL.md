@@ -33,7 +33,16 @@ defaults).
 ## 2. Modules
 
 1. `list_modules`; compare with `.claude/mendix-project.json` to prove the app.
-2. For each of `Main`, `Core` and the theme module that is missing: `ped_create_module`.
+2. For each of `Main`, `Core` and the theme module that is missing, **one at a time, never two in
+   one message**: `ped_create_module`, then, from the workspace root,
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/open-studio-pro/scripts/revive.mjs`.
+   It prints `answering` at once when Studio Pro is fine. When Studio Pro has gone silent
+   (11.12.6 did, twice, right after a new app's third module; SPB-114) it closes Studio Pro,
+   force-stopping it if it won't close, and opens the app again on the same port. That takes
+   about two minutes, and the session's connection picks it up by itself. Record a restart in
+   `work/setup.md` and carry on with the next module. Exit 1 means it couldn't bring Studio
+   Pro back: park the step (`park.mjs`) with its output. A connection call that times out
+   later in the setup gets the same treatment: run `revive.mjs` before retrying it.
 3. **The new-app leftovers are Sitting A1** (`new-mendix-project/reference/manual-steps.md`):
    the connection has no delete. Josh points the Responsive home page at `Core.Entry` if it
    exists, otherwise at any existing page, then deletes `MyFirstModule` (Studio Pro also drops

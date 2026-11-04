@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.11.0 (2026-11-04)
+
+A Studio Pro that has stopped answering is restarted by itself (SPB-114).
+
+- **New `open-studio-pro/scripts/revive.mjs`** (`node revive.mjs [--workspace <dir>] [--dry-run]`): checks
+  that the workspace's Studio Pro still answers on its port and prints `answering` at once when it does.
+  When it doesn't, it closes that one Studio Pro (found by the app's `.mpr.lock`), force-stops it after
+  30 s, and opens the app again on the same port: with `open-studio-pro.ps1`, or in a hands-off run with
+  the run's own launcher and arguments. A running session's connection picks it up by itself, with no
+  `/mcp`. Anything unsaved in that Studio Pro is lost; writes over the connection are already on disk.
+- `tested-limits.md` records 11.12.6 going silent after a new app's third module creation: seen twice,
+  never reproduced on purpose in about 60 tries.
+- Nothing for a project to do. Run `revive.mjs` before retrying a connection call that timed out.
+
 ## 1.10.0 (2026-11-04)
 
 A project can name the side repositories where Claude commits and pushes without being asked
