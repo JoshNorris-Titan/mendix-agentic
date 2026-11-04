@@ -2,7 +2,7 @@
 id: SPB-126
 title: "Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite"
 type: story
-status: backlog
+status: ready
 priority: P1
 epic: SPB-097
 estimate: L

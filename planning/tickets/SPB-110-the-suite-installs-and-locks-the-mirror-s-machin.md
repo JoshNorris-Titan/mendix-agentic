@@ -2,7 +2,7 @@
 id: SPB-110
 title: "The suite installs and locks the mirror's machinery as a managed copy"
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -69,3 +69,5 @@ added); reclassified files deleted (now untracked); no downgrade guard (added); 
 Second (on `7f849be`): nothing blocking; engines overwritten, suite-pinned versions silently kept, sync guard scripts
 unchecked, prerelease order, `status` stopping on an older suite, an unparsable package.json with `--take-suite`,
 indentation and line endings of the merged file, a damaged record silent at session start, the REFUSED heading. All fixed.
+
+Close-out (2026-11-03): Josh approved `reviews/spb-110-evidence.html` ("Approved, close it"). Board: SPB-126 to ready (criteria written, unblocked); SPB-104 kept in backlog behind SPB-126 (note there); nothing filed or cancelled; no decision records. The proof workspace `C:\Users\Josh\Mendix\spb-110-proof` is a throwaway copy, safe to delete.

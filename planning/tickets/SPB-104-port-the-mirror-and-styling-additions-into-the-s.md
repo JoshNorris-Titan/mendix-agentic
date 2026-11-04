@@ -31,3 +31,5 @@ They belong with the mirror's machinery, which SPB-100 makes come from one versi
 
 ## Notes
 
+
+SPB-110 close-out (2026-11-03): now startable (the mirror engine is the suite's, `plugins/mendix-agentic/mirror/`), but kept in backlog: these practices come from Titan Time's and WebCoQuote's mirrors, the same files SPB-126 sorts. Ready once SPB-126's sort page is approved, so each port lands on the merged engine.
