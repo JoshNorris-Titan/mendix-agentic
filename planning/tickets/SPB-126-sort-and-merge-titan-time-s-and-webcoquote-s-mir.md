@@ -2,7 +2,7 @@
 id: SPB-126
 title: "Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite"
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: L
@@ -31,3 +31,5 @@ missing; WebCoQuote `ui/` 143 differ and 5 missing. Ameristar (9) and Brookfield
 the template is newer, but Ameristar has its own engine changes (proposed enumerations in `src/data/runtime.ts`,
 `store.ts`, `src/flows/runtime.ts`; page parameters and fresh holders in `runtime.ts` and `PageDocument.tsx`).
 Those two are decided in their own moves (SPB-102), but the same sort page can carry them.
+
+**Gate 1 (2026-11-03):** `reviews/spb-126-gate-1.html`. `engine.mjs status` against suite 1.8.1, read-only: Titan Time `ui/` 44 differ, 4 to add; WebCoQuote `ui/` 143 differ, 5 to add (same as 1.6.0). Both keep their own `mendix` package (11.12.2, 11.12.0; the suite engine is built on 11.15.0). Waiting for approval; questions: Ameristar/Brookfield on the same page, fresh proof copies.
