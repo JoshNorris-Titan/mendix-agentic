@@ -36,7 +36,7 @@ rules) and SPB-126 (mirror moves, `reviews/spb-126-sort/moves-titan-time.md`).
 - [x] The mirror runs on the suite's engine following `moves-titan-time.md`, including the `Core.Login` Anonymous default role; any test failures that remain are only the 8 known ones (TT-742/814/815/817 "before" proofs, 4 ProgressBar goldens), and they are filed as Titan Time's own work
 - [x] It is decided, and noted here, whether hands-off runs start from the installed release or keep `autonomous.loadPlugin`
 - [x] No file in the workspace is a private copy of a suite file (listed and checked against the suite)
-- [ ] `workspace-doctor.mjs` passes in the real workspace, and a session started there loads the suite
+- [x] `workspace-doctor.mjs` passes in the real workspace, and a session started there loads the suite
 
 ## Notes
 
@@ -66,3 +66,5 @@ rules) and SPB-126 (mirror moves, `reviews/spb-126-sort/moves-titan-time.md`).
 - Proof of the session: `real-session-start.txt` (a `claude -p` in the workspace lists `mendix-agentic:` skills, has the core, and reads `# Titan Time: project rules`). Git guard on the real workspace (`real-doctor-and-guard.txt`): commit and push in `tests` and `ui` allowed, `main` commit and `reset --hard` refused.
 - Doctor (`real-doctor-and-guard.txt`): ports, connection and branch ok; 5 WARN for agent files in the checkout (`CLAUDE.md`, `.claude` tracked on purpose; `AGENTS.md`, `.mcp.json`, `.ai-context` gitignored), all SPB-143. The last criterion stays open until Josh says whether that counts.
 - Personal skills `main` and `open-instance` (Titan only) moved to `~/.claude/skills-retired/`; `open-studio-pro` replaces them. The shared ones wait for the last project (SPB-102).
+
+**Evidence approved (Josh, 2026-11-04):** the doctor's five agent-file warnings count as passing, SPB-143 covers them; close approved. Page: `reviews/spb-137-evidence.html`.

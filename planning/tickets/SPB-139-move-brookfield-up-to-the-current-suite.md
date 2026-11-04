@@ -33,3 +33,5 @@ built once in Studio Pro (there is no `deployment/` in the checkout yet).
 - [ ] No file in the workspace is a private copy of a suite file, and `workspace-doctor.mjs` passes
 
 ## Notes
+
+From SPB-137 (2026-11-04): moving from 1.1.0 to 1.10.0 brings a stricter git guard (forced checkout and `restore` on a file are refused, git behind `env`/`NAME=` is checked). Make the proof copy byte-identical to the real checkout (dates included) or `css:verify` and line-ending-sensitive mirror tests fail.

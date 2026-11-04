@@ -37,3 +37,5 @@ port setting with Titan Time's, so the suite refuses writes until the right one 
 - [ ] `workspace-doctor.mjs` passes in the real workspace, and a session started there loads the suite; the personal `webcoquote` skill in `~/.claude/skills` is deleted
 
 ## Notes
+
+From SPB-137 (2026-11-04, Titan Time's move, suite 1.10.0): (1) the suite refuses CLI git changes in the model repo, so the checkout's own changes (retired copies, CLAUDE.md) ride in Josh's next Studio Pro commit, not a branch; (2) if WebCoQuote's rules let Claude commit and push freely in its mirror or another side repo, list it in `git.freeRepos` (only plain `git -C <repo>` add/commit/push/branch shapes skip the question); (3) make the proof copy byte-identical to the real checkout (robocopy, dates included) or `css:verify` and line-ending-sensitive tests fail; (4) the doctor warns on agent files in the checkout until SPB-143; (5) the reviewer applies starter rules until SPB-144: carry WebCoQuote's model rules into every reviewer brief, as Titan's CLAUDE.md does; (6) its own screen-demo and pre-commit copies may need to stay until SPB-128/129, as Titan's did.
