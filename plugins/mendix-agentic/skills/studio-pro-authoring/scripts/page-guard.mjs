@@ -72,6 +72,7 @@ function selfTest() {
     ["an emptied text (as Studio Pro stores it)", (p) => { p.widgets[0].widgets[0].widgets[0]["ct:content"]["t:template"].translations[0].text = ""; }, "CAPTION"],
     ["a lost binding", (p) => { delete p.widgets[0].widgets[1].attributeRef; }, "BINDING"],
     ["a changed action", (p) => { p.widgets[0].widgets[0].widgets[1].action.microflowSettings.microflow = "Orders.ACT_Other"; }, "ACTION"],
+    ["a changed page title", (p) => { p.title = "Other"; }, "CAPTION"],
     ["reordered sections", (p) => { const w = p.widgets[0].widgets; [w[0], w[1]] = [w[1], w[0]]; }, "ORDER"],
     ["lost styling", (p) => { p.widgets[0].widgets[1].appearance.designProperties = {}; }, "STYLE"],
     ["styling stripped inside a data grid", (p) => { p.widgets[0].widgets[2].object.columns[0].content[0].appearance.designProperties = {}; }, "GRID-STYLE"],
@@ -137,7 +138,8 @@ try {
     const [moduleName, pageName] = rec.page.split(".");
     console.log(`# Puts ${rec.page} back as it was at ${rec.at}. A root replace: it rewrites the whole page.`);
     console.log("# Design properties inside a Data grid 2 do not come back this way; set those by hand.");
-    console.log("# Apply it with pg_patch_page, then run: page-guard.mjs check " + rec.page + " " + JSON.stringify(path.resolve(a1)));
+    console.log("# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),");
+    console.log("# then run: page-guard.mjs check " + rec.page + " " + JSON.stringify(path.resolve(a1)));
     console.log(JSON.stringify({ moduleName, pageName, patches: [{ op: "replace", path: "", value: rec.before }] }));
     process.exit(0);
   }

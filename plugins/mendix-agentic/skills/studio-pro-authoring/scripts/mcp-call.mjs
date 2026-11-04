@@ -3,10 +3,14 @@
 //
 //   node mcp-call.mjs <port> tools                      list tools with their input schemas
 //   node mcp-call.mjs <port> <tool> '<json arguments>'  call one tool, print its text result
+//   node mcp-call.mjs <port> <tool> @<file.json>       the same, arguments read from a file
+//                                                      (a whole page is too long for a command line)
 //
 // It speaks plain MCP over HTTP: initialize, then one request. It does nothing a Claude
 // session could not do, and none of the starter's hooks run for calls made through it.
-const [port, tool, argJson] = process.argv.slice(2);
+import fs from "node:fs";
+const [port, tool, argArg] = process.argv.slice(2);
+const argJson = argArg && argArg.startsWith("@") ? fs.readFileSync(argArg.slice(1), "utf8") : argArg;
 if (!port || !tool) {
   console.error("usage: node mcp-call.mjs <port> tools | <tool> '<json arguments>'");
   process.exit(2);

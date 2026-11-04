@@ -76,7 +76,9 @@ see:
 Each finding must be what the change meant; anything else is damage to repair before going on.
 Additions are the edit itself and aren't reported. To put a page back exactly, run
 `scripts/page-guard.mjs revert <record>` and send the call it prints (a root replace from the
-record, proven byte-exact on 11.12.6), then `page-guard.mjs check <Module.Page> <record>`.
+record, proven byte-exact on 11.12.6 and 11.12.2; from a shell, save it to a file and use
+`mcp-call.mjs <port> pg_patch_page @<file>`), then `page-guard.mjs check <Module.Page> <record>`.
+The page's own title, layout and parameters are checked too.
 
 **Pages with a Data grid 2.** A design property on a widget inside the grid can't be written over
 the connection: `pg_patch_page` says `patched successfully` and saves nothing (11.12.2 and

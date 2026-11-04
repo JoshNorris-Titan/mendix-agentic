@@ -145,6 +145,8 @@ Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studi
 | **Data grid 2 styling** (`probe-grid-styling.mjs 7782 SalesQuotation.RFQ_Worklist`) | WRITE: outside the grid sticks (`option:Card style` on a layout grid); inside the grid dropped silently (`option:Align self` on a filter). STRIP: a widget added outside the grid left the toolbar's and empty message's design properties intact (3 widgets, all SURVIVED). Column-content styling had already been stripped on that copy, so the column-content strip WebCoQuote saw on 2026-10-15 was not re-run. |
 | Port | Bound 7782 (Preferences said 7790; the workspace said 7787). `which-app.mjs` reported "nothing listening on 7787" rather than trusting the setting. |
 | `list_modules` | Answered `Backend failed ... 400` once during start-up; page reads worked. |
+| Does a write reach disk? | After two page writes and no Ctrl+S, `git status` showed `Sales.mpr` and one unit modified. The carried-over row below ("stays in memory until Ctrl+S") did not hold on this copy. |
+| Root replace from a page read | `page-guard.mjs revert` put a 50-widget page with a Data grid 2 back byte-identical after a title change and a widget add; the grid's own styling survived. |
 
 ## Studio Pro 11.12.2 — Titan Time (carried over, not re-tested)
 

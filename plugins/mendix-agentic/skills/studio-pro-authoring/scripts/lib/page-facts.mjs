@@ -123,6 +123,15 @@ export function extractFacts(page) {
     }
   };
   walk(page, "page", "", false);
+  // The page itself: its title, layout and parameters.
+  if (isObj(page)) {
+    const t = textOf(page.title);
+    widgets["(page)"] = {
+      type: "Page", parent: "", texts: t != null ? { title: t } : {},
+      binds: [...new Set([...(typeof page.layout === "string" && page.layout ? [page.layout] : []), ...refsIn(page.parameters || [], null)])].sort(),
+      action: null, actionRefs: [], class: "", designProperties: {}, visibleTo: [], visibleIf: "", inDataGrid: false,
+    };
+  }
   return { widgets, order, unnamed };
 }
 
