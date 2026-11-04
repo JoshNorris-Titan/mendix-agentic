@@ -1,0 +1,7 @@
+{
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": ["atlassian-webco", "mendix"],
+  "permissions": {
+    "allow": ["WebFetch(domain:marketplace.mendix.com)"]
+  }
+}

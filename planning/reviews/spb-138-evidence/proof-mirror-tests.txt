@@ -12,3 +12,4 @@ eslint exit 0
            SalesQuotation.SUB_RFQHeader_SendEmail: a activity node has 2 outgoing sequence flows
 flows: SAME — 96 generated file(s) match the model
 == vitest
+vitest exit 1

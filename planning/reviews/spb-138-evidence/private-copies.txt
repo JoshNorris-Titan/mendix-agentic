@@ -1,0 +1,47 @@
+Workspace files outside Sales-main, ui (the suite-managed mirror) and .claude/state, byte-identical to a suite file (not counting the mirror template):
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv001_boolean_naming.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv002_no_default_values.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv003_page_naming_suffix.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv004_enumeration_prefix.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv005_snippet_prefix.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv006_no_create_delete_rights.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv007_xpath_on_all_access.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv008_module_role_mapping.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv009_max_microflow_objects.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv015_no_validation_rules.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv016_no_event_handlers.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/conv017_no_calculated_attributes.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/cross_module_data.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/data_change_microflows.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/entity_attributes.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/entity_business_key.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/example_microflow.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/example_naming.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/long_microflows.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/mccabe_complexity.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/missing_documentation.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/orphaned_elements.star.off
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/sec_guest_access.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/sec_missing_member_restriction.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/sec_pii_attributes.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/sec_strict_mode.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/sec_unconstrained_anon_read.star
+  SAME AS SUITE: */c/Users/Josh/Mendix/WebCoQuote/.claude/lint-rules/sec_unconstrained_pii_read.star
+
+Agent tooling left in .claude (each WebCoQuote's own or kept by decision):
+.claude/hooks/guard-exec.sh
+.claude/hooks/post-port-remind.sh
+.claude/mendix-project.json
+.claude/settings.json
+.claude/settings.json.bak-2026-10-30
+.claude/settings.local.json
+.claude/skills/pre-commit-check/SKILL.md
+.claude/skills/screen-demo/examples/jj4784-subtasks/all.mjs
+.claude/skills/screen-demo/examples/jj4784-subtasks/common.mjs
+.claude/skills/screen-demo/examples/jj4784-subtasks/contact.mjs
+.claude/skills/screen-demo/scripts/demo-lib.mjs
+.claude/skills/screen-demo/scripts/frames.mjs
+.claude/skills/screen-demo/SKILL.md
+  + .claude/lint-rules/*.star (mxcli lint reads rules here by design; the register is docs/lint-register.md)
+
+Mirror: engine files are the suite's, recorded in ui/.mendix-agentic/engine.json and checked by engine.mjs check (OK).

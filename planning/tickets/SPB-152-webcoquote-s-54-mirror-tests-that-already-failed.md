@@ -1,0 +1,25 @@
+---
+id: SPB-152
+title: "WebCoQuote's 54 mirror tests that already failed before the suite move"
+type: task
+status: backlog
+priority: P3
+epic: SPB-097
+estimate: M
+assignee: josh
+labels: [webcoquote]
+depends_on: []
+requested_by: 
+---
+
+# SPB-152 — WebCoQuote's 54 mirror tests that already failed before the suite move
+
+## Context
+
+Found in SPB-138 (2026-11-04); Josh chose at its Gate 1 that remaining mirror test failures become a WebCoQuote-labelled ticket here. On the proof copy after the move, 54 of 2,588 mirror tests in `WebCoQuote\ui` fail: exactly the 54 that failed after SPB-126's engine moves, 0 new (SPB-126: 55 before any engine work, 54 after). By file: P0/reference 8, P2/seed-check 2, P3/documents 4, P3/pull-offline 2, P6/pages 1, S3/navigation 9, S4/oracle 8, S5/matrix 2, S5/pages 7, S6/design-properties 3, S7/stale 6, S9/render 2. Many pin the model or baselines as they were when the mirror was scaffolded (census, committed baselines, fixtures). Names: `planning/reviews/spb-126-evidence/checks-webcoquote.txt`; run: `planning/reviews/spb-138-evidence/proof-vitest.json`. They are WebCoQuote's own work, not the suite's: fix each, re-pin it to the current model, or retire it.
+
+## Acceptance criteria
+
+- [ ] 
+
+## Notes
