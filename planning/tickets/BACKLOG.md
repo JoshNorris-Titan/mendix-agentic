@@ -10,8 +10,7 @@ _67 tickets, 46 open._
 | Status | Count |
 | --- | --- |
 | backlog | 43 |
-| ready | 1 |
-| in-progress | 1 |
+| in-progress | 2 |
 | blocked | 1 |
 | done | 21 |
 
@@ -20,6 +19,7 @@ _67 tickets, 46 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | in-progress | P1 | S |
 
 ## Blocked
 
@@ -29,9 +29,7 @@ _67 tickets, 46 open._
 
 ## Ready to pick up
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | ready | P1 | S |
+_Nothing marked ready._
 
 ## By epic
 
@@ -106,7 +104,7 @@ _in-progress · 21/66 done_
 | [SPB-160](SPB-160-ameristar-s-poc-test-for-passing-an-order-to-the.md) | Ameristar's POC test for passing an order to the page a button opens fails | bug | backlog | P3 | S |
 | [SPB-161](SPB-161-11-12-6-writes-are-reported-as-unsaved-though-th.md) | 11.12.6 writes are reported as unsaved though they are on disk | bug | backlog | P3 | S |
 | [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | backlog | P3 | S |
-| [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | ready | P1 | S |
+| [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | in-progress | P1 | S |
 
 ## Closed
 

@@ -2,7 +2,7 @@
 id: SPB-163
 title: A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running
 type: bug
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: S
@@ -29,3 +29,5 @@ Found on SPB-134's follow-up (2026-11-04, spb-starter, suite 1.11.2 from the rep
 ## Notes
 
 SPB-134 (2026-11-04): Josh chose to keep SPB-134 blocked on this ticket; its AC3 closes when this ticket's real rerun (the last criterion) passes, so record that rerun's evidence on SPB-134 too.
+
+**Gate 1 (2026-11-04):** `planning/reviews/spb-163-gate-1.html`, waiting for Josh.
