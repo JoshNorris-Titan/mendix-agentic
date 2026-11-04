@@ -1,0 +1,27 @@
+---
+id: SPB-143
+title: A project can declare agent files it keeps in its checkout on purpose
+type: story
+status: backlog
+priority: P2
+epic: SPB-097
+estimate: S
+assignee: josh
+labels: [titan-time]
+depends_on: []
+requested_by: 
+---
+
+# SPB-143 — A project can declare agent files it keeps in its checkout on purpose
+
+## Context
+
+Titan Time keeps .claude\ and CLAUDE.md inside its Mendix checkout on purpose: they are its team's own tooling, tracked in the app's repo (SPB-112 row mr13). workspace-doctor.mjs warns on every one (STRAYS), and the reviewer flags them as files that shouldn't ship, so Titan's doctor can never pass clean and a real stray would hide among known warnings. Titan's CLAUDE.md now says so as a project rule (SPB-137), but the checks still warn. A setting naming the agent files the project keeps in its checkout, read by the doctor and the reviewer, would make a real stray stand out again.
+
+## Acceptance criteria
+
+- [ ] A setting names the agent files a project keeps in its checkout on purpose, and the README's settings table lists it
+- [ ] `workspace-doctor.mjs` and the reviewer treat those as allowed (shown, not warned) and still warn on any other stray
+- [ ] Titan Time sets it, and its doctor run has no stray warnings
+
+## Notes

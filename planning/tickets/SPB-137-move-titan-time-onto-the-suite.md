@@ -41,3 +41,12 @@ rules) and SPB-126 (mirror moves, `reviews/spb-126-sort/moves-titan-time.md`).
 ## Notes
 
 2026-11-04: Gate 1 at `reviews/spb-137-gate-1.html`, waiting on approval. Found while reading: the workspace's `.claude\{skills,commands,agents,lint-rules,tools}` are junctions into `main\.claude`, and 71 of those files are tracked in Titan Time's Mendix team repo, so retiring copies there is a team-visible change (Gate 1 question 2). Lint rules already sit at `<workspace>\.claude\lint-rules` (via the junction), where `lint-register.mjs` reads them.
+
+**Gate 1 approved (2026-11-04), recommended answers:** (1) hands-off runs load the installed release, `autonomous.loadPlugin` goes; (2) the copies tracked in the team repo are removed on a branch Josh pushes himself; (3) the eight known preview test failures get a ticket here, labelled for Titan Time.
+
+**Scope decision (Josh, 2026-11-04).** Three of Titan Time's copies still do what the suite can't yet: `screen-demo` (records the mirror and cloud dev, SPB-128), `pre-commit-check` (lint on 11.12, SPB-129) and the `guard-exec.sh` hook (blocks mxcli model writes, SPB-131). They stay in Titan Time until those ship, and SPB-142 removes them then. Everything else retires here. The criterion "no private copy of a suite file" reads as "none but those three".
+
+**Sort of `main\.claude` (2026-11-04):**
+- Retire (the suite replaces them): `agents/model-code-reviewer.md` (reviewer), `agents/model-porter.md` (`model-builder`), `commands/*` (all 9 are `lint-toolkit` references), `hooks/guard-git.py` (suite git guard), `hooks/pre-write-checkpoint.sh` (restore point), `skills/check-logs` and `skills/deployment-summary` (suite skills plus `cloud.subdomain` and the workspace docs), `skills/model-code-review`, `skills/next-task` (`next-ticket` plus `jira`).
+- Keep for now (SPB-142): `skills/screen-demo`, `skills/pre-commit-check`, `hooks/guard-exec.sh`. Also `hooks/post-write-remind.sh`: its error-check nudge is the suite's error gate, but it carries Titan's mirrored-regions warning (sort row pc7, SPB-129).
+- Titan Time's own (not suite copies, they stay): `skills/e2e-autofix`, `skills/ui-research`, `tools/*`, and `lint-rules/` (the place `mxcli lint` reads rules from by design; 28 match the suite's byte for byte, `conv010` is off, and the README's rows become the lint register).

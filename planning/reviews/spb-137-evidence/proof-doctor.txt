@@ -1,0 +1,16 @@
+﻿# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  WARN  agent settings inside the checkout: CLAUDE.md (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace)
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  WARN  the checkout is on branch chore/move-to-mendix-agentic-suite, not main (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7782 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+3 warning(s).

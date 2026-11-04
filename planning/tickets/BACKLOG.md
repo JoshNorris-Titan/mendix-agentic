@@ -3,13 +3,13 @@
 
 # Backlog
 
-_44 tickets, 29 open._
+_47 tickets, 32 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 22 |
+| backlog | 25 |
 | ready | 5 |
 | in-progress | 2 |
 | done | 15 |
@@ -35,7 +35,7 @@ _44 tickets, 29 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 15/43 done_
+_in-progress · 15/46 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -82,6 +82,9 @@ _in-progress · 15/43 done_
 | [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | ready | P1 | L |
 | [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | ready | P1 | M |
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | ready | P1 | M |
+| [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | backlog | P2 | S |
+| [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | backlog | P2 | S |
+| [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | backlog | P2 | S |
 
 ## Closed
 
