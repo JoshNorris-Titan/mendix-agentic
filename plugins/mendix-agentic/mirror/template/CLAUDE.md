@@ -75,8 +75,8 @@ model document, it goes to Gate 1. In the lane:
 
 1. Before the edit, `npm run blast -- "<selector>"` for the rule you will change; after it,
    `npm run blast -- <scss file>` (the change against git HEAD). Report the screens it reaches.
-2. `npm run css:verify` (CHANGED is expected until the next app run) and the theme checks from
-   the root manual's theme section.
+2. `npm run css:verify` (CHANGED is expected until the next app run) and the theme checks
+   (the suite's `studio-pro-authoring/scripts/compile-theme.mjs`, then `check-theme.mjs`).
 3. Name the edited SCSS files once. No screenshot comparison; Josh looks at the dev server.
 
 ## Building pages

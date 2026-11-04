@@ -80,8 +80,8 @@ data, behaviour overrides and divergence list are not part of it.
    If the repo already exists, add it as `origin` and push; if `gh` is not signed in, park the
    remote as a Sitting B6 row and go on.
 9. **Workspace rules**: nothing to add. Gate 3 and the styling fast lane are in the suite's
-   `mendix-agentic:gate-3-mirror` skill (`reference/manual-text.md`); this skill does not edit the
-   root `CLAUDE.md`.
+   `mendix-agentic:gate-3-mirror` skill (this skill's `reference/manual-text.md` says so); this
+   skill does not edit the root `CLAUDE.md`.
 
 ## What is Josh's
 

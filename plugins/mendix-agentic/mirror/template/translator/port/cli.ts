@@ -58,7 +58,7 @@ export interface PortCliDeps {
 const USAGE = [
   "usage: npm run port -- <Page> [--tsx <file> | --no-tsx] [--fresh <file>] [--donor <Module.Page>[=<file>]]… [--rename old=new]… [--mode auto|op-by-op|root-replace]",
   "                          [--out <dir>] [--apply --i-have-a-gate --instance <id> [--port <n>]] [--identity] [--frozen-ok <why>]",
-  "A model write is a gated change (the workspace manual, Gate 4 — build in the model). Without --apply nothing is sent.",
+  "A model write is a gated change (Gate 4, build in the model, in the suite's gated workflow). Without --apply nothing is sent.",
 ].join("\n");
 
 interface Parsed {
@@ -154,7 +154,7 @@ export async function runPortCli(argv: readonly string[], log: Log = console.log
     port = Number(one(p, "--port") ?? cfg.mcpPort);
     if (apply) {
       if (!p.flags.has("--i-have-a-gate")) {
-        throw new UsageError("--apply writes to the Mendix model, which is a gated change (Gate 4 of the workspace manual). Add --i-have-a-gate to say the gate is open.");
+        throw new UsageError("--apply writes to the Mendix model, which is a gated change (Gate 4 of the suite's gated workflow). Add --i-have-a-gate to say the gate is open.");
       }
       if (one(p, "--instance") === undefined) throw new UsageError(`--apply needs --instance <app name>: naming the app ("${cfg.instance}") is what proves you meant this workspace`);
       if (freshFile) throw new UsageError("--apply reads the page itself: --fresh is for dry runs only (D2 gates on a read taken IMMEDIATELY before writing)");

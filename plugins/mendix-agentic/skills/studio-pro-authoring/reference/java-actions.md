@@ -58,4 +58,4 @@ definition goes back to step 1.
   commit each batch as one list.
 - Logic that a unit test should cover stays in a microflow where it can. Unit tests call flows,
   and a Java action is only testable through the flow that calls it.
-- No prefix for Java actions is fixed in the starter decisions yet; follow the project manual.
+- No prefix for Java actions is fixed in the starter decisions yet; follow the project's own rules.

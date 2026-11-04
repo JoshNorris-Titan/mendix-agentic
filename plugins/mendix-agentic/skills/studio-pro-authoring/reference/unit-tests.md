@@ -64,7 +64,7 @@ is fine: the expected value is a literal, but the value under test comes from ca
   reads the local-only endpoint that gives each test's last-run time. A test whose last-run
   time did not move did not run.
 - The connection's `mendix_app` handler (11.15) can start, stop and check the app. Use it only
-  if the workspace manual allows it; otherwise the run is Josh's.
+  when the project sets `allowRunApp: true` in `.claude/mendix-project.json`; otherwise the run is Josh's.
 - The Unit Testing module's safe settings are set at setup: JUnit discovery off (when on, it
   broke discovery and the suite found nothing, `(seen on 11.12.2; re-check)`), the module off
   outside test configurations, the remote API on only in the local configuration.

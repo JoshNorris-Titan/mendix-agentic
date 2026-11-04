@@ -2,7 +2,7 @@
   "_comment": [
     "The starter's naming and placement rules, in one file. Three readers: the write-time hook",
     "(hooks/naming-check.mjs) applies the rules with \"hook\": true to each write's payload and refuses",
-    "a break; the Gate 5 reviewer applies every rule; the workspace manual's model section points here.",
+    "a break; the Gate 5 reviewer applies every rule; the house style (studio-pro-authoring/reference/starter-house-style.md) points here.",
     "Start with the simple prefix rules in the hook (decision scope.6); promote a rule to \"hook\": true",
     "only after the reviewer has caught it twice in real work. Change this file, not the hook.",
     "Targets the hook can see today: microflow, enumeration, constant, booleanAttribute, page.",

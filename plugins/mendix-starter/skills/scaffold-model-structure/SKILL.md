@@ -13,7 +13,7 @@ error check after the last write to each document. Writes save themselves on 11.
 committed. Josh commits from Studio Pro when the whole setup is done.
 
 The naming and placement rules are data, in the mendix-agentic plugin's `rules/naming.json`. The write-time
-hook, the reviewer and the manual all read that file. Do not restate the rules anywhere else;
+hook, the reviewer and the suite's house style all read that file. Do not restate the rules anywhere else;
 point at it.
 
 ## 1. Read your rows; ask nothing

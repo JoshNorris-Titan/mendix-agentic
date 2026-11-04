@@ -11,14 +11,21 @@ to be copied into each project's `CLAUDE.md`.
   characters, and the whole output under 9,500 (Claude Code silently swaps anything over 10,000 for a
   short preview): when a project has many lines, the last ones are cut with a note, never the core.
   Every Mendix session now gets output at start, not only one with something pending.
+  Session start now also runs after `/clear`, and a plan whose Status says cancelled is no longer
+  reported as work in progress.
 - **The starter's house style is the suite's**: `studio-pro-authoring/reference/starter-house-style.md`
   (model, security, start-up work, screens and styling), for a project with the new setting
   `conventions: "starter"`. Session start names it there. Unset for an existing project.
 - **The rest moved into the skills that cover it**: the styling fast lane and the mirror's own-repo
   rule into `gate-3-mirror`; the standing rules for Cloud environments into `release-runbook`.
+- **Nothing points at the old workspace manual any more**: the mirror engine's `CLAUDE.md`,
+  `docs/port-procedure.md` and `npm run port` messages, `rules/naming.json` and the authoring
+  chapters name the core, the house style or the project's own rules instead (`unit-tests.md`: the
+  app may be run when `allowRunApp` is true). A test keeps it that way. The mirror engine changes
+  reach a project's mirror at its next `engine.mjs upgrade`.
 - **What a project gets:** the core at every session start. Its own instruction files still win
   where they differ. **Do this** (a project the starter made, such as Brookfield and Ameristar): set
-  `"conventions": "starter"` in `.claude/mendix-project.json`, then cut `CLAUDE.md` back to the
+  `"conventions": "starter"` (and `"naming": { "rules": "starter" }`, if not set) in `.claude/mendix-project.json`, then cut `CLAUDE.md` back to the
   project's own sections (name, purpose, where things are, where it differs). Only after loading
   1.7.0: an older suite doesn't give the core.
 

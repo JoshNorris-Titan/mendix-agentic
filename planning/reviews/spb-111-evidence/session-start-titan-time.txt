@@ -54,11 +54,12 @@ another workspace).
 
 Every request that changes something enters at the first step. The steps are the suite's seven
 gates, each run by its skill (`mendix-agentic:gate-1-understand` to `gate-7-summary`): 1 Understand,
-2 Plan, 3 Mirror, then 4 Build, 5 Review and 6 Prove without stopping, then 7 Summary. Gates 1, 2,
-3 and 7 stop for Josh's approval. A project can rename or leave out steps: session start then
-names them, and that list and the project's names are the ones to use.
+2 Plan, 3 Mirror, then 4 Build, 5 Review and 6 Prove without stopping, then 7 Summary. Understand,
+Plan, Mirror and Summary stop for Josh's approval; Build, Review and Prove don't. A project can
+rename or leave out steps: session start then lists them, and the project's names are the ones to
+use (its numbers can differ from these; which steps stop goes by what each step is).
 
-- Don't skip a step, merge two, or start the next one while waiting. Josh can opt out ("skip
+- Don't skip a step or start the next one while waiting. Josh can opt out ("skip
   gates", "just do it", or naming a step) and work starts there. Questions stop at Gate 1: if
   nothing needs changing, the explanation is the answer.
 - While building, write to Josh only as `# Questions` (blocked on his decision), `# Next Steps`

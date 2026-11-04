@@ -14,7 +14,7 @@ the POC (Josh approved tests 1–5, declined the Undo test); results are in
 `plugins/mendix-agentic/skills/studio-pro-authoring/reference/tested-limits.md`.
 
 Step 3 (gates) is built as plugin 0.3.0: gate skills 2, 4, 5, 6, 7 and handoff, the
-model-reviewer, plan-critic and adjudicator agents, and the manual's gates section. Not yet run on
+model-reviewer, plan-critic and adjudicator agents, and the manual's gates section (since SPB-111 the suite's core). Not yet run on
 a real ticket. Still to build from L8: `/design-options` and the saved workflows for it and for
 level 4–5 review. Next steps after that: model setup (L3–L6, including the Unit Testing module and
 its remote API so Gate 6 can run tests), then the mirror, then the entry skill.
@@ -141,7 +141,7 @@ Three research agents compared the workflow with late-2026 top practice; the fin
 are in `workflow-upgrades-review.html`. Josh adopted all 19 suggestions. They are folded into the
 layers page (marked "Workflow upgrades review" in each item's source column):
 
-- **Rulebook:** every manual under 200 lines, rules only; each gate's procedure is its own skill; no
+- **Rulebook:** every manual under 200 lines, rules only (since SPB-111 a project's `CLAUDE.md` holds only its own rules; see below); each gate's procedure is its own skill; no
   dated history. The root router does not import the mirror's manual (mirror rules are path-scoped).
   One authoring skill acts as a router over ~15 reference chapters, replacing the 46 flat files; no
   skill file over 500 lines.

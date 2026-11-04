@@ -76,7 +76,7 @@ gets a custom error handler. Nothing else needs one; the default (`Rollback`) is
   failure and carries on as if the call worked.
 - The handler path logs, then ends: a Log Message action, then an `ErrorEvent` (re-raise) or an
   `EndEvent` that returns a failure value the caller checks.
-- The log entry: `level` `Error` (or the level the project manual's rule gives),
+- The log entry: `level` `Error` (or the level the project's own rules give),
   `includeLatestStackTrace: true`, and a message that names what failed and includes
   `$latestError/Message`. The `node` is a quoted string from the project's fixed list of log
   nodes, and every node starts with the module name, for example `'Main.OrderSync'`.

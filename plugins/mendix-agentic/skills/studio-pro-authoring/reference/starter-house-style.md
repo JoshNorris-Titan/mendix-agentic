@@ -74,6 +74,7 @@ Until SPB-111 (suite 1.7.0) this text was copied into each new app's `CLAUDE.md`
   validation on submit and a written empty state. The focus ring is never removed.
 - Layouts, nanoflows and the theme module order are Josh's Studio Pro steps.
 - After any SCSS change: `scripts/compile-theme.mjs`, then `scripts/check-theme.mjs` (both in this
-  skill). After a Studio Pro, Atlas or Marketplace update, also the starter's `check-widget-dom.mjs
-  <version>`.
+  skill). After a Studio Pro, Atlas or Marketplace update, also `check-widget-dom.mjs <version>`
+  (in the mendix-starter plugin's `scaffold-theme/scripts`; where the starter is turned off, tell
+  Josh it is due).
 - Theme decisions (dark mode, languages, formats, remapped Marketplace pages) are in `docs/theme.md`.

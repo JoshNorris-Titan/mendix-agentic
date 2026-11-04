@@ -131,3 +131,49 @@ test("the starter writes only project sections, and marks a new app as starter-s
   const settings = read(STARTER, "skills", "scaffold-workspace", "templates", "mendix-project.json");
   assert.match(settings, /"conventions": "starter"/);
 });
+
+test("session start runs on every way a session starts, /clear included", () => {
+  const hooks = JSON.parse(read(PLUGIN, "hooks", "hooks.json")).hooks.SessionStart;
+  const entry = hooks.find((h) => h.hooks.some((x) => x.command.includes("session-start.mjs")));
+  for (const source of ["startup", "resume", "clear", "compact"]) assert.match(source, new RegExp(`^(${entry.matcher})$`), source);
+});
+
+test("a core that can't be read is said, not left out silently", () => {
+  const out = compose("", ["Mendix workspace: Demo (checkout: main)."]);
+  assert.match(out, /core rules .* could not be read/);
+  assert.match(out, /Mendix workspace: Demo/);
+});
+
+test("a cancelled or finished plan isn't reported as work in progress; the cut note points at the plans", () => {
+  const ws = workspace({ name: "Demo" });
+  try {
+    fs.mkdirSync(path.join(ws, "work", "plans"), { recursive: true });
+    fs.writeFileSync(path.join(ws, "work", "plans", "A.md"), "**Status:** Cancelled by Josh 2026-10-29\n");
+    fs.writeFileSync(path.join(ws, "work", "plans", "B.md"), "**Status:** done\n");
+    fs.writeFileSync(path.join(ws, "work", "plans", "C.md"), "**Status:** Gate 2 approved\n");
+    const out = start(ws);
+    assert.doesNotMatch(out, /A\.md|B\.md/);
+    assert.match(out, /work\/plans\/C\.md \(Gate 2 approved\)/);
+    assert.match(compose("C", Array.from({ length: 40 }, () => "z".repeat(400))), /work\/plans\//);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("a wrong conventions value is said at session start", () => {
+  assert.ok(S.sessionNotes(S.normalize({ conventions: "titan" }, null)).some((l) => /conventions/.test(l)));
+});
+
+test("no suite or starter file still points at the old workspace manual", () => {
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!["node_modules", "test", "__pycache__"].includes(e.name)) walk(p); continue; }
+      if (!/\.(md|json|mjs|js|ts)$/.test(e.name) || e.name === "CHANGELOG.md") continue;
+      const t = fs.readFileSync(p, "utf8");
+      if (/workspace manual|root manual|project manual|manual's (model|theme|gates) section|golden rule/i.test(t)) hits.push(path.relative(PLUGIN, p));
+    }
+  };
+  walk(PLUGIN);
+  if (fs.existsSync(STARTER)) walk(STARTER);
+  assert.deepEqual(hits, []);
+});

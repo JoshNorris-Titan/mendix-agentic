@@ -2,7 +2,7 @@
 id: SPB-111
 title: General instructions come from the suite as a short core at session start
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: M
@@ -40,3 +40,10 @@ From SPB-109 (2026-11-03, suite 1.5.0): `plugins/mendix-agentic/core.md` exists 
 2. Brookfield's and Ameristar's real instruction files are cut back in their move onto the suite
    (SPB-102), from the copies approved here. This ticket cuts proof copies only: both still load
    suite 1.1.0, which doesn't inject the core.
+
+**Evidence (2026-11-03, mendix-agentic 1.7.0, mendix-starter 1.2.0).** Page: `reviews/spb-111-evidence.html`; files in `reviews/spb-111-evidence/`.
+1. `core.md` is 4,443 characters; `hooks/session-start.mjs` prints it whole, then the project's lines, under 9,500 in all (startup, resume, clear, compact). `test/core.test.mjs` (14 tests) holds the size and sections; full suite 173/173 (`suite-tests.txt`). Real outputs: Titan Time 4,704, Ameristar 4,653 characters. A headless `claude -p --plugin-dir plugins/mendix-agentic` session in a scratch workspace quoted the core's third heading, the house-style line and the project's Core 905 rule (`headless-session.txt`).
+2. Homes: core (golden rules, gates, working style); `studio-pro-authoring/reference/starter-house-style.md` (model, security, runtime, screens; new setting `conventions: "starter"`); `gate-3-mirror` (fast lane, own repo); `release-runbook` (standing environment rules). Tested; a test also fails on any file left pointing at the old workspace manual.
+3. Starter template 12,885 -> 949 characters, project sections only; its settings template sets `conventions: "starter"`.
+4. Proof copies: Brookfield 12,863 -> 1,154, Ameristar 12,801 -> 1,369 (`*-before.md` / `*-after.md`). Waiting on Josh's approval on the evidence page; the real files are SPB-102's.
+- Fresh-context review (subagent, no session context): 11 findings (1 high, 4 medium, 6 low), all fixed and listed on the evidence page. High: `/clear` sessions got no core (matcher lacked `clear`).

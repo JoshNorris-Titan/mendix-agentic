@@ -1,6 +1,6 @@
 ---
 name: scaffold-workspace
-description: Set up the workspace folder for a new Mendix app, the first step of the Mendix starter. Creates one folder that holds the Mendix checkout plus everything Claude needs (root manual, settings, Studio Pro connection, project facts, the setup ledger with the resolved defaults, the two generated private values), makes it a private auto-backed-up git repo, turns on the mendix-agentic safety hooks for it, and pins it to the titan Claude account. Use when Josh says "set up a workspace for <app>", "start a new Mendix project", "scaffold the workspace", or when new-mendix-project runs its first step.
+description: Set up the workspace folder for a new Mendix app, the first step of the Mendix starter. Creates one folder that holds the Mendix checkout plus everything Claude needs (its own instructions file, settings, Studio Pro connection, project facts, the setup ledger with the resolved defaults, the two generated private values), makes it a private auto-backed-up git repo, turns on the mendix-agentic safety hooks for it, and pins it to the titan Claude account. Use when Josh says "set up a workspace for <app>", "start a new Mendix project", "scaffold the workspace", or when new-mendix-project runs its first step.
 ---
 
 # Set up a Mendix workspace

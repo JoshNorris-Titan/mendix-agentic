@@ -23,7 +23,8 @@ piece of work that enters at Gate 1.
   model, then the Portal.
 - Never restore a production backup into a non-production environment. No secrets in the model or
   in run configurations.
-- Claude reads the Portal only through `scripts/cloud-read.mjs` and never deploys. Cloud health is
+- Claude reads the Portal only through `scripts/cloud-read.mjs` (GET only, a `mx:deployment:read`
+  token in `MENDIX_PAT`), never Mendix's hosted deploy MCP server, and never deploys. Cloud health is
   `mendix-agentic:check-logs`.
 
 ## Needs

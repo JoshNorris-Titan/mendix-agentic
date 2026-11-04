@@ -84,7 +84,7 @@ index. Add one override:
    "sharedOrPrivateValue":{"$Type":"Settings$SharedValue","value":"True"}}}}]}
 ```
 
-The local configuration is the one named `Default` unless the project manual says otherwise.
+The local configuration is the one named `Default` unless the project's own rules say otherwise.
 Also set, on that configuration, `runtimePortOnlyLocal: true` so the local app answers only on
 this machine (schema default `false`). Configuration writes landed on Ameristar Orion X (11.15.0). Add
 the override first, then set its `sharedOrPrivateValue` in its own operation: a nested value in

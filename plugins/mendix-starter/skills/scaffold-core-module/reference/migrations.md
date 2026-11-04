@@ -13,7 +13,7 @@ leaves a dated row saying it did.
 
 | Document | Folder | What it does |
 |---|---|---|
-| `Main.ASU_App_OnStartup` | Main root (or the folder the manual names for start-up) | The app's after-startup flow (App Settings). Calls `Core.ASU_Core_OnStartup`, then each Main migration wrapper in order. Returns `true`. |
+| `Main.ASU_App_OnStartup` | Main root (or the folder the project's own rules name for start-up) | The app's after-startup flow (App Settings). Calls `Core.ASU_Core_OnStartup`, then each Main migration wrapper in order. Returns `true`. |
 | `Core.ASU_Core_OnStartup` | `998. Configuration` | Core's own start-up: Core migrations, then whatever later steps add (the Unit Testing start-up and the test-proof handler, added by `scaffold-verification`). Logs one Info line on `Core.Startup`. Returns `true`. |
 | `Core.JA_GetApplicationRootUrl` | `998. Configuration` | Java action, no parameters, returns the runtime's application root URL as a String. Used by the test-data guard. Josh creates the definition (Sitting A4; the connection refuses Java action create and update on 11.15.0); after the first build Claude pastes the user code from `../templates/java/JA_GetApplicationRootUrl.java`. |
 

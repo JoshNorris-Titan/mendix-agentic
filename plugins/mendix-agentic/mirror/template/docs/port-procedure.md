@@ -2,7 +2,7 @@
 
 **Read this before running `npm run port`.** It is the page-structure procedure for **Gate 4
 (build in the model)**, after Josh approved the mirror build at Gate 3. The gates themselves are
-in the workspace manual (`..\CLAUDE.md`). Extracted from Titan Time's mirror for the starter.
+the suite's (its core and gate skills). Extracted from Titan Time's mirror for the starter.
 
 **Studio Pro 11.15 (starter, 2026-10-22):** the port's read side (dry run, pre-flight, plan) was
 run on the POC and works. **`--apply` has NOT been run on 11.15** (unverified on 11.15). Two
@@ -12,7 +12,7 @@ plugin's write hooks (error-check gate, naming check, write ledger) do not see i
 an `--apply`, run `ped_check_errors` on the page yourself so the gate records it, and say in the
 report that the write went through `npm run port`.
 
-Two rules from this procedure stayed in the manual because they govern **your** behaviour rather
+Two rules from this procedure are also in the suite's core, given to every session, because they govern **your** behaviour rather
 than the tool's, and a session that never opens this file still has to obey them: **a
 `Request timed out` is not a failure — never re-send the write**, and **never Ctrl+Z a port.** Both
 are restated below in full.
@@ -84,7 +84,7 @@ tool returns *patched successfully* and `ped_check_errors` stays clean while dat
 7. **On failure, revert — and never with Ctrl+Z.** Studio Pro's undo does not touch an MCP write
    (proven: the page stayed edited through Ctrl+Z and Ctrl+Y). `port` root-replaces the ledger's
    whole-page before-value and re-verifies; when that is not byte-exact, the exact revert is
-   **git**, and that is Josh's step (workspace manual, golden rule 6): Studio Pro closed, the
+   **git**, and that is Josh's step (the suite's core: undo doesn't undo a connection write): Studio Pro closed, the
    page's `.mxunit` restored, reopened. Claude never runs git in the checkout.
 8. **The ledger is coarser for a root replace**, deliberately: the whole page's before-value as one
    entry — the revert artifact — instead of one entry per changed property. Safer to undo, and a
