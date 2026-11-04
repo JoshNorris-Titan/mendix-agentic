@@ -2,7 +2,7 @@
 
 **Read this before running `npm run port`.** It is the page-structure procedure for **Gate 4
 (build in the model)**, after Josh approved the mirror build at Gate 3. The gates themselves are
-the suite's (its core and gate skills). Extracted from Titan Time's mirror for the starter.
+the suite's (its core and gate skills).
 
 **Studio Pro 11.15 (starter, 2026-10-22):** the port's read side (dry run, pre-flight, plan) was
 run on the POC and works. **`--apply` has NOT been run on 11.15** (unverified on 11.15). Two
@@ -56,11 +56,21 @@ tool returns *patched successfully* and `ped_check_errors` stays clean while dat
 1. **Dry run first, always.** `npm run port -- <Page>` reads the page live, builds the exact request
    it would send, runs the pre-flight, and stops — writing `out/ports/<Page>-<runId>/plan.json` and
    `ledger.json`. Read the plan, including its warnings. Nothing has touched the model yet.
-2. **Two modes.** **Op-by-op** is the default for edits it can express. **Whole-page root replace**
-   is the sanctioned escape hatch for everything op-by-op refuses (a sibling reorder, a change
-   inside a Gallery / ListView item template, a Data Grid 2 column reorder). `--mode auto` is the
-   default and means op-by-op first, root replace only when op-by-op refuses; `--mode op-by-op` /
-   `--mode root-replace` force one.
+   `--fresh <file>` runs the same against a saved `pg_read_page` with no Studio Pro (dry runs only).
+2. **Three modes.** **No-op**: an edit that changes nothing in the model (an identity port, or a TSX
+   that differs from the read only in design-property key order) sends nothing: no request, zero
+   ops, status `no-change`, even with `--apply`. **Op-by-op** is the default for edits it can
+   express; it sends only the ops of the edit and never touches the key order of a design-property
+   map it was not asked to change (a new key is appended last). **Whole-page root replace** is the
+   sanctioned escape hatch for everything op-by-op refuses (a sibling reorder, a change inside a
+   Gallery / ListView item template, a Data Grid 2 column reorder). `--mode auto` is the default and
+   means op-by-op first, root replace only when op-by-op refuses; `--mode op-by-op` /
+   `--mode root-replace` force one. **A root replace is refused when the page holds design-property
+   maps that are not in sorted order** (Studio Pro re-sorts them on a whole-page write, which
+   reorders the widgets' compiled classes and means MCP can no longer revert the page exactly): the
+   refusal names the widgets. `--allow-normalize` accepts it: the maps are sent sorted and each is
+   reported as W2. (Measured on 11.12.2; whether 11.15 still re-sorts on a whole-page write is
+   unverified.)
 3. **Five pre-flight refusals. A refusal is the answer, not an obstacle** — it never falls back
    silently, and you do not work around it:
    a. the page must round-trip (`emit(seed(fresh)) === fresh`) against a read taken *just* before;
@@ -68,8 +78,10 @@ tool returns *patched successfully* and `ped_check_errors` stays clean while dat
       renames the **original**, so anything referencing that name rebinds to the clone;
    c. every `PageVariable.widget` and `listenTarget` must name a widget that still exists — a rename
       carries all its references in the same write, or the page is left with dangling ones;
-   d. every design property and option must exist in the theme, and their keys must be **sorted**
-      (Studio Pro re-sorts them on write, which reorders the compiled classes);
+   d. every design property and option must exist in the theme, and for a **root replace** their
+      keys must be **sorted** (Studio Pro re-sorts them on write, which reorders the compiled
+      classes): the port sends the page in the model's own order, so an unsorted map is a refusal
+      unless `--allow-normalize`;
    e. **no pluggable-widget property keyed `type` at a non-default value.** See the hard rule below.
 4. **`--apply` needs the gate open**, and says so: `--apply --i-have-a-gate --instance "<app name>"`
    (the `name` in `.claude/mendix-project.json`). It is a model write like any other and needs
@@ -116,18 +128,19 @@ it**, while reporting success and leaving `ped_check_errors` clean. Worse, **the
 destroys it again**: restoring the saved before-value is itself a write. Over MCP such a page cannot
 be fixed, only by git. So the whole page is refused, and the change is made **by hand in Studio
 Pro**. `port` derives the affected pages from each widget's `.mpk` on every run, so trust its
-refusal. (Titan Time had one such page, a progress bar with `type: "expression"`.)
+refusal. (The case seen so far was a progress bar with `type: "expression"`, on 11.12.2.)
 
 ## What Gate 4 reports about the port
 
 Written from this procedure's output, in the Gate 4 decision report:
 
 - the port's **mode** (op-by-op or root replace) and why, and any warnings it raised;
-- the **two sanctioned normalizations** if they fired — design-property key order, and a newly
-  stored parameter mapping — and that a fired W6 means MCP can no longer revert this page exactly;
+- the **two sanctioned normalizations** if they fired — design-property key order (only possible
+  with `--allow-normalize`; op-by-op and no-op never fire it), and a newly stored parameter mapping
+  — and that a fired W6 means MCP can no longer revert this page exactly;
 - that the ledger is coarser for a root replace (step 8);
 - **deviations from what Josh approved at Gate 3** (the mirror build), one line each.
 
-Titan Time also had `npm run patch`, an inspection tool built on a Python ledger script in its
-checkout; the starter dropped the command. The library stays: `port/port.ts` imports
+The suite ships no `npm run patch` command (it was an inspection tool built on a ledger script
+outside the mirror). The library stays: `port/port.ts` imports
 `patch/patch.ts`, so op-by-op *is* patch.

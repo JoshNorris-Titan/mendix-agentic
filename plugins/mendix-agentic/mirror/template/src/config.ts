@@ -11,7 +11,8 @@
  *   mpr               → the checkout's .mpr file name
  *   mcpPort           → the Studio Pro connection the read-only MCP pulls and the port use
  *   studioProVersion  → `mendixVersion`, and the default install `C:\Program Files\Mendix\<version>`
- *   mirror (optional) → { modules?: string[], extraPages?: string[], mendixInstall?: string }
+ *   mirror (optional) → { modules?, extraPages?, mendixInstall?, defaultRole?, plannedRoles?,
+ *                         corpusFolders?, stylingFastLane?, remote? } (see `ProjectFile`)
  *
  * The mirror lives at `<workspace>/mirror/`, so the workspace root is this repo's parent folder.
  * `MIRROR_WORKSPACE=<absolute path>` points it at another workspace (a scratch try-out);
@@ -41,6 +42,17 @@ export interface ProjectFile {
     extraPages?: string[];
     /** Mendix install root, when it is not `C:\Program Files\Mendix\<studioProVersion>`. */
     mendixInstall?: string;
+    /** The role pages are shown as when neither the page nor the sample data names one. Default: the
+     *  first role the model lists that is not Anonymous. */
+    defaultRole?: string;
+    /** Roles a design plans that the app does not have yet; the mirror offers them beside the model's. */
+    plannedRoles?: string[];
+    /** Extra folders of saved pages (relative to the mirror) the translator's round-trip test also reads. */
+    corpusFolders?: string[];
+    /** False: the styling fast lane is off, because this app's checkout is never written from the mirror. Default true. */
+    stylingFastLane?: boolean;
+    /** False: the mirror repo never gets a remote and is never pushed. Default true. */
+    remote?: boolean;
   };
 }
 
@@ -103,6 +115,28 @@ export interface MirrorConfig {
   modules: readonly string[];
   /** Configured extra pages. */
   extraPages: readonly string[];
+  /** `mirror.defaultRole`, or null (then the first non-Anonymous role of the model). */
+  defaultRole: string | null;
+  /** `mirror.plannedRoles` (default empty). */
+  plannedRoles: readonly string[];
+  /** `mirror.corpusFolders`, absolute (default empty). */
+  corpusFolders: readonly string[];
+  /** `mirror.stylingFastLane` (default true). */
+  stylingFastLane: boolean;
+  /** `mirror.remote` (default true). */
+  remote: boolean;
+}
+
+/** The settings browser code may read, passed in by vite as `__MIRROR_SETTINGS__` (vite.config.ts). */
+export interface BrowserSettings {
+  name: string;
+  mendixVersion: string;
+  defaultRole: string | null;
+  plannedRoles: readonly string[];
+}
+
+export function browserSettings(cfg: MirrorConfig): BrowserSettings {
+  return { name: cfg.instance, mendixVersion: cfg.mendixVersion, defaultRole: cfg.defaultRole, plannedRoles: cfg.plannedRoles };
 }
 
 export interface LoadConfigOptions {
@@ -196,6 +230,11 @@ export function loadConfig(options: LoadConfigOptions = {}): MirrorConfig {
     mcpPort,
     modules: project.mirror?.modules ?? [],
     extraPages: project.mirror?.extraPages ?? [],
+    defaultRole: project.mirror?.defaultRole ?? null,
+    plannedRoles: project.mirror?.plannedRoles ?? [],
+    corpusFolders: (project.mirror?.corpusFolders ?? []).map((f) => resolve(uiRoot, f)),
+    stylingFastLane: project.mirror?.stylingFastLane !== false,
+    remote: project.mirror?.remote !== false,
   };
 }
 

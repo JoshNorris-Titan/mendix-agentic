@@ -29,9 +29,8 @@ const PROPOSALS: readonly Flow[] = [];
 /**
  * Stand-ins for flows the generator refuses (a Java action, a sign-in JavaScript action, a loop it
  * cannot structure). Never ported. A new app usually needs one at once: its sign-in nanoflow calls
- * the SignIn JavaScript action, which the mirror cannot run — see Titan Time's
- * src/flows/overrides/Core.NACT_Login.ts for the worked example (checks the typed credentials
- * against src/data/accounts.ts and runs the role's home target). App content; starts empty.
+ * the SignIn JavaScript action, which the mirror cannot run, so its override checks the typed
+ * credentials against src/data/accounts.ts and runs the role's home target. App content; starts empty.
  */
 const MIRROR_INFRASTRUCTURE: readonly Flow[] = [];
 

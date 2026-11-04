@@ -1,10 +1,10 @@
 /**
  * Vitest config for the widget golden tests (`npm test`): the shared Vite base (aliases, dedupe,
- * fs.allow) plus jsdom. Starter version of Titan Time's `ui/vitest.config.ts`, cut down to what
- * the starter ships: `test/golden/` (the harness that renders a mirror component and the REAL
- * Mendix widget from the install side by side and compares their DOM) and `test/S2/` (the core
- * widget contract: inputs, buttons, data view, list view, tab container, texts). Titan Time's
- * other tiers tested its own pages and fixtures and were left behind.
+ * fs.allow) plus jsdom. It covers what the suite ships: `test/golden/` (the harness that renders
+ * a mirror component and the REAL Mendix widget from the install side by side and compares their
+ * DOM) and `test/S2/` (the core
+ * widget contract: inputs, buttons, data view, list view, tab container, texts). Tests of an app's
+ * own pages and fixtures are that app's, not the suite's.
  *
  * Run it after every Studio Pro upgrade: it is what says the component library still matches the
  * new version's widgets. On 11.15.0 (POC, 2026-10-22) 580 of 580 passed.
@@ -60,7 +60,7 @@ export default mergeConfig(
       include: ["test/**/*.test.{ts,tsx}"],
       exclude: ["test/**/*.browser.test.{ts,tsx}"],
       // A golden that renders a real widget pays for its file's first render; 5 s was too tight
-      // under a parallel run in Titan Time. A hung test still fails.
+      // under a parallel run (measured on 11.12.2). A hung test still fails.
       testTimeout: 20_000,
       server: {
         deps: {

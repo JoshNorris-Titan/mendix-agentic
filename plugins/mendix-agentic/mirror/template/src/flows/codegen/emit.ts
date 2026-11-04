@@ -21,12 +21,13 @@
  *   - a non-boolean split (an enumeration split, an inheritance split) prints as an if / else-if
  *     chain over one `const` holding the subject, never a `switch` — so a `break` inside it is
  *     always the model's own Break, never a switch break;
+ *   - a Cast object inside an inheritance split's branch is a new name for the split's subject;
  *   - a disabled activity prints as a comment, since it does nothing in the app either.
  *
  * REFUSALS. Anything with no printing rule throws `CodegenRefusal` and the flow is NOT generated:
  * a Java or JavaScript action (asynchronous — D7 keeps flows synchronous), a custom retrieve range,
- * a change item that is not a Set, an XPath constraint `src/data/xpath.ts` refuses, a message with
- * no text. A refused flow stays a sample binding or a loud stub; nothing is half-generated.
+ * a Cast object outside an inheritance split's branch, a change item that is not a Set, an XPath
+ * constraint `src/data/xpath.ts` refuses, a message with no text. A refused flow stays a sample binding or a loud stub; nothing is half-generated.
  */
 import type { ChangeItem, FlowAction, FlowExpression, FlowIR, FlowNode, ParamMapping, Sorting, TextTemplate } from "../read.ts";
 import { CodegenRefusal, printExpression, type ExprScope } from "./expression.ts";
@@ -103,12 +104,12 @@ function braces(entries: readonly string[], lead: number): string {
   return `{\n${entries.map((e) => `  ${e},`).join("\n")}\n}`;
 }
 
-/** `[["Main.Project.Name", "Ascending"], …]` — a retrieve's or a sort operation's order. */
+/** `[["Shop.Order.OrderDate", "Descending"], …]` — a retrieve's or a sort operation's order. */
 function printSortings(sortings: readonly Sorting[]): string {
   return `[${sortings.map((s) => `[${quote(s.attribute)}, ${quote(s.order)}]`).join(", ")}]`;
 }
 
-/** An object literal of members a create / change writes: `{ "Main.X.Attr": value }`. */
+/** An object literal of members a create / change writes: `{ "Shop.Order.Status": value }`. */
 function printItems(items: readonly ChangeItem[], print: (e: FlowExpression | undefined, what: string) => string, where: string, lead = 0): string {
   if (items.length === 0) return "{}";
   const entries = items.map((i) => {
@@ -120,7 +121,7 @@ function printItems(items: readonly ChangeItem[], print: (e: FlowExpression | un
   return braces(entries, lead);
 }
 
-/** A call's arguments: `{ Timesheet, Account: $currentUser }`. */
+/** A call's arguments: `{ Order, Buyer: $currentUser }`. */
 function printMappings(mappings: readonly ParamMapping[], print: (e: FlowExpression | undefined, what: string) => string, where: string, lead = 0): string {
   if (mappings.length === 0) return "{}";
   const entries = mappings.map((m) => {
@@ -154,6 +155,13 @@ export function emitFlow(flow: FlowIR): string {
   if (flow.kind === "rule" && flow.returnType.kind !== "primitive") throw new CodegenRefusal("signature", "a rule that does not return a primitive");
 
   const names = new Names(flow.variables.map((v) => v.name), flow.name);
+  /**
+   * The object an inheritance split is testing, innermost first. A Cast object action has no source of
+   * its own: it casts the subject of the split whose branch it is in (a sub-flow that takes an
+   * `Admin.Account` and casts it to `Shop.Customer` in the split's Customer branch). The mirror's
+   * objects carry their entity, not a static type, so the cast is the same object under a new name.
+   */
+  const castSubjects: string[] = [];
   /** Names the model binds more than once, or changes afterwards — they are `let`, not `const`. */
   const mutable = new Set<string>();
   const bound = new Map<string, number>();
@@ -298,6 +306,11 @@ export function emitFlow(flow: FlowIR): string {
         return code(`f.showPage(${quote(a.page)}, ${printMappings(a.parameters, p, where)})`);
       case "closePage":
         return code("f.closePage()");
+      case "cast": {
+        const from = castSubjects.at(-1);
+        if (from === undefined) throw new CodegenRefusal(where, "a Cast object outside an inheritance split's branch");
+        return [{ k: "decl", name: names.identifier(a.variable), mutable: mutable.has(a.variable), init: from, ...(note ? { note } : {}) }];
+      }
       default:
         throw new CodegenRefusal(where, `the action ${a.type}${"modelType" in a ? ` (${a.modelType})` : ""} is not printed as TypeScript`);
     }
@@ -346,7 +359,14 @@ export function emitFlow(flow: FlowIR): string {
             const v = c.value;
             // An inheritance split's "(empty)" case is an InheritanceCase with no entity: it matches an
             // empty object, so it prints as `f.isEmpty` — `f.isA(x, "")` matched nothing and fell to noCase.
-            if (v.kind === "inheritance") return { cond: v.entity === "" ? `f.isEmpty(${subject})` : `f.isA(${subject}, ${quote(v.entity)})`, body: emitSteps(c.body) };
+            if (v.kind === "inheritance") {
+              castSubjects.push(subject);
+              try {
+                return { cond: v.entity === "" ? `f.isEmpty(${subject})` : `f.isA(${subject}, ${quote(v.entity)})`, body: emitSteps(c.body) };
+              } finally {
+                castSubjects.pop();
+              }
+            }
             if (v.kind === "value") return { cond: v.value === "(empty)" ? `f.isEmpty(${subject})` : `f.eq(${subject}, ${quote(v.value)})`, body: emitSteps(c.body) };
             throw new CodegenRefusal(flow.name, "a branch with no case value out of a multi-way split");
           });
@@ -413,9 +433,9 @@ export function emitFlow(flow: FlowIR): string {
       if (o.k === "for") usedAt.set(o.item, [...(usedAt.get(o.item) ?? []), `${path}.for`]);
       for (const s of text(o)) {
         // Only IDENTIFIERS count as a use — never a name inside a string literal. An entity or
-        // member name reads like one (`"Main.TMDashboardCounts.Projects"` holds the token
-        // `TMDashboardCounts`), and counting it made `Main.NDS_ProjectSearch` hoist a variable to
-        // the top of the flow that one branch declares and nothing else reads (P6).
+        // member name reads like one (`"Shop.OrderTotals.Lines"` holds the token `OrderTotals`),
+        // and counting it hoisted a variable named `OrderTotals`, which one branch declares and
+        // nothing else reads, to the top of the flow (P6).
         for (const m of s.replace(/"(?:[^"\\]|\\.)*"/g, '""').matchAll(/\b[A-Za-z_][A-Za-z0-9_]*\b/g)) {
           const name = m[0];
           if (o.k === "decl" && name === o.name) continue;
@@ -557,8 +577,8 @@ export function emitFlow(flow: FlowIR): string {
   printOut(body, "  ");
 
   const usesValue = needsValue || hoisted.size > 0;
-  // A flow whose body never touches the runtime (Main.NACT_ActionBlocked is an empty nanoflow:
-  // start → end) still gets its handle, but `_`-prefixed so `no-unused-vars` accepts it.
+  // A flow whose body never touches the runtime (an empty nanoflow, start → end, such as a
+  // placeholder button action) still gets its handle, but `_`-prefixed so `no-unused-vars` accepts it.
   const runtimeName = [...declarations, ...lines].some((l) => /\bf\b/.test(l)) ? "f" : "_f";
   return [
     ...header,

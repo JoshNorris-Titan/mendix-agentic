@@ -50,6 +50,9 @@
     "src/model/property-order.json",
     "src/components/composites/definitions.ts",
     "src/components/composites/model-props.ts",
+    "src/components/app/**",
+    "fixtures/data/enumerations.proposed.json",
+    "fixtures/data/gates.proposed.json",
     "package-lock.json",
     ".gitignore"
   ],

@@ -3,7 +3,7 @@
  * `microflowSettings` / `nanoflowSettings` → FlowArgs, by parameter name:
  *
  *   MAPPED      each `parameterMappings` entry (Pages$MicroflowParameterMapping /
- *               Pages$NanoflowParameterMapping): `parameter` "Main.ACT_X.Param" → "Param", valued by
+ *               Pages$NanoflowParameterMapping): `parameter` "Shop.ACT_Order_Submit.Order" → "Order", valued by
  *               its `variable` (a Pages$PageVariable: a page parameter, a data container by widget
  *               name, …) or its `expression`, both in the call site's scope;
  *   UNMAPPED    a parameter of the flow's signature with no mapping — filled the way Mendix fills it,
@@ -34,7 +34,7 @@ interface Mapping {
   expression?: string;
 }
 
-/** The short parameter name of a mapping's `parameter` ("Main.ACT_X.Param" → "Param"). */
+/** The short parameter name of a mapping's `parameter` ("Shop.ACT_Order_Submit.Order" → "Order"). */
 export function parameterName(qualified: string): string {
   return qualified.slice(qualified.lastIndexOf(".") + 1);
 }

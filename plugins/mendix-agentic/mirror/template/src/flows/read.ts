@@ -43,7 +43,7 @@ export const FLOW_TYPES: readonly string[] = [MICROFLOW, NANOFLOW, RULE];
 
 export type FlowDocumentKind = "microflow" | "nanoflow" | "rule";
 
-/** A model type string (`"[Main.Project]"`, `"Boolean"`, `"#Main.ENUM_Day"`, `"Void"`), parsed. */
+/** A model type string (`"[Shop.Order]"`, `"Boolean"`, `"#Shop.ENUM_OrderStatus"`, `"Void"`), parsed. */
 export interface FlowType {
   /** The model's string, verbatim. */
   raw: string;
@@ -103,9 +103,9 @@ export interface FlowVariable {
 
 /** A `{Parameter, Argument}` mapping of a microflow / nanoflow / rule / java(script) action call. */
 export interface ParamMapping {
-  /** The qualified parameter (`Main.SUB_X.Timesheet`). */
+  /** The qualified parameter (`Shop.SUB_Order_Validate.Order`). */
   parameter: string;
-  /** Its last segment (`Timesheet`) — the key `flows.call` takes (D7). */
+  /** Its last segment (`Order`) — the key `flows.call` takes (D7). */
   name: string;
   /** The argument expression; absent when the model carries none (every JavaScript action call). */
   argument?: FlowExpression;
@@ -121,7 +121,7 @@ export interface TextTemplate {
 }
 
 export interface Sorting {
-  /** The model's path, e.g. `Main.Project/Main.Project.createdDate`. */
+  /** The model's path, e.g. `Shop.OrderLine_Order/Shop.Order.createdDate`. */
   path: string;
   /** Its last segment — the attribute's qualified name. */
   attribute: string;
@@ -150,7 +150,7 @@ export type LoopSource = { kind: "list"; list: string; iterator: string } | { ki
 
 /** One member written by a create / change object activity. */
 export interface ChangeItem {
-  /** The qualified attribute (`Main.Timesheet.Status`), when the item writes one. */
+  /** The qualified attribute (`Shop.Order.Status`), when the item writes one. */
   attribute?: string;
   /** The qualified association, when the item writes one. */
   association?: string;
@@ -239,9 +239,9 @@ export interface Unsupported {
 
 /** A microflow, nanoflow or rule as P4's codegen reads it. */
 export interface FlowIR {
-  /** The qualified name, e.g. `Main.DS_ProjectsManaged`. */
+  /** The qualified name, e.g. `Shop.DS_Orders_Open`. */
   name: string;
-  /** The module (`Main`). */
+  /** The module (`Shop`). */
   module: string;
   /** The name inside the module (`DS_ProjectsManaged`). */
   shortName: string;

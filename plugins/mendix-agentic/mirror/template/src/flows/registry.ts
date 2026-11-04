@@ -43,14 +43,14 @@ export interface FlowParameter {
   readonly entity?: string;
 }
 
-/** Arguments by parameter name (the short name: `TimesheetHelper`, not `Main.ACT_X.TimesheetHelper`). */
+/** Arguments by parameter name (the short name: `OrderLine`, not `Shop.ACT_OrderLine_Save.OrderLine`). */
 export type FlowArgs = Readonly<Record<string, Value>>;
 
 /** What a flow returns: an object, a list, a primitive, or nothing (null / undefined). */
 export type FlowResult = Value | null;
 
 export interface Flow {
-  /** Qualified name, e.g. "Main.ACT_Timesheet_Draft_Save". */
+  /** Qualified name, e.g. "Shop.ACT_Order_Draft_Save". */
   readonly name: string;
   readonly kind: FlowKind;
   /** The signature, when known (an override declares it; P4's generated flows carry the model's). */

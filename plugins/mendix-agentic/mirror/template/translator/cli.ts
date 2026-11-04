@@ -2,7 +2,7 @@
  * The translator's three commands (scripts/seed.mjs, scripts/roundtrip.mjs, scripts/seed-check.mjs
  * are thin wrappers).
  *
- *   npm run seed                              the M1 pages (fixtures/model/*.json) → out/seed/<Page>.tsx + .raw.json
+ *   npm run seed                              every page fixture (fixtures/model/*.json) → out/seed/<Page>.tsx + .raw.json
  *   npm run seed -- <file.json>… [--page Module.Page] [--out <dir>]
  *   npm run seed -- --corpus                  every round-trip corpus file → out/seed/corpus/
  *
@@ -11,13 +11,13 @@
  *                                             fail); exit 0 only when every file round-trips and every control fails
  *
  *   npm run seed:check [-- <Page>… | --all]   is a page still BYTE-identical to seed output? The M3
- *                                             pilots by default, any registry page on request, all 60
+ *                                             pilots by default, any registry page on request, every
  *                                             with --all. NON-GATING (M5 P2 step 8, §3e): `verify`
  *                                             does not run it — but `npm run sync` reports it
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative, resolve, sep } from "node:path";
-import { loadConfig } from "../src/config.ts";
+import { assertNotRealCheckout, loadConfig } from "../src/config.ts";
 import { corpusPageName, readCorpus, type CorpusFile } from "./corpus.ts";
 import { check, roundtrip } from "./index.ts";
 import { stringifyCompact } from "./json.ts";
@@ -69,19 +69,24 @@ export async function runSeed(argv: readonly string[], log: (s: string) => void 
   const outDir = resolve(cfg.uiRoot, take("--out") ?? (corpus ? "out/seed/corpus" : "out/seed"));
   const unknown = args.find((a) => a.startsWith("--"));
   if (unknown) throw new Error(`unknown option ${unknown}`);
+  // never write seed output inside the model checkout (or any folder under a *.mpr), before anything is read or written
+  assertNotRealCheckout(outDir, cfg);
   const defs = loadDesignDefinitions(cfg.checkout);
 
   let jobs: Array<{ json: unknown; page?: string; source: string; stem: string }>;
   if (corpus) {
-    jobs = readCorpus(cfg.uiRoot).files.map((f: CorpusFile) => ({
+    jobs = readCorpus(cfg.uiRoot, cfg.corpusFolders).files.map((f: CorpusFile) => ({
       json: f.json,
       page: corpusPageName(f),
       source: f.path,
       stem: f.path.replace(/^fixtures\//, "").replace(/\.json$/, "").replace(/[\\/]/g, "__"),
     }));
   } else {
-    if (!args.length) throw new Error("seed: name a fixture file (fixtures/model/<Module.Page>.json)");
-    const files = args.map((a) => resolve(a));
+    // no file named: every fixtures/model/*.json, sorted
+    const modelDir = resolve(cfg.uiRoot, "fixtures", "model");
+    const files = args.length
+      ? args.map((a) => resolve(a))
+      : readdirSync(modelDir).filter((f) => f.endsWith(".json")).sort().map((f) => resolve(modelDir, f));
     if (page && files.length !== 1) throw new Error("--page names ONE page; give one file");
     jobs = files.map((f) => {
       const json = JSON.parse(readFileSync(f, "utf8")) as unknown;
@@ -289,7 +294,7 @@ export async function runRoundtrip(argv: readonly string[], log: (s: string) => 
   if (argv.length) throw new Error(`roundtrip takes no arguments (got ${argv.join(" ")})`);
   const cfg = loadConfig();
   const defs = loadDesignDefinitions(cfg.checkout);
-  const { files, excluded } = readCorpus(cfg.uiRoot);
+  const { files, excluded } = readCorpus(cfg.uiRoot, cfg.corpusFolders);
   const counts = { page: 0, subtree: 0 };
   let failures = 0;
   let vacuous = 0;

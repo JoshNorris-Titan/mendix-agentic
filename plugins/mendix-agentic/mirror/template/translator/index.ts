@@ -5,7 +5,7 @@
  *   emit(tsx, sidecar)            → { json, unused }                  ./emit.ts   (parses the TSX, never runs it)
  *   roundtrip(json, { page })     → emit(seed(json)) deep-equal json  (key order included)
  *   compareTrees(a, b, allow)     → element-tree differences          ./compare.ts
- *   readCorpus(uiRoot)            → the round-trip corpus + the named exclusions  ./corpus.ts
+ *   readCorpus(uiRoot, extra?)    → the round-trip corpus + the named exclusions  ./corpus.ts
  *
  * The sidecar format is documented in ./template.ts; which model key goes to which prop, in
  * ./specs.ts; the value conversions, in ./codecs.ts. `translator/patch/` is S7's. Node only.

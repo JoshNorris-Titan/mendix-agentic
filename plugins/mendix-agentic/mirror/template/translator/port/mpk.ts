@@ -4,7 +4,7 @@
  *
  * W3: a pluggable-widget property keyed `type` CANNOT be written through `pg_patch_page`. Root
  * replace and op-by-op both silently reset it to the widget's default, and the now-hidden properties
- * that depended on it are dropped (`ConsultantDetailsPopup.progressBar1` lost its whole expression
+ * that depended on it are dropped (`ExamplePage.progressBar1` lost its whole expression
  * configuration on an IDENTITY write). So a page holding a non-default `type` is refused for every
  * MCP write, and the only way to know the default is the widget's own XML.
  *

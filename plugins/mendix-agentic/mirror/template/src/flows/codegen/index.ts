@@ -6,9 +6,9 @@
  * WHICH FLOWS. The closure of every mirrored page (P6; it was the six of plan §3h / Appendix C)
  * AND of the whole NAVIGATION DOCUMENT: every flow those name, closed over the flows they call. The
  * navigation document is a root in its own right because nothing in it is reachable from a page —
- * `Main.NAV_TitanManagerDashboard` (a menu item) and `Main.NAV_ProjectManager_Goto` (the project
- * manager's home page) both sat outside the closure and were neither generated nor refused, so "My
- * Dashboard" had nothing to run and signing in had nowhere to land. Each is generated if it CAN be —
+ * a menu item's flow (`Shop.NAV_OrderOverview`) and a role's home-page flow (`Admin.NAV_Home_Goto`)
+ * both sat outside the closure and were neither generated nor refused, so the menu item had nothing
+ * to run and signing in had nowhere to land. Each is generated if it CAN be —
  * `emitFlow` refuses anything it will not print (a Java action, a refused XPath constraint, a graph
  * that does not structure) and the refusal is REPORTED, with its reason, by `npm run flows:generate`
  * and by test/P4/codegen.test.ts. A refused flow is simply not registered, so it stays a sample
@@ -38,9 +38,9 @@ export const GENERATED_DIR = "src/flows/generated";
 
 /**
  * The pages whose flows are in scope — **every mirrored page** (P6). It was the six the mirror held
- * before P3 widened it to 59 (the plan's own closure, §3h); P6 widened it to the registry, because a
- * page whose data source is a stub cannot show data at all, and the plan prefers a generated flow to
- * a hand-written binding (D1, D7) for exactly the reason R2 caught on ConsultantDashboard.
+ * before P3 widened it (the plan's own closure, §3h); P6 widened it to the registry, because a page
+ * whose data source is a stub cannot show data at all, and the plan prefers a generated flow to a
+ * hand-written binding (D1, D7) for exactly the reason R2 caught on a dashboard page.
  *
  * Reading the registry rather than a list means a newly mirrored page brings its flows with it.
  */
@@ -49,7 +49,7 @@ export const SEED_PAGES: readonly string[] = MIRRORED_PAGES.map((p) => p.name);
 export interface GeneratedFile {
   /** Qualified flow name. */
   flow: string;
-  /** Path under `ui/`, e.g. `src/flows/generated/Main/DS_Timesheet_Get.ts`. */
+  /** Path under `ui/`, e.g. `src/flows/generated/Shop/DS_Order_Get.ts`. */
   path: string;
   code: string;
 }

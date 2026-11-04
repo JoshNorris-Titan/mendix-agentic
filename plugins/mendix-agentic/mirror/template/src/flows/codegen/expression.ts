@@ -42,7 +42,7 @@ export class CodegenRefusal extends Error {
   }
 }
 
-/** How a model variable name (`$Timesheet`) becomes a TypeScript identifier. */
+/** How a model variable name (`$OrderLine`) becomes a TypeScript identifier. */
 export interface ExprScope {
   /** The identifier for a model variable; throws CodegenRefusal for a name the flow does not bind. */
   identifier(variable: string): string;

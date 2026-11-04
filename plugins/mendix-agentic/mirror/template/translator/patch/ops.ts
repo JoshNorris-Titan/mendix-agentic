@@ -10,7 +10,7 @@
  * A root replace (`"path": ""`) is refused BY DEFAULT (CLAUDE.md / PAGE-EDIT-SAFETY.md §1) and
  * allowed only in **port mode** — `applyOp(root, op, { allowRoot: true })`, which is how
  * `translator/port/` sends a whole page (M5 plan D2, §3a: root replace on an existing page is a
- * supported and measured shape, byte-exact on 54 of 59 `Main` pages, and it dissolves every
+ * supported and measured shape, byte-exact on 54 of the 59 pages of the first app it was measured on, and it dissolves every
  * structural refusal at once). `patch` never passes it: op-by-op stays the default for the edits it
  * can express, and root replace is the sanctioned escape hatch for the rest, behind P2's pre-flight.
  * The server accepting a form is not proof it takes effect everywhere — patch.ts attaches a warning to

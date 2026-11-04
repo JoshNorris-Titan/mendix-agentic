@@ -22,10 +22,9 @@ export { MIRRORED_PAGES, MATERIALIZED_PAGES, isMaterialized, materializedPage };
  * (translator/cli.ts → `seedCheck`) and runs on any registry page; this list only says which pages
  * it looks at when no page is named. `npm run seed:check` compares each byte for byte; `test/S9` compares them by
  * `emit` instead (M5 P2 step 8, §3e), and `test/P2/seed-check.test.ts` holds this list to
- * `test/S9/pilots.ts` so the two cannot drift. The other two mirrored pages (Main.Reports,
- * Main.Customer_NewEdit) are M1's hand-built ones and were never seed output.
+ * `test/S9/pilots.ts` so the two cannot drift.
  */
-export const SEEDED_PAGES: readonly string[] = []; // app content: Titan Time listed its four M3 pilot pages
+export const SEEDED_PAGES: readonly string[] = []; // app content: the app's seeded pilot pages
 
 /**
  * The pages whose `src/pages/*.tsx` `npm run seed:all` does NOT write, and why. They are hand-built
@@ -33,7 +32,7 @@ export const SEEDED_PAGES: readonly string[] = []; // app content: Titan Time li
  * edit of yours. `scripts/seed-all.mjs` skips them; `npm run sync` labels them.
  *
  * Since 2026-09-19 `seed:all` writes no page it would have to CREATE either: a page with no file
- * is interpreted (src/pages/render.tsx). This list stays because it is narrower — these three have
+ * is interpreted (src/pages/render.tsx). This list stays because it is narrower — these pages have
  * a file that `seed:all` must not touch even though it exists. Every one of them is in
  * `src/pages/materialized.ts`, and test/P7/materialized.test.ts holds that.
  */

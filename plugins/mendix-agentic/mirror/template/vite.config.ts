@@ -42,7 +42,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, searchForWorkspaceRoot, type Plugin, type PluginOption, type UserConfig } from "vite";
-import { loadConfig, toPosix, type MirrorConfig } from "./src/config.ts";
+import { browserSettings, loadConfig, toPosix, type MirrorConfig } from "./src/config.ts";
 
 /** Segment-owned dev-server plugins, loaded when present. Owner in the comment. */
 export const SEGMENT_PLUGINS: readonly string[] = [
@@ -132,8 +132,16 @@ export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
     define: {
       // Mendix's client chunks read process.env.NODE_ENV at module top level.
       "process.env.NODE_ENV": JSON.stringify(process.env.NODE_ENV ?? "development"),
+      // The project's settings browser code may read (src/model/mendix-version.ts → MIRROR_SETTINGS).
+      __MIRROR_SETTINGS__: JSON.stringify(browserSettings(cfg)),
     },
   };
+}
+
+/** `%MIRROR_TITLE%` in index.html becomes the app's name (`.claude/mendix-project.json` → name). */
+export function appTitle(cfg: MirrorConfig): Plugin {
+  const title = cfg.instance.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  return { name: "mirror-app-title", transformIndexHtml: (html) => html.replaceAll("%MIRROR_TITLE%", title) };
 }
 
 /** Where each dev server's private optimizer cache lives. */
@@ -245,7 +253,7 @@ export default defineConfig(async ({ command }) => {
   return {
     ...mirrorViteBase(cfg),
     ...(cacheDir ? { cacheDir } : {}),
-    plugins: [missingCheckoutWidgets(cfg), react(), ...(cacheDir ? [removeCacheOnClose(cacheDir)] : []), ...(await loadSegmentPlugins(cfg.uiRoot))],
+    plugins: [appTitle(cfg), missingCheckoutWidgets(cfg), react(), ...(cacheDir ? [removeCacheOnClose(cacheDir)] : []), ...(await loadSegmentPlugins(cfg.uiRoot))],
     server: {
       ...mirrorViteBase(cfg).server,
       host: "127.0.0.1",

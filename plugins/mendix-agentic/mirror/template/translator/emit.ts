@@ -374,8 +374,8 @@ class Emitter {
    *
    * The model stores an optional pluggable-widget property only once it has a value — a column with
    * no Dynamic cell class has no `columnClass` key at all (src/model/light.ts `widgetObject`: an
-   * empty value is omitted). So its sidecar template has no hole for it, and before ST-04
-   * (2026-09-23) giving a column one was refused as "a value no sidecar hole reads". Only plain
+   * empty value is omitted). So its sidecar template has no hole for it, and until this
+   * method (2026-09-23) giving a column one was refused as "a value no sidecar hole reads". Only plain
    * `prop` rules qualify — a literal-valued property the definitions name (an expression, a string,
    * an enumeration); widget slots, nested objects and attribute references still have to exist in
    * the model first, because their shape is not a single value. The hole is built exactly as seed

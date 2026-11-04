@@ -1,4 +1,4 @@
-// Fixture pull — the model → fixtures/. Starter version of Titan Time's fixtures/pull-model.mjs.
+// Fixture pull — the model → fixtures/.
 //
 // THE PAGE PULL READS THE CHECKOUT ON DISK, not a running Studio Pro. The disk reader
 // (`src/model/`) turns `mprcontents/**\/*.mxunit` — one BSON document per model document — into
@@ -18,16 +18,17 @@
 //   node --import tsx fixtures/pull-model.mjs domain [<Module>…]   (connection; default: every module)
 //   node --import tsx fixtures/pull-model.mjs schema               (connection)
 //
-// `--out <dir>` writes under another root instead of `fixtures/`. Which app: the workspace's
-// `.claude/mendix-project.json` (src/config.ts). READ-ONLY on both sides.
+// `--out <dir>` writes under another root instead of `fixtures/`, never inside the Mendix app's
+// folder (src/config.ts → assertNotRealCheckout, checked before any write). Which app: the
+// workspace's `.claude/mendix-project.json` (src/config.ts). READ-ONLY on both sides.
 //
-// Changes from Titan Time: no `_instance-id.scss` marker (the app is proven by its module set);
-// `--all` and `domain` default to the app's modules instead of `Main`; `--out` no longer becomes a
-// module name for `domain`; an 11.15 stub (`$stub: true`, which can carry plain keys) is expanded.
+// The app is proven by its module set (no marker file in the checkout); `--all` and `domain`
+// default to the app's modules; `--out` is only ever a folder; an 11.15 stub (`$stub: true`,
+// which can carry plain keys) is expanded.
 import { writeFileSync, readFileSync, readdirSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadConfig } from '../src/config.ts';
+import { assertNotRealCheckout, loadConfig } from '../src/config.ts';
 import { clientFor, proveApp, normalizeMcpPage } from '../src/mcp.ts';
 import * as model from '../src/model/read.ts';
 
@@ -46,7 +47,8 @@ async function mcp() {
 /** `--out <dir>` writes the pull somewhere else, instead of `fixtures/`. */
 const argv = process.argv.slice(2);
 const outAt = argv.indexOf('--out');
-const OUT_ROOT = outAt >= 0 ? argv[outAt + 1] : HERE;
+const OUT_ROOT = outAt >= 0 ? resolve(argv[outAt + 1]) : HERE;
+assertNotRealCheckout(OUT_ROOT, cfg);
 const [cmd, ...rest] = argv.filter((a, i) => !(outAt >= 0 && (i === outAt || i === outAt + 1)));
 
 const write = (rel, obj) => {

@@ -19,9 +19,13 @@ page (`unmodelled: …` or `unresolved`), never a silent gap.
 Its own repo, gitignored by the workspace, so the workspace backup does not cover it. Any git
 command here asks Josh first (commit and push included), unless he has said otherwise for this
 session. Setup made the first commit and, unless the kickoff said `no remote`, a private GitHub
-remote (`JoshNorris-Titan/<app-kebab>-mirror`); nothing else in git is pre-approved. **Never
+remote (`<owner>/<app-kebab>-mirror`); nothing else in git is pre-approved. **Never
 write to the Mendix model from here** except through `npm run port --apply` at Gate 4
 (`docs/port-procedure.md`).
+
+**When `mirror.remote` is `false`** in `..\.claude\mendix-project.json` (the kickoff's `no remote`),
+this mirror stays on this machine: never add a remote, never push, never create a repository for
+it, and don't offer to. Local commits still ask first.
 
 ## The engine is the suite's
 
@@ -68,6 +72,10 @@ Gate 3 (build it here, then hand Josh running pages, before/after screenshots an
 cannot show) and the design loop are in the plugin's `mendix-agentic:gate-3-mirror` skill. Use it.
 
 ## Styling fast lane
+
+**Off when `mirror.stylingFastLane` is `false`** in `..\.claude\mendix-project.json` (this app's
+checkout is never written from the mirror, its SCSS included). Then there is no lane: every styling
+change goes through Gate 1 like any other change, and the steps below do not apply.
 
 **Entry:** the change touches only the theme's SCSS (`..\<checkout>\themesource\<theme>\web\`,
 `..\<checkout>\theme\web\`). **Tripwire:** the moment it needs a page, a widget, a caption or any

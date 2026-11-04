@@ -283,9 +283,8 @@ export default defineConfig([
   },
   {
     // src/flows/generated/** is written by `npm run flows:generate` from the app's own microflows,
-    // and is kept FAITHFUL to them: a split whose condition is the literal `true` (e.g.
-    // Main.ACT_Timesheet_Draft's "Set to draft?") prints as `if (true)`, because that is what the
-    // model says and a reviewer compares the two side by side. Editing it out would make the file
+    // and is kept FAITHFUL to them: a split whose condition is the literal `true` prints as
+    // `if (true)`, because that is what the model says and a reviewer compares the two side by side. Editing it out would make the file
     // disagree with the flow it is a rendering of, and `npm run flows:check` would fail anyway.
     files: ["src/flows/generated/**/*.ts"],
     rules: { "no-constant-condition": "off" },
@@ -302,7 +301,7 @@ export default defineConfig([
       // A page's JSX TEXT is the MODEL's caption, verbatim (`seed` writes it). Escaping an
       // apostrophe there — react/no-unescaped-entities' advice — would make the page differ from
       // the model it is a rendering of, and `emit` would write the entity back into the caption.
-      // Three of the 59 pages have one ("this consultant's timesheet", …). Off for pages only.
+      // Some pages have an apostrophe in a caption ("this customer's orders", …). Off for pages only.
       "react/no-unescaped-entities": "off",
     },
   },

@@ -7,8 +7,12 @@
          URIs "img/…" resolve against it; the dev server serves /img/ from the checkout's
          deployment/web/img (src/app/vite-plugin.ts). -->
     <base href="/" />
-    <title>UI mirror</title>
-    <!-- The app's tab icon: copy the checkout's theme/web favicon files into public/ and link them here. -->
+    <!-- The title is the app's name (.claude/mendix-project.json → name), filled in by vite.config.ts. -->
+    <title>%MIRROR_TITLE%</title>
+    <!-- The app's tab icon: every Mendix build has these, served from deployment/web/img
+         (src/app/vite-plugin.ts). Before the first build they 404 quietly. -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/icon-16.png" />
   </head>
   <body>
     <!-- #root is the Mendix page root, and the only element a page needs: one document, whether it

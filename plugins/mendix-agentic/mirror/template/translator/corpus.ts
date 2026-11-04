@@ -1,12 +1,14 @@
 /**
- * The round-trip corpus (plan §6 S6 acceptance): the two M1 pages (fixtures/model/), the
- * expression fixture Main.ConsultantDashboard (fixtures/expr/), and every
- * fixtures/roundtrip/**\/*-before.json — main2's `.edits/` working files, older model states
- * (fixtures/SOURCE.md). Node only.
+ * The round-trip corpus (plan §6 S6 acceptance): the page fixtures (fixtures/model/), the
+ * expression fixtures such as Shop.Order_Overview (fixtures/expr/), every
+ * fixtures/roundtrip/**\/*-before.json — older model states kept from Gate 3 edits
+ * (fixtures/SOURCE.md) — and every `.json` under the project's own extra corpus folders
+ * (`mirror.corpusFolders` in .claude/mendix-project.json, e.g. engine-test pages of stock
+ * modules kept in test/fixtures/model). Node only.
  *
- * EXCLUDED — by name, with the reason; never silently. These four `-before.json` files are not
- * widget JSON: they are the before-values of scalar or property-level edits, so there is no page
- * or widget to translate.
+ * EXCLUDED — by name, with the reason; never silently. A `-before.json` file listed there is not
+ * widget JSON: it is the before-value of a scalar or property-level edit, so there is no page or
+ * widget to translate.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -27,9 +29,8 @@ export interface ExcludedFile {
 }
 
 /**
- * Files under fixtures/roundtrip/ that are not widget JSON, by path, with the reason. Starts empty:
- * Titan Time's four entries named its own files and were left behind (starter). Add one here when a
- * Gate 3 edit's before-value is a scalar rather than a widget.
+ * Files under fixtures/roundtrip/ that are not widget JSON, by path, with the reason. Starts empty;
+ * add one here when a Gate 3 edit's before-value is a scalar rather than a widget.
  */
 export const EXCLUDED: Readonly<Record<string, string>> = {};
 
@@ -43,17 +44,25 @@ function walk(dir: string): string[] {
 
 const toPosix = (p: string) => p.split(sep).join("/");
 
-/** Every corpus file, plus the excluded ones. Throws on a -before.json that is neither translatable nor excluded. */
-export function readCorpus(uiRoot: string): { files: CorpusFile[]; excluded: ExcludedFile[] } {
+/**
+ * Every corpus file, plus the excluded ones. Throws on a -before.json that is neither translatable
+ * nor excluded. `extraFolders` are absolute (`loadConfig().corpusFolders`); a missing one is empty.
+ */
+export function readCorpus(
+  uiRoot: string,
+  extraFolders: readonly string[] = [],
+): { files: CorpusFile[]; excluded: ExcludedFile[] } {
   const files: CorpusFile[] = [];
   const excluded: ExcludedFile[] = [];
-  const named = (dir: string) =>
-    walk(join(uiRoot, "fixtures", dir))
+  const namedIn = (root: string) =>
+    walk(root)
       .filter((f) => f.endsWith(".json"))
       .map((f) => ({ f, page: /([A-Za-z0-9_]+\.[A-Za-z0-9_]+)\.json$/.exec(f)?.[1] }));
+  const named = (dir: string) => namedIn(join(uiRoot, "fixtures", dir));
   const candidates = [
     ...named("model"),
     ...named("expr"),
+    ...extraFolders.flatMap(namedIn),
     ...walk(join(uiRoot, "fixtures", "roundtrip"))
       .filter((f) => f.endsWith("-before.json"))
       .map((f) => ({ f, page: undefined as string | undefined })),

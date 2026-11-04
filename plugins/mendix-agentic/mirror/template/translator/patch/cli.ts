@@ -17,14 +17,15 @@
  *       exit 0 in sync, 1 a difference, 2 cannot check (a page, or a widget whose design properties
  *       do not resolve) / usage
  *
- * <Page> is "Main.Reports" or "Reports" (src/pages/registry.ts). `patch` on a page outside the
- * registry needs --baseline and --tsx (e.g. fixtures/expr/Main.ConsultantDashboard.json).
+ * <Page> is "Shop.Order_Overview" or "Order_Overview" (src/pages/registry.ts). `patch` on a page
+ * outside the registry needs --baseline and --tsx (e.g. fixtures/expr/Shop.Order_Edit.json).
+ * `patch` refuses an --out inside the model checkout (or any folder holding a .mpr).
  * `reconcile` and `stale` take registry pages only: reconcile has no --baseline (its ancestor is
  * always fixtures/model/<Page>.json).
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
-import { loadConfig } from "../../src/config.ts";
+import { assertNotRealCheckout, loadConfig } from "../../src/config.ts";
 import type { JsonValue } from "../ir.ts";
 import { loadDesignDefinitions } from "../design-defs.ts";
 import { baselineFile, isMaterialized, MIRRORED_PAGES, pageTsxFile, pageTsxSource, readJson, readPageTsxIndex, registryPage, UsageError, type PageTsxIndex } from "./pages.ts";
@@ -105,6 +106,12 @@ export async function runPatch(argv: readonly string[], log: Log = console.log):
     tsxFile = tsxArg ? resolve(tsxArg) : pageTsxFile(cfg.uiRoot, page);
     baseFile = baseArg ? resolve(baseArg) : baselineFile(cfg.uiRoot, page);
     outFile = resolve(one(p, "--out") ?? resolve(cfg.uiRoot, "out", "patches", `${page}.json`));
+    // never write a patch inside the model checkout
+    try {
+      assertNotRealCheckout(outFile, cfg);
+    } catch (e) {
+      throw new UsageError(`--out: ${(e as Error).message}`);
+    }
     renames = (p.values.get("--rename") ?? []).map((r) => {
       const m = /^([^=\s]+)=([^=\s]+)$/.exec(r);
       if (!m) throw new UsageError(`--rename needs old=new, got "${r}"`);

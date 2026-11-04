@@ -4,7 +4,7 @@
  * FORMAT (`mendix-mirror/raw-sidecar@1`)
  *
  *   {
- *     "$sidecar": { "format": "mendix-mirror/raw-sidecar@1", "kind": "page" | "subtree", "page"?: "Main.Reports", "root"?: "layoutGrid1" },
+ *     "$sidecar": { "format": "mendix-mirror/raw-sidecar@1", "kind": "page" | "subtree", "page"?: "Shop.Order_Overview", "root"?: "layoutGrid1" },
  *     "$page":    <template of the page object — title, layout, parameters, variables, widgets>,   (pages only)
  *     "<widget name>": <template of that widget>,                                                  (document order)
  *     …
