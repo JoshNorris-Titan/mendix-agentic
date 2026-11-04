@@ -106,7 +106,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
-| `branch` | `"main"` | the branch the checkout should be on; the launcher, first-write check and doctor warn on another |
+| `branch` | `"main"` | the branch the checkout should be on; the launcher, first-write check and doctor warn on another one that isn't a ticket branch |
 | `launch.args` | none | extra arguments for Josh's own Studio Pro launch (`open-studio-pro`); hands-off runs keep `autonomous.studioProArgs` |
 | `launch.minFreeRamGB` | `1.5` | the free memory `open-studio-pro` needs before it launches |
 | `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |

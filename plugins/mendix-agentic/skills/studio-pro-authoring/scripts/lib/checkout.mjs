@@ -77,8 +77,11 @@ export function projectBranch(dir) {
 
 // One plain line when the checkout is on another branch than the project's, else null. A detached HEAD
 // ("HEAD") counts as another branch.
+// A ticket branch (`ticket/<KEY>-<n>`, `<KEY>-<n>`, `feature/<KEY>-<n>-...`) is where the workflow writes, so it
+// never warns; only another branch does (review of SPB-112).
+export const TICKET_BRANCH = /(^|[/_-])[A-Za-z][A-Za-z0-9]*-\d+([/_-]|$)/;
 export function branchWarning(actual, expected) {
-  if (!actual || !expected || actual === expected) return null;
+  if (!actual || !expected || actual === expected || TICKET_BRANCH.test(actual)) return null;
   return `the checkout is on ${actual === "HEAD" ? "no branch (detached)" : `branch ${actual}`}, not ${expected} (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.`;
 }
 
@@ -93,9 +96,10 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-// The first Studio Pro version that saves an edit made over its connection to disk as it's made. Before it, an
-// edit is live in the open Studio Pro but on disk only once Studio Pro saves, so git can't see it yet.
-export const SAVES_ON_EDIT = "11.15";
+// The oldest Studio Pro version tested-limits records saving an edit made over its connection to disk as it's
+// made ("Does a write save itself?": 11.12.2 no; 11.12.6 and 11.15 yes). Older, an edit is live in the open
+// Studio Pro but on disk only once Studio Pro saves, so git can't see it yet.
+export const SAVES_ON_EDIT = "11.12.6";
 export function unsavedEditsNote(version) {
   if (!version || compareVersions(version, SAVES_ON_EDIT) >= 0) return null;
   return `Studio Pro ${version} keeps edits in memory until it saves: work made in it (by hand or over its connection) is live there but unsaved, and doesn't show in this list until Studio Pro saves.`;

@@ -1,7 +1,7 @@
 // Is the checkout the current version of the app? Read-only: asks the server for its branch
 // head with `git ls-remote` (no fetch, nothing written into the checkout) and lists uncommitted
 // model files. Warns when the checkout is on another branch than the project's (`branch`, default main), and,
-// on a Studio Pro older than 11.15, that unsaved Studio Pro edits aren't in the uncommitted list.
+// on a Studio Pro older than 11.12.6 (tested-limits), that unsaved Studio Pro edits aren't in the uncommitted list.
 //   node checkout-current.mjs
 // Exit 0 current (or only ahead), 1 behind the server, 2 the server couldn't be asked. A wrong branch only warns.
 // The same check runs by itself before a session's first model write (hooks/model-preflight.mjs).

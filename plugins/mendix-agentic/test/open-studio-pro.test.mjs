@@ -57,7 +57,8 @@ test("the branch warning: only on another branch, and a detached checkout counts
   assert.equal(branchWarning("main", "main"), null);
   assert.equal(branchWarning(null, "main"), null);
   assert.equal(branchWarning("main", null), null);
-  assert.match(branchWarning("TT-671", "main"), /on branch TT-671, not main/);
+  assert.match(branchWarning("develop", "main"), /on branch develop, not main/);
+  for (const b of ["TT-671", "ticket/TT-671", "feature/ABC-12-fix"]) assert.equal(branchWarning(b, "main"), null, b);
   assert.match(branchWarning("HEAD", "main"), /no branch \(detached\)/);
 });
 
@@ -155,7 +156,8 @@ test("checkout check: the branch it should be on comes from the workspace, and u
     assert.match(describe(r), /WARN {2}the checkout is on branch feature, not main/);
     assert.equal(checkoutCurrent(w.app, { branch: "feature" }).wrongBranch, false);
   } finally { w.done(); }
-  assert.match(unsavedEditsNote("11.12.6"), /live there but unsaved/);
+  assert.match(unsavedEditsNote("11.12.2"), /live there but unsaved/);
+  assert.equal(unsavedEditsNote("11.12.6"), null);
   assert.equal(unsavedEditsNote("11.15.0"), null);
   assert.equal(unsavedEditsNote(null), null);
 });

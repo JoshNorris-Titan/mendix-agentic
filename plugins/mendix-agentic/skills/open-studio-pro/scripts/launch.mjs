@@ -69,7 +69,7 @@ export function versionProblem(savedBy, want) {
 // serves nothing) and there must be free memory for one more Studio Pro. `portHolder` is the listening PID or null.
 export function machineProblems({ port, portHolder, freeRamGB, minFreeRamGB }) {
   const refuse = [];
-  if (portHolder) refuse.push(`port ${port} is already listening (pid ${portHolder}${portHolder === 4 ? ", Windows' HTTP listener: a Studio Pro of another version, or one left running" : ""}). Close what holds it first: a Studio Pro started on a taken port serves nothing.`);
+  if (portHolder) refuse.push(`port ${port} is already listening (pid ${portHolder}${portHolder === 4 ? ", Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running" : ""}). Close what holds it first: a Studio Pro started on a taken port serves nothing.`);
   if (typeof freeRamGB === "number" && typeof minFreeRamGB === "number" && freeRamGB < minFreeRamGB) {
     refuse.push(`only ${freeRamGB.toFixed(1)} GB of memory is free and a launch needs ${minFreeRamGB} GB ("launch.minFreeRamGB"). Close browsers or another app first.`);
   }

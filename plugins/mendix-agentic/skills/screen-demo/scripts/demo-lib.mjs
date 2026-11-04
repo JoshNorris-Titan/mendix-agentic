@@ -152,7 +152,7 @@ export async function startDemo({ ticket, name, base, width = 1440, height = 900
     await wait(600);
     // A multi-select menu stays open on Escape; clicking the popup header closes it.
     await p.keyboard.press("Escape");
-    if (inModal) await modal().locator(".modal-header").click().catch(() => {});
+    if (inModal && await p.locator(".modal-dialog").count()) await modal().locator(".modal-header").click({ timeout: 2000 }).catch(() => {});
     await settle(400);
   }
 
@@ -162,7 +162,7 @@ export async function startDemo({ ticket, name, base, width = 1440, height = 900
     await wait(600);
     for (const i of [].concat(indexes)) { await p.locator(OPTION).nth(i).click(); await wait(400); }
     await p.keyboard.press("Escape");
-    if (inModal) await modal().locator(".modal-header").click().catch(() => {});
+    if (inModal && await p.locator(".modal-dialog").count()) await modal().locator(".modal-header").click({ timeout: 2000 }).catch(() => {});
     await settle(400);
   }
 

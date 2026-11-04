@@ -88,7 +88,7 @@ async function main() {
     }
     if (proof.status === "unknown") notes.push(`Which app the connection serves is not fully proven: ${proof.lines.filter((l) => !l.startsWith("ok")).join("; ")}.`);
 
-    const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000 });
+    const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: project.branch });
     if (cur.status === "behind") {
       if (whenBehind(project) === "stop") {
         decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried. A project that only wants a warning sets "preflight": { "whenBehind": "warn" }.`);

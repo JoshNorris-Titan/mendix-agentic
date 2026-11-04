@@ -10,14 +10,14 @@ in a project changes until it does.
   without hands-off mode set up. `-WhatIf` prints what it would do. It refuses a checkout already open,
   any open Studio Pro of the same version, a model last saved by another version than
   `studioProVersion`, a port already listening and less free memory than `launch.minFreeRamGB`; it
-  warns on a checkout off `branch`. After a launch it says to reconnect with `/mcp`, and when the
+  warns on a checkout off `branch` (a ticket branch never warns). After a launch it says to reconnect with `/mcp`, and when the
   connection doesn't answer it points at the log line and the Preferences fix. Hands-off runs share its
   steps and now get the version, port and memory checks too.
-- **Model review:** before 11.15 the parent also hands over its change list (a claim the reviewer
+- **Model review:** where writes aren't saved by themselves (older than 11.12.6) the parent also hands over its change list (a claim the reviewer
   checks); the reviewer reads the server's own instructions first, says whether the change is saved,
   labels each finding live or disk, follows a change to pages using a changed snippet and users of a
   changed enumeration, checks date boundaries, references left behind and scaffolding left in the
-  model, flags an access reduction reported as done before 11.15, and searches the test folder for a
+  model, flags an access reduction reported as done where reductions aren't proven (only 11.15 is), and searches the test folder for a
   changed widget's selector. Level 1 and 5 say exactly what they cover.
 - **Closing summary:** the change-block shape is the suite's own (`gate-7-summary/reference/block-shape.md`,
   with a REMOVED block), and a new after-commit mode answers "what changed for `<KEY>-<n>`" from history.
@@ -27,9 +27,9 @@ in a project changes until it does.
   mxcli's known misreads on 11.12.2; MPR001 against CONV004.
 - **Smaller:** release notes match a ticket by its `EVIDENCE.md` when no summary was posted and keep the
   upper date bound; check-logs treats Critical as a Problem only in starter-style apps; the builder ports
-  mirror pages only through the mirror's port command and states its end state (unsaved before 11.15);
+  mirror pages only through the mirror's port command and states its end state (unsaved before 11.12.6);
   checkout-current notes that unsaved Studio Pro edits don't show; the first-write check and the doctor
-  warn on the wrong branch; screen-demo's `modal()` falls back to the page, plus grid helpers;
+  warn on a branch that is neither `branch` nor a ticket branch; screen-demo's `modal()` falls back to the page, plus grid helpers;
   next-ticket explains one `jira.server` per site; tested limits gain the snippet error-check refusal
   and one-remove-per-call.
 - **New settings:** `branch`, `launch.args`, `launch.minFreeRamGB`, `lint.exclude`, and `cloud.subdomain`

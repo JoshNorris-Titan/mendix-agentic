@@ -27,6 +27,8 @@ existing flows show.
 
 ## 1. Find the commits
 
+Every git command here runs **in the checkout** (`node ${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs checkoutDir`), not the workspace, which is often another repository or none: `cd` there first.
+
 ```bash
 git log --all --oneline -i --grep="<KEY>-<n>"
 ```

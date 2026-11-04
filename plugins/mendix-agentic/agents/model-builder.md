@@ -64,5 +64,6 @@ Your final message is your segment's report, standing on its own:
   two sanctioned normalizations fired.
 - **Deviations from the brief,** one line each, or "none".
 - **Anything not done,** and why.
-- **The end state:** on Studio Pro before 11.15, "live in Studio Pro, **unsaved**" (Josh saves);
-  on 11.15 and later, "on disk, uncommitted".
+- **The end state:** on a Studio Pro where writes aren't saved by themselves (older than 11.12.6; see
+  tested-limits "Does a write save itself?"), "live in Studio Pro, **unsaved**" (Josh saves); otherwise
+  "on disk, uncommitted".
