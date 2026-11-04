@@ -18,7 +18,7 @@ workspace root.
   .claude\mendix-project.json    project facts the hooks read
   .claude\state\                 gitignored: hook ledger, checkpoints, the two private values
   .mcp.json                      the Studio Pro connection
-  CLAUDE.md                      root manual, under 200 lines
+  CLAUDE.md                      the project's own rules only; the suite gives the rest
   work\setup.md                  the run's ledger, resolved defaults at the top
   docs\
   <checkout>\                    the Mendix app, its own repo, gitignored here

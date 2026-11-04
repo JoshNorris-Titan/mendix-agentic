@@ -8,7 +8,8 @@ description: Gate 3 of the mendix-agentic workflow — after Josh approves the G
 The mirror is a React copy of the app generated from its model and compiled theme. A design round
 trip there costs a page reload, not a model edit. It shows how a screen looks and what it is made
 of; it never proves behaviour (Gate 6 does). The mirror's own rules are in `mirror/CLAUDE.md`;
-read them before the first change in a session.
+read them before the first change in a session. The mirror is its own git repo: every git command there
+asks Josh first, and the workspace's own backup doesn't cover it.
 
 **Skip this gate** when the change has nothing to show (pure logic with no visible result, data
 fixes, settings), or when the project leaves out the mirror step (`"mirror"` in `workflow.skip`).
@@ -85,3 +86,11 @@ Gate 4 takes it into the model: a page edit with `npm run port` (dry run first, 
 script and the error-check gate does not see its write. A behaviour override is rebuilt by hand
 through the normal authoring path. At Gate 6, each changed screen in the running app is compared
 with the screenshot approved here.
+
+## The styling fast lane
+
+A change that touches only the theme's SCSS skips the gates. Before the edit,
+`npm run blast -- "<selector>"` in the mirror and report the screens it reaches; after it,
+`npm run blast -- <scss file>`, `npm run css:verify` and the theme checks
+(`studio-pro-authoring/scripts/compile-theme.mjs`, then `check-theme.mjs`). No screenshot
+comparison. The moment it needs a page, widget, caption or model document, it goes back to Gate 1.

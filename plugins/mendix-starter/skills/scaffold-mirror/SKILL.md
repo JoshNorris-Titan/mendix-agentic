@@ -1,6 +1,6 @@
 ---
 name: scaffold-mirror
-description: Give a new Mendix app its UI mirror on day one, step 7 of new-mendix-project — creates <workspace>\mirror\ from the suite's mirror as its own repo (gitignored by the workspace) with a private GitHub remote, installs it, generates it from the app's own model and compiled theme, adds the shipped components for the starter's four layouts, starts the dev server, and adds the manual text for Gate 3 (build it in the mirror) and the styling fast lane. Use when new-mendix-project reaches the mirror step, when Josh says "set up the mirror", "scaffold-mirror", or when an app's mirror has to be rebuilt from scratch.
+description: Give a new Mendix app its UI mirror on day one, step 7 of new-mendix-project — creates <workspace>\mirror\ from the suite's mirror as its own repo (gitignored by the workspace) with a private GitHub remote, installs it, generates it from the app's own model and compiled theme, adds the shipped components for the starter's four layouts, starts the dev server, and checks nothing needs adding to the workspace's instructions (Gate 3 and the styling fast lane are in the suite's gate-3-mirror skill). Use when new-mendix-project reaches the mirror step, when Josh says "set up the mirror", "scaffold-mirror", or when an app's mirror has to be rebuilt from scratch.
 ---
 
 # Set up the UI mirror
@@ -17,7 +17,7 @@ data, behaviour overrides and divergence list are not part of it.
 
 | Reference | Read it for |
 |---|---|
-| `reference/manual-text.md` | the exact text for the workspace manual: Gate 3 and the styling fast lane |
+| `reference/manual-text.md` | where the mirror's workspace rules live now (the suite), and what is still undecided |
 | `reference/layouts.md` | the layout components (step 6): templates, registration, the menu |
 | `reference/troubleshooting.md` | what each generate step reads, and what to do when one fails |
 | the suite's `mirror/template/EXTRACTION.md` | what came from Titan Time, what was proven on 11.15, what is left |
@@ -79,8 +79,9 @@ data, behaviour overrides and divergence list are not part of it.
    `gh repo create JoshNorris-Titan/<app-kebab>-mirror --private --source . --remote origin --push`.
    If the repo already exists, add it as `origin` and push; if `gh` is not signed in, park the
    remote as a Sitting B6 row and go on.
-9. **Manual text**: give the main session the sections in `reference/manual-text.md` for the
-   workspace manual; this skill does not edit the root `CLAUDE.md` itself.
+9. **Workspace rules**: nothing to add. Gate 3 and the styling fast lane are in the suite's
+   `mendix-agentic:gate-3-mirror` skill (`reference/manual-text.md`); this skill does not edit the
+   root `CLAUDE.md`.
 
 ## What is Josh's
 

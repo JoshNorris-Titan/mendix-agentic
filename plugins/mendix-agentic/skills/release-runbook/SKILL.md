@@ -1,6 +1,6 @@
 ---
 name: release-runbook
-description: Before a release of a mendix-agentic app to Mendix Cloud, read what is running in production (Deploy API, read-only token), diff the commits since, and write a local runbook page in Titan Time's runbook format — fix before commit, Portal changes from the environment register, backup before destructive startup work, deploy, expected first-startup log lines, scheduled events, smoke test, who to tell. Read-only; it never deploys. Use when Josh says "release runbook", "what do I need to do to ship this", "prepare the release", "what's changed since prod", or at the first release of a new app.
+description: Before a release of a mendix-agentic app to Mendix Cloud, read what is running in production (Deploy API, read-only token), diff the commits since, and write a local runbook page in Titan Time's runbook format — fix before commit, Portal changes from the environment register, backup before destructive startup work, deploy, expected first-startup log lines, scheduled events, smoke test, who to tell. Read-only; it never deploys. Use when Josh says "release runbook", "what do I need to do to ship this", "prepare the release", "what's changed since prod", or at the first release of a new app. Also read its standing rules before any work on Cloud environments, the Portal, constants or the environment register.
 ---
 
 # Release runbook
@@ -14,6 +14,17 @@ restore. Never ask Josh for a token with `mx:deployment:write`.
 The runbook is not a gated change: it touches nothing in the model. If it finds something that
 needs a model fix, that fix is a step in phase 1 and, when Josh wants Claude to make it, a new
 piece of work that enters at Gate 1.
+
+## Standing rules, every session
+
+- `docs/environments.md` says what each Cloud environment is for, whether it may hold real data
+  and what may run against it. `docs/environment-register.md` holds each constant's, scheduled
+  event's and header's intended Portal value per environment: change it in the same change as the
+  model, then the Portal.
+- Never restore a production backup into a non-production environment. No secrets in the model or
+  in run configurations.
+- Claude reads the Portal only through `scripts/cloud-read.mjs` and never deploys. Cloud health is
+  `mendix-agentic:check-logs`.
 
 ## Needs
 

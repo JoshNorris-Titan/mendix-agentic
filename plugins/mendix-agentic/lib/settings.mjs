@@ -81,6 +81,9 @@ function defaults(home) {
     "review.pickLevel": { value: "after the build", kind: ["after the build", "plan"] },
     "review.planCritic": { value: true, kind: "boolean" },
     "naming.rules": { value: null, kind: "string" },
+    // The house style a project follows (SPB-111): "starter" for an app the starter made, whose model, security,
+    // runtime and styling rules are studio-pro-authoring/reference/starter-house-style.md. Unset: none.
+    conventions: { value: null, kind: ["starter"] },
     "lint.enabled": { value: false, kind: "boolean" },
     "lint.register": { value: "docs/lint-register.md", kind: "string" },
     allowRunApp: { value: false, kind: "boolean" },
@@ -243,6 +246,9 @@ export function sessionNotes(s) {
     }
     const order = groups.map((g) => `${g.name} (${g.keys.join(", ")})`).join(" → ");
     lines.push(`This project's workflow: ${order}.${skipped.length ? ` It leaves out ${skipped.map((x) => `the ${x.key} step (${STEPS.find((y) => y.key === x.key).name})`).join(" and ")}: go straight on to the next step, and don't write or wait for what the skipped step produces.` : ""} Call each step by the project's name for it.`);
+  }
+  if (s.conventions === "starter") {
+    lines.push("This project follows the starter's house style (conventions: \"starter\"): before changing its model, security, start-up work or screens, read studio-pro-authoring/reference/starter-house-style.md in the mendix-agentic plugin.");
   }
   if (floorExceptions(s).some((x) => x.floor === "first-write")) {
     lines.push("Safety floor: this project switches off the first-write checks (preflight.enabled: false), so nothing proves the Studio Pro connection is this checkout's app or that the checkout is current before a write. Check by hand before writing.");

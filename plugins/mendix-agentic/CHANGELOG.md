@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.7.0 (2026-11-03)
+
+Every session in a project on the suite starts with the suite's general rules, so they no longer have
+to be copied into each project's `CLAUDE.md`.
+
+- **Session start gives the session `core.md`**, whole, then the project's own lines under
+  "This session". The core now holds, beside which rules win and the safety floor, the rules for
+  working in the app, how work runs through the gates, and the working style. It stays under 5,000
+  characters, and the whole output under 9,500 (Claude Code silently swaps anything over 10,000 for a
+  short preview): when a project has many lines, the last ones are cut with a note, never the core.
+  Every Mendix session now gets output at start, not only one with something pending.
+- **The starter's house style is the suite's**: `studio-pro-authoring/reference/starter-house-style.md`
+  (model, security, start-up work, screens and styling), for a project with the new setting
+  `conventions: "starter"`. Session start names it there. Unset for an existing project.
+- **The rest moved into the skills that cover it**: the styling fast lane and the mirror's own-repo
+  rule into `gate-3-mirror`; the standing rules for Cloud environments into `release-runbook`.
+- **What a project gets:** the core at every session start. Its own instruction files still win
+  where they differ. **Do this** (a project the starter made, such as Brookfield and Ameristar): set
+  `"conventions": "starter"` in `.claude/mendix-project.json`, then cut `CLAUDE.md` back to the
+  project's own sections (name, purpose, where things are, where it differs). Only after loading
+  1.7.0: an older suite doesn't give the core.
+
 ## 1.6.0 (2026-11-03)
 
 The mirror's engine is the suite's, installed and upgraded as a managed copy, and locked.

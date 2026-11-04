@@ -48,7 +48,7 @@ subagents, so the main session launches every helper.
 | 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `gate-6-verify` habits |
 | 8 | helper | Mirror, after the first build: generate, `seed:ds`, `add-layouts.mjs`, checks, first commit, private remote | `scaffold-mirror` steps 4–8 |
 | 9 | none | Environments: skipped unless the kickoff said `with environments` | `scaffold-environments` |
-| 10 | main | The gates section of the manual is present | step 1's template |
+| 10 | main | The workspace's `CLAUDE.md` holds only project sections, and `.claude/mendix-project.json` has `conventions: "starter"`: the suite's core and house style carry the rest | step 1's template |
 | → | main | **Hand out Sitting B** (`work/handoff.md`) and the final report | below |
 
 Helpers get a brief naming the files they own, the skill section they run, and "never call the

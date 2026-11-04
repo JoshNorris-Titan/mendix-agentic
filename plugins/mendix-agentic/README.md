@@ -100,8 +100,14 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `screenDemo.dir` | `Desktop\artifacts\recordings` | where demo videos are saved |
 | `preflight.enabled` | `true` | `false` switches off the first-write checks and the page records (a named exception to the safety floor; every session says so) |
 | `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
+| `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
 | `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
+
+**The core.** `core.md` holds the rules that are true in every session, and session start gives it to
+every session in a project on the suite (SPB-111): which rules win, the safety floor, working in the
+app, how work runs, the working style. A test keeps it under 5,000 characters. The detail is in the
+skills, so a project's `CLAUDE.md` holds only its own rules.
 
 **Which rules win, and the safety floor**, are in `core.md`: Josh in the session, then the
 project's rules, then its settings, then the suite's defaults. No setting switches off a floor check

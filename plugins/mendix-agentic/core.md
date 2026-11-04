@@ -1,7 +1,7 @@
 # mendix-agentic: the core
 
-The always-true rules of the suite in every project. SPB-109 wrote the two sections below; SPB-111
-puts this file in front of every session and adds the rest of the core. Keep it under 5,000
+The always-true rules of the suite in every project, given to every session as it starts. The
+detail is in the suite's skills, read when that kind of work comes up. Keep this under 5,000
 characters (a test holds it there).
 
 ## Which rules win
@@ -35,3 +35,43 @@ setting below loosens one, or Josh's word for that session only.
 Run in the workspace, `node "<suite>/lib/settings.mjs" floor` lists the floor and the exceptions
 the project has in effect (`<suite>` is the mendix-agentic plugin's folder; `--workspace <dir>` names
 another workspace).
+
+## Working in the app
+
+- **Before the first Studio Pro write of a session**, read `mendix-agentic:studio-pro-authoring`
+  (front page only), then the one chapter for the change in hand. A project marked
+  `conventions: "starter"` follows the starter's house style: its chapter is
+  `reference/starter-house-style.md`, and session start says so.
+- **Never commit, push or otherwise change git in the Mendix checkout.** Josh commits from Studio
+  Pro. Model files are never edited directly; every change goes over the connection.
+- **Read the live model, not the files**, and say which you used.
+- **A timeout is not a failure.** A write that times out can still land: re-read and classify,
+  never re-send blindly.
+- **Undo doesn't undo a connection write.** Reverting to a restore point is Josh's step, with
+  Studio Pro closed.
+
+## How work runs
+
+Every request that changes something enters at the first step. The steps are the suite's seven
+gates, each run by its skill (`mendix-agentic:gate-1-understand` to `gate-7-summary`): 1 Understand,
+2 Plan, 3 Mirror, then 4 Build, 5 Review and 6 Prove without stopping, then 7 Summary. Gates 1, 2,
+3 and 7 stop for Josh's approval. A project can rename or leave out steps: session start then
+names them, and that list and the project's names are the ones to use.
+
+- Don't skip a step, merge two, or start the next one while waiting. Josh can opt out ("skip
+  gates", "just do it", or naming a step) and work starts there. Questions stop at Gate 1: if
+  nothing needs changing, the explanation is the answer.
+- While building, write to Josh only as `# Questions` (blocked on his decision), `# Next Steps`
+  (blocked on anything else) or one finished line.
+- Subagents never launch subagents. Reviewers are read-only; builders write only the documents
+  their segment owns and finish on a clean error check.
+- Parking mid-ticket: `mendix-agentic:handoff` writes the plan's Status; a new session resumes
+  from it.
+
+## Working style
+
+- **Quiet mode is the default.** No running commentary while working; finish with what changed
+  and the next steps. Gate deliverables still go out in full.
+- **One piece of work per session, usually.** A batch of small untracked tasks can share one;
+  suggest a fresh session when the subject changes.
+  After two failed corrections, restart with what was learned.

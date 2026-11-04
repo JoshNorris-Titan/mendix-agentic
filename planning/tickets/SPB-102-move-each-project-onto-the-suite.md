@@ -40,3 +40,7 @@ SPB-105 (2026-11-03): on the move, Titan Time sets `identity.marker` to its `/th
 SPB-106 close-out (2026-11-03), settings each project needs on 1.4.0: Titan Time `jira: { site: "rapidappwerks.atlassian.net", project: "TT" }` (server `atlassian`, the default; proven read-only); WebCoQuote `jira: { site: "webcoindustries.atlassian.net", project: "JJ4784", server: "atlassian-webco" }` and `outward.forbid` from its CLAUDE.md rule (mirror, `ui\`, ported, Claude, agent tooling); any project whose CLAUDE.md names `/gate-1` points it at `mendix-agentic:gate-1-understand`.
 
 From SPB-109 (2026-11-03, suite 1.5.0): the backup after every turn, the naming check and a run's role sign-ins are now opt-in (`backup.autoPush`, `naming.rules`, `workflow.roleScreens`). Brookfield's and Ameristar's settings already have `backup.autoPush: true` and `naming.rules: "starter"`, but those two lines aren't committed in their workspaces yet: commit them when each moves. Titan Time and WebCoQuote get no backup unless they set it (neither folder is a git repo today). `node <suite>/lib/settings.mjs` in a workspace shows what it will read.
+
+SPB-111 (2026-11-03): when Brookfield and Ameristar load the suite version that injects the core, cut
+their `CLAUDE.md` back to the project sections approved on SPB-111's evidence page, and set
+`conventions: "starter"` in their settings. Not before: an older suite doesn't inject the core.

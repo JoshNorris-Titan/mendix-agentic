@@ -104,10 +104,11 @@ At each environment's first deploy (or now, if already deployed), walk the harde
 `environments.md` with Josh. The `-doc` paths, root URL, register and headers are checked by
 `check-register`; the rest are Portal screens Josh confirms. Tick each with the date.
 
-## 7. Manual section
+## 7. Standing rules
 
-Tell the main session's manual owner (or Josh) to add the environments section to the root
-`CLAUDE.md`; its text is in the plugin's integration notes. Do not edit `CLAUDE.md` here.
+Nothing to add to `CLAUDE.md`: the standing rules for environments are in the suite's
+`mendix-agentic:release-runbook` skill. Only a rule that is this app's own (an environment it
+doesn't have, data it may hold) goes in the project's `CLAUDE.md`, under "This project's rules".
 
 ## Checks
 

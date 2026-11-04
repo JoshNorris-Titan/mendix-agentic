@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-11-03)
+
+- **A new app's `CLAUDE.md` holds only its own sections**: name, purpose, where things are, and its
+  own rules. The general rules come from the suite at session start, and the house style from the
+  suite's `starter-house-style.md`; the project file sets `"conventions": "starter"` for that.
+  `scaffold-environments` and `scaffold-mirror` no longer hand text for the manual. Needs
+  mendix-agentic 1.7.0.
+
 ## 1.1.0 (2026-11-03)
 
 - **A new app's mirror comes from the suite**: `create-mirror.mjs` copies mendix-agentic's

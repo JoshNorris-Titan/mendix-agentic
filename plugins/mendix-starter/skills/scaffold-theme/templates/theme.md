@@ -1,7 +1,7 @@
 # {{APP_NAME}}: theme and screens
 
 Written by `scaffold-theme` on {{DATE}} (Studio Pro {{STUDIO_PRO_VERSION}}). Change a decision here
-first, then the theme. Rules for using the theme are in the workspace manual; this file is the
+first, then the theme. Rules for using the theme are in the suite's house style (`studio-pro-authoring/reference/starter-house-style.md`, Screens and styling); this file is the
 record of what was chosen and why.
 
 ## Choices made at setup

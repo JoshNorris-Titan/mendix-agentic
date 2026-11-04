@@ -317,6 +317,19 @@ studio-pro-box SPB-106 (sorted in SPB-098, approved by Josh). Suite behaviour in
 - **The ticket key in commit messages is a warning, not a blocker**: Josh commits, and rewording
   pushed history is his call.
 
+## General rules come from the suite (adopted 2026-11-03)
+
+SPB-099 section 5, built in SPB-111 (mendix-agentic 1.7.0, mendix-starter 1.2.0):
+
+- **A short core at session start**, not a copy in each project's `CLAUDE.md`: the copy was 10,297
+  characters in Ameristar's file, over what Claude Code passes on whole at session start, and a fix
+  never reached a project that had it. The core stays under 5,000 characters (a test).
+- **The starter's house style is a suite chapter**, for projects marked `conventions: "starter"`
+  (Josh, SPB-111 Gate 1): Titan Time and WebCoQuote don't follow it, and Ameristar runs with the
+  starter turned off, so it can't live in the starter.
+- **A new app's `CLAUDE.md` is its own sections only.** Brookfield's and Ameristar's are cut back in
+  their move onto the suite (SPB-102), once they load 1.7.0.
+
 ## Skills to build (when unparked)
 
 Entry skill `new-mendix-project` runs scaffold-workspace, scaffold-guardrails, studio-pro-authoring,

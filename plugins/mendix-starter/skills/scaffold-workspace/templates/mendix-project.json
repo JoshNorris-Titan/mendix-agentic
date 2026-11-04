@@ -8,6 +8,7 @@
   "allowRunApp": true,
   "backup": { "autoPush": true },
   "naming": { "rules": "starter" },
+  "conventions": "starter",
   "workflow": { "roleScreens": true },
   "jira": { "site": "", "project": "", "server": "atlassian" }
 }

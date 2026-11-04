@@ -23,12 +23,20 @@ saying so; the starter's copied sections are 10,297 characters (SPB-099 Notes). 
 
 ## Acceptance criteria
 
-- [ ] The suite's core instructions are injected at session start and stay under 5,000 characters, enforced by a test
-- [ ] Each longer section (authoring, model, theme, mirror, environments, gates) is in the matching suite skill
-- [ ] The starter writes only project sections into a new app's instructions file
+- [x] The suite's core instructions are injected at session start and stay under 5,000 characters, enforced by a test
+- [x] Each longer section (authoring, model, theme, mirror, environments, gates) is in the matching suite skill
+- [x] The starter writes only project sections into a new app's instructions file
 - [ ] Brookfield's and Ameristar's instruction files are cut back to their project sections, shown on a proof copy first
 
 ## Notes
 
 
 From SPB-109 (2026-11-03, suite 1.5.0): `plugins/mendix-agentic/core.md` exists with two sections, which rules win and the safety floor. `test/settings.test.mjs` holds it under 5,000 characters and checks it names both floor exceptions. This ticket injects it at session start and adds the rest of the core. Session start (`hooks/session-start.mjs`) already prints the project's step order and any floor exception in effect (`sessionNotes` in `lib/settings.mjs`). Keep those lines when the core is injected beside them.
+
+**Gate 1 approved (Josh, 2026-11-03), both as recommended** (`reviews/spb-111-gate-1.html`):
+1. The starter's house style (model, security, runtime patterns, screens and styling) goes in the suite
+   as its own chapter, applied only to projects marked starter-style by a new setting the starter
+   writes for every new app; session start names it there.
+2. Brookfield's and Ameristar's real instruction files are cut back in their move onto the suite
+   (SPB-102), from the copies approved here. This ticket cuts proof copies only: both still load
+   suite 1.1.0, which doesn't inject the core.

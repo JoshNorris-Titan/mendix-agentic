@@ -104,7 +104,8 @@ current record is `reference/tested-limits.md`.
 | Navigation | `navigation` | `navigation.md` |
 | App settings | | `app-settings.md` |
 | Styling | `theming` | `styling.md` |
-| Folders | `folder-structure` | the workspace manual's folder rules |
+| Folders | `folder-structure` | `starter-house-style.md` (a project marked `conventions: "starter"`), else the project's own rules |
+| The house style of a starter-made app: model, security, start-up work, screens | | `starter-house-style.md` |
 | A run nobody is watching | | `unattended-run.md`, `scripts.md` |
 
 ## When the connection itself is the question
