@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.9.0 (2026-11-04)
+
+The mirror's engine takes in what Titan Time, WebCoQuote and Ameristar changed in their own copies,
+and works for apps on Studio Pro 11.12 and 11.15 alike (SPB-126; the sort Josh approved is
+`planning/reviews/spb-126-sort.html`). Proven on copies of all four projects' mirrors.
+
+- **No project's names in the engine.** Every engine file, comments and tests included, uses neutral
+  examples; nothing names Titan Time, WebCoQuote, Ameristar or Brookfield, so a locked copy can go into
+  any project. The role pages are shown as by default is no longer written into the engine.
+- **One engine for 11.12 and 11.15.** Where the two versions differ (the error check's request shape, the
+  container classes on outermost layout grids, three model key names, the file uploader's hidden box by
+  widget version) both behaviours are kept behind a version switch (`src/model/mendix-version.ts`).
+  Abilities seen only on 11.12 are listed in SPB-135 to recheck on 11.15.
+- **New from WebCoQuote:** snippets drawn inside pages; sliding side menus; the stock Atlas layouts;
+  group box, file manager, static image, navigation list and HTML element widgets; glyph icons;
+  filters on a column that shows a linked item's value; conditional editability; planned roles and
+  pick lists (`fixtures/data/*.proposed.json`, `mirror.plannedRoles`); the device class; the control bar
+  starting folded (`?chrome=open` opens it); a port that sends nothing when nothing changed and refuses
+  to reorder untouched parts of a page without `--allow-normalize`; same-named pages told apart by the
+  app file's index; refusals to write pull, seed, port or oracle output inside the checkout.
+- **New from Titan Time and Ameristar:** exact-case sign-in names (as on the cloud); a combo box's error
+  message; a new object's next running number; pages opened with their parameters, or the object in
+  scope; screen-state helpers starting fresh on a new page; the flow translator's Cast object step.
+- **A project keeps its own parts in its own files**, which an upgrade never touches and now adds as an
+  empty starting copy when missing: `src/components/app/` (the app's widgets and their specs),
+  `src/layouts/app/` (layouts, with `popup: true` for a pop-up layout, and snippets),
+  `src/pages/app-lists.ts` (seeded pilots, hand-built pages, round-trip exclusions), `test/app-projects.ts`
+  (the app's own test groups beside the suite's `unit`), the proposed data files, roles and domain index.
+- **New settings** (`mirror.*` in `.claude/mendix-project.json`, see the README): `defaultRole`,
+  `plannedRoles`, `corpusFolders`, `stylingFastLane` (false: no styling fast lane), `remote` (false:
+  never add a remote or push), and `modules` / `extraPages` now listed. The tab title is the app's name.
+- **Fixed:** the client's internal chunks are never pre-bundled by the dev server (a second copy made a
+  Gallery filter fail on 11.12.2); a model with its own Anonymous role lists it once; the missing-widget
+  stand-in also exports the widget's own name; page widgets inside a layout placeholder get the page's
+  ids, so their role gates apply.
+
+**What a project must do:** nothing until it moves its mirror onto the managed engine (SPB-102). At that
+move: run `engine.mjs upgrade`, decide each listed file (the sort page covers Titan Time, WebCoQuote,
+Ameristar and Brookfield as of 2026-11-04), then move the project's own layouts, widgets, page lists and
+test groups into the files above and set its `mirror.*` settings. The moves made on the proof copies are
+in SPB-126's Notes. A page whose widgets carry role gates may need its sample data to name the role it is
+seen as (`pages.<Page>.defaultRole`), now that the gates apply inside layouts.
+
 ## 1.8.1 (2026-11-03)
 
 A hands-off run no longer hangs when a phase leaves something running (SPB-113).

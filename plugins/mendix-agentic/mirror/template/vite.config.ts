@@ -145,7 +145,10 @@ export function mirrorViteBase(cfg: MirrorConfig = loadConfig()): UserConfig {
         "react-dom/client",
         "big.js",
       ],
-      exclude: ["mendix"],
+      // The client's own chunks, by either name, are never pre-bundled: a pre-bundled copy is a second
+      // instance whose registries the client's widgets never see (a Gallery filter then fails with "not a
+      // valid attribute id"; seen on 11.12.2 through `mendix-internal/*`, SPB-126).
+      exclude: ["mendix", "mendix-internal/attribute-ids", "mendix-internal/sorting", "mendix-internal/system-texts", "mendix-internal/localization"],
     },
     define: {
       // Mendix's client chunks read process.env.NODE_ENV at module top level.
