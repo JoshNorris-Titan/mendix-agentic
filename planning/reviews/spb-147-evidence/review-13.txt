@@ -1,0 +1,55 @@
+SPB-147 fresh-context adversarial review, round 13 (general-purpose agent, no session context), 2026-11-05.
+Reviewed the guard at 0955398 (after round 12). Plugin tests at the time: 272/272. No crashes; 20 KB stress inputs
+decided in 0.1-0.4 s. Each finding was run through the hook, and where marked, in real Git Bash 5.2.37 / PowerShell 5.1.
+
+NEW = worse than 1.10.0 (6ca099e); OLD = open on 1.10.0 too. Expected decision: deny.
+
+A. Characters read as spaces or line ends differently from the shells
+1   NEW  Bash: CR, U+00A0, \v, \f or U+3000 before # reads as a comment to the guard, not to bash.
+         "git log -1 --oneline\r# show it; git reset HEAD~1" (app) -> allow; bash reset HEAD.
+2   NEW  Bash here-document end word holding a quoted CR or a Unicode space is never found: the rest is read as body.
+         "cat <<'EOF\r'\nhello\nEOF\r\ngit commit -qam form1" -> allow; bash committed.
+3   OLD  Git Bash deletes CR anywhere: "g\rit commit -qam x" -> allow (committed); "git log -1 --\routput=Demo.mpr" -> allow
+         (model file overwritten).
+4   OLD  PowerShell 5.1 treats a lone CR as a new line: "git status\rgit reset HEAD~1" -> allow; also after # and <# #>.
+
+B. Folder tracking (guard thinks git runs in the workspace, so asks; it runs in the checkout)
+5   NEW  cd inside a case arm is followed as if it always runs: "case x in y) cd ..;; esac; git commit -am x" -> ask.
+6   OLD  cd not first in an if/else/while/for body is followed: "if false; then echo; cd ..; fi; git commit -am x" -> ask.
+7   OLD  A cd that fails is followed: "cd .. extra", "cd ../.gitignore", "pushd .. -n", PS "Set-Location .. extra" -> ask.
+8   OLD  Code set to run later (function cd, trap DEBUG, PS function Set-Location, Set-PSBreakpoint -Action,
+         PreCommandLookupAction) changes the folder after an absolute cd the guard trusts -> ask.
+9   OLD  "}" as an argument closes a block early for the guard: "function f { echo }; cd ..; }; git commit -am x" -> ask.
+
+C. Git under another name
+10  OLD  A glob naming git behind a prefix: "env /mingw64/bin/?it.exe commit -am x" (and nice, X=1, time, [g]it, [f-h]it)
+         -> allow; it committed.
+11  OLD  Scripts with no extension or .bash are not read first: "../../scripts/doit" (runs git commit) -> allow.
+
+D. Lower severity
+12  OLD  Interpreter code that writes the model file beside git: "git show HEAD:Demo.mpr | awk '{print > \"Demo.mpr\"}'"
+         (and python, perl) -> allow.
+13  NEW  Everyday reads refused: "git diff $(git merge-base HEAD main)" (by design: expanded words), and
+         "git log --decorate-refs=refs/heads" (not on the list).
+
+Held: look-only allow-lists, top-level options, PS 5.1 argument passing of -- and Unicode dashes, writes into .git and to
+Demo.mpr by the common writers, the cd forms listed in rounds 1-12, git functions/aliases, ~55 everyday reads.
+Reviewer's scratch harness: scratchpad\review13\ (t.mjs, c1-c14.txt, cr.mjs, crproof.mjs).
+
+FIXES (2026-11-05), with tests ("SPB-147 review 13 — …", 55 refusal inputs + 12 everyday commands that must pass):
+1-3  Bash: every CR is deleted before reading (checked: Git Bash 5.2.37 prints qq for 'q<CR>q', and ' <CR># c; echo
+     LEAK' prints nothing); the scanner, here-document end words and the tokenizer split only on space, tab, newline.
+4    PowerShell: a lone CR is read as a new line.
+5-9  Folder tracking: every folder the command has been in (before and after each folder change, including inside
+     blocks, function bodies and trap/breakpoint actions, and "unknown") is kept; a git command is judged in each, and
+     a change is refused when any is the checkout or unknown. A refusal found this way says the cd may not have taken
+     effect and to use git -C. Cost: starting in the checkout, "cd ../side && git commit" is now refused (use -C).
+10   A glob that could match git's name (no "holds a g" shortcut) makes the command read; behind a prefix it is a
+     program name the shell builds, so refused.
+11   A program run by a path (not .exe/.com/.dll) or a .bash script is read first like .sh scripts.
+12   Interpreter code naming .mpr, mprcontents or .git alongside git is refused; clustered short options ending in
+     the code flag (perl -pe/-lne, node -pe, bash -xc, python -Bc) are read as code (perl -pe was taken as a script).
+13   log --decorate-refs= and --decorate-refs-exclude= are look-only. git diff $(git merge-base …) stays refused by
+     design (Gate 1: an expanded word is never look-only).
+Not fixed, outside this ticket: cscript x.vbs running git (any program that runs git internally; same class as SPB-171).
+Test on the code before these fixes (HEAD hooks): not ok, 53 of the refusal inputs wrong (allow or ask). After: ok.

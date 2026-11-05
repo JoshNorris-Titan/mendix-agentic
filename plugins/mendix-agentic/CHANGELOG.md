@@ -133,6 +133,17 @@ is look-only, rather than refusing only the forms it knows are harmful:
 - **From the twelfth review:** a here-document's end word is matched as bash matches it: an unquoted body's
   continued lines (`EO\` then `F`) are joined first, and `$( )`, `${ }` and `` `…` `` in the end word are literal.
 
+- **From the thirteenth review:** line ends and spaces are read as each shell reads them: in bash every CR is
+  deleted first (as Git Bash does) and only space, tab and newline split words (so NBSP, `\v` or `\f` before `#`
+  is no comment), and in PowerShell a lone CR ends a statement. **A folder change the guard can't be sure takes
+  effect** (one that may fail, sits in a `case` arm or an `if`/loop body, or could be redone later by a `trap`, a
+  function named `cd` or a PowerShell breakpoint or lookup action) no longer makes a git change in the checkout a
+  question: every folder the command has been in counts, and a change is refused if any is the checkout. In
+  practice: when starting in the checkout, use `git -C <repo>` rather than `cd` to commit in another repo. A glob
+  that could name git behind a prefix (`env /mingw64/bin/?it.exe`), a script run by its path with no extension or
+  `.bash`, and interpreter code that names a model file or `.git` alongside git are refused; `perl -pe`,
+  `node -pe`, `bash -xc` and `python -Bc` are read as code. `log --decorate-refs[-exclude]=` is look-only.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

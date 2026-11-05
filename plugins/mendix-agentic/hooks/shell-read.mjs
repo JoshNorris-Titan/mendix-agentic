@@ -98,7 +98,9 @@ function arithmeticSpans(body, ps, out) {
 }
 
 // A boundary is an unescaped space or metacharacter just before; an escaped one, or a line continuation, is not.
-const BOUNDARY = { ps: /[\s;|&(){},]/, bash: /[\s;|&()<>]/ };
+// bash splits words only on space, tab and newline: \v, \f, NBSP and other Unicode spaces are word characters there
+// (and the guard deletes CR from a bash command first, as Git Bash does).
+const BOUNDARY = { ps: /[\s;|&(){},]/, bash: /[ \t\n;|&()<>]/ };
 
 // bash $'…' escapes, decoded
 export function decodeAnsi(b) {
@@ -115,7 +117,7 @@ function heredocWord(s, i) {
   while (s[j] === " " || s[j] === "\t") j++;
   let word = "";
   const begin = j;
-  while (j < s.length && !/[\s;&|()<>]/.test(s[j])) {
+  while (j < s.length && !/[ \t\n;&|()<>]/.test(s[j])) {
     const c = s[j];
     if (c === "$" && s[j + 1] === "'") { const e = skipAnsi(s, j); if (e < 0) return null; word += decodeAnsi(s.slice(j + 2, e - 1)); j = e; continue; }
     if (c === "$" && s[j + 1] === '"') { j++; continue; } // $"EOF" means EOF

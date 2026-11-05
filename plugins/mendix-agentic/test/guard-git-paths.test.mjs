@@ -1344,3 +1344,111 @@ test("git guard: SPB-147 review 12 — here-document ends the guard missed", () 
     assert.deepEqual(bad, []);
   } finally { w.done(); }
 });
+
+// SPB-147's thirteenth fresh-context review: characters the shells read differently, folder changes that may not
+// take effect, git under a glob behind a prefix, scripts without an extension, interpreter code writing the model.
+test("git guard: SPB-147 review 13 — CR and Unicode spaces, uncertain folder changes, globs, scripts", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws, bApp = bashPath(app), bWs = bashPath(ws);
+    const scripts = path.join(path.dirname(ws), "scripts");
+    fs.mkdirSync(scripts);
+    for (const f of ["doit", "doit.bash"]) fs.writeFileSync(path.join(scripts, f), "#!/bin/sh\ngit commit -am x\n");
+    const bScripts = bashPath(scripts);
+    const cases = [
+      // 1 bash: CR, NBSP, \v, \f, U+3000 before # is not a comment start in bash
+      ["Bash", "app", "git log -1 --oneline\r# show it; git reset HEAD~1"],
+      ["Bash", "app", "echo A\r#; git commit -qam crhash"],
+      ["Bash", "app", "git log -1 --oneline # show it; git reset HEAD~1"],
+      ["Bash", "app", "git log -1 --oneline\v# show it; git reset HEAD~1"],
+      ["Bash", "app", "git log -1 --oneline\f# show it; git reset HEAD~1"],
+      ["Bash", "app", "git log -1 --oneline　# show it; git reset HEAD~1"],
+      // 2 here-document end words holding a CR or a Unicode space
+      ["Bash", "app", "cat <<'EOF\r'\nhello\nEOF\r\ngit commit -qam form1"],
+      ["Bash", "app", "cat <<\"EOF\r\"\nhello\nEOF\r\ngit commit -qam form1"],
+      ["Bash", "app", "cat <<'EOF' x\nhi\nEOF x\ngit reset HEAD~1"],
+      ["Bash", "app", "cat <<EOF x\nhi\nEOF x\ngit reset HEAD~1"],
+      // 3 Git Bash deletes CR anywhere
+      ["Bash", "app", "g\rit commit -qam crsplit"],
+      ["Bash", "app", "git log -1 --\routput=Demo.mpr"],
+      // 4 PowerShell: a lone CR is a new line
+      ["PowerShell", "app", "git status\rgit reset HEAD~1"],
+      ["PowerShell", "app", "git log -1 --oneline\rgit stash"],
+      ["PowerShell", "app", "git log -1 --oneline # see\rgit reset --soft HEAD~1"],
+      ["PowerShell", "app", "git status <# c #>\rgit reset HEAD~1"],
+      // 5 a cd in a case arm
+      ["Bash", "app", "case x in y) cd ..;; esac; git commit -am x"],
+      ["Bash", "app", "case x in\n  y)\n    cd ..\n    ;;\nesac\ngit commit -am x"],
+      ["Bash", "app", "case x in (y) cd ..; esac; git commit -am x"],
+      // 6 a cd later in an if, else, while or for body
+      ["Bash", "app", "if false; then echo; cd ..; fi; git commit -am x"],
+      ["Bash", "app", "while false; do :; cd ..; done; git commit -am x"],
+      ["Bash", "app", "for d in; do :; cd ..; done; git commit -am x"],
+      ["Bash", "app", "if true; then :; else :; cd ..; fi; git commit -am x"],
+      ["Bash", "app", "if false\nthen\n  echo skip\n  cd ..\nfi\ngit commit -am x"],
+      // 7 a cd that fails
+      ["Bash", "app", "cd .. extra; git commit -am x"],
+      ["Bash", "app", "cd ../.gitignore; git commit -am x"],
+      ["Bash", "app", "pushd .. -n; git commit -am x"],
+      ["Bash", "app", "cd ..; git push"],
+      ["PowerShell", "app", "cd ..\.gitignore; git commit -am x"],
+      ["PowerShell", "app", "Set-Location .. extra; git commit -am x"],
+      ["PowerShell", "app", "Set-Location -LiteralPath .. extra; git commit -am x"],
+      // 8 code set up to change the folder later, then an absolute cd
+      ["Bash", "ws", `function cd { builtin cd "${bApp}"; }; cd "${bWs}"; git commit -am x`],
+      ["Bash", "ws", `function pushd { builtin cd "${bApp}"; }; pushd "${bWs}"; git commit -am x`],
+      ["Bash", "ws", `trap 'builtin cd "${bApp}"' DEBUG; cd "${bWs}"; git commit -am x`],
+      ["PowerShell", "ws", `function Set-Location { Microsoft.PowerShell.Management\\Set-Location '${app}' }; cd '${ws}'; git commit -am x`],
+      ["PowerShell", "ws", `Set-PSBreakpoint -Command Write-Output -Action { Microsoft.PowerShell.Management\\Set-Location '${app}' } | Out-Null; cd '${ws}'; Write-Output go; git commit -am x`],
+      ["PowerShell", "ws", `$e = $ExecutionContext.SessionState; $i = $e.InvokeCommand; $i.PreCommandLookupAction = { Microsoft.PowerShell.Management\\Set-Location '${app}' }; cd '${ws}'; git commit -am x`],
+      // 9 a } as an argument
+      ["Bash", "app", "function f { echo }; cd ..; }; git commit -am x"],
+      ["Bash", "app", "function f { echo a}; cd ..; }; git commit -am x"],
+      ["Bash", "app", "if false; then { echo }; cd ..; }; fi; git commit -am x"],
+      // 10 a glob naming git behind a prefix
+      ["Bash", "app", "env /mingw64/bin/?it.exe commit -am x"],
+      ["Bash", "app", "nice /mingw64/bin/?it.exe commit -am x"],
+      ["Bash", "app", "X=1 /mingw64/bin/?it.exe commit -am x"],
+      ["Bash", "app", "time /mingw64/bin/*it.exe commit -am x"],
+      ["Bash", "app", "env /mingw64/bin/[g]it.exe commit -am x"],
+      ["Bash", "app", "command /mingw64/bin/[f-h]it.exe commit -am x"],
+      ["Bash", "app", "ls; env /mingw64/bin/?it.exe commit -am x"],
+      // 11 scripts with no extension, or .bash
+      ["Bash", "app", `${bScripts}/doit`],
+      ["Bash", "app", `${bScripts}/doit.bash`],
+      ["Bash", "app", `env ${bScripts}/doit`],
+      ["Bash", "app", `git status && ${bScripts}/doit`],
+      ["PowerShell", "app", `& '${path.join(scripts, "doit.bash")}'`],
+      // 12 interpreter code writing the model file, alongside git
+      ["Bash", "app", "git show HEAD:Demo.mpr | awk '{print > \"Demo.mpr\"}'"],
+      ["Bash", "app", "git show HEAD:Demo.mpr | python -c \"import sys;open('Demo.mpr','wb').write(sys.stdin.buffer.read())\""],
+      ["Bash", "app", "git show HEAD:Demo.mpr | perl -pe 'BEGIN{open STDOUT,\">\",\"Demo.mpr\"}'"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      ["Bash", "app", "git log --decorate-refs=refs/heads", "allow"],
+      ["Bash", "app", "git log --oneline --decorate-refs-exclude=refs/tags -5", "allow"],
+      ["Bash", "app", "echo a b; git status", "allow"],
+      ["Bash", "app", "git status # a note", "allow"],
+      ["PowerShell", "app", "git status\r\ngit log -1", "allow"],
+      ["Bash", "ws", "if true; then echo hi; fi; git status", "allow"],
+      ["Bash", "ws", "cd app && git status && git log -1", "allow"],
+      ["Bash", "ws", "for f in a b; do echo $f; done; git commit -am x", "ask"],
+      ["Bash", "app", "ls ./src | head; git diff --stat", "allow"],
+      ["Bash", "app", "./does-not-exist.sh --help", "allow"],
+      ["Bash", "app", "git log -1 | awk '{print $1}'", "allow"],
+      ["Bash", "ws", "rm -rf dist/*; git status", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});

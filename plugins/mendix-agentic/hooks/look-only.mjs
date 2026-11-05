@@ -31,7 +31,7 @@ const LOG_FLAGS = [...DIFF_FLAGS, "--oneline", "--graph", "--all", "--branches",
 const LOG_VALUED = ["--format", "--date", "--since", "--until", "--after", "--before", "--author", "--committer", "--grep", "--max-count",
   "-n", "--skip", "-L", "--encoding", "--max-age", "--min-age", "--exclude", "--glob",
   "--since-as-filter", ...DIFF_VALUED];
-const LOG_OPTVAL = [...DIFF_OPTVAL, "--notes", "--min-parents", "--max-parents", "--format", "--pretty", "--decorate", "--branches", "--tags", "--remotes", "--no-walk"];
+const LOG_OPTVAL = [...DIFF_OPTVAL, "--notes", "--min-parents", "--max-parents", "--format", "--pretty", "--decorate", "--decorate-refs", "--decorate-refs-exclude", "--branches", "--tags", "--remotes", "--no-walk"];
 const LOG = { flags: LOG_FLAGS, valued: LOG_VALUED, optval: LOG_OPTVAL, patterns: [/^-\d+$/], pos: true };
 const NAME = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
 
