@@ -33,3 +33,5 @@ Split from SPB-112's sort (reviews/spb-112-sort.html, rows sd1-sd3, sd5, sd7, dp
 Groomed (2026-11-04, after SPB-163): criteria written from the Context and SPB-104's note on m6.
 
 Started 2026-11-04. Gate 1 page: `reviews/spb-128-gate-1.html`, waiting for approval.
+
+**Gate 1 approved 2026-11-04** (`reviews/spb-128-gate-1.html`), all recommendations: (1) on dev the recorder refuses change buttons except for test accounts listed in settings; (2) on a mirror-target project the end-of-review recording is skipped with one line, the hand-off video stands, and the dev video comes from cloud-dev-proof; (3) go for a look-only proof on Titan Time cloud dev with the manual accounts.

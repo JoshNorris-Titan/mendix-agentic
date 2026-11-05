@@ -95,6 +95,9 @@ styling fast lane, where nothing but SCSS changed.
 - the before and after screenshots (paths);
 - the reference comparison: which pages moved (the `out/shots/<page>/reference/` images), split into
   the ones the change meant to move and any it did not;
+- **when the project's `screenDemo.target` is `mirror`** and a user sees the change: a captioned demo
+  video per role of the plan's **Demo** path, recorded in the mirror with `mendix-agentic:screen-demo`
+  once the design loop has settled (never inside it), with its NOT SHOWN line;
 - what changed, in one plain paragraph;
 - **what the mirror cannot show** for this change: server-side rules, security and entity access,
   real data, scheduled or asynchronous work, Java and JavaScript actions, anything shown as a

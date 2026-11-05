@@ -38,7 +38,9 @@ For every page in the plan's documents list, and every page that shows data the 
    each role the change touches and did what the requirements say a user does. Take a still of
    each changed screen from it (`screen-demo/scripts/frames.mjs`) and cite the video's path.
    Don't sign in again in a browser for what the video already shows: every sign-in holds one of
-   the local run's 5 seats.
+   the local run's 5 seats. When the project records the mirror or dev instead (`screenDemo.target`),
+   there is no Gate 5 video: compare each changed screen in the running app with the screenshot
+   approved at Gate 3, by the browser tools as below.
 2. **What the video doesn't cover** (a page it didn't reach, a role it didn't sign in as, a fix
    made since): record a short extra demo the same way, or, for a quick look, the browser tools
    (`claude-in-chrome`; Brave on the titan account), signing out afterwards.

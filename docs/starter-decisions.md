@@ -244,6 +244,15 @@ can fail with no message (runtime not ready). So the library pairs every sign-in
 `mx.logout()`, signs out even when a step fails, switches roles in one browser, and retries once
 only on the no-message failure.
 
+**Amended 2026-11-04 (SPB-128, suite 1.13.0): the "real app only" pick is now the default, not the
+only choice.** Titan Time and WebCoQuote can't record their local runs (different accounts; sign-in
+seats), so `screenDemo.target` picks `app` (default, unchanged), `mirror` (recorded at Gate 3's
+hand-off; this project's mirror proven by its provenance, signed in through the address, its bar
+hidden, a server it started stopped) or `dev` (cloud dev from `screenDemo.dev`, look-only except the
+listed `changeAccounts`, used by `cloud-dev-proof`). On a mirror project the local app is recorded
+only after asking Josh. Josh's Gate 1 picks: dev look-only is enforced by the recorder, not just
+written; a mirror or dev project skips the Gate 5 recording with one line.
+
 ## Review and proof habits from Titan Time and WebCoQuote (adopted 2026-11-03)
 
 studio-pro-box SPB-103 (sorted in SPB-098, approved by Josh). Ten habits the two projects grew,

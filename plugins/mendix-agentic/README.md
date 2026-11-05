@@ -29,7 +29,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
 - **Working process:** the gates (understand, plan, mirror, build, review, prove, summary; Gate 1
   is the suite's own `gate-1-understand`), `next-ticket` and `my-tickets` (read-only on the board),
   `screen-demo` (a
-  captioned recording of the change in the real app when review closes), `handoff`,
+  captioned recording of the change: the local app when review closes, the design mirror at its
+  hand-off, or cloud dev after a deploy, by `screenDemo.target`), `handoff`,
   `design-options`, `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos).
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
@@ -103,6 +104,13 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `cloud.environments.production` | none (`"Production"` for logs) | the production environment's name |
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
 | `screenDemo.dir` | `Desktop\artifacts\recordings` | where demo videos are saved |
+| `screenDemo.target` | `"app"` | what `screen-demo` records: `"app"` the local run, `"mirror"` the design mirror (at Gate 3's hand-off), `"dev"` cloud dev |
+| `screenDemo.mirrorPort` | `5173` | the port of this project's mirror dev server; `MIRROR_URL` overrides it for one run |
+| `screenDemo.dev.url` | none | cloud dev's address (https); without it nothing is recorded on dev |
+| `screenDemo.dev.signInPath` | `"/login.html"` | dev's sign-in page |
+| `screenDemo.dev.usernameField` / `passwordField` / `signInButton` | `#usernameInput` / `#passwordInput` / `#loginButton` | CSS selectors of dev's sign-in fields, for an app with its own sign-in page |
+| `screenDemo.dev.passwordEnv` | `"MX_DEV_PASSWORD"` | the env variable holding the dev test account's password |
+| `screenDemo.dev.changeAccounts` | `[]` | test accounts that may press buttons that change data on dev; anyone else only looks |
 | `preflight.enabled` | `true` | `false` switches off the first-write checks and the page records (a named exception to the safety floor; every session says so) |
 | `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |

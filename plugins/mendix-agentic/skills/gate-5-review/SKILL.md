@@ -75,5 +75,7 @@ those three things and nothing else. Its ruling stands unless Josh overrules it.
 Once every finding is fixed, refuted or escalated, record the change working in the real app
 with `mendix-agentic:screen-demo` (the plan's **Demo** line says what to record). Skipped, with
 one line saying so, when nothing a user sees changed. Its report feeds Gate 6's SCREENS line.
+Also skipped with one line when the project's `screenDemo.target` is `mirror` ("the Gate 3 video
+stands") or `dev` ("recorded on dev by cloud-dev-proof after the deploy").
 
 Then go to Gate 6. Update the plan's **Status**.

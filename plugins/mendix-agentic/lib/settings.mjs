@@ -109,6 +109,18 @@ function defaults(home) {
     "cloud.environments.production": { value: null, kind: "string" },
     "cloud.proofOnDev": { value: false, kind: "boolean" },
     "screenDemo.dir": { value: path.join(home, "Desktop", "artifacts", "recordings"), kind: "string" },
+    // What screen-demo records (SPB-128): the local run, the design mirror (recorded at Gate 3's hand-off; the
+    // project's mirror dev server on mirrorPort), or cloud dev (dev.url, signed in through dev's own sign-in page).
+    "screenDemo.target": { value: "app", kind: ["app", "mirror", "dev"] },
+    "screenDemo.mirrorPort": { value: 5173, kind: "port" },
+    "screenDemo.dev.url": { value: null, kind: "string" },
+    "screenDemo.dev.signInPath": { value: "/login.html", kind: "string" },
+    "screenDemo.dev.usernameField": { value: "#usernameInput", kind: "string" },
+    "screenDemo.dev.passwordField": { value: "#passwordInput", kind: "string" },
+    "screenDemo.dev.signInButton": { value: "#loginButton", kind: "string" },
+    "screenDemo.dev.passwordEnv": { value: "MX_DEV_PASSWORD", kind: "string" },
+    // Test accounts that may press buttons that change data on dev; for everyone else a demo there only looks.
+    "screenDemo.dev.changeAccounts": { value: [], kind: "strings" },
     "preflight.enabled": { value: true, kind: "boolean" },
     "preflight.whenBehind": { value: "stop", kind: ["stop", "warn"] },
     reservedPorts: { value: [], kind: "ports" },

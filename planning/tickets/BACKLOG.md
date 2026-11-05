@@ -3,13 +3,13 @@
 
 # Backlog
 
-_71 tickets, 47 open._
+_72 tickets, 48 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 41 |
+| backlog | 42 |
 | ready | 4 |
 | in-progress | 2 |
 | done | 24 |
@@ -34,7 +34,7 @@ _71 tickets, 47 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 24/70 done_
+_in-progress · 24/71 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -108,6 +108,7 @@ _in-progress · 24/70 done_
 | [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | backlog | P2 | M |
 | [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | backlog | P2 | S |
 | [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | backlog | P3 | S |
+| [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | backlog | P3 | S |
 
 ## Closed
 

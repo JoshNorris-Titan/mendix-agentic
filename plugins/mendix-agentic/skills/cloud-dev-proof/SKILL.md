@@ -35,10 +35,11 @@ session may end first, leave a note naming the ticket, the commit and "dev proof
 
 Gather every kind that applies; the first ones are the strongest.
 
-1. **A recording of the thing itself on dev**, when a person would see the change and the
-   project's demo tooling can record a deployed environment. The suite's `screen-demo` records
-   the local run only, so this applies where the project's own rules provide it; otherwise say
-   so and go on.
+1. **A recording of the thing itself on dev**, when a person would see the change:
+   `screen-demo` with `target: "dev"` (its *Cloud dev* rules: the address and sign-in from
+   `screenDemo.dev`, look-only except the project's `changeAccounts`). Show the outcome, not just
+   the button; where it needs data, make it with a change account. No `screenDemo.dev.url` set:
+   say so and go on.
 2. **Dev's log.** `check-logs` (`fetch-logs.mjs --env <dev> --days 1 --out <scratchpad dir>`).
    Quote the exact line with its UTC timestamp: a migration's count, a startup step, an error
    that used to recur and now doesn't. Name the build that wrote it.

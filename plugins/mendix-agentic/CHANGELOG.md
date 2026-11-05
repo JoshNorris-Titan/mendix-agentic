@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.13.0 (2026-11-04)
+
+Screen demos can record the design mirror and cloud dev, chosen by a setting (SPB-128):
+
+- **`screenDemo.target`**: `"app"` (the default; the local run, as before), `"mirror"` or `"dev"`.
+  New settings, all optional and listed in the README: `screenDemo.mirrorPort` (5173),
+  `screenDemo.dev.url`, `signInPath`, `usernameField`, `passwordField`, `signInButton`, `passwordEnv`
+  (`MX_DEV_PASSWORD`) and `changeAccounts`.
+- **Mirror:** recorded for Gate 3's hand-off. The recorder refuses anything that isn't this project's
+  own mirror (`NOT-THE-MIRROR`, `WRONG-MIRROR`), starts the mirror when nothing is on its port and
+  stops it afterwards, signs in through the address (`go(path, caption, { user })`), and hides the
+  mirror's control bar. Captions follow `screen-demo/reference/mirror-limits.md`, Titan Time's and
+  WebCoQuote's lists merged. Recording the local app on a mirror project needs asking Josh first
+  (`ASK-FIRST` until `askedFirst: true`).
+- **Dev:** the address and sign-in fields come from settings; `signIn(username, caption, { password })`.
+  Look only: `click()` refuses a control that reads like a change (`LOOK-ONLY`) unless the account is
+  one of `changeAccounts`. Never production. `cloud-dev-proof` now records its video this way.
+- **`d.tab()`** draws the browser tab (the page's icon and title) over the page, for favicon and
+  tab-title changes, on any target.
+- Gates: Gate 2's Demo line names where it is recorded; Gate 3's hand-off carries the mirror video;
+  Gate 5 skips its recording with one line on a mirror or dev project; Gate 6 then compares with
+  Gate 3's screenshots.
+- **What a project does:** nothing, to keep recording the local app. To record the mirror or dev, set
+  `screenDemo` in `.claude/mendix-project.json` (Titan Time and WebCoQuote: SPB-102 moves them).
+
 ## 1.12.2 (2026-11-04)
 
 Third review of the 1.12 picture checks and port report (SPB-104):

@@ -58,6 +58,10 @@ test("settings: an empty file gets every approved default", () => {
     "commits.ticketKey": true, "outward.forbid": [], "outward.label": "AI Generated Summary",
     "cloud.environments.dev": "Development", "cloud.environments.production": null, "cloud.proofOnDev": false,
     "screenDemo.dir": path.join("H", "Desktop", "artifacts", "recordings"),
+    "screenDemo.target": "app", "screenDemo.mirrorPort": 5173, "screenDemo.dev.url": null,
+    "screenDemo.dev.signInPath": "/login.html", "screenDemo.dev.usernameField": "#usernameInput",
+    "screenDemo.dev.passwordField": "#passwordInput", "screenDemo.dev.signInButton": "#loginButton",
+    "screenDemo.dev.passwordEnv": "MX_DEV_PASSWORD", "screenDemo.dev.changeAccounts": [],
     "preflight.enabled": true, "preflight.whenBehind": "stop", "identity.modules": [], "identity.marker": null,
     "gate1.output": "chat",
   };

@@ -52,3 +52,77 @@ test("popup scope falls back to the page; grid selectors quote captions", () => 
   assert.equal(selectors.scope("dgOrders"), ".mx-name-dgOrders");
   assert.equal(selectors.radioLabel("rbMethod"), ".mx-name-rbMethod label");
 });
+
+// SPB-128: what is recorded, and each target's checks.
+import { resolveMirrorBase, resolveDevBase, chooseTarget, checkProvenance, ensureMirror, devClickAllowed, CHANGE_WORDS } from "../skills/screen-demo/scripts/lib/env.mjs";
+import { MIRROR_CHROME_CSS } from "../skills/screen-demo/scripts/demo-lib.mjs";
+import { normalize } from "../lib/settings.mjs";
+
+test("target: the project's setting, app by default; the real app on a mirror project needs asking first", () => {
+  assert.equal(chooseTarget(undefined, {}), "app");
+  assert.equal(chooseTarget(undefined, { screenDemo: { target: "mirror" } }), "mirror");
+  assert.equal(chooseTarget("dev", { screenDemo: { target: "mirror" } }), "dev");
+  assert.throws(() => chooseTarget("app", { screenDemo: { target: "mirror" } }), /ASK-FIRST/);
+  assert.equal(chooseTarget("app", { screenDemo: { target: "mirror" } }, { askedFirst: true }), "app");
+  assert.throws(() => chooseTarget("prod", {}), /REFUSED/);
+});
+
+test("settings: a bad target falls back to app and says so", () => {
+  const s = normalize({ screenDemo: { target: "production" } }, null, { home: "H" });
+  assert.equal(s.screenDemo.target, "app");
+  assert.ok(s.problems.some((p) => p.startsWith("screenDemo.target")));
+});
+
+test("mirror URL: explicit, then MIRROR_URL, then 127.0.0.1:<mirrorPort>; this machine only", () => {
+  assert.equal(resolveMirrorBase(undefined, { screenDemo: { mirrorPort: 5180 } }, {}), "http://127.0.0.1:5180");
+  assert.equal(resolveMirrorBase(undefined, {}, { MIRROR_URL: "http://localhost:5174/" }), "http://localhost:5174");
+  assert.equal(resolveMirrorBase(undefined, {}, {}), "http://127.0.0.1:5173");
+  assert.throws(() => resolveMirrorBase("http://192.168.1.4:5173", {}, {}), /REFUSED/);
+});
+
+test("mirror: it must be this project's mirror, not the app or another project's", () => {
+  const project = { checkoutDir: "C:\\Mendix\\Titan Time\\main", mirrorDir: "C:\\Mendix\\Titan Time\\ui" };
+  checkProvenance({ checkout: { path: "c:/mendix/titan time/main/" } }, "http://127.0.0.1:5173", project);
+  assert.throws(() => checkProvenance(null, "http://127.0.0.1:5173", project), /NOT-THE-MIRROR/);
+  assert.throws(() => checkProvenance({ checkout: { path: "C:\\Mendix\\WebCoQuote\\Sales-main" } }, "http://127.0.0.1:5173", project), /WRONG-MIRROR.*WebCoQuote/);
+});
+
+test("mirror: something else on the port is refused, not started over", async () => {
+  const project = { checkoutDir: "C:\\x\\main", mirrorDir: "C:\\x\\ui" };
+  const appLike = async () => ({ ok: true, headers: new Map([["content-type", "text/html"]]), json: async () => ({}) });
+  await assert.rejects(ensureMirror("http://127.0.0.1:8080", project, { fetchImpl: appLike }), /NOT-THE-MIRROR/);
+  const ours = async () => ({ ok: true, headers: new Map([["content-type", "application/json"]]), json: async () => ({ checkout: { path: "C:\\x\\main" } }) });
+  assert.deepEqual(await ensureMirror("http://127.0.0.1:5173", project, { fetchImpl: ours }), { started: null });
+  const nothing = async () => { throw new Error("ECONNREFUSED"); };
+  await assert.rejects(ensureMirror("http://127.0.0.1:5173", { checkoutDir: "C:\\x\\main", mirrorDir: null }, { fetchImpl: nothing }), /NOT-THE-MIRROR/);
+});
+
+test("mirror: only its own control bar is hidden, never the page (<html> carries the same attribute)", () => {
+  assert.equal(MIRROR_CHROME_CSS, '[data-mirror-chrome="bar"]{display:none!important}');
+  const chrome = fs.readFileSync(new URL("../mirror/template/src/app/Chrome.tsx", import.meta.url), "utf8");
+  assert.match(chrome, /data-mirror-chrome="bar"/, "the mirror's bar is still marked the way the library hides it");
+  // the library hides the shadow host (a direct child of <body>) that carries the bar
+  assert.match(chrome, /attachShadow/);
+  assert.match(chrome, /document\.body\.append\(host\)/);
+});
+
+test("dev URL: the configured https address only, never production or this machine", () => {
+  const p = { screenDemo: { dev: { url: "https://titantime100-development.mendixcloud.com/" } }, cloud: { subdomain: "titantime100" } };
+  assert.equal(resolveDevBase(undefined, p), "https://titantime100-development.mendixcloud.com");
+  assert.equal(resolveDevBase("https://titantime100-development.mendixcloud.com", p), "https://titantime100-development.mendixcloud.com");
+  assert.throws(() => resolveDevBase("https://titantime100.mendixcloud.com", p), /REFUSED/);
+  assert.throws(() => resolveDevBase(undefined, {}), /NO-DEV-URL/);
+  assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "https://titantime100.mendixcloud.com" } }, cloud: { subdomain: "titantime100" } }), /production/);
+  assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "http://x-dev.mendixcloud.com" } } }), /https/);
+  assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "https://localhost:8080" } } }), /this machine/);
+});
+
+test("dev: look only, except for the listed change accounts", () => {
+  for (const t of ["Approve", "Submit week", "Save", "Delete", "Export to Excel", "Forgot password?", "Reject", "Send"]) {
+    assert.equal(devClickAllowed(t, "someone", ["manual_pm"]), false, t);
+    assert.equal(devClickAllowed(t, "Manual_PM", ["manual_pm"]), true, t);
+  }
+  for (const t of ["Reports", "Open", "View details", "Next week", "Back", "Cancel", "New", "Search", ""]) assert.equal(devClickAllowed(t, "someone", []), true, t);
+  assert.equal(devClickAllowed("Approve", "", []), false);
+  assert.ok(CHANGE_WORDS instanceof RegExp);
+});

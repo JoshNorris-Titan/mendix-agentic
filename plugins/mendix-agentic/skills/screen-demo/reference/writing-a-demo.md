@@ -2,13 +2,19 @@
 
 ## The helpers (`startDemo` returns these)
 
+`startDemo({ ticket, name, target?, askedFirst?, chrome?, base? })`: `target` defaults to the
+project's `screenDemo.target`; `askedFirst: true` is needed to record the app on a mirror project;
+`chrome: true` keeps the mirror's own bar; `base` overrides the URL (dev: must equal the setting).
+
 | Helper | What it does |
 |---|---|
-| `signIn(role, caption?, { email }?)` | Signs out first if needed, signs in as `<role>.1@example.invalid` on the app's sign-in page, settles, captions. Throws `SIGN-IN FAILED` rather than carry on signed out. |
-| `signOut()` | `mx.logout()`, back to the sign-in page. Gives the seat back. |
-| `go(path, caption?)` | Full page load of a path on the app (for example a page URL); the caption is put back after the load. |
+| `signIn(role, caption?, { email }?)` | **App.** Signs out first if needed, signs in as `<role>.1@example.invalid` on the app's sign-in page, settles, captions. Throws `SIGN-IN FAILED` rather than carry on signed out. |
+| `signIn(username, caption?, { password }?)` | **Dev.** Signs in on dev's own sign-in page (fields from `screenDemo.dev`), typing the username visibly. Password from the caller or the env variable `screenDemo.dev.passwordEnv` names. |
+| `signOut()` | App and dev: `mx.logout()`, back to the sign-in page. Gives the session back. |
+| `go(path, caption?, { user, role, case }?)` | Full page load of a path; the caption is put back after the load. **Mirror:** `{ user }` signs in as that account, `{ role }` views as a role, `{ case }` picks a data case; throws on a sign-in, URL or render error. |
 | `caption(text)` | Shows or replaces the caption bar; `""` hides it. Survives page loads. |
-| `click(name, { inModal })` | Clicks the widget named `name` (`.mx-name-<name>`), in the top popup when `inModal`. With no popup open, `inModal` falls back to the page. |
+| `tab(on = true)` | Draws the browser tab (the page's icon and title) over the page and keeps it current; `tab(false)` removes it. For favicon and tab-title changes. |
+| `click(name, { inModal })` | Clicks the widget named `name` (`.mx-name-<name>`), in the top popup when `inModal`. With no popup open, `inModal` falls back to the page. **Dev:** refuses (`LOOK-ONLY`) a control that reads like a change unless a `changeAccounts` account is signed in. |
 | `type(name, text, { inModal })` | Types visibly into a text box or text area. |
 | `pick(name, text?, { inModal = true })` | Picks a Combo box option by text (first option when omitted). |
 | `pickNth(name, indexes, { inModal = true })` | Picks the nth options (0-based) of a multi-select Combo box. |
@@ -46,6 +52,37 @@ console.log(await d.run(async () => {
   await d.wait(4000);
   await d.click("btnSave", { inModal: true });
   await d.caption("Saved. On the real system the new person is told their first password by the administrator; no email is sent.");
+  await d.wait(5000);
+}));
+```
+
+### On the design mirror
+
+```js
+const d = await startDemo({ ticket: "tt-812", name: "consultant-submit-week", target: "mirror" });
+console.log(await d.run(async () => {
+  await d.go("/Main/ConsultantDashboard", "Signed in as a consultant", { user: "demo_consultant" });
+  await d.wait(3000);
+  await d.type("txtHours", "8");
+  await d.caption("Submit the week. In the real app this also emails the project manager; the design copy sends no mail.");
+  await d.click("btnSubmit");
+  await d.wait(5000);
+}));
+```
+
+Account names for `{ user }` are the mirror's; a wrong one throws and the error lists them.
+
+### On cloud dev, with the browser tab drawn
+
+```js
+const d = await startDemo({ ticket: "tt-730", name: "browser-tab-icon-and-title-dev", target: "dev" });
+console.log(await d.run(async () => {
+  await d.caption("The browser tab now shows the app's icon and the page's name (tab drawn on top: the recording has no browser frame)");
+  await d.tab();
+  await d.signIn("manual_consultant", "Signed in as a consultant");   // password from the env variable in settings
+  await d.wait(5000);
+  await d.caption("Each screen names itself in the tab, so several open tabs are easy to tell apart");
+  await d.click("navReports");
   await d.wait(5000);
 }));
 ```
