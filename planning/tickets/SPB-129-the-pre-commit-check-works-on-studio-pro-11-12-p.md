@@ -2,7 +2,7 @@
 id: SPB-129
 title: The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests
 type: story
-status: backlog
+status: ready
 priority: P1
 epic: SPB-097
 estimate: M
@@ -20,6 +20,13 @@ Split from SPB-112's sort (rows pc1-pc4, pc7, pc11). Both Titan Time and WebCoQu
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] On a Studio Pro 11.12 project, where `changes.json` doesn't exist, the pre-commit check's change list still names every changed model document
+- [ ] With `lint.enabled`, the pre-commit check runs lint, and a lint error stops the commit
+- [ ] A project setting turns unit tests off; with it off no gate writes or asks for unit tests, and WebCoQuote sets it. `tests.unitFolder` is read where unit tests are written, or dropped from the settings list (SPB-125's half)
+- [ ] A project can add its own checks to the pre-commit check through a setting, run in order, any failure stopping the commit; Titan Time's duplicated-region check and WebCoQuote's mirror gate are set up that way
+- [ ] A project setting stops hands-off runs writing new end-to-end specs; Titan Time sets it
+- [ ] Proven on proof copies of Titan Time and WebCoQuote (never their real checkouts' history), with the evidence in Notes; released as a suite version
 
 ## Notes
+
+Groomed (2026-11-04, after SPB-163): criteria written from the Context; checked against suite 1.11.3 (`lint.enabled` and `tests.unitFolder` are in the settings reader and read by no step). Its unit-folder criterion covers half of SPB-125.

@@ -2,7 +2,7 @@
 id: SPB-104
 title: Port the mirror and styling additions into the suite
 type: story
-status: backlog
+status: ready
 priority: P1
 epic: SPB-097
 estimate: L
@@ -24,9 +24,9 @@ They belong with the mirror's machinery, which SPB-100 makes come from one versi
 - [ ] m1 Committed screenshot baselines for every mirror page, and a style change compared only on the pages it reaches
 - [ ] m2 Light mirror checks on every change; the fuller run starts in the background when the mirror is approved; a nightly run
 - [ ] m3 The full styling fast lane, starting with which screens a style rule reaches
-- [ ] m4 Writes made by the mirror's port script get the same tracking and error check as direct writes
+- [x] ~~m4~~ moved to SPB-151 (the mirror's port write gets the suite's restore point and error gate)
 - [ ] m5 Each build hand-off carries a port report: how it ran, warnings, changes that can't be reverted exactly, departures from the approved mirror
-- [ ] m6 Captioned mirror demo videos at the mirror hand-off
+- [x] ~~m6~~ moved to SPB-128 (screen demos can record the mirror)
 - [ ] Each is shown working on a proof copy with a mirror, with the evidence in Notes
 
 ## Notes
@@ -35,3 +35,5 @@ They belong with the mirror's machinery, which SPB-100 makes come from one versi
 SPB-110 close-out (2026-11-03): now startable (the mirror engine is the suite's, `plugins/mendix-agentic/mirror/`), but kept in backlog: these practices come from Titan Time's and WebCoQuote's mirrors, the same files SPB-126 sorts. Ready once SPB-126's sort page is approved, so each port lands on the merged engine.
 
 SPB-112 close-out (2026-11-03): m6 (mirror demo videos at the mirror hand-off) overlaps SPB-128, which gives screen-demo a mirror target. Do m6 there, or after it.
+
+Groomed (2026-11-04, after SPB-163): SPB-126's sort is done, so its ready condition is met. m4 is SPB-151's whole ticket and m6 is now a criterion of SPB-128, so both are struck here. Still an L: its Gate 1 may split m1 to m3 and m5.

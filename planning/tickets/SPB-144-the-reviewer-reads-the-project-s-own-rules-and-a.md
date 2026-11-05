@@ -2,7 +2,7 @@
 id: SPB-144
 title: "The reviewer reads the project's own rules and applies starter rules only to starter-style projects"
 type: story
-status: backlog
+status: ready
 priority: P1
 epic: SPB-097
 estimate: M
@@ -26,3 +26,5 @@ Found drafting Titan Time's CLAUDE.md cut (SPB-137). agents/model-reviewer.md ch
 - [ ] Proven on a Titan Time proof copy: a review of a change touching Main's security doesn't flag the intended Anonymous grant
 
 ## Notes
+
+Groomed (2026-11-04, after SPB-163): criteria still match suite 1.11.3 (the reviewer still hard-codes `docs/email-catalog.md`, `rules/naming.json` and "any anonymous rule is a finding").

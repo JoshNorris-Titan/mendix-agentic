@@ -9,7 +9,8 @@ _67 tickets, 44 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 43 |
+| backlog | 38 |
+| ready | 5 |
 | in-progress | 1 |
 | done | 23 |
 
@@ -21,7 +22,13 @@ _67 tickets, 44 open._
 
 ## Ready to pick up
 
-_Nothing marked ready._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | ready | P1 | L |
+| [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | ready | P1 | M |
+| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | ready | P1 | M |
+| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | ready | P1 | M |
+| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | ready | P1 | M |
 
 ## By epic
 
@@ -37,7 +44,7 @@ _in-progress · 23/66 done_
 | [SPB-101](SPB-101-projects-load-a-chosen-suite-version-and-are-tol.md) | Projects load a chosen suite version and are told when they are behind | story | done | P1 | M |
 | [SPB-102](SPB-102-move-each-project-onto-the-suite.md) | Move each project onto the suite | story | done | P1 | L |
 | [SPB-103](SPB-103-port-the-review-and-proof-additions-into-the-sui.md) | Port the review and proof additions into the suite | story | done | P1 | L |
-| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | backlog | P1 | L |
+| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | ready | P1 | L |
 | [SPB-105](SPB-105-port-the-model-safety-and-workspace-additions-in.md) | Port the model-safety and workspace additions into the suite | story | done | P1 | M |
 | [SPB-106](SPB-106-give-the-suite-its-own-gate-1-and-port-the-ticke.md) | Give the suite its own Gate 1 and port the ticket-flow additions | story | done | P1 | M |
 | [SPB-107](SPB-107-revisit-the-workflow-additions-parked-for-later.md) | Revisit the workflow additions parked for later | spike | backlog | P3 |  |
@@ -61,8 +68,8 @@ _in-progress · 23/66 done_
 | [SPB-125](SPB-125-read-jira-board-and-tests-unitfolder-or-drop-the.md) | Read jira.board and tests.unitFolder, or drop them from the settings list | chore | backlog | P3 | S |
 | [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | done | P1 | L |
 | [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.9.0 and starter 1.2.0 so projects can load them | chore | done | P1 | S |
-| [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | backlog | P1 | M |
-| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | backlog | P1 | M |
+| [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | ready | P1 | M |
+| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | ready | P1 | M |
 | [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | backlog | P2 | M |
 | [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | backlog | P2 | S |
 | [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | backlog | P3 | S |
@@ -77,10 +84,10 @@ _in-progress · 23/66 done_
 | [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | backlog | P2 | S |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | backlog | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | backlog | P2 | S |
-| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | backlog | P1 | M |
+| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | ready | P1 | M |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
-| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | backlog | P1 | M |
+| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | ready | P1 | M |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | backlog | P3 | S |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | backlog | P2 | M |
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | backlog | P2 | S |

@@ -2,7 +2,7 @@
 id: SPB-147
 title: "Close the git guard's older bypasses"
 type: bug
-status: backlog
+status: ready
 priority: P1
 epic: SPB-097
 estimate: M
@@ -25,3 +25,5 @@ Two fresh reviews of the git guard during SPB-137 (suite 1.10.0) found gaps that
 - [ ] A fresh-context review of the change finds no new way past the guard into a Mendix repo
 
 ## Notes
+
+Groomed (2026-11-04, after SPB-163): no guard change since 1.10.0, so the listed gaps stand.
