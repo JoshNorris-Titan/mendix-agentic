@@ -2,7 +2,7 @@
 id: SPB-163
 title: A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: S
@@ -39,3 +39,5 @@ Gate 1 approved by Josh (2026-11-04): "go, all recommended" (10 s after the sess
 - AC3: `phase-exit.test.mjs` tests 9 to 14 (a stand-in that backgrounds a command through `cmd /c start /b` and stays alive after its result; error result exits 1; a new turn clears the wait; a background task's news alone doesn't; what is kept outlives the runner). Full suite 208/208.
 - AC4: three real runs (`rerun-1-nested-job-output.txt` on a first version, `rerun-2-output.txt`, `rerun-3-final-output.txt` on the final code); logs `SPB-163-rerun-*.jsonl` parse to the end, 0 bad lines, one `result` line each (success).
 - Reviews (fresh subagents, no context): the first found the job made inside node's kill-on-close job would kill what is kept when run.mjs exits (confirmed with a probe, fixed: only the session goes in a job of its own, test 13), plus Add-Type failure not falling back, an unstoppable session not reported, and substring result matching (all fixed). The second found no bugs; fixed its risks: background-task system lines no longer clear the wait (test 14), any `git*.exe` is kept; documented that an ended session skips SessionEnd hooks.
+
+Evidence page approved by Josh (2026-11-04): "approved, all recommended" (close SPB-163 and SPB-134; tests are enough proof that Studio Pro is kept, the next real hands-off run will show it).
