@@ -1,0 +1,1500 @@
+{
+  "title": "Edit Account",
+  "layout": "Atlas_Core.PopupLayout",
+  "parameters": [
+    {
+      "$Type": "Pages$PageParameter",
+      "parameterType": {
+        "$Type": "DataTypes$ObjectType",
+        "entity": "Administration.Account"
+      },
+      "name": "Account",
+      "isRequired": true
+    }
+  ],
+  "variables": [],
+  "widgets": [
+    {
+      "$Type": "Pages$Content",
+      "slot": "Main",
+      "widgets": [
+        {
+          "$Type": "Pages$LayoutGrid",
+          "appearance": {
+            "$Type": "Pages$Appearance",
+            "class": "",
+            "style": "",
+            "dynamicClasses": "",
+            "designProperties": {}
+          },
+          "rows": [
+            {
+              "$Type": "Pages$LayoutGridRow",
+              "columns": [
+                {
+                  "$Type": "Pages$LayoutGridColumn",
+                  "widgets": [
+                    {
+                      "$Type": "Pages$DataView",
+                      "appearance": {
+                        "$Type": "Pages$Appearance",
+                        "class": "",
+                        "style": "",
+                        "dynamicClasses": "",
+                        "designProperties": {}
+                      },
+                      "dataSource": {
+                        "$Type": "Pages$DataViewSource",
+                        "entityRef": {
+                          "$Type": "DomainModels$DirectEntityRef",
+                          "entity": "Administration.Account"
+                        },
+                        "sourceVariable": {
+                          "$Type": "Pages$PageVariable",
+                          "pageParameter": "Account",
+                          "useAllPages": false
+                        },
+                        "forceFullObjects": false
+                      },
+                      "widgets": [
+                        {
+                          "$Type": "Pages$Label",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "alert alert-warning",
+                            "style": "width:100%;",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "t:caption": {
+                            "$Type": "Texts$Text",
+                            "translations": [
+                              {
+                                "$Type": "Texts$Translation",
+                                "languageCode": "en_US",
+                                "text": "Mendix AppCloud users are provisioned by the AppCloudServices module, any changes made in this form might get overwritten. "
+                              },
+                              {
+                                "$Type": "Texts$Translation",
+                                "languageCode": "nl_NL",
+                                "text": "Mendix SSO gebruikers worden vanuit de MendixSSO module aangemaakt en in de Developer Portal beheerd. Eventuele aanpassingen in dit scherm kunnen automatisch overschreven worden."
+                              }
+                            ]
+                          },
+                          "name": "label4",
+                          "tabIndex": 0,
+                          "conditionalVisibilitySettings": {
+                            "$Type": "Pages$ConditionalVisibilitySettings",
+                            "conditions": [],
+                            "expression": "not($currentObject/IsLocalUser)",
+                            "moduleRoles": [],
+                            "ignoreSecurity": false
+                          }
+                        },
+                        {
+                          "$Type": "Pages$TextBox",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Full name"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Volledige naam"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "attributeRef": {
+                            "$Type": "DomainModels$AttributeRef",
+                            "attribute": "Administration.Account.FullName"
+                          },
+                          "validation": {
+                            "$Type": "Pages$WidgetValidation",
+                            "t:message": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            }
+                          },
+                          "sourceVariable": {
+                            "$Type": "Pages$PageVariable",
+                            "pageParameter": "Account",
+                            "widget": "dataView1",
+                            "useAllPages": false
+                          },
+                          "ct:placeholderTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "formattingInfo": {
+                            "$Type": "Pages$FormattingInfo",
+                            "decimalPrecision": 2,
+                            "groupDigits": false,
+                            "enumFormat": "Text",
+                            "dateFormat": "Date"
+                          },
+                          "name": "textBox6",
+                          "tabIndex": 0,
+                          "editable": "Always",
+                          "readOnlyStyle": "Inherit",
+                          "ariaRequired": false,
+                          "maxLengthCode": -1,
+                          "autoFocus": false,
+                          "isPasswordBox": false,
+                          "keyboardType": "Default",
+                          "autocomplete": true,
+                          "autocompletePurpose": "On",
+                          "submitBehaviour": "OnEndEditing",
+                          "submitOnInputDelay": 300
+                        },
+                        {
+                          "$Type": "Pages$TextBox",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "User name"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Gebruikersnaam"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "attributeRef": {
+                            "$Type": "DomainModels$AttributeRef",
+                            "attribute": "System.User.Name"
+                          },
+                          "validation": {
+                            "$Type": "Pages$WidgetValidation",
+                            "t:message": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            }
+                          },
+                          "sourceVariable": {
+                            "$Type": "Pages$PageVariable",
+                            "pageParameter": "Account",
+                            "widget": "dataView1",
+                            "useAllPages": false
+                          },
+                          "ct:placeholderTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "formattingInfo": {
+                            "$Type": "Pages$FormattingInfo",
+                            "decimalPrecision": 2,
+                            "groupDigits": false,
+                            "enumFormat": "Text",
+                            "dateFormat": "Date"
+                          },
+                          "name": "textBox9",
+                          "tabIndex": 0,
+                          "editable": "Always",
+                          "readOnlyStyle": "Inherit",
+                          "ariaRequired": false,
+                          "maxLengthCode": -1,
+                          "autoFocus": false,
+                          "isPasswordBox": false,
+                          "keyboardType": "Default",
+                          "autocomplete": true,
+                          "autocompletePurpose": "On",
+                          "submitBehaviour": "OnEndEditing",
+                          "submitOnInputDelay": 300,
+                          "conditionalVisibilitySettings": {
+                            "$Type": "Pages$ConditionalVisibilitySettings",
+                            "conditions": [],
+                            "expression": "$currentObject/IsLocalUser",
+                            "moduleRoles": [],
+                            "ignoreSecurity": false
+                          }
+                        },
+                        {
+                          "$Type": "Pages$TextBox",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "OpenID"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "OpenID"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "attributeRef": {
+                            "$Type": "DomainModels$AttributeRef",
+                            "attribute": "System.User.Name"
+                          },
+                          "validation": {
+                            "$Type": "Pages$WidgetValidation",
+                            "t:message": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            }
+                          },
+                          "sourceVariable": {
+                            "$Type": "Pages$PageVariable",
+                            "pageParameter": "Account",
+                            "widget": "dataView1",
+                            "useAllPages": false
+                          },
+                          "ct:placeholderTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "formattingInfo": {
+                            "$Type": "Pages$FormattingInfo",
+                            "decimalPrecision": 2,
+                            "groupDigits": false,
+                            "enumFormat": "Text",
+                            "dateFormat": "Date"
+                          },
+                          "name": "textBox92",
+                          "tabIndex": 0,
+                          "editable": "Never",
+                          "readOnlyStyle": "Inherit",
+                          "ariaRequired": false,
+                          "maxLengthCode": -1,
+                          "autoFocus": false,
+                          "isPasswordBox": false,
+                          "keyboardType": "Default",
+                          "autocomplete": true,
+                          "autocompletePurpose": "On",
+                          "submitBehaviour": "OnEndEditing",
+                          "submitOnInputDelay": 300,
+                          "conditionalVisibilitySettings": {
+                            "$Type": "Pages$ConditionalVisibilitySettings",
+                            "conditions": [],
+                            "expression": "$currentObject/IsLocalUser",
+                            "moduleRoles": [],
+                            "ignoreSecurity": false
+                          }
+                        },
+                        {
+                          "$Type": "CustomWidgets$CustomWidget",
+                          "widgetId": "com.mendix.widget.web.combobox.Combobox",
+                          "object": {
+                            "optionsSourceType": "association",
+                            "attributeAssociation": {
+                              "$Type": "DomainModels$IndirectEntityRef",
+                              "steps": [
+                                {
+                                  "$Type": "DomainModels$EntityRefStep",
+                                  "association": "System.UserRoles",
+                                  "destinationEntity": "System.UserRole"
+                                }
+                              ]
+                            },
+                            "optionsSourceAssociationDataSource": {
+                              "$Type": "CustomWidgets$CustomWidgetXPathSource",
+                              "entityRef": {
+                                "$Type": "DomainModels$DirectEntityRef",
+                                "entity": "System.UserRole"
+                              },
+                              "sortBar": {
+                                "$Type": "Pages$GridSortBar",
+                                "sortItems": [
+                                  {
+                                    "$Type": "Pages$GridSortItem",
+                                    "attributeRef": {
+                                      "$Type": "DomainModels$AttributeRef",
+                                      "attribute": "System.UserRole.Name"
+                                    },
+                                    "sortDirection": "Ascending"
+                                  }
+                                ]
+                              },
+                              "forceFullObjects": false,
+                              "xPathConstraint": "[System.grantableRoles[reversed()]/System.UserRole/System.UserRoles = '[%CurrentUser%]']"
+                            },
+                            "optionsSourceAssociationCaptionType": "attribute",
+                            "optionsSourceAssociationCaptionAttribute": {
+                              "$Type": "DomainModels$AttributeRef",
+                              "attribute": "System.UserRole.Name"
+                            },
+                            "ct:emptyOptionText": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "filterType": "contains",
+                            "ct:noOptionsText": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "clearable": true,
+                            "optionsSourceAssociationCustomContentType": "no",
+                            "optionsSourceAssociationCustomContent": [],
+                            "showFooter": false,
+                            "menuFooterContent": [],
+                            "selectionMethod": "checkbox",
+                            "selectedItemsStyle": "text",
+                            "selectAllButton": false,
+                            "ariaRequired": "false",
+                            "ct:clearButtonAriaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Clear selection"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Selectie wissen"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:removeValueAriaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Remove value"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Waarde verwijderen"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11ySelectedValue": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Selected value:"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Geselecteerde waarde:"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11yOptionsAvailable": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Number of options available:"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Aantal beschikbare opties:"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11yInstructions": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Use up and down arrow keys to navigate. Press Enter or Space Bar keys to select."
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Gebruik de pijltjestoetsen (omhoog en omlaag) om te navigeren. Druk op Enter of de spatiebalk om de waarde te selecteren."
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "source": "context",
+                            "optionsSourceDatabaseCaptionType": "attribute",
+                            "optionsSourceStaticDataSource": [],
+                            "optionsSourceDatabaseCustomContentType": "no",
+                            "optionsSourceDatabaseCustomContent": [],
+                            "staticDataSourceCustomContentType": "no",
+                            "readOnlyStyle": "text",
+                            "lazyLoading": true,
+                            "loadingType": "spinner",
+                            "optionsSourceDatabaseItemSelection": "Single",
+                            "customEditability": "default",
+                            "customEditabilityExpression": "false",
+                            "ct:ariaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Combo box"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Keuzelijst"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "selectedItemsSorting": "none",
+                            "filterInputDebounceInterval": 200
+                          },
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "User role(s)"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Rollen"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "name": "comboBox2",
+                          "tabIndex": 0,
+                          "editable": "Always"
+                        },
+                        {
+                          "$Type": "Pages$CheckBox",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "attributeRef": {
+                            "$Type": "DomainModels$AttributeRef",
+                            "attribute": "System.User.Blocked"
+                          },
+                          "validation": {
+                            "$Type": "Pages$WidgetValidation",
+                            "t:message": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            }
+                          },
+                          "name": "checkBox1",
+                          "tabIndex": 0,
+                          "editable": "Always",
+                          "readOnlyStyle": "Inherit",
+                          "ariaRequired": false,
+                          "labelPosition": "Default",
+                          "nativeRenderMode": "Switch",
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Blocked"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Geblokkeerd"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "sourceVariable": {
+                            "$Type": "Pages$PageVariable",
+                            "pageParameter": "Account",
+                            "widget": "dataView1",
+                            "useAllPages": false
+                          }
+                        },
+                        {
+                          "$Type": "Pages$CheckBox",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "attributeRef": {
+                            "$Type": "DomainModels$AttributeRef",
+                            "attribute": "System.User.Active"
+                          },
+                          "validation": {
+                            "$Type": "Pages$WidgetValidation",
+                            "t:message": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US"
+                                }
+                              ]
+                            }
+                          },
+                          "name": "checkBox2",
+                          "tabIndex": 0,
+                          "editable": "Always",
+                          "readOnlyStyle": "Inherit",
+                          "ariaRequired": false,
+                          "labelPosition": "Default",
+                          "nativeRenderMode": "Switch",
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Active"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Actief"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "sourceVariable": {
+                            "$Type": "Pages$PageVariable",
+                            "pageParameter": "Account",
+                            "widget": "dataView1",
+                            "useAllPages": false
+                          }
+                        },
+                        {
+                          "$Type": "CustomWidgets$CustomWidget",
+                          "widgetId": "com.mendix.widget.web.combobox.Combobox",
+                          "object": {
+                            "optionsSourceType": "association",
+                            "attributeAssociation": {
+                              "$Type": "DomainModels$IndirectEntityRef",
+                              "steps": [
+                                {
+                                  "$Type": "DomainModels$EntityRefStep",
+                                  "association": "System.User_Language",
+                                  "destinationEntity": "System.Language"
+                                }
+                              ]
+                            },
+                            "optionsSourceAssociationDataSource": {
+                              "$Type": "CustomWidgets$CustomWidgetXPathSource",
+                              "entityRef": {
+                                "$Type": "DomainModels$DirectEntityRef",
+                                "entity": "System.Language"
+                              },
+                              "sortBar": {
+                                "$Type": "Pages$GridSortBar",
+                                "sortItems": []
+                              },
+                              "forceFullObjects": false
+                            },
+                            "optionsSourceAssociationCaptionType": "attribute",
+                            "optionsSourceAssociationCaptionAttribute": {
+                              "$Type": "DomainModels$AttributeRef",
+                              "attribute": "System.Language.Description"
+                            },
+                            "ct:emptyOptionText": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "filterType": "contains",
+                            "ct:noOptionsText": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "clearable": true,
+                            "optionsSourceAssociationCustomContentType": "no",
+                            "optionsSourceAssociationCustomContent": [],
+                            "showFooter": false,
+                            "menuFooterContent": [],
+                            "selectionMethod": "checkbox",
+                            "selectedItemsStyle": "text",
+                            "selectAllButton": false,
+                            "ariaRequired": "false",
+                            "ct:clearButtonAriaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Clear selection"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Selectie wissen"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:removeValueAriaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Remove value"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Waarde verwijderen"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11ySelectedValue": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Selected value:"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Geselecteerde waarde:"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11yOptionsAvailable": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Number of options available:"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Aantal beschikbare opties:"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11yInstructions": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Use up and down arrow keys to navigate. Press Enter or Space Bar keys to select."
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Gebruik de pijltjestoetsen (omhoog en omlaag) om te navigeren. Druk op Enter of de spatiebalk om de waarde te selecteren."
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "source": "context",
+                            "optionsSourceDatabaseCaptionType": "attribute",
+                            "optionsSourceStaticDataSource": [],
+                            "optionsSourceDatabaseCustomContentType": "no",
+                            "optionsSourceDatabaseCustomContent": [],
+                            "staticDataSourceCustomContentType": "no",
+                            "readOnlyStyle": "text",
+                            "lazyLoading": true,
+                            "loadingType": "spinner",
+                            "optionsSourceDatabaseItemSelection": "Single",
+                            "customEditability": "default",
+                            "customEditabilityExpression": "false",
+                            "ct:ariaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Combo box"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Keuzelijst"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "selectedItemsSorting": "none",
+                            "filterInputDebounceInterval": 200
+                          },
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Language"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Taal"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "name": "comboBox3",
+                          "tabIndex": 0,
+                          "editable": "Always"
+                        },
+                        {
+                          "$Type": "CustomWidgets$CustomWidget",
+                          "widgetId": "com.mendix.widget.web.combobox.Combobox",
+                          "object": {
+                            "optionsSourceType": "association",
+                            "attributeAssociation": {
+                              "$Type": "DomainModels$IndirectEntityRef",
+                              "steps": [
+                                {
+                                  "$Type": "DomainModels$EntityRefStep",
+                                  "association": "System.User_TimeZone",
+                                  "destinationEntity": "System.TimeZone"
+                                }
+                              ]
+                            },
+                            "optionsSourceAssociationDataSource": {
+                              "$Type": "CustomWidgets$CustomWidgetXPathSource",
+                              "entityRef": {
+                                "$Type": "DomainModels$DirectEntityRef",
+                                "entity": "System.TimeZone"
+                              },
+                              "sortBar": {
+                                "$Type": "Pages$GridSortBar",
+                                "sortItems": [
+                                  {
+                                    "$Type": "Pages$GridSortItem",
+                                    "attributeRef": {
+                                      "$Type": "DomainModels$AttributeRef",
+                                      "attribute": "System.TimeZone.RawOffset"
+                                    },
+                                    "sortDirection": "Ascending"
+                                  },
+                                  {
+                                    "$Type": "Pages$GridSortItem",
+                                    "attributeRef": {
+                                      "$Type": "DomainModels$AttributeRef",
+                                      "attribute": "System.TimeZone.Description"
+                                    },
+                                    "sortDirection": "Ascending"
+                                  }
+                                ]
+                              },
+                              "forceFullObjects": false
+                            },
+                            "optionsSourceAssociationCaptionType": "expression",
+                            "optionsSourceAssociationCaptionExpression": "$currentObject/Description",
+                            "ct:emptyOptionText": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "filterType": "contains",
+                            "ct:noOptionsText": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "clearable": true,
+                            "optionsSourceAssociationCustomContentType": "no",
+                            "optionsSourceAssociationCustomContent": [],
+                            "showFooter": false,
+                            "menuFooterContent": [],
+                            "selectionMethod": "checkbox",
+                            "selectedItemsStyle": "text",
+                            "selectAllButton": false,
+                            "ariaRequired": "false",
+                            "ct:clearButtonAriaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Clear selection"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Selectie wissen"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:removeValueAriaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Remove value"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Waarde verwijderen"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11ySelectedValue": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Selected value:"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Geselecteerde waarde:"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11yOptionsAvailable": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Number of options available:"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Aantal beschikbare opties:"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "ct:a11yInstructions": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Use up and down arrow keys to navigate. Press Enter or Space Bar keys to select."
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Gebruik de pijltjestoetsen (omhoog en omlaag) om te navigeren. Druk op Enter of de spatiebalk om de waarde te selecteren."
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "source": "context",
+                            "optionsSourceDatabaseCaptionType": "attribute",
+                            "optionsSourceStaticDataSource": [],
+                            "optionsSourceDatabaseCustomContentType": "no",
+                            "optionsSourceDatabaseCustomContent": [],
+                            "staticDataSourceCustomContentType": "no",
+                            "readOnlyStyle": "text",
+                            "lazyLoading": true,
+                            "loadingType": "spinner",
+                            "optionsSourceDatabaseItemSelection": "Single",
+                            "customEditability": "default",
+                            "customEditabilityExpression": "false",
+                            "ct:ariaLabel": {
+                              "$Type": "Pages$ClientTemplate",
+                              "t:template": {
+                                "$Type": "Texts$Text",
+                                "translations": [
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "en_US",
+                                    "text": "Combo box"
+                                  },
+                                  {
+                                    "$Type": "Texts$Translation",
+                                    "languageCode": "nl_NL",
+                                    "text": "Keuzelijst"
+                                  }
+                                ]
+                              },
+                              "parameters": [],
+                              "t:fallback": {
+                                "$Type": "Texts$Text",
+                                "translations": []
+                              }
+                            },
+                            "selectedItemsSorting": "none",
+                            "filterInputDebounceInterval": 200
+                          },
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:labelTemplate": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Time zone"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Tijdzone"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "name": "comboBox4",
+                          "tabIndex": 0,
+                          "editable": "Always"
+                        },
+                        {
+                          "$Type": "Pages$ActionButton",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {
+                              "compound:Spacing": {
+                                "option:margin-bottom": "M"
+                              }
+                            }
+                          },
+                          "conditionalVisibilitySettings": {
+                            "$Type": "Pages$ConditionalVisibilitySettings",
+                            "conditions": [],
+                            "expression": "$currentObject/IsLocalUser",
+                            "moduleRoles": [],
+                            "ignoreSecurity": false
+                          },
+                          "ct:caption": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Change password"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Wachtwoord veranderen"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "t:tooltip": {
+                            "$Type": "Texts$Text",
+                            "translations": []
+                          },
+                          "action": {
+                            "$Type": "Pages$MicroflowClientAction",
+                            "microflowSettings": {
+                              "$Type": "Pages$MicroflowSettings",
+                              "parameterMappings": [],
+                              "outputMappings": [],
+                              "microflow": "Administration.ShowPasswordForm",
+                              "progressBar": "None",
+                              "asynchronous": false,
+                              "formValidations": "None"
+                            },
+                            "disabledDuringExecution": false
+                          },
+                          "name": "microflowTrigger1",
+                          "tabIndex": 0,
+                          "renderType": "Button",
+                          "buttonStyle": "Default",
+                          "ariaRole": "Button"
+                        }
+                      ],
+                      "footerWidgets": [
+                        {
+                          "$Type": "Pages$ActionButton",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:caption": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Save"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Opslaan"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "t:tooltip": {
+                            "$Type": "Texts$Text",
+                            "translations": []
+                          },
+                          "action": {
+                            "$Type": "Pages$SaveChangesClientAction",
+                            "disabledDuringExecution": true,
+                            "syncAutomatically": false,
+                            "closePage": true
+                          },
+                          "name": "saveButton1",
+                          "tabIndex": 0,
+                          "renderType": "Button",
+                          "buttonStyle": "Success",
+                          "ariaRole": "Button"
+                        },
+                        {
+                          "$Type": "Pages$ActionButton",
+                          "appearance": {
+                            "$Type": "Pages$Appearance",
+                            "class": "",
+                            "style": "",
+                            "dynamicClasses": "",
+                            "designProperties": {}
+                          },
+                          "ct:caption": {
+                            "$Type": "Pages$ClientTemplate",
+                            "t:template": {
+                              "$Type": "Texts$Text",
+                              "translations": [
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "en_US",
+                                  "text": "Cancel"
+                                },
+                                {
+                                  "$Type": "Texts$Translation",
+                                  "languageCode": "nl_NL",
+                                  "text": "Annuleren"
+                                }
+                              ]
+                            },
+                            "parameters": [],
+                            "t:fallback": {
+                              "$Type": "Texts$Text",
+                              "translations": []
+                            }
+                          },
+                          "t:tooltip": {
+                            "$Type": "Texts$Text",
+                            "translations": []
+                          },
+                          "action": {
+                            "$Type": "Pages$CancelChangesClientAction",
+                            "disabledDuringExecution": true,
+                            "closePage": true
+                          },
+                          "name": "cancelButton1",
+                          "tabIndex": 0,
+                          "renderType": "Button",
+                          "buttonStyle": "Default",
+                          "ariaRole": "Button"
+                        }
+                      ],
+                      "t:noEntityMessage": {
+                        "$Type": "Texts$Text",
+                        "translations": []
+                      },
+                      "name": "dataView1",
+                      "tabIndex": 0,
+                      "editability": "Always",
+                      "showFooter": true,
+                      "labelWidth": 3,
+                      "readOnlyStyle": "Text"
+                    }
+                  ],
+                  "appearance": {
+                    "$Type": "Pages$Appearance",
+                    "class": "",
+                    "style": "",
+                    "dynamicClasses": "",
+                    "designProperties": {}
+                  },
+                  "weight": -1,
+                  "tabletWeight": -1,
+                  "phoneWeight": -1,
+                  "previewWidth": -1,
+                  "verticalAlignment": "None"
+                }
+              ],
+              "appearance": {
+                "$Type": "Pages$Appearance",
+                "class": "",
+                "style": "",
+                "dynamicClasses": "",
+                "designProperties": {}
+              },
+              "verticalAlignment": "None",
+              "horizontalAlignment": "None",
+              "spacingBetweenColumns": true
+            }
+          ],
+          "name": "layoutGrid1",
+          "tabIndex": 0,
+          "width": "FullWidth"
+        }
+      ]
+    }
+  ]
+}

@@ -464,6 +464,7 @@ describe("P0 — --reached-by on the command line", () => {
   it("blast naming zero pages exits 0 and shoots nothing — it never falls back to every page", async (ctx) => {
     // An unedited file: blast finds no changed rule, so no page can move. The run must stop here,
     // and must not be reported as "every page SAME" — nothing was compared.
+    if (!existsSync(cfg.deploymentWeb)) return notHere(ctx, "the checkout has never been built by Studio Pro (no deployment/web/ folder): run the app once (F5); blast reads the compiled pages");
     const scss = uneditedThemeScss();
     if (typeof scss !== "string") return notHere(ctx, scss.why);
     const { out, io: sink } = io();

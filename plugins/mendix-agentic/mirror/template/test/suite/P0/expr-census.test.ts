@@ -122,7 +122,12 @@ function failures(found: readonly Found[]): string[] {
 const perField = (found: readonly Found[]) => new Map(FIELDS.map((k) => [k, found.filter((f) => f.field === k).length]));
 
 describe("P0 — the flows' expressions parse and lower", () => {
-  // Loud, not vacuous: without model.mdp there is nothing to count.
+  // A checkout Studio Pro never built (no deployment/web/ either) has no model.mdp to read: NOT RUN.
+  if (!existsSync(MDP_FILE) && !existsSync(cfg.deploymentWeb)) {
+    it("model.mdp is where the census reads it", (ctx) => notHere(ctx, "the checkout has never been built by Studio Pro (no deployment/web/ folder): run the app once (F5)"));
+    return;
+  }
+  // Loud, not vacuous: a built checkout without model.mdp has nothing to count.
   if (!existsSync(MDP_FILE)) {
     it("model.mdp is where the census reads it", () => {
       throw new Error(`no ${MDP_FILE} — the census needs the checkout's last Studio Pro build (F5)`);

@@ -130,10 +130,9 @@ describe("harness: Mendix version check", () => {
   const tmp = mkdtempSync(join(tmpdir(), "mirror-s0-version-"));
   afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-  it("the project, its build, the oracle install and the pin all agree (11.12.0 at the last F5, 2026-10-09)", () => {
-    // The 11.12.2 install also exists on this machine, but the last F5 build in deployment/ was made by 11.12.0, and the oracle
-    // must be the install that BUILT the widgets being rendered. mirror.config.json points at that install. If an F5 ever
-    // runs under another version, the project/build versions move and the pin + install move with them (one config edit).
+  it("the project, its build, the oracle install and the pin all agree", () => {
+    // The oracle must be the install that BUILT the widgets being rendered. If an app run ever happens under another
+    // version, the project/build versions move and the pin + install move with them (one config edit).
     expect(oracleVersion.pinned).toBe(loadConfig().mendixVersion);
     const versions = [oracleVersion.project.version, oracleVersion.install.version, oracleVersion.build.version];
     expect(new Set([oracleVersion.pinned, ...versions]).size, versions.join(" / ")).toBe(1);

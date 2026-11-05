@@ -8,10 +8,11 @@
  * The broken states are built as small fake `deployment/web` folders in the OS temp folder (never
  * a checkout); the healthy state is the configured checkout itself, read-only.
  */
-import { mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { notHere } from "../support/not-here.ts";
 import { indexCompiledSources } from "../../../src/app/blast.ts";
 import { configFor, removeCopy } from "../../../src/app/checkout-copy.ts";
 import { loadConfig } from "../../../src/config.ts";
@@ -30,6 +31,7 @@ import { MIRRORED_PAGES } from "../../../src/pages/registry.ts";
 import { checkStale, staleExit } from "../../../translator/patch/stale.ts";
 
 const cfg = loadConfig();
+const NEVER_BUILT = "the checkout has never been built by Studio Pro (no deployment/web/ folder): run the app once (F5)";
 const PAGE = `export const x = <$Text $widgetId={"p.Sample.A.text1"} class={"mx-name-text1"} />;\n`;
 
 const temps: string[] = [];
@@ -62,7 +64,10 @@ const SOUND = {
 const DEPLOYED_FOR_ECLIPSE = { "dist/pages/Sample.A.js": "bundled", "dist/pages/Sample.B.js": "bundled", "index.js": "" };
 
 describe("P0 — the W10 rule", () => {
-  it("the configured checkout passes (a normal build keeps pages/, layouts/ and widgets/)", () => {
+  it("the configured checkout passes (a normal build keeps pages/, layouts/ and widgets/)", (ctx) => {
+    // A checkout Studio Pro never built has no deployment/web/ at all: nothing to judge. A build with any of it
+    // there (dist/ included) is judged in full.
+    if (!existsSync(cfg.deploymentWeb)) return notHere(ctx, NEVER_BUILT);
     expect(checkCompiledOutput(cfg.deploymentWeb)).toEqual([]);
     expect(compiledFileNames(cfg.deploymentWeb, "pages").length).toBeGreaterThan(0);
   });
