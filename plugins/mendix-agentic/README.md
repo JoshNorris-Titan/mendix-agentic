@@ -8,7 +8,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
 ## What it does
 
 - **Safety checks (hooks):**
-  - a git guard: the Mendix checkout is never committed, destructive git is refused, and other
+  - a git guard: in the Mendix checkout git may only look, in the plain shapes it knows
+    (`hooks/look-only.mjs`), and anything else is refused; destructive git is refused everywhere; other
     git changes ask first, except in repos the project lists in `git.freeRepos`;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
   - a restore point before every model write;

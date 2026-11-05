@@ -29,3 +29,5 @@ Two fresh reviews of the git guard during SPB-137 (suite 1.10.0) found gaps that
 Groomed (2026-11-04, after SPB-163): no guard change since 1.10.0, so the listed gaps stand.
 
 Started (2026-11-04). Gate 1 at `planning/reviews/spb-147-gate-1.html`, waiting on approval.
+
+Gate 1 approved (2026-11-04, `planning/reviews/spb-147-gate-1.html`), recommended answers on both: (1) in a Mendix repo, allow only known read-only commands in shapes the guard fully understands, and refuse the rest with how to write it plainly; (2) git commands whose quoting PowerShell 5.1 reads differently are refused, with how to write them plainly.

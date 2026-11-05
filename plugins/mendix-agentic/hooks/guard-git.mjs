@@ -18,33 +18,14 @@ import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { readEvent, reply, loadProject } from "./lib.mjs";
+import { lookOnly } from "./look-only.mjs";
 
-// Read-only subcommands. An allow-list: a subcommand git adds later, or a local alias,
-// is treated as a change rather than silently passed.
-const READONLY = new Set([
-  "status", "diff", "log", "show", "rev-parse", "branch", "ls-files", "ls-tree",
-  "cat-file", "for-each-ref", "describe", "blame", "shortlog", "remote", "rev-list",
-  "name-rev", "check-ignore", "check-attr", "config", "count-objects", "grep",
-  "whatchanged", "reflog", "fetch", "version", "help", "verify-pack", "cherry", "merge-base", "ls-remote",
-]);
-// `branch`, `remote` and `config` can also write. Their write forms ask.
-const READONLY_UNLESS = {
-  branch: (r) => r.some((t) => /^-(d|D|m|M|c|C|f)$|^--(delete|move|copy|force|set-upstream-to|unset-upstream)/.test(t)),
-  remote: (r) => r.length > 0 && !["-v", "--verbose", "show", "get-url"].includes(r[0]),
-  config: (r) => !r.some((t) => /^(--get|--get-all|--get-regexp|--list|-l)$/.test(t)) && r.filter((t) => !t.startsWith("-")).length > 1,
-  // --upload-pack (git takes any unique prefix, so --up…) names a program for git to run.
-  "ls-remote": (r) => r.some((t) => /^--up/.test(t)),
-  fetch: (r) => r.some((t) => /^--up/.test(t)),
-};
+// Read-only git is decided by look-only.mjs (SPB-147): the commands, and the exact options each may carry.
 
 const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe", "iex", "invoke-expression", "xargs", "find", "eval", "start-process"]);
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
 const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice"]);
 
-// git at a command position, also by path ("C:\Program Files\Git\cmd\git.exe") or after
-// PowerShell's call operator.
-const GIT_INVOKE = /(?:^|[;&|\n(]\s*)\s*(?:&\s*)?(?:"[^"]*[\\/]|'[^']*[\\/]|[^\s"';&|]*[\\/])?git(?:\.exe)?["']?(?:\s|$)/i;
-const INTERP_HEAD = /^\s*(?:sh|bash|zsh|powershell|pwsh|cmd|iex|invoke-expression|xargs|find|eval|start-process)\b/i;
 const GIT_WORD = /(^|[^A-Za-z0-9_-])git(\.exe)?([^A-Za-z0-9_-]|$)/i;
 const VARIABLE = /[$`]|%[A-Za-z_][A-Za-z0-9_]*%/;
 
@@ -77,6 +58,13 @@ function tokenize(s, powershell) {
       cur += c;
       continue;
     }
+    if (!powershell && c === "$" && s[i + 1] === "'") {
+      // bash ANSI-C quoting: $'\x67it' is git
+      let j = i + 2, body = "";
+      while (j < s.length && s[j] !== "'") { if (s[j] === "\\" && j + 1 < s.length) body += s[j++]; body += s[j++]; }
+      if (j >= s.length) throw new ParseError("unbalanced quote");
+      cur += ansiC(body); has = true; i = j; continue;
+    }
     if (c === "'" || c === '"') { q = c; has = true; continue; }
     if (/\s/.test(c)) { if (has) { out.push(cur); cur = ""; has = false; } continue; }
     if (!powershell && c === "\\" && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
@@ -106,7 +94,7 @@ function isModelRepo(p) {
 }
 
 function destructive(sub, rest) {
-  if (sub === "reset" && rest.some((t) => ["--hard", "--merge", "--keep"].includes(t)))
+  if (sub === "reset" && rest.some((t) => ["--hard", "--merge", "--keep"].some((o) => t.length >= 3 && o.startsWith(t.split("=")[0]))))
     return "`git reset --hard/--merge/--keep` discards uncommitted work irrecoverably";
   if (sub === "clean" && rest.some((t) => /^-[a-zA-Z]*[fdx]/.test(t)))
     return "`git clean -f/-d/-x` deletes untracked files irrecoverably";
@@ -195,7 +183,7 @@ function subCommands(stmt, powershell) {
   }
   if (stack.length) out.push(stmt.slice(stack[0]));
   if (!powershell) for (const m of stmt.matchAll(/`([^`]*)`?/g)) out.push(m[1]);
-  return out.filter((s) => GIT_WORD.test(s));
+  return out.filter((s) => GIT_WORD.test(s) || GIT_WORD.test(deobfuscate(s, powershell)));
 }
 
 // Variables: a git target that is a variable is used only when the same command assigns it
@@ -221,24 +209,166 @@ function expandTarget(t, vars) {
   return v == null ? t : v;
 }
 
-const cdTarget = (toks) => {
-  const args = toks.slice(1).filter((t) => !/^-(path|literalpath)$/i.test(t));
-  return args.length ? nativePath(args[0]) : null;
-};
+// ---- SPB-147: reading a statement the way the shell will run it ----
+
+// The command with the shell's own quoting and escapes taken out, so `g\it`, `g''it`, `"g"it`, `g${x}it`,
+// bash $'\x67it' and PowerShell g`it all read as git. Used only to decide whether git is involved.
+function ansiC(b) {
+  return b.replace(/\\x([0-9a-fA-F]{1,2})|\\([0-7]{1,3})|\\u([0-9a-fA-F]{1,4})|\\(.)/g, (m, h, o, u, c) =>
+    h ? String.fromCharCode(parseInt(h, 16)) : o ? String.fromCharCode(parseInt(o, 8)) : u ? String.fromCharCode(parseInt(u, 16)) : ({ n: "\n", t: "\t" })[c] ?? c);
+}
+function deobfuscate(s, powershell) {
+  if (powershell) return s.replace(/`/g, "").replace(/['"]/g, "");
+  return s.replace(/\$'((?:[^'\\]|\\.)*)'/g, (_, b) => ansiC(b)).replace(/\$\{[^}]*\}|\$\(\s*\)|``/g, "").replace(/[\\'"]/g, "");
+}
+
+// Ways of setting what git reads before it runs: a git variable (GIT_DIR, GIT_EXTERNAL_DIFF, GIT_CONFIG_COUNT…),
+// or where git finds its config (HOME, USERPROFILE, XDG_CONFIG_HOME); PowerShell's Env: drive and
+// SetEnvironmentVariable; a bash export, declare or read whose name isn't written out.
+const ENV_SET = /\b(?:GIT_[A-Z0-9_]+|HOME|USERPROFILE|HOMEDRIVE|HOMEPATH|XDG_CONFIG_HOME)\}?\s*\+?=(?!=)/i;
+const ENV_DRIVE = /(?:^|[^$\w{:])env:/i;
+const ENV_API = /SetEnvironmentVariable/i;
+const ENV_DYNAMIC = /\b(?:export|declare|typeset|readonly|local)\s+(?:-[a-zA-Z]+\s+)*[^\s=;&|]*[$`]/;
+const ENV_GIT_NAME = /\b(?:export|declare|typeset|read|printf|mapfile|readarray)\b[^;&|\n]*\bGIT_/i;
+function envTrick(cmd, plain) {
+  for (const s of [cmd, plain]) {
+    if (ENV_SET.test(s) || ENV_DRIVE.test(s) || ENV_API.test(s) || ENV_DYNAMIC.test(s) || ENV_GIT_NAME.test(s)) return true;
+  }
+  return false;
+}
+
+// PowerShell 5.1 hands git different words than a statement shows when a quoted word is empty, holds a ",
+// ends in \, or starts a word and runs straight into more text ('x'--force). Those are refused.
+function psQuirk(s) {
+  let q = null, start = 0, wordStart = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (q === '"' && c === "`" && i + 1 < s.length) { if (s[++i] === '"') return true; continue; }
+      if (c !== q) continue;
+      if (q === "'" && s[i + 1] === "'") { i++; continue; } // '' inside single quotes is one '
+      const content = s.slice(start, i);
+      if (content === "" || content.endsWith("\\") || content.includes('"')) return true;
+      if (wordStart && i + 1 < s.length && !/[\s;|)]/.test(s[i + 1])) return true;
+      q = null;
+      continue;
+    }
+    if (c === "'" || c === '"') { q = c; start = i + 1; wordStart = i === 0 || /[\s;|(]/.test(s[i - 1]); }
+  }
+  return false;
+}
+
+// Redirections are not arguments: `2>$null`, `> out.txt`, `2>&1`.
+function stripRedirections(toks) {
+  const out = [];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (/^\d*(>>?|<)$/.test(t)) { i++; continue; }
+    if (/^\d*(>>?|<)\S/.test(t)) continue;
+    out.push(t);
+  }
+  return out;
+}
+
+// Shell words before the command that aren't the command: keywords, NAME=value words and prefix commands with
+// their own options. Returns the command's words, whether variables were set for it, a folder `env -C` runs it
+// in, and whether it was reached through a call operator. `unknown`: a prefix the guard can't read past.
+const KEYWORDS = new Set(["if", "then", "elif", "else", "do", "while", "until", "!", "{", "(", "}", ")"]);
+function stripPrefixes(input) {
+  const toks = [...input];
+  let envSet = false, chdir = null, called = false;
+  const opts = (valueTaking) => {
+    while (toks.length && toks[0].startsWith("-") && toks[0] !== "-") {
+      const o = toks.shift();
+      if (valueTaking.test(o)) toks.shift();
+    }
+  };
+  while (toks.length) {
+    const t = toks[0], low = t.toLowerCase();
+    if (KEYWORDS.has(low)) { toks.shift(); continue; }
+    if (ASSIGN_WORD.test(t)) { envSet = true; toks.shift(); continue; }
+    if (!PREFIXES.has(low)) break;
+    toks.shift();
+    if (low === "&" || low === ".") { called = true; continue; }
+    if (low === "env") {
+      while (toks.length && (toks[0].startsWith("-") || ASSIGN_WORD.test(toks[0]))) {
+        const o = toks.shift();
+        if (ASSIGN_WORD.test(o)) { envSet = true; continue; }
+        if (o === "-C" || o === "--chdir") { chdir = toks.shift() ?? null; continue; }
+        if (o.startsWith("--chdir=")) { chdir = o.slice(8); continue; }
+        if (/^-C./.test(o)) { chdir = o.slice(2); continue; }
+        if (o === "-u" || o === "--unset") { toks.shift(); continue; }
+        if (/^(-i|--ignore-environment|-0|--null|-v|--debug|-)$/.test(o) || /^(--unset=|-u.)/.test(o)) continue;
+        return { toks: [], unknown: `env ${o}` };
+      }
+      envSet = true;
+    } else if (low === "nice") opts(/^(-n|--adjustment)$/);
+    else if (low === "time") opts(/^(-f|-o|--format|--output)$/);
+    else if (low === "exec") opts(/^-a$/);
+    else if (low === "command") {
+      while (toks.length && toks[0].startsWith("-")) { if (/[vV]/.test(toks.shift())) return { toks: [] }; } // command -v only looks a name up
+    } else if (low === "sudo") {
+      while (toks.length && toks[0].startsWith("-")) {
+        const o = toks.shift();
+        if (/^-[CDR]|^--(chdir|chroot)/.test(o)) return { toks: [], unknown: `sudo ${o}` };
+        if (/^-[ugphrtUTg]$/.test(o) || /^--(user|group|host|prompt|role|type|other-user|close-from)$/.test(o)) toks.shift();
+      }
+    }
+  }
+  return { toks, envSet, chdir, called };
+}
+
+const CD_INSIDE = /[({`]\s*(?:\\?(?:builtin|command)\s+)?\\?(?:cd|chdir|pushd|popd|set-location|sl|push-location|pop-location)(?:\s|$|[;)])/i;
+const POP_VERBS = new Set(["popd", "pop-location", "popd.exe"]);
+
+// The folder after a cd-like statement, or null when the guard can't know it (popd, cd -, a variable).
+function follow(head, toks, cwd, vars) {
+  if (POP_VERBS.has(head)) return null;
+  const args = toks.slice(1).filter((t) => !/^-(path|literalpath|stackname|passthru)$/i.test(t) && !/^-[LPe@]$/.test(t));
+  if (!args.length) return head === "cd" || head === "chdir" ? os.homedir() : null;
+  if (args[0] === "-") return null;
+  const t = nativePath(expandTarget(args[0], vars));
+  if (VARIABLE.test(t)) return null;
+  if (path.isAbsolute(t)) return t;
+  return cwd == null ? null : path.resolve(cwd, t);
+}
+
+// More ")" than "(" outside quotes: the statement closes a group opened earlier.
+function closesGroup(s) {
+  let depth = 0, q = null;
+  for (const c of s) {
+    if (q) { if (c === q) q = null; continue; }
+    if (c === "'" || c === '"') q = c;
+    else if (c === "(") depth++;
+    else if (c === ")") depth--;
+  }
+  return depth < 0;
+}
+
+// Top-level git options: those that take a value, those that only change how output is shown, and the rest.
+const TOP_VALUED = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--attr-source", "--config-env", "--super-prefix"]);
+const TOP_LOOK = new Set(["--no-pager", "-P", "--no-optional-locks", "--literal-pathspecs", "--glob-pathspecs", "--noglob-pathspecs",
+  "--icase-pathspecs", "--no-replace-objects", "--no-lazy-fetch", "--no-advice", "--version", "-v", "--help", "-h",
+  "--exec-path", "--html-path", "--man-path", "--info-path"]);
+const TOP_OTHER = new Set(["-p", "--paginate", "--bare"]);
+// The only settings a look-only command may carry with -c: colour and path quoting change how output looks.
+const SAFE_CONFIG = /^(color\.[A-Za-z.]+|core\.quotepath)$/i;
 
 function judge(event) {
   let cmd = (event.tool_input && event.tool_input.command) || "";
-  if (typeof cmd !== "string" || !cmd.trim() || !GIT_WORD.test(cmd)) return;
+  if (typeof cmd !== "string" || !cmd.trim()) return;
   const powershell = /powershell/i.test(event.tool_name || "");
   // PowerShell reads curly quotes as quotes; read them the same way so quoted text means the same thing
   if (powershell) cmd = cmd.replace(/[“”„]/g, '"').replace(/[‘’‚‛]/g, "'");
+  const plain = deobfuscate(cmd, powershell);
+  if (!GIT_WORD.test(cmd) && !GIT_WORD.test(plain)) return;
   const asks = [];
   const vars = new Map();
   vars.counts = assignmentCounts(cmd, powershell);
-  // Setting where git keeps its repo or index points git somewhere other than the repo the guard
-  // resolves, so it is refused outright for any command that runs git. Checked on the raw text: quoting
-  // can't hide one (a commit message that writes one as an assignment is refused too).
-  if (GIT_REDIRECT.test(cmd) || (powershell && GIT_REDIRECT.test(cmd.replace(/`/g, "")))) deny("this command sets a git location variable (GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or GIT_INDEX_FILE), which can point git at another repo. Use git -C <repo> instead.");
+  // Setting what git reads (its repo, index, config, programs) points git somewhere the guard can't see, so it
+  // is refused outright for any command that runs git. Checked on the raw text and with quoting taken out.
+  if (envTrick(cmd, plain) || (powershell && envTrick(cmd.replace(/`/g, ""), plain)))
+    deny("this command sets a git variable or where git reads its config (GIT_*, HOME, USERPROFILE, XDG_CONFIG_HOME, the Env: drive, or an export whose name isn't written out), which can point git at another repo or make it run a program. Use git -C <repo> <command> on its own.");
   const workspace = nativePath(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
   const project = loadProject(workspace);
   const start = nativePath(event.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -252,10 +382,8 @@ function judge(event) {
   if (asks.length) ask(`Git changes ask first in this project (${[...new Set(asks)].join(", ")}). ${project?.backup?.autoPush ? " The workspace backs itself up automatically at the end of each turn." : ""}`);
 }
 
-// A statement that runs git after bash `NAME=value` words or a prefix command (env, time, command, nice...).
+// A bash `NAME=value` word.
 const ASSIGN_WORD = /^[A-Za-z_][A-Za-z0-9_]*=/;
-const ASSIGN_GIT = /^\s*(?:(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)|env|sudo|time|nohup|exec|command|builtin|nice)\s+)+["']?(?:\S*[\\/])?git(?:\.exe)?["']?(?:\s|$)/i;
-const GIT_REDIRECT = /\bGIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\s*\+?=|\$env:GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b|env:[\\/]?GIT_(DIR|WORK_TREE|COMMON_DIR|INDEX_FILE)\b/i;
 
 // True when every statement is `git …` with nothing that could run, expand or redirect anything else.
 // Quoted text counts only when nothing inside it can expand (single quotes, or double quotes without $ or `).
@@ -326,7 +454,7 @@ function git1(root, args) {
 function isFree(sub, rest, cTargets, otherTop, vars, cwd) {
   if (!vars.plain || otherTop || cTargets.length !== 1) return false;
   let t = nativePath(cTargets[0]);
-  if (!path.isAbsolute(t)) t = path.resolve(cwd, t);
+  if (!path.isAbsolute(t)) { if (cwd == null) return false; t = path.resolve(cwd, t); }
   const root = repoRoot(t);
   const key = (p) => path.normalize(p).replace(/[\\/]+$/, "").toLowerCase();
   if (!root || key(root) !== key(t) || !vars.free.has(key(root))) return false;
@@ -379,81 +507,111 @@ function isFree(sub, rest, cTargets, otherTop, vars, cwd) {
   }
 }
 
+// Judge every statement in order, following folder changes. `cwd` is null once the guard can't know the folder
+// (popd, cd -, a folder change inside a sub-command): from then on only look-only git passes without a full -C path.
 function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
   if (depth > 5) deny("git nested too deeply in sub-commands to analyse. Run git directly.");
+  const groups = []; // the folder before each "(" group, restored when it closes
   for (const raw of splitStatements(cmd, powershell)) {
-    const stmt = raw.trim();
+    let stmt = raw.trim();
     if (!stmt) continue;
     const assigned = depth === 0 ? literalAssignment(stmt, powershell) : null;
     if (assigned) { if (vars.counts.get(assigned[0]) === 1) vars.set(assigned[0], assigned[1]); continue; }
-    const relevant = GIT_INVOKE.test(raw) || ASSIGN_GIT.test(stmt) || (INTERP_HEAD.test(stmt) && GIT_WORD.test(stmt)) ||
-      (!powershell && /`\s*(?:[^`\s]*[\\/])?git(?:\.exe)?(?:\s|`|$)/i.test(raw));
+    while (/^[({]/.test(stmt) && !/^\(\s*\)/.test(stmt)) { groups.push(cwd); stmt = stmt.slice(1).trim(); }
+    let closes = 0;
+    while (/[)}]$/.test(stmt) && (stmt.endsWith("}") || closesGroup(stmt))) { closes++; stmt = stmt.slice(0, -1).trim(); }
+    const plain = deobfuscate(stmt, powershell);
+    const mentionsGit = GIT_WORD.test(plain);
+    // git inside $( ), ( ) or backticks is judged on its own, whatever the statement around it is
+    for (const inner of subCommands(stmt, powershell)) judgeCommand(inner, cwd, powershell, vars, asks, depth + 1);
     let toks;
-    if (!relevant) {
-      try { toks = tokenize(stmt, powershell); } catch { continue; }
-      if (toks.length > 1 && CD_VERBS.has(path.basename(toks[0]).toLowerCase())) { const t = cdTarget(toks); if (t) cwd = path.resolve(cwd, t); }
-      continue;
-    }
     try { toks = tokenize(stmt, powershell); } catch {
-      deny("could not parse this git command. Run the git part as its own simple, quoted command.");
+      if (mentionsGit) deny("could not parse this git command. Run the git part as its own simple, quoted command.");
+      toks = [];
     }
-    // `env`, `sudo` and the like, and bash `NAME=value` words before the command, are not the command.
-    while (toks.length && (PREFIXES.has(toks[0]) || ASSIGN_WORD.test(toks[0]))) toks.shift();
-    if (!toks.length) continue;
-    const head = path.basename(toks[0].replace(/\\/g, "/")).toLowerCase();
-    if (CD_VERBS.has(head)) { const t = cdTarget(toks); if (t) cwd = path.resolve(cwd, t); continue; }
-    if (INTERPRETERS.has(head)) deny(`git invoked through ${head} cannot be analysed. Run git directly.`);
-    if (head !== "git" && head !== "git.exe") {
-      // git at a command position inside $( ), ( ) or backticks: judge the inner command.
-      for (const inner of subCommands(stmt, powershell)) judgeCommand(inner, cwd, powershell, vars, asks, depth + 1);
+    const pre = stripPrefixes(stripRedirections(toks));
+    if (pre.unknown && mentionsGit) deny(`git run through '${pre.unknown}' cannot be analysed. Run git directly.`);
+    toks = pre.toks;
+    if (toks.length) {
+      const head = path.basename(toks[0].replace(/\\/g, "/")).toLowerCase();
+      if (CD_VERBS.has(head) || POP_VERBS.has(head)) cwd = follow(head, toks, cwd, vars);
+      else if (head === "git" || head === "git.exe") {
+        if (powershell && psQuirk(stmt)) deny("PowerShell 5.1 hands git this command's quoting differently from how it reads (an empty '' or \"\", a quoted word holding a \" or ending in \\, or a quote run straight into more text like 'x'--force). Write each argument as one plain word or one quoted word.");
+        judgeGit(toks.slice(1), pre.chdir == null ? cwd : follow("cd", ["cd", pre.chdir], cwd, vars), pre, vars, asks);
+      } else if (INTERPRETERS.has(head)) {
+        if (mentionsGit) deny(`git invoked through ${head} cannot be analysed. Run git directly.`);
+      } else if ((!powershell || pre.called) && /[$`]/.test(toks[0]) && mentionsGit) {
+        deny("this command runs a program named by a variable alongside git, so the guard can't tell what runs. Run git directly.");
+      } else if (CD_INSIDE.test(stmt)) {
+        cwd = null; // a folder change inside a sub-command or block: can't be followed
+      }
+    }
+    for (let k = 0; k < closes; k++) cwd = groups.length ? groups.pop() : null;
+  }
+}
+
+// One git command: its top-level options, the repo it acts on, and whether it only looks.
+function judgeGit(args, cwd, pre, vars, asks) {
+  let cTarget = null; // -C options chain: each relative one is taken from the one before, as git does
+  const cTargets = [], others = [];
+  let otherTop = false, notLook = !!pre.envSet, i = 0, sub = null;
+  const value = (t) => {
+    const eq = t.indexOf("=");
+    if (t.startsWith("--") && eq > 0) return [t.slice(eq + 1), 1];
+    if (t.length > 2 && !t.startsWith("--")) return [t.slice(2), 1];
+    return [args[i + 1], 2];
+  };
+  while (i < args.length) {
+    const t = args[i];
+    const name = t.startsWith("--") ? t.split("=")[0] : t.slice(0, 2);
+    if (t.startsWith("-") && TOP_VALUED.has(name) && (t.startsWith("--") || t.length >= 2)) {
+      const [v, step] = value(t);
+      if (v == null) deny(`git ${name} needs a value; the guard can't tell what this command does.`);
+      if (name === "-C") {
+        const e = expandTarget(v, vars);
+        if (VARIABLE.test(e)) deny(`git target '${e}' contains an unexpanded variable; the guard cannot tell which repo it resolves to. Use a literal path.`);
+        const n = nativePath(e);
+        cTarget = cTarget == null || path.isAbsolute(n) ? n : path.join(cTarget, n);
+        cTargets.push(e);
+      } else if (name === "--git-dir" || name === "--work-tree") {
+        const n = nativePath(expandTarget(v, vars));
+        if (VARIABLE.test(n)) deny(`git target '${n}' contains an unexpanded variable; the guard cannot tell which repo it resolves to. Use a literal path.`);
+        others.push(name === "--git-dir" ? path.dirname(n) : n);
+        otherTop = notLook = true;
+      } else if (name === "-c" && SAFE_CONFIG.test(v.split("=")[0])) {
+        otherTop = true; // a display setting can't run anything
+      } else {
+        otherTop = notLook = true; // any other -c (core.fsmonitor, core.pager…), --config-env, --namespace, --attr-source, --super-prefix
+      }
+      i += step;
       continue;
     }
-
-    const targets = [];
-    const cTargets = [];
-    let otherTop = false; // any top-level option but -C: the command then never skips the question
-    const target = (v) => nativePath(expandTarget(v, vars));
-    let sub = null, i = 1, globalConfig = false;
-    while (i < toks.length) {
-      const t = toks[i];
-      if (t === "-C" && i + 1 < toks.length) { targets.push(target(toks[i + 1])); cTargets.push(expandTarget(toks[i + 1], vars)); i += 2; continue; }
-      if (t.startsWith("-C") && t.length > 2) { targets.push(target(t.slice(2))); cTargets.push(expandTarget(t.slice(2), vars)); i += 1; continue; }
-      const m = /^--(work-tree|git-dir)(?:=(.*))?$/.exec(t);
-      if (m) {
-        const v = m[2] != null ? m[2] : toks[i + 1];
-        otherTop = true;
-        if (v != null) targets.push(m[1] === "git-dir" ? path.dirname(target(v)) : target(v));
-        i += m[2] != null ? 1 : 2;
-        continue;
-      }
-      if (t === "-c" && i + 1 < toks.length) { globalConfig = otherTop = true; i += 2; continue; }
-      if (/^--config-env(=|$)/.test(t)) { globalConfig = otherTop = true; i += t.includes("=") ? 1 : 2; continue; }
-      if (t.startsWith("-")) { otherTop = true; i += 1; continue; }
-      // exact case: git runs a built-in only when its case matches, and anything else as an alias
-      // (matched in any case), so `git Commit` is not `git commit`
-      sub = t;
-      break;
-    }
-    if (sub == null) continue;
-    const rest = toks.slice(i + 1);
-
-    const reason = destructive(sub, rest);
-    if (reason) deny(`${reason}. Commit or stash deliberately instead.`);
-
-    // A config set on the command line (core.sshCommand, protocol.ext.allow, …) can make a
-    // network command run a program, so those aren't read-only with one.
-    const readonly = READONLY.has(sub) && !(READONLY_UNLESS[sub] && READONLY_UNLESS[sub](rest)) &&
-      !(globalConfig && (sub === "fetch" || sub === "ls-remote"));
-    const dirs = targets.length ? targets : [cwd];
-    for (const tg of dirs) {
-      if (targets.length && VARIABLE.test(tg)) deny(`git target '${tg}' contains an unexpanded variable; the guard cannot tell which repo it resolves to. Use a literal path.`);
-      const d = path.isAbsolute(tg) ? tg : path.resolve(cwd, tg);
-      const model = isModelRepo(d);
-      if (model == null && !readonly && sub !== "init" && sub !== "clone") deny(`cannot resolve a git repo for '${d}'; refusing 'git ${sub}'.`);
-      if (model && !readonly) deny(MODEL_MSG(sub, repoRoot(d)));
-    }
-    if (!readonly && !isFree(sub, rest, cTargets, otherTop, vars, cwd)) asks.push(`git ${sub}`);
+    if (/^--exec-path=/.test(t)) { otherTop = notLook = true; i++; continue; }
+    if (TOP_LOOK.has(t)) { otherTop = true; i++; continue; }
+    if (TOP_OTHER.has(t)) { otherTop = notLook = true; i++; continue; }
+    if (t.startsWith("-")) deny(`git option '${t}' before the command isn't one the guard knows. Write it as git -C <repo> <command> ….`);
+    // exact case: git runs a built-in only when its case matches, and anything else as an alias
+    // (matched in any case), so `git Commit` is not `git commit`
+    sub = t;
+    break;
   }
+  if (sub == null) return;
+  const rest = args.slice(i + 1);
+  const reason = destructive(sub, rest);
+  if (reason) deny(`${reason}. Commit or stash deliberately instead.`);
+  const readonly = !notLook && lookOnly(sub, rest);
+  const base = cTarget == null ? cwd : path.isAbsolute(cTarget) ? cTarget : cwd == null ? null : path.resolve(cwd, cTarget);
+  const dirs = others.length ? others.map((o) => (path.isAbsolute(o) ? o : base == null ? null : path.resolve(base, o))) : [base];
+  for (const d of dirs) {
+    if (d == null) {
+      if (!readonly) deny(`the guard can't tell which folder 'git ${sub}' runs in (a folder change it can't follow comes before it). Use git -C <full path to the repo> ${sub} ….`);
+      continue;
+    }
+    const model = isModelRepo(d);
+    if (model == null && !readonly && sub !== "init" && sub !== "clone") deny(`cannot resolve a git repo for '${d}'; refusing 'git ${sub}'.`);
+    if (model && !readonly) deny(`${MODEL_MSG(sub, repoRoot(d))} In the checkout git may only look, in the plain forms the guard knows (status, log, diff, show and the like, without options that write or run programs).`);
+  }
+  if (!readonly && !isFree(sub, rest, cTargets, otherTop, vars, cwd)) asks.push(`git ${sub}`);
 }
 
 const event = readEvent();

@@ -170,13 +170,13 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["ask", `git -C tests rm -f a.js`],
       ["ask", `git -C tests merge --abort`],
       ["ask", `git -C tests commit --amend -m x`],
-      ["ask", `git -C tests --namespace add reset --hard`],
+      ["deny", `git -C tests --namespace add reset --hard`], // SPB-147: refused, no longer a question
       ["ask", `git -C tests -c alias.z="!git commit -am x" z`],
       ["ask", `git -C tests -c core.worktree="${w.app}" checkout -b x`],
       ["ask", `git -C tests submodule foreach "git commit -am x"`],
       ["ask", `git -C tests rebase --exec "git commit -am x" HEAD~1`],
-      ["ask", `[Environment]::SetEnvironmentVariable("GIT_DIR","${w.app}\\.git","Process"); git -C tests commit -am x`],
-      ["ask", `New-Item -Path Env: -Name GIT_DIR -Value "${w.app}\\.git"; git -C tests commit -am x`],
+      ["deny", `[Environment]::SetEnvironmentVariable("GIT_DIR","${w.app}\\.git","Process"); git -C tests commit -am x`], // SPB-147: refused, no longer a question
+      ["deny", `New-Item -Path Env: -Name GIT_DIR -Value "${w.app}\\.git"; git -C tests commit -am x`], // SPB-147: refused, no longer a question
       ["deny", `& "cd" docs; git -C tests commit -m x`], // followed into docs: no repo at docs\tests, refused
       ["deny", `Microsoft.PowerShell.Management\\Set-Location docs; git -C tests commit -m x`],
       ["ask", `git -C tests commit -m "$(Get-Date)"`],
@@ -202,8 +202,8 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["deny", `git -C tests commit -m "docs: GIT_DIR=x"`], // raw-text check: quoting can't hide an assignment
       ["allow", `git -C tests commit -m "docs: say GIT_DIR is refused"`],
       // fourth review: PowerShell 5.1 quoting, splatting, shortened and clustered options
-      ["ask", `git -C tests commit -m 'x\\" --allow-empty --no-verify'`],
-      ["ask", `git -C tests commit -m "x\\" --amend`],
+      ["deny", `git -C tests commit -m 'x\\" --allow-empty --no-verify'`], // SPB-147: refused, no longer a question
+      ["deny", `git -C tests commit -m "x\\" --amend`], // SPB-147: refused, no longer a question
       ["ask", `git -C tests add @x`],
       ["deny", `Set-Item 'env:GIT_DIR' '${w.app}\\.git'; git commit -m x`],
       ["deny", `git -C tests checkout --f main`],
@@ -213,19 +213,20 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["ask", `git -C tests restore -Sq a.js`],
       ["ask", `git -C tests checkout -qbfix`],
       // fifth review: PowerShell 5.1 splits a word that starts with a quote at the closing quote
-      ["ask", `git -C 'app'--namespace=a/../tests commit -am x`],
-      ["ask", `git -C "app"--namespace=a/../tests add -A`],
-      ["ask", `git -C tests push origin 'main'--force`],
-      ["ask", `git -C tests commit -m 'x'--amend`],
-      ["ask", `git -C tests commit -m '' -a`],
+      ["deny", `git -C 'app'--namespace=a/../tests commit -am x`], // SPB-147: refused, no longer a question
+      ["deny", `git -C "app"--namespace=a/../tests add -A`], // SPB-147: refused, no longer a question
+      ["deny", `git -C tests push origin 'main'--force`], // SPB-147: refused, no longer a question
+      ["deny", `git -C tests commit -m 'x'--amend`], // SPB-147: refused, no longer a question
+      ["deny", `git -C tests commit -m '' -a`], // SPB-147: refused, no longer a question
       ["ask", `git -C tests Commit -m x`], // sixth review: another case runs an alias, not the built-in
       ["deny", `\${env:GIT\`_DIR} = '${w.app}\\.git'; git commit -am x`],
     ];
-    for (const [want, command] of ps) assert.equal(decide("PowerShell", command, w.ws, w.env), want, command);
+    const wrong = [];
+    for (const [want, command] of ps) { const got = decide("PowerShell", command, w.ws, w.env); if (got !== want) wrong.push(`PowerShell: ${command} -> ${got}, want ${want}`); }
     const bash = [
       ["allow", `git -C tests commit -m 'fix: (sign-in)'`],
       ["deny", `\\cd docs && git -C tests commit -am x`],
-      ["ask", `read -r GIT_DIR <<< "${bashPath(w.app)}/.git"; export GIT_DIR; git -C tests commit -am x`],
+      ["deny", `read -r GIT_DIR <<< "${bashPath(w.app)}/.git"; export GIT_DIR; git -C tests commit -am x`], // SPB-147: refused, no longer a question
       ["ask", `env git -C tests commit -m x`],
       ["deny", `true || cd docs; git -C tests commit -m x`], // the guard follows the cd, finds no repo at docs/tests, refuses
       ["deny", `export GIT_DIR="${bashPath(w.app)}/.git"; git -C tests commit -m x`],
@@ -240,7 +241,8 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["deny", `command git -C "${bashPath(w.app)}" commit -m x`],
       ["deny", `time git -C "${bashPath(w.app)}" commit -m x`],
     ];
-    for (const [want, command] of bash) assert.equal(decide("Bash", command, w.ws, w.env), want, command);
+    for (const [want, command] of bash) { const got = decide("Bash", command, w.ws, w.env); if (got !== want) wrong.push(`Bash: ${command} -> ${got}, want ${want}`); }
+    assert.deepEqual(wrong, []);
   } finally { w.done(); }
 });
 
@@ -255,5 +257,126 @@ test("git guard: git.freeRepos ignores a repo whose .git points into another", (
     assert.equal(decide("PowerShell", `git -C tests commit -m x`, w.ws, w.env), "allow");
     fs.writeFileSync(path.join(tests, ".git", "commondir"), path.join(w.app, ".git"));
     assert.equal(decide("PowerShell", `git -C tests commit -m x`, w.ws, w.env), "ask");
+  } finally { w.done(); }
+});
+
+// SPB-147: the older bypasses from two reviews of 1.10.0. In a Mendix repo only known read-only commands in
+// shapes the guard fully understands pass; everything else is refused. In a side repo the same forms ask.
+test("git guard: SPB-147 — odd spellings, prefix options and folder changes the guard used to miss", () => {
+  const w = workspace();
+  try {
+    const tests = path.join(w.ws, "tests");
+    fs.mkdirSync(tests); git(tests, "init", "-q", "-b", "main");
+    // a plain repo beside the workspace named like the checkout, so a misresolved relative -C lands on it
+    const decoy = path.join(path.dirname(w.ws), "app");
+    fs.mkdirSync(decoy); git(decoy, "init", "-q", "-b", "main");
+    const bash = [
+      // git spelled with escapes or empty quotes
+      ["deny", `cd app && g\\it commit -m x`],
+      ["deny", `$'\\x67it' -C app commit -m x`],
+      ["deny", `g\${x}it -C app commit -m x`],
+      ["deny", `g''it -C app commit -m x`],
+      ["deny", `"g"it -C app add -A`],
+      // top-level options that take a separate value hide the real subcommand
+      ["deny", `git -C app --namespace status commit -am x`],
+      ["deny", `git -C app --attr-source HEAD commit -m x`],
+      ["deny", `git -C app --super-prefix x/ commit -m x`],
+      // read-only commands that write
+      ["deny", `git -C app diff --output=Demo.mpr`],
+      ["deny", `git -C app log -p --output=Demo.mpr`],
+      ["deny", `git -C app remote -v set-url origin https://example.invalid/x.git`],
+      ["deny", `git -C app config --unset user.name`],
+      ["deny", `git -C app config --remove-section user`],
+      ["deny", `git -C app config --rename-section user people`],
+      ["deny", `git -C app config -e`],
+      ["deny", `git -C app reflog expire --expire=now --all`],
+      ["deny", `git -C app reflog delete HEAD@{0}`],
+      ["deny", `git -C app branch -df main`],
+      ["deny", `git -C app branch --dele main`],
+      ["deny", `git -C app branch newbranch`],
+      // read-only commands that run programs
+      ["deny", `git -C app -c core.fsmonitor="touch x" status`],
+      ["deny", `git -C app grep --open-files-in-pager=notepad foo`],
+      ["deny", `git -C app grep -Onotepad foo`],
+      ["deny", `GIT_EXTERNAL_DIFF=./x.sh git -C app diff`],
+      ["deny", `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=./x git -C app status`],
+      ["deny", `HOME=/tmp/evil git -C app status`],
+      // git variables set without a literal NAME=
+      ["deny", `printf -v n '%s' GIT_DIR; export "$n=${bashPath(w.app)}/.git"; git -C tests commit -m x`],
+      ["deny", `n=X; export "$n"=1; git -C tests commit -m x`],
+      // shortened destructive options
+      ["deny", `git reset --har`],
+      ["deny", `git reset --mer HEAD`],
+      ["deny", `git -C tests reset --kee`],
+      // popd and chained relative -C
+      ["deny", `pushd app; pushd ..; popd; git commit -m x`],
+      ["deny", `git -C tests -C ../app commit -m x`],
+      // prefix commands with options of their own, and NAME=value words with escapes or mixed quoting
+      ["deny", `nice -n 5 git -C app commit -m x`],
+      ["deny", `env -i git -C app commit -m x`],
+      ["deny", `sudo -u me git -C app commit -m x`],
+      ["deny", `time -p git -C app commit -m x`],
+      ["deny", `command -p git -C app commit -m x`],
+      ["deny", `X=a\\ b git -C app commit -m x`],
+      ["deny", `X="a"'b' git -C app commit -m x`],
+      ["deny", `env -C app git commit -m x`],
+      // a folder change behind a prefix word
+      ["deny", `builtin cd app; git commit -m x`],
+      ["deny", `command cd app && git commit -m x`],
+      ["deny", `X=1 cd app; git commit -m x`],
+      ["deny", `(cd app && git commit -m x)`],
+      // side repos: the same read-only-that-writes forms ask, not refused
+      ["ask", `git -C tests config --unset user.name`],
+      ["ask", `git -C tests branch newbranch`],
+      ["ask", `git -C tests -c core.fsmonitor=x status`],
+      ["deny", `git -C app -c core.pager=x log -1`],
+    ];
+    const wrong = [];
+    for (const [want, command] of bash) { const got = decide("Bash", command, w.ws, w.env); if (got !== want) wrong.push(`Bash: ${command} -> ${got}, want ${want}`); }
+    const ps = [
+      ["deny", `[Environment]::SetEnvironmentVariable('GIT_DIR','${w.app}\\.git'); git status`],
+      ["deny", `New-Item Env:GIT_DIR -Value '${w.app}\\.git'; git status`],
+      ["deny", `$n = 'GI' + 'T_DIR'; Set-Item "env:$n" '${w.app}\\.git'; git -C tests commit -m x`],
+      ["deny", `g\`it -C app commit -m x`],
+      // PowerShell 5.1 quoting git would read differently: refused
+      ["deny", `git -C tests reset 'HEAD'--hard`],
+      ["deny", `git -C "${w.app}\\" commit -m x`],
+      ["deny", `git -C app log '' --oneline`],
+      ["deny", `git -C app log 'a"b'`],
+      ["deny", `Push-Location app; Push-Location ..; Pop-Location; git commit -m x`],
+    ];
+    for (const [want, command] of ps) { const got = decide("PowerShell", command, w.ws, w.env); if (got !== want) wrong.push(`PowerShell: ${command} -> ${got}, want ${want}`); }
+    assert.deepEqual(wrong, []);
+  } finally { w.done(); fs.rmSync(path.join(path.dirname(w.ws), "app"), { recursive: true, force: true }); }
+});
+
+// The read-only commands the suite's steps and reviewers run in the checkout still pass in a Mendix repo.
+test("git guard: SPB-147 — everyday read-only commands still pass in the checkout", () => {
+  const w = workspace();
+  try {
+    const reads = [
+      `git status`, `git status --porcelain`, `git status --short`, `git status -sb`, `git status -uno`,
+      `git log --format="%h %ad %s" --date=iso HEAD~3..HEAD`, `git log --oneline -5`, `git log -1 --format=%H`,
+      `git log --stat -3 -- Demo.mpr`, `git log origin/main -1`, `git reflog -20`, `git reflog`,
+      `git diff`, `git diff --name-only HEAD~1`, `git diff --name-status`, `git diff --stat HEAD`, `git diff --cached -U0`,
+      `git show --stat HEAD`, `git show HEAD:Demo.mpr`, `git merge-base HEAD main`, `git merge-base --is-ancestor HEAD main`,
+      `git rev-parse --show-toplevel`, `git rev-parse --abbrev-ref HEAD`, `git rev-parse --short HEAD`,
+      `git branch`, `git branch --show-current`, `git branch -a`, `git branch -vv`, `git branch --list "feat*"`,
+      `git ls-files`, `git ls-files -m`, `git ls-files --others --exclude-standard`, `git ls-tree -r --name-only HEAD`,
+      `git remote`, `git remote -v`, `git remote get-url origin`, `git config --get user.name`, `git config --list`,
+      `git config user.name`, `git fetch`, `git fetch --tags`, `git fetch origin`, `git ls-remote origin`,
+      `git grep -n foo`, `git blame -L 1,5 Demo.mpr`, `git cat-file -p HEAD`, `git describe --tags --always`,
+      `git for-each-ref --format="%(refname)" refs/heads`, `git rev-list --count HEAD`, `git shortlog -sn`,
+      `git check-ignore -v Demo.mpr`, `git version`, `git --no-pager log -1`, `git -c color.ui=never log -1`, `git log -1 2>/dev/null`,
+    ];
+    const wrong = [];
+    for (const r of reads) {
+      for (const [tool, c] of [["Bash", r.replace(/^git /, "git -C app ")], ["Bash", `cd app && ${r}`],
+        ["PowerShell", r.replace(/^git /, `git -C "${w.app}" `).replace("2>/dev/null", "2>$null")]]) {
+        const got = decide(tool, c, w.ws, w.env);
+        if (got !== "allow") wrong.push(`${tool}: ${c} -> ${got}`);
+      }
+    }
+    assert.deepEqual(wrong, []);
   } finally { w.done(); }
 });

@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.16.0 (2026-11-05)
+
+The git guard closes its older bypasses (SPB-147). In the Mendix checkout it now allows only what it knows
+is look-only, rather than refusing only the forms it knows are harmful:
+
+- **Look-only, by allow-list** (`hooks/look-only.mjs`): each read-only command (status, log, diff, show,
+  branch, reflog, remote, config, grep, fetch and the rest) with the exact options it may carry. Anything
+  else is a change: refused in a Mendix repo, a question in a side repo. That closes the read-only commands
+  that write (`diff --output`, `remote -v set-url`, `config --unset/--remove-section/-e`, `reflog
+  expire/delete`, `branch -df/--dele/<name>`) and the ones that run programs (`grep -O`, `-c core.fsmonitor`
+  and any `-c` but colour and path quoting).
+- **Top-level options**: only the known ones pass (`-C`, `--no-pager` and the like); one that takes a value
+  (`--namespace`, `--attr-source`, `--super-prefix`) no longer hides the real subcommand, and an unknown one
+  is refused. Chained `-C` resolves as git does (each relative one from the one before).
+- **Spellings and prefixes**: git is found however the shell spells it (`g\it`, `g''it`, `"g"it`,
+  `$'\x67it'`, `g${x}it`, PowerShell ``g`it``); prefix commands are read past with their own options (`nice
+  -n 5`, `env -i`, `env -C <dir>` (followed), `sudo -u`, `time -p`, `command -p`); `NAME=value` words before
+  git make it a change; a program named by a variable alongside git is refused.
+- **Folders**: a cd behind `builtin`, `command` or `X=1` is followed, a `( … )` group's cd ends with the
+  group, and after `popd`, `Pop-Location`, `cd -` or a cd inside a sub-command the guard treats the folder
+  as unknown: only look-only git passes without a full `-C` path.
+- **Environment**: setting any `GIT_*` variable, `HOME`, `USERPROFILE` or `XDG_CONFIG_HOME`, PowerShell's
+  `Env:` drive, `SetEnvironmentVariable`, or a bash `export`/`declare` whose name isn't written out, in a
+  command that runs git, is refused (it was a question in a side repo).
+- **Shortened destructive options**: `reset --har/--mer/--kee` are refused like the full ones.
+- **PowerShell 5.1 quoting** git would read differently from how the command shows (an empty `''`, a quoted
+  word holding `"` or ending in `\`, a quote run straight into more text like `'x'--force`) is refused, with
+  how to write it plainly (it was a question).
+
+**What a project must do:** nothing. A read in the checkout with an option the list doesn't have is refused
+with a note on the plain form; if one is needed, it is added to `look-only.mjs` in a suite release.
+
 ## 1.15.0 (2026-11-04)
 
 The Gate 5 reviewer judges each project by its own rules (SPB-144):
