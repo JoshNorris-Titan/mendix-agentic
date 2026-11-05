@@ -23,3 +23,5 @@ Found by SPB-147's fresh-context review (2026-11-05). The git guard reads the co
 - [ ] 
 
 ## Notes
+
+SPB-147 round 2 (2026-11-05): most shapes in Context are now caught (expansions dropped out of the name, PowerShell + joins, globs that match git, aliases, a program named by a variable alongside git). Still open: a name built in a way that leaves no trace of "git" in the text, such as PowerShell `&("{0}it" -f 'g')`. The second-line-of-defence question stands.

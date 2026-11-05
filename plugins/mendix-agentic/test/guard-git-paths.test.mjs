@@ -163,11 +163,11 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["ask", `git -C tests push origin :main`],
       ["ask", `git -C tests push origin +main`],
       ["ask", `git -C tests checkout a.js`],
-      ["ask", `git -C tests checkout HEAD a.js`],
+      ["deny", `git -C tests checkout HEAD a.js`], // SPB-147: a pathspec checkout is destructive
       ["ask", `git -C tests switch nosuchbranch`],
       ["ask", `git -C tests branch -d old`],
       ["ask", `git -C tests tag -fa v1 -m x`],
-      ["ask", `git -C tests rm -f a.js`],
+      ["deny", `git -C tests rm -f a.js`], // SPB-147: rm -f is destructive
       ["ask", `git -C tests merge --abort`],
       ["ask", `git -C tests commit --amend -m x`],
       ["deny", `git -C tests --namespace add reset --hard`], // SPB-147: refused, no longer a question
@@ -370,7 +370,10 @@ test("git guard: SPB-147 — everyday read-only commands still pass in the check
       `git check-ignore -v Demo.mpr`, `git version`, `git --no-pager log -1`, `git -c color.ui=never log -1`,
       `git diff --color`, `git diff --ignore-cr-at-eol`, `git log -U5 -1`, `git stash list`, `git stash show -p`, `git tag`,
       `git tag -l`, `git tag --list "v*"`, `git worktree list`, `git submodule status`, `git config get user.name`,
-      `git diff-tree --no-commit-id --name-only -r HEAD`, `git log -1 2>/dev/null`,
+      `git diff-tree --no-commit-id --name-only -r HEAD`,
+      `git diff --color-moved`, `git diff --word-diff-regex=.`, `git diff -W`, `git diff --submodule`, `git diff --ignore-submodules`,
+      `git status --ignore-submodules`, `git status --column`, `git log -g -3`, `git log --left-only main...HEAD`, `git log --mailmap -1`,
+      `git log --oneline --notes`, `git rev-parse --git-path hooks`, `git cat-file blob HEAD:Demo.mpr`, `git fetch origin main`, `git log -1 2>/dev/null`,
     ];
     const wrong = [];
     for (const r of reads) {
@@ -476,5 +479,87 @@ test("git guard: SPB-147 review — quoted redirections, continuations, blocks, 
     for (const [tool, command] of [["Bash", `git log -1 > ../log.txt`], ["Bash", `git status 2>/dev/null`], ["PowerShell", `git status 2>$null`]]) {
       assert.equal(decide(tool, command, app, w.env), "allow", `${tool}: ${command}`);
     }
+  } finally { w.done(); }
+});
+
+// SPB-147's second fresh-context review.
+test("git guard: SPB-147 review 2 — brace expansion, expanded words, built names, companions, folders, destructive forms", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    const side = path.join(ws, "side");
+    fs.mkdirSync(side); git(side, "init", "-q", "-b", "main");
+    fs.mkdirSync(path.join(side, "app"));
+    fs.mkdirSync(path.join(app, "sub", ".git"), { recursive: true }); // an empty .git: not a repo, git looks upward
+    const A = bashPath(app);
+    const cases = [
+      // bash brace expansion is not a block
+      ["Bash", "ws", `git -C "${A}" {commit,-am,x}`],
+      ["Bash", "app", `git {commit,-am,x}`],
+      ["Bash", "app", `git {comm,}it -am x`],
+      ["Bash", "ws", `git {reset,--hard}`],
+      ["Bash", "app", `git log --format=%h={ --output=Demo.mpr -- }`],
+      ["PowerShell", "ws", `git -C "${app}" {commit}`],
+      // words the shell expands are not look-only
+      ["Bash", "ws", `git -C "${A}" diff \${X:---output=Demo.mpr}`],
+      ["Bash", "ws", `X=--output=Demo.mpr; git -C "${A}" diff $X`],
+      ["Bash", "ws", `git -C "${A}" diff "$(printf %s --output=Demo.mpr)"`],
+      ["Bash", "ws", `git -C "${A}" grep \${X:---open-files-in-pager=calc} foo`],
+      ["Bash", "app", `git diff ?-output=Demo.mpr`],
+      ["PowerShell", "ws", `git -C "${app}" diff ("--output=Demo.mpr")`],
+      ["PowerShell", "ws", `git -C "${app}" diff [string]'--output=Demo.mpr'`],
+      ["PowerShell", "ws", `$x = '--output=Demo.mpr'; git -C "${app}" diff $x`],
+      ["PowerShell", "ws", `git -C "${app}" diff @('--output=Demo.mpr')`],
+      // git's name built while the command runs
+      ["Bash", "ws", `g$@it -C "${A}" commit -am x`],
+      ["Bash", "ws", `g$(:)it -C "${A}" commit -am x`],
+      ["Bash", "ws", `g$X'it' -C "${A}" commit -am x`],
+      ["Bash", "ws", `G=git; $G -C "${A}" commit -am x`],
+      ["Bash", "app", `/mingw64/bin/g?t.exe commit -am x`],
+      ["PowerShell", "ws", `& ('g'+'it') -C "${app}" commit -am x`],
+      ["PowerShell", "ws", `Set-Alias g git; g -C "${app}" commit -am x`],
+      // programs that run git, written with a path or as an alias
+      ["Bash", "ws", `/usr/bin/env git -C "${A}" commit -am x`],
+      ["Bash", "ws", `/usr/bin/nohup git -C "${A}" commit -am x`],
+      ["Bash", "ws", `env.exe git -C "${A}" commit -am x`],
+      ["Bash", "ws", `awk 'BEGIN{system("git -C app commit -am x")}'`],
+      ["Bash", "ws", `sed -n '1e git -C app commit -am x' /etc/hosts`],
+      ["PowerShell", "ws", `start git -ArgumentList '-C app commit -am x' -Wait -NoNewWindow`],
+      ["PowerShell", "ws", `saps git '-C app commit -am x'`],
+      // git's companion programs
+      ["Bash", "ws", `cd app && git-lfs migrate import --everything --include="*.mpr"`],
+      ["Bash", "ws", `cd app && scalar register`],
+      // an empty .git, CDPATH and a quoted ~
+      ["Bash", "ws", `git -C app/sub commit -am x`],
+      ["Bash", "ws", `cd app/sub && git commit -am x`],
+      ["Bash", "side", `export CDPATH="${bashPath(ws)}"; cd app; git commit -am x`],
+      ["Bash", "side", `CDPATH="${bashPath(ws)}" cd app; git commit -am x`],
+      ["Bash", "side", `git -C "~/x" commit -am x`],
+      // a trusted variable set again by a quoted name
+      ["PowerShell", "ws", `$m = "${ws}"; Set-Variable -Name 'm' -Value '${app}'; git -C $m commit -am x`],
+      ["PowerShell", "ws", `$m = "${ws}"; $ExecutionContext.SessionState.PSVariable.Set('m','${app}'); git -C $m commit -am x`],
+      ["Bash", "ws", `M="${bashPath(ws)}"; printf -v 'M' %s "${A}"; git -C "$M" commit -am x`],
+      ["Bash", "ws", `M="${bashPath(ws)}"; eval "M=${A}"; git -C "$M" commit -am x`],
+      ["Bash", "ws", `M="${bashPath(ws)}"; declare "M=${A}"; git -C "$M" commit -am x`],
+      // destructive in any repo
+      ["Bash", "ws", `git clean --force`],
+      ["Bash", "ws", `git checkout HEAD Demo.txt`],
+      ["Bash", "ws", `X=--hard; git reset $X`],
+      ["Bash", "ws", `git reset \${X:---hard}`],
+      ["Bash", "ws", `git rm -f notes.md`],
+      ["Bash", "ws", `git checkout-index -f -a`],
+      ["Bash", "ws", `git read-tree -u --reset HEAD`],
+      // git help opens a browser on Git for Windows
+      ["Bash", "ws", `git -C app help commit`],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const cwd = where === "app" ? app : where === "side" ? side : ws;
+      const got = decide(tool, command, cwd, w.env);
+      if (got !== "deny" && !(command.includes("help") && got === "ask")) wrong.push(`${tool} (${where}): ${command} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    // still fine: PowerShell output saved under $env:TEMP, outside the checkout
+    assert.equal(decide("PowerShell", `git -C "${app}" show HEAD:Demo.mpr > $env:TEMP\\x.mpr`, ws, w.env), "allow");
   } finally { w.done(); }
 });

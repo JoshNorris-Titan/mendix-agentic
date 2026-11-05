@@ -16,27 +16,30 @@ const DIFF_FLAGS = ["-p", "-u", "--patch", "--no-patch", "-s", "--raw", "--stat"
   "--name-only", "--name-status", "--dirstat", "--check", "-z", "--no-color", "--no-renames", "-M", "--find-renames", "-C",
   "--find-copies", "-R", "-a", "--text", "-w", "--ignore-all-space", "-b", "--ignore-space-change", "--ignore-blank-lines",
   "--ignore-space-at-eol", "--minimal", "--patience", "--histogram", "--no-ext-diff", "--no-textconv", "--full-index",
-  "--binary", "--abbrev", "--no-prefix", "--color", "--ignore-cr-at-eol", "--compact-summary", "--color-words", "--word-diff", "--relative", "--no-relative"];
-const DIFF_VALUED = ["--diff-filter", "-S", "-G", "--src-prefix", "--dst-prefix", "--inter-hunk-context"];
-const DIFF_OPTVAL = ["-U", "--unified", "--stat", "--dirstat", "--color", "--abbrev", "--word-diff", "--relative", "-M", "--find-renames", "-C", "--find-copies"];
+  "--binary", "--abbrev", "--no-prefix", "--color", "--ignore-cr-at-eol", "--color-moved", "-W", "--function-context",
+  "--submodule", "--ignore-submodules", "--compact-summary", "--color-words", "--word-diff", "--relative", "--no-relative"];
+const DIFF_VALUED = ["--word-diff-regex", "--diff-filter", "-S", "-G", "--src-prefix", "--dst-prefix", "--inter-hunk-context"];
+const DIFF_OPTVAL = ["-U", "--unified", "--color-moved", "--submodule", "--ignore-submodules", "--stat", "--dirstat", "--color", "--abbrev", "--word-diff", "--relative", "-M", "--find-renames", "-C", "--find-copies"];
 const LOG_FLAGS = [...DIFF_FLAGS, "--oneline", "--graph", "--all", "--branches", "--tags", "--remotes", "--first-parent",
   "--no-merges", "--merges", "--reverse", "--follow", "--abbrev-commit", "--no-abbrev-commit", "--decorate", "--no-decorate",
   "--date-order", "--topo-order", "--author-date-order", "-i", "--regexp-ignore-case", "-E", "--extended-regexp", "-F",
   "--fixed-strings", "-P", "--perl-regexp", "--all-match", "--invert-grep", "--left-right", "--cherry-pick", "--cherry-mark",
   "--cherry", "--boundary", "--full-history", "--simplify-merges", "--ancestry-path", "--no-walk", "--children", "--parents",
   "-m", "-c", "--cc", "--source", "--use-mailmap", "--no-notes", "--relative-date", "--count", "--pretty",
-  "--show-pulls", "--dense", "--sparse", "--remove-empty", "--log-size", "--no-expand-tabs"];
+  "--show-pulls", "--dense", "--sparse", "--remove-empty", "--log-size", "--no-expand-tabs", "-g", "--walk-reflogs", "--left-only",
+  "--right-only", "--mailmap", "--notes"];
 const LOG_VALUED = ["--date", "--since", "--until", "--after", "--before", "--author", "--committer", "--grep", "--max-count",
   "-n", "--skip", "-L", "--encoding", "--max-age", "--min-age", "--exclude", "--glob",
   "--since-as-filter", ...DIFF_VALUED];
-const LOG_OPTVAL = [...DIFF_OPTVAL, "--min-parents", "--max-parents", "--format", "--pretty", "--decorate", "--branches", "--tags", "--remotes", "--no-walk"];
+const LOG_OPTVAL = [...DIFF_OPTVAL, "--notes", "--min-parents", "--max-parents", "--format", "--pretty", "--decorate", "--branches", "--tags", "--remotes", "--no-walk"];
 const LOG = { flags: LOG_FLAGS, valued: LOG_VALUED, optval: LOG_OPTVAL, patterns: [/^-\d+$/], pos: true };
 const NAME = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
 
 export const LOOK_ONLY = {
   status: { flags: ["-s", "--short", "-b", "--branch", "--porcelain", "--long", "-v", "--verbose", "-z", "--null", "--ignored",
-    "--show-stash", "--ahead-behind", "--no-ahead-behind", "--renames", "--no-renames", "-u", "--untracked-files"],
-    optval: ["--porcelain", "--ignored", "--untracked-files", "--find-renames", "-u"], shorts: "sbvz", pos: true },
+    "--show-stash", "--ahead-behind", "--no-ahead-behind", "--renames", "--no-renames", "-u", "--untracked-files", "--column",
+    "--no-column", "--ignore-submodules"],
+    optval: ["--porcelain", "--ignored", "--untracked-files", "--find-renames", "-u", "--column", "--ignore-submodules"], shorts: "sbvz", pos: true },
   diff: { flags: [...DIFF_FLAGS, "--cached", "--staged", "--merge-base", "--exit-code", "--quiet"], valued: DIFF_VALUED, optval: DIFF_OPTVAL, pos: true },
   log: LOG, show: LOG, whatchanged: LOG, "rev-list": LOG,
   shortlog: { flags: ["-s", "--summary", "-n", "--numbered", "-e", "--email", "--all", "--no-merges", "--merges", "-c", "--committer"],
@@ -47,7 +50,7 @@ export const LOOK_ONLY = {
     "--git-common-dir", "--is-inside-work-tree", "--is-inside-git-dir", "--is-bare-repository", "--is-shallow-repository",
     "--show-prefix", "--show-cdup", "--symbolic", "--symbolic-full-name", "--all", "--branches", "--tags", "--remotes",
     "--show-superproject-working-tree", "--show-object-format", "--sq"],
-    optval: ["--short", "--abbrev-ref", "--path-format", "--branches", "--tags", "--remotes", "--show-object-format"], valued: ["--default"], pos: true },
+    optval: ["--short", "--abbrev-ref", "--path-format", "--branches", "--tags", "--remotes", "--show-object-format"], valued: ["--default", "--git-path"], pos: true },
   branch: { flags: ["--show-current", "-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose", "--list", "-l", "--no-color",
     "--no-column", "-i", "--ignore-case", "--omit-empty", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at"],
     valued: ["--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--format", "--sort"], optval: ["--color", "--abbrev"],
@@ -58,7 +61,7 @@ export const LOOK_ONLY = {
     "--exclude-per-directory", "--format", "--with-tree"], optval: ["--abbrev"], shorts: "cdmoisukztvf", pos: true },
   "ls-tree": { flags: ["-r", "-d", "-t", "-l", "--long", "-z", "--name-only", "--name-status", "--object-only", "--full-name", "--full-tree"],
     valued: ["--format"], optval: ["--abbrev"], shorts: "rdtlz", pos: true },
-  "cat-file": { flags: ["-t", "-s", "-p", "-e"], pos: (w) => w.length === 1 },
+  "cat-file": { flags: ["-t", "-s", "-p", "-e"], pos: (w) => w.length === 1 || (w.length === 2 && ["blob", "tree", "commit", "tag"].includes(w[0])) },
   blame: { flags: ["-w", "-s", "-e", "-l", "-t", "-f", "-n", "-c", "-p", "-b", "--porcelain", "--line-porcelain", "--show-name",
     "--show-number", "--root", "--show-stats", "--show-email", "--incremental", "-M", "-C"],
     valued: ["-L", "--since", "--date", "--encoding"], optval: ["--abbrev", "-M", "-C"], shorts: "wsletfncpb", pos: true },
@@ -91,7 +94,6 @@ export const LOOK_ONLY = {
   "show-ref": { flags: ["--verify", "-q", "--quiet", "--heads", "--tags", "--branches", "--head", "-s", "--hash", "-d", "--dereference", "--exists"],
     optval: ["--abbrev", "--hash"], pos: true },
   version: { flags: ["--build-options"], pos: false },
-  help: { flags: ["-a", "--all", "-g", "--guides", "-c", "--config"], pos: true },
   grep: { flags: ["-n", "--line-number", "-i", "--ignore-case", "-l", "--files-with-matches", "--name-only", "-L", "--files-without-match",
     "-c", "--count", "-w", "--word-regexp", "-v", "--invert-match", "-E", "--extended-regexp", "-F", "--fixed-strings", "-G",
     "--basic-regexp", "-P", "--perl-regexp", "-I", "-h", "-H", "--full-name", "--cached", "--untracked", "--heading", "--break",
@@ -109,7 +111,9 @@ export const LOOK_ONLY = {
     valued: DIFF_VALUED, optval: [...DIFF_OPTVAL, "--pretty", "--format"], pos: true },
   // fetch writes only remote-tracking refs from a remote the repo already names: no refspec, no URL
   fetch: { flags: ["--tags", "-t", "--prune", "-p", "-q", "--quiet", "--all", "--dry-run", "--no-tags", "-n",
-    "-v", "--verbose", "--progress", "--no-progress"], shorts: "tpqnv", pos: (w) => w.length <= 1 && w.every((x) => NAME.test(x)) },
+    "-v", "--verbose", "--progress", "--no-progress"], shorts: "tpqnv",
+    // a remote, and branch names to fetch into FETCH_HEAD (no refspec with : or + that names a local ref)
+    pos: (w) => w.length <= 3 && w.every((x) => NAME.test(x)) },
   "ls-remote": { flags: ["--heads", "-h", "--tags", "-t", "--branches", "-b", "--refs", "-q", "--quiet", "--exit-code", "--symref", "--get-url"],
     valued: ["--sort"], shorts: "htbq", pos: (w) => w.every((x) => /^[A-Za-z0-9_.\/*-]+$/.test(x)) },
 };

@@ -40,6 +40,22 @@ is look-only, rather than refusing only the forms it knows are harmful:
   `$script:m`) is not trusted; git output redirected onto a file in the checkout is refused. Also look-only
   now: `stash list/show`, `tag` listing, `worktree list`, `submodule status`, `diff-tree`, `config get <key>`,
   bare `--color`, `--ignore-cr-at-eol`.
+- **From the second review:** in bash a `{` is a block only where a command starts, so brace expansion
+  (`git {commit,-am,x}`) is read as a word, and a `{a,b}` word in a git command is refused; every word the shell
+  expands (`$X`, `$( )`, globs, PowerShell `( )`, `[cast]`, `@( )`) is never look-only, and an expanded
+  subcommand or an expanded argument to a destructive command is refused; git named through `$@`, `$(:)`, a
+  variable, a PowerShell `'g'+'it'`, a glob or an alias is found; prefixes and interpreters are matched by name
+  whatever their path (`/usr/bin/env`, `env.exe`), and `awk`, `sed`, `start`, `saps` refuse alongside git;
+  `git-lfs` and the like are judged as `git lfs`, `scalar` as a change; a `.git` folder that isn't a repo is
+  skipped as git skips it; `CDPATH` and a `~` target leave the folder unknown; a variable named in quotes
+  elsewhere (`Set-Variable -Name 'm'`, `eval "M=…"`) is not trusted; `clean --force`, `checkout <commit>
+  <path>`, `rm -f`, `checkout-index -f` and `read-tree -u --reset` are refused as destructive; `git help` is no
+  longer look-only (it opens a browser). Reads allowed again: `diff --color-moved/-W/--submodule/
+  --word-diff-regex`, `--ignore-submodules`, `status --column`, `log -g/--left-only/--mailmap/--notes`,
+  `rev-parse --git-path`, `cat-file <type> <object>`, `fetch origin main`, output saved under `$env:TEMP`.
+
+Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
+trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 
 **What a project must do:** nothing. A read in the checkout with an option the list doesn't have is refused
 with a note on the plain form; if one is needed, it is added to `look-only.mjs` in a suite release.

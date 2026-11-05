@@ -24,7 +24,8 @@ import { lookOnly } from "./look-only.mjs";
 
 const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe", "iex", "invoke-expression", "xargs", "find", "eval", "start-process",
   "sh.exe", "bash.exe", "zsh.exe", "pwsh.exe", "wsl", "wsl.exe", "node", "node.exe", "python", "python3", "python.exe", "py", "py.exe",
-  "perl", "perl.exe", "ruby", "deno", "bun", "source", "trap", "invoke-command", "start-job", "start-threadjob", "invoke-item"]);
+  "perl", "perl.exe", "ruby", "deno", "bun", "source", "trap", "invoke-command", "start-job", "start-threadjob", "invoke-item",
+  "awk", "gawk", "mawk", "sed", "start", "saps", "ssh", "script", "watch", "parallel", "make", "npx", "npm"]);
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
 const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice", "coproc", "timeout", "winpty", "stdbuf"]);
 
@@ -47,9 +48,19 @@ function ask(reason) {
 function tokenize(s, powershell) {
   const out = [];
   out.redirs = new Set(); // indexes of words that start with an unquoted > or < (a redirection, not an argument)
-  let cur = "", has = false, q = null;
+  out.dyn = new Set(); // indexes of words the shell expands before git sees them ($X, $( ), globs, {a,b}, PowerShell (…) and [cast])
+  let cur = "", has = false, q = null, dyn = false, unq = "";
+  const push = () => {
+    if (!powershell && /\{[^}]*(,|\.\.)[^}]*\}/.test(unq)) dyn = true; // bash brace expansion
+    if (dyn) out.dyn.add(out.length);
+    out.push(cur); cur = ""; has = false; dyn = false; unq = "";
+  };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
+    if (q !== "'" && (c === "$" && !(!powershell && !q && s[i + 1] === "'") || (!powershell && c === "`"))) dyn = true;
+    if (!q && !powershell && /[*?[]/.test(c)) dyn = true;
+    if (!q && powershell && !has && /[(@[]/.test(c)) dyn = true;
+    if (!q) unq += c;
     if (q === "'") {
       if (c === "'") q = null; else cur += c;
       continue;
@@ -69,14 +80,14 @@ function tokenize(s, powershell) {
       cur += ansiC(body); has = true; i = j; continue;
     }
     if (c === "'" || c === '"') { q = c; has = true; continue; }
-    if (/\s/.test(c)) { if (has) { out.push(cur); cur = ""; has = false; } continue; }
+    if (/\s/.test(c)) { if (has) push(); else { dyn = false; unq = ""; } continue; }
     if (!powershell && c === "\\" && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
     if (powershell && c === "`" && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
     if (!has && (/[<>]/.test(c) || (/[\d*]/.test(c) && /^[\d*]+[<>]/.test(s.slice(i))))) out.redirs.add(out.length);
     cur += c; has = true;
   }
   if (q) throw new ParseError("unbalanced quote");
-  if (has) out.push(cur);
+  if (has) push();
   return out;
 }
 
@@ -84,7 +95,11 @@ function repoRoot(p) {
   let d;
   try { d = fs.realpathSync.native(p); } catch { return null; }
   for (;;) {
-    if (fs.existsSync(path.join(d, ".git"))) return d;
+    const dot = path.join(d, ".git");
+    try {
+      const st = fs.statSync(dot);
+      if (st.isFile() ? /^gitdir:/m.test(fs.readFileSync(dot, "utf8")) : fs.existsSync(path.join(dot, "HEAD"))) return d;
+    } catch {}
     const parent = path.dirname(d);
     if (parent === d) return null;
     d = parent;
@@ -100,10 +115,19 @@ function isModelRepo(p) {
 function destructive(sub, rest) {
   if (sub === "reset" && rest.some((t) => ["--hard", "--merge", "--keep"].some((o) => t.length >= 3 && o.startsWith(t.split("=")[0]))))
     return "`git reset --hard/--merge/--keep` discards uncommitted work irrecoverably";
-  if (sub === "clean" && rest.some((t) => /^-[a-zA-Z]*[fdx]/.test(t)))
+  if (sub === "clean" && rest.some((t) => /^-[a-zA-Z]*[fdx]/.test(t) || (t.length >= 4 && "--force".startsWith(t))))
     return "`git clean -f/-d/-x` deletes untracked files irrecoverably";
   if ((sub === "checkout" || sub === "restore") && (rest.includes("--") || rest.includes(".") || rest.some((t) => t.endsWith("/") || t.endsWith("\\"))))
     return `\`git ${sub}\` with a pathspec overwrites working-tree files irrecoverably`;
+  // checkout <tree-ish> <path>: two words and no new branch is a pathspec
+  if (sub === "checkout" && !rest.some((t) => /^-[a-zA-Z]*[bB]|^--orphan/.test(t)) && rest.filter((t) => !t.startsWith("-")).length >= 2)
+    return "`git checkout <commit> <path>` overwrites working-tree files irrecoverably";
+  if (sub === "rm" && rest.some((t) => /^-[a-zA-Z]*f/.test(t) || (t.length >= 4 && "--force".startsWith(t))))
+    return "`git rm -f` deletes files with uncommitted changes irrecoverably";
+  if (sub === "checkout-index" && rest.some((t) => /^-[a-zA-Z]*f/.test(t) || t === "--force"))
+    return "`git checkout-index -f` overwrites working-tree files irrecoverably";
+  if (sub === "read-tree" && rest.includes("-u") && rest.some((t) => t === "--reset" || t === "-m"))
+    return "`git read-tree -u` overwrites working-tree files irrecoverably";
   // git accepts any shortening of a long option (--f, --forc, --disc), so match those too; a shortening
   // git finds ambiguous is an error there, so refusing it costs nothing
   const long = (t, full, min) => t.length >= min && full.startsWith(t.split("=")[0]);
@@ -174,7 +198,9 @@ function splitStatements(cmd, powershell) {
         continue;
       }
       if (c === "{") {
-        const block = !/\S/.test(cur.slice(-1)) || /[)=;|&]$/.test(cur.trimEnd()) && !/[$@]$/.test(cur);
+        const block = powershell
+          ? !/\S/.test(cur.slice(-1)) || /[)=;|&]$/.test(cur.trimEnd()) && !/[$@]$/.test(cur)
+          : cur.trim() === "" || /(?:^|\s)(?:[\w.-]+\s*\(\s*\)|function\s+[\w.-]+(?:\s*\(\s*\))?)\s*$/.test(cur);
         braces.push(block);
         if (block) { out.push(cur, OPEN); cur = ""; continue; }
       }
@@ -215,6 +241,7 @@ function assignmentCounts(cmd, powershell) {
   // another way (for M in, read M, printf -v M, Set-Variable m, $script:m): count it again, so it isn't trusted
   const bare = cmd.replace(/'[^']*'|"(?:[^"\\`]|\\.|`.)*"/g, " ");
   for (const [name, n] of [...counts]) {
+    if (new RegExp(`(['"])${name}\\1|['"]${name}\\s*\\+?=`, "i").test(cmd)) { counts.set(name, n + 1); continue; }
     const hits = (bare.match(new RegExp(`(?<![\\w$:{.-])${name}(?![\\w])`, "gi")) || []).length;
     if (hits > (powershell ? 0 : 1)) counts.set(name, n + 1);
   }
@@ -243,8 +270,26 @@ function ansiC(b) {
     h ? String.fromCharCode(parseInt(h, 16)) : o ? String.fromCharCode(parseInt(o, 8)) : u ? String.fromCharCode(parseInt(u, 16)) : ({ n: "\n", t: "\t" })[c] ?? c);
 }
 function deobfuscate(s, powershell) {
-  if (powershell) return s.replace(/`/g, "").replace(/['"]/g, "");
+  if (powershell) return s.replace(/`/g, "").replace(/['"]\s*\+\s*['"]/g, "").replace(/['"]/g, "");
   return s.replace(/\$'((?:[^'\\]|\\.)*)'/g, (_, b) => ansiC(b)).replace(/\$\{[^}]*\}|\$\(\s*\)|``/g, "").replace(/[\\'"]/g, "");
+}
+// The same with every expansion taken out (g$@it, g$(:)it, g$X'it' all leave git), for the question "is git involved".
+function deobfuscateAll(s, powershell) {
+  const t = powershell ? s : s.replace(/\$\([^()]*\)|`[^`]*`|\$\{[^}]*\}|\$[A-Za-z_]\w*|\$[@*#?$!0-9-]/g, "");
+  return deobfuscate(t, powershell);
+}
+// A glob (g?t, /mingw64/bin/g*.exe, *) that would match git's own name.
+function globIsGit(word) {
+  const base = String(word).replace(/\\/g, "/").split("/").pop();
+  if (!/[*?[]/.test(base)) return false;
+  let re;
+  try { re = new RegExp("^" + base.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "i"); } catch { return true; }
+  return re.test("git") || re.test("git.exe");
+}
+const GIT_COMPANION = /(?:^|[^\w-])(?:git-[\w-]+|scalar)(?:\.exe)?(?:[^\w-]|$)/i;
+function involvesGit(s, powershell) {
+  return GIT_WORD.test(s) || GIT_WORD.test(deobfuscate(s, powershell)) || GIT_WORD.test(deobfuscateAll(s, powershell)) ||
+    GIT_COMPANION.test(s) || s.split(/[\s;&|()'"]+/).some(globIsGit);
 }
 
 // Ways of setting what git reads before it runs: a git variable (GIT_DIR, GIT_EXTERNAL_DIFF, GIT_CONFIG_COUNT…),
@@ -288,12 +333,13 @@ function psQuirk(s) {
 function stripRedirections(toks) {
   const out = [];
   out.outputs = [];
-  const redirs = toks.redirs || new Set();
+  out.dynFlags = []; // lines up with the words from the end: only the front is ever taken off later
+  const redirs = toks.redirs || new Set(), dyn = toks.dyn || new Set();
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
-    if (!redirs.has(i)) { out.push(t); continue; }
+    if (!redirs.has(i)) { out.push(t); out.dynFlags.push(dyn.has(i)); continue; }
     const m = /^[\d*]*(>>?|<)(&\d*)?(.*)$/.exec(t);
-    if (!m) { out.push(t); continue; }
+    if (!m) { out.push(t); out.dynFlags.push(dyn.has(i)); continue; }
     let target = m[3];
     if (!target && !m[2]) target = toks[++i] ?? "";
     if (m[1] !== "<" && !m[2] && target && !/^(\/dev\/null|\$null|nul)$/i.test(target)) out.outputs.push(target);
@@ -315,7 +361,7 @@ function stripPrefixes(input) {
     }
   };
   while (toks.length) {
-    const t = toks[0], low = t.toLowerCase();
+    const t = toks[0], low = path.basename(t.replace(/\\/g, "/")).toLowerCase().replace(/\.exe$/, "") || t;
     if (KEYWORDS.has(low)) { toks.shift(); continue; }
     if (ASSIGN_WORD.test(t)) { envSet = true; toks.shift(); continue; }
     if (!PREFIXES.has(low)) break;
@@ -370,7 +416,8 @@ function follow(head, toks, cwd, vars) {
     args.push(t);
   }
   if (!args.length) return head === "cd" || head === "chdir" ? os.homedir() : null;
-  if (args[0] === "-") return null;
+  if (args[0] === "-" || /^~/.test(args[0])) return null;
+  if (vars.cdpath && !/^(\/|\.{1,2}([\\/]|$)|[A-Za-z]:)/.test(args[0])) return null; // bash looks along CDPATH first
   const t = nativePath(expandTarget(args[0], vars));
   if (VARIABLE.test(t)) return null;
   if (path.isAbsolute(t)) return t;
@@ -407,10 +454,14 @@ function judge(event) {
   // a line ending in a continuation runs on into the next: join them before reading (bash \, PowerShell `)
   cmd = powershell ? cmd.replace(/`\r?\n/g, " ") : cmd.replace(/\\\r?\n/g, "");
   const plain = deobfuscate(cmd, powershell);
-  if (!GIT_WORD.test(cmd) && !GIT_WORD.test(plain)) return;
+  if (!involvesGit(cmd, powershell)) return;
+  // an alias or function named for git hides it from every later statement
+  if (/(?:^|[\s;&|(])(?:alias|set-alias|new-alias|sal|nal)\s/i.test(cmd)) deny("this command defines an alias alongside git, so the guard can't tell what later runs. Run git directly.");
   const asks = [];
   const vars = new Map();
   vars.counts = assignmentCounts(cmd, powershell);
+  vars.cdpath = /CDPATH/i.test(cmd) || !!process.env.CDPATH;
+  vars.involvesGit = true;
   // Setting what git reads (its repo, index, config, programs) points git somewhere the guard can't see, so it
   // is refused outright for any command that runs git. Checked on the raw text and with quoting taken out.
   if (envTrick(cmd, plain) || (powershell && envTrick(cmd.replace(/`/g, ""), plain)))
@@ -562,8 +613,14 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
   // so inside one the folder starts unknown; a folder change inside one leaves it unknown after.
   const blocks = [];
   const moved = () => { for (const b of blocks) b.moved = true; };
+  let lastGit = false; // the statement just before was git, with nothing after it on the same line
   for (const raw of splitStatements(cmd, powershell)) {
-    if (raw === OPEN) { blocks.push({ outer: cwd, moved: false }); cwd = null; continue; }
+    if (raw === OPEN) {
+      // `git … { … }`: a block handed to git as an argument; PowerShell turns it into text git would read
+      if (lastGit) deny("this git command takes a { } block as an argument, so the guard can't tell what git receives. Write the arguments out.");
+      blocks.push({ outer: cwd, moved: false }); cwd = null; continue;
+    }
+    lastGit = false;
     if (raw === CLOSE) { const b = blocks.pop(); if (b) cwd = b.moved ? null : b.outer; else cwd = null; continue; }
     let stmt = raw.trim();
     if (!stmt) continue;
@@ -599,23 +656,31 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
     if (pre.unknown && mentionsGit) deny(`git run through '${pre.unknown}' cannot be analysed. Run git directly.`);
     toks = pre.toks;
     if (toks.length) {
-      const head = path.basename(toks[0].replace(/\\/g, "/")).toLowerCase();
-      if (CD_VERBS.has(head) || POP_VERBS.has(head)) { cwd = follow(head, toks, cwd, vars); moved(); }
+      let head = path.basename(toks[0].replace(/\\/g, "/")).toLowerCase();
+      const dynTail = (n) => words.dynFlags.slice(-n);
+      if (globIsGit(head)) head = "git"; // /mingw64/bin/g?t.exe runs git
+      const companion = /^(?:git-([\w-]+)|(scalar))(?:\.exe)?$/.exec(head);
+      if (companion) {
+        // git-lfs migrate is `git lfs migrate`; scalar registers and maintains repos: both judged as git commands
+        const where = pre.chdir == null ? cwd : follow("cd", ["cd", pre.chdir], cwd, vars);
+        judgeGit([companion[1] || "scalar", ...toks.slice(1)], where, pre, vars, asks, [false, ...dynTail(toks.length - 1)]);
+      } else if (CD_VERBS.has(head) || POP_VERBS.has(head)) { cwd = follow(head, toks, cwd, vars); moved(); }
       else if (head === "git" || head === "git.exe") {
         if (powershell && psQuirk(stmt)) deny("PowerShell 5.1 hands git this command's quoting differently from how it reads (an empty '' or \"\", a quoted word holding a \" or ending in \\, or a quote run straight into more text like 'x'--force). Write each argument as one plain word or one quoted word.");
         const where = pre.chdir == null ? cwd : follow("cd", ["cd", pre.chdir], cwd, vars);
         // output sent into the Mendix checkout (git log > Demo.mpr) overwrites a model file
         for (const out of words.outputs) {
-          const t = nativePath(expandTarget(out, vars));
+          const t = nativePath(expandTarget(out, vars).replace(/\$env:(\w+)|%(\w+)%/gi, (m, a, b) => process.env[a || b] ?? m));
           const abs = path.isAbsolute(t) ? t : where == null ? null : path.resolve(where, t);
           if (abs == null || VARIABLE.test(t) || isModelRepo(path.dirname(abs))) deny(`this git command writes its output to '${out}', which is in the Mendix checkout (or a folder the guard can't tell). Send it somewhere outside the checkout.`);
         }
-        judgeGit(toks.slice(1), where, pre, vars, asks);
+        judgeGit(toks.slice(1), where, pre, vars, asks, dynTail(toks.length - 1));
+        lastGit = /\S$/.test(raw) || raw.trim() !== "";
       } else if (INTERPRETERS.has(head) || (powershell && /^\[/.test(toks[0]))) {
         if (mentionsGit) deny(`git invoked through ${toks[0]} cannot be analysed. Run git directly.`);
         if (CD_WORD.test(plain)) { cwd = null; moved(); }
-      } else if ((!powershell || pre.called) && /[$`*?[]/.test(toks[0])) {
-        if (mentionsGit) deny("this command runs a program named by a variable alongside git, so the guard can't tell what runs. Run git directly.");
+      } else if ((!powershell || pre.called) && /[$`*?[(]/.test(toks[0])) {
+        if (mentionsGit || vars.involvesGit) deny("this command runs a program named by a variable alongside git, so the guard can't tell what runs. Run git directly.");
         cwd = null; moved(); // it could be a folder change
       } else if (CD_WORD.test(plain)) {
         cwd = null; moved(); // a folder change the guard can't follow (inside a sub-command, through eval, a .NET call…)
@@ -626,10 +691,10 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
 }
 
 // One git command: its top-level options, the repo it acts on, and whether it only looks.
-function judgeGit(args, cwd, pre, vars, asks) {
+function judgeGit(args, cwd, pre, vars, asks, dyn = []) {
   let cTarget = null; // -C options chain: each relative one is taken from the one before, as git does
   const cTargets = [], others = [];
-  let otherTop = false, notLook = !!pre.envSet, i = 0, sub = null;
+  let otherTop = false, notLook = !!pre.envSet, i = 0, sub = null, cUnknown = false;
   const value = (t) => {
     const eq = t.indexOf("=");
     if (t.startsWith("--") && eq > 0) return [t.slice(eq + 1), 1];
@@ -645,6 +710,8 @@ function judgeGit(args, cwd, pre, vars, asks) {
       if (name === "-C") {
         const e = expandTarget(v, vars);
         if (VARIABLE.test(e)) deny(`git target '${e}' contains an unexpanded variable; the guard cannot tell which repo it resolves to. Use a literal path.`);
+        // a quoted ~ reaches git as ./~ while an unquoted one is home: the guard can't tell which
+        if (/^~/.test(e)) cUnknown = true;
         const n = nativePath(e);
         cTarget = cTarget == null || path.isAbsolute(n) ? n : path.join(cTarget, n);
         cTargets.push(e);
@@ -671,11 +738,18 @@ function judgeGit(args, cwd, pre, vars, asks) {
     break;
   }
   if (sub == null) return;
+  if (dyn[i]) deny(`the git subcommand '${sub}' is built by the shell (a variable, $( ), a glob or {a,b}), so the guard can't tell what runs. Write it out.`);
   const rest = args.slice(i + 1);
+  const restDyn = dyn.slice(i + 1).some(Boolean);
+  if (restDyn) {
+    notLook = true; // $X, $( ), a glob or {a,b} can become an option (--output=…) once the shell expands it
+    if (["reset", "clean", "checkout", "restore", "switch", "stash", "rm", "checkout-index", "read-tree"].includes(sub))
+      deny(`'git ${sub}' has an argument the shell builds (a variable, $( ), a glob or {a,b}), so the guard can't tell whether it destroys work. Write it out.`);
+  }
   const reason = destructive(sub, rest);
   if (reason) deny(`${reason}. Commit or stash deliberately instead.`);
   const readonly = !notLook && lookOnly(sub, rest);
-  const base = cTarget == null ? cwd : path.isAbsolute(cTarget) ? cTarget : cwd == null ? null : path.resolve(cwd, cTarget);
+  const base = cUnknown ? null : cTarget == null ? cwd : path.isAbsolute(cTarget) ? cTarget : cwd == null ? null : path.resolve(cwd, cTarget);
   const dirs = others.length ? others.map((o) => (path.isAbsolute(o) ? o : base == null ? null : path.resolve(base, o))) : [base];
   for (const d of dirs) {
     if (d == null) {
