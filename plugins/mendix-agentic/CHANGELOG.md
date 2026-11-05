@@ -130,6 +130,9 @@ is look-only, rather than refusing only the forms it knows are harmful:
   alongside git is refused; a sourced file is read first and refused when it sets git's variables, runs git, or
   can't be read; `symbolic-ref <name>`, `show-branch` and `notes show/list` are look-only.
 
+- **From the twelfth review:** a here-document's end word is matched as bash matches it: an unquoted body's
+  continued lines (`EO\` then `F`) are joined first, and `$( )`, `${ }` and `` `…` `` in the end word are literal.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 
