@@ -83,12 +83,14 @@ export function workspaceJobs(workspace, { fsImpl = fs, localAppData } = {}) {
   return jobs;
 }
 
-/** Deletes a job's task (when Windows still has it), launcher and record. Returns null, or the error text. */
+/**
+ * Deletes a job's task, then its launcher and record. Returns null, or the error text. The delete is always tried:
+ * a query that failed for another reason must not leave a task running whose record is gone.
+ */
 function removeJob(job, { exec, fsImpl }) {
-  if (queryTask(job.name, { exec })) {
-    const r = exec("schtasks", ["/Delete", "/TN", job.name, "/F"]);
-    if (r.code !== 0) return r.out.trim() || `schtasks exit ${r.code}`;
-  }
+  const r = exec("schtasks", ["/Delete", "/TN", job.name, "/F"]);
+  if (r.code !== 0 && queryTask(job.name, { exec })) return r.out.trim() || `schtasks exit ${r.code}`;
+  if (r.code !== 0 && !/cannot find|does not exist|not found/i.test(r.out)) return r.out.trim() || `schtasks exit ${r.code}`;
   for (const f of [job.launcher, job.marker]) { try { fsImpl.rmSync(f, { force: true }); } catch { /* already gone */ } }
   return null;
 }
@@ -122,12 +124,18 @@ export function sync(settings, { exec = run, platform = process.platform, fsImpl
     const kept = mine.length ? ` Its job${mine.length > 1 ? "s are" : " is"} kept, in case the folder comes back; \`node mirror/nightly.mjs remove\` takes ${mine.length > 1 ? "them" : "it"} away for good.` : "";
     return { action: "failed", message: `The mirror's nightly check is on, but ${mirrorDir ? `the mirror folder ${mirrorDir} doesn't exist` : "this project has no mirror folder"}, so it isn't scheduled.${kept}` };
   }
-  // cmd expands %…% even inside quotes, so the launcher could cd somewhere else.
-  if (/[%"]/.test(mirrorDir)) return { action: "failed", message: `The mirror's nightly check is on, but the mirror folder ${mirrorDir} holds a % or " that a scheduled job can't use, so it isn't scheduled.` };
   const name = taskName(settings?.name, mirrorDir);
   const stray = removeAll(mine.filter((j) => j.name !== name), "This project was renamed or its mirror moved");
   if (stray.action === "failed") return stray;
+  // cmd expands %…% even inside quotes, so the launcher could cd somewhere else.
+  if (/[%"]/.test(mirrorDir)) return { action: "failed", message: `The mirror's nightly check is on, but the mirror folder ${mirrorDir} holds a % or " that a scheduled job can't use, so it isn't scheduled.${stray.message ? ` ${stray.message}` : ""}` };
   const launcher = launcherPath(settings.name, mirrorDir, lad);
+  // Another workspace already runs this mirror nightly (a proof copy pointing at the same folder): its job, not ours.
+  let owner = null;
+  try { owner = JSON.parse(fsImpl.readFileSync(markerPath(launcher), "utf8")).workspace ?? null; } catch { /* no record yet */ }
+  if (owner && settings.workspace && path.resolve(owner).toLowerCase() !== path.resolve(settings.workspace).toLowerCase()) {
+    return { action: "failed", message: `The mirror's nightly check is on, but the workspace ${owner} already runs this mirror (${mirrorDir}) nightly, so this one doesn't schedule it again.` };
+  }
   const text = launcherText(mirrorDir);
   let current = null;
   try { current = fsImpl.readFileSync(launcher, "utf8"); } catch { /* not written yet */ }

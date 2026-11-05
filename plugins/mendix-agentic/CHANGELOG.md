@@ -37,8 +37,10 @@ The mirror's three sizes of check come into the suite (SPB-164), merged from Tit
   (`all` never deletes one).
 - **The nightly job** is one per mirror folder (named after the project plus a short id of the folder, so a proof copy
   that kept the project's name gets its own); its launcher and a record of when it was scheduled live in
-  `%LOCALAPPDATA%\mendix-agentic\nightly\`. A project that drops its mirror has its job removed; a mirror folder with
-  `%` or `"` in its path is not scheduled; a job switched on that has never written a result is named after a day.
+  `%LOCALAPPDATA%\mendix-agentic\nightly\`. A project renamed, or its mirror moved, has its old job replaced; switched
+  off (or `node mirror/nightly.mjs remove`), every job its workspace scheduled is removed; switched on with the mirror
+  folder missing, the job is kept and that is said each session (the folder may be on its way back); a mirror folder
+  with `%` or `"` in its path is not scheduled; a job switched on with no result a day after it was scheduled is named.
 
 **What a project must do on upgrade** (Titan Time and WebCoQuote; Brookfield and Ameristar only steps 1, 5 and 6):
 
@@ -55,7 +57,10 @@ The mirror's three sizes of check come into the suite (SPB-164), merged from Tit
 5. Write `test/sizes.json` listing the project's remaining tests at their old sizes (the old `test:check` → quick,
    `test:gate` → background, `test:nightly` and `test:nightly-browser` → nightly). Ameristar: `test/poc/poc.test.ts`,
    which no check ran before. The old `test:*` npm scripts can go.
-6. Expect the new tests to find things the old copies didn't: the orphan-classes check now covers every module of the
+6. If `test/app-projects.ts` has a group (other than `browser` / `browser-serial`, which are now the suite's) whose
+   files the suite's `unit` group also includes, remove it or narrow it: the check now runs every group, and a file
+   two groups run fails as "ran in more than one test group".
+7. Expect the new tests to find things the old copies didn't: the orphan-classes check now covers every module of the
    app's own (SPB-173 lists what it found), and `test/suite/S8/definitions` fails until the app's widget definitions are
    regenerated (`S8_WRITE_DEFINITIONS=1 npx vitest run test/suite/S8/definitions.test.ts`).
 

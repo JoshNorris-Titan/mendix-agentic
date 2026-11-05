@@ -22,6 +22,7 @@ import { deepEqual, isPlainObject, type JsonValue } from "../../../translator/ir
 import { prepareEdit, PROVEN_OPTIONAL } from "../../../translator/patch/edit.ts";
 import { indexWidgets } from "../../../translator/patch/tree.ts";
 import { ACCOUNT_EDIT, cfg, defs, json, OVERVIEW } from "./helpers.ts";
+import { notHere } from "../support/not-here.ts";
 
 type Obj = Record<string, JsonValue>;
 
@@ -105,12 +106,11 @@ describe("PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures", () 
   /** `Module.Page:widget` names a widget in the fixtures; anything else says why the entry cannot be re-proved here. */
   const WITNESS = /^[A-Za-z0-9_]+\.[A-Za-z0-9_]+:[A-Za-z0-9_]+$/;
 
-  it.each(PROVEN_OPTIONAL.map((k) => [`${k.$Type}${k.widgetId ? ` ${k.widgetId}` : ""} ${k.key}`, k] as const))("%s", (_, k) => {
+  it.for(PROVEN_OPTIONAL.map((k) => [`${k.$Type}${k.widgetId ? ` ${k.widgetId}` : ""} ${k.key}`, k] as const))("%s", ([, k], ctx) => {
     if (!WITNESS.test(k.seen)) {
-      // Unverified, loudly: the entry is carried from the engine's origin and has no witness in the fixtures.
-      console.warn(`[S7] PROVEN_OPTIONAL ${k.$Type} ${k.key}: not re-checked here — ${k.seen}`);
+      // Unverified: the entry is carried from the engine's origin and has no witness in the fixtures. NOT RUN, never a pass.
       expect(k.seen).toMatch(/not re-provable/); // the engine words it "not re-provable from a stock page"
-      return;
+      return notHere(ctx, `PROVEN_OPTIONAL ${k.$Type} ${k.key} has no witness in the fixtures (${k.seen})`);
     }
     const w = all.get(k.seen);
     expect(w, `${k.seen} is a widget in the fixtures`).toBeDefined();

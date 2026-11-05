@@ -61,7 +61,7 @@
  */
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { createElement } from "react";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadConfig } from "../../../src/config.ts";
 import { USER_ROLES, type UserRole } from "../../../src/context.ts";
@@ -122,7 +122,14 @@ const rolesFor = (page: string): readonly UserRole[] => (DEFAULT_ROLE_ONLY ? [de
  * interpreter is proved equal to it even while no page is materialized. Written at collection time (a few ms per page).
  */
 // One folder per test process: a check and the background gate may run this file at the same time.
-const GENERATED_DIR = resolve(cfg.uiRoot, "out", "suite", "P7", "generated", `run-${process.pid}`);
+const GENERATED_ROOT = resolve(cfg.uiRoot, "out", "suite", "P7", "generated");
+const GENERATED_DIR = resolve(GENERATED_ROOT, `run-${process.pid}`);
+// Folders a killed run left behind (its process gone), and the older shared files, are cleared first.
+const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch (e) { return (e as { code?: string }).code === "EPERM"; } };
+for (const n of (() => { try { return readdirSync(GENERATED_ROOT); } catch { return []; } })()) {
+  const m = /^run-(\d+)$/.exec(n);
+  if (!m ? n.endsWith(".tsx") : !alive(Number(m[1]))) rmSync(resolve(GENERATED_ROOT, n), { recursive: true, force: true });
+}
 function generate(page: string): string {
   mkdirSync(GENERATED_DIR, { recursive: true });
   const { component } = pageNames(page);

@@ -164,6 +164,11 @@ describe("a test step's verdict", () => {
     const r = classifyTests(0, "", step, { numPassedTests: 6, numFailedTests: 0, testResults: [...ran, ran[1]] });
     expect(r).toMatchObject({ status: "FAIL", detail: expect.stringMatching(/1 listed file\(s\) ran in more than one test group.*test\/b\.test\.ts/) });
   });
+  it("a file that ran at this size though no list puts it here (a listed name is part of its own) is FAIL, named", () => {
+    const stray = { name: "/m/test/a.test.tsx", status: "passed", assertionResults: [] };
+    const r = classifyTests(0, "", step, { numPassedTests: 9, numFailedTests: 0, testResults: [...ran, stray] });
+    expect(r).toMatchObject({ status: "FAIL", detail: expect.stringMatching(/1 file\(s\) ran at this size that no list puts here.*test\/a\.test\.tsx/) });
+  });
   it("a size with no tests passes without running anything", () => {
     expect(classifyTests(0, "", { files: [] }, null)).toEqual({ status: "PASS", detail: "no test is listed at this size" });
   });

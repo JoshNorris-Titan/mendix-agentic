@@ -207,12 +207,16 @@ export function classifyTests(code, output, step, report) {
   for (const f of report.testResults ?? []) { const k = posix(relative(root, canonical(f.name))); runs.set(k, (runs.get(k) ?? 0) + 1); }
   const unrun = step.uiRoot ? step.files.filter((f) => !runs.has(f.toLowerCase())) : [];
   const twice = step.uiRoot ? step.files.filter((f) => (runs.get(f.toLowerCase()) ?? 0) > 1) : [];
+  // Vitest's file arguments are substring filters: a listed `a.test.ts` also runs `a.test.tsx` or `x/a.test.ts`.
+  const listed = new Set(step.files.map((f) => f.toLowerCase()));
+  const extra = step.uiRoot ? [...runs.keys()].filter((k) => !listed.has(k)) : [];
   const reasons = notRun ? `; ${notRun} NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)` : "";
-  if (failed > 0 || brokenFiles.length > 0 || unrun.length > 0 || twice.length > 0 || code !== 0) {
+  if (failed > 0 || brokenFiles.length > 0 || unrun.length > 0 || twice.length > 0 || extra.length > 0 || code !== 0) {
     const files = brokenFiles.length ? `; ${brokenFiles.length} file(s) could not load: ${brokenFiles.map((f) => relative(step.uiRoot ?? "", f.name)).join(", ")}` : "";
     const missed = unrun.length ? `; ${unrun.length} listed file(s) no test group ran (check vitest.config.ts and test/app-projects.ts include them): ${unrun.join(", ")}` : "";
     const doubled = twice.length ? `; ${twice.length} listed file(s) ran in more than one test group (an app group in test/app-projects.ts overlaps the suite's): ${twice.join(", ")}` : "";
-    return { status: "FAIL", detail: `exit ${code} — ${failed} failed, ${passed} passed${files}${missed}${doubled}${reasons}` };
+    const strays = extra.length ? `; ${extra.length} file(s) ran at this size that no list puts here (a listed name is part of theirs: rename one): ${extra.join(", ")}` : "";
+    return { status: "FAIL", detail: `exit ${code} — ${failed} failed, ${passed} passed${files}${missed}${doubled}${strays}${reasons}` };
   }
   if (passed === 0 && notRun > 0) {
     return {
@@ -455,6 +459,17 @@ export function mirrorFingerprint(uiRoot) {
   return h.digest("hex").slice(0, 16);
 }
 
+/** Test reports a killed run left behind (its process gone): removed before a run, so they don't pile up. */
+export function sweepLeftovers(uiRoot, alive = pidAlive) {
+  const dir = resolve(uiRoot, "out", "verify");
+  let names = [];
+  try { names = readdirSync(dir); } catch { return; }
+  for (const n of names) {
+    const m = /^tests-[a-z]+-(\d+)\.json$/.exec(n);
+    if (m && !alive(Number(m[1]))) rmSync(join(dir, n), { force: true });
+  }
+}
+
 export const resultFile = (uiRoot, path) => resolve(uiRoot, "out", "verify", `${path}.json`);
 
 function writeResult(uiRoot, path, body) {
@@ -488,6 +503,7 @@ export function runVerify({
   now = () => new Date().toISOString(),
 }) {
   const startedAt = now();
+  if (record) sweepLeftovers(uiRoot);
   const fingerprint = record ? mirrorFingerprint(uiRoot) : null;
   if (record) writeResult(uiRoot, path, { path, status: "RUNNING", startedAt, pid: process.pid, through, fingerprint, pages });
   const results = [];

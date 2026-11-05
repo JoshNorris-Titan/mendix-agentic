@@ -114,6 +114,34 @@ test("a project renamed, or its mirror moved, has its old job replaced, never tw
   assert.equal(N.workspaceJobs(ws, { localAppData: lad }).length, 1);
 });
 
+test("a mirror another workspace already runs nightly is not scheduled twice, and that workspace's job is left alone", () => {
+  const lad = tmp("nightly-l-");
+  const f = fakeSchtasks();
+  const ws1 = tmp("nightly-w-"), ws2 = tmp("nightly-w-");
+  const shared = path.join(ws1, "mirror");
+  fs.mkdirSync(shared);
+  assert.equal(N.sync({ ...settings(shared, { nightly: true }), workspace: ws1 }, { exec: f.exec, platform: "win32", localAppData: lad }).action, "created");
+  const other = N.sync({ ...settings(shared, { nightly: true }), workspace: ws2 }, { exec: f.exec, platform: "win32", localAppData: lad });
+  assert.equal(other.action, "failed");
+  assert.match(other.message, /already runs this mirror/);
+  assert.equal(N.sync({ ...settings(shared), workspace: ws2 }, { exec: f.exec, platform: "win32", localAppData: lad }).action, "none", "switching off in the other workspace removes nothing");
+  assert.equal(Object.keys(f.tasks).length, 1);
+});
+
+test("a task whose query fails for another reason is not taken for gone: its record stays", () => {
+  const lad = tmp("nightly-l-");
+  const ws = tmp("nightly-w-");
+  const m = path.join(ws, "mirror");
+  fs.mkdirSync(m);
+  const f = fakeSchtasks();
+  N.sync(settings(m, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad });
+  const denied = (cmd, args) => ({ code: 1, out: "ERROR: Access is denied." });
+  const r = N.sync(settings(m), { exec: denied, platform: "win32", localAppData: lad });
+  assert.equal(r.action, "failed");
+  assert.match(r.message, /Access is denied/);
+  assert.equal(N.workspaceJobs(ws, { localAppData: lad }).length, 1, "the record stays, so a later session can still remove it");
+});
+
 test("on but not schedulable: a missing mirror folder, a % in its path, another platform, a schtasks failure are said", () => {
   const f = fakeSchtasks();
   assert.equal(N.sync(settings(path.join(os.tmpdir(), "no-such-mirror-xyz"), { nightly: true }), { exec: f.exec, platform: "win32" }).action, "failed");

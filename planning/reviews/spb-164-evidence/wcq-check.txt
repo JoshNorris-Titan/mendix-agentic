@@ -14,11 +14,11 @@ check: after every mirror change, must be green — types, the stylesheet pipeli
 > webcoquote-ui@0.0.0 css:verify
 > node --import tsx scripts/css-verify.mjs
 
-css:verify PASS — compile reproduces Studio Pro's stylesheet byte for byte (1438467 bytes, 27 ms)
+css:verify PASS — compile reproduces Studio Pro's stylesheet byte for byte (1438467 bytes, 26 ms)
   checkout      C:\Users\Josh\Mendix\spb-126-proof\webcoquote\Sales-main
   compiled css  C:\Users\Josh\Mendix\spb-126-proof\webcoquote\Sales-main\theme-cache\web\theme.compiled.css (2026-10-28 02:15:40 local, 1438467 bytes)
   inputs        190 files the compile reads
-  compile       27 ms, 1438467 bytes, exit 0
+  compile       26 ms, 1438467 bytes, exit 0
 --- flows:check (M5) ---
 
 > webcoquote-ui@0.0.0 flows:check
@@ -62,60 +62,37 @@ flows: SAME — 96 generated file(s) match the model
 
  RUN  v5.0.0 C:/Users/Josh/Mendix/spb-126-proof/webcoquote/ui
 
- ❯ |unit| test/S5/matrix.test.ts (7 tests | 2 failed) 69ms
+ ❯ |unit| test/S5/matrix.test.ts (7 tests | 2 failed) 48ms
    ❯ role groups from the gate table (and the layout's menu) (4)
-     ✓ Homepage: the real gate table gives each of the four roles its own visible set → four groups, each its own representative 8ms
-     × gates differ by role → one group per distinct visible set, each with its own visible gates (another page's gate is ignored) 39ms
+     ✓ Homepage: the real gate table gives each of the four roles its own visible set → four groups, each its own representative 10ms
+     × gates differ by role → one group per distinct visible set, each with its own visible gates (another page's gate is ignored) 22ms
      × roles whose visible widget set is identical produce one shot (a menu item that both see, synthetic) 4ms
      ✓ the menu the matrix reads is the layout's compiled menu (navigation.ts) 1ms
    ✓ planShots (3)
      ✓ default: ONE shot — 1280, the page's default role 1ms
-     ✓ --role / --width pin one shot 3ms
-     ✓ --all: every width × every role group; --all --role pins the role axis 6ms
-(node:3068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ❯ |unit| test/S3/navigation.test.ts (15 tests | 9 failed) 58ms
+     ✓ --role / --width pin one shot 1ms
+     ✓ --all: every width × every role group; --all --role pins the role axis 5ms
+ ❯ |unit| test/S3/navigation.test.ts (15 tests | 9 failed) 56ms
    ❯ RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_TopBar (5)
-     ✓ the layout has a menu, and every menu in it is the same 7ms
-     × has the same items in the same order 20ms
+     ✓ the layout has a menu, and every menu in it is the same 8ms
+     × has the same items in the same order 19ms
      × each item's icon compiles to the compiled icon 4ms
      × each item's allowedRoles equal the compiled ones (the app has no page security yet: none) 5ms
      ✓ page actions target the compiled page 1ms
    ❯ RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_Default (5)
-     ✓ the layout has a menu, and every menu in it is the same 0ms
+     ✓ the layout has a menu, and every menu in it is the same 1ms
      × has the same items in the same order 2ms
      × each item's icon compiles to the compiled icon 2ms
      × each item's allowedRoles equal the compiled ones (the app has no page security yet: none) 3ms
      ✓ page actions target the compiled page 1ms
    ❯ RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_SideBar (5)
-     ✓ the layout has a menu, and every menu in it is the same 1ms
-     × has the same items in the same order 2ms
-     × each item's icon compiles to the compiled icon 2ms
-     × each item's allowedRoles equal the compiled ones (the app has no page security yet: none) 3ms
+     ✓ the layout has a menu, and every menu in it is the same 0ms
+     × has the same items in the same order 1ms
+     × each item's icon compiles to the compiled icon 1ms
+     × each item's allowedRoles equal the compiled ones (the app has no page security yet: none) 2ms
      ✓ page actions target the compiled page 0ms
-stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason
-orphan-classes: PENDING (defined in SCSS on disk, not yet built): card-title
-
- ✓ |unit| test/suite/S3/orphan-classes.test.ts (3 tests) 3803ms
-   ✓ S3 orphan classes (3)
-     ✓ every class on one of the app's own pages is styled, pending, or allow-listed with a reason 3794ms
- ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests) 7361ms
-   ✓ the fingerprint covers what goes stale, and only that (6)
-     ✓ the sample data is read per request, not held from startup (3)
-       ✓ a WARM daemon's second request sees sample data added after it started 1136ms
-     ✓ is stable across calls, and MOVES when a covered file's bytes change 432ms
-   ✓ a running daemon (4)
-     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 680ms
-     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 524ms
-     ✓ runs one shot at a time, in the order asked 890ms
-     ✓ refuses a request without the token 322ms
-   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
-     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 1665ms
-     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 444ms
-   ✓ a daemon file left behind by a dead process (3)
-     ✓ is reaped, so the next shot runs inline instead of wedging 327ms
-   ✓ two daemons for one shots directory (1)
-     ✓ the second refuses to start 514ms
+(node:52756) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 stdout | test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > covers the corpus, page by page: the Sales home page's expressions; the one visibility expression is on ShareFeedback
 
 [S4 oracle]
@@ -175,17 +152,17 @@ stdout | test/S4/oracle.test.ts > S4 function census — every function in a com
   Main+Core pages only: 8 distinct: _hasSomeRole 15, > 7, length 7, toString 7, _format 5, = 4, not 2, != 1
   XPath constraints (data sources, not client expressions): = 308, and 73, or 66, != 39, not 22, contains 5, > 4, < 2, starts-with 2, true 2, >= 1
 
- ❯ |unit| test/S4/oracle.test.ts (54 tests | 8 failed) 84ms
+ ❯ |unit| test/S4/oracle.test.ts (54 tests | 8 failed) 60ms
    ❯ S4 oracle — model expression strings vs the compiled trees (53)
-     ✓ fixtures/model/SalesQuotation.Account_Overview: every expression parses and matches its compiled tree (known gaps aside) 6ms
+     ✓ fixtures/model/SalesQuotation.Account_Overview: every expression parses and matches its compiled tree (known gaps aside) 5ms
      ✓ fixtures/model/SalesQuotation.ActionQuoteRequest_ChangeStatus: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.Administration_Home: every expression parses and matches its compiled tree (known gaps aside) 0ms
-     × fixtures/model/SalesQuotation.AllQuotes: every expression parses and matches its compiled tree (known gaps aside) 21ms
+     × fixtures/model/SalesQuotation.AllQuotes: every expression parses and matches its compiled tree (known gaps aside) 11ms
      ✓ fixtures/model/SalesQuotation.Attachment_View: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.BusinessPartner_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.BusinessPartner_Overview: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.BusinessPartner_UserNewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
-     ✓ fixtures/model/SalesQuotation.ContactMaster_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 2ms
+     ✓ fixtures/model/SalesQuotation.ContactMaster_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.ContactMaster_Overview: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.CustomerMaster_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.CustomerMaster_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
@@ -196,25 +173,25 @@ stdout | test/S4/oracle.test.ts > S4 function census — every function in a com
      ✓ fixtures/model/SalesQuotation.Entity_Menu: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.PricingScenarioOption_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.Entity_Menu: every expression parses and matches its compiled tree (known gaps aside) 0ms
-     × fixtures/model/SalesQuotation.PricingScenario_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 2ms
+     × fixtures/model/SalesQuotation.PricingScenario_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 3ms
      ✓ fixtures/model/SalesQuotation.Entity_Menu: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.QuoteAttachment_Header: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.QuoteDetail_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
      × fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios: every expression parses and matches its compiled tree (known gaps aside) 2ms
      ✓ fixtures/model/SalesQuotation.QuoteHeader_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.QuoteHeader_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
-     × fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: every expression parses and matches its compiled tree (known gaps aside) 4ms
-     ✓ fixtures/model/SalesQuotation.QuotesAwaitingApproval: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     × fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: every expression parses and matches its compiled tree (known gaps aside) 2ms
+     ✓ fixtures/model/SalesQuotation.QuotesAwaitingApproval: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.QuotesDashboard: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.Quote_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.Quote_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.RFQHeader_Change: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.RFQItems_EditRequest: every expression parses and matches its compiled tree (known gaps aside) 0ms
      × fixtures/model/SalesQuotation.RFQItems_View: every expression parses and matches its compiled tree (known gaps aside) 2ms
-     × fixtures/model/SalesQuotation.RFQRequest_New: every expression parses and matches its compiled tree (known gaps aside) 2ms
+     × fixtures/model/SalesQuotation.RFQRequest_New: every expression parses and matches its compiled tree (known gaps aside) 1ms
      ✓ fixtures/model/SalesQuotation.RFQ_Worklist: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ fixtures/model/SalesQuotation.ScenarioDescription_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
-     ✓ fixtures/model/SalesQuotation.VendorMaster_New: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     ✓ fixtures/model/SalesQuotation.VendorMaster_New: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ test/fixtures/model/Administration.Account_Edit: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ test/fixtures/model/Administration.Account_New: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ test/fixtures/model/Administration.Account_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
@@ -225,122 +202,144 @@ stdout | test/S4/oracle.test.ts > S4 function census — every function in a com
      ✓ test/fixtures/model/Administration.ScheduledEvents: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ test/fixtures/model/FeedbackModule.PopupSuccess: every expression parses and matches its compiled tree (known gaps aside) 0ms
      ✓ test/fixtures/model/FeedbackModule.ShareFeedback: every expression parses and matches its compiled tree (known gaps aside) 0ms
-     ✓ covers the corpus, page by page: the Sales home page's expressions; the one visibility expression is on ShareFeedback 4ms
+     ✓ covers the corpus, page by page: the Sales home page's expressions; the one visibility expression is on ShareFeedback 2ms
      × the known gaps are real: each listed comparison is still not a match (an entry that starts matching must be deleted) 3ms
-     ✓ can fail: an expression the model has and the compiled page does not is not a match (control: the unedited page has none) 9ms
-     ✓ a lowering that drops a rule does not equal the compiled shape (`and` as a plain function is not the compiled conditional) 1ms
-     ✓ a role gate is stripped before comparing: splitRoleGate separates the gate from the model's own expression 1ms
+     ✓ can fail: an expression the model has and the compiled page does not is not a match (control: the unedited page has none) 8ms
+     ✓ a lowering that drops a rule does not equal the compiled shape (`and` as a plain function is not the compiled conditional) 0ms
+     ✓ a role gate is stripped before comparing: splitRoleGate separates the gate from the model's own expression 0ms
    ✓ S4 function census — every function in a compiled client expression is implemented (1)
-     ✓ implements all of them 2ms
- ✓ |unit| test/suite/S5/provenance-head.test.ts (4 tests) 2732ms
-   ✓ S5 — readHeadCached (4)
-     ✓ gives what readHead gives, for a repository and for the real checkout 825ms
-     ✓ really answers from the cache: HEAD rewritten behind git's back is not re-read 491ms
-     ✓ notices a commit at once — the stamp, not the TTL, is what makes it current 571ms
- ✓ |unit| test/suite/P0/reference.test.ts (62 tests) 8858ms
+     ✓ implements all of them 1ms
+ ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests) 6763ms
+   ✓ the fingerprint covers what goes stale, and only that (6)
+     ✓ the sample data is read per request, not held from startup (3)
+       ✓ a WARM daemon's second request sees sample data added after it started 1007ms
+     ✓ is stable across calls, and MOVES when a covered file's bytes change 434ms
+   ✓ a running daemon (4)
+     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 647ms
+     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 495ms
+     ✓ runs one shot at a time, in the order asked 771ms
+     ✓ refuses a request without the token 331ms
+   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
+     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 1547ms
+     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 407ms
+   ✓ a daemon file left behind by a dead process (3)
+     ✓ is reaped, so the next shot runs inline instead of wedging 318ms
+   ✓ two daemons for one shots directory (1)
+     ✓ the second refuses to start 411ms
+stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason
+orphan-classes: PENDING (defined in SCSS on disk, not yet built): card-title
+
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts (3 tests) 3872ms
+   ✓ S3 orphan classes (3)
+     ✓ every class on one of the app's own pages is styled, pending, or allow-listed with a reason 3864ms
+ ✓ |unit| test/suite/P0/reference.test.ts (62 tests) 8588ms
    ✓ P0 — reference logic (12)
-     ✓ writes the PNG and a manifest carrying its sha256 and the served CSS hashes; reads them back 1136ms
-     ✓ a PNG edited by hand no longer matches its manifest, and is refused 500ms
-     ✓ the same pixels → SAME, exit 0, no diff image 479ms
-     ✓ one changed pixel → DIFFERS, exit 1, and the pixelmatch image shows where (out/shots/<page>/reference/) 673ms
-     ✓ a different page size DIFFERS even with no pixel of the overlap changed 525ms
-     ✓ served CSS that moved → THEME CHANGED, exit 2, 're-shoot' 635ms
-     ✓ a theme-changed page still has its pixels measured, with the pixelmatch image 840ms
-     ✓ a theme-changed page that did NOT move reports 0, and is distinguishable from one that did 868ms
-     ✓ a theme-changed page whose SIZE moved is reported as moved, with the size on its line 468ms
+     ✓ writes the PNG and a manifest carrying its sha256 and the served CSS hashes; reads them back 1162ms
+     ✓ a PNG edited by hand no longer matches its manifest, and is refused 508ms
+     ✓ the same pixels → SAME, exit 0, no diff image 472ms
+     ✓ one changed pixel → DIFFERS, exit 1, and the pixelmatch image shows where (out/shots/<page>/reference/) 588ms
+     ✓ a different page size DIFFERS even with no pixel of the overlap changed 565ms
+     ✓ served CSS that moved → THEME CHANGED, exit 2, 're-shoot' 600ms
+     ✓ a theme-changed page still has its pixels measured, with the pixelmatch image 800ms
+     ✓ a theme-changed page that did NOT move reports 0, and is distinguishable from one that did 798ms
+     ✓ a theme-changed page whose SIZE moved is reported as moved, with the size on its line 475ms
    ✓ P0 — --reached-by on the command line (3)
-     ✓ blast naming zero pages exits 0 and shoots nothing — it never falls back to every page 1867ms
+     ✓ blast naming zero pages exits 0 and shoots nothing — it never falls back to every page 1781ms
 stderr | test/S8/datagrid.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
 stderr | test/S8/filters.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/suite/P0/w10-guard.test.ts (11 tests) 1518ms
-stderr | test/S8/combobox.test.tsx
-[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
-
- ✓ |unit| test/suite/P7/materialized.test.ts (7 tests) 3277ms
+ ✓ |unit| test/suite/S5/provenance-head.test.ts (4 tests) 3936ms
+   ✓ S5 — readHeadCached (4)
+     ✓ gives what readHead gives, for a repository and for the real checkout 843ms
+     ✓ really answers from the cache: HEAD rewritten behind git's back is not re-read 977ms
+     ✓ notices a commit at once — the stamp, not the TTL, is what makes it current 1220ms
+ ✓ |unit| test/suite/P7/materialized.test.ts (7 tests) 3002ms
    ✓ nothing that carries an edit is interpreted (3)
-     ✓ every page reconcile does not call in-sync is materialized 3107ms
+     ✓ every page reconcile does not call in-sync is materialized 2824ms
 stdout | test/S4/gates.test.tsx > S4 gate table — read from the compiled pages, flagged build-stale > equals a fresh read of the checkout's compiled pages and layouts (else: node --import tsx src/data/gates-build.ts)
 [S4 gates] 601 gated widgets from 245 compiled files (built 2026-10-26T16:35:04.294Z … 2026-10-26T16:35:17.009Z); compiled files changed since: 245
 
- ✓ |unit| test/S8/combobox.test.tsx (18 tests) 1568ms
-   ✓ adapter controls: Administration.Account_Edit.comboBox2 (4)
-     ✓ adapter control — the label caption — makes the comparison fail 518ms
-   ✓ golden: S8 Combobox — Administration.Account_Edit.comboBox2, account acct-norole (7)
-     ✓ mirror matches the real widget 315ms
- ✓ |unit| test/S2/inputs.test.tsx (216 tests) 2120ms
+ ✓ |unit| test/suite/P0/w10-guard.test.ts (11 tests) 1701ms
+stderr | test/S8/combobox.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/S2/inputs.test.tsx (216 tests) 2129ms
    ✓ golden: S2 TextArea vertical (6)
-     ✓ mirror matches the real widget 488ms
- ✓ |unit| test/S8/filters.test.tsx (35 tests) 5370ms
+     ✓ mirror matches the real widget 523ms
+ ✓ |unit| test/S8/filters.test.tsx (35 tests) 5883ms
    ✓ adapter controls: textFilter1 (3)
-     ✓ adapter control — the default filter (starts with) — makes the comparison fail 1040ms
-     ✓ adapter control — the placeholder — makes the comparison fail 576ms
-     ✓ adapter control — the screen-reader input caption — makes the comparison fail 568ms
-   ✓ golden: S8 Text filter — Administration.Account_Overview.textFilter1 (auto, in a Datagrid column over Account.FullName) (7)
-     ✓ mirror matches the real widget 321ms
+     ✓ adapter control — the default filter (starts with) — makes the comparison fail 1449ms
+     ✓ adapter control — the placeholder — makes the comparison fail 541ms
+     ✓ adapter control — the screen-reader input caption — makes the comparison fail 359ms
    ✓ adapter controls: dateFilter1 (2)
-     ✓ adapter control — the default filter (greater than) — makes the comparison fail 490ms
-     ✓ adapter control — the placeholder — makes the comparison fail 434ms
+     ✓ adapter control — the default filter (greater than) — makes the comparison fail 417ms
+     ✓ adapter control — the placeholder — makes the comparison fail 437ms
    ✓ golden: S8 Date filter — Administration.Account_Overview.dateFilter1 (auto, in a Datagrid column over System.User.LastLogin) (7)
-     ✓ mirror matches the real widget 428ms
+     ✓ mirror matches the real widget 485ms
    ✓ adapter controls: drop_downFilter2 (2)
-     ✓ adapter control — the empty-selection caption — makes the comparison fail 415ms
-     ✓ adapter control — the aria label — makes the comparison fail 322ms
+     ✓ adapter control — the empty-selection caption — makes the comparison fail 361ms
+     ✓ adapter control — the aria label — makes the comparison fail 426ms
    ✓ golden: S8 Drop-down filter — Administration.Account_Overview.drop_downFilter2 (auto, in a Datagrid column over the Boolean System.User.Active) (7)
-     ✓ mirror matches the real widget 315ms
+     ✓ mirror matches the real widget 526ms
    ✓ golden: S8 Drop-down filter — Administration.Account_Overview.drop_downFilter1 (the association System.UserRoles, in the Roles column) (7)
-     ✓ mirror matches the real widget 378ms
+     ✓ mirror matches the real widget 513ms
+ ✓ |unit| test/S8/combobox.test.tsx (18 tests) 1671ms
+   ✓ adapter controls: Administration.Account_Edit.comboBox2 (4)
+     ✓ adapter control — the label caption — makes the comparison fail 586ms
+   ✓ golden: S8 Combobox — Administration.Account_Edit.comboBox2, account acct-norole (7)
+     ✓ mirror matches the real widget 305ms
+ ✓ |unit| test/S4/gates.test.tsx (29 tests) 8483ms
+   ✓ S4 gate table — read from the compiled pages, flagged build-stale (3)
+     ✓ equals a fresh read of the checkout's compiled pages and layouts (else: node --import tsx src/data/gates-build.ts) 3396ms
+     ✓ every compiled action of every compiled page and layout names the roles the table holds (and today none does) 4593ms
+ ❯ |unit| test/P6/pages.test.tsx (13 tests | 1 failed) 10237ms
+   ✓ every page with sample data renders with no unresolved marker, for its own default role (MIRROR_P6_ROLES=default — the full set runs on `gate` and `nightly`) (5)
+     ✓ covers 4 of 38 page(s) (sample data is added per page at Gate 2) 29ms
+     ✓ SalesQuotation.Login 187ms
+     ✓ SalesQuotation.MyQuote_View 2741ms
+     ✓ SalesQuotation.QuotesDashboard 1444ms
+     ✓ SalesQuotation.RFQ_Worklist 1562ms
+   ❯ the data comes from the model: generated flows, not hand-written bindings (6)
+     ✓ SalesQuotation.Login — every flow call is generated, except the listed bindings 30ms
+     ✓ SalesQuotation.MyQuote_View — every flow call is generated, except the listed bindings 1515ms
+     ✓ SalesQuotation.QuotesDashboard — every flow call is generated, except the listed bindings 1207ms
+     ✓ SalesQuotation.RFQ_Worklist — every flow call is generated, except the listed bindings 1433ms
+     × every binding in the sample data is listed in BINDINGS with its reason 16ms
+     ✓ every page parameter of every page with sample data is bound 3ms
+   ✓ the content a designer needs to see (2)
+     ✓ SalesQuotation.Homepage (SalesAssociate): the home page shows its heading 44ms
+     ✓ SalesQuotation.Login (Anonymous): the sign-in page shows its card and the AD link 19ms
+ ✓ |unit| test/S8/datagrid.test.tsx (18 tests) 9656ms
+   ✓ golden: S8 Datagrid — Administration.Account_Overview.dataGrid21, as Administrator (7)
+     ✓ mirror matches the real widget 3297ms
+   ✓ adapter controls: Administration.Account_Overview.dataGrid21 (4)
+     ✓ adapter control — a column header caption — makes the comparison fail 1632ms
+     ✓ adapter control — the page size — makes the comparison fail 1470ms
+     ✓ adapter control — the data source's constraint — makes the comparison fail 1055ms
+     ✓ adapter control — a column's alignment — makes the comparison fail 1288ms
+   ✓ golden: S8 Datagrid — Administration.Account_Overview.dataGrid21, as SalesAssociate (7)
+     ✓ mirror matches the real widget 841ms
+ ✓ |unit| test/suite/S3/popup.test.tsx (45 tests) 1536ms
+   ✓ golden: S3 PopupWindow — modal, resizable, auto size (a New/Edit page's openers) (6)
+     ✓ mirror matches the real widget 596ms
 stderr | test/S3/layout-widgets.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/S4/gates.test.tsx (29 tests) 8600ms
-   ✓ S4 gate table — read from the compiled pages, flagged build-stale (3)
-     ✓ equals a fresh read of the checkout's compiled pages and layouts (else: node --import tsx src/data/gates-build.ts) 3638ms
-     ✓ every compiled action of every compiled page and layout names the roles the table holds (and today none does) 4491ms
- ✓ |unit| test/suite/S8/translator.test.ts (10 tests) 784ms
- ❯ |unit| test/P6/pages.test.tsx (13 tests | 1 failed) 10137ms
-   ✓ every page with sample data renders with no unresolved marker, for its own default role (MIRROR_P6_ROLES=default — the full set runs on `gate` and `nightly`) (5)
-     ✓ covers 4 of 38 page(s) (sample data is added per page at Gate 2) 61ms
-     ✓ SalesQuotation.Login 219ms
-     ✓ SalesQuotation.MyQuote_View 2369ms
-     ✓ SalesQuotation.QuotesDashboard 1858ms
-     ✓ SalesQuotation.RFQ_Worklist 1669ms
-   ❯ the data comes from the model: generated flows, not hand-written bindings (6)
-     ✓ SalesQuotation.Login — every flow call is generated, except the listed bindings 18ms
-     ✓ SalesQuotation.MyQuote_View — every flow call is generated, except the listed bindings 876ms
-     ✓ SalesQuotation.QuotesDashboard — every flow call is generated, except the listed bindings 1237ms
-     ✓ SalesQuotation.RFQ_Worklist — every flow call is generated, except the listed bindings 1659ms
-     × every binding in the sample data is listed in BINDINGS with its reason 23ms
-     ✓ every page parameter of every page with sample data is bound 3ms
-   ✓ the content a designer needs to see (2)
-     ✓ SalesQuotation.Homepage (SalesAssociate): the home page shows its heading 76ms
-     ✓ SalesQuotation.Login (Anonymous): the sign-in page shows its card and the AD link 45ms
- ✓ |unit| test/S8/datagrid.test.tsx (18 tests) 9383ms
-   ✓ golden: S8 Datagrid — Administration.Account_Overview.dataGrid21, as Administrator (7)
-     ✓ mirror matches the real widget 3342ms
-   ✓ adapter controls: Administration.Account_Overview.dataGrid21 (4)
-     ✓ adapter control — a column header caption — makes the comparison fail 1483ms
-     ✓ adapter control — the page size — makes the comparison fail 1086ms
-     ✓ adapter control — the data source's constraint — makes the comparison fail 1122ms
-     ✓ adapter control — a column's alignment — makes the comparison fail 1240ms
-   ✓ golden: S8 Datagrid — Administration.Account_Overview.dataGrid21, as SalesAssociate (7)
-     ✓ mirror matches the real widget 1028ms
- ✓ |unit| test/suite/S5/blast.test.ts (18 tests) 21989ms
-   ✓ blast file mode in a temporary copy: a token declared on a class list (the L1 reproduction) (1)
-     ✓ changing a token declared on page classes reaches exactly the pages carrying the class that uses it 15099ms
-   ✓ the file argument is canonicalised and must be a theme SCSS source (L9) (3)
-     ✓ …and git finds the canonical name at HEAD (read-only) 1744ms
-   ✓ blast selector mode on the real checkout (read-only) (1)
-     ✓ a page class reaches exactly the pages carrying it — and not the others 3328ms
- ✓ |unit| test/S3/layout-widgets.test.tsx (108 tests) 1019ms
- ✓ |unit| test/S2/tier0.test.tsx (180 tests) 728ms
- ✓ |unit| test/suite/S5/fs-access.test.ts (3 tests) 519ms
+ ✓ |unit| test/suite/S5/fs-access.test.ts (3 tests) 492ms
    ✓ the dev server's file access to the checkout (3)
-     ✓ serves what the pages read, and refuses the credentials, the model and git 334ms
- ✓ |unit| test/S3/marketplace.test.tsx (155 tests | 25 skipped) 920ms
+     ✓ serves what the pages read, and refuses the credentials, the model and git 343ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx (12 tests) 1095ms
+ ✓ |unit| test/S3/layout-widgets.test.tsx (108 tests) 940ms
+ ✓ |unit| test/suite/S5/blast.test.ts (18 tests) 25106ms
+   ✓ blast file mode in a temporary copy: a token declared on a class list (the L1 reproduction) (1)
+     ✓ changing a token declared on page classes reaches exactly the pages carrying the class that uses it 18672ms
+   ✓ the file argument is canonicalised and must be a theme SCSS source (L9) (3)
+     ✓ …and git finds the canonical name at HEAD (read-only) 1695ms
+   ✓ blast selector mode on the real checkout (read-only) (1)
+     ✓ a page class reaches exactly the pages carrying it — and not the others 2958ms
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > mirror matches the real widget
 NOT RUN: mirror matches the real widget: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
@@ -377,6 +376,7 @@ NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > negative control d-tag makes the comparison fail
 NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
+ ✓ |unit| test/suite/S8/translator.test.ts (10 tests) 762ms
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — nothing to attach to (inferred) > mirror matches the real widget
 NOT RUN: mirror matches the real widget: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
@@ -440,6 +440,7 @@ NOT RUN: the oracle renders something: widget deployment/web/widgets/com/mendix/
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control a-class makes the comparison fail
 NOT RUN: negative control a-class makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
+ ✓ |unit| test/S3/marketplace.test.tsx (155 tests | 25 skipped) 865ms
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control b-nbsp makes the comparison fail
 NOT RUN: negative control b-nbsp makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
@@ -449,222 +450,216 @@ NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control d-tag makes the comparison fail
 NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
- ✓ |unit| test/suite/S3/login-widgets.test.tsx (36 tests | 36 skipped) 714ms
- ✓ |unit| test/suite/S3/atlas-layouts.test.tsx (12 tests) 1108ms
-   ✓ Atlas_Core.Atlas_TopBar against the compiled layout (3)
-     ✓ every compiled class list is on its own element of the mirror 447ms
- ✓ |unit| test/suite/S5/temp-dirs.test.ts (1 test) 282ms
- ✓ |unit| test/S4/data.test.tsx (12 tests) 415ms
- ✓ |unit| test/suite/S4/marker.test.tsx (4 tests) 411ms
-   ✓ S4 marker (4)
-     ✓ an unknown function in a caption, a dynamic class and a visibility; an unknown attribute in an input — all marked and found 337ms
- ✓ |unit| test/S2/contract.test.tsx (31 tests) 512ms
- ✓ |unit| test/S2/dataview.test.tsx (42 tests) 374ms
- ✓ |unit| test/suite/S3/popup.test.tsx (45 tests) 1542ms
-   ✓ golden: S3 PopupWindow — modal, resizable, auto size (a New/Edit page's openers) (6)
-     ✓ mirror matches the real widget 559ms
- ✓ |unit| test/suite/S4/runtime-r10.test.tsx (3 tests) 399ms
-   ✓ R10 an unsupported token in an input's custom date format (1)
-     ✓ renders the marker instead of throwing 385ms
- ✓ |unit| test/S2/listview.test.tsx (30 tests) 388ms
+ ✓ |unit| test/suite/S3/login-widgets.test.tsx (36 tests | 36 skipped) 778ms
+ ✓ |unit| test/S2/tier0.test.tsx (180 tests) 585ms
+ ✓ |unit| test/S2/contract.test.tsx (31 tests) 612ms
+ ✓ |unit| test/S4/data.test.tsx (12 tests) 435ms
+ ✓ |unit| test/suite/S5/temp-dirs.test.ts (1 test) 264ms
 stderr | test/S2/tabcontainer.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/suite/P0/expr-census.test.ts (3 tests) 149ms
+ ✓ |unit| test/S2/actionbutton.test.tsx (60 tests) 334ms
+ ✓ |unit| test/suite/S4/marker.test.tsx (4 tests) 794ms
+   ✓ S4 marker (4)
+     ✓ an unknown function in a caption, a dynamic class and a visibility; an unknown attribute in an input — all marked and found 711ms
+ ✓ |unit| test/suite/S4/runtime-r10.test.tsx (3 tests) 332ms
+   ✓ R10 an unsupported token in an input's custom date format (1)
+     ✓ renders the marker instead of throwing 319ms
+ ✓ |unit| test/S2/tabcontainer.test.tsx (13 tests) 299ms
+ ✓ |unit| test/suite/S8/bindings-keyed.test.tsx (4 tests) 229ms
+ ✓ |unit| test/S2/dataview.test.tsx (42 tests) 405ms
+ ✓ |unit| test/S2/listview.test.tsx (30 tests) 339ms
+ ✓ |unit| test/suite/S5/diff.test.ts (6 tests) 58ms
+ ✓ |unit| test/suite/P0/expr-census.test.ts (3 tests) 160ms
+ ✓ |unit| test/suite/verify/verify.test.ts (25 tests) 344ms
 stderr | test/suite/S4/caption-template.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/S2/actionbutton.test.tsx (60 tests) 412ms
- ✓ |unit| test/suite/S5/diff.test.ts (6 tests) 82ms
- ✓ |unit| test/suite/S4/caption-template.test.tsx (24 tests) 254ms
- ✓ |unit| test/S2/tabcontainer.test.tsx (13 tests) 324ms
- ✓ |unit| test/suite/S8/bindings-keyed.test.tsx (4 tests) 297ms
- ✓ |unit| test/S2/golden-empty.test.tsx (4 tests) 177ms
- ✓ |unit| test/suite/verify/verify.test.ts (24 tests) 232ms
- ✓ |unit| test/suite/S8/definitions.test.ts (4 tests) 137ms
- ✓ |unit| test/suite/S4/engine.test.ts (15 tests) 57ms
+ ✓ |unit| test/suite/S4/caption-template.test.tsx (24 tests) 274ms
+ ✓ |unit| test/suite/S8/definitions.test.ts (4 tests) 101ms
+ ❯ |unit| test/S5/pages.test.tsx (127 tests | 7 failed) 28128ms
+   ❯ S5 pages — the model's widgets, one element each (79)
+     × the registry has this app's pages: every SalesQuotation page 83ms
+     ✓ SalesQuotation.Account_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 2293ms
+     ✓ SalesQuotation.Account_Overview: matches the compiled page — class strings, button classes, render modes 1173ms
+     ✓ SalesQuotation.ActionQuoteRequest_ChangeStatus: every model widget renders once, as its type compiles, with the model's classes; nothing extra 206ms
+     ✓ SalesQuotation.ActionQuoteRequest_ChangeStatus: matches the compiled page — class strings, button classes, render modes 120ms
+     ✓ SalesQuotation.Administration_Home: every model widget renders once, as its type compiles, with the model's classes; nothing extra 145ms
+     ✓ SalesQuotation.Administration_Home: matches the compiled page — class strings, button classes, render modes 153ms
+     ✓ SalesQuotation.AllQuotes: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1507ms
+     ✓ SalesQuotation.AllQuotes: matches the compiled page — class strings, button classes, render modes 1426ms
+     ✓ SalesQuotation.Attachment_View: every model widget renders once, as its type compiles, with the model's classes; nothing extra 48ms
+     ✓ SalesQuotation.Attachment_View: matches the compiled page — class strings, button classes, render modes 231ms
+     ✓ SalesQuotation.BusinessPartner_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 665ms
+     ✓ SalesQuotation.BusinessPartner_NewEdit: matches the compiled page — class strings, button classes, render modes 543ms
+     ✓ SalesQuotation.BusinessPartner_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 321ms
+     ✓ SalesQuotation.BusinessPartner_Overview: matches the compiled page — class strings, button classes, render modes 257ms
+     ✓ SalesQuotation.BusinessPartner_UserNewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 211ms
+     ✓ SalesQuotation.BusinessPartner_UserNewEdit: matches the compiled page — class strings, button classes, render modes 135ms
+     ✓ SalesQuotation.ContactMaster_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 68ms
+     ✓ SalesQuotation.ContactMaster_NewEdit: matches the compiled page — class strings, button classes, render modes 113ms
+     ✓ SalesQuotation.ContactMaster_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 116ms
+     ✓ SalesQuotation.ContactMaster_Overview: matches the compiled page — class strings, button classes, render modes 100ms
+     ✓ SalesQuotation.CustomerMaster_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 103ms
+     ✓ SalesQuotation.CustomerMaster_NewEdit: matches the compiled page — class strings, button classes, render modes 116ms
+     ✓ SalesQuotation.CustomerMaster_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 591ms
+     ✓ SalesQuotation.CustomerMaster_Overview: matches the compiled page — class strings, button classes, render modes 510ms
+     ✓ SalesQuotation.Homepage: every model widget renders once, as its type compiles, with the model's classes; nothing extra 89ms
+     ✓ SalesQuotation.Homepage: matches the compiled page — class strings, button classes, render modes 56ms
+     ✓ SalesQuotation.Login: every model widget renders once, as its type compiles, with the model's classes; nothing extra 42ms
+     ✓ SalesQuotation.Login: matches the compiled page — class strings, button classes, render modes 25ms
+     × SalesQuotation.MyQuote_View: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1192ms
+     × SalesQuotation.MyQuote_View: matches the compiled page — class strings, button classes, render modes 1116ms
+     ✓ SalesQuotation.PricingOption_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 37ms
+     ✓ SalesQuotation.PricingOption_NewEdit: matches the compiled page — class strings, button classes, render modes 71ms
+     ✓ SalesQuotation.PricingOption_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 283ms
+     ✓ SalesQuotation.PricingOption_Overview: matches the compiled page — class strings, button classes, render modes 198ms
+     ✓ SalesQuotation.PricingScenarioOption_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 95ms
+     ✓ SalesQuotation.PricingScenarioOption_NewEdit: matches the compiled page — class strings, button classes, render modes 76ms
+     ✓ SalesQuotation.PricingScenarioOption_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 141ms
+     ✓ SalesQuotation.PricingScenarioOption_Overview: matches the compiled page — class strings, button classes, render modes 142ms
+     ✓ SalesQuotation.PricingScenario_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 431ms
+     ✓ SalesQuotation.PricingScenario_NewEdit: matches the compiled page — class strings, button classes, render modes 389ms
+     ✓ SalesQuotation.PricingScenario_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 156ms
+     ✓ SalesQuotation.PricingScenario_Overview: matches the compiled page — class strings, button classes, render modes 151ms
+     ✓ SalesQuotation.QuoteAttachment_Header: every model widget renders once, as its type compiles, with the model's classes; nothing extra 55ms
+     ✓ SalesQuotation.QuoteAttachment_Header: matches the compiled page — class strings, button classes, render modes 69ms
+     ✓ SalesQuotation.QuoteDetail_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 145ms
+     ✓ SalesQuotation.QuoteDetail_NewEdit: matches the compiled page — class strings, button classes, render modes 119ms
+     ✓ SalesQuotation.QuoteDetail_PricingScenarios: every model widget renders once, as its type compiles, with the model's classes; nothing extra 278ms
+     ✓ SalesQuotation.QuoteDetail_PricingScenarios: matches the compiled page — class strings, button classes, render modes 169ms
+     ✓ SalesQuotation.QuoteHeader_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 265ms
+     ✓ SalesQuotation.QuoteHeader_NewEdit: matches the compiled page — class strings, button classes, render modes 140ms
+     ✓ SalesQuotation.QuoteHeader_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 829ms
+     ✓ SalesQuotation.QuoteHeader_Overview: matches the compiled page — class strings, button classes, render modes 843ms
+     ✓ SalesQuotation.QuoteHeader_ReadOnlyView: every model widget renders once, as its type compiles, with the model's classes; nothing extra 351ms
+     ✓ SalesQuotation.QuoteHeader_ReadOnlyView: matches the compiled page — class strings, button classes, render modes 306ms
+     ✓ SalesQuotation.Quote_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 92ms
+     ✓ SalesQuotation.Quote_NewEdit: matches the compiled page — class strings, button classes, render modes 64ms
+     ✓ SalesQuotation.Quote_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 305ms
+     ✓ SalesQuotation.Quote_Overview: matches the compiled page — class strings, button classes, render modes 254ms
+     ✓ SalesQuotation.QuotesAwaitingApproval: every model widget renders once, as its type compiles, with the model's classes; nothing extra 607ms
+     ✓ SalesQuotation.QuotesAwaitingApproval: matches the compiled page — class strings, button classes, render modes 572ms
+     × SalesQuotation.QuotesDashboard: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1195ms
+     × SalesQuotation.QuotesDashboard: matches the compiled page — class strings, button classes, render modes 964ms
+     ✓ SalesQuotation.RFQHeader_Change: every model widget renders once, as its type compiles, with the model's classes; nothing extra 88ms
+     ✓ SalesQuotation.RFQHeader_Change: matches the compiled page — class strings, button classes, render modes 80ms
+     ✓ SalesQuotation.RFQItems_EditRequest: every model widget renders once, as its type compiles, with the model's classes; nothing extra 87ms
+     ✓ SalesQuotation.RFQItems_EditRequest: matches the compiled page — class strings, button classes, render modes 70ms
+     ✓ SalesQuotation.RFQItems_View: every model widget renders once, as its type compiles, with the model's classes; nothing extra 145ms
+     ✓ SalesQuotation.RFQItems_View: matches the compiled page — class strings, button classes, render modes 171ms
+     ✓ SalesQuotation.RFQRequest_New: every model widget renders once, as its type compiles, with the model's classes; nothing extra 103ms
+     ✓ SalesQuotation.RFQRequest_New: matches the compiled page — class strings, button classes, render modes 92ms
+     × SalesQuotation.RFQ_Worklist: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1266ms
+     × SalesQuotation.RFQ_Worklist: matches the compiled page — class strings, button classes, render modes 1173ms
+     ✓ SalesQuotation.ScenarioDescription_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 32ms
+     ✓ SalesQuotation.ScenarioDescription_NewEdit: matches the compiled page — class strings, button classes, render modes 51ms
+     ✓ SalesQuotation.VendorMaster_New: every model widget renders once, as its type compiles, with the model's classes; nothing extra 33ms
+     ✓ SalesQuotation.VendorMaster_New: matches the compiled page — class strings, button classes, render modes 52ms
+     ✓ the home page sits in DC_Default as a content page, with its heading 37ms
+     ✓ ?role= is read when the page renders (MirrorRuntime): the layout's menu is the app's Responsive menu for every role 118ms
+   ✓ S5 pages — library components only (48)
+     ✓ the TSX of fixtures/model/SalesQuotation.Account_Overview.json: every JSX element is a library component (no raw HTML, no local component) 92ms
+     ✓ the TSX of fixtures/model/SalesQuotation.ActionQuoteRequest_ChangeStatus.json: every JSX element is a library component (no raw HTML, no local component) 16ms
+     ✓ the TSX of fixtures/model/SalesQuotation.Administration_Home.json: every JSX element is a library component (no raw HTML, no local component) 54ms
+     ✓ the TSX of fixtures/model/SalesQuotation.AllQuotes.json: every JSX element is a library component (no raw HTML, no local component) 33ms
+     ✓ the TSX of fixtures/model/SalesQuotation.Attachment_View.json: every JSX element is a library component (no raw HTML, no local component) 8ms
+     ✓ the TSX of fixtures/model/SalesQuotation.BusinessPartner_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 41ms
+     ✓ the TSX of fixtures/model/SalesQuotation.BusinessPartner_Overview.json: every JSX element is a library component (no raw HTML, no local component) 7ms
+     ✓ the TSX of fixtures/model/SalesQuotation.BusinessPartner_UserNewEdit.json: every JSX element is a library component (no raw HTML, no local component) 33ms
+     ✓ the TSX of fixtures/model/SalesQuotation.ContactMaster_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 10ms
+     ✓ the TSX of fixtures/model/SalesQuotation.ContactMaster_Overview.json: every JSX element is a library component (no raw HTML, no local component) 10ms
+     ✓ the TSX of fixtures/model/SalesQuotation.CustomerMaster_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 37ms
+     ✓ the TSX of fixtures/model/SalesQuotation.CustomerMaster_Overview.json: every JSX element is a library component (no raw HTML, no local component) 11ms
+     ✓ the TSX of fixtures/model/SalesQuotation.Homepage.json: every JSX element is a library component (no raw HTML, no local component) 31ms
+     ✓ the TSX of fixtures/model/SalesQuotation.Login.json: every JSX element is a library component (no raw HTML, no local component) 12ms
+     ✓ the TSX of fixtures/model/SalesQuotation.MyQuote_View.json: every JSX element is a library component (no raw HTML, no local component) 95ms
+     ✓ the TSX of fixtures/model/SalesQuotation.PricingOption_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 5ms
+     ✓ the TSX of fixtures/model/SalesQuotation.PricingOption_Overview.json: every JSX element is a library component (no raw HTML, no local component) 8ms
+     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenarioOption_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 11ms
+     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenarioOption_Overview.json: every JSX element is a library component (no raw HTML, no local component) 12ms
+     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenario_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 25ms
+     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenario_Overview.json: every JSX element is a library component (no raw HTML, no local component) 7ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuoteAttachment_Header.json: every JSX element is a library component (no raw HTML, no local component) 10ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuoteDetail_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 20ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios.json: every JSX element is a library component (no raw HTML, no local component) 22ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuoteHeader_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 24ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuoteHeader_Overview.json: every JSX element is a library component (no raw HTML, no local component) 29ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView.json: every JSX element is a library component (no raw HTML, no local component) 32ms
+     ✓ the TSX of fixtures/model/SalesQuotation.Quote_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 9ms
+     ✓ the TSX of fixtures/model/SalesQuotation.Quote_Overview.json: every JSX element is a library component (no raw HTML, no local component) 8ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuotesAwaitingApproval.json: every JSX element is a library component (no raw HTML, no local component) 22ms
+     ✓ the TSX of fixtures/model/SalesQuotation.QuotesDashboard.json: every JSX element is a library component (no raw HTML, no local component) 29ms
+     ✓ the TSX of fixtures/model/SalesQuotation.RFQHeader_Change.json: every JSX element is a library component (no raw HTML, no local component) 12ms
+     ✓ the TSX of fixtures/model/SalesQuotation.RFQItems_EditRequest.json: every JSX element is a library component (no raw HTML, no local component) 8ms
+     ✓ the TSX of fixtures/model/SalesQuotation.RFQItems_View.json: every JSX element is a library component (no raw HTML, no local component) 29ms
+     ✓ the TSX of fixtures/model/SalesQuotation.RFQRequest_New.json: every JSX element is a library component (no raw HTML, no local component) 13ms
+     ✓ the TSX of fixtures/model/SalesQuotation.RFQ_Worklist.json: every JSX element is a library component (no raw HTML, no local component) 34ms
+     ✓ the TSX of fixtures/model/SalesQuotation.ScenarioDescription_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 4ms
+     ✓ the TSX of fixtures/model/SalesQuotation.VendorMaster_New.json: every JSX element is a library component (no raw HTML, no local component) 5ms
+     ✓ the TSX of test/fixtures/model/Administration.Account_Edit.json: every JSX element is a library component (no raw HTML, no local component) 11ms
+     ✓ the TSX of test/fixtures/model/Administration.Account_New.json: every JSX element is a library component (no raw HTML, no local component) 11ms
+     ✓ the TSX of test/fixtures/model/Administration.Account_Overview.json: every JSX element is a library component (no raw HTML, no local component) 16ms
+     ✓ the TSX of test/fixtures/model/Administration.ActiveSessions.json: every JSX element is a library component (no raw HTML, no local component) 8ms
+     ✓ the TSX of test/fixtures/model/Administration.ChangePasswordForm.json: every JSX element is a library component (no raw HTML, no local component) 6ms
+     ✓ the TSX of test/fixtures/model/Administration.MyAccount.json: every JSX element is a library component (no raw HTML, no local component) 6ms
+     ✓ the TSX of test/fixtures/model/Administration.RuntimeInstances.json: every JSX element is a library component (no raw HTML, no local component) 6ms
+     ✓ the TSX of test/fixtures/model/Administration.ScheduledEvents.json: every JSX element is a library component (no raw HTML, no local component) 12ms
+     ✓ the TSX of test/fixtures/model/FeedbackModule.PopupSuccess.json: every JSX element is a library component (no raw HTML, no local component) 7ms
+     ✓ the TSX of test/fixtures/model/FeedbackModule.ShareFeedback.json: every JSX element is a library component (no raw HTML, no local component) 11ms
 stderr | test/suite/S4/client-functions.test.ts
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/suite/S4/signin.test.tsx (14 tests) 55ms
- ✓ |unit| test/suite/S4/client-functions.test.ts (2 tests) 58ms
+ ✓ |unit| test/suite/S4/client-functions.test.ts (2 tests) 43ms
+ ✓ |unit| test/suite/S4/engine.test.ts (15 tests) 66ms
+ ✓ |unit| test/S2/golden-empty.test.tsx (4 tests) 156ms
 stderr | test/suite/S8/list-format.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/suite/S8/list-format.test.tsx (17 tests) 93ms
- ❯ |unit| test/S5/pages.test.tsx (127 tests | 7 failed) 28429ms
-   ❯ S5 pages — the model's widgets, one element each (79)
-     × the registry has this app's pages: every SalesQuotation page 113ms
-     ✓ SalesQuotation.Account_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 2216ms
-     ✓ SalesQuotation.Account_Overview: matches the compiled page — class strings, button classes, render modes 1203ms
-     ✓ SalesQuotation.ActionQuoteRequest_ChangeStatus: every model widget renders once, as its type compiles, with the model's classes; nothing extra 199ms
-     ✓ SalesQuotation.ActionQuoteRequest_ChangeStatus: matches the compiled page — class strings, button classes, render modes 84ms
-     ✓ SalesQuotation.Administration_Home: every model widget renders once, as its type compiles, with the model's classes; nothing extra 259ms
-     ✓ SalesQuotation.Administration_Home: matches the compiled page — class strings, button classes, render modes 212ms
-     ✓ SalesQuotation.AllQuotes: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1560ms
-     ✓ SalesQuotation.AllQuotes: matches the compiled page — class strings, button classes, render modes 1054ms
-     ✓ SalesQuotation.Attachment_View: every model widget renders once, as its type compiles, with the model's classes; nothing extra 108ms
-     ✓ SalesQuotation.Attachment_View: matches the compiled page — class strings, button classes, render modes 71ms
-     ✓ SalesQuotation.BusinessPartner_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 701ms
-     ✓ SalesQuotation.BusinessPartner_NewEdit: matches the compiled page — class strings, button classes, render modes 482ms
-     ✓ SalesQuotation.BusinessPartner_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 251ms
-     ✓ SalesQuotation.BusinessPartner_Overview: matches the compiled page — class strings, button classes, render modes 233ms
-     ✓ SalesQuotation.BusinessPartner_UserNewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 379ms
-     ✓ SalesQuotation.BusinessPartner_UserNewEdit: matches the compiled page — class strings, button classes, render modes 271ms
-     ✓ SalesQuotation.ContactMaster_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 90ms
-     ✓ SalesQuotation.ContactMaster_NewEdit: matches the compiled page — class strings, button classes, render modes 98ms
-     ✓ SalesQuotation.ContactMaster_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 168ms
-     ✓ SalesQuotation.ContactMaster_Overview: matches the compiled page — class strings, button classes, render modes 114ms
-     ✓ SalesQuotation.CustomerMaster_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 79ms
-     ✓ SalesQuotation.CustomerMaster_NewEdit: matches the compiled page — class strings, button classes, render modes 118ms
-     ✓ SalesQuotation.CustomerMaster_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 441ms
-     ✓ SalesQuotation.CustomerMaster_Overview: matches the compiled page — class strings, button classes, render modes 454ms
-     ✓ SalesQuotation.Homepage: every model widget renders once, as its type compiles, with the model's classes; nothing extra 113ms
-     ✓ SalesQuotation.Homepage: matches the compiled page — class strings, button classes, render modes 58ms
-     ✓ SalesQuotation.Login: every model widget renders once, as its type compiles, with the model's classes; nothing extra 59ms
-     ✓ SalesQuotation.Login: matches the compiled page — class strings, button classes, render modes 26ms
-     × SalesQuotation.MyQuote_View: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1198ms
-     × SalesQuotation.MyQuote_View: matches the compiled page — class strings, button classes, render modes 893ms
-     ✓ SalesQuotation.PricingOption_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 76ms
-     ✓ SalesQuotation.PricingOption_NewEdit: matches the compiled page — class strings, button classes, render modes 40ms
-     ✓ SalesQuotation.PricingOption_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 284ms
-     ✓ SalesQuotation.PricingOption_Overview: matches the compiled page — class strings, button classes, render modes 197ms
-     ✓ SalesQuotation.PricingScenarioOption_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 83ms
-     ✓ SalesQuotation.PricingScenarioOption_NewEdit: matches the compiled page — class strings, button classes, render modes 60ms
-     ✓ SalesQuotation.PricingScenarioOption_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 107ms
-     ✓ SalesQuotation.PricingScenarioOption_Overview: matches the compiled page — class strings, button classes, render modes 152ms
-     ✓ SalesQuotation.PricingScenario_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 497ms
-     ✓ SalesQuotation.PricingScenario_NewEdit: matches the compiled page — class strings, button classes, render modes 420ms
-     ✓ SalesQuotation.PricingScenario_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 172ms
-     ✓ SalesQuotation.PricingScenario_Overview: matches the compiled page — class strings, button classes, render modes 138ms
-     ✓ SalesQuotation.QuoteAttachment_Header: every model widget renders once, as its type compiles, with the model's classes; nothing extra 58ms
-     ✓ SalesQuotation.QuoteAttachment_Header: matches the compiled page — class strings, button classes, render modes 46ms
-     ✓ SalesQuotation.QuoteDetail_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 143ms
-     ✓ SalesQuotation.QuoteDetail_NewEdit: matches the compiled page — class strings, button classes, render modes 167ms
-     ✓ SalesQuotation.QuoteDetail_PricingScenarios: every model widget renders once, as its type compiles, with the model's classes; nothing extra 225ms
-     ✓ SalesQuotation.QuoteDetail_PricingScenarios: matches the compiled page — class strings, button classes, render modes 161ms
-     ✓ SalesQuotation.QuoteHeader_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 164ms
-     ✓ SalesQuotation.QuoteHeader_NewEdit: matches the compiled page — class strings, button classes, render modes 211ms
-     ✓ SalesQuotation.QuoteHeader_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 906ms
-     ✓ SalesQuotation.QuoteHeader_Overview: matches the compiled page — class strings, button classes, render modes 839ms
-     ✓ SalesQuotation.QuoteHeader_ReadOnlyView: every model widget renders once, as its type compiles, with the model's classes; nothing extra 380ms
-     ✓ SalesQuotation.QuoteHeader_ReadOnlyView: matches the compiled page — class strings, button classes, render modes 330ms
-     ✓ SalesQuotation.Quote_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 70ms
-     ✓ SalesQuotation.Quote_NewEdit: matches the compiled page — class strings, button classes, render modes 69ms
-     ✓ SalesQuotation.Quote_Overview: every model widget renders once, as its type compiles, with the model's classes; nothing extra 256ms
-     ✓ SalesQuotation.Quote_Overview: matches the compiled page — class strings, button classes, render modes 239ms
-     ✓ SalesQuotation.QuotesAwaitingApproval: every model widget renders once, as its type compiles, with the model's classes; nothing extra 843ms
-     ✓ SalesQuotation.QuotesAwaitingApproval: matches the compiled page — class strings, button classes, render modes 688ms
-     × SalesQuotation.QuotesDashboard: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1098ms
-     × SalesQuotation.QuotesDashboard: matches the compiled page — class strings, button classes, render modes 967ms
-     ✓ SalesQuotation.RFQHeader_Change: every model widget renders once, as its type compiles, with the model's classes; nothing extra 136ms
-     ✓ SalesQuotation.RFQHeader_Change: matches the compiled page — class strings, button classes, render modes 91ms
-     ✓ SalesQuotation.RFQItems_EditRequest: every model widget renders once, as its type compiles, with the model's classes; nothing extra 94ms
-     ✓ SalesQuotation.RFQItems_EditRequest: matches the compiled page — class strings, button classes, render modes 68ms
-     ✓ SalesQuotation.RFQItems_View: every model widget renders once, as its type compiles, with the model's classes; nothing extra 181ms
-     ✓ SalesQuotation.RFQItems_View: matches the compiled page — class strings, button classes, render modes 179ms
-     ✓ SalesQuotation.RFQRequest_New: every model widget renders once, as its type compiles, with the model's classes; nothing extra 91ms
-     ✓ SalesQuotation.RFQRequest_New: matches the compiled page — class strings, button classes, render modes 86ms
-     × SalesQuotation.RFQ_Worklist: every model widget renders once, as its type compiles, with the model's classes; nothing extra 1417ms
-     × SalesQuotation.RFQ_Worklist: matches the compiled page — class strings, button classes, render modes 1257ms
-     ✓ SalesQuotation.ScenarioDescription_NewEdit: every model widget renders once, as its type compiles, with the model's classes; nothing extra 69ms
-     ✓ SalesQuotation.ScenarioDescription_NewEdit: matches the compiled page — class strings, button classes, render modes 38ms
-     ✓ SalesQuotation.VendorMaster_New: every model widget renders once, as its type compiles, with the model's classes; nothing extra 43ms
-     ✓ SalesQuotation.VendorMaster_New: matches the compiled page — class strings, button classes, render modes 47ms
-     ✓ the home page sits in DC_Default as a content page, with its heading 37ms
-     ✓ ?role= is read when the page renders (MirrorRuntime): the layout's menu is the app's Responsive menu for every role 112ms
-   ✓ S5 pages — library components only (48)
-     ✓ the TSX of fixtures/model/SalesQuotation.Account_Overview.json: every JSX element is a library component (no raw HTML, no local component) 71ms
-     ✓ the TSX of fixtures/model/SalesQuotation.ActionQuoteRequest_ChangeStatus.json: every JSX element is a library component (no raw HTML, no local component) 28ms
-     ✓ the TSX of fixtures/model/SalesQuotation.Administration_Home.json: every JSX element is a library component (no raw HTML, no local component) 40ms
-     ✓ the TSX of fixtures/model/SalesQuotation.AllQuotes.json: every JSX element is a library component (no raw HTML, no local component) 31ms
-     ✓ the TSX of fixtures/model/SalesQuotation.Attachment_View.json: every JSX element is a library component (no raw HTML, no local component) 23ms
-     ✓ the TSX of fixtures/model/SalesQuotation.BusinessPartner_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 38ms
-     ✓ the TSX of fixtures/model/SalesQuotation.BusinessPartner_Overview.json: every JSX element is a library component (no raw HTML, no local component) 10ms
-     ✓ the TSX of fixtures/model/SalesQuotation.BusinessPartner_UserNewEdit.json: every JSX element is a library component (no raw HTML, no local component) 71ms
-     ✓ the TSX of fixtures/model/SalesQuotation.ContactMaster_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 9ms
-     ✓ the TSX of fixtures/model/SalesQuotation.ContactMaster_Overview.json: every JSX element is a library component (no raw HTML, no local component) 10ms
-     ✓ the TSX of fixtures/model/SalesQuotation.CustomerMaster_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 26ms
-     ✓ the TSX of fixtures/model/SalesQuotation.CustomerMaster_Overview.json: every JSX element is a library component (no raw HTML, no local component) 40ms
-     ✓ the TSX of fixtures/model/SalesQuotation.Homepage.json: every JSX element is a library component (no raw HTML, no local component) 21ms
-     ✓ the TSX of fixtures/model/SalesQuotation.Login.json: every JSX element is a library component (no raw HTML, no local component) 15ms
-     ✓ the TSX of fixtures/model/SalesQuotation.MyQuote_View.json: every JSX element is a library component (no raw HTML, no local component) 90ms
-     ✓ the TSX of fixtures/model/SalesQuotation.PricingOption_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 9ms
-     ✓ the TSX of fixtures/model/SalesQuotation.PricingOption_Overview.json: every JSX element is a library component (no raw HTML, no local component) 8ms
-     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenarioOption_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 9ms
-     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenarioOption_Overview.json: every JSX element is a library component (no raw HTML, no local component) 7ms
-     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenario_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 24ms
-     ✓ the TSX of fixtures/model/SalesQuotation.PricingScenario_Overview.json: every JSX element is a library component (no raw HTML, no local component) 7ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuoteAttachment_Header.json: every JSX element is a library component (no raw HTML, no local component) 19ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuoteDetail_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 19ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios.json: every JSX element is a library component (no raw HTML, no local component) 22ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuoteHeader_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 18ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuoteHeader_Overview.json: every JSX element is a library component (no raw HTML, no local component) 84ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView.json: every JSX element is a library component (no raw HTML, no local component) 35ms
-     ✓ the TSX of fixtures/model/SalesQuotation.Quote_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 7ms
-     ✓ the TSX of fixtures/model/SalesQuotation.Quote_Overview.json: every JSX element is a library component (no raw HTML, no local component) 10ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuotesAwaitingApproval.json: every JSX element is a library component (no raw HTML, no local component) 16ms
-     ✓ the TSX of fixtures/model/SalesQuotation.QuotesDashboard.json: every JSX element is a library component (no raw HTML, no local component) 31ms
-     ✓ the TSX of fixtures/model/SalesQuotation.RFQHeader_Change.json: every JSX element is a library component (no raw HTML, no local component) 14ms
-     ✓ the TSX of fixtures/model/SalesQuotation.RFQItems_EditRequest.json: every JSX element is a library component (no raw HTML, no local component) 10ms
-     ✓ the TSX of fixtures/model/SalesQuotation.RFQItems_View.json: every JSX element is a library component (no raw HTML, no local component) 27ms
-     ✓ the TSX of fixtures/model/SalesQuotation.RFQRequest_New.json: every JSX element is a library component (no raw HTML, no local component) 10ms
-     ✓ the TSX of fixtures/model/SalesQuotation.RFQ_Worklist.json: every JSX element is a library component (no raw HTML, no local component) 48ms
-     ✓ the TSX of fixtures/model/SalesQuotation.ScenarioDescription_NewEdit.json: every JSX element is a library component (no raw HTML, no local component) 5ms
-     ✓ the TSX of fixtures/model/SalesQuotation.VendorMaster_New.json: every JSX element is a library component (no raw HTML, no local component) 5ms
-     ✓ the TSX of test/fixtures/model/Administration.Account_Edit.json: every JSX element is a library component (no raw HTML, no local component) 11ms
-     ✓ the TSX of test/fixtures/model/Administration.Account_New.json: every JSX element is a library component (no raw HTML, no local component) 14ms
-     ✓ the TSX of test/fixtures/model/Administration.Account_Overview.json: every JSX element is a library component (no raw HTML, no local component) 14ms
-     ✓ the TSX of test/fixtures/model/Administration.ActiveSessions.json: every JSX element is a library component (no raw HTML, no local component) 15ms
-     ✓ the TSX of test/fixtures/model/Administration.ChangePasswordForm.json: every JSX element is a library component (no raw HTML, no local component) 5ms
-     ✓ the TSX of test/fixtures/model/Administration.MyAccount.json: every JSX element is a library component (no raw HTML, no local component) 12ms
-     ✓ the TSX of test/fixtures/model/Administration.RuntimeInstances.json: every JSX element is a library component (no raw HTML, no local component) 6ms
-     ✓ the TSX of test/fixtures/model/Administration.ScheduledEvents.json: every JSX element is a library component (no raw HTML, no local component) 18ms
-     ✓ the TSX of test/fixtures/model/FeedbackModule.PopupSuccess.json: every JSX element is a library component (no raw HTML, no local component) 5ms
-     ✓ the TSX of test/fixtures/model/FeedbackModule.ShareFeedback.json: every JSX element is a library component (no raw HTML, no local component) 13ms
- ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 53ms
+ ✓ |unit| test/suite/S8/list-format.test.tsx (17 tests) 80ms
+ ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 32ms
+ ✓ |unit| test/suite/S4/signin.test.tsx (14 tests) 66ms
 stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the context widgets render, with no unresolved marker
 NOT RUN: the context widgets render, with no unresolved marker: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
 
 stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the selected object is read THROUGH the page parameter
 NOT RUN: the selected object is read THROUGH the page parameter: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
 
- ✓ |unit| test/suite/P6/page-context.test.tsx (2 tests | 2 skipped) 50ms
- ✓ |unit| test/flows/codegen-cast.test.ts (2 tests) 29ms
- ✓ |unit| test/suite/S8/runtime.test.ts (5 tests) 35ms
- ✓ |unit| test/suite/P0/reshoot-guard.test.ts (8 tests) 12ms
- ✓ |unit| test/suite/S4/store.test.ts (6 tests) 22ms
- ✓ |unit| test/suite/S5/profile.test.ts (10 tests) 16ms
- ✓ |unit| test/suite/S5/routes.test.ts (8 tests) 7ms
- ✓ |unit| test/S2/types.test.tsx (4 tests) 12ms
- ✓ |unit| test/suite/P7/interpreter.test.tsx (46 tests) 37900ms
+ ✓ |unit| test/suite/P6/page-context.test.tsx (2 tests | 2 skipped) 56ms
+ ✓ |unit| test/suite/P0/reshoot-guard.test.ts (8 tests) 23ms
+ ✓ |unit| test/suite/S8/runtime.test.ts (5 tests) 22ms
+ ✓ |unit| test/flows/codegen-cast.test.ts (2 tests) 17ms
+ ✓ |unit| test/suite/S4/store.test.ts (6 tests) 18ms
+ ✓ |unit| test/suite/S5/profile.test.ts (10 tests) 12ms
+ ✓ |unit| test/suite/S5/routes.test.ts (8 tests) 8ms
+ ✓ |unit| test/S2/types.test.tsx (4 tests) 9ms
+ ✓ |unit| test/suite/P7/interpreter.test.tsx (46 tests) 36885ms
    ✓ the interpreter renders exactly what the generated module renders (42 module(s) over 38 page(s), 42 of them verbatim seed output and so compared, default role only) (43)
-     ✓ SalesQuotation.Homepage (materialized module) — VERBATIM: the interpreter must render it identically 2241ms
-     ✓ SalesQuotation.RFQItems_View (materialized module) — VERBATIM: the interpreter must render it identically 1696ms
-     ✓ SalesQuotation.RFQRequest_New (materialized module) — VERBATIM: the interpreter must render it identically 615ms
-     ✓ SalesQuotation.RFQ_Worklist (materialized module) — VERBATIM: the interpreter must render it identically 5755ms
-     ✓ SalesQuotation.Account_Overview (generated module) — VERBATIM: the interpreter must render it identically 2419ms
-     ✓ SalesQuotation.Administration_Home (generated module) — VERBATIM: the interpreter must render it identically 416ms
-     ✓ SalesQuotation.AllQuotes (generated module) — VERBATIM: the interpreter must render it identically 3225ms
-     ✓ SalesQuotation.BusinessPartner_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1330ms
-     ✓ SalesQuotation.BusinessPartner_Overview (generated module) — VERBATIM: the interpreter must render it identically 624ms
-     ✓ SalesQuotation.BusinessPartner_UserNewEdit (generated module) — VERBATIM: the interpreter must render it identically 433ms
-     ✓ SalesQuotation.ContactMaster_Overview (generated module) — VERBATIM: the interpreter must render it identically 357ms
-     ✓ SalesQuotation.CustomerMaster_Overview (generated module) — VERBATIM: the interpreter must render it identically 1273ms
-     ✓ SalesQuotation.MyQuote_View (generated module) — VERBATIM: the interpreter must render it identically 2919ms
-     ✓ SalesQuotation.PricingOption_Overview (generated module) — VERBATIM: the interpreter must render it identically 642ms
-     ✓ SalesQuotation.PricingScenarioOption_Overview (generated module) — VERBATIM: the interpreter must render it identically 379ms
-     ✓ SalesQuotation.PricingScenario_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1393ms
-     ✓ SalesQuotation.PricingScenario_Overview (generated module) — VERBATIM: the interpreter must render it identically 436ms
-     ✓ SalesQuotation.QuoteDetail_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 377ms
-     ✓ SalesQuotation.QuoteDetail_PricingScenarios (generated module) — VERBATIM: the interpreter must render it identically 567ms
-     ✓ SalesQuotation.QuoteHeader_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 453ms
-     ✓ SalesQuotation.QuoteHeader_Overview (generated module) — VERBATIM: the interpreter must render it identically 2440ms
-     ✓ SalesQuotation.QuoteHeader_ReadOnlyView (generated module) — VERBATIM: the interpreter must render it identically 662ms
-     ✓ SalesQuotation.Quote_Overview (generated module) — VERBATIM: the interpreter must render it identically 417ms
-     ✓ SalesQuotation.QuotesAwaitingApproval (generated module) — VERBATIM: the interpreter must render it identically 1039ms
-     ✓ SalesQuotation.QuotesDashboard (generated module) — VERBATIM: the interpreter must render it identically 1396ms
-     ✓ SalesQuotation.RFQ_Worklist (generated module) — VERBATIM: the interpreter must render it identically 1490ms
+     ✓ SalesQuotation.Homepage (materialized module) — VERBATIM: the interpreter must render it identically 1975ms
+     ✓ SalesQuotation.RFQItems_View (materialized module) — VERBATIM: the interpreter must render it identically 1377ms
+     ✓ SalesQuotation.RFQRequest_New (materialized module) — VERBATIM: the interpreter must render it identically 536ms
+     ✓ SalesQuotation.RFQ_Worklist (materialized module) — VERBATIM: the interpreter must render it identically 7135ms
+     ✓ SalesQuotation.Account_Overview (generated module) — VERBATIM: the interpreter must render it identically 1778ms
+     ✓ SalesQuotation.AllQuotes (generated module) — VERBATIM: the interpreter must render it identically 3435ms
+     ✓ SalesQuotation.BusinessPartner_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1168ms
+     ✓ SalesQuotation.BusinessPartner_Overview (generated module) — VERBATIM: the interpreter must render it identically 657ms
+     ✓ SalesQuotation.BusinessPartner_UserNewEdit (generated module) — VERBATIM: the interpreter must render it identically 431ms
+     ✓ SalesQuotation.ContactMaster_Overview (generated module) — VERBATIM: the interpreter must render it identically 307ms
+     ✓ SalesQuotation.CustomerMaster_Overview (generated module) — VERBATIM: the interpreter must render it identically 1266ms
+     ✓ SalesQuotation.MyQuote_View (generated module) — VERBATIM: the interpreter must render it identically 2928ms
+     ✓ SalesQuotation.PricingOption_Overview (generated module) — VERBATIM: the interpreter must render it identically 541ms
+     ✓ SalesQuotation.PricingScenarioOption_Overview (generated module) — VERBATIM: the interpreter must render it identically 389ms
+     ✓ SalesQuotation.PricingScenario_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1224ms
+     ✓ SalesQuotation.PricingScenario_Overview (generated module) — VERBATIM: the interpreter must render it identically 456ms
+     ✓ SalesQuotation.QuoteDetail_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 394ms
+     ✓ SalesQuotation.QuoteDetail_PricingScenarios (generated module) — VERBATIM: the interpreter must render it identically 416ms
+     ✓ SalesQuotation.QuoteHeader_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 490ms
+     ✓ SalesQuotation.QuoteHeader_Overview (generated module) — VERBATIM: the interpreter must render it identically 2522ms
+     ✓ SalesQuotation.QuoteHeader_ReadOnlyView (generated module) — VERBATIM: the interpreter must render it identically 959ms
+     ✓ SalesQuotation.Quote_Overview (generated module) — VERBATIM: the interpreter must render it identically 666ms
+     ✓ SalesQuotation.QuotesAwaitingApproval (generated module) — VERBATIM: the interpreter must render it identically 1001ms
+     ✓ SalesQuotation.QuotesDashboard (generated module) — VERBATIM: the interpreter must render it identically 747ms
+     ✓ SalesQuotation.RFQ_Worklist (generated module) — VERBATIM: the interpreter must render it identically 1014ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Tests 27 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -857,180 +852,6 @@ AssertionError: compiled p.SalesQuotation.RFQ_Worklist.txtActiveView has a mirro
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/27]⎯
 
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.AllQuotes: every expression parses and matches its compiled tree (known gaps aside)
-AssertionError: expected [ 'dataGrid_AllQuotes caption' ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "dataGrid_AllQuotes caption",
-+ ]
-
- ❯ test/S4/oracle.test.ts:89:62
-     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
-     88|       const bad = r.cases.filter((c) => c.status !== "match");
-     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
-       |                                                              ^
-     90|     });
-     91|   }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/27]⎯
-
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.MyQuote_View: every expression parses and matches its compiled tree (known gaps aside)
-AssertionError: expected [ 'dataGrid2_1 caption', …(3) ] to deeply equal [ 'dataGrid2_1 caption', …(2) ]
-
-- Expected
-+ Received
-
-  [
-    "dataGrid2_1 caption",
-    "dataGrid2_1 caption",
-+   "dataGrid2_1 caption",
-    "text3 caption",
-  ]
-
- ❯ test/S4/oracle.test.ts:89:62
-     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
-     88|       const bad = r.cases.filter((c) => c.status !== "match");
-     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
-       |                                                              ^
-     90|     });
-     91|   }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/27]⎯
-
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.PricingScenario_NewEdit: every expression parses and matches its compiled tree (known gaps aside)
-AssertionError: expected [ 'comboBox1 visible', …(3) ] to deeply equal [ 'dataGrid2_1 caption' ]
-
-- Expected
-+ Received
-
-  [
-+   "comboBox1 visible",
-    "dataGrid2_1 caption",
-+   "itemNoTextBox2 visible",
-+   "showLeadTimePriceCheckBox visible",
-  ]
-
- ❯ test/S4/oracle.test.ts:89:62
-     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
-     88|       const bad = r.cases.filter((c) => c.status !== "match");
-     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
-       |                                                              ^
-     90|     });
-     91|   }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/27]⎯
-
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios: every expression parses and matches its compiled tree (known gaps aside)
-AssertionError: expected [ 'dataGrid2_1 caption', …(4) ] to deeply equal [ 'dataGrid2_1 caption', …(3) ]
-
-- Expected
-+ Received
-
-  [
-    "dataGrid2_1 caption",
-    "dataGrid2_1 caption",
-+   "dataGrid2_1 caption",
-    "groupBox1 caption",
-    "optionsGrid caption",
-  ]
-
- ❯ test/S4/oracle.test.ts:89:62
-     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
-     88|       const bad = r.cases.filter((c) => c.status !== "match");
-     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
-       |                                                              ^
-     90|     });
-     91|   }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/27]⎯
-
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: every expression parses and matches its compiled tree (known gaps aside)
-AssertionError: expected [ 'dataGrid2_1 caption', …(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "dataGrid2_1 caption",
-+   "dataGrid2_1 caption",
-+ ]
-
- ❯ test/S4/oracle.test.ts:89:62
-     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
-     88|       const bad = r.cases.filter((c) => c.status !== "match");
-     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
-       |                                                              ^
-     90|     });
-     91|   }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/27]⎯
-
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQItems_View: every expression parses and matches its compiled tree (known gaps aside)
-AssertionError: expected [ 'txtEarlierVersion caption' ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "txtEarlierVersion caption",
-+ ]
-
- ❯ test/S4/oracle.test.ts:89:62
-     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
-     88|       const bad = r.cases.filter((c) => c.status !== "match");
-     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
-       |                                                              ^
-     90|     });
-     91|   }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/27]⎯
-
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQRequest_New: every expression parses and matches its compiled tree (known gaps aside)
-AssertionError: expected [ 'cbQuote visible' ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "cbQuote visible",
-+ ]
-
- ❯ test/S4/oracle.test.ts:89:62
-     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
-     88|       const bad = r.cases.filter((c) => c.status !== "match");
-     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
-       |                                                              ^
-     90|     });
-     91|   }
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/27]⎯
-
- FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > the known gaps are real: each listed comparison is still not a match (an entry that starts matching must be deleted)
-AssertionError: SalesQuotation.MyQuote_View: expected 4 to be 3 // Object.is equality
-
-- Expected
-+ Received
-
-- 3
-+ 4
-
- ❯ test/S4/oracle.test.ts:114:72
-    112|     for (const [page, known] of Object.entries(KNOWN_GAPS)) {
-    113|       const r = reports.find((x) => x.page === page)!;
-    114|       expect(r.cases.filter((c) => c.status !== "match").length, page)…
-       |                                                                        ^
-    115|     }
-    116|   });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/27]⎯
-
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_TopBar > has the same items in the same order
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_Default > has the same items in the same order
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_SideBar > has the same items in the same order
@@ -1054,7 +875,7 @@ AssertionError: expected [ 'Home', 'Logout' ] to deeply equal [ 'Home', 'My Quot
      69|   });
      70|
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/27]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/27]⎯
 
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_TopBar > each item's icon compiles to the compiled icon
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_Default > each item's icon compiles to the compiled icon
@@ -1079,7 +900,7 @@ AssertionError: expected [ 'glyphicon-home', …(1) ] to deeply equal [ 'glyphic
      74|     expect(RESPONSIVE_MENU.map((i) => typeof i.icon === "object" && i.…
      75|   });
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/27]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/27]⎯
 
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_TopBar > each item's allowedRoles equal the compiled ones (the app has no page security yet: none)
  FAIL  |unit| test/S3/navigation.test.ts > RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_Default > each item's allowedRoles equal the compiled ones (the app has no page security yet: none)
@@ -1118,21 +939,195 @@ AssertionError: expected [ [ 'Administrator', …(4) ], [] ] to deeply equal [ [
      79|   });
      80|
 
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.AllQuotes: every expression parses and matches its compiled tree (known gaps aside)
+AssertionError: expected [ 'dataGrid_AllQuotes caption' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "dataGrid_AllQuotes caption",
++ ]
+
+ ❯ test/S4/oracle.test.ts:89:62
+     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
+     88|       const bad = r.cases.filter((c) => c.status !== "match");
+     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
+       |                                                              ^
+     90|     });
+     91|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.MyQuote_View: every expression parses and matches its compiled tree (known gaps aside)
+AssertionError: expected [ 'dataGrid2_1 caption', …(3) ] to deeply equal [ 'dataGrid2_1 caption', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "dataGrid2_1 caption",
+    "dataGrid2_1 caption",
++   "dataGrid2_1 caption",
+    "text3 caption",
+  ]
+
+ ❯ test/S4/oracle.test.ts:89:62
+     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
+     88|       const bad = r.cases.filter((c) => c.status !== "match");
+     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
+       |                                                              ^
+     90|     });
+     91|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.PricingScenario_NewEdit: every expression parses and matches its compiled tree (known gaps aside)
+AssertionError: expected [ 'comboBox1 visible', …(3) ] to deeply equal [ 'dataGrid2_1 caption' ]
+
+- Expected
++ Received
+
+  [
++   "comboBox1 visible",
+    "dataGrid2_1 caption",
++   "itemNoTextBox2 visible",
++   "showLeadTimePriceCheckBox visible",
+  ]
+
+ ❯ test/S4/oracle.test.ts:89:62
+     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
+     88|       const bad = r.cases.filter((c) => c.status !== "match");
+     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
+       |                                                              ^
+     90|     });
+     91|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios: every expression parses and matches its compiled tree (known gaps aside)
+AssertionError: expected [ 'dataGrid2_1 caption', …(4) ] to deeply equal [ 'dataGrid2_1 caption', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "dataGrid2_1 caption",
+    "dataGrid2_1 caption",
++   "dataGrid2_1 caption",
+    "groupBox1 caption",
+    "optionsGrid caption",
+  ]
+
+ ❯ test/S4/oracle.test.ts:89:62
+     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
+     88|       const bad = r.cases.filter((c) => c.status !== "match");
+     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
+       |                                                              ^
+     90|     });
+     91|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: every expression parses and matches its compiled tree (known gaps aside)
+AssertionError: expected [ 'dataGrid2_1 caption', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "dataGrid2_1 caption",
++   "dataGrid2_1 caption",
++ ]
+
+ ❯ test/S4/oracle.test.ts:89:62
+     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
+     88|       const bad = r.cases.filter((c) => c.status !== "match");
+     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
+       |                                                              ^
+     90|     });
+     91|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQItems_View: every expression parses and matches its compiled tree (known gaps aside)
+AssertionError: expected [ 'txtEarlierVersion caption' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "txtEarlierVersion caption",
++ ]
+
+ ❯ test/S4/oracle.test.ts:89:62
+     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
+     88|       const bad = r.cases.filter((c) => c.status !== "match");
+     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
+       |                                                              ^
+     90|     });
+     91|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/SalesQuotation.RFQRequest_New: every expression parses and matches its compiled tree (known gaps aside)
+AssertionError: expected [ 'cbQuote visible' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cbQuote visible",
++ ]
+
+ ❯ test/S4/oracle.test.ts:89:62
+     87|     it(`${r.dir}/${r.page}: every expression parses and matches its co…
+     88|       const bad = r.cases.filter((c) => c.status !== "match");
+     89|       expect(bad.map((c) => `${c.widget} ${c.kind}`).sort()).toEqual([…
+       |                                                              ^
+     90|     });
+     91|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/27]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > the known gaps are real: each listed comparison is still not a match (an entry that starts matching must be deleted)
+AssertionError: SalesQuotation.MyQuote_View: expected 4 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 4
+
+ ❯ test/S4/oracle.test.ts:114:72
+    112|     for (const [page, known] of Object.entries(KNOWN_GAPS)) {
+    113|       const r = reports.find((x) => x.page === page)!;
+    114|       expect(r.cases.filter((c) => c.status !== "match").length, page)…
+       |                                                                        ^
+    115|     }
+    116|   });
+
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/27]⎯
 
 
  Test Files  5 failed | 50 passed (55)
-      Tests  27 failed | 1526 passed | 63 skipped (1616)
-   Start at  17:32:10
-   Duration  51.09s (environment 37%, tests 36%, import 14%, transform 13%)
+      Tests  27 failed | 1527 passed | 63 skipped (1617)
+   Start at  17:40:52
+   Duration  48.60s (environment 37%, tests 37%, import 14%, transform 12%)
 
-JSON report written to C:/Users/Josh/Mendix/spb-126-proof/webcoquote/ui/out/verify/tests-quick-53980.json
+JSON report written to C:/Users/Josh/Mendix/spb-126-proof/webcoquote/ui/out/verify/tests-quick-46200.json
 --- diff:touched (M5) ---
 
 > webcoquote-ui@0.0.0 diff
 > node --import tsx scripts/diff.mjs --reference SalesQuotation.Homepage
 
-diff: dev server http://127.0.0.1:54203/ (checkout C:\Users\Josh\Mendix\spb-126-proof\webcoquote\Sales-main)
+diff: dev server http://127.0.0.1:55243/ (checkout C:\Users\Josh\Mendix\spb-126-proof\webcoquote\Sales-main)
 
 diff --reference: SalesQuotation.Homepage      SAME           pixels 0
 diff --reference: VERDICT-THEME moved=0 pixels=0
@@ -1143,11 +1138,11 @@ PASS    sizes          55 quick, 5 background, 49 nightly test file(s)
 PASS    typecheck      exit 0
 PASS    css:verify     exit 0 — the compile reproduces Studio Pro's stylesheet byte for byte
 PASS    flows:check    exit 0
-FAIL    tests:quick    exit 1 — 27 failed, 1526 passed; 63 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+FAIL    tests:quick    exit 1 — 27 failed, 1527 passed; 63 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
 PASS    diff:touched   exit 0 — 1 page(s) pixel-identical to baselines/
 
 FAIL — 1 step(s) are broken:
-  tests:quick    exit 1 — 27 failed, 1526 passed; 63 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+  tests:quick    exit 1 — 27 failed, 1527 passed; 63 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
 
 CHECK FAIL (through M5) — 5 pass · 0 pending · 1 fail
-exit 1 in 84s
+exit 1 in 71s
