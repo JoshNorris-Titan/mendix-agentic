@@ -10,8 +10,8 @@ _73 tickets, 47 open._
 | Status | Count |
 | --- | --- |
 | backlog | 42 |
-| ready | 4 |
-| in-progress | 1 |
+| ready | 3 |
+| in-progress | 2 |
 | done | 26 |
 
 ## Now
@@ -19,12 +19,12 @@ _73 tickets, 47 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | in-progress | P1 | M |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | ready | P1 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | ready | P1 | M |
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | ready | P1 | L |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | ready | P2 | S |
@@ -83,7 +83,7 @@ _in-progress · 26/72 done_
 | [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | backlog | P2 | S |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | backlog | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | backlog | P2 | S |
-| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | ready | P1 | M |
+| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | in-progress | P1 | M |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | ready | P1 | M |

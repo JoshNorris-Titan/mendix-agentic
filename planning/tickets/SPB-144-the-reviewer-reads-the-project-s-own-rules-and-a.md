@@ -2,7 +2,7 @@
 id: SPB-144
 title: "The reviewer reads the project's own rules and applies starter rules only to starter-style projects"
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
@@ -28,3 +28,5 @@ Found drafting Titan Time's CLAUDE.md cut (SPB-137). agents/model-reviewer.md ch
 ## Notes
 
 Groomed (2026-11-04, after SPB-163): criteria still match suite 1.11.3 (the reviewer still hard-codes `docs/email-catalog.md`, `rules/naming.json` and "any anonymous rule is a finding").
+
+Started (2026-11-04). Gate 1 at `planning/reviews/spb-144-gate-1.html`, waiting on approval.
