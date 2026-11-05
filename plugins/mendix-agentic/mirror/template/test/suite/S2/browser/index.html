@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>S2 — TextArea autosize, real widget vs mirror, in Chromium</title>
+    <style>
+      /* Test-page styling only: the border-box sizing Bootstrap's .form-control has, so the
+         autosize port is exercised on the branch the real theme takes. Not mirror styling. */
+      .border-box textarea { box-sizing: border-box; padding: 6px 12px; border: 1px solid #ccc; line-height: 1.42857; font: 14px/1.42857 sans-serif; width: 300px; }
+      .content-box textarea { box-sizing: content-box; font: 14px/20px monospace; width: 300px; }
+    </style>
+  </head>
+  <body>
+    <div id="cases"></div>
+    <script type="module" src="./textarea.tsx"></script>
+  </body>
+</html>

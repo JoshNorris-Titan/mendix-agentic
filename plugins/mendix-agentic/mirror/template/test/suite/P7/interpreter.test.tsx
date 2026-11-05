@@ -68,16 +68,24 @@ import { USER_ROLES, type UserRole } from "../../../src/context.ts";
 import { SAMPLE_DATA } from "../../../src/data/dataset.ts";
 import { installDocumentWorld } from "../../../src/data/world.ts";
 import { MIRRORED_PAGES } from "../../../src/pages/registry.ts";
-import { loadPage, type PageComponent } from "../../../src/pages/pages.ts";
-import { pageFromModel } from "../../../src/pages/render.tsx";
+import type { PageComponent } from "../../../src/pages/pages.ts";
 import { seedCheckClass, seedCheckPage, SEED_CHECK_LABEL, type SeedCheckClass } from "../../../translator/cli.ts";
 import { loadDesignDefinitions } from "../../../translator/design-defs.ts";
 import { readPageTsxIndex } from "../../../translator/patch/pages.ts";
 import { pageNames, seed } from "../../../translator/seed.ts";
-import { compareDom, render, type Rendered } from "../../golden/harness.ts";
+import { compareDom } from "../../golden/compare.ts";
+import type { Rendered } from "../../golden/harness.ts";
 import { notHere } from "../support/not-here.ts";
 
 const NO_PAGE = "the app mirrors no page yet (src/pages/registry.ts is empty)";
+
+/**
+ * The page renderers and the golden harness, loaded on first use: they read the checkout's compiled client (deployment/web/), which a
+ * checkout Studio Pro never built does not have, so a static import would fail the whole file in an app that
+ * has nothing to render yet.
+ */
+const loadPage = async (page: string): Promise<PageComponent> => (await import("../../../src/pages/pages.ts")).loadPage(page);
+const pageFromModel = async (page: string, json: unknown): Promise<PageComponent> => (await import("../../../src/pages/render.tsx")).pageFromModel(page, json as never);
 
 const MODULES = import.meta.glob<Record<string, unknown>>("../../../src/pages/*.tsx");
 const MODELS = import.meta.glob<unknown>("../../../fixtures/model/*.json", { eager: true, import: "default" });
@@ -200,6 +208,7 @@ afterEach(async () => {
 async function bodyOf(Page: PageComponent, role: UserRole): Promise<{ html: string; dom: HTMLElement }> {
   await reset();
   history.replaceState(null, "", `/?role=${role}`);
+  const { render } = await import("../../golden/harness.ts");
   mounted = await render(createElement(Page));
   dropForeignStatus();
   return { html: canonicalHtml(document.body.innerHTML), dom: document.body.cloneNode(true) as HTMLElement };
@@ -248,10 +257,21 @@ describe(`the interpreter renders exactly what the generated module renders (${s
     // rendered both ways and compared to nothing. See the header for why "must DIFFER" is not
     // derived from the same classifier.
     const mustMatch = cls === "verbatim";
-    it(`${p.name} (${c.kind} module) — ${SEED_CHECK_LABEL[cls]}${mustMatch ? ": the interpreter must render it identically" : ": the file is not seed output, so the two need not agree"}`, { timeout: 180_000 }, async () => {
+    it(`${p.name} (${c.kind} module) — ${SEED_CHECK_LABEL[cls]}${mustMatch ? ": the interpreter must render it identically" : ": the file is not seed output, so the two need not agree"}`, { timeout: 180_000 }, async (ctx) => {
       let calibrated = false;
       for (const role of rolesFor(p.name)) {
-        const a = await bodyOf(await c.load(), role);
+        let a: Awaited<ReturnType<typeof bodyOf>>;
+        try {
+          a = await bodyOf(await c.load(), role);
+        } catch (err) {
+          // The engine REFUSES a construct whose compiled form nobody has verified (`… is not verified`, thrown by
+          // the shared components). Then there is nothing to compare: the interpreter must refuse it the same way,
+          // and the page is left out as an engine gap, never passed.
+          const msg = (err as Error).message;
+          if (!/ is not verified$/.test(msg)) throw err;
+          await expect(bodyOf(await pageFromModel(p.name, model(p.name)), role), "the interpreter must refuse what the module refuses").rejects.toThrow(msg);
+          return notHere(ctx, `the engine refuses to render ${p.name} as ${role}: ${msg}`);
+        }
         if (!calibrated) {
           // THE CALIBRATION: the same module, rendered again, must canonicalize to the same bytes.
           // Without this the comparison below could pass by canonicalizing away a real difference,
@@ -266,7 +286,7 @@ describe(`the interpreter renders exactly what the generated module renders (${s
           }
           calibrated = true;
         }
-        const b = await bodyOf(pageFromModel(p.name, model(p.name)), role);
+        const b = await bodyOf(await pageFromModel(p.name, model(p.name)), role);
         expect(b.html.length, `${p.name} as ${role}: the interpreter rendered nothing`).toBeGreaterThan(0);
         if (mustMatch && a.html !== b.html) {
           expect.fail(
@@ -313,7 +333,7 @@ describe("the comparison can fail", () => {
     const y = MIRRORED_PAGES[MIRRORED_PAGES.length - 1]!.name;
     expect(x).not.toBe(y);
     const a = (await bodyOf(await loadGenerated(x), defaultRoleOf(x))).html;
-    const b = (await bodyOf(pageFromModel(y, model(y)), defaultRoleOf(y))).html;
+    const b = (await bodyOf(await pageFromModel(y, model(y)), defaultRoleOf(y))).html;
     expect(a).not.toBe(b);
   });
 

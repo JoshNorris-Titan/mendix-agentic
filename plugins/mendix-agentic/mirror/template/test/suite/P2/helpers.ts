@@ -148,17 +148,23 @@ export interface Edit {
  * footer's order before the swap.
  */
 export function siblingReorder(): (Edit & { parent: string; list: string; names: string[] }) | undefined {
-  for (const page of portablePages()) {
-    const fresh = fixture(page);
-    if (!sortedPage(fresh)) continue; // the reorder falls back to a root replace: keep it free of W2
-    for (const w of walkWidgets(fresh)) {
-      const footer = w.json.footerWidgets;
-      if (w.json.$Type !== "Pages$DataView" || !Array.isArray(footer) || footer.length < 2) continue;
-      const names = footer.map((x) => (isPlainObject(x) ? String((x as Record<string, JsonValue>).name ?? "") : ""));
-      if (names.some((n) => n === "") || names[0] === names[1]) continue;
-      const edited = copy(fresh);
-      swap(edited, joinPointer(w.pointer, "footerWidgets"), 0, 1);
-      return { page, fresh, tsx: tsxOf(page, edited), expect: edited, parent: w.name, list: "footerWidgets", names };
+  // A data view's footer buttons first (§3a's own case), else the children of a container.
+  for (const [$Type, list] of [
+    ["Pages$DataView", "footerWidgets"],
+    ["Pages$DivContainer", "widgets"],
+  ] as const) {
+    for (const page of portablePages()) {
+      const fresh = fixture(page);
+      if (!sortedPage(fresh)) continue; // the reorder falls back to a root replace: keep it free of W2
+      for (const w of walkWidgets(fresh)) {
+        const items = w.json[list];
+        if (w.json.$Type !== $Type || !Array.isArray(items) || items.length < 2) continue;
+        const names = items.map((x) => (isPlainObject(x) && typeof (x as Record<string, JsonValue>).$Type === "string" ? String((x as Record<string, JsonValue>).name ?? "") : ""));
+        if (names.some((n) => n === "") || names[0] === names[1]) continue;
+        const edited = copy(fresh);
+        swap(edited, joinPointer(w.pointer, list), 0, 1);
+        return { page, fresh, tsx: tsxOf(page, edited), expect: edited, parent: w.name, list, names };
+      }
     }
   }
   return undefined;

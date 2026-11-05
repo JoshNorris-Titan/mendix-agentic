@@ -1,0 +1,28 @@
+/**
+ * S7 lint fixture — clean.page.txt with ONE violation: an import from outside the library
+ * (src/app, the chrome) used as an element (mirror/page-imports, and so mirror/library-components).
+ */
+import type { ReactNode } from "react";
+import { Chrome } from "../app/Chrome.tsx";
+import { Container, Text } from "../components/index.ts";
+import { MirrorRuntime } from "../data/index.ts";
+import { AtlasTopBarLayout } from "../layouts/index.ts";
+
+export const LINT_FIXTURE = "Sample.Home";
+
+export function LintFixturePage(): ReactNode {
+  return (
+    <MirrorRuntime page={LINT_FIXTURE}>
+      <AtlasTopBarLayout
+        Main={
+          <Container name="cntPage" class="card" renderMode="Div" tabIndex={0} screenReaderHidden={false}>
+            <Chrome />
+            <Text name="lblPageTitle" renderMode="H1" designProperties={{ Alignment: "Center" }} raw={{ tabIndex: 0, nativeTextStyle: "Text" }}>
+              Welcome
+            </Text>
+          </Container>
+        }
+      />
+    </MirrorRuntime>
+  );
+}
