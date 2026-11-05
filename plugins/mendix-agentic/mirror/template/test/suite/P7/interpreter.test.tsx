@@ -118,14 +118,15 @@ const rolesFor = (page: string): readonly UserRole[] => (DEFAULT_ROLE_ONLY ? [de
 
 /**
  * A GENERATED module for every mirrored page: `seed(<fixture>)` printed as a page module under out/suite/P7/generated/,
- * with imports pointing back at src/. This is what `npm run seed:all` would write into src/pages/, so the
+ * one folder per test process, with imports pointing back at src/. This is what `npm run seed:all` would write into src/pages/, so the
  * interpreter is proved equal to it even while no page is materialized. Written at collection time (a few ms per page).
  */
-const GENERATED_DIR = resolve(cfg.uiRoot, "out", "suite", "P7", "generated");
+// One folder per test process: a check and the background gate may run this file at the same time.
+const GENERATED_DIR = resolve(cfg.uiRoot, "out", "suite", "P7", "generated", `run-${process.pid}`);
 function generate(page: string): string {
   mkdirSync(GENERATED_DIR, { recursive: true });
   const { component } = pageNames(page);
-  const tsx = seed(model(page) as never, { page, importBase: "../../../../src", source: `fixtures/model/${page}.json`, designDefinitions: defs }).tsx;
+  const tsx = seed(model(page) as never, { page, importBase: "../../../../../src", source: `fixtures/model/${page}.json`, designDefinitions: defs }).tsx;
   const file = resolve(GENERATED_DIR, `${component.replace(/Page$/, "")}.tsx`);
   writeFileSync(file, tsx, "utf8");
   return file;

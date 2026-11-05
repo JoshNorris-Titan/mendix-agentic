@@ -153,11 +153,12 @@ describe("(b) a real edit keeps the model's design-property order", () => {
     const edited = copy(fresh);
     setAt(edited, map!.pointer, { ...map!.values, "option:Alignment": "Center" } as JsonValue);
     const plan = planPort({ ...base, page, fresh, tsx: tsxOf(page, edited) });
-    // The theme may not define the key: then the port REFUSES (W5), which is also not a reorder.
+    // The theme may not define the key: then the port REFUSES (W5) for that reason only, and there is no order to
+    // check in this app: NOT RUN, never a pass.
     if (plan.status === "refused") {
       expect(plan.preflight.problems.length).toBeGreaterThan(0);
       expect(plan.preflight.problems.every((p) => p.check === "design-properties")).toBe(true);
-      return;
+      return notHere(ctx, "this app's theme defines no Alignment design property, so an added key can't be ported");
     }
     const now = orders(sentPage(fresh, plan));
     for (const [pointer, order] of Object.entries(orders(fresh))) expect(now[pointer]!.startsWith(order), `${pointer}: ${order} vs ${now[pointer]}`).toBe(true);

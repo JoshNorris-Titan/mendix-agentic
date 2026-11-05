@@ -19,23 +19,31 @@ The mirror's three sizes of check come into the suite (SPB-164), merged from Tit
 - **Every run writes its result** to the mirror's `out/verify/<path>.json`. A mirror with no reference set reports
   the picture steps PENDING instead of failing. `mirror.verifyThrough` (default `"M5"`) replaces Titan Time's
   constant and WebCoQuote's `mirror.config.json` → `verifyThrough`.
-- **The suite's tests:** 73 test files that were the same in both projects, apart from names, are now the suite's,
-  under the mirror's `test/suite/` (P0-P3, P6, P7, S0-S8). Each picks what it checks from the app it runs in (a page,
+- **The suite's tests:** 78 test files under the mirror's `test/suite/` (P0-P3, P6, P7, S0-S8, and the runner's own),
+  replacing 73 that were the same in both projects apart from names. Each picks what it checks from the app it runs in (a page,
   a role, a stylesheet rule) and reports **NOT RUN** with its reason when the app has nothing suitable; the check
-  counts those apart from passes. Tests about one app's own screens and fixes stay with the app.
+  counts those apart from passes, and a step where every test was NOT RUN is PENDING (it proved nothing), never PASS.
+  Tests about one app's own screens and fixes stay with the app.
 - **Which tests run at which size:** `test/suite/sizes.json` (the suite's) and `test/sizes.json` (the project's,
   added empty when missing; never touched by an upgrade). Every test file under `test/` must be on one, or the
   check fails naming it. A file named on its own wins over a folder; a folder at the quick size takes only its
   non-browser tests.
 - **Browser test groups** (`browser`, `browser-serial`) are now the suite's, in `vitest.config.ts`; a group of the
-  same name in a project's `test/app-projects.ts` is left out.
+  same name in a project's `test/app-projects.ts` is left out. Each listed file runs in whichever group includes it
+  (an app's own groups too); a listed file no group runs is a FAIL, named. Each run reads its own test report, so a
+  check run while the background gate runs never reads the other's.
 - **Upgrades list superseded files:** `machinery.json` → `superseded` maps a project's copy of a moved test to the
-  suite's. An upgrade lists each one the mirror still has and deletes it only with `--take-suite <path>` (or `all`).
+  suite's. An upgrade lists each one the mirror still has and deletes it only when named, `--take-suite <path>`
+  (`all` never deletes one).
+- **The nightly job** is one per mirror folder (named after the project plus a short id of the folder, so a proof copy
+  that kept the project's name gets its own); its launcher and a record of when it was scheduled live in
+  `%LOCALAPPDATA%\mendix-agentic\nightly\`. A project that drops its mirror has its job removed; a mirror folder with
+  `%` or `"` in its path is not scheduled; a job switched on that has never written a result is named after a day.
 
 **What a project must do on upgrade** (Titan Time and WebCoQuote; Brookfield and Ameristar only steps 1, 5 and 6):
 
-1. `engine.mjs upgrade --take-suite scripts/verify.mjs,<the listed superseded paths>` (or `all` once nothing else is
-   listed), then `npm install`.
+1. `engine.mjs upgrade --take-suite scripts/verify.mjs,<each listed superseded path, compared with the suite's first>`,
+   then `npm install`.
 2. Delete the support files only the moved tests used: `test/S3/oracles/modal.ts`, `test/S0/snapshots/`,
    `test/S0/spike/`, `test/S1/checkout-copy.ts`, `test/S1/page/`, `test/S2/browser/`, `test/S5/edits.ts`,
    `test/P2/helpers.ts`, `test/P3/offline-guard.mjs`, `test/S7/lint/`; WebCoQuote also `test/S8/widget-xml.ts`,

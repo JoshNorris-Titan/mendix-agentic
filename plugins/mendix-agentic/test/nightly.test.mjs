@@ -1,6 +1,6 @@
 // The mirror's nightly check as a scheduled job (mirror/nightly.mjs, SPB-164): the task made to match
-// mirror.nightly, and the session-start lines for a red or overdue run. schtasks is faked; nothing is scheduled.
-// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+// mirror.nightly, and the session-start lines for a red, dead, overdue or never-run job. schtasks is faked; nothing
+// is scheduled. Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,40 +12,53 @@ const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const N = await import(pathToFileURL(path.join(PLUGIN, "mirror", "nightly.mjs")).href);
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
 
-function fakeSchtasks(task = null) {
+/** A fake schtasks holding any number of tasks by name. */
+function fakeSchtasks(initial = {}) {
+  const tasks = { ...initial };
   const calls = [];
+  const arg = (args, k) => args[args.indexOf(k) + 1];
   const exec = (cmd, args) => {
     calls.push([cmd, ...args]);
-    if (args[0] === "/Query") return task ? { code: 0, out: `<Task><Triggers><CalendarTrigger><StartBoundary>2026-11-05T${task.time}:00</StartBoundary></CalendarTrigger></Triggers><Actions><Exec><Command>&quot;${task.command}&quot;</Command></Exec></Actions></Task>` } : { code: 1, out: "ERROR: The system cannot find the file specified." };
-    if (args[0] === "/Create") { task = { time: args[args.indexOf("/ST") + 1], command: args[args.indexOf("/TR") + 1].replace(/"/g, "") }; return { code: 0, out: "SUCCESS" }; }
-    if (args[0] === "/Delete") { task = null; return { code: 0, out: "SUCCESS" }; }
+    const name = arg(args, "/TN");
+    if (args[0] === "/Query") {
+      const t = tasks[name];
+      return t ? { code: 0, out: `<Task><Triggers><CalendarTrigger><StartBoundary>2026-11-05T${t.time}:00</StartBoundary></CalendarTrigger></Triggers><Actions><Exec><Command>&quot;${t.command}&quot;</Command></Exec></Actions></Task>` } : { code: 1, out: "ERROR: The system cannot find the file specified." };
+    }
+    if (args[0] === "/Create") { tasks[name] = { time: arg(args, "/ST"), command: arg(args, "/TR").replace(/"/g, "") }; return { code: 0, out: "SUCCESS" }; }
+    if (args[0] === "/Delete") { delete tasks[name]; return { code: 0, out: "SUCCESS" }; }
     return { code: 1, out: "?" };
   };
-  return { exec, calls, get task() { return task; } };
+  return { exec, calls, tasks };
 }
-const settings = (mirrorDir, mirror = {}) => ({ name: "Titan Time", mirrorDir, mirror: { nightly: false, nightlyTime: "02:00", ...mirror } });
+const settings = (mirrorDir, mirror = {}, extra = {}) => ({ name: "Titan Time", workspace: mirrorDir ? path.dirname(mirrorDir) : null, mirrorDir, mirror: { nightly: false, nightlyTime: "02:00", ...mirror }, ...extra });
 
-test("the task name and launcher are per project and outside every repository", () => {
-  assert.equal(N.taskName("Titan Time"), "mendix-agentic nightly - Titan Time");
-  assert.equal(N.taskName("A/B:C"), "mendix-agentic nightly - A-B-C");
-  assert.equal(N.launcherPath("Titan Time", { localAppData: "C:\\L" }), path.join("C:\\L", "mendix-agentic", "nightly", "Titan Time.cmd"));
+test("the task name and launcher are per project and mirror folder, outside every repository", () => {
+  const a = N.taskName("Titan Time", "C:\\w\\ui"), b = N.taskName("Titan Time", "C:\\proof\\ui");
+  assert.match(a, /^mendix-agentic nightly - Titan Time [0-9a-f]{8}$/);
+  assert.notEqual(a, b, "two workspaces with the same name get two jobs");
+  assert.equal(N.taskName("Titan Time", "C:\\W\\UI"), a, "the same folder in another case is the same job");
+  assert.match(N.taskName("A/B:C", "x"), /^mendix-agentic nightly - A-B-C [0-9a-f]{8}$/);
+  assert.equal(N.launcherPath("Titan Time", "C:\\w\\ui", { localAppData: "C:\\L" }), path.join("C:\\L", "mendix-agentic", "nightly", `${a.slice("mendix-agentic nightly - ".length)}.cmd`));
   const text = N.launcherText("C:\\m\\ui");
   assert.match(text, /cd \/d "C:\\m\\ui"/);
   assert.match(text, /call npm run nightly > "out\\verify\\nightly\.log" 2>&1/);
 });
 
-test("off by default: nothing is scheduled, and a leftover task is removed", () => {
+test("off by default: nothing is scheduled, and a leftover task is removed with its launcher", () => {
   const m = tmp("nightly-m-");
+  const lad = tmp("nightly-l-");
   const f = fakeSchtasks();
-  assert.deepEqual(N.sync(settings(m), { exec: f.exec, platform: "win32" }), { action: "none", message: "" });
+  assert.deepEqual(N.sync(settings(m), { exec: f.exec, platform: "win32", localAppData: lad }), { action: "none", message: "" });
   assert.equal(f.calls.filter((c) => c[1] !== "/Query").length, 0);
-  const g = fakeSchtasks({ time: "02:00", command: "C:\\x.cmd" });
-  const r = N.sync(settings(m), { exec: g.exec, platform: "win32" });
+  assert.equal(N.sync(settings(m, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad }).action, "created");
+  const launcher = N.launcherPath("Titan Time", m, { localAppData: lad });
+  const r = N.sync(settings(m), { exec: f.exec, platform: "win32", localAppData: lad });
   assert.equal(r.action, "removed");
-  assert.equal(g.task, null);
+  assert.deepEqual(f.tasks, {});
+  assert.ok(!fs.existsSync(launcher), "the launcher goes with the task");
 });
 
-test("turned on: the launcher is written and the task created; a second sync changes nothing; a new time updates it", () => {
+test("turned on: the launcher and its record are written and the task created; a second sync changes nothing; a new time updates it", () => {
   const m = tmp("nightly-m-");
   const lad = tmp("nightly-l-");
   const f = fakeSchtasks();
@@ -53,18 +66,40 @@ test("turned on: the launcher is written and the task created; a second sync cha
   const r = N.sync(on, { exec: f.exec, platform: "win32", localAppData: lad });
   assert.equal(r.action, "created");
   assert.match(r.message, /daily at 02:00/);
-  const launcher = N.launcherPath("Titan Time", { localAppData: lad });
+  const launcher = N.launcherPath("Titan Time", m, { localAppData: lad });
   assert.equal(fs.readFileSync(launcher, "utf8"), N.launcherText(m));
-  assert.deepEqual({ time: f.task.time, command: f.task.command }, { time: "02:00", command: launcher });
+  const record = JSON.parse(fs.readFileSync(launcher.replace(/\.cmd$/, ".json"), "utf8"));
+  assert.equal(record.workspace, path.dirname(m));
+  const t = f.tasks[N.taskName("Titan Time", m)];
+  assert.deepEqual(t, { time: "02:00", command: launcher });
   assert.equal(N.sync(on, { exec: f.exec, platform: "win32", localAppData: lad }).action, "none");
-  const later = settings(m, { nightly: true, nightlyTime: "03:30" });
-  assert.equal(N.sync(later, { exec: f.exec, platform: "win32", localAppData: lad }).action, "updated");
-  assert.equal(f.task.time, "03:30");
+  assert.equal(N.sync(settings(m, { nightly: true, nightlyTime: "03:30" }), { exec: f.exec, platform: "win32", localAppData: lad }).action, "updated");
+  assert.equal(f.tasks[N.taskName("Titan Time", m)].time, "03:30");
 });
 
-test("on but not schedulable: a missing mirror folder, another platform, a schtasks failure are said", () => {
+test("a project that drops its mirror has the job it scheduled removed, and only its own", () => {
+  const lad = tmp("nightly-l-");
+  const f = fakeSchtasks();
+  const mirrorIn = (ws) => { const d = path.join(ws, "mirror"); fs.mkdirSync(d); return d; };
+  const mine = mirrorIn(tmp("nightly-w-")), other = mirrorIn(tmp("nightly-w-"));
+  N.sync(settings(mine, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad });
+  N.sync(settings(other, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad });
+  assert.equal(Object.keys(f.tasks).length, 2);
+  const dropped = { ...settings(mine, { nightly: true }), mirrorDir: null };
+  const r = N.sync(dropped, { exec: f.exec, platform: "win32", localAppData: lad });
+  assert.equal(r.action, "removed");
+  assert.deepEqual(Object.keys(f.tasks), [N.taskName("Titan Time", other)]);
+  assert.equal(N.sessionLines(dropped, { exec: f.exec, platform: "win32", localAppData: lad }).length, 0, "nothing left to say");
+});
+
+test("on but not schedulable: a missing mirror folder, a % in its path, another platform, a schtasks failure are said", () => {
   const f = fakeSchtasks();
   assert.equal(N.sync(settings(path.join(os.tmpdir(), "no-such-mirror-xyz"), { nightly: true }), { exec: f.exec, platform: "win32" }).action, "failed");
+  const pct = path.join(tmp("nightly-p-"), "a%PATH%b");
+  fs.mkdirSync(pct);
+  const p = N.sync(settings(pct, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: tmp("nightly-l-") });
+  assert.equal(p.action, "failed");
+  assert.match(p.message, /holds a % or "/);
   assert.equal(N.sync(settings(tmp("nightly-m-"), { nightly: true }), { exec: f.exec, platform: "linux" }).action, "unsupported");
   const failing = (cmd, args) => (args[0] === "/Query" ? { code: 1, out: "" } : { code: 1, out: "Access is denied." });
   const r = N.sync(settings(tmp("nightly-m-"), { nightly: true }), { exec: failing, platform: "win32", localAppData: tmp("nightly-l-") });
@@ -72,11 +107,18 @@ test("on but not schedulable: a missing mirror folder, another platform, a schta
   assert.match(r.message, /Access is denied/);
 });
 
-test("the session start names a red nightly run, one that died, and one overdue while switched on", () => {
+test("the session start names a red nightly run, one that died, one overdue, and a job that never wrote a result", () => {
   const m = tmp("nightly-m-");
+  const lad = tmp("nightly-l-");
   const write = (body) => { fs.mkdirSync(path.join(m, "out", "verify"), { recursive: true }); fs.writeFileSync(path.join(m, "out", "verify", "nightly.json"), JSON.stringify(body)); };
   const now = Date.parse("2026-11-05T09:00:00Z");
-  assert.deepEqual(N.lastRunLines(settings(m), { now }), []);
+  assert.deepEqual(N.lastRunLines(settings(m), { now, localAppData: lad }), []);
+  // Switched on and scheduled two days ago, but no result was ever written.
+  const launcher = N.launcherPath("Titan Time", m, { localAppData: lad });
+  fs.mkdirSync(path.dirname(launcher), { recursive: true });
+  fs.writeFileSync(launcher.replace(/\.cmd$/, ".json"), JSON.stringify({ scheduledAt: "2026-11-03T08:00:00Z", workspace: path.dirname(m), mirrorDir: m }));
+  assert.match(N.lastRunLines(settings(m, { nightly: true }), { now, localAppData: lad })[0], /never written a result/);
+  assert.deepEqual(N.lastRunLines(settings(m, { nightly: true }), { now: Date.parse("2026-11-03T20:00:00Z"), localAppData: lad }), [], "not before its first night has passed");
   write({ status: "PASS", startedAt: "2026-11-05T02:00:00Z", finishedAt: "2026-11-05T02:04:00Z", results: [] });
   assert.deepEqual(N.lastRunLines(settings(m, { nightly: true }), { now }), []);
   write({ status: "PENDING", finishedAt: "2026-11-05T02:04:00Z", results: [{ step: "oracle", status: "PENDING", detail: "no Studio Pro" }] });

@@ -347,7 +347,7 @@ describe("check's diff step: not run when no page is named, and never judged by 
       record: false,
       referenceSet: () => true,
       sizes: { quick: ["test/a.test.ts"], background: [], nightly: [], problems: [], unlisted: [] },
-      readReport: () => ({ numPassedTests: 1, numFailedTests: 0, testResults: [] }),
+      readReport: () => ({ numPassedTests: 1, numFailedTests: 0, testResults: [{ name: resolve(uiRoot, "test/a.test.ts"), status: "passed", assertionResults: [] }] }),
       run: (s: StubStep, onOutput?: (t: string) => void) => (s.id === "diff:touched" ? run(s, onOutput) : 0),
       log: () => {},
     }) as { verdict: string; ok: boolean; results: Array<{ step: string; status: string; detail: string; clears?: string }> };

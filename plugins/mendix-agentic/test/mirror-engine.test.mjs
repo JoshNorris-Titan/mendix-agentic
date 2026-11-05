@@ -369,6 +369,7 @@ test("a project test the suite now ships elsewhere is listed, left alone, and de
   assert.deepEqual(p.conflicts, []);
   E.apply(m, p, s);
   assert.equal(read(m, "test/S4/engine.test.ts"), "the project's copy\n", "listed, never deleted untaken");
+  assert.deepEqual(E.plan(m, { ...s, takeSuite: "all" }).deleteSuperseded, [], "`all` never deletes a project's own test");
   const taken = E.plan(m, { ...s, takeSuite: new Set(["test/S4/engine.test.ts"]) });
   assert.deepEqual(taken.deleteSuperseded, ["test/S4/engine.test.ts"]);
   E.apply(m, taken, s);

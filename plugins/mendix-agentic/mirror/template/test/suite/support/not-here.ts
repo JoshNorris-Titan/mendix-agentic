@@ -9,8 +9,8 @@
  *   });
  *
  * `notHere` prints `NOT RUN: <test>: <reason>` (scripts/verify.mjs counts these as not run) and skips the
- * test with the reason as its note. For a whole block, `describe.skipIf(!x)` loses the reason: prefer a
- * per-test `notHere`, or `notHereAll(reason)` from a `beforeAll`-free top-level check.
+ * test with the reason as its note. For a whole block, `describe.skipIf(!x)` loses the reason: use a
+ * per-test `notHere`.
  */
 import type { TestContext } from "vitest";
 

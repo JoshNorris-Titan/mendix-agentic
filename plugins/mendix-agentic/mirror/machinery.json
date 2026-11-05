@@ -6,7 +6,7 @@
     "`seedIfMissing` are content files the engine imports: an upgrade adds the template's empty copy when the mirror has none, and never touches an existing one.",
     "`notInstalled` stays in the suite: the template maintainer's notes.",
     "Patterns: `*` matches within one folder, `**` any depth. Paths use `/`.",
-    "`superseded` maps a project's own file to the suite file that replaced it (SPB-164: a project's copy of a test that became the suite's, under test/suite/). An upgrade lists each one the mirror still has and deletes it only when taken (`--take-suite <path>` or `all`)."
+    "`superseded` maps a project's own file to the suite file that replaced it (SPB-164: a project's copy of a test that became the suite's, under test/suite/). An upgrade lists each one the mirror still has and deletes it only when named (`--take-suite <path>`; `all` never deletes one)."
   ],
   "machinery": [
     "src/app/**",

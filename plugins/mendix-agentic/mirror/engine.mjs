@@ -31,9 +31,9 @@
 // existing one is never read, replaced or recorded.
 //
 // Project files the suite now ships under another path (`superseded` in the manifest: a project's own copy of a
-// test that became the suite's, SPB-164) are listed by an upgrade and left alone; `--take-suite <path>` (or `all`)
-// deletes them. An unlisted test fails the mirror's `npm run check`, so a leftover copy is never silently run twice
-// or silently dropped.
+// test that became the suite's, SPB-164) are listed by an upgrade and left alone; `--take-suite <path>` deletes one,
+// named by its path (never by `all`, which a project may pass to settle an unrelated conflict). An unlisted test
+// fails the mirror's `npm run check`, so a leftover copy is never silently run twice or silently dropped.
 //
 // upgrade also refuses a suite older than the one that installed the mirror's engine (--allow-older to go back).
 // Problems that stop the command before any comparison (no settings, no mirror, a damaged record) print
@@ -240,7 +240,8 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
   // A project file the suite now ships elsewhere: listed, and deleted only when taken.
   for (const [old, now] of Object.entries(manifest.superseded ?? {})) {
     if (old in locked || fingerprint(path.join(mirror, old)) == null) continue;
-    if (taken(old)) r.deleteSuperseded.push(old); else r.superseded.push({ path: old, now });
+    // Only when named: `all` (taken to settle an unrelated conflict) never deletes a project's own test.
+    if (takeSuite !== "all" && takeSuite.has(old)) r.deleteSuperseded.push(old); else r.superseded.push({ path: old, now });
   }
   const now = new Set(engine), shipped = new Set(all);
   for (const p of Object.keys(locked)) {
@@ -361,7 +362,7 @@ async function main(argv) {
   list("add", p.add); list("update", p.update); list("remove", p.remove);
   list("no longer engine (left in place as the project's)", p.untrack);
   list("add the project's starting file (the project's from now on)", p.seed);
-  list("the project's copy, now the suite's: delete it (and drop it from test/sizes.json) with --take-suite <path> or all", p.superseded.map((x) => `${x.path} -> ${x.now}`));
+  list("the project's copy, now the suite's: compare it with the suite's, then delete it with --take-suite <path> (by name; `all` never deletes one) and drop it from test/sizes.json", p.superseded.map((x) => `${x.path} -> ${x.now}`));
   list("delete the project's copy, now the suite's", p.deleteSuperseded);
   for (const pkg of p.packages) list(`merge into ${pkg.path}`, pkg.changes);
   list("versions the project keeps (check they still work with this engine)", p.notes);

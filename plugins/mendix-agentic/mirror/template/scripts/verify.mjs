@@ -30,7 +30,7 @@
  * WHICH TESTS RUN AT WHICH SIZE. Two lists, the same shape — { "quick": [...], "background": [...],
  * "nightly": [...] }, each entry a test file or a folder ending in "/":
  *
- *   test/suite/sizes.json   the suite's own tests (test/suite/, test/S2/, test/golden/, test/flows/). Engine.
+ *   test/suite/sizes.json   the suite's own tests (test/suite/, test/S2/, test/flows/). Engine.
  *   test/sizes.json         the project's own tests. The project's file; an upgrade never touches it.
  *
  * A browser test (`*.browser.test.*`) can't run at the quick size. A test file under test/ that no list names
@@ -57,7 +57,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -197,10 +197,21 @@ export function classifyTests(code, output, step, report) {
   const failed = report.numFailedTests ?? 0;
   const notRun = (report.numPendingTests ?? 0) + (report.numTodoTests ?? 0);
   const brokenFiles = (report.testResults ?? []).filter((f) => f.status === "failed" && (f.assertionResults ?? []).every((a) => a.status !== "failed"));
+  // A listed file Vitest never ran (no test group includes it) would otherwise vanish from the count.
+  const ran = new Set((report.testResults ?? []).map((f) => posix(relative(step.uiRoot ?? "", f.name))));
+  const unrun = step.uiRoot ? step.files.filter((f) => !ran.has(f)) : [];
   const reasons = notRun ? `; ${notRun} NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)` : "";
-  if (failed > 0 || brokenFiles.length > 0 || code !== 0) {
+  if (failed > 0 || brokenFiles.length > 0 || unrun.length > 0 || code !== 0) {
     const files = brokenFiles.length ? `; ${brokenFiles.length} file(s) could not load: ${brokenFiles.map((f) => relative(step.uiRoot ?? "", f.name)).join(", ")}` : "";
-    return { status: "FAIL", detail: `exit ${code} — ${failed} failed, ${passed} passed${files}${reasons}` };
+    const missed = unrun.length ? `; ${unrun.length} listed file(s) no test group ran (check vitest.config.ts and test/app-projects.ts include them): ${unrun.join(", ")}` : "";
+    return { status: "FAIL", detail: `exit ${code} — ${failed} failed, ${passed} passed${files}${missed}${reasons}` };
+  }
+  if (passed === 0 && notRun > 0) {
+    return {
+      status: "PENDING",
+      detail: `0 passed: all ${notRun} test(s) at this size found nothing to check in this app (NOT RUN), so this step proved nothing`,
+      clears: "an app with something for these tests to check (a mirrored page, a build); nothing to fix in the change",
+    };
   }
   return { status: "PASS", detail: `${passed} passed in ${step.files.length} file(s)${reasons}` };
 }
@@ -368,11 +379,14 @@ export function planVerify(through, steps = STEPS) {
 
 // ------------------------------------------------------------------ running
 
-const reportFile = (uiRoot, step) => resolve(uiRoot, "out", "verify", `tests-${step.size}.json`);
+/** One report per run of a test step, so two runs at once (a check while the background gate runs) never read each other's. */
+const reportFile = (uiRoot, step) => resolve(uiRoot, "out", "verify", `tests-${step.size}-${process.pid}.json`);
 
-/** Vitest arguments for one size: the three projects (the unit group and the two browser groups) and the files. */
+/** Vitest arguments for one size: the reporters and the files. */
 export function vitestArgs(step, uiRoot) {
-  return ["run", "--project", "unit", "--project", "browser", "--project", "browser-serial", "--reporter=default", "--reporter=json", `--outputFile.json=${posix(relative(uiRoot, reportFile(uiRoot, step)))}`, ...step.files];
+  // No --project filter: each listed file runs in whichever group includes it (the suite's unit and browser groups, or
+  // one the app adds in test/app-projects.ts). A listed file no group includes is caught by classifyTests.
+  return ["run", "--reporter=default", "--reporter=json", `--outputFile.json=${posix(relative(uiRoot, reportFile(uiRoot, step)))}`, ...step.files];
 }
 
 function defaultRunner(uiRoot) {
@@ -384,6 +398,7 @@ function defaultRunner(uiRoot) {
     const opts = { cwd: uiRoot, stdio, env, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 };
     let res;
     if (step.name === "tests") {
+      rmSync(reportFile(uiRoot, step), { force: true });
       const vitest = resolve(uiRoot, "node_modules", "vitest", "vitest.mjs");
       res = spawnSync(process.execPath, [vitest, ...vitestArgs(step, uiRoot)], opts);
     } else {
@@ -452,7 +467,10 @@ export function runVerify({
   exists = (p) => existsSync(p),
   log = (line) => console.log(line),
   sizes = resolveSizes(uiRoot),
-  readReport = (step) => { try { return JSON.parse(readFileSync(reportFile(uiRoot, step), "utf8")); } catch { return null; } },
+  readReport = (step) => {
+    const file = reportFile(uiRoot, step);
+    try { return JSON.parse(readFileSync(file, "utf8")); } catch { return null; } finally { rmSync(file, { force: true }); }
+  },
   referenceSet = () => hasReferenceSet(uiRoot),
   record = true,
   now = () => new Date().toISOString(),
@@ -546,7 +564,7 @@ export function readStatus(uiRoot, path, { fingerprint = () => mirrorFingerprint
     if (result.pid && !alive(result.pid)) return { line: `VERIFY-STATUS ${path} FAIL${stale} — the run started ${result.startedAt} stopped before writing a verdict (its process is gone)`, code: 1, result };
     return { line: `VERIFY-STATUS ${path} RUNNING${stale} — started ${result.startedAt}${staleWhy}`, code: 0, result };
   }
-  const bad = (result.results ?? []).filter((r) => r.status === "FAIL" || r.status === "PENDING");
+  const bad = (result.results ?? []).filter((r) => r.status === "FAIL" || r.status === "PENDING" || /NOT RUN/.test(r.detail ?? ""));
   const lines = bad.map((r) => `  ${r.status.padEnd(7)} ${r.step}: ${r.detail}${r.clears ? ` (clears: ${r.clears})` : ""}`);
   return {
     line: [`VERIFY-STATUS ${path} ${result.status}${stale} — finished ${result.finishedAt}${staleWhy}`, ...lines].join("\n"),
@@ -599,7 +617,8 @@ async function main(argv) {
   return ok ? 0 : 1;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const real = (p) => { try { return realpathSync(resolve(p)).toLowerCase(); } catch { return resolve(p).toLowerCase(); } };
+if (process.argv[1] && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
   main(process.argv.slice(2)).then(
     (code) => process.exit(code),
     (err) => {

@@ -136,20 +136,29 @@ describe("which tests run at which size", () => {
 
 describe("a test step's verdict", () => {
   const step = { files: ["test/a.test.ts", "test/b.test.ts"], uiRoot: "/m" };
+  const ran = [{ name: "/m/test/a.test.ts", status: "passed", assertionResults: [] }, { name: "/m/test/b.test.ts", status: "passed", assertionResults: [] }];
   it("passes with its counts", () => {
-    expect(classifyTests(0, "", step, { numPassedTests: 7, numFailedTests: 0, numPendingTests: 0, testResults: [] })).toEqual({ status: "PASS", detail: "7 passed in 2 file(s)" });
+    expect(classifyTests(0, "", step, { numPassedTests: 7, numFailedTests: 0, numPendingTests: 0, testResults: ran })).toEqual({ status: "PASS", detail: "7 passed in 2 file(s)" });
   });
   it("names the tests that found nothing to check as NOT RUN, never as passed", () => {
-    const r = classifyTests(0, "", step, { numPassedTests: 5, numFailedTests: 0, numPendingTests: 2, testResults: [] });
+    const r = classifyTests(0, "", step, { numPassedTests: 5, numFailedTests: 0, numPendingTests: 2, testResults: ran });
     expect(r.status).toBe("PASS");
     expect(r.detail).toMatch(/^5 passed in 2 file\(s\); 2 NOT RUN/);
   });
   it("fails on a failed test, a file that could not load, a non-zero exit or a missing report", () => {
-    expect(classifyTests(1, "", step, { numPassedTests: 5, numFailedTests: 1, testResults: [] }).status).toBe("FAIL");
+    expect(classifyTests(1, "", step, { numPassedTests: 5, numFailedTests: 1, testResults: ran }).status).toBe("FAIL");
     const broken = { numPassedTests: 0, numFailedTests: 0, testResults: [{ name: "/m/test/a.test.ts", status: "failed", assertionResults: [] }] };
     expect(classifyTests(1, "", step, broken).detail).toMatch(/1 file\(s\) could not load: test[\\/]a\.test\.ts/);
-    expect(classifyTests(1, "", step, { numPassedTests: 9, numFailedTests: 0, testResults: [] }).status).toBe("FAIL");
+    expect(classifyTests(1, "", step, { numPassedTests: 9, numFailedTests: 0, testResults: ran }).status).toBe("FAIL");
     expect(classifyTests(0, "", step, null)).toMatchObject({ status: "FAIL", detail: expect.stringMatching(/no test report/) });
+  });
+  it("a step where every test found nothing to check is PENDING, not PASS: it proved nothing", () => {
+    const r = classifyTests(0, "", step, { numPassedTests: 0, numFailedTests: 0, numPendingTests: 40, testResults: ran });
+    expect(r).toMatchObject({ status: "PENDING", detail: expect.stringMatching(/^0 passed: all 40 test\(s\).*proved nothing/) });
+  });
+  it("a listed file no test group ran is FAIL, named", () => {
+    const r = classifyTests(0, "", step, { numPassedTests: 3, numFailedTests: 0, testResults: [ran[0]] });
+    expect(r).toMatchObject({ status: "FAIL", detail: expect.stringMatching(/1 listed file\(s\) no test group ran .*test\/b\.test\.ts/) });
   });
   it("a size with no tests passes without running anything", () => {
     expect(classifyTests(0, "", { files: [] }, null)).toEqual({ status: "PASS", detail: "no test is listed at this size" });
@@ -186,7 +195,7 @@ describe("running a path", () => {
         if (step.id === "diff:reference") onOutput("diff --reference: VERDICT same=2 differs=0 theme-changed=0");
         return 0;
       },
-      readReport: () => ({ numPassedTests: 1, numFailedTests: 0, numPendingTests: 0, testResults: [] }),
+      readReport: (st: Step) => ({ numPassedTests: 1, numFailedTests: 0, numPendingTests: 0, testResults: (st.files ?? []).map((f) => ({ name: `/m/${f}`, status: "passed", assertionResults: [] })) }),
     });
     expect(seen.find((s) => s.id === "tests:quick")?.files).toEqual(["test/a.test.ts"]);
     expect(seen.find((s) => s.id === "tests:background")?.files).toEqual(["test/b.browser.test.ts"]);
@@ -210,7 +219,7 @@ describe("running a path", () => {
     const r = runVerify({
       through: "M5", uiRoot: "/m", path: "check", log: quiet, record: false, exists: () => true, referenceSet: () => true, sizes: fakeSizes,
       run: (step: Step) => { seen.push(step.id); return 0; },
-      readReport: () => ({ numPassedTests: 1, numFailedTests: 0, testResults: [] }),
+      readReport: (st: Step) => ({ numPassedTests: 1, numFailedTests: 0, testResults: (st.files ?? []).map((f) => ({ name: `/m/${f}`, status: "passed", assertionResults: [] })) }),
     });
     expect(seen).not.toContain("diff:touched");
     expect(r.results.find((x: { step: string }) => x.step === "diff:touched")).toMatchObject({ status: "PENDING", detail: expect.stringMatching(/NOT ONE PAGE WAS SHOT/) });
@@ -253,6 +262,18 @@ describe("the result file and --status", () => {
     writeFileSync(join(root, "src", "a.ts"), "xy");
     utimesSync(join(root, "src", "a.ts"), later, later);
     expect(readStatus(root, "nightly").line).toMatch(/^VERIFY-STATUS nightly FAIL STALE/);
+  });
+
+  it("--status shows a PASS step's NOT RUN count, so a reader of the status line sees what was not checked", () => {
+    const root = mirror({ "src/a.ts": "x" });
+    mkdirSync(join(root, "out", "verify"), { recursive: true });
+    writeFileSync(resultFile(root, "gate"), JSON.stringify({
+      path: "gate", status: "PASS", finishedAt: "2026-11-05T02:00:00Z",
+      results: [{ step: "typecheck", status: "PASS", detail: "exit 0" }, { step: "tests:quick", status: "PASS", detail: "9 passed in 3 file(s); 4 NOT RUN (…)" }],
+    }));
+    const line = readStatus(root, "gate", { fingerprint: () => "" }).line;
+    expect(line).toMatch(/PASS\s+tests:quick: 9 passed in 3 file\(s\); 4 NOT RUN/);
+    expect(line).not.toMatch(/typecheck/);
   });
 
   it("no result is NONE; a RUNNING result whose process is gone is FAIL", () => {

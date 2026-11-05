@@ -20,16 +20,19 @@ started `npm run gate` in the background; read its result in the mirror:
 `node scripts/verify.mjs --status gate`, and quote the `VERIFY-STATUS` line.
 
 - **RUNNING:** wait for it to finish, then read it again.
-- **NONE**, or **STALE** (a mirror file changed after it started): run `npm run gate` now and read that.
+- **NONE**, or **STALE** (a mirror file changed after it started; expected after Gate 4's port and
+  `seed:all`, which rewrite pages and fixtures): read its FAIL lines first, since a failure it found is
+  still a lead, then run `npm run gate` now and report that run.
 - **FAIL:** name each failed step and what it said. The change is **not proven** until it is clean:
   fix the cause and run `npm run gate` again. One exception: a `diff:reference` that DIFFERS only
   on pages Josh approved moving at Gate 3, because the reference set has not been rewritten yet. Rewrite
   it as Gate 3's *After approval* says (`npm run diff -- --update-reference`), run
   `npm run diff -- --reference`, and report both. Any other page that DIFFERS is a regression.
 - **PENDING:** each pending line says what clears it. Report them, and say for each why this change
-  expects it (for example, a style edit waiting on Josh's next app run).
-- **PASS:** report it. Tests reported NOT RUN found nothing to check in this app. List the
-  count, never as passes.
+  expects it (for example, a style edit waiting on Josh's next app run). A test step PENDING with
+  `0 passed` proved nothing at that size: say so plainly.
+- **PASS:** report it, with each step's NOT RUN count the status lists (tests that found nothing to
+  check in this app): a count, never passes.
 
 ## 2. Unit tests
 

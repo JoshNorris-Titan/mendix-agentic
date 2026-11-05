@@ -15,19 +15,26 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 export const TASK_PREFIX = "mendix-agentic nightly";
 
-/** The scheduled task's name for a project: its name with anything schtasks or a file name dislikes replaced. */
-export function taskName(projectName) {
+/**
+ * The scheduled task's name: the project's name (anything schtasks or a file name dislikes replaced) and a short hash
+ * of its mirror folder, so two workspaces with the same name (a proof copy that kept it) never share a job.
+ */
+export function taskName(projectName, mirrorDir) {
   const safe = String(projectName || "project").replace(/[^A-Za-z0-9 ._-]/g, "-").trim() || "project";
-  return `${TASK_PREFIX} - ${safe}`;
+  const id = createHash("sha256").update(path.resolve(String(mirrorDir || "")).toLowerCase()).digest("hex").slice(0, 8);
+  return `${TASK_PREFIX} - ${safe} ${id}`;
 }
 
-export function launcherPath(projectName, { localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local") } = {}) {
-  return path.join(localAppData, "mendix-agentic", "nightly", `${taskName(projectName).slice(TASK_PREFIX.length + 3)}.cmd`);
+export function launcherPath(projectName, mirrorDir, { localAppData = process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Local") } = {}) {
+  return path.join(localAppData, "mendix-agentic", "nightly", `${taskName(projectName, mirrorDir).slice(TASK_PREFIX.length + 3)}.cmd`);
 }
+/** When the job was scheduled, kept beside the launcher: a job that never writes a result is named after a day. */
+const markerPath = (launcher) => launcher.replace(/\.cmd$/, ".json");
 
 /** The launcher's text: run the nightly check in the mirror, its output to out/verify/nightly.log. */
 export function launcherText(mirrorDir) {
@@ -62,22 +69,28 @@ export function queryTask(name, { exec = run } = {}) {
 export function sync(settings, { exec = run, platform = process.platform, fsImpl = fs, localAppData } = {}) {
   const on = settings?.mirror?.nightly === true;
   const mirrorDir = settings?.mirrorDir;
-  const name = taskName(settings?.name);
+  const lad = localAppData ? { localAppData } : {};
   if (platform !== "win32") {
-    return on ? { action: "unsupported", message: `The mirror's nightly check is on (mirror.nightly), but the scheduled job is only built for Windows, so nothing runs it here.` } : { action: "none", message: "" };
+    return on && mirrorDir ? { action: "unsupported", message: `The mirror's nightly check is on (mirror.nightly), but the scheduled job is only built for Windows, so nothing runs it here.` } : { action: "none", message: "" };
   }
+  // No mirror any more: the job this workspace scheduled is found by the workspace its record names.
+  if (!mirrorDir) return removeOrphans(settings, { exec, fsImpl, lad });
+  const name = taskName(settings?.name, mirrorDir);
   const have = queryTask(name, { exec });
-  if (!on || !mirrorDir) {
+  if (!on) {
     if (!have) return { action: "none", message: "" };
     const r = exec("schtasks", ["/Delete", "/TN", name, "/F"]);
     if (r.code !== 0) return { action: "failed", message: `The mirror's nightly check is off, but its scheduled job "${name}" couldn't be removed: ${r.out.trim()}` };
+    if (have.command) for (const f of [have.command, markerPath(have.command)]) { try { fsImpl.rmSync(f, { force: true }); } catch { /* already gone */ } }
     return { action: "removed", message: `The mirror's nightly check is off (mirror.nightly), so its scheduled job "${name}" was removed.` };
   }
   if (!fsImpl.existsSync(mirrorDir)) return { action: "failed", message: `The mirror's nightly check is on, but the mirror folder ${mirrorDir} doesn't exist, so it isn't scheduled.` };
-  const launcher = launcherPath(settings.name, localAppData ? { localAppData } : {});
+  // cmd expands %…% even inside quotes, so the launcher could cd somewhere else.
+  if (/[%"]/.test(mirrorDir)) return { action: "failed", message: `The mirror's nightly check is on, but the mirror folder ${mirrorDir} holds a % or " that a scheduled job can't use, so it isn't scheduled.` };
+  const launcher = launcherPath(settings.name, mirrorDir, lad);
   const text = launcherText(mirrorDir);
   let current = null;
-  try { current = fsImpl.readFileSync(launcher, "utf8"); } catch {}
+  try { current = fsImpl.readFileSync(launcher, "utf8"); } catch { /* not written yet */ }
   if (current !== text) {
     fsImpl.mkdirSync(path.dirname(launcher), { recursive: true });
     fsImpl.writeFileSync(launcher, text);
@@ -86,10 +99,34 @@ export function sync(settings, { exec = run, platform = process.platform, fsImpl
   if (have && have.time === time && have.command && path.resolve(have.command).toLowerCase() === path.resolve(launcher).toLowerCase()) return { action: "none", message: "" };
   const r = exec("schtasks", ["/Create", "/F", "/TN", name, "/SC", "DAILY", "/ST", time, "/TR", `"${launcher}"`]);
   if (r.code !== 0) return { action: "failed", message: `The mirror's nightly check is on, but its scheduled job couldn't be ${have ? "updated" : "created"}: ${r.out.trim()}` };
+  fsImpl.writeFileSync(markerPath(launcher), JSON.stringify({ scheduledAt: new Date().toISOString(), workspace: settings.workspace ?? null, mirrorDir, time }) + "\n");
   return {
     action: have ? "updated" : "created",
     message: `The mirror's nightly check is on: scheduled job "${name}" ${have ? "updated" : "created"}, daily at ${time}, while Josh is signed in to Windows. Its result is ${path.join(mirrorDir, "out", "verify", "nightly.json")}.`,
   };
+}
+
+/** Removes the jobs this workspace scheduled for a mirror it no longer has. */
+function removeOrphans(settings, { exec, fsImpl, lad }) {
+  const dir = path.dirname(launcherPath("x", "x", lad));
+  let names = [];
+  try { names = fsImpl.readdirSync(dir).filter((f) => f.endsWith(".json")); } catch { return { action: "none", message: "" }; }
+  const removed = [];
+  for (const f of names) {
+    let m = null;
+    try { m = JSON.parse(fsImpl.readFileSync(path.join(dir, f), "utf8")); } catch { continue; }
+    if (!m?.workspace || !settings?.workspace || path.resolve(m.workspace).toLowerCase() !== path.resolve(settings.workspace).toLowerCase()) continue;
+    const name = `${TASK_PREFIX} - ${f.slice(0, -".json".length)}`;
+    if (queryTask(name, { exec })) {
+      const r = exec("schtasks", ["/Delete", "/TN", name, "/F"]);
+      if (r.code !== 0) return { action: "failed", message: `This project has no mirror any more, but its nightly job "${name}" couldn't be removed: ${r.out.trim()}` };
+    }
+    for (const x of [path.join(dir, f), path.join(dir, f.replace(/\.json$/, ".cmd"))]) { try { fsImpl.rmSync(x, { force: true }); } catch { /* already gone */ } }
+    removed.push(name);
+  }
+  return removed.length
+    ? { action: "removed", message: `This project has no mirror any more, so its nightly job${removed.length > 1 ? "s" : ""} ${removed.map((n) => `"${n}"`).join(", ")} ${removed.length > 1 ? "were" : "was"} removed.` }
+    : { action: "none", message: "" };
 }
 
 function pidAlive(pid) {
@@ -97,13 +134,22 @@ function pidAlive(pid) {
 }
 
 /** One line when the last nightly run is red (or died, or is overdue while switched on); otherwise empty. */
-export function lastRunLines(settings, { now = Date.now(), alive = pidAlive, fsImpl = fs } = {}) {
+export function lastRunLines(settings, { now = Date.now(), alive = pidAlive, fsImpl = fs, localAppData } = {}) {
   const mirrorDir = settings?.mirrorDir;
   if (!mirrorDir) return [];
   let r = null;
-  try { r = JSON.parse(fsImpl.readFileSync(path.join(mirrorDir, "out", "verify", "nightly.json"), "utf8")); } catch {}
+  try { r = JSON.parse(fsImpl.readFileSync(path.join(mirrorDir, "out", "verify", "nightly.json"), "utf8")); } catch { /* no run yet */ }
   const on = settings?.mirror?.nightly === true;
-  if (!r) return [];
+  if (!r) {
+    // Switched on, scheduled over a day ago, and never a result: the job runs but fails before the check starts.
+    if (!on) return [];
+    let marker = null;
+    try { marker = JSON.parse(fsImpl.readFileSync(markerPath(launcherPath(settings.name, mirrorDir, localAppData ? { localAppData } : {})), "utf8")); } catch { /* never scheduled */ }
+    if (marker?.scheduledAt && now - Date.parse(marker.scheduledAt) > 26 * 60 * 60 * 1000) {
+      return [`The mirror's nightly check is on and was scheduled ${marker.scheduledAt}, but it has never written a result: the job fails before the check starts (npm not found, the folder moved, no npm install?). Tell Josh; run the job's launcher by hand to see why.`];
+    }
+    return [];
+  }
   const at = r.finishedAt || r.startedAt;
   const lines = [];
   if (r.status === "FAIL") {
@@ -120,7 +166,8 @@ export function lastRunLines(settings, { now = Date.now(), alive = pidAlive, fsI
 
 /** The session start's lines: the task made to match the setting, then the last run's result. */
 export function sessionLines(settings, opts = {}) {
-  if (!settings || settings.error || !settings.mirrorDir) return [];
+  // No mirrorDir still syncs: a project that dropped its mirror has its job removed.
+  if (!settings || settings.error) return [];
   const lines = [];
   try {
     const s = sync(settings, opts);
@@ -142,9 +189,10 @@ async function main(argv) {
   if (cmd === "sync") { const r = sync(settings); console.log(r.message || `nothing to change (mirror.nightly is ${settings.mirror.nightly ? "on" : "off"})`); return r.action === "failed" ? 1 : 0; }
   if (cmd === "remove") { const r = sync({ ...settings, mirror: { ...settings.mirror, nightly: false } }); console.log(r.message || "no scheduled job"); return r.action === "failed" ? 1 : 0; }
   if (cmd === "status") {
-    const t = process.platform === "win32" ? queryTask(taskName(settings.name)) : null;
+    const name = taskName(settings.name, settings.mirrorDir);
+    const t = process.platform === "win32" ? queryTask(name) : null;
     console.log(`mirror.nightly: ${settings.mirror.nightly ? "on" : "off"}, at ${settings.mirror.nightlyTime}`);
-    console.log(`scheduled job "${taskName(settings.name)}": ${t ? `daily at ${t.time}, runs ${t.command}` : "none"}`);
+    console.log(`scheduled job "${name}": ${t ? `daily at ${t.time}, runs ${t.command}` : "none"}`);
     for (const l of lastRunLines(settings)) console.log(l);
     return 0;
   }
