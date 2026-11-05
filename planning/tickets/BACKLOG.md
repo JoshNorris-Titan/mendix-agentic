@@ -3,13 +3,13 @@
 
 # Backlog
 
-_69 tickets, 46 open._
+_70 tickets, 47 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 39 |
+| backlog | 40 |
 | ready | 5 |
 | in-progress | 2 |
 | done | 23 |
@@ -35,7 +35,7 @@ _69 tickets, 46 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 23/68 done_
+_in-progress · 23/69 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -107,6 +107,7 @@ _in-progress · 23/68 done_
 | [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | done | P1 | S |
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | ready | P1 | L |
 | [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | backlog | P2 | M |
+| [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | backlog | P2 | S |
 
 ## Closed
 

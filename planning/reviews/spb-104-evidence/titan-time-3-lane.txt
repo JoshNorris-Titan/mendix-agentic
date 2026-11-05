@@ -1,0 +1,28 @@
+## blast <file>
+## css:verify
+  first diff    byte 956603, line 30050, column 18
+  studio pro    "  border-bottom: 1px solid var(--sh-border);"
+  mirror        "  border-bottom: 4px solid #d00;"
+exit 0
+## diff --reference --reached-by
+diff --reference: --reached-by themesource/titan_theme/web/custom.scss — blast: 1 changed rule(s) against HEAD:themesource/titan_theme/web/custom.scss (git -C C:\Users\Josh\Mendix\spb-126-proof\titan-time\main); 1 selector(s) attributed to pages
+diff --reference: --reached-by selected 3 of 65 mirrored page(s): Main.AssignmentEntry_Process, Main.AssignmentEntry_RejectionReview, Main.Consultant_AssignmentView
+diff --reference: Main.AssignmentEntry_Process THEME CHANGED  pixels 12123 under the new theme  /@mirror/theme.css 76e5aa6a9a0a → dc6b8e384b9f — theme changed since the reference — re-shoot: npm run diff -- --update-reference
+diff --reference: Main.AssignmentEntry_RejectionReview THEME CHANGED  pixels 55379 under the new theme  /@mirror/theme.css 76e5aa6a9a0a → dc6b8e384b9f — theme changed since the reference — re-shoot: npm run diff -- --update-reference
+diff --reference: Main.Consultant_AssignmentView THEME CHANGED  pixels 347986  size 1280×2890 → 1280×2905 under the new theme  /@mirror/theme.css 76e5aa6a9a0a → dc6b8e384b9f — theme changed since the reference — re-shoot: npm run diff -- --update-reference
+diff --reference: 3 page(s) THEME CHANGED; 3 of them moved pixels (415488 px in total). The theme moved, so none of those is a verdict — but "0 moved" and "3 moved" are very different runs.
+diff --reference: VERDICT-THEME moved=3 pixels=415488
+diff --reference: VERDICT same=0 differs=0 theme-changed=3
+## blast <file> (full tail)
+  modified .tt-divider-b — 2 declaration(s)
+             - border-bottom: 1px solid var(--sh-border)
+             + border-bottom: 4px solid #d00
+
+reach — classes searched in all 194 compiled pages (deployment/web/pages/*.js) and 30 layouts:
+  changed rules: 1 selector(s) reach pages
+    .tt-divider-b  [.tt-divider-b] → 3 page(s)
+
+pages whose computed styles can change (changed rules + tokens whose value changed): 3
+  Main.AssignmentEntry_Process                   tt-divider-b
+  Main.AssignmentEntry_RejectionReview           tt-divider-b
+  Main.Consultant_AssignmentView                 tt-divider-b

@@ -1,0 +1,75 @@
+diff: dev server http://127.0.0.1:62002/ (checkout C:\Users\Josh\Mendix\spb-126-proof\titan-time\main)
+diff --reference: re-shooting 2 differing page(s) one at a time, because a shot taken under --jobs 4 can settle differently: Main.Project_Details, Main.TitanManager_ConsultantAssignment_Popup
+diff --reference: Main.Project_Details: the re-shoot FAILED (fetch failed) — keeping the parallel run's DIFFERS, UNVERIFIED: it was measured once, under --jobs 4, and never confirmed alone. Re-run this page with --jobs 1.
+diff --reference: 1 page(s) DIFFER on the parallel pass and could not be confirmed alone — reported as DIFFERS (UNVERIFIED): Main.Project_Details
+Main.Project_Details: 20 changed pixel(s) — out/shots/Main.Project_Details/reference/Main.Project_Details@1280@TitanManager.diff.png (which property: README → Reference screenshots)
+Main.TitanManager_ConsultantAssignment_Popup: 52 changed pixel(s) — out/shots/Main.TitanManager_ConsultantAssignment_Popup/reference/Main.TitanManager_ConsultantAssignment_Popup@1280@TitanManager.diff.png (which property: README → Reference screenshots)
+
+diff --reference: Core.Account_Edit            SAME           pixels 0
+diff --reference: Core.Account_New             SAME           pixels 0
+diff --reference: Core.Account_Overview        SAME           pixels 0
+diff --reference: Core.AdministratorDashboard  SAME           pixels 0
+diff --reference: Core.EmailsSent_Overview     SAME           pixels 0
+diff --reference: Core.Login                   SAME           pixels 0
+diff --reference: Main.AssignmentAttachment_Upload SAME           pixels 0
+diff --reference: Main.AssignmentEntry_Assignment SAME           pixels 0
+diff --reference: Main.AssignmentEntry_ChangeLog SAME           pixels 0
+diff --reference: Main.AssignmentEntry_ChangeStatus SAME           pixels 0
+diff --reference: Main.AssignmentEntry_Details SAME           pixels 0
+diff --reference: Main.AssignmentEntry_Process SAME           pixels 0
+diff --reference: Main.AssignmentEntry_RejectPage SAME           pixels 0
+diff --reference: Main.AssignmentEntry_RejectionReview SAME           pixels 0
+diff --reference: Main.AssignmentEntry_Timesheet SAME           pixels 0
+diff --reference: Main.Assignment_NewCustomer  SAME           pixels 0
+diff --reference: Main.Assignment_NewEdit      SAME           pixels 0
+diff --reference: Main.Assignment_NewProject   SAME           pixels 0
+diff --reference: Main.Assignment_Overview     SAME           pixels 0
+diff --reference: Main.ChangeLog_LineItems     SAME           pixels 0
+diff --reference: Main.ChangeLog_RejectionComments SAME           pixels 0
+diff --reference: Main.ChangePassword_Tester   SAME           pixels 0
+diff --reference: Main.ConsultantDashboard     SAME           pixels 0
+diff --reference: Main.ConsultantDetailsPopup  SAME           pixels 0
+diff --reference: Main.Consultant_AssignmentView SAME           pixels 0
+diff --reference: Main.Consultant_DeleteWeek   SAME           pixels 0
+diff --reference: Main.Consultant_OverFortyHours SAME           pixels 0
+diff --reference: Main.Consultant_OverWeeklyHours SAME           pixels 0
+diff --reference: Main.Consultant_TimesheetSubmitted SAME           pixels 0
+diff --reference: Main.CreateTimesheet         SAME           pixels 0
+diff --reference: Main.CustomerDetailsPopup    SAME           pixels 0
+diff --reference: Main.Customer_Approval       SAME           pixels 0
+diff --reference: Main.Customer_Approval_Tester SAME           pixels 0
+diff --reference: Main.Customer_LinkInvalid    SAME           pixels 0
+diff --reference: Main.Customer_NewEdit        SAME           pixels 0
+diff --reference: Main.Customer_Remind_Tester  SAME           pixels 0
+diff --reference: Main.Customer_ReviewTimesheetEntry SAME           pixels 0
+diff --reference: Main.EmailTester             SAME           pixels 0
+diff --reference: Main.ExportAll_Waiting       SAME           pixels 0
+diff --reference: Main.HRDashboard             SAME           pixels 0
+diff --reference: Main.HR_ConfirmRewriteTimesheet SAME           pixels 0
+diff --reference: Main.HR_ConfirmZeroHours     SAME           pixels 0
+diff --reference: Main.Manager_Approval_Tester SAME           pixels 0
+diff --reference: Main.Manager_Remind_Tester   SAME           pixels 0
+diff --reference: Main.MonthlyExportPDF        SAME           pixels 0
+diff --reference: Main.NewAccount_Tester       SAME           pixels 0
+diff --reference: Main.OverHours_tester        SAME           pixels 0
+diff --reference: Main.PDFMonthHelper_Overview SAME           pixels 0
+diff --reference: Main.ProjectManagerDashboard SAME           pixels 0
+diff --reference: Main.Project_Customer        SAME           pixels 0
+diff --reference: Main.Project_Details         DIFFERS        pixels 20
+diff --reference: Main.Project_Details_TitanManager SAME           pixels 0
+diff --reference: Main.Project_Manager         SAME           pixels 0
+diff --reference: Main.Project_NewEdit         SAME           pixels 0
+diff --reference: Main.Project_Overview        SAME           pixels 0
+diff --reference: Main.Rejection_Tester        SAME           pixels 0
+diff --reference: Main.Remind_Consultant_Tester SAME           pixels 0
+diff --reference: Main.Report_MonthlyHours     SAME           pixels 0
+diff --reference: Main.Report_OnProject        SAME           pixels 0
+diff --reference: Main.Reports                 SAME           pixels 0
+diff --reference: Main.ReviewTimesheetEntry    SAME           pixels 0
+diff --reference: Main.Timesheet_Overview      SAME           pixels 0
+diff --reference: Main.TitanManagerDashboard   SAME           pixels 0
+diff --reference: Main.TitanManager_ConsultantAssignment_Popup DIFFERS        pixels 52
+diff --reference: Main.WeeklyExportPDF         SAME           pixels 0
+diff --reference: VERDICT-THEME moved=0 pixels=0
+diff --reference: VERDICT same=63 differs=2 theme-changed=0
+exit 1

@@ -35,10 +35,14 @@ In `mirror/`: `npm run sync`. If it reports OUT OF SYNC, `npm run generate` firs
 generated from the app, so it is stale after any model write; never build on a stale mirror.
 
 **The reference pictures.** The mirror keeps one committed picture of every mirrored page in
-`baselines/` (its own git), and every change is compared with them. If `baselines/` is missing or
-empty, start the set now, before anything is changed: `npm run diff -- --update-reference` (it shoots
-each page twice and refuses a page that doesn't render the same both times), then ask Josh to commit
-it as its own mirror commit. The set is all or nothing: **if a page can't be shot cleanly** (an
+`baselines/` (its own git), and every change is compared with them. Before anything is changed,
+check the set is current: `npm run diff -- --reference`. Every page SAME: go on. Otherwise the set
+is behind the app (a page added since it was shot, or an earlier change ported or styled and never
+re-shot): name the pages that differ, have no reference or changed theme as "moved before this
+change", then rewrite the set. If `baselines/` is missing or empty, skip the check and start the set.
+Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice and
+refuses a page that doesn't render the same both times), then ask Josh to commit `baselines/` as its
+own mirror commit, so this change is compared against the app as it is now. The set is all or nothing: **if a page can't be shot cleanly** (an
 unresolved marker, a role the app doesn't have, a failed shot), nothing is written. Then name that
 page and why, and carry on without the reference comparison for this change; say so in the
 hand-off. Don't change the project's sample data or pages just to get a set.
@@ -69,12 +73,13 @@ Nothing is written to the Mendix model at this gate.
 `npm run typecheck`, `npm run lint`, `npm run flows:check`, and `npm run shot -- <pages>` with no
 page error and no unresolved marker on a page that has sample data. These are the loop's exit.
 
-Then, once, when the mirror has a reference set: `npm run diff -- --reference`, against every page's
-reference picture. The pages the
-change was meant to move are expected to differ; **a page that differs which the change was not
-meant to touch is a regression**: fix it, or name it to Josh as one. When the change edited the
-theme's SCSS, run it as `npm run diff -- --reference --reached-by <scss file>` instead and read the
-`VERDICT-THEME moved=N` line: only the pages that SCSS can reach are shot.
+Then, once, when the mirror has a reference set: `npm run diff -- --reference`, every page against
+its reference picture. The pages the change was meant to move are expected to differ; **a page that
+differs which the change was not meant to touch is a regression**: fix it, or name it to Josh as
+one. When the change edited the theme's SCSS, the pages show THEME CHANGED with a pixel count; read
+it the same way (`VERDICT-THEME moved=N` counts them), and compare the moved pages with what
+`npm run blast -- <scss file>` names. `--reached-by` (only the pages an SCSS file reaches) is for the
+styling fast lane, where nothing but SCSS changed.
 
 ## 5. Hand Josh
 
@@ -108,7 +113,8 @@ with the screenshot approved here.
 Once Josh has approved, bring the reference set up to date: `npm run diff -- --update-reference`
 (the whole set; never a few pages), then ask him to commit `baselines/` in the same mirror commit as
 the change that moved it. When the change edited the app (a port, an SCSS file), do it after his
-next save and app run, so the pictures are of what the app now is.
+next save and app run, so the pictures are of what the app now is. If the session ends before then,
+the next Gate 3's check (step 1) finds the set behind and rewrites it.
 
 ## The styling fast lane
 
@@ -120,7 +126,7 @@ widget, a caption or any model document, it goes back to Gate 1. The lane drops 
 Gates 2 to 5 (the model half of the review included); Gate 6's evidence in the running app still
 applies. In the mirror:
 
-1. Before the edit (and after starting the reference set, if `baselines/` is empty: step 1 above),
+1. Before the edit (and after the reference pictures' check in step 1 above),
    `npm run blast -- "<selector>"` for the rule you will change, and report the screens it reaches.
 2. After it, `npm run blast -- <scss file>` (the change against git HEAD): the screens it actually
    reaches. Then `npm run css:verify` (CHANGED is expected until the next app run) and the theme

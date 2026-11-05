@@ -21,10 +21,10 @@ G = generic machinery, T = Titan-specific, E = entangled (generic code with Tita
 | `.git/`, `node_modules/`, `.cache/`, `out/` | T / generated | no | never copied |
 | `.gitattributes`, `.nvmrc` | G | yes | same as Titan |
 | `.gitignore` | G | yes | rewritten (same entries, Titan's test folders dropped) |
-| `CLAUDE.md` (Titan's mirror manual) | E | rewritten | a short generic manual: trust boundary, git, sync, commands, Gate 3, design loop, styling fast lane with the reach check only |
+| `CLAUDE.md` (Titan's mirror manual) | E | rewritten | a short generic manual: trust boundary, git, sync, commands, Gate 3, design loop, styling fast lane (the reach check only; since suite 1.12.0, SPB-104, also the reference-picture comparison) |
 | `README.md` (58 KB manual) | E | no | its rules live in `CLAUDE.md` and in each source file's header |
 | `DIVERGENCES.md` | T | empty | each app builds its own list |
-| `baselines/` (reference screenshots) | T | no | the pixel diff is dropped (decision) |
+| `baselines/` (reference screenshots) | T | no | the pixel diff was dropped (decision); since suite 1.12.0 (SPB-104) each app starts its own set at its first Gate 3 |
 | `demo/` (motion demo) | T | no | |
 | `public/` (Titan icons) | T | no | `index.html` says where an app's favicon goes |
 | `docs/port-procedure.md` | E | adapted | starter gates (port = Gate 4), 11.15 notes; Titan examples removed |

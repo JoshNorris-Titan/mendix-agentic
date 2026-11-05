@@ -7,7 +7,7 @@
  * line for the departures from the mirror Josh approved, which only the session knows. With a page
  * name, its latest run; with no argument, the latest run of every page ported in the last 24 hours.
  *
- * Exit 0 printed · 2 usage, or no port run found. Read-only.
+ * Exit 0 printed · 2 usage, no port run found, or a run folder that can't be read. Read-only.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, isAbsolute, resolve } from "node:path";
@@ -18,26 +18,29 @@ const DEPARTURES = "Departures from the approved mirror: (one line each, or \"no
 /** The report for one port run, as lines. `outcome` is null for a dry run. */
 export function portReport(plan, outcome) {
   const lines = [`Port report: ${plan.page} (run ${plan.runId})`];
+  const sorted = (plan.sorted ?? []).length;
+  const threw = Boolean(outcome?.threw);
+  const written = Boolean(outcome && (outcome.applied === true || outcome.applied === "unknown" || threw));
+  const putBack = Boolean(outcome?.revert?.exact);
 
   // How it ran.
   let how;
   if (plan.status === "refused") how = "refused before anything was sent.";
   else if (plan.status === "no-change" || plan.mode === "no-op") how = "nothing to send: the edit changes nothing in the model.";
   else if (!outcome) how = `${plan.mode}, dry run only: nothing was sent. ${plan.why}`;
-  else if (outcome.threw) how = `${plan.mode}, applied, then the port stopped with an error before it could verify: ${outcome.threw.message}. The model may have been written; the before-value is in ledger.json.`;
+  else if (threw) how = `${plan.mode}, may have been applied: the port stopped with an error before it could verify (${outcome.threw.message}). Read the page again and compare it with ledger.json's before-value before anything else.`;
   else {
     const state = outcome.classification?.state ?? "not re-read";
     const timed = outcome.write?.timedOut ? " (the write timed out and landed anyway)" : "";
     const reverted = outcome.revert
-      ? `, so it was reverted (${outcome.revert.why}); the revert ${outcome.revert.exact ? "re-read exactly: the page is as it was before" : "was NOT exact"}`
+      ? `, so it was reverted (${outcome.revert.why}); the revert ${putBack ? "re-read exactly: the page is as it was before" : "was NOT exact"}`
       : "";
     how = `${plan.mode}, applied${timed}. Re-read as ${state}; ${outcome.ok ? "verified" : "NOT verified"}${reverted}. ${plan.why}`;
   }
-  const written = Boolean(outcome && (outcome.applied === true || outcome.applied === "unknown" || outcome.threw));
   lines.push(`How it ran: ${how}`);
   if (plan.status === "refused") {
     for (const p of plan.preflight?.problems ?? []) lines.push(`  refused (${p.check}, ${p.widget}): ${p.detail}`);
-    for (const r of plan.opByOpRefusals ?? []) lines.push(`  refused (${r.widget}): ${r.reason}`);
+    for (const r of plan.opByOpRefusals ?? []) lines.push(`  op-by-op could not express (${r.widget}): ${r.reason}`);
   }
 
   // Warnings: the plan's, then new errors after the write.
@@ -48,24 +51,24 @@ export function portReport(plan, outcome) {
 
   // What can't be reverted exactly.
   const exact = [];
-  const fired = outcome?.normalizations ?? [];
-  for (const n of fired) exact.push(n.detail);
-  if (!outcome && plan.mode === "root-replace" && (plan.sorted ?? []).length > 0) {
-    exact.push(`if applied, ${plan.sorted.length} design-property map(s) are sent sorted (W2): their widgets' class order changes and the page can't be put back byte for byte over the connection.`);
+  if (written && !putBack) {
+    for (const n of outcome?.normalizations ?? []) exact.push(n.detail);
+    if (sorted > 0) {
+      exact.push(`${sorted} design-property map(s) on this page are out of sorted order. Any whole-page write sorts them (W2): ${plan.mode === "root-replace" ? "this write did" : "putting the page back over the connection is one"}, so the page can't be restored byte for byte that way. The exact way back is git, Josh's step, with Studio Pro closed.`);
+    }
+    if (outcome?.revert && !putBack) exact.push("the revert was NOT exact: the exact way back is git, Josh's step, with Studio Pro closed.");
+  } else if (!written && plan.status === "ready" && sorted > 0) {
+    exact.push(`if applied: ${sorted} design-property map(s) on this page are out of sorted order, and any whole-page write (a root replace, or putting the page back over the connection) sorts them (W2). The exact way back would be git.`);
   }
-  if (plan.mode === "root-replace" && plan.status === "ready") {
-    exact.push("a whole-page replace: the undo record is the whole page's before-value as one entry, not one entry per changed property.");
-  }
-  if (outcome?.revert && !outcome.revert.exact) {
-    exact.push("the revert was NOT exact: the exact way back is git, Josh's step, with Studio Pro closed.");
-  }
-  const none = !written
-    ? "Can't be reverted exactly: nothing; nothing was written."
-    : outcome?.revert?.exact
-      ? "Can't be reverted exactly: nothing; it was already put back."
-      : "Can't be reverted exactly: nothing; the saved before-value restores it.";
+  let none;
+  if (!written) none = "Can't be reverted exactly: nothing; nothing was written.";
+  else if (putBack) none = "Can't be reverted exactly: nothing; it was already put back.";
+  else none = "Can't be reverted exactly: nothing; the saved before-value restores it.";
   lines.push(exact.length ? "Can't be reverted exactly:" : none);
   for (const x of exact) lines.push(`  - ${x}`);
+  if (written && !putBack && plan.mode === "root-replace") {
+    lines.push("Undo record: the whole page's before-value as one entry (a whole-page replace), not one entry per changed property.");
+  }
 
   lines.push(DEPARTURES);
   return lines;
@@ -75,14 +78,35 @@ function readJson(file) {
   return JSON.parse(readFileSync(file, "utf8"));
 }
 
-/** The run folders under out/ports, newest first. */
+const RUN_FOLDER = /^(.+)-(\d{8}T\d{9}Z)-[0-9a-f]{4}$/;
+
+/** The run folders under out/ports, newest first. The page and time come from the folder name; a folder named otherwise is read. */
 function runFolders(portsDir) {
   if (!existsSync(portsDir)) return [];
-  return readdirSync(portsDir)
-    .map((name) => resolve(portsDir, name))
-    .filter((dir) => existsSync(resolve(dir, "plan.json")))
-    .map((dir) => ({ dir, time: statSync(resolve(dir, "plan.json")).mtimeMs, page: readJson(resolve(dir, "plan.json")).page }))
-    .sort((a, b) => b.time - a.time);
+  const runs = [];
+  for (const name of readdirSync(portsDir)) {
+    const dir = resolve(portsDir, name);
+    const planFile = resolve(dir, "plan.json");
+    if (!existsSync(planFile)) continue;
+    const m = RUN_FOLDER.exec(name);
+    if (m) {
+      runs.push({ dir, page: m[1], time: m[2] });
+      continue;
+    }
+    try {
+      const plan = readJson(planFile);
+      runs.push({ dir, page: plan.page, time: String(plan.runId ?? "").slice(0, 19) || new Date(statSync(planFile).mtimeMs).toISOString() });
+    } catch {
+      /* a folder named otherwise whose plan can't be read: not a run this can report */
+    }
+  }
+  return runs.sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0));
+}
+
+/** "20261029T212837243Z" → epoch ms. */
+function stamp(time) {
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(\d{3})Z$/.exec(time);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], +m[7]) : Date.parse(time);
 }
 
 export function main(argv, { cwd = process.cwd(), log = console.log, error = console.error, now = Date.now() } = {}) {
@@ -91,7 +115,7 @@ export function main(argv, { cwd = process.cwd(), log = console.log, error = con
   let dirs;
   if (argv.length === 0) {
     const seen = new Set();
-    dirs = runs.filter((r) => now - r.time < 24 * 3600 * 1000 && !seen.has(r.page) && seen.add(r.page)).map((r) => r.dir);
+    dirs = runs.filter((r) => now - stamp(r.time) < 24 * 3600 * 1000 && !seen.has(r.page) && seen.add(r.page)).map((r) => r.dir);
   } else {
     dirs = [];
     for (const a of argv) {
@@ -111,12 +135,19 @@ export function main(argv, { cwd = process.cwd(), log = console.log, error = con
     error(`port:report: no port run in the last 24 hours in ${portsDir}; name a page or a run folder`);
     return 2;
   }
-  dirs.forEach((dir, i) => {
-    const outcomeFile = resolve(dir, "outcome.json");
-    const lines = portReport(readJson(resolve(dir, "plan.json")), existsSync(outcomeFile) ? readJson(outcomeFile) : null);
+  const blocks = [];
+  for (const dir of dirs) {
+    try {
+      const outcomeFile = resolve(dir, "outcome.json");
+      blocks.push([...portReport(readJson(resolve(dir, "plan.json")), existsSync(outcomeFile) ? readJson(outcomeFile) : null), `  (${basename(dir)})`]);
+    } catch (e) {
+      error(`port:report: can't read the run in ${dir}: ${e instanceof Error ? e.message : String(e)}`);
+      return 2;
+    }
+  }
+  blocks.forEach((b, i) => {
     if (i > 0) log("");
-    for (const l of lines) log(l);
-    log(`  (${basename(dir)})`);
+    for (const l of b) log(l);
   });
   return 0;
 }

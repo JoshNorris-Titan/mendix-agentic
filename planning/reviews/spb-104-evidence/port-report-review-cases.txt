@@ -1,0 +1,84 @@
+Port report: Main.AssignmentEntry_PDF (run 20260925T015924857Z-9540)
+How it ran: op-by-op, applied. Re-read as EDITED; verified. op-by-op expresses this edit in 28 op(s) — D2 keeps it the default: its per-op warnings and ledger granularity are real information.
+Warnings:
+  - op 9 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/0/columns/0/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNPR
+  - op 10 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/0/columns/0/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 11 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/0/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 12 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/0/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 13 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/1/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 14 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/1/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 15 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/2/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 16 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/2/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 17 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/3/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 18 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/3/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 19 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/4/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 20 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/4/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 21 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/5/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 22 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/5/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 23 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/6/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 24 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/6/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+  - op 25 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/7/widgets/0/appearance/class): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item template is UNP
+  - op 26 (replace /widgets/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/3/widgets/1/widgets/0/rows/1/columns/7/widgets/0/appearance/designProperties): inside ListView listViewLineItems's item template: writing inside a Gallery / ListView item temp
+Can't be reverted exactly:
+  - 7 design-property map(s) on this page are out of sorted order. Any whole-page write sorts them (W2): putting the page back over the connection is one, so the page can't be restored byte for byte that way. The exact way back is git, Josh's step, with Studio
+Departures from the approved mirror: (one line each, or "none")
+  (Main.AssignmentEntry_PDF-20260925T015924857Z-9540)
+
+Port report: SalesQuotation.MyQuote_View (run 20261019T175328796Z-ec90)
+How it ran: op-by-op, applied (the write timed out and landed anyway). Re-read as NEITHER; NOT verified, so it was reverted (the page settled NEITHER, not EDITED); the revert was NOT exact. op-by-op expresses this edit in 1 op(s) — D2 keeps it the default: i
+Warnings:
+  - op(s) 1 cannot be undone through page_edit_ledger.py (structural, or not restorable by a replace) — the file's `revert` ops undo them
+  - op 1 (add /widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/0/widgets/0/widgets/2/object/filtersPlaceholder/1): structural op: NO ledger entry (page_edit_ledger.py can only replace, and recording the parent list w
+  - op 1 (add /widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/widgets/0/widgets/0/widgets/2/object/filtersPlaceholder/1): a write into a pluggable widget's `object` — such writes have returned success and changed nothing 
+Can't be reverted exactly:
+  - 7 design-property map(s) on this page are out of sorted order. Any whole-page write sorts them (W2): putting the page back over the connection is one, so the page can't be restored byte for byte that way. The exact way back is git, Josh's step, with Studio
+  - the revert was NOT exact: the exact way back is git, Josh's step, with Studio Pro closed.
+Departures from the approved mirror: (one line each, or "none")
+  (SalesQuotation.MyQuote_View-20261019T175328796Z-ec90)
+
+Port report: SalesQuotation.MyQuote_View (run 20261019T174955381Z-e3ac)
+How it ran: refused before anything was sent.
+  refused (design-properties, container4): designProperties keys are not sorted (option:Align content (deprecated), compound:Spacing, compound:Borders, option:Border style, option:Border width, option:Background color, toggle:Card style, or a compound value's 
+  refused (design-properties, container9): designProperties keys are not sorted (option:Grow / shrink items, option:Flex container, option:Item gap) — W2: Studio Pro re-sorts them on write, so the write is not its own fixed point
+  refused (design-properties, actionButton20): designProperties keys are not sorted (option:Size, compound:Spacing, or a compound value's sub-keys are not) — W2: Studio Pro re-sorts them on write, so the write is not its own fixed point
+  refused (design-properties, actionButton13): designProperties keys are not sorted (compound:Spacing, or a compound value's sub-keys are not) — W2: Studio Pro re-sorts them on write, so the write is not its own fixed point
+  refused (design-properties, container3): designProperties keys are not sorted (compound:Spacing, option:Background color, option:Shade, or a compound value's sub-keys are not) — W2: Studio Pro re-sorts them on write, so the write is not its own fixed point
+  refused (design-properties, container6): designProperties keys are not sorted (option:Flex container, option:Item gap, option:Grow / shrink items, toggle:Card style, option:Shadow) — W2: Studio Pro re-sorts them on write, so the write is not its own fixed 
+  refused (design-properties, container14): designProperties keys are not sorted (option:Shade, option:Background color, toggle:Card style) — W2: Studio Pro re-sorts them on write, so the write is not its own fixed point
+  op-by-op could not express (actionButton5): moved from dataGrid2_1/object/filtersPlaceholder to cntQuoteLineActions/widgets: pg_patch_page has no move, and re-creating the subtree from a read is the side-by-side recipe (docs/handoffs/atlas-layout-to-css.md �
+Warnings: none
+Can't be reverted exactly: nothing; nothing was written.
+Departures from the approved mirror: (one line each, or "none")
+  (SalesQuotation.MyQuote_View-20261019T174955381Z-e3ac)
+
+Port report: Main.MonthlyExportPDF (run 20260927T193113459Z-985c)
+How it ran: root-replace, applied. Re-read as EDITED; verified. op-by-op refuses this edit (52 refusal(s)) — root replace is D2's sanctioned escape hatch, and §3a proved it on exactly these shapes (a sibling reorder, a class write inside a Gallery item temp
+Warnings:
+  - W2 — text36's designProperties keys were re-sorted before sending (option:Weight, option:Color, option:Size → option:Color, option:Size, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The
+  - W2 — text51's designProperties keys were re-sorted before sending (option:Weight, option:Size → option:Size, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order follow
+  - W2 — text37's designProperties keys were re-sorted before sending (option:Weight, option:Color, option:Size → option:Color, option:Size, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The
+  - W2 — text50's designProperties keys were re-sorted before sending (option:Weight, option:Size → option:Size, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order follow
+  - W2 — text27's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text28's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text29's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text30's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text31's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text32's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text33's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text34's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text35's designProperties keys were re-sorted before sending (option:Color shade, option:Weight, option:Color → option:Color, option:Color shade, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fi
+  - W2 — text38's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text39's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text47's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text40's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text41's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text42's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text43's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text44's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+  - W2 — text45's designProperties keys were re-sorted before sending (option:Weight, option:Color → option:Color, option:Weight). Studio Pro sorts them on write anyway; sending them sorted makes the write its own fixed point. The compiled class order foll
+Can't be reverted exactly:
+  - 22 design-property map(s) on this page are out of sorted order. Any whole-page write sorts them (W2): this write did, so the page can't be restored byte for byte that way. The exact way back is git, Josh's step, with Studio Pro closed.
+Undo record: the whole page's before-value as one entry (a whole-page replace), not one entry per changed property.
+Departures from the approved mirror: (one line each, or "none")
+  (Main.MonthlyExportPDF-20260927T193113459Z-985c)
+

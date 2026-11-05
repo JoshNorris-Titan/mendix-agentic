@@ -6,9 +6,9 @@ Titan Time's picture checks and WebCoQuote's port report, for every mirror (SPB-
 
 - **Reference pictures.** The mirror keeps one committed picture of every page in `baselines/` (the
   project's own; an upgrade never touches it). New engine command `npm run diff` (`scripts/diff.mjs`) and
-  `npm run diff:reference`. Gate 3 now starts the set when a mirror has none (`npm run diff --
-  --update-reference`), compares every change with it before the hand-off (`--reference`; with
-  `--reached-by <scss file>` only the pages a style change reaches), names any page that moved which the
+  `npm run diff:reference`. Gate 3 now checks the set is current before anything changes (and rewrites
+  it, naming what had moved, when it is behind or missing: `npm run diff -- --update-reference`),
+  compares every change with it before the hand-off (`--reference`), names any page that moved which the
   change wasn't meant to touch, and rewrites the whole set after approval, committed with the change.
   The set is all or nothing: a mirror with a page that can't be shot cleanly (an unresolved marker, a
   role the app doesn't have) gets no set, and Gate 3 names the page and carries on without the

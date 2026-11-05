@@ -32,7 +32,8 @@ test("Gate 3 compares with the reference pictures and runs Titan Time's fast lan
   for (const s of ["npm run diff -- --update-reference", "npm run diff -- --reference", "--reached-by <scss file>", "VERDICT-THEME moved=N", "One human look", "never named", "stops the lane", "The set is all or nothing"]) {
     assert.ok(g3.replace(/\s+/g, " ").includes(s), `gate-3-mirror mentions ${JSON.stringify(s)}`);
   }
-  assert.ok(!g3.includes("No screenshot\ncomparison"), "the old lane's 'no screenshot comparison' is gone");
+  assert.ok(!/no screenshot\s+comparison/i.test(g3), "the old lane's 'no screenshot comparison' is gone");
+  assert.ok(g3.replace(/\s+/g, " ").includes("Before anything is changed, check the set is current"));
   assert.ok(read(PLUGIN, "skills", "gate-4-build", "SKILL.md").includes("npm run port:report -- <Module.Page>"));
 });
 
@@ -61,8 +62,28 @@ test("port report: an applied root replace with W6 and an inexact revert lists b
   assert.match(lines, /- W5 watch this/);
   assert.match(lines, /- new error after the write: CE0001 something/);
   assert.match(lines, /- W6 detail/);
-  assert.match(lines, /whole-page replace/);
+  assert.match(lines, /Undo record: the whole page's before-value as one entry/);
   assert.match(lines, /revert was NOT exact: the exact way back is git/);
+});
+
+test("port report: unsorted design-property maps make an applied op-by-op port inexact to put back", () => {
+  const applied = { ok: true, applied: true, classification: { state: "EDITED" }, newErrors: [], normalizations: [] };
+  const lines = R.portReport(plan({ sorted: [{}, {}] }), applied);
+  const at = lines.indexOf("Can't be reverted exactly:");
+  assert.ok(at > 0, lines.join("\n"));
+  assert.ok(lines[at + 1].startsWith("  - 2 design-property map(s) on this page are out of sorted order"));
+  assert.ok(!lines.join("\n").includes("the saved before-value restores it"));
+  // a refused plan sent nothing: no W2 line, whatever its maps
+  const refused = R.portReport(plan({ status: "refused", mode: "root-replace", sorted: [{}], opByOpRefusals: [{ widget: "w1", reason: "a move" }] }), null).join("\n");
+  assert.ok(!refused.includes("W2"));
+  assert.ok(refused.includes("op-by-op could not express (w1): a move"));
+  // a dry run that would be applied says so, flagged "if applied"
+  assert.ok(R.portReport(plan({ mode: "root-replace", sorted: [{}] }), null).join("\n").includes("- if applied: 1 design-property map"));
+  // a reverted-exactly root replace carries no undo-record line
+  const back = R.portReport(plan({ mode: "root-replace" }), { ...applied, ok: false, revert: { attempted: true, why: "W5", exact: true } }).join("\n");
+  assert.ok(!back.includes("Undo record"));
+  // a throw may have happened before the write
+  assert.ok(R.portReport(plan(), { ok: false, applied: "unknown", threw: { message: "timeout" } }).join("\n").includes("may have been applied"));
 });
 
 test("port report: a refusal names each pre-flight problem", () => {
@@ -81,14 +102,22 @@ test("port report command: latest run per page, and a clear refusal when there i
   const io = { cwd: ui, log: (l) => out.push(l), error: (l) => err.push(l) };
   assert.equal(R.main([], io), 2);
   assert.match(err[0], /no port run in the last 24 hours/);
-  for (const [run, mode] of [["Main.Home-a", "op-by-op"], ["Main.Home-b", "root-replace"]]) {
-    const dir = path.join(ui, "out", "ports", run);
+  const t = (ms) => new Date(Date.now() - ms).toISOString().replace(/[-:.]/g, "");
+  const runs = [[`${t(60000)}-aaaa`, "op-by-op"], [`${t(0)}-bbbb`, "root-replace"]];
+  for (const [run, mode] of runs) {
+    const dir = path.join(ui, "out", "ports", `Main.Home-${run}`);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify(plan({ runId: run, mode })));
-    const t = run.endsWith("a") ? new Date(Date.now() - 60000) : new Date();
-    fs.utimesSync(path.join(dir, "plan.json"), t, t);
   }
+  // a broken plan in another page's folder doesn't stop the report
+  fs.mkdirSync(path.join(ui, "out", "ports", "odd-folder"), { recursive: true });
+  fs.writeFileSync(path.join(ui, "out", "ports", "odd-folder", "plan.json"), "{ truncated");
   assert.equal(R.main(["Main.Home"], io), 0);
-  assert.equal(out[0], "Port report: Main.Home (run Main.Home-b)");
+  assert.equal(out[0], `Port report: Main.Home (run ${runs[1][0]})`);
+  out.length = 0;
+  assert.equal(R.main([], io), 0, "no argument: the last 24 hours");
+  assert.equal(out[0], `Port report: Main.Home (run ${runs[1][0]})`);
   assert.equal(R.main(["Main.Other"], io), 2);
+  assert.equal(R.main([path.join(ui, "out", "ports", "odd-folder")], io), 2, "an unreadable run is exit 2, not a crash");
+  fs.rmSync(ui, { recursive: true, force: true });
 });
