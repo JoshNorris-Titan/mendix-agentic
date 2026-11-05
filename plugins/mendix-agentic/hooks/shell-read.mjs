@@ -122,6 +122,11 @@ function heredocWord(s, i) {
     if (c === "'") { const e = skipSingle(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1); j = e; continue; }
     if (c === '"') { const e = skipDouble(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1).replace(/\\([$`"\\])/g, "$1"); j = e; continue; }
     if (c === "\\") { word += s[j + 1] ?? ""; j += 2; continue; }
+    // $( ), ${ }, $[ ] and `…` stay in the word as written: bash takes them literally, ( ) and all
+    const lit = c === "$" && s[j + 1] === "(" ? skipSubst(s, j + 1, false) : c === "$" && s[j + 1] === "{" ? skipParam(s, j + 1, false)
+      : c === "$" && s[j + 1] === "[" ? (s.indexOf("]", j) < 0 ? -1 : s.indexOf("]", j) + 1) : c === "`" ? skipBacktick(s, j) : 0;
+    if (lit < 0) return null;
+    if (lit > 0) { word += s.slice(j, lit); j = lit; continue; }
     word += c; j++;
   }
   return j > begin ? { word, end: j, quoted: /['"\\]/.test(s.slice(begin, j)) } : null;
@@ -147,13 +152,16 @@ function scan(s, start, ps, inner) {
       if (!inner) { push(cur); cur = ""; } else cur += c;
       // here-document bodies start on the next line and run to their delimiter line
       for (const h of pending) {
-        let j = i + 1;
+        let j = i + 1, joined = null;
+        const tabs = (x) => (h.strip ? x.replace(/^\t+/, "") : x);
         for (;;) {
           if (j >= s.length) { i = s.length; break; }
           let e = s.indexOf("\n", j);
           if (e < 0) e = s.length;
           const line = s.slice(j, e).replace(/\r$/, "");
-          if ((h.strip ? line.replace(/^\t+/, "") : line) === h.word) { i = e; break; }
+          const logical = joined == null ? tabs(line) : joined + tabs(line);
+          if (tabs(line) === h.word || logical === h.word) { i = e; break; }
+          joined = !h.quoted && /(^|[^\\])(\\\\)*\\$/.test(line) ? logical.slice(0, -1) : null;
           if (inner) cur += line + "\n"; else out.push((h.quoted ? BODY : XBODY) + line);
           j = e + 1;
         }

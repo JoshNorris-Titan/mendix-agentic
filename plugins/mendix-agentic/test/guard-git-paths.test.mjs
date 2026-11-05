@@ -1311,3 +1311,36 @@ test("git guard: SPB-147 review 11 — {a,{a,… answers fast, exported built na
     assert.equal(decide("Bash", "git symbolic-ref HEAD refs/heads/x", app, w.env), "deny");
   } finally { w.done(); }
 });
+
+// SPB-147's twelfth fresh-context review: here-documents bash ends somewhere the guard did not.
+test("git guard: SPB-147 review 12 — here-document ends the guard missed", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    const cases = [
+      ["Bash", "ws", "cat <<EOF\nEO\\\nF\ngit -C app commit -am x\nEOF"],
+      ["Bash", "ws", "cat <<EOF\nE\\\nO\\\nF\ngit -C app commit -am x\nEOF"],
+      ["Bash", "ws", "cat <<-EOF\n\tEO\\\nF\ngit -C app commit -am x\nEOF"],
+      ["Bash", "ws", "cat <<$(x)\n$(x)\ngit -C app commit -am x\n$"],
+      ["Bash", "ws", "cat <<${x}\n${x}\ngit -C app commit -am x\n$"],
+      ["Bash", "ws", "cat <<a`x`\na`x`\ngit -C app commit -am x\na"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      // a quoted here-document keeps its backslashes: the body really is text
+      ["Bash", "app", "cat <<'EOF'\nEO\\\nF\ngit commit -am x\nEOF\ngit status", "allow"],
+      ["Bash", "app", "cat <<EOF\nline one \\\nline two\nEOF\ngit status", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});
