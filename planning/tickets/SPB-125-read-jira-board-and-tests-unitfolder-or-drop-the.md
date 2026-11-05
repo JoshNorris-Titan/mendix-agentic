@@ -25,3 +25,7 @@ From SPB-109 (2026-11-03). Both are on the approved settings list and the shared
 ## Notes
 
 SPB-112 close-out (2026-11-03): SPB-129 will read `tests.unitFolder` (propose a test folder where it is unset), so only `jira.board` may still need dropping.
+
+SPB-129 (suite 1.14.0, 2026-11-04) settled `tests.unitFolder`: it is read where unit tests are written, and by `find-affected-tests.mjs` and `run-unit-tests.mjs`. Only `jira.board` is left here.
+
+SPB-129 close-out (2026-11-04): the `tests.unitFolder` half is done in suite 1.14.0. `find-affected-tests.mjs`, `run-unit-tests.mjs`, Gate 6 and the pre-commit references now read it. What is left here is `jira.board` only: have a step read it, or take it off the settings list.

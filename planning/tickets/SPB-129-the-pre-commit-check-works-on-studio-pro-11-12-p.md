@@ -2,7 +2,7 @@
 id: SPB-129
 title: The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -11,6 +11,7 @@ labels: []
 depends_on: [SPB-112]
 requested_by: 
 ---
+
 
 
 # SPB-129 — The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests
@@ -44,3 +45,5 @@ Built and proven (2026-11-04), suite 1.14.0. Evidence in `planning/reviews/spb-1
 - **Tests and release:** 242 of 242 suite tests pass (`suite-tests.txt`). Version 1.14.0 and its CHANGELOG entry. A fresh-context review found 9 issues; all were fixed, with tests, before the final runs.
 - **Decisions (two-way doors):** every project check runs even after one fails, so Josh sees them all. Lint stops on findings of any severity that the change brought, as WebCoQuote's own copy did.
 - **Found along the way:** mxcli loads project rules only from beside the `.mpr`, so WebCoQuote's lint has run only the built-in rules (noted in SPB-153). The suite's CUSTOM002 rule flagged its own `UT_` tests (fixed). `lint-register.mjs --command` printed a path mxcli can't open (fixed).
+
+Approved by Josh on the evidence page (2026-11-04): "Approved, close it".
