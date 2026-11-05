@@ -815,7 +815,7 @@ test("git guard: SPB-147 review 5 — NUL, nested quotes, comments, heredoc deli
       ["PowerShell", "ws", "$msg = @'\nThe git guard's \"fix\"\n'@\ngit commit -m $msg", "ask"],
       ["Bash", "ws", "git commit -m \"$(cat <<'EOF'\nClose the git guard's older bypasses (SPB-147)\n\nMore text.\nEOF\n)\"", "ask"],
       ["Bash", "ws", "python scripts/git.py", "allow"],
-      ["Bash", "ws", "node -e \"console.log('git')\"", "allow"],
+      ["Bash", "ws", "node -e \"console.log('git')\"", "deny"], // SPB-147 review 7: an interpreter's code naming git is refused
       ["PowerShell", "app", "Get-ChildItem Env: ; git status", "allow"],
       ["Bash", "app", "for f in a b; do git log -1 -- \"$f\"; done", "allow"],
       ["Bash", "ws", "git rm -r --cached --force x", "ask"],

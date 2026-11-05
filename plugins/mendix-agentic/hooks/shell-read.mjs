@@ -70,16 +70,26 @@ export function skipParam(s, i, ps) {
 }
 
 // a ( at i that opens $( ), $(( )), a ( ) group or a PowerShell sub-expression: the index just past its )
+let nesting = 0;
 export function skipSubst(s, i, ps) {
-  if (!ps && s[i + 1] === "(") {
-    let depth = 0;
-    for (let j = i; j < s.length; j++) {
-      if (s[j] === "(") depth++;
-      else if (s[j] === ")" && --depth === 0) return j + 1;
+  if (++nesting > 150) { nesting = 0; throw new Error("nested too deeply"); }
+  try {
+    if (!ps && s[i + 1] === "(") {
+      let depth = 0, end = -1;
+      for (let j = i; j < s.length; j++) {
+        if (s[j] === "(") depth++;
+        else if (s[j] === ")" && --depth === 0) { end = j + 1; break; }
+      }
+      if (end > 0 && isArithmetic(s.slice(i + 2, end - 2))) return end;
     }
-    return -1;
-  }
-  return scan(s, i + 1, ps, true).end;
+    return scan(s, i + 1, ps, true).end;
+  } finally { nesting--; }
+}
+// (( … )) and $(( … )) are arithmetic only when they hold no command: no ; & | newline, no word followed by a word
+export const isArithmetic = (body) => !/[;&|\n]|[A-Za-z_][\w./-]*\s+[A-Za-z_./-]/.test(body);
+// the $( ) and backtick spans inside an arithmetic expression (bash runs them first)
+function arithmeticSpans(body, ps, out) {
+  for (const t of subCommands(body, ps)) out.push(t);
 }
 
 // A boundary is an unescaped space or metacharacter just before; an escaped one, or a line continuation, is not.
@@ -93,6 +103,7 @@ function heredocWord(s, i) {
   const begin = j;
   while (j < s.length && !/[\s;&|()<>]/.test(s[j])) {
     const c = s[j];
+    if (c === "$" && (s[j + 1] === "'" || s[j + 1] === '"')) { j++; continue; } // $'EOF' and $"EOF" mean EOF
     if (c === "'") { const e = skipSingle(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1); j = e; continue; }
     if (c === '"') { const e = skipDouble(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1); j = e; continue; }
     if (c === "\\") { word += s[j + 1] ?? ""; j += 2; continue; }
@@ -106,6 +117,7 @@ function scan(s, start, ps, inner) {
   const braces = []; // true for a block brace, false for ${…}, @{…}, HEAD@{0} and the like
   let cur = "", depth = 0, pending = [];
   let boundary = true; // the next character starts a word
+  let cases = 0; // open case … esac inside $( ): their pattern ) does not close it
   const push = (x) => { if (!inner) out.push(x); };
   const wordStartAt = () => boundary;
   for (let i = start; i < s.length; i++) {
@@ -163,7 +175,7 @@ function scan(s, start, ps, inner) {
       const e = skipSubst(s, i, ps);
       const body = e < 0 ? s.slice(i) : s.slice(i + 2, e - 2);
       // arithmetic only when it holds no command (no ; & | newline, no word followed by another word)
-      if (e > 0 && !/[;&|\n]|[A-Za-z_][\w./-]*\s+[A-Za-z_./-]/.test(body)) { copy(e); continue; }
+      if (e > 0 && isArithmetic(body)) { copy(e); continue; }
     }
     // here-documents (not <<< here-strings)
     if (!ps && c === "<" && s[i + 1] === "<" && s[i + 2] !== "<") {
@@ -172,7 +184,10 @@ function scan(s, start, ps, inner) {
       if (w) { pending.push({ word: w.word, strip }); cur += s.slice(i, w.end); i = w.end - 1; continue; }
     }
     if (inner) {
+      if (!ps && wasBoundary && /^case\s/.test(s.slice(i, i + 5))) cases++;
+      if (!ps && wasBoundary && /^esac(?![\w-])/.test(s.slice(i, i + 5)) && cases > 0) cases--;
       if (c === "(") depth++;
+      else if (c === ")" && cases > 0 && depth === 0) { cur += c; continue; }
       else if (c === ")") { if (depth === 0) return { end: i + 1 }; depth--; }
       cur += c;
       continue;
@@ -192,7 +207,7 @@ function scan(s, start, ps, inner) {
     }
     if (c === "{") {
       const block = ps
-        ? !/\S/.test(cur.slice(-1)) || /[)=;|&]$/.test(cur.trimEnd()) && !/[$@]$/.test(cur)
+        ? !/[$@]$/.test(cur)
         // bash: { is a block only where a command starts and when whitespace follows ({gi,commi}t is a word)
         : /\s/.test(s[i + 1] ?? " ") && (cur.trim() === "" || /(?:^|\s)(?:[\w.-]+\s*\(\s*\)|function\s+[\w.-]+(?:\s*\(\s*\))?)\s*$/.test(cur));
       braces.push(block);
@@ -209,6 +224,7 @@ function scan(s, start, ps, inner) {
 }
 
 export function splitStatements(cmd, ps) {
+  nesting = 0;
   return scan(cmd, 0, ps, false).out;
 }
 
@@ -219,7 +235,8 @@ export function subCommands(stmt, ps) {
   const take = (i, open) => { // s[i] is the ( of $( or a group
     const e = skipSubst(stmt, i, ps);
     if (e < 0) { out.push(stmt.slice(i + open)); return stmt.length; }
-    if (!(!ps && stmt[i + 1] === "(")) out.push(stmt.slice(i + 1, e - 1));
+    if (!ps && stmt[i + 1] === "(" && isArithmetic(stmt.slice(i + 2, e - 2))) arithmeticSpans(stmt.slice(i + 2, e - 2), ps, out);
+    else out.push(stmt.slice(i + 1, e - 1));
     return e;
   };
   const inDouble = (from, to) => {

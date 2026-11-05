@@ -28,7 +28,7 @@ const LOG_FLAGS = [...DIFF_FLAGS, "--oneline", "--graph", "--all", "--branches",
   "-m", "-c", "--cc", "--source", "--use-mailmap", "--no-notes", "--relative-date", "--count", "--pretty",
   "--show-pulls", "--dense", "--sparse", "--remove-empty", "--log-size", "--no-expand-tabs", "-g", "--walk-reflogs", "--left-only",
   "--right-only", "--mailmap", "--notes"];
-const LOG_VALUED = ["--date", "--since", "--until", "--after", "--before", "--author", "--committer", "--grep", "--max-count",
+const LOG_VALUED = ["--format", "--date", "--since", "--until", "--after", "--before", "--author", "--committer", "--grep", "--max-count",
   "-n", "--skip", "-L", "--encoding", "--max-age", "--min-age", "--exclude", "--glob",
   "--since-as-filter", ...DIFF_VALUED];
 const LOG_OPTVAL = [...DIFF_OPTVAL, "--notes", "--min-parents", "--max-parents", "--format", "--pretty", "--decorate", "--branches", "--tags", "--remotes", "--no-walk"];
@@ -71,7 +71,7 @@ export const LOOK_ONLY = {
   remote: { flags: ["-v", "--verbose", "--push", "--all", "-n"],
     pos: (w) => w.length === 0 || (w.length === 2 && ["show", "get-url"].includes(w[0]) && NAME.test(w[1])) },
   config: { flags: ["--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "--local", "--global", "--system",
-    "--worktree", "--show-origin", "--show-scope", "--name-only", "--null", "-z", "--includes", "--no-includes", "--bool", "--int", "--path"],
+    "--worktree", "--show-origin", "--show-scope", "--name-only", "--null", "-z", "--includes", "--no-includes", "--bool", "--int", "--path", "--all"],
     valued: ["--type", "--default", "--file", "-f", "--blob"], shorts: "lz",
     pos: (w, seen) => {
       const get = seen.some((s) => ["--get", "--get-all", "--get-regexp", "--get-urlmatch"].includes(s));
@@ -81,7 +81,7 @@ export const LOOK_ONLY = {
       // `config get <key>` (old git refuses "get" as a key); `config list` reads in both. Any other word
       // (edit, set, unset, rename-section…) is git 2.46's way of changing the config.
       if (w.length === 1) return w[0] === "list" || /^[^.\s]+\..+/.test(w[0]);
-      return w.length === 2 && w[0] === "get" && /^[^.\s]+\..+/.test(w[1]);
+      return w.length === 2 && w[0] === "get" && /^[^.\s]+\..+/.test(w[1]); // config get [--all] <key>
     } },
   "for-each-ref": { flags: ["--shell", "--perl", "--python", "--tcl", "--ignore-case", "--omit-empty"],
     valued: ["--format", "--sort", "--count", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--exclude"], pos: true },
