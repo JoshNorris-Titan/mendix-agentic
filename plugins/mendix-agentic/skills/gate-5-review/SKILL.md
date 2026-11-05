@@ -26,7 +26,7 @@ at the level picked when the build ended (`gate-4-build`: Josh's pick; in a hand
 Every reviewer is the `mendix-agentic:model-reviewer` agent. At levels 1–3 launch the one
 reviewer with the Agent tool. At levels 4–5 run the saved workflow `mendix-agentic:model-review`
 with `{"mode":"review","ticket":…,"ticketFile":…,"planPath":…,"base":…,"tier":…,"level":4|5,"angles":[the 2 or 3 angles from the level pick
-(Gate 4; else the plan)],"manualChanges":…,"changeList":… (where writes aren't saved by themselves)}`; it runs one reviewer per angle in parallel and returns each report
+(Gate 4; else the plan)],"projectFacts":…,"manualChanges":…,"changeList":… (where writes aren't saved by themselves)}`; it runs one reviewer per angle in parallel and returns each report
 as written. If it lists a `missing` angle, rerun before judging. Each reviewer gets, as flat facts:
 
 - the ticket's id and **the path of a file holding its text** as the ticket system has it,
@@ -38,6 +38,13 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
 - the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
   the reviewer can work out from history what this ticket changed;
 - the tier, the level and, at 4–5, its angle;
+- **the project facts**, word for word as
+  `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" review` prints them in the workspace: whether the
+  starter's house style applies, the project's rule files (`workflow.rules`), its naming rules and
+  where its email list is (`docs.emailCatalog`). The reviewer reads every rule file itself; a rule
+  that allows something by name stops it being a finding. Don't summarise or add to the rules: the
+  files are the brief. (A project that used to paste its rule sections into the brief by hand no
+  longer needs to.)
 - anything Josh did by hand in Studio Pro that you know about;
 - on a version where writes aren't saved by themselves (older than 11.12.6, tested-limits "Does a write save itself?"; `studioProVersion`), your
   flat change list: element, module, new/modified/deleted. Nothing on disk shows unsaved work, so
@@ -45,7 +52,8 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
 
 **Never** hand it the decision log, the approach, your verification evidence or any "already
 checked" reassurance. It checks that every requirement is met, that nothing outside the documents
-list changed, and that the starter's rules hold, and it reports only gaps that affect correctness
+list changed, and that the project's rules hold (the starter's house style only where the project
+follows it), and it reports only gaps that affect correctness
 or the requirements.
 
 **If a reviewer says the level is too low** (its LEVEL line recommends a higher one), put that

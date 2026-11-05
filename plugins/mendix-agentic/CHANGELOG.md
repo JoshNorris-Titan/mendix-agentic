@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.15.0 (2026-11-04)
+
+The Gate 5 reviewer judges each project by its own rules (SPB-144):
+
+- **Every reviewer is handed the project facts**: `node lib/settings.mjs review` prints whether the
+  starter's house style applies, the project's rule files (`workflow.rules`, resolved in the workspace,
+  a missing one marked), its naming rules and where its email list is. Gate 5 passes them word for word to
+  each reviewer; the level 4–5 workflow takes them as `projectFacts`, and a reviewer handed none runs the
+  command itself. Hands-off runs use the same Gate 5, so they get them too.
+- **The project's rules win.** The reviewer reads every rule file in full before its checklist. A rule
+  that allows something by name (a named anonymous grant, agent files kept in the checkout, an accepted
+  exception) is not a finding; it goes under NOTED as allowed by that file and section, and the allowed
+  thing is still checked against the rule. The report gains a `RULES` line.
+- **The starter's house style binds only a starter project** (`conventions: "starter"`): naming beyond
+  the project's own rules, numbered folders, unit-test placement, no attribute defaults or validation
+  rules, ACT_ flows, Core 998 constants, the environment register, no Atlas classes, `shared_` containers.
+  Elsewhere none of those is a finding. Naming follows `naming.rules` (the starter's or the project's
+  file), else the project's rule files. The general safety and correctness rows apply to every project.
+- **New setting `docs.emailCatalog`** (README): where the email list lives, relative to the workspace. A
+  starter project defaults to `docs/email-catalog.md`; a project with none set gets no email-list check.
+
+**What a project must do:** nothing for a starter project. A project that kept its email list elsewhere
+sets `docs.emailCatalog` (Titan Time: `"main/docs/reference/EMAIL-CATALOG.md"`). A project that pasted
+its rule sections into every reviewer brief by hand can stop: the rule files reach the reviewer whole.
+
 ## 1.14.0 (2026-11-04)
 
 The pre-commit check works on Studio Pro 11.12 projects and projects that aren't the starter: a change

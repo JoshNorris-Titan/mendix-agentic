@@ -8,7 +8,9 @@ export const meta = {
   ],
 }
 
-// args (review):     { mode: 'review', ticket, ticketFile?, planPath, base?, tier, level: 4|5, angles: [2 or 3 strings], manualChanges?: string, changeList?: string }
+// args (review):     { mode: 'review', ticket, ticketFile?, planPath, base?, tier, level: 4|5, angles: [2 or 3 strings], projectFacts?: string, manualChanges?: string, changeList?: string }
+// projectFacts: what `node lib/settings.mjs review` prints in the workspace (house style, rule files, naming rules,
+// email list), passed through word for word. Missing: each reviewer gets them itself.
 // args (adjudicate): { mode: 'adjudicate', ticket, disputes: [{ id, finding, reviewerEvidence, refutation }] }
 // The script never sees the plan's approach or decision log, and never passes them on.
 // Reports come back as the agents wrote them (plain text): Gate 5 shows every finding unsoftened.
@@ -39,6 +41,9 @@ if (mode === 'review') {
       `Level: ${level}`,
       `Your angle: ${angle}`,
       `Other reviewers own: ${others.join('; ')}. Anything you see in their angles goes under NOTED.`,
+      ...(a.projectFacts
+        ? [``, `Project facts (read every rule file named here in full; the project's rules win over your checklist):`, String(a.projectFacts).trim(), ``]
+        : [`Project facts: not given. Run node "\${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" review in the workspace and read every rule file it names.`]),
       `Done by hand in Studio Pro: ${a.manualChanges || 'nothing reported'}`,
       ...(a.changeList ? [`The parent's change list (a claim: read each element live before trusting its line): ${a.changeList}`] : []),
       ``,

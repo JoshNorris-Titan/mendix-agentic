@@ -30,3 +30,5 @@ Found drafting Titan Time's CLAUDE.md cut (SPB-137). agents/model-reviewer.md ch
 Groomed (2026-11-04, after SPB-163): criteria still match suite 1.11.3 (the reviewer still hard-codes `docs/email-catalog.md`, `rules/naming.json` and "any anonymous rule is a finding").
 
 Started (2026-11-04). Gate 1 at `planning/reviews/spb-144-gate-1.html`, waiting on approval.
+
+Gate 1 approved (2026-11-04, `planning/reviews/spb-144-gate-1.html`), recommended answers on all three: (1) the email list location is a project setting, starter apps default to the standard place, unset means no email-list check; (2) set on the practice copy only, and SPB-142 sets it on real Titan Time and drops the hand-pasted reviewer brief; (3) at the proof step Josh closes the open 11.12.2 Studio Pro and the practice copy is opened.

@@ -34,7 +34,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   `design-options`, `pre-commit-check`, `check-logs`, `release-runbook`, `deployment-summary`
   (the tickets a build carries, written up for management with their videos).
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
-  hands-off run picks and records why). The reviewer reads the ticket itself, works out from
+  hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from
   history what the ticket changed, reviews the changed code, theme, docs and deployment files as
   well as the model, flags files that shouldn't ship and agent settings inside the checkout,
   confirms existing anonymous access survives a security change (`anon-access.mjs`), and ends
@@ -82,6 +82,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build |
 | `review.planCritic` | `true` | a critic reads risky plans before Josh does |
 | `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
+| `docs.emailCatalog` | none (the starter's `"docs/email-catalog.md"` for a starter-style project) | where the project's list of emails lives, relative to the workspace; the Gate 5 reviewer checks every new email has an entry there. Unset elsewhere: no email-list check |
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |

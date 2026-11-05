@@ -19,6 +19,7 @@
 //   node lib/settings.mjs [--workspace <dir>] <a.b.c>    one field, as JSON
 //   node lib/settings.mjs [--workspace <dir>] steps      the workflow's steps in order: key, name, skipped
 //   node lib/settings.mjs [--workspace <dir>] floor      the safety floor and which named exceptions are in effect
+//   node lib/settings.mjs [--workspace <dir>] review     the project facts every Gate 5 reviewer is handed, as text
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -84,6 +85,9 @@ function defaults(home) {
     // The house style a project follows (SPB-111): "starter" for an app the starter made, whose model, security,
     // runtime and styling rules are studio-pro-authoring/reference/starter-house-style.md. Unset: none.
     conventions: { value: null, kind: ["starter"] },
+    // Where the project's list of emails lives, relative to the workspace (SPB-144). Unset: the starter's
+    // docs/email-catalog.md for a starter-style project, otherwise none, and the reviewer skips its email-list row.
+    "docs.emailCatalog": { value: null, kind: "string" },
     "lint.enabled": { value: false, kind: "boolean" },
     "lint.register": { value: "docs/lint-register.md", kind: "string" },
     // Modules every lint run leaves out (SPB-112): System is Mendix's own, never the project's.
@@ -269,6 +273,51 @@ export function unitTestFolder(s) {
   return { module: v.slice(0, i).trim(), folder: v.slice(i + 1).trim().replace(/\\/g, "/"), from: set ? "tests.unitFolder" : "the starter's layout" };
 }
 
+// Where the project's email list lives: { path (absolute), rel, from, exists } or null. docs.emailCatalog when
+// set, else the starter's docs/email-catalog.md for a starter-style project. null: the project names none.
+export const STARTER_EMAIL_CATALOG = "docs/email-catalog.md";
+export function emailCatalog(s) {
+  if (!s) return null;
+  const set = s.docs && s.docs.emailCatalog;
+  const rel = set || (s.conventions === "starter" ? STARTER_EMAIL_CATALOG : null);
+  if (!rel) return null;
+  const abs = s.workspace ? path.resolve(s.workspace, rel) : rel;
+  return { path: abs, rel, from: set ? "docs.emailCatalog" : "the starter's layout", exists: s.workspace ? fs.existsSync(abs) : null };
+}
+
+// What every Gate 5 reviewer is handed about the project (SPB-144): its house style, its own rule files (which
+// win over the reviewer's defaults, core.md "Which rules win"), its naming rules and where its email list is.
+export function reviewFacts(s) {
+  const rules = ((s && s.workflow && s.workflow.rules) || []).map((r) => {
+    const abs = s.workspace ? path.resolve(s.workspace, r) : r;
+    return { path: abs, exists: s.workspace ? fs.existsSync(abs) : null };
+  });
+  const naming = s && s.naming && s.naming.rules;
+  return {
+    conventions: (s && s.conventions) || null,
+    rules,
+    namingRules: !naming ? null : naming === "starter" ? "starter" : s.workspace ? path.resolve(s.workspace, naming) : naming,
+    emailCatalog: emailCatalog(s),
+  };
+}
+
+// The same facts as lines for a reviewer's brief: flat facts, no reasons.
+export function reviewBrief(s) {
+  const f = reviewFacts(s);
+  const lines = [];
+  lines.push(f.conventions === "starter"
+    ? `House style: starter (conventions: "starter"): the starter's house-style rows apply.`
+    : `House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.`);
+  lines.push(f.rules.length
+    ? `Project rule files (read each in full; they win over your checklist): ${f.rules.map((r) => r.path + (r.exists === false ? " (MISSING)" : "")).join("; ")}`
+    : `Project rule files: none named`);
+  lines.push(`Naming rules: ${f.namingRules === "starter" ? "the starter's (rules/naming.json in the mendix-agentic plugin)" : f.namingRules || "none named"}`);
+  lines.push(f.emailCatalog
+    ? `Email list: ${f.emailCatalog.path}${f.emailCatalog.exists === false ? " (does not exist yet)" : ""}`
+    : `Email list: none named (skip the email-list row)`);
+  return lines;
+}
+
 // The workflow's steps in order, each with the project's name for it and whether the project skips it.
 export function steps(s) {
   const names = (s && s.workflow && s.workflow.steps) || {};
@@ -332,7 +381,8 @@ if (cli) {
   const what = args[0];
   const out = !what ? (({ raw, ...rest }) => rest)(s)
     : what === "steps" ? steps(s)
+    : what === "review" ? reviewBrief(s).join("\n")
     : what === "floor" ? { floor: FLOOR.map(({ id, rule, exceptions }) => ({ id, rule, exceptions: exceptions.map((x) => x.field) })), inEffect: floorExceptions(s) }
     : getPath(s, what) ?? null;
-  console.log(JSON.stringify(out, null, 2));
+  console.log(what === "review" ? out : JSON.stringify(out, null, 2));
 }
