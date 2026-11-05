@@ -434,7 +434,7 @@ function writeResult(uiRoot, path, body) {
   try {
     mkdirSync(resolve(uiRoot, "out", "verify"), { recursive: true });
     writeFileSync(resultFile(uiRoot, path), JSON.stringify(body, null, 2) + "\n");
-  } catch {}
+  } catch { /* the result file is a convenience: a run never fails on it */ }
 }
 
 /**
@@ -538,7 +538,7 @@ export function runVerify({
  */
 export function readStatus(uiRoot, path, { fingerprint = () => mirrorFingerprint(uiRoot), alive = pidAlive } = {}) {
   let result = null;
-  try { result = JSON.parse(readFileSync(resultFile(uiRoot, path), "utf8")); } catch {}
+  try { result = JSON.parse(readFileSync(resultFile(uiRoot, path), "utf8")); } catch { /* no result yet: NONE below */ }
   if (!result) return { line: `VERIFY-STATUS ${path} NONE — no ${path} run has written a result here (npm run ${path})`, code: 1, result: null };
   const stale = result.fingerprint && result.fingerprint !== fingerprint() ? " STALE" : "";
   const staleWhy = stale ? " — a mirror file changed after this run started, so it is about an earlier mirror: run it again" : "";

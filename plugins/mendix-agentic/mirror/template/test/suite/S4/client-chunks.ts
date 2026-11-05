@@ -58,6 +58,7 @@ export function clientChunkOf(name: string): { file: string; exported: string } 
 }
 
 /** The client's own functions / constants named in `names`, imported from the chunks that export them. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the client's own functions come untyped from its chunks
 export async function clientExports<N extends string>(names: readonly N[]): Promise<Record<N, any>> {
   const out = {} as Record<N, unknown>;
   const modules = new Map<string, Record<string, unknown>>();
@@ -71,5 +72,6 @@ export async function clientExports<N extends string>(names: readonly N[]): Prom
     if (!(exported in mod)) throw new Error(`client-chunks: mendix/${file} has no export ${exported} (${name})`);
     out[name] = mod[exported];
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as above
   return out as Record<N, any>;
 }
