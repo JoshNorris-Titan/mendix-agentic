@@ -54,6 +54,16 @@ is look-only, rather than refusing only the forms it knows are harmful:
   --word-diff-regex`, `--ignore-submodules`, `status --column`, `log -g/--left-only/--mailmap/--notes`,
   `rev-parse --git-path`, `cat-file <type> <object>`, `fetch origin main`, output saved under `$env:TEMP`.
 
+- **From the third review:** bash `$'…'` is read the same way everywhere; a cd after `then`, `do`, `&&` or
+  `||`, or beside `|`, `&` or a following `||`, leaves the folder unknown (a cd before `&&` is followed); a quote
+  spanning lines carries on (here-document bodies are read line by line); `#` and PowerShell `<# #>` comments
+  are dropped; a program name the shell builds is refused unless it is a `$VAR` set to a literal; `hash -p` and
+  copying git itself are refused; any program given git as an argument is refused unless it only prints, lists
+  or searches; a `-C` value the shell expands is an unknown folder; a `.git` file counts as the repo it points
+  into; destructive shortenings (`--f`, `--forc`, `--res`), `checkout <file>`, `checkout '*.txt'`,
+  `--pathspec-from-file`, `-c alias.*` and any `-c` beside a destructive command are refused; `HEAD>file`, `>|`,
+  `&>`, `>&file` and `{ …; } > file` onto the checkout are caught; `git --help` is refused (it opens a viewer).
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

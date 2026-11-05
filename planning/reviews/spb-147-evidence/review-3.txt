@@ -12,7 +12,17 @@ FIXED in this round (tests: "SPB-147 review 3 — …"; all 9 cases fail on the 
 2c  OLD  `false && cd ../side; git …`, `cd ../side & git …`, `cd ../side | git …`, `cd x || git …`: a cd after any
          joiner, or beside |, & or a following ||, leaves the folder unknown. A cd before && is still followed.
 
-NOT FIXED (old, also open on 1.10.0), for Josh's call:
+Josh's call (2026-11-05): fix all of the below and review again. Done, with tests ("SPB-147 review 3 — quotes
+across lines, …"): quotes carry across lines (here-document and here-string bodies still read line by line);
+# comments and PowerShell <# #> are dropped; a program name the shell builds is refused unless it is a plain $VAR
+the command sets to a literal; hash -p and copying git itself are refused; any program given git as an argument is
+refused unless it only prints, lists or searches (echo, cat, grep, ls, Write-Output…); a -C value the shell expands
+is an unknown folder; a .git file counts as the repo it points into (worktrees included); destructive shortenings,
+checkout <file>, checkout '*.txt', --pathspec-from-file, -c alias.* and any -c beside a destructive command are
+refused; HEAD>file, >|, &>, >&file and a block's > onto the checkout are caught; git --help is refused. Left as by
+design: fetch --tags. Left open by nature (SPB-171): a script written in one command and run in the next.
+
+The items as the reviewer reported them (old, also open on 1.10.0):
 1c  A quote that spans a newline (both shells): the splitter resets quoting at each line.
 1d  PowerShell block comment `<# ' #> git -C app commit -am x <# ' #>`.
 1e  git's name built with no trace of "git" in the text: "$(printf gi)t", X=gi; ${X}t, & ('{0}it' -f 'g'),
