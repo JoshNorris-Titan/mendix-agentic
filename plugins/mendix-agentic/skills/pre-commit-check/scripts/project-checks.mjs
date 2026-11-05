@@ -45,6 +45,26 @@ const out = (tag, msg) => console.log(`${(tag + " ").padEnd(10)}${msg}`);
 const tail = (text, n = 15) => String(text || "").trimEnd().split(/\r?\n/).slice(-n).map((l) => `            | ${l}`).join("\n");
 const stops = [];
 const base = typeof opts.base === "string" ? opts.base : "HEAD";
+// mxcli by name; MXCLI names another binary (the tests use it to stand for "not installed")
+const MXCLI = process.env.MXCLI || "mxcli";
+
+// A setting this script reads that is written wrongly falls back to its default (lint off, no checks), which
+// would let the commit through unchecked: say so and stop.
+for (const p of s.problems) {
+  if (/^(lint|preCommit)[. ]/.test(p)) { out("SETTINGS", p); stops.push("a setting for the checks before a commit is written wrongly, so they can't run as the project meant"); }
+}
+
+// mxcli keeps its catalog in .mxcli/ beside the app file. In the checkout it must be ignored, or the change list
+// and a commit (a hands-off run's commit.mjs adds everything) would carry it: before anything reads the checkout,
+// add it to the checkout's own local exclude list, which never reaches history.
+if (s.lint.enabled && s.checkoutDir && existsSync(s.checkoutDir)) {
+  const ignored = spawnSync("git", ["-C", s.checkoutDir, "check-ignore", "-q", ".mxcli/catalog"], { encoding: "utf8" });
+  if (ignored.status === 1) {
+    const ex = spawnSync("git", ["-C", s.checkoutDir, "rev-parse", "--git-path", "info/exclude"], { encoding: "utf8" });
+    const exclude = resolve(s.checkoutDir, (ex.stdout || "").trim());
+    if (ex.status === 0) { mkdirSync(dirname(exclude), { recursive: true }); appendFileSync(exclude, "\n/.mxcli/\n"); out("LINT", `added /.mxcli/ (mxcli's catalog) to ${exclude}, so it never goes into a commit`); }
+  }
+}
 
 // ---- lint ----
 if (!s.lint.enabled) out("LINT", "off for this project (lint.enabled is not true)");
@@ -63,7 +83,8 @@ else {
   if (now.error) { out("LINT", `NOT RUN: ${now.error}. Lint is on for this project, so this stops the commit until it runs.`); stops.push("lint did not run"); }
   else if (nowRes.untrusted) stops.push("the lint run or the register can't be trusted");
   if (nowRes && !nowRes.untrusted) {
-    const onChange = nowRes.findings.filter((f) => !cs || touches(cs.touched, f.element));
+    // a finding with no element can't be placed, so it counts as on the change (the base comparison still applies)
+    const onChange = nowRes.findings.filter((f) => !cs || !f.element || touches(cs.touched, f.element));
     // A finding on a touched element stops the commit only when the change brought it: lint the app as it was
     // at the base too, and leave out what was already there. Only done when there is something to compare.
     let before = null;
@@ -88,27 +109,17 @@ function key(f) { return `${f.rule}|${f.element}|${f.text}`; }
 
 // Run mxcli lint on an app file and save the output. { file } or { error }.
 function lint(mprPath, file, what) {
-  const which = spawnSync(process.platform === "win32" ? "where" : "which", ["mxcli"], { encoding: "utf8" });
+  const which = spawnSync(process.platform === "win32" ? "where" : "which", [MXCLI], { encoding: "utf8" });
+  if (which.error) return { error: `couldn't look for mxcli (${which.error.message})` };
   if (which.status !== 0) return { error: "mxcli is not installed on this machine" };
   if (!mprPath) return { error: `no .mpr found in ${s.checkoutDir}` };
-  // mxcli keeps its catalog in .mxcli/ beside the app file. In the checkout it must be ignored, or a commit (a
-  // hands-off run's commit.mjs adds everything) would carry it: add it to the checkout's own local exclude list,
-  // which never reaches history.
-  if (mprPath === s.mprPath) {
-    const ignored = spawnSync("git", ["-C", s.checkoutDir, "check-ignore", "-q", ".mxcli/catalog"], { encoding: "utf8" });
-    if (ignored.status === 1) {
-      const ex = spawnSync("git", ["-C", s.checkoutDir, "rev-parse", "--git-path", "info/exclude"], { encoding: "utf8" });
-      const exclude = resolve(s.checkoutDir, (ex.stdout || "").trim());
-      if (ex.status === 0) { mkdirSync(dirname(exclude), { recursive: true }); appendFileSync(exclude, "\n/.mxcli/\n"); out("LINT", `added /.mxcli/ (mxcli's catalog) to ${exclude}, so it never goes into a commit`); }
-    }
-  }
   // mxcli can't open a Windows path written with backslashes, and its catalog cache is keyed on the path
   // string, so the search and the lint use the same forward-slash path.
   const mpr = mprPath.replace(/\\/g, "/");
   // a full catalog first: lint builds a fast one when the cache is stale, and fast mode hides access rules
-  spawnSync("mxcli", ["search", "anything", "-q", "--format", "names", "-p", mpr], { encoding: "utf8", cwd: ws, timeout: 600000 });
+  spawnSync(MXCLI, ["search", "anything", "-q", "--format", "names", "-p", mpr], { encoding: "utf8", cwd: ws, timeout: 600000 });
   const args = ["lint", "-p", mpr, ...s.lint.exclude.flatMap((m) => ["--exclude", m])];
-  const r = spawnSync("mxcli", args, { encoding: "utf8", cwd: ws, timeout: 900000, maxBuffer: 1 << 28 });
+  const r = spawnSync(MXCLI, args, { encoding: "utf8", cwd: ws, timeout: 900000, maxBuffer: 1 << 28 });
   if (r.error) return { error: `mxcli lint failed to start (${r.error.message})` };
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${r.stdout || ""}${r.stderr || ""}`);

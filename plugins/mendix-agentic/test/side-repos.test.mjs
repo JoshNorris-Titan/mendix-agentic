@@ -238,5 +238,21 @@ test("addedTestFiles lists the files a run added to its tests copy, committed or
   git(wt, "add", "-A"); git(wt, "-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "-q", "-m", "x");
   fs.mkdirSync(path.join(wt, "suites"));
   fs.writeFileSync(path.join(wt, "suites", "another.test.sh"), "echo\n");
-  assert.deepEqual(side(ws, "addedTestFiles", s).sort(), ["new.test.sh", "suites/another.test.sh"]);
+  fs.writeFileSync(path.join(wt, "suites", "fixture.json"), "{}\n");
+  assert.deepEqual(side(ws, "addedTestFiles", s).sort(), ["new.test.sh", "suites/another.test.sh"], "a fixture is not a spec");
+});
+
+test("addedTestFiles: a spec moved to another folder isn't a new one, staged or not", (t) => {
+  const { ws, testsDir } = workspace();
+  t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(testsDir, "old.test.sh"), "echo the old spec\n");
+  git(testsDir, "add", "-A"); git(testsDir, "commit", "-q", "-m", "a spec"); git(testsDir, "push", "-q", "origin", "main");
+  assert.equal(start(ws, "T-1").status, 0);
+  const s = state(ws, "T-1").side;
+  const wt = s.find((x) => x.kind === "tests").dir;
+  fs.mkdirSync(path.join(wt, "suites"));
+  fs.renameSync(path.join(wt, "old.test.sh"), path.join(wt, "suites", "old.test.sh"));
+  assert.deepEqual(side(ws, "addedTestFiles", s), [], "moved, not staged");
+  git(wt, "add", "-A");
+  assert.deepEqual(side(ws, "addedTestFiles", s), [], "moved and staged");
 });

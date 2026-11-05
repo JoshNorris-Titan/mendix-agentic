@@ -128,7 +128,8 @@ when the project's own verify step never signs in to the local app as each role.
   end-to-end tests the project's steps call for **there**, never in the `tests` folder itself
   (Josh's own edits live there), and don't run git: `commit.mjs` commits and pushes that branch
   after the app. **A project with `tests.newEndToEnd: false` allows no new spec**: fix a spec the
-  change broke, but add no file there; `commit.mjs` refuses a commit when the run added one.
+  change broke, but add no spec there; `commit.mjs` refuses a commit when the run added a spec file
+  (`*.test.*` or `*.spec.*`; a fixture, a baseline or a moved spec isn't one).
   Behaviour no spec covers goes in the summary as a gap. Never open a pull request; the summary names the branch. Never run those tests
   against the local app unless the project's rules say a test may.
 - **A push that didn't happen.** `commit.mjs` prints `NOT PUSHED` for a mirror or tests repo whose

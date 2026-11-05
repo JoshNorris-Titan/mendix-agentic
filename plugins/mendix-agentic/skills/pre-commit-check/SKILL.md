@@ -84,6 +84,9 @@ its `FINDING`, `FAIL` and `RESULT` lines.
   counted and noted, not blockers.
 - **A lint that couldn't see is not clean**: `CAN'T TRUST` (a fast-mode catalog, no result, a
   register row missing its reason) and `NOT RUN` (no mxcli) are blockers until it runs properly.
+- **A finding with no element** (mxcli prints no `at` line) can't be placed, so it counts as on the
+  change. **A `lint` or `preCommit` setting written wrongly** (`SETTINGS` line) stops the commit too,
+  rather than quietly switching the checks off.
 - **Each project check** that fails (`FAIL`, with the end of its output) is a blocker. Every check
   runs even after one fails, so Josh sees all of them at once.
 - Exit 0: nothing here stops the commit. Exit 1: something does. A hands-off run's Gate 6 green runs

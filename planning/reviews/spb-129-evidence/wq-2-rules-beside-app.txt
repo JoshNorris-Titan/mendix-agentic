@@ -1,21 +1,29 @@
-$ node project-checks.mjs   (wq-proof, rules copied beside the app: Sales-main/.claude/lint-rules, excluded from history by .git/info/exclude)
+$ node change-set.mjs   (wq-proof, Studio Pro 11.12.2)
+SAVED     2026-11-03T23:56:02.886Z (the model on disk; on Studio Pro before 11.15, an unsaved change is not in it)
+BASE      HEAD (376b6ede)
+MODIFIED  Page             SalesQuotation / User/SalesAssociate/Pages / RFQ_Worklist
+TOUCHED   SalesQuotation.RFQ_Worklist
+RESULT    1 model document(s) and 0 other file(s) changed since HEAD
+exit 0
+
+$ node project-checks.mjs   (rules beside the app: Sales-main/.claude/lint-rules)
 CHANGE    1 model document(s) changed since HEAD (model on disk saved 2026-11-03T23:56:02.886Z)
 LINT      the app now: mxcli lint -p C:/Users/Josh/Mendix/wq-proof/Sales-main/Sales.mpr --exclude System  → C:\Users\Josh\Mendix\wq-proof\.claude\state\pre-commit\lint.txt
-LINT      the app at HEAD (376b6ede): mxcli lint -p C:/Users/Josh/AppData/Local/Temp/pre-commit-base-DLUKLj/app/Sales.mpr --exclude System  → C:\Users\Josh\Mendix\wq-proof\.claude\state\pre-commit\lint-base.txt
+LINT      the app at HEAD (376b6ede): mxcli lint -p C:/Users/Josh/AppData/Local/Temp/pre-commit-base-YCO2hF/app/Sales.mpr --exclude System  → C:\Users\Josh\Mendix\wq-proof\.claude\state\pre-commit\lint-base.txt
 LINT      453 finding(s): 0 accepted in the register, 453 not
 LINT      0 new finding(s) on this change not accepted in docs/lint-register.md; 1 on touched elements were already there at HEAD; 452 elsewhere in the app. Only the new ones stop the commit.
-FAIL      Mirror checks (exit 1, 234s): npm run gate  in C:\Users\Josh\Mendix\wq-proof\ui
-            | +   "Purchasing",
-            |     "Anonymous",
-            |   ]
+FAIL      Mirror checks (exit 1, 192s): npm run gate  in C:\Users\Josh\Mendix\wq-proof\ui
             | 
-            |  ❯ test/S2/contract.test.tsx:110:24
-            |     108| describe("context.ts: the session's role gate", () => {
-            |     109|   it("six user roles", () => {
-            |     110|     expect(USER_ROLES).toEqual(["Administrator", "SalesAssociate", "Ma…
-            |        |                        ^
-            |     111|   });
-            |     112|
+            | - 1
+            | + 2
+            | 
+            |  ❯ test/S4/oracle.test.ts:114:72
+            |     112|     for (const [page, known] of Object.entries(KNOWN_GAPS)) {
+            |     113|       const r = reports.find((x) => x.page === page)!;
+            |     114|       expect(r.cases.filter((c) => c.status !== "match").length, page)…
+            |        |                                                                        ^
+            |     115|     }
+            |     116|   });
             | 
             | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/46]⎯
             | 

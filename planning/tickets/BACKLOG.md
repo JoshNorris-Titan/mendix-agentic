@@ -11,7 +11,8 @@ _72 tickets, 47 open._
 | --- | --- |
 | backlog | 42 |
 | ready | 3 |
-| in-progress | 2 |
+| in-progress | 1 |
+| in-review | 1 |
 | done | 25 |
 
 ## Now
@@ -19,7 +20,7 @@ _72 tickets, 47 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | in-progress | P1 | M |
+| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -68,7 +69,7 @@ _in-progress · 25/71 done_
 | [SPB-126](SPB-126-sort-and-merge-titan-time-s-and-webcoquote-s-mir.md) | Sort and merge Titan Time's and WebCoQuote's mirror engine changes into the suite | story | done | P1 | L |
 | [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.9.0 and starter 1.2.0 so projects can load them | chore | done | P1 | S |
 | [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | done | P1 | M |
-| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | in-progress | P1 | M |
+| [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | in-review | P1 | M |
 | [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | backlog | P2 | M |
 | [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | backlog | P2 | S |
 | [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | backlog | P3 | S |

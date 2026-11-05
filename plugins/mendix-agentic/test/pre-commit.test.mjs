@@ -179,6 +179,7 @@ test("touches: a lint finding's element belongs to the change when it names a to
   assert.ok(touches(t, "Main.Order.Status"), "an attribute of a touched entity");
   assert.ok(touches(t, "ProjectSecurity"));
   assert.ok(!touches(t, "Core.SUB_B"), "another module's document of the same name");
+  assert.ok(!touches(t, "Main.Customer.Order"), "an attribute named Order on an untouched entity");
   assert.ok(!touches(t, "Main.SUB_Bee"));
   assert.ok(!touches(t, ""));
 });
@@ -279,7 +280,45 @@ test("lint: a run that couldn't see (fast-mode catalog) stops the commit, whatev
 test("lint: on, with no saved run and no mxcli to make one, stops the commit as not run", (t) => {
   const a = app({ lint: { enabled: true } });
   t.after(a.done);
-  const r = spawnSync("node", [path.join(SCRIPTS, "project-checks.mjs"), "--workspace", a.ws], { encoding: "utf8", env: { ...process.env, PATH: path.dirname(process.execPath) } });
+  const r = spawnSync("node", [path.join(SCRIPTS, "project-checks.mjs"), "--workspace", a.ws], { encoding: "utf8", env: { ...process.env, MXCLI: "mxcli-not-installed-spb129" } });
   assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /CHANGE\s+4 model document\(s\) changed/, "the change set was read");
   assert.match(r.stdout, /LINT\s+NOT RUN: mxcli is not installed/);
+});
+
+test("lint: a new finding with no element can't be placed, so it counts as on the change", (t) => {
+  const noElement = ["Loading cached catalog (built 1s ago, full mode)...", "  ⚠ Demo users are on [SEC003]", "", "1 issues: 0 errors, 1 warnings, 0 info"].join("\n");
+  const r = linted(t, noElement, lintRun());
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /FINDING\s+SEC003/);
+});
+
+test("project checks: a lint or preCommit setting written wrongly stops the commit instead of switching the checks off", (t) => {
+  for (const settings of [{ preCommit: { checks: [{ name: "ok", run: pass }, { name: "typo", command: "x" }] } }, { lint: { enabled: "true" } }, { preCommit: true }]) {
+    const a = app(settings);
+    t.after(a.done);
+    const r = checks(a.ws);
+    assert.equal(r.status, 1, `${JSON.stringify(settings)}\n${r.stdout}`);
+    assert.match(r.stdout, /SETTINGS\s+(lint|preCommit)/);
+    assert.match(r.stdout, /RESULT\s+STOP: .*written wrongly/);
+  }
+});
+
+test("change set: a checkout in a subfolder of its repo, and the saved time from the newest changed unit", async (t) => {
+  const { ws, dir, done } = app();
+  t.after(done);
+  // make the workspace the repo, with the checkout a subfolder of it
+  fs.rmSync(path.join(dir, ".git"), { recursive: true, force: true });
+  git(ws, "init", "-q", "-b", "main");
+  git(ws, "config", "user.email", "t@example.com");
+  git(ws, "config", "user.name", "Test");
+  git(ws, "add", "-A");
+  git(ws, "commit", "-q", "-m", "all");
+  const later = new Date(Math.floor(Date.now() / 1000) * 1000 + 60000);
+  writeUnit(dir, ID.subB, { $Type: "Microflows$Microflow", Name: "SUB_B", Steps: 9 });
+  fs.utimesSync(unitFile(dir, ID.subB), later, later);
+  fs.rmSync(unitFile(dir, ID.subA));
+  const cs = await changeSet({ checkoutDir: dir });
+  assert.deepEqual(cs.units.map((u) => `${u.status} ${u.name}`), ["MODIFIED SUB_B", "DELETED SUB_A2"]);
+  assert.equal(cs.saved, later.toISOString(), "the newest changed unit, not the .mpr");
 });

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-129 Evidence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+
+.crit { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 10px; min-width: 0; }
+.crit h3 { margin: 0; font: 600 1.05rem/1.3 var(--body); }
+.crit .met { color: var(--accent); font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.crit pre { margin: 0; overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; font: 12px/1.5 var(--mono); white-space: pre; }
+.crit .src { color: var(--muted); font-size: 13px; }
+ol.fixes, ul.plain { margin: 0; padding-left: 1.3rem; display: grid; gap: 6px; }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-129 · evidence · waiting for your approval</span>
+    <h1>The last check before a commit works for Titan Time and WebCoQuote the way they actually run</h1>
+    <span class="kind">Feature · suite 1.14.0</span>
+  </header>
+
+  <section class="summary">
+    <p>On the older Studio Pro the check now works out what changed by reading the saved app itself. It names every changed screen, flow and data item. When a project turns the style check on, it runs, and a new problem on something the change touched stops the commit; problems that were already there don't. A project can say it has no automated tests, name the folder its tests live in, list its own checks to run before a commit, and forbid unattended runs from adding new end-to-end tests. Unattended runs get the same stops.</p>
+    <p>All of it was proven on the practice copies of Titan Time and WebCoQuote, never on their real history.</p>
+    <p class="moved"><b>Found along the way:</b> WebCoQuote's own style rules have never actually run. The style tool reads them only from beside the app, and WebCoQuote keeps them somewhere else, so only Mendix's built-in checks ran: 63 findings instead of 453. The check now refuses to call a lint clean when that happens. Moving the rules is on the WebCoQuote follow-up ticket. Also fixed: the suite's own naming rule flagged every unit test the suite writes.</p>
+  </section>
+
+  <section>
+    <h2>Each criterion, with what ran</h2>
+    <div class="crit"><span class="met">met</span><h3>On 11.12, where the change list file doesn&#x27;t exist, the check still names every changed document</h3><p>The change list read from the saved app on the Titan Time practice copy: the last three ticket commits.</p><pre>$ node change-set.mjs --base HEAD~3   (tt-proof, Studio Pro 11.12.2: the last three ticket commits)
+SAVED     2026-10-30T18:58:03.392Z (the model on disk; on Studio Pro before 11.15, an unsaved change is not in it)
+BASE      HEAD~3 (bde09b3f)
+ADDED     Folder           Core / 995. Unit Tests / LineItem
+ADDED     Folder           Core / 995. Unit Tests / Project
+ADDED     Microflow        Core / 901. Account/Flows / SUB_Account_ValidateEmails
+ADDED     Microflow        Core / 901. Account/Flows / SUB_AccountCreator_ValidateEmails
+ADDED     Microflow        Core / 901. Account/Flows / SUB_Email_IsValid
+ADDED     Microflow        Core / 995. Unit Tests/LineItem / UT_ACT_CopyTasks_CopiesNamesNotHoursFromSubmittedWeek
+ADDED     Microflow        Core / 995. Unit Tests/LineItem / UT_ACT_CopyTasks_SkipsWeekThatIsNotEditable
+ADDED     Microflow        Core / 995. Unit Tests/Account / UT_SUB_Account_ValidateEmails_AcceptsUnchangedUsernameNotAnEmail
+ADDED     Microflow        Core / 995. Unit Tests/Account / UT_SUB_Account_ValidateEmails_RefusesChangedUsernameNotAnEmail
+ADDED     Microflow        Core / 995. Unit Tests/Account / UT_SUB_Account_ValidateEmails_RefusesUnchangedEmailNotAnAddress
+ADDED     Microflow        Core / 995. Unit Tests/Account / UT_SUB_AccountCreator_ValidateEmails_AcceptsTwoDifferentAddresses
+ADDED     Microflow        Core / 995. Unit Tests/Account / UT_SUB_AccountCreator_ValidateEmails_RefusesEmailNotAnAddress
+ADDED     Microflow        Core / 995. Unit Tests/Account / UT_SUB_AccountCreator_ValidateEmails_RefusesUsernameNotAnEmail
+ADDED     Microflow        Core / 995. Unit Tests/Project / UT_SUB_Project_ValidateForSave_RefusesProjectWithNoManager
+ADDED     Microflow        Main / 760. LineItem / ACT_AssignmentEntry_CopyTasks
+ADDED     Microflow        Main / 760. LineItem / DS_AssignmentEntry_CopyTasksSource
+MODIFIED  Microflow        Core / 901. Account/Flows / ACT_Account_Save
+MODIFIED  Microflow        Core / 901. Account/Flows / SaveNewAccount
+MODIFIED  Microflow        Core / 995. Unit Tests/Account / UT_SaveNewAccount_RefusesUsernameTakenInOtherCase
+MODIFIED  Page             Core / 901. Account/Pages / Account_Edit
+MODIFIED  Page             Core / 901. Account/Pages / Account_New
+MODIFIED  Microflow        Main / 500. Project/Flows / SUB_Project_ValidateForSave
+MODIFIED  Page             Main / Consultant_DeleteWeek
+MODIFIED  Page             Main / 100. Consultant/Pages / ConsultantDashboard
+MODIFIED  Page             Main / 300. HR/Pages / CreateTimesheet
+MODIFIED  Page             Main / Report_MonthlyHours
+FILE      modified .claude/lint-rules/example_microflow.star
+FILE      modified themesource/titan_theme/web/core/widgets/_ConsultantDashboard.scss
+RESULT    26 model document(s) and 2 other file(s) changed since HEAD~3</pre><span class="src">From tt-1-checks.txt in spb-129-evidence/</span></div>
+    <div class="crit"><span class="met">met</span><h3>With the style check on, it runs, and a new problem stops the commit</h3><p>Titan Time practice copy: 11 problems the last three commits brought stop it; 7 already there are set aside. A clean state lets it through. WebCoQuote: a lint that couldn&#x27;t load its rules is refused.</p><pre>$ node project-checks.mjs --base HEAD~3
+FINDING   QUAL002 Core.Core.UT_ACT_CopyTasks_CopiesNamesNotHoursFromSubmittedWeek -- ℹ Microflow &#x27;UT_ACT_CopyTasks_CopiesNamesNotHoursFromSubmittedWeek&#x27; has no documentat …
+FINDING   QUAL002 Core.Core.UT_ACT_CopyTasks_SkipsWeekThatIsNotEditable -- ℹ Microflow &#x27;UT_ACT_CopyTasks_SkipsWeekThatIsNotEditable&#x27; has no documentation. [QUAL002]
+FINDING   QUAL002 Core.Core.UT_SUB_AccountCreator_ValidateEmails_AcceptsTwoDifferentAddresses -- ℹ Microflow &#x27;UT_SUB_AccountCreator_ValidateEmails_AcceptsTwoDifferentAddr …
+FINDING   QUAL002 Core.Core.UT_SUB_AccountCreator_ValidateEmails_RefusesEmailNotAnAddress -- ℹ Microflow &#x27;UT_SUB_AccountCreator_ValidateEmails_RefusesEmailNotAnAddress&#x27; h …
+FINDING   QUAL002 Core.Core.UT_SUB_AccountCreator_ValidateEmails_RefusesUsernameNotAnEmail -- ℹ Microflow &#x27;UT_SUB_AccountCreator_ValidateEmails_RefusesUsernameNotAnEmail&#x27; …
+FINDING   QUAL002 Core.Core.UT_SUB_Account_ValidateEmails_AcceptsUnchangedUsernameNotAnEmail -- ℹ Microflow &#x27;UT_SUB_Account_ValidateEmails_AcceptsUnchangedUsernameNotAnEm …
+FINDING   QUAL002 Core.Core.UT_SUB_Account_ValidateEmails_RefusesChangedUsernameNotAnEmail -- ℹ Microflow &#x27;UT_SUB_Account_ValidateEmails_RefusesChangedUsernameNotAnEmail&#x27; …
+FINDING   QUAL002 Core.Core.UT_SUB_Account_ValidateEmails_RefusesUnchangedEmailNotAnAddress -- ℹ Microflow &#x27;UT_SUB_Account_ValidateEmails_RefusesUnchangedEmailNotAnAddres …
+FINDING   QUAL002 Core.Core.UT_SUB_Project_ValidateForSave_RefusesProjectWithNoManager -- ℹ Microflow &#x27;UT_SUB_Project_ValidateForSave_RefusesProjectWithNoManager&#x27; has no  …
+FINDING   CONV013 Core.SUB_Account_ValidateEmails -- ⚠ Java action call in &#x27;Core.SUB_Account_ValidateEmails&#x27; uses &#x27;&#x27; error handling instead of Custom. [CONV013]
+FINDING   MPR002 Core.SUB_Email_IsValid -- ⚠ Microflow &#x27;SUB_Email_IsValid&#x27; has no activities [MPR002]
+LINT      960 finding(s): 26 accepted in the register, 934 not
+LINT      11 new finding(s) on this change not accepted in docs/lint-register.md; 7 on touched elements were already there at HEAD~3; 916 elsewhere in the app. Only the n …
+PASS      Mirrored regions agree (1s): python tools/check_mirrors.py --self-test
+RESULT    STOP: the commit should not go out. 11 new lint finding(s) on this change: fix each, or accept it in docs/lint-register.md with its reason.
+exit 1
+
+$ node project-checks.mjs   (tt-proof, nothing uncommitted in the model)
+LINT      960 finding(s): 26 accepted in the register, 934 not
+LINT      0 new finding(s) on this change not accepted in docs/lint-register.md; 934 elsewhere in the app. Only the new ones stop the commit.
+PASS      Mirrored regions agree (1s): python tools/check_mirrors.py --self-test
+RESULT    nothing here stops the commit
+exit 0
+
+$ node project-checks.mjs   (rules still only in the workspace)
+LINT      MISPLACED the project&#x27;s lint rules are in C:\Users\Josh\Mendix\wq-proof\.claude\lint-rules, but mxcli loads them only from beside the app, C:\Users\Josh\Mendix\ …
+LINT      CAN&#x27;T TRUST the run or the register (lint-register.mjs exit 1, lines above). Fix that and run again; it is not a clean lint.</pre><span class="src">From tt-1-checks.txt, tt-2-pass.txt, wq-1-misplaced.txt in spb-129-evidence/</span></div>
+    <div class="crit"><span class="met">met</span><h3>A setting turns unit tests off; WebCoQuote sets it; the test folder setting is read</h3><p>What a session on each practice copy is told at start. The test folder setting is now read by the two test scripts, Gate 6 and the check&#x27;s own references (suite tests cover it).</p><pre>== what a session in tt-proof is told at start (session-start.mjs), the test lines
+This project allows no new end-to-end specs (tests.newEndToEnd: false): fix a spec the change broke, but never add one unless Josh asks for it by name; a hands-off run never adds one. Behaviour no spec covers is reported as a gap.
+== what a session in wq-proof is told at start (session-start.mjs), the test lines
+This project has no unit tests (tests.unit: false): no step writes, proposes, asks for or runs unit tests. Where a step would, list the clicks Josh should try in the running app instead, and report the tests as </pre><span class="src">From session-notes.txt, suite-tests.txt in spb-129-evidence/</span></div>
+    <div class="crit"><span class="met">met</span><h3>A project&#x27;s own checks run in order, and a failure stops the commit</h3><p>Titan Time&#x27;s copied-sections check passes; WebCoQuote&#x27;s mirror checks fail on the practice copy&#x27;s leftover page change, and that stops the commit. Unattended runs run the same at Gate 6.</p><pre>PASS      Mirrored regions agree (1s): python tools/check_mirrors.py --self-test
+RESULT    1 model document(s) and 0 other file(s) changed since HEAD
+$ node project-checks.mjs   (rules beside the app: Sales-main/.claude/lint-rules)
+LINT      453 finding(s): 0 accepted in the register, 453 not
+LINT      0 new finding(s) on this change not accepted in docs/lint-register.md; 1 on touched elements were already there at HEAD; 452 elsewhere in the app. Only the new  …
+FAIL      Mirror checks (exit 1, 192s): npm run gate  in C:\Users\Josh\Mendix\wq-proof\ui
+RESULT    STOP: the commit should not go out. Mirror checks failed.
+exit 1</pre><span class="src">From tt-2-pass.txt, wq-2-rules-beside-app.txt in spb-129-evidence/</span></div>
+    <div class="crit"><span class="met">met</span><h3>A setting stops unattended runs adding new end-to-end tests; Titan Time sets it</h3><p>On a working copy of the Titan Time practice copy&#x27;s real test repository: one existing test edited, one new test added. Only the new one is caught, and the commit refuses on it.</p><pre>$ addedTestFiles on a working copy of tt-proof/tests (one spec edited: suites/00-setup/verify-000-testdata-clear-before.test.sh; one spec added)
+tests.newEndToEnd = false
+added = [&quot;suites/spb129/verify-new.test.sh&quot;]
+commit.mjs refuses when added is not empty and tests.newEndToEnd is false</pre><span class="src">From tt-3-new-spec.txt in spb-129-evidence/</span></div>
+    <div class="crit"><span class="met">met</span><h3>Proven on the practice copies, released as a suite version</h3><p>Every suite test, on the final code. Released as 1.14.0 with its changelog entry.</p><pre># tests 242
+# pass 242
+# fail 0</pre><span class="src">From suite-tests.txt in spb-129-evidence/</span></div>
+  </section>
+
+  <section>
+    <h2>The fresh review</h2>
+    <p>A reviewer with none of this session's context read the whole change and found nine problems. All nine are fixed, each with a test, before the final runs above.</p>
+    <ol class="fixes">
+      <li>A typo in the project-checks setting silently switched every check off. Now it stops the commit and says why.</li>
+      <li>The naming rule still flagged the nanoflow name prefixes. Added them.</li>
+      <li>A style finding with no location could never stop a commit. It now counts as on the change.</li>
+      <li>On the older Studio Pro, the "last saved" time could miss a save. It now uses the newest changed file.</li>
+      <li>Matching a finding to a changed item was too loose and could stop a commit wrongly. Tightened.</li>
+      <li>The style tool's working folder could show up in the change list. It is now ignored before the list is read.</li>
+      <li>The change list assumed the app sits at the top of its repository. It no longer does.</li>
+      <li>"No new end-to-end tests" refused any new file, even a test's data file. It now counts only test files, and a moved test isn't new.</li>
+      <li>One test passed for a partly different reason than its name said. It now tests what it says.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Two choices I made</h2>
+    <ul class="plain">
+      <li>All of a project's own checks run even after one fails, so you see every failure at once instead of one per try.</li>
+      <li>A new style problem stops the commit whatever its level (error, warning or note), the way WebCoQuote's own copy worked. The project's accepted-findings list is where you let one through.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Your call</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>Approve SPB-129?</legend>
+        <label class="opt"><input type="radio" name="q1" value="Approved, close it" checked><span>Approved, close it <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Changes needed (notes below)"><span>Changes needed (notes below)</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Optional."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = ['SPB-129 evidence answers', 'Verdict: ' + pick('q1'), 'Notes: ' + (notes || '(none)')].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 4; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>

@@ -62,9 +62,10 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
   try { sha = git(dir, ["rev-parse", "--verify", `${base}^{commit}`], { encoding: "utf8" }).trim(); }
   catch { throw new Error(`${base} is not a commit in ${dir}`); }
 
-  // every changed path, working tree against the base, plus untracked files
+  // every changed path, working tree against the base, plus untracked files, all relative to the checkout (which
+  // may sit in a subfolder of its repo: --relative limits the diff to it and drops the prefix)
   const entries = [];
-  const diff = git(dir, ["-c", "core.quotepath=off", "diff", "--no-renames", "--name-status", "-z", sha], { encoding: "utf8" }).split("\0").filter(Boolean);
+  const diff = git(dir, ["-c", "core.quotepath=off", "diff", "--relative", "--no-renames", "--name-status", "-z", sha], { encoding: "utf8" }).split("\0").filter(Boolean);
   for (let i = 0; i + 1 < diff.length; i += 2) entries.push({ status: diff[i][0], path: diff[i + 1] });
   for (const p of git(dir, ["-c", "core.quotepath=off", "ls-files", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean)) entries.push({ status: "A", path: p });
 
@@ -79,7 +80,7 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
     return nowCache.get(id);
   };
   const readBase = (id) => {
-    if (!baseCache.has(id)) { let u = null; try { u = decode(git(dir, ["show", `${sha}:${unitPath(id)}`])); } catch {} baseCache.set(id, u); }
+    if (!baseCache.has(id)) { let u = null; try { u = decode(git(dir, ["show", `${sha}:./${unitPath(id)}`])); } catch {} baseCache.set(id, u); }
     return baseCache.get(id);
   };
 
@@ -89,7 +90,7 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
   if (unitEntries.some((e) => e.status === "D") && mprName) {
     const tmp = mkdtempSync(join(tmpdir(), "change-set-"));
     try {
-      writeFileSync(join(tmp, mprName), git(dir, ["show", `${sha}:${mprName}`]));
+      writeFileSync(join(tmp, mprName), git(dir, ["show", `${sha}:./${mprName}`]));
       baseParents = await containers(tmp);
     } catch {} finally { rmSync(tmp, { recursive: true, force: true }); }
   }
@@ -146,9 +147,12 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
   const order = { ADDED: 0, MODIFIED: 1, DELETED: 2 };
   units.sort((a, b) => (order[a.status] - order[b.status]) || String(a.module).localeCompare(String(b.module)) || a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
 
-  // when the model on disk was last written
+  // when the model on disk was last written: the newest of the .mpr and the changed unit files (saving an edit to an
+  // existing document rewrites only its unit file, not the .mpr)
   let saved = null;
-  if (mprName) saved = statSync(join(dir, mprName)).mtimeMs;
+  for (const p of [mprName, ...unitEntries.filter((e) => e.status !== "D").map((e) => e.path)].filter(Boolean)) {
+    try { const ms = statSync(join(dir, p)).mtimeMs; if (saved === null || ms > saved) saved = ms; } catch {}
+  }
   return {
     checkout: dir, base, sha, saved: saved ? new Date(saved).toISOString() : null,
     units, files: files.map((f) => ({ status: f.status === "A" ? "ADDED" : f.status === "D" ? "DELETED" : "MODIFIED", path: f.path })),
@@ -158,15 +162,19 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
 
 // Does a lint finding's element ("Main.SUB_X", "Core.Core.Account", "Main.Order.Status", "ProjectSecurity")
 // belong to something this change touched?
+// mxcli writes some elements as Module.Module.Name; the name (or entity) is the part after the module, and an
+// attribute or association follows it (Main.Order.Status belongs to Main.Order). A finding with no element at all
+// can't be placed: callers treat it as on the change.
 export function touches(touched, element) {
   if (!element) return false;
-  const parts = element.split(".");
+  let parts = element.split(".");
+  if (parts.length > 2 && parts[1] === parts[0]) parts = [parts[0], ...parts.slice(2)];
   for (const t of touched) {
     if (t === element) return true;
     const [mod, ...rest] = t.split(".");
     const name = rest.join(".");
     if (!name) continue;
-    if (parts[0] === mod && parts.slice(1).includes(name)) return true;
+    if (parts[0] === mod && parts[1] === name) return true;
   }
   return false;
 }

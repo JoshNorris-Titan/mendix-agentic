@@ -33,10 +33,10 @@ TOUCHED   Core.ACT_Account_Save, Core.Account_Edit, Core.Account_New, Core.SUB_A
 RESULT    26 model document(s) and 2 other file(s) changed since HEAD~3
 exit 0
 
-$ node project-checks.mjs --base HEAD~3   (suite rule example_microflow.star copied in)
+$ node project-checks.mjs --base HEAD~3
 CHANGE    26 model document(s) changed since HEAD~3 (model on disk saved 2026-10-30T18:58:03.392Z)
 LINT      the app now: mxcli lint -p "C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr" --exclude System  → C:\Users\Josh\Mendix\tt-proof\.claude\state\pre-commit\lint.txt
-LINT      the app at HEAD~3 (bde09b3f): mxcli lint -p "C:/Users/Josh/AppData/Local/Temp/pre-commit-base-2ZggVf/app/Titan Timee.mpr" --exclude System  → C:\Users\Josh\Mendix\tt-proof\.claude\state\pre-commit\lint-base.txt
+LINT      the app at HEAD~3 (bde09b3f): mxcli lint -p "C:/Users/Josh/AppData/Local/Temp/pre-commit-base-SxMBcT/app/Titan Timee.mpr" --exclude System  → C:\Users\Josh\Mendix\tt-proof\.claude\state\pre-commit\lint-base.txt
 FINDING   QUAL002 Core.Core.UT_ACT_CopyTasks_CopiesNamesNotHoursFromSubmittedWeek -- ℹ Microflow 'UT_ACT_CopyTasks_CopiesNamesNotHoursFromSubmittedWeek' has no documentation. [QUAL002]
 FINDING   QUAL002 Core.Core.UT_ACT_CopyTasks_SkipsWeekThatIsNotEditable -- ℹ Microflow 'UT_ACT_CopyTasks_SkipsWeekThatIsNotEditable' has no documentation. [QUAL002]
 FINDING   QUAL002 Core.Core.UT_SUB_AccountCreator_ValidateEmails_AcceptsTwoDifferentAddresses -- ℹ Microflow 'UT_SUB_AccountCreator_ValidateEmails_AcceptsTwoDifferentAddresses' has no documentation. [QUAL002]
@@ -48,8 +48,8 @@ FINDING   QUAL002 Core.Core.UT_SUB_Account_ValidateEmails_RefusesUnchangedEmailN
 FINDING   QUAL002 Core.Core.UT_SUB_Project_ValidateForSave_RefusesProjectWithNoManager -- ℹ Microflow 'UT_SUB_Project_ValidateForSave_RefusesProjectWithNoManager' has no documentation. [QUAL002]
 FINDING   CONV013 Core.SUB_Account_ValidateEmails -- ⚠ Java action call in 'Core.SUB_Account_ValidateEmails' uses '' error handling instead of Custom. [CONV013]
 FINDING   MPR002 Core.SUB_Email_IsValid -- ⚠ Microflow 'SUB_Email_IsValid' has no activities [MPR002]
-LINT      1001 finding(s): 26 accepted in the register, 975 not
-LINT      11 new finding(s) on this change not accepted in docs/lint-register.md; 7 on touched elements were already there at HEAD~3; 957 elsewhere in the app. Only the new ones stop the commit.
+LINT      960 finding(s): 26 accepted in the register, 934 not
+LINT      11 new finding(s) on this change not accepted in docs/lint-register.md; 7 on touched elements were already there at HEAD~3; 916 elsewhere in the app. Only the new ones stop the commit.
 PASS      Mirrored regions agree (1s): python tools/check_mirrors.py --self-test
 RESULT    STOP: the commit should not go out. 11 new lint finding(s) on this change: fix each, or accept it in docs/lint-register.md with its reason.
 exit 1

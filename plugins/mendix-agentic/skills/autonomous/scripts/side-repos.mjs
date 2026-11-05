@@ -99,17 +99,29 @@ export function startSide(ticket, restart) {
   }
 }
 
+// A spec file: its name ends in .test.<ext> or .spec.<ext> (Titan Time's suites/<area>/verify-*.test.sh).
+export const isSpec = (file) => /(^|\/)[^/]+\.(test|spec)\.[A-Za-z0-9]+$/.test(file);
+
 /**
- * The files a run added to its working copy of the tests repo since the ticket started, committed or not (SPB-129).
- * With tests.newEndToEnd false, commit.mjs refuses when this isn't empty: a run may fix a spec, never add one.
+ * The spec files a run added to its working copy of the tests repo since the ticket started, committed or not
+ * (SPB-129). A moved spec isn't new, and neither is a fixture, baseline or helper. With tests.newEndToEnd false,
+ * commit.mjs refuses when this isn't empty: a run may fix a spec, never add one.
  */
 export function addedTestFiles(side) {
   const out = [];
   for (const s of (side ?? []).filter((x) => x.kind === "tests")) {
     const g = (...a) => gitIn(s.dir)("-c", "core.quotepath=off", ...a).split("\n").map((l) => l.trim()).filter(Boolean);
-    out.push(...g("diff", "--no-renames", "--name-only", "--diff-filter=A", s.restore), ...g("ls-files", "--others", "--exclude-standard"));
+    // committed or staged: added against the start, renames found (a move isn't a new spec)
+    out.push(...g("diff", "--find-renames", "--name-only", "--diff-filter=A", s.restore));
+    // not yet added: untracked spec files whose content isn't a spec the start had (a move of one not staged yet)
+    const had = new Set(g("ls-tree", "-r", "--format=%(objectname)", s.restore));
+    for (const f of g("ls-files", "--others", "--exclude-standard")) {
+      let blob = null;
+      try { blob = gitIn(s.dir)("hash-object", "--", f); } catch {}
+      if (!blob || !had.has(blob)) out.push(f);
+    }
   }
-  return [...new Set(out)];
+  return [...new Set(out)].filter(isSpec);
 }
 
 /**

@@ -9,7 +9,8 @@ tests and new end-to-end specs (SPB-129):
 - **The change list from disk** (`pre-commit-check/scripts/change-set.mjs`): every model document changed
   since a commit (default `HEAD`), by name, module and folder, added / modified / deleted, with a domain
   model's added, changed and removed entities and associations and any rename, plus the other changed
-  files. It reads the saved model, so on 11.12 it needs Josh's save; on 11.15 it cross-checks
+  files, and when the model was last saved (the newest of the `.mpr` and the changed documents). It works
+  with a checkout in a subfolder of its repo. It reads the saved model, so on 11.12 it needs Josh's save; on 11.15 it cross-checks
   `changes.json`. Step 0, Gate 7 and the Gate 5 reviewer use it where `changes.json` doesn't exist.
 - **Step L: the checks that stop a commit** (`pre-commit-check/scripts/project-checks.mjs`): lint when
   `lint.enabled`, then each of the project's `preCommit.checks`. Lint stops the commit only on a finding
@@ -21,7 +22,9 @@ tests and new end-to-end specs (SPB-129):
 - **New settings** (README): `tests.unit` (`false`: no step writes, proposes or runs unit tests; clicks to
   try instead), `tests.unitFolder` (now read: where tests are written, and where `find-affected-tests.mjs`
   and `run-unit-tests.mjs` look), `tests.newEndToEnd` (`false`: no new end-to-end spec; a hands-off
-  run's `commit.mjs` refuses when its copy of the tests repo gained a file) and `preCommit.checks`.
+  run's `commit.mjs` refuses when its copy of the tests repo gained a spec file, `*.test.*` or `*.spec.*`,
+  not a fixture or a moved spec) and `preCommit.checks`. A `lint` or `preCommit` setting written wrongly
+  stops the commit rather than switching the checks off.
 - **Lint rules load from beside the app.** mxcli reads a project's own rules only from
   `.claude/lint-rules/` in the checkout, never the workspace. `lint-register.mjs` now reads that folder,
   and says `MISPLACED` (exit 1) when the rules are only in the workspace, where lint never sees them.
@@ -29,7 +32,8 @@ tests and new end-to-end specs (SPB-129):
   path). The lint step adds `/.mxcli/` (mxcli's catalog) to the checkout's local exclude list when the
   checkout doesn't ignore it, so it never goes into a commit.
 - **`lint/rules/example_microflow.star`** (CUSTOM002) accepts every flow prefix in the suite's naming
-  rules, unit tests (`UT_`, `TEST_`) and `Setup` / `TearDown` included; before, it flagged every test.
+  rules, unit tests (`UT_`, `TEST_`), nanoflow prefixes and `Setup` / `TearDown` included; before, it
+  flagged every test.
 - **What a project does:** with lint on, copy `lint/rules/example_microflow.star` into the checkout's
   `.claude/lint-rules/` again, and make sure the rules are there, not only in the workspace
   (WebCoQuote's are only in its workspace: lint has been running Mendix's built-in rules alone). Set
