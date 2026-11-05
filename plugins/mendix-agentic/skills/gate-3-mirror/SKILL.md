@@ -38,8 +38,11 @@ generated from the app, so it is stale after any model write; never build on a s
 `baselines/` (its own git), and every change is compared with them. Before anything is changed,
 check the set is current: `npm run diff -- --reference`. Every page SAME: go on. Otherwise the set
 is behind the app (a page added since it was shot, or an earlier change ported or styled and never
-re-shot): name the pages that differ, have no reference or changed theme as "moved before this
-change", then rewrite the set. If `baselines/` is missing or empty, skip the check and start the set.
+re-shot). If it stopped on "`<page>` has no reference", nothing was compared: run it again naming
+only the pages that have one (`npm run diff -- --reference <every folder name in baselines/>`), so
+the rest are still checked. Name as "moved before this change" the pages that DIFFER, the
+THEME CHANGED pages with pixels moved (not the ones at 0), and the pages with no reference; then
+rewrite the set. If `baselines/` is missing or empty, skip the check and start the set.
 Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice and
 refuses a page that doesn't render the same both times), then ask Josh to commit `baselines/` as its
 own mirror commit, so this change is compared against the app as it is now. The set is all or nothing: **if a page can't be shot cleanly** (an

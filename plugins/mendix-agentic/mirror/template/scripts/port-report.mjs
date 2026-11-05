@@ -15,27 +15,57 @@ import { fileURLToPath } from "node:url";
 
 const DEPARTURES = "Departures from the approved mirror: (one line each, or \"none\")";
 
-/** The report for one port run, as lines. `outcome` is null for a dry run. */
+/** Sorted key order, as Studio Pro stores a design-property map (compound values included). */
+function keysSorted(map) {
+  const keys = Object.keys(map);
+  if (keys.some((k, i) => i > 0 && keys[i - 1] > k)) return false;
+  return Object.values(map).every((v) => v === null || typeof v !== "object" || Array.isArray(v) || keysSorted(v));
+}
+
+/** How many design-property maps in a page are out of sorted order; null when there is no page. */
+export function unsortedMaps(page) {
+  if (page === undefined || page === null) return null;
+  let n = 0;
+  const visit = (v) => {
+    if (Array.isArray(v)) return v.forEach(visit);
+    if (v === null || typeof v !== "object") return;
+    for (const [k, x] of Object.entries(v)) {
+      if (k === "designProperties" && x && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length > 0) {
+        if (!keysSorted(x)) n++;
+      } else visit(x);
+    }
+  };
+  visit(page);
+  return n;
+}
+
+/**
+ * The report for one port run, as lines. `outcome` is null for a dry run. Whether the page can be put
+ * back exactly is read from the page as it was BEFORE the edit (`plan.ledger.before`): putting it
+ * back over the connection is a whole-page write of that value, which Studio Pro re-sorts (W2).
+ */
 export function portReport(plan, outcome) {
   const lines = [`Port report: ${plan.page} (run ${plan.runId})`];
-  const sorted = (plan.sorted ?? []).length;
   const threw = Boolean(outcome?.threw);
-  const written = Boolean(outcome && (outcome.applied === true || outcome.applied === "unknown" || threw));
+  const applied = outcome?.applied === true;
+  const written = Boolean(outcome && (applied || outcome.applied === "unknown" || threw));
   const putBack = Boolean(outcome?.revert?.exact);
+  const unsortedBefore = unsortedMaps(plan.ledger?.before);
 
   // How it ran.
   let how;
   if (plan.status === "refused") how = "refused before anything was sent.";
-  else if (plan.status === "no-change" || plan.mode === "no-op") how = "nothing to send: the edit changes nothing in the model.";
+  else if ((plan.status === "no-change" || plan.mode === "no-op") && !written) how = "nothing to send: the edit changes nothing in the model.";
   else if (!outcome) how = `${plan.mode}, dry run only: nothing was sent. ${plan.why}`;
-  else if (threw) how = `${plan.mode}, may have been applied: the port stopped with an error before it could verify (${outcome.threw.message}). Read the page again and compare it with ledger.json's before-value before anything else.`;
+  else if (threw || !applied) how = `${plan.mode}, may have been applied: the port stopped with an error before it could verify${outcome.threw ? ` (${outcome.threw.message})` : ""}. Read the page again and compare it with ledger.json's before-value before anything else.`;
   else {
     const state = outcome.classification?.state ?? "not re-read";
     const timed = outcome.write?.timedOut ? " (the write timed out and landed anyway)" : "";
+    const identity = plan.status === "no-change" ? " as an identity write (the page sent unchanged)" : "";
     const reverted = outcome.revert
       ? `, so it was reverted (${outcome.revert.why}); the revert ${putBack ? "re-read exactly: the page is as it was before" : "was NOT exact"}`
       : "";
-    how = `${plan.mode}, applied${timed}. Re-read as ${state}; ${outcome.ok ? "verified" : "NOT verified"}${reverted}. ${plan.why}`;
+    how = `${plan.mode}, applied${identity}${timed}. Re-read as ${state}; ${outcome.ok ? "verified" : "NOT verified"}${reverted}. ${plan.why}`;
   }
   lines.push(`How it ran: ${how}`);
   if (plan.status === "refused") {
@@ -51,14 +81,15 @@ export function portReport(plan, outcome) {
 
   // What can't be reverted exactly.
   const exact = [];
+  const mapsLine = (n) => `${n} design-property map(s) in the page as it was before are out of sorted order. Putting it back over the connection is a whole-page write, which sorts them (W2), so the page can't be restored byte for byte that way. The exact way back is git, Josh's step, with Studio Pro closed.`;
   if (written && !putBack) {
+    const ifWritten = applied ? "" : "if it was written: ";
     for (const n of outcome?.normalizations ?? []) exact.push(n.detail);
-    if (sorted > 0) {
-      exact.push(`${sorted} design-property map(s) on this page are out of sorted order. Any whole-page write sorts them (W2): ${plan.mode === "root-replace" ? "this write did" : "putting the page back over the connection is one"}, so the page can't be restored byte for byte that way. The exact way back is git, Josh's step, with Studio Pro closed.`);
-    }
+    if (unsortedBefore > 0) exact.push(ifWritten + mapsLine(unsortedBefore));
+    if (unsortedBefore === null) exact.push(`${ifWritten}this run kept no before-value, so whether the page can be put back exactly is unknown. The exact way back is git.`);
     if (outcome?.revert && !putBack) exact.push("the revert was NOT exact: the exact way back is git, Josh's step, with Studio Pro closed.");
-  } else if (!written && plan.status === "ready" && sorted > 0) {
-    exact.push(`if applied: ${sorted} design-property map(s) on this page are out of sorted order, and any whole-page write (a root replace, or putting the page back over the connection) sorts them (W2). The exact way back would be git.`);
+  } else if (!written && plan.status === "ready" && unsortedBefore > 0) {
+    exact.push(`if applied: ${mapsLine(unsortedBefore)}`);
   }
   let none;
   if (!written) none = "Can't be reverted exactly: nothing; nothing was written.";
@@ -95,7 +126,8 @@ function runFolders(portsDir) {
     }
     try {
       const plan = readJson(planFile);
-      runs.push({ dir, page: plan.page, time: String(plan.runId ?? "").slice(0, 19) || new Date(statSync(planFile).mtimeMs).toISOString() });
+      const fromId = /^\d{8}T\d{9}Z/.exec(String(plan.runId ?? ""));
+      runs.push({ dir, page: plan.page, time: fromId ? fromId[0] : compact(statSync(planFile).mtimeMs) });
     } catch {
       /* a folder named otherwise whose plan can't be read: not a run this can report */
     }
@@ -103,10 +135,15 @@ function runFolders(portsDir) {
   return runs.sort((a, b) => (a.time < b.time ? 1 : a.time > b.time ? -1 : 0));
 }
 
+/** epoch ms → "20261029T212837243Z", the port's run-id stamp, so every run sorts on one format. */
+function compact(ms) {
+  return new Date(ms).toISOString().replace(/[-:.]/g, "");
+}
+
 /** "20261029T212837243Z" → epoch ms. */
 function stamp(time) {
   const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(\d{3})Z$/.exec(time);
-  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], +m[7]) : Date.parse(time);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6], +m[7]) : NaN;
 }
 
 export function main(argv, { cwd = process.cwd(), log = console.log, error = console.error, now = Date.now() } = {}) {

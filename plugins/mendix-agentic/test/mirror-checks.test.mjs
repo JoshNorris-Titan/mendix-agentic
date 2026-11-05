@@ -39,8 +39,14 @@ test("Gate 3 compares with the reference pictures and runs Titan Time's fast lan
 
 const plan = (over = {}) => ({
   page: "Main.Home", runId: "r1", status: "ready", mode: "op-by-op", why: "op-by-op expresses the edit",
-  warnings: [], sorted: [], opByOpRefusals: [], preflight: { ok: true, problems: [] }, ...over,
+  warnings: [], sorted: [], opByOpRefusals: [], preflight: { ok: true, problems: [] }, ledger: { before: page() }, ...over,
 });
+// A page whose design-property maps are sorted, or with `unsorted` of them out of order.
+function page(unsorted = 0) {
+  const widgets = [{ name: "a", appearance: { designProperties: { "option:Color": "x", "option:Size": "y" } } }];
+  for (let i = 0; i < unsorted; i++) widgets.push({ name: `u${i}`, appearance: { designProperties: { "option:Weight": "b", "option:Color": "a" } } });
+  return { widgets };
+}
 
 test("port report: a dry run says nothing was sent, and ends on the departures line", () => {
   const lines = R.portReport(plan(), null);
@@ -66,24 +72,37 @@ test("port report: an applied root replace with W6 and an inexact revert lists b
   assert.match(lines, /revert was NOT exact: the exact way back is git/);
 });
 
-test("port report: unsorted design-property maps make an applied op-by-op port inexact to put back", () => {
+test("port report: whether a page can be put back exactly is read from the page as it was before", () => {
   const applied = { ok: true, applied: true, classification: { state: "EDITED" }, newErrors: [], normalizations: [] };
-  const lines = R.portReport(plan({ sorted: [{}, {}] }), applied);
+  assert.equal(R.unsortedMaps(page(2)), 2);
+  assert.equal(R.unsortedMaps(page()), 0);
+  // the before-value has unsorted maps, even though the edited page has none
+  const lines = R.portReport(plan({ sorted: [], ledger: { before: page(2) } }), applied);
   const at = lines.indexOf("Can't be reverted exactly:");
   assert.ok(at > 0, lines.join("\n"));
-  assert.ok(lines[at + 1].startsWith("  - 2 design-property map(s) on this page are out of sorted order"));
+  assert.ok(lines[at + 1].startsWith("  - 2 design-property map(s) in the page as it was before are out of sorted order"));
   assert.ok(!lines.join("\n").includes("the saved before-value restores it"));
+  // the edited page has unsorted maps but the before-value is sorted: putting it back is exact
+  assert.ok(R.portReport(plan({ sorted: [{}, {}], ledger: { before: page() } }), applied).includes("Can't be reverted exactly: nothing; the saved before-value restores it."));
+  // a run that kept no before-value says it can't tell
+  assert.ok(R.portReport(plan({ ledger: undefined }), applied).join("\n").includes("kept no before-value"));
   // a refused plan sent nothing: no W2 line, whatever its maps
-  const refused = R.portReport(plan({ status: "refused", mode: "root-replace", sorted: [{}], opByOpRefusals: [{ widget: "w1", reason: "a move" }] }), null).join("\n");
+  const refused = R.portReport(plan({ status: "refused", mode: "root-replace", sorted: [{}], ledger: { before: page(1) }, opByOpRefusals: [{ widget: "w1", reason: "a move" }] }), null).join("\n");
   assert.ok(!refused.includes("W2"));
   assert.ok(refused.includes("op-by-op could not express (w1): a move"));
   // a dry run that would be applied says so, flagged "if applied"
-  assert.ok(R.portReport(plan({ mode: "root-replace", sorted: [{}] }), null).join("\n").includes("- if applied: 1 design-property map"));
+  assert.ok(R.portReport(plan({ ledger: { before: page(1) } }), null).join("\n").includes("- if applied: 1 design-property map"));
   // a reverted-exactly root replace carries no undo-record line
   const back = R.portReport(plan({ mode: "root-replace" }), { ...applied, ok: false, revert: { attempted: true, why: "W5", exact: true } }).join("\n");
   assert.ok(!back.includes("Undo record"));
-  // a throw may have happened before the write
-  assert.ok(R.portReport(plan(), { ok: false, applied: "unknown", threw: { message: "timeout" } }).join("\n").includes("may have been applied"));
+  // a throw may have happened before the write: "may have", and "if it was written"
+  const threw = R.portReport(plan({ mode: "root-replace", ledger: { before: page(1) } }), { ok: false, applied: "unknown", threw: { message: "timeout" } }).join("\n");
+  assert.ok(threw.includes("may have been applied"));
+  assert.ok(threw.includes("- if it was written: 1 design-property map"));
+  // an identity proof write (--identity --apply) was applied, not "nothing to send"
+  const identity = R.portReport(plan({ status: "no-change", mode: "root-replace" }), applied).join("\n");
+  assert.ok(identity.includes("root-replace, applied as an identity write"));
+  assert.ok(!identity.includes("nothing to send"));
 });
 
 test("port report: a refusal names each pre-flight problem", () => {
@@ -96,14 +115,15 @@ test("port report: a refusal names each pre-flight problem", () => {
   assert.match(lines, /refused \(duplicate-names, text1\): two widgets named text1/);
 });
 
-test("port report command: latest run per page, and a clear refusal when there is none", () => {
+test("port report command: latest run per page, and a clear refusal when there is none", (t) => {
   const ui = fs.mkdtempSync(path.join(os.tmpdir(), "mx-port-report-"));
+  t.after(() => fs.rmSync(ui, { recursive: true, force: true }));
   const out = [], err = [];
   const io = { cwd: ui, log: (l) => out.push(l), error: (l) => err.push(l) };
   assert.equal(R.main([], io), 2);
   assert.match(err[0], /no port run in the last 24 hours/);
-  const t = (ms) => new Date(Date.now() - ms).toISOString().replace(/[-:.]/g, "");
-  const runs = [[`${t(60000)}-aaaa`, "op-by-op"], [`${t(0)}-bbbb`, "root-replace"]];
+  const ago = (ms) => new Date(Date.now() - ms).toISOString().replace(/[-:.]/g, "");
+  const runs = [[`${ago(60000)}-aaaa`, "op-by-op"], [`${ago(0)}-bbbb`, "root-replace"]];
   for (const [run, mode] of runs) {
     const dir = path.join(ui, "out", "ports", `Main.Home-${run}`);
     fs.mkdirSync(dir, { recursive: true });
@@ -119,5 +139,4 @@ test("port report command: latest run per page, and a clear refusal when there i
   assert.equal(out[0], `Port report: Main.Home (run ${runs[1][0]})`);
   assert.equal(R.main(["Main.Other"], io), 2);
   assert.equal(R.main([path.join(ui, "out", "ports", "odd-folder")], io), 2, "an unreadable run is exit 2, not a crash");
-  fs.rmSync(ui, { recursive: true, force: true });
 });

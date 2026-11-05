@@ -1,14 +1,37 @@
 # Changelog
 
+## 1.12.1 (2026-11-04)
+
+Fixes to 1.12.0's picture checks and port report, from two fresh reviews (SPB-104):
+
+- **The port report reads the right page for "can't be reverted exactly".** Putting a page back over the
+  connection is a whole-page write of the page as it was before the edit, so the report now counts the
+  out-of-order design-property maps in that before-value (in `plan.json`'s ledger), not in the edited page.
+  1.12.0 could say a page was safe to put back when it wasn't, and the reverse. A run that kept no
+  before-value says it can't tell.
+- The port report also: says "may have been applied" for a run that stopped with an error (it can stop
+  before writing); reports an identity proof write (`--identity --apply`) as applied, not "nothing to
+  send"; lists the whole-page undo record on its own line and only while the page is still edited; labels
+  op-by-op's reasons apart from the real refusals; finds a page's runs from the folder name, so one
+  damaged `plan.json` no longer stops it (an unreadable run is exit 2).
+- **Gate 3 checks the reference set is current before anything changes.** `npm run diff -- --reference`
+  first; when the set is behind (a page added since, an earlier port or style change never re-shot) it
+  names what had already moved (pages that differ, theme-changed pages whose pixels moved, pages with no
+  reference, re-running on the pages that have one when a missing one stops the check), then rewrites the
+  whole set before the change. The comparison before the hand-off is the full `--reference`;
+  `--reached-by` is only for the styling fast lane, where nothing but SCSS changed.
+- Mirror `EXTRACTION.md` no longer says the picture comparison is dropped.
+- **What a project does:** upgrade the mirror's engine. Nothing else.
+
 ## 1.12.0 (2026-11-04)
 
 Titan Time's picture checks and WebCoQuote's port report, for every mirror (SPB-104):
 
 - **Reference pictures.** The mirror keeps one committed picture of every page in `baselines/` (the
   project's own; an upgrade never touches it). New engine command `npm run diff` (`scripts/diff.mjs`) and
-  `npm run diff:reference`. Gate 3 now checks the set is current before anything changes (and rewrites
-  it, naming what had moved, when it is behind or missing: `npm run diff -- --update-reference`),
-  compares every change with it before the hand-off (`--reference`), names any page that moved which the
+  `npm run diff:reference`. Gate 3 now starts the set when a mirror has none (`npm run diff --
+  --update-reference`), compares every change with it before the hand-off (`--reference`; with
+  `--reached-by <scss file>` only the pages a style change reaches), names any page that moved which the
   change wasn't meant to touch, and rewrites the whole set after approval, committed with the change.
   The set is all or nothing: a mirror with a page that can't be shot cleanly (an unresolved marker, a
   role the app doesn't have) gets no set, and Gate 3 names the page and carries on without the
