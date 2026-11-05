@@ -2,7 +2,7 @@
 id: SPB-104
 title: Port the mirror and styling additions into the suite
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: L
@@ -37,3 +37,5 @@ SPB-110 close-out (2026-11-03): now startable (the mirror engine is the suite's,
 SPB-112 close-out (2026-11-03): m6 (mirror demo videos at the mirror hand-off) overlaps SPB-128, which gives screen-demo a mirror target. Do m6 there, or after it.
 
 Groomed (2026-11-04, after SPB-163): SPB-126's sort is done, so its ready condition is met. m4 is SPB-151's whole ticket and m6 is now a criterion of SPB-128, so both are struck here. Still an L: its Gate 1 may split m1 to m3 and m5.
+
+**Gate 1 (2026-11-04):** `reviews/spb-104-gate-1.html`. The suite engine already has the reference-picture comparison (`src/app/reference.ts`, `runDiff` with `--reference`, `--reached-by`, `VERDICT-THEME`) plus `blast` and `shot`, but no `diff` script, no `verify.mjs` (check / gate / nightly paths) and none of the test tiers those paths run (the projects carry S0-S9, P0-P7). Proposed: split m2 into its own ticket. Questions: the split, how nightly starts, which proof copies. Waiting for approval.

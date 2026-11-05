@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-104 Gate 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-104 · Gate 1 · waiting for your approval</span>
+    <h1>Every project's screen copy gets Titan Time's picture checks and WebCoQuote's build report</h1>
+    <span class="kind">Feature</span>
+  </header>
+
+  <section class="summary">
+    <p>Titan Time and WebCoQuote taught their screen copies some good habits that the other projects never got. Titan Time keeps a stored set of reference pictures of every screen, and when a style rule changes it first says which screens the rule can reach, then compares only those against their stored pictures and tells you which ones actually moved. Both projects run a quick check on every change, start a longer check quietly in the background the moment you approve a design so it finishes while the build happens, and have a longer unattended run for the night. WebCoQuote, when it carries an approved design into the app, tells you how that went: any warnings, anything that can't be undone exactly, and anywhere the result differs from what you approved.</p>
+    <p>After this, those habits belong to the suite, so every project with a screen copy has them, not just the two that invented them. A style-only change follows Titan Time's stricter path everywhere it is allowed: say what it reaches, take the pictures, compare, one look from you starting with the screens that moved, and stop if something moved that wasn't predicted. Projects that already have their own reference pictures keep them; the others start a set the first time. Each habit is shown working on the copies of the projects made yesterday, never on your real ones.</p>
+    <p class="moved"><b>Where my reading has moved:</b> the inner workings of the picture comparison already came into the suite with yesterday's merge; what is missing is the way to start it, the three sizes of check that run it, and the gates telling you to use it. The three sizes of check are the biggest part by far, because each project's longer checks run a large set of tests, and some of those tests are about the suite's machinery and some are about the project's own screens, and they need sorting. I'd split that piece into its own ticket and do the pictures, the style path and the build report here first, since the checks rely on the pictures anyway.</p>
+  </section>
+
+  <section>
+    <h2>Steps, with your stops</h2>
+    <ol class="steps">
+      <li class="now">This page: you approve the reading and answer the questions.</li>
+      <li>The stored pictures and the "only the screens it reaches" comparison become something every project's screen copy can run, and the gates use them.</li>
+      <li>The style-only path becomes Titan Time's version, still switched off where a project says so.</li>
+      <li>Every build hand-off that carries a design into the app ends with the build report.</li>
+      <li>A new suite version, its tests, and each piece shown working on the copies, including a style change caught moving a screen it shouldn't have.</li>
+      <li>A fresh reviewer with no context reviews it, then an evidence page for your approval and the ticket closes. <span class="tag">your stop</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. Split the three sizes of check (quick, background, nightly) into their own ticket?</legend>
+        <p class="why">It's the largest piece and depends on the pictures. Splitting lets the rest land and be used sooner; keeping it makes this ticket much longer.</p>
+        <label class="opt"><input type="radio" name="q1" value="Yes, split it into its own ticket, done next" checked><span>Yes, split it into its own ticket, done next <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="No, do all of it here"><span>No, do all of it here</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. How should the nightly run start, wherever it ends up?</legend>
+        <p class="why">Today it is started by hand. A cloud schedule can't reach this computer, so the real choice is a scheduled job on this machine or nothing automatic.</p>
+        <label class="opt"><input type="radio" name="q2" value="A scheduled job on this machine, off until a project turns it on" checked><span>A scheduled job on this machine, off until a project turns it on <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Keep it by hand, just made easy to start"><span>Keep it by hand, just made easy to start</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. Which copies do the proofs run on?</legend>
+        <p class="why">Yesterday's copies of all four projects are already on the latest suite, and Titan Time's and WebCoQuote's carry their reference pictures.</p>
+        <label class="opt"><input type="radio" name="q3" value="Reuse yesterday's copies of all four" checked><span>Reuse yesterday's copies of all four <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" value="Fresh copies taken now"><span>Fresh copies taken now</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Corrections to the summary, or just 'approved'."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = [
+    'SPB-104 Gate 1 answers',
+    '1. Split the three sizes of check: ' + pick('q1'),
+    '2. Nightly run: ' + pick('q2'),
+    '3. Proof copies: ' + pick('q3'),
+    'Notes: ' + (notes || '(none)')
+  ].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 6; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>

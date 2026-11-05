@@ -10,8 +10,8 @@ _67 tickets, 44 open._
 | Status | Count |
 | --- | --- |
 | backlog | 38 |
-| ready | 5 |
-| in-progress | 1 |
+| ready | 4 |
+| in-progress | 2 |
 | done | 23 |
 
 ## Now
@@ -19,12 +19,12 @@ _67 tickets, 44 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | in-progress | P1 | L |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | ready | P1 | L |
 | [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | ready | P1 | M |
 | [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | ready | P1 | M |
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | ready | P1 | M |
@@ -44,7 +44,7 @@ _in-progress · 23/66 done_
 | [SPB-101](SPB-101-projects-load-a-chosen-suite-version-and-are-tol.md) | Projects load a chosen suite version and are told when they are behind | story | done | P1 | M |
 | [SPB-102](SPB-102-move-each-project-onto-the-suite.md) | Move each project onto the suite | story | done | P1 | L |
 | [SPB-103](SPB-103-port-the-review-and-proof-additions-into-the-sui.md) | Port the review and proof additions into the suite | story | done | P1 | L |
-| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | ready | P1 | L |
+| [SPB-104](SPB-104-port-the-mirror-and-styling-additions-into-the-s.md) | Port the mirror and styling additions into the suite | story | in-progress | P1 | L |
 | [SPB-105](SPB-105-port-the-model-safety-and-workspace-additions-in.md) | Port the model-safety and workspace additions into the suite | story | done | P1 | M |
 | [SPB-106](SPB-106-give-the-suite-its-own-gate-1-and-port-the-ticke.md) | Give the suite its own Gate 1 and port the ticket-flow additions | story | done | P1 | M |
 | [SPB-107](SPB-107-revisit-the-workflow-additions-parked-for-later.md) | Revisit the workflow additions parked for later | spike | backlog | P3 |  |
