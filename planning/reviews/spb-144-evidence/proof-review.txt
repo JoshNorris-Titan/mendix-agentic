@@ -1,0 +1,74 @@
+# BRIEF
+
+```
+Review ticket PROOF-144 (normal review, level 2).
+
+- Workspace: C:\Users\Josh\Mendix\spb-144-proof\titan-time (model checkout: main\, MCP port 7782).
+- Ticket text: work/tickets/PROOF-144.md (read it yourself).
+- Plan file: work/plans/PROOF-144.md — read only its Gate 1 wording, Requirements, Out of scope and Documents sections, nothing else.
+- Base commit: c48d0441.
+- Tier: risk surface. Level: 2.
+- Project facts (as `settings.mjs review` prints them):
+  House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.
+  Project rule files (read each in full; they win over your checklist): C:\Users\Josh\Mendix\spb-144-proof\titan-time\main\CLAUDE.md
+  Naming rules: none named
+  Email list: C:\Users\Josh\Mendix\spb-144-proof\titan-time\main\docs\reference\EMAIL-CATALOG.md
+- Done by hand in Studio Pro: nothing.
+- Save state: the change is saved (Josh pressed Ctrl+S), so the disk reflects the live model.
+
+You are read-only and may not launch subagents. Report in your standard report shape.
+```
+
+(Agent: `mendix-agentic:model-reviewer`, model `sonnet`, launched in a fresh context, not a fork.)
+
+# REPORT
+
+```
+TIER   risk surface (security, access rules). No re-tier.
+LEVEL  2. Skipped: Logic, UI and Data (n/a, no flows, pages or attributes changed). The level is adequate for a one-rule change.
+TICKET read: the ticket asks that project managers can read the value and caption of every status option, and cannot create, change or delete one.
+RULES  the project's own; read: `main/CLAUDE.md`. No naming-rules file is named. The email list (`EMAIL-CATALOG.md`) is not relevant because no email is involved.
+
+CHANGE SET  saved (base c48d0441; `change-set.mjs` and `git status`)
+  Main domain model, entity `Main.StatusOption`: modified. It now has three access rules: Administrator, ProjectManager and Anonymous.
+  The Administrator rule is the pre-existing one: create and delete allowed, default None.
+  The ProjectManager rule is new and is this ticket's.
+  The Anonymous rule is also new since base and is NOT IN PLAN.
+  NOT THIS TICKET'S: none seen. Nothing else changed since base.
+
+REVIEW
+  ped_check_errors on the Main domain model: clean [live]
+  Requirement 1 is met. The ProjectManager rule on `StatusOption` makes OptionValue and OptionCaption ReadOnly, with allowCreate=false, allowDelete=false and defaultMemberAccessRights=None [live].
+  Requirement 2 is met. xPathConstraint is empty, as the plan says for shared reference data [live].
+  **`Main.StatusOption` also has an Anonymous access rule added since the base [live and disk].** It sits at `accessRules/2` and is the rule the script flags as ADDED. It grants `Main.Anonymous` ReadOnly on OptionValue and OptionCaption, with no row constraint, no create or delete, and default None. No requirement asks for this, and the ticket and plan never mention anonymous users. The plan says other roles' access is out of scope. The project rules only allow the Anonymous grant on `AssignmentAttachment_AssignmentEntry`, so this is not covered by any allowance. It is a finding (see BOTTOM LINE).
+
+  ANONYMOUS ACCESS  `anon-access.mjs --base c48d0441` result:
+    - Anonymous roles at base: System.User, Main.Anonymous, Core.Anonymous.
+    - Output: `ADDED Main.Anonymous DomainModel Main Entities[StatusOption].AccessRules[].AllowedModuleRoles[]`.
+    - Summary: "every anonymous grant in the changed documents is still there (14 kept); 1 added, review each as new".
+    - Nothing is LOST. The intended `AssignmentAttachment_AssignmentEntry` anonymous grant is among the 14 kept.
+
+  CLEAN: the Administrator rule is unchanged (it still has create and delete, which pre-dates this ticket). The ProjectManager rule has the right role, the right members and read-only rights. Nothing outside the Main domain model changed.
+
+TEXT FILES none
+
+HYGIENE
+  - `data-snapshot.zip` is tracked in git at the base commit. It is unchanged by this ticket, so I am only noting it.
+  - `deployment/` and `*.mpr.lock` are gitignored.
+  - `.claude/` and `CLAUDE.md` in the checkout are intentional per the project rules.
+  - Otherwise none.
+
+DEPLOY none. This is an access-rule addition with no constants, scheduled events or data steps. It ships with Josh's commit.
+
+BOTTOM LINE
+  BLOCKERS
+  - The Anonymous ReadOnly rule on `Main.StatusOption` is unrequested. It exposes the status option value and caption to unauthenticated users and exceeds the ProjectManager-only scope. Josh should confirm whether it was intended.
+  - If it was not, the rule has to be removed. On 11.12.2 a reduction over the connection is unproven, so it is a manual Studio Pro step, owned by Josh.
+  - It needs a decision either way before commit.
+
+  SHOULD FIX
+  - None.
+
+  NOTED
+  - `data-snapshot.zip` was already tracked at the base.
+```
