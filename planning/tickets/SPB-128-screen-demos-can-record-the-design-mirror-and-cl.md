@@ -2,7 +2,7 @@
 id: SPB-128
 title: Screen demos can record the design mirror and cloud dev, chosen by a setting
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
@@ -31,3 +31,5 @@ Split from SPB-112's sort (reviews/spb-112-sort.html, rows sd1-sd3, sd5, sd7, dp
 ## Notes
 
 Groomed (2026-11-04, after SPB-163): criteria written from the Context and SPB-104's note on m6.
+
+Started 2026-11-04. Gate 1 page: `reviews/spb-128-gate-1.html`, waiting for approval.

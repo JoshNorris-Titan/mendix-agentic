@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-128 Gate 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-128 · Gate 1 · waiting for your approval</span>
+    <h1>Demo videos can be recorded in the design copy or on cloud dev, not only the local app</h1>
+    <span class="kind">Feature</span>
+  </header>
+
+  <section class="summary">
+    <p>Today the suite's demo videos can only film the app running on this machine. Titan Time and WebCoQuote can't use that: Titan Time's local app has entirely different accounts, and WebCoQuote runs out of sign-in seats. So both projects kept their own demo recorders that film the design copy instead, and Titan Time's can also film cloud dev once a change is deployed. Those copies have drifted from the suite and from each other.</p>
+    <p>After this, each project says in its settings what its demos film: the local app (as now, the default), the design copy, or cloud dev. With the design copy, the recorder makes sure it is this project's own copy and not another project's that happens to be running, signs in as the right person, hides the copy's own control bar so the video looks like the app, and shuts down anything it started. Its captions say plainly what the design copy can't show (no email is sent, popups appear as whole pages, counts don't recount, and so on), one list merged from both projects. The video then goes with the design hand-off you approve, so you can watch the change before it is built. If you ask for the real app on a project set to the design copy, it asks you first.</p>
+    <p>With cloud dev, the address and the sign-in screen come from the project's settings, and the recorder only looks: it won't press the buttons that change other people's data. The "draw the browser tab on top" trick Titan Time used for icon and tab-title changes becomes something any demo can use. The suite's "prove it on dev" step then uses this recorder for its video instead of saying the suite can't.</p>
+    <p class="moved"><b>Where my reading has moved:</b> nothing in Titan Time's or WebCoQuote's real files changes here; switching them to the suite's recorder and removing their own copies is SPB-102. I prove the design copy on a proof copy of a project, and cloud dev on Titan Time's dev only with your go (question 3).</p>
+  </section>
+
+  <section>
+    <h2>Steps, with your stops</h2>
+    <ol class="steps">
+      <li class="now">This page: you approve the reading and answer the questions.</li>
+      <li>The recorder learns the three choices and the tab drawing; the design hand-off and the "prove it on dev" step learn to use it; the suite's tests cover the new checks.</li>
+      <li>A demo is recorded on a proof copy's design copy, and one on Titan Time's cloud dev if you say go. You watch both on an evidence page.</li>
+      <li>A fresh reviewer with no context reviews the change, and the suite is released as a new version.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. On cloud dev, how is "look, don't change" kept?</legend>
+        <p class="why">Titan Time lets its own test accounts change things on dev (submit, approve), but everyone else's data is real.</p>
+        <label class="opt"><input type="radio" name="q1" value="Recorder refuses change buttons, except for test accounts listed in settings" checked><span>The recorder refuses to press buttons like Approve, Submit, Save or Delete, unless signed in as a test account the project lists as allowed to change things <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Written rule only"><span>A written rule in the instructions only, as Titan Time has it today</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. On a project set to the design copy, what happens at the end of review, where the suite records the local app today?</legend>
+        <p class="why">That is the step Titan Time and WebCoQuote can't do. Their video is made at the design hand-off instead.</p>
+        <label class="opt"><input type="radio" name="q2" value="Skipped with one line; the hand-off video stands, dev video comes from prove-it-on-dev" checked><span>Skipped with one line saying so; the design hand-off's video stands, and a dev video comes from "prove it on dev" where that is on <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Record the design copy again there"><span>Record the design copy again there, after the build</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. May I record a short demo on Titan Time's cloud dev as the proof?</legend>
+        <p class="why">Signed in as the manual test accounts, looking only (the browser-tab drawing on the sign-in page and one screen). Nothing is pressed that changes data.</p>
+        <label class="opt"><input type="radio" name="q3" value="Go: look-only, manual accounts" checked><span>Go, look-only, with the manual test accounts <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not now: prove dev later"><span>Not now. Prove the dev part later (the ticket stays open on that criterion)</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Corrections to the summary, or just 'approved'."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = [
+    'SPB-128 Gate 1 answers',
+    '1. Dev look-only: ' + pick('q1'),
+    '2. End-of-review recording on mirror projects: ' + pick('q2'),
+    '3. Titan Time cloud dev proof: ' + pick('q3'),
+    'Notes: ' + (notes || '(none)')
+  ].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 6; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>
