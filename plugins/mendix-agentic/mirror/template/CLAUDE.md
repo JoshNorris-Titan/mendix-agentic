@@ -58,12 +58,16 @@ role gates, images, navigation, `stale` and `css:verify`. Say which clock your e
 | `npm run dev` | the app at http://127.0.0.1:5173/ (`/<Module>/<Page>?role=<Role>`; `/?render=<Module.Page>` is the page alone) |
 | `npm run shot -- <Module.Page>… [--role R] [--all] [--baseline]` | screenshots and computed styles into `out/shots/` |
 | `npm run blast -- <scss file \| selector>` | which pages a style rule reaches (the styling fast lane's check) |
+| `npm run diff -- --reference [--reached-by <scss file>]` | every page (or only those the SCSS change reaches) against its committed reference picture in `baselines/` |
+| `npm run diff -- --update-reference` | re-shoot and rewrite the whole reference set; commit `baselines/` with the change that moved it |
+| `npm run diff -- <pages>` | the session's "after" against the `shot --baseline` "before" (pixels and computed styles by widget) |
 | `npm run css:verify` | does the mirror's Sass compile reproduce Studio Pro's stylesheet byte for byte |
 | `npm run materialize -- <Page> --why "<reason>"` | give a page a TSX file to edit (`dematerialize` takes it away after the port) |
 | `npm run flows:check` | generated flows still match the last build |
 | `npm run reconcile -- <Page>` / `npm run stale` | fixture vs TSX vs model; widget names and classes vs the build |
 | `npm run oracle [-- --all]` | the disk reader still agrees with Studio Pro (`-- --write-order` after an upgrade) |
 | `npm run port -- <Page>` | Gate 4: dry run of porting a page edit into the model |
+| `npm run port:report -- <Page>` | Gate 4: the port report for that page's latest port run (how it ran, warnings, what can't be reverted exactly) |
 | `npm test`, `npm run typecheck`, `npm run lint` | widget goldens against the installed Mendix, types, lint |
 
 ## Gate 3 and the design loop
@@ -79,13 +83,19 @@ change goes through Gate 1 like any other change, and the steps below do not app
 
 **Entry:** the change touches only the theme's SCSS (`..\<checkout>\themesource\<theme>\web\`,
 `..\<checkout>\theme\web\`). **Tripwire:** the moment it needs a page, a widget, a caption or any
-model document, it goes to Gate 1. In the lane:
+model document, it goes to Gate 1. The steps are in the `mendix-agentic:gate-3-mirror` skill
+(*The styling fast lane*); in short: `blast` before and after the edit, `css:verify` and the theme
+checks, `npm run diff -- --reference --reached-by <scss file>`, one look from Josh starting with the
+screens that moved (a moved screen `blast` never named stops the lane), and after his next app run
+`npm run diff -- --update-reference` with `baselines/` committed.
 
-1. Before the edit, `npm run blast -- "<selector>"` for the rule you will change; after it,
-   `npm run blast -- <scss file>` (the change against git HEAD). Report the screens it reaches.
-2. `npm run css:verify` (CHANGED is expected until the next app run) and the theme checks
-   (the suite's `studio-pro-authoring/scripts/compile-theme.mjs`, then `check-theme.mjs`).
-3. Name the edited SCSS files once. No screenshot comparison; Josh looks at the dev server.
+## Reference pictures
+
+`baselines/<Module.Page>/` holds one committed picture per mirrored page (width 1280, the page's
+default role) and the stylesheet fingerprints it was shot with. It is this app's, never the
+suite's: an upgrade never touches it. A change is compared with it at Gate 3; a page that moved
+which the change was not meant to touch is a regression. Rewrite it only whole
+(`--update-reference`), never page by page.
 
 ## Building pages
 

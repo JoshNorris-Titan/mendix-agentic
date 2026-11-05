@@ -119,7 +119,9 @@ End-to-end tests are left out of the starter on purpose.
   `C:\Users\Josh\Desktop\artifacts\line-items-discoverability-options.html` (TT-788).
 - **L9 mirror:** the fast lane keeps only the "which screens it reaches" check; the screenshot diff
   is dropped. The add-on is **built now**, alongside the day-one skills, and tested against Titan
-  Time.
+  Time. *Superseded in part (2026-11-03, SPB-098 m1 and m3, shipped in suite 1.12.0 by SPB-104): Josh
+  chose Titan Time's full lane, so the screenshot comparison is back: committed reference pictures
+  per mirror page, compared on the screens a style change reaches, with one look from Josh.*
 
 ## Mendix practices we never follow
 

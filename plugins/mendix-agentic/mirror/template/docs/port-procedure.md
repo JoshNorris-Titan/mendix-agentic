@@ -132,7 +132,9 @@ refusal. (The case seen so far was a progress bar with `type: "expression"`, on 
 
 ## What Gate 4 reports about the port
 
-Written from this procedure's output, in the Gate 4 decision report:
+Written from this procedure's output, in the Gate 4 decision report. `npm run port:report -- <Page>`
+prints the first three from the page's latest run (`out/ports/<Page>-<runId>/`); the departures are
+the session's to fill in:
 
 - the port's **mode** (op-by-op or root replace) and why, and any warnings it raised;
 - the **two sanctioned normalizations** if they fired — design-property key order (only possible

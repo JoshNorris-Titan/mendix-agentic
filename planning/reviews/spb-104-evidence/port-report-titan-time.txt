@@ -1,0 +1,26 @@
+Port report: Core.Account_Edit (run 20261029T212837243Z-0f48)
+How it ran: op-by-op, applied. Re-read as EDITED; verified. op-by-op expresses this edit in 12 op(s) — D2 keeps it the default: its per-op warnings and ledger granularity are real information.
+Warnings:
+  - the page holds 5 custom widget(s): cbCCContacts (com.mendix.widget.web.combobox.Combobox), cbEmploymentStatus (com.mendix.widget.web.combobox.Combobox), comboBox2 (com.mendix.widget.web.combobox.Combobox), comboBox3 (com.mendix.widget.web.combobox.Combobox), comboBox4 (com.mendix.widget.web.combobox.Combobox). A patch has reset a custom widget's mode-specific settings ANYWHERE on its page, even when no op touched it (docs/handoffs/atlas-layout-to-css.md §4.17). After applying, re-read the whole page and diff it against the pre-edit read.
+Can't be reverted exactly: nothing; the saved before-value restores it.
+Departures from the approved mirror: (one line each, or "none")
+  (Core.Account_Edit-20261029T212837243Z-0f48)
+
+Port report: Core.Account_New (run 20261029T212518459Z-7561)
+How it ran: refused before anything was sent.
+  refused (txtEmail): new <TextBox> lacks model properties its type has (shape from textBox6): /validation (prop raw.validation) — textBox6 has {"$Type":"Pages$WidgetValidation","t:message":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","langua…
+Warnings: none
+Can't be reverted exactly: nothing; nothing was written.
+Departures from the approved mirror: (one line each, or "none")
+  (Core.Account_New-20261029T212518459Z-7561)
+
+Port report: Main.AssignmentAttachment_Upload (run 20261103T152751244Z-1ca3)
+How it ran: op-by-op, applied. Re-read as EDITED; NOT verified, so it was reverted (3 ped_check_errors entr(ies) that were not there before (W5)); the revert re-read exactly: the page is as it was before. op-by-op expresses this edit in 2 op(s) — D2 keeps it the default: its per-op warnings and ledger granularity are real information.
+Warnings:
+  - the page holds 4 custom widget(s): fileUploader1 (com.mendix.widget.web.fileuploader.FileUploader), fileExpenseReceiptsView (com.mendix.widget.web.fileuploader.FileUploader), fileUploader2 (com.mendix.widget.web.fileuploader.FileUploader), fileAttachmentsView (com.mendix.widget.web.fileuploader.FileUploader). A patch has reset a custom widget's mode-specific settings ANYWHERE on its page, even when no op touched it (docs/handoffs/atlas-layout-to-css.md §4.17). After applying, re-read the whole page and diff it against the pre-edit read.
+  - new error after the write: 'Main.AssignmentAttachment_Upload': - Error(s) in expression. (at locations: /layoutCall/arguments/0/widgets/0/widgets/1/widgets/0/tabPages/0/widgets/0/widgets/0/widgets/0/widgets/0/widgets/0/widgets/1/widgets/1/widgets/1)
+  - new error after the write: Retrieving over association is not allowed here. Line 1, column 51, length 21
+  - new error after the write: Retrieving over association is not allowed here. Line 2, column 86, length 21
+Can't be reverted exactly: nothing; it was already put back.
+Departures from the approved mirror: (one line each, or "none")
+  (Main.AssignmentAttachment_Upload-20261103T152751244Z-1ca3)

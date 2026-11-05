@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 (2026-11-04)
+
+- The mirror's workspace notes no longer list the fast lane's screenshot comparison as dropped: suite 1.12.0
+  brings it back (SPB-104). Text only; nothing for a project to do.
+
 ## 1.3.1 (2026-11-04)
 
 - The model-structure step runs `revive.mjs` with a 10-minute command timeout, since a restart takes longer

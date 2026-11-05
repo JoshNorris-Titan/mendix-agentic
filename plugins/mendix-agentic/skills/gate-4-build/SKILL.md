@@ -50,6 +50,13 @@ each:
 Also report, every time: **deviations from the approved plan**, one line each. A silent choice is
 the failure this gate exists to prevent.
 
+**Every page carried in from the mirror gets a port report** in the decision report. In the mirror,
+`npm run port:report -- <Module.Page>` prints it from that page's latest port run: how it ran (mode
+and why, applied and verified or not), its warnings, and what can't be reverted exactly. Copy it in
+as printed and fill in its last line, the **departures from the mirror Josh approved at Gate 3**, one
+line each (a part built by hand because the port refused it, a value that differs, anything left
+out), or "none". The steps of a port are in the mirror's `docs/port-procedure.md`.
+
 ## Reporting while building — speak only when blocked
 
 No running commentary. Write to Josh in only three shapes. The heading is a level-1 markdown

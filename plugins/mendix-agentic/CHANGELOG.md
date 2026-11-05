@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.12.0 (2026-11-04)
+
+Titan Time's picture checks and WebCoQuote's port report, for every mirror (SPB-104):
+
+- **Reference pictures.** The mirror keeps one committed picture of every page in `baselines/` (the
+  project's own; an upgrade never touches it). New engine command `npm run diff` (`scripts/diff.mjs`) and
+  `npm run diff:reference`. Gate 3 now starts the set when a mirror has none (`npm run diff --
+  --update-reference`), compares every change with it before the hand-off (`--reference`; with
+  `--reached-by <scss file>` only the pages a style change reaches), names any page that moved which the
+  change wasn't meant to touch, and rewrites the whole set after approval, committed with the change.
+  The set is all or nothing: a mirror with a page that can't be shot cleanly (an unresolved marker, a
+  role the app doesn't have) gets no set, and Gate 3 names the page and carries on without the
+  comparison (SPB-165 is a set that leaves such pages out).
+- **The styling fast lane is Titan Time's.** After `blast` and the theme checks it runs
+  `diff --reference --reached-by <scss file>`, Josh takes one look starting with the screens that moved,
+  a moved screen `blast` never named stops the lane, and the set is rewritten after his next app run.
+  Still off where `mirror.stylingFastLane` is `false`.
+- **Port report.** New engine command `npm run port:report -- <Page>` (`scripts/port-report.mjs`)
+  prints, from the page's latest port run: how it ran, its warnings, and what can't be reverted exactly.
+  Gate 4 puts it in the decision report for every ported page, with the departures from the approved
+  mirror filled in.
+- **What a project does:** upgrade the mirror's engine and run `npm install`. Titan Time and WebCoQuote
+  already have their own `scripts/diff.mjs`: the upgrade lists it, and `--take-suite scripts/diff.mjs`
+  takes the suite's (same command). A mirror with no `baselines/` gets its set at its next Gate 3. The
+  three sizes of check (quick, background, nightly) are SPB-164, not in this release.
+
 ## 1.11.3 (2026-11-04)
 
 A hands-off phase no longer waits on a background command its session left running (SPB-163):
