@@ -63,8 +63,42 @@ export function queryTask(name, { exec = run } = {}) {
 }
 
 /**
- * Makes the task match the settings. Returns { action: "none" | "created" | "updated" | "removed" | "unsupported"
- * | "failed", message }. `settings` is lib/settings.mjs's resolved settings.
+ * The jobs this workspace scheduled, found by the workspace their records name (never by the current task name, so
+ * a project renamed or a mirror moved still finds its old job): [{ name, launcher, marker, record }].
+ */
+export function workspaceJobs(workspace, { fsImpl = fs, localAppData } = {}) {
+  if (!workspace) return [];
+  const dir = path.dirname(launcherPath("x", "x", localAppData ? { localAppData } : {}));
+  let files = [];
+  try { files = fsImpl.readdirSync(dir).filter((f) => f.endsWith(".json")); } catch { return []; }
+  const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+  const jobs = [];
+  for (const f of files) {
+    let record = null;
+    try { record = JSON.parse(fsImpl.readFileSync(path.join(dir, f), "utf8")); } catch { continue; }
+    if (!record?.workspace || !same(record.workspace, workspace)) continue;
+    const base = f.slice(0, -".json".length);
+    jobs.push({ name: `${TASK_PREFIX} - ${base}`, launcher: path.join(dir, `${base}.cmd`), marker: path.join(dir, f), record });
+  }
+  return jobs;
+}
+
+/** Deletes a job's task (when Windows still has it), launcher and record. Returns null, or the error text. */
+function removeJob(job, { exec, fsImpl }) {
+  if (queryTask(job.name, { exec })) {
+    const r = exec("schtasks", ["/Delete", "/TN", job.name, "/F"]);
+    if (r.code !== 0) return r.out.trim() || `schtasks exit ${r.code}`;
+  }
+  for (const f of [job.launcher, job.marker]) { try { fsImpl.rmSync(f, { force: true }); } catch { /* already gone */ } }
+  return null;
+}
+
+/**
+ * Makes this workspace's scheduled jobs match the settings: none when `mirror.nightly` is off, else exactly one, for
+ * the mirror folder and time set now (a job under another name, from a renamed project or a moved mirror, is
+ * removed). Returns { action: "none" | "created" | "updated" | "removed" | "unsupported" | "failed", message }.
+ * When it is on but the mirror folder is missing, the jobs are kept (the folder may be on its way back) and that is
+ * said: `node nightly.mjs remove` takes them away for good. `settings` is lib/settings.mjs's resolved settings.
  */
 export function sync(settings, { exec = run, platform = process.platform, fsImpl = fs, localAppData } = {}) {
   const on = settings?.mirror?.nightly === true;
@@ -73,20 +107,26 @@ export function sync(settings, { exec = run, platform = process.platform, fsImpl
   if (platform !== "win32") {
     return on && mirrorDir ? { action: "unsupported", message: `The mirror's nightly check is on (mirror.nightly), but the scheduled job is only built for Windows, so nothing runs it here.` } : { action: "none", message: "" };
   }
-  // No mirror any more: the job this workspace scheduled is found by the workspace its record names.
-  if (!mirrorDir) return removeOrphans(settings, { exec, fsImpl, lad });
-  const name = taskName(settings?.name, mirrorDir);
-  const have = queryTask(name, { exec });
-  if (!on) {
-    if (!have) return { action: "none", message: "" };
-    const r = exec("schtasks", ["/Delete", "/TN", name, "/F"]);
-    if (r.code !== 0) return { action: "failed", message: `The mirror's nightly check is off, but its scheduled job "${name}" couldn't be removed: ${r.out.trim()}` };
-    if (have.command) for (const f of [have.command, markerPath(have.command)]) { try { fsImpl.rmSync(f, { force: true }); } catch { /* already gone */ } }
-    return { action: "removed", message: `The mirror's nightly check is off (mirror.nightly), so its scheduled job "${name}" was removed.` };
+  const mine = workspaceJobs(settings?.workspace, { fsImpl, ...lad });
+  const removeAll = (jobs, why) => {
+    const removed = [];
+    for (const j of jobs) {
+      const err = removeJob(j, { exec, fsImpl });
+      if (err) return { action: "failed", message: `${why}, but its scheduled job "${j.name}" couldn't be removed: ${err}${removed.length ? ` (removed: ${removed.join(", ")})` : ""}` };
+      removed.push(`"${j.name}"`);
+    }
+    return removed.length ? { action: "removed", message: `${why}, so its scheduled job${removed.length > 1 ? "s" : ""} ${removed.join(", ")} ${removed.length > 1 ? "were" : "was"} removed.` } : { action: "none", message: "" };
+  };
+  if (!on) return removeAll(mine, "The mirror's nightly check is off (mirror.nightly)");
+  if (!mirrorDir || !fsImpl.existsSync(mirrorDir)) {
+    const kept = mine.length ? ` Its job${mine.length > 1 ? "s are" : " is"} kept, in case the folder comes back; \`node mirror/nightly.mjs remove\` takes ${mine.length > 1 ? "them" : "it"} away for good.` : "";
+    return { action: "failed", message: `The mirror's nightly check is on, but ${mirrorDir ? `the mirror folder ${mirrorDir} doesn't exist` : "this project has no mirror folder"}, so it isn't scheduled.${kept}` };
   }
-  if (!fsImpl.existsSync(mirrorDir)) return { action: "failed", message: `The mirror's nightly check is on, but the mirror folder ${mirrorDir} doesn't exist, so it isn't scheduled.` };
   // cmd expands %…% even inside quotes, so the launcher could cd somewhere else.
   if (/[%"]/.test(mirrorDir)) return { action: "failed", message: `The mirror's nightly check is on, but the mirror folder ${mirrorDir} holds a % or " that a scheduled job can't use, so it isn't scheduled.` };
+  const name = taskName(settings?.name, mirrorDir);
+  const stray = removeAll(mine.filter((j) => j.name !== name), "This project was renamed or its mirror moved");
+  if (stray.action === "failed") return stray;
   const launcher = launcherPath(settings.name, mirrorDir, lad);
   const text = launcherText(mirrorDir);
   let current = null;
@@ -96,37 +136,25 @@ export function sync(settings, { exec = run, platform = process.platform, fsImpl
     fsImpl.writeFileSync(launcher, text);
   }
   const time = settings.mirror.nightlyTime || "02:00";
-  if (have && have.time === time && have.command && path.resolve(have.command).toLowerCase() === path.resolve(launcher).toLowerCase()) return { action: "none", message: "" };
+  const have = queryTask(name, { exec });
+  const marker = markerPath(launcher);
+  const writeMarker = () => {
+    try { fsImpl.writeFileSync(marker, JSON.stringify({ scheduledAt: new Date().toISOString(), workspace: settings.workspace ?? null, mirrorDir, time }) + "\n"); return ""; }
+    catch (e) { return ` (its record couldn't be written: ${e.message}; a job that never runs won't be named)`; }
+  };
+  const strayNote = stray.message ? ` ${stray.message}` : "";
+  if (have && have.time === time && have.command && path.resolve(have.command).toLowerCase() === path.resolve(launcher).toLowerCase()) {
+    // The job is right; a missing record (written by nothing yet, or deleted) is put back so the job stays findable.
+    const note = fsImpl.existsSync(marker) ? "" : writeMarker();
+    return strayNote || note ? { action: stray.action === "removed" ? "removed" : "none", message: `${strayNote.trim()}${note}`.trim() } : { action: "none", message: "" };
+  }
   const r = exec("schtasks", ["/Create", "/F", "/TN", name, "/SC", "DAILY", "/ST", time, "/TR", `"${launcher}"`]);
-  if (r.code !== 0) return { action: "failed", message: `The mirror's nightly check is on, but its scheduled job couldn't be ${have ? "updated" : "created"}: ${r.out.trim()}` };
-  fsImpl.writeFileSync(markerPath(launcher), JSON.stringify({ scheduledAt: new Date().toISOString(), workspace: settings.workspace ?? null, mirrorDir, time }) + "\n");
+  if (r.code !== 0) return { action: "failed", message: `The mirror's nightly check is on, but its scheduled job couldn't be ${have ? "updated" : "created"}: ${r.out.trim()}.${strayNote}` };
+  const note = writeMarker();
   return {
     action: have ? "updated" : "created",
-    message: `The mirror's nightly check is on: scheduled job "${name}" ${have ? "updated" : "created"}, daily at ${time}, while Josh is signed in to Windows. Its result is ${path.join(mirrorDir, "out", "verify", "nightly.json")}.`,
+    message: `The mirror's nightly check is on: scheduled job "${name}" ${have ? "updated" : "created"}, daily at ${time}, while Josh is signed in to Windows. Its result is ${path.join(mirrorDir, "out", "verify", "nightly.json")}.${note}${strayNote}`,
   };
-}
-
-/** Removes the jobs this workspace scheduled for a mirror it no longer has. */
-function removeOrphans(settings, { exec, fsImpl, lad }) {
-  const dir = path.dirname(launcherPath("x", "x", lad));
-  let names = [];
-  try { names = fsImpl.readdirSync(dir).filter((f) => f.endsWith(".json")); } catch { return { action: "none", message: "" }; }
-  const removed = [];
-  for (const f of names) {
-    let m = null;
-    try { m = JSON.parse(fsImpl.readFileSync(path.join(dir, f), "utf8")); } catch { continue; }
-    if (!m?.workspace || !settings?.workspace || path.resolve(m.workspace).toLowerCase() !== path.resolve(settings.workspace).toLowerCase()) continue;
-    const name = `${TASK_PREFIX} - ${f.slice(0, -".json".length)}`;
-    if (queryTask(name, { exec })) {
-      const r = exec("schtasks", ["/Delete", "/TN", name, "/F"]);
-      if (r.code !== 0) return { action: "failed", message: `This project has no mirror any more, but its nightly job "${name}" couldn't be removed: ${r.out.trim()}` };
-    }
-    for (const x of [path.join(dir, f), path.join(dir, f.replace(/\.json$/, ".cmd"))]) { try { fsImpl.rmSync(x, { force: true }); } catch { /* already gone */ } }
-    removed.push(name);
-  }
-  return removed.length
-    ? { action: "removed", message: `This project has no mirror any more, so its nightly job${removed.length > 1 ? "s" : ""} ${removed.map((n) => `"${n}"`).join(", ")} ${removed.length > 1 ? "were" : "was"} removed.` }
-    : { action: "none", message: "" };
 }
 
 function pidAlive(pid) {
@@ -146,7 +174,7 @@ export function lastRunLines(settings, { now = Date.now(), alive = pidAlive, fsI
     let marker = null;
     try { marker = JSON.parse(fsImpl.readFileSync(markerPath(launcherPath(settings.name, mirrorDir, localAppData ? { localAppData } : {})), "utf8")); } catch { /* never scheduled */ }
     if (marker?.scheduledAt && now - Date.parse(marker.scheduledAt) > 26 * 60 * 60 * 1000) {
-      return [`The mirror's nightly check is on and was scheduled ${marker.scheduledAt}, but it has never written a result: the job fails before the check starts (npm not found, the folder moved, no npm install?). Tell Josh; run the job's launcher by hand to see why.`];
+      return [`The mirror's nightly check is on and was scheduled ${marker.scheduledAt}, but there is no result from it (out/verify/nightly.json): the job may fail before the check starts (npm not found, no npm install?), or the result was deleted. Tell Josh; run the job's launcher by hand to see.`];
     }
     return [];
   }
@@ -166,7 +194,7 @@ export function lastRunLines(settings, { now = Date.now(), alive = pidAlive, fsI
 
 /** The session start's lines: the task made to match the setting, then the last run's result. */
 export function sessionLines(settings, opts = {}) {
-  // No mirrorDir still syncs: a project that dropped its mirror has its job removed.
+  // No mirrorDir still syncs: switched off, a project without a mirror has its old job removed.
   if (!settings || settings.error) return [];
   const lines = [];
   try {
@@ -189,10 +217,13 @@ async function main(argv) {
   if (cmd === "sync") { const r = sync(settings); console.log(r.message || `nothing to change (mirror.nightly is ${settings.mirror.nightly ? "on" : "off"})`); return r.action === "failed" ? 1 : 0; }
   if (cmd === "remove") { const r = sync({ ...settings, mirror: { ...settings.mirror, nightly: false } }); console.log(r.message || "no scheduled job"); return r.action === "failed" ? 1 : 0; }
   if (cmd === "status") {
-    const name = taskName(settings.name, settings.mirrorDir);
-    const t = process.platform === "win32" ? queryTask(name) : null;
     console.log(`mirror.nightly: ${settings.mirror.nightly ? "on" : "off"}, at ${settings.mirror.nightlyTime}`);
-    console.log(`scheduled job "${name}": ${t ? `daily at ${t.time}, runs ${t.command}` : "none"}`);
+    const jobs = workspaceJobs(settings.workspace);
+    if (!jobs.length) console.log("scheduled jobs for this workspace: none");
+    for (const j of jobs) {
+      const t = process.platform === "win32" ? queryTask(j.name) : null;
+      console.log(`scheduled job "${j.name}": ${t ? `daily at ${t.time}, runs ${t.command}` : "its record is here but Windows has no such task"} (mirror ${j.record.mirrorDir})`);
+    }
     for (const l of lastRunLines(settings)) console.log(l);
     return 0;
   }

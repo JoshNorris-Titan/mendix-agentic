@@ -36,7 +36,9 @@
  * A browser test (`*.browser.test.*`) can't run at the quick size. A test file under test/ that no list names
  * is a FAIL of the `sizes` step: a test nobody runs is a hole, so it is named, never silently skipped. A test
  * that finds nothing to check in this app (no suitable page, role or rule) skips itself with the reason; the
- * step reports those as NOT RUN, never as passed.
+ * step reports those as NOT RUN, never as passed, and a step where every test was NOT RUN is PENDING (it proved
+ * nothing). Each listed file runs in whichever test group includes it; one no group runs, or one two groups run,
+ * is a FAIL naming it.
  *
  * THE RESULT. Every run writes `out/verify/<path>.json` — RUNNING when it starts, the verdict and every step's
  * line when it ends — with a fingerprint of the mirror's files at the start. `--status <path>` reads it back:
@@ -187,8 +189,9 @@ export function classifyDiffTouched(code, output, step) {
 }
 
 /**
- * A test step: Vitest's JSON report (written next to the result) is read, not its exit code alone. Skipped tests
- * are NOT RUN, named in the detail, never counted as passed. A run with no report is FAIL.
+ * A test step: Vitest's JSON report (one per run, next to the result) is read, not its exit code alone. Skipped
+ * tests are NOT RUN, named in the detail, never counted as passed; all of them NOT RUN is PENDING. A run with no
+ * report, a listed file no group ran or one that ran twice is FAIL.
  */
 export function classifyTests(code, output, step, report) {
   if (step.files?.length === 0) return { status: "PASS", detail: "no test is listed at this size" };
@@ -197,14 +200,19 @@ export function classifyTests(code, output, step, report) {
   const failed = report.numFailedTests ?? 0;
   const notRun = (report.numPendingTests ?? 0) + (report.numTodoTests ?? 0);
   const brokenFiles = (report.testResults ?? []).filter((f) => f.status === "failed" && (f.assertionResults ?? []).every((a) => a.status !== "failed"));
-  // A listed file Vitest never ran (no test group includes it) would otherwise vanish from the count.
-  const ran = new Set((report.testResults ?? []).map((f) => posix(relative(step.uiRoot ?? "", f.name))));
-  const unrun = step.uiRoot ? step.files.filter((f) => !ran.has(f)) : [];
+  // A listed file Vitest never ran (no test group includes it) would vanish from the count, and one two groups
+  // include runs twice (counts doubled, two copies racing on out/). Paths compared canonically (a junction, subst).
+  const root = step.uiRoot ? canonical(step.uiRoot) : "";
+  const runs = new Map();
+  for (const f of report.testResults ?? []) { const k = posix(relative(root, canonical(f.name))); runs.set(k, (runs.get(k) ?? 0) + 1); }
+  const unrun = step.uiRoot ? step.files.filter((f) => !runs.has(f.toLowerCase())) : [];
+  const twice = step.uiRoot ? step.files.filter((f) => (runs.get(f.toLowerCase()) ?? 0) > 1) : [];
   const reasons = notRun ? `; ${notRun} NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)` : "";
-  if (failed > 0 || brokenFiles.length > 0 || unrun.length > 0 || code !== 0) {
+  if (failed > 0 || brokenFiles.length > 0 || unrun.length > 0 || twice.length > 0 || code !== 0) {
     const files = brokenFiles.length ? `; ${brokenFiles.length} file(s) could not load: ${brokenFiles.map((f) => relative(step.uiRoot ?? "", f.name)).join(", ")}` : "";
     const missed = unrun.length ? `; ${unrun.length} listed file(s) no test group ran (check vitest.config.ts and test/app-projects.ts include them): ${unrun.join(", ")}` : "";
-    return { status: "FAIL", detail: `exit ${code} — ${failed} failed, ${passed} passed${files}${missed}${reasons}` };
+    const doubled = twice.length ? `; ${twice.length} listed file(s) ran in more than one test group (an app group in test/app-projects.ts overlaps the suite's): ${twice.join(", ")}` : "";
+    return { status: "FAIL", detail: `exit ${code} — ${failed} failed, ${passed} passed${files}${missed}${doubled}${reasons}` };
   }
   if (passed === 0 && notRun > 0) {
     return {
@@ -225,6 +233,10 @@ function classifyByExitCode(code, output, step) {
 // ------------------------------------------------------------------ which tests run at which size
 
 const TEST_FILE = /\.test\.(ts|tsx|mts|js|mjs)$/;
+/** A path's canonical form (junctions, subst drives, case), for comparing Vitest's paths with the mirror's. */
+function canonical(p) {
+  try { return realpathSync.native(resolve(p)).toLowerCase(); } catch { return resolve(p).toLowerCase(); }
+}
 const BROWSER_FILE = /\.browser\.test\.(ts|tsx|mts|js|mjs)$/;
 const posix = (p) => p.split(sep).join("/");
 

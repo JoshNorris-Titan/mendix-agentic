@@ -59,9 +59,9 @@
  * Suite test (SPB-164): it runs in every app's mirror, on that app's pages. An app that mirrors no page yet has
  * nothing to render: NOT RUN. The "two different pages" control needs two mirrored pages.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { createElement } from "react";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { loadConfig } from "../../../src/config.ts";
 import { USER_ROLES, type UserRole } from "../../../src/context.ts";
@@ -132,6 +132,8 @@ function generate(page: string): string {
   return file;
 }
 const generatedFiles = new Map(MIRRORED_PAGES.map((p) => [p.name, generate(p.name)] as const));
+// This run's folder goes when the file is done, so runs don't pile up under out/.
+afterAll(() => rmSync(GENERATED_DIR, { recursive: true, force: true }));
 async function loadGenerated(page: string): Promise<PageComponent> {
   const mod = (await import(/* @vite-ignore */ generatedFiles.get(page)!)) as Record<string, PageComponent>;
   return mod[pageNames(page).component]!;

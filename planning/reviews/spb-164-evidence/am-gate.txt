@@ -19,7 +19,7 @@ css:verify CHANGED — 1 stylesheet input edited since Studio Pro last compiled 
   compiled css  C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\theme-cache\web\theme.compiled.css (2026-10-29 10:08:22 local, 695785 bytes)
   inputs        168 files the compile reads
   changed       themesource/orionx_theme/web/_shell.scss  2026-10-29 10:55:25 local
-  compile       22 ms, 695868 bytes, exit 0
+  compile       29 ms, 695868 bytes, exit 0
   first diff    byte 622963, line 20793, column 2
   studio pro    ".app-account-menu {"
   mirror        ".mx-demouserswitcher-toggle,"
@@ -42,14 +42,15 @@ flows: SAME — 101 generated file(s) match the model
 
  RUN  v5.0.5 C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror
 
-(node:50516) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:32168) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ |unit| test/suite/P0/w10-guard.test.ts (11 tests) 1570ms
 stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason
 orphan-classes: PENDING (defined in SCSS on disk, not yet built): mx-textbox
 
- ✓ |unit| test/suite/S3/orphan-classes.test.ts (3 tests) 1768ms
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts (3 tests) 1878ms
    ✓ S3 orphan classes (3)
-     ✓ every class on one of the app's own pages is styled, pending, or allow-listed with a reason 1761ms
+     ✓ every class on one of the app's own pages is styled, pending, or allow-listed with a reason 1872ms
 stdout | test/suite/P0/reference.test.ts > P0 — ui/baselines/ as committed > one folder per mirrored page, and nothing else
 NOT RUN: one folder per mirrored page, and nothing else: the app has committed no reference screenshots yet (no ui/baselines/ folder; `npm run diff -- --update-reference` writes them)
 
@@ -182,16 +183,23 @@ NOT RUN: Main.VendorReceiving_Overview: the default shot's PNG + manifest.json o
 stdout | test/suite/P0/reference.test.ts > P0 — ui/baselines/ as committed > every page was shot with the same served stylesheets (one theme for the whole set)
 NOT RUN: every page was shot with the same served stylesheets (one theme for the whole set): the app has committed no reference screenshots yet (no ui/baselines/ folder; `npm run diff -- --update-reference` writes them)
 
- ✓ |unit| test/suite/P0/w10-guard.test.ts (11 tests) 1883ms
- ✓ |unit| test/suite/P7/materialized.test.ts (7 tests) 4250ms
-   ✓ nothing that carries an edit is interpreted (3)
-     ✓ every page reconcile does not call in-sync is materialized 4001ms
- ✓ |unit| test/suite/S5/provenance-head.test.ts (4 tests) 5472ms
+ ✓ |unit| test/suite/S5/provenance-head.test.ts (4 tests) 4216ms
    ✓ S5 — readHeadCached (4)
-     ✓ gives what readHead gives, for a repository and for the real checkout 1666ms
-     ✓ really answers from the cache: HEAD rewritten behind git's back is not re-read 1037ms
-     ✓ notices a commit at once — the stamp, not the TTL, is what makes it current 989ms
- ✓ |unit| test/suite/S8/translator.test.ts (10 tests) 816ms
+     ✓ gives what readHead gives, for a repository and for the real checkout 1500ms
+     ✓ really answers from the cache: HEAD rewritten behind git's back is not re-read 744ms
+     ✓ notices a commit at once — the stamp, not the TTL, is what makes it current 657ms
+ ✓ |unit| test/suite/P7/materialized.test.ts (7 tests) 3788ms
+   ✓ nothing that carries an edit is interpreted (3)
+     ✓ every page reconcile does not call in-sync is materialized 3596ms
+ ✓ |unit| test/suite/S5/fs-access.test.ts (3 tests) 366ms
+ ✓ |unit| test/suite/S8/translator.test.ts (10 tests) 697ms
+ ✓ |unit| test/suite/S8/bindings-keyed.test.tsx (4 tests) 989ms
+   ✓ R8 the rendered Combobox (1)
+     ✓ pinning the Combobox's options leaves its shown value the object's own reference 963ms
+ ✓ |unit| test/S2/tier0.test.tsx (180 tests) 914ms
+ ✓ |unit| test/S2/inputs.test.tsx (216 tests) 1697ms
+   ✓ golden: S2 TextArea vertical (6)
+     ✓ mirror matches the real widget 363ms
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > mirror matches the real widget
 NOT RUN: mirror matches the real widget: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
@@ -210,9 +218,6 @@ NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > negative control d-tag makes the comparison fail
 NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
- ✓ |unit| test/suite/S8/bindings-keyed.test.tsx (4 tests) 869ms
-   ✓ R8 the rendered Combobox (1)
-     ✓ pinning the Combobox's options leaves its shown value the object's own reference 843ms
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > mirror matches the real widget
 NOT RUN: mirror matches the real widget: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
@@ -267,6 +272,9 @@ NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a literal aria-label on a matched target > negative control d-tag makes the comparison fail
 NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
+ ✓ |unit| test/suite/S5/temp-dirs.test.ts (1 test) 370ms
+   ✓ S7's tempDir (1)
+     ✓ is removed by removeTempDirs (the afterAll every importing test file runs) 364ms
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a false condition REMOVES the attribute (inferred) > mirror matches the real widget
 NOT RUN: mirror matches the real widget: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
@@ -303,13 +311,27 @@ NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment
 stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control d-tag makes the comparison fail
 NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
 
- ✓ |unit| test/suite/S3/login-widgets.test.tsx (36 tests | 36 skipped) 637ms
- ✓ |unit| test/S2/inputs.test.tsx (216 tests) 1633ms
-   ✓ golden: S2 TextArea vertical (6)
-     ✓ mirror matches the real widget 433ms
+ ✓ |unit| test/suite/S3/login-widgets.test.tsx (36 tests | 36 skipped) 648ms
 stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — modal, resizable, auto size (a New/Edit page's openers) > mirror matches the real widget
 NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
 
+ ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests) 9227ms
+   ✓ the fingerprint covers what goes stale, and only that (6)
+     ✓ the sample data is read per request, not held from startup (3)
+       ✓ a WARM daemon's second request sees sample data added after it started 1215ms
+     ✓ is stable across calls, and MOVES when a covered file's bytes change 421ms
+   ✓ a running daemon (4)
+     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 707ms
+     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 653ms
+     ✓ runs one shot at a time, in the order asked 955ms
+     ✓ refuses a request without the token 375ms
+   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
+     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 2079ms
+     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 853ms
+   ✓ a daemon file left behind by a dead process (3)
+     ✓ is reaped, so the next shot runs inline instead of wedging 423ms
+   ✓ two daemons for one shots directory (1)
+     ✓ the second refuses to start 911ms
 stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — width 1000, clamped to the viewport > mirror matches the real widget
 NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
 
@@ -322,83 +344,62 @@ NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal
 stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — non-modal popup: no underlay, aria-modal false (inferred) > mirror matches the real widget
 NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
 
- ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests) 9785ms
-   ✓ the fingerprint covers what goes stale, and only that (6)
-     ✓ the sample data is read per request, not held from startup (3)
-       ✓ a WARM daemon's second request sees sample data added after it started 1250ms
-     ✓ is stable across calls, and MOVES when a covered file's bytes change 546ms
-   ✓ a running daemon (4)
-     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 755ms
-     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 711ms
-     ✓ runs one shot at a time, in the order asked 1408ms
-     ✓ refuses a request without the token 589ms
-   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
-     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 2434ms
-     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 414ms
-   ✓ a daemon file left behind by a dead process (3)
-     ✓ is reaped, so the next shot runs inline instead of wedging 395ms
-   ✓ two daemons for one shots directory (1)
-     ✓ the second refuses to start 738ms
 stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — page classes and style on .modal-dialog > mirror matches the real widget
 NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
 
 stdout | test/suite/S3/popup.test.tsx > golden: S3 Atlas_Core.PopupLayout shell with New/Edit-form content > mirror matches the real widget
 NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
 
- ✓ |unit| test/suite/S3/popup.test.tsx (45 tests | 7 skipped) 2163ms
- ✓ |unit| test/S2/contract.test.tsx (31 tests) 563ms
- ✓ |unit| test/S2/tier0.test.tsx (180 tests) 582ms
- ✓ |unit| test/suite/S5/fs-access.test.ts (3 tests) 477ms
- ✓ |unit| test/suite/verify/verify.test.ts (21 tests) 212ms
- ✓ |unit| test/S2/listview.test.tsx (30 tests) 370ms
- ✓ |unit| test/S2/dataview.test.tsx (42 tests) 425ms
- ✓ |unit| test/S2/actionbutton.test.tsx (60 tests) 345ms
- ✓ |unit| test/suite/S5/temp-dirs.test.ts (1 test) 313ms
-   ✓ S7's tempDir (1)
-     ✓ is removed by removeTempDirs (the afterAll every importing test file runs) 307ms
- ✓ |unit| test/suite/P0/reference.test.ts (66 tests | 44 skipped) 13595ms
+ ✓ |unit| test/S2/contract.test.tsx (31 tests) 471ms
+ ✓ |unit| test/suite/S3/popup.test.tsx (45 tests | 7 skipped) 2471ms
+ ✓ |unit| test/suite/P0/reference.test.ts (66 tests | 44 skipped) 12016ms
    ✓ P0 — reference logic (12)
-     ✓ writes the PNG and a manifest carrying its sha256 and the served CSS hashes; reads them back 1685ms
-     ✓ a PNG edited by hand no longer matches its manifest, and is refused 799ms
-     ✓ the same pixels → SAME, exit 0, no diff image 757ms
-     ✓ one changed pixel → DIFFERS, exit 1, and the pixelmatch image shows where (out/shots/<page>/reference/) 1125ms
-     ✓ a different page size DIFFERS even with no pixel of the overlap changed 1034ms
-     ✓ served CSS that moved → THEME CHANGED, exit 2, 're-shoot' 1590ms
-     ✓ a theme-changed page still has its pixels measured, with the pixelmatch image 974ms
-     ✓ a theme-changed page that did NOT move reports 0, and is distinguishable from one that did 1520ms
-     ✓ a theme-changed page whose SIZE moved is reported as moved, with the size on its line 942ms
-     ✓ never writes a reference into a checkout 525ms
+     ✓ writes the PNG and a manifest carrying its sha256 and the served CSS hashes; reads them back 1289ms
+     ✓ a PNG edited by hand no longer matches its manifest, and is refused 521ms
+     ✓ the same pixels → SAME, exit 0, no diff image 722ms
+     ✓ one changed pixel → DIFFERS, exit 1, and the pixelmatch image shows where (out/shots/<page>/reference/) 618ms
+     ✓ a different page size DIFFERS even with no pixel of the overlap changed 723ms
+     ✓ served CSS that moved → THEME CHANGED, exit 2, 're-shoot' 934ms
+     ✓ a theme-changed page still has its pixels measured, with the pixelmatch image 1414ms
+     ✓ a theme-changed page that did NOT move reports 0, and is distinguishable from one that did 1620ms
+     ✓ a theme-changed page whose SIZE moved is reported as moved, with the size on its line 918ms
+     ✓ never writes a reference into a checkout 719ms
    ✓ P0 — --reached-by on the command line (3)
-     ✓ blast naming zero pages exits 0 and shoots nothing — it never falls back to every page 2421ms
- ✓ |unit| test/suite/P0/expr-census.test.ts (3 tests) 88ms
+     ✓ blast naming zero pages exits 0 and shoots nothing — it never falls back to every page 2159ms
+ ✓ |unit| test/suite/S4/marker.test.tsx (4 tests) 370ms
+   ✓ S4 marker (4)
+     ✓ an unknown function in a caption, a dynamic class and a visibility; an unknown attribute in an input — all marked and found 303ms
 stderr | test/S2/tabcontainer.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/suite/S4/marker.test.tsx (4 tests) 504ms
-   ✓ S4 marker (4)
-     ✓ an unknown function in a caption, a dynamic class and a visibility; an unknown attribute in an input — all marked and found 431ms
- ✓ |unit| test/suite/S4/runtime-r10.test.tsx (3 tests) 326ms
+ ✓ |unit| test/S2/dataview.test.tsx (42 tests) 461ms
+ ✓ |unit| test/suite/verify/verify.test.ts (24 tests) 512ms
+ ✓ |unit| test/suite/S4/runtime-r10.test.tsx (3 tests) 314ms
    ✓ R10 an unsupported token in an input's custom date format (1)
-     ✓ renders the marker instead of throwing 312ms
- ✓ |unit| test/S2/tabcontainer.test.tsx (13 tests) 324ms
- ✓ |unit| test/suite/S8/definitions.test.ts (4 tests) 108ms
- ✓ |unit| test/suite/S5/diff.test.ts (6 tests) 52ms
-stderr | test/suite/S8/list-format.test.tsx
-[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
-
- ✓ |unit| test/suite/S5/blast.test.ts (18 tests) 17986ms
-   ✓ blast file mode in a temporary copy: a token declared on a class list (the L1 reproduction) (1)
-     ✓ changing a token declared on page classes reaches exactly the pages carrying the class that uses it 13446ms
-   ✓ the file argument is canonicalised and must be a theme SCSS source (L9) (3)
-     ✓ …and git finds the canonical name at HEAD (read-only) 1388ms
-   ✓ blast selector mode on the real checkout (read-only) (1)
-     ✓ a page class reaches exactly the pages carrying it — and not the others 1802ms
- ✓ |unit| test/suite/S8/list-format.test.tsx (17 tests) 282ms
- ✓ |unit| test/S2/golden-empty.test.tsx (4 tests) 166ms
+     ✓ renders the marker instead of throwing 300ms
+ ✓ |unit| test/S2/tabcontainer.test.tsx (13 tests) 319ms
+ ✓ |unit| test/suite/P0/expr-census.test.ts (3 tests) 97ms
+ ✓ |unit| test/S2/actionbutton.test.tsx (60 tests) 369ms
 stderr | test/suite/S4/caption-template.test.tsx
 [mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
- ✓ |unit| test/suite/S4/caption-template.test.tsx (24 tests) 225ms
+ ✓ |unit| test/suite/S4/caption-template.test.tsx (24 tests) 231ms
+ ✓ |unit| test/S2/listview.test.tsx (30 tests) 367ms
+ ✓ |unit| test/suite/S5/blast.test.ts (18 tests) 15812ms
+   ✓ blast file mode in a temporary copy: a token declared on a class list (the L1 reproduction) (1)
+     ✓ changing a token declared on page classes reaches exactly the pages carrying the class that uses it 12424ms
+   ✓ the file argument is canonicalised and must be a theme SCSS source (L9) (3)
+     ✓ …and git finds the canonical name at HEAD (read-only) 1284ms
+   ✓ blast selector mode on the real checkout (read-only) (1)
+     ✓ a page class reaches exactly the pages carrying it — and not the others 1045ms
+ ✓ |unit| test/suite/S5/diff.test.ts (6 tests) 75ms
+stderr | test/suite/S8/list-format.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/S8/list-format.test.tsx (17 tests) 436ms
+   ✓ R2 list attributes: the mirror's display text is the client's default formatter's (17)
+     ✓ every attribute of every object of this app's sample data 349ms
+ ✓ |unit| test/suite/S8/definitions.test.ts (4 tests) 149ms
 stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > every compiled class list is on its own element of the mirror
 NOT RUN: every compiled class list is on its own element of the mirror: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
 
@@ -429,62 +430,70 @@ NOT RUN: a page class is appended to .mx-page: the engine's Atlas layouts are me
 stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas layouts: scopes and roles > the page's content keeps the page's widget ids; the layout's widgets get their compiled l. ids
 NOT RUN: the page's content keeps the page's widget ids; the layout's widgets get their compiled l. ids: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
 
- ✓ |unit| test/suite/S3/atlas-layouts.test.tsx (12 tests | 10 skipped) 166ms
- ✓ |unit| test/suite/S4/engine.test.ts (15 tests) 57ms
+ ✓ |unit| test/S2/golden-empty.test.tsx (4 tests) 256ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx (12 tests | 10 skipped) 176ms
+ ✓ |unit| test/suite/S4/signin.test.tsx (14 tests) 57ms
+ ✓ |unit| test/suite/S4/engine.test.ts (15 tests) 77ms
+ ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 42ms
 stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the context widgets render, with no unresolved marker
 NOT RUN: the context widgets render, with no unresolved marker: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
+
+stderr | test/suite/S4/client-functions.test.ts
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
 
 stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the selected object is read THROUGH the page parameter
 NOT RUN: the selected object is read THROUGH the page parameter: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
 
- ✓ |unit| test/suite/P6/page-context.test.tsx (2 tests | 2 skipped) 107ms
- ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 33ms
- ✓ |unit| test/suite/S4/signin.test.tsx (14 tests) 50ms
-stderr | test/suite/S4/client-functions.test.ts
-[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
-
- ✓ |unit| test/suite/S4/client-functions.test.ts (2 tests) 50ms
- ✓ |unit| test/suite/P0/reshoot-guard.test.ts (8 tests) 19ms
- ✓ |unit| test/suite/S5/profile.test.ts (10 tests) 13ms
- ✓ |unit| test/flows/codegen-cast.test.ts (2 tests) 17ms
- ✓ |unit| test/suite/S8/runtime.test.ts (5 tests) 21ms
+ ✓ |unit| test/suite/P6/page-context.test.tsx (2 tests | 2 skipped) 68ms
+ ✓ |unit| test/suite/S4/client-functions.test.ts (2 tests) 66ms
+ ✓ |unit| test/suite/P0/reshoot-guard.test.ts (8 tests) 26ms
+ ✓ |unit| test/suite/S8/runtime.test.ts (5 tests) 38ms
+ ✓ |unit| test/flows/codegen-cast.test.ts (2 tests) 31ms
+ ✓ |unit| test/suite/S5/profile.test.ts (10 tests) 23ms
+ ✓ |unit| test/suite/S5/routes.test.ts (8 tests) 7ms
  ✓ |unit| test/suite/S4/store.test.ts (6 tests) 17ms
- ✓ |unit| test/S2/types.test.tsx (4 tests) 10ms
- ✓ |unit| test/suite/S5/routes.test.ts (8 tests) 8ms
+ ✓ |unit| test/S2/types.test.tsx (4 tests) 16ms
 stdout | test/suite/P7/interpreter.test.tsx > the interpreter renders exactly what the generated module renders (48 module(s) over 42 page(s), 42 of them verbatim seed output and so compared, every role) > Main.Order_FinalExam_Details (generated module) — VERBATIM: the interpreter must render it identically
 NOT RUN: Main.Order_FinalExam_Details (generated module) — VERBATIM: the interpreter must render it identically: the engine refuses to render Main.Order_FinalExam_Details as Administrator: caption of widget "tbCorrected" has a fallback text; how the client uses it is not verified
 
- ✓ |unit| test/suite/P7/interpreter.test.tsx (52 tests | 1 skipped) 22918ms
+ ✓ |unit| test/suite/P7/interpreter.test.tsx (52 tests | 1 skipped) 27372ms
    ✓ the interpreter renders exactly what the generated module renders (48 module(s) over 42 page(s), 42 of them verbatim seed output and so compared, every role) (49)
-     ✓ Main.Abstracting_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 2197ms
-     ✓ Main.FinalExam_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 1072ms
-     ✓ Main.InitialExam_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 889ms
-     ✓ Main.Operator_Dashboard (materialized module) — EDITED: the file is not seed output, so the two need not agree 860ms
-     ✓ Main.Processing_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 970ms
-     ✓ Main.Typing_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 797ms
-     ✓ Core.Account_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1870ms
-     ✓ Core.Account_Overview (generated module) — VERBATIM: the interpreter must render it identically 466ms
-     ✓ Core.Password_Reset_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 305ms
-     ✓ Main.AIExtraction_Review_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 917ms
-     ✓ Main.Abstracting_Overview (generated module) — VERBATIM: the interpreter must render it identically 847ms
-     ✓ Main.AttorneyLetter_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1915ms
-     ✓ Main.Client_Rules_Details (generated module) — VERBATIM: the interpreter must render it identically 870ms
-     ✓ Main.CommentCode_Overview (generated module) — VERBATIM: the interpreter must render it identically 1205ms
-     ✓ Main.CopyRequest_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 946ms
-     ✓ Main.Lists_Overview (generated module) — VERBATIM: the interpreter must render it identically 322ms
-     ✓ Main.Operations_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 744ms
-     ✓ Main.Operator_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 301ms
-     ✓ Main.Order_AbstractingRework_Details (generated module) — VERBATIM: the interpreter must render it identically 350ms
-     ✓ Main.Order_History_View (generated module) — VERBATIM: the interpreter must render it identically 313ms
-     ✓ Main.Order_RejectParaAbstract_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 307ms
-     ✓ Main.Order_VendorPending_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 305ms
+     ✓ Main.Abstracting_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 2424ms
+     ✓ Main.FinalExam_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 995ms
+     ✓ Main.InitialExam_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 1201ms
+     ✓ Main.Operator_Dashboard (materialized module) — EDITED: the file is not seed output, so the two need not agree 891ms
+     ✓ Main.Processing_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 813ms
+     ✓ Main.Typing_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 958ms
+     ✓ Core.Account_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1547ms
+     ✓ Core.Account_Overview (generated module) — VERBATIM: the interpreter must render it identically 516ms
+     ✓ Core.Password_Reset_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 375ms
+     ✓ Main.AIExtraction_Review_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 1104ms
+     ✓ Main.Abstracting_Overview (generated module) — VERBATIM: the interpreter must render it identically 898ms
+     ✓ Main.AttorneyLetter_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1848ms
+     ✓ Main.Client_Rules_Details (generated module) — VERBATIM: the interpreter must render it identically 931ms
+     ✓ Main.CommentCode_Overview (generated module) — VERBATIM: the interpreter must render it identically 1089ms
+     ✓ Main.CopyRequest_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 824ms
+     ✓ Main.FinalAttorneyReview_Overview (generated module) — VERBATIM: the interpreter must render it identically 358ms
+     ✓ Main.FinalExam_Overview (generated module) — VERBATIM: the interpreter must render it identically 347ms
+     ✓ Main.InitialExamXML_Overview (generated module) — VERBATIM: the interpreter must render it identically 334ms
+     ✓ Main.InitialExam_Overview (generated module) — VERBATIM: the interpreter must render it identically 425ms
+     ✓ Main.Lists_Overview (generated module) — VERBATIM: the interpreter must render it identically 554ms
+     ✓ Main.Operations_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 865ms
+     ✓ Main.Order_AbstractingRework_Details (generated module) — VERBATIM: the interpreter must render it identically 383ms
+     ✓ Main.Order_History_View (generated module) — VERBATIM: the interpreter must render it identically 698ms
+     ✓ Main.Order_Processing_Details (generated module) — VERBATIM: the interpreter must render it identically 535ms
+     ✓ Main.Order_Reassign_Details (generated module) — VERBATIM: the interpreter must render it identically 354ms
+     ✓ Main.Order_RejectParaAbstract_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 434ms
+     ✓ Main.Order_SendToTypist_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 431ms
+     ✓ Main.Order_ThirdPartyTyping_Details (generated module) — VERBATIM: the interpreter must render it identically 384ms
+     ✓ Main.Order_VendorPending_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 350ms
 
  Test Files  43 passed (43)
-      Tests  932 passed | 100 skipped (1032)
-   Start at  17:16:42
-   Duration  32.98s (environment 46%, tests 34%, import 14%, transform 6%)
+      Tests  935 passed | 100 skipped (1035)
+   Start at  17:33:31
+   Duration  36.29s (environment 45%, tests 34%, import 15%, transform 6%)
 
-JSON report written to C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror/out/verify/tests-quick.json
+JSON report written to C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror/out/verify/tests-quick-43228.json
 --- lint (M2) ---
 
 > app-ui-mirror@0.1.0 lint
@@ -586,26 +595,26 @@ reconcile: PENDING — pending Gate 2 work only (a TSX edit the model does not h
  RUN  v5.0.5 C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror
 
 stdout | test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference
-NOT RUN: 1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\variables.gradle
+NOT RUN: 1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\variables.gradle
 
 stdout | test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions
-NOT RUN: 2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\variables.gradle
+NOT RUN: 2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\variables.gradle
 
 stdout | test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 3. a second shot through the SAME long-lived session does not drift from the first
-NOT RUN: 3. a second shot through the SAME long-lived session does not drift from the first: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\variables.gradle
+NOT RUN: 3. a second shot through the SAME long-lived session does not drift from the first: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\variables.gradle
 
 stdout | test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (unresolved), and nothing written
-NOT RUN: 4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (unresolved), and nothing written: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\variables.gradle
+NOT RUN: 4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (unresolved), and nothing written: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\variables.gradle
 
 stdout | test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering
-NOT RUN: 5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-fjWLtp\deployment\variables.gradle
+NOT RUN: 5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-daemon-DV5JOt\deployment\variables.gradle
 
- ✓ |browser| test/suite/S5/shot-daemon.browser.test.ts (5 tests | 5 skipped) 529ms
+ ✓ |browser| test/suite/S5/shot-daemon.browser.test.ts (5 tests | 5 skipped) 541ms
 stdout | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > serves widgets.css byte for byte, and the theme = the compiled bytes with only the Inter import rewritten
 NOT RUN: serves widgets.css byte for byte, and the theme = the compiled bytes with only the Inter import rewritten: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
 
 stdout | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > acceptance 3a: editing the picked colour rule in the copy changes the probes' computed colour within 5 s, without a reload
-[S1] 3a: .text-muted in themesource/atlas_core/web/core/_legacy/bootstrap/_bootstrap.scss: colour changed after 627 ms; the edit's Sass compile took 491 ms
+[S1] 3a: .text-muted in themesource/atlas_core/web/core/_legacy/bootstrap/_bootstrap.scss: colour changed after 730 ms; the edit's Sass compile took 538 ms
 
 stdout | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > acceptance 3b: css:verify on the copy → CHANGED, listing exactly the edited file (function and CLI, exit 2)
 NOT RUN: acceptance 3b: css:verify on the copy → CHANGED, listing exactly the edited file (function and CLI, exit 2): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
@@ -622,7 +631,7 @@ Error: expected "}".
   deployment\sass\main.scss 6:1                                              root stylesheet
 
 stderr | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > a Sass error swaps in Sass's error sheet (as Studio Pro does); fixing it recovers
-[2m5:17:33 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[mirror] Sass error — the page shows Sass's error sheet, as Studio Pro does:
+[2m5:34:28 PM[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [2m[console.error] [22m[mirror] Sass error — the page shows Sass's error sheet, as Studio Pro does:
 Error: expected "}".
      ,
 5685 | .mirror-s1-broken {
@@ -632,18 +641,19 @@ Error: expected "}".
   themesource\atlas_core\web\main.scss 25:9                                  @use
   deployment\sass\main.scss 6:1                                              root stylesheet
 
- ✓ |browser-serial| test/suite/S1/hot-swap.browser.test.ts (7 tests | 2 skipped) 4410ms
+ ✓ |browser-serial| test/suite/S1/hot-swap.browser.test.ts (7 tests | 2 skipped) 5799ms
    ✓ stylesheet pipeline under vite dev (temporary copy) (7)
-     ✓ a page gets widgets.css then the theme, in the Mendix client's order, and the theme's fonts from the checkout 410ms
-     ✓ acceptance 3a: editing the picked colour rule in the copy changes the probes' computed colour within 5 s, without a reload 643ms
-     ✓ a Sass error swaps in Sass's error sheet (as Studio Pro does); fixing it recovers 503ms
+     ✓ resolves the sheets' fonts and resources from the checkout, and refuses to escape it 370ms
+     ✓ a page gets widgets.css then the theme, in the Mendix client's order, and the theme's fonts from the checkout 560ms
+     ✓ acceptance 3a: editing the picked colour rule in the copy changes the probes' computed colour within 5 s, without a reload 759ms
+     ✓ a Sass error swaps in Sass's error sheet (as Studio Pro does); fixing it recovers 559ms
 
  Test Files  2 passed (2)
       Tests  5 passed | 7 skipped (12)
-   Start at  17:17:27
-   Duration  6.69s (tests 78%, import 19%, transform 3%)
+   Start at  17:34:20
+   Duration  7.95s (tests 83%, import 15%, transform 2%)
 
-JSON report written to C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror/out/verify/tests-background.json
+JSON report written to C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror/out/verify/tests-background-43228.json
 --- diff:reference (M5) --- not run: no reference set
 
 gate through M5:
@@ -651,7 +661,7 @@ PASS    sizes            43 quick, 2 background, 44 nightly test file(s)
 PASS    typecheck        exit 0
 PENDING css:verify       exit 2 — CHANGED: an SCSS edit in the checkout is not yet compiled by Studio Pro (its list above names the files)
 PASS    flows:check      exit 0
-PASS    tests:quick      932 passed in 43 file(s); 100 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+PASS    tests:quick      935 passed in 43 file(s); 100 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
 PASS    lint             exit 0
 PENDING reconcile        exit 0 — 6 stub page(s), 36 in sync: a TSX edit the model does not have yet, which is what a mirror change looks like from the inside
 PASS    tests:background 5 passed in 2 file(s); 7 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
@@ -667,4 +677,4 @@ PENDING — 3 step(s) are in the expected in-progress state, and nothing is brok
   diff:reference   npm run diff -- --update-reference, once every mirrored page shoots cleanly
 
 GATE PENDING (through M5) — 6 pass · 3 pending · 0 fail
-exit 0 in 66s
+exit 0 in 76s

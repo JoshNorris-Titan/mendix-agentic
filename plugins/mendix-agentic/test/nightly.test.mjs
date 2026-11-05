@@ -77,7 +77,7 @@ test("turned on: the launcher and its record are written and the task created; a
   assert.equal(f.tasks[N.taskName("Titan Time", m)].time, "03:30");
 });
 
-test("a project that drops its mirror has the job it scheduled removed, and only its own", () => {
+test("a missing mirror keeps the job; switching off removes this workspace's jobs, and only its own", () => {
   const lad = tmp("nightly-l-");
   const f = fakeSchtasks();
   const mirrorIn = (ws) => { const d = path.join(ws, "mirror"); fs.mkdirSync(d); return d; };
@@ -85,11 +85,33 @@ test("a project that drops its mirror has the job it scheduled removed, and only
   N.sync(settings(mine, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad });
   N.sync(settings(other, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad });
   assert.equal(Object.keys(f.tasks).length, 2);
-  const dropped = { ...settings(mine, { nightly: true }), mirrorDir: null };
-  const r = N.sync(dropped, { exec: f.exec, platform: "win32", localAppData: lad });
+  // The folder gone for a moment (re-cloned, or no workflow.mirror and no mirror/ yet): kept, and said.
+  const gone = { ...settings(mine, { nightly: true }), mirrorDir: null };
+  const k = N.sync(gone, { exec: f.exec, platform: "win32", localAppData: lad });
+  assert.equal(k.action, "failed");
+  assert.match(k.message, /no mirror folder.*kept.*nightly\.mjs remove/);
+  assert.equal(Object.keys(f.tasks).length, 2);
+  // Switched off (what `nightly.mjs remove` does): this workspace's job goes, the other workspace's stays.
+  const r = N.sync({ ...gone, mirror: { ...gone.mirror, nightly: false } }, { exec: f.exec, platform: "win32", localAppData: lad });
   assert.equal(r.action, "removed");
   assert.deepEqual(Object.keys(f.tasks), [N.taskName("Titan Time", other)]);
-  assert.equal(N.sessionLines(dropped, { exec: f.exec, platform: "win32", localAppData: lad }).length, 0, "nothing left to say");
+  assert.deepEqual(N.workspaceJobs(path.dirname(mine), { localAppData: lad }), []);
+});
+
+test("a project renamed, or its mirror moved, has its old job replaced, never two jobs at once", () => {
+  const lad = tmp("nightly-l-");
+  const f = fakeSchtasks();
+  const ws = tmp("nightly-w-");
+  const a = path.join(ws, "mirror"), b = path.join(ws, "ui");
+  fs.mkdirSync(a); fs.mkdirSync(b);
+  N.sync(settings(a, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad });
+  const renamed = N.sync({ ...settings(a, { nightly: true }), name: "Titan Time 2" }, { exec: f.exec, platform: "win32", localAppData: lad });
+  assert.equal(renamed.action, "created");
+  assert.match(renamed.message, /renamed or its mirror moved, so its scheduled job .* was removed/);
+  assert.deepEqual(Object.keys(f.tasks), [N.taskName("Titan Time 2", a)]);
+  N.sync({ ...settings(b, { nightly: true }), name: "Titan Time 2", workspace: ws }, { exec: f.exec, platform: "win32", localAppData: lad });
+  assert.deepEqual(Object.keys(f.tasks), [N.taskName("Titan Time 2", b)]);
+  assert.equal(N.workspaceJobs(ws, { localAppData: lad }).length, 1);
 });
 
 test("on but not schedulable: a missing mirror folder, a % in its path, another platform, a schtasks failure are said", () => {
@@ -117,7 +139,7 @@ test("the session start names a red nightly run, one that died, one overdue, and
   const launcher = N.launcherPath("Titan Time", m, { localAppData: lad });
   fs.mkdirSync(path.dirname(launcher), { recursive: true });
   fs.writeFileSync(launcher.replace(/\.cmd$/, ".json"), JSON.stringify({ scheduledAt: "2026-11-03T08:00:00Z", workspace: path.dirname(m), mirrorDir: m }));
-  assert.match(N.lastRunLines(settings(m, { nightly: true }), { now, localAppData: lad })[0], /never written a result/);
+  assert.match(N.lastRunLines(settings(m, { nightly: true }), { now, localAppData: lad })[0], /there is no result from it/);
   assert.deepEqual(N.lastRunLines(settings(m, { nightly: true }), { now: Date.parse("2026-11-03T20:00:00Z"), localAppData: lad }), [], "not before its first night has passed");
   write({ status: "PASS", startedAt: "2026-11-05T02:00:00Z", finishedAt: "2026-11-05T02:04:00Z", results: [] });
   assert.deepEqual(N.lastRunLines(settings(m, { nightly: true }), { now }), []);

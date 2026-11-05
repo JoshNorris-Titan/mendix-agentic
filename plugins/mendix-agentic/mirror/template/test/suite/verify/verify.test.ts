@@ -160,6 +160,10 @@ describe("a test step's verdict", () => {
     const r = classifyTests(0, "", step, { numPassedTests: 3, numFailedTests: 0, testResults: [ran[0]] });
     expect(r).toMatchObject({ status: "FAIL", detail: expect.stringMatching(/1 listed file\(s\) no test group ran .*test\/b\.test\.ts/) });
   });
+  it("a listed file two test groups ran is FAIL, named: its counts would double", () => {
+    const r = classifyTests(0, "", step, { numPassedTests: 6, numFailedTests: 0, testResults: [...ran, ran[1]] });
+    expect(r).toMatchObject({ status: "FAIL", detail: expect.stringMatching(/1 listed file\(s\) ran in more than one test group.*test\/b\.test\.ts/) });
+  });
   it("a size with no tests passes without running anything", () => {
     expect(classifyTests(0, "", { files: [] }, null)).toEqual({ status: "PASS", detail: "no test is listed at this size" });
   });
