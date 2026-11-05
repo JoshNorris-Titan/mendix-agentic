@@ -2,7 +2,7 @@
 id: SPB-129
 title: The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
