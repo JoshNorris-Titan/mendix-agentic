@@ -10,8 +10,8 @@ _75 tickets, 47 open._
 | Status | Count |
 | --- | --- |
 | backlog | 44 |
-| ready | 2 |
-| in-progress | 1 |
+| ready | 1 |
+| in-progress | 2 |
 | done | 28 |
 
 ## Now
@@ -19,12 +19,12 @@ _75 tickets, 47 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | in-progress | P1 | L |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | ready | P1 | L |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | ready | P2 | S |
 
 ## By epic
@@ -101,7 +101,7 @@ _in-progress · 28/74 done_
 | [SPB-161](SPB-161-11-12-6-writes-are-reported-as-unsaved-though-th.md) | 11.12.6 writes are reported as unsaved though they are on disk | bug | backlog | P3 | S |
 | [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | backlog | P3 | S |
 | [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | done | P1 | S |
-| [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | ready | P1 | L |
+| [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | in-progress | P1 | L |
 | [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | backlog | P2 | M |
 | [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | backlog | P2 | S |
 | [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | backlog | P3 | S |

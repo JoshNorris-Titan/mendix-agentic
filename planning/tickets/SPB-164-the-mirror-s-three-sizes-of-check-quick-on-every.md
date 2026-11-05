@@ -2,7 +2,7 @@
 id: SPB-164
 title: "The mirror's three sizes of check: quick on every change, background at approval, nightly"
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: L
