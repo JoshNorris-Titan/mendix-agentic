@@ -52,6 +52,12 @@ export interface ProjectFile {
     stylingFastLane?: boolean;
     /** False: the mirror repo never gets a remote and is never pushed. Default true. */
     remote?: boolean;
+    /** The milestone `scripts/verify.mjs` enforces through (SPB-164). Default M5. */
+    verifyThrough?: string;
+    /** True: the nightly check runs as a scheduled job on this machine (the suite's mirror/nightly.mjs). Default false. */
+    nightly?: boolean;
+    /** When the nightly check starts, "HH:MM" local time. Default "02:00". */
+    nightlyTime?: string;
   };
 }
 

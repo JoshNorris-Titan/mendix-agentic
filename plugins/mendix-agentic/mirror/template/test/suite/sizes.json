@@ -1,0 +1,10 @@
+{
+  "$comment": "Which of the suite's own tests run at which size (SPB-164): quick on every mirror change (npm run check), background when Josh approves the mirror (npm run gate), nightly (npm run nightly). The suite's file; the app's own tests are listed in test/sizes.json. Entries are test files, or folders ending in /. scripts/verify.mjs reads both.",
+  "quick": [
+    "test/S2/",
+    "test/flows/",
+    "test/suite/verify/"
+  ],
+  "background": [],
+  "nightly": []
+}

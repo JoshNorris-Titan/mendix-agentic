@@ -30,6 +30,11 @@
 // planned pick lists and roles) are added as the template's empty starting copy when the mirror has none; an
 // existing one is never read, replaced or recorded.
 //
+// Project files the suite now ships under another path (`superseded` in the manifest: a project's own copy of a
+// test that became the suite's, SPB-164) are listed by an upgrade and left alone; `--take-suite <path>` (or `all`)
+// deletes them. An unlisted test fails the mirror's `npm run check`, so a leftover copy is never silently run twice
+// or silently dropped.
+//
 // upgrade also refuses a suite older than the one that installed the mirror's engine (--allow-older to go back).
 // Problems that stop the command before any comparison (no settings, no mirror, a damaged record) print
 // `CANNOT RUN:`, never `REFUSED:`, which always means an engine file the project changed.
@@ -73,7 +78,7 @@ function globToRegExp(glob) {
 export function readManifest(file = MANIFEST) {
   const m = JSON.parse(fs.readFileSync(file, "utf8"));
   const any = (list) => { const res = (list ?? []).map(globToRegExp); return (p) => res.some((r) => r.test(p)); };
-  return { raw: m, isMachinery: any(m.machinery), isContent: any(m.content), notInstalled: new Set(m.notInstalled ?? []), merged: new Set(m.merged ?? []) };
+  return { raw: m, isMachinery: any(m.machinery), isContent: any(m.content), notInstalled: new Set(m.notInstalled ?? []), merged: new Set(m.merged ?? []), superseded: m.superseded ?? {} };
 }
 
 function walk(dir, base = dir, out = []) {
@@ -192,7 +197,7 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
   const locked = lock?.files ?? {};
   const { engine, merged, all } = classify(template, manifest);
   const taken = (p) => takeSuite === "all" || takeSuite.has(p);
-  const r = { version, from: lock?.version ?? null, older: false, add: [], update: [], remove: [], untrack: [], adopt: [], keep: [], seed: [], conflicts: [], packages: [], notes: [] };
+  const r = { version, from: lock?.version ?? null, older: false, add: [], update: [], remove: [], untrack: [], adopt: [], keep: [], seed: [], conflicts: [], packages: [], notes: [], superseded: [], deleteSuperseded: [] };
   if (lock?.version && compareVersions(version, lock.version) < 0 && !allowOlder) r.older = true;
   const conflict = (p, why) => (taken(p) ? null : r.conflicts.push({ path: p, why }));
   for (const p of engine) {
@@ -232,6 +237,11 @@ export function plan(mirror, { template = TEMPLATE, manifest = readManifest(), v
   for (const p of manifest.raw.seedIfMissing ?? []) {
     if (all.includes(p) && fingerprint(path.join(mirror, p)) == null) r.seed.push(p);
   }
+  // A project file the suite now ships elsewhere: listed, and deleted only when taken.
+  for (const [old, now] of Object.entries(manifest.superseded ?? {})) {
+    if (old in locked || fingerprint(path.join(mirror, old)) == null) continue;
+    if (taken(old)) r.deleteSuperseded.push(old); else r.superseded.push({ path: old, now });
+  }
   const now = new Set(engine), shipped = new Set(all);
   for (const p of Object.keys(locked)) {
     if (now.has(p)) continue;
@@ -254,7 +264,7 @@ export function apply(mirror, p, { template = TEMPLATE } = {}) {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(path.join(template, f), to);
   }
-  for (const f of p.remove) fs.rmSync(path.join(mirror, f), { force: true });
+  for (const f of [...p.remove, ...(p.deleteSuperseded ?? [])]) fs.rmSync(path.join(mirror, f), { force: true });
   for (const pkg of p.packages ?? []) fs.writeFileSync(path.join(mirror, pkg.path), pkg.next);
   const files = {};
   const merged = new Set((p.packages ?? []).map((x) => x.path).concat(p.mergedAdded ?? []));
@@ -351,6 +361,8 @@ async function main(argv) {
   list("add", p.add); list("update", p.update); list("remove", p.remove);
   list("no longer engine (left in place as the project's)", p.untrack);
   list("add the project's starting file (the project's from now on)", p.seed);
+  list("the project's copy, now the suite's: delete it (and drop it from test/sizes.json) with --take-suite <path> or all", p.superseded.map((x) => `${x.path} -> ${x.now}`));
+  list("delete the project's copy, now the suite's", p.deleteSuperseded);
   for (const pkg of p.packages) list(`merge into ${pkg.path}`, pkg.changes);
   list("versions the project keeps (check they still work with this engine)", p.notes);
   console.log(`unchanged: ${p.keep.length + p.adopt.length}${p.adopt.length && !p.from ? ` (${p.adopt.length} already identical to the suite's)` : ""}`);

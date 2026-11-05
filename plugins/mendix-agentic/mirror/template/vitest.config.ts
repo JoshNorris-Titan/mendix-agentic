@@ -19,9 +19,14 @@
  * `mendix-internal/localization` by vite.config.ts (found by content), for the dev server and the
  * tests alike.
  *
- * Projects: `unit` is the suite's: every `*.test.ts(x)` except `*.browser.test.*`. An app adds its
- * own groups (browser tests, a serial group) in `test/app-projects.ts` → APP_TEST_PROJECTS, the
- * app's file; each one extends this config, so `--project <name>` selects it like `unit`.
+ * Projects (SPB-164): three are the suite's. `unit` is every `*.test.ts(x)` except
+ * `*.browser.test.*`; `browser` is every `*.browser.test.*` (each starts a dev server and drives
+ * Chromium, three files at a time) except the ones in SERIAL_BROWSER; `browser-serial` runs those
+ * one at a time (the hot swap edits a stylesheet the others would see). Which files run at which
+ * size is `test/suite/sizes.json` and `test/sizes.json`, read by `scripts/verify.mjs`. An app adds
+ * other groups in `test/app-projects.ts` → APP_TEST_PROJECTS, the app's file; a group there named
+ * like one of the suite's is left out, so an app that defined its own browser groups before the
+ * suite shipped them keeps working.
  *
  * `missingCheckoutWidgets` (vite.config.ts) stands in for a pluggable widget this app's build
  * does not have, so a test file that never renders it still loads.
@@ -33,6 +38,10 @@ import { mirrorViteBase, missingCheckoutWidgets } from "./vite.config.ts";
 import { APP_TEST_PROJECTS } from "./test/app-projects.ts";
 
 const cfg = loadConfig();
+
+/** Browser tests that must run alone. */
+export const SERIAL_BROWSER = ["test/suite/S1/hot-swap.browser.test.ts"];
+const SUITE_GROUPS = new Set(["unit", "browser", "browser-serial"]);
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Matches a module id under `dir`, whichever slash style or drive-letter case Vite reports. */
@@ -63,7 +72,22 @@ export default mergeConfig(
             sequence: { groupOrder: 0 },
           },
         },
-        ...APP_TEST_PROJECTS.map((p) => ({ extends: true as const, ...p })),
+        {
+          extends: true,
+          test: {
+            name: "browser",
+            include: ["test/**/*.browser.test.{ts,tsx}"],
+            exclude: SERIAL_BROWSER,
+            fileParallelism: true,
+            maxWorkers: 3,
+            sequence: { groupOrder: 1 },
+          },
+        },
+        {
+          extends: true,
+          test: { name: "browser-serial", include: SERIAL_BROWSER, fileParallelism: false, sequence: { groupOrder: 2 } },
+        },
+        ...APP_TEST_PROJECTS.filter((p) => !SUITE_GROUPS.has(p.test?.name ?? "")).map((p) => ({ extends: true as const, ...p })),
       ],
     },
   }),

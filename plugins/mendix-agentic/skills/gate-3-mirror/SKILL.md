@@ -78,8 +78,15 @@ Nothing is written to the Mendix model at this gate.
 
 ## 4. Checks until green
 
-`npm run typecheck`, `npm run lint`, `npm run flows:check`, and `npm run shot -- <pages>` with no
-page error and no unresolved marker on a page that has sample data. These are the loop's exit.
+**The quick check, after every change to the mirror** (outside the design loop below):
+`npm run check -- <pages>`, naming the pages the change can move (`npm run blast -- <scss file>`
+says which for a style edit). It runs the types, the stylesheet pipeline, the generated flows, the
+quick tests (the suite's and the project's, from `test/suite/sizes.json` and `test/sizes.json`)
+and the named pages against their reference pictures. It must end PASS or PENDING; a PENDING line
+says what is outstanding and what clears it, and each one must be one this change expects. FAIL:
+fix it before going on. A test that found nothing to check in this app is NOT RUN, never a pass.
+`npm run lint` and `npm run shot -- <pages>` with no page error and no unresolved marker on a page
+that has sample data complete the loop's exit.
 
 Then, once, when the mirror has a reference set: `npm run diff -- --reference`, every page against
 its reference picture. The pages the change was meant to move are expected to differ; **a page that
@@ -114,6 +121,12 @@ no checks and no subagents inside the loop; steps 2–4 run once the idea is set
 request is not an iteration (a whole-page rebuild is not a minutes-long change).
 
 ## After approval
+
+**First, start the background check:** `npm run gate` in the mirror, in the background (the shell
+tool's background mode; never wait for it). It runs the quick check plus lint, reconcile, the
+background tests and the full reference sweep while the build goes on, and writes its result to
+`out/verify/gate.json`. Gate 6 reads it (`node scripts/verify.mjs --status gate`). Start it once
+per approval; a mirror change after that makes its result STALE, and Gate 6 runs it again.
 
 Gate 4 takes it into the model: a page edit with `npm run port` (dry run first, see
 `mirror/docs/port-procedure.md`), then `ped_check_errors` on that page, because the port is a

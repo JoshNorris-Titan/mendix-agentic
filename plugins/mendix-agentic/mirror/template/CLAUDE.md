@@ -68,7 +68,20 @@ role gates, images, navigation, `stale` and `css:verify`. Say which clock your e
 | `npm run oracle [-- --all]` | the disk reader still agrees with Studio Pro (`-- --write-order` after an upgrade) |
 | `npm run port -- <Page>` | Gate 4: dry run of porting a page edit into the model |
 | `npm run port:report -- <Page>` | Gate 4: the port report for that page's latest port run (how it ran, warnings, what can't be reverted exactly) |
-| `npm test`, `npm run typecheck`, `npm run lint` | widget goldens against the installed Mendix, types, lint |
+| `npm run check -- <pages>` | the quick check, after every mirror change; must end PASS or PENDING |
+| `npm run gate` | the background check, started when Josh approves the mirror; Gate 6 reads it (`node scripts/verify.mjs --status gate`) |
+| `npm run nightly` | the long unattended check (a scheduled job when `mirror.nightly` is on) |
+| `npm test`, `npm run typecheck`, `npm run lint` | every test, types, lint |
+
+## The three sizes of check
+
+`scripts/verify.mjs` runs them; each ends PASS, PENDING (work in flight, with what clears it) or
+FAIL, and writes `out/verify/<check|gate|nightly>.json`. The tests each size runs come from two
+lists: `test/suite/sizes.json` (the suite's own tests, under `test/suite/`, `test/S2/`,
+`test/flows/`) and `test/sizes.json` (this app's tests; this app's file). Every test file under
+`test/` must be on one of them, or the check fails naming it. The suite's tests pick what they check
+from this app; one that finds nothing suitable is reported NOT RUN, never passed. A test about this
+app's own screens goes in this app's folders and on `test/sizes.json`, never under `test/suite/`.
 
 ## Gate 3 and the design loop
 

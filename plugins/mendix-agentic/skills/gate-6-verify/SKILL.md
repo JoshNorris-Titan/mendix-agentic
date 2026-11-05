@@ -13,6 +13,24 @@ needs. "It passed" with no output is not a result.
 `ped_check_errors` with no filter, after the last fix: the whole app clean, not only the
 documents in the plan. Quote the result.
 
+## 1a. The mirror's background check
+
+**Only when this change went through Gate 3** (it has an approved mirror). Gate 3's approval
+started `npm run gate` in the background; read its result in the mirror:
+`node scripts/verify.mjs --status gate`, and quote the `VERIFY-STATUS` line.
+
+- **RUNNING:** wait for it to finish, then read it again.
+- **NONE**, or **STALE** (a mirror file changed after it started): run `npm run gate` now and read that.
+- **FAIL:** name each failed step and what it said. The change is **not proven** until it is clean:
+  fix the cause and run `npm run gate` again. One exception: a `diff:reference` that DIFFERS only
+  on pages Josh approved moving at Gate 3, because the reference set has not been rewritten yet. Rewrite
+  it as Gate 3's *After approval* says (`npm run diff -- --update-reference`), run
+  `npm run diff -- --reference`, and report both. Any other page that DIFFERS is a regression.
+- **PENDING:** each pending line says what clears it. Report them, and say for each why this change
+  expects it (for example, a style edit waiting on Josh's next app run).
+- **PASS:** report it. Tests reported NOT RUN found nothing to check in this app. List the
+  count, never as passes.
+
 ## 2. Unit tests
 
 **Not on a project with `tests.unit: false`** (`node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" tests`):
@@ -113,6 +131,7 @@ never counts as passed.
 
 ```
 ERROR CHECK  <result as returned>
+MIRROR       <the VERIFY-STATUS gate line, and each FAIL or PENDING step> | no mirror step for this change
 UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why> | none (this project has no unit tests)
 CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
 WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written

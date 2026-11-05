@@ -11,6 +11,11 @@ needs no approval of its own. **No plan file yet** (`work/plans/<TICKET>.md`)? W
 there is what this gate builds and what Gate 5 checks. It ends when every
 document in the plan is built, each has a clean error check, and the decision report goes out.
 
+**After an approved mirror (Gate 3), the mirror's background check is already running**: Gate 3's
+*After approval* starts `npm run gate` in the background. If it wasn't started
+(`node scripts/verify.mjs --status gate` in the mirror says NONE, or STALE), start it now in the
+background and carry on; Gate 6 reads it.
+
 ## Build
 
 - Read `mendix-agentic:studio-pro-authoring` (front page) before the first write, then the one

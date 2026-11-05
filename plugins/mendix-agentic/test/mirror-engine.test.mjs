@@ -350,3 +350,44 @@ test("a starting file the engine imports is added when the mirror has none, and 
   assert.deepEqual(E.plan(m, s).seed, []);
   assert.deepEqual(E.check(m).edited, []);
 });
+
+test("a project test the suite now ships elsewhere is listed, left alone, and deleted only when taken (SPB-164)", () => {
+  const root = tmp("mx-suite-");
+  const files = { ...BASE, "test/suite/S4/engine.test.ts": "suite's\n" };
+  for (const [p, t] of Object.entries(files)) put(path.join(root, "template"), p, t);
+  put(root, "machinery.json", JSON.stringify({
+    machinery: ["src/**", "scripts/**", "test/suite/**", "package.json"],
+    content: ["src/pages/registry.ts", "src/flows/overrides/**"],
+    superseded: { "test/S4/engine.test.ts": "test/suite/S4/engine.test.ts", "test/S4/absent.test.ts": "test/suite/S4/absent.test.ts" },
+    notInstalled: ["NOTES.md"],
+  }));
+  const s = { template: path.join(root, "template"), manifest: E.readManifest(path.join(root, "machinery.json")), version: "1.0.0" };
+  const m = mirrorFrom(s);
+  put(m, "test/S4/engine.test.ts", "the project's copy\n");
+  const p = E.plan(m, s);
+  assert.deepEqual(p.superseded, [{ path: "test/S4/engine.test.ts", now: "test/suite/S4/engine.test.ts" }]);
+  assert.deepEqual(p.conflicts, []);
+  E.apply(m, p, s);
+  assert.equal(read(m, "test/S4/engine.test.ts"), "the project's copy\n", "listed, never deleted untaken");
+  const taken = E.plan(m, { ...s, takeSuite: new Set(["test/S4/engine.test.ts"]) });
+  assert.deepEqual(taken.deleteSuperseded, ["test/S4/engine.test.ts"]);
+  E.apply(m, taken, s);
+  assert.ok(!fs.existsSync(path.join(m, "test/S4/engine.test.ts")));
+  assert.deepEqual(E.plan(m, s).superseded, []);
+});
+
+test("the real template ships the three sizes of check (SPB-164)", () => {
+  const { engine, content } = E.classify();
+  for (const p of ["scripts/verify.mjs", "test/suite/sizes.json", "test/suite/support/not-here.ts", "test/suite/verify/verify.test.ts"]) assert.ok(engine.includes(p), p);
+  assert.ok(content.includes("test/sizes.json"));
+  assert.ok(E.readManifest().raw.seedIfMissing.includes("test/sizes.json"));
+  const pkg = JSON.parse(read(E.TEMPLATE, "package.json"));
+  for (const p of ["check", "gate", "nightly"]) assert.equal(pkg.scripts[p], `node scripts/verify.mjs --path ${p}`);
+  assert.equal(pkg.scripts.verify, "node scripts/verify.mjs");
+  for (const [old, now] of Object.entries(E.readManifest().superseded)) {
+    assert.ok(engine.includes(now), `superseded ${old} -> ${now}: the suite doesn't ship ${now}`);
+    assert.ok(!engine.includes(old), `superseded ${old} is itself an engine file`);
+  }
+  const sizes = JSON.parse(read(E.TEMPLATE, "test/suite/sizes.json"));
+  for (const k of ["quick", "background", "nightly"]) assert.ok(Array.isArray(sizes[k]), k);
+});

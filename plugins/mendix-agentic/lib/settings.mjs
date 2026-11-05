@@ -156,6 +156,11 @@ function defaults(home) {
     "mirror.corpusFolders": { value: [], kind: "strings" },
     "mirror.stylingFastLane": { value: true, kind: "boolean" },
     "mirror.remote": { value: true, kind: "boolean" },
+    // The mirror's three sizes of check (SPB-164): the milestone scripts/verify.mjs enforces through, and the
+    // nightly run, a scheduled job on this machine (mirror/nightly.mjs) that is off until a project turns it on.
+    "mirror.verifyThrough": { value: "M5", kind: ["M1", "M2", "M3", "M4", "M5"] },
+    "mirror.nightly": { value: false, kind: "boolean" },
+    "mirror.nightlyTime": { value: "02:00", kind: "time" },
     "cloud.logEnvironment": { value: null, kind: "string" },
     suite: { value: null, kind: "string" },
   };
@@ -168,6 +173,7 @@ const KINDS = {
   string: nonEmpty,
   text: (v) => typeof v === "string",
   boolean: (v) => typeof v === "boolean",
+  time: (v) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v),
   port: isPort,
   number: (v) => typeof v === "number" && Number.isFinite(v) && v >= 0,
   ports: (v) => Array.isArray(v) && v.every(isPort),
@@ -180,7 +186,7 @@ const KINDS = {
 };
 const valid = (kind, v) => (Array.isArray(kind) ? kind.includes(v) : KINDS[kind](v));
 const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.stringify(k)).join(" or ") : {
-  string: "a non-empty text", text: "a text", number: "a number", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
+  string: "a non-empty text", text: "a text", number: "a number", boolean: "true or false", time: "a time, \"HH:MM\"", port: "a port number", ports: "a list of port numbers",
   strings: "a list of non-empty texts", marker: '{ "path", "contains" }', steps: `names for ${STEPS.map((s) => s.key).join(", ")}`,
   skip: `a list of ${SKIPPABLE.join(", ")}`,
   unitFolder: '"<Module>/<folder path>", for example "Core/995. Unit Tests"', checks: 'a list of { "name", "run", "cwd" }',

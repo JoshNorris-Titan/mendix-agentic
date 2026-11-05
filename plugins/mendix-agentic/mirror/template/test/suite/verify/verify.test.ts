@@ -1,0 +1,235 @@
+/**
+ * scripts/verify.mjs — the mirror's three sizes of check (SPB-164): the paths, the size lists, the test-step
+ * verdict (NOT RUN is never a pass), the result file and `--status`. Runs on fakes: nothing here starts Vitest,
+ * npm or a browser, and nothing reads the app.
+ */
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, describe, expect, it } from "vitest";
+import {
+  classifyDiffReference,
+  classifyReconcile,
+  classifyTests,
+  PATHS,
+  PATH_NAMES,
+  planVerify,
+  readStatus,
+  resolveSizes,
+  resultFile,
+  runVerify,
+  STEPS,
+  stepsFor,
+} from "../../../scripts/verify.mjs";
+
+const UI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const temps: string[] = [];
+afterAll(() => { for (const d of temps) rmSync(d, { recursive: true, force: true }); });
+
+function mirror(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), "verify-test-"));
+  temps.push(root);
+  for (const [rel, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, rel)), { recursive: true });
+    writeFileSync(join(root, rel), text);
+  }
+  return root;
+}
+const sizes = (q: string[] = [], b: string[] = [], n: string[] = []) => JSON.stringify({ quick: q, background: b, nightly: n });
+
+type Step = { id: string; name: string; size?: string; files?: string[] };
+const ids = (steps: Step[]) => steps.map((s) => s.id);
+
+describe("the paths", () => {
+  it("check is the quick path, gate adds the background steps, nightly the long ones", () => {
+    expect(ids(PATHS.check)).toEqual(["sizes", "typecheck", "css:verify", "flows:check", "tests:quick", "diff:touched"]);
+    expect(ids(PATHS.gate)).toEqual(["sizes", "typecheck", "css:verify", "flows:check", "tests:quick", "lint", "reconcile", "tests:background", "diff:reference"]);
+    expect(ids(PATHS.nightly)).toEqual(["sizes", "roundtrip", "tests:nightly", "oracle"]);
+    expect(PATH_NAMES).toEqual(["check", "gate", "nightly", "verify"]);
+    expect(stepsFor("verify")).toBe(STEPS);
+    expect(() => stepsFor("everything")).toThrow(/unknown path/);
+  });
+
+  it("verify is every step of the three except the page-named diff and the oracle", () => {
+    const union = new Set([...PATHS.check, ...PATHS.gate, ...PATHS.nightly].map((s: Step) => s.id));
+    union.delete("diff:touched");
+    union.delete("oracle");
+    expect(new Set(ids(STEPS))).toEqual(union);
+  });
+
+  it("a step above the milestone is NOT YET, never silently skipped", () => {
+    const plan = planVerify("M1", PATHS.gate);
+    expect(plan.find((s: { id: string }) => s.id === "lint").inScope).toBe(false);
+    expect(plan.find((s: { id: string }) => s.id === "typecheck").inScope).toBe(true);
+    expect(() => planVerify("M9", PATHS.gate)).toThrow(/unknown milestone/);
+  });
+
+  it("package.json runs each path through this file", () => {
+    const pkg = JSON.parse(readFileSync(resolve(UI_ROOT, "package.json"), "utf8"));
+    for (const p of ["check", "gate", "nightly"]) expect(pkg.scripts[p]).toBe(`node scripts/verify.mjs --path ${p}`);
+    expect(pkg.scripts.verify).toBe("node scripts/verify.mjs");
+  });
+});
+
+describe("which tests run at which size", () => {
+  it("both lists are read; folders expand; browser tests are kept off the quick size", () => {
+    const root = mirror({
+      "test/suite/sizes.json": sizes(["test/suite/A/"], ["test/suite/A/b.browser.test.ts"]),
+      "test/sizes.json": sizes(["test/app/x.test.ts"], [], ["test/app/slow/"]),
+      "test/suite/A/a.test.ts": "",
+      "test/suite/A/b.browser.test.ts": "",
+      "test/app/x.test.ts": "",
+      "test/app/slow/y.test.tsx": "",
+      "test/app/slow/helper.ts": "",
+    });
+    const r = resolveSizes(root);
+    expect(r.problems).toEqual([]);
+    expect(r.quick).toEqual(["test/suite/A/a.test.ts", "test/app/x.test.ts"]);
+    expect(r.background).toEqual(["test/suite/A/b.browser.test.ts"]);
+    expect(r.nightly).toEqual(["test/app/slow/y.test.tsx"]);
+  });
+
+  it("an unlisted test, an entry matching nothing, a file at two sizes and a quick browser file are problems", () => {
+    const root = mirror({
+      "test/suite/sizes.json": sizes(["test/suite/a.test.ts", "test/suite/c.browser.test.ts"], [], ["test/suite/a.test.ts"]),
+      "test/sizes.json": sizes(["test/gone/"]),
+      "test/suite/a.test.ts": "",
+      "test/suite/c.browser.test.ts": "",
+      "test/forgotten.test.ts": "",
+    });
+    const r = resolveSizes(root);
+    expect(r.problems).toEqual(expect.arrayContaining([
+      expect.stringMatching(/test\/suite\/a\.test\.ts is listed at two sizes \(quick and nightly\)/),
+      expect.stringMatching(/test\/suite\/c\.browser\.test\.ts is a browser test, which can't run at the quick size/),
+      expect.stringMatching(/"test\/gone\/" \(quick\) matches no test file/),
+      expect.stringMatching(/test\/forgotten\.test\.ts is not listed at any size.*test\/sizes\.json/),
+    ]));
+    expect(r.unlisted).toContain("test/forgotten.test.ts");
+  });
+
+  it("a list that isn't valid JSON, or has an unknown size, is a problem", () => {
+    const root = mirror({ "test/suite/sizes.json": "{", "test/sizes.json": JSON.stringify({ quick: [], soon: [] }) });
+    const r = resolveSizes(root);
+    expect(r.problems.join("\n")).toMatch(/test\/suite\/sizes\.json: not valid JSON/);
+    expect(r.problems.join("\n")).toMatch(/unknown size "soon"/);
+  });
+
+  it("the suite's own list names only files this mirror has", () => {
+    const r = resolveSizes(UI_ROOT);
+    expect(r.problems.filter((p: string) => p.startsWith("test/suite/sizes.json"))).toEqual([]);
+  });
+});
+
+describe("a test step's verdict", () => {
+  const step = { files: ["test/a.test.ts", "test/b.test.ts"], uiRoot: "/m" };
+  it("passes with its counts", () => {
+    expect(classifyTests(0, "", step, { numPassedTests: 7, numFailedTests: 0, numPendingTests: 0, testResults: [] })).toEqual({ status: "PASS", detail: "7 passed in 2 file(s)" });
+  });
+  it("names the tests that found nothing to check as NOT RUN, never as passed", () => {
+    const r = classifyTests(0, "", step, { numPassedTests: 5, numFailedTests: 0, numPendingTests: 2, testResults: [] });
+    expect(r.status).toBe("PASS");
+    expect(r.detail).toMatch(/^5 passed in 2 file\(s\); 2 NOT RUN/);
+  });
+  it("fails on a failed test, a file that could not load, a non-zero exit or a missing report", () => {
+    expect(classifyTests(1, "", step, { numPassedTests: 5, numFailedTests: 1, testResults: [] }).status).toBe("FAIL");
+    const broken = { numPassedTests: 0, numFailedTests: 0, testResults: [{ name: "/m/test/a.test.ts", status: "failed", assertionResults: [] }] };
+    expect(classifyTests(1, "", step, broken).detail).toMatch(/1 file\(s\) could not load: test[\\/]a\.test\.ts/);
+    expect(classifyTests(1, "", step, { numPassedTests: 9, numFailedTests: 0, testResults: [] }).status).toBe("FAIL");
+    expect(classifyTests(0, "", step, null)).toMatchObject({ status: "FAIL", detail: expect.stringMatching(/no test report/) });
+  });
+  it("a size with no tests passes without running anything", () => {
+    expect(classifyTests(0, "", { files: [] }, null)).toEqual({ status: "PASS", detail: "no test is listed at this size" });
+  });
+});
+
+describe("the verdict-line classifiers", () => {
+  it("diff --reference: no line is FAIL, DIFFERS is FAIL, theme-changed is PENDING with what moved", () => {
+    expect(classifyDiffReference(0, "").status).toBe("FAIL");
+    expect(classifyDiffReference(2, "diff --reference: VERDICT same=3 differs=1 theme-changed=4").status).toBe("FAIL");
+    const p = classifyDiffReference(2, "diff --reference: VERDICT same=3 differs=0 theme-changed=4\ndiff --reference: VERDICT-THEME moved=2 pixels=99");
+    expect(p.status).toBe("PENDING");
+    expect(p.detail).toMatch(/2 of them moved pixels \(99 px in total\)/);
+    expect(classifyDiffReference(0, "diff --reference: VERDICT same=3 differs=0 theme-changed=0").status).toBe("PASS");
+  });
+  it("reconcile: ahead pends, stale fails, no line fails", () => {
+    expect(classifyReconcile(0, "reconcile: VERDICT in-sync=4 ahead=1 stale=0 unexplained=0 stub=0 error=0").status).toBe("PENDING");
+    expect(classifyReconcile(1, "reconcile: VERDICT in-sync=4 ahead=0 stale=1 unexplained=0 stub=0 error=0").status).toBe("FAIL");
+    expect(classifyReconcile(0, "").status).toBe("FAIL");
+  });
+});
+
+describe("running a path", () => {
+  const quiet = () => {};
+  const fakeSizes = { quick: ["test/a.test.ts"], background: ["test/b.browser.test.ts"], nightly: [], problems: [], unlisted: [] };
+
+  it("each test step gets its size's files; a size with none is not run; a pending step makes the verdict PENDING", () => {
+    const seen: Step[] = [];
+    const r = runVerify({
+      through: "M5", uiRoot: "/m", path: "gate", log: quiet, record: false, exists: () => true, sizes: fakeSizes,
+      run: (step: Step, onOutput: (t: string) => void) => {
+        seen.push(step);
+        if (step.id === "reconcile") onOutput("reconcile: VERDICT in-sync=2 ahead=1 stale=0 unexplained=0 stub=0 error=0");
+        if (step.id === "diff:reference") onOutput("diff --reference: VERDICT same=2 differs=0 theme-changed=0");
+        return 0;
+      },
+      readReport: () => ({ numPassedTests: 1, numFailedTests: 0, numPendingTests: 0, testResults: [] }),
+    });
+    expect(seen.find((s) => s.id === "tests:quick")?.files).toEqual(["test/a.test.ts"]);
+    expect(seen.find((s) => s.id === "tests:background")?.files).toEqual(["test/b.browser.test.ts"]);
+    expect(seen.map((s) => s.id)).not.toContain("sizes");
+    expect(r.verdict).toBe("PENDING");
+    expect(r.ok).toBe(true);
+  });
+
+  it("a problem in the test lists fails the run before anything else is trusted", () => {
+    const r = runVerify({
+      through: "M5", uiRoot: "/m", path: "nightly", log: quiet, record: false, exists: () => true,
+      sizes: { ...fakeSizes, problems: ["test/x.test.ts is not listed at any size"] },
+      run: () => 0, readReport: () => ({ numPassedTests: 0, numFailedTests: 0, testResults: [] }),
+    });
+    expect(r.results[0]).toMatchObject({ step: "sizes", status: "FAIL", detail: expect.stringMatching(/not listed at any size/) });
+    expect(r.verdict).toBe("FAIL");
+  });
+
+  it("check with no page named does not shoot, and says so", () => {
+    const seen: string[] = [];
+    const r = runVerify({
+      through: "M5", uiRoot: "/m", path: "check", log: quiet, record: false, exists: () => true, sizes: fakeSizes,
+      run: (step: Step) => { seen.push(step.id); return 0; },
+      readReport: () => ({ numPassedTests: 1, numFailedTests: 0, testResults: [] }),
+    });
+    expect(seen).not.toContain("diff:touched");
+    expect(r.results.find((x: { step: string }) => x.step === "diff:touched")).toMatchObject({ status: "PENDING", detail: expect.stringMatching(/NOT ONE PAGE WAS SHOT/) });
+  });
+});
+
+describe("the result file and --status", () => {
+  it("a run writes RUNNING, then its verdict; --status reads it back, and STALE once a mirror file changes", () => {
+    const root = mirror({ "src/a.ts": "x", "test/sizes.json": sizes(), "test/suite/sizes.json": sizes() });
+    const states: string[] = [];
+    runVerify({
+      through: "M5", uiRoot: root, path: "nightly", log: () => {}, exists: () => true,
+      run: (step: Step) => { states.push(JSON.parse(readFileSync(resultFile(root, "nightly"), "utf8")).status); return step.id === "roundtrip" ? 1 : 0; },
+      readReport: () => null,
+    });
+    expect(states[0]).toBe("RUNNING");
+    const s = readStatus(root, "nightly");
+    expect(s.line).toMatch(/^VERIFY-STATUS nightly FAIL — finished /);
+    expect(s.line).toMatch(/FAIL\s+roundtrip: exit 1/);
+    expect(s.code).toBe(1);
+    const later = new Date(Date.now() + 5000);
+    writeFileSync(join(root, "src", "a.ts"), "xy");
+    utimesSync(join(root, "src", "a.ts"), later, later);
+    expect(readStatus(root, "nightly").line).toMatch(/^VERIFY-STATUS nightly FAIL STALE/);
+  });
+
+  it("no result is NONE; a RUNNING result whose process is gone is FAIL", () => {
+    const root = mirror({ "src/a.ts": "x" });
+    expect(readStatus(root, "gate")).toMatchObject({ code: 1, line: expect.stringMatching(/^VERIFY-STATUS gate NONE/) });
+    mkdirSync(join(root, "out", "verify"), { recursive: true });
+    writeFileSync(resultFile(root, "gate"), JSON.stringify({ path: "gate", status: "RUNNING", startedAt: "2026-11-05T01:00:00Z", pid: 4242 }));
+    expect(readStatus(root, "gate", { alive: () => true, fingerprint: () => "" }).line).toMatch(/^VERIFY-STATUS gate RUNNING/);
+    expect(readStatus(root, "gate", { alive: () => false, fingerprint: () => "" })).toMatchObject({ code: 1, line: expect.stringMatching(/^VERIFY-STATUS gate FAIL — .*stopped before writing a verdict/) });
+  });
+});

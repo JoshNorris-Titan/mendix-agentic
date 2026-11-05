@@ -45,6 +45,11 @@ async function projectLines(dir, settings, project) {
     const { sessionLines } = await import("../mirror/engine.mjs");
     lines.push(...sessionLines(settings?.mirrorDir));
   } catch {}
+  // The mirror's nightly check: its scheduled job made to match mirror.nightly, and a red last run named (SPB-164).
+  try {
+    const nightly = await import("../mirror/nightly.mjs");
+    lines.push(...nightly.sessionLines(settings));
+  } catch {}
   const parked = Object.values(loadLedger(dir).parked || {});
   if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);
   if (unsavedNames && unsavedNames.length) lines.push(`Written since Josh's last save, live in Studio Pro but not on disk: ${unsavedNames.join(", ")}. Disk reads of these are stale.`);

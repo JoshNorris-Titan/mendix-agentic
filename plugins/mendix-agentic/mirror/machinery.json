@@ -5,7 +5,8 @@
     "`merged` files are the project's, but an upgrade merges the suite's part into them: in package.json the suite's npm scripts are set (a project script under the same name as a suite one is a conflict) and any dependency the project lacks is added. A version the project set (the `mendix` package follows its Studio Pro version) is never changed. Run `npm install` after.",
     "`seedIfMissing` are content files the engine imports: an upgrade adds the template's empty copy when the mirror has none, and never touches an existing one.",
     "`notInstalled` stays in the suite: the template maintainer's notes.",
-    "Patterns: `*` matches within one folder, `**` any depth. Paths use `/`."
+    "Patterns: `*` matches within one folder, `**` any depth. Paths use `/`.",
+    "`superseded` maps a project's own file to the suite file that replaced it (SPB-164: a project's copy of a test that became the suite's, under test/suite/). An upgrade lists each one the mirror still has and deletes it only when taken (`--take-suite <path>` or `all`)."
   ],
   "machinery": [
     "src/app/**",
@@ -26,6 +27,7 @@
     "test/S2/**",
     "test/golden/**",
     "test/flows/**",
+    "test/suite/**",
     "fixtures/pull-model.mjs",
     "fixtures/data/extract-enumerations.mjs",
     "docs/port-procedure.md",
@@ -55,6 +57,7 @@
     "src/components/composites/model-props.ts",
     "src/components/app/**",
     "test/app-projects.ts",
+    "test/sizes.json",
     "fixtures/data/enumerations.proposed.json",
     "fixtures/data/gates.proposed.json",
     "package-lock.json",
@@ -69,6 +72,7 @@
     "fixtures/data/roles.ts",
     "fixtures/domain/index.ts",
     "test/app-projects.ts",
+    "test/sizes.json",
     "src/pages/app-lists.ts",
     "fixtures/data/enumerations.proposed.json",
     "fixtures/data/gates.proposed.json"
@@ -78,5 +82,6 @@
   ],
   "merged": [
     "package.json"
-  ]
+  ],
+  "superseded": {}
 }

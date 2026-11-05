@@ -36,7 +36,11 @@
     "oracle": "node --import tsx scripts/oracle.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --config eslint.config.js .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check": "node scripts/verify.mjs --path check",
+    "gate": "node scripts/verify.mjs --path gate",
+    "nightly": "node scripts/verify.mjs --path nightly",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "big.js": "6.1.1",
