@@ -10,8 +10,8 @@ _74 tickets, 47 open._
 | Status | Count |
 | --- | --- |
 | backlog | 43 |
-| ready | 3 |
-| in-progress | 1 |
+| ready | 2 |
+| in-progress | 2 |
 | done | 27 |
 
 ## Now
@@ -19,12 +19,12 @@ _74 tickets, 47 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | in-progress | P1 | M |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | ready | P1 | M |
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | ready | P1 | L |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | ready | P2 | S |
 
@@ -85,7 +85,7 @@ _in-progress · 27/73 done_
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | done | P1 | M |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
-| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | ready | P1 | M |
+| [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | in-progress | P1 | M |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | backlog | P3 | S |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | backlog | P2 | M |
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | backlog | P2 | S |

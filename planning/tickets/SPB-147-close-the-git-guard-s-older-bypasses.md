@@ -2,7 +2,7 @@
 id: SPB-147
 title: "Close the git guard's older bypasses"
 type: bug
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
@@ -27,3 +27,5 @@ Two fresh reviews of the git guard during SPB-137 (suite 1.10.0) found gaps that
 ## Notes
 
 Groomed (2026-11-04, after SPB-163): no guard change since 1.10.0, so the listed gaps stand.
+
+Started (2026-11-04). Gate 1 at `planning/reviews/spb-147-gate-1.html`, waiting on approval.
