@@ -2,7 +2,7 @@
 id: SPB-104
 title: Port the mirror and styling additions into the suite
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -60,3 +60,5 @@ Cold review 2 (fresh agent, `git diff 977b7c3 -- plugins/ docs/` plus uncommitte
 Cold review 3 (fresh agent, the fixes, level medium): compared the verdict with every real revert (16 exact, before-values 0 unsorted; the one inexact, before-value unsorted): correct. 6 findings, all taken, shipped as **1.12.2**: op-by-op runs point to their own revert ops before git; with several runs a damaged one is named and the rest printed; a no-op that threw counts as nothing written; Gate 3's first check handles a baseline folder for a removed page and a run with no verdict for another reason; the fast lane names which step it means; README matches.
 
 Final (suite 1.12.2): tests 215/215 (`suite-tests.txt`); all four copies `engine OK: suite 1.12.2` (`upgrade-1.12.2.txt`); port report sweep 308 runs, 0 failures; reviewer cases re-run (`port-report-review-cases.txt`). Evidence page: `reviews/spb-104-evidence.html`, waiting for Josh's approval. Open question on it: Ameristar's RoleA sample data goes on its move (SPB-102) or its own ticket.
+
+**Approved and closed 2026-11-04** (Josh, evidence page: "Approved, go with the recommendations"). The Ameristar RoleA fix was to go on its move, but SPB-102 and SPB-140 are done, so it is SPB-167.
