@@ -40,7 +40,7 @@ describe("S5 — readHeadCached", () => {
     // A second branch at the same commit, created BEFORE anything is cached, so pointing HEAD at it
     // later touches no file but .git/HEAD itself.
     git(repo, "branch", "othr");
-  });
+  }, 60_000); // four git processes: seconds on a busy machine, past the 10 s default hook bound
   afterAll(() => rmSync(repo, { recursive: true, force: true, maxRetries: 5 }));
 
   it("gives what readHead gives, for a repository and for the real checkout", () => {

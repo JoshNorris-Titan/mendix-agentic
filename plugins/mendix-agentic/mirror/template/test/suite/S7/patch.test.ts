@@ -5,7 +5,7 @@
  *   acceptance 1  one class changed in a page's TSX → exactly ONE `replace`, on that widget's
  *                 /appearance/class, with its name, its seed-time pointer and ONE ledger command in
  *                 page_edit_ledger.py's real `record` CLI (its argparse, read from the checkout's
- *                 tools/page_edit_ledger.py — the script is never run; skipped when this checkout
+ *                 tools/page_edit_ledger.py — the script is never run; NOT RUN when this checkout
  *                 has no tools/ folder);
  *   no change     the committed pages → an empty op list, exit 0, and the file says so;
  *   op shapes     remove / add / rename / caption / design-property key order, each proven by
@@ -96,7 +96,8 @@ describe("acceptance 1: one class changed → exactly one replace on that widget
     expect(r.file.pgPatchPage).toEqual({ moduleName: "Administration", pageName: "Account_Edit", patches: [{ op: "replace", path: pointer, value: "alert alert-danger" }] });
   });
 
-  it.skipIf(!existsSync(LEDGER_SCRIPT))("one ledger command, in page_edit_ledger.py's real `record` CLI, recording that before-value (skipped: this checkout has no tools/page_edit_ledger.py)", () => {
+  it("one ledger command, in page_edit_ledger.py's real `record` CLI, recording that before-value", (ctx) => {
+    if (!existsSync(LEDGER_SCRIPT)) return notHere(ctx, "this checkout has no tools/page_edit_ledger.py");
     const r = patchOf(ACCOUNT_EDIT.page, ACCOUNT_EDIT.fixture, oneClass);
     const c = r.file.ledger.commands[0]!;
     const { flags, required } = ledgerRecordCli();

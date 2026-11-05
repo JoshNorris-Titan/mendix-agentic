@@ -26,8 +26,8 @@
  *
  * The suite's copy (SPB-164): the page, both classes, the widget and the SCSS file are picked from this
  * app (./picks.ts): a content page that renders from its sample data alone; the first page-level class
- * its own compiled source puts on a named widget; a class only other pages carry; a theme input that
- * emits CSS. Which pages carry a class is READ from the compiled pages, never written down.
+ * its own compiled source puts on a named widget; a class only other pages carry; a themesource/ file only the
+ * entry imports (an added rule lands once, at the top level). Which pages carry a class is READ from the compiled pages, never written down.
  *
  * COST. Two `shot` sessions per polarity (the baseline, then `diff`'s current set), plus the blasts.
  * It joins the PARALLEL `browser` project and asserts no wall-clock bound, so it does not belong in
@@ -43,13 +43,13 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { blastFile, indexCompiledSources } from "../../../src/app/blast.ts";
 import { runDiff, runShot, type Io, type PageComparison } from "../../../src/app/cli.ts";
-import { copyCheckout, readInCopy, removeCopy, writeInCopy } from "../../../src/app/checkout-copy.ts";
+import { copyCheckout, readInCopy, realConfig, removeCopy, writeInCopy } from "../../../src/app/checkout-copy.ts";
 import { SHOTS_DIR_ENV } from "../../../src/app/shot-core.ts";
 import { loadConfig, type MirrorConfig } from "../../../src/config.ts";
 import { checkCompiledOutput } from "../../../src/expr/compiled-files.ts";
 import { themePicks } from "../S1/theme-picks.ts";
 import { notHere } from "../support/not-here.ts";
-import { carries, carriers, compiledSources, pageLevelClasses, shootablePage, widgetsWithClass } from "./picks.ts";
+import { carries, carriers, compiledSources, copyBuildGap, pageLevelClasses, shootablePage, widgetsWithClass } from "./picks.ts";
 
 const EDITED_COLOUR = "rgb(11, 22, 33)";
 /** A probe that can only be one new rule: `:not()` of a class nothing carries leaves the reach `.cls`'s own. */
@@ -97,10 +97,13 @@ beforeAll(() => {
 
   const missing = checkCompiledOutput(resolve(copy, "deployment", "web"));
   if (missing.length > 0) return void (why = `this app's checkout has no complete build output (${missing.join("; ")})`);
+  const gap = copyBuildGap(copy, realConfig().realCheckout);
+  if (gap) return void (why = gap);
   PAGE = shootablePage(cfg)?.name ?? "";
   if (!PAGE) return void (why = "this app has no mirrored content page with a sample-data entry that passes it no parameter");
-  SCSS = themePicks(copy).emitting;
-  if (!SCSS) return void (why = "this app's theme has no input under themesource/ that emits CSS");
+  // a file only the entry imports: the added rule is emitted once, at the top level
+  SCSS = themePicks(copy).topLevel;
+  if (!SCSS) return void (why = "this app's theme has no themesource/ file that only the entry imports");
   original = readInCopy(copy, SCSS);
 
   const index = indexCompiledSources(copy);

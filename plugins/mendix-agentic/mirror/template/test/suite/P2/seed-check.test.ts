@@ -364,7 +364,7 @@ describe("check's diff step: not run when no page is named, and never judged by 
     expect(out.verdict).toBe("PENDING");
     expect(out.ok).toBe(true);
     expect(step.detail).toMatch(/NOT ONE PAGE WAS SHOT/);
-    expect(step.detail, "it must say it was skipped, not that it ran and found nothing").toMatch(/SKIPPED rather than run/);
+    expect(step.detail, "it must say it was skipped, not that it ran and found nothing").toMatch(/this step was skipped/);
     expect(step.clears).toMatch(/npm run check -- <Page>/);
   });
 

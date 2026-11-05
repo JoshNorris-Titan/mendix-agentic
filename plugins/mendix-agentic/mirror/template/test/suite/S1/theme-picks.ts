@@ -29,6 +29,11 @@ export interface ThemePicks {
   deep: DeepInput | undefined;
   /** An input that emits CSS of its own (in Studio Pro's map), under themesource/: an appended rule changes the compile. */
   emitting: string | undefined;
+  /**
+   * A themesource/ file imported ONLY by the entry: a rule appended to it is emitted exactly once, at
+   * the top level of the stylesheet (a partial imported in several places would emit it several times).
+   */
+  topLevel: string | undefined;
   /** An input that is NOT in Studio Pro's map (it emits nothing itself), other than the entry: theme/web first. */
   unmapped: string | undefined;
   /** Any input but the entry, theme/web first (a touch that keeps its bytes). */
@@ -84,6 +89,10 @@ export function themePicks(checkout: string): ThemePicks {
   return {
     graph,
     deep: deep ? { rel: spelled.get(lower(deep.rel)) ?? deep.rel, from: deep.edges[0]!.from, url: deep.edges[0]!.url } : undefined,
+    topLevel: graph.parsed.find((rel) => {
+      const edges = incoming.get(lower(rel)) ?? [];
+      return rel.startsWith("themesource/") && /\.scss$/i.test(rel) && edges.length === 1 && edges[0]!.from === ENTRY;
+    }),
     emitting: graph.mapped.find((f) => f.startsWith("themesource/") && /\.scss$/i.test(f)),
     unmapped: prefer(nonEntry.filter((f) => !mapped.has(lower(f)))),
     touchable: prefer(nonEntry),

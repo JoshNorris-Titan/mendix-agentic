@@ -51,19 +51,20 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runShot, runShotOn, type Io } from "../../../src/app/cli.ts";
-import { copyCheckout, removeCopy } from "../../../src/app/checkout-copy.ts";
+import { copyCheckout, realConfig, removeCopy } from "../../../src/app/checkout-copy.ts";
 import { daemonFile, readDaemonRecord, serve } from "../../../src/app/shot-daemon.ts";
 import { openMirror, readManifest, setDir, SHOTS_DIR_ENV, type Manifest, type MirrorSession } from "../../../src/app/shot-core.ts";
 import { loadConfig, type MirrorConfig } from "../../../src/config.ts";
 import { notHere } from "../support/not-here.ts";
-import { escapeRe, shootablePage } from "./picks.ts";
+import { copyBuildGap, escapeRe, shootablePage } from "./picks.ts";
 
 /**
  * One page, shot four times: picked from this app (./picks.ts → shootablePage) — a content page whose
  * sample data passes it no parameter, so it renders on its own and an unknown role on it is a refusal.
  */
 let PAGE = "";
-const NO_PAGE = "this app has no mirrored content page with a sample-data entry that passes it no parameter";
+let GAP: string | undefined;
+const noPage = () => GAP ?? "this app has no mirrored content page with a sample-data entry that passes it no parameter";
 const saved = { checkout: process.env.MIRROR_CHECKOUT, shots: process.env[SHOTS_DIR_ENV] };
 let copy: string;
 let shots: string;
@@ -126,7 +127,9 @@ beforeAll(() => {
   process.env[SHOTS_DIR_ENV] = shots;
   cfg = loadConfig();
   expect(cfg.checkout).toBe(copy);
-  PAGE = shootablePage(cfg)?.name ?? "";
+  // a copy that cannot name its build's Mendix version refuses every shot (an engine gap): NOT RUN, with why
+  GAP = copyBuildGap(copy, realConfig().realCheckout);
+  PAGE = GAP ? "" : (shootablePage(cfg)?.name ?? "");
 }, 120_000);
 
 afterAll(async () => {
@@ -147,7 +150,7 @@ describe("a real session, driven through the shot daemon", () => {
   // is belt and braces (no daemon is running yet) and it is also what a human types to get the
   // cold path back, so the control is literally the documented escape hatch.
   it("1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     const io = capture();
     expect(await runShot([PAGE, "--no-daemon"], io), io.err.join("\n")).toBe(0);
     expect(io.out.join("\n"), "it really opened a session of its own").toMatch(/dev server http:\/\/127\.0\.0\.1:\d+\//);
@@ -157,7 +160,7 @@ describe("a real session, driven through the shot daemon", () => {
   }, 240_000);
 
   it("2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     expect(inline, "case 1 must have left a control").toBeTruthy();
     daemonIo = capture();
     daemon = await serve(daemonIo, {
@@ -185,7 +188,7 @@ describe("a real session, driven through the shot daemon", () => {
   }, 300_000);
 
   it("3. a second shot through the SAME long-lived session does not drift from the first", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     expect(viaDaemon, "case 2 must have shot through the daemon").toBeTruthy();
     const io = capture();
     expect(await runShot([PAGE], io), io.err.join("\n")).toBe(0);
@@ -196,7 +199,7 @@ describe("a real session, driven through the shot daemon", () => {
   // The refusal is the cheapest real one the inline suite drives (test/suite/S5/shot-refusals.browser.test.ts,
   // case a): an unknown --role puts an unresolved marker on the page. Same exit, same message.
   it("4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (unresolved), and nothing written", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     const before = readManifest(cfg, PAGE, "current")?.takenAt;
     expect(before, "there is a set to leave alone").toBeTruthy();
     const io = capture();
@@ -208,7 +211,7 @@ describe("a real session, driven through the shot daemon", () => {
   }, 180_000);
 
   it("5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     const record = readDaemonRecord(cfg);
     expect(record, "the daemon file is there while it runs").toBeTruthy();
     expect(session?.browser.isConnected(), "the session is open before the stop").toBe(true);

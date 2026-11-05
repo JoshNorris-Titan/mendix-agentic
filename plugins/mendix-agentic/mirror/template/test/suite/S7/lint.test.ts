@@ -28,10 +28,11 @@ const defs = loadDesignDefinitions(cfg.checkout);
 const eslint = new ESLint({ cwd: cfg.uiRoot, overrideConfigFile: resolve(cfg.uiRoot, "eslint.config.js") });
 /**
  * The first test pays ESLint's cold start (loading the config and typescript-eslint's parser):
- * 1.1 s alone, over Vitest's 5 s default in the full parallel suite (2026-09-12). Bounded work,
- * sized, not retried. Linting every seeded page of a large app takes longer still.
+ * 1.1 s alone, over Vitest's 5 s default in the full parallel suite (2026-09-12), and over 30 s with
+ * four mirrors' suites running at once (2026-11-05). Bounded work, sized, not retried. Linting every
+ * seeded page of a large app takes longer still.
  */
-const COLD_ESLINT_TIMEOUT = 30_000;
+const COLD_ESLINT_TIMEOUT = 90_000;
 const ALL_PAGES_TIMEOUT = 180_000;
 /** Where the fixtures pretend to live: inside the page rules' glob. */
 const AS_PAGE = resolve(cfg.uiRoot, "src", "pages", "LintFixture.tsx");

@@ -40,12 +40,12 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { runDiff, runShot, type Io } from "../../../src/app/cli.ts";
-import { copyCheckout, deleteInCopy, readInCopy, removeCopy, writeInCopy } from "../../../src/app/checkout-copy.ts";
+import { copyCheckout, deleteInCopy, readInCopy, realConfig, removeCopy, writeInCopy } from "../../../src/app/checkout-copy.ts";
 import { readManifest, SHOTS_DIR_ENV } from "../../../src/app/shot-core.ts";
 import { loadConfig, type MirrorConfig } from "../../../src/config.ts";
 import { localFontFaces, themePicks, type LocalFontFace } from "../S1/theme-picks.ts";
 import { notHere } from "../support/not-here.ts";
-import { escapeRe, pageImage, shootablePage } from "./picks.ts";
+import { copyBuildGap, escapeRe, pageImage, shootablePage } from "./picks.ts";
 
 /**
  * What the cases use, picked from this app (./picks.ts, ../S1/theme-picks.ts), never named:
@@ -59,7 +59,8 @@ let PAGE = "";
 let CUSTOM: string | undefined;
 let LOGO: string | undefined;
 let FONT: LocalFontFace | undefined;
-const NO_PAGE = "this app has no mirrored content page with a sample-data entry that passes it no parameter";
+let GAP: string | undefined;
+const noPage = () => GAP ?? "this app has no mirrored content page with a sample-data entry that passes it no parameter";
 const saved = { checkout: process.env.MIRROR_CHECKOUT, shots: process.env[SHOTS_DIR_ENV] };
 let copy: string;
 let shots: string;
@@ -90,7 +91,9 @@ beforeAll(() => {
   process.env[SHOTS_DIR_ENV] = shots;
   cfg = loadConfig();
   expect(cfg.checkout).toBe(copy);
-  PAGE = shootablePage(cfg)?.name ?? "";
+  // a copy that cannot name its build's Mendix version refuses every shot (an engine gap): NOT RUN, with why
+  GAP = copyBuildGap(copy, realConfig().realCheckout);
+  PAGE = GAP ? "" : (shootablePage(cfg)?.name ?? "");
   CUSTOM = themePicks(copy).emitting;
   LOGO = PAGE ? pageImage(copy, PAGE) : undefined;
   const compiled = resolve(copy, "theme-cache", "web", "theme.compiled.css");
@@ -113,7 +116,7 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
   // 210 s with the clean shot last. Do not move it.
 
   it("the unedited copy shoots clean, leaving the baseline the Sass case needs: the manifest records the theme each shot showed and the versions", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     const io = capture();
     expect(await runShot([PAGE, "--baseline"], io), io.err.join("\n")).toBe(0);
     const m = readManifest(cfg, PAGE, "baseline")!;
@@ -124,7 +127,7 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
   }, 180_000);
 
   it("a. an unresolved marker (an unknown ?role= puts one on the page): shot fails and writes nothing", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     const before = readManifest(cfg, PAGE, "current")?.takenAt;
     const io = capture();
     expect(await runShot([PAGE, "--role", "NotARole"], io)).toBe(1);
@@ -133,7 +136,7 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
   }, 120_000);
 
   it("b. the stylesheets never reach ready (widgets.css missing from the copy)", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     const rel = "deployment/web/dist/widgets.css";
     await withoutFile(rel, async () => {
       const io = capture();
@@ -145,7 +148,7 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
   // L5 (Gate 3, 2026-09-13): a missing logo or font still gave exit 0 — responses were never checked
   // and font failures were swallowed.
   it("c. a missing image (one the page shows from img/, e.g. the top bar's logo: HTTP 404): shot fails and writes nothing", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     if (!LOGO) return notHere(ctx, `${PAGE} and its layout name no image under img/ that the build has`);
     const logo = LOGO;
     const before = readManifest(cfg, PAGE, "current")?.takenAt;
@@ -160,7 +163,7 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
   }, 120_000);
 
   it("d. a declared font face that does not load (its file missing)", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     if (!FONT) return notHere(ctx, "this app's compiled theme declares no font face from a file of the checkout");
     const font = FONT;
     await withoutFile(font.file, async () => {
@@ -175,7 +178,7 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
   // L6: the theme's state is checked before every shot, not once per session; a Sass error is a
   // failed shot — `diff` exit 2, never 1 ("a difference").
   it("e. a Sass error in the copy: shot exit 1 (theme), diff exit 2", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     if (!CUSTOM) return notHere(ctx, "this app's theme has no input under themesource/ that emits CSS");
     const custom = CUSTOM;
     const good = readInCopy(copy, custom);
@@ -194,7 +197,7 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
 
   // R4: the Mendix version check ran only in the golden tests; shot / diff never checked.
   it("f. a Mendix version mismatch (the copy's build names another install): shot exit 1 (version), nothing shot", async (ctx) => {
-    if (!PAGE) return notHere(ctx, NO_PAGE);
+    if (!PAGE) return notHere(ctx, noPage());
     const rel = "deployment/web/rollup.config.mjs";
     const text = readInCopy(copy, rel);
     const pinned = `Mendix/${cfg.mendixVersion}/modeler/`;

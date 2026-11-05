@@ -8,7 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { runtimeComponentsFor, type SourceIndex } from "../../../src/app/blast.ts";
 import { hasSampleData } from "../../../src/app/shot-core.ts";
-import type { MirrorConfig } from "../../../src/config.ts";
+import { readBuildInstallVersion, type MirrorConfig } from "../../../src/config.ts";
 import { MIRRORED_PAGES, type MirroredPage } from "../../../src/pages/registry.ts";
 
 /**
@@ -92,3 +92,27 @@ export function pageImage(checkout: string, page: string): string | undefined {
 
 /** `s` with every regular-expression character escaped. */
 export const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Why `shot` cannot run on this temporary copy although it can on the real checkout, or undefined.
+ * Known case (SPB-164, an engine gap): a build without deployment/web/rollup.config.mjs names its
+ * Mendix version only in deployment/web/dist/chunks (11.15) or deployment/variables.gradle (11.12),
+ * and src/app/checkout-copy.ts → MIRROR_COPY_PATHS copies neither, so every shot of the copy is
+ * refused for a version it cannot read (seen on Ameristar, 2026-11-05).
+ */
+export function copyBuildGap(copy: string, realCheckout: string): string | undefined {
+  try {
+    readBuildInstallVersion(copy);
+    return undefined;
+  } catch (copyErr) {
+    try {
+      const real = readBuildInstallVersion(realCheckout);
+      return (
+        `a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from ${real.source}, ` +
+        `which the copy does not carry — an engine gap in src/app/checkout-copy.ts): ${(copyErr as Error).message}`
+      );
+    } catch {
+      return undefined; // the real checkout cannot either: not a copy problem, so let the shot say so
+    }
+  }
+}

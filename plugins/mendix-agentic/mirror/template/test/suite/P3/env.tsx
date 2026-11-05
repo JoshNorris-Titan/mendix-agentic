@@ -1,0 +1,176 @@
+/**
+ * The golden environment P3's widget tests use: S3's, as far as they need it.
+ *
+ * MIRROR SIDE — `mirror(el, opts)` wraps a mirror tree in the providers a page would have: the
+ * page name, a static data resolver, a test session (role) and optionally an expression evaluator.
+ *
+ * `goldenS3()` is S0's `golden()` (same rendering, comparison and four negative controls) plus
+ * ONE extra normalization, applied to both sides before comparing:
+ *   N6. `data-scrollcontainer-id` values are canonicalized to `scrollcontainer#n` by first
+ *       appearance. The real ScrollContainer takes the value from the client's `newId()`: random per
+ *       page load, so no stylesheet can target a value — only the attribute's presence and which
+ *       elements share it. Numbering by first appearance keeps both.
+ * The four controls run on the canonicalized mirror DOM, so each still has to fail. A case whose
+ * real widget is not in this app's build is SKIPPED with that reason (skipIfOracleMissing).
+ *
+ * Unlike S3's own environment this one does not load the client's system texts from the app's
+ * deployment/web/index.js: the widgets here (ProgressBar, FileUploader) do not read them, and an app
+ * that has not been built yet has no index.js to load.
+ */
+import type { ReactElement, ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+import {
+  DataContext,
+  ExpressionContext,
+  PageContext,
+  SessionContext,
+  staticDataResolver,
+  type DataResolver,
+  type ExpressionEvaluator,
+  type Session,
+  type StaticDataSpec,
+  type UserRole,
+} from "../../../src/context.ts";
+import { CONTROL_IDS, compareDom, expectOracleContent, isEmptyRender, render, missingWidgetOf, runControls, type Comparison, type ControlResult, skipIfOracleMissing } from "../../golden/harness.ts";
+
+/** The page every mirror case renders on. */
+export const PAGE = "Sample.P3Test";
+
+/** A test session: the role being viewed; widgets are allowed unless listed in `denied`. */
+export function testSession(role: UserRole | undefined, denied: readonly string[] = []): Session {
+  return { role, isAllowed: (w) => !denied.includes(w.widgetId) };
+}
+
+/** A stub evaluator: each expression source maps to its value; an unknown source throws. */
+export function stubEvaluator(values: Readonly<Record<string, string | boolean>>): ExpressionEvaluator {
+  return {
+    evaluate({ source }) {
+      const v = values[source];
+      if (v === undefined) throw new Error(`stubEvaluator: no value for expression ${JSON.stringify(source)}`);
+      return v;
+    },
+  };
+}
+
+export interface MirrorOptions {
+  data?: DataResolver | StaticDataSpec;
+  evaluator?: ExpressionEvaluator;
+  session?: Session;
+  page?: string;
+}
+
+export function mirror(el: ReactElement, opts: MirrorOptions = {}): ReactElement {
+  const data =
+    opts.data && "attribute" in opts.data && typeof opts.data.attribute === "function"
+      ? (opts.data as DataResolver)
+      : staticDataResolver((opts.data ?? {}) as StaticDataSpec);
+  let tree: ReactNode = el;
+  if (opts.evaluator) tree = <ExpressionContext.Provider value={opts.evaluator}>{tree}</ExpressionContext.Provider>;
+  if (opts.session) tree = <SessionContext.Provider value={opts.session}>{tree}</SessionContext.Provider>;
+  return (
+    <PageContext.Provider value={{ qualifiedName: opts.page ?? PAGE }}>
+      <DataContext.Provider value={data}>{tree}</DataContext.Provider>
+    </PageContext.Provider>
+  );
+}
+
+// ------------------------------------------------------------------------- golden with N5
+
+const SCROLLCONTAINER_ID = "data-scrollcontainer-id";
+
+/** N5 (see the header): canonicalizes data-scrollcontainer-id values in place. */
+export function canonicalizeScrollContainerIds(root: ParentNode): void {
+  const seen = new Map<string, string>();
+  for (const el of Array.from(root.querySelectorAll(`[${SCROLLCONTAINER_ID}]`))) {
+    const raw = el.getAttribute(SCROLLCONTAINER_ID)!;
+    let v = seen.get(raw);
+    if (v === undefined) {
+      v = `scrollcontainer#${seen.size + 1}`;
+      seen.set(raw, v);
+    }
+    el.setAttribute(SCROLLCONTAINER_ID, v);
+  }
+}
+
+export interface S3Result {
+  comparison: Comparison;
+  controls: ControlResult[];
+  oracleHtml: string;
+  mirrorHtml: string;
+  oracleEmpty: boolean;
+  missingWidget?: string | undefined;
+}
+
+/** Where a case's DOM lives: the render container (default), or elements a widget portals elsewhere. */
+export type Capture = (container: HTMLElement) => HTMLElement;
+
+export interface S3Case {
+  name: string;
+  oracle: () => ReactElement;
+  mirror: () => ReactElement;
+  /**
+   * For widgets that portal into document.body: collects the rendered nodes into a detached
+   * host (clones), in document order. Default: the render container itself.
+   */
+  capture?: Capture;
+  /** The correct output is nothing (a hidden widget) — see the harness's expectOracleContent. */
+  expectEmpty?: boolean;
+}
+
+export async function runS3(c: S3Case): Promise<S3Result> {
+  const capture = c.capture ?? ((x: HTMLElement) => x);
+  const oracleElement = c.oracle();
+  const o = await render(oracleElement);
+  const oracleRoot = capture(o.container).cloneNode(true) as HTMLElement;
+  await o.unmount();
+  const m = await render(c.mirror());
+  const mirrorRoot = capture(m.container).cloneNode(true) as HTMLElement;
+  await m.unmount();
+  canonicalizeScrollContainerIds(oracleRoot);
+  canonicalizeScrollContainerIds(mirrorRoot);
+  return {
+    comparison: compareDom(oracleRoot, mirrorRoot),
+    controls: runControls(oracleRoot, mirrorRoot),
+    oracleHtml: oracleRoot.innerHTML,
+    mirrorHtml: mirrorRoot.innerHTML,
+    oracleEmpty: isEmptyRender(oracleRoot),
+    missingWidget: missingWidgetOf(oracleElement),
+  };
+}
+
+/** S0's golden() — match + four negative controls — over runS3 (N5, optional capture). */
+export function goldenS3(c: S3Case): void {
+  describe(`golden: ${c.name}`, () => {
+    let result: Promise<S3Result> | undefined;
+    const get = () => (result ??= runS3(c));
+
+    it("mirror matches the real widget", async (ctx) => {
+      const r = skipIfOracleMissing(ctx, await get());
+      expect(r.comparison.diffs, `oracle: ${r.oracleHtml}\nmirror: ${r.mirrorHtml}`).toEqual([]);
+    });
+
+    it(c.expectEmpty ? "the oracle renders nothing (expectEmpty)" : "the oracle renders something", async (ctx) => {
+      const r = skipIfOracleMissing(ctx, await get());
+      expectOracleContent(r.oracleEmpty, c.expectEmpty, r.oracleHtml);
+    });
+
+    for (const id of CONTROL_IDS) {
+      it(`negative control ${id} makes the comparison fail`, async (ctx) => {
+        const r = skipIfOracleMissing(ctx, await get());
+        const ctl = r.controls.find((x) => x.id === id)!;
+        expect(ctl.failed, `negative control ${id} (${ctl.mutation}) PASSED — harness bug`).toBe(true);
+      });
+    }
+  });
+}
+
+/** Capture for widgets that portal into document.body: clones of body children matching `selector`. */
+export function portalCapture(selector: string): Capture {
+  return () => {
+    const host = document.createElement("div");
+    for (const el of Array.from(document.body.children)) {
+      if (el.matches(selector)) host.appendChild(el.cloneNode(true));
+    }
+    return host;
+  };
+}

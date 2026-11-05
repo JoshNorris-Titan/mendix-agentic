@@ -183,6 +183,18 @@ describe("tokens declared outside a top-level :root (L1) and selector lists with
     expect(text).toContain("unchanged (1) — every selector that declares each still gives it the same value");
   });
 
+  // An edit to a :root token that a LATER :root block overrides (Atlas's default theme value under
+  // an app theme's own) changes no effective value: reported as not changed, reaching no page.
+  it("a :root token shadowed by a later :root: editing the earlier value is not a change, and reaches no page through the token", () => {
+    const before = `:root { --detail: var(--brand-700); }
+:root { --detail: #696e70; }
+.card { color: var(--detail); }`;
+    const r = compareCompiles(before, before.replace("--detail: var(--brand-700)", "--detail: #ff0000"), index, META);
+    const t = r.tokens.find((x) => x.name === "--detail");
+    if (t) expect(t.effect).not.toBe("changed");
+    expect(r.pages.filter((p) => p.via.includes("token-changed")).map((p) => p.page)).toEqual([]);
+  });
+
   it("an !important declaration wins its scope; a token removed from a class scope is 'removed'", () => {
     const before = `.card { --c: red !important; } .card { --c: blue; } .card > b { color: var(--c); }`;
     expect([...tokenScopes(flattenCss(before)).get("--c")!.values()].map((x) => [x.selector, x.value])).toEqual([[".card", "red"]]);
@@ -222,8 +234,9 @@ describe("blast file mode in a temporary copy: a token declared on a class list 
   // "0 pages". The probe declares one on two classes this app's compiled pages carry, uses it from
   // a rule on the first, and changes its value: every page carrying that class can change.
   it("changing a token declared on page classes reaches exactly the pages carrying the class that uses it", async (ctx) => {
-    const rel = THEME.emitting;
-    if (!rel) return notHere(ctx, "this app's theme has no input under themesource/ that emits CSS");
+    // a file only the entry imports, so the probe's rules are emitted once, at the top level
+    const rel = THEME.topLevel;
+    if (!rel) return notHere(ctx, "this app's theme has no themesource/ file that only the entry imports");
     const missing = checkCompiledOutput(resolve(REAL.checkout, "deployment", "web"));
     if (missing.length > 0) return notHere(ctx, `this app's checkout has no complete build output (${missing.join("; ")})`);
     const index = indexCompiledSources(REAL.checkout);
