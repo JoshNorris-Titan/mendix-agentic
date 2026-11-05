@@ -11,7 +11,7 @@ export const meta = {
 // args (review):     { mode: 'review', ticket, ticketFile?, planPath, base?, tier, level: 4|5, angles: [2 or 3 strings], projectFacts?: string, manualChanges?: string, changeList?: string }
 // projectFacts: what `node lib/settings.mjs review` prints in the workspace (house style, rule files, naming rules,
 // email list), passed through word for word. Missing: each reviewer gets them itself.
-// args (adjudicate): { mode: 'adjudicate', ticket, disputes: [{ id, finding, reviewerEvidence, refutation }] }
+// args (adjudicate): { mode: 'adjudicate', ticket, projectFacts?: string, disputes: [{ id, finding, reviewerEvidence, refutation }] }
 // The script never sees the plan's approach or decision log, and never passes them on.
 // Reports come back as the agents wrote them (plain text): Gate 5 shows every finding unsoftened.
 
@@ -83,6 +83,8 @@ if (mode === 'adjudicate') {
       ``,
       `Builder's refutation:`,
       d.refutation,
+      ``,
+      ...(a.projectFacts ? [``, `Project facts (the project's rule files win over the reviewer's checklist; read them yourself if the dispute turns on one):`, String(a.projectFacts).trim()] : []),
       ``,
       `Rule: finding stands, finding rejected, or cannot be settled from the model. Give the evidence in one or two lines.`,
     ].join('\n')

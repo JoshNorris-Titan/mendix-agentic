@@ -74,7 +74,7 @@ is not a finding to fix: it goes unchanged into the summary (Gate 7), every item
 where, or `none`.
 
 Never mark a finding "not real" on your own say-so. At levels 4–5, findings you dispute go to
-the same workflow with `{"mode":"adjudicate","ticket":…,"disputes":[{"id":…,"finding":…,
+the same workflow with `{"mode":"adjudicate","ticket":…,"projectFacts":… (the same text the reviewers got),"disputes":[{"id":…,"finding":…,
 "reviewerEvidence":…,"refutation":…}]}`: one `mendix-agentic:adjudicator` per finding, handed
 those three things and nothing else. Its ruling stands unless Josh overrules it.
 

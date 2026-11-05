@@ -286,18 +286,22 @@ export function emailCatalog(s) {
 }
 
 // What every Gate 5 reviewer is handed about the project (SPB-144): its house style, its own rule files (which
-// win over the reviewer's defaults, core.md "Which rules win"), its naming rules and where its email list is.
+// win over the reviewer's defaults, core.md "Which rules win"), its naming rules, its unit tests, where its email
+// list is, and any setting written wrongly (it fell back to its default, so the facts may not be what was meant).
 export function reviewFacts(s) {
-  const rules = ((s && s.workflow && s.workflow.rules) || []).map((r) => {
-    const abs = s.workspace ? path.resolve(s.workspace, r) : r;
-    return { path: abs, exists: s.workspace ? fs.existsSync(abs) : null };
-  });
+  const at = (p) => (s && s.workspace ? path.resolve(s.workspace, p) : p);
+  const exists = (abs) => (s && s.workspace ? fs.existsSync(abs) : null);
+  const rulesNamed = !!(s && s.raw && getPath(s.raw, "workflow.rules") != null && (s.problems || []).every((p) => !/^workflow\.rules /.test(p)));
+  const rules = ((s && s.workflow && s.workflow.rules) || []).map((r) => ({ path: at(r), exists: exists(at(r)) }));
   const naming = s && s.naming && s.naming.rules;
   return {
     conventions: (s && s.conventions) || null,
     rules,
-    namingRules: !naming ? null : naming === "starter" ? "starter" : s.workspace ? path.resolve(s.workspace, naming) : naming,
+    rulesNamed,
+    namingRules: !naming ? null : naming === "starter" ? "starter" : { path: at(naming), exists: exists(at(naming)) },
+    unitTests: !s || !s.tests || s.tests.unit === false ? { none: true } : { folder: unitTestFolder(s) },
     emailCatalog: emailCatalog(s),
+    problems: (s && s.problems) || [],
   };
 }
 
@@ -305,13 +309,19 @@ export function reviewFacts(s) {
 export function reviewBrief(s) {
   const f = reviewFacts(s);
   const lines = [];
+  for (const p of f.problems) lines.push(`Settings problem: ${p}. The facts below use the default for it, which may not be what the project meant.`);
   lines.push(f.conventions === "starter"
     ? `House style: starter (conventions: "starter"): the starter's house-style rows apply.`
     : `House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.`);
+  const missing = f.rulesNamed ? " (MISSING)" : " (not there; the default, the project names no rule files)";
   lines.push(f.rules.length
-    ? `Project rule files (read each in full; they win over your checklist): ${f.rules.map((r) => r.path + (r.exists === false ? " (MISSING)" : "")).join("; ")}`
+    ? `Project rule files (read each in full; they win over your checklist): ${f.rules.map((r) => r.path + (r.exists === false ? missing : "")).join("; ")}`
     : `Project rule files: none named`);
-  lines.push(`Naming rules: ${f.namingRules === "starter" ? "the starter's (rules/naming.json in the mendix-agentic plugin)" : f.namingRules || "none named"}`);
+  lines.push(`Naming rules: ${f.namingRules === "starter" ? "the starter's (rules/naming.json in the mendix-agentic plugin)"
+    : f.namingRules ? f.namingRules.path + (f.namingRules.exists === false ? " (MISSING)" : "") : "none named"}`);
+  lines.push(f.unitTests.none ? `Unit tests: none (tests.unit: false): skip every unit-test row`
+    : f.unitTests.folder ? `Unit tests: in ${f.unitTests.folder.module}/${f.unitTests.folder.folder} (${f.unitTests.folder.from})`
+    : `Unit tests: no folder named`);
   lines.push(f.emailCatalog
     ? `Email list: ${f.emailCatalog.path}${f.emailCatalog.exists === false ? " (does not exist yet)" : ""}`
     : `Email list: none named (skip the email-list row)`);

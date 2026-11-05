@@ -114,3 +114,59 @@ test("the reviewer and the brief name only facts the settings reader prints", ()
     assert.match(reviewer, new RegExp(fact.replace("Project rule files", "rule\\s+files"), "i"));
   }
 });
+
+test("a setting written wrongly reaches the brief, so the reviewer knows the facts fell back", () => {
+  const ws = workspace({ workflow: { rules: "main/CLAUDE.md" }, conventions: "Starter", docs: { emailCatalog: "" } });
+  const out = brief(ws).stdout;
+  for (const field of ["workflow.rules", "conventions", "docs.emailCatalog"]) assert.match(out, new RegExp(`^Settings problem: ${field.replace(".", "\.")} `, "m"));
+  assert.match(reviewer, /\*\*Settings problem\*\* line/);
+});
+
+test("the default rule file not being there is not reported as MISSING; a named one is", () => {
+  assert.match(brief(workspace({})).stdout, /CLAUDE\.md \(not there; the default, the project names no rule files\)/);
+  assert.doesNotMatch(brief(workspace({})).stdout, /MISSING/);
+  assert.match(brief(workspace({ workflow: { rules: ["main/CLAUDE.md"] } })).stdout, /main.CLAUDE\.md \(MISSING\)/);
+});
+
+test("a project's own naming file is resolved and marked when missing", () => {
+  const there = brief(workspace({ naming: { rules: "docs/naming.json" } }, { "docs/naming.json": "{}" })).stdout;
+  assert.match(there, /^Naming rules: .*docs.naming\.json$/m);
+  assert.match(brief(workspace({ naming: { rules: "docs/naming.json" } })).stdout, /^Naming rules: .*docs.naming\.json \(MISSING\)$/m);
+});
+
+test("unit tests: the brief names the project's folder, the starter's, or none", () => {
+  assert.match(brief(workspace({ conventions: "starter" })).stdout, /^Unit tests: in Core\/995\. Unit Tests \(the starter's layout\)$/m);
+  assert.match(brief(workspace({ conventions: "starter", tests: { unitFolder: "Tests/Unit" } })).stdout, /^Unit tests: in Tests\/Unit \(tests\.unitFolder\)$/m);
+  assert.match(brief(workspace({ conventions: "starter", tests: { unit: false } })).stdout, /^Unit tests: none \(tests\.unit: false\)/m);
+  assert.match(brief(workspace({})).stdout, /^Unit tests: no folder named$/m);
+  assert.doesNotMatch(reviewer, /Core 995/, "the reviewer takes the folder from the Unit tests fact");
+});
+
+test("an absolute email list path is kept as given", () => {
+  const abs = path.join(os.tmpdir(), "emails-elsewhere.md");
+  assert.equal(S.emailCatalog(S.normalize({ docs: { emailCatalog: abs } }, os.tmpdir())).path, abs);
+});
+
+test("the adjudicator gets the project facts and can reject a finding a project rule allows by name", () => {
+  const adj = read(PLUGIN, "agents", "adjudicator.md");
+  assert.match(adj, /When the dispute turns on a project rule/);
+  assert.match(workflow, /mode: 'adjudicate', ticket, projectFacts\?/);
+  assert.match(gate5, /"mode":"adjudicate","ticket":…,"projectFacts":…/);
+});
+
+test("the workflow puts the project facts into each reviewer's and adjudicator's prompt", async () => {
+  const src = workflow.replace(/^export const meta/m, "const meta");
+  const prompts = [];
+  const run = (args) => new Function("args", "phase", "parallel", "pipeline", "agent", "log", `return (async () => {${src}})()`)(
+    args, () => {}, (fs) => Promise.all(fs.map((f) => f())), (xs, f) => Promise.all(xs.map((x, i) => f(x, x, i))),
+    async (p) => { prompts.push(p); return "ok"; }, () => {});
+  await run({ mode: "review", planPath: "p", tier: "logic", level: 4, angles: ["a", "b"], projectFacts: "House style: X\nEmail list: Y" });
+  assert.equal(prompts.length, 2);
+  for (const p of prompts) assert.match(p, /Project facts \(read every rule file[^\n]*\nHouse style: X\nEmail list: Y/);
+  prompts.length = 0;
+  await run({ mode: "review", planPath: "p", tier: "logic", level: 4, angles: ["a", "b"] });
+  assert.match(prompts[0], /Project facts: not given\. Run node "\$\{CLAUDE_PLUGIN_ROOT\}\/lib\/settings\.mjs" review/);
+  prompts.length = 0;
+  await run({ mode: "adjudicate", projectFacts: "House style: X", disputes: [{ id: "1", finding: "f", refutation: "r" }] });
+  assert.match(prompts[0], /Project facts \(the project's rule files win[^\n]*\nHouse style: X/);
+});

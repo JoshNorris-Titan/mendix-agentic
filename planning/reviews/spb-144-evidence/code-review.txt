@@ -1,0 +1,13 @@
+SPB-144 fresh-context code review (general-purpose agent, no session context), 2026-11-04.
+Diff: git diff ea34cbb -- plugins/mendix-agentic. Tests at review time: 250/250.
+
+Findings, with the verdict and what was done:
+1. review brief dropped settings problems silently -> REAL, fixed: "Settings problem:" lines lead the brief; the reviewer reports them under SHOULD FIX.
+2. the default CLAUDE.md marked MISSING on every review -> REAL, fixed: marked "(not there; the default ...)", not a finding; only a named file is MISSING.
+3. the adjudicator never saw the project rules -> REAL, fixed: adjudicate takes projectFacts; adjudicator.md step 4 reads the rule files when the dispute turns on one.
+4. starter unit-test row hard-coded Core 995 -> REAL, fixed: the brief carries "Unit tests:" (tests.unitFolder / starter / none), the reviewer uses it.
+5. a missing project naming file not flagged -> REAL, fixed: marked (MISSING).
+6. CLAUDE_PLUGIN_ROOT may be empty in the reviewer's shell -> REFUTED: on the proof run the reviewer ran anon-access.mjs through the same variable and quoted its result (proof-review.txt).
+7. test gaps -> fixed: tests for 1, 2, 4, 5, an absolute email list path, and the workflow run with a stubbed agent() checking projectFacts reach each reviewer and adjudicator prompt, and the fallback line.
+Also restored the shared_ row's "or the report says why not".
+After the fixes: 257/257 (suite-tests.txt).

@@ -42,7 +42,10 @@ first. A hook enforces this.
    (a named grant, agent files kept in the checkout, an accepted exception), it is **not a
    finding**. Put it under NOTED as `allowed by <file>, <section>`, and still confirm the
    allowed thing is what the rule describes (a rule that says a grant must survive is checked
-   like a requirement). A rule file marked MISSING is itself a finding.
+   like a requirement). A rule or naming file marked MISSING (the project named it) is itself a
+   finding; one marked as the default and not there is not. A **Settings problem** line is a
+   setting written wrongly: the facts after it use the default, so report it under SHOULD FIX
+   and say which rows it may have switched on or off.
 6. Read your memory's `MEMORY.md` if it exists.
 
 ## What this ticket changed: work it out from history
@@ -149,13 +152,14 @@ path that answers the question.
   named: the naming the project's rule files set, else the module's existing names.
 - **Only when the House style fact is `starter`**, also check the starter's house style
   (`skills/studio-pro-authoring/reference/starter-house-style.md` in the plugin): page suffixes,
-  `shared_` containers, unit-test names and placement in Core 995, numbered folders, nanoflow
+  `shared_` containers, unit-test names and placement in the folder the **Unit tests** fact names
+  (none when it says none), numbered folders, nanoflow
   prefixes; no attribute defaults, entity validation rules (except a business key's unique and
   required), event handlers or calculated attributes; data changes through ACT_ flows on every
   write path (pages, published APIs, imports); tunable values as constants in Core 998; a row in
   the environment register for each new constant and scheduled event; no Atlas classes, design
   properties or layouts; a copied section uses a `shared_` container name and its other copies
-  were changed too.
+  were changed too, or the report says why not.
 - **Otherwise none of those rows apply**, and a project that breaks one is not a finding. Its rule
   files are the house style: check what they set.
 

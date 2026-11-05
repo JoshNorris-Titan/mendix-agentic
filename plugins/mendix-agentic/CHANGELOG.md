@@ -18,6 +18,14 @@ The Gate 5 reviewer judges each project by its own rules (SPB-144):
   rules, ACT_ flows, Core 998 constants, the environment register, no Atlas classes, `shared_` containers.
   Elsewhere none of those is a finding. Naming follows `naming.rules` (the starter's or the project's
   file), else the project's rule files. The general safety and correctness rows apply to every project.
+- **The brief also carries** the unit-test folder (`tests.unitFolder`, the starter's for a starter
+  project, or none with `tests.unit: false`), a project naming file marked when missing, and every setting
+  written wrongly (`Settings problem:`, which the reviewer reports, since the facts after it use defaults).
+  A rule file the project named and lost is `MISSING`, a finding; the default `CLAUDE.md` not being there
+  is not.
+- **The adjudicator gets the project facts too** (level 4–5 `adjudicate` takes `projectFacts`): when a
+  dispute turns on a project rule, it reads the rule files and rejects a finding the rule allows by name,
+  if the model shows the thing is what the rule describes.
 - **New setting `docs.emailCatalog`** (README): where the email list lives, relative to the workspace. A
   starter project defaults to `docs/email-catalog.md`; a project with none set gets no email-list check.
 

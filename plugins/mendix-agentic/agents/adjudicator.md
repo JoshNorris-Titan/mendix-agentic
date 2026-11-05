@@ -16,6 +16,10 @@ not launch agents.
    the read.
 3. Rule: **finding stands**, **finding rejected**, or **cannot be settled from the model**
    (then say what would settle it, e.g. running the app, or a question for Josh).
-4. Give the evidence in one or two lines: what you read and what it showed.
+4. **When the dispute turns on a project rule** (the refutation says the project allows it), read
+   the rule files named in the project facts you were handed yourself. A rule that allows the
+   thing by name rejects the finding, but only if the model shows the thing is what the rule
+   describes (the right element, role and scope). A rule that doesn't name it settles nothing.
+5. Give the evidence in one or two lines: what you read and what it showed.
 
 Neither side's confidence counts; only what the model shows.
