@@ -1,0 +1,231 @@
+// Reading a Bash (Git Bash) or Windows PowerShell 5.1 command the way the shell does, for the git guard (SPB-147).
+// One scanner finds where statements end and what is quoted, so the guard never disagrees with the shell about
+// which text is a command: quotes (also across lines), $( ) and backticks inside double quotes, ${ }, bash $'…',
+// $(( )) arithmetic, here-documents (any delimiter spelling, also inside $( )), PowerShell here-strings, comments
+// (only where a word starts), line continuations (never inside a comment), and { } blocks.
+//
+// splitStatements(cmd, powershell) returns the statements in order, with markers between them:
+//   OPEN / CLOSE   a { } block starts / ends (a function body, script block, if or loop body)
+//   JOIN + sep     the statements either side are joined by && || & | (they may not run, or run in a subshell)
+//   BODY + text    one line of a here-document fed to the statement before it
+// subCommands(stmt, powershell) returns the text inside every $( ), ( ) and backtick span that the shell runs.
+
+export const OPEN = "\u0000{", CLOSE = "\u0000}", JOIN = "\u0000?", BODY = "\u0000B";
+
+export function skipSingle(s, i, ps) {
+  for (let j = i + 1; j < s.length; j++) {
+    if (s[j] !== "'") continue;
+    if (ps && s[j + 1] === "'") { j++; continue; } // '' inside PowerShell single quotes is one '
+    return j + 1;
+  }
+  return -1;
+}
+
+// bash $'…' at i (s[i] === "$")
+export function skipAnsi(s, i) {
+  for (let j = i + 2; j < s.length; j++) {
+    if (s[j] === "\\") { j++; continue; }
+    if (s[j] === "'") return j + 1;
+  }
+  return -1;
+}
+
+export function skipBacktick(s, i) {
+  for (let j = i + 1; j < s.length; j++) {
+    if (s[j] === "\\") { j++; continue; }
+    if (s[j] === "`") return j + 1;
+  }
+  return -1;
+}
+
+export function skipDouble(s, i, ps) {
+  for (let j = i + 1; j < s.length; j++) {
+    const c = s[j];
+    if (!ps && c === "\\") { j++; continue; }
+    if (ps && c === "`") { j++; continue; }
+    if (c === "$" && s[j + 1] === "(") { const e = skipSubst(s, j + 1, ps); if (e < 0) return -1; j = e - 1; continue; }
+    if (!ps && c === "$" && s[j + 1] === "{") { const e = skipParam(s, j + 1, ps); if (e < 0) return -1; j = e - 1; continue; }
+    if (!ps && c === "`") { const e = skipBacktick(s, j); if (e < 0) return -1; j = e - 1; continue; }
+    if (c === '"') {
+      if (ps && s[j + 1] === '"') { j++; continue; } // "" inside PowerShell double quotes is one "
+      return j + 1;
+    }
+  }
+  return -1;
+}
+
+// ${ … } at i (s[i] === "{"), with nested quotes, $( ) and braces
+export function skipParam(s, i, ps) {
+  let depth = 0;
+  for (let j = i; j < s.length; j++) {
+    const c = s[j];
+    if (!ps && c === "\\") { j++; continue; }
+    if (c === "'" && !ps) { const e = skipSingle(s, j, ps); if (e < 0) return -1; j = e - 1; continue; }
+    if (c === '"') { const e = skipDouble(s, j, ps); if (e < 0) return -1; j = e - 1; continue; }
+    if (c === "$" && s[j + 1] === "(") { const e = skipSubst(s, j + 1, ps); if (e < 0) return -1; j = e - 1; continue; }
+    if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return j + 1;
+  }
+  return -1;
+}
+
+// a ( at i that opens $( ), $(( )), a ( ) group or a PowerShell sub-expression: the index just past its )
+export function skipSubst(s, i, ps) {
+  if (!ps && s[i + 1] === "(") {
+    let depth = 0;
+    for (let j = i; j < s.length; j++) {
+      if (s[j] === "(") depth++;
+      else if (s[j] === ")" && --depth === 0) return j + 1;
+    }
+    return -1;
+  }
+  return scan(s, i + 1, ps, true).end;
+}
+
+const wordStartAt = (s, j, start, ps) => j === start || (ps ? /[\s;|&(){}]/ : /[\s;|&()<>]/).test(s[j - 1]);
+
+// A here-document's delimiter word at i (just after << or <<-): its text with the quoting taken out, and where it ends.
+function heredocWord(s, i) {
+  let j = i;
+  while (s[j] === " " || s[j] === "\t") j++;
+  let word = "";
+  const begin = j;
+  while (j < s.length && !/[\s;&|()<>]/.test(s[j])) {
+    const c = s[j];
+    if (c === "'") { const e = skipSingle(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1); j = e; continue; }
+    if (c === '"') { const e = skipDouble(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1); j = e; continue; }
+    if (c === "\\") { word += s[j + 1] ?? ""; j += 2; continue; }
+    word += c; j++;
+  }
+  return j > begin ? { word, end: j } : null;
+}
+
+function scan(s, start, ps, inner) {
+  const out = [];
+  const braces = []; // true for a block brace, false for ${…}, @{…}, HEAD@{0} and the like
+  let cur = "", depth = 0, pending = [];
+  const push = (x) => { if (!inner) out.push(x); };
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    // line continuations: removed, so the next line carries on this one
+    if (!ps && c === "\\" && (s[i + 1] === "\n" || (s[i + 1] === "\r" && s[i + 2] === "\n"))) { i += s[i + 1] === "\r" ? 2 : 1; continue; }
+    if (ps && c === "`" && (s[i + 1] === "\n" || (s[i + 1] === "\r" && s[i + 2] === "\n"))) { i += s[i + 1] === "\r" ? 2 : 1; cur += " "; continue; }
+    if ((!ps && c === "\\") || (ps && c === "`")) { cur += c + (s[i + 1] ?? ""); i++; continue; }
+    if (c === "\n") {
+      if (!inner) { push(cur); cur = ""; } else cur += c;
+      // here-document bodies start on the next line and run to their delimiter line
+      for (const h of pending) {
+        let j = i + 1;
+        for (;;) {
+          if (j >= s.length) { i = s.length; break; }
+          let e = s.indexOf("\n", j);
+          if (e < 0) e = s.length;
+          const line = s.slice(j, e).replace(/\r$/, "");
+          if ((h.strip ? line.replace(/^\t+/, "") : line) === h.word) { i = e; break; }
+          if (inner) cur += line + "\n"; else out.push(BODY + line);
+          j = e + 1;
+        }
+      }
+      pending = [];
+      continue;
+    }
+    // comments, only where a word starts: PowerShell <# … #>, and # to the end of the line
+    if (ps && c === "<" && s[i + 1] === "#" && wordStartAt(s, i, start, ps)) {
+      const e = s.indexOf("#>", i + 2);
+      i = e < 0 ? s.length : e + 1;
+      continue;
+    }
+    if (c === "#" && wordStartAt(s, i, start, ps)) {
+      while (i + 1 < s.length && s[i + 1] !== "\n") i++;
+      continue;
+    }
+    // quoted text and expansions are copied whole
+    const copy = (e) => { if (e < 0) { cur += s.slice(i); i = s.length; return; } cur += s.slice(i, e); i = e - 1; };
+    if (!ps && c === "$" && s[i + 1] === "'") { copy(skipAnsi(s, i)); continue; }
+    if (c === "'") { copy(skipSingle(s, i, ps)); continue; }
+    if (c === '"') { copy(skipDouble(s, i, ps)); continue; }
+    if (ps && c === "@" && (s[i + 1] === "'" || s[i + 1] === '"') && /^[ \t]*\r?\n/.test(s.slice(i + 2))) {
+      const end = "\n" + s[i + 1] + "@";
+      const e = s.indexOf(end, i + 2);
+      copy(e < 0 ? -1 : e + end.length);
+      continue;
+    }
+    if (!ps && c === "`") { copy(skipBacktick(s, i)); continue; }
+    if (c === "$" && s[i + 1] === "(") { const e = skipSubst(s, i + 1, ps); copy(e); continue; }
+    if (!ps && c === "$" && s[i + 1] === "{") { copy(skipParam(s, i + 1, ps)); continue; }
+    if (!ps && c === "(" && s[i + 1] === "(" && wordStartAt(s, i, start, ps)) { copy(skipSubst(s, i, ps)); continue; } // (( )) arithmetic
+    // here-documents (not <<< here-strings)
+    if (!ps && c === "<" && s[i + 1] === "<" && s[i + 2] !== "<") {
+      const strip = s[i + 2] === "-";
+      const w = heredocWord(s, i + 2 + (strip ? 1 : 0));
+      if (w) { pending.push({ word: w.word, strip }); cur += s.slice(i, w.end); i = w.end - 1; continue; }
+    }
+    if (inner) {
+      if (c === "(") depth++;
+      else if (c === ")") { if (depth === 0) return { end: i + 1 }; depth--; }
+      cur += c;
+      continue;
+    }
+    // PowerShell 5.1's & is the call operator (& $c app), not a separator
+    if (ps && c === "&" && s[i + 1] !== "&") { cur += c; continue; }
+    // redirections that use | or & are not separators: >| &> >& <&
+    if (c === "|" && /[>]$/.test(cur)) { cur += c; continue; }
+    if (c === "&" && (/[<>]$/.test(cur) || s[i + 1] === ">")) { cur += c; continue; }
+    if (c === ";" || c === "&" || c === "|") {
+      push(cur);
+      cur = "";
+      let sep = c;
+      while (i + 1 < s.length && (s[i + 1] === "&" || s[i + 1] === "|" || (c === ";" && s[i + 1] === ";"))) sep += s[++i];
+      if (c !== ";") push(JOIN + sep); // && || & |: the statements either side may not run here, or run in a subshell
+      continue;
+    }
+    if (c === "{") {
+      const block = ps
+        ? !/\S/.test(cur.slice(-1)) || /[)=;|&]$/.test(cur.trimEnd()) && !/[$@]$/.test(cur)
+        : cur.trim() === "" || /(?:^|\s)(?:[\w.-]+\s*\(\s*\)|function\s+[\w.-]+(?:\s*\(\s*\))?)\s*$/.test(cur);
+      braces.push(block);
+      if (block) { push(cur); push(OPEN); cur = ""; continue; }
+    }
+    if (c === "}" && braces.length) {
+      if (braces.pop()) { push(cur); push(CLOSE); cur = ""; continue; }
+    }
+    cur += c;
+  }
+  if (inner) return { end: -1 };
+  if (cur) out.push(cur);
+  return { out, end: s.length };
+}
+
+export function splitStatements(cmd, ps) {
+  return scan(cmd, 0, ps, false).out;
+}
+
+// The text the shell runs inside a statement: every $( ), backtick span and ( ) group or sub-expression, also
+// inside double quotes, never inside single quotes. An unclosed one gives the rest of the statement.
+export function subCommands(stmt, ps) {
+  const out = [];
+  const take = (i, open) => { // s[i] is the ( of $( or a group
+    const e = skipSubst(stmt, i, ps);
+    if (e < 0) { out.push(stmt.slice(i + open)); return stmt.length; }
+    if (!(!ps && stmt[i + 1] === "(")) out.push(stmt.slice(i + 1, e - 1));
+    return e;
+  };
+  const inDouble = (from, to) => {
+    for (let i = from; i < to; i++) {
+      if ((!ps && stmt[i] === "\\") || (ps && stmt[i] === "`")) { i++; continue; }
+      if (stmt[i] === "$" && stmt[i + 1] === "(") { i = take(i + 1, 1) - 1; continue; }
+      if (!ps && stmt[i] === "`") { const e = skipBacktick(stmt, i); if (e < 0) { out.push(stmt.slice(i + 1)); return; } out.push(stmt.slice(i + 1, e - 1)); i = e - 1; }
+    }
+  };
+  for (let i = 0; i < stmt.length; i++) {
+    const c = stmt[i];
+    if ((!ps && c === "\\") || (ps && c === "`")) { i++; continue; }
+    if (!ps && c === "$" && stmt[i + 1] === "'") { const e = skipAnsi(stmt, i); if (e < 0) break; i = e - 1; continue; }
+    if (c === "'") { const e = skipSingle(stmt, i, ps); if (e < 0) break; i = e - 1; continue; }
+    if (c === '"') { const e = skipDouble(stmt, i, ps); inDouble(i + 1, e < 0 ? stmt.length : e - 1); if (e < 0) break; i = e - 1; continue; }
+    if (c === "$" && stmt[i + 1] === "(") { i = take(i + 1, 1) - 1; continue; }
+    if (!ps && c === "`") { const e = skipBacktick(stmt, i); if (e < 0) { out.push(stmt.slice(i + 1)); break; } out.push(stmt.slice(i + 1, e - 1)); i = e - 1; continue; }
+    if (c === "(") { i = take(i, 1) - 1; continue; }
+  }
+  return out;
+}

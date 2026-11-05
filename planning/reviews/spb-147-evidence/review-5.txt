@@ -1,0 +1,36 @@
+SPB-147 fresh-context adversarial review, round 5 (general-purpose agent, no session context), 2026-11-05.
+Reviewed the guard after round 4's fixes. Plugin tests at the time: 264/264.
+
+Josh was asked whether to change approach (a strict "plain git only" rule) and chose to keep fixing (round 6).
+The fix this round replaces the guard's line-by-line reading with one scanner (hooks/shell-read.mjs) that reads
+quoting, $( ), here-documents, comments and continuations the way the shells do, and builds the rest on it.
+
+NEW = worse than 1.10.0 (6ca099e); OLD = open on 1.10.0 too. All FIXED, with tests ("SPB-147 review 5 — …"); 54 of
+its 55 refusal cases come out wrong on the guard before these fixes.
+
+1a  OLD  PowerShell `0 (NUL) cuts git's command line (config core.fsmonitor "…`0" --get). Now refused.
+1b  OLD  A quote inside $( ) inside double quotes hid the next statement. The scanner reads $( ) inside quotes.
+1c  NEW  Comments after ) { } and mid-word <#, a backtick ending a comment, heredoc delimiters \EOF and "X Y": the
+         round-3 reading let a quote carry over and hide git. The scanner starts comments only where a word starts,
+         never continues a comment, and reads delimiters in any spelling.
+1d  OLD  $((1<<X)) taken for a heredoc; <<E"O"F; a comment ending in \. All read correctly now.
+1e  OLD  A built program name after a prefix (command "$(printf gi)t", ! …, X=1 …) or in PowerShell & "g$()it".
+         Now refused.
+1f  OLD  A stored command evaluated later (eval "$s", bash -c "$s", ${s@P}, $(( s )), iex $s). Now refused: a $( ) or
+         backtick stored in a variable, ${…@P}, Invoke-Expression/iex/InvokeScript, and an interpreter given an
+         argument the shell builds, alongside git.
+1g  OLD  Launchers: tclsh fed by a pipe, vim -c '!git …', less +'!git …', dash -c "… && git …", forfiles /c "cmd /c git
+         …", InvokeScript, wmic. Now refused: any argument with git in a command position, code interpreters fed by a
+         pipe or a here-document alongside git; less and more are no longer "text only".
+1h  OLD  PowerShell `" outside quotes passes a bare " to git. Now refused.
+1i  OLD  1<>Demo.mpr; git log | tee / Set-Content / Out-File onto the model file; tee -a .git/config, Add-Content
+         .git\config. Now refused: <> is an output, and writers (tee, Set-Content, Out-File, cp…) into the checkout or
+         any .git folder alongside git.
+2   OLD  PowerShell (Set-Location …) is not a subshell; git folders reached through a gitdir file, a junction, a
+         commondir file or a chain of them. Now followed: --git-dir is judged as a git folder, and a working folder's
+         git folder is followed through files, links and commondir to the repo it belongs to.
+3   OLD  checkout ':(top)a.txt', ':!zz', ':/a.txt'; read-tree --reset -uv. Now refused.
+4   NEW  Everyday commands wrongly refused: heredoc text with an apostrophe, Claude Code's git commit -m "$(cat <<'EOF'
+         …)", PowerShell here-strings, python scripts/git.py, node -e "console.log('git')", Get-ChildItem Env:, a for
+         loop's "$f" after --, git rm --cached --force. All pass again (allowed, or a question in a side repo).
+5        140 KB of input timed out (fails closed). Now anything over 50 KB that involves git is refused at once.

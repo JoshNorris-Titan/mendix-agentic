@@ -256,7 +256,8 @@ test("git guard: git.freeRepos ignores a repo whose .git points into another", (
     fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ checkout: "app", git: { freeRepos: ["tests"] } }));
     assert.equal(decide("PowerShell", `git -C tests commit -m x`, w.ws, w.env), "allow");
     fs.writeFileSync(path.join(tests, ".git", "commondir"), path.join(w.app, ".git"));
-    assert.equal(decide("PowerShell", `git -C tests commit -m x`, w.ws, w.env), "ask");
+    // SPB-147: it shares the checkout's refs and objects, so it is the checkout: refused, no longer a question
+    assert.equal(decide("PowerShell", `git -C tests commit -m x`, w.ws, w.env), "deny");
   } finally { w.done(); }
 });
 
@@ -711,5 +712,120 @@ test("git guard: SPB-147 review 4 — glued call operators, --work-tree, config 
       ["Bash", `git -C "${A}" log -L 1,5:Demo.mpr`, "allow"],
       ["Bash", `git -C "${A}" log --grep fix -1`, "allow"],
     ]) assert.equal(decide(tool, command, ws, w.env), want, `${tool}: ${command}`);
+  } finally { w.done(); }
+});
+
+// SPB-147's fifth fresh-context review: the shell is now read by one scanner (hooks/shell-read.mjs).
+test("git guard: SPB-147 review 5 — NUL, nested quotes, comments, heredoc delimiters, built names, eval, launchers, writers, git folders", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    const side = path.join(ws, "side");
+    fs.mkdirSync(side); git(side, "init", "-q", "-b", "main");
+    fs.writeFileSync(path.join(side, "a.txt"), "x");
+    // git folders that lead into the checkout's .git
+    fs.mkdirSync(path.join(ws, "notes"));
+    fs.writeFileSync(path.join(ws, "notes", "ptr"), `gitdir: ${path.join(app, ".git")}\n`);
+    fs.symlinkSync(path.join(app, ".git"), path.join(ws, "lnk"), "junction");
+    fs.mkdirSync(path.join(ws, "jdir"));
+    fs.symlinkSync(path.join(app, ".git"), path.join(ws, "jdir", ".git"), "junction");
+    fs.mkdirSync(path.join(ws, "cdir", ".git"), { recursive: true });
+    fs.writeFileSync(path.join(ws, "cdir", ".git", "HEAD"), "ref: refs/heads/main\n");
+    fs.writeFileSync(path.join(ws, "cdir", ".git", "commondir"), path.join(app, ".git"));
+    fs.mkdirSync(path.join(ws, "linked"));
+    fs.writeFileSync(path.join(ws, "linked", ".git"), `gitdir: ${path.join(ws, "jdir", ".git")}\n`);
+    const cases = [
+      // PowerShell NUL cuts git's command line
+      ["PowerShell", "app", "git config core.fsmonitor \"calc`0\" --get"],
+      ["PowerShell", "app", "git config user.name evil`0 --get"],
+      ["PowerShell", "app", "git branch newbranch`0 --list"],
+      // a quote inside $( ) inside double quotes
+      ["Bash", "app", "echo \"$(echo '\"')\"; git commit -am x #'"],
+      ["PowerShell", "app", "Write-Output \"$(\"'\")\"; git commit -am x #'"],
+      // comments where a word starts, and only there
+      ["Bash", "app", "(true)#\"\ngit commit -am x\n#\""],
+      ["PowerShell", "app", "$null = (1)#\"\ngit commit -am x\n#\""],
+      ["PowerShell", "app", "if (1) {#\"\ngit commit -am x\n}#\""],
+      ["PowerShell", "app", "echo a<#\ngit commit -am x\n#>"],
+      ["PowerShell", "app", "git status a<# ; git commit -am x #>"],
+      ["PowerShell", "app", "# note `\ngit commit -am x"],
+      ["Bash", "app", "# note \\\ngit commit -am x"],
+      // here-document delimiters in any spelling, and arithmetic << that is not one
+      ["Bash", "app", "cat <<\\EOF\n\"\nEOF\ngit commit -am x #\""],
+      ["Bash", "app", "cat <<\"X Y\"\n\"\nX Y\ngit commit -am x #\""],
+      ["Bash", "app", "cat <<E\"O\"F\nEOF\necho \"\n\"; git commit -am x #\""],
+      ["Bash", "app", "echo $((1<<X))\necho \"\n\"; git commit -am x #\"\nX"],
+      // a program name the shell builds, after a prefix too
+      ["Bash", "app", "command \"$(printf gi)t\" commit -am x"],
+      ["Bash", "app", "! \"$(printf gi)t\" commit -am x"],
+      ["Bash", "app", "X=1 \"$(printf gi)t\" commit -am x"],
+      ["Bash", "app", "x=g; command \"${x}it\" commit -am x"],
+      ["PowerShell", "app", "& \"g$()it\" commit -am x"],
+      ["PowerShell", "app", "& \"$('g')it\" commit -am x"],
+      ["PowerShell", "app", ". \"g$()it\" commit -am x"],
+      // a stored command evaluated later
+      ["Bash", "app", "s='git commit -am x'; eval \"$s\""],
+      ["Bash", "app", "s='git commit -am x'; bash -c \"$s\""],
+      ["Bash", "app", "s='$(git commit -am x)'; echo \"${s@P}\""],
+      ["Bash", "app", "s='a[$(git commit -am x)]'; echo $(( s ))"],
+      ["PowerShell", "app", "$s = 'git commit -am x'; iex $s"],
+      ["PowerShell", "app", "$s = 'git commit -am x'; Invoke-Expression $s"],
+      // launchers whose command line runs git
+      ["Bash", "app", "echo 'exec git commit -am x' | tclsh"],
+      ["Bash", "app", "vim -Es -c '!git commit -am x' -c 'qa!' </dev/null"],
+      ["Bash", "app", "less -f +'!git commit -am x' Demo.mpr"],
+      ["Bash", "app", "dash -c \"cd . && git commit -am x\""],
+      ["PowerShell", "app", "forfiles /m Demo.mpr /c \"cmd /c git commit -am x\""],
+      ["PowerShell", "app", "$ExecutionContext.InvokeCommand.InvokeScript('git commit -am x')"],
+      ["PowerShell", "app", "wmic process call create 'cmd /c git commit -am x'"],
+      // a backtick-escaped quote outside quotes
+      ["PowerShell", "app", "git config user.name x`\" --get"],
+      // files in the checkout or a git folder written alongside git
+      ["Bash", "app", "git status 1<>Demo.mpr"],
+      ["Bash", "app", "git log | tee Demo.mpr"],
+      ["PowerShell", "app", "git log | Set-Content Demo.mpr"],
+      ["PowerShell", "app", "git status | Out-File Demo.mpr"],
+      ["Bash", "app", "echo '[core]' | tee -a .git/config; git status"],
+      ["PowerShell", "app", "Add-Content .git\\config 'x'; git status"],
+      // PowerShell ( ) is not a subshell
+      ["PowerShell", "ws", `(Set-Location "${app}"); git commit -am x`],
+      ["PowerShell", "ws", `(cd "${app}"); git commit -am x`],
+      // git folders that lead into the checkout's .git
+      ["PowerShell", "ws", `git --git-dir="${ws}\\notes\\ptr" --work-tree="${ws}\\notes" commit -m x`],
+      ["PowerShell", "ws", `git --git-dir="${ws}\\lnk" commit -m x`],
+      ["PowerShell", "ws", `git -C "${ws}\\jdir" commit -m x`],
+      ["PowerShell", "ws", `git -C "${ws}\\cdir" commit -m x`],
+      ["PowerShell", "ws", `git -C "${ws}\\linked" commit -m x`],
+      // destructive pathspec magic and clustered -u
+      ["Bash", "ws", "git -C side checkout ':(top)a.txt'"],
+      ["Bash", "ws", "git -C side checkout ':!zz'"],
+      ["Bash", "ws", "git -C side checkout ':/a.txt'"],
+      ["Bash", "ws", "git -C side read-tree --reset -uv HEAD"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    // everyday commands that must not be refused
+    const fine = [
+      ["Bash", "ws", "git commit -F - <<'EOF'\nDon't let git log write files\nEOF", "ask"],
+      ["Bash", "ws", "cat > notes.md <<'EOF'\nUse git log (it's read-only)\nEOF", "allow"],
+      ["PowerShell", "ws", "$msg = @'\nThe git guard's \"fix\"\n'@\ngit commit -m $msg", "ask"],
+      ["Bash", "ws", "git commit -m \"$(cat <<'EOF'\nClose the git guard's older bypasses (SPB-147)\n\nMore text.\nEOF\n)\"", "ask"],
+      ["Bash", "ws", "python scripts/git.py", "allow"],
+      ["Bash", "ws", "node -e \"console.log('git')\"", "allow"],
+      ["PowerShell", "app", "Get-ChildItem Env: ; git status", "allow"],
+      ["Bash", "app", "for f in a b; do git log -1 -- \"$f\"; done", "allow"],
+      ["Bash", "ws", "git rm -r --cached --force x", "ask"],
+      ["Bash", "app", "git log --oneline | less", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
   } finally { w.done(); }
 });

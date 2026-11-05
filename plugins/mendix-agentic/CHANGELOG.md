@@ -70,6 +70,18 @@ is look-only, rather than refusing only the forms it knows are harmful:
   call beside git, is refused; PowerShell aliases made through the `Alias:` drive are refused; a value taken
   from the next word never starts with `-` (`log -L --output=…`).
 
+- **From the fifth review — one scanner** (`hooks/shell-read.mjs`): statements, quoting, `$( )` inside quotes,
+  here-documents (any delimiter spelling, also inside `$( )`, so `git commit -m "$(cat <<'EOF' …)"` works),
+  PowerShell here-strings, `$(( ))`, comments (only where a word starts) and continuations (never in a comment)
+  are read the way the shells read them. Also: PowerShell `` `0 `` and `` `" `` refused; a stored `$( )`, `${…@P}`,
+  `iex`/`Invoke-Expression`/`InvokeScript` and interpreters given built arguments refused alongside git; any
+  argument with git in a command position (`cmd /c git …`, `!git …`) refused unless the program only prints or
+  searches; code interpreters fed by a pipe or here-document alongside git refused; writers (`tee`,
+  `Set-Content`, `Out-File`, `cp`…) and `<>` into the checkout or a `.git` folder refused; git folders followed
+  through gitdir files, links and `commondir`; PowerShell `( )` is not a subshell; `checkout :<magic>` and
+  `read-tree -uv --reset` refused; `rm --cached --force` is not destructive; commands over 50 KB that involve
+  git refused.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 
