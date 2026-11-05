@@ -2,7 +2,7 @@
 id: SPB-104
 title: Port the mirror and styling additions into the suite
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: L
@@ -21,13 +21,13 @@ They belong with the mirror's machinery, which SPB-100 makes come from one versi
 
 ## Acceptance criteria
 
-- [ ] m1 Committed screenshot baselines for every mirror page, and a style change compared only on the pages it reaches
+- [x] m1 Committed screenshot baselines for every mirror page, and a style change compared only on the pages it reaches
 - [x] ~~m2~~ moved to SPB-164 (the mirror's three sizes of check), split at Gate 1
-- [ ] m3 The full styling fast lane, starting with which screens a style rule reaches
+- [x] m3 The full styling fast lane, starting with which screens a style rule reaches
 - [x] ~~m4~~ moved to SPB-151 (the mirror's port write gets the suite's restore point and error gate)
-- [ ] m5 Each build hand-off carries a port report: how it ran, warnings, changes that can't be reverted exactly, departures from the approved mirror
+- [x] m5 Each build hand-off carries a port report: how it ran, warnings, changes that can't be reverted exactly, departures from the approved mirror
 - [x] ~~m6~~ moved to SPB-128 (screen demos can record the mirror)
-- [ ] Each is shown working on a proof copy with a mirror, with the evidence in Notes
+- [x] Each is shown working on a proof copy with a mirror, with the evidence in Notes
 
 ## Notes
 
@@ -54,3 +54,9 @@ Decided mid-flight (two-way door): the set stays all or nothing (Titan Time's ru
 - m5: `port:report` on real past runs (`port-report-titan-time.txt`, `port-report-webcoquote.txt`, `port-report-review-cases.txt`): verified op-by-op, a refusal with its pre-flight problems, a reverted port, a no-op, unsorted design-property maps marked not exactly revertible (matching WebCoQuote's real inexact revert), a root replace's whole-page undo record. Sweep: 308 runs, 0 failures (`port-report-sweep.txt`).
 
 Cold review 1 (fresh agent, `git diff c6df2f7 -- plugins/ docs/`, level high): 11 findings, all taken. Fixed: the report said a page could be put back exactly when unsorted maps make that impossible (high); W2 lines on refused plans and missing after an applied root replace; Gate 3 had no step for a set missing a page or behind after a port (now: check current first, rewrite when behind); `--reached-by` instead of the full comparison when a change also edits a page (now full at Gate 3, `--reached-by` only in the lane); "applied" for a run that may have thrown before writing; the whole-page undo line under "can't be reverted" after an exact revert; op-by-op reasons shown as refusals; one bad `plan.json` crashed the report (folder name gives the page and time, exit 2 on an unreadable run); `EXTRACTION.md` stale; two test weaknesses.
+
+Cold review 2 (fresh agent, `git diff 977b7c3 -- plugins/ docs/` plus uncommitted, level high): 8 findings, all taken, shipped as **1.12.1** (1.12.0's released changelog entry restored, not edited). Fixed: the revert verdict counted unsorted maps in the edited page (`plan.sorted`) instead of the before-value the revert writes (`plan.ledger.before`); measured on real runs it gave false alarms (MonthlyExportPDF 22 vs 0) and could miss one; Gate 3's first check stops on the first missing reference (re-run on the pages that have one); only THEME CHANGED pages with moved pixels are named; identity proof writes reported as applied; a throw that may precede the write says "may have"; run times on one format; test temp folder cleaned up.
+
+Cold review 3 (fresh agent, the fixes, level medium): compared the verdict with every real revert (16 exact, before-values 0 unsorted; the one inexact, before-value unsorted): correct. 6 findings, all taken, shipped as **1.12.2**: op-by-op runs point to their own revert ops before git; with several runs a damaged one is named and the rest printed; a no-op that threw counts as nothing written; Gate 3's first check handles a baseline folder for a removed page and a run with no verdict for another reason; the fast lane names which step it means; README matches.
+
+Final (suite 1.12.2): tests 215/215 (`suite-tests.txt`); all four copies `engine OK: suite 1.12.2` (`upgrade-1.12.2.txt`); port report sweep 308 runs, 0 failures; reviewer cases re-run (`port-report-review-cases.txt`). Evidence page: `reviews/spb-104-evidence.html`, waiting for Josh's approval. Open question on it: Ameristar's RoleA sample data goes on its move (SPB-102) or its own ticket.

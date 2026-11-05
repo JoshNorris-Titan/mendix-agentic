@@ -95,6 +95,12 @@ test("port report: whether a page can be put back exactly is read from the page 
   // a reverted-exactly root replace carries no undo-record line
   const back = R.portReport(plan({ mode: "root-replace" }), { ...applied, ok: false, revert: { attempted: true, why: "W5", exact: true } }).join("\n");
   assert.ok(!back.includes("Undo record"));
+  // an op-by-op port with its own revert ops is told to try them first
+  const ops = R.portReport(plan({ patch: { revert: {} }, ledger: { before: page(1) } }), applied).join("\n");
+  assert.ok(ops.includes("own revert ops") && ops.includes("The sure way back is git"));
+  // a no-op plan that threw (the instance check runs first) wrote nothing
+  const noop = R.portReport(plan({ status: "no-change", mode: "no-op", ledger: { before: page(1) } }), { ok: false, applied: "unknown", threw: { message: "no instance" } }).join("\n");
+  assert.ok(noop.includes("nothing to send") && noop.includes("nothing was written"));
   // a throw may have happened before the write: "may have", and "if it was written"
   const threw = R.portReport(plan({ mode: "root-replace", ledger: { before: page(1) } }), { ok: false, applied: "unknown", threw: { message: "timeout" } }).join("\n");
   assert.ok(threw.includes("may have been applied"));

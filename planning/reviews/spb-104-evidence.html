@@ -87,7 +87,7 @@ code { font: 500 12.5px/1.4 var(--mono); }
   <header>
     <span class="eyebrow">SPB-104 · Evidence · waiting for your approval</span>
     <h1>Every project's screen copy gets the picture checks and the build report</h1>
-    <span class="kind">Feature · suite 1.12.1 · starter 1.3.2</span>
+    <span class="kind">Feature · suite 1.12.2 · starter 1.3.2</span>
   </header>
 
   <section class="summary">
@@ -137,7 +137,7 @@ code { font: 500 12.5px/1.4 var(--mono); }
     <div class="crit">
       <h3>Each shown working on a proof copy with a mirror <span class="ok">done</span></h3>
       <ul class="plain">
-        <li>The upgrade went onto all four of yesterday's copies, and all four report <b>engine OK, suite 1.12.1</b> (<code>upgrade.txt</code>, <code>upgrade-1.12.1.txt</code>). Titan Time and WebCoQuote had their own copy of the comparison command; the upgrade lists it and takes the suite's.</li>
+        <li>The upgrade went onto all four of yesterday's copies, and all four report <b>engine OK, suite 1.12.2</b> (<code>upgrade.txt</code>, <code>upgrade-1.12.2.txt</code>). Titan Time and WebCoQuote had their own copy of the comparison command; the upgrade lists it and takes the suite's.</li>
         <li>The suite's own tests: <b>215 of 215</b> pass (<code>suite-tests.txt</code>).</li>
       </ul>
     </div>
@@ -161,7 +161,14 @@ code { font: 500 12.5px/1.4 var(--mono); }
           <li>The fixes ship as 1.12.1 rather than editing the released 1.12.0.</li>
         </ul>
       </li>
-      <li id="review3"><b>Review 3</b> of those fixes: still running when this page was written.</li>
+      <li id="review3"><b>Review 3</b>, of those fixes. It checked the new safety call against every real run: all 16 exact undos had nothing out of order in the before-page, and the one failed undo did. Its 6 smaller findings were all taken, as <b>1.12.2</b>:
+        <ul class="plain">
+          <li>For a step-by-step edit, the report now says to try the edit's own undo steps before git.</li>
+          <li>One damaged run no longer hides the others.</li>
+          <li>The gate's first check copes with a picture for a page that no longer exists, and with a run that fails for some other reason.</li>
+          <li>The README matches.</li>
+        </ul>
+      </li>
     </ul>
     <p>Also brought up to date: the old decision that dropped the fast lane's screenshot comparison (L9) is marked superseded in part, and the starter's mirror notes no longer list it as dropped (starter 1.3.2).</p>
   </section>

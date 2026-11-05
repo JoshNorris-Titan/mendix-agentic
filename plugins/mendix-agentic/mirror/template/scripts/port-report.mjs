@@ -48,16 +48,18 @@ export function portReport(plan, outcome) {
   const lines = [`Port report: ${plan.page} (run ${plan.runId})`];
   const threw = Boolean(outcome?.threw);
   const applied = outcome?.applied === true;
-  const written = Boolean(outcome && (applied || outcome.applied === "unknown" || threw));
+  // A no-op plan has nothing to send: a throw there (the instance check runs first) wrote nothing.
+  const nothingToSend = plan.status === "no-change" || plan.mode === "no-op";
+  const written = Boolean(outcome && (applied || ((outcome.applied === "unknown" || threw) && !nothingToSend)));
   const putBack = Boolean(outcome?.revert?.exact);
   const unsortedBefore = unsortedMaps(plan.ledger?.before);
 
   // How it ran.
   let how;
   if (plan.status === "refused") how = "refused before anything was sent.";
-  else if ((plan.status === "no-change" || plan.mode === "no-op") && !written) how = "nothing to send: the edit changes nothing in the model.";
+  else if (nothingToSend && !written) how = `nothing to send: the edit changes nothing in the model${threw ? ` (the port also stopped with an error: ${outcome.threw.message})` : ""}.`;
   else if (!outcome) how = `${plan.mode}, dry run only: nothing was sent. ${plan.why}`;
-  else if (threw || !applied) how = `${plan.mode}, may have been applied: the port stopped with an error before it could verify${outcome.threw ? ` (${outcome.threw.message})` : ""}. Read the page again and compare it with ledger.json's before-value before anything else.`;
+  else if (threw || !applied) how = `${plan.mode}, may have been applied: the port stopped with an error (before or after the write, before the outcome was settled)${outcome.threw ? `: ${outcome.threw.message}` : ""}. Read the page again and compare it with ledger.json's before-value before anything else.`;
   else {
     const state = outcome.classification?.state ?? "not re-read";
     const timed = outcome.write?.timedOut ? " (the write timed out and landed anyway)" : "";
@@ -81,7 +83,10 @@ export function portReport(plan, outcome) {
 
   // What can't be reverted exactly.
   const exact = [];
-  const mapsLine = (n) => `${n} design-property map(s) in the page as it was before are out of sorted order. Putting it back over the connection is a whole-page write, which sorts them (W2), so the page can't be restored byte for byte that way. The exact way back is git, Josh's step, with Studio Pro closed.`;
+  const opByOpBack = plan.mode === "op-by-op" && plan.patch?.revert
+    ? " This op-by-op port's own revert ops (the patch's `revert` in plan.json) write only what it changed and may put it back exactly; try them first and re-read."
+    : "";
+  const mapsLine = (n) => `${n} design-property map(s) in the page as it was before are out of sorted order. The port's own revert writes that whole page back, which sorts them (W2), so it can't restore the page byte for byte.${opByOpBack} The sure way back is git, Josh's step, with Studio Pro closed.`;
   if (written && !putBack) {
     const ifWritten = applied ? "" : "if it was written: ";
     for (const n of outcome?.normalizations ?? []) exact.push(n.detail);
@@ -172,21 +177,23 @@ export function main(argv, { cwd = process.cwd(), log = console.log, error = con
     error(`port:report: no port run in the last 24 hours in ${portsDir}; name a page or a run folder`);
     return 2;
   }
-  const blocks = [];
+  // Every run that can be read is reported; an unreadable one is named, and makes the exit 2.
+  let code = 0;
+  let printed = 0;
   for (const dir of dirs) {
+    let block;
     try {
       const outcomeFile = resolve(dir, "outcome.json");
-      blocks.push([...portReport(readJson(resolve(dir, "plan.json")), existsSync(outcomeFile) ? readJson(outcomeFile) : null), `  (${basename(dir)})`]);
+      block = [...portReport(readJson(resolve(dir, "plan.json")), existsSync(outcomeFile) ? readJson(outcomeFile) : null), `  (${basename(dir)})`];
     } catch (e) {
       error(`port:report: can't read the run in ${dir}: ${e instanceof Error ? e.message : String(e)}`);
-      return 2;
+      code = 2;
+      continue;
     }
+    if (printed++ > 0) log("");
+    for (const l of block) log(l);
   }
-  blocks.forEach((b, i) => {
-    if (i > 0) log("");
-    for (const l of b) log(l);
-  });
-  return 0;
+  return code;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

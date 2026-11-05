@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.12.2 (2026-11-04)
+
+Third review of the 1.12 picture checks and port report (SPB-104):
+
+- **Port report, unsorted maps:** the line now says it is the port's own revert (a whole-page write)
+  that can't put the page back exactly, and, for an op-by-op port, that its own revert ops in
+  `plan.json` write only what it changed and may: try them first. Git is still the sure way.
+- **Port report, errors:** a run that stopped with an error is described as stopped "before or after the
+  write"; one with nothing to send counts as nothing written. With several runs, a damaged one is named
+  and the others are still printed (exit 2).
+- **Gate 3's first check:** when it stops on a page with no picture or a picture for a page that is gone,
+  both lists are worked out by hand and the check re-run on the rest; a folder for a removed page is
+  deleted before the set is re-taken. A run that ends with no verdict for another reason (a failed shot)
+  means carrying on without the comparison, not "the set is behind". The fast lane names which step it
+  means.
+- README matches Gate 3: the full comparison at Gate 3, `--reached-by` in the fast lane.
+- **What a project does:** upgrade the mirror's engine. Nothing else.
+
 ## 1.12.1 (2026-11-04)
 
 Fixes to 1.12.0's picture checks and port report, from two fresh reviews (SPB-104):

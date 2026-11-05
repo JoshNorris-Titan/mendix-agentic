@@ -144,10 +144,11 @@ sample data, generated pages and flows, overrides, layouts, menu, baselines) and
 `package.json` is the project's too, but an upgrade merges in the suite's npm scripts and any
 dependency it lacks, never changing a version the project set; run `npm install` after.
 
-**Reference pictures and the port report (1.12.0).** Every mirror keeps one committed picture per page in
-`baselines/` (the project's own). Gate 3 compares each change with them (`npm run diff -- --reference`,
-or `--reached-by <scss file>` for only the pages a style change reaches) and rewrites the whole set after
-approval (`--update-reference`); the styling fast lane uses the same comparison and one look from Josh.
+**Reference pictures and the port report (1.12).** Every mirror keeps one committed picture per page in
+`baselines/` (the project's own). Gate 3 first checks the set is current (and rewrites it, naming what
+had moved, when it is behind), compares each change with every page (`npm run diff -- --reference`) and
+rewrites the whole set after approval (`--update-reference`). The styling fast lane compares only the
+pages its SCSS reaches (`--reached-by <scss file>`), with one look from Josh.
 At Gate 4, `npm run port:report -- <Page>` prints the report each ported page carries in the hand-off.
 
 ```

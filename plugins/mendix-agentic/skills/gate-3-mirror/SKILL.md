@@ -38,14 +38,19 @@ generated from the app, so it is stale after any model write; never build on a s
 `baselines/` (its own git), and every change is compared with them. Before anything is changed,
 check the set is current: `npm run diff -- --reference`. Every page SAME: go on. Otherwise the set
 is behind the app (a page added since it was shot, or an earlier change ported or styled and never
-re-shot). If it stopped on "`<page>` has no reference", nothing was compared: run it again naming
-only the pages that have one (`npm run diff -- --reference <every folder name in baselines/>`), so
-the rest are still checked. Name as "moved before this change" the pages that DIFFER, the
-THEME CHANGED pages with pixels moved (not the ones at 0), and the pages with no reference; then
-rewrite the set. If `baselines/` is missing or empty, skip the check and start the set.
-Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice and
-refuses a page that doesn't render the same both times), then ask Josh to commit `baselines/` as its
-own mirror commit, so this change is compared against the app as it is now. The set is all or nothing: **if a page can't be shot cleanly** (an
+re-shot). If it stopped on "`<page>` has no reference" or "`<name>` is not a mirrored page", nothing
+was compared. Work out the two lists by hand: the mirrored pages (`src/pages/registry.ts`) with no
+folder in `baselines/`, and the folders in `baselines/` for pages no longer mirrored. Then run it
+again naming only the pages in both (`npm run diff -- --reference <page>…`), so the rest are still
+checked. Name as "moved before this change" the pages that DIFFER, the THEME CHANGED pages with
+pixels moved (not the ones at 0), the mirrored pages with no reference, and the folders for pages
+that are gone; then rewrite the set. A run that ends without its `VERDICT` line for any other
+reason (a shot failed, a manifest can't be read) is not "behind": name the error and carry on
+without the comparison, as below. If `baselines/` is missing or empty, skip the check and start the
+set. Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice and
+refuses a page that doesn't render the same both times; a folder for a page that is gone stays, so
+delete it), then ask Josh to commit `baselines/` as its own mirror commit, so this change is
+compared against the app as it is now. The set is all or nothing: **if a page can't be shot cleanly** (an
 unresolved marker, a role the app doesn't have, a failed shot), nothing is written. Then name that
 page and why, and carry on without the reference comparison for this change; say so in the
 hand-off. Don't change the project's sample data or pages just to get a set.
@@ -117,7 +122,7 @@ Once Josh has approved, bring the reference set up to date: `npm run diff -- --u
 (the whole set; never a few pages), then ask him to commit `baselines/` in the same mirror commit as
 the change that moved it. When the change edited the app (a port, an SCSS file), do it after his
 next save and app run, so the pictures are of what the app now is. If the session ends before then,
-the next Gate 3's check (step 1) finds the set behind and rewrites it.
+the next Gate 3's *The reference pictures* check finds the set behind and rewrites it.
 
 ## The styling fast lane
 
@@ -129,7 +134,7 @@ widget, a caption or any model document, it goes back to Gate 1. The lane drops 
 Gates 2 to 5 (the model half of the review included); Gate 6's evidence in the running app still
 applies. In the mirror:
 
-1. Before the edit (and after the reference pictures' check in step 1 above),
+1. Before the edit (and after *The reference pictures* check under "1. Start current" above),
    `npm run blast -- "<selector>"` for the rule you will change, and report the screens it reaches.
 2. After it, `npm run blast -- <scss file>` (the change against git HEAD): the screens it actually
    reaches. Then `npm run css:verify` (CHANGED is expected until the next app run) and the theme
@@ -137,9 +142,10 @@ applies. In the mirror:
 3. `npm run diff -- --reference --reached-by <scss file>`, and read `VERDICT-THEME moved=N`: how many
    of the reached screens moved, against their reference pictures.
 4. **One human look:** Josh, at the dev server, starting with the screens that moved (the
-   `out/shots/<page>/reference/` images). **A screen that moved which step 1's `blast` never named
-   stops the lane**: report it, and the change goes back to Gate 1. With no reference set (step 1
-   above could not start one), say so and Josh looks at the screens step 2 named.
+   `out/shots/<page>/reference/` images). **A screen that moved which this lane's step 1 `blast`
+   never named stops the lane**: report it, and the change goes back to Gate 1. With no reference
+   set (*The reference pictures* check could not start one), say so and Josh looks at the screens
+   this lane's step 2 named.
 5. Name the edited SCSS files, once.
 6. After Josh's next save and app run, `npm run diff -- --update-reference`, and ask him to commit
    `baselines/` in the mirror.

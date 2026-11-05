@@ -8,7 +8,7 @@ Departures from the approved mirror: (one line each, or "none")
 
 Port report: Core.Account_New (run 20261029T212518459Z-7561)
 How it ran: refused before anything was sent.
-  refused (txtEmail): new <TextBox> lacks model properties its type has (shape from textBox6): /validation (prop raw.validation) — textBox6 has {"$Type":"Pages$WidgetValidation","t:message":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","langua…
+  op-by-op could not express (txtEmail): new <TextBox> lacks model properties its type has (shape from textBox6): /validation (prop raw.validation) — textBox6 has {"$Type":"Pages$WidgetValidation","t:message":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","langua…
 Warnings: none
 Can't be reverted exactly: nothing; nothing was written.
 Departures from the approved mirror: (one line each, or "none")
