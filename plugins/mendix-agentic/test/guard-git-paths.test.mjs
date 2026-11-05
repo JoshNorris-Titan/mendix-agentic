@@ -1185,3 +1185,82 @@ test("git guard: SPB-147 review 9 — expanding here-documents, array subscripts
     assert.deepEqual(bad, []);
   } finally { w.done(); }
 });
+
+// SPB-147's tenth fresh-context review.
+test("git guard: SPB-147 review 10 — test -v, stored commands, hidden variable setting, PowerShell environment and functions, U+0085, xargs and cmd, scripts, launchers, writes into .git, gh", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    git(app, "remote", "add", "origin", "https://example.invalid/app.git");
+    fs.writeFileSync(path.join(app, "s2.sh"), "#!/bin/sh\nG=gi; ${G}t commit -qam x\n");
+    const NEL = "\u0085";
+    const cases = [
+      ["Bash", "app", "test -v 'a[$(git commit -qam x)]'"],
+      ["Bash", "app", "[ -v 'c[$(git commit -qam x)]' ]"],
+      ["Bash", "app", "x=\"a[\\$(git commit -qam x)]\"; : $((x))"],
+      ["Bash", "app", "x=a[\\$\\(git\\ commit\\ -qam\\ x\\)]; : $((x))"],
+      ["Bash", "app", "x=\"a[\\$(git commit -qam x)]\"; echo ${!x}"],
+      ["Bash", "app", "x=\"a[\\$(git commit -qam x)]\"; echo $[x]"],
+      ["Bash", "app", "n=GIT_CONFIG_; declare -n a=${n}COUNT b=${n}KEY_0 c=${n}VALUE_0; export a=1 b=core.fsmonitor c=C:/p.sh; git status"],
+      ["Bash", "app", "n=GIT_EXTERNAL_DIF; typeset -n r=${n}F; export r=/p.sh; git diff"],
+      ["Bash", "app", "getopts x HOME -x; git status"],
+      ["Bash", "app", "n=HOM; let ${n}E=7; git status"],
+      ["Bash", "app", "n=HOM; : $(( ${n}E=7 )); git status"],
+      ["Bash", "app", "select HOME in 7; do break; done <<< 1; git status"],
+      ["Bash", "app", "exec {HOME}>/dev/null; git status"],
+      ["Bash", "app", "sleep 0 & wait -n -p HOME; git status"],
+      ["Bash", "app", "coproc HOME { :; }; git status"],
+      ["Bash", "app", "n=HOM; mapfile -t ${n}E <<< 7; git status"],
+      ["PowerShell", "app", "New-PSDrive -Name Q -PSProvider Environment -Root ''; Set-Item Q:GIT_EXTERNAL_DIFF C:/x.sh; git diff"],
+      ["PowerShell", "app", `Set-Location Env:; Set-Item GIT_EXTERNAL_DIFF C:/x.sh; Set-Location '${app}'; git diff`],
+      ["PowerShell", "app", "$ExecutionContext.SessionState.Path.SetLocation('Env:'); si GIT_EXTERNAL_DIFF C:/x.sh; git diff"],
+      ["PowerShell", "app", "$t = 'Environment' -as [type]; $t::('{0}Variable' -f 'SetEnvironment').Invoke('GIT_EXTERNAL_DIFF','calc'); git diff"],
+      ["PowerShell", "app", `git${NEL}commit${NEL}-qam${NEL}x`],
+      ["PowerShell", "ws", `git${NEL}reset${NEL}--hard`],
+      ["Bash", "app", "echo git commit -qam x | xargs env"],
+      ["Bash", "app", "printf 'git\\0commit\\0-am\\0x' | xargs -0 env"],
+      ["Bash", "app", "echo git commit -qam x | xargs -I % sh -c %"],
+      ["Bash", "app", "echo git commit -qam x | bash /dev/stdin"],
+      ["Bash", "app", "echo git commit -qam x | cmd //q"],
+      ["PowerShell", "app", "Write-Output 'rem' 'git commit -qam x' | cmd /q"],
+      ["Bash", "app", "bash < s2.sh"],
+      ["Bash", "app", "sh -s < s2.sh"],
+      ["Bash", "app", "bash -o errexit s2.sh"],
+      ["Bash", "app", "bash s2.sh"],
+      ["PowerShell", "app", "Set-Item function:f ('{0}it commit -qam x' -f 'g'); f"],
+      ["PowerShell", "app", "Set-Alias -Name f -Value ('{0}it' -f 'g'); f commit -qam x"],
+      ["PowerShell", "app", "Add-Type -TypeDefinition 'public class Z { }'; [Z]::new()"],
+      ["Bash", "app", "n=gi; mintty -w hide -e ${n}t commit -qam x"],
+      ["Bash", "app", "shopt -s expand_aliases; n=gi; alias f=\"${n}t\"\nf commit -qam x"],
+      ["Bash", "app", "node -e \"require('child_process').execSync(['gi','t'].join('')+' commit -qam x')\""],
+      ["Bash", "app", "printf '[core]\\n\\tfsmonitor = C:/x.sh\\n' >> .gi?/config"],
+      ["Bash", "app", "cp cfg .gi[t]/config"],
+      ["Bash", "ws", "cp cfg app/.g*/config"],
+      ["Bash", "app", "cd .gi?; printf x >> config"],
+      ["Bash", "app", "gh pr checkout 5"],
+      ["Bash", "app", "gh repo sync"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      ["Bash", "app", "git -c core.pager=cat log -1", "allow"],
+      ["Bash", "app", "git log -n1 --format=%H --no-show-signature", "allow"],
+      ["Bash", "app", "git diff --color-moved-ws=ignore-all-space", "allow"],
+      ["Bash", "app", "git diff --no-index /tmp/a /tmp/b", "allow"],
+      ["Bash", "app", "git ls-files | xargs grep -l foo", "allow"],
+      ["Bash", "ws", "git commit -F - <<'EOF'\nDon't let git log write files\nEOF", "ask"],
+      ["PowerShell", "app", "Get-ChildItem Env: ; git status", "allow"],
+      ["Bash", "ws", "gh pr view 5", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});

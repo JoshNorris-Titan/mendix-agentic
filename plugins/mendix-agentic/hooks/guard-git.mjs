@@ -29,7 +29,7 @@ const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe
   "awk", "gawk", "mawk", "sed", "start", "saps", "ssh", "script", "watch", "parallel",
   "dash", "ksh", "fish", "tclsh", "wish", "expect", "lua", "php", "irb", "wmic", "forfiles",
   "conhost", "runas", "schtasks", "at", "ssh-agent", "strace", "ltrace", "gdb", "busybox", "cmd", "chroot", "nsenter", "unshare",
-  "setsid", "stdbuf", "taskset", "ionice", "flock", "firejail"]);
+  "setsid", "stdbuf", "taskset", "ionice", "flock", "firejail", "mintty", "wt", "alacritty", "wezterm"]);
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
 const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice", "coproc", "timeout", "winpty", "stdbuf"]);
 
@@ -363,6 +363,7 @@ function psQuirk(s) {
 function stripRedirections(toks) {
   const out = [];
   out.outputs = [];
+  out.inputs = [];
   out.dynFlags = []; // lines up with the words from the end: only the front is ever taken off later
   const redirs = toks.redirs || new Set(), dyn = toks.dyn || new Set();
   for (let i = 0; i < toks.length; i++) {
@@ -374,6 +375,7 @@ function stripRedirections(toks) {
     if (m[2] === "&" && /^(\d+|-)?$/.test(target) && target !== "") continue; // >&2, 2>&1: a descriptor, no file
     if (!target) target = toks[++i] ?? "";
     if (m[1] !== "<" && target && !/^(\/dev\/null|\$null|nul)$/i.test(target)) out.outputs.push(target);
+    if (m[1] === "<" && target && !m[2]) out.inputs.push(target);
   }
   return out;
 }
@@ -457,6 +459,7 @@ const RUNS_GIT = (word) => {
 // Which of an interpreter's arguments are code it will run. Languages and shells run code given with -c, -e, -p,
 // --eval, -Command (and awk and sed their first word); a script path and the arguments after it are data, the script
 // itself read by scriptRunsGit. Launchers (cmd, start, xargs, ssh, watch…) run all their arguments.
+const SHELLS = new Set(["bash", "sh", "dash", "zsh", "ksh", "fish"]);
 const LANGUAGES = new Set(["python", "python3", "py", "node", "perl", "ruby", "php", "lua", "deno", "bun", "bash", "sh", "dash", "zsh",
   "ksh", "fish", "pwsh", "powershell", "tclsh", "wish", "expect", "irb"]);
 // Returns { code: indexes of code arguments, script: index of a script path or -1, stdin: true when it reads its
@@ -475,7 +478,8 @@ function interpreterCode(name, args) {
       continue;
     }
     if (/^--eval=|^-e./.test(args[k])) { code.push(k); continue; }
-    if (args[k] === "-" ) break; // the program comes from stdin
+    if (args[k] === "-" || /^\/dev\/(?:stdin|fd\/0)$|^\/proc\/self\/fd\/0$/.test(args[k])) break; // the program comes from stdin
+    if (/^[-+][oO]$/.test(args[k]) && SHELLS.has(name)) { k++; continue; } // bash -o errexit: the option's value
     if (!/^-/.test(args[k])) { script = k; break; } // the script path: the rest are its arguments
   }
   // pwsh/powershell run a first plain word that isn't a .ps1 as a command
@@ -491,17 +495,45 @@ function scriptRunsGit(args, cwd) {
     const t = nativePath(a);
     const abs = path.isAbsolute(t) ? t : cwd == null ? null : path.resolve(cwd, t);
     if (!abs) continue;
+    let text;
     try {
       const st = fs.statSync(abs);
-      if (st.isFile() && st.size < 1 << 20 && RUNS_GIT_LINES.test(fs.readFileSync(abs, "utf8"))) return true;
-    } catch {}
+      if (!st.isFile() || st.size >= 1 << 20) continue;
+      text = fs.readFileSync(abs, "utf8");
+    } catch { continue; }
+    if (RUNS_GIT_LINES.test(text)) return true;
+    const ps = /\.ps1$/i.test(abs);
+    const shell = ps || /\.(sh|bash)$/i.test(abs) || /^#!.*\b(?:ba|da|z|k)?sh\b/.test(text);
+    if (shell) {
+      // judged as if typed here: anything the guard would refuse or ask about, the script would run unasked
+      try {
+        const asks = [];
+        const vars = new Map();
+        vars.counts = assignmentCounts(text, ps);
+        vars.involvesGit = involvesGit(text, ps);
+        vars.cdpath = true; vars.free = new Set(); vars.plain = false; vars.written = new Set();
+        // judged when it names git, or builds a program name (${G}t, "$(…)"x, 'g'+'it'): a plain $CC file.c is not
+        if (!vars.involvesGit && !/\$\{?\w+\}?[A-Za-z'"]|(?:^|[;&|\n]\s*)["']?\$\(|['"]\s*\+\s*['"]/m.test(text)) continue;
+        judgeCommand(text, cwd, ps, vars, asks, 1);
+        if (asks.length) return true;
+      } catch { return true; }
+    } else if (involvesGit(text, false) && /exec|spawn|system|subprocess|Popen|child_process|Process\.Start|Runtime\.getRuntime/i.test(text)) return true;
   }
   return false;
 }
 // The file paths in a program's arguments, PowerShell -Param:value included.
 const argPaths = (args) => args.map((a) => (/^-[\w-]+:(.+)$/.exec(a) || [])[1] ?? (/^-/.test(a) ? null : a)).filter(Boolean);
 // A path that is a model file, inside a git folder, or a Mendix checkout's model folder.
+// A path whose folders include .git, or a glob that would match .git (.gi?, .g*, .gi[t]).
+function namesGitDir(p) {
+  return String(p).replace(/\\/g, "/").split("/").some((seg) => {
+    if (seg.toLowerCase() === ".git") return true;
+    if (!/[*?[]/.test(seg) || !/^\./.test(seg)) return false;
+    try { return new RegExp("^" + seg.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "i").test(".git"); } catch { return true; }
+  });
+}
 function touchesModel(p0, cwd, vars) {
+  if (namesGitDir(p0)) return true;
   const t = expandPath(p0, vars);
   if (t == null) return false;
   const abs = path.isAbsolute(t) ? t : cwd == null ? null : path.resolve(cwd, t);
@@ -548,6 +580,7 @@ function follow(head, toks, cwd, vars) {
     args.push(t);
   }
   if (!args.length) return head === "cd" || head === "chdir" ? os.homedir() : null;
+  if (namesGitDir(args[0])) vars.inGitDir = true; // a cd into a git folder: writes from here on change git's own files
   if (args[0] === "-" || /^~/.test(args[0]) || /[*?[]/.test(args[0])) return null; // a glob: the shell picks the folder
   if (vars.cdpath && !/^(\/|\.{1,2}([\\/]|$)|[A-Za-z]:)/.test(args[0])) return null; // bash looks along CDPATH first
   const t = nativePath(expandTarget(args[0], vars));
@@ -584,7 +617,9 @@ function judge(event) {
   if (typeof cmd !== "string" || !cmd.trim()) return;
   const powershell = /powershell/i.test(event.tool_name || "");
   // PowerShell reads curly quotes as quotes; read them the same way so quoted text means the same thing
-  if (powershell) cmd = cmd.replace(/[“”„]/g, '"').replace(/[‘’‚‛]/g, "'");
+  if (powershell) cmd = cmd.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019\u201a\u201b]/g, "'").replace(/[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g, " ");
+  // a pathological command (thousands of brackets) is refused at once rather than read slowly
+  if ((cmd.match(/[()]/g) || []).length > 4000) deny("this command has too many brackets for the git guard to read. Simplify it.");
   const plain = deobfuscate(cmd, powershell);
   // a program name the shell builds ("$(printf gi)t", ${X}t, PowerShell & ( … )) could be git: judge those too
   const builtName = powershell
@@ -594,18 +629,38 @@ function judge(event) {
   const joinedCmd = powershell ? cmd.replace(/`\r?\n/g, "") : cmd.replace(/\\\r?\n/g, "");
   // text piped into a shell or interpreter, or an encoded PowerShell command, can be anything, git included, and
   // need never spell it: refused before anything else
-  if (/\|\s*(?:\S*[\\/])?(?:sh|bash|dash|zsh|ksh|fish|pwsh|powershell|cmd|python\d?|py|node|perl|ruby|tclsh|wish|php|lua)(?:\.exe)?(?:\s+-[\w-]*)*\s*(?:$|[;&|)\n])/i.test(cmd) ||
+  // xargs and the program it runs: only -I -n -L -P -d -a -E -s (and their long forms) take a value
+  const xargsRuns = [...cmd.matchAll(/(?:^|[|;&\n]\s*)(?:\S*[\\/])?xargs(?:\.exe)?((?:\s+(?:-[InLPdaEs]\s+\S+|--(?:replace|max-args|max-lines|max-procs|delimiter|arg-file|eof|max-chars)=?\S*|-[\w-]+))*)\s*([^\s;&|]*)/gi)]
+    .some((m) => /-a\b|-I\b|--arg-file/.test(m[1]) || /^(?:\S*[\\/])?(?:env|nice|command|time|nohup|sudo|exec|builtin|timeout|stdbuf|sh|bash|dash|zsh|ksh|pwsh|powershell|cmd|python\d?|node|perl|ruby|git|eval)(?:\.exe)?$/i.test(m[2]));
+  if (xargsRuns || /\|\s*(?:\S*[\\/])?(?:parallel|cmd)(?:\.exe)?\b/i.test(cmd) || /(?:^|[\s;|&(])cmd(?:\.exe)?\s[^;|&\n]*</i.test(cmd) ||
+      /\|\s*(?:\S*[\\/])?(?:sh|bash|dash|zsh|ksh|fish|pwsh|powershell|cmd|python\d?|py|node|perl|ruby|tclsh|wish|php|lua)(?:\.exe)?(?:\s+-[\w-]*)*\s*(?:\/dev\/stdin|\/dev\/fd\/0|\/proc\/self\/fd\/0)?\s*(?:$|[;&|)\n])/i.test(cmd) ||
       /(?:^|[\s;|&(])(?:\S*[\\/])?(?:powershell|pwsh)(?:\.exe)?\s(?:[^;|\n]*\s)?-e(?:nc|ncodedcommand)?\s/i.test(cmd))
     deny("this command pipes text into a shell or interpreter (or runs an encoded PowerShell command), so the guard can't tell whether it runs git. Run the commands directly.");
-  const runsScript = /(?:^|[\s;|&(])(?:\S*[\\/])?(?:bash|sh|dash|zsh|ksh|pwsh|powershell|python\d?|py|node|perl|ruby|source|cmd|start-process|saps)(?:\.exe)?\s|\.(?:sh|ps1|bat|cmd|py)\b|(?:^|[\s;|&(])\.\s/i.test(cmd);
+  const runsScript = /\|\s*(?:\S*[\\/])?(?:xargs|parallel|cmd)\b|\bgh\s+(?:pr\s+(?:checkout|co)|repo\s+(?:sync|clone|fork))\b|\.g[^\s\\/;|&]*[*?[][^\s\\/;|&]*|(?:^|[\s\\/])\.git(?:[\\/]|\s|$)|function:|Add-Type|Set-Alias|New-Alias|(?:^|[\s;|&(])(?:\S*[\\/])?(?:bash|sh|dash|zsh|ksh|pwsh|powershell|python\d?|py|node|perl|ruby|source|cmd|start-process|saps|mintty|wt)(?:\.exe)?\s|\.(?:sh|ps1|bat|cmd|py)\b|(?:^|[\s;|&(])\.\s/i.test(cmd);
   if (!involvesGit(cmd, powershell) && !involvesGit(joinedCmd, powershell) && !builtName && !runsScript) return;
   // an alias or function named for git hides it from every later statement
   if ((/(?:^|[\s;&|(])(?:alias|set-alias|new-alias|sal|nal|hash\s+-p)\s/i.test(cmd) || /(?:^|[^$\w{:])alias:/i.test(cmd)) && involvesGit(cmd, powershell)) deny("this command defines an alias alongside git, so the guard can't tell what later runs. Run git directly.");
   if (!powershell && /(?:^|[\s;&|(])hash\s+-p\b/.test(cmd)) deny("this command uses hash -p, which gives a program another name, so the guard can't tell what later runs. Run the program by its own name.");
+  // the command's code only: here-document bodies and quoted text are not commands ("Don't let git log …")
+  const codeText = splitStatements(cmd, powershell).filter((x) => !x.startsWith("\u0000"))
+    .map((x) => x.replace(/'[^']*'|"(?:[^"\\]|\\.)*"/g, "''")).join("\n");
+  if (!powershell && involvesGit(joinedCmd, powershell) &&
+      /(?:^|[\s;&|(])(?:declare|typeset|local)\s+(?:-\w*\s+)*-\w*n\b|(?:^|[\s;&|(])(?:getopts|select|coproc|mapfile|readarray|let)\s|(?:^|[\s;&|(])exec\s+\{|(?:^|[\s;&|(])wait\s[^;&|\n]*-p\b|\(\([^()]*[^=!<>]=[^=]|\$\[[^\]]*[^=!<>]=[^=]/.test(codeText))
+    deny("this command sets a variable in a way the guard can't follow (a nameref, getopts, select, let or arithmetic assignment, exec {var}>, wait -p, coproc, mapfile) alongside git, which could set git's own variables. Run git on its own.");
+  if (!powershell && /(?:^|[\s;&|(])alias\s+[\w.-]+=[^;&|\n]*\$/.test(cmd)) deny("this command defines an alias from a variable, so the guard can't tell what it later runs. Name the program.");
   if (!powershell && /(?:^|[\s;&|(])set\s+(?:-[a-zA-Z]*a|-o\s+allexport)\b/.test(cmd)) deny("this command turns on set -a (export every variable) alongside git, which can set git's own variables. Leave it out.");
   if (cmd.length > 50000) deny("this command is too long for the git guard to read. Split it up.");
   // PowerShell `0 is a NUL: Windows cuts the command line there, so git never sees what follows
   if (powershell && /`0/.test(cmd)) deny("this command has a NUL (`0), which cuts git's command line short where the guard can't see it. Leave it out.");
+  if (powershell) {
+    // the Env: drive is fine to read (Get-ChildItem Env:); written, or reached through New-PSDrive, Set-Location or an
+    // Environment type, it can set git's variables
+    const envUse = [...cmd.matchAll(/(?:^|[^$\w{:])env:/gi)].some((m) => !/(?:Get-ChildItem|gci|ls|dir|Get-Item|gi|Get-Content|gc|Test-Path)\s+(?:-\w+\s+)*['"]?$/i.test(cmd.slice(0, m.index + 1)));
+    if (involvesGit(joinedCmd, powershell) && (envUse || /New-PSDrive|\bEnvironment\b/i.test(cmd)))
+      deny("this command reaches PowerShell's environment (Env:, New-PSDrive, an Environment type) alongside git, which can set git's own variables. Run git on its own.");
+    if (/function:|Add-Type/i.test(cmd)) deny("this command defines a PowerShell function or compiles code, so the guard can't tell what later runs. Run the program directly.");
+    if (/(?:Set-Alias|New-Alias|\bsal\b|\bnal\b)[^;|\n]*(?:\(|\$)/i.test(cmd)) deny("this command defines an alias from an expression, so the guard can't tell what it later runs. Name the program.");
+  }
   // PowerShell ways of starting a process the guard can't see (.NET, COM, WMI/CIM)
   if (powershell && /ProcessStartInfo|Diagnostics\.Process\]\s*::\s*Start|WScript\.Shell|Shell\.Application|-ComObject|Win32_Process|Invoke-CimMethod|Invoke-WmiMethod/i.test(cmd))
     deny("this command starts a program through .NET, COM or WMI, so the guard can't tell whether it runs git. Run the program directly.");
@@ -613,7 +668,7 @@ function judge(event) {
   if (powershell && /InvokeScript|NewScriptBlock|\[scriptblock\]|InvokeCommand\.|\bInvoke-Expression\b|(?:^|[\s;|(&])iex\b/i.test(cmd))
     deny("this command runs text as PowerShell alongside git, so the guard can't tell what runs. Run git directly.");
   // a $( ) kept inert in single quotes, then evaluated by arithmetic, [[ ]], let, declare, read or eval
-  if (!powershell && /'[^']*(?:\$\(|`)[^']*'/.test(cmd) && /\$\(\(|\(\(|\[\[|\blet\b|\bdeclare\b|\btypeset\b|\bread\b|\bprintf\s+-v\b|\beval\b|\$\{!/.test(cmd) && involvesGit(joinedCmd, powershell))
+  if (!powershell && (/'[^']*(?:\$\(|`)[^']*'/.test(cmd) || /\\\$\\?\(|\\`/.test(cmd)) && /\$\(\(|\(\(|\$\[|\[\[|\btest\s+-v\b|\[\s+-v\b|\blet\b|\bdeclare\b|\btypeset\b|\bread\b|\bprintf\s+-v\b|\beval\b|\$\{!/.test(cmd) && involvesGit(joinedCmd, powershell))
     deny("this command stores a command in quotes and evaluates it later (arithmetic, [[ ]], let, declare, read, eval), alongside git. Run git directly.");
   // bash ${x@P} and the like expand prompts and run what they hold
   if (!powershell && /\$\{[^}]*@[PQEAKaku]\}/.test(cmd)) deny("this command uses a ${…@…} expansion alongside git, which can run what the variable holds. Run git directly.");
@@ -843,6 +898,8 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
       words.splice(0, k < 0 ? words.length : k + 1);
     } else if (words.length > 1 && /^[^(]*\)$/.test(words[0])) words.splice(0, 1); // a later case arm
     // output sent into the Mendix checkout by any statement in a command that involves git ({ git status; } > x.mpr)
+    for (const out of words.outputs) if (namesGitDir(out) || (vars.inGitDir && !/^(\/dev\/null|\$null|nul)$/i.test(out)))
+      deny(`this command writes '${out}' inside a git folder, which can change what git runs. Leave the .git folder to git.`);
     if (vars.involvesGit) for (const out of words.outputs) {
       const t = expandPath(out, vars);
       const abs = t == null || /[*?[]/.test(t) ? null : path.isAbsolute(t) ? t : cwd == null ? null : path.resolve(cwd, t);
@@ -907,8 +964,9 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
           deny(`${toks[0]} is given cmd code that builds a command from %VARIABLES%, so the guard can't tell whether it runs git. Run git directly.`);
         const codeMentionsGit = codeArgs.some((a) => {
           let t = head === "cmd" || head === "cmd.exe" ? a.replace(/\^/g, "") : a; // cmd's ^ escapes: g^it is git
-          t = t.replace(/['"]\s*\+?\s*['"]/g, ""); // 'g'+'it', 'g' 'it': joined strings
-          return (/[\s'"(){};|&]/.test(t) && (GIT_WORD.test(t) || GIT_WORD.test(deobfuscateAll(t, powershell)))) || NAMES_GIT(t) || globIsGit(t);
+          // read as written, and with strings joined ('g'+'it', 'g' 'it', ['gi','t'].join(''))
+          return [t, t.replace(/['"]\s*[+,]?\s*['"]/g, "")].some((u) =>
+            (/[\s'"(){};|&,]/.test(u) && (GIT_WORD.test(u) || GIT_WORD.test(deobfuscateAll(u, powershell)))) || NAMES_GIT(u) || globIsGit(u));
         });
         // a script this same command wrote: it can't be read yet, so it is refused
         if (ic.script >= 0) {
@@ -917,6 +975,10 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
         }
         // code the shell builds, a program read from a pipe, or a script that runs git: refused
         const codeDyn = ic.code.some((k) => argFlags[k]) || (ic.script >= 0 && argFlags[ic.script] && vars.involvesGit);
+        // a program read from a file through < (bash < s.sh, python - < s.py)
+        const fedFile = ic.stdin && words.inputs.length ? words.inputs[0] : null;
+        if (fedFile && (scriptRunsGit([fedFile], cwd) || !fs.existsSync(path.resolve(cwd ?? ".", nativePath(fedFile)))))
+          deny(`'${toks[0]}' reads its program from '${fedFile}', which runs git or can't be read first. Run git directly.`);
         if (codeMentionsGit || (powershell && /^\[/.test(toks[0]) && mentionsGit) || codeDyn || (joinedPipe(k) && ic.stdin) ||
             (/<<</.test(stmt) && mentionsGit) || (ic.script >= 0 && scriptRunsGit([toks[ic.script + 1]], cwd)))
           deny(`git invoked through ${toks[0]} cannot be analysed. Run git directly.`);
@@ -930,9 +992,15 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
           deny(`'${toks[0]}' is written by this same command, so the guard can't read it first. Write it in one command and run it in the next.`);
         if (/\.(sh|ps1|bat|cmd|py)$/i.test(toks[0]) && scriptRunsGit([toks[0]], cwd))
           deny(`the script '${toks[0]}' runs git, which the guard can't judge from here. Run its git commands directly.`);
+        if (bare === "gh" && /^(?:pr\s+(?:checkout|co)|repo\s+(?:sync|clone|fork))\b/.test(toks.slice(1).join(" "))) {
+          if (cwd == null || isModelRepo(cwd)) deny(`'gh ${toks.slice(1, 3).join(" ")}' runs git in the Mendix checkout (or a folder the guard can't tell). Model changes stay uncommitted: Josh commits from Studio Pro.`);
+          asks.push(`gh ${toks.slice(1, 3).join(" ")}`);
+        }
         if ((bare === "rg" || bare === "ripgrep") && toks.some((t) => /^--pre(=|$)/.test(t)) && vars.involvesGit)
           deny("rg --pre runs a program on every file it reads; with git involved the guard can't tell what runs. Leave --pre out.");
         // any program that isn't only reading text, given a model file, the model folder or a git folder, alongside git
+        if (!READERS.has(bare) && argPaths(toks.slice(1)).some((a) => namesGitDir(a)))
+          deny(`'${toks[0]}' is given a path inside a git folder, which can change what git runs. Leave the .git folder to git.`);
         if (vars.involvesGit && !READERS.has(bare) && argPaths(toks.slice(1)).some((a) => touchesModel(a, cwd, vars)))
           deny(`'${toks[0]}' is given a model file or a git folder alongside git, so it may change what git reads or the model itself. Do it in a separate command, without git.`);
         // a script that runs here (a .ps1 runs in this PowerShell session; source and . run in this shell) can change
@@ -997,7 +1065,7 @@ function judgeGit(args, cwd, pre, vars, asks, dyn = []) {
         otherTop = notLook = true;
       } else if (name === "-c" && /^alias\./i.test(v)) {
         deny("this git command defines an alias with -c, so the guard can't tell what it runs. Run the command itself.");
-      } else if (name === "-c" && SAFE_CONFIG.test(v.split("=")[0])) {
+      } else if (name === "-c" && (SAFE_CONFIG.test(v.split("=")[0]) || /^core\.pager=(?:cat|less|more|less -R)$/i.test(v))) {
         otherTop = true; // a display setting can't run anything
       } else {
         otherTop = notLook = true; // any other -c (core.fsmonitor, core.pager…), --config-env, --namespace, --attr-source, --super-prefix

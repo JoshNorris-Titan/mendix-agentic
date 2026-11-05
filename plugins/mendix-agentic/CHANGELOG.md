@@ -116,6 +116,15 @@ is look-only, rather than refusing only the forms it knows are harmful:
   unknown. A bare `*` no longer reads as naming git (so `rm -rf dist/*` and the like pass), writing notes that
   mention git commands is no longer refused, and `git remote show` is look-only.
 
+- **From the tenth review:** `test -v`/`[ -v` and escaped `\$(` join the stored-command check; namerefs,
+  `getopts`, `let`/arithmetic assignment, `select`, `exec {v}>`, `wait -p`, `coproc` and `mapfile` alongside git
+  are refused; PowerShell's environment reached through `New-PSDrive`, `Set-Location Env:` or an Environment type
+  is refused (reading `Env:` is fine); PowerShell's Unicode spaces are read as spaces; `xargs` running a launcher
+  or shell, `parallel`, `| cmd` and `/dev/stdin` are refused; programs read through `<` and shell scripts that
+  build git's name are judged; `function:`, `Add-Type` and aliases from expressions are refused; any write into
+  a `.git` folder or a glob naming one is refused; `gh pr checkout` and `gh repo sync` in the checkout are
+  refused. Reads allowed again: `-c core.pager=cat`, `--no-show-signature`, `--color-moved-ws=`, `diff --no-index`.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

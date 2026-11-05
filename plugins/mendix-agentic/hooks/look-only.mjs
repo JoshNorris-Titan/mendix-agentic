@@ -19,7 +19,7 @@ const DIFF_FLAGS = ["-p", "-u", "--patch", "--no-patch", "-s", "--raw", "--stat"
   "--binary", "--abbrev", "--no-prefix", "--color", "--ignore-cr-at-eol", "--color-moved", "-W", "--function-context",
   "--submodule", "--ignore-submodules", "--compact-summary", "--color-words", "--word-diff", "--relative", "--no-relative"];
 const DIFF_VALUED = ["--word-diff-regex", "--diff-filter", "-S", "-G", "--src-prefix", "--dst-prefix", "--inter-hunk-context"];
-const DIFF_OPTVAL = ["-U", "--unified", "--color-moved", "--submodule", "--ignore-submodules", "--stat", "--dirstat", "--color", "--abbrev", "--word-diff", "--relative", "-M", "--find-renames", "-C", "--find-copies"];
+const DIFF_OPTVAL = ["-U", "--unified", "--color-moved", "--color-moved-ws", "--submodule", "--ignore-submodules", "--stat", "--dirstat", "--color", "--abbrev", "--word-diff", "--relative", "-M", "--find-renames", "-C", "--find-copies"];
 const LOG_FLAGS = [...DIFF_FLAGS, "--oneline", "--graph", "--all", "--branches", "--tags", "--remotes", "--first-parent",
   "--no-merges", "--merges", "--reverse", "--follow", "--abbrev-commit", "--no-abbrev-commit", "--decorate", "--no-decorate",
   "--date-order", "--topo-order", "--author-date-order", "-i", "--regexp-ignore-case", "-E", "--extended-regexp", "-F",
@@ -27,7 +27,7 @@ const LOG_FLAGS = [...DIFF_FLAGS, "--oneline", "--graph", "--all", "--branches",
   "--cherry", "--boundary", "--full-history", "--simplify-merges", "--ancestry-path", "--no-walk", "--children", "--parents",
   "-m", "-c", "--cc", "--source", "--use-mailmap", "--no-notes", "--relative-date", "--count", "--pretty",
   "--show-pulls", "--dense", "--sparse", "--remove-empty", "--log-size", "--no-expand-tabs", "-g", "--walk-reflogs", "--left-only",
-  "--right-only", "--mailmap", "--notes"];
+  "--right-only", "--mailmap", "--notes", "--no-show-signature"];
 const LOG_VALUED = ["--format", "--date", "--since", "--until", "--after", "--before", "--author", "--committer", "--grep", "--max-count",
   "-n", "--skip", "-L", "--encoding", "--max-age", "--min-age", "--exclude", "--glob",
   "--since-as-filter", ...DIFF_VALUED];
@@ -40,7 +40,7 @@ export const LOOK_ONLY = {
     "--show-stash", "--ahead-behind", "--no-ahead-behind", "--renames", "--no-renames", "-u", "--untracked-files", "--column",
     "--no-column", "--ignore-submodules"],
     optval: ["--porcelain", "--ignored", "--untracked-files", "--find-renames", "-u", "--column", "--ignore-submodules"], shorts: "sbvz", pos: true },
-  diff: { flags: [...DIFF_FLAGS, "--cached", "--staged", "--merge-base", "--exit-code", "--quiet"], valued: DIFF_VALUED, optval: DIFF_OPTVAL, pos: true },
+  diff: { flags: [...DIFF_FLAGS, "--cached", "--staged", "--merge-base", "--exit-code", "--quiet", "--no-index"], valued: DIFF_VALUED, optval: DIFF_OPTVAL, pos: true },
   log: LOG, show: LOG, whatchanged: LOG, "rev-list": LOG,
   shortlog: { flags: ["-s", "--summary", "-n", "--numbered", "-e", "--email", "--all", "--no-merges", "--merges", "-c", "--committer"],
     valued: ["--since", "--until", "--author", "--group"], optval: ["--format", "-w"], shorts: "sne", pos: true },
