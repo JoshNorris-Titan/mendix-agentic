@@ -241,6 +241,7 @@ export function resolveSizes(uiRoot, { suite = SUITE_SIZES, project = PROJECT_SI
   const all = listTests(resolve(uiRoot, "test"), uiRoot).sort();
   const lists = [readSizes(uiRoot, suite, problems), readSizes(uiRoot, project, problems)];
   const where = new Map();
+  /** @type {{ quick: string[], background: string[], nightly: string[] }} */
   const out = { quick: [], background: [], nightly: [] };
   lists.forEach((sizes, i) => {
     if (!sizes) return;
@@ -260,6 +261,7 @@ export function resolveSizes(uiRoot, { suite = SUITE_SIZES, project = PROJECT_SI
       }
     }
   });
+  /** @type {string[]} */
   const unlisted = all.filter((f) => !where.has(f));
   for (const f of unlisted) problems.push(`${f} is not listed at any size, so no check runs it: add it to ${project}`);
   return { ...out, problems, unlisted };

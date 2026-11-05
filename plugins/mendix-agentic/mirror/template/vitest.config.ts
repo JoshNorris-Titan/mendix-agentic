@@ -42,6 +42,7 @@ const cfg = loadConfig();
 /** Browser tests that must run alone. */
 export const SERIAL_BROWSER = ["test/suite/S1/hot-swap.browser.test.ts"];
 const SUITE_GROUPS = new Set(["unit", "browser", "browser-serial"]);
+const groupName = (n: string | { label: string } | undefined) => (typeof n === "string" ? n : (n?.label ?? ""));
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Matches a module id under `dir`, whichever slash style or drive-letter case Vite reports. */
@@ -87,7 +88,7 @@ export default mergeConfig(
           extends: true,
           test: { name: "browser-serial", include: SERIAL_BROWSER, fileParallelism: false, sequence: { groupOrder: 2 } },
         },
-        ...APP_TEST_PROJECTS.filter((p) => !SUITE_GROUPS.has(p.test?.name ?? "")).map((p) => ({ extends: true as const, ...p })),
+        ...APP_TEST_PROJECTS.filter((p) => !SUITE_GROUPS.has(groupName(p.test?.name))).map((p) => ({ extends: true as const, ...p })),
       ],
     },
   }),

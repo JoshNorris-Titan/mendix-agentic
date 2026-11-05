@@ -345,7 +345,8 @@ describe("check's diff step: not run when no page is named, and never judged by 
       pages,
       exists: allFiles,
       record: false,
-      sizes: { quick: ["test/a.test.ts"], background: [], nightly: [], problems: [], unlisted: [] },
+      // (cast: verify.mjs is JavaScript, and TypeScript infers its default size lists as empty)
+      sizes: { quick: ["test/a.test.ts"], background: [], nightly: [], problems: [], unlisted: [] } as never,
       readReport: () => ({ numPassedTests: 1, numFailedTests: 0, testResults: [] }),
       run: (s: StubStep, onOutput?: (t: string) => void) => (s.id === "diff:touched" ? run(s, onOutput) : 0),
       log: () => {},
