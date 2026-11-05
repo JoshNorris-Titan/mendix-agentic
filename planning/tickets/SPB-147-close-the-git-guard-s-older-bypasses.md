@@ -33,3 +33,5 @@ Started (2026-11-04). Gate 1 at `planning/reviews/spb-147-gate-1.html`, waiting 
 Gate 1 approved (2026-11-04, `planning/reviews/spb-147-gate-1.html`), recommended answers on both: (1) in a Mendix repo, allow only known read-only commands in shapes the guard fully understands, and refuse the rest with how to write it plainly; (2) git commands whose quoting PowerShell 5.1 reads differently are refused, with how to write them plainly.
 
 Resumed (2026-11-05). Rounds 1-12 of the fresh-context review are fixed, each with tests (`planning/reviews/spb-147-evidence/review-*.txt`); round 11 was the first with no new way past. Round 12's here-document fix (0955398) checked: its test fails on the code before the fix (4 of 6 allowed) and passes after. Round 13 running.
+
+Rounds 13 and 14 fixed with tests (`review-13.txt`, `review-14.txt`); suite 274/274. Josh (2026-11-05): let round 15 finish, fix what it finds, then close the ticket; anything later rounds would find goes in its own ticket.
