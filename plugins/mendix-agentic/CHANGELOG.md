@@ -1,5 +1,56 @@
 # Changelog
 
+## 1.17.0 (2026-11-05)
+
+The mirror's three sizes of check come into the suite (SPB-164), merged from Titan Time's and WebCoQuote's own
+`scripts/verify.mjs`, and every project with a mirror gets them:
+
+- **Quick, after every mirror change:** `npm run check -- <pages>` — types, the stylesheet pipeline, the generated
+  flows, the quick tests and the named pages against their reference pictures. Gate 3 runs it until it is PASS or
+  PENDING (each PENDING line says what clears it).
+- **Background, at the mirror's approval:** Gate 3's *After approval* starts `npm run gate` in the background (lint,
+  reconcile, the background tests and the full reference sweep on top). Gate 6 reads it
+  (`node scripts/verify.mjs --status gate`: NONE, RUNNING, PASS, PENDING, FAIL, and STALE when a mirror file changed
+  after it started) and a FAIL means the change is not proven until it is clean. Gate 6's report has a `MIRROR` line.
+- **Nightly:** `npm run nightly`, run by a Windows scheduled job when the project sets `mirror.nightly: true` (off by
+  default; `mirror.nightlyTime`, default `"02:00"`). Each session start makes the job match the setting (creates,
+  updates or removes it, and says so) and names a red last run, one that died, or one overdue while switched on.
+  `node mirror/nightly.mjs status|sync|remove` by hand.
+- **Every run writes its result** to the mirror's `out/verify/<path>.json`. A mirror with no reference set reports
+  the picture steps PENDING instead of failing. `mirror.verifyThrough` (default `"M5"`) replaces Titan Time's
+  constant and WebCoQuote's `mirror.config.json` → `verifyThrough`.
+- **The suite's tests:** 73 test files that were the same in both projects, apart from names, are now the suite's,
+  under the mirror's `test/suite/` (P0-P3, P6, P7, S0-S8). Each picks what it checks from the app it runs in (a page,
+  a role, a stylesheet rule) and reports **NOT RUN** with its reason when the app has nothing suitable; the check
+  counts those apart from passes. Tests about one app's own screens and fixes stay with the app.
+- **Which tests run at which size:** `test/suite/sizes.json` (the suite's) and `test/sizes.json` (the project's,
+  added empty when missing; never touched by an upgrade). Every test file under `test/` must be on one, or the
+  check fails naming it. A file named on its own wins over a folder; a folder at the quick size takes only its
+  non-browser tests.
+- **Browser test groups** (`browser`, `browser-serial`) are now the suite's, in `vitest.config.ts`; a group of the
+  same name in a project's `test/app-projects.ts` is left out.
+- **Upgrades list superseded files:** `machinery.json` → `superseded` maps a project's copy of a moved test to the
+  suite's. An upgrade lists each one the mirror still has and deletes it only with `--take-suite <path>` (or `all`).
+
+**What a project must do on upgrade** (Titan Time and WebCoQuote; Brookfield and Ameristar only steps 1, 5 and 6):
+
+1. `engine.mjs upgrade --take-suite scripts/verify.mjs,<the listed superseded paths>` (or `all` once nothing else is
+   listed), then `npm install`.
+2. Delete the support files only the moved tests used: `test/S3/oracles/modal.ts`, `test/S0/snapshots/`,
+   `test/S0/spike/`, `test/S1/checkout-copy.ts`, `test/S1/page/`, `test/S2/browser/`, `test/S5/edits.ts`,
+   `test/P2/helpers.ts`, `test/P3/offline-guard.mjs`, `test/S7/lint/`; WebCoQuote also `test/S8/widget-xml.ts`,
+   `test/S7/helpers.ts`, `test/S9/mdp.ts`, and its own `test/S6/roundtrip`, `test/S7/donor`, `test/S7/patch-safety`,
+   `test/S7/added-keys` (Titan Time keeps its copies of those four: they test cases only its screens have).
+3. Cut the check-runner half out of `test/S0/config-and-verify.test.ts` (it tested the project's old runner; the
+   suite's is tested in `test/suite/verify/`).
+4. Move `test/S3/orphan-classes.allow.json` to `test/orphan-classes.allow.json`.
+5. Write `test/sizes.json` listing the project's remaining tests at their old sizes (the old `test:check` → quick,
+   `test:gate` → background, `test:nightly` and `test:nightly-browser` → nightly). Ameristar: `test/poc/poc.test.ts`,
+   which no check ran before. The old `test:*` npm scripts can go.
+6. Expect the new tests to find things the old copies didn't: the orphan-classes check now covers every module of the
+   app's own (SPB-173 lists what it found), and `test/suite/S8/definitions` fails until the app's widget definitions are
+   regenerated (`S8_WRITE_DEFINITIONS=1 npx vitest run test/suite/S8/definitions.test.ts`).
+
 ## 1.16.0 (2026-11-05)
 
 The git guard closes its older bypasses (SPB-147). In the Mendix checkout it now allows only what it knows

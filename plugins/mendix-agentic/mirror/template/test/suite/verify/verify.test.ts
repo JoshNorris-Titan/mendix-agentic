@@ -85,7 +85,7 @@ describe("which tests run at which size", () => {
     });
     const r = resolveSizes(root);
     expect(r.problems).toEqual([]);
-    expect(r.quick).toEqual(["test/suite/A/a.test.ts", "test/app/x.test.ts"]);
+    expect([...r.quick].sort()).toEqual(["test/app/x.test.ts", "test/suite/A/a.test.ts"]);
     expect(r.background).toEqual(["test/suite/A/b.browser.test.ts"]);
     expect(r.nightly).toEqual(["test/app/slow/y.test.tsx"]);
   });
@@ -106,6 +106,19 @@ describe("which tests run at which size", () => {
       expect.stringMatching(/test\/forgotten\.test\.ts is not listed at any size.*test\/sizes\.json/),
     ]));
     expect(r.unlisted).toContain("test/forgotten.test.ts");
+  });
+
+  it("a file named on its own wins over a folder that holds it", () => {
+    const root = mirror({
+      "test/suite/sizes.json": sizes(),
+      "test/sizes.json": sizes([], ["test/app/one.browser.test.ts"], ["test/app/"]),
+      "test/app/one.browser.test.ts": "",
+      "test/app/two.test.ts": "",
+    });
+    const r = resolveSizes(root);
+    expect(r.problems).toEqual([]);
+    expect(r.background).toEqual(["test/app/one.browser.test.ts"]);
+    expect(r.nightly).toEqual(["test/app/two.test.ts"]);
   });
 
   it("a list that isn't valid JSON, or has an unknown size, is a problem", () => {
@@ -166,7 +179,7 @@ describe("running a path", () => {
   it("each test step gets its size's files; a size with none is not run; a pending step makes the verdict PENDING", () => {
     const seen: Step[] = [];
     const r = runVerify({
-      through: "M5", uiRoot: "/m", path: "gate", log: quiet, record: false, exists: () => true, sizes: fakeSizes,
+      through: "M5", uiRoot: "/m", path: "gate", log: quiet, record: false, exists: () => true, referenceSet: () => true, sizes: fakeSizes,
       run: (step: Step, onOutput: (t: string) => void) => {
         seen.push(step);
         if (step.id === "reconcile") onOutput("reconcile: VERDICT in-sync=2 ahead=1 stale=0 unexplained=0 stub=0 error=0");
@@ -184,7 +197,7 @@ describe("running a path", () => {
 
   it("a problem in the test lists fails the run before anything else is trusted", () => {
     const r = runVerify({
-      through: "M5", uiRoot: "/m", path: "nightly", log: quiet, record: false, exists: () => true,
+      through: "M5", uiRoot: "/m", path: "nightly", log: quiet, record: false, exists: () => true, referenceSet: () => true,
       sizes: { ...fakeSizes, problems: ["test/x.test.ts is not listed at any size"] },
       run: () => 0, readReport: () => ({ numPassedTests: 0, numFailedTests: 0, testResults: [] }),
     });
@@ -195,12 +208,30 @@ describe("running a path", () => {
   it("check with no page named does not shoot, and says so", () => {
     const seen: string[] = [];
     const r = runVerify({
-      through: "M5", uiRoot: "/m", path: "check", log: quiet, record: false, exists: () => true, sizes: fakeSizes,
+      through: "M5", uiRoot: "/m", path: "check", log: quiet, record: false, exists: () => true, referenceSet: () => true, sizes: fakeSizes,
       run: (step: Step) => { seen.push(step.id); return 0; },
       readReport: () => ({ numPassedTests: 1, numFailedTests: 0, testResults: [] }),
     });
     expect(seen).not.toContain("diff:touched");
     expect(r.results.find((x: { step: string }) => x.step === "diff:touched")).toMatchObject({ status: "PENDING", detail: expect.stringMatching(/NOT ONE PAGE WAS SHOT/) });
+  });
+});
+
+describe("a mirror with no reference set", () => {
+  it("carries on without the comparison: both diff steps are PENDING, never run, never FAIL", () => {
+    const seen: string[] = [];
+    const r = runVerify({
+      through: "M5", uiRoot: "/m", path: "gate", pages: ["Sample.Home"], log: () => {}, record: false, exists: () => true, referenceSet: () => false,
+      sizes: { quick: [], background: [], nightly: [], problems: [], unlisted: [] },
+      run: (step: Step, onOutput: (t: string) => void) => {
+        seen.push(step.id);
+        if (step.id === "reconcile") onOutput("reconcile: VERDICT in-sync=2 ahead=0 stale=0 unexplained=0 stub=0 error=0");
+        return 0;
+      },
+    });
+    expect(seen).not.toContain("diff:reference");
+    expect(r.results.find((x: { step: string }) => x.step === "diff:reference")).toMatchObject({ status: "PENDING", detail: expect.stringMatching(/no reference set/) });
+    expect(r.verdict).toBe("PENDING");
   });
 });
 

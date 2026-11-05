@@ -3,13 +3,13 @@
 
 # Backlog
 
-_76 tickets, 48 open._
+_79 tickets, 51 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 45 |
+| backlog | 48 |
 | ready | 1 |
 | in-progress | 2 |
 | done | 28 |
@@ -31,7 +31,7 @@ _76 tickets, 48 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 28/75 done_
+_in-progress · 28/78 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -110,6 +110,9 @@ _in-progress · 28/75 done_
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | backlog | P3 | S |
 | [SPB-171](SPB-171-the-git-guard-can-t-see-git-whose-name-is-built.md) | The git guard can't see git whose name is built while the command runs | spike | backlog | P2 | S |
 | [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | backlog | P2 | L |
+| [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | backlog | P2 | S |
+| [SPB-174](SPB-174-mirror-engine-gaps-on-studio-pro-11-15-found-by.md) | Mirror engine gaps on Studio Pro 11.15 found by the suite's moved tests | bug | backlog | P2 | M |
+| [SPB-175](SPB-175-mirror-template-housekeeping-from-the-suite-s-mo.md) | Mirror template housekeeping from the suite's moved tests | chore | backlog | P3 | S |
 
 ## Closed
 

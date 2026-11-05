@@ -87,6 +87,9 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
+| `mirror.verifyThrough` | `"M5"` | the milestone the mirror's checks enforce through; a step above it is listed as not yet in scope |
+| `mirror.nightly` | `false` | `true`: the mirror's nightly check runs as a scheduled job on this machine (Windows), made to match at each session start |
+| `mirror.nightlyTime` | `"02:00"` | when the nightly check starts, local time |
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `git.freeRepos` | none | side repositories inside the workspace (each the top of its own repo) where a plain `git -C <repo>` add, commit, push to the repo's own network remote, or branch switch goes through without asking (the exact shapes are in the CHANGELOG's 1.10.0 entry); anything else asks, destructive forms are refused, and a Mendix repo never counts. It trusts the listed repo's own files (links, hooks, aliases): list only repos nothing untrusted writes into |
@@ -163,6 +166,15 @@ had moved, when it is behind), compares each change with every page (`npm run di
 rewrites the whole set after approval (`--update-reference`). The styling fast lane compares only the
 pages its SCSS reaches (`--reached-by <scss file>`), with one look from Josh.
 At Gate 4, `npm run port:report -- <Page>` prints the report each ported page carries in the hand-off.
+
+**The three sizes of check (1.17).** `npm run check -- <pages>` after every mirror change (must end
+PASS or PENDING); `npm run gate` started in the background when Josh approves the mirror, its result
+read at Gate 6 (`node scripts/verify.mjs --status gate`); `npm run nightly`, run by a scheduled job on
+this machine when the project sets `mirror.nightly` (off by default; `mirror.nightlyTime`, default
+02:00), with a red result named at the next session start (`mirror/nightly.mjs status|sync|remove`).
+The suite's own tests live under `test/suite/` and pick what they check from each app; one that
+finds nothing suitable is NOT RUN, never passed. Which tests run at which size: `test/suite/sizes.json`
+(the suite's) and `test/sizes.json` (the project's); every test file must be on one.
 
 ```
 node mirror/engine.mjs status  --workspace <ws>   what is installed, what an upgrade would do

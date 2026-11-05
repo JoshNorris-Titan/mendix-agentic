@@ -1,10 +1,40 @@
 {
-  "$comment": "Which of the suite's own tests run at which size (SPB-164): quick on every mirror change (npm run check), background when Josh approves the mirror (npm run gate), nightly (npm run nightly). The suite's file; the app's own tests are listed in test/sizes.json. Entries are test files, or folders ending in /. scripts/verify.mjs reads both.",
+  "$comment": "Which of the suite's own tests run at which size (SPB-164): quick on every mirror change (npm run check), background when Josh approves the mirror (npm run gate), nightly (npm run nightly). The suite's file; the app's own tests are listed in test/sizes.json. Entries are test files, or folders ending in / (a folder at the quick size takes only its non-browser tests). scripts/verify.mjs reads both.",
   "quick": [
     "test/S2/",
     "test/flows/",
-    "test/suite/verify/"
+    "test/suite/verify/",
+    "test/suite/P0/",
+    "test/suite/P6/",
+    "test/suite/P7/",
+    "test/suite/S3/",
+    "test/suite/S4/",
+    "test/suite/S8/",
+    "test/suite/S5/diff.test.ts",
+    "test/suite/S5/fs-access.test.ts",
+    "test/suite/S5/provenance-head.test.ts",
+    "test/suite/S5/temp-dirs.test.ts",
+    "test/suite/S5/routes.test.ts",
+    "test/suite/S5/shot-daemon.test.ts",
+    "test/suite/S5/blast.test.ts",
+    "test/suite/S5/profile.test.ts"
   ],
-  "background": [],
-  "nightly": []
+  "background": [
+    "test/suite/S1/hot-swap.browser.test.ts",
+    "test/suite/S5/shot-daemon.browser.test.ts"
+  ],
+  "nightly": [
+    "test/suite/P1/",
+    "test/suite/P2/",
+    "test/suite/P3/",
+    "test/suite/S0/",
+    "test/suite/S6/",
+    "test/suite/S7/",
+    "test/suite/S1/client.test.ts",
+    "test/suite/S1/sass-cache.test.ts",
+    "test/suite/S1/css-verify.test.ts",
+    "test/suite/S2/textarea.browser.test.ts",
+    "test/suite/S5/blast-reach.browser.test.ts",
+    "test/suite/S5/shot-refusals.browser.test.ts"
+  ]
 }

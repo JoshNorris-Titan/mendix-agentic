@@ -114,7 +114,8 @@ describe("S3 orphan classes", () => {
     const pending = unstyled.filter((c) => onDisk.has(c));
     if (pending.length) console.info(`orphan-classes: PENDING (defined in SCSS on disk, not yet built): ${pending.join(", ")}`);
     const orphans = unstyled.filter((c) => !onDisk.has(c) && !ALLOW[c]).map((c) => `${c}  (${[...used.get(c)!].join(", ")})`);
-    expect(orphans, `unstyled classes — define them, strip them, or add them to ${ALLOW_NAME} with a reason`).toEqual([]);
+    const list = orphans.map((o) => `\n  ${o}`).join("");
+    expect(orphans, `${orphans.length} unstyled class(es) — define them, strip them, or add them to ${ALLOW_NAME} with a reason:${list}`).toEqual([]);
   });
 
   it("the allow-list holds only real orphans", (ctx) => {

@@ -160,6 +160,18 @@ export function classifyOracle(code, output) {
   return { status: "FAIL", detail: `exit ${code} — the oracle could not run (a failed pull, or a Studio Pro serving another instance)` };
 }
 
+/** A mirror with no reference set (baselines/ missing or empty) carries on without the comparison (SPB-104, SPB-165). */
+const NO_REFERENCE_SET = {
+  status: "PENDING",
+  detail: "this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture",
+  clears: "npm run diff -- --update-reference, once every mirrored page shoots cleanly",
+};
+
+export function hasReferenceSet(uiRoot, env = process.env) {
+  const root = env.MIRROR_REFERENCE_DIR ? resolve(env.MIRROR_REFERENCE_DIR) : resolve(uiRoot, "baselines");
+  try { return readdirSync(root, { withFileTypes: true }).some((d) => d.isDirectory() && !d.name.startsWith(".")); } catch { return false; }
+}
+
 const DIFF_TOUCHED_NOT_RUN = {
   status: "PENDING",
   detail:
@@ -243,24 +255,32 @@ export function resolveSizes(uiRoot, { suite = SUITE_SIZES, project = PROJECT_SI
   const where = new Map();
   /** @type {{ quick: string[], background: string[], nightly: string[] }} */
   const out = { quick: [], background: [], nightly: [] };
-  lists.forEach((sizes, i) => {
-    if (!sizes) return;
-    const owner = i === 0 ? suite : project;
-    for (const size of SIZES) for (const entry of sizes[size]) {
-      const e = posix(entry).replace(/^\.\//, "");
-      // A folder at the quick size takes only its non-browser tests; its browser tests must be listed elsewhere.
-      const hits = e.endsWith("/") ? all.filter((f) => f.startsWith(e) && !(size === "quick" && BROWSER_FILE.test(f))) : all.filter((f) => f === e);
-      if (!hits.length) { problems.push(`${owner}: "${e}" (${size}) matches no test file`); continue; }
-      for (const f of hits) {
-        const prev = where.get(f);
-        if (prev && prev !== size) { problems.push(`${f} is listed at two sizes (${prev} and ${size})`); continue; }
-        if (prev) continue;
-        if (size === "quick" && BROWSER_FILE.test(f)) { problems.push(`${f} is a browser test, which can't run at the quick size: list it at background or nightly`); continue; }
-        where.set(f, size);
-        out[size].push(f);
+  // Files named one by one are placed first and win over a folder holding them (a folder of nightly tests can
+  // hold one listed at background); two folders, or two file entries, at different sizes are a problem.
+  const explicit = new Set();
+  for (const folders of [false, true]) {
+    lists.forEach((sizes, i) => {
+      if (!sizes) return;
+      const owner = i === 0 ? suite : project;
+      for (const size of SIZES) for (const entry of sizes[size]) {
+        const e = posix(entry).replace(/^\.\//, "");
+        if (e.endsWith("/") !== folders) continue;
+        // A folder at the quick size takes only its non-browser tests; its browser tests must be listed elsewhere.
+        const hits = folders ? all.filter((f) => f.startsWith(e) && !(size === "quick" && BROWSER_FILE.test(f))) : all.filter((f) => f === e);
+        if (!hits.length) { problems.push(`${owner}: "${e}" (${size}) matches no test file`); continue; }
+        for (const f of hits) {
+          if (folders && explicit.has(f)) continue;
+          const prev = where.get(f);
+          if (prev && prev !== size) { problems.push(`${f} is listed at two sizes (${prev} and ${size})`); continue; }
+          if (prev) continue;
+          if (size === "quick" && BROWSER_FILE.test(f)) { problems.push(`${f} is a browser test, which can't run at the quick size: list it at background or nightly`); continue; }
+          where.set(f, size);
+          if (!folders) explicit.add(f);
+          out[size].push(f);
+        }
       }
-    }
-  });
+    });
+  }
   /** @type {string[]} */
   const unlisted = all.filter((f) => !where.has(f));
   for (const f of unlisted) problems.push(`${f} is not listed at any size, so no check runs it: add it to ${project}`);
@@ -433,6 +453,7 @@ export function runVerify({
   log = (line) => console.log(line),
   sizes = resolveSizes(uiRoot),
   readReport = (step) => { try { return JSON.parse(readFileSync(reportFile(uiRoot, step), "utf8")); } catch { return null; } },
+  referenceSet = () => hasReferenceSet(uiRoot),
   record = true,
   now = () => new Date().toISOString(),
 }) {
@@ -452,6 +473,11 @@ export function runVerify({
     const missing = step.requires.filter((rel) => !exists(resolve(uiRoot, rel)));
     if (missing.length > 0) {
       results.push({ step: step.id, status: "FAIL", detail: `missing ${missing.join(", ")} (${step.owner})` });
+      continue;
+    }
+    if ((step.id === "diff:touched" || step.id === "diff:reference") && !referenceSet()) {
+      log(`--- ${step.id} (${step.milestone}) --- not run: no reference set`);
+      results.push({ step: step.id, ...NO_REFERENCE_SET });
       continue;
     }
     if (step.id === "diff:touched" && (step.extraArgs ?? []).length === 0) {

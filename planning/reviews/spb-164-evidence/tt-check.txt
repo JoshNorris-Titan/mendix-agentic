@@ -1,0 +1,1702 @@
+
+> titan-time-ui@0.0.0 check
+> node scripts/verify.mjs --path check Main.HRDashboard
+
+check: after every mirror change, must be green — types, the stylesheet pipeline, the generated flows, the quick tests, and the pages you name against their reference pictures
+--- sizes (M1) --- PASS
+--- typecheck (M1) ---
+
+> titan-time-ui@0.0.0 typecheck
+> tsc --noEmit
+
+--- css:verify (M1) ---
+
+> titan-time-ui@0.0.0 css:verify
+> node --import tsx scripts/css-verify.mjs
+
+css:verify PASS — compile reproduces Studio Pro's stylesheet byte for byte (1281113 bytes, 20 ms); note: 1 input was touched since Studio Pro last compiled, but the output is unchanged
+  checkout      C:\Users\Josh\Mendix\spb-126-proof\titan-time\main
+  compiled css  C:\Users\Josh\Mendix\spb-126-proof\titan-time\main\theme-cache\web\theme.compiled.css (2026-11-03 08:40:24 local, 1281113 bytes)
+  inputs        197 files the compile reads
+  touched       themesource/titan_theme/web/custom.scss  2026-11-04 19:05:27 local (newer, but the output is unchanged)
+  compile       20 ms, 1281113 bytes, exit 0
+--- flows:check (M5) ---
+
+> titan-time-ui@0.0.0 flows:check
+> node --import tsx scripts/flows.mjs --check
+
+flows: 302 flow(s) in scope; 250 generated, 52 refused
+  refused  Core.ACT_ForceReset
+           activity: Microflows$GetWorkflowsAction: action type Microflows$GetWorkflowsAction is not modelled by src/flows/read.ts
+  refused  Core.ACT_MCP_Connect_Open
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Core.DS_AccountOverview_Rows
+           activity: Microflows$Intersect: list operation not modelled
+  refused  Core.DS_EmailsSent_Rows
+           activity: Microflows$ListRange: list operation not modelled
+  refused  Core.Email_NewAccount
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Core.NACT_Login
+           activity "Sign in": the action javaScriptActionCall is not printed as TypeScript
+  refused  Core.SUB_AutogenPassword
+           activity "Random strong password": the action javaActionCall is not printed as TypeScript
+  refused  Core.SUB_NeedReset
+           expression: $currentSession is not a variable this flow binds
+  refused  Core.SUB_PasswordResetLink_Queue
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Core.SUB_PasswordResetToken_Create
+           activity "Create_Token": the action javaActionCall is not printed as TypeScript
+  refused  Email_Connector.SUB_SendQueuedEmail
+           Email_Connector.SUB_SendQueuedEmail: a activity node has 2 outgoing sequence flows
+  refused  Main.ACT_Approval_Email
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Main.ACT_ApprovalHelper_Reject
+           activity "executeMicroflowInBackground": the action javaActionCall is not printed as TypeScript
+  refused  Main.ACT_Email_RemindConsultant
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Main.ACT_Email_RemindCustomer
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Main.ACT_Email_RemindManager
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Main.ACT_ExportAll_HRDash
+           Main.ACT_ExportAll_HRDash: a activity node has 2 outgoing sequence flows
+  refused  Main.ACT_Homepage
+           activity "Show home page": the action showHomePage is not printed as TypeScript
+  refused  Main.ACT_PDF_ExportZip
+           Main.ACT_PDF_ExportZip: a activity node has 2 outgoing sequence flows
+  refused  Main.ACT_RejectAfterExport
+           activity "executeMicroflowInBackground": the action javaActionCall is not printed as TypeScript
+  refused  Main.ACT_Report_MonthlyHours_Export
+           Main.ACT_Report_MonthlyHours_Export loop: node frVxPkXnBEqbpdV34aPdyA== (activity) would be emitted 2 time(s), not once — the graph does not structure
+  refused  Main.ACT_Report_MonthlyHours_Run
+           Main.ACT_Report_MonthlyHours_Run loop: node wvqZX8/JXkqy8/EpaBtcgw== (activity) would be emitted 2 time(s), not once — the graph does not structure
+  refused  Main.ACT_Report_Row_Cancel
+           activity: Microflows$RollbackAction: action type Microflows$RollbackAction is not modelled by src/flows/read.ts
+  refused  Main.ACT_SendEmailToPMApprover
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Main.ACT_SendTemplate1
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Main.DS_AEAssignment_Rows
+           Main.DS_AEAssignment_Rows: a sequence flow out of a split carries 2 cases, expected 1
+  refused  Main.DS_AETimesheet_Rows
+           Main.DS_AETimesheet_Rows: a sequence flow out of a split carries 2 cases, expected 1
+  refused  Main.DS_AssignmentOverview_Rows
+           Main.DS_AssignmentOverview_Rows: a sequence flow out of a split carries 2 cases, expected 1
+  refused  Main.DS_ChangeLog_Rows
+           Main.DS_ChangeLog_Rows: a sequence flow out of a split carries 2 cases, expected 1
+  refused  Main.DS_EntriesForTab
+           activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+  refused  Main.DS_EntriesForWeek
+           activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+  refused  Main.DS_InvoiceRowsForMonth
+           activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+  refused  Main.DS_MonthGroupsForTab
+           activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+  refused  Main.DS_PDFMonthHelper_Rows
+           Main.DS_PDFMonthHelper_Rows: a sequence flow out of a split carries 2 cases, expected 1
+  refused  Main.DS_ProjectOverview_Rows
+           Main.DS_ProjectOverview_Rows: a sequence flow out of a split carries 2 cases, expected 1
+  refused  Main.DS_Report_OnProject
+           activity: Microflows$Union: list operation not modelled
+  refused  Main.DS_TimesheetOverview_Rows
+           activity: Microflows$ListRange: list operation not modelled
+  refused  Main.DS_WeekGroupsForTab
+           activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+  refused  Main.SUB_ApprovalToken_Mint
+           activity "Create_Token": the action javaActionCall is not printed as TypeScript
+  refused  Main.SUB_downladAttachment
+           activity "Download file AttachmentDocument": the action downloadFile is not printed as TypeScript
+  refused  Main.SUB_DownloadExpenseReport
+           activity "Download file ExpenseReportDocuments": the action downloadFile is not printed as TypeScript
+  refused  Main.SUB_Email_AttachTimesheetFiles
+           activity "Duplicate file document": the action javaActionCall is not printed as TypeScript
+  refused  Main.SUB_Email_TimesheetRejected
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  Main.SUB_PDFGenReturn
+           activity "Generate PDF from page": the action javaActionCall is not printed as TypeScript
+  refused  Main.SUB_Report_OnProject_Order
+           activity: Microflows$Union: list operation not modelled
+  refused  Main.SUB_ReportExport_Download
+           activity "JA_Xlsx_FromText": the action javaActionCall is not printed as TypeScript
+  refused  Main.SUB_Send_ApprovalEmail
+           Main.SUB_Send_ApprovalEmail: a activity node has 2 outgoing sequence flows
+  refused  Main.SUB_SendEmail_Template
+           activity "String split": the action javaActionCall is not printed as TypeScript
+  refused  Main.SUB_ShowAttachmentDocument
+           activity "Download file AttachmentDocument": the action downloadFile is not printed as TypeScript
+  refused  Main.WFS_Approval_AfterReject
+           activity "executeMicroflowInBackground": the action javaActionCall is not printed as TypeScript
+  refused  Main.WFS_Approval_OverHoursEmail
+           activity "Get application URL": the action javaActionCall is not printed as TypeScript
+  refused  WorkflowCommons.SUB_UserTask_Assignees_Add
+           activity "Change 'WorkflowUserTask' (WorkflowUserTask_Assignees, WorkflowUserTask_TargetUsers)": a change item with operation Add (only Set is printed)
+flows: SAME — 251 generated file(s) match the model
+--- tests:quick (M1) ---
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/spb-126-proof/titan-time/ui
+
+stderr | test/S3/layout-widgets.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+stdout | test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > covers the whole corpus, page by page (ConsultantDashboard: 16 dynamic classes + 67 expression fields; M1 pages: none)
+
+[S4 oracle]
+fixtures/model/Core.Account_Edit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Core.Account_New: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Core.Account_Overview: 11/11 expressions matched — 19 comparisons against 19 compiled trees
+  dynamicClass: 5/5 expressions (5 comparisons)
+  actionArgument: 6/6 expressions (6 comparisons)
+  caption: 0/0 expressions (8 comparisons)
+  normalizations applied: N1×19, N2×8
+  lowering rules fired: L10×10, L11×16, L3×10, L7×10, L8×5
+fixtures/model/Core.AdministratorDashboard: 2/2 expressions matched — 2 comparisons against 2 compiled trees
+  visible: 2/2 expressions (2 comparisons)
+  normalizations applied: N1×2
+  lowering rules fired: L12×2
+fixtures/model/Core.EmailsSent_Overview: 8/8 expressions matched — 15 comparisons against 15 compiled trees
+  dynamicClass: 4/4 expressions (4 comparisons)
+  actionArgument: 4/4 expressions (4 comparisons)
+  caption: 0/0 expressions (7 comparisons)
+  normalizations applied: N1×15, N2×7
+  lowering rules fired: L10×8, L11×12, L3×8, L7×8, L8×4
+fixtures/model/Core.Login: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Core.MCPConnect: 2/2 expressions matched — 2 comparisons against 2 compiled trees
+  actionArgument: 2/2 expressions (2 comparisons)
+  normalizations applied: N1×2
+  lowering rules fired: L7×2
+fixtures/model/Main.AssignmentAttachment_Upload: 14/16 expressions matched — 16 comparisons against 17 compiled trees
+  visible: 9/9 expressions (9 comparisons)
+  caption: 3/4 expressions (4 comparisons)
+  dynamicClass: 0/1 expressions (1 comparisons)
+  editable: 2/2 expressions (2 comparisons)
+  normalizations applied: N1×16, N2×4, N3×2, N4×2
+  lowering rules fired: L10×1, L11×7, L13×10, L2×22, L3×22, L4×11, L5×3, L7×42, L8×37, L9×3
+  N4 dataView3: pushed down to txtTotalExpenseAmount, textArea2; skipped: fileUploader1 (a pluggable widget: its own customEditability); fileExpenseReceiptsView (a pluggable widget: its own customEditability)
+  N4 dataView1: pushed down to textArea1; skipped: fileUploader2 (a pluggable widget: its own customEditability); fileAttachmentsView (a pluggable widget: its own customEditability)
+fixtures/model/Main.AssignmentEntry_Assignment: 27/27 expressions matched — 38 comparisons against 38 compiled trees
+  caption: 2/2 expressions (13 comparisons)
+  dynamicClass: 13/13 expressions (13 comparisons)
+  actionArgument: 12/12 expressions (12 comparisons)
+  normalizations applied: N1×38, N2×13
+  lowering rules fired: L10×24, L11×37, L13×1, L3×24, L7×27, L8×13
+fixtures/model/Main.AssignmentEntry_ChangeLog: 17/17 expressions matched — 19 comparisons against 19 compiled trees
+  caption: 4/4 expressions (6 comparisons)
+  dynamicClass: 7/7 expressions (7 comparisons)
+  actionArgument: 5/5 expressions (5 comparisons)
+  visible: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×19, N2×6, N3×1
+  lowering rules fired: L10×12, L11×21, L13×4, L3×10, L4×2, L7×19, L8×9
+fixtures/model/Main.AssignmentEntry_ChangeStatus: 2/2 expressions matched — 5 comparisons against 5 compiled trees
+  caption: 0/0 expressions (3 comparisons)
+  dynamicClass: 1/1 expressions (1 comparisons)
+  visible: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×5, N2×3
+  lowering rules fired: L11×1, L13×1, L3×1, L7×2, L8×2
+fixtures/model/Main.AssignmentEntry_Details: 17/17 expressions matched — 35 comparisons against 35 compiled trees
+  caption: 11/11 expressions (29 comparisons)
+  visible: 6/6 expressions (6 comparisons)
+  normalizations applied: N1×35, N2×29
+  lowering rules fired: L1×2, L11×5, L13×13, L2×2, L4×5, L5×13, L7×23, L8×19, L9×2
+fixtures/model/Main.AssignmentEntry_Process: 14/14 expressions matched — 35 comparisons against 35 compiled trees
+  caption: 8/8 expressions (29 comparisons)
+  visible: 6/6 expressions (6 comparisons)
+  normalizations applied: N1×35, N2×29
+  lowering rules fired: L1×2, L11×5, L13×13, L2×2, L4×5, L5×14, L7×21, L8×21, L9×2
+fixtures/model/Main.AssignmentEntry_RejectionReview: 42/42 expressions matched — 46 comparisons against 46 compiled trees
+  caption: 0/0 expressions (4 comparisons)
+  dynamicClass: 2/2 expressions (2 comparisons)
+  visible: 4/4 expressions (4 comparisons)
+  editable: 15/15 expressions (15 comparisons)
+  actionArgument: 21/21 expressions (21 comparisons)
+  normalizations applied: N1×46, N2×4, N3×2
+  lowering rules fired: L1×7, L10×1, L11×3, L13×1, L3×8, L5×2, L7×41, L8×3, L9×7
+fixtures/model/Main.AssignmentEntry_RejectPage: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.AssignmentEntry_Timesheet: 28/28 expressions matched — 38 comparisons against 38 compiled trees
+  caption: 3/3 expressions (13 comparisons)
+  dynamicClass: 13/13 expressions (13 comparisons)
+  actionArgument: 12/12 expressions (12 comparisons)
+  normalizations applied: N1×38, N2×13
+  lowering rules fired: L10×24, L11×39, L13×3, L3×24, L7×28, L8×13
+fixtures/model/Main.Assignment_NewCustomer: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Assignment_NewEdit: 9/9 expressions matched — 9 comparisons against 14 compiled trees
+  editable: 7/7 expressions (7 comparisons)
+  visible: 2/2 expressions (2 comparisons)
+  normalizations applied: N1×9, N3×1, N4×1
+  lowering rules fired: L1×5, L10×7, L11×15, L4×13, L7×13, L8×13
+  N4 dvProjectDetails: pushed down to textBox11, textBox9, textBox10, radioButtons3, radioButtons1, radioButtons2; skipped: none
+fixtures/model/Main.Assignment_NewProject: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Assignment_Overview: 18/18 expressions matched — 25 comparisons against 25 compiled trees
+  dynamicClass: 8/8 expressions (8 comparisons)
+  actionArgument: 8/8 expressions (8 comparisons)
+  caption: 0/0 expressions (7 comparisons)
+  visible: 2/2 expressions (2 comparisons)
+  normalizations applied: N1×25, N2×7
+  lowering rules fired: L10×16, L11×24, L3×16, L7×18, L8×8, L9×1
+fixtures/model/Main.ChangeLog_LineItems: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.ChangeLog_RejectionComments: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.ChangePassword_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.ConsultantDashboard: 82/83 expressions matched — 90 comparisons against 90 compiled trees
+  caption: 13/13 expressions (20 comparisons)
+  dynamicClass: 16/16 expressions (16 comparisons)
+  visible: 9/10 expressions (10 comparisons)
+  editable: 15/15 expressions (15 comparisons)
+  actionArgument: 29/29 expressions (29 comparisons)
+  normalizations applied: N1×90, N2×20, N3×6
+  lowering rules fired: L1×13, L10×43, L11×75, L13×43, L2×6, L3×39, L4×7, L5×27, L6×21, L7×120, L8×66, L9×7
+fixtures/model/Main.ConsultantDetailsPopup: 10/10 expressions matched — 14 comparisons against 14 compiled trees
+  caption: 6/6 expressions (10 comparisons)
+  dynamicClass: 3/3 expressions (3 comparisons)
+  visible: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×14, N2×10
+  lowering rules fired: L1×1, L10×5, L11×12, L13×9, L5×11, L7×16, L8×18
+fixtures/model/Main.Consultant_AssignmentView: 5/6 expressions matched — 27 comparisons against 27 compiled trees
+  caption: 4/5 expressions (26 comparisons)
+  dynamicClass: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×27, N2×26
+  lowering rules fired: L10×2, L11×3, L13×3, L2×3, L3×5, L7×11, L8×6
+fixtures/model/Main.Consultant_DeleteWeek: 2/2 expressions matched — 2 comparisons against 2 compiled trees
+  caption: 2/2 expressions (2 comparisons)
+  normalizations applied: N1×2, N2×2
+  lowering rules fired: L1×1, L10×5, L11×10, L13×15, L5×3, L6×7, L7×11, L8×9
+fixtures/model/Main.Consultant_OverFortyHours: 11/11 expressions matched — 10 comparisons against 10 compiled trees
+  visible: 3/3 expressions (3 comparisons)
+  caption: 8/8 expressions (7 comparisons)
+  normalizations applied: N1×10, N2×7
+  lowering rules fired: L1×1, L10×9, L11×19, L13×17, L2×2, L4×2, L5×7, L6×7, L7×26, L8×20
+fixtures/model/Main.Consultant_OverWeeklyHours: 2/2 expressions matched — 1 comparisons against 1 compiled trees
+  caption: 2/2 expressions (1 comparisons)
+  normalizations applied: N1×1, N2×1
+  lowering rules fired: L13×1, L7×2
+fixtures/model/Main.Consultant_TimesheetSubmitted: 6/6 expressions matched — 5 comparisons against 5 compiled trees
+  caption: 6/6 expressions (5 comparisons)
+  normalizations applied: N1×5, N2×5
+  lowering rules fired: L1×1, L10×9, L11×16, L13×17, L2×2, L4×2, L5×7, L6×7, L7×21, L8×17
+fixtures/model/Main.CreateTimesheet: 79/80 expressions matched — 81 comparisons against 81 compiled trees
+  visible: 8/9 expressions (9 comparisons)
+  caption: 12/12 expressions (13 comparisons)
+  dynamicClass: 15/15 expressions (15 comparisons)
+  editable: 15/15 expressions (15 comparisons)
+  actionArgument: 29/29 expressions (29 comparisons)
+  normalizations applied: N1×81, N2×13, N3×6
+  lowering rules fired: L1×14, L10×33, L11×63, L13×43, L2×5, L3×30, L4×6, L5×26, L6×21, L7×109, L8×55, L9×7
+fixtures/model/Main.CustomerDetailsPopup: 7/7 expressions matched — 9 comparisons against 9 compiled trees
+  caption: 4/4 expressions (6 comparisons)
+  dynamicClass: 2/2 expressions (2 comparisons)
+  visible: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×9, N2×6, N3×1
+  lowering rules fired: L10×4, L11×8, L13×1, L7×7, L9×1
+fixtures/model/Main.Customer_Approval: 2/2 expressions matched — 7 comparisons against 7 compiled trees
+  actionArgument: 2/2 expressions (2 comparisons)
+  caption: 0/0 expressions (5 comparisons)
+  normalizations applied: N1×7, N2×5
+  lowering rules fired: L7×2
+fixtures/model/Main.Customer_Approval_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Customer_LinkInvalid: 1/1 expressions matched — 1 comparisons against 1 compiled trees
+  caption: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×1, N2×1
+  lowering rules fired: L10×1, L11×2, L12×2, L13×1, L5×1, L8×2
+fixtures/model/Main.Customer_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Customer_Remind_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Customer_ReviewTimesheetEntry: 17/17 expressions matched — 35 comparisons against 35 compiled trees
+  caption: 11/11 expressions (29 comparisons)
+  visible: 6/6 expressions (6 comparisons)
+  normalizations applied: N1×35, N2×29
+  lowering rules fired: L1×2, L11×5, L13×13, L2×2, L4×5, L5×13, L7×23, L8×19, L9×2
+fixtures/model/Main.EmailTester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.ExportAll_Waiting: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.HRDashboard: 70/72 expressions matched — 118 comparisons against 117 compiled trees
+  dynamicClass: 16/16 expressions (16 comparisons)
+  caption: 9/10 expressions (56 comparisons)
+  actionArgument: 29/30 expressions (30 comparisons)
+  visible: 16/16 expressions (16 comparisons)
+  normalizations applied: N1×117, N2×56, N3×2
+  lowering rules fired: L1×4, L10×29, L11×75, L13×9, L3×25, L4×2, L5×9, L7×67, L8×38
+fixtures/model/Main.HR_ConfirmRewriteTimesheet: 1/1 expressions matched — 1 comparisons against 1 compiled trees
+  caption: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×1, N2×1
+  lowering rules fired: L7×1
+fixtures/model/Main.HR_ConfirmZeroHours: 2/2 expressions matched — 4 comparisons against 4 compiled trees
+  visible: 2/2 expressions (2 comparisons)
+  caption: 0/0 expressions (2 comparisons)
+  normalizations applied: N1×4, N2×2
+  lowering rules fired: L11×2, L7×2, L8×2
+fixtures/model/Main.Manager_Approval_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Manager_Remind_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.MonthlyExportPDF: 17/17 expressions matched — 35 comparisons against 35 compiled trees
+  caption: 17/17 expressions (35 comparisons)
+  normalizations applied: N1×35, N2×35
+  lowering rules fired: L10×7, L11×22, L13×78, L4×7, L5×79, L7×40, L8×87, L9×1
+fixtures/model/Main.NewAccount_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.OverHours_tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.PDFMonthHelper_Overview: 24/24 expressions matched — 36 comparisons against 36 compiled trees
+  dynamicClass: 12/12 expressions (12 comparisons)
+  actionArgument: 12/12 expressions (12 comparisons)
+  caption: 0/0 expressions (12 comparisons)
+  normalizations applied: N1×36, N2×12
+  lowering rules fired: L10×24, L11×36, L3×24, L7×24, L8×12
+fixtures/model/Main.ProjectManagerDashboard: 8/8 expressions matched — 17 comparisons against 17 compiled trees
+  caption: 3/3 expressions (12 comparisons)
+  dynamicClass: 2/2 expressions (2 comparisons)
+  visible: 2/2 expressions (2 comparisons)
+  actionArgument: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×17, N2×12
+  lowering rules fired: L10×4, L11×8, L5×3, L7×7, L8×2
+fixtures/model/Main.Project_Customer: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Project_Details: 3/3 expressions matched — 9 comparisons against 9 compiled trees
+  caption: 1/1 expressions (7 comparisons)
+  dynamicClass: 2/2 expressions (2 comparisons)
+  normalizations applied: N1×9, N2×7
+  lowering rules fired: L10×2, L11×5, L7×3, L8×1
+fixtures/model/Main.Project_Details_TitanManager: 8/8 expressions matched — 15 comparisons against 15 compiled trees
+  caption: 3/3 expressions (10 comparisons)
+  dynamicClass: 4/4 expressions (4 comparisons)
+  visible: 1/1 expressions (1 comparisons)
+  normalizations applied: N1×15, N2×10
+  lowering rules fired: L1×1, L10×7, L11×16, L13×6, L5×11, L7×13, L8×17
+fixtures/model/Main.Project_Manager: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Project_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Project_Overview: 20/20 expressions matched — 23 comparisons against 23 compiled trees
+  dynamicClass: 7/7 expressions (7 comparisons)
+  actionArgument: 7/7 expressions (7 comparisons)
+  caption: 0/0 expressions (3 comparisons)
+  visible: 6/6 expressions (6 comparisons)
+  normalizations applied: N1×23, N2×3, N3×2
+  lowering rules fired: L10×14, L11×21, L13×2, L3×14, L4×2, L7×20, L8×9, L9×2
+fixtures/model/Main.Rejection_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Remind_Consultant_Tester: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Reports: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/Main.Report_MonthlyHours: 22/22 expressions matched — 37 comparisons against 37 compiled trees
+  caption: 1/1 expressions (16 comparisons)
+  dynamicClass: 3/3 expressions (3 comparisons)
+  actionArgument: 3/3 expressions (3 comparisons)
+  visible: 15/15 expressions (15 comparisons)
+  normalizations applied: N1×37, N2×16
+  lowering rules fired: L10×7, L11×11, L3×6, L5×15, L7×22, L8×18
+fixtures/model/Main.Report_OnProject: 28/28 expressions matched — 45 comparisons against 44 compiled trees
+  dynamicClass: 6/6 expressions (6 comparisons)
+  actionArgument: 4/4 expressions (4 comparisons)
+  caption: 3/3 expressions (20 comparisons)
+  visible: 15/15 expressions (15 comparisons)
+  normalizations applied: N1×44, N2×19, N3×2
+  lowering rules fired: L10×14, L11×33, L13×3, L2×3, L3×8, L4×7, L7×36, L8×25, L9×1
+fixtures/model/Main.ReviewTimesheetEntry: 18/18 expressions matched — 36 comparisons against 36 compiled trees
+  caption: 11/11 expressions (29 comparisons)
+  visible: 7/7 expressions (7 comparisons)
+  normalizations applied: N1×36, N2×29, N3×1
+  lowering rules fired: L1×2, L11×6, L13×13, L2×2, L4×5, L5×13, L7×24, L8×20, L9×2
+fixtures/model/Main.Timesheet_Overview: 11/11 expressions matched — 17 comparisons against 17 compiled trees
+  dynamicClass: 6/6 expressions (6 comparisons)
+  actionArgument: 5/5 expressions (5 comparisons)
+  caption: 0/0 expressions (6 comparisons)
+  normalizations applied: N1×17, N2×6
+  lowering rules fired: L10×10, L11×16, L13×1, L3×10, L7×11, L8×6
+fixtures/model/Main.TitanManagerDashboard: 19/19 expressions matched — 26 comparisons against 26 compiled trees
+  dynamicClass: 5/5 expressions (5 comparisons)
+  caption: 11/11 expressions (18 comparisons)
+  visible: 3/3 expressions (3 comparisons)
+  normalizations applied: N1×26, N2×18
+  lowering rules fired: L10×7, L11×14, L13×9, L3×6, L7×19, L8×6
+fixtures/model/Main.TitanManager_ConsultantAssignment_Popup: 0/0 expressions matched — 7 comparisons against 7 compiled trees
+  caption: 0/0 expressions (7 comparisons)
+  normalizations applied: N1×7, N2×7
+fixtures/model/Main.WeeklyExportPDF: 12/12 expressions matched — 33 comparisons against 33 compiled trees
+  caption: 9/9 expressions (30 comparisons)
+  visible: 3/3 expressions (3 comparisons)
+  normalizations applied: N1×33, N2×30
+  lowering rules fired: L1×3, L11×14, L13×27, L4×3, L5×18, L7×18, L8×19
+fixtures/expr/Main.ConsultantDashboard: 82/83 expressions matched — 90 comparisons against 90 compiled trees
+  caption: 13/13 expressions (20 comparisons)
+  dynamicClass: 16/16 expressions (16 comparisons)
+  visible: 9/10 expressions (10 comparisons)
+  editable: 15/15 expressions (15 comparisons)
+  actionArgument: 29/29 expressions (29 comparisons)
+  normalizations applied: N1×90, N2×20, N3×6
+  lowering rules fired: L1×13, L10×43, L11×75, L13×43, L2×6, L3×39, L4×7, L5×27, L6×21, L7×120, L8×66, L9×7
+
+stdout | test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > proves the attribute-parameter formats that occur on the corpus (string, decimal, integer, custom date)
+[S4 oracle] caption formats proved by matches: _format {"decimalPrecision":2} | _format {"groupDigits":true,"decimalPrecision":2} | _format {"type":"custom","pattern":"MM/dd"} | _format {"type":"custom","pattern":"MM/dd/yyyy"} | _format {"type":"custom","pattern":"MMM d"} | _format {"type":"custom","pattern":"MMM d, yyyy"} | _format {"type":"custom","pattern":"MMM dd YYYY"} | _format {"type":"custom","pattern":"MMM dd"} | _format {"type":"custom","pattern":"MMM dd, YYYY"} | _format {"type":"custom","pattern":"MMM dd, yyyy HH:mm"} | _format {"type":"custom","pattern":"MMM dd, yyyy"} | _format {"type":"date"} | _format {"type":"datetime"} | _format {} | getCaption
+
+stdout | test/S4/oracle.test.ts > S4 function census — every function in a compiled client expression is implemented > implements all of them
+
+[S4 functions] 194 compiled pages, 39 distinct functions in client expressions:
+  = 954, + 579, _hasSomeRole 553, _format 387, != 259, toString 188, round 162, not 139, > 136, length 101, * 93, daysBetween 91, - 80, formatDateTime 79, addDays 75, substring 75, div 54, floor 52, toLowerCase 48, <= 46, trim 36, getCaption 34, >= 25, < 21, weeksBetween 20, getKey 14, isNew 14, beginOfDay 13, endOfDay 13, ceil 10, formatDecimal 4, mod 4, parseInteger 4, : 3, formatDateTimeUTC 3, subtractDays 2, addHours 1, find 1, secondsBetween 1
+  Main+Core pages only: 34 distinct: + 404, = 369, _format 269, _hasSomeRole 201, toString 99, * 92, != 87, formatDateTime 79, round 76, addDays 63, not 56, div 54, floor 52, > 32, - 27, >= 23, substring 23, weeksBetween 20, getCaption 14, <= 10, ceil 10, < 9, getKey 9, daysBetween 7, trim 7, formatDecimal 4, mod 4, parseInteger 4, formatDateTimeUTC 3, subtractDays 2, addHours 1, beginOfDay 1, endOfDay 1, find 1
+  XPath constraints (data sources, not client expressions): = 166, and 60, or 33, != 29, not 19, contains 5, false 3, < 2, > 2, starts-with 2, true 2
+
+ ❯ |unit| test/S4/oracle.test.ts (73 tests | 6 failed) 64ms
+   ❯ S4 oracle — model expression strings vs the compiled trees (72)
+     ✓ fixtures/model/Core.Account_Edit: every expression parses and matches its compiled tree 6ms
+     ✓ fixtures/model/Core.Account_New: every expression parses and matches its compiled tree 1ms
+     ✓ fixtures/model/Core.Account_Overview: every expression parses and matches its compiled tree 1ms
+     ✓ fixtures/model/Core.AdministratorDashboard: every expression parses and matches its compiled tree 1ms
+     ✓ fixtures/model/Core.EmailsSent_Overview: every expression parses and matches its compiled tree 1ms
+     ✓ fixtures/model/Core.Login: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Core.MCPConnect: every expression parses and matches its compiled tree 1ms
+     × fixtures/model/Main.AssignmentAttachment_Upload: every expression parses and matches its compiled tree 16ms
+     ✓ fixtures/model/Main.AssignmentEntry_Assignment: every expression parses and matches its compiled tree 2ms
+     ✓ fixtures/model/Main.AssignmentEntry_ChangeLog: every expression parses and matches its compiled tree 1ms
+     ✓ fixtures/model/Main.AssignmentEntry_ChangeStatus: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.AssignmentEntry_Details: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.AssignmentEntry_Process: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.AssignmentEntry_RejectionReview: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.AssignmentEntry_RejectPage: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.AssignmentEntry_Timesheet: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Assignment_NewCustomer: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Assignment_NewEdit: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Assignment_NewProject: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Assignment_Overview: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.ChangeLog_LineItems: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.ChangeLog_RejectionComments: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.ChangePassword_Tester: every expression parses and matches its compiled tree 0ms
+     × fixtures/model/Main.ConsultantDashboard: every expression parses and matches its compiled tree 2ms
+     ✓ fixtures/model/Main.ConsultantDetailsPopup: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Consultant_AssignmentView: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Consultant_DeleteWeek: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Consultant_OverFortyHours: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Consultant_OverWeeklyHours: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Consultant_TimesheetSubmitted: every expression parses and matches its compiled tree 0ms
+     × fixtures/model/Main.CreateTimesheet: every expression parses and matches its compiled tree 1ms
+     ✓ fixtures/model/Main.CustomerDetailsPopup: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Customer_Approval: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Customer_Approval_Tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Customer_LinkInvalid: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Customer_NewEdit: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Customer_Remind_Tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Customer_ReviewTimesheetEntry: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.EmailTester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.ExportAll_Waiting: every expression parses and matches its compiled tree 0ms
+     × fixtures/model/Main.HRDashboard: every expression parses and matches its compiled tree 2ms
+     ✓ fixtures/model/Main.HR_ConfirmRewriteTimesheet: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.HR_ConfirmZeroHours: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Manager_Approval_Tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Manager_Remind_Tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.MonthlyExportPDF: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.NewAccount_Tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.OverHours_tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.PDFMonthHelper_Overview: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.ProjectManagerDashboard: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Project_Customer: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Project_Details: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Project_Details_TitanManager: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Project_Manager: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Project_NewEdit: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Project_Overview: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Rejection_Tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Remind_Consultant_Tester: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Reports: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Report_MonthlyHours: every expression parses and matches its compiled tree 0ms
+     × fixtures/model/Main.Report_OnProject: every expression parses and matches its compiled tree 2ms
+     ✓ fixtures/model/Main.ReviewTimesheetEntry: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.Timesheet_Overview: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.TitanManagerDashboard: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.TitanManager_ConsultantAssignment_Popup: every expression parses and matches its compiled tree 0ms
+     ✓ fixtures/model/Main.WeeklyExportPDF: every expression parses and matches its compiled tree 0ms
+     × fixtures/expr/Main.ConsultantDashboard: every expression parses and matches its compiled tree 4ms
+     ✓ covers the whole corpus, page by page (ConsultantDashboard: 16 dynamic classes + 67 expression fields; M1 pages: none) 5ms
+     ✓ proves the attribute-parameter formats that occur on the corpus (string, decimal, integer, custom date) 2ms
+     ✓ N4 — a data view's conditional editability is compiled onto each input inside it, not onto the data view 3ms
+     ✓ a pluggable widget's caption template compiles to the property named by its key (Badge ct:value → value) 1ms
+     ✓ can fail: a changed literal, a wrong lowering and an unstripped role gate do not match 1ms
+   ✓ S4 function census — every function in a compiled client expression is implemented (1)
+     ✓ implements all of them 2ms
+ ✓ |unit| test/suite/P0/reference.test.ts (89 tests) 7274ms
+   ✓ P0 — reference logic (12)
+     ✓ writes the PNG and a manifest carrying its sha256 and the served CSS hashes; reads them back 935ms
+     ✓ a PNG edited by hand no longer matches its manifest, and is refused 405ms
+     ✓ the same pixels → SAME, exit 0, no diff image 323ms
+     ✓ one changed pixel → DIFFERS, exit 1, and the pixelmatch image shows where (out/shots/<page>/reference/) 327ms
+     ✓ a different page size DIFFERS even with no pixel of the overlap changed 421ms
+     ✓ served CSS that moved → THEME CHANGED, exit 2, 're-shoot' 576ms
+     ✓ a theme-changed page still has its pixels measured, with the pixelmatch image 552ms
+     ✓ a theme-changed page that did NOT move reports 0, and is distinguishable from one that did 618ms
+     ✓ a theme-changed page whose SIZE moved is reported as moved, with the size on its line 424ms
+     ✓ never writes a reference into a checkout 304ms
+   ✓ P0 — --reached-by on the command line (3)
+     ✓ blast naming zero pages exits 0 and shoots nothing — it never falls back to every page 1738ms
+ ✓ |unit| test/suite/P7/materialized.test.ts (7 tests) 3960ms
+   ✓ nothing that carries an edit is interpreted (3)
+     ✓ every page whose file is not seed(its fixture) is materialized 830ms
+     ✓ every page reconcile does not call in-sync is materialized 3101ms
+stderr | test/S8/listview.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+stderr | test/S8/gallery.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ❯ |unit| test/S3/layout-widgets.test.tsx (143 tests | 1 failed) 1406ms
+   ✓ golden: S3 ScrollContainer — Sidebar, top region only (Titan_TopBar_Layout.layoutContainer) (6)
+     ✓ mirror matches the real widget 156ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 1ms
+     ✓ negative control b-nbsp makes the comparison fail 1ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 ScrollContainer — Headline, center only (Atlas_Core.PopupLayout.scrollContainer1) (6)
+     ✓ mirror matches the real widget 28ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 1ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 ScrollContainer — Headline with top, left (px) and right (%) regions, styles (inferred for Titan) (6)
+     ✓ mirror matches the real widget 71ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 ScrollContainer — Sidebar with top, left (px) and right (%) regions, styles (inferred for Titan) (6)
+     ✓ mirror matches the real widget 38ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 ScrollContainer — full-page scrolling, bottom region (inferred) (6)
+     ✓ mirror matches the real widget 33ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 Placeholder — empty (6)
+     ✓ mirror matches the real widget 13ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 LayoutGrid — the top bar's grid (Titan_TopBar_Layout.layoutGrid1) (6)
+     ✓ mirror matches the real widget 27ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 1ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 LayoutGrid — Snip_MyProfile.layoutGrid1 (no container-fluid) (6)
+     ✓ mirror matches the real widget 21ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ LayoutGrid column classes against the compiled pages (9)
+     ✓ -1/-1/-1 → "col-lg col-md col" 3ms
+     ✓ 12/12/12 → "col-lg-12 col-md-12 col-12" 3ms
+     ✓ 3/-1/-1 → "col-lg-3 col-md col" 3ms
+     ✓ -2/-2/-2 → "col-lg-auto col-md-auto col-auto" 3ms
+     ✓ -2/-1/-1 → "col-lg-auto col-md col" 4ms
+     ✓ 6/12/12 → "col-lg-6 col-md-12 col-12" 3ms
+     ✓ 4/12/-1 → "col-lg-4 col-md-12 col" 3ms
+     ✓ 3/3/3 → "col-lg-3 col-md-3 col-3" 3ms
+     ✓ an impossible weight throws 108ms
+   ✓ golden: S3 PopupMenu — closed, custom items (Snip_MyProfile.pop_upMenu1) (6)
+     ✓ mirror matches the real widget 52ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 PopupMenu — closed, open on hover, basic items (inferred) (6)
+     ✓ mirror matches the real widget 25ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 SprintrFeedback — button style side (Atlas_Core.FeedbackWidget.feedback1), portalled into <body> (6)
+     ✓ mirror matches the real widget 37ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 1ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 SprintrFeedback — button style normal (inferred), portalled into <body> (6)
+     ✓ mirror matches the real widget 22ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 SprintrFeedback — button style none (inferred), portalled into <body> (6)
+     ✓ mirror matches the real widget 15ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ SprintrFeedback's button is not inside the element it is placed in — as the real widget 12ms
+   ✓ golden: S3 MenuBar — Titan_TopBar_Layout.menuBar2 as Administrator (6)
+     ✓ mirror matches the real widget 42ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — Titan_TopBar_Layout.menuBar2 as Consultant (6)
+     ✓ mirror matches the real widget 45ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — Titan_TopBar_Layout.menuBar2 as HR (6)
+     ✓ mirror matches the real widget 53ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — Titan_TopBar_Layout.menuBar2 as ProjectManager (6)
+     ✓ mirror matches the real widget 31ms
+     ✓ the oracle renders something 2ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 1ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — Titan_TopBar_Layout.menuBar2 as TitanManager (6)
+     ✓ mirror matches the real widget 54ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — Titan_TopBar_Layout.menuBar2 as Anonymous (6)
+     ✓ mirror matches the real widget 14ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — Titan_TopBar_Layout.menuBar2 as no role chosen (6)
+     ✓ mirror matches the real widget 178ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — sub-menus, an emptied parent dropped, as Administrator (inferred) (6)
+     ✓ mirror matches the real widget 86ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 1ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 MenuBar — sub-menus, an emptied parent dropped, as HR (inferred) (6)
+     ✓ mirror matches the real widget 44ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ❯ MenuBar role filter (1)
+     × keeps model positions after filtering and admits exactly the compiled roles 122ms
+ ❯ |unit| test/S8/listview.test.tsx (15 tests | 15 failed) 472ms
+   ❯ data control: lvRejectedEntries (1)
+     × adapter control — another object from the data source — makes the comparison fail 435ms
+   ❯ golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry (7)
+     × mirror matches the real widget 3ms
+     × the oracle renders something 1ms
+     × the case exercises what it names 1ms
+     × negative control a-class makes the comparison fail 1ms
+     × negative control b-nbsp makes the comparison fail 1ms
+     × negative control c-wrapper makes the comparison fail 1ms
+     × negative control d-tag makes the comparison fail 1ms
+   ❯ golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries (7)
+     × mirror matches the real widget 3ms
+     × the oracle renders something 1ms
+     × the case exercises what it names 2ms
+     × negative control a-class makes the comparison fail 1ms
+     × negative control b-nbsp makes the comparison fail 0ms
+     × negative control c-wrapper makes the comparison fail 0ms
+     × negative control d-tag makes the comparison fail 0ms
+stderr | test/S3/topbar.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ❯ |unit| test/S3/topbar.test.tsx (53 tests | 2 failed) 2251ms
+   ❯ golden: S3 Titan_TopBar_Layout shell with Reports-like content, as Administrator (6)
+     × mirror matches the real widget 413ms
+     ✓ the oracle renders something 2ms
+     ✓ negative control a-class makes the comparison fail 1ms
+     ✓ negative control b-nbsp makes the comparison fail 1ms
+     ✓ negative control c-wrapper makes the comparison fail 1ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 Titan_TopBar_Layout shell with Reports-like content, as Consultant (6)
+     ✓ mirror matches the real widget 124ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 4ms
+     ✓ negative control b-nbsp makes the comparison fail 1ms
+     ✓ negative control c-wrapper makes the comparison fail 1ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 Titan_TopBar_Layout shell with Reports-like content, as HR (6)
+     ✓ mirror matches the real widget 213ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ❯ golden: S3 Titan_TopBar_Layout shell with Reports-like content, as ProjectManager (6)
+     × mirror matches the real widget 186ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 Titan_TopBar_Layout shell with Reports-like content, as TitanManager (6)
+     ✓ mirror matches the real widget 183ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 Titan_TopBar_Layout shell with Reports-like content, as Anonymous (6)
+     ✓ mirror matches the real widget 146ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 Titan_TopBar_Layout shell with Reports-like content, as no role chosen (6)
+     ✓ mirror matches the real widget 206ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S3 Titan_TopBar_Layout shell — a page Class is appended to .mx-page (the compiled 'task-page') (6)
+     ✓ mirror matches the real widget 109ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 7ms
+     ✓ negative control c-wrapper makes the comparison fail 1ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ Titan_TopBar_Layout against the compiled layout (2)
+     ✓ every compiled class list is on its own element of the mirror 50ms
+     ✓ .mx-page carries the layout's Class 82ms
+   ✓ Titan_TopBar_Layout scopes, data and roles (3)
+     ✓ the page's content keeps the page's widget ids; the layout's widgets get their compiled l. ids 73ms
+     ✓ the profile DataView resolves Main.SUB_GrabMyAccount; the initials are evaluated against its object 71ms
+     ✓ the Feedback tab shows for every signed-in role, not for Anonymous (its compiled gate lists five since the build of 2026-09-29) 361ms
+ ❯ |unit| test/S4/gates.test.tsx (8 tests | 1 failed) 4849ms
+   ❯ S4 gate table — read from the compiled pages, flagged build-stale (2)
+     × equals a fresh read of the checkout's compiled pages and layouts (else: node --import tsx src/data/gates-build.ts) 4170ms
+     ✓ holds action-derived gates that the model JSON does not have 27ms
+   ✓ S4 roles — ?role= switches gates (6)
+     ✓ [Consultant]-gated btnReviewRejected shows for ?role=Consultant 132ms
+     ✓ … and is absent for ?role=HR (btnClear, gated to all five named roles, stays) 22ms
+     ✓ the customer (Anonymous) sees only what is gated to Anonymous 44ms
+     ✓ an explicit role prop wins over ?role= (for tests) 26ms
+     ✓ an unknown ?role= falls back to the default AND shows an unresolved marker 423ms
+     ✓ chooseRole: prop → ?role= → page default → dataset default 2ms
+ ✓ |unit| test/suite/P6/page-context.test.tsx (2 tests) 9268ms
+   ✓ a widget on the page reads the page's parameter as $currentObject (2)
+     ✓ the context widgets render, with no unresolved marker 6979ms
+     ✓ the selected object is read THROUGH the page parameter 2284ms
+ ❯ |unit| test/S4/action-roles.test.tsx (28 tests | 4 failed) 4742ms
+   ❯ R3 the action table (2)
+     × equals a fresh read of the compiled pages (build-stale, like the gates; else: node --import tsx src/data/gates-build.ts) 3910ms
+     × holds exactly the role lists the compiled actions carry, for every action of the mirrored pages and their layout 273ms
+   ❯ R3 DataResolver.canExecute follows the client's rule, per role (2)
+     ✓ for every action of the six mirrored pages, every role 20ms
+     × the reviewer's examples: excluded named roles cannot execute, allowed roles and the guest can 3ms
+   ✓ golden: R3 Reports.cardReportMonthlyHours as Consultant — NOT clickable (real Container, canExecute false) (6)
+     ✓ mirror matches the real widget 156ms
+     ✓ the oracle renders something 1ms
+     ✓ negative control a-class makes the comparison fail 1ms
+     ✓ negative control b-nbsp makes the comparison fail 3ms
+     ✓ negative control c-wrapper makes the comparison fail 7ms
+     ✓ negative control d-tag makes the comparison fail 2ms
+   ✓ golden: R3 Reports.cardReportMonthlyHours as Administrator — clickable (real Container, canExecute true) (6)
+     ✓ mirror matches the real widget 24ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 1ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: R3 Reports.cardReportMonthlyHours as Anonymous — clickable (real Container, canExecute true) (6)
+     ✓ mirror matches the real widget 22ms
+     ✓ the oracle renders something 0ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ❯ R3 the mirrored Reports page (6)
+     ✓ the report cards are clickable for Administrator 135ms
+     ✓ the report cards are NOT clickable for Consultant 40ms
+     ✓ the report cards are clickable for HR 32ms
+     × the report cards are NOT clickable for ProjectManager 33ms
+     ✓ the report cards are clickable for TitanManager 42ms
+     ✓ the report cards are clickable for Anonymous 25ms
+ ❯ |unit| test/S8/gallery.test.tsx (50 tests | 11 failed) 5952ms
+   ✓ adapter controls: Main.ConsultantDashboard.galAssignmentRows (3)
+     ✓ adapter control — the desktop column count — makes the comparison fail 1699ms
+     ✓ adapter control — the gallery's data source (another association) — makes the comparison fail 741ms
+     ✓ adapter control — the header placeholder emptied — makes the comparison fail 1034ms
+   ✓ golden: S8 Gallery — Main.ConsultantDashboard.galAssignmentRows, as Consultant (7)
+     ✓ mirror matches the real widget 1125ms
+     ✓ the oracle renders something 97ms
+     ✓ the case exercises what it names 42ms
+     ✓ negative control a-class makes the comparison fail 1ms
+     ✓ negative control b-nbsp makes the comparison fail 1ms
+     ✓ negative control c-wrapper makes the comparison fail 2ms
+     ✓ negative control d-tag makes the comparison fail 1ms
+   ❯ adapter controls: Main.ConsultantDashboard.galTimesheetHistory (4)
+     × adapter control — the per-item class expression — makes the comparison fail 28ms
+     × adapter control — the sort order — makes the comparison fail 6ms
+     × adapter control — the selection (None) — makes the comparison fail 7ms
+     × adapter control — a header filter's empty-selection caption — makes the comparison fail 5ms
+   ❯ golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant (7)
+     × mirror matches the real widget 6ms
+     × the oracle renders something 0ms
+     × the case exercises what it names 0ms
+     × negative control a-class makes the comparison fail 0ms
+     × negative control b-nbsp makes the comparison fail 1ms
+     × negative control c-wrapper makes the comparison fail 0ms
+     × negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S8 Gallery — Main.ProjectManagerDashboard.gallery1, as ProjectManager (7)
+     ✓ mirror matches the real widget 307ms
+     ✓ the oracle renders something 2ms
+     ✓ the case exercises what it names 4ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ adapter controls: Main.ProjectManagerDashboard.galPMPendingEntries (1)
+     ✓ adapter control — the on-click action removed (items no longer clickable) — makes the comparison fail 160ms
+   ✓ golden: S8 Gallery — Main.ProjectManagerDashboard.galPMPendingEntries, as ProjectManager (7)
+     ✓ mirror matches the real widget 156ms
+     ✓ the oracle renders something 3ms
+     ✓ the case exercises what it names 4ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S8 Gallery — Main.ProjectManagerDashboard.gallery1, as Consultant (7)
+     ✓ mirror matches the real widget 283ms
+     ✓ the oracle renders something 3ms
+     ✓ the case exercises what it names 6ms
+     ✓ negative control a-class makes the comparison fail 0ms
+     ✓ negative control b-nbsp makes the comparison fail 0ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+   ✓ golden: S8 Gallery — Main.ProjectManagerDashboard.galPMPendingEntries, as Administrator (7)
+     ✓ mirror matches the real widget 203ms
+     ✓ the oracle renders something 2ms
+     ✓ the case exercises what it names 3ms
+     ✓ negative control a-class makes the comparison fail 2ms
+     ✓ negative control b-nbsp makes the comparison fail 1ms
+     ✓ negative control c-wrapper makes the comparison fail 0ms
+     ✓ negative control d-tag makes the comparison fail 0ms
+ ✓ |unit| test/suite/verify/verify.test.ts (21 tests) 250ms
+ ✓ |unit| test/suite/P0/w10-guard.test.ts (11 tests) 1696ms
+ ✓ |unit| test/P0/atlas-exclusions.test.ts (9 tests) 4116ms
+   ✓ ST-34 — Atlas exclusion flags (9)
+     ✓ no built page or layout brings a flipped widget back 1483ms
+     ✓ neither the client nor a built widget package emits a flipped class 2489ms
+ ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests) 10220ms
+   ✓ the fingerprint covers what goes stale, and only that (6)
+     ✓ the sample data is read per request, not held from startup (3)
+       ✓ a WARM daemon's second request sees sample data added after it started 1513ms
+     ✓ is stable across calls, and MOVES when a covered file's bytes change 682ms
+   ✓ a running daemon (4)
+     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 1077ms
+     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 795ms
+     ✓ runs one shot at a time, in the order asked 1054ms
+     ✓ refuses a request without the token 527ms
+   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
+     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 2227ms
+     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 533ms
+   ✓ a daemon file left behind by a dead process (3)
+     ✓ is reaped, so the next shot runs inline instead of wedging 449ms
+   ✓ two daemons for one shots directory (1)
+     ✓ the second refuses to start 793ms
+ ✓ |unit| test/suite/S5/provenance-head.test.ts (4 tests) 6402ms
+   ✓ S5 — readHeadCached (4)
+     ✓ gives what readHead gives, for a repository and for the real checkout 1815ms
+     ✓ really answers from the cache: HEAD rewritten behind git's back is not re-read 1384ms
+     ✓ notices a commit at once — the stamp, not the TTL, is what makes it current 1784ms
+     ✓ a folder that is not a git work tree of its own says so, and keeps saying so 365ms
+stderr | test/S8/filters.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+(node:42712) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ |unit| test/S4/status-tags.test.ts (3 tests) 2760ms
+   ✓ S4 status tags — one map decides every status colour (ST-04) (3)
+     ✓ no page colours a status by hand 1401ms
+     ✓ every allow-list entry still names a real widget (so the list cannot rot) 1346ms
+ ✓ |unit| test/suite/S5/blast.test.ts (18 tests) 26619ms
+   ✓ blast file mode in a temporary copy: a token declared on a class list (the L1 reproduction) (1)
+     ✓ changing a token declared on page classes reaches exactly the pages carrying the class that uses it 19452ms
+   ✓ the file argument is canonicalised and must be a theme SCSS source (L9) (3)
+     ✓ …and git finds the canonical name at HEAD (read-only) 1588ms
+   ✓ blast selector mode on the real checkout (read-only) (1)
+     ✓ a page class reaches exactly the pages carrying it — and not the others 3532ms
+stderr | test/S8/combobox.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/S8/filters.test.tsx (46 tests) 6030ms
+   ✓ adapter controls: textFilter1 (3)
+     ✓ adapter control — the default filter (starts with) — makes the comparison fail 1528ms
+     ✓ adapter control — the placeholder — makes the comparison fail 380ms
+     ✓ adapter control — the screen-reader input caption — makes the comparison fail 395ms
+   ✓ golden: S8 Text filter — the deleted Main.Project_Overview.textFilter1 (hand-written model; oracle MxModelReflection.MxObjectType_Select.textFilter1; auto, in a Datagrid column over Main.Project.Name) (7)
+     ✓ mirror matches the real widget 400ms
+   ✓ adapter controls: numberFilter1 (1)
+     ✓ adapter control — the default filter (greater than) — makes the comparison fail 503ms
+   ✓ golden: S8 Number filter — numberFilter1 (inferred model; oracle WorkflowCommons.ConflictResolution.numberFilter1; auto, in a Datagrid column over Main.Assignment.WeeklyHours) (7)
+     ✓ mirror matches the real widget 309ms
+   ✓ adapter controls: filterStartDate (2)
+     ✓ adapter control — the default filter (equal) — makes the comparison fail 336ms
+   ✓ golden: S8 Drop-down filter — Main.ConsultantDashboard.filterStatus (linked to the enumeration Main.Timesheet.Status, in a Gallery header) (7)
+     ✓ mirror matches the real widget 580ms
+   ✓ golden: S8 Drop-down filter — the deleted Main.Project_Overview.drop_downFilter1 (hand-written model; oracle MxModelReflection.MxObjectType_Select.drop_downFilter1; auto, in a Datagrid column over the Boolean Main.Project.NeedsLineItems) (7)
+     ✓ mirror matches the real widget 521ms
+ ✓ |unit| test/S8/pilots.test.tsx (12 tests) 4267ms
+   ✓ the M3 pilots, seeded (12)
+     ✓ Main.Project_Overview: renders in jsdom; its composites are the real widgets, never anything else 761ms
+     ✓ Main.ConsultantDashboard: renders in jsdom; its composites are the real widgets, never anything else 2399ms
+     ✓ Main.ProjectManagerDashboard: renders in jsdom; its composites are the real widgets, never anything else 522ms
+     ✓ Main.Assignment_NewEdit: renders in jsdom; its composites are the real widgets, never anything else 396ms
+stderr | test/S8/combobox-database-value.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/P0/atlas-align-classes.test.ts (3 tests) 1306ms
+   ✓ ST-30 — Atlas alignment helper classes on Main/Core pages (3)
+     ✓ emits none outside the allowed list 663ms
+     ✓ has no stale entries in the allowed list 611ms
+stderr | test/S8/datagrid.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts (3 tests) 8091ms
+   ✓ S3 orphan classes (3)
+     ✓ every class on one of the app's own pages is styled, pending, or allow-listed with a reason 8083ms
+ ✓ |unit| test/S8/combobox-database-value.test.tsx (9 tests) 1730ms
+   ✓ 3. the mirror's page shows the assignment's project (6)
+     ✓ as Administrator: all three comboboxes show the assignment's 596ms
+ ✓ |unit| test/S8/combobox.test.tsx (47 tests) 2476ms
+   ✓ adapter controls: Main.Assignment_NewEdit.cbCustomer (5)
+     ✓ adapter control — the label caption — makes the comparison fail 715ms
+     ✓ adapter control — the association (another customer path) — makes the comparison fail 309ms
+ ✓ |unit| test/S2/inputs.test.tsx (216 tests) 1994ms
+   ✓ golden: S2 TextArea vertical (6)
+     ✓ mirror matches the real widget 527ms
+ ✓ |unit| test/S8/datagrid.test.tsx (20 tests | 1 todo) 1187ms
+   ✓ golden: S8 Datagrid — Main.ExportAll_Waiting.dataGrid2_1, as HR (7)
+     ✓ mirror matches the real widget 537ms
+ ✓ |unit| test/S5/pages.test.tsx (10 tests) 719ms
+stderr | test/S2/tabcontainer.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/P6/pages.test.tsx (139 tests) 28560ms
+   ✓ every mirrored page renders with no unresolved marker, for its own default role (MIRROR_P6_ROLES=default — the full six run on `gate` and `nightly`) (65)
+     ✓ Core.Account_Edit 998ms
+     ✓ Core.Account_New 507ms
+     ✓ Core.Account_Overview 736ms
+     ✓ Main.AssignmentAttachment_Upload 888ms
+     ✓ Main.AssignmentEntry_Assignment 364ms
+     ✓ Main.AssignmentEntry_Details 770ms
+     ✓ Main.AssignmentEntry_Process 600ms
+     ✓ Main.AssignmentEntry_Timesheet 1012ms
+     ✓ Main.Assignment_Overview 342ms
+     ✓ Main.ConsultantDashboard 1410ms
+     ✓ Main.Consultant_AssignmentView 660ms
+     ✓ Main.CreateTimesheet 695ms
+     ✓ Main.Customer_ReviewTimesheetEntry 394ms
+     ✓ Main.HRDashboard 805ms
+     ✓ Main.Project_Overview 475ms
+     ✓ Main.Report_MonthlyHours 517ms
+     ✓ Main.Report_OnProject 716ms
+     ✓ Main.ReviewTimesheetEntry 405ms
+     ✓ Main.Timesheet_Overview 304ms
+     ✓ Main.TitanManagerDashboard 458ms
+   ✓ the data comes from the model: generated flows, not hand-written bindings (67)
+     ✓ Main.AssignmentEntry_Assignment — every flow call is generated, except the listed bindings 357ms
+     ✓ Main.AssignmentEntry_Details — every flow call is generated, except the listed bindings 381ms
+     ✓ Main.Assignment_Overview — every flow call is generated, except the listed bindings 345ms
+     ✓ Main.ConsultantDashboard — every flow call is generated, except the listed bindings 1111ms
+     ✓ Main.Consultant_AssignmentView — every flow call is generated, except the listed bindings 343ms
+     ✓ Main.CreateTimesheet — every flow call is generated, except the listed bindings 393ms
+     ✓ Main.HRDashboard — every flow call is generated, except the listed bindings 413ms
+     ✓ Main.Report_OnProject — every flow call is generated, except the listed bindings 361ms
+   ✓ the content a designer needs to see (7)
+     ✓ Main.HRDashboard (HR): the manager-approval tab's week, with the entry waiting in it 514ms
+     ✓ Main.TitanManagerDashboard (TitanManager): its own counts, and every account in the consultant list 362ms
+     ✓ Main.Consultant_AssignmentView (Consultant): the assignment's weeks, with a caption per status 386ms
+stdout | test/S4/layout-roles.test.tsx > S4 × S3 — Titan_TopBar_Layout in <MirrorRuntime>, every role > menu items and the gate table do not overlap: the table has no entry for the menu bar or its items
+[S4×S3] layout gates in the table: l.Atlas_Core.FeedbackWidget.feedback1 [Administrator, Consultant, HR, ProjectManager, TitanManager]; l.Titan_Theme.Snip_MyProfile.actionButton1 [Administrator, TitanManager, HR, Consultant, ProjectManager] (_isNamedUser); l.Titan_Theme.Snip_MyProfile.actionButton2 [Administrator, Consultant, HR, ProjectManager, TitanManager]. Menu items (7) are gated by their actions' compiled allowedRoles, not by widget wrappers — no overlap.
+
+ ✓ |unit| test/S4/layout-roles.test.tsx (9 tests) 755ms
+ ✓ |unit| test/S3/marketplace.test.tsx (152 tests) 951ms
+ ✓ |unit| test/S2/tier0.test.tsx (180 tests) 819ms
+ ✓ |unit| test/suite/P0/expr-census.test.ts (3 tests) 404ms
+   ✓ P0 — the flows' expressions parse and lower (3)
+     ✓ app-wide: all 9482 expressions in 1078 flow documents 319ms
+ ✓ |unit| test/S2/contract.test.tsx (31 tests) 550ms
+ ✓ |unit| test/S2/dataview.test.tsx (42 tests) 472ms
+ ✓ |unit| test/S2/actionbutton.test.tsx (60 tests) 526ms
+ ✓ |unit| test/S2/listview.test.tsx (30 tests) 438ms
+ ✓ |unit| test/S2/tabcontainer.test.tsx (13 tests) 368ms
+ ✓ |unit| test/S5/matrix.test.ts (7 tests) 29ms
+stdout | test/S4/data.test.tsx > S4 sample data > covers the pilot entities and the user side for every role
+[S4 data] objects per entity: {"System.UserRole":6,"System.User":1,"Core.AccountCreator":1,"Core.LoginHelper":1,"System.Language":2,"System.TimeZone":5,"Core.CCContact":3,"Administration.Account":9,"Main.Customer":3,"Main.Project":6,"Main.Assignment":15,"Main.Timesheet":17,"Main.AssignmentEntry":35,"Main.LineItem":14,"Main.TimesheetHelper":8,"Main.AssignmentCountHelper":2,"Main.PMDashboardHelper":2,"Main.NewsPost":6,"Main.ApprovalHelper":7,"Main.ChangeLog":4,"Main.EmailHelper":10,"Main.CustomerApprovalHelper":1,"Main.ApprovalToken":1,"Main.MonthlyHelper":1,"Main.WeekSelectorHelper":3,"Main.HRDashboardHelper":2,"Main.HRDashboardTab":5,"Main.TMDashboardCounts":1,"Main.TitanManagerDashboardHelper":1,"Main.PDFMonthHelper":4,"Main.PDFWeekHelper":4,"Main.AssignmentAttachment":3,"Main.AttachmentDocument":3,"Main.ExpenseReport":2,"Main.ExpenseReportDocuments":2,"Email_Connector.EmailMessage":4}
+
+ ✓ |unit| test/S4/data.test.tsx (10 tests) 382ms
+ ✓ |unit| test/suite/S4/engine.test.ts (15 tests) 115ms
+ ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 34ms
+ ✓ |unit| test/suite/S4/store.test.ts (6 tests) 26ms
+ ✓ |unit| test/suite/S8/definitions.test.ts (4 tests) 109ms
+ ✓ |unit| test/flows/codegen-cast.test.ts (2 tests) 30ms
+ ✓ |unit| test/S4/corpus.test.ts (6 tests) 84ms
+ ✓ |unit| test/S4/badges.test.tsx (9 tests) 189ms
+ ✓ |unit| test/S2/golden-empty.test.tsx (4 tests) 188ms
+ ✓ |unit| test/suite/S5/temp-dirs.test.ts (1 test) 242ms
+ ✓ |unit| test/suite/S5/fs-access.test.ts (3 tests) 477ms
+   ✓ the dev server's file access to the checkout (3)
+     ✓ serves what the pages read, and refuses the credentials, the model and git 301ms
+ ✓ |unit| test/S3/navigation.test.ts (5 tests) 15ms
+ ✓ |unit| test/S8/combobox-version.test.ts (1 test) 12ms
+ ✓ |unit| test/S5/document-page-classes.test.ts (2 tests) 13ms
+ ✓ |unit| test/suite/S5/diff.test.ts (6 tests) 60ms
+ ✓ |unit| test/suite/S4/signin.test.tsx (14 tests) 60ms
+ ✓ |unit| test/suite/S3/login-widgets.test.tsx (36 tests) 368ms
+ ✓ |unit| test/suite/P0/reshoot-guard.test.ts (8 tests) 30ms
+stderr | test/suite/S4/client-functions.test.ts
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: this app's Atlas Core is 4.3.2; the engine's layouts reproduce Atlas Core 4.3.7
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: this app's Atlas Core is 4.3.2; the engine's layouts reproduce Atlas Core 4.3.7
+
+ ✓ |unit| test/suite/S4/client-functions.test.ts (2 tests) 68ms
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: this app's Atlas Core is 4.3.2; the engine's layouts reproduce Atlas Core 4.3.7
+
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx (12 tests | 3 skipped) 772ms
+   ✓ Atlas_Core.Atlas_TopBar against the compiled layout (3)
+     ✓ .mx-page carries the layout's classes, and the page content sits in the Main placeholder 404ms
+ ✓ |unit| test/suite/S8/translator.test.ts (10 tests) 777ms
+stderr | test/suite/S8/list-format.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/S8/bindings-keyed.test.tsx (4 tests) 246ms
+ ✓ |unit| test/suite/S8/list-format.test.tsx (17 tests) 163ms
+ ✓ |unit| test/suite/S5/routes.test.ts (8 tests) 22ms
+ ✓ |unit| test/suite/S8/runtime.test.ts (5 tests) 34ms
+ ✓ |unit| test/suite/S5/profile.test.ts (10 tests) 19ms
+ ✓ |unit| test/S2/types.test.tsx (4 tests) 16ms
+stderr | test/suite/S4/caption-template.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/S4/caption-template.test.tsx (24 tests) 198ms
+ ✓ |unit| test/suite/S4/marker.test.tsx (4 tests) 310ms
+ ✓ |unit| test/suite/S4/runtime-r10.test.tsx (3 tests) 196ms
+ ✓ |unit| test/suite/S3/popup.test.tsx (45 tests) 711ms
+   ✓ golden: S3 PopupWindow — modal, resizable, auto size (a New/Edit page's openers) (6)
+     ✓ mirror matches the real widget 333ms
+ ✓ |unit| test/suite/P7/interpreter.test.tsx (118 tests) 55891ms
+   ✓ the interpreter renders exactly what the generated module renders (114 module(s) over 65 page(s), 93 of them verbatim seed output and so compared, default role only) (115)
+     ✓ Core.Account_Edit (materialized module) — EDITED: the file is not seed output, so the two need not agree 4460ms
+     ✓ Core.Account_New (materialized module) — EDITED: the file is not seed output, so the two need not agree 472ms
+     ✓ Core.Account_Overview (materialized module) — VERBATIM: the interpreter must render it identically 1956ms
+     ✓ Core.EmailsSent_Overview (materialized module) — VERBATIM: the interpreter must render it identically 350ms
+     ✓ Core.Login (materialized module) — VERBATIM: the interpreter must render it identically 772ms
+     ✓ Main.AssignmentAttachment_Upload (materialized module) — EDITED: the file is not seed output, so the two need not agree 884ms
+     ✓ Main.AssignmentEntry_Assignment (materialized module) — VERBATIM: the interpreter must render it identically 842ms
+     ✓ Main.AssignmentEntry_ChangeLog (materialized module) — VERBATIM: the interpreter must render it identically 411ms
+     ✓ Main.AssignmentEntry_Details (materialized module) — EDITED: the file is not seed output, so the two need not agree 933ms
+     ✓ Main.AssignmentEntry_Process (materialized module) — EDITED: the file is not seed output, so the two need not agree 774ms
+     ✓ Main.AssignmentEntry_Timesheet (materialized module) — VERBATIM: the interpreter must render it identically 521ms
+     ✓ Main.Assignment_NewEdit (materialized module) — EDITED: the file is not seed output, so the two need not agree 428ms
+     ✓ Main.Assignment_Overview (materialized module) — VERBATIM: the interpreter must render it identically 886ms
+     ✓ Main.ConsultantDashboard (materialized module) — EDITED: the file is not seed output, so the two need not agree 2997ms
+     ✓ Main.ConsultantDetailsPopup (materialized module) — VERBATIM: the interpreter must render it identically 500ms
+     ✓ Main.Consultant_AssignmentView (materialized module) — VERBATIM: the interpreter must render it identically 1501ms
+     ✓ Main.CreateTimesheet (materialized module) — EDITED: the file is not seed output, so the two need not agree 1815ms
+     ✓ Main.CustomerDetailsPopup (materialized module) — VERBATIM: the interpreter must render it identically 303ms
+     ✓ Main.Customer_Approval (materialized module) — EDITED: the file is not seed output, so the two need not agree 334ms
+     ✓ Main.Customer_ReviewTimesheetEntry (materialized module) — EDITED: the file is not seed output, so the two need not agree 746ms
+     ✓ Main.HRDashboard (materialized module) — EDITED: the file is not seed output, so the two need not agree 1711ms
+     ✓ Main.MonthlyExportPDF (materialized module) — EDITED: the file is not seed output, so the two need not agree 335ms
+     ✓ Main.PDFMonthHelper_Overview (materialized module) — VERBATIM: the interpreter must render it identically 400ms
+     ✓ Main.ProjectManagerDashboard (materialized module) — VERBATIM: the interpreter must render it identically 690ms
+     ✓ Main.Project_Details (materialized module) — VERBATIM: the interpreter must render it identically 386ms
+     ✓ Main.Project_Details_TitanManager (materialized module) — VERBATIM: the interpreter must render it identically 511ms
+     ✓ Main.Project_Overview (materialized module) — VERBATIM: the interpreter must render it identically 714ms
+     ✓ Main.Report_MonthlyHours (materialized module) — EDITED: the file is not seed output, so the two need not agree 734ms
+     ✓ Main.Report_OnProject (materialized module) — EDITED: the file is not seed output, so the two need not agree 1289ms
+     ✓ Main.ReviewTimesheetEntry (materialized module) — EDITED: the file is not seed output, so the two need not agree 763ms
+     ✓ Main.Timesheet_Overview (materialized module) — VERBATIM: the interpreter must render it identically 816ms
+     ✓ Main.TitanManagerDashboard (materialized module) — VERBATIM: the interpreter must render it identically 866ms
+     ✓ Core.Account_Edit (generated module) — VERBATIM: the interpreter must render it identically 327ms
+     ✓ Core.Account_New (generated module) — VERBATIM: the interpreter must render it identically 425ms
+     ✓ Core.Account_Overview (generated module) — VERBATIM: the interpreter must render it identically 765ms
+     ✓ Main.AssignmentAttachment_Upload (generated module) — VERBATIM: the interpreter must render it identically 403ms
+     ✓ Main.AssignmentEntry_Assignment (generated module) — VERBATIM: the interpreter must render it identically 803ms
+     ✓ Main.AssignmentEntry_ChangeLog (generated module) — VERBATIM: the interpreter must render it identically 645ms
+     ✓ Main.AssignmentEntry_Details (generated module) — VERBATIM: the interpreter must render it identically 789ms
+     ✓ Main.AssignmentEntry_Process (generated module) — VERBATIM: the interpreter must render it identically 767ms
+     ✓ Main.AssignmentEntry_Timesheet (generated module) — VERBATIM: the interpreter must render it identically 562ms
+     ✓ Main.Assignment_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 565ms
+     ✓ Main.Assignment_Overview (generated module) — VERBATIM: the interpreter must render it identically 785ms
+     ✓ Main.ConsultantDashboard (generated module) — VERBATIM: the interpreter must render it identically 2294ms
+     ✓ Main.ConsultantDetailsPopup (generated module) — VERBATIM: the interpreter must render it identically 563ms
+     ✓ Main.Consultant_AssignmentView (generated module) — VERBATIM: the interpreter must render it identically 1266ms
+     ✓ Main.Consultant_TimesheetSubmitted (generated module) — VERBATIM: the interpreter must render it identically 500ms
+     ✓ Main.CreateTimesheet (generated module) — VERBATIM: the interpreter must render it identically 1005ms
+     ✓ Main.Customer_ReviewTimesheetEntry (generated module) — VERBATIM: the interpreter must render it identically 351ms
+     ✓ Main.HRDashboard (generated module) — VERBATIM: the interpreter must render it identically 1147ms
+     ✓ Main.ProjectManagerDashboard (generated module) — VERBATIM: the interpreter must render it identically 463ms
+     ✓ Main.Project_Details_TitanManager (generated module) — VERBATIM: the interpreter must render it identically 440ms
+     ✓ Main.Project_Overview (generated module) — VERBATIM: the interpreter must render it identically 366ms
+     ✓ Main.Report_MonthlyHours (generated module) — VERBATIM: the interpreter must render it identically 370ms
+     ✓ Main.Report_OnProject (generated module) — VERBATIM: the interpreter must render it identically 416ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 40 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/S3/layout-widgets.test.tsx > MenuBar role filter > keeps model positions after filtering and admits exactly the compiled roles
+AssertionError: expected [ …(2) ] to deeply equal [ 'mx-name-menuBar2-2: My Projects' ]
+
+- Expected
++ Received
+
+  [
+    "mx-name-menuBar2-2: My Projects",
++   "mx-name-menuBar2-5: Reports",
+  ]
+
+ ❯ test/S3/layout-widgets.test.tsx:471:45
+    469|     ]);
+    470|     expect(await anchors("HR")).toEqual(["mx-name-menuBar2-3: HR Dashb…
+    471|     expect(await anchors("ProjectManager")).toEqual(["mx-name-menuBar2…
+       |                                             ^
+    472|     expect(await anchors("Administrator")).toEqual(["mx-name-menuBar2-…
+    473|     expect(await anchors("Anonymous")).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/40]⎯
+
+ FAIL  |unit| test/S3/topbar.test.tsx > golden: S3 Titan_TopBar_Layout shell with Reports-like content, as Administrator > mirror matches the real widget
+AssertionError: oracle: <div class="mx-page layout-atlas layout-atlas-responsive-topbar full-width-layout" data-focusindex="0"><div class="mx-scrollcontainer mx-scrollcontainer-vertical mx-scrollcontainer-fixed mx-name-layoutContainer"><div class="mx-scrollcontainer-top region-topbar" style="--sidebar-size: min-content;"><div class="mx-scrollcontainer-wrapper"><div class="mx-name-container1 topbar-content"><div class="mx-name-cntTopbar tt-topbar"><div class="mx-image-viewer mx-name-staticImage2"><img class="" style="height: 48px;" alt="Titan Time Home" role="button" tabindex="0" src="img/Main$Images$Titan_Consulting_logo.svg"></div><div class="navbar navbar-default mx-navbar mx-name-menuBar2" tabindex="-1"><ul class="nav navbar-nav" role="menu"><li class="mx-navbar-item" role="none"><a class="mx-name-menuBar2-0" href="#" role="menuitem" title="Admin Hub"><span class="mx-icon-lined mx-icon-wrench" aria-hidden="true"></span> Admin Hub</a></li></ul></div><div class="mx-name-container1 titan-avatar-circle"><div class="mx-dataview mx-name-dataView1 form-horizontal"><div class="mx-dataview-content"><div class="popupmenu mx-name-pop_upMenu1"><div class="popupmenu-trigger" data-state="closed" aria-expanded="false" aria-haspopup="dialog"><div class="mx-name-container4 col-center spacing-outer-top spacing-outer-right spacing-outer-bottom spacing-outer-left"><button type="button" class="btn mx-button mx-name-btnProfileMenu btn-default" title="Account menu" data-button-id="l.Titan_Theme.Snip_MyProfile.btnProfileMenu" data-disabled="false"> JN</button></div></div></div></div></div></div></div></div></div></div><div class="mx-scrollcontainer-middle region-content"><div class="mx-scrollcontainer-wrapper"><div class="mx-placeholder"><div class="mx-name-cntPage tt-stack tt-page"><h1 class="mx-text mx-name-lblPageTitle">Reports</h1><div class="mx-name-cntCards tt-grid"><div class="mx-name-cntCardMonthlyHours tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportMonthlyHours cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardMonthlyHours">Monthly Hours Report</h3><p class="mx-text mx-name-txtCardMonthlyHoursDesc">Hours per consultant per project for a billable month, split by week ending.</p></div></div><div class="mx-name-cntCardOnProject tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportOnProject cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardOnProject">On Project Report</h3><p class="mx-text mx-name-txtCardOnProjectDesc">Current assignment roster with project settings, editable in place.</p></div></div></div></div></div></div></div></div></div><button data-html2canvas-ignore="true" data-testid="feedback" type="button" class="mxfeedback-start-button mx-name-feedback1 mxfeedback-start-button--side">Feedback</button>
+mirror: <div class="mx-page layout-atlas layout-atlas-responsive-topbar full-width-layout" data-focusindex="0"><div class="mx-scrollcontainer mx-scrollcontainer-vertical mx-scrollcontainer-fixed mx-name-layoutContainer"><div class="mx-scrollcontainer-top region-topbar" style="--sidebar-size: min-content;"><div class="mx-scrollcontainer-wrapper"><div class="mx-name-container1 topbar-content"><div class="mx-name-cntTopbar tt-topbar"><div class="mx-image-viewer mx-name-staticImage2"><img class="" style="height: 48px;" alt="Titan Time Home" role="button" tabindex="0" src="img/Main$Images$Titan_Consulting_logo.svg"></div><div class="navbar navbar-default mx-navbar mx-name-menuBar2" tabindex="-1"><ul class="nav navbar-nav" role="menu"><li class="mx-navbar-item" role="none"><a class="mx-name-menuBar2-0" href="#" role="menuitem" title="Admin Hub"><span class="mx-icon-lined mx-icon-wrench" aria-hidden="true"></span> Admin Hub</a></li><li class="mx-navbar-item" role="none"><a class="mx-name-menuBar2-5" href="#" role="menuitem" title="Reports"><span class="mx-icon-lined mx-icon-analytics-bars" aria-hidden="true"></span> Reports</a></li></ul></div><div class="mx-name-container1 titan-avatar-circle"><div class="mx-dataview mx-name-dataView1 form-horizontal"><div class="mx-dataview-content"><div class="popupmenu mx-name-pop_upMenu1"><div class="popupmenu-trigger" data-state="closed" aria-expanded="false" aria-haspopup="dialog"><div class="mx-name-container4 col-center spacing-outer-top spacing-outer-right spacing-outer-bottom spacing-outer-left"><button type="button" class="btn mx-button mx-name-btnProfileMenu btn-default" title="Account menu" data-button-id="l.Titan_Theme.Snip_MyProfile.btnProfileMenu" data-disabled="false"> JN</button></div></div></div></div></div></div></div></div></div></div><div class="mx-scrollcontainer-middle region-content"><div class="mx-scrollcontainer-wrapper"><div class="mx-placeholder"><div class="mx-name-cntPage tt-stack tt-page"><h1 class="mx-text mx-name-lblPageTitle">Reports</h1><div class="mx-name-cntCards tt-grid"><div class="mx-name-cntCardMonthlyHours tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportMonthlyHours cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardMonthlyHours">Monthly Hours Report</h3><p class="mx-text mx-name-txtCardMonthlyHoursDesc">Hours per consultant per project for a billable month, split by week ending.</p></div></div><div class="mx-name-cntCardOnProject tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportOnProject cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardOnProject">On Project Report</h3><p class="mx-text mx-name-txtCardOnProjectDesc">Current assignment roster with project settings, editable in place.</p></div></div></div></div></div></div></div></div></div><button data-html2canvas-ignore="true" data-testid="feedback" type="button" class="mxfeedback-start-button mx-name-feedback1 mxfeedback-start-button--side">Feedback</button>: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "/0<div>/0<div>/0<div>/0<div>/0<div>/0<div>/1<div>/0<ul>: oracle has 1 child node(s), mirror has 2",
++   "/0<div>/0<div>/0<div>/0<div>/0<div>/0<div>/1<div>/0<ul>/1: oracle (nothing) vs mirror <li class=\"mx-navbar-item\">",
++ ]
+
+ ❯ test/S3/env.tsx:151:86
+    149|     it("mirror matches the real widget", async () => {
+    150|       const r = await get();
+    151|       expect(r.comparison.diffs, `oracle: ${r.oracleHtml}\nmirror: ${r…
+       |                                                                                      ^
+    152|     });
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/40]⎯
+
+ FAIL  |unit| test/S3/topbar.test.tsx > golden: S3 Titan_TopBar_Layout shell with Reports-like content, as ProjectManager > mirror matches the real widget
+AssertionError: oracle: <div class="mx-page layout-atlas layout-atlas-responsive-topbar full-width-layout" data-focusindex="0"><div class="mx-scrollcontainer mx-scrollcontainer-vertical mx-scrollcontainer-fixed mx-name-layoutContainer"><div class="mx-scrollcontainer-top region-topbar" style="--sidebar-size: min-content;"><div class="mx-scrollcontainer-wrapper"><div class="mx-name-container1 topbar-content"><div class="mx-name-cntTopbar tt-topbar"><div class="mx-image-viewer mx-name-staticImage2"><img class="" style="height: 48px;" alt="Titan Time Home" role="button" tabindex="0" src="img/Main$Images$Titan_Consulting_logo.svg"></div><div class="navbar navbar-default mx-navbar mx-name-menuBar2" tabindex="-1"><ul class="nav navbar-nav" role="menu"><li class="mx-navbar-item" role="none"><a class="mx-name-menuBar2-2" href="#" role="menuitem" title="My Projects"><span class="mx-icon-lined mx-icon-briefcase" aria-hidden="true"></span> My Projects</a></li></ul></div><div class="mx-name-container1 titan-avatar-circle"><div class="mx-dataview mx-name-dataView1 form-horizontal"><div class="mx-dataview-content"><div class="popupmenu mx-name-pop_upMenu1"><div class="popupmenu-trigger" data-state="closed" aria-expanded="false" aria-haspopup="dialog"><div class="mx-name-container4 col-center spacing-outer-top spacing-outer-right spacing-outer-bottom spacing-outer-left"><button type="button" class="btn mx-button mx-name-btnProfileMenu btn-default" title="Account menu" data-button-id="l.Titan_Theme.Snip_MyProfile.btnProfileMenu" data-disabled="false"> JN</button></div></div></div></div></div></div></div></div></div></div><div class="mx-scrollcontainer-middle region-content"><div class="mx-scrollcontainer-wrapper"><div class="mx-placeholder"><div class="mx-name-cntPage tt-stack tt-page"><h1 class="mx-text mx-name-lblPageTitle">Reports</h1><div class="mx-name-cntCards tt-grid"><div class="mx-name-cntCardMonthlyHours tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportMonthlyHours cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardMonthlyHours">Monthly Hours Report</h3><p class="mx-text mx-name-txtCardMonthlyHoursDesc">Hours per consultant per project for a billable month, split by week ending.</p></div></div><div class="mx-name-cntCardOnProject tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportOnProject cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardOnProject">On Project Report</h3><p class="mx-text mx-name-txtCardOnProjectDesc">Current assignment roster with project settings, editable in place.</p></div></div></div></div></div></div></div></div></div><button data-html2canvas-ignore="true" data-testid="feedback" type="button" class="mxfeedback-start-button mx-name-feedback1 mxfeedback-start-button--side">Feedback</button>
+mirror: <div class="mx-page layout-atlas layout-atlas-responsive-topbar full-width-layout" data-focusindex="0"><div class="mx-scrollcontainer mx-scrollcontainer-vertical mx-scrollcontainer-fixed mx-name-layoutContainer"><div class="mx-scrollcontainer-top region-topbar" style="--sidebar-size: min-content;"><div class="mx-scrollcontainer-wrapper"><div class="mx-name-container1 topbar-content"><div class="mx-name-cntTopbar tt-topbar"><div class="mx-image-viewer mx-name-staticImage2"><img class="" style="height: 48px;" alt="Titan Time Home" role="button" tabindex="0" src="img/Main$Images$Titan_Consulting_logo.svg"></div><div class="navbar navbar-default mx-navbar mx-name-menuBar2" tabindex="-1"><ul class="nav navbar-nav" role="menu"><li class="mx-navbar-item" role="none"><a class="mx-name-menuBar2-2" href="#" role="menuitem" title="My Projects"><span class="mx-icon-lined mx-icon-briefcase" aria-hidden="true"></span> My Projects</a></li><li class="mx-navbar-item" role="none"><a class="mx-name-menuBar2-5" href="#" role="menuitem" title="Reports"><span class="mx-icon-lined mx-icon-analytics-bars" aria-hidden="true"></span> Reports</a></li></ul></div><div class="mx-name-container1 titan-avatar-circle"><div class="mx-dataview mx-name-dataView1 form-horizontal"><div class="mx-dataview-content"><div class="popupmenu mx-name-pop_upMenu1"><div class="popupmenu-trigger" data-state="closed" aria-expanded="false" aria-haspopup="dialog"><div class="mx-name-container4 col-center spacing-outer-top spacing-outer-right spacing-outer-bottom spacing-outer-left"><button type="button" class="btn mx-button mx-name-btnProfileMenu btn-default" title="Account menu" data-button-id="l.Titan_Theme.Snip_MyProfile.btnProfileMenu" data-disabled="false"> JN</button></div></div></div></div></div></div></div></div></div></div><div class="mx-scrollcontainer-middle region-content"><div class="mx-scrollcontainer-wrapper"><div class="mx-placeholder"><div class="mx-name-cntPage tt-stack tt-page"><h1 class="mx-text mx-name-lblPageTitle">Reports</h1><div class="mx-name-cntCards tt-grid"><div class="mx-name-cntCardMonthlyHours tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportMonthlyHours cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardMonthlyHours">Monthly Hours Report</h3><p class="mx-text mx-name-txtCardMonthlyHoursDesc">Hours per consultant per project for a billable month, split by week ending.</p></div></div><div class="mx-name-cntCardOnProject tt-span-4 tt-span-6-tablet tt-span-12-phone tt-pr-md"><div class="mx-name-cardReportOnProject cardhover card15pxpad" tabindex="0" role="button"><h3 class="mx-text mx-name-lblCardOnProject">On Project Report</h3><p class="mx-text mx-name-txtCardOnProjectDesc">Current assignment roster with project settings, editable in place.</p></div></div></div></div></div></div></div></div></div><button data-html2canvas-ignore="true" data-testid="feedback" type="button" class="mxfeedback-start-button mx-name-feedback1 mxfeedback-start-button--side">Feedback</button>: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "/0<div>/0<div>/0<div>/0<div>/0<div>/0<div>/1<div>/0<ul>: oracle has 1 child node(s), mirror has 2",
++   "/0<div>/0<div>/0<div>/0<div>/0<div>/0<div>/1<div>/0<ul>/1: oracle (nothing) vs mirror <li class=\"mx-navbar-item\">",
++ ]
+
+ ❯ test/S3/env.tsx:151:86
+    149|     it("mirror matches the real widget", async () => {
+    150|       const r = await get();
+    151|       expect(r.comparison.diffs, `oracle: ${r.oracleHtml}\nmirror: ${r…
+       |                                                                                      ^
+    152|     });
+    153|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/40]⎯
+
+ FAIL  |unit| test/S4/action-roles.test.tsx > R3 the action table > equals a fresh read of the compiled pages (build-stale, like the gates; else: node --import tsx src/data/gates-build.ts)
+AssertionError: expected { …(775) } to deeply equal { …(777) }
+
+- Expected
++ Received
+
+@@ -525,22 +525,22 @@
+            "Administrator",
+          ],
+        },
+      },
+    },
+-   "p.Core.Account_Edit.btnChangePassword": {
++   "p.Core.Account_Edit.microflowTrigger1": {
+      "file": "pages/Core.Account_Edit.js",
+      "properties": {
+        "action": {
+          "allowedRoles": [
+            "Administrator",
+            "TitanManager",
+          ],
+        },
+      },
+    },
+-   "p.Core.Account_Edit.btnSave": {
++   "p.Core.Account_Edit.saveButton1": {
+      "file": "pages/Core.Account_Edit.js",
+      "properties": {
+        "action": {
+          "allowedRoles": [
+            "Administrator",
+@@ -556,11 +556,11 @@
+            "Administrator",
+          ],
+        },
+      },
+    },
+-   "p.Core.Account_New.btnSave": {
++   "p.Core.Account_New.microflowButton1": {
+      "file": "pages/Core.Account_New.js",
+      "properties": {
+        "action": {
+          "allowedRoles": [
+            "Administrator",
+@@ -3989,24 +3989,10 @@
+          ],
+        },
+      },
+    },
+    "p.Main.ConsultantDashboard.btnClear": {
+-     "file": "pages/Main.ConsultantDashboard.js",
+-     "properties": {
+-       "action": {
+-         "allowedRoles": [
+-           "Administrator",
+-           "Consultant",
+-           "HR",
+-           "ProjectManager",
+-           "TitanManager",
+-         ],
+-       },
+-     },
+-   },
+-   "p.Main.ConsultantDashboard.btnCopyTasks": {
+      "file": "pages/Main.ConsultantDashboard.js",
+      "properties": {
+        "action": {
+          "allowedRoles": [
+            "Administrator",
+@@ -4430,24 +4416,10 @@
+          ],
+        },
+      },
+    },
+    "p.Main.CreateTimesheet.btnClear": {
+-     "file": "pages/Main.CreateTimesheet.js",
+-     "properties": {
+-       "action": {
+-         "allowedRoles": [
+-           "Administrator",
+-           "Consultant",
+-           "HR",
+-           "ProjectManager",
+-           "TitanManager",
+-         ],
+-       },
+-     },
+-   },
+-   "p.Main.CreateTimesheet.btnCopyTasks": {
+      "file": "pages/Main.CreateTimesheet.js",
+      "properties": {
+        "action": {
+          "allowedRoles": [
+            "Administrator",
+
+ ❯ test/S4/action-roles.test.tsx:69:36
+     67|   // A fresh read parses all 220 compiled files with Babel; more than …
+     68|   it("equals a fresh read of the compiled pages (build-stale, like the…
+     69|     expect(COMPILED_GATES.actions).toEqual(buildGateTable().actions);
+       |                                    ^
+     70|   }, 30_000);
+     71|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/40]⎯
+
+ FAIL  |unit| test/S4/action-roles.test.tsx > R3 the action table > holds exactly the role lists the compiled actions carry, for every action of the mirrored pages and their layout
+AssertionError: p.Main.ConsultantDashboard.btnCopyTasks.action: expected undefined to deeply equal [ 'Administrator', 'Consultant', …(3) ]
+
+- Expected:
+[
+  "Administrator",
+  "Consultant",
+  "HR",
+  "ProjectManager",
+  "TitanManager",
+]
+
++ Received:
+undefined
+
+ ❯ test/S4/action-roles.test.tsx:78:68
+     76|       for (const a of compiledActions(f)) {
+     77|         const entry = actionFor(COMPILED_GATES, a.widgetId, a.property…
+     78|         expect(entry?.allowedRoles, `${a.widgetId}.${a.property}`).toE…
+       |                                                                    ^
+     79|         checked++;
+     80|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/40]⎯
+
+ FAIL  |unit| test/S4/action-roles.test.tsx > R3 DataResolver.canExecute follows the client's rule, per role > the reviewer's examples: excluded named roles cannot execute, allowed roles and the guest can
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/S4/action-roles.test.tsx:111:70
+    109|     for (const card of ["cardReportMonthlyHours", "cardReportOnProject…
+    110|       expect(can("Main.Reports", "Consultant", card, "onClick")).toBe(…
+    111|       expect(can("Main.Reports", "ProjectManager", card, "onClick")).t…
+       |                                                                      ^
+    112|       expect(can("Main.Reports", "HR", card, "onClick")).toBe(true);
+    113|       expect(can("Main.Reports", "Anonymous", card, "onClick")).toBe(t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/40]⎯
+
+ FAIL  |unit| test/S4/action-roles.test.tsx > R3 the mirrored Reports page > the report cards are NOT clickable for ProjectManager
+AssertionError: cardReportMonthlyHours as ProjectManager: expected 'button' to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+"button"
+
+ ❯ test/S4/action-roles.test.tsx:164:64
+    162|         const el = mounted.container.querySelector(`.mx-name-${card}`);
+    163|         expect(el, card).not.toBeNull();
+    164|         expect(el!.getAttribute("role"), `${card} as ${role}`).toBe(wa…
+       |                                                                ^
+    165|         expect(el!.hasAttribute("tabindex"), `${card} as ${role}`).toB…
+    166|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/40]⎯
+
+ FAIL  |unit| test/S4/gates.test.tsx > S4 gate table — read from the compiled pages, flagged build-stale > equals a fresh read of the checkout's compiled pages and layouts (else: node --import tsx src/data/gates-build.ts)
+AssertionError: expected { …(510) } to deeply equal { …(512) }
+
+- Expected
++ Received
+
+@@ -15,14 +15,14 @@
+      "combined": false,
+      "file": "layouts/Encryption.EncryptionDesktopLayout.js",
+      "namedUser": true,
+      "roles": [
+        "Administrator",
+-       "Consultant",
++       "TitanManager",
+        "HR",
++       "Consultant",
+        "ProjectManager",
+-       "TitanManager",
+      ],
+    },
+    "l.Encryption.EncryptionDesktopLayout.staticImageViewer": {
+      "combined": false,
+      "file": "layouts/Encryption.EncryptionDesktopLayout.js",
+@@ -51,14 +51,14 @@
+      "combined": false,
+      "file": "layouts/Titan_Theme.Titan_TopBar_Layout.js",
+      "namedUser": true,
+      "roles": [
+        "Administrator",
+-       "Consultant",
++       "TitanManager",
+        "HR",
++       "Consultant",
+        "ProjectManager",
+-       "TitanManager",
+      ],
+    },
+    "l.Titan_Theme.Snip_MyProfile.actionButton2": {
+      "combined": false,
+      "file": "layouts/Titan_Theme.Titan_TopBar_Layout.js",
+@@ -160,19 +160,19 @@
+      "file": "pages/Core.Account_Edit.js",
+      "roles": [
+        "Administrator",
+      ],
+    },
+-   "p.Core.Account_Edit.btnChangePassword": {
++   "p.Core.Account_Edit.microflowTrigger1": {
+      "combined": true,
+      "file": "pages/Core.Account_Edit.js",
+      "roles": [
+        "Administrator",
+        "TitanManager",
+      ],
+    },
+-   "p.Core.Account_Edit.btnSave": {
++   "p.Core.Account_Edit.saveButton1": {
+      "combined": false,
+      "file": "pages/Core.Account_Edit.js",
+      "roles": [
+        "Administrator",
+      ],
+@@ -182,11 +182,11 @@
+      "file": "pages/Core.Account_New.js",
+      "roles": [
+        "Administrator",
+      ],
+    },
+-   "p.Core.Account_New.btnSave": {
++   "p.Core.Account_New.microflowButton1": {
+      "combined": false,
+      "file": "pages/Core.Account_New.js",
+      "roles": [
+        "Administrator",
+      ],
+@@ -1875,21 +1875,10 @@
+        "TitanManager",
+      ],
+    },
+    "p.Main.ConsultantDashboard.btnClear": {
+      "combined": true,
+-     "file": "pages/Main.ConsultantDashboard.js",
+-     "roles": [
+-       "Administrator",
+-       "Consultant",
+-       "HR",
+-       "ProjectManager",
+-       "TitanManager",
+-     ],
+-   },
+-   "p.Main.ConsultantDashboard.btnCopyTasks": {
+-     "combined": false,
+      "file": "pages/Main.ConsultantDashboard.js",
+      "roles": [
+        "Administrator",
+        "Consultant",
+        "HR",
+@@ -2034,21 +2023,10 @@
+        "TitanManager",
+      ],
+    },
+    "p.Main.CreateTimesheet.btnClear": {
+      "combined": true,
+-     "file": "pages/Main.CreateTimesheet.js",
+-     "roles": [
+-       "Administrator",
+-       "Consultant",
+-       "HR",
+-       "ProjectManager",
+-       "TitanManager",
+-     ],
+-   },
+-   "p.Main.CreateTimesheet.btnCopyTasks": {
+-     "combined": false,
+      "file": "pages/Main.CreateTimesheet.js",
+      "roles": [
+        "Administrator",
+        "Consultant",
+        "HR",
+
+ ❯ test/S4/gates.test.tsx:43:34
+     41|   it("equals a fresh read of the checkout's compiled pages and layouts…
+     42|     const fresh = buildGateTable();
+     43|     expect(COMPILED_GATES.gates).toEqual(fresh.gates);
+       |                                  ^
+     44|     expect(COMPILED_GATES.staleness).toBe("build-stale");
+     45|     const st = gateTableStaleness(COMPILED_GATES);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/40]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.AssignmentAttachment_Upload: every expression parses and matches its compiled tree
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "text4 dynamicClass mismatch: lowered {\"type\":\"function\",\"name\":\"+\",\"parameters\":[{\"type\":\"literal\",\"value\":\"tt-status tt-status--\"},{\"type\":\"function\",\"name\":\"getKey\",\"parameters\":[{\"type\":\"variable\",\"variable\":\"AssignmentEntry\",\"path\":\"Status\"}]}]}
++ compiled {\"type\":\"conditional\",\"condition\":{\"type\":\"function\",\"name\":\"=\",\"parameters\":[{\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"Status\"},{\"type\":\"literal\",\"value\":null}]},\"then\":{\"type\":\"literal\",\"value\":\"tt-status tt-status--Draft\"},\"else\":{\"type\":\"function\",\"name\":\"+\",\"parameters\":[{\"type\":\"literal\",\"value\":\"tt-status tt-status--\"},{\"type\":\"function\",\"name\":\"getKey\",\"parameters\":[{\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"Status\"}]}]}}",
++ ]
+
+ ❯ test/S4/oracle.test.ts:73:136
+     71|       const bad = r.cases.filter((c) => c.status !== "match");
+     72|       expect(bad.map((c) => `${c.widget} ${c.kind}`).filter((k) => kno…
+     73|       expect(bad.filter((c) => !known.includes(`${c.widget} ${c.kind}`…
+       |                                                                                                                                        ^
+     74|     });
+     75|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/40]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.ConsultantDashboard: every expression parses and matches its compiled tree
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.CreateTimesheet: every expression parses and matches its compiled tree
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/expr/Main.ConsultantDashboard: every expression parses and matches its compiled tree
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cntRowTasks visible mismatch: lowered {\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"ShowLineItems\"}
++ compiled {\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"NeedsLineItems\"}",
++ ]
+
+ ❯ test/S4/oracle.test.ts:73:136
+     71|       const bad = r.cases.filter((c) => c.status !== "match");
+     72|       expect(bad.map((c) => `${c.widget} ${c.kind}`).filter((k) => kno…
+     73|       expect(bad.filter((c) => !known.includes(`${c.widget} ${c.kind}`…
+       |                                                                                                                                        ^
+     74|     });
+     75|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/40]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.HRDashboard: every expression parses and matches its compiled tree
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "btnProcessGroupOrder caption mismatch: lowered {\"type\":\"conditional\",\"condition\":{\"type\":\"conditional\",\"condition\":{\"type\":\"function\",\"name\":\"=\",\"parameters\":[{\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"SortColumn\"},{\"type\":\"literal\",\"value\":\"Week\"}]},\"then\":{\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"SortAscending\"},\"else\":{\"type\":\"literal\",\"value\":false}},\"then\":{\"type\":\"literal\",\"value\":\"Oldest week first\"},\"else\":{\"type\":\"literal\",\"value\":\"Newest week first\"}}
++ compiled {\"type\":\"conditional\",\"condition\":{\"type\":\"conditional\",\"condition\":{\"type\":\"function\",\"name\":\"=\",\"parameters\":[{\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"SortColumn\"},{\"type\":\"literal\",\"value\":\"Week\"}]},\"then\":{\"type\":\"function\",\"name\":\"not\",\"parameters\":[{\"type\":\"variable\",\"variable\":\"currentObject\",\"path\":\"SortAscending\"}]},\"else\":{\"type\":\"literal\",\"value\":false}},\"then\":{\"type\":\"literal\",\"value\":\"Newest week first\"},\"else\":{\"type\":\"literal\",\"value\":\"Oldest week first\"}}",
++   "cntProcessRow actionArgument not-found: 0 compiled argument(s) named AssignmentEntry on p.Main.HRDashboard.cntProcessRow",
++ ]
+
+ ❯ test/S4/oracle.test.ts:73:136
+     71|       const bad = r.cases.filter((c) => c.status !== "match");
+     72|       expect(bad.map((c) => `${c.widget} ${c.kind}`).filter((k) => kno…
+     73|       expect(bad.filter((c) => !known.includes(`${c.widget} ${c.kind}`…
+       |                                                                                                                                        ^
+     74|     });
+     75|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/40]⎯
+
+ FAIL  |unit| test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > fixtures/model/Main.Report_OnProject: every expression parses and matches its compiled tree
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "txtRowEnds caption not-found: no caption ExpressionProperty on p.Main.Report_OnProject.txtRowEnds",
++ ]
+
+ ❯ test/S4/oracle.test.ts:73:136
+     71|       const bad = r.cases.filter((c) => c.status !== "match");
+     72|       expect(bad.map((c) => `${c.widget} ${c.kind}`).filter((k) => kno…
+     73|       expect(bad.filter((c) => !known.includes(`${c.widget} ${c.kind}`…
+       |                                                                                                                                        ^
+     74|     });
+     75|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/40]⎯
+
+ FAIL  |unit| test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the per-item class expression — makes the comparison fail
+ FAIL  |unit| test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the sort order — makes the comparison fail
+ FAIL  |unit| test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — the selection (None) — makes the comparison fail
+ FAIL  |unit| test/S8/gallery.test.tsx > adapter controls: Main.ConsultantDashboard.galTimesheetHistory > adapter control — a header filter's empty-selection caption — makes the comparison fail
+ FAIL  |unit| test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > mirror matches the real widget
+ FAIL  |unit| test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > the oracle renders something
+ FAIL  |unit| test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > the case exercises what it names
+ FAIL  |unit| test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control a-class makes the comparison fail
+ FAIL  |unit| test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control b-nbsp makes the comparison fail
+ FAIL  |unit| test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control c-wrapper makes the comparison fail
+ FAIL  |unit| test/S8/gallery.test.tsx > golden: S8 Gallery — Main.ConsultantDashboard.galTimesheetHistory, as Consultant > negative control d-tag makes the comparison fail
+Error: oracle: the test names no objects for data source p.5
+ ❯ idsOf test/S8/oracle.tsx:195:17
+    193| function idsOf(ctx: Ctx, ds: string): readonly string[] {
+    194|   const l = ctx.env.lists[ds];
+    195|   if (!l) throw new Error(`oracle: the test names no objects for data …
+       |                 ^
+    196|   return typeof l === "function" ? l((ctx.scope?.object as MirrorObjec…
+    197| }
+ ❯ template test/S8/oracle.tsx:229:15
+ ❯ value test/S8/oracle.tsx:266:29
+ ❯ oracleProps test/S8/oracle.tsx:322:14
+ ❯ OracleWidget test/S8/oracle.tsx:346:16
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:18
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:874:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/40]⎯
+
+ FAIL  |unit| test/S8/listview.test.tsx > data control: lvRejectedEntries > adapter control — another object from the data source — makes the comparison fail
+Error: oracle: the test names no objects for data source p.4
+ ❯ idsOf test/S8/oracle.tsx:195:17
+    193| function idsOf(ctx: Ctx, ds: string): readonly string[] {
+    194|   const l = ctx.env.lists[ds];
+    195|   if (!l) throw new Error(`oracle: the test names no objects for data …
+       |                 ^
+    196|   return typeof l === "function" ? l((ctx.scope?.object as MirrorObjec…
+    197| }
+ ❯ listValue test/S8/oracle.tsx:206:15
+ ❯ value test/S8/oracle.tsx:264:16
+ ❯ oracleProps test/S8/oracle.tsx:322:14
+ ❯ Object.oracle test/S8/listview.test.tsx:40:23
+ ❯ runS8 test/S8/helpers.tsx:165:28
+ ❯ test/S8/helpers.tsx:234:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/40]⎯
+
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > mirror matches the real widget
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > the oracle renders something
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > the case exercises what it names
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control a-class makes the comparison fail
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control b-nbsp makes the comparison fail
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control c-wrapper makes the comparison fail
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, the week's rejected entry > negative control d-tag makes the comparison fail
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > mirror matches the real widget
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > the oracle renders something
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > the case exercises what it names
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control a-class makes the comparison fail
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control b-nbsp makes the comparison fail
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control c-wrapper makes the comparison fail
+ FAIL  |unit| test/S8/listview.test.tsx > golden: S8 ListView on data — Main.ConsultantDashboard.lvRejectedEntries, no rejected entries > negative control d-tag makes the comparison fail
+Error: oracle: the test names no objects for data source p.4
+ ❯ idsOf test/S8/oracle.tsx:195:17
+    193| function idsOf(ctx: Ctx, ds: string): readonly string[] {
+    194|   const l = ctx.env.lists[ds];
+    195|   if (!l) throw new Error(`oracle: the test names no objects for data …
+       |                 ^
+    196|   return typeof l === "function" ? l((ctx.scope?.object as MirrorObjec…
+    197| }
+ ❯ listValue test/S8/oracle.tsx:206:15
+ ❯ value test/S8/oracle.tsx:264:16
+ ❯ oracleProps test/S8/oracle.tsx:322:14
+ ❯ Object.oracle test/S8/listview.test.tsx:40:23
+ ❯ runS8 test/S8/helpers.tsx:165:28
+ ❯ get test/S8/helpers.tsx:187:35
+ ❯ test/S8/helpers.tsx:190:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/40]⎯
+
+
+ Test Files  7 failed | 62 passed (69)
+      Tests  40 failed | 1946 passed | 3 skipped | 1 todo (1990)
+   Start at  17:04:32
+   Duration  73.94s (environment 33%, tests 30%, import 18%, transform 18%)
+
+JSON report written to C:/Users/Josh/Mendix/spb-126-proof/titan-time/ui/out/verify/tests-quick.json
+--- diff:touched (M5) ---
