@@ -18,6 +18,13 @@ import { ACCOUNT_EDIT, cfg, corpusFile, corpusPageName, defs, unmodelledWithChil
 const BUILT = existsSync(resolve(cfg.checkout, "deployment", "web", "index.js"));
 const NOT_BUILT = "the checkout has no build (deployment/web/index.js): the components cannot load";
 
+/**
+ * The first test pays the components' cold load (the checkout's compiled client, through Vite): over
+ * the 20 s unit default when the whole suite runs in parallel (measured on Titan Time, 2026-11-05).
+ * Bounded work, sized, not retried.
+ */
+const RENDER_TIMEOUT = 90_000;
+
 const load = async () => ({
   ...(await import("../../../src/components/index.ts")),
   ...(await import("../../../src/data/unresolved.ts")),
@@ -49,7 +56,7 @@ describe("<Unmodelled>", () => {
     expect((marker as HTMLElement).style.border).not.toBe(""); // visible chrome
     const inner = marker.querySelector(".mx-name-txtInside")!;
     expect(inner.textContent).toBe("Inside the grid");
-  });
+  }, RENDER_TIMEOUT);
 
   it("is found by the unresolved detector — findUnresolved (jsdom) and the selector `shot` uses", async (ctx) => {
     if (!BUILT) return notHere(ctx, NOT_BUILT);
@@ -64,14 +71,14 @@ describe("<Unmodelled>", () => {
     expect(found[0]!.how).toBe("class");
     expect(found[0]!.text).toContain("unmodelled: com.mendix.widget.web.gallery.Gallery");
     expect(document.querySelectorAll(UNRESOLVED_SELECTOR)).toHaveLength(1);
-  });
+  }, RENDER_TIMEOUT);
 
   it("a page without one has no marker (control)", async (ctx) => {
     if (!BUILT) return notHere(ctx, NOT_BUILT);
     const { Text, findUnresolved, render } = await load();
     mounted = await render(<Text name="t">x</Text>);
     expect(findUnresolved(document)).toEqual([]);
-  });
+  }, RENDER_TIMEOUT);
 
   it("an unmodelled widget with nested widgets renders them inside the marker, and still round-trips", async (ctx) => {
     // The layout grid is a library component, so the marker with children is a SYNTHETIC custom
@@ -92,7 +99,7 @@ describe("<Unmodelled>", () => {
       </Unmodelled>,
     );
     expect(mounted.container.querySelector(`[data-mirror-unmodelled] .mx-name-${textName}`)).not.toBeNull();
-  });
+  }, RENDER_TIMEOUT);
 
   it("an unknown layout seeds to <Unmodelled type=\"Layout\"> with the slot widgets as children", () => {
     // Atlas_Core's layouts are library layouts; a layout the mirror has no component for is not.

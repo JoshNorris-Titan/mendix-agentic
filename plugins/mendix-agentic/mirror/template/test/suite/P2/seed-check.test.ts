@@ -179,11 +179,18 @@ describe("the general verbatim check", () => {
     const verbatim = scratch("page.verbatim.tsx", before);
     expect(seedCheckPage(cfg.uiRoot, HOME, defs, pointingAt(HOME, verbatim)).verbatim).toBe(true);
 
-    const edited = scratch("page.edited.tsx", classWriteOn(HOME)!.tsx);
+    const editedTsx = classWriteOn(HOME)!.tsx;
+    const edited = scratch("page.edited.tsx", editedTsx);
     const r = seedCheckPage(cfg.uiRoot, HOME, defs, pointingAt(HOME, edited));
     expect(r.verbatim).toBe(false);
-    expect(before.split("\n")[r.line! - 1]).not.toBe(undefined);
-    expect(r.actual).toContain("suite-p2-probe");
+    // The line it names is the FIRST that differs: everything above it is the seed's, it is the edited
+    // file's own line, and the edit is at or below it.
+    const was = before.split("\n");
+    const now = editedTsx.split("\n");
+    expect(was[r.line! - 1]).not.toBe(undefined);
+    expect(now.slice(0, r.line! - 1)).toEqual(was.slice(0, r.line! - 1));
+    expect(r.actual).toBe(now[r.line! - 1]);
+    expect(now.slice(r.line! - 1).join("\n")).toContain("suite-p2-probe");
     expect(seedCheckClass(r)).toBe("edited");
   });
 
@@ -272,7 +279,8 @@ describe("the general verbatim check", () => {
       expect(unparseablePageFile(root, PAGE, idx)!.file).toBe(file);
     });
 
-    it("seedCheckPage says CANNOT CHECK with the parse error, never INTERPRETED", () => {
+    it("seedCheckPage says CANNOT CHECK with the parse error, never INTERPRETED", (ctx) => {
+      if (!MIRRORED_PAGES[0]) return notHere(ctx, "this app has no mirrored page to write a broken file for");
       write(FILE, BROKEN);
       const idx = readPageTsxIndex(root);
       const r = seedCheckPage(root, PAGE, defs, idx);
@@ -291,7 +299,10 @@ describe("the general verbatim check", () => {
       expect(() => pageTsxFile(root, PAGE, idx)).toThrow(/EXISTS and does not parse/);
     });
 
-    it("a page that really has no file is still INTERPRETED, and the real src/pages/ has nothing broken in it", () => {
+    it("a page that really has no file is still INTERPRETED, and the real src/pages/ has nothing broken in it", (ctx) => {
+      // The repo as it stands: render.tsx does not parse as a page and must NOT be reported.
+      expect([...readPageTsxIndex(cfg.uiRoot).unparseable.keys()]).toEqual([]);
+      if (!MIRRORED_PAGES[0]) return notHere(ctx, "this app has no mirrored page to check as interpreted");
       const idx = readPageTsxIndex(root); // an empty src/pages/
       expect(seedCheckClass(seedCheckPage(root, PAGE, defs, idx))).toBe("interpreted");
       // The repo as it stands: render.tsx does not parse as a page and must NOT be reported.
@@ -333,6 +344,9 @@ describe("check's diff step: not run when no page is named, and never judged by 
       path: "check",
       pages,
       exists: allFiles,
+      record: false,
+      sizes: { quick: ["test/a.test.ts"], background: [], nightly: [], problems: [], unlisted: [] },
+      readReport: () => ({ numPassedTests: 1, numFailedTests: 0, testResults: [] }),
       run: (s: StubStep, onOutput?: (t: string) => void) => (s.id === "diff:touched" ? run(s, onOutput) : 0),
       log: () => {},
     }) as { verdict: string; ok: boolean; results: Array<{ step: string; status: string; detail: string; clears?: string }> };
