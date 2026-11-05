@@ -223,3 +223,20 @@ test("a mirror with no remote at all keeps its ticket branch on this computer, a
   assert.equal(branch(mirror), "main");
   assert.notEqual(git(mirror, "branch", "--list", "ticket/T-1"), "");
 });
+
+// SPB-129: tests.newEndToEnd false. commit.mjs refuses when addedTestFiles lists anything; a fixed spec isn't listed.
+test("addedTestFiles lists the files a run added to its tests copy, committed or not, and not the specs it only changed", (t) => {
+  const { ws } = workspace();
+  t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
+  assert.equal(start(ws, "T-1").status, 0);
+  const s = state(ws, "T-1").side;
+  const wt = s.find((x) => x.kind === "tests").dir;
+  fs.writeFileSync(path.join(wt, "spec.sh"), "fixed\n");
+  assert.deepEqual(side(ws, "addedTestFiles", s), [], "a fixed spec is not a new one");
+  fs.writeFileSync(path.join(wt, "new.test.sh"), "echo new\n");
+  assert.deepEqual(side(ws, "addedTestFiles", s), ["new.test.sh"]);
+  git(wt, "add", "-A"); git(wt, "-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "-q", "-m", "x");
+  fs.mkdirSync(path.join(wt, "suites"));
+  fs.writeFileSync(path.join(wt, "suites", "another.test.sh"), "echo\n");
+  assert.deepEqual(side(ws, "addedTestFiles", s).sort(), ["new.test.sh", "suites/another.test.sh"]);
+});

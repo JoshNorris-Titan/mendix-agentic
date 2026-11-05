@@ -4,6 +4,7 @@
 //   - the target branch isn't ticket/<id> (main included), or the checkout is on any branch but main or ticket/<id>
 //   - any gate is red: the approvals (gate.mjs 4), Gates 5 and 6 as recorded in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json
 //     ({"5": "green", "6": "green"}, written when each gate passes), or `mx check` on the checkout
+//   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a file to its tests repo
 //   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it, SPB-027)
 //   - there is nothing to commit, or Gate 5 or 6 was recorded (gate-result.mjs) on files other than these
 //     (Studio Pro closed or settled first; SPB-071)
@@ -23,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { fingerprint } from "./gate-result.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
-import { commitSide } from "./side-repos.mjs";
+import { addedTestFiles, commitSide } from "./side-repos.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MX = cfg.mx;
@@ -42,6 +43,12 @@ for (const s of side) {
   try { on = execFileSync("git", ["-C", s.dir, "rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); }
   catch { refuse(`the ${s.kind} repo the ticket started with isn't at ${s.dir} any more`); }
   if (on !== want) refuse(`the ${s.kind} repo (${s.dir}) is on ${on}, not ${want}`);
+}
+// tests.newEndToEnd false (SPB-129): the run may fix an end-to-end spec but never add one. Any file the run added to
+// its copy of the tests repo, committed or not, refuses the commit before the app goes in.
+if (cfg.settings.tests.newEndToEnd === false) {
+  const added = addedTestFiles(side);
+  if (added.length) refuse(`this project allows no new end-to-end specs (tests.newEndToEnd: false), and the run added ${added.length} file(s) to the tests repo: ${added.join(", ")}. Remove them, or park for Josh to ask for one by name`);
 }
 
 // --via wins; otherwise the workspace's autonomous.commitVia (a project whose CLI commits break its deploys says studio-pro)

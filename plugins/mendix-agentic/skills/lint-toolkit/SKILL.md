@@ -36,8 +36,11 @@ The app file is `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`, the pro
 ## The rules
 
 The suite's Starlark rules are in this plugin's `lint/rules/` (`${CLAUDE_PLUGIN_ROOT}/lint/rules`).
-`mxcli lint` loads rules from the project's `.claude/lint-rules/`, so a project that turns the
-toolkit on copies them there. A rule the project turns off keeps its file, renamed to `.star.off`.
+`mxcli lint` loads rules only from `.claude/lint-rules/` **beside the app file** (in the checkout,
+not the workspace), so a project that turns the toolkit on copies them there, kept out of the
+app's history (`/.claude/` in the checkout's `.git/info/exclude` when the app's repo doesn't
+track it). Rules left in the workspace's `.claude/lint-rules/` never load: the run sees only
+Mendix's built-in rules, and `lint-register.mjs` says `MISPLACED`. A rule the project turns off keeps its file, renamed to `.star.off`.
 The suite's copies are the source: a fix to a rule goes into the suite, not into one project's copy.
 A house-style rule the codebase never followed (CONV010, `ACT_` holds only UI actions, is the usual
 one) is turned off per project: its `.star.off` plus a register row.

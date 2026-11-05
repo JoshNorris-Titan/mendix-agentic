@@ -26,8 +26,14 @@ DESCRIPTION = "Microflows should have standard naming prefixes (ACT_, SUB_, DS_,
 CATEGORY = "naming"
 SEVERITY = "info"
 
-# Define valid prefixes - customize for your project
-VALID_PREFIXES = ["ACT_", "SUB_", "DS_", "VAL_", "SCH_", "IVK_", "OCH_"]
+# Define valid prefixes - customize for your project. The suite's own naming rules (rules/naming.json,
+# NAME-FLOW-PREFIX) are all here, unit tests (UT_, TEST_) included, so a test written the suite's way
+# is not a finding (SPB-129: the pre-commit check stops on new findings).
+VALID_PREFIXES = ["ACT_", "SUB_", "DS_", "VAL_", "SCH_", "IVK_", "OCH_",
+                  "NAV_", "SCE_", "ASU_", "WFS_", "WFA_", "UT_", "TEST_"]
+
+# The Unit Testing module runs these by name in each module
+VALID_NAMES = ["Setup", "TearDown"]
 
 def check():
     """
@@ -39,7 +45,7 @@ def check():
         name = mf.name  # Simple name
 
         # Check if name starts with any valid prefix
-        has_valid_prefix = False
+        has_valid_prefix = name in VALID_NAMES
         for prefix in VALID_PREFIXES:
             if name.startswith(prefix):
                 has_valid_prefix = True

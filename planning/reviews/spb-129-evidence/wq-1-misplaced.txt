@@ -1,0 +1,31 @@
+$ node change-set.mjs   (wq-proof, Studio Pro 11.12.2, workspace C:\Users\Josh\Mendix\wq-proof)
+SAVED     2026-11-03T23:56:02.886Z (the model on disk; on Studio Pro before 11.15, an unsaved change is not in it)
+BASE      HEAD (376b6ede)
+MODIFIED  Page             SalesQuotation / User/SalesAssociate/Pages / RFQ_Worklist
+TOUCHED   SalesQuotation.RFQ_Worklist
+RESULT    1 model document(s) and 0 other file(s) changed since HEAD
+exit 0
+
+$ node project-checks.mjs   (rules still only in the workspace)
+CHANGE    1 model document(s) changed since HEAD (model on disk saved 2026-11-03T23:56:02.886Z)
+LINT      the app now: mxcli lint -p C:/Users/Josh/Mendix/wq-proof/Sales-main/Sales.mpr --exclude System  → C:\Users\Josh\Mendix\wq-proof\.claude\state\pre-commit\lint.txt
+LINT      MISPLACED the project's lint rules are in C:\Users\Josh\Mendix\wq-proof\.claude\lint-rules, but mxcli loads them only from beside the app, C:\Users\Josh\Mendix\wq-proof\Sales-main\.claude\lint-rules: a lint run there sees only Mendix's built-in rules. Copy the folder there (keep it out of the app's history, for example with /.claude/ in the checkout's .git/info/exclude).
+LINT      CAN'T TRUST the run or the register (lint-register.mjs exit 1, lines above). Fix that and run again; it is not a clean lint.
+FAIL      Mirror checks (exit 1, 287s): npm run gate  in C:\Users\Josh\Mendix\wq-proof\ui
+            | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/46]⎯
+            | 
+            |  FAIL  |unit| test/S5/pages.test.tsx > S5 pages — the model's widgets, one element each > SalesQuotation.RFQ_Worklist: matches the compiled page — class strings, button classes, render modes
+            | AssertionError: compiled p.SalesQuotation.RFQ_Worklist.txtActiveView has a mirror element: expected null not to be null
+            |  ❯ test/S5/pages.test.tsx:201:73
+            |     199|         const dom = contentRoot(entry.name).querySelector(`.mx-name-${…
+            |     200|         if (!covered(entry.name) && dom === null) continue; // no samp…
+            |     201|         expect(dom, `compiled ${el.widgetId} has a mirror element`).no…
+            |        |                                                                         ^
+            |     202|         for (const c of staticClasses.split(" ")) expect(dom!.classLis…
+            |     203|         if (typeof el.props.buttonClass === "string" && el.props.rende…
+            | 
+            | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/46]⎯
+            | 
+            | diff --reference: SalesQuotation.AllQuotes has no reference (baselines/SalesQuotation.AllQuotes) — run: diff --update-reference
+RESULT    STOP: the commit should not go out. the lint run or the register can't be trusted; Mirror checks failed.
+exit 1

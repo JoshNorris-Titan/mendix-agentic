@@ -3,7 +3,7 @@
 // Studio Pro connection (read-only) and searches each one's full definition for the names given.
 // This replaces mxcli's callers/refs sweep; the live model is the source.
 //
-//   node find-affected-tests.mjs [--port 7790] [--module Core] [--folder "995. Unit Tests"]
+//   node find-affected-tests.mjs [--port 7790] [--module <M>] [--folder "<path>"]   (default: tests.unitFolder)
 //                                [--literal <text>]... <QualifiedName> [<QualifiedName> ...]
 //
 // Names are qualified: flows (Main.SUB_Order_Recalculate), entities (Main.Order), attributes
@@ -18,13 +18,19 @@
 
 import { connect, listMicroflows } from "./lib/mcp.mjs";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
+import { unitTestFolder } from "../../../lib/settings.mjs";
 
 const { opts, rest } = parseArgs(process.argv.slice(2), ["all"]);
 const project = readProject(findWorkspace());
 const port = Number(opts.port || project.mcpPort);
 if (!port) { console.log("usage: find-affected-tests.mjs --port <mcp port> <QualifiedName>..."); process.exit(2); }
-const moduleName = opts.module || "Core";
-const folder = opts.folder !== undefined && opts.folder !== true ? opts.folder : "995. Unit Tests";
+// where the tests sit: --module/--folder, else tests.unitFolder (the starter's Core/995. Unit Tests for a
+// starter-style project), else the starter's layout as a guess, said so (SPB-129)
+const where = unitTestFolder(project);
+if (project.tests && project.tests.unit === false) { console.log("NO UNIT TESTS this project has none (tests.unit: false); nothing to search"); process.exit(0); }
+const moduleName = opts.module || (where ? where.module : "Core");
+const folder = opts.folder !== undefined && opts.folder !== true ? opts.folder : where ? where.folder : "995. Unit Tests";
+if (!where && !opts.module && !opts.folder) console.log("FOLDER   tests.unitFolder isn't set; looking in Core / 995. Unit Tests (pass --module and --folder, or set it)");
 const literals = typeof opts.literal === "string" ? opts.literal.split(",").map((s) => s.trim()).filter(Boolean) : [];
 if (!rest.length && !literals.length) { console.log("give at least one qualified name or --literal"); process.exit(2); }
 

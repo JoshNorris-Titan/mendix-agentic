@@ -15,6 +15,11 @@ documents in the plan. Quote the result.
 
 ## 2. Unit tests
 
+**Not on a project with `tests.unit: false`** (`node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" tests`):
+it has no unit tests by its own choice. Report `UNIT TESTS none (this project has no unit tests)`,
+skip steps 2 and 5, never propose installing the module, and put the clicks Josh should try in
+the running app under `NEW TESTS` instead.
+
 Needs the Unit Testing module and its remote API enabled in the **local** configuration only
 (the model-setup step adds both). Until then, report **NOT RUN: no Unit Testing module yet**.
 
@@ -63,13 +68,15 @@ its gates as `ADDED`; check each is meant.
 
 ## 4. The pre-commit sweep
 
-Run `mendix-agentic:pre-commit-check` (checks A, B, S, then D): which tests and docs this change
-made wrong, secrets in constants, configurations or docs, and the missing tests. Fix what it finds.
+Run `mendix-agentic:pre-commit-check` (step L, checks A, B, S, then D): lint and the project's own
+checks that stop a commit, which tests and docs this change made wrong, secrets in constants,
+configurations or docs, and the missing tests. Fix what it finds.
 
 ## 5. Write the missing tests, without asking
 
-Look for unit-test opportunities in the new logic and write them in Core → 995 Unit Tests, in a
-folder mirroring the flow's folder, named `UT_<prefix>_<Target>_<Behaviour>`. No blind tests:
+Look for unit-test opportunities in the new logic and write them in the project's unit-test folder
+(`tests.unitFolder`; the starter's is Core → 995 Unit Tests; unset on a project that isn't
+starter-style: propose one to Josh first), in a folder mirroring the flow's folder, named `UT_<prefix>_<Target>_<Behaviour>`. No blind tests:
 - the test calls the flow under test;
 - editing a literal in that flow would turn it red;
 - a Report Step comes before every assertion, and nothing asserts inside an error handler;
@@ -106,10 +113,11 @@ never counts as passed.
 
 ```
 ERROR CHECK  <result as returned>
-UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>
+UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why> | none (this project has no unit tests)
+CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
 WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written
 SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
-NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>>
+NEW TESTS    <name — shown red (the SHOWN RED line) | unproven: <why>> | (tests.unit false) clicks to try
 NOT CHECKED  <anything the plan's "how we'll know it worked" lists that did not happen>
 ```
 

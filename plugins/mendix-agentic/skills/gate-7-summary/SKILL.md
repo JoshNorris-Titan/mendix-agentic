@@ -38,7 +38,9 @@ only the write-up; sections 2 to 6 don't apply.
 - **A:** the summary's elements.
 - **B:** the Gate 5 reviewer's CHANGE SET.
 - **C:** `read_file /version-control/changes.json` over the connection: every uncommitted
-  document in the app.
+  document in the app. It doesn't exist before 11.15: there, once Josh has saved,
+  `node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/change-set.mjs"` lists the same
+  from the saved model on disk.
 
 Anything in B or C and not in A goes at the **top** of the draft as a **BLOCKER** line, not a
 footnote: either it belongs in the summary, or it is something that should not have changed. Josh's

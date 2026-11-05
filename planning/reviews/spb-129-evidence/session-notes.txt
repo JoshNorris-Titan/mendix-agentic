@@ -1,0 +1,4 @@
+== what a session in tt-proof is told at start (session-start.mjs), the test lines
+This project allows no new end-to-end specs (tests.newEndToEnd: false): fix a spec the change broke, but never add one unless Josh asks for it by name; a hands-off run never adds one. Behaviour no spec covers is reported as a gap.
+== what a session in wq-proof is told at start (session-start.mjs), the test lines
+This project has no unit tests (tests.unit: false): no step writes, proposes, asks for or runs unit tests. Where a step would, list the clicks Josh should try in the running app instead, and report the tests as 

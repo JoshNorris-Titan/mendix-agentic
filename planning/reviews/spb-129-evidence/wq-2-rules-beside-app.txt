@@ -1,0 +1,24 @@
+$ node project-checks.mjs   (wq-proof, rules copied beside the app: Sales-main/.claude/lint-rules, excluded from history by .git/info/exclude)
+CHANGE    1 model document(s) changed since HEAD (model on disk saved 2026-11-03T23:56:02.886Z)
+LINT      the app now: mxcli lint -p C:/Users/Josh/Mendix/wq-proof/Sales-main/Sales.mpr --exclude System  → C:\Users\Josh\Mendix\wq-proof\.claude\state\pre-commit\lint.txt
+LINT      the app at HEAD (376b6ede): mxcli lint -p C:/Users/Josh/AppData/Local/Temp/pre-commit-base-DLUKLj/app/Sales.mpr --exclude System  → C:\Users\Josh\Mendix\wq-proof\.claude\state\pre-commit\lint-base.txt
+LINT      453 finding(s): 0 accepted in the register, 453 not
+LINT      0 new finding(s) on this change not accepted in docs/lint-register.md; 1 on touched elements were already there at HEAD; 452 elsewhere in the app. Only the new ones stop the commit.
+FAIL      Mirror checks (exit 1, 234s): npm run gate  in C:\Users\Josh\Mendix\wq-proof\ui
+            | +   "Purchasing",
+            |     "Anonymous",
+            |   ]
+            | 
+            |  ❯ test/S2/contract.test.tsx:110:24
+            |     108| describe("context.ts: the session's role gate", () => {
+            |     109|   it("six user roles", () => {
+            |     110|     expect(USER_ROLES).toEqual(["Administrator", "SalesAssociate", "Ma…
+            |        |                        ^
+            |     111|   });
+            |     112|
+            | 
+            | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/46]⎯
+            | 
+            | diff --reference: SalesQuotation.AllQuotes has no reference (baselines/SalesQuotation.AllQuotes) — run: diff --update-reference
+RESULT    STOP: the commit should not go out. Mirror checks failed.
+exit 1

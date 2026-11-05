@@ -82,13 +82,16 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build |
 | `review.planCritic` | `true` | a critic reads risky plans before Josh does |
 | `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
-| `lint.enabled` | `false` | the lint and shortcut-command toolkit |
+| `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `git.freeRepos` | none | side repositories inside the workspace (each the top of its own repo) where a plain `git -C <repo>` add, commit, push to the repo's own network remote, or branch switch goes through without asking (the exact shapes are in the CHANGELOG's 1.10.0 entry); anything else asks, destructive forms are refused, and a Mendix repo never counts. It trusts the listed repo's own files (links, hooks, aliases): list only repos nothing untrusted writes into |
-| `tests.unitFolder` | none | where unit tests sit in the model (recorded for the starter's layout; no suite step reads it yet) |
+| `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
+| `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
+| `tests.newEndToEnd` | `true` | `false`: a spec a change broke is fixed, but no new end-to-end spec is added unless Josh asks for one by name; a hands-off run's commit refuses one |
+| `preCommit.checks` | none | the project's own checks before a commit, in order, after lint: `[{ "name", "run", "cwd" }]` (`run` a shell command, `cwd` relative to the workspace). Any that fails stops the commit (`pre-commit-check` step L; a hands-off run's Gate 6) |
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
 | `jira.board` | none | the board to pick the next ticket from (not read yet: `next-ticket` narrows to the board's column with `jira.todo`) |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |

@@ -280,6 +280,11 @@ now suite behaviour in 1.2.0:
 - **Lint keeps a register** of turned-off rules and accepted findings with reasons, and a run
   counts only with a catalog line saying full mode: on Titan Time's proof copy fast mode reported
   1143 issues and hid 163 access-rule findings that full mode found.
+- **Lint stops a commit only on what the change brought** (SPB-129, Josh's pick, 2026-11-04): a
+  finding on an element the change touched, not accepted in the register, and not there before the
+  change (the base is linted too). Stopping on every finding would block every commit on Titan Time
+  (975 unaccepted) and WebCoQuote (453). A project's own checks run after lint, and any failure
+  stops the commit, hands-off runs included (Gate 6 green runs them).
 - **Proof on cloud dev** (`cloud-dev-proof`) is off unless a project turns it on; the wait is
   GET-only and tested against a local stand-in. Its first live use is studio-pro-box SPB-117.
 

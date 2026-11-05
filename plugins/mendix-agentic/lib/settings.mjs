@@ -93,7 +93,16 @@ function defaults(home) {
     // Repositories, relative to the workspace, where the git guard lets a change through without asking
     // (SPB-137: Titan Time's test and mirror repos, where its unattended e2e loop commits). Never a Mendix repo.
     "git.freeRepos": { value: [], kind: "strings" },
-    "tests.unitFolder": { value: null, kind: "string" },
+    // Unit tests (SPB-129). tests.unit false: the project has none, and no step writes, proposes or runs them.
+    // tests.unitFolder: "<Module>/<folder path>" where they sit in the model (the starter's is Core/995. Unit Tests).
+    "tests.unit": { value: true, kind: "boolean" },
+    "tests.unitFolder": { value: null, kind: "unitFolder" },
+    // false: a hands-off run never adds a new end-to-end spec (it may still fix one it broke). Titan Time's rule.
+    "tests.newEndToEnd": { value: true, kind: "boolean" },
+    // The project's own checks before a commit (SPB-129), run in order after lint by
+    // pre-commit-check/scripts/project-checks.mjs: { "name", "run" (a shell command), "cwd" (relative to the
+    // workspace; default the workspace) }. Any check that exits non-zero stops the commit.
+    "preCommit.checks": { value: [], kind: "checks" },
     "jira.site": { value: "", kind: "text" },
     "jira.project": { value: "", kind: "text" },
     "jira.board": { value: null, kind: "string" },
@@ -162,12 +171,15 @@ const KINDS = {
   marker: (v) => isObj(v) && nonEmpty(v.path) && (v.contains === undefined || typeof v.contains === "string"),
   steps: (v) => isObj(v) && Object.entries(v).every(([k, n]) => STEPS.some((s) => s.key === k) && nonEmpty(n)),
   skip: (v) => Array.isArray(v) && v.every((k) => SKIPPABLE.includes(k)),
+  unitFolder: (v) => nonEmpty(v) && /^[^/\\]+[/\\]\S/.test(v.trim()),
+  checks: (v) => Array.isArray(v) && v.every((c) => isObj(c) && nonEmpty(c.name) && nonEmpty(c.run) && (c.cwd === undefined || nonEmpty(c.cwd))),
 };
 const valid = (kind, v) => (Array.isArray(kind) ? kind.includes(v) : KINDS[kind](v));
 const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.stringify(k)).join(" or ") : {
   string: "a non-empty text", text: "a text", number: "a number", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
   strings: "a list of non-empty texts", marker: '{ "path", "contains" }', steps: `names for ${STEPS.map((s) => s.key).join(", ")}`,
   skip: `a list of ${SKIPPABLE.join(", ")}`,
+  unitFolder: '"<Module>/<folder path>", for example "Core/995. Unit Tests"', checks: 'a list of { "name", "run", "cwd" }',
 }[kind]);
 
 export function getPath(obj, dotted) {
@@ -245,6 +257,18 @@ export function projectSettings(dir, opts) {
   return s && !s.error ? s : normalize({}, dir ? path.resolve(dir) : null, opts);
 }
 
+// Where unit tests sit in the model: { module, folder, from } or null. tests.unitFolder when set, else the
+// starter's Core/995. Unit Tests for a starter-style project. null: none set; propose one before the first test.
+export const STARTER_UNIT_FOLDER = "Core/995. Unit Tests";
+export function unitTestFolder(s) {
+  if (!s || !s.tests || s.tests.unit === false) return null;
+  const set = s.tests.unitFolder;
+  const v = set || (s.conventions === "starter" ? STARTER_UNIT_FOLDER : null);
+  if (!v) return null;
+  const i = v.search(/[/\\]/);
+  return { module: v.slice(0, i).trim(), folder: v.slice(i + 1).trim().replace(/\\/g, "/"), from: set ? "tests.unitFolder" : "the starter's layout" };
+}
+
 // The workflow's steps in order, each with the project's name for it and whether the project skips it.
 export function steps(s) {
   const names = (s && s.workflow && s.workflow.steps) || {};
@@ -282,6 +306,12 @@ export function sessionNotes(s) {
   }
   if (s.conventions === "starter") {
     lines.push("This project follows the starter's house style (conventions: \"starter\"): before changing its model, security, start-up work or screens, read studio-pro-authoring/reference/starter-house-style.md in the mendix-agentic plugin.");
+  }
+  if (s.tests && s.tests.unit === false) {
+    lines.push("This project has no unit tests (tests.unit: false): no step writes, proposes, asks for or runs unit tests. Where a step would, list the clicks Josh should try in the running app instead, and report the tests as \"none (this project has no unit tests)\".");
+  }
+  if (s.tests && s.tests.newEndToEnd === false) {
+    lines.push("This project allows no new end-to-end specs (tests.newEndToEnd: false): fix a spec the change broke, but never add one unless Josh asks for it by name; a hands-off run never adds one. Behaviour no spec covers is reported as a gap.");
   }
   if (floorExceptions(s).some((x) => x.floor === "first-write")) {
     lines.push("Safety floor: this project switches off the first-write checks (preflight.enabled: false), so nothing proves the Studio Pro connection is this checkout's app or that the checkout is current before a write. Check by hand before writing.");

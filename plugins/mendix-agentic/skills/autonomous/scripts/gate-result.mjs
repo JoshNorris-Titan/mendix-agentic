@@ -1,8 +1,11 @@
 // Records how Gate 5 (review) or Gate 6 (verify) ended for the current ticket, in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json,
 // which box-commit and box-merge read (SPB-071). Run it as the last step of each gate.
 //   node gate-result.mjs 5 green | red "<reason>"   Gate 5's verdict: every finding fixed or dismissed with evidence
-//   node gate-result.mjs 6 green | red "<reason>"   Gate 6: "green" also runs `mx check` itself and records red
-//                                                       instead if it fails, so a green Gate 6 can't skip the check
+//   node gate-result.mjs 6 green | red "<reason>"   Gate 6: "green" also runs the checks that stop a commit
+//                                                       (pre-commit-check/scripts/project-checks.mjs: lint, the
+//                                                       project's preCommit.checks) and `mx check` itself, and
+//                                                       records red instead if either fails, so a green Gate 6
+//                                                       can't skip them
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
 // box-commit refuses a result recorded before the app last changed.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -13,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { cfg, currentTicket } from "./approvals.mjs";
 
 const MX = cfg.mx;
+const here = path.dirname(fileURLToPath(import.meta.url));
 
 // the git tree id the checkout's working files would have if added now (a temporary index, so nothing is staged)
 export function fingerprint(checkout = cfg.checkout) {
@@ -37,9 +41,19 @@ if (cli) {
     if (!["5", "6"].includes(gate) || !["green", "red"].includes(verdict)) throw new Error('Usage: node gate-result.mjs 5|6 green | red "<reason>"');
     if (verdict === "red" && !reason) throw new Error("a red result needs its reason");
     let result = verdict === "green" ? "green" : `red: ${reason}`;
+    // Gate 6 green also runs the checks that stop a commit (SPB-129): lint when the project turns it on, and its
+    // own preCommit.checks. First, so anything they leave behind is in the fingerprint below.
+    if (gate === "6" && verdict === "green") {
+      const pc = spawnSync(process.execPath, [path.join(here, "../../pre-commit-check/scripts/project-checks.mjs"), "--workspace", cfg.workspace], { encoding: "utf8" });
+      process.stdout.write(pc.stdout || "");
+      if (pc.status !== 0) {
+        const last = (pc.stdout || pc.stderr || "").trim().split("\n").pop().replace(/^RESULT\s+/, "");
+        result = `red: the checks before a commit stopped it (project-checks.mjs exit ${pc.status}): ${last}`;
+      }
+    }
     // the fingerprint is of the files the check saw: taken before mx check, and red if they changed while it ran
     const tree = fingerprint();
-    if (gate === "6" && verdict === "green") {
+    if (gate === "6" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
       const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
       const last = (r.stdout + r.stderr).trim().split("\n").pop();

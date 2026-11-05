@@ -30,3 +30,5 @@ Split from SPB-112's sort (rows pc1-pc4, pc7, pc11). Both Titan Time and WebCoQu
 ## Notes
 
 Groomed (2026-11-04, after SPB-163): criteria written from the Context; checked against suite 1.11.3 (`lint.enabled` and `tests.unitFolder` are in the settings reader and read by no step). Its unit-folder criterion covers half of SPB-125.
+
+Gate 1 approved (2026-11-04, `planning/reviews/spb-129-gate-1.html`), recommended answers on all three: (1) lint stops a commit only on findings on elements this change touched that the lint register doesn't accept; (2) the new settings go on the proof copies only, and SPB-142 / SPB-153 set them on the real projects when they retire the copies; (3) on 11.12, an unsaved change means ask for a save and report the disk-reading checks as not run until then.

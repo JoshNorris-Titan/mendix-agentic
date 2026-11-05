@@ -13,24 +13,41 @@ Sources, in order:
 2. **`read_file /version-control/changes.json`** over the connection (11.15): every changed but
    uncommitted model document with its type, module and status (`Added`, `Modified`,
    `Deleted`), plus changed files. This replaces mxcli's diff; it sees changes made by anyone,
-   including Josh's own Studio Pro edits.
-3. **`git -C <checkout> status --short`** for non-model files: `javasource/`,
-   `javascriptsource/`, `themesource/`, `theme/`, `widgets/`, `userlib/`.
+   including Josh's own Studio Pro edits. **It doesn't exist before 11.15**: on 11.12 use 3.
+3. **The saved model on disk**, every version:
+
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/change-set.mjs" [--base <commit>]
+   ```
+
+   Every model document changed since `--base` (default `HEAD`: everything uncommitted), by
+   name, with its module, folder and kind, `ADDED` / `MODIFIED` / `DELETED`; a domain model also
+   lists the entities and associations added, changed or removed in it; a rename says so. Then
+   every other changed file (`javasource/`, `javascriptsource/`, `themesource/`, `theme/`,
+   `widgets/`, `userlib/`) as `FILE`, and its `SAVED` line says when the model on disk was last
+   written. It sees Josh's own edits too. On 11.15 it is a cross-check of 2; on 11.12 it is the
+   change list.
 
 On 11.15 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
-model. Say so once. (On a Studio Pro older than 11.15, a write is unsaved until Josh's Ctrl+S;
-then ask for the save before any check that reads disk, and say which state each check saw.)
+model. Say so once. **On a Studio Pro older than 11.15 (11.12), a write stays in Studio Pro until
+Josh saves.** Ask for the save before reading 3, and if he hasn't saved, report the change list
+(and every check that reads disk) as **NOT RUN: waiting for a save**, never as empty. A `SAVED`
+time earlier than this session's last write means the save hasn't happened.
 
 Produce a table before going further: element, module, added / modified / deleted, kind. Flag
-anything in `changes.json` that is not in the plan's documents list: either Josh changed it, or
+anything in `changes.json` or `change-set.mjs` that is not in the plan's documents list: either Josh changed it, or
 the build went outside the plan. Both are worth saying.
 
 ## Check A — tests the change invalidated
 
 ### The suite
 
-- Tests live in module **`Core`**, folder **`995. Unit Tests/<Subject>`**; the harness pair sits
-  in the folder root. Discovery is by **name** (`UT_` or `TEST_`), not folder; tests run
+Not on a project with `tests.unit: false`: it has no unit tests, so Check A reports
+`none (this project has no unit tests)` and the sweep moves on.
+
+- Tests live where `tests.unitFolder` says (`"<Module>/<folder path>"`); a starter-style project's
+  are in module **`Core`**, folder **`995. Unit Tests/<Subject>`**, with the harness pair in the
+  folder root. The examples below use the starter's layout. Discovery is by **name** (`UT_` or `TEST_`), not folder; tests run
   alphabetically; `Setup` and `TearDown` wrap a module's tests.
 - Void + no failed assertion = pass. Expected steady state: **0 failures**.
 - Count the inventory, never trust a written number:
@@ -45,7 +62,8 @@ changed entity, attribute, association, enumeration and constant, by qualified n
 node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/find-affected-tests.mjs" --port <port> <QualifiedName> ...
 ```
 
-It reads every test over the connection and lists which mention each name. Then read each hit
+It reads every test over the connection (in `tests.unitFolder`; `--module` and `--folder` override)
+and lists which mention each name. Then read each hit
 with `ped_read_document`; never judge a test by its name. A hit is a lead; the body is the
 evidence.
 

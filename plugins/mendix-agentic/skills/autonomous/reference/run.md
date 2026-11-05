@@ -45,7 +45,7 @@ and notes for the ticket.
   it yourself first (`powershell -File <scripts>/close-app.ps1`). `commit.mjs` closes it on its own.
 - **Gate 5 must see the final files.** A Gate 5 or 6 result is pinned to the checkout's files, so
   any change after `gate-result.mjs 5 green` (a test written at Gate 6, a fix) makes it stale and
-  the commit refuses. Write the new unit tests during Gate 4, so Gate 5 reviews them and Gate 6
+  the commit refuses. Write the new unit tests (none where the project sets `tests.unit: false`) during Gate 4, so Gate 5 reviews them and Gate 6
   only runs them. Show each one red there too (`gate-6-verify` step 5: break the flow, restart
   the app, run with `--expect-red`, put it back, restart, run clean), because breaking and restoring a flow rewrites its file; Gate 6
   then quotes those `SHOWN RED` lines. If Gate 6 still has to change something, have a fresh Gate 5 reviewer check that
@@ -127,7 +127,9 @@ when the project's own verify step never signs in to the local app as each role.
   `.claude/state/autonomous/side/<TICKET>-tests` (the workspace's state folder). Write any new
   end-to-end tests the project's steps call for **there**, never in the `tests` folder itself
   (Josh's own edits live there), and don't run git: `commit.mjs` commits and pushes that branch
-  after the app. Never open a pull request; the summary names the branch. Never run those tests
+  after the app. **A project with `tests.newEndToEnd: false` allows no new spec**: fix a spec the
+  change broke, but add no file there; `commit.mjs` refuses a commit when the run added one.
+  Behaviour no spec covers goes in the summary as a gap. Never open a pull request; the summary names the branch. Never run those tests
   against the local app unless the project's rules say a test may.
 - **A push that didn't happen.** `commit.mjs` prints `NOT PUSHED` for a mirror or tests repo whose
   push failed (the app's commit is in by then). Don't retry or park over it: put the line in the
@@ -188,7 +190,10 @@ when the project's own verify step never signs in to the local app as each role.
    (the app must be running: `powershell -File <scripts>/run-app.ps1 -Action start`). No screen
    changed: say so, and still check home for each affected role. Then stop the app
    (`run-app.ps1 -Action stop`), close Studio Pro (`close-app.ps1`), and end with
-   `node <scripts>/gate-result.mjs 6 green` (it runs `mx check`), or `red "<reason>"` and park.
+   `node <scripts>/gate-result.mjs 6 green` (it runs the checks that stop a commit, lint and the
+   project's `preCommit.checks`, then `mx check`), or `red "<reason>"` and park. A green that comes
+   back red names what stopped it: fix it if it's the run's (a lint finding on what it built), then
+   Gate 5 and 6 again; otherwise park.
 5. **Commit:** `node <scripts>/commit.mjs`. It checks every gate, commits and pushes to
    `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
    means the build didn't land: park, never go on to Gate 7.

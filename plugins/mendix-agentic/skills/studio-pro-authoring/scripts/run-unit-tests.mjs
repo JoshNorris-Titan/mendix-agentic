@@ -17,7 +17,7 @@
 //              it still passed: a test that cannot fail is not evidence. Put the flow back and run
 //              again without it. Other tests that fail this run are listed as the break's own
 //              effect and don't change the exit code.
-// --mcp-port   also list every UT_/TEST_ microflow in Core -> 995 Unit Tests over the Studio Pro
+// --mcp-port   also list every UT_/TEST_ microflow in the unit-test folder (tests.unitFolder; default Core -> 995 Unit Tests) over the Studio Pro
 //              connection (read-only) and report any the module never discovered.
 // --no-proof   run without the test-proof endpoint; the report then says what it cannot prove.
 //
@@ -30,6 +30,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
+import { unitTestFolder } from "../../../lib/settings.mjs";
 import { connect, listMicroflows } from "./lib/mcp.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["no-proof"]);
@@ -197,9 +198,11 @@ let expected = expect.concat(expectRed);
 if (opts["mcp-port"]) {
   try {
     const client = await connect(Number(opts["mcp-port"]));
-    const flows = await listMicroflows(client, "Core", "995. Unit Tests");
+    // tests.unitFolder (SPB-129); the starter's layout when it isn't set
+    const where = unitTestFolder(project) || { module: "Core", folder: "995. Unit Tests" };
+    const flows = await listMicroflows(client, where.module, where.folder);
     const inModel = flows.map((f) => f.name).filter((n) => /^(ut_|test_)/i.test(n));
-    console.log(`MODEL     ${inModel.length} UT_/TEST_ microflows in Core -> 995 Unit Tests`);
+    console.log(`MODEL     ${inModel.length} UT_/TEST_ microflows in ${where.module} -> ${where.folder}`);
     expected = expected.concat(inModel);
   } catch (e) {
     console.log(`MODEL     could not list tests over the connection: ${e.message}`);

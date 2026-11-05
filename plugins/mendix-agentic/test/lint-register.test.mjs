@@ -152,6 +152,8 @@ Main
     assert.match(r.stdout, /1 finding\(s\): 1 accepted in the register, 0 not/);
     fs.mkdirSync(path.join(ws, "main"));
     fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
+    // the rules go beside the app, where mxcli reads them (SPB-129)
+    fs.cpSync(path.join(ws, ".claude", "lint-rules"), path.join(ws, "main", ".claude", "lint-rules"), { recursive: true });
     r = run(ws, "--command");
     assert.equal(r.status, 0, r.stdout);
     assert.match(r.stdout, /^mxcli lint -p ".*App\.mpr" --exclude System\s*$/);
@@ -164,4 +166,21 @@ Main
     assert.equal(r.status, 3, r.stdout);
     assert.match(r.stdout, /FINDING   SEC001 System\.Session/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+// SPB-129: mxcli loads a project's rules only from beside the app file. The register reads that folder, and rules
+// kept only in the workspace (where mxcli never looks) are MISPLACED: lint would see only the built-in rules.
+test("lint register: reads the rules beside the app, and says MISPLACED when they are only in the workspace", (t) => {
+  const ws = workspace({ settings: { checkout: "app", mpr: "App.mpr" } });
+  t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(ws, "app"));
+  fs.writeFileSync(path.join(ws, "app", "App.mpr"), "");
+  let r = run(ws);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /MISPLACED .*mxcli loads them only from beside the app/);
+  fs.cpSync(path.join(ws, ".claude", "lint-rules"), path.join(ws, "app", ".claude", "lint-rules"), { recursive: true });
+  fs.rmSync(path.join(ws, ".claude", "lint-rules"), { recursive: true });
+  r = run(ws);
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /OFF\s+CONV010/);
 });

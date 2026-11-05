@@ -1,0 +1,8 @@
+$ node project-checks.mjs   (tt-proof, nothing uncommitted in the model)
+CHANGE    0 model document(s) changed since HEAD (model on disk saved 2026-10-30T18:58:03.392Z)
+LINT      the app now: mxcli lint -p "C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr" --exclude System  → C:\Users\Josh\Mendix\tt-proof\.claude\state\pre-commit\lint.txt
+LINT      1001 finding(s): 26 accepted in the register, 975 not
+LINT      0 new finding(s) on this change not accepted in docs/lint-register.md; 975 elsewhere in the app. Only the new ones stop the commit.
+PASS      Mirrored regions agree (1s): python tools/check_mirrors.py --self-test
+RESULT    nothing here stops the commit
+exit 0

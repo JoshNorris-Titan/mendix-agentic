@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.14.0 (2026-11-04)
+
+The pre-commit check works on Studio Pro 11.12 projects and projects that aren't the starter: a change
+list without `changes.json`, lint and the project's own checks that stop a commit, and switches for unit
+tests and new end-to-end specs (SPB-129):
+
+- **The change list from disk** (`pre-commit-check/scripts/change-set.mjs`): every model document changed
+  since a commit (default `HEAD`), by name, module and folder, added / modified / deleted, with a domain
+  model's added, changed and removed entities and associations and any rename, plus the other changed
+  files. It reads the saved model, so on 11.12 it needs Josh's save; on 11.15 it cross-checks
+  `changes.json`. Step 0, Gate 7 and the Gate 5 reviewer use it where `changes.json` doesn't exist.
+- **Step L: the checks that stop a commit** (`pre-commit-check/scripts/project-checks.mjs`): lint when
+  `lint.enabled`, then each of the project's `preCommit.checks`. Lint stops the commit only on a finding
+  the change brought: on an element it touched, not accepted in the register, and not there at the base
+  (the script lints the base too, from git, with today's rules). A run that couldn't see (fast-mode
+  catalog, no result, rules not loaded) stops it as untrusted. Each project check runs as a shell command
+  in its folder; every one runs, and any that fails stops the commit. **A hands-off run's
+  `gate-result.mjs 6 green` runs it**, so a failure records Gate 6 red and the run parks.
+- **New settings** (README): `tests.unit` (`false`: no step writes, proposes or runs unit tests; clicks to
+  try instead), `tests.unitFolder` (now read: where tests are written, and where `find-affected-tests.mjs`
+  and `run-unit-tests.mjs` look), `tests.newEndToEnd` (`false`: no new end-to-end spec; a hands-off
+  run's `commit.mjs` refuses when its copy of the tests repo gained a file) and `preCommit.checks`.
+- **Lint rules load from beside the app.** mxcli reads a project's own rules only from
+  `.claude/lint-rules/` in the checkout, never the workspace. `lint-register.mjs` now reads that folder,
+  and says `MISPLACED` (exit 1) when the rules are only in the workspace, where lint never sees them.
+  `lint-register.mjs --command` prints the app path with forward slashes (mxcli can't open a backslash
+  path). The lint step adds `/.mxcli/` (mxcli's catalog) to the checkout's local exclude list when the
+  checkout doesn't ignore it, so it never goes into a commit.
+- **`lint/rules/example_microflow.star`** (CUSTOM002) accepts every flow prefix in the suite's naming
+  rules, unit tests (`UT_`, `TEST_`) and `Setup` / `TearDown` included; before, it flagged every test.
+- **What a project does:** with lint on, copy `lint/rules/example_microflow.star` into the checkout's
+  `.claude/lint-rules/` again, and make sure the rules are there, not only in the workspace
+  (WebCoQuote's are only in its workspace: lint has been running Mendix's built-in rules alone). Set
+  `tests.unit`, `tests.unitFolder`, `tests.newEndToEnd` and `preCommit.checks` where they apply (Titan
+  Time and WebCoQuote: SPB-142 and SPB-153).
+
 ## 1.13.0 (2026-11-04)
 
 Screen demos can record the design mirror and cloud dev, chosen by a setting (SPB-128):

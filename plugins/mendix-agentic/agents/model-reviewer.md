@@ -50,7 +50,9 @@ nothing about committed work. So work out which changes belong to **this** ticke
 - `git -C <checkout> log --format="%h %ad %s" --date=iso <base>..HEAD`: the ticket's commits.
 - `git -C <checkout> reflog -20` and `git -C <checkout> status --porcelain`: what moved and what is
   uncommitted, including files outside the model.
-- `read_file /version-control/changes.json`: the uncommitted model documents.
+- `read_file /version-control/changes.json`: the uncommitted model documents (11.15). Before 11.15
+  it doesn't exist; `node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/change-set.mjs" --base <base>`
+  reads the saved model on disk instead (every document changed since the base, by name; read-only).
 
 **Saved or unsaved: say which.** With writes not yet saved (`git status` shows no change under
 `mprcontents/`, though the change list names model work), every disk read (`changes.json`,

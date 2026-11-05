@@ -28,7 +28,8 @@ one line that the plan step was left out. Copy the approved Gate 1 wording in un
    the build against them; anything built outside the list is a finding.
 4. **How we'll know it worked**, split three ways: what Claude checks (error check on each
    document; always), what Claude runs (the app via `mendix_app` where allowed, unit tests, a look
-   at each changed screen as each affected role), and what needs Josh. Then the **Demo** line:
+   at each changed screen as each affected role), and what needs Josh. A project with
+   `tests.unit: false` has no unit tests: plan none, and list the clicks Josh will try instead. Then the **Demo** line:
    what `screen-demo` records (roles, path, one edge case): in the real app when Gate 5 closes, or
    where the project's `screenDemo.target` says (the mirror at Gate 3, dev after the deploy), or
    "none" when nothing a user sees changes.

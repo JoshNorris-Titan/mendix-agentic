@@ -100,6 +100,19 @@ export function startSide(ticket, restart) {
 }
 
 /**
+ * The files a run added to its working copy of the tests repo since the ticket started, committed or not (SPB-129).
+ * With tests.newEndToEnd false, commit.mjs refuses when this isn't empty: a run may fix a spec, never add one.
+ */
+export function addedTestFiles(side) {
+  const out = [];
+  for (const s of (side ?? []).filter((x) => x.kind === "tests")) {
+    const g = (...a) => gitIn(s.dir)("-c", "core.quotepath=off", ...a).split("\n").map((l) => l.trim()).filter(Boolean);
+    out.push(...g("diff", "--no-renames", "--name-only", "--diff-filter=A", s.restore), ...g("ls-files", "--others", "--exclude-standard"));
+  }
+  return [...new Set(out)];
+}
+
+/**
  * Commits and pushes each side repo's changes to ticket/<ticket>; returns one line per repo. Never throws: the app is
  * pushed by now, so anything that goes wrong in a side repo is a line saying so (NOT PUSHED), for the summary.
  */

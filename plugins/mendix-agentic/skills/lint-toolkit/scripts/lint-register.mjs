@@ -14,7 +14,8 @@
 //   ## Accepted findings
 //   | Rule | Element | Reason |
 //
-// Turned-off rules are the project's .claude/lint-rules/*.star.off files.
+// Turned-off rules are the project's .claude/lint-rules/*.star.off files, in the folder mxcli reads: beside the
+// app file (the checkout). Rules only in the workspace's .claude/lint-rules are reported MISPLACED (exit 1).
 // --output is the text output of `mxcli lint` saved to a file (`mxcli lint -p <app>.mpr > out.txt`).
 // With it, each finding is matched against the accepted ones, and the catalog line is checked.
 // Modules in `lint.exclude` (default System, Mendix's own) are left out of the run (--exclude in the command)
@@ -25,7 +26,7 @@
 // (fix each, or accept it in the register with its reason); 2 bad usage.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { projectSettings } from "../../../lib/settings.mjs";
 
 const argv = process.argv.slice(2);
@@ -38,11 +39,17 @@ const exclude = settings.lint.exclude;
 
 if (opts.command) {
   if (!settings.mprPath) { console.log(`NO APP    no .mpr found in the checkout (${settings.checkoutDir}); set \`mpr\` in .claude/mendix-project.json`); process.exit(1); }
-  console.log(`mxcli lint -p "${settings.mprPath}"${exclude.map((m) => ` --exclude ${m}`).join("")}`);
+  // mxcli can't open a Windows path written with backslashes ("unable to open database file"): forward slashes
+  console.log(`mxcli lint -p "${settings.mprPath.replace(/\\/g, "/")}"${exclude.map((m) => ` --exclude ${m}`).join("")}`);
   process.exit(0);
 }
 const regPath = resolve(ws, regRel);
-const rulesDir = join(ws, ".claude", "lint-rules");
+// mxcli loads a project's own rules only from .claude/lint-rules beside the app file (the checkout), never the
+// workspace's (SPB-129: WebCoQuote's sat in its workspace, so only Mendix's built-in rules ran). The register
+// reads the folder mxcli reads; rules found only in the workspace are a problem, since lint then can't see them.
+const wsRules = join(ws, ".claude", "lint-rules");
+const appRules = settings.mprPath ? join(dirname(settings.mprPath), ".claude", "lint-rules") : null;
+const rulesDir = appRules && existsSync(appRules) ? appRules : wsRules;
 
 let problems = 0;
 const out = (tag, msg) => console.log(`${(tag + " ").padEnd(10)}${msg}`);
@@ -67,6 +74,10 @@ if (!reg) { out("NO REGISTER", `${regRel} does not exist. Start it from the temp
 else {
   if (!off) { out("MALFORMED", `${regRel} has no "## Turned-off rules" table`); problems++; }
   if (!accepted) { out("MALFORMED", `${regRel} has no "## Accepted findings" table`); problems++; }
+}
+if (appRules && !existsSync(appRules) && existsSync(wsRules) && resolve(appRules).toLowerCase() !== resolve(wsRules).toLowerCase()) {
+  out("MISPLACED", `the project's lint rules are in ${wsRules}, but mxcli loads them only from beside the app, ${appRules}: a lint run there sees only Mendix's built-in rules. Copy the folder there (keep it out of the app's history, for example with /.claude/ in the checkout's .git/info/exclude).`);
+  problems++;
 }
 const noReason = (r) => !r || !r.trim() || /^(tbd|todo|-|\?)$/i.test(r.trim());
 

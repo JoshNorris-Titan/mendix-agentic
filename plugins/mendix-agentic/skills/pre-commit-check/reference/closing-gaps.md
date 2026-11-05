@@ -8,6 +8,9 @@ parts removed.
 Fix what Check A found BROKEN or STALE, and write the tests for what it found MISSING, without
 waiting to be asked. Then report what you wrote.
 
+**Not on a project with `tests.unit: false`.** There, write no test and propose none; list the
+clicks Josh should try in the running app to prove each new behaviour instead, under `D`.
+
 ### D1 — decide what deserves a test
 
 - **If you cannot write an assertion that would have failed against the old behaviour, do not
@@ -18,9 +21,11 @@ waiting to be asked. Then report what you wrote.
 
 ### D2 — placement and shape
 
-- Module `Core`, folder `995. Unit Tests/<Subject>`, where `<Subject>` mirrors the top folder of
-  the flow under test without its number (`500. Order` → `995. Unit Tests/Order`). Match exact
-  folder names with `ped_list_folder`.
+- The folder `tests.unitFolder` names, then `<Subject>`, where `<Subject>` mirrors the top folder
+  of the flow under test without its number (on the starter's layout, module `Core`:
+  `500. Order` → `995. Unit Tests/Order`). Match exact folder names with `ped_list_folder`.
+  No `tests.unitFolder` on a project that isn't starter-style: propose the module and folder to
+  Josh before the first test (a hands-off run parks), unless its existing `UT_` tests show where.
 - Name `UT_<FlowName>_<Behaviour>`, for example `UT_SUB_Order_Recalculate_SkipsCancelledLines`.
 - No parameters; returns nothing.
 
@@ -76,11 +81,16 @@ Present Check B's gaps (DRIFTED, NO DOC, NEEDS UPDATE), take his selection, buil
 ## Report
 
 ```
-CHANGE SET  (from changes.json + this session's writes + git status; on 11.15 all saved)
+CHANGE SET  (from changes.json or change-set.mjs + this session's writes; saved | NOT RUN: waiting for a save)
   <element>  <added|modified|deleted>  — <one line>
   NOT IN PLAN  <element> — <who changed it, if known>
 
-A. UNIT TESTS
+L. LINT AND PROJECT CHECKS   (project-checks.mjs)
+  LINT     <off | n new finding(s) on this change | clean | CAN'T TRUST / NOT RUN: why>
+  FINDING  <rule> <element> — <text>          (each one a BLOCKER)
+  PASS / FAIL  <check name> — <command; the end of its output when it failed>
+
+A. UNIT TESTS   (or: none (this project has no unit tests))
   BROKEN   Core.UT_x — <why, what it needs>
   STALE    Core.UT_y — asserts <old>, should assert <new>
   BLIND    Core.UT_z — restates <literal>; green regardless of this change
@@ -104,7 +114,7 @@ DOC GAPS   (Josh picks)
   DOC   <element or file> — <what>
   DECLINED / NOT WORTH IT  <gap> — <why>
 
-D. TESTS WRITTEN
+D. TESTS WRITTEN   (or, with tests.unit false: CLICKS TO TRY — <role>: <page> → <what to do> → <what to see>)
   Core.UT_<Name> — asserts <x>; check clean; <passed (output line) | written but unproven>; <shown red | red unproven>
   DECLINED  <gap> — <why: no assertion that could fail>
 

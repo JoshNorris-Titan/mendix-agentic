@@ -8,6 +8,10 @@ chapter holds the starter's rules and where that skill is wrong for the starter.
 
 ## Shape and placement (starter rules)
 
+A project that isn't starter-style says where its tests go in `tests.unitFolder`
+(`"<Module>/<folder path>"`), and `tests.unit: false` says it has none (then write none). The
+scripts here read that setting.
+
 - Module `Core`, folder `995. Unit Tests/<Subject>`, where `<Subject>` mirrors the top folder of
   the flow under test without its number (a flow in `500. Order` gets `995. Unit Tests/Order`).
   Match the exact folder names with `ped_list_folder`.
