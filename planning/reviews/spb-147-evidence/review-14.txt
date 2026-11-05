@@ -1,0 +1,38 @@
+SPB-147 fresh-context adversarial review, round 14 (general-purpose agent, no session context), 2026-11-05.
+Reviewed the working tree after the round-13 fixes (suite 273/273). Verified by running the guard, and in real Git Bash /
+PowerShell throwaway repos where noted. The reviewer confirmed every gap the ticket lists is closed, no crashes, and ~50
+everyday reads in both shells allowed.
+
+NEW = worse than 1.10.0 (6ca099e); OLD = open on 1.10.0 too.
+
+1   NEW  Slow on separator-heavy commands: "git log --oneline " + N "|" takes 3 s at 30k, 10 s at 49k, 37 s at 100k
+         (6ca099e: ~60 ms). The pipe-into-interpreter regexes backtrack; the 50,000-character cap runs after them.
+         Fails closed (hook timeout blocks), but a long legitimate command could be blocked.
+2   OLD  git handed to a program through an attached --option=value: tar --use-compress-program="git commit -am x",
+         tar --checkpoint-action=exec="git commit -am x", split --filter="git …", sdiff --diff-program="git …"
+         (app) -> allow; real shells made commits.
+3   OLD  Writing the checkout's .git through a glob folder name not starting ".g": cp evil .[g]it/config,
+         echo x >> .?it/config, tee .[g]it/config, PS Copy-Item/Set-Content .[g]it\config (app) -> allow. Real shell:
+         a core.fsmonitor appended this way then ran on git status.
+4   OLD  Writing the global git config: echo "[core] fsmonitor = x" >> ~/.gitconfig, "$USERPROFILE/.gitconfig",
+         ~/.config/git/config, PS Add-Content $HOME\.gitconfig -> allow; later look-only git in the checkout runs it.
+5   OLD  A fake git folder whose commondir points into the checkout: mkdir -p x/refs x/objects; HEAD and commondir
+         "../app/.git" written (allowed), then "git -C x branch evil" (ws) -> ask (6ca099e: allow); git created the
+         branch in the checkout. The guard climbs past x to the workspace repo.
+
+Held: invocation disguises, top-level options, the write-disguised reads, literal and .g-glob .git writes, tar -I /
+less +! / space-separated forms, junction cd, subshells, here-documents fed to shells, pathological inputs (<300 ms).
+Reviewer's scratch: scratchpad\review14\ (h.mjs runner, slow.mjs/scale.mjs timings, base/ = 6ca099e copy).
+
+FIXES (2026-11-05), with tests ("SPB-147 review 14 — …": 3 timing checks, 18 refusal inputs, 6 everyday commands):
+1   A program path in the guard's patterns can no longer run over | ; & ( ) < > (they backtracked over long runs), and
+    the 50,000-character cap now runs first. 49,000 pipes: 16.9 s before, about 0.2 s after.
+2   git attached to an option by = counts as git in a command position (RUNS_GIT_RE).
+3   Any word naming a git folder, including through a glob (.[g]it, .?it), makes the command read; the existing
+    write-into-a-git-folder checks then refuse it.
+4   git's own config files outside a repo (~/.gitconfig, ~/.config/git/config, <git>/etc/gitconfig) count as a git
+    folder: writing them is refused (reading them is fine). Use git config --global, which the guard judges.
+5   A folder that is itself a git folder (HEAD plus refs and objects, or a commondir), at or above where git runs and
+    below any .git, is checked: when it belongs to the checkout, a change is refused.
+Test on the code before these fixes (HEAD guard-git.mjs): timing check 16.9 s (fail); with timing skipped, all 18
+refusal inputs wrong (16 allow, 2 ask). After: ok.

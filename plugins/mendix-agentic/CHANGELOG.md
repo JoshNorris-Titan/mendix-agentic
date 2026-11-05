@@ -144,6 +144,12 @@ is look-only, rather than refusing only the forms it knows are harmful:
   `.bash`, and interpreter code that names a model file or `.git` alongside git are refused; `perl -pe`,
   `node -pe`, `bash -xc` and `python -Bc` are read as code. `log --decorate-refs[-exclude]=` is look-only.
 
+- **From the fourteenth review:** thousands of `|`, `;` or `&` no longer slow the hook (and the length cap runs
+  first); git attached to an option (`--use-compress-program="git commit …"`, `--filter=git …`) counts as git; a
+  `.git` folder named through a glob (`.[g]it`, `.?it`) is caught; writing git's own config files (`~/.gitconfig`,
+  `~/.config/git/config`, `etc/gitconfig`) is refused (use `git config --global`); a folder that is itself a git
+  folder whose `commondir` points into the checkout is judged as the checkout.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

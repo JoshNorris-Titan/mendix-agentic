@@ -1452,3 +1452,68 @@ test("git guard: SPB-147 review 13 — CR and Unicode spaces, uncertain folder c
     assert.deepEqual(bad, []);
   } finally { w.done(); }
 });
+
+// SPB-147's fourteenth fresh-context review: slow separator runs, git attached to an option by =, .git through a
+// glob folder name, git's global config files, and a git folder whose commondir points into the checkout.
+test("git guard: SPB-147 review 14 — separator runs, --opt=git, .[g]it, global config, commondir", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    // 1 thousands of separators answer fast
+    for (const sep of ["|", ";", "&"]) {
+      const t = Date.now();
+      decide("Bash", "git log --oneline " + sep.repeat(49000), app, w.env);
+      assert.ok(Date.now() - t < 5000, `${sep} x 49000 took ${Date.now() - t} ms`);
+    }
+    // 5 a git folder whose commondir points into the checkout
+    const fake = path.join(ws, "x");
+    fs.mkdirSync(path.join(fake, "refs"), { recursive: true });
+    fs.mkdirSync(path.join(fake, "objects"));
+    fs.writeFileSync(path.join(fake, "HEAD"), "ref: refs/heads/main\n");
+    fs.writeFileSync(path.join(fake, "commondir"), "../app/.git\n");
+    const cases = [
+      // 2 git attached to an option by =
+      ["Bash", "app", 'tar -cf ../x.tar --use-compress-program="git commit -am x" README'],
+      ["Bash", "app", 'tar --checkpoint=1 --checkpoint-action=exec="git commit -am x" -cf ../x.tar README'],
+      ["Bash", "app", 'split --filter="git commit -am x" README'],
+      ["Bash", "app", 'sdiff --diff-program="git commit -am x" a b'],
+      ["PowerShell", "app", 'tar -cf ..\\z.tar --use-compress-program="git commit -qam x" README'],
+      // 3 the checkout's .git through a glob folder name
+      ["Bash", "app", "cp evil.cfg .[g]it/config"],
+      ["Bash", "app", "echo x >> .?it/config"],
+      ["Bash", "app", "cat evil > .[g]it/hooks/pre-commit"],
+      ["Bash", "app", "tee .[g]it/config < evil"],
+      ["PowerShell", "app", "Copy-Item evil .[g]it\\config"],
+      ["PowerShell", "app", "Set-Content .[g]it\\config x"],
+      // 4 git's global config files
+      ["Bash", "app", 'echo "[core] fsmonitor = x" >> ~/.gitconfig'],
+      ["Bash", "ws", 'echo "[diff] external = x" >> "$USERPROFILE/.gitconfig"'],
+      ["Bash", "ws", "cat evil >> ~/.config/git/config"],
+      ["PowerShell", "ws", 'Add-Content $HOME\\.gitconfig "[diff] external = x"'],
+      ["PowerShell", "ws", 'Add-Content ~\\.gitconfig "[include] path = x"'],
+      // 5 git -C <that folder>
+      ["Bash", "ws", "git -C x branch evil"],
+      ["Bash", "ws", "cd x && git branch evil"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      ["Bash", "app", "cat ~/.gitconfig", "allow"],
+      ["Bash", "app", "git config get user.name", "allow"],
+      ["Bash", "app", "tar -tf ../x.tar", "allow"],
+      ["Bash", "app", "git log -1 | grep -c x", "allow"],
+      ["Bash", "ws", "git -C x status", "allow"],
+      ["Bash", "ws", "echo hi > notes.txt; git status", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});
