@@ -1700,3 +1700,26 @@ Error: oracle: the test names no objects for data source p.4
 
 JSON report written to C:/Users/Josh/Mendix/spb-126-proof/titan-time/ui/out/verify/tests-quick.json
 --- diff:touched (M5) ---
+
+> titan-time-ui@0.0.0 diff
+> node --import tsx scripts/diff.mjs --reference Main.HRDashboard
+
+diff: dev server http://127.0.0.1:59090/ (checkout C:\Users\Josh\Mendix\spb-126-proof\titan-time\main)
+
+diff --reference: Main.HRDashboard             SAME           pixels 0
+diff --reference: VERDICT-THEME moved=0 pixels=0
+diff --reference: VERDICT same=1 differs=0 theme-changed=0
+
+check through M5:
+PASS    sizes          69 quick, 5 background, 100 nightly test file(s)
+PASS    typecheck      exit 0
+PASS    css:verify     exit 0 — the compile reproduces Studio Pro's stylesheet byte for byte
+PASS    flows:check    exit 0
+FAIL    tests:quick    exit 1 — 40 failed, 1946 passed; 4 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+PASS    diff:touched   exit 0 — 1 page(s) pixel-identical to baselines/
+
+FAIL — 1 step(s) are broken:
+  tests:quick    exit 1 — 40 failed, 1946 passed; 4 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+
+CHECK FAIL (through M5) — 5 pass · 0 pending · 1 fail
+exit 1 in 101s
