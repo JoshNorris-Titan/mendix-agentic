@@ -1,0 +1,613 @@
+
+> app-ui-mirror@0.1.0 nightly
+> node scripts/verify.mjs --path nightly
+
+nightly: unattended — the nightly tests, the translator round trip, and the Studio Pro oracle
+--- sizes (M1) --- PASS
+--- roundtrip (M2) ---
+
+> app-ui-mirror@0.1.0 roundtrip
+> node --import tsx scripts/roundtrip.mjs
+
+PASS page    fixtures/model/Core.Account_NewEdit.json — 8 widgets · control fails without "dvAccountForm"
+PASS page    fixtures/model/Core.Account_Overview.json — 27 widgets · control fails without "cntPage"
+PASS page    fixtures/model/Core.Administrator_Dashboard.json — 11 widgets · control fails without "cntPage"
+PASS page    fixtures/model/Core.Entry.json — 3 widgets · control fails without "cntPage"
+PASS page    fixtures/model/Core.MyPassword_NewEdit.json — 8 widgets · control fails without "cntCard"
+PASS page    fixtures/model/Core.NotFound.json — 4 widgets · control fails without "cntPage"
+PASS page    fixtures/model/Core.Password_Reset_NewEdit.json — 7 widgets · control fails without "dvPasswordChange"
+PASS page    fixtures/model/Core.TestUtilities_Overview.json — 11 widgets · control fails without "cntPage"
+PASS page    fixtures/model/Main.AIExtraction_Review_Dashboard.json — 88 widgets · control fails without "btnCrumbInsights"
+PASS page    fixtures/model/Main.Abstracting_Overview.json — 60 widgets · 5 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.AttorneyLetter_NewEdit.json — 131 widgets · 5 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Client_Rules_Details.json — 81 widgets · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.CommentCode_Overview.json — 70 widgets · 1 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.CopyRequest_NewEdit.json — 98 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.FinalAttorneyReview_Overview.json — 50 widgets · 4 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.FinalExam_Overview.json — 64 widgets · 3 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.InitialExamXML_Overview.json — 80 widgets · 2 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.InitialExam_Overview.json — 58 widgets · 3 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.Lists_Overview.json — 59 widgets · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.Operations_Dashboard.json — 84 widgets · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.Operator_Dashboard.json — 84 widgets · 2 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.Order_AbstractingRework_Details.json — 52 widgets · 2 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_Abstracting_Details.json — 282 widgets · 3 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_FinalExam_Details.json — 149 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_History_View.json — 93 widgets · 1 pinned · control fails without "btnCrumbInsights"
+PASS page    fixtures/model/Main.Order_InitialExam_Details.json — 153 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_P7Report_Details.json — 81 widgets · 2 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_Processing_Details.json — 331 widgets · 8 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_Reassign_Details.json — 102 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_RejectParaAbstract_NewEdit.json — 25 widgets · control fails without "dvRequest"
+PASS page    fixtures/model/Main.Order_SendToTypist_NewEdit.json — 25 widgets · control fails without "dvWork"
+PASS page    fixtures/model/Main.Order_ThirdPartyTyping_Details.json — 172 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_Typing_Details.json — 228 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_UpdateReport_Details.json — 87 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_VendorExam_Details.json — 140 widgets · 2 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Order_VendorPending_NewEdit.json — 39 widgets · control fails without "dvRequest"
+PASS page    fixtures/model/Main.Pending_Overview.json — 80 widgets · 4 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Processing_Overview.json — 50 widgets · 7 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.StuckMove_Overview.json — 58 widgets · 1 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.Typing_Overview.json — 48 widgets · 4 pinned · control fails without "txtCrumb"
+PASS page    fixtures/model/Main.VendorPackage_Receive_Details.json — 140 widgets · 3 pinned · control fails without "btnCrumbBin"
+PASS page    fixtures/model/Main.VendorReceiving_Overview.json — 53 widgets · 4 pinned · control fails without "txtCrumb"
+
+
+round-trip: 42/42 files deep-equal (42 pages, 0 widget subtrees); 0 excluded fragments; 0 failed; 0 vacuous controls
+ROUNDTRIP PASS
+--- tests:nightly (M1) ---
+
+ RUN  v5.0.5 C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror
+
+(node:21172) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/suite/P2/mpk.test.ts > W3 — which pages hold a non-default pluggable `type` > every `type` a mirrored page holds is judged against its own widget's XML default
+NOT RUN: every `type` a mirrored page holds is judged against its own widget's XML default: no mirrored page holds a pluggable widget with a property keyed `type`
+
+ ✓ |unit| test/suite/P2/mpk.test.ts (10 tests | 1 skipped) 9681ms
+   ✓ the .mpk reader (6)
+     ✓ opens every .mpk in the checkout and finds the widgets the pages use 765ms
+   ✓ W3 — which pages hold a non-default pluggable `type` (4)
+     ✓ …and the check really does look: a Badge at its default is seen and passes 7091ms
+     ✓ a ProgressBar whose `type` is expression is the finding 722ms
+     ✓ a Badge whose `type` is label is a finding too, so only the widget id and its `type` decide 533ms
+ ❯ |unit| test/suite/P2/seed-check.test.ts (30 tests | 2 failed) 9300ms
+   ✓ seed:check — byte identity, kept but not a gate (6)
+     ✓ the page lists are subsets of the registry: a seeded, hand-built or materialized page is a mirrored page 7ms
+     ✓ checks exactly the app's default list (SEEDED_PAGES), each with a verdict and no error 92ms
+     ✓ an interpreted page is checked against its own fixture and reports no line 101ms
+     ✓ is a script, and `verify` does not run it 9ms
+     ✓ exits 0 while the default list is verbatim (1 when a page there is edited); a bad flag or a mixed --all is a usage error (2) 969ms
+     ✓ strips mirror-only props before comparing, exactly as patch / port / reconcile do 4ms
+   ✓ what P2 step 8 changed in the gate (3)
+     ✓ `npm run reconcile` tolerates pending Gate 2 work by default, and --strict takes it back 9ms
+     ✓ a PENDING TSX EDIT fails a plain reconcile and PENDS one with --allow-ahead 6411ms
+     ✓ the src/pages/ ESLint rules are NOT relaxed — they keep emit total 2ms
+   ✓ the general verbatim check (11)
+     ✓ resolves every MATERIALIZED page in ONE pass, with no duplicate claim, and claims no other 7ms
+     ✓ a page with no file is INTERPRETED, not unchecked — and a page that does not exist is still an error 3ms
+     ✓ calls a hand edit EDITED and names the line — the guard's whole decision 127ms
+     ✓ a mirror-only prop is a registered divergence, NOT an edit 12ms
+     ✓ gives every command ONE classification, so they cannot label a page differently 813ms
+     ✓ reports a page it cannot compare instead of throwing 3ms
+     ✓ a file that will not parse is not a page that has no file (4)
+       ✓ readPageTsxIndex records it, and still skips a module that is simply not a page 63ms
+       ✓ seedCheckPage says CANNOT CHECK with the parse error, never INTERPRETED 12ms
+       ✓ pageTsxSource and pageTsxFile refuse it instead of seeding the fixture behind it 12ms
+       ✓ a page that really has no file is still INTERPRETED, and the real src/pages/ has nothing broken in it 221ms
+     ✓ covers every page in one call 373ms
+   ❯ check's diff step: not run when no page is named, and never judged by its arguments (3)
+     × with NO page named the step is NOT RUN — nothing is shot, and the pending line is then true 25ms
+     × with pages named it runs them, and a DIFFERS in the verdict line is FAIL 10ms
+     ✓ a VERDICT LINE outranks the argument list — a step that did compare pages is judged on what it found 2ms
+   ✓ the path blurbs are measured, not guessed (1)
+     ✓ none of the four still prints a figure that was measured wrong 1ms
+   ✓ seed:all's clobber guard (6)
+     ✓ uses the general check, not the pilot list 0ms
+     ✓ tells the truth about a page whose file exists and will not parse 1ms
+     ✓ plans every file before writing any of them 0ms
+     ✓ refuses with a non-zero exit, names --force and points at reconcile 1ms
+     ✓ distinguishes a page whose fixture also changed from one that is merely edited 0ms
+     ✓ --check never writes and never refuses 1ms
+(node:46144) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/suite/P2/request.test.ts > step 1 — the root-replace refusal, lifted only in port mode > `patch` still never emits one
+NOT RUN: `patch` still never emits one: no portable mirrored page has a classed widget inside a Gallery item or a Data Grid 2 column's content
+
+ ❯ |unit| test/poc/poc.test.ts (12 tests | 1 failed) 1815ms
+   ✓ POC proposed pages (9)
+     ✓ area abstracting: PAGES and LOADERS name the same pages 6ms
+     ✓ area admin: PAGES and LOADERS name the same pages 1ms
+     ✓ area final-exam: PAGES and LOADERS name the same pages 1ms
+     ✓ area foundation: PAGES and LOADERS name the same pages 1ms
+     ✓ area initial-exam: PAGES and LOADERS name the same pages 1ms
+     ✓ area insights: PAGES and LOADERS name the same pages 1ms
+     ✓ area processing: PAGES and LOADERS name the same pages 1ms
+     ✓ area typing: PAGES and LOADERS name the same pages 1ms
+     ✓ names are unique, end with a kind suffix and use a known layout 12ms
+   ✓ POC sample data (2)
+     ✓ loads into the store 21ms
+     ✓ sample.json is the merge of fixtures/data/sample-parts 1738ms
+   ❯ POC page actions (1)
+     × an open-page action with a parameter mapping carries the row's order to the page 26ms
+stdout | test/suite/P2/mxunit.test.ts > the .mxunit locator > same-named pages in two modules are told apart by the .mpr index, never guessed
+NOT RUN: same-named pages in two modules are told apart by the .mpr index, never guessed: no two modules of this app have a page with the same name
+
+stdout | test/suite/P2/mxunit.test.ts > the .mxunit locator > throws rather than guess — an ambiguous answer must never reach git checkout
+NOT RUN: throws rather than guess — an ambiguous answer must never reach git checkout: no two modules of this app have a page with the same name
+
+ ✓ |unit| test/suite/P2/mxunit.test.ts (7 tests | 2 skipped) 7479ms
+   ✓ the .mxunit locator (7)
+     ✓ reads every Forms$Page document in the checkout 3790ms
+     ✓ finds each mirrored page, and the file really is that page's document 2157ms
+     ✓ the git path is checkout-relative with forward slashes — what `git checkout --` takes 510ms
+ ✓ |unit| test/suite/S7/reconcile.test.ts (10 tests) 21811ms
+   ✓ reconcile (10)
+     ✓ the committed tree: no page stale or unexplained, and the exit code is the verdict's (the verify step) 9867ms
+     ✓ STALE: a fresh model in which one widget's class differs → exactly one stale difference 391ms
+     ✓ --fresh <dir>: one pull per page, by file name 7697ms
+stdout | test/suite/S7/patch.test.ts > acceptance 1: one class changed → exactly one replace on that widget's appearance/class > one ledger command, in page_edit_ledger.py's real `record` CLI, recording that before-value
+NOT RUN: one ledger command, in page_edit_ledger.py's real `record` CLI, recording that before-value: this checkout has no tools/page_edit_ledger.py
+
+(node:49244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ |unit| test/suite/P2/sync.test.ts (14 tests) 27145ms
+   ✓ npm run sync (14)
+     ✓ derives freshness from real mtimes, not from fixtures/SOURCE.md 1046ms
+     ✓ rejects an unknown option with exit 2 3080ms
+(node:20132) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/suite/S7/stale.test.ts > Gate 3 finding 4: a widget whose design properties do not resolve never reads as in sync > CONTROL: the unedited fixture copy is in sync, exit 0
+NOT RUN: CONTROL: the unedited fixture copy is in sync, exit 0: no mirrored page in sync today has a widget with an option design property that has another option with another class
+
+stdout | test/suite/S7/stale.test.ts > Gate 3 finding 4: a widget whose design properties do not resolve never reads as in sync > the fixture says another option plus an option that no longer resolves, the build still the old one → DIFFERS (was: in sync), exit 1
+NOT RUN: the fixture says another option plus an option that no longer resolves, the build still the old one → DIFFERS (was: in sync), exit 1: no mirrored page in sync today has a widget with an option design property that has another option with another class
+
+stdout | test/suite/S7/stale.test.ts > Gate 3 finding 4: a widget whose design properties do not resolve never reads as in sync > an unresolvable option with no visible class difference → CANNOT CHECK, exit 2 (never in sync)
+NOT RUN: an unresolvable option with no visible class difference → CANNOT CHECK, exit 2 (never in sync): no mirrored page in sync today has a widget with an option design property that has another option with another class
+
+ ✓ |unit| test/suite/S7/stale.test.ts (12 tests | 3 skipped) 22446ms
+   ✓ the real checkout (1)
+     ✓ one result per mirrored page, and `npm run stale` says what checkStale says 4682ms
+   ✓ a temporary copy of the checkout with one compiled class changed (7)
+     ✓ the unedited copy reports what the real checkout does, every page the same build once stamped inside the pull's build window 2462ms
+     ✓ reports exactly that widget, and the fixtures as the older side 2812ms
+     ✓ through `npm run stale` (MIRROR_CHECKOUT): exit 1 or worse, the widget named with its class change 3046ms
+     ✓ the exemptions are exact: a design-property class the fixture does not explain is reported 411ms
+     ✓ the exemptions are exact: a data view's missing form class is reported 319ms
+     ✓ the exemptions are exact: a renamed compiled widget is reported on both sides 326ms
+     ✓ dev start (translator/patch/vite-plugin.ts) warns with the same per-widget lines 2878ms
+stdout | test/suite/P2/preflight.test.ts > (c) a dangling PageVariable.widget / listenTarget — U3, W5 > fires when a rename does not carry its references
+NOT RUN: fires when a rename does not carry its references: no portable mirrored page has a widget another widget refers to by name
+
+stdout | test/suite/P2/preflight.test.ts > (c) a dangling PageVariable.widget / listenTarget — U3, W5 > passes when the rename carries every reference (U3's proven shape)
+NOT RUN: passes when the rename carries every reference (U3's proven shape): no portable mirrored page has a widget another widget refers to by name
+
+stdout | test/suite/P2/preflight.test.ts > (d) an unknown design property or option — W5, and W2's sort > fires on an unknown OPTION
+NOT RUN: fires on an unknown OPTION: no portable mirrored page holds a design property with an `option:` key
+
+stdout | test/suite/P2/preflight.test.ts > (d) an unknown design property or option — W5, and W2's sort > fires on an unknown PROPERTY
+NOT RUN: fires on an unknown PROPERTY: no portable mirrored page holds a design property with an `option:` key
+
+stdout | test/suite/P2/preflight.test.ts > (d) an unknown design property or option — W5, and W2's sort > W2 — an UNSORTED map is refused for a root replace, and the port's sort fixes it
+NOT RUN: W2 — an UNSORTED map is refused for a root replace, and the port's sort fixes it: no mirrored page holds a design-property map with two or more keys
+
+stdout | test/suite/P2/preflight.test.ts > (d) an unknown design property or option — W5, and W2's sort > W2 — a map on a layout-grid ROW or COLUMN, which is not a widget, is checked and sorted too
+NOT RUN: W2 — a map on a layout-grid ROW or COLUMN, which is not a widget, is checked and sorted too: no mirrored page holds a design-property map with two or more keys on a layout-grid row or column
+
+stdout | test/suite/P2/preflight.test.ts > (d) an unknown design property or option — W5, and W2's sort > op-by-op does not demand the WHOLE page be sorted: it is a note, not a refusal
+NOT RUN: op-by-op does not demand the WHOLE page be sorted: it is a note, not a refusal: no mirrored page holds a design-property map with two or more keys
+
+ ✓ |unit| test/suite/S7/patch.test.ts (71 tests | 1 skipped) 7775ms
+   ✓ acceptance 1: one class changed → exactly one replace on that widget's appearance/class (6)
+     ✓ one replace op with the widget's name, its seed-time pointer, before and after 333ms
+   ✓ no change → an empty op list, exit 0, and the file says so (47)
+     ✓ Main.Order_Abstracting_Details (its own seeded page) 339ms
+     ✓ Main.Order_Processing_Details (its own seeded page) 551ms
+     ✓ Main.Order_Typing_Details (its own seeded page) 376ms
+ ✓ |unit| test/suite/S7/lint.test.ts (10 tests) 29829ms
+   ✓ the page rules (src/pages/**/*.tsx) (10)
+     ✓ apply to a page file 19436ms
+     ✓ this app's page files in src/pages/ pass them 2507ms
+     ✓ the TSX materialize would write passes them: every shipped page and every page of this app's corpus, seeded 7466ms
+ ✓ |unit| test/suite/P2/preflight.test.ts (59 tests | 7 skipped) 10692ms
+   ✓ the pre-flight passes on a clean page (42)
+     ✓ Main.Order_Abstracting_Details: the structural checks PASS on the committed fixture; designProperties pass exactly when every map is sorted (W2) 435ms
+     ✓ Main.Order_Processing_Details: the structural checks PASS on the committed fixture; designProperties pass exactly when every map is sorted (W2) 616ms
+   ✓ (b) duplicate widget names — W4 (2)
+     ✓ fires when a widget is cloned without renaming it 547ms
+   ✓ (c) a dangling PageVariable.widget / listenTarget — U3, W5 (3)
+     ✓ a listenTarget that names nothing fires too 563ms
+   ✓ (e) a non-default pluggable `type` — W3 (4)
+     ✓ refuses a ProgressBar whose type is `expression`, and says what that drops 486ms
+     ✓ refuses the page as READ even when the edit would not touch the widget (every MCP write) 443ms
+     ✓ fires on a Badge whose type was set away from its default 612ms
+     ✓ an unknown widgetId is refused too (its default cannot be known) 493ms
+(node:8852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/suite/P3/pull-offline.test.ts > the fixture pull with Studio Pro closed (P3 step 2) > writes the committed fixtures byte for byte, while they are current
+NOT RUN: writes the committed fixtures byte for byte, while they are current: 6 of 42 committed page fixtures are not the checkout's current pages (the model moved since the last pull; npm run sync says so) — re-pull to compare, e.g. Main.Abstracting_Overview.json, Main.FinalExam_Overview.json, Main.InitialExam_Overview.json
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > acceptance 1: a fresh copy → PASS, byte for byte (function and CLI)
+NOT RUN: acceptance 1: a fresh copy → PASS, byte for byte (function and CLI): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+(node:23608) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/suite/P2/warnings.test.ts > D2 — the op-by-op patch's warnings reach the plan > the mode really is op-by-op, with per-op warnings to carry
+NOT RUN: the mode really is op-by-op, with per-op warnings to carry: no portable mirrored page has a classed widget inside a Gallery item or a Data Grid 2 column's content
+
+stdout | test/suite/P2/warnings.test.ts > D2 — the op-by-op patch's warnings reach the plan > EVERY per-op warning is in plan.warnings, attributed to its op path
+NOT RUN: EVERY per-op warning is in plan.warnings, attributed to its op path: no portable mirrored page has a classed widget inside a Gallery item or a Data Grid 2 column's content
+
+stdout | test/suite/P2/warnings.test.ts > D2 — the op-by-op patch's warnings reach the plan > the patch-level warnings are there too — the custom-widget reset, and the item template
+NOT RUN: the patch-level warnings are there too — the custom-widget reset, and the item template: no portable mirrored page has a classed widget inside a Gallery item or a Data Grid 2 column's content
+
+stdout | test/suite/P2/warnings.test.ts > D2 — the op-by-op patch's warnings reach the plan > nothing is said twice
+NOT RUN: nothing is said twice: no portable mirrored page has a classed widget inside a Gallery item or a Data Grid 2 column's content
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > acceptance 2: one rule appended to the copy's compiled file → FAIL at that byte (function and CLI)
+NOT RUN: acceptance 2: one rule appended to the copy's compiled file → FAIL at that byte (function and CLI): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+ ✓ |unit| test/suite/S7/patch-safety.test.ts (29 tests) 3289ms
+   ✓ finding 13: a new widget need not copy its sibling's design properties or visibility settings (3)
+     ✓ finding 14: a new name that is not a widget name is refused; an auto-generated one is warned about 303ms
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > FAIL names the line and column of a changed byte mid-file
+NOT RUN: FAIL names the line and column of a changed byte mid-file: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > an input only TOUCHED after the compile (same bytes) → PASS with a note, the file listed as touched (exit 0)
+NOT RUN: an input only TOUCHED after the compile (same bytes) → PASS with a note, the file listed as touched (exit 0): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > an input edited and then reverted → PASS (touched); a real edit to it → CHANGED (exit 2), with the first difference
+NOT RUN: an input edited and then reverted → PASS (touched); a real edit to it → CHANGED (exit 2), with the first difference: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > two css:verify runs at once in one process do not share (or delete) an output folder
+NOT RUN: two css:verify runs at once in one process do not share (or delete) an output folder: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+ ✓ |unit| test/suite/P2/cli.test.ts (5 tests) 2175ms
+   ✓ the ledger survives the failure it exists for (D1) (5)
+     ✓ is on disk BEFORE the write goes out 1386ms
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > touching SCSS the compile does not read (the theme's orphan partials, a new unimported partial) leaves PASS
+NOT RUN: touching SCSS the compile does not read (the theme's orphan partials, a new unimported partial) leaves PASS: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > editing an input deep in the import graph → CHANGED, listing exactly that file
+NOT RUN: editing an input deep in the import graph → CHANGED, listing exactly that file: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+ ✓ |unit| test/suite/P3/pull-offline.test.ts (5 tests | 1 skipped) 14999ms
+   ✓ the fixture pull with Studio Pro closed (P3 step 2) (5)
+     ✓ pulls every page of the app's own modules from disk in a process that cannot open a socket 4951ms
+     ✓ writes byte for byte what an ordinary pull writes 4795ms
+     ✓ pulls snippets and layouts too — documents pg_read_page cannot read at all 3869ms
+     ✓ CONTROL: the same pull over MCP fails under the guard, so the guard really bites 1121ms
+ ✓ |unit| test/suite/S6/unmodelled.test.tsx (5 tests) 2536ms
+   ✓ <Unmodelled> (5)
+     ✓ shows a visible 'unmodelled: Pages$X' marker, carries no app class, and renders its children inside 2239ms
+stdout | test/suite/P2/warnings.test.ts > D3 — the W2 sort warnings belong to root replace only > op-by-op: the page IS re-sortable, and not one W2 warning is emitted
+NOT RUN: op-by-op: the page IS re-sortable, and not one W2 warning is emitted: no portable mirrored page with a classed widget to edit also has a design-property map with two or more keys
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > editing an input that is not in Studio Pro's source map → CHANGED, listing exactly that file
+NOT RUN: editing an input that is not in Studio Pro's source map → CHANGED, listing exactly that file: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > deleting an input of Studio Pro's compile → CHANGED, marked deleted (a deletion touches no mtime)
+NOT RUN: deleting an input of Studio Pro's compile → CHANGED, marked deleted (a deletion touches no mtime): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/orionx_theme/web/_shell.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+stdout | test/suite/P2/warnings.test.ts > D3 — the W2 sort warnings belong to root replace only > root replace WITHOUT --allow-normalize is refused, naming the widgets and the flag; nothing is sent
+NOT RUN: root replace WITHOUT --allow-normalize is refused, naming the widgets and the flag; nothing is sent: no portable mirrored page with a classed widget to edit also has a design-property map with two or more keys
+
+ ✓ |unit| test/suite/S6/emit-guards.test.ts (11 tests) 868ms
+   ✓ finding 1: a pluggable widget's list items (Data Grid 2 columns) cannot be added, removed or reordered in the TSX (5)
+     ✓ CONTROL: the seeded Account_Overview round-trips, and an in-place header edit emits exactly that change 319ms
+stderr | test/suite/S7/added-keys.test.ts > PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures > Pages$ActionButton /action
+[S7] PROVEN_OPTIONAL Pages$ActionButton /action: not re-checked here — engine origin (not re-provable from a stock page: every stock button has an action)
+
+ ✓ |unit| test/suite/S7/added-keys.test.ts (7 tests) 995ms
+   ✓ a property the model's widget does not store yet is emitted in the model's shape (4)
+     ✓ an action button's action (a synthetic 'Do nothing' button): the original action's shape, in the original's place among the keys 355ms
+     ✓ an action button's icon: an icon-collection icon, after the tooltip and before the action 353ms
+stdout | test/suite/P2/warnings.test.ts > D3 — the W2 sort warnings belong to root replace only > root replace with --allow-normalize: one W2 warning per re-sorted map, with the text unchanged
+NOT RUN: root replace with --allow-normalize: one W2 warning per re-sorted map, with the text unchanged: no portable mirrored page with a classed widget to edit also has a design-property map with two or more keys
+
+ ✓ |unit| test/suite/S1/css-verify.test.ts (21 tests | 10 skipped) 8034ms
+   ✓ Studio Pro's Sass invocation (2)
+     ✓ is Mendix's own Sass 1.49.11 463ms
+   ✓ css:verify on a temporary copy (12)
+     ✓ a checkout without Studio Pro's compiled file → ERROR (exit 3) 962ms
+   ✓ helpers (7)
+     ✓ the input graph of the real checkout (read-only): every import resolves, it contains every source Studio Pro's map names, and no non-input 755ms
+ ✓ |unit| test/suite/S1/sass-cache.test.ts (10 tests) 44764ms
+   ✓ S1 — the cache key: what it notices, and what it refuses to key at all (5)
+     ✓ an edited input changes it; reverting the file brings the same key back 11366ms
+     ✓ a NEW scss file under the roots changes it, even though nothing imports it 7311ms
+     ✓ the output style and Mendix's Sass are part of it 6097ms
+     ✓ a compile of another folder is not keyed AT ALL — blast compiles a temp copy in this process 4686ms
+     ✓ MIRROR_SASS_CACHE=0 turns it off 3839ms
+   ✓ S1 — a cache hit is the compiler's own bytes (1)
+     ✓ compiles once, then answers from the cache with bytes identical to an uncached compile 10237ms
+stdout | test/suite/P2/warnings.test.ts > D3 — the W2 sort warnings belong to root replace only > an identity port is a no-op: no W2, nothing sent (the detection still sees the unsorted maps)
+NOT RUN: an identity port is a no-op: no W2, nothing sent (the detection still sees the unsorted maps): no portable mirrored page has a design-property map with two or more keys
+
+ ✓ |unit| test/suite/S7/donor.test.ts (5 tests) 612ms
+stdout | test/suite/P2/warnings.test.ts > D3 — the W2 sort warnings belong to root replace only > the pre-flight is untouched: a note for op-by-op, a REFUSAL for an unsorted root replace
+NOT RUN: the pre-flight is untouched: a note for op-by-op, a REFUSAL for an unsorted root replace: no portable mirrored page with a classed widget to edit also has a design-property map with two or more keys
+
+ ✓ |unit| test/suite/P2/warnings.test.ts (10 tests | 9 skipped) 8471ms
+   ✓ D2 — the op-by-op patch's warnings reach the plan (5)
+     ✓ a plan that falls back to root replace does not carry the refused patch's warnings 2314ms
+ ✓ |unit| test/suite/S6/roundtrip.test.ts (56 tests) 2784ms
+stdout | test/suite/P2/request.test.ts > §3a's three edits — the ones `npm run patch` refuses today > 2. a CLASS WRITE INSIDE A PLUGGABLE WIDGET'S ITEM TEMPLATE
+NOT RUN: 2. a CLASS WRITE INSIDE A PLUGGABLE WIDGET'S ITEM TEMPLATE: no portable mirrored page has a classed widget inside a Gallery item or a Data Grid 2 column's content
+
+stdout | test/suite/P2/request.test.ts > §3a's three edits — the ones `npm run patch` refuses today > 3. a DATA GRID 2 COLUMN REORDER
+NOT RUN: 3. a DATA GRID 2 COLUMN REORDER: no portable mirrored page has a Data Grid 2 with two different columns
+
+ ✓ |unit| test/suite/P3/widgets.test.tsx (49 tests | 36 skipped) 580ms
+ ✓ |unit| test/suite/P2/run.test.ts (26 tests) 9664ms
+   ✓ the guards before anything is sent (4)
+     ✓ a dry run writes nothing 753ms
+     ✓ an unchanged page is a no-op: nothing is sent, even with apply and allowIdentity 6876ms
+     ✓ a page the pre-flight refused is never sent 1141ms
+stdout | test/suite/S0/widgets.test.tsx > spike: Badge.mjs (deployment path) > renders span.widget-badge with the value and classes
+NOT RUN: renders span.widget-badge with the value and classes: this app's build has no Badge (deployment/web/widgets/com/mendix/widget/custom/badge/Badge.mjs)
+
+stdout | test/suite/S0/widgets.test.tsx > spike: Badge.mjs (deployment path) > with an executable onClick it becomes clickable (role=button, tabindex)
+NOT RUN: with an executable onClick it becomes clickable (role=button, tabindex): this app's build has no Badge (deployment/web/widgets/com/mendix/widget/custom/badge/Badge.mjs)
+
+ ✓ |unit| test/suite/S0/golden-tier0.test.tsx (45 tests) 419ms
+ ✓ |unit| test/suite/S0/widgets.test.tsx (15 tests | 2 skipped) 2090ms
+   ✓ spike: every widget the build ships loads from its deployment path (7)
+     ✓ SprintrFeedbackWidget/SprintrFeedback.mjs imports with the Mendix client's React and exports its component 567ms
+ ✓ |unit| test/suite/S6/style-codec.test.ts (5 tests) 509ms
+ ✓ |unit| test/suite/S0/harness.test.tsx (20 tests) 534ms
+ ✓ |unit| test/suite/P1/flows.test.ts (19 tests) 56ms
+ ✓ |unit| test/suite/S1/client.test.ts (3 tests) 593ms
+ ✓ |unit| test/suite/P2/classify.test.ts (26 tests) 70ms
+ ✓ |unit| test/suite/S6/controls.test.ts (61 tests) 40543ms
+   ✓ dropping one sidecar entry fails the round-trip (47)
+     ✓ test/suite/S6/fixtures/Administration.Account_Overview.json: each of its entries 481ms
+     ✓ fixtures/model/Main.AIExtraction_Review_Dashboard.json: each of its entries 1124ms
+     ✓ fixtures/model/Main.Abstracting_Overview.json: each of its entries 342ms
+     ✓ fixtures/model/Main.AttorneyLetter_NewEdit.json: each of its entries 2024ms
+     ✓ fixtures/model/Main.Client_Rules_Details.json: each of its entries 848ms
+     ✓ fixtures/model/Main.CommentCode_Overview.json: each of its entries 360ms
+     ✓ fixtures/model/Main.CopyRequest_NewEdit.json: each of its entries 653ms
+     ✓ fixtures/model/Main.Operations_Dashboard.json: each of its entries 483ms
+     ✓ fixtures/model/Main.Operator_Dashboard.json: each of its entries 477ms
+     ✓ fixtures/model/Main.Order_Abstracting_Details.json: each of its entries 3554ms
+     ✓ fixtures/model/Main.Order_FinalExam_Details.json: each of its entries 1132ms
+     ✓ fixtures/model/Main.Order_History_View.json: each of its entries 549ms
+     ✓ fixtures/model/Main.Order_InitialExam_Details.json: each of its entries 981ms
+     ✓ fixtures/model/Main.Order_P7Report_Details.json: each of its entries 360ms
+     ✓ fixtures/model/Main.Order_Processing_Details.json: each of its entries 6158ms
+     ✓ fixtures/model/Main.Order_Reassign_Details.json: each of its entries 542ms
+     ✓ fixtures/model/Main.Order_ThirdPartyTyping_Details.json: each of its entries 1150ms
+     ✓ fixtures/model/Main.Order_Typing_Details.json: each of its entries 3278ms
+     ✓ fixtures/model/Main.Order_UpdateReport_Details.json: each of its entries 403ms
+     ✓ fixtures/model/Main.Order_VendorExam_Details.json: each of its entries 1064ms
+     ✓ fixtures/model/Main.Pending_Overview.json: each of its entries 471ms
+     ✓ fixtures/model/Main.VendorPackage_Receive_Details.json: each of its entries 827ms
+   ✓ dropping one key of a widget template fails the round-trip (4)
+     ✓ test/suite/S6/fixtures/Administration.Account_Edit.json: every key of every template 473ms
+     ✓ test/suite/S6/fixtures/Administration.Account_New.json: every key of every template 695ms
+     ✓ test/suite/S6/fixtures/Administration.Account_Overview.json: every key of every template 752ms
+   ✓ changing one TSX literal fails the round-trip (6)
+     ✓ test/suite/S6/fixtures/Administration.Account_Edit.json: every literal prop value and caption, one at a time 2046ms
+     ✓ test/suite/S6/fixtures/Administration.Account_New.json: every literal prop value and caption, one at a time 1627ms
+     ✓ test/suite/S6/fixtures/Administration.Account_Overview.json: every literal prop value and caption, one at a time 4517ms
+ ✓ |unit| test/suite/S6/typecheck.test.ts (1 test) 41349ms
+   ✓ seeded TSX typechecks against the library (1)
+     ✓ all 46 files (4 shipped pages, 42 of this app's corpus), seeded, pass tsc 41344ms
+ ✓ |unit| test/suite/S6/print-parse.test.ts (40 tests) 165ms
+ ✓ |unit| test/suite/P1/object-session.test.ts (18 tests) 81ms
+stdout | test/suite/P2/request.test.ts > after the port, a fresh pull + reconcile reports in-sync (step 9's acceptance, offline) > a class write in a pluggable widget's item template: ahead before the port, in-sync after it
+NOT RUN: a class write in a pluggable widget's item template: ahead before the port, in-sync after it: no portable mirrored page has a classed widget inside a Gallery item or a Data Grid 2 column's content
+
+(node:45976) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/suite/P2/order.test.ts > the page really holds model-ordered (unsorted) design properties > at least one map is out of sorted order
+NOT RUN: at least one map is out of sorted order: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (a) an identity port is a true no-op > emitted TSX: no request, zero ops, nothing sent
+NOT RUN: emitted TSX: no request, zero ops, nothing sent: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (a) an identity port is a true no-op > no TSX: no request, zero ops, nothing sent
+NOT RUN: no TSX: no request, zero ops, nothing sent: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (b) a real edit keeps the model's design-property order > one class change: a single replace op, no W2, no map reordered
+NOT RUN: one class change: a single replace op, no W2, no map reordered: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (b) a real edit keeps the model's design-property order > a structural add (a new sibling widget): op-by-op, no root replace, no map reordered
+NOT RUN: a structural add (a new sibling widget): op-by-op, no root replace, no map reordered: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (b) a real edit keeps the model's design-property order > a design property ADDED on a touched widget lands last; the existing keys keep their order
+NOT RUN: a design property ADDED on a touched widget lands last; the existing keys keep their order: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (b) a real edit keeps the model's design-property order > a TSX that deliberately RE-ORDERS one widget's design-property keys reorders that widget only
+NOT RUN: a TSX that deliberately RE-ORDERS one widget's design-property keys reorders that widget only: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (c) an unavoidable normalization is refused by default > a root replace of the page: refused, naming the widgets and the flag, nothing sent
+NOT RUN: a root replace of the page: refused, naming the widgets and the flag, nothing sent: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+stdout | test/suite/P2/order.test.ts > (c) an unavoidable normalization is refused by default > --allow-normalize proceeds, sends the maps sorted and reports one W2 per map
+NOT RUN: --allow-normalize proceeds, sends the maps sorted and reports one W2 per map: no portable mirrored page has both a classed widget and a design-property map with two or more keys
+
+ ✓ |unit| test/suite/P2/order.test.ts (9 tests | 9 skipped) 28ms
+ ✓ |unit| test/suite/P1/data-source-cache.test.ts (4 tests) 18ms
+ ✓ |unit| test/suite/P1/filter.test.ts (10 tests) 50ms
+stdout | test/suite/P2/request.test.ts > after the port, a fresh pull + reconcile reports in-sync (step 9's acceptance, offline) > a Data Grid 2 column reorder: ahead before the port, in-sync after it
+NOT RUN: a Data Grid 2 column reorder: ahead before the port, in-sync after it: no portable mirrored page has a Data Grid 2 with two different columns
+
+stdout | test/suite/S0/datagrid.test.tsx > spike: Datagrid.mjs renders outside the Mendix client > renders without throwing; root .widget-datagrid present with the stub rows
+NOT RUN: renders without throwing; root .widget-datagrid present with the stub rows: this app's build has no Data grid 2 (deployment/web/widgets/com/mendix/widget/web/datagrid/Datagrid.mjs)
+
+stdout | test/suite/S0/datagrid.test.tsx > spike: Datagrid.mjs renders outside the Mendix client > its DOM is the recorded snapshot
+NOT RUN: its DOM is the recorded snapshot: this app's build has no Data grid 2 (deployment/web/widgets/com/mendix/widget/web/datagrid/Datagrid.mjs)
+
+stdout | test/suite/S0/datagrid.test.tsx > spike: Datagrid.mjs renders outside the Mendix client > N4 evidence: two mounts differ only in the Datagrid@<n> instance counter
+NOT RUN: N4 evidence: two mounts differ only in the Datagrid@<n> instance counter: this app's build has no Data grid 2 (deployment/web/widgets/com/mendix/widget/web/datagrid/Datagrid.mjs)
+
+ ✓ |unit| test/suite/S0/datagrid.test.tsx (3 tests | 3 skipped) 6ms
+ ✓ |unit| test/suite/P2/request.test.ts (53 tests | 5 skipped) 57494ms
+   ✓ an unedited page is a NO-OP — zero ops, nothing sent, no re-sort (42)
+     ✓ Core.Account_NewEdit: no request at all (a port never rewrites what it was not asked to change) 2099ms
+     ✓ Main.AIExtraction_Review_Dashboard: no request at all (a port never rewrites what it was not asked to change) 403ms
+     ✓ Main.AttorneyLetter_NewEdit: no request at all (a port never rewrites what it was not asked to change) 680ms
+     ✓ Main.CommentCode_Overview: no request at all (a port never rewrites what it was not asked to change) 843ms
+     ✓ Main.CopyRequest_NewEdit: no request at all (a port never rewrites what it was not asked to change) 496ms
+     ✓ Main.FinalExam_Overview: no request at all (a port never rewrites what it was not asked to change) 361ms
+     ✓ Main.InitialExamXML_Overview: no request at all (a port never rewrites what it was not asked to change) 377ms
+     ✓ Main.InitialExam_Overview: no request at all (a port never rewrites what it was not asked to change) 329ms
+     ✓ Main.Operator_Dashboard: no request at all (a port never rewrites what it was not asked to change) 381ms
+     ✓ Main.Order_Abstracting_Details: no request at all (a port never rewrites what it was not asked to change) 1134ms
+     ✓ Main.Order_FinalExam_Details: no request at all (a port never rewrites what it was not asked to change) 635ms
+     ✓ Main.Order_History_View: no request at all (a port never rewrites what it was not asked to change) 517ms
+     ✓ Main.Order_InitialExam_Details: no request at all (a port never rewrites what it was not asked to change) 750ms
+     ✓ Main.Order_Processing_Details: no request at all (a port never rewrites what it was not asked to change) 1533ms
+     ✓ Main.Order_Reassign_Details: no request at all (a port never rewrites what it was not asked to change) 515ms
+     ✓ Main.Order_ThirdPartyTyping_Details: no request at all (a port never rewrites what it was not asked to change) 599ms
+     ✓ Main.Order_Typing_Details: no request at all (a port never rewrites what it was not asked to change) 1173ms
+     ✓ Main.Order_UpdateReport_Details: no request at all (a port never rewrites what it was not asked to change) 312ms
+     ✓ Main.Order_VendorExam_Details: no request at all (a port never rewrites what it was not asked to change) 603ms
+     ✓ Main.Pending_Overview: no request at all (a port never rewrites what it was not asked to change) 434ms
+     ✓ Main.VendorPackage_Receive_Details: no request at all (a port never rewrites what it was not asked to change) 507ms
+   ✓ §3a's three edits — the ones `npm run patch` refuses today (3)
+     ✓ 1. a SIBLING REORDER (a data view's footer buttons, or a container's children) 1189ms
+   ✓ after the port, a fresh pull + reconcile reports in-sync (step 9's acceptance, offline) (3)
+     ✓ a sibling reorder: ahead before the port, in-sync after it 1217ms
+stdout | test/suite/S7/stale-banner.browser.test.ts > the dev banner shows `stale`'s warning > the copy's initial state; STALE with the widget once a compiled class changes
+NOT RUN: the copy's initial state; STALE with the widget once a compiled class changes: a temporary copy of this build cannot tell its Mendix version (this build has no deployment/web/rollup.config.mjs, the one version source src/app/checkout-copy.ts copies)
+
+stdout | test/suite/S7/stale-banner.browser.test.ts > the dev banner shows `stale`'s warning > the banner shows the Mendix version, and a MISMATCH once the copy's build names another install
+NOT RUN: the banner shows the Mendix version, and a MISMATCH once the copy's build names another install: a temporary copy of this build cannot tell its Mendix version (this build has no deployment/web/rollup.config.mjs, the one version source src/app/checkout-copy.ts copies)
+
+ ✓ |browser| test/suite/S7/stale-banner.browser.test.ts (2 tests | 2 skipped) 3225ms
+ ✓ |browser| test/suite/S2/textarea.browser.test.ts (1 test) 6840ms
+   ✓ the mirror TextArea's inline height matches the real TextArea.js in Chromium (5 cases, 4 controls each) 4329ms
+stdout | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > the unedited copy shoots clean, leaving the baseline the Sass case needs: the manifest records the theme each shot showed and the versions
+NOT RUN: the unedited copy shoots clean, leaving the baseline the Sass case needs: the manifest records the theme each shot showed and the versions: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\variables.gradle
+
+stdout | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > a. an unresolved marker (an unknown ?role= puts one on the page): shot fails and writes nothing
+NOT RUN: a. an unresolved marker (an unknown ?role= puts one on the page): shot fails and writes nothing: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\variables.gradle
+
+stdout | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > b. the stylesheets never reach ready (widgets.css missing from the copy)
+NOT RUN: b. the stylesheets never reach ready (widgets.css missing from the copy): a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\variables.gradle
+
+stdout | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > c. a missing image (one the page shows from img/, e.g. the top bar's logo: HTTP 404): shot fails and writes nothing
+NOT RUN: c. a missing image (one the page shows from img/, e.g. the top bar's logo: HTTP 404): shot fails and writes nothing: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\variables.gradle
+
+stdout | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > d. a declared font face that does not load (its file missing)
+NOT RUN: d. a declared font face that does not load (its file missing): a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\variables.gradle
+
+stdout | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > e. a Sass error in the copy: shot exit 1 (theme), diff exit 2
+NOT RUN: e. a Sass error in the copy: shot exit 1 (theme), diff exit 2: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\variables.gradle
+
+stdout | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > f. a Mendix version mismatch (the copy's build names another install): shot exit 1 (version), nothing shot
+NOT RUN: f. a Mendix version mismatch (the copy's build names another install): shot exit 1 (version), nothing shot: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-shot-refusals-Eg4sHH\deployment\variables.gradle
+
+ ✓ |browser| test/suite/S5/shot-refusals.browser.test.ts (7 tests | 7 skipped) 3108ms
+stdout | test/suite/S5/blast-reach.browser.test.ts > blast's reach against real pixels, in a temporary copy of the checkout > 1. records a baseline of the page on the unedited copy
+NOT RUN: 1. records a baseline of the page on the unedited copy: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\variables.gradle
+
+stdout | test/suite/S5/blast-reach.browser.test.ts > blast's reach against real pixels, in a temporary copy of the checkout > 2. a rule for a class the page carries is added, and blast attributes it to exactly the pages carrying it
+NOT RUN: 2. a rule for a class the page carries is added, and blast attributes it to exactly the pages carrying it: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\variables.gradle
+
+stdout | test/suite/S5/blast-reach.browser.test.ts > blast's reach against real pixels, in a temporary copy of the checkout > 3. the page blast named moves pixels, on the widget carrying the class
+NOT RUN: 3. the page blast named moves pixels, on the widget carrying the class: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\variables.gradle
+
+stdout | test/suite/S5/blast-reach.browser.test.ts > blast's reach against real pixels, in a temporary copy of the checkout > 4. a rule only other pages carry: blast does not name this page, and the page moves nothing
+NOT RUN: 4. a rule only other pages carry: blast does not name this page, and the page moves nothing: a temporary copy of this checkout cannot name its build's Mendix version (the real checkout reads it from C:\Users\Josh\Mendix\spb-126-proof\ameristar\main\deployment\web\dist\chunks, which the copy does not carry — an engine gap in src/app/checkout-copy.ts): cannot read the build's Mendix version: neither C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\AppData\Local\Temp\mirror-blast-reach-7fIJ65\deployment\variables.gradle
+
+ ✓ |browser| test/suite/S5/blast-reach.browser.test.ts (4 tests | 4 skipped) 1547ms
+ ✓ |browser| test/suite/S0/dev-spike.browser.test.ts (8 tests) 11337ms
+   ✓ vite dev: resolution (4)
+     ✓ the install's widgets' react / react/jsx-runtime / big.js resolve to this repo's single copy 2822ms
+   ✓ vite dev: optimizer cache (1)
+     ✓ each dev server gets its own optimizer cache, removed when it closes 1245ms
+   ✓ vite dev: pages (3)
+     ✓ serves the app at / — a real page, not a blank shell 4029ms
+     ✓ the spike page renders the install's widgets and the golden cases pass in Chromium 764ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/poc/poc.test.ts > POC page actions > an open-page action with a parameter mapping carries the row's order to the page
+AssertionError: expected '[][]' to contain 'ord-21391204'
+
+Expected: "ord-21391204"
+Received: "[][]"
+
+ ❯ test/poc/poc.test.ts:82:22
+     80|     const effects = rt.world.effects.entries();
+     81|     const recorded = JSON.stringify(effects) + JSON.stringify(shown);
+     82|     expect(recorded).toContain("ord-21391204");
+       |                      ^
+     83|   });
+     84| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |unit| test/suite/P2/seed-check.test.ts > check's diff step: not run when no page is named, and never judged by its arguments > with NO page named the step is NOT RUN — nothing is shot, and the pending line is then true
+AssertionError: expected 'this mirror has no reference set (bas…' to match /NOT ONE PAGE WAS SHOT/
+
+- Expected:
+/NOT ONE PAGE WAS SHOT/
+
++ Received:
+"this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture"
+
+ ❯ test/suite/P2/seed-check.test.ts:367:25
+    365|     expect(out.verdict).toBe("PENDING");
+    366|     expect(out.ok).toBe(true);
+    367|     expect(step.detail).toMatch(/NOT ONE PAGE WAS SHOT/);
+       |                         ^
+    368|     expect(step.detail, "it must say it was skipped, not that it ran a…
+    369|     expect(step.clears).toMatch(/npm run check -- <Page>/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |unit| test/suite/P2/seed-check.test.ts > check's diff step: not run when no page is named, and never judged by its arguments > with pages named it runs them, and a DIFFERS in the verdict line is FAIL
+AssertionError: expected 'PENDING' to be 'FAIL' // Object.is equality
+
+Expected: "FAIL"
+Received: "PENDING"
+
+ ❯ test/suite/P2/seed-check.test.ts:379:25
+    377|     });
+    378|     const step = out.results.find((r) => r.step === "diff:touched")!;
+    379|     expect(step.status).toBe("FAIL");
+       |                         ^
+    380|     expect(step.detail).toMatch(/DIFFER/);
+    381|     expect(out.verdict).toBe("FAIL");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 42 passed (44)
+      Tests  3 failed | 723 passed | 102 skipped (828)
+   Start at  17:09:51
+   Duration  75.50s (tests 64%, environment 18%, import 13%, transform 4%)
+
+JSON report written to C:/Users/Josh/Mendix/spb-126-proof/ameristar/mirror/out/verify/tests-nightly.json
+--- oracle (M5) ---
+
+> app-ui-mirror@0.1.0 oracle
+> node --import tsx scripts/oracle.mjs
+
+(node:54996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+oracle: fetch failed
+oracle: VERDICT unreachable — no Studio Pro answering on http://localhost:7790/mcp
+
+nightly through M5:
+PASS    sizes          43 quick, 2 background, 44 nightly test file(s)
+PASS    roundtrip      exit 0
+FAIL    tests:nightly  exit 1 — 3 failed, 723 passed; 102 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+PENDING oracle         exit 2 — no Studio Pro answering on the MCP port, so conformance was not proved either way
+
+PENDING — 1 step(s) are in the expected in-progress state, and nothing is broken:
+  oracle         exit 2 — no Studio Pro answering on the MCP port, so conformance was not proved either way
+  what would clear them:
+  oracle         open the model checkout in Studio Pro and re-run: npm run nightly
+
+FAIL — 1 step(s) are broken:
+  tests:nightly  exit 1 — 3 failed, 723 passed; 102 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+
+NIGHTLY FAIL (through M5) — 2 pass · 1 pending · 1 fail
+exit 1 in 96s

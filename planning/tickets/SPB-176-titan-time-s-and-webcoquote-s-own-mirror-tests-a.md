@@ -23,3 +23,5 @@ Found by SPB-164's quick check on the spb-126-proof copies: 40 of Titan Time's o
 - [ ] 
 
 ## Notes
+
+Also Ameristar (2026-11-05): `test/poc/poc.test.ts`, which no check ran before SPB-164 listed it at nightly, fails 1 test ("an open-page action with a parameter mapping carries the row's order to the page": expected `[][]` to contain `ord-21391204`) on its proof copy (`reviews/spb-164-evidence/am-nightly.txt`).
