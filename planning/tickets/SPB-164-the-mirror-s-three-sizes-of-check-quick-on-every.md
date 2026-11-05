@@ -29,3 +29,7 @@ Split from SPB-104 at its Gate 1 (approved 2026-11-04): m2 on reviews/spb-098-so
 ## Notes
 
 **Gate 1 (2026-11-05):** `reviews/spb-164-gate-1.html`. Inventory of both projects' tiers (fresh agent, read-only): selection is by `--project` plus folder lists in each project's `test:check` / `test:gate` / `test:nightly` / `test:nightly-browser` scripts; `vitest.config.ts` is the template's in both; the template ships no `verify.mjs`, none of those scripts, and no `src/pages/index.ts` (imported by several tests). Roughly 70 files are name-swapped twins (ENGINE), about 40 MIXED, the rest PROJECT (mostly Titan Time's P1 ticket tests, S9 pilots). Proposed: ENGINE tests ship and pick their pages from the running app; MIXED stay with the project, split ticketed. Questions: the mixed tests, a red background check at Gate 6, where the nightly result reaches Josh, proof copies. Waiting for approval.
+
+**Gate 1 approved 2026-11-05**, all recommendations: mixed tests stay with their projects (split ticketed); a red background check means Gate 6 names it and the work is not proven until clean; nightly writes a report and the next session in that project mentions a red one; proofs on the `spb-126-proof` copies.
+
+Filed SPB-172 (split the mixed tests). Sort page: `reviews/spb-164-test-sort.html`, waiting for Josh's approval before anything moves.
