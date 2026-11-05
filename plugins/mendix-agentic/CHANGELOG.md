@@ -64,6 +64,12 @@ is look-only, rather than refusing only the forms it knows are harmful:
   `--pathspec-from-file`, `-c alias.*` and any `-c` beside a destructive command are refused; `HEAD>file`, `>|`,
   `&>`, `>&file` and `{ …; } > file` onto the checkout are caught; `git --help` is refused (it opens a viewer).
 
+- **From the fourth review:** PowerShell `&git`, `&'git'` and `.'git'` with no space are read as running git;
+  `-C <checkout> --work-tree=<elsewhere>` judges the checkout too; `PROGRAMDATA` and `ALLUSERSPROFILE` count as
+  config locations, and one set through `for`, `read`, `export` and the like (no `=`), or any `[Environment]::`
+  call beside git, is refused; PowerShell aliases made through the `Alias:` drive are refused; a value taken
+  from the next word never starts with `-` (`log -L --output=…`).
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

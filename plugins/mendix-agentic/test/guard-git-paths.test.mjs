@@ -665,3 +665,51 @@ test("git guard: SPB-147 review 3 — quotes across lines, comments, runners, bu
     for (const [tool, command, want] of fine) assert.equal(decide(tool, command, ws, w.env), want, `${tool}: ${command}`);
   } finally { w.done(); }
 });
+
+// SPB-147's fourth fresh-context review.
+test("git guard: SPB-147 review 4 — glued call operators, --work-tree, config moved, alias drive, -L --output", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws, A = bashPath(app);
+    const cases = [
+      // PowerShell's & and . with no space still run git
+      ["PowerShell", "ws", `&git -C "${app}" commit --allow-empty -m x`],
+      ["PowerShell", "ws", `&git.exe -C "${app}" commit --allow-empty -m x`],
+      ["PowerShell", "ws", `&git -C "${app}" push origin main`],
+      ["PowerShell", "app", `&git reset --hard HEAD`],
+      ["PowerShell", "app", `&git clean -fdx`],
+      ["PowerShell", "ws", `&git -C "${app}" checkout -- Demo.mpr`],
+      ["PowerShell", "ws", `&'git' -C "${app}" commit --allow-empty -m x`],
+      ["PowerShell", "ws", `&"git" -C "${app}" commit --allow-empty -m x`],
+      ["PowerShell", "ws", `.'git' -C "${app}" clean -fdx`],
+      // git's config moved so a look-only command runs a program
+      ["Bash", "ws", `export PROGRAMDATA=/evil; git -C "${A}" status`],
+      ["Bash", "ws", `for HOME in /evil; do git -C "${A}" status; done`],
+      ["Bash", "ws", `read HOME <<< /evil; git -C "${A}" status`],
+      ["PowerShell", "ws", `[Environment]::("{0}{1}" -f 'SetEnviron','mentVariable')('HOME','C:\\evil','Process'); git -C "${app}" status`],
+      // a PowerShell alias made through the Alias: drive
+      ["PowerShell", "ws", `Set-Item alias:g ('gi'+'t'); g -C "${app}" commit --allow-empty -m x`],
+      ["PowerShell", "ws", `New-Item -Path alias:g -Value ('gi'+'t'); g -C "${app}" commit --allow-empty -m x`],
+      // -L must not take --output=… as its value
+      ["Bash", "ws", `git -C "${A}" rev-list -L --output=Demo.mpr HEAD`],
+      ["Bash", "ws", `git -C "${A}" log -L --output=Demo.mpr HEAD`],
+      // --work-tree elsewhere still writes the -C repo
+      ["PowerShell", "ws", `git -C "${app}" --work-tree="${ws}" commit --allow-empty -m x`],
+      ["PowerShell", "ws", `git -C "${app}" --work-tree="${ws}" branch newb`],
+      ["Bash", "ws", `git -C "${A}" --work-tree="${bashPath(ws)}" commit --allow-empty -m x`],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${command} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    // still fine
+    for (const [tool, command, want] of [
+      ["PowerShell", `& git -C "${app}" status`, "allow"],
+      ["PowerShell", `&"C:\\Windows\\notepad.exe"`, "allow"],
+      ["Bash", `git -C "${A}" log -L 1,5:Demo.mpr`, "allow"],
+      ["Bash", `git -C "${A}" log --grep fix -1`, "allow"],
+    ]) assert.equal(decide(tool, command, ws, w.env), want, `${tool}: ${command}`);
+  } finally { w.done(); }
+});

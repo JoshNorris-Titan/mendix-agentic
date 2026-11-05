@@ -138,7 +138,7 @@ export function lookOnly(sub, rest) {
         return false;
       }
       // a valued option that may also stand alone (branch --contains) takes the next word only when it isn't an option
-      if (valued.has(t) && i + 1 < rest.length && (!flags.has(t) || !rest[i + 1].startsWith("-"))) { seen.push(t); i++; continue; }
+      if (valued.has(t) && i + 1 < rest.length && !rest[i + 1].startsWith("-")) { seen.push(t); i++; continue; }
       if (flags.has(t)) { seen.push(t); continue; }
       return false;
     }
@@ -146,7 +146,7 @@ export function lookOnly(sub, rest) {
     const x = t.slice(0, 2);
     if (valued.has(x)) {
       if (t.length > 2) { seen.push(x); continue; }
-      if (i + 1 >= rest.length) return false;
+      if (i + 1 >= rest.length || rest[i + 1].startsWith("-")) return false; // -L --output=x: git would write the file
       seen.push(x); i++; continue;
     }
     if (optval.has(x) && t.length > 2) { seen.push(x); continue; }

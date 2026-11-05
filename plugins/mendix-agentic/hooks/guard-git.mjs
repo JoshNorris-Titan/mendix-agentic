@@ -57,6 +57,10 @@ function tokenize(s, powershell) {
   };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
+    // PowerShell: & and . run what follows even with no space (&git, &'git', .'git'); keep them a word of their own
+    if (powershell && !q && !has && (c === "&" || (c === "." && /['"]/.test(s[i + 1] || ""))) && i + 1 < s.length && !/\s/.test(s[i + 1])) {
+      out.push(c); continue;
+    }
     if (q !== "'" && (c === "$" && !(!powershell && !q && s[i + 1] === "'") || (!powershell && c === "`"))) dyn = true;
     if (!q && !powershell && /[*?[]/.test(c)) dyn = true;
     if (!q && powershell && !has && /[(@[]/.test(c)) dyn = true;
@@ -352,14 +356,19 @@ function involvesGit(s, powershell) {
 // Ways of setting what git reads before it runs: a git variable (GIT_DIR, GIT_EXTERNAL_DIFF, GIT_CONFIG_COUNT…),
 // or where git finds its config (HOME, USERPROFILE, XDG_CONFIG_HOME); PowerShell's Env: drive and
 // SetEnvironmentVariable; a bash export, declare or read whose name isn't written out.
-const ENV_SET = /\b(?:GIT_[A-Z0-9_]+|HOME|USERPROFILE|HOMEDRIVE|HOMEPATH|XDG_CONFIG_HOME)\}?\s*\+?=(?!=)/i;
+const CONFIG_VARS = "GIT_[A-Z0-9_]*|HOME|USERPROFILE|HOMEDRIVE|HOMEPATH|XDG_CONFIG_HOME|PROGRAMDATA|ALLUSERSPROFILE";
+const ENV_SET = new RegExp(`\\b(?:${CONFIG_VARS})\\}?\\s*\\+?=(?!=)`, "i");
+// set without NAME= : for HOME in …, read HOME, printf -v HOME, export/declare HOME, unset
+const ENV_SET_WORD = new RegExp(`\\b(?:for|read|export|declare|typeset|local|readonly|printf|mapfile|readarray|unset)\\b[^;&|\\n]*\\b(?:${CONFIG_VARS})\\b`, "i");
+// PowerShell's [Environment] class, whatever method name follows (it can be built: ("{0}{1}" -f …))
+const ENV_CLASS = /\[(?:System\.)?Environment\]\s*::/i;
 const ENV_DRIVE = /(?:^|[^$\w{:])env:/i;
 const ENV_API = /SetEnvironmentVariable/i;
 const ENV_DYNAMIC = /\b(?:export|declare|typeset|readonly|local)\s+(?:-[a-zA-Z]+\s+)*[^\s=;&|]*[$`]/;
 const ENV_GIT_NAME = /\b(?:export|declare|typeset|read|printf|mapfile|readarray)\b[^;&|\n]*\bGIT_/i;
 function envTrick(cmd, plain) {
   for (const s of [cmd, plain]) {
-    if (ENV_SET.test(s) || ENV_DRIVE.test(s) || ENV_API.test(s) || ENV_DYNAMIC.test(s) || ENV_GIT_NAME.test(s)) return true;
+    if (ENV_SET.test(s) || ENV_SET_WORD.test(s) || ENV_CLASS.test(s) || ENV_DRIVE.test(s) || ENV_API.test(s) || ENV_DYNAMIC.test(s) || ENV_GIT_NAME.test(s)) return true;
   }
   return false;
 }
@@ -532,7 +541,7 @@ function judge(event) {
   const builtName = powershell ? /&\s*\(/.test(cmd) : /(?:^|[;&|({\n]\s*)["']?[^\s;&|"']*(?:\$\(|`|\$\{)/.test(cmd);
   if (!involvesGit(cmd, powershell) && !builtName) return;
   // an alias or function named for git hides it from every later statement
-  if (/(?:^|[\s;&|(])(?:alias|set-alias|new-alias|sal|nal|hash\s+-p)\s/i.test(cmd) && involvesGit(cmd, powershell)) deny("this command defines an alias alongside git, so the guard can't tell what later runs. Run git directly.");
+  if ((/(?:^|[\s;&|(])(?:alias|set-alias|new-alias|sal|nal|hash\s+-p)\s/i.test(cmd) || /(?:^|[^$\w{:])alias:/i.test(cmd)) && involvesGit(cmd, powershell)) deny("this command defines an alias alongside git, so the guard can't tell what later runs. Run git directly.");
   const asks = [];
   const vars = new Map();
   vars.counts = assignmentCounts(cmd, powershell);
@@ -862,7 +871,7 @@ function judgeGit(args, cwd, pre, vars, asks, dyn = []) {
   if (reason) deny(`${reason}. Commit or stash deliberately instead.`);
   const readonly = !notLook && lookOnly(sub, rest);
   const base = cUnknown ? null : cTarget == null ? cwd : path.isAbsolute(cTarget) ? cTarget : cwd == null ? null : path.resolve(cwd, cTarget);
-  const dirs = others.length ? others.map((o) => (path.isAbsolute(o) ? o : base == null ? null : path.resolve(base, o))) : [base];
+  const dirs = [base, ...others.map((o) => (path.isAbsolute(o) ? o : base == null ? null : path.resolve(base, o)))];
   for (const d of dirs) {
     if (d == null) {
       if (!readonly) deny(`the guard can't tell which folder 'git ${sub}' runs in (a folder change it can't follow comes before it). Use git -C <full path to the repo> ${sub} ….`);
