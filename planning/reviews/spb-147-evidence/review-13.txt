@@ -53,3 +53,6 @@ FIXES (2026-11-05), with tests ("SPB-147 review 13 — …", 55 refusal inputs +
      design (Gate 1: an expanded word is never look-only).
 Not fixed, outside this ticket: cscript x.vbs running git (any program that runs git internally; same class as SPB-171).
 Test on the code before these fixes (HEAD hooks): not ok, 53 of the refusal inputs wrong (allow or ask). After: ok.
+Full suite after the fixes first showed 2 earlier tests failing, both fixed: a ( ) subshell's folder changes now end
+with it (round 6: "((cd app); git commit -am x)" from the workspace asks again), and the clustered-option rule no
+longer applies to PowerShell (-NoProfile was read as -N…e and hid -Command; round 7 test). Suite: 273/273.

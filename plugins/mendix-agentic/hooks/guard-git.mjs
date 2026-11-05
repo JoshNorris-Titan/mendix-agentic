@@ -518,7 +518,8 @@ function interpreterCode(name, args) {
     }
     // short options run together, ending in the one that takes the code: perl -pe, perl -lne, node -pe, bash -xc,
     // python -Bc
-    if (/^-[A-Za-z]{2,}$/.test(args[k]) && args[k].endsWith(SHELLS.has(name) || /^py/.test(name) ? "c" : "e")) {
+    // (not PowerShell, whose options are whole words: -NoProfile is not -N -o … -e)
+    if (!/^(?:pwsh|powershell)$/.test(name) && /^-[A-Za-z]{2,}$/.test(args[k]) && args[k].endsWith(SHELLS.has(name) || /^py/.test(name) ? "c" : "e")) {
       if (args[k + 1] != null) { code.push(k + 1); k++; }
       continue;
     }
@@ -934,7 +935,7 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
       if (vars.counts.get(assigned[0]) === 1) vars.set(assigned[0], assigned[1]);
       continue;
     }
-    while (/^\(/.test(stmt) && !/^\(\s*\)/.test(stmt)) { if (!powershell) groups.push(cwd); stmt = stmt.slice(1).trim(); }
+    while (/^\(/.test(stmt) && !/^\(\s*\)/.test(stmt)) { if (!powershell) groups.push({ cwd, seen: new Set(seen) }); stmt = stmt.slice(1).trim(); }
     let closes = 0;
     while (/\)$/.test(stmt) && closesGroup(stmt)) { closes++; stmt = stmt.slice(0, -1).trim(); }
     const plain = deobfuscate(stmt, powershell);
@@ -1098,7 +1099,11 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
         if (CD_WORD.test(plain)) { moved(null); } // a folder change the guard can't follow (inside a sub-command, through eval, a .NET call…)
       }
     }
-    if (!powershell) for (let k = 0; k < closes; k++) cwd = groups.length ? groups.pop() : null;
+    if (!powershell) for (let k = 0; k < closes; k++) {
+      // a ( ) subshell's folder changes and traps end with it: its folder and the folders seen before it come back
+      const g = groups.pop();
+      if (g) { cwd = g.cwd; seen.clear(); for (const f of g.seen) seen.add(f); } else cwd = null;
+    }
   }
 }
 
