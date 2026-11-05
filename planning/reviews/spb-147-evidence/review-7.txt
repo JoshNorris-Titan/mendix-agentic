@@ -1,0 +1,33 @@
+SPB-147 fresh-context adversarial review, round 7 (general-purpose agent, no session context), 2026-11-05.
+Reviewed the guard after round 6. Plugin tests at the time: 266/266. Every input listed in SPB-147's Context was refused.
+No usable crash (a 1,700-deep $( ) overflow failed open on a disguised spelling, beyond what either shell can run).
+
+NEW = worse than 1.10.0 (6ca099e); OLD = open on 1.10.0 too. All FIXED, with tests ("SPB-147 review 7 — …"); 58 of
+its 60 refusal cases come out wrong on the code before these fixes.
+
+1   NEW  Interpreter code where git isn't right after a separator (bash -c "{ git commit; }", "if …; then git …",
+         "env git …", "git prune", cmd /c "call git …", powershell -c "if(1){git …}"). Round 6 narrowed the check to
+         stop refusing gh/npm text. Now interpreters are strict: any mention of git in the code they run (-c, -e,
+         -Command, cmd /c, awk/sed programs, launchers' arguments) is refused, cmd ^ escapes included; ordinary programs
+         keep the narrow check (git in a command position followed by a git command).
+2   NEW  $( ) inside $(( )) arithmetic, and $((git …) ). Arithmetic is read for the $( ) inside it, and (( )) / $(( ))
+         holding a command is read as subshells.
+3   NEW  A here-document delimiter quoted $'EOF' / $"EOF". It ends at EOF now, as bash does.
+4   OLD  PowerShell script blocks right after a word (1|%{git …}, .{…}, -Process{…}, switch(1){1{…}}). In PowerShell a {
+         opens a block unless it is ${ } or @{ }.
+5   OLD  A case arm's ) inside $( ). case … esac is tracked inside $( ).
+6   OLD  $'\U00000067it'. \U escapes are decoded.
+7   OLD  rg --pre git. Refused alongside git.
+8   OLD  Other programs writing .git (sed -i, perl -pi, curl -o, ln -sf, tar -C, rm -rf, Invoke-WebRequest -OutFile,
+         Remove-Item). Any program but a plain reader given a .git path, a .mpr file or mprcontents alongside git is
+         refused.
+9   OLD  Out-File -FilePath:Demo.mpr and other -Param:value forms; sort -o, uniq onto the model file. Caught by 8.
+10  OLD  git commands aimed at a path in the checkout from another repo: push <app>, receive-pack <app>, init <app>,
+         clone … <app>/sub, worktree add <app>/wt, archive -o <app>/x, diff --output=app/Demo.mpr; a sourced script
+         changing folder. Refused: a changing git command naming a path in the checkout; source, bash ., and a .ps1
+         run in the session leave the folder unknown.
+11  NEW  cat > s.sh <<'EOF' … git commit … EOF; bash s.sh (and OLD: echo 'git commit' > s.sh; bash s.sh; python/node/
+         perl code that runs git). Refused: writing git commands into a file; an interpreter's script file is read
+         before it runs and refused when it runs git (this also covers a script written by an earlier command).
+         Everyday: git log --format '%h' and git config get --all <key> allowed; python -c "print('git commit')" and
+         node -e "console.log('git')" are refused on purpose (interpreter code naming git).

@@ -91,6 +91,14 @@ is look-only, rather than refusing only the forms it knows are harmful:
   longer look-only. Everyday commands pass again: `gh`/`npm`/`node` with text that names git, `[ … ]` tests,
   loops over git, output under `$TEMP`, and a `-C` folder the guard can't resolve for look-only git.
 
+- **From the seventh review:** interpreters are strict (any mention of git in the code they run is refused, cmd
+  `^` escapes included); `$( )` inside arithmetic is judged; `$'EOF'` delimiters end at `EOF`; PowerShell `{`
+  opens a block unless it is `${ }` or `@{ }`; `case` arms inside `$( )`; `\U` escapes; `rg --pre`; any program
+  but a plain reader given a `.git` path, a `.mpr` file or `mprcontents` alongside git is refused; a changing git
+  command naming a path in the checkout (push, clone, init, worktree, archive, `--output=`) is refused; sourced
+  scripts and `.ps1` scripts leave the folder unknown; writing git commands into a file is refused, and a script
+  an interpreter runs is read first and refused when it runs git.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 
