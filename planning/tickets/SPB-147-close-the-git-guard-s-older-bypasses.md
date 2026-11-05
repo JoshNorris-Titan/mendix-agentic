@@ -2,7 +2,7 @@
 id: SPB-147
 title: "Close the git guard's older bypasses"
 type: bug
-status: in-progress
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -20,9 +20,9 @@ Two fresh reviews of the git guard during SPB-137 (suite 1.10.0) found gaps that
 
 ## Acceptance criteria
 
-- [ ] Each gap listed in Context has a test in `guard-git-paths.test.mjs` that fails on 1.10.0 and passes after
-- [ ] Against a Mendix repo, every listed input gets deny (or ask, where it changes only a side repo)
-- [ ] A fresh-context review of the change finds no new way past the guard into a Mendix repo
+- [x] Each gap listed in Context has a test in `guard-git-paths.test.mjs` that fails on 1.10.0 and passes after
+- [x] Against a Mendix repo, every listed input gets deny (or ask, where it changes only a side repo)
+- [x] A fresh-context review of the change finds no new way past the guard into a Mendix repo
 
 ## Notes
 
@@ -35,3 +35,17 @@ Gate 1 approved (2026-11-04, `planning/reviews/spb-147-gate-1.html`), recommende
 Resumed (2026-11-05). Rounds 1-12 of the fresh-context review are fixed, each with tests (`planning/reviews/spb-147-evidence/review-*.txt`); round 11 was the first with no new way past. Round 12's here-document fix (0955398) checked: its test fails on the code before the fix (4 of 6 allowed) and passes after. Round 13 running.
 
 Rounds 13 and 14 fixed with tests (`review-13.txt`, `review-14.txt`); suite 274/274. Josh (2026-11-05): let round 15 finish, fix what it finds, then close the ticket; anything later rounds would find goes in its own ticket.
+
+Evidence (2026-11-05), moved to in-review:
+- AC1: the Context's gaps are tested in `guard-git-paths.test.mjs`; on the 1.10.0 guard they fail and on the new guard they pass (`planning/reviews/spb-147-evidence/tests-on-old-guard.txt`: 2 of 3 fail; `tests-on-new-guard.txt`: 3/3). Each review round's test (rounds 1-15) was also run on the code before its fix and failed there (`review-*.txt`).
+- AC2: in round 14 the reviewer re-checked every listed input against a Mendix repo: deny on the current tree, allow on 6ca099e (`review-14.txt`).
+- AC3: round 15 (`review-15.txt`) found no NEW way past (worse than 1.10.0); its three OLD findings (brace lists, filename globs, GIT~1) are fixed with a test. Josh chose to stop after round 15; later findings go in their own tickets (SPB-171 already holds run-time-built git names).
+- Suite: `planning/reviews/spb-147-evidence/suite-tests.txt`, 275/275.
+
+Close-out (2026-11-05):
+- Review: the fifteen fresh-context rounds are the cold review of this diff; the round-15 fixes (brace lists, file-name globs, GIT~1 in namesGitDir) have their test and the full suite (275/275) but no round of their own, by Josh's choice to stop there.
+- Discovered: nothing new without a ticket. Round 15's out-of-reach cases (cscript, a textconv program written to PATH) added to SPB-171.
+- Invalidated: none. SPB-131 (refuse command-line model writes and writes into the checkout) is separate: it covers mxcli and file writes, not git.
+- Deferrable: ready SPB-164 and SPB-169 are unaffected.
+- Assumptions: no decision records exist yet.
+- Pages: research-notes.md (+ .html) has the SPB-147 entry; studio-pro-authoring's unattended-run.md says to use git -C rather than cd from the checkout. README already describes the allow-list.

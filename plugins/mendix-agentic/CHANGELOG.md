@@ -150,6 +150,10 @@ is look-only, rather than refusing only the forms it knows are harmful:
   `~/.config/git/config`, `etc/gitconfig`) is refused (use `git config --global`); a folder that is itself a git
   folder whose `commondir` points into the checkout is judged as the checkout.
 
+- **From the fifteenth review:** a `.git` folder or git config file named through a bash brace list
+  (`app/{.git,z}/config`, `.{g,}it`), a glob on the file name (`~/.gitconfi?`) or the Windows short name `GIT~1` is
+  caught like the plain name.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

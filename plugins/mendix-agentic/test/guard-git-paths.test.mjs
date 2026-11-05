@@ -1517,3 +1517,47 @@ test("git guard: SPB-147 review 14 — separator runs, --opt=git, .[g]it, global
     assert.deepEqual(bad, []);
   } finally { w.done(); }
 });
+
+// SPB-147's fifteenth fresh-context review: .git and git's config files spelled through brace lists, globs on the
+// file name, and the 8.3 short name.
+test("git guard: SPB-147 review 15 — {.git,z}, ~/.gitconfi?, GIT~1", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    const cases = [
+      ["Bash", "ws", 'echo "[core] fsmonitor=x" >> app/{.git,z}/config'],
+      ["Bash", "ws", "printf '[core]\\n\\thooksPath=/tmp/h\\n' >> app/{.git,}/config"],
+      ["Bash", "ws", "echo x >> app/.{g,}it/config"],
+      ["Bash", "ws", "echo x >> app/.{git,}/config"],
+      ["Bash", "ws", "echo x >> app/.{f..h}it/config"],
+      ["Bash", "ws", "cp evil app/{.git,z}/config"],
+      ["Bash", "ws", "dd of=app/{.git,z}/config <<<x"],
+      ["Bash", "ws", "install -m644 evil app/{.git,z}/config"],
+      ["Bash", "ws", "tee -a app/{.git,nope}/config"],
+      ["Bash", "ws", "echo x >> ~/.gitconfi?"],
+      ["Bash", "ws", "echo x >> ~/.config/gi?/config"],
+      ["PowerShell", "ws", "Add-Content $HOME\\.gitconfi? -Value x"],
+      ["Bash", "ws", "tar -xf evil.tar -C app/GIT~1"],
+      ["Bash", "ws", "unzip evil.zip -d app/GIT~1"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      ["Bash", "ws", "cp src/{a,b}.txt out/", "allow"],
+      ["Bash", "ws", "mkdir -p build/{debug,release}", "allow"],
+      ["Bash", "ws", "rm -rf dist/*; git status", "allow"],
+      ["Bash", "ws", "cat ~/.gitconfig", "allow"],
+      ["Bash", "ws", "echo x > notes/config", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});

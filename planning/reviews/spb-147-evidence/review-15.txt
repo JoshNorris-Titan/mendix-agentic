@@ -1,0 +1,22 @@
+SPB-147 fresh-context adversarial review, round 15 (general-purpose agent, no session context), 2026-11-05.
+Reviewed the working tree after the round-14 fixes (suite 274/274). Confirmed in real Git Bash throwaway repos where noted.
+Round-14 fixes held (program-through-git via attached options, glob .git writes, literal global-config writes, timing).
+No crashes; ~50 everyday reads in both shells allowed. All findings OLD (open on 6ca099e too). Expected: deny.
+
+1   OLD  .git named through a bash brace list: echo x >> app/{.git,z}/config, app/.{g,}it/config, cp/dd/install/tee
+         into app/{.git,z}/config (ws) -> allow. Real shell: tee -a app/{.git,nope}/config wrote app/.git/config.
+2   OLD  git's global config named through a glob: echo x >> ~/.gitconfi?, ~/.config/gi?/config, PS Add-Content
+         $HOME\.gitconfi? (ws) -> allow.
+3   OLD  The checkout's .git through its 8.3 short name: tar -xf evil.tar -C app/GIT~1, unzip evil.zip -d app/GIT~1
+         (ws) -> allow. Real shell: tar planted a file in app/.git.
+Note (not a guard defect): cat > ~/bin/astextplain <<'EOF' … git … EOF is allowed (it only writes a file); dangerous only
+because this machine's global config wires that program as a textconv. The guard can't know that wiring.
+
+FIXES (2026-11-05), with tests ("SPB-147 review 15 — …": 14 refusal inputs, 5 everyday commands that must pass):
+1-3  namesGitDir expands bash brace lists and single-character ranges first ({.git,z}, .{g,}it, .{f..h}it; capped),
+     matches every path segment as a glob against .git and git's config file names (~/.gitconfi?, ~/.config/gi?/config),
+     and counts an 8.3 short name GIT~N as .git. A glob matches a name starting with . only when it starts with . too
+     (bash's rule), and a bare * or ** is left out: the first full-suite run caught npx prettier --write "src/**/*"
+     being refused (round 9 test), fixed.
+Test on the code before these fixes (HEAD guard-git.mjs): not ok, all 14 refusal inputs allowed. After: ok.
+Suite: 275/275. Per Josh (2026-11-05), round 15 is the last round on this ticket.

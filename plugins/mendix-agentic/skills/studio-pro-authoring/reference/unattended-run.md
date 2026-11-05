@@ -76,6 +76,10 @@ Write scripts, payloads and test files with the Write tool, not a shell heredoc.
 fails closed: a heredoc that mentions git with an unbalanced quote on a line is refused as
 "could not parse", which stops an unattended run for nothing.
 
+Change another repo with `git -C <full path> …`, never `cd <repo>` then git, when the session starts in the
+Mendix checkout: since 1.16.0 the guard can't be sure a `cd` takes effect, so the checkout stays in play and the
+change is refused.
+
 ## Timeouts
 
 Unchanged and still the most important rule: a write that times out can still land. Re-read and

@@ -587,17 +587,56 @@ function scriptRunsGit(args, cwd) {
 // The file paths in a program's arguments, PowerShell -Param:value included.
 const argPaths = (args) => args.map((a) => (/^-[\w-]+:(.+)$/.exec(a) || [])[1] ?? (/^-/.test(a) ? null : a)).filter(Boolean);
 // A path that is a model file, inside a git folder, or a Mendix checkout's model folder.
-// A path whose folders include .git, or a glob that would match .git (.gi?, .g*, .gi[t]).
+// A path whose folders include .git, or git's own config file outside a repo (~/.gitconfig, ~/.config/git/config,
+// <git>/etc/gitconfig), however the shell spells it: a glob (.gi?, .[g]it, ~/.gitconfi?), a bash brace list or range
+// ({.git,z}, .{g,}it, .{f..h}it), or a Windows 8.3 short name (GIT~1).
+// Bash braces, expanded (lists and single-character ranges), capped so a crafted word can't blow up.
+function expandBraces(word, n = 0) {
+  if (n > 8) return [word];
+  for (let i = 0; i < word.length; i++) {
+    if (word[i] !== "{") continue;
+    let depth = 0, j = i, commas = [];
+    for (; j < word.length; j++) {
+      if (word[j] === "{") depth++;
+      else if (word[j] === "}" && --depth === 0) break;
+      else if (word[j] === "," && depth === 1) commas.push(j);
+    }
+    if (j >= word.length) return [word];
+    const inner = word.slice(i + 1, j), pre = word.slice(0, i), post = word.slice(j + 1);
+    let alts = null;
+    if (commas.length) {
+      alts = [];
+      let from = i + 1;
+      for (const c of [...commas, j]) { alts.push(word.slice(from, c)); from = c + 1; }
+    } else {
+      const r = /^(.)\.\.(.)$/.exec(inner);
+      if (r) {
+        const a = r[1].charCodeAt(0), b = r[2].charCodeAt(0);
+        alts = [];
+        for (let c = Math.min(a, b); c <= Math.max(a, b) && alts.length < 128; c++) alts.push(String.fromCharCode(c));
+      }
+    }
+    if (!alts) continue;
+    const out = [];
+    for (const alt of alts) for (const w of expandBraces(pre + alt + post, n + 1)) { out.push(w); if (out.length > 256) return out; }
+    return out;
+  }
+  return [word];
+}
+// One path segment against a name: equal (any case), or a glob that would match it. A glob matches a name starting
+// with . only when it starts with . itself (as bash's globs do, so src/**/* never names .git); a bare * or ** is left out.
+function segIs(seg, name) {
+  const low = seg.toLowerCase();
+  if (low === name) return true;
+  if (!/[*?[]/.test(seg) || /^\*+$/.test(seg) || (name.startsWith(".") && !seg.startsWith("."))) return false;
+  try { return new RegExp("^" + seg.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\[!/g, "[^").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "i").test(name); } catch { return true; }
+}
 function namesGitDir(p) {
-  const segs = String(p).replace(/\\/g, "/").split("/");
-  const low = segs.map((x) => x.toLowerCase());
-  // git's own config files outside a repo: ~/.gitconfig, ~/.config/git/config, <git>/etc/gitconfig
-  const last = low[low.length - 1];
-  if (last === ".gitconfig" || (last === "gitconfig" && low[low.length - 2] === "etc") || (last === "config" && low[low.length - 2] === "git")) return true;
-  return segs.some((seg) => {
-    if (seg.toLowerCase() === ".git") return true;
-    if (!/[*?[]/.test(seg) || !/^\./.test(seg)) return false;
-    try { return new RegExp("^" + seg.replace(/[.+^${}()|\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$", "i").test(".git"); } catch { return true; }
+  return expandBraces(String(p)).some((one) => {
+    const segs = one.replace(/\\/g, "/").split("/");
+    const last = segs[segs.length - 1] ?? "", prev = segs[segs.length - 2] ?? "";
+    if (segIs(last, ".gitconfig") || (segIs(last, "gitconfig") && segIs(prev, "etc")) || (segIs(last, "config") && segIs(prev, "git"))) return true;
+    return segs.some((seg) => segIs(seg, ".git") || /^git~\d+$/i.test(seg));
   });
 }
 function touchesModel(p0, cwd, vars) {
