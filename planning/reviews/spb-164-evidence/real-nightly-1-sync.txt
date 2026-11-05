@@ -1,0 +1,4 @@
+The mirror's nightly check is on: scheduled job "mendix-agentic nightly - Ameristar Orion X 76c40213" created, daily at 03:15, while Josh is signed in to Windows. Its result is C:\Users\Josh\Mendix\spb-126-proof\ameristar\mirror\out\verify\nightly.json.
+mirror.nightly: on, at 03:15
+scheduled job "mendix-agentic nightly - Ameristar Orion X 76c40213": daily at 03:15, runs C:\Users\Josh\AppData\Local\mendix-agentic\nightly\Ameristar Orion X 76c40213.cmd (mirror C:\Users\Josh\Mendix\spb-126-proof\ameristar\mirror)
+The mirror's last nightly check is RED (2026-11-05T23:53:19.285Z): tests:nightly (exit 1 — 1 failed, 724 passed; 103 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)). Tell Josh before other mirror work; the full output is C:\Users\Josh\Mendix\spb-126-proof\ameristar\mirror\out\verify\nightly.log.
