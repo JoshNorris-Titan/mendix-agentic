@@ -15,8 +15,11 @@ Screen demos can record the design mirror and cloud dev, chosen by a setting (SP
   WebCoQuote's lists merged. Recording the local app on a mirror project needs asking Josh first
   (`ASK-FIRST` until `askedFirst: true`).
 - **Dev:** the address and sign-in fields come from settings; `signIn(username, caption, { password })`.
-  Look only: `click()` refuses a control that reads like a change (`LOOK-ONLY`) unless the account is
-  one of `changeAccounts`. Never production. `cloud-dev-proof` now records its video this way.
+  Look only: `click()` refuses a control whose caption or widget name reads like a change, or that has
+  no caption, and `ok()` refuses a question box (`LOOK-ONLY`), unless the account is one of
+  `changeAccounts`. Only an `<app>-<environment>.mendixcloud.com` address is accepted, never
+  `<cloud.subdomain>.mendixcloud.com` or a custom domain. `cloud-dev-proof` now records its video this
+  way.
 - **`d.tab()`** draws the browser tab (the page's icon and title) over the page, for favicon and
   tab-title changes, on any target.
 - Gates: Gate 2's Demo line names where it is recorded; Gate 3's hand-off carries the mirror video;

@@ -49,9 +49,17 @@ export function resolveDevBase(explicit, project = {}) {
   const base = String(set).replace(/\/+$/, "");
   const u = parse(base);
   if (u.protocol !== "https:") throw new Error(`REFUSED: ${base} is not https.`);
-  if (LOCAL.includes(hostOf(u))) throw new Error(`REFUSED: ${base} is this machine; that is target "app".`);
+  const host = hostOf(u);
+  if (LOCAL.includes(host)) throw new Error(`REFUSED: ${base} is this machine; that is target "app".`);
+  // A Mendix Cloud environment other than production is <app>-<environment>.mendixcloud.com; production is
+  // <app>.mendixcloud.com or a custom domain. So only the first shape is accepted: a custom domain can't be
+  // told apart from production.
+  const label = host.endsWith(".mendixcloud.com") ? host.slice(0, -".mendixcloud.com".length) : null;
+  if (!label || label.includes(".") || !label.includes("-")) {
+    throw new Error(`REFUSED: ${base} is not a non-production Mendix Cloud address (<app>-<environment>.mendixcloud.com); it may be production.`);
+  }
   const sub = project.cloud?.subdomain;
-  if (sub && hostOf(u) === `${String(sub).toLowerCase()}.mendixcloud.com`) throw new Error(`REFUSED: ${base} is production. screen-demo records cloud dev only.`);
+  if (sub && label === String(sub).toLowerCase()) throw new Error(`REFUSED: ${base} is production. screen-demo records cloud dev only.`);
   if (explicit && String(explicit).replace(/\/+$/, "") !== base) throw new Error(`REFUSED: target "dev" records ${base} only, not ${explicit}.`);
   return base;
 }
@@ -75,7 +83,7 @@ const norm = (s) => String(s ?? "").replace(/\\/g, "/").replace(/\/+$/, "").toLo
 /** The mirror's provenance (checkout it renders), or null when base doesn't answer as a mirror. */
 export async function readProvenance(base, fetchImpl = fetch) {
   try {
-    const res = await fetchImpl(`${base}/@mirror-app/provenance.json`);
+    const res = await fetchImpl(`${base}/@mirror-app/provenance.json`, { signal: AbortSignal.timeout(5000) });
     if (res.ok && (res.headers.get("content-type") ?? "").includes("json")) return await res.json();
   } catch {}
   return null;
@@ -101,7 +109,7 @@ export function checkProvenance(prov, base, project) {
 export async function ensureMirror(base, project, { fetchImpl = fetch, timeoutMs = 120000 } = {}) {
   let prov = await readProvenance(base, fetchImpl);
   if (prov) { checkProvenance(prov, base, project); return { started: null }; }
-  const answering = await fetchImpl(base).then(() => true, () => false);
+  const answering = await fetchImpl(base, { signal: AbortSignal.timeout(5000) }).then(() => true, () => false);
   if (answering || !project.mirrorDir || !existsSync(join(project.mirrorDir, "package.json"))) checkProvenance(null, base, project);
   const port = new URL(base).port || "80";
   const child = spawn("npm", ["run", "dev", "--", "--port", port, "--strictPort"], { cwd: project.mirrorDir, shell: true, stdio: "ignore", windowsHide: true });
@@ -148,12 +156,17 @@ export function loadChromium(root) {
   return createRequire(pkg)("playwright").chromium;
 }
 
-// Words on a button that change data. On dev, a click whose control reads like this is refused unless the
-// signed-in account is one of screenDemo.dev.changeAccounts.
-export const CHANGE_WORDS = /\b(approve|submit|reject|save|delete|remove|export|import|upload|send|process|confirm|complete|post|publish|forgot|reset|register|sign up|add|assign|unassign|archive|restore|deactivate|activate|lock|unlock)\b/i;
+// Words on a button (its caption, label, title or widget name) that change data. On dev, a click on a control
+// that reads like this, or that has no caption at all (an icon: it can't be told apart), is refused unless the
+// signed-in account is one of screenDemo.dev.changeAccounts. A seatbelt, not a sandbox: d.page bypasses it.
+export const CHANGE_WORDS = /\b(approve|submit|reject|decline|accept|save|delete|remove|export|import|upload|send|process|confirm|complete|post|publish|forgot|reset|register|sign up|new|create|add|update|apply|generate|run|execute|clock|close|cancel|yes|proceed|assign|unassign|archive|restore|deactivate|activate|lock|unlock|copy|duplicate|merge|move|pay|order|book)\b/i;
 
-/** Whether a dev click on a control with this text may go ahead: anything that doesn't read as a change, or a change account. */
-export function devClickAllowed(text, account, changeAccounts = []) {
-  if (!CHANGE_WORDS.test(String(text || ""))) return true;
-  return !!account && changeAccounts.map((a) => a.toLowerCase()).includes(String(account).toLowerCase());
+/** A widget name's words: "btnApproveWeek" -> "btn approve week". */
+export const nameWords = (name) => String(name || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_\-.]+/g, " ").toLowerCase();
+
+/** Whether a dev click may go ahead: a change account, or a captioned control whose caption and name don't read as a change. */
+export function devClickAllowed(text, account, changeAccounts = [], name = "") {
+  if (account && changeAccounts.map((a) => a.toLowerCase()).includes(String(account).toLowerCase())) return true;
+  if (!String(text || "").trim()) return false;
+  return !CHANGE_WORDS.test(`${text} ${nameWords(name)}`);
 }

@@ -1,0 +1,4 @@
+target: dev base: https://titantime100-development.mendixcloud.com
+guard (sign-in page): LOOK-ONLY: "Forgot password?" (btnForgotPassword) may change data on dev, and nobody signed in is not in screenDemo.dev.changeAccounts. Navigate with go() instead, or leave the step out.
+guard (dashboard): no change control on screen
+C:\Users\Josh\Desktop\artifacts\recordings\titan-time\spb-128\consultant-browser-tab-dev.webm

@@ -54,7 +54,7 @@ test("popup scope falls back to the page; grid selectors quote captions", () => 
 });
 
 // SPB-128: what is recorded, and each target's checks.
-import { resolveMirrorBase, resolveDevBase, chooseTarget, checkProvenance, ensureMirror, devClickAllowed, CHANGE_WORDS } from "../skills/screen-demo/scripts/lib/env.mjs";
+import { resolveMirrorBase, resolveDevBase, chooseTarget, checkProvenance, ensureMirror, devClickAllowed, CHANGE_WORDS, nameWords } from "../skills/screen-demo/scripts/lib/env.mjs";
 import { MIRROR_CHROME_CSS } from "../skills/screen-demo/scripts/demo-lib.mjs";
 import { normalize } from "../lib/settings.mjs";
 
@@ -98,12 +98,11 @@ test("mirror: something else on the port is refused, not started over", async ()
 });
 
 test("mirror: only its own control bar is hidden, never the page (<html> carries the same attribute)", () => {
-  assert.equal(MIRROR_CHROME_CSS, '[data-mirror-chrome="bar"]{display:none!important}');
+  assert.equal(MIRROR_CHROME_CSS, '#mirror-chrome,[data-mirror-chrome="bar"]{display:none!important}');
+  assert.doesNotMatch(MIRROR_CHROME_CSS, /\[data-mirror-chrome\]/);
+  // The bar renders in a shadow root page CSS can't reach; the library hides its host by id.
   const chrome = fs.readFileSync(new URL("../mirror/template/src/app/Chrome.tsx", import.meta.url), "utf8");
-  assert.match(chrome, /data-mirror-chrome="bar"/, "the mirror's bar is still marked the way the library hides it");
-  // the library hides the shadow host (a direct child of <body>) that carries the bar
-  assert.match(chrome, /attachShadow/);
-  assert.match(chrome, /document\.body\.append\(host\)/);
+  assert.match(chrome, /host\.id = "mirror-chrome"/, "the mirror's bar host still has the id the library hides");
 });
 
 test("dev URL: the configured https address only, never production or this machine", () => {
@@ -115,14 +114,28 @@ test("dev URL: the configured https address only, never production or this machi
   assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "https://titantime100.mendixcloud.com" } }, cloud: { subdomain: "titantime100" } }), /production/);
   assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "http://x-dev.mendixcloud.com" } } }), /https/);
   assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "https://localhost:8080" } } }), /this machine/);
+  // no cloud.subdomain set, or a custom domain: production can't be ruled out, so refused
+  assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "https://titantime100.mendixcloud.com" } } }), /may be production/);
+  assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "https://time.titanconsulting.net" } } }), /may be production/);
+  assert.throws(() => resolveDevBase(undefined, { screenDemo: { dev: { url: "https://a.b-dev.mendixcloud.com" } } }), /may be production/);
+  assert.equal(resolveDevBase(undefined, { screenDemo: { dev: { url: "https://myapp-accp.mendixcloud.com" } } }), "https://myapp-accp.mendixcloud.com");
 });
 
 test("dev: look only, except for the listed change accounts", () => {
-  for (const t of ["Approve", "Submit week", "Save", "Delete", "Export to Excel", "Forgot password?", "Reject", "Send"]) {
+  for (const t of ["Approve", "Submit week", "Save", "Delete", "Export to Excel", "Forgot password?", "Reject", "Send",
+    "Yes", "Proceed", "Create", "Accept", "Decline", "Update", "Apply", "Close ticket", "Cancel order", "Generate", "Run", "Clock in", "New", "Cancel"]) {
     assert.equal(devClickAllowed(t, "someone", ["manual_pm"]), false, t);
     assert.equal(devClickAllowed(t, "Manual_PM", ["manual_pm"]), true, t);
   }
-  for (const t of ["Reports", "Open", "View details", "Next week", "Back", "Cancel", "New", "Search", ""]) assert.equal(devClickAllowed(t, "someone", []), true, t);
+  for (const t of ["Reports", "Open", "View details", "Next week", "Back", "Search", "Docs", "Show tasks"]) assert.equal(devClickAllowed(t, "someone", []), true, t);
+  // no caption (an icon): can't be told apart, refused
+  assert.equal(devClickAllowed("", "someone", [], "btnHome"), false);
+  assert.equal(devClickAllowed("  ", "someone", []), false);
+  // the widget name counts too: an icon labelled only by its name
+  assert.equal(devClickAllowed("×", "someone", [], "btnDeleteRow"), false);
+  assert.equal(devClickAllowed("Week", "someone", [], "btnApproveWeek"), false);
+  assert.equal(devClickAllowed("Next", "someone", [], "btnWeekNext"), true);
+  assert.equal(nameWords("btnApproveWeek"), "btn approve week");
   assert.equal(devClickAllowed("Approve", "", []), false);
   assert.ok(CHANGE_WORDS instanceof RegExp);
 });

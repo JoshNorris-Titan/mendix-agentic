@@ -16,7 +16,7 @@ caption bar. Nothing appears on Josh's screen until the finished file opens.
 |---|---|---|
 | `app` (default) | the local run of the app | when Gate 5 closes, before Gate 6 |
 | `mirror` | the design mirror's dev server, made to look like the app | at Gate 3's hand-off, beside the screenshots; Gate 5's recording is skipped with one line ("the Gate 3 video stands") |
-| `dev` | cloud dev, `screenDemo.dev.url` | by `cloud-dev-proof` once dev runs the change; Gate 5's recording is skipped with one line |
+| `dev` | cloud dev, `screenDemo.dev.url` | once dev runs the change: by `cloud-dev-proof` when `cloud.proofOnDev` is on, otherwise Gate 7 lists it as owed and it is recorded when Josh asks |
 
 Whatever the setting, cloud dev is recorded when Josh asks for "dev" (or `cloud-dev-proof` runs) and
 `screenDemo.dev.url` is set. **On a project set to `mirror`, the local app is recorded only after
@@ -29,7 +29,7 @@ user sees is recorded. If a later gate fixes anything on a recorded screen, reco
 
 - **Never production.** `app` only accepts this machine; `mirror` only this machine, and only this
   project's mirror; `dev` only the configured dev address (https, not the production address of
-  `cloud.subdomain`).
+  `cloud.subdomain`, and never a custom domain).
 - **Private.** Recordings live only under `<screenDemo.dir>\<project>\<ticket>\` (default
   `Desktop\artifacts\recordings`). Never attach, upload or post them; Gate 7 cites the local path only.
 - **Captions tell the truth** in plain language (Gate 1 vocabulary: what the person sees and does, no
@@ -75,10 +75,16 @@ user sees is recorded. If a later gate fixes anything on a recorded screen, reco
   standard `login.html`). `signIn(username, caption, { password })` types the username visibly; the
   password comes from the caller or the env variable `screenDemo.dev.passwordEnv` names (default
   `MX_DEV_PASSWORD`). Every sign-in is signed out again by `finish()`/`run()`.
-- **Look, don't change.** `click()` refuses a control that reads like a change (Approve, Submit,
-  Reject, Save, Delete, Export, Send, Forgot password, ...) with `LOOK-ONLY`, unless the account
-  signed in is one of `screenDemo.dev.changeAccounts` (the project's own test accounts). **Never click
-  through `d.page` on dev**: that bypasses the check. Everyone else's data on dev is real.
+- **Look, don't change.** `click()` refuses, with `LOOK-ONLY`, a control whose caption or widget name
+  reads like a change (Approve, Submit, Save, Delete, New, Cancel, Yes, Proceed, Export, Send, Forgot
+  password, ...) and any control with no caption (an icon can't be told apart); `ok()` refuses a box
+  that asks a question. Both go ahead for an account in `screenDemo.dev.changeAccounts` (the project's
+  own test accounts). Navigate with `go()` where a click is refused. It is a seatbelt, not a sandbox:
+  `type`, `pick`, `radio` and `dbl` aren't checked (a field's on-change action can save), and
+  **`d.page` bypasses it: never click through it on dev**. Everyone else's data on dev is real.
+- **Never production.** Only an `<app>-<environment>.mendixcloud.com` address is accepted, and never
+  `<cloud.subdomain>.mendixcloud.com`; a custom domain is refused because it can't be told apart
+  from production.
 - Data comes from dev as it is: find the case first with a short probe script that records nothing
   worth keeping, then delete the probe's video.
 - An "An error occurred" box is a finding: pull dev's log (`check-logs`) and report it rather than

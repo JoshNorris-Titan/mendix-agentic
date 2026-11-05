@@ -47,9 +47,10 @@ export const selectors = {
   listOption: "[role=option]",
 };
 
-/** The mirror's own control bar, hidden while recording so the video looks like the app. Only the bar: <html>
- *  carries data-mirror-chrome="ready" too, so a bare [data-mirror-chrome] would hide the whole page. */
-export const MIRROR_CHROME_CSS = '[data-mirror-chrome="bar"]{display:none!important}';
+/** The mirror's own control bar, hidden while recording so the video looks like the app. The bar renders in a
+ *  shadow root inside <div id="mirror-chrome"> (Chrome.tsx), which page CSS reaches only by that host. Never a
+ *  bare [data-mirror-chrome]: <html> carries data-mirror-chrome="ready", so that would hide the whole page. */
+export const MIRROR_CHROME_CSS = '#mirror-chrome,[data-mirror-chrome="bar"]{display:none!important}';
 
 export async function startDemo({ ticket, name, base, target, askedFirst = false, chrome = false, width = 1440, height = 900, slowMo = 150 }) {
   checkName("name", name);
@@ -64,32 +65,34 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
   const chromium = loadChromium(root);
   // Last of the checks, so a mirror server started here is never left running by a refusal above.
   let server = mirror ? (await ensureMirror(base, project)).started : null;
+  // A server started here goes when this process does, however the script ends (a throw before run(), Ctrl+C).
+  const stopOnExit = () => stopMirror(server);
+  if (server) { process.once("exit", stopOnExit); process.once("SIGINT", () => { stopOnExit(); process.exit(130); }); }
   const raw = `${outDir}raw-${name}\\`;
-  mkdirSync(raw, { recursive: true });
 
-  let browser;
-  try { browser = await chromium.launch({ slowMo }); } catch (e) { stopMirror(server); throw e; }
-  const ctx = await browser.newContext({ viewport: { width, height }, recordVideo: { dir: raw, size: { width, height } } });
-  if (mirror && !chrome) {
-    // The bar renders inside a shadow root (the mirror keeps the theme out of it), which page CSS can't
-    // reach: hide the host element that carries it, as soon as it appears. The CSS covers a bar outside one.
-    await ctx.addInitScript((css) => {
-      const hide = () => {
-        if (!document.getElementById("__demo_hide_chrome")) {
+  let browser, ctx, p;
+  try {
+    mkdirSync(raw, { recursive: true });
+    browser = await chromium.launch({ slowMo });
+    ctx = await browser.newContext({ viewport: { width, height }, recordVideo: { dir: raw, size: { width, height } } });
+    if (mirror && !chrome) {
+      await ctx.addInitScript((css) => {
+        const hide = () => {
+          if (document.getElementById("__demo_hide_chrome")) return;
           const s = document.createElement("style");
           s.id = "__demo_hide_chrome";
           s.textContent = css;
           document.documentElement.appendChild(s);
-        }
-        for (const el of document.querySelectorAll("body > *")) {
-          if (el.shadowRoot && el.shadowRoot.querySelector('[data-mirror-chrome="bar"]') && el.style.display !== "none") el.style.display = "none";
-        }
-      };
-      const start = () => { hide(); new MutationObserver(hide).observe(document.documentElement, { childList: true, subtree: true }); };
-      if (document.documentElement) start(); else document.addEventListener("DOMContentLoaded", start);
-    }, MIRROR_CHROME_CSS);
+        };
+        if (document.documentElement) hide(); else document.addEventListener("DOMContentLoaded", hide);
+      }, MIRROR_CHROME_CSS);
+    }
+    p = await ctx.newPage();
+  } catch (e) {
+    await browser?.close().catch(() => {});
+    stopMirror(server);
+    throw e;
   }
-  const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e).split("\n")[0]));
   let signedIn = false;
@@ -279,8 +282,8 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
     const el = (inModal ? modal() : p).locator(`.mx-name-${name}`).first();
     if (dev) {
       const text = await el.evaluate((n) => [n.innerText, n.getAttribute("aria-label"), n.title, n.value].filter(Boolean).join(" ")).catch(() => "");
-      if (!devClickAllowed(text, account, devSet.changeAccounts)) {
-        throw new Error(`LOOK-ONLY: "${text.trim()}" (${name}) reads as a change on dev, and ${account || "nobody signed in"} is not in screenDemo.dev.changeAccounts.`);
+      if (!devClickAllowed(text, account, devSet.changeAccounts, name)) {
+        throw new Error(`LOOK-ONLY: "${text.trim() || "(no caption)"}" (${name}) may change data on dev, and ${account || "nobody signed in"} is not in screenDemo.dev.changeAccounts. Navigate with go() instead, or leave the step out.`);
       }
     }
     await el.click();
@@ -366,18 +369,26 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
 
   /** Dismiss a message box (Information / Warning) by its OK button, if one is open. */
   async function ok() {
+    // On dev, a box with more than one button is a question (a confirmation), not a message: look only.
+    if (dev && (await p.locator(".modal-dialog").last().locator(".modal-footer button").count().catch(() => 0)) > 1
+        && !devClickAllowed("", account, devSet.changeAccounts)) {
+      throw new Error("LOOK-ONLY: the open box asks a question on dev; answering it may change data.");
+    }
     await p.locator(".modal-dialog button", { hasText: "OK" }).last().click().catch(() => {});
     await settle(600);
   }
 
   /** Sign out, close the browser, save <recordings>/<project>/<ticket>/<name>.webm. Returns path and page errors. */
   async function finish() {
-    await signOut();
     const video = p.video();
-    await ctx.close();
-    await browser.close();
-    stopMirror(server);
-    server = null;
+    try {
+      await signOut().catch(() => {});
+      await ctx.close();
+    } finally {
+      await browser.close().catch(() => {});
+      stopMirror(server);
+      server = null;
+    }
     const dest = `${outDir}${name}.webm`;
     rmSync(dest, { force: true });
     renameSync(await video.path(), dest);
