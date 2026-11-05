@@ -109,6 +109,11 @@ export const LOOK_ONLY = {
   submodule: { custom: (r) => r[0] === "status" && r.slice(1).every((x) => ["--cached", "--recursive", "--"].includes(x) || !x.startsWith("-")) },
   "diff-tree": { flags: [...DIFF_FLAGS, "-r", "-t", "--no-commit-id", "--root", "--always", "--pretty", "-m", "-c", "--cc"],
     valued: DIFF_VALUED, optval: [...DIFF_OPTVAL, "--pretty", "--format"], pos: true },
+  // symbolic-ref with one name reads it; with two it writes
+  "symbolic-ref": { flags: ["-q", "--quiet", "--short", "--no-recurse"], pos: (w) => w.length === 1 },
+  "show-branch": { flags: ["-a", "--all", "-r", "--remotes", "--list", "--topo-order", "--date-order", "--current", "--sha1-name",
+    "--no-name", "--merge-base", "--independent", "--sparse"], optval: ["--more", "--color"], pos: true },
+  notes: { custom: (r) => ["show", "list"].includes(r[0]) && r.slice(1).every((x) => !x.startsWith("-") || /^--ref=/.test(x)) },
   // fetch writes only remote-tracking refs from a remote the repo already names: no refspec, no URL
   fetch: { flags: ["--prune", "-p", "-q", "--quiet", "--all", "--dry-run", "--no-tags", "-n",
     "-v", "--verbose", "--progress", "--no-progress"], shorts: "pqnv",

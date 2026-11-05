@@ -55,7 +55,7 @@ function tokenize(s, powershell) {
   out.dyn = new Set(); // indexes of words the shell expands before git sees them ($X, $( ), globs, {a,b}, PowerShell (…) and [cast])
   let cur = "", has = false, q = null, dyn = false, unq = "";
   const push = () => {
-    if (!powershell && /\{[^}]*(,|\.\.)[^}]*\}/.test(unq)) dyn = true; // bash brace expansion
+    if (!powershell && hasBraceList(unq, false)) dyn = true; // bash brace expansion
     if (!powershell && !["[", "[[", "]", "]]"].includes(unq) && /[*?]|\[[^\]]+\]/.test(unq)) dyn = true; // a glob
     if (dyn) out.dyn.add(out.length);
     out.push(cur); cur = ""; has = false; dyn = false; unq = "";
@@ -299,6 +299,21 @@ function deobfuscateAll(s, powershell) {
   const t = powershell ? s : s.replace(/\$\([^()]*\)|`[^`]*`|\$\{[^}]*\}|\$[A-Za-z_]\w*|\$[@*#?$!0-9-]/g, "");
   return deobfuscate(t, powershell);
 }
+// Whether text holds a bash brace list {a,b} or range {1..3}, in one pass (a regex backtracks badly on {a,{a,{a,…).
+// noSpace: the list holds no whitespace (as it must, unquoted, to expand).
+function hasBraceList(text, noSpace) {
+  let open = -1, comma = false, space = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "{") { open = i; comma = false; space = false; }
+    else if (open >= 0 && c === "}") { if (comma && !(noSpace && space)) return true; open = -1; }
+    else if (open >= 0) {
+      if (c === "," || (c === "." && text[i + 1] === ".")) comma = true;
+      if (/\s/.test(c)) space = true;
+    }
+  }
+  return false;
+}
 // A glob (g?t, /mingw64/bin/g*.exe, *) that would match git's own name.
 function globIsGit(word) {
   const base = String(word).replace(/\\/g, "/").split("/").pop();
@@ -456,6 +471,18 @@ const RUNS_GIT = (word) => {
   if (/^\$\(|^`/.test(w)) return false; // a $( ) or backtick word is judged on its own (subCommands)
   return NAMES_GIT(w) || globIsGit(w) || RUNS_GIT_RE.test(w);
 };
+// A file sourced into this shell: refused when it sets git's variables or where git reads config, runs git, or can't
+// be read first (process substitution, a missing file) while the command involves git.
+function sourcedBad(target, cwd, vars, ps) {
+  if (!target) return false;
+  if (/^<\(|^\$\(|^[(@]/.test(target)) return vars.involvesGit;
+  const t = nativePath(expandTarget(target, vars));
+  const abs = VARIABLE.test(t) ? null : path.isAbsolute(t) ? t : cwd == null ? null : path.resolve(cwd, t);
+  let text = null;
+  try { if (abs && fs.statSync(abs).size < 1 << 20) text = fs.readFileSync(abs, "utf8"); } catch {}
+  if (text == null) return vars.involvesGit;
+  return envTrick(text, deobfuscate(text, ps)) || scriptRunsGit([abs], cwd);
+}
 // Which of an interpreter's arguments are code it will run. Languages and shells run code given with -c, -e, -p,
 // --eval, -Command (and awk and sed their first word); a script path and the arguments after it are data, the script
 // itself read by scriptRunsGit. Launchers (cmd, start, xargs, ssh, watch…) run all their arguments.
@@ -619,12 +646,12 @@ function judge(event) {
   // PowerShell reads curly quotes as quotes; read them the same way so quoted text means the same thing
   if (powershell) cmd = cmd.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019\u201a\u201b]/g, "'").replace(/[\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g, " ");
   // a pathological command (thousands of brackets) is refused at once rather than read slowly
-  if ((cmd.match(/[()]/g) || []).length > 4000) deny("this command has too many brackets for the git guard to read. Simplify it.");
+  if ((cmd.match(/[(){}]/g) || []).length > 4000) deny("this command has too many brackets for the git guard to read. Simplify it.");
   const plain = deobfuscate(cmd, powershell);
   // a program name the shell builds ("$(printf gi)t", ${X}t, PowerShell & ( … )) could be git: judge those too
   const builtName = powershell
     ? /ProcessStartInfo|WScript\.Shell|Shell\.Application|-ComObject|Win32_Process|Invoke-CimMethod|Invoke-WmiMethod|[&.]\s*["'$(]|\biex\b|Invoke-Expression|InvokeScript|Start-Process|\bsaps\b|(?:^|[\s;|(])start\s|-e(?:nc|ncodedcommand)?\b|\[(?:System\.)?(?:Diagnostics\.)?Process\]/i.test(cmd)
-    : /\$\(|`|\$\{|\$'|\$[A-Za-z_]|(?:^|[;&|\n(]\s*)[^\s;&|]*[*?[][^\s;&|]*(?:\s|$)|\{[^}\s]*,[^}\s]*\}|\|\s*(?:\S*[\\/])?(?:sh|bash|dash|zsh|ksh|pwsh|powershell|python\d?|node|perl|ruby|tclsh)(?:\.exe)?\b|\bhash\s+-p\b/i.test(cmd);
+    : hasBraceList(cmd, true) || /\$\(|`|\$\{|\$'|\$[A-Za-z_]|(?:^|[;&|\n(]\s*)[^\s;&|]*[*?[][^\s;&|]*(?:\s|$)|\|\s*(?:\S*[\\/])?(?:sh|bash|dash|zsh|ksh|pwsh|powershell|python\d?|node|perl|ruby|tclsh)(?:\.exe)?\b|\bhash\s+-p\b/i.test(cmd);
   // read with line continuations joined, so gi\<newline>t is git
   const joinedCmd = powershell ? cmd.replace(/`\r?\n/g, "") : cmd.replace(/\\\r?\n/g, "");
   // text piped into a shell or interpreter, or an encoded PowerShell command, can be anything, git included, and
@@ -647,6 +674,13 @@ function judge(event) {
   if (!powershell && involvesGit(joinedCmd, powershell) &&
       /(?:^|[\s;&|(])(?:declare|typeset|local)\s+(?:-\w*\s+)*-\w*n\b|(?:^|[\s;&|(])(?:getopts|select|coproc|mapfile|readarray|let)\s|(?:^|[\s;&|(])exec\s+\{|(?:^|[\s;&|(])wait\s[^;&|\n]*-p\b|\(\([^()]*[^=!<>]=[^=]|\$\[[^\]]*[^=!<>]=[^=]/.test(codeText))
     deny("this command sets a variable in a way the guard can't follow (a nameref, getopts, select, let or arithmetic assignment, exec {var}>, wait -p, coproc, mapfile) alongside git, which could set git's own variables. Run git on its own.");
+  if (!powershell && involvesGit(joinedCmd, powershell)) {
+    for (const m of cmd.matchAll(/(?:^|[\s;&|(])(?:export|declare|typeset|local|readonly)\s+([^;&|\n]*)/g)) {
+      const words = m[1].split(/\s+/).map((w) => w.replace(/^['"]+/, "")).filter((w) => w && !/^-/.test(w));
+      if (words.some((w) => /^[^=]*[$`]/.test(w)))
+        deny("this command exports a variable whose name the shell builds, alongside git, which could set git's own variables. Write the name out, or run git on its own.");
+    }
+  }
   if (!powershell && /(?:^|[\s;&|(])alias\s+[\w.-]+=[^;&|\n]*\$/.test(cmd)) deny("this command defines an alias from a variable, so the guard can't tell what it later runs. Name the program.");
   if (!powershell && /(?:^|[\s;&|(])set\s+(?:-[a-zA-Z]*a|-o\s+allexport)\b/.test(cmd)) deny("this command turns on set -a (export every variable) alongside git, which can set git's own variables. Leave it out.");
   if (cmd.length > 50000) deny("this command is too long for the git guard to read. Split it up.");
@@ -907,7 +941,10 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
     }
     if (words.outputs.length) writesFile = true;
     for (const o of words.outputs) { const t = expandPath(o, vars); if (t) written.add(path.resolve(cwd ?? ".", t).toLowerCase()); }
-    if (!powershell && words[0] === ".") { cwd = null; moved(); } // bash . sources a script: it can change the folder
+    if (words[0] === "." || (!powershell && words[0] === "source")) {
+      if (sourcedBad(words[1], cwd, vars, powershell)) deny(`'${words[0]} ${words[1] ?? ""}' sources a file that sets git's variables or config location, runs git, or can't be read first. Run git on its own.`);
+      if (!powershell) { cwd = null; moved(); } // a sourced script can change the folder
+    }
     const pre = stripPrefixes(words);
     if (pre.unknown && mentionsGit) deny(`git run through '${pre.unknown}' cannot be analysed. Run git directly.`);
     toks = pre.toks;

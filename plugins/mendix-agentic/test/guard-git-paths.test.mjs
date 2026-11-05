@@ -1264,3 +1264,50 @@ test("git guard: SPB-147 review 10 — test -v, stored commands, hidden variable
     assert.deepEqual(bad, []);
   } finally { w.done(); }
 });
+
+// SPB-147's eleventh fresh-context review: the first with no new way past. A slow input, built names in export,
+// sourced files, and more read-only commands.
+test("git guard: SPB-147 review 11 — {a,{a,… answers fast, exported built names and sourced files are refused, more reads pass", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    fs.writeFileSync(path.join(ws, "x.env"), "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=calc\n");
+    fs.writeFileSync(path.join(ws, "ok.env"), "export NODE_ENV=test\n");
+    // answers in well under the hook's 30 s timeout, git or not
+    for (const [tool, command] of [["Bash", "echo " + "{a,".repeat(2500)], ["Bash", "mv " + "{a,".repeat(2500) + " x"], ["PowerShell", "echo " + "{a,".repeat(2500)]]) {
+      const t0 = Date.now();
+      decide(tool, command, ws, w.env);
+      assert.ok(Date.now() - t0 < 5000, `${tool}: {a, x2500 took ${Date.now() - t0} ms`);
+    }
+    const cases = [
+      ["Bash", "ws", "export -- \"$(printf 'G%sT_CONFIG_COUNT=1' I)\" \"$(printf 'G%sT_CONFIG_KEY_0=core.fsmonitor' I)\"; git -C app status"],
+      ["Bash", "ws", "source ./x.env; git -C app status"],
+      ["Bash", "ws", ". ./x.env; git -C app status"],
+      ["Bash", "ws", "source <(printf 'export G%sT_CONFIG_COUNT=1' I); git -C app status"],
+      ["Bash", "ws", ". <(printf 'export G%sT_DIR=x' I); git -C app status"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      ["Bash", "ws", "source ./ok.env; npm test", "allow"],
+      ["Bash", "ws", "export PATH_EXTRA=\"$HOME/bin\"; npm test", "allow"],
+      ["Bash", "app", "git symbolic-ref HEAD", "allow"],
+      ["Bash", "app", "git symbolic-ref --short HEAD", "allow"],
+      ["Bash", "app", "git show-branch", "allow"],
+      ["Bash", "app", "git notes show HEAD", "allow"],
+      ["Bash", "app", "git notes list", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+    // symbolic-ref with two names writes HEAD
+    assert.equal(decide("Bash", "git symbolic-ref HEAD refs/heads/x", app, w.env), "deny");
+  } finally { w.done(); }
+});

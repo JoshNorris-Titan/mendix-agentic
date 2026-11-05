@@ -125,6 +125,11 @@ is look-only, rather than refusing only the forms it knows are harmful:
   a `.git` folder or a glob naming one is refused; `gh pr checkout` and `gh repo sync` in the checkout are
   refused. Reads allowed again: `-c core.pager=cat`, `--no-show-signature`, `--color-moved-ws=`, `diff --no-index`.
 
+- **From the eleventh review** (the first with no new way past): brace lists are found in one pass, so a
+  command with thousands of `{a,` groups no longer stalls the hook; `export`/`declare` of a name the shell builds
+  alongside git is refused; a sourced file is read first and refused when it sets git's variables, runs git, or
+  can't be read; `symbolic-ref <name>`, `show-branch` and `notes show/list` are look-only.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 
