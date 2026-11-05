@@ -82,6 +82,15 @@ is look-only, rather than refusing only the forms it knows are harmful:
   `read-tree -uv --reset` refused; `rm --cached --force` is not destructive; commands over 50 KB that involve
   git refused.
 
+- **From the sixth review:** the scanner tracks word boundaries (an escape or continuation before `#` is not a
+  comment), reads `$[ ]` as arithmetic, and `(( ))` as arithmetic only when it holds no command; `{` is a bash
+  block only before whitespace; interpreters given a `<<<` here-string naming git, text piped into any shell or
+  interpreter, encoded PowerShell commands, `hash -p`, `set -a`, `${GIT_X:=…}`, and PowerShell item verbs with a
+  built path are refused; PowerShell commas mark a word as built; more writers (`Tee-Object`, `Export-Csv`,
+  `sponge`) and glob targets are caught; a `.git` folder needs HEAD, objects and refs; `fetch --tags` is no
+  longer look-only. Everyday commands pass again: `gh`/`npm`/`node` with text that names git, `[ … ]` tests,
+  loops over git, output under `$TEMP`, and a `-C` folder the guard can't resolve for look-only git.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

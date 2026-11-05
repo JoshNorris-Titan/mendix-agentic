@@ -47,7 +47,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/release-runbook/scripts/cloud-read.mjs" relea
 ```
 
 It reads every environment and the package each runs (Deploy API v4), finds the production
-package's commit through its version tag in the checkout (`git fetch --tags`, read-only), lists the
+package's commit through its version tag in the checkout (the script runs `git fetch --tags` itself; it
+adds the remote's tags and changes nothing else, and the git guard refuses it typed by hand), lists the
 commits from there to `origin/main`, counts uncommitted and unpushed work, collects the workspace's
 register changes and plan files since the production package was built, and compares every
 environment's constants, scheduled events, HTTP headers and `-doc` restrictions with the register.

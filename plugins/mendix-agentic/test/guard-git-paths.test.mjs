@@ -97,7 +97,7 @@ test("git guard: a variable target is used only when assigned a literal once, be
     ["deny", (w) => `$m = '${w.app}'; git -C $m add -A`],
     // Never assigned, assigned twice, assigned after git, or assigned from an expression:
     // the guard cannot know the value, so it refuses.
-    ["deny", () => `git -C $m status`],
+    ["allow", () => `git -C $m status`], // SPB-147: an unknown folder still lets look-only git through
     ["deny", (w) => `$m = "${w.ws}"; $m = "${w.app}"; git -C $m commit -m x`],
     ["deny", (w) => `git -C $m commit -m x; $m = "${w.ws}"`],
     ["deny", (w) => `$m = Join-Path "${w.ws}" "app"; git -C $m commit -m x`],
@@ -365,8 +365,8 @@ test("git guard: SPB-147 — everyday read-only commands still pass in the check
       `git branch`, `git branch --show-current`, `git branch -a`, `git branch -vv`, `git branch --list "feat*"`,
       `git ls-files`, `git ls-files -m`, `git ls-files --others --exclude-standard`, `git ls-tree -r --name-only HEAD`,
       `git remote`, `git remote -v`, `git remote get-url origin`, `git config --get user.name`, `git config --list`,
-      `git config user.name`, `git fetch`, `git fetch --tags`, `git fetch origin`, `git ls-remote origin`,
-      `git grep -n foo`, `git blame -L 1,5 Demo.mpr`, `git cat-file -p HEAD`, `git describe --tags --always`,
+      `git config user.name`, `git fetch`, `git fetch origin`, `git ls-remote origin`,
+      `git grep -n foo`, `git blame -L "1,5" Demo.mpr`, `git cat-file -p HEAD`, `git describe --tags --always`,
       `git for-each-ref --format="%(refname)" refs/heads`, `git rev-list --count HEAD`, `git shortlog -sn`,
       `git check-ignore -v Demo.mpr`, `git version`, `git --no-pager log -1`, `git -c color.ui=never log -1`,
       `git diff --color`, `git diff --ignore-cr-at-eol`, `git log -U5 -1`, `git stash list`, `git stash show -p`, `git tag`,
@@ -820,6 +820,103 @@ test("git guard: SPB-147 review 5 — NUL, nested quotes, comments, heredoc deli
       ["Bash", "app", "for f in a b; do git log -1 -- \"$f\"; done", "allow"],
       ["Bash", "ws", "git rm -r --cached --force x", "ask"],
       ["Bash", "app", "git log --oneline | less", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});
+
+// SPB-147's sixth fresh-context review.
+test("git guard: SPB-147 review 6 — word boundaries, $[ ], (( ) ), <<<, commas, hidden variables, git never spelled, writers, decoy .git, and everyday commands", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    fs.mkdirSync(path.join(app, "javasource", ".git"), { recursive: true });
+    fs.writeFileSync(path.join(app, "javasource", ".git", "HEAD"), "ref: refs/heads/main\n");
+    const cases = [
+      // an escaped character or a continuation before # is not a comment
+      ["Bash", "app", "echo a\\ #b; git commit -am x"],
+      ["Bash", "app", "echo a\\;#b; git commit -am x"],
+      ["Bash", "app", "echo a\\|#b; git commit -am x"],
+      ["Bash", "app", "echo a\\\n#b; git commit -am x"],
+      ["Bash", "ws", "echo a\\\n#; git reset --hard"],
+      ["PowerShell", "app", "echo a` #b; git commit -am x"],
+      ["PowerShell", "app", "echo a`;#b; git commit -am x"],
+      ["PowerShell", "app", "echo a`\n#b; git commit -am x"],
+      ["PowerShell", "app", "echo a`\n<# x; git commit -am x"],
+      // $[ ] arithmetic, nested subshells, here-strings into a shell
+      ["Bash", "app", "echo $[1<<2]\ngit commit -am x"],
+      ["Bash", "ws", "((cd app && git commit -am x) )"],
+      ["Bash", "app", "bash <<<\"git commit -am x\""],
+      ["Bash", "app", "sh <<<'git commit -am x'"],
+      ["Bash", "app", "bash -s <<<'git commit -am x'"],
+      ["Bash", "app", "bash<<<'git commit -am x'"],
+      // PowerShell drops a leading comma
+      ["PowerShell", "app", "git log ,--output=Demo.mpr -1 --format=%s"],
+      ["PowerShell", "app", "git diff ,--output=Demo.mpr"],
+      ["PowerShell", "app", "git log -1 ,'--output=Demo.mpr'"],
+      ["PowerShell", "app", "git grep ,-Oecho 9"],
+      // git's variables set without NAME=
+      ["PowerShell", "app", "Set-Item -Path \"$('E')nv:GIT_CONFIG_PARAMETERS\" -Value \"'core.fsmonitor=calc'\"; git status"],
+      ["PowerShell", "app", "$e='En'+'v:'; Set-Item -Path ($e+'GIT_CONFIG_PARAMETERS') -Value 'x'; git status"],
+      ["Bash", "app", "set -a; : ${GIT_CONFIG_PARAMETERS:=\"'core.fsmonitor=calc'\"}; git status"],
+      ["Bash", "app", "set -a; n=GI; read ${n}T_CONFIG_PARAMETERS <<< x; git status"],
+      // git never written out
+      ["Bash", "app", "{gi,commi}t -am x"],
+      ["Bash", "app", "a=gi; b=t; $a$b commit -am x"],
+      ["Bash", "app", "gi\\\nt commit -am x"],
+      ["Bash", "app", "printf 'gi\\x74 commit -am x' | sh"],
+      ["Bash", "app", "echo Z2l0IGNvbW1pdCAtYW0geA== | base64 -d | bash"],
+      ["Bash", "app", "bash -c \"$(printf 'gi\\x74 commit -am x')\""],
+      ["Bash", "app", "cp /mingw64/bin/gi?.exe /tmp/g.exe && /tmp/g.exe commit -am x"],
+      ["Bash", "app", "p=/mingw64/bin/gi; hash -p ${p}t.exe f; f commit -am x"],
+      ["PowerShell", "app", "$a='gi'; $b='t'; iex \"$a$b commit -am x\""],
+      ["PowerShell", "app", "$a='gi'; $b='t'; Start-Process -NoNewWindow -Wait ($a+$b) 'commit -am x'"],
+      ["PowerShell", "app", "powershell -enc ZwBpAHQAIABjAG8AbQBtAGkAdAAgAC0AYQBtACAAeAA="],
+      ["Bash", "app", "powershell -enc ZwBpAHQAIABjAG8AbQBtAGkAdAAgAC0AYQBtACAAeAA="],
+      // more writers, and a glob that reaches .git
+      ["PowerShell", "app", "git show HEAD:Demo.mpr | Tee-Object Demo.mpr"],
+      ["PowerShell", "app", "git show HEAD:Demo.mpr | Tee-Object -FilePath Demo.mpr"],
+      ["PowerShell", "app", "git log | Export-Csv Demo.mpr"],
+      ["Bash", "app", "git log | sponge Demo.mpr"],
+      ["Bash", "app", "echo '[core]' >> .gi?/config; git status"],
+      // a decoy .git folder inside the checkout
+      ["Bash", "app", "git -C javasource commit -am x"],
+      ["Bash", "ws", "cd app/javasource && git add -A"],
+      // fetch writes local tags
+      ["Bash", "app", "git fetch --tags"],
+      ["Bash", "app", "git fetch origin tag v1"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    // everyday commands that must not be refused
+    const fine = [
+      ["Bash", "ws", `gh pr create --title "Fix the git guard" --body "x"`, "allow"],
+      ["PowerShell", "ws", `gh pr create --title "Fix the git guard" --body "x"`, "allow"],
+      ["Bash", "ws", `gh issue comment 5 --body "Run git status first"`, "allow"],
+      ["Bash", "ws", `gh pr create --title t --body "$(cat <<'EOF'\nWe changed how git commit things work.\nEOF\n)"`, "allow"],
+      ["Bash", "ws", `node scripts/ticket.js new "git guard: refuse git push --force"`, "allow"],
+      ["Bash", "ws", `npm test -- --grep "git guard"`, "allow"],
+      ["Bash", "app", "[ -d .git ] && git status", "allow"],
+      ["Bash", "app", "[ -n \"$(git status --porcelain)\" ] && echo dirty", "allow"],
+      ["Bash", "app", "[[ -n \"$(git status --porcelain)\" ]] && echo dirty", "allow"],
+      ["Bash", "app", "[ \"$(git rev-parse --abbrev-ref HEAD)\" = main ] && echo yes", "allow"],
+      ["Bash", "app", "for f in $(git ls-files); do echo $f; done", "allow"],
+      ["Bash", "app", "for d in app tests; do git -C \"$d\" status; done", "allow"],
+      ["PowerShell", "ws", "foreach ($r in 'app','tests') { git -C $r status }", "allow"],
+      ["Bash", "app", "git log -1 > \"$TEMP/last.txt\"", "allow"],
+      ["Bash", "app", "git diff > \"$TMPDIR/x.patch\"", "allow"],
+      ["PowerShell", "app", "git show HEAD:Demo.mpr | Out-File $env:TEMP\\x.txt", "allow"],
+      ["Bash", "app", "git branch --sort -committerdate", "allow"],
+      ["Bash", "ws", "((cd app); git commit -am x)", "ask"],
     ];
     const bad = [];
     for (const [tool, where, command, want] of fine) {

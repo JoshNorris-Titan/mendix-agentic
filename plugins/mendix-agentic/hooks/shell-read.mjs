@@ -82,7 +82,8 @@ export function skipSubst(s, i, ps) {
   return scan(s, i + 1, ps, true).end;
 }
 
-const wordStartAt = (s, j, start, ps) => j === start || (ps ? /[\s;|&(){}]/ : /[\s;|&()<>]/).test(s[j - 1]);
+// A boundary is an unescaped space or metacharacter just before; an escaped one, or a line continuation, is not.
+const BOUNDARY = { ps: /[\s;|&(){}]/, bash: /[\s;|&()<>]/ };
 
 // A here-document's delimiter word at i (just after << or <<-): its text with the quoting taken out, and where it ends.
 function heredocWord(s, i) {
@@ -104,13 +105,17 @@ function scan(s, start, ps, inner) {
   const out = [];
   const braces = []; // true for a block brace, false for ${…}, @{…}, HEAD@{0} and the like
   let cur = "", depth = 0, pending = [];
+  let boundary = true; // the next character starts a word
   const push = (x) => { if (!inner) out.push(x); };
+  const wordStartAt = () => boundary;
   for (let i = start; i < s.length; i++) {
     const c = s[i];
+    const wasBoundary = boundary;
+    boundary = (ps ? BOUNDARY.ps : BOUNDARY.bash).test(c);
     // line continuations: removed, so the next line carries on this one
-    if (!ps && c === "\\" && (s[i + 1] === "\n" || (s[i + 1] === "\r" && s[i + 2] === "\n"))) { i += s[i + 1] === "\r" ? 2 : 1; continue; }
-    if (ps && c === "`" && (s[i + 1] === "\n" || (s[i + 1] === "\r" && s[i + 2] === "\n"))) { i += s[i + 1] === "\r" ? 2 : 1; cur += " "; continue; }
-    if ((!ps && c === "\\") || (ps && c === "`")) { cur += c + (s[i + 1] ?? ""); i++; continue; }
+    if (!ps && c === "\\" && (s[i + 1] === "\n" || (s[i + 1] === "\r" && s[i + 2] === "\n"))) { i += s[i + 1] === "\r" ? 2 : 1; boundary = wasBoundary; continue; }
+    if (ps && c === "`" && (s[i + 1] === "\n" || (s[i + 1] === "\r" && s[i + 2] === "\n"))) { i += s[i + 1] === "\r" ? 2 : 1; cur += " "; boundary = wasBoundary; continue; }
+    if ((!ps && c === "\\") || (ps && c === "`")) { cur += c + (s[i + 1] ?? ""); i++; boundary = false; continue; }
     if (c === "\n") {
       if (!inner) { push(cur); cur = ""; } else cur += c;
       // here-document bodies start on the next line and run to their delimiter line
@@ -130,12 +135,12 @@ function scan(s, start, ps, inner) {
       continue;
     }
     // comments, only where a word starts: PowerShell <# … #>, and # to the end of the line
-    if (ps && c === "<" && s[i + 1] === "#" && wordStartAt(s, i, start, ps)) {
+    if (ps && c === "<" && s[i + 1] === "#" && wasBoundary) {
       const e = s.indexOf("#>", i + 2);
       i = e < 0 ? s.length : e + 1;
       continue;
     }
-    if (c === "#" && wordStartAt(s, i, start, ps)) {
+    if (c === "#" && wasBoundary) {
       while (i + 1 < s.length && s[i + 1] !== "\n") i++;
       continue;
     }
@@ -153,7 +158,13 @@ function scan(s, start, ps, inner) {
     if (!ps && c === "`") { copy(skipBacktick(s, i)); continue; }
     if (c === "$" && s[i + 1] === "(") { const e = skipSubst(s, i + 1, ps); copy(e); continue; }
     if (!ps && c === "$" && s[i + 1] === "{") { copy(skipParam(s, i + 1, ps)); continue; }
-    if (!ps && c === "(" && s[i + 1] === "(" && wordStartAt(s, i, start, ps)) { copy(skipSubst(s, i, ps)); continue; } // (( )) arithmetic
+    if (!ps && c === "$" && s[i + 1] === "[") { const e = s.indexOf("]", i + 2); copy(e < 0 ? -1 : e + 1); continue; } // $[ ] arithmetic
+    if (!ps && c === "(" && s[i + 1] === "(" && wasBoundary) {
+      const e = skipSubst(s, i, ps);
+      const body = e < 0 ? s.slice(i) : s.slice(i + 2, e - 2);
+      // arithmetic only when it holds no command (no ; & | newline, no word followed by another word)
+      if (e > 0 && !/[;&|\n]|[A-Za-z_][\w./-]*\s+[A-Za-z_./-]/.test(body)) { copy(e); continue; }
+    }
     // here-documents (not <<< here-strings)
     if (!ps && c === "<" && s[i + 1] === "<" && s[i + 2] !== "<") {
       const strip = s[i + 2] === "-";
@@ -182,7 +193,8 @@ function scan(s, start, ps, inner) {
     if (c === "{") {
       const block = ps
         ? !/\S/.test(cur.slice(-1)) || /[)=;|&]$/.test(cur.trimEnd()) && !/[$@]$/.test(cur)
-        : cur.trim() === "" || /(?:^|\s)(?:[\w.-]+\s*\(\s*\)|function\s+[\w.-]+(?:\s*\(\s*\))?)\s*$/.test(cur);
+        // bash: { is a block only where a command starts and when whitespace follows ({gi,commi}t is a word)
+        : /\s/.test(s[i + 1] ?? " ") && (cur.trim() === "" || /(?:^|\s)(?:[\w.-]+\s*\(\s*\)|function\s+[\w.-]+(?:\s*\(\s*\))?)\s*$/.test(cur));
       braces.push(block);
       if (block) { push(cur); push(OPEN); cur = ""; continue; }
     }

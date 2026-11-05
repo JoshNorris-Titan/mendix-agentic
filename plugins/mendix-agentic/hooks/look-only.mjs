@@ -110,10 +110,10 @@ export const LOOK_ONLY = {
   "diff-tree": { flags: [...DIFF_FLAGS, "-r", "-t", "--no-commit-id", "--root", "--always", "--pretty", "-m", "-c", "--cc"],
     valued: DIFF_VALUED, optval: [...DIFF_OPTVAL, "--pretty", "--format"], pos: true },
   // fetch writes only remote-tracking refs from a remote the repo already names: no refspec, no URL
-  fetch: { flags: ["--tags", "-t", "--prune", "-p", "-q", "--quiet", "--all", "--dry-run", "--no-tags", "-n",
-    "-v", "--verbose", "--progress", "--no-progress"], shorts: "tpqnv",
+  fetch: { flags: ["--prune", "-p", "-q", "--quiet", "--all", "--dry-run", "--no-tags", "-n",
+    "-v", "--verbose", "--progress", "--no-progress"], shorts: "pqnv",
     // a remote, and branch names to fetch into FETCH_HEAD (no refspec with : or + that names a local ref)
-    pos: (w) => w.length <= 3 && w.every((x) => NAME.test(x)) },
+    pos: (w) => w.length <= 3 && w.every((x) => NAME.test(x)) && !w.includes("tag") },
   "ls-remote": { flags: ["--heads", "-h", "--tags", "-t", "--branches", "-b", "--refs", "-q", "--quiet", "--exit-code", "--symref", "--get-url"],
     valued: ["--sort"], shorts: "htbq", pos: (w) => w.every((x) => /^[A-Za-z0-9_.\/*-]+$/.test(x)) },
 };
@@ -138,7 +138,7 @@ export function lookOnly(sub, rest) {
         return false;
       }
       // a valued option that may also stand alone (branch --contains) takes the next word only when it isn't an option
-      if (valued.has(t) && i + 1 < rest.length && !rest[i + 1].startsWith("-")) { seen.push(t); i++; continue; }
+      if (valued.has(t) && i + 1 < rest.length && (!rest[i + 1].startsWith("-") || (t === "--sort" && /^-[\w:()-]+$/.test(rest[i + 1])))) { seen.push(t); i++; continue; }
       if (flags.has(t)) { seen.push(t); continue; }
       return false;
     }
