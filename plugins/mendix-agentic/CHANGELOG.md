@@ -99,6 +99,14 @@ is look-only, rather than refusing only the forms it knows are harmful:
   scripts and `.ps1` scripts leave the folder unknown; writing git commands into a file is refused, and a script
   an interpreter runs is read first and refused when it runs git.
 
+- **From the eighth review:** `(( ))` and `$(( ))` are arithmetic exactly when bash says so (the inner `(`
+  closes right before the outer `)`), whatever they hold; here-document end words are decoded as bash decodes
+  them; in PowerShell a `#` after a closing quote or a comma starts a comment; a PowerShell word with a space
+  ending in `\` is refused; launchers (`chroot` and the like) and globs naming git are caught; `fetch` is
+  look-only only from a configured remote. Interpreters running a script with variable or glob arguments
+  (`node --test …/*.mjs`) are no longer refused: only their code, or a program read from a pipe, is judged.
+  Clustered short options ending in one that takes a value (`grep -nC2`) are understood.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

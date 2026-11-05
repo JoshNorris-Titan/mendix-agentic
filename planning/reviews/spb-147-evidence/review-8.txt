@@ -1,0 +1,22 @@
+SPB-147 fresh-context adversarial review, round 8 (general-purpose agent, no session context), 2026-11-05.
+Reviewed the guard after round 7. Plugin tests at the time: 267/267. No crashes or hangs.
+
+NEW = worse than 1.10.0 (6ca099e); OLD = open on 1.10.0 too. All FIXED, with tests ("SPB-147 review 8 — …"); all 21
+refusal cases come out wrong on the code before these fixes.
+
+1   NEW  << inside a (( )) arithmetic command (and for (( … ))) read as a here-document, hiding every later line.
+         (( )) and $(( )) are now arithmetic exactly when the inner ( closes right before the outer ) — bash's own
+         rule — whatever they hold; its << is a shift.
+2   NEW  Here-document end words with $'…' escapes (<<$'E\x4fF'), and "E\$F": now decoded as bash decodes them.
+3   NEW  PowerShell: # right after a closing quote or a comma starts a comment ('a'#'…). The scanner now starts a new
+         PowerShell token after quoted text and after a comma.
+4   OLD  PowerShell: a word with a space that ends in \ (--grep=x' '\) makes git read a quote and see the next word as an
+         option (--output=Demo.mpr, -O<program>). Refused.
+5   OLD  chroot / /mingw64/bin/g?t.exe … : launchers (chroot, nsenter, setsid, flock…) run all their arguments, and a
+         glob that names git counts as git.
+6   OLD  git fetch side/x main: fetch is look-only only from a remote the repo already has.
+         Everyday commands wrongly refused, now allowed: node --test …/*.test.mjs (this plugin's own test command), node
+         build.mjs $HOME, python3 tools/report.py *.csv, bash scripts/x.sh "$1", for-loops running node, PowerShell node
+         … $env:TEMP, cat data.json | node scripts/read.mjs (only code read from stdin counts), git grep -nC2 / -nA3
+         (clustered short options ending in one that takes a value). PowerShell --format=%h,%s stays refused (the comma
+         makes an array).

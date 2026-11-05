@@ -355,6 +355,7 @@ test("git guard: SPB-147 — odd spellings, prefix options and folder changes th
 test("git guard: SPB-147 — everyday read-only commands still pass in the checkout", () => {
   const w = workspace();
   try {
+    git(w.app, "remote", "add", "origin", "https://example.invalid/app.git"); // a real checkout has its remote
     const reads = [
       `git status`, `git status --porcelain`, `git status --short`, `git status -sb`, `git status -uno`,
       `git log --format="%h %ad %s" --date=iso HEAD~3..HEAD`, `git log --oneline -5`, `git log -1 --format=%H`,
@@ -1020,6 +1021,71 @@ test("git guard: SPB-147 review 7 — interpreter code, arithmetic, $'EOF', Powe
       ["Bash", "ws", "bash build.sh", "allow"],
       ["Bash", "app", "git log -1 > \"$TEMP/last.txt\"", "allow"],
       ["Bash", "app", "echo $(( 1 + 2 )); git status", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});
+
+// SPB-147's eighth fresh-context review.
+test("git guard: SPB-147 review 8 — (( )) as bash reads it, decoded heredoc words, PowerShell comments after quotes, a trailing \\, launchers with globs, fetch from a path, and interpreters with plain arguments", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws, A = bashPath(app);
+    git(app, "remote", "add", "origin", "https://example.invalid/app.git");
+    fs.mkdirSync(path.join(app, "side", "x"), { recursive: true });
+    const cases = [
+      // << inside (( )) is a shift: the next line runs
+      ["Bash", "app", "(( x - y << EOF ))\ngit commit -am x"],
+      ["Bash", "app", "(( x - y << EOF ))\ngit reset --hard"],
+      ["Bash", "app", "(( x / y << EOF ))\ngit commit -am x"],
+      ["Bash", "app", "true && (( x - y << EOF ))\ngit commit -am x"],
+      ["Bash", "app", "for (( i=0; i<<EOF; i++ )); do :; done\ngit commit -am x"],
+      // here-document end words decoded as bash decodes them
+      ["Bash", "app", "cat <<$'E\\x4fF'\nbody\nEOF\ngit commit -am x\nE\\x4fF"],
+      ["Bash", "app", "cat <<$'E\\117F'\nEOF\ngit reset --hard\nE\\117F"],
+      ["Bash", "app", "cat <<\"E\"$'\\x4f'F\nEOF\ngit commit -am x\nEOF2"],
+      ["Bash", "app", "cat <<\"E\\$F\"\nE$F\ngit commit -am x\nE\\$F"],
+      // PowerShell: # after a closing quote or a comma starts a comment
+      ["PowerShell", "app", "Write-Output 'a'#'\ngit commit -am x\n#'"],
+      ["PowerShell", "app", "Write-Output \"a\"#'\ngit reset --hard\n#'"],
+      ["PowerShell", "app", "echo 'x'#\"\ngit commit -am x\n#\""],
+      ["PowerShell", "app", "'x'#'\ngit commit -am x\n#'"],
+      ["PowerShell", "app", "Write-Output a,#'\n1; git commit -am x\n#'"],
+      // PowerShell: a word with a space that ends in \ makes git read a quote
+      ["PowerShell", "app", "git log -1 --grep=x' '\\ 'a --output=Demo.mpr'"],
+      ["PowerShell", "app", "git diff --stat=1' '\\ 'a --output=Demo.mpr'"],
+      ["PowerShell", "app", "git grep -v -e x' '\\ 'a -Ocalc'"],
+      // a launcher given a glob that names git
+      ["Bash", "app", `chroot / /mingw64/bin/g?t.exe -C "${A}" commit -am x`],
+      ["Bash", "ws", `chroot / /mingw64/bin/g?t.exe -C "${A}" reset --hard`],
+      // fetch from a path is not look-only
+      ["Bash", "app", "git fetch side/x main"],
+      ["Bash", "app", "git fetch x/../../other"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      ["Bash", "ws", "node --test plugins/mendix-agentic/test/*.test.mjs", "allow"],
+      ["Bash", "ws", "node build.mjs $HOME", "allow"],
+      ["Bash", "ws", "python3 tools/report.py *.csv", "allow"],
+      ["Bash", "ws", "bash scripts/x.sh \"$1\"", "allow"],
+      ["Bash", "ws", "node scripts/a.mjs --out \"$TMPDIR/x\"", "allow"],
+      ["Bash", "ws", "for f in *.md; do node lint.mjs \"$f\"; done", "allow"],
+      ["PowerShell", "ws", "node scripts\\build.mjs $env:TEMP", "allow"],
+      ["Bash", "ws", "cat data.json | node scripts/read.mjs", "allow"],
+      ["Bash", "app", "git grep -nC2 foo", "allow"],
+      ["Bash", "app", "git grep -nA3 foo", "allow"],
+      ["Bash", "app", "git fetch origin main", "allow"],
+      ["Bash", "app", "(( 1 + 2 )); git status", "allow"],
     ];
     const bad = [];
     for (const [tool, where, command, want] of fine) {

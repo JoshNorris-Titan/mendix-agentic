@@ -75,26 +75,40 @@ export function skipSubst(s, i, ps) {
   if (++nesting > 150) { nesting = 0; throw new Error("nested too deeply"); }
   try {
     if (!ps && s[i + 1] === "(") {
-      let depth = 0, end = -1;
-      for (let j = i; j < s.length; j++) {
-        if (s[j] === "(") depth++;
-        else if (s[j] === ")" && --depth === 0) { end = j + 1; break; }
-      }
-      if (end > 0 && isArithmetic(s.slice(i + 2, end - 2))) return end;
+      const end = arithmeticEnd(s, i);
+      if (end > 0) return end;
     }
     return scan(s, i + 1, ps, true).end;
   } finally { nesting--; }
 }
-// (( … )) and $(( … )) are arithmetic only when they hold no command: no ; & | newline, no word followed by a word
-export const isArithmetic = (body) => !/[;&|\n]|[A-Za-z_][\w./-]*\s+[A-Za-z_./-]/.test(body);
+// (( … )) at i (s[i] and s[i+1] are "("): the index past its "))" when the inner ( closes right before the outer
+// ) (arithmetic, as bash reads it), else -1 (two nested subshells: ((cd x) ))
+export function arithmeticEnd(s, i) {
+  let depth = 0;
+  for (let j = i + 1; j < s.length; j++) {
+    if (s[j] === "(") depth++;
+    else if (s[j] === ")" && --depth === 0) return s[j + 1] === ")" ? j + 2 : -1;
+  }
+  return -1;
+}
+export const isArithmetic = () => true; // kept for callers: arithmeticEnd now decides
 // the $( ) and backtick spans inside an arithmetic expression (bash runs them first)
 function arithmeticSpans(body, ps, out) {
   for (const t of subCommands(body, ps)) out.push(t);
 }
 
 // A boundary is an unescaped space or metacharacter just before; an escaped one, or a line continuation, is not.
-const BOUNDARY = { ps: /[\s;|&(){}]/, bash: /[\s;|&()<>]/ };
+const BOUNDARY = { ps: /[\s;|&(){},]/, bash: /[\s;|&()<>]/ };
 
+// bash $'…' escapes, decoded
+export function decodeAnsi(b) {
+  return b.replace(/\\x([0-9a-fA-F]{1,2})|\\([0-7]{1,3})|\\u([0-9a-fA-F]{1,4})|\\U([0-9a-fA-F]{1,8})|\\(.)/g, (m, h, o, u, U, c) => {
+    try {
+      return h ? String.fromCharCode(parseInt(h, 16)) : o ? String.fromCharCode(parseInt(o, 8)) : u ? String.fromCharCode(parseInt(u, 16))
+        : U ? String.fromCodePoint(parseInt(U, 16)) : ({ n: "\n", t: "\t", r: "\r", e: "\x1b", a: "\x07", b: "\b", f: "\f", v: "\v" })[c] ?? c;
+    } catch { return "?"; }
+  });
+}
 // A here-document's delimiter word at i (just after << or <<-): its text with the quoting taken out, and where it ends.
 function heredocWord(s, i) {
   let j = i;
@@ -103,9 +117,10 @@ function heredocWord(s, i) {
   const begin = j;
   while (j < s.length && !/[\s;&|()<>]/.test(s[j])) {
     const c = s[j];
-    if (c === "$" && (s[j + 1] === "'" || s[j + 1] === '"')) { j++; continue; } // $'EOF' and $"EOF" mean EOF
+    if (c === "$" && s[j + 1] === "'") { const e = skipAnsi(s, j); if (e < 0) return null; word += decodeAnsi(s.slice(j + 2, e - 1)); j = e; continue; }
+    if (c === "$" && s[j + 1] === '"') { j++; continue; } // $"EOF" means EOF
     if (c === "'") { const e = skipSingle(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1); j = e; continue; }
-    if (c === '"') { const e = skipDouble(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1); j = e; continue; }
+    if (c === '"') { const e = skipDouble(s, j, false); if (e < 0) return null; word += s.slice(j + 1, e - 1).replace(/\\([$`"\\])/g, "$1"); j = e; continue; }
     if (c === "\\") { word += s[j + 1] ?? ""; j += 2; continue; }
     word += c; j++;
   }
@@ -157,7 +172,8 @@ function scan(s, start, ps, inner) {
       continue;
     }
     // quoted text and expansions are copied whole
-    const copy = (e) => { if (e < 0) { cur += s.slice(i); i = s.length; return; } cur += s.slice(i, e); i = e - 1; };
+    // after quoted text PowerShell starts a new token (so 'a'#… is a comment); bash does not
+    const copy = (e) => { if (e < 0) { cur += s.slice(i); i = s.length; return; } cur += s.slice(i, e); i = e - 1; boundary = ps; };
     if (!ps && c === "$" && s[i + 1] === "'") { copy(skipAnsi(s, i)); continue; }
     if (c === "'") { copy(skipSingle(s, i, ps)); continue; }
     if (c === '"') { copy(skipDouble(s, i, ps)); continue; }
@@ -172,10 +188,8 @@ function scan(s, start, ps, inner) {
     if (!ps && c === "$" && s[i + 1] === "{") { copy(skipParam(s, i + 1, ps)); continue; }
     if (!ps && c === "$" && s[i + 1] === "[") { const e = s.indexOf("]", i + 2); copy(e < 0 ? -1 : e + 1); continue; } // $[ ] arithmetic
     if (!ps && c === "(" && s[i + 1] === "(" && wasBoundary) {
-      const e = skipSubst(s, i, ps);
-      const body = e < 0 ? s.slice(i) : s.slice(i + 2, e - 2);
-      // arithmetic only when it holds no command (no ; & | newline, no word followed by another word)
-      if (e > 0 && isArithmetic(body)) { copy(e); continue; }
+      const e = arithmeticEnd(s, i);
+      if (e > 0) { copy(e); continue; } // (( … )) arithmetic: its << is a shift, never a here-document
     }
     // here-documents (not <<< here-strings)
     if (!ps && c === "<" && s[i + 1] === "<" && s[i + 2] !== "<") {
@@ -235,7 +249,7 @@ export function subCommands(stmt, ps) {
   const take = (i, open) => { // s[i] is the ( of $( or a group
     const e = skipSubst(stmt, i, ps);
     if (e < 0) { out.push(stmt.slice(i + open)); return stmt.length; }
-    if (!ps && stmt[i + 1] === "(" && isArithmetic(stmt.slice(i + 2, e - 2))) arithmeticSpans(stmt.slice(i + 2, e - 2), ps, out);
+    if (!ps && stmt[i + 1] === "(" && arithmeticEnd(stmt, i) === e) arithmeticSpans(stmt.slice(i + 2, e - 2), ps, out);
     else out.push(stmt.slice(i + 1, e - 1));
     return e;
   };

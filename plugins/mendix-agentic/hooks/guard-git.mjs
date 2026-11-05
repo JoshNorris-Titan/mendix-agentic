@@ -28,7 +28,8 @@ const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe
   "perl", "perl.exe", "ruby", "deno", "bun", "source", "trap", "invoke-command", "start-job", "start-threadjob", "invoke-item",
   "awk", "gawk", "mawk", "sed", "start", "saps", "ssh", "script", "watch", "parallel",
   "dash", "ksh", "fish", "tclsh", "wish", "expect", "lua", "php", "irb", "wmic", "forfiles",
-  "conhost", "runas", "schtasks", "at", "ssh-agent", "strace", "ltrace", "gdb", "busybox", "cmd"]);
+  "conhost", "runas", "schtasks", "at", "ssh-agent", "strace", "ltrace", "gdb", "busybox", "cmd", "chroot", "nsenter", "unshare",
+  "setsid", "stdbuf", "taskset", "ionice", "flock", "firejail"]);
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
 const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice", "coproc", "timeout", "winpty", "stdbuf"]);
 
@@ -450,28 +451,35 @@ const RUNS_GIT_LINES = new RegExp(RUNS_GIT_RE.source, "im");
 const RUNS_GIT = (word) => {
   const w = String(word);
   if (/^\$\(|^`/.test(w)) return false; // a $( ) or backtick word is judged on its own (subCommands)
-  return NAMES_GIT(w) || RUNS_GIT_RE.test(w);
+  return NAMES_GIT(w) || globIsGit(w) || RUNS_GIT_RE.test(w);
 };
 // Which of an interpreter's arguments are code it will run. Languages and shells run code given with -c, -e, -p,
 // --eval, -Command (and awk and sed their first word); a script path and the arguments after it are data, the script
 // itself read by scriptRunsGit. Launchers (cmd, start, xargs, ssh, watch…) run all their arguments.
 const LANGUAGES = new Set(["python", "python3", "py", "node", "perl", "ruby", "php", "lua", "deno", "bun", "bash", "sh", "dash", "zsh",
   "ksh", "fish", "pwsh", "powershell", "tclsh", "wish", "expect", "irb"]);
+// Returns { code: indexes of code arguments, script: index of a script path or -1, stdin: true when it reads its
+// program from stdin (no code given and no script).
 function interpreterCode(name, args) {
   if (name === "awk" || name === "gawk" || name === "mawk" || name === "sed") {
     const first = args.findIndex((a) => !/^-/.test(a));
-    return args.filter((a, k) => k === first || /^-e/.test(args[k - 1] || "") || /^--expression/.test(a));
+    return { code: args.map((a, k) => k).filter((k) => k === first || /^-e/.test(args[k - 1] || "") || /^--expression/.test(args[k])), script: -1, stdin: false };
   }
-  if (!LANGUAGES.has(name)) return args;
+  if (!LANGUAGES.has(name)) return { code: args.map((a, k) => k), script: -1, stdin: false };
   const code = [];
+  let script = -1;
   for (let k = 0; k < args.length; k++) {
-    if (/^(?:-c|-e|-E|-p|-r|--eval|--print|--command|-Command|-c(?:ommand)?|-EncodedCommand|-enc)$/i.test(args[k])) { if (args[k + 1] != null) code.push(args[++k]); continue; }
-    if (/^--eval=|^-e./.test(args[k])) { code.push(args[k].replace(/^--eval=|^-e/, "")); continue; }
-    if (!/^-/.test(args[k])) break; // the script path: the rest are its arguments
+    if (/^(?:-c|-e|-E|-p|-r|--eval|--print|--command|-Command|-c(?:ommand)?|-EncodedCommand|-enc|-File)$/i.test(args[k])) {
+      if (args[k + 1] != null) { if (/^-File$/i.test(args[k])) script = k + 1; else code.push(k + 1); k++; }
+      continue;
+    }
+    if (/^--eval=|^-e./.test(args[k])) { code.push(k); continue; }
+    if (args[k] === "-" ) break; // the program comes from stdin
+    if (!/^-/.test(args[k])) { script = k; break; } // the script path: the rest are its arguments
   }
-  // pwsh/powershell with no -Command run their first plain word as a command too
-  if ((name === "pwsh" || name === "powershell") && !code.length) return args.filter((a) => !/^-/.test(a)).slice(0, 1).filter((a) => !/\.ps1$/i.test(a));
-  return code;
+  // pwsh/powershell run a first plain word that isn't a .ps1 as a command
+  if ((name === "pwsh" || name === "powershell") && !code.length && script >= 0 && !/\.ps1$/i.test(args[script])) { code.push(script); script = -1; }
+  return { code, script, stdin: !code.length && script < 0 };
 }
 // A script file an interpreter is about to run (bash x.sh, pwsh -File x.ps1, python x.py): read it, and refuse when
 // it involves git. A script that doesn't exist yet (written by the same command) can't be read: refused by
@@ -584,7 +592,7 @@ function judge(event) {
   const joinedCmd = powershell ? cmd.replace(/`\r?\n/g, "") : cmd.replace(/\\\r?\n/g, "");
   // text piped into a shell or interpreter, or an encoded PowerShell command, can be anything, git included, and
   // need never spell it: refused before anything else
-  if (/\|\s*(?:\S*[\\/])?(?:sh|bash|dash|zsh|ksh|fish|pwsh|powershell|cmd|python\d?|py|node|perl|ruby|tclsh|wish|php|lua)(?:\.exe)?(?:\s|$)/i.test(cmd) ||
+  if (/\|\s*(?:\S*[\\/])?(?:sh|bash|dash|zsh|ksh|fish|pwsh|powershell|cmd|python\d?|py|node|perl|ruby|tclsh|wish|php|lua)(?:\.exe)?(?:\s+-[\w-]*)*\s*(?:$|[;&|)\n])/i.test(cmd) ||
       /(?:^|[\s;|&(])(?:\S*[\\/])?(?:powershell|pwsh)(?:\.exe)?\s(?:[^;|\n]*\s)?-e(?:nc|ncodedcommand)?\s/i.test(cmd))
     deny("this command pipes text into a shell or interpreter (or runs an encoded PowerShell command), so the guard can't tell whether it runs git. Run the commands directly.");
   const runsScript = /(?:^|[\s;|&(])(?:\S*[\\/])?(?:bash|sh|dash|zsh|ksh|pwsh|powershell|python\d?|py|node|perl|ruby|source)(?:\.exe)?\s|\.(?:sh|ps1|bat|cmd|py)\b|(?:^|[\s;|&(])\.\s/i.test(cmd);
@@ -855,7 +863,7 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
         cwd = pre.conditional || joined(k) ? null : follow(head, toks, cwd, vars); moved();
       }
       else if (head === "git" || head === "git.exe") {
-        if (powershell && psQuirk(stmt)) deny("PowerShell 5.1 hands git this command's quoting differently from how it reads (an empty '' or \"\", a quoted word holding a \" or ending in \\, or a quote run straight into more text like 'x'--force). Write each argument as one plain word or one quoted word.");
+        if (powershell && (psQuirk(stmt) || toks.slice(1).some((t) => /\s/.test(t) && /\\$/.test(t)))) deny("PowerShell 5.1 hands git this command's quoting differently from how it reads (an empty '' or \"\", a quoted word holding a \" or ending in \\, or a quote run straight into more text like 'x'--force). Write each argument as one plain word or one quoted word.");
         const where = pre.chdir == null ? cwd : follow("cd", ["cd", pre.chdir], cwd, vars);
         // output sent into the Mendix checkout (git log > Demo.mpr) overwrites a model file
         for (const out of words.outputs) {
@@ -870,13 +878,17 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
         if (head === "source" || head === ".") { cwd = null; moved(); } // a sourced script can change the folder
         if (vars.involvesGit && argPaths(toks.slice(1)).some((a) => touchesModel(a, cwd, vars)))
           deny(`'${toks[0]}' is given a model file or a git folder alongside git, so it may change what git reads or the model itself. Do it in a separate command, without git.`);
-        const argDyn = words.dynFlags.slice(-(toks.length - 1)).some(Boolean);
-        const codeArgs = interpreterCode(head.replace(/\.exe$/, ""), toks.slice(1));
+        const ic = interpreterCode(head.replace(/\.exe$/, ""), toks.slice(1));
+        const argFlags = words.dynFlags.slice(-(toks.length - 1));
+        const codeArgs = ic.code.map((k) => toks[k + 1]);
         const codeMentionsGit = codeArgs.some((a) => {
           const t = head === "cmd" || head === "cmd.exe" ? a.replace(/\^/g, "") : a; // cmd's ^ escapes: g^it is git
-          return /[\s'"(){};|&]/.test(t) && (GIT_WORD.test(t) || GIT_WORD.test(deobfuscateAll(t, powershell)));
+          return (/[\s'"(){};|&]/.test(t) && (GIT_WORD.test(t) || GIT_WORD.test(deobfuscateAll(t, powershell)))) || NAMES_GIT(t) || globIsGit(t);
         });
-        if (codeMentionsGit || toks.slice(1).some(RUNS_GIT) || (powershell && /^\[/.test(toks[0]) && mentionsGit) || argDyn || joinedPipe(k) || (/<<</.test(stmt) && mentionsGit) || scriptRunsGit(toks.slice(1), cwd))
+        // code the shell builds, a program read from a pipe, or a script that runs git: refused
+        const codeDyn = ic.code.some((k) => argFlags[k]) || (ic.script >= 0 && argFlags[ic.script] && vars.involvesGit);
+        if (codeMentionsGit || (powershell && /^\[/.test(toks[0]) && mentionsGit) || codeDyn || (joinedPipe(k) && ic.stdin) ||
+            (/<<</.test(stmt) && mentionsGit) || (ic.script >= 0 && scriptRunsGit([toks[ic.script + 1]], cwd)))
           deny(`git invoked through ${toks[0]} cannot be analysed. Run git directly.`);
         if (CD_WORD.test(plain)) { cwd = null; moved(); }
       } else if ((!powershell || pre.called) && /[$`*?[(]/.test(toks[0]) && !["[", "[["].includes(toks[0])) {
@@ -984,7 +996,18 @@ function judgeGit(args, cwd, pre, vars, asks, dyn = []) {
   }
   const reason = destructive(sub, rest);
   if (reason) deny(`${reason}. Commit or stash deliberately instead.`);
-  const readonly = !notLook && lookOnly(sub, rest);
+  let readonly = !notLook && lookOnly(sub, rest);
+  if (readonly && sub === "fetch") {
+    // fetch from a path or URL brings another repo's objects in: only a remote this repo already has is look-only
+    const first = rest.find((t) => !t.startsWith("-"));
+    const b = cUnknown ? null : cTarget == null ? cwd : path.isAbsolute(cTarget) ? cTarget : cwd == null ? null : path.resolve(cwd, cTarget);
+    const root = b == null ? null : repoRoot(b);
+    if (first) {
+      let remotes = [];
+      try { remotes = root ? git1(root, ["remote"]).split(/\r?\n/) : []; } catch {}
+      if (!remotes.includes(first)) readonly = false;
+    }
+  }
   const base = cUnknown ? null : cTarget == null ? cwd : path.isAbsolute(cTarget) ? cTarget : cwd == null ? null : path.resolve(cwd, cTarget);
   const dirs = [base, ...others.map((o) => (path.isAbsolute(o) ? o : base == null ? null : path.resolve(base, o)))];
   if (!readonly) {

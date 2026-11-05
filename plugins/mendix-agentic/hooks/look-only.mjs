@@ -150,8 +150,20 @@ export function lookOnly(sub, rest) {
       seen.push(x); i++; continue;
     }
     if (optval.has(x) && t.length > 2) { seen.push(x); continue; }
+    // a cluster of short options (-sb), which may end in one that takes a value (-nC2, -nA 3)
     const letters = [...t.slice(1)];
-    if (spec.shorts && letters.length > 1 && letters.every((c) => spec.shorts.includes(c))) { seen.push(...letters.map((c) => "-" + c)); continue; }
+    let ok = !!spec.shorts && letters.length > 1, took = false;
+    for (let k = 0; ok && k < letters.length; k++) {
+      const c = letters[k];
+      if (spec.shorts.includes(c)) { seen.push("-" + c); continue; }
+      if (valued.has("-" + c)) {
+        seen.push("-" + c);
+        if (k === letters.length - 1) { if (i + 1 >= rest.length || rest[i + 1].startsWith("-")) ok = false; else took = true; }
+        break;
+      }
+      ok = false;
+    }
+    if (ok) { if (took) i++; continue; }
     return false;
   }
   return spec.pos === undefined || spec.pos === true ? true : spec.pos === false ? words.length === 0 : spec.pos(words, seen);
