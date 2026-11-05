@@ -4,7 +4,7 @@
  *
  * WHAT IT IS. Data grid 2 model JSON as Studio Pro stores it (first copied from a real page's pull,
  * then made synthetic: every module, entity, association, page, layout and class name is `Sample.*` /
- * `sample-*`, so no app needs to have them). Six columns (three attribute, three custom content, with
+ * `sx-*`, so no app needs to have them; the icons are the engine-known Atlas_Core.Atlas set). Six columns (three attribute, three custom content, with
  * role-gated buttons and check boxes inside), seven header filters (textFilter1–3, drop_downFilter1–4:
  * "auto" and "linked", over String, Boolean and Enumeration attributes), a header button, an XPath
  * source — the shapes the translator tests exercise. The page wrapper is a title, layout, parameters
@@ -15,7 +15,8 @@
  * widget.
  */
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { loadConfig } from "../../../src/config.ts";
 import { seed } from "../../../translator/index.ts";
 import type { JsxElement } from "../../../translator/ir.ts";
 import { findIn } from "./support.tsx";
@@ -23,7 +24,7 @@ import { findIn } from "./support.tsx";
 /** The (synthetic) page the fixture's widget sits on. */
 export const HISTORIC_PAGE = "Sample.Project_Overview";
 
-const FILE = fileURLToPath(new URL("./fixtures/datagrid.historic.json", import.meta.url));
+const FILE = resolve(loadConfig().uiRoot, "test", "suite", "S8", "fixtures", "datagrid.historic.json");
 const RAW = JSON.parse(readFileSync(FILE, "utf8")) as { page: Record<string, unknown> };
 
 /** The page (a fresh copy each call): the grid, alone, in its page shell. */

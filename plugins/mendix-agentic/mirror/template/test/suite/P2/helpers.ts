@@ -174,10 +174,12 @@ export function siblingReorder(): (Edit & { parent: string; list: string; names:
  * §3a edit 2 — A CLASS WRITE INSIDE A PLUGGABLE WIDGET'S ITEM TEMPLATE: a widget in a Gallery item
  * or a Data Grid 2 column's content gets one more class. `npm run patch` emits the op but warns it
  * "may silently do nothing" (atlas-layout-to-css.md §4.13). `where` is the warning's own wording.
+ * `accept` narrows the pages it may use (here and in `mirroredClassWrite`).
  */
-export function widgetTemplateClass(): (Edit & { pointer: string; widget: string; before: string; where: string }) | undefined {
+export function widgetTemplateClass(accept: (fresh: JsonValue) => boolean = () => true): (Edit & { pointer: string; widget: string; before: string; where: string }) | undefined {
   for (const page of portablePages()) {
     const fresh = fixture(page);
+    if (!accept(fresh)) continue;
     for (const w of walkWidgets(fresh)) {
       const cls = isPlainObject(w.json.appearance) ? (w.json.appearance as Record<string, JsonValue>).class : undefined;
       if (typeof cls !== "string" || cls === "") continue;
@@ -223,18 +225,26 @@ export function dg2ColumnReorder(): (Edit & { columns: string }) | undefined {
  * A plain class write on a mirrored page: a widget that is not inside any pluggable widget gets one
  * more class. `npm run port` only accepts registry pages, which every page here is.
  */
-export function mirroredClassWrite(): (Edit & { pointer: string; widget: string; before: string }) | undefined {
+export function mirroredClassWrite(accept: (fresh: JsonValue) => boolean = () => true): (Edit & { pointer: string; widget: string; before: string }) | undefined {
   for (const page of portablePages()) {
     const fresh = fixture(page);
-    if (!sortedPage(fresh)) continue;
-    for (const w of walkWidgets(fresh)) {
-      const cls = isPlainObject(w.json.appearance) ? (w.json.appearance as Record<string, JsonValue>).class : undefined;
-      if (typeof cls !== "string" || cls === "" || w.json.$Type === "CustomWidgets$CustomWidget" || customAncestor(fresh, w.pointer)) continue;
-      const edited = copy(fresh);
-      const pointer = joinPointer(joinPointer(w.pointer, "appearance"), "class");
-      setAt(edited, pointer, `${cls} ${PROBE}`);
-      return { page, fresh, tsx: tsxOf(page, edited), expect: edited, pointer, widget: w.name, before: cls };
-    }
+    if (!sortedPage(fresh) || !accept(fresh)) continue;
+    const edit = classWriteOn(page);
+    if (edit) return edit;
+  }
+  return undefined;
+}
+
+/** The same class write on one given page, or undefined when it has no classed widget outside a pluggable widget. */
+export function classWriteOn(page: string): (Edit & { pointer: string; widget: string; before: string }) | undefined {
+  const fresh = fixture(page);
+  for (const w of walkWidgets(fresh)) {
+    const cls = isPlainObject(w.json.appearance) ? (w.json.appearance as Record<string, JsonValue>).class : undefined;
+    if (typeof cls !== "string" || cls === "" || w.json.$Type === "CustomWidgets$CustomWidget" || customAncestor(fresh, w.pointer)) continue;
+    const edited = copy(fresh);
+    const pointer = joinPointer(joinPointer(w.pointer, "appearance"), "class");
+    setAt(edited, pointer, `${cls} ${PROBE}`);
+    return { page, fresh, tsx: tsxOf(page, edited), expect: edited, pointer, widget: w.name, before: cls };
   }
   return undefined;
 }

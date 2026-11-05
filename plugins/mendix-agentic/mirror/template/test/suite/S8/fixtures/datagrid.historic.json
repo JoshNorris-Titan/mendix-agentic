@@ -1,5 +1,5 @@
 {
-  "$comment": "SYNTHETIC TEST FIXTURE, not a pull: a Data grid 2 (Data grid 2 3.11.2 model JSON) with six columns (three attribute, three custom content, with role-gated buttons and check boxes inside), seven header filters (textFilter1-3, drop_downFilter1-4: auto and linked, over String, Boolean and Enumeration attributes), a header button and an XPath source, wrapped alone in a page shell (title, layout, parameters, variables) so the translator sees a page. Every module, entity, association, page, layout and class name is synthetic (Sample.*, sample-*): no app needs to have them. Loaded by ./historic.ts.",
+  "$comment": "SYNTHETIC TEST FIXTURE, not a pull: a Data grid 2 (Data grid 2 3.11.2 model JSON) with six columns (three attribute, three custom content, with role-gated buttons and check boxes inside), seven header filters (textFilter1-3, drop_downFilter1-4: auto and linked, over String, Boolean and Enumeration attributes), a header button and an XPath source, wrapped alone in a page shell (title, layout, parameters, variables) so the translator sees a page. Every module, entity, association, page, layout and class name is synthetic (Sample.*, sx-*): no app needs to have them. Loaded by ./historic.ts.",
   "page": {
     "title": "Project Overview",
     "layout": "Sample_Theme.TopBar_Layout",
@@ -167,7 +167,7 @@
                       "$Type": "Pages$DivContainer",
                       "appearance": {
                         "$Type": "Pages$Appearance",
-                        "class": "sample-stack sample-page",
+                        "class": "sx-stack sx-page",
                         "style": "",
                         "dynamicClasses": "",
                         "designProperties": {}
@@ -177,7 +177,7 @@
                           "$Type": "Pages$DivContainer",
                           "appearance": {
                             "$Type": "Pages$Appearance",
-                            "class": "sample-row",
+                            "class": "sx-row",
                             "style": "",
                             "dynamicClasses": "",
                             "designProperties": {}
@@ -197,7 +197,7 @@
                                   "$Type": "Pages$ActionButton",
                                   "appearance": {
                                     "$Type": "Pages$Appearance",
-                                    "class": "sample-btn-block",
+                                    "class": "sx-btn-block",
                                     "style": "",
                                     "dynamicClasses": "",
                                     "designProperties": {}
@@ -272,7 +272,7 @@
                               "$Type": "Pages$DivContainer",
                               "appearance": {
                                 "$Type": "Pages$Appearance",
-                                "class": "sample-auto sample-fill-tablet sample-fill-phone",
+                                "class": "sx-auto sx-fill-tablet sx-fill-phone",
                                 "style": "",
                                 "dynamicClasses": "",
                                 "designProperties": {}
@@ -557,7 +557,7 @@
                       "$Type": "Pages$DivContainer",
                       "appearance": {
                         "$Type": "Pages$Appearance",
-                        "class": "sample-stack sample-page",
+                        "class": "sx-stack sx-page",
                         "style": "",
                         "dynamicClasses": "",
                         "designProperties": {}
@@ -567,7 +567,7 @@
                           "$Type": "Pages$DivContainer",
                           "appearance": {
                             "$Type": "Pages$Appearance",
-                            "class": "sample-row",
+                            "class": "sx-row",
                             "style": "",
                             "dynamicClasses": "",
                             "designProperties": {}
@@ -587,7 +587,7 @@
                                   "$Type": "Pages$ActionButton",
                                   "appearance": {
                                     "$Type": "Pages$Appearance",
-                                    "class": "sample-btn-block",
+                                    "class": "sx-btn-block",
                                     "style": "",
                                     "dynamicClasses": "",
                                     "designProperties": {}
@@ -662,7 +662,7 @@
                               "$Type": "Pages$DivContainer",
                               "appearance": {
                                 "$Type": "Pages$Appearance",
-                                "class": "sample-auto sample-fill-tablet sample-fill-phone",
+                                "class": "sx-auto sx-fill-tablet sx-fill-phone",
                                 "style": "",
                                 "dynamicClasses": "",
                                 "designProperties": {}
@@ -1225,7 +1225,7 @@
                       "$Type": "Pages$ActionButton",
                       "appearance": {
                         "$Type": "Pages$Appearance",
-                        "class": "sample-btn-lg",
+                        "class": "sx-btn-lg",
                         "style": "",
                         "dynamicClasses": "",
                         "designProperties": {}
@@ -1253,7 +1253,7 @@
                       },
                       "icon": {
                         "$Type": "Pages$IconCollectionIcon",
-                        "image": "Sample_Theme.Icons.pencil"
+                        "image": "Atlas_Core.Atlas.pencil"
                       },
                       "action": {
                         "$Type": "Pages$PageClientAction",
@@ -1275,7 +1275,7 @@
                       "$Type": "Pages$ActionButton",
                       "appearance": {
                         "$Type": "Pages$Appearance",
-                        "class": "sample-btn-lg",
+                        "class": "sx-btn-lg",
                         "style": "",
                         "dynamicClasses": "",
                         "designProperties": {}
@@ -1303,7 +1303,7 @@
                       },
                       "icon": {
                         "$Type": "Pages$IconCollectionIcon",
-                        "image": "Sample_Theme.Icons.trash-can"
+                        "image": "Atlas_Core.Atlas.trash-can"
                       },
                       "action": {
                         "$Type": "Pages$DeleteClientAction",
@@ -1398,7 +1398,7 @@
                   },
                   "icon": {
                     "$Type": "Pages$IconCollectionIcon",
-                    "image": "Sample_Theme.Icons.add"
+                    "image": "Atlas_Core.Atlas.add"
                   },
                   "action": {
                     "$Type": "Pages$CreateObjectClientAction",

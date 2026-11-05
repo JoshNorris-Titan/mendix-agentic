@@ -1,5 +1,9 @@
 /**
- * Test-only page content for the S3 popup shell: a vertical form in a data view with a Company text
+ * Test-only page content for the S3 shells (SYNTHETIC: made-up pages, entity and classes):
+ *
+ * - Home-like: a title and two cards (a container with a heading and a paragraph each), the shape
+ *   of a typical landing page; the Atlas layouts' Main content.
+ * - New/Edit-like, for the popup shell: a vertical form in a data view with a Company text
  * box, Cancel and Save — the shape of a typical New/Edit page — placed with S2's library components
  * (the mirror) and with the real widgets (the oracle). SYNTHETIC: the page, entity and classes are
  * made-up names; the static data resolver serves the one attribute, so nothing comes from the app.
@@ -10,9 +14,72 @@ import { DataView as MxDataView } from "mendix/widgets/web/DataView";
 import { FormGroup as MxFormGroup } from "mendix/widgets/web/FormGroup";
 import { TextBox as MxTextBox } from "mendix/widgets/web/TextBox";
 import type { ReactElement, ReactNode } from "react";
-import { ActionButton, Container, DataView, TextBox } from "../../../../src/components/index.ts";
+import { ActionButton, Container, DataView, Text, TextBox } from "../../../../src/components/index.ts";
 import type { StaticDataSpec } from "../../../../src/context.ts";
 import * as S from "../../../golden/stubs.ts";
+
+// ------------------------------------------------------------------------------ Home-like
+
+export const HOME_PAGE = "Sample.Home";
+
+/** The cards' `onClickAction`, as in the model JSON. */
+const openPage = (page: string) => ({
+  $Type: "Pages$PageClientAction",
+  pageSettings: { $Type: "Pages$PageSettings", parameterMappings: [], page },
+  pagesForSpecializations: [],
+  disabledDuringExecution: true,
+});
+
+function MirrorCard(p: { cnt: string; card: string; title: string; titleName: string; desc: string; descName: string; page: string }): ReactNode {
+  return (
+    <Container name={p.cnt} class="col-card">
+      <Container name={p.card} class="card" onClickAction={openPage(p.page)}>
+        <Text name={p.titleName} renderMode="H3">
+          {p.title}
+        </Text>
+        <Text name={p.descName} renderMode="Paragraph">
+          {p.desc}
+        </Text>
+      </Container>
+    </Container>
+  );
+}
+
+const CARDS = [
+  {
+    cnt: "cntCardOne",
+    card: "cardOne",
+    titleName: "lblCardOne",
+    title: "First card",
+    descName: "txtCardOneDesc",
+    desc: "A card with a title and a line of description.",
+    page: "Sample.Page_One",
+  },
+  {
+    cnt: "cntCardTwo",
+    card: "cardTwo",
+    titleName: "lblCardTwo",
+    title: "Second card",
+    descName: "txtCardTwoDesc",
+    desc: "Another card, to show two side by side.",
+    page: "Sample.Page_Two",
+  },
+] as const;
+
+export function HomeContent(): ReactNode {
+  return (
+    <Container name="cntPage" class="page-stack">
+      <Text name="lblPageTitle" renderMode="H1">
+        Welcome
+      </Text>
+      <Container name="cntCards" class="card-grid">
+        {CARDS.map((c) => (
+          <MirrorCard key={c.card} {...c} />
+        ))}
+      </Container>
+    </Container>
+  );
+}
 
 const mxContainer = (name: string, cls: string, content: ReactElement[], extra: Record<string, unknown> = {}) => (
   <MxContainer key={name} class={`mx-name-${name}${cls ? ` ${cls}` : ""}`} renderMode="div" content={content} ariaHidden={false} {...extra} />

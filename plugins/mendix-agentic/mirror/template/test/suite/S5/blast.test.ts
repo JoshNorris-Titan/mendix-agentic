@@ -9,7 +9,7 @@
  * The suite's copy (SPB-164): the unit cases use synthetic names (Sample.*); the cases on the checkout
  * pick their file, classes and pages from this app's theme and compiled pages, never by name.
  */
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import selectorParser from "postcss-selector-parser";
@@ -36,6 +36,7 @@ import { configFor, copyCheckout, readInCopy, removeCopy, writeInCopy } from "..
 import { runBlast } from "../../../src/app/cli.ts";
 import { readAtHead, readHead } from "../../../src/app/provenance.ts";
 import { loadConfig } from "../../../src/config.ts";
+import { checkCompiledOutput } from "../../../src/expr/compiled-files.ts";
 import { themePicks } from "../S1/theme-picks.ts";
 import { notHere } from "../support/not-here.ts";
 import { carriers, pageLevelClasses } from "./picks.ts";
@@ -223,6 +224,8 @@ describe("blast file mode in a temporary copy: a token declared on a class list 
   it("changing a token declared on page classes reaches exactly the pages carrying the class that uses it", async (ctx) => {
     const rel = THEME.emitting;
     if (!rel) return notHere(ctx, "this app's theme has no input under themesource/ that emits CSS");
+    const missing = checkCompiledOutput(resolve(REAL.checkout, "deployment", "web"));
+    if (missing.length > 0) return notHere(ctx, `this app's checkout has no complete build output (${missing.join("; ")})`);
     const index = indexCompiledSources(REAL.checkout);
     // `using`: the page class most pages carry; `other`: a second class carried only by pages that
     // carry `using` too, so the declaring rule's own reach adds no page the token's does not.
@@ -276,10 +279,13 @@ describe("the file argument is canonicalised and must be a theme SCSS source (L9
     expect(readAtHead(cfg.checkout, resolveScssArg(cfg, tracked.toUpperCase())!)).not.toBeNull();
   });
 
-  it("a file outside the SCSS roots is refused with a readable error, not a raw ENOENT (CLI exit 2)", async () => {
-    expect(() => resolveScssArg(cfg, "deployment/web/dist/widgets.css")).toThrow(/is not one of the theme's SCSS sources/);
+  it("a file outside the SCSS roots is refused with a readable error, not a raw ENOENT (CLI exit 2)", async (ctx) => {
+    // a file of the checkout that is not theme SCSS: the build's widgets.css, else Studio Pro's compiled theme
+    const outside = ["deployment/web/dist/widgets.css", "theme-cache/web/theme.compiled.css"].find((rel) => existsSync(resolve(cfg.checkout, rel)));
+    if (!outside) return notHere(ctx, "this app's checkout has neither deployment/web/dist/widgets.css nor theme-cache/web/theme.compiled.css");
+    expect(() => resolveScssArg(cfg, outside)).toThrow(/is not one of the theme's SCSS sources/);
     const err: string[] = [];
-    expect(await runBlast(["deployment/web/dist/widgets.css"], { log: () => undefined, error: (l) => err.push(l) })).toBe(2);
+    expect(await runBlast([outside], { log: () => undefined, error: (l) => err.push(l) })).toBe(2);
     expect(err.join("\n")).toMatch(/^blast: .*not one of the theme's SCSS sources/);
     expect(err.join("\n")).not.toMatch(/ENOENT/);
     expect(resolveScssArg(cfg, ".sample-class")).toBeUndefined(); // a selector, not a file
@@ -292,6 +298,8 @@ describe("blast selector mode on the real checkout (read-only)", () => {
   // name exactly the pages that carry it.
   it("a page class reaches exactly the pages carrying it — and not the others", async (ctx) => {
     const cfg = loadConfig();
+    const missing = checkCompiledOutput(resolve(cfg.checkout, "deployment", "web"));
+    if (missing.length > 0) return notHere(ctx, `this app's checkout has no complete build output (${missing.join("; ")})`);
     const index = indexCompiledSources(cfg.checkout);
     const rules = flattenCss(readFileSync(resolve(cfg.realCheckout, "theme-cache", "web", "theme.compiled.css"), "utf8"));
     const total = index.pages.size;
@@ -306,7 +314,7 @@ describe("blast selector mode on the real checkout (read-only)", () => {
     const carrying = carriers(index, cls);
 
     const report = await blastSelector(cfg, `.${cls}`);
-    expect(report.matched.map((r) => r.selector).some((s) => s === `.${cls}`)).toBe(true);
+    expect(report.matched.some((r) => r.selectors.includes(`.${cls}`)), "a matched rule is the class's own").toBe(true);
     const pages = report.pages.map((p) => p.page).sort();
     expect(pages).toEqual(carrying);
     const notCarrying = [...index.pages.keys()].find((p) => !carrying.includes(p))!;

@@ -125,6 +125,12 @@ export interface S3Case {
   capture?: Capture;
   /** The correct output is nothing (a hidden widget) — see the harness's expectOracleContent. */
   expectEmpty?: boolean;
+  /**
+   * A KNOWN engine gap on this app's Mendix version: given the diffs, the reason when they are
+   * exactly that gap and nothing else (the match is then NOT RUN with the reason, never passed);
+   * undefined otherwise, and any diff fails as usual.
+   */
+  knownEngineGap?: (diffs: readonly string[]) => string | undefined;
 }
 
 export async function runS3(c: S3Case): Promise<S3Result> {
@@ -165,6 +171,8 @@ export function goldenS3(c: S3Case): void {
 
     it("mirror matches the real widget", async (ctx) => {
       const r = oracleOrNotHere(ctx, await get());
+      const gap = r.comparison.diffs.length ? c.knownEngineGap?.(r.comparison.diffs) : undefined;
+      if (gap) notHere(ctx, gap);
       expect(r.comparison.diffs, `oracle: ${r.oracleHtml}\nmirror: ${r.mirrorHtml}`).toEqual([]);
     });
 

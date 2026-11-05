@@ -4,12 +4,12 @@
  *
  * Renders the real Mendix widgets in a real browser through the same aliases/dedupe as Vitest,
  * and runs the golden comparisons (with their four negative controls) in Chromium. Results land
- * on `window.__spike` and, readable, in the page.
+ * on `window.__suiteSpike` and, readable, in the page.
  *
  * The core widgets come from the Mendix install and always run. The three from the build's own
  * deployment path (Datagrid.mjs, Badge.mjs, Image.mjs) run when the app's build has them; for one it
  * lacks, the dev server hands back the missing-widget stand-in (vite.config.ts → missingCheckoutWidgets)
- * and the page lists it in `window.__spike.skipped` instead.
+ * and the page lists it in `window.__suiteSpike.skipped` instead.
  */
 import Badge from "@checkout/deployment/web/widgets/com/mendix/widget/custom/badge/Badge.mjs";
 import Datagrid from "@checkout/deployment/web/widgets/com/mendix/widget/web/datagrid/Datagrid.mjs";
@@ -36,13 +36,13 @@ export interface SpikeResult {
 
 declare global {
   interface Window {
-    __spike?: { done: boolean; results: Record<string, SpikeResult>; skipped: Record<string, string> };
+    __suiteSpike?: { done: boolean; results: Record<string, SpikeResult>; skipped: Record<string, string> };
   }
 }
 
 const results: Record<string, SpikeResult> = {};
 const skipped: Record<string, string> = {};
-window.__spike = { done: false, results, skipped };
+window.__suiteSpike = { done: false, results, skipped };
 
 /** The build path of a deployment widget the app's build lacks, or undefined when it has it. */
 const missing = (m: unknown): string | undefined => (m as { __missingWidget?: string } | undefined)?.__missingWidget;
@@ -233,7 +233,7 @@ async function run() {
     return { ok: el !== null && el.querySelector("span.mx-icon-home") !== null, detail: `el=${el?.outerHTML}` };
   });
 
-  window.__spike!.done = true;
+  window.__suiteSpike!.done = true;
   document.documentElement.dataset.spikeDone = "true";
 }
 

@@ -17,7 +17,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { request } from "node:http";
 import { resolve } from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
@@ -32,8 +32,11 @@ import { editedReason, editedSinceCompile, localFontFaces, pickColourRule } from
 
 const real = realConfig();
 /** The rule this file edits, picked from the real checkout's theme (read-only). */
-const PICK = pickColourRule(real.realCheckout);
-const NO_RULE = "this app's theme has no class styled by exactly one compiled `color` rule written once in one input";
+const BUILT = existsSync(resolve(real.realCheckout, "deployment", "web", "dist", "widgets.css"));
+const PICK = BUILT ? pickColourRule(real.realCheckout) : undefined;
+const NO_RULE = BUILT
+  ? "this app's theme has no class styled by exactly one compiled `color` rule written once in one input"
+  : "this app's checkout has no build output (deployment/web/dist/widgets.css): run the app once (F5) to build it";
 const CUSTOM = PICK?.rel ?? "";
 const EDITED_COLOUR = "rgb(11, 22, 33)";
 
@@ -183,6 +186,9 @@ describe("stylesheet pipeline under vite dev (temporary copy)", () => {
     if (!PICK) return notHere(ctx, NO_RULE);
     const widgets = Buffer.from(await (await fetch(`${base}@mirror/dist/widgets.css`)).arrayBuffer());
     expect(widgets.equals(readFileSync(resolve(copy, "deployment/web/dist/widgets.css")))).toBe(true);
+    // the dev server compiles the copy's CURRENT sources: equal to Studio Pro's file only when nothing was edited since
+    const edited = editedSinceCompile(real.realCheckout);
+    if (edited.length > 0) return notHere(ctx, editedReason(edited));
     const res = await fetch(`${base}@mirror/theme.css?v=anything`);
     expect(res.headers.get("content-type")).toBe("text/css; charset=utf-8");
     const served = await res.text();

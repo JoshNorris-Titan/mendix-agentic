@@ -200,8 +200,8 @@ describe("vite dev: pages", () => {
       });
       const navigations = countNavigations(page);
       await page.goto(`${base}test/suite/S0/spike/index.html`);
-      await page.waitForFunction(() => window.__spike?.done === true, null, { timeout: 30_000 });
-      const { results, skipped } = (await page.evaluate(() => ({ results: window.__spike!.results, skipped: window.__spike!.skipped }))) as Pick<SpikeRun, "results" | "skipped">;
+      await page.waitForFunction(() => window.__suiteSpike?.done === true, null, { timeout: 30_000 });
+      const { results, skipped } = (await page.evaluate(() => ({ results: window.__suiteSpike!.results, skipped: window.__suiteSpike!.skipped }))) as Pick<SpikeRun, "results" | "skipped">;
       const datagrids = await page.locator("[data-spike='Datagrid.mjs'] .widget-datagrid").count();
       await page.close();
       return { results, skipped, errors, navigations: navigations(), datagrids };

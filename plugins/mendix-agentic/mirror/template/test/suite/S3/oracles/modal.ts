@@ -32,7 +32,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "@babel/parser";
-import traverseModule from "@babel/traverse";
 import type { ComponentType } from "react";
 import { loadConfig } from "../../../../src/config.ts";
 import { DEPENDENCIES, evaluateRegion, GLOBALS, MODAL_REGION, OVERLAY_REGION, sliceRegion, type Region } from "./client-source.ts";
@@ -45,7 +44,16 @@ export interface ExtractedSource {
   freeIdentifiers: string[];
 }
 
-const traverse = ((traverseModule as unknown as { default?: typeof traverseModule }).default ?? traverseModule) as typeof traverseModule;
+/**
+ * Babel's traverse, for its scope analysis. The suite's package.json does not list it (an app may):
+ * it is always installed with the build tools (@babel/core, under @vitejs/plugin-react), so it is
+ * imported by a computed name with the one call this file makes typed here, and an app without it
+ * fails loudly at this import.
+ */
+type Traverse = (ast: unknown, visitors: { Program(path: { scope: unknown }): void }) => void;
+const TRAVERSE = "@babel/traverse";
+const traverseModule = (await import(/* @vite-ignore */ TRAVERSE)) as { default: Traverse | { default: Traverse } };
+const traverse: Traverse = typeof traverseModule.default === "function" ? traverseModule.default : traverseModule.default.default;
 
 /** A region of the install's mendix/index.js, with its free identifiers. */
 export function extractClientSource(region: Region): ExtractedSource {
@@ -54,7 +62,7 @@ export function extractClientSource(region: Region): ExtractedSource {
   const ast = parse(source, { sourceType: "script", plugins: ["jsx"] });
   const free = new Set<string>();
   traverse(ast, {
-    Program(path) {
+    Program(path: { scope: unknown }) {
       for (const name of Object.keys((path.scope as unknown as { globals: Record<string, unknown> }).globals)) free.add(name);
     },
   });

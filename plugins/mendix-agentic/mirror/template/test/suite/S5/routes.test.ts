@@ -61,7 +61,7 @@ describe("which page a URL names", () => {
 
 describe("the URL for a page", () => {
   it("keeps the other parameters — the role, the account, the case", () => {
-    expect(urlForPage("Sample.Reports", PAGE_PARAM, "?role=SampleRole&user=sam&case=new")).toBe("/Sample/Reports?role=SampleRole&user=ada&case=new");
+    expect(urlForPage("Sample.Reports", PAGE_PARAM, "?role=SampleRole&user=sam&case=new")).toBe("/Sample/Reports?role=SampleRole&user=sam&case=new");
     expect(urlForPage("Sample.Reports", PAGE_PARAM, "")).toBe("/Sample/Reports");
   });
 
