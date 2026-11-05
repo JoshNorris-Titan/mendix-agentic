@@ -1,0 +1,35 @@
+SPB-147 fresh-context adversarial review, round 3 (general-purpose agent, no session context), 2026-11-05.
+Reviewed the guard after round 2's fixes. Plugin tests at the time: 261/261. No wrongly refused everyday reads
+(118 forms, Bash and PowerShell). No crashes.
+
+NEW = worse than 1.10.0 (6ca099e); OLD = open on 1.10.0 too.
+
+FIXED in this round (tests: "SPB-147 review 3 — …"; all 9 cases fail on the guard before the fix):
+1a  NEW  `echo $'\'' ; git -C app commit -am x ; echo ''`: the splitter read bash $'…' differently from the tokenizer,
+         so the whole line was one echo. Also beat the destructive check (reset --hard). The splitter now reads $'…'.
+1b  NEW  `if false; then cd ../side; fi; git commit -am x` (and while/do): a cd after then/do was followed as if it
+         always ran. Now it leaves the folder unknown.
+2c  OLD  `false && cd ../side; git …`, `cd ../side & git …`, `cd ../side | git …`, `cd x || git …`: a cd after any
+         joiner, or beside |, & or a following ||, leaves the folder unknown. A cd before && is still followed.
+
+NOT FIXED (old, also open on 1.10.0), for Josh's call:
+1c  A quote that spans a newline (both shells): the splitter resets quoting at each line.
+1d  PowerShell block comment `<# ' #> git -C app commit -am x <# ' #>`.
+1e  git's name built with no trace of "git" in the text: "$(printf gi)t", X=gi; ${X}t, & ('{0}it' -f 'g'),
+    & (-join('g','i','t')), hash -p … foo. (SPB-171.)
+1f  Programs that run git and aren't on the list: dash -c, strace, ssh-agent, forfiles, conhost.exe,
+    ProcessStartInfo. The list can't be complete; a renamed git.exe or a script written in one command and run in
+    the next goes past any text check.
+2a  A -C value the shell expands, once a folder with that literal name exists: git -C {app,} after mkdir '{app,}';
+    PowerShell git -C ("app") after New-Item '(app)'.
+2b  A side folder whose .git is a file pointing at the checkout's .git (gitdir: …).
+3   Destructive in a side repo, asking rather than refused: clean --f, rm --f, checkout-index --forc, read-tree
+    --res, checkout <path> with one word, checkout '*.txt', --pathspec-from-file, -c clean.requireForce=false,
+    -c alias.x="reset --hard". (In the Mendix repo all are already refused.)
+4   git output written over the .mpr by redirection forms the tokenizer misses: HEAD>file mid-word, >|, &>, >&,
+    { …; } > file.
+5   git --help status opens the help viewer (low); fetch --tags can create local tags (by design).
+
+Reviewer's root causes: the splitter reads quoting differently from the shells; commands joined by && || & | then do
+were treated as always running in this shell (fixed); -C values the shell expands are taken literally; a .git file
+isn't resolved; destructive long options need near-exact spelling; redirections only at the start of a word.

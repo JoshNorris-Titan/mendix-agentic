@@ -171,8 +171,8 @@ test("git guard: git.freeRepos lets a few plain, everyday changes through in a l
       ["ask", `git -C tests merge --abort`],
       ["ask", `git -C tests commit --amend -m x`],
       ["deny", `git -C tests --namespace add reset --hard`], // SPB-147: refused, no longer a question
-      ["ask", `git -C tests -c alias.z="!git commit -am x" z`],
-      ["ask", `git -C tests -c core.worktree="${w.app}" checkout -b x`],
+      ["deny", `git -C tests -c alias.z="!git commit -am x" z`], // SPB-147: refused, no longer a question
+      ["deny", `git -C tests -c core.worktree="${w.app}" checkout -b x`], // SPB-147: refused, no longer a question
       ["ask", `git -C tests submodule foreach "git commit -am x"`],
       ["ask", `git -C tests rebase --exec "git commit -am x" HEAD~1`],
       ["deny", `[Environment]::SetEnvironmentVariable("GIT_DIR","${w.app}\\.git","Process"); git -C tests commit -am x`], // SPB-147: refused, no longer a question
@@ -561,5 +561,107 @@ test("git guard: SPB-147 review 2 — brace expansion, expanded words, built nam
     assert.deepEqual(wrong, []);
     // still fine: PowerShell output saved under $env:TEMP, outside the checkout
     assert.equal(decide("PowerShell", `git -C "${app}" show HEAD:Demo.mpr > $env:TEMP\\x.mpr`, ws, w.env), "allow");
+  } finally { w.done(); }
+});
+
+// SPB-147's third fresh-context review: the two ways past that the earlier fixes opened, and subshell folder changes.
+test("git guard: SPB-147 review 3 — $'…' in the splitter, and folder changes that may not run", () => {
+  const w = workspace();
+  try {
+    const side = path.join(w.ws, "side");
+    fs.mkdirSync(side); git(side, "init", "-q", "-b", "main");
+    const cases = [
+      ["ws", "echo $'\\'' ; git -C app commit -am x ; echo ''"],
+      ["ws", "echo $'\\'' ; git -C app reset --hard ; echo ''"],
+      ["ws", "echo $'\\' X' ; git -C app commit -am x ; echo ''"],
+      ["app", "if false; then cd ../side; fi; git commit -am x"],
+      ["app", "while false; do cd ../side; done; git commit -am x"],
+      ["app", "false && cd ../side; git commit -am x"],
+      ["app", "cd ../side & git commit -am x"],
+      ["app", "cd ../side | git commit -am x"],
+      ["app", "cd ../side || git commit -am x"],
+    ];
+    const wrong = [];
+    for (const [where, command] of cases) {
+      const got = decide("Bash", command, where === "app" ? w.app : w.ws, w.env);
+      if (got !== "deny") wrong.push(`Bash (${where}): ${command} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    // a cd before && is followed: what comes after runs only once the cd has worked
+    assert.equal(decide("Bash", "cd side && git commit -am x", w.ws, w.env), "ask");
+  } finally { w.done(); }
+});
+
+// SPB-147's third review: the older gaps, closed at Josh's call (fix everything, review again).
+test("git guard: SPB-147 review 3 — quotes across lines, comments, runners, built names, .git files, side-repo destruction, redirections", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    const side = path.join(ws, "side");
+    fs.mkdirSync(side); git(side, "init", "-q", "-b", "main");
+    fs.writeFileSync(path.join(side, "f.txt"), "x");
+    fs.mkdirSync(path.join(ws, "{app,}"));
+    fs.mkdirSync(path.join(ws, "(app)"));
+    fs.mkdirSync(path.join(ws, "fake"));
+    fs.writeFileSync(path.join(ws, "fake", ".git"), `gitdir: ${path.join(app, ".git")}\n`);
+    const cases = [
+      // a quote that spans lines, and PowerShell block comments
+      ["Bash", "ws", "echo '\n';git -C app commit -am x;echo '\n'"],
+      ["PowerShell", "ws", "echo '\n';git -C app commit -am x;echo '\n'"],
+      ["PowerShell", "ws", "<# ' #> git -C app commit -am x <# ' #>"],
+      // a program name the shell builds
+      ["Bash", "ws", "\"$(printf gi)t\" -C app commit -am x"],
+      ["Bash", "ws", "X=gi; ${X}t -C app commit -am x"],
+      ["PowerShell", "ws", "& ('{0}it' -f 'g') -C app commit -am x"],
+      ["PowerShell", "ws", "& (-join('g','i','t')) -C app commit -am x"],
+      ["Bash", "ws", "hash -p /mingw64/bin/git.exe foo; foo -C app commit -am x"],
+      ["Bash", "ws", "cp /mingw64/bin/git.exe ./foo.exe"],
+      // programs given git as an argument
+      ["Bash", "ws", "dash -c 'git -C app commit -am x'"],
+      ["Bash", "ws", "strace -o /dev/null git -C app commit -am x"],
+      ["Bash", "ws", "ssh-agent git -C app commit -am x"],
+      ["PowerShell", "ws", "forfiles /p . /m .gitignore /c \"git -C app commit -am x\""],
+      ["PowerShell", "ws", "conhost.exe git -C app commit -am x"],
+      ["PowerShell", "ws", "$s = New-Object Diagnostics.ProcessStartInfo 'git', '-C app commit -am x'; [Diagnostics.Process]::Start($s)"],
+      // a -C value the shell expands, and a .git file that points into the checkout
+      ["Bash", "ws", "git -C {app,} commit -am x"],
+      ["PowerShell", "ws", "git -C (\"app\") commit -am x"],
+      ["Bash", "ws", "git -C fake commit --allow-empty -m x"],
+      ["Bash", "ws", "cd fake && git add -A"],
+      // destructive in a side repo
+      ["Bash", "ws", "git -C side clean --f"],
+      ["Bash", "ws", "git -C side rm --f f.txt"],
+      ["Bash", "ws", "git -C side -c clean.requireForce=false clean"],
+      ["Bash", "ws", "git -C side checkout f.txt"],
+      ["Bash", "ws", "git -C side checkout '*.txt'"],
+      ["Bash", "ws", "git -C side checkout --pathspec-from-file=list"],
+      ["Bash", "ws", "git -C side checkout-index -a --forc"],
+      ["Bash", "ws", "git -C side read-tree --res -u HEAD"],
+      ["Bash", "ws", "git -C side -c alias.x=\"reset --hard\" x"],
+      // git output written over the model file
+      ["Bash", "ws", "git -C app log HEAD>app/Demo.mpr"],
+      ["Bash", "ws", "git -C app log >| app/Demo.mpr"],
+      ["Bash", "ws", "git -C app log &> app/Demo.mpr"],
+      ["Bash", "ws", "git -C app log >&app/Demo.mpr"],
+      ["Bash", "ws", "{ git -C app status; } > app/Demo.mpr"],
+      // git --help opens a viewer
+      ["Bash", "ws", "git -C app --help status"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    // still fine
+    const fine = [
+      ["Bash", "cat <<'EOF'\nit's here\nEOF\ngit -C app status", "allow"],
+      ["Bash", "git -C app status # it's fine", "allow"],
+      ["Bash", "echo \"git log is how you look\"; git -C app log -1", "allow"],
+      ["PowerShell", "Write-Output 'git log'; git -C app log -1", "allow"],
+      ["Bash", "git -C app log -1 2>&1", "allow"],
+      ["Bash", "cd side && git checkout -b newb", "ask"],
+    ];
+    for (const [tool, command, want] of fine) assert.equal(decide(tool, command, ws, w.env), want, `${tool}: ${command}`);
   } finally { w.done(); }
 });
