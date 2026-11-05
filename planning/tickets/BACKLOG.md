@@ -3,13 +3,13 @@
 
 # Backlog
 
-_73 tickets, 47 open._
+_74 tickets, 48 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 42 |
+| backlog | 43 |
 | ready | 3 |
 | in-progress | 2 |
 | done | 26 |
@@ -33,7 +33,7 @@ _73 tickets, 47 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 26/72 done_
+_in-progress · 26/73 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -109,6 +109,7 @@ _in-progress · 26/72 done_
 | [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | backlog | P3 | S |
 | [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | backlog | P3 | S |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | ready | P2 | S |
+| [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | backlog | P3 | S |
 
 ## Closed
 
