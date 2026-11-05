@@ -367,7 +367,10 @@ test("git guard: SPB-147 — everyday read-only commands still pass in the check
       `git config user.name`, `git fetch`, `git fetch --tags`, `git fetch origin`, `git ls-remote origin`,
       `git grep -n foo`, `git blame -L 1,5 Demo.mpr`, `git cat-file -p HEAD`, `git describe --tags --always`,
       `git for-each-ref --format="%(refname)" refs/heads`, `git rev-list --count HEAD`, `git shortlog -sn`,
-      `git check-ignore -v Demo.mpr`, `git version`, `git --no-pager log -1`, `git -c color.ui=never log -1`, `git log -1 2>/dev/null`,
+      `git check-ignore -v Demo.mpr`, `git version`, `git --no-pager log -1`, `git -c color.ui=never log -1`,
+      `git diff --color`, `git diff --ignore-cr-at-eol`, `git log -U5 -1`, `git stash list`, `git stash show -p`, `git tag`,
+      `git tag -l`, `git tag --list "v*"`, `git worktree list`, `git submodule status`, `git config get user.name`,
+      `git diff-tree --no-commit-id --name-only -r HEAD`, `git log -1 2>/dev/null`,
     ];
     const wrong = [];
     for (const r of reads) {
@@ -378,5 +381,100 @@ test("git guard: SPB-147 — everyday read-only commands still pass in the check
       }
     }
     assert.deepEqual(wrong, []);
+  } finally { w.done(); }
+});
+
+// SPB-147's fresh-context review: each way it found past the new guard, or past the old one, as a test.
+test("git guard: SPB-147 review — quoted redirections, continuations, blocks, wrappers, folders, variables", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    const cases = [
+      // a quoted or escaped ">" is an argument, not a redirection (it hid the next word)
+      ["Bash", "app", `git config core.fsmonitor ">x; touch PWNED"`],
+      ["Bash", "app", `git branch ">" -D ">" feature`],
+      ["Bash", "app", `git branch \\> -D \\> feature`],
+      ["Bash", "app", `git log --grep ">" --output=Demo.mpr HEAD`],
+      ["Bash", "app", `git grep -e ">" -O"touch PWNED" -e model`],
+      ["Bash", "ws", `git clean -e ">" -fdx`],
+      ["PowerShell", "app", `git config core.pager '>x; calc'`],
+      ["PowerShell", "app", `git branch '>' -D '>' feature`],
+      ["PowerShell", "app", `git log --grep '>' --output=Demo.mpr HEAD`],
+      ["PowerShell", "ws", `git clean -e '>' -fdx`],
+      // a line continuation joins the next line
+      ["Bash", "app", "git log \\\n--output=Demo.mpr"],
+      ["Bash", "ws", `git -C "${bashPath(app)}" log \\\n --output=Demo.mpr`],
+      ["PowerShell", "app", "git log `\n--output=Demo.mpr"],
+      // options whose value git takes only when attached
+      ["Bash", "app", `git diff -U --output=Demo.mpr`],
+      ["Bash", "app", `git diff --unified --output=Demo.mpr`],
+      ["Bash", "app", `git log --max-parents --output=Demo.mpr`],
+      ["Bash", "app", `git diff -U --ext-diff`],
+      // git output assigned in PowerShell
+      ["PowerShell", "app", `$null = git commit -am x`],
+      ["PowerShell", "app", `$r = git commit -am x`],
+      ["PowerShell", "ws", `$null = git -C "${app}" commit -am x`],
+      // git inside blocks, functions, case arms and traps
+      ["PowerShell", "ws", `if (1) { git -C "${app}" commit -am x }`],
+      ["PowerShell", "ws", `try { git -C "${app}" commit -am x } finally {}`],
+      ["PowerShell", "ws", `foreach ($i in 1) { git -C "${app}" commit -am x }`],
+      ["PowerShell", "ws", `Invoke-Command { git -C "${app}" commit -am x }`],
+      ["PowerShell", "ws", `1 | % { git -C "${app}" commit -am x }`],
+      ["PowerShell", "ws", `function f { git commit -am x }; Set-Location "${app}"; f`],
+      ["PowerShell", "ws", `$s = { git commit -am x }; Set-Location "${app}"; & $s`],
+      ["PowerShell", "app", `switch (1) { 1 { git commit -am x } }`],
+      ["PowerShell", "app", `Start-Job { git commit -am x } | Receive-Job -Wait`],
+      ["Bash", "app", `f() { git commit -am x; }; f`],
+      ["Bash", "app", `function f { git commit -am x; }; f`],
+      ["Bash", "app", `case 1 in 1) git commit -am x;; esac`],
+      ["Bash", "app", `coproc git commit -am x`],
+      ["Bash", "app", `trap 'git commit -am x' EXIT`],
+      ["Bash", "app", `source <(echo git commit -am x)`],
+      ["Bash", "ws", `f() { git commit -am x; }; cd app; f`],
+      // programs that run git
+      ["Bash", "app", `timeout 60 git commit -am x`],
+      ["Bash", "app", `winpty git commit -am x`],
+      ["Bash", "app", `stdbuf -o0 git commit -am x`],
+      ["Bash", "app", `bash.exe -c "git commit -am x"`],
+      ["Bash", "app", `node -e "require('child_process').execSync('git commit -am x')"`],
+      ["Bash", "app", `python -c "import os; os.system('git commit -am x')"`],
+      ["PowerShell", "app", `pwsh.exe -c "git commit -am x"`],
+      ["PowerShell", "app", `[Diagnostics.Process]::Start('git','commit -am x')`],
+      // config edit and fetch --prune-tags change the repo
+      ["Bash", "app", `git config edit`],
+      ["Bash", "app", `git config --global edit`],
+      ["Bash", "app", `git fetch -pP`],
+      ["Bash", "app", `git fetch --prune --prune-tags origin`],
+      // folder changes the guard can't follow leave the folder unknown
+      ["PowerShell", "ws", `Push-Location -StackName . "${app}"; git commit -am x`],
+      ["PowerShell", "ws", `$ExecutionContext.SessionState.Path.SetLocation("${app}"); git commit -am x`],
+      ["PowerShell", "ws", `& (gcm Set-Location) "${app}"; git commit -am x`],
+      ["PowerShell", "ws", `$c='Set-Location'; & $c "${app}"; git commit -am x`],
+      ["Bash", "ws", `eval cd app; git commit -am x`],
+      ["Bash", "ws", `c=cd; $c app; git commit -am x`],
+      ["Bash", "ws", `$(echo cd) app; git commit -am x`],
+      // a variable set again some other way is not trusted
+      ["Bash", "ws", `M="${bashPath(ws)}"; for M in "${bashPath(app)}"; do :; done; git -C "$M" commit -am x`],
+      ["Bash", "ws", `M="${bashPath(ws)}"; printf -v M %s "${bashPath(app)}"; git -C "$M" commit -am x`],
+      ["Bash", "ws", `M="${bashPath(ws)}"; read M <<< "${bashPath(app)}"; git -C "$M" commit -am x`],
+      ["PowerShell", "ws", `$m="${ws}"; Set-Variable m "${app}"; git -C $m commit -am x`],
+      ["PowerShell", "ws", `$m="${ws}"; \${m} = "${app}"; git -C $m commit -am x`],
+      ["PowerShell", "ws", `$m="${ws}"; $script:m = "${app}"; git -C $m commit -am x`],
+      ["PowerShell", "ws", `$m="${ws}"; foreach ($m in "${app}") {}; git -C $m commit -am x`],
+      // output redirected onto a model file
+      ["Bash", "app", `git log > Demo.mpr`],
+      ["Bash", "app", `git status 2> Demo.mpr`],
+      ["PowerShell", "app", `git log > Demo.mpr`],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${command} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    // still fine: output to a file outside the checkout, or to nowhere
+    for (const [tool, command] of [["Bash", `git log -1 > ../log.txt`], ["Bash", `git status 2>/dev/null`], ["PowerShell", `git status 2>$null`]]) {
+      assert.equal(decide(tool, command, app, w.env), "allow", `${tool}: ${command}`);
+    }
   } finally { w.done(); }
 });

@@ -1,0 +1,25 @@
+---
+id: SPB-171
+title: "The git guard can't see git whose name is built while the command runs"
+type: spike
+status: backlog
+priority: P2
+epic: SPB-097
+estimate: S
+assignee: josh
+labels: []
+depends_on: [SPB-147]
+requested_by: 
+---
+
+# SPB-171 — The git guard can't see git whose name is built while the command runs
+
+## Context
+
+Found by SPB-147's fresh-context review (2026-11-05). The git guard reads the command text, so it can't see git when the command builds the program's name as it runs: ${x:-g}it, $(printf gi)t, x=gi; ${x}t, a glob like /mingw64/bin/g?t.exe, PowerShell & ('gi'+'t') or &('{0}it' -f 'g'). These allow a commit in the Mendix checkout. Reading text can't close this class. Options to weigh: refuse any command whose program name isn't a plain word (cost: $PYTHON-style commands); or a second line of defence in the checkout itself, such as a git pre-commit / reference-transaction hook that refuses when CLAUDECODE is set (cost: it lives in each checkout's .git, and Studio Pro's own commits must still pass). Decide which, if any.
+
+## Acceptance criteria
+
+- [ ] 
+
+## Notes

@@ -16,9 +16,9 @@ const DIFF_FLAGS = ["-p", "-u", "--patch", "--no-patch", "-s", "--raw", "--stat"
   "--name-only", "--name-status", "--dirstat", "--check", "-z", "--no-color", "--no-renames", "-M", "--find-renames", "-C",
   "--find-copies", "-R", "-a", "--text", "-w", "--ignore-all-space", "-b", "--ignore-space-change", "--ignore-blank-lines",
   "--ignore-space-at-eol", "--minimal", "--patience", "--histogram", "--no-ext-diff", "--no-textconv", "--full-index",
-  "--binary", "--abbrev", "--no-prefix", "--compact-summary", "--color-words", "--word-diff", "--relative", "--no-relative"];
-const DIFF_VALUED = ["-U", "--unified", "--diff-filter", "-S", "-G", "--src-prefix", "--dst-prefix", "--inter-hunk-context"];
-const DIFF_OPTVAL = ["--stat", "--dirstat", "--color", "--abbrev", "--word-diff", "--relative", "-M", "--find-renames", "-C", "--find-copies"];
+  "--binary", "--abbrev", "--no-prefix", "--color", "--ignore-cr-at-eol", "--compact-summary", "--color-words", "--word-diff", "--relative", "--no-relative"];
+const DIFF_VALUED = ["--diff-filter", "-S", "-G", "--src-prefix", "--dst-prefix", "--inter-hunk-context"];
+const DIFF_OPTVAL = ["-U", "--unified", "--stat", "--dirstat", "--color", "--abbrev", "--word-diff", "--relative", "-M", "--find-renames", "-C", "--find-copies"];
 const LOG_FLAGS = [...DIFF_FLAGS, "--oneline", "--graph", "--all", "--branches", "--tags", "--remotes", "--first-parent",
   "--no-merges", "--merges", "--reverse", "--follow", "--abbrev-commit", "--no-abbrev-commit", "--decorate", "--no-decorate",
   "--date-order", "--topo-order", "--author-date-order", "-i", "--regexp-ignore-case", "-E", "--extended-regexp", "-F",
@@ -27,9 +27,9 @@ const LOG_FLAGS = [...DIFF_FLAGS, "--oneline", "--graph", "--all", "--branches",
   "-m", "-c", "--cc", "--source", "--use-mailmap", "--no-notes", "--relative-date", "--count", "--pretty",
   "--show-pulls", "--dense", "--sparse", "--remove-empty", "--log-size", "--no-expand-tabs"];
 const LOG_VALUED = ["--date", "--since", "--until", "--after", "--before", "--author", "--committer", "--grep", "--max-count",
-  "-n", "--skip", "--min-parents", "--max-parents", "-L", "--encoding", "--max-age", "--min-age", "--exclude", "--glob",
+  "-n", "--skip", "-L", "--encoding", "--max-age", "--min-age", "--exclude", "--glob",
   "--since-as-filter", ...DIFF_VALUED];
-const LOG_OPTVAL = [...DIFF_OPTVAL, "--format", "--pretty", "--decorate", "--branches", "--tags", "--remotes", "--no-walk"];
+const LOG_OPTVAL = [...DIFF_OPTVAL, "--min-parents", "--max-parents", "--format", "--pretty", "--decorate", "--branches", "--tags", "--remotes", "--no-walk"];
 const LOG = { flags: LOG_FLAGS, valued: LOG_VALUED, optval: LOG_OPTVAL, patterns: [/^-\d+$/], pos: true };
 const NAME = /^[A-Za-z0-9_][A-Za-z0-9_./-]*$/;
 
@@ -74,8 +74,11 @@ export const LOOK_ONLY = {
       const get = seen.some((s) => ["--get", "--get-all", "--get-regexp", "--get-urlmatch"].includes(s));
       if (get) return w.length >= 1 && w.length <= 2;
       if (seen.includes("--list") || seen.includes("-l")) return w.length === 0;
-      // `config <name>` reads, and `config list` reads in old git and new; `config get <x>` sets "get" in old git
-      return w.length === 1 && w[0] !== "get";
+      // a key always has a section (user.name): `config <key>` reads in old git and new, and so does
+      // `config get <key>` (old git refuses "get" as a key); `config list` reads in both. Any other word
+      // (edit, set, unset, rename-section…) is git 2.46's way of changing the config.
+      if (w.length === 1) return w[0] === "list" || /^[^.\s]+\..+/.test(w[0]);
+      return w.length === 2 && w[0] === "get" && /^[^.\s]+\..+/.test(w[1]);
     } },
   "for-each-ref": { flags: ["--shell", "--perl", "--python", "--tcl", "--ignore-case", "--omit-empty"],
     valued: ["--format", "--sort", "--count", "--contains", "--no-contains", "--merged", "--no-merged", "--points-at", "--exclude"], pos: true },
@@ -97,9 +100,16 @@ export const LOOK_ONLY = {
     "--exclude-standard", "--no-exclude-standard"],
     valued: ["-e", "-f", "-A", "-B", "-C", "--after-context", "--before-context", "--context", "--max-depth", "-m", "--max-count", "--threads"],
     optval: ["--color"], shorts: "nilLcwvEFGPIhHoqzarpW", pos: true },
+  stash: { custom: (r) => (r[0] === "list" ? lookOnly("log", r.slice(1)) : r[0] === "show" ? lookOnly("diff", r.slice(1)) : false) },
+  tag: { flags: ["-l", "--list", "-n", "--no-column", "-i", "--ignore-case"], valued: ["--sort", "--contains", "--no-contains", "--merged",
+    "--no-merged", "--points-at", "--format"], patterns: [/^-n\d+$/], pos: (w, seen) => w.length === 0 || seen.includes("-l") || seen.includes("--list") },
+  worktree: { custom: (r) => r[0] === "list" && r.slice(1).every((x) => ["--porcelain", "-v", "--verbose", "-z"].includes(x)) },
+  submodule: { custom: (r) => r[0] === "status" && r.slice(1).every((x) => ["--cached", "--recursive", "--"].includes(x) || !x.startsWith("-")) },
+  "diff-tree": { flags: [...DIFF_FLAGS, "-r", "-t", "--no-commit-id", "--root", "--always", "--pretty", "-m", "-c", "--cc"],
+    valued: DIFF_VALUED, optval: [...DIFF_OPTVAL, "--pretty", "--format"], pos: true },
   // fetch writes only remote-tracking refs from a remote the repo already names: no refspec, no URL
-  fetch: { flags: ["--tags", "-t", "--prune", "-p", "--prune-tags", "-P", "-q", "--quiet", "--all", "--dry-run", "--no-tags", "-n",
-    "-v", "--verbose", "--progress", "--no-progress"], shorts: "tpPqnv", pos: (w) => w.length <= 1 && w.every((x) => NAME.test(x)) },
+  fetch: { flags: ["--tags", "-t", "--prune", "-p", "-q", "--quiet", "--all", "--dry-run", "--no-tags", "-n",
+    "-v", "--verbose", "--progress", "--no-progress"], shorts: "tpqnv", pos: (w) => w.length <= 1 && w.every((x) => NAME.test(x)) },
   "ls-remote": { flags: ["--heads", "-h", "--tags", "-t", "--branches", "-b", "--refs", "-q", "--quiet", "--exit-code", "--symref", "--get-url"],
     valued: ["--sort"], shorts: "htbq", pos: (w) => w.every((x) => /^[A-Za-z0-9_.\/*-]+$/.test(x)) },
 };
@@ -108,6 +118,7 @@ export const LOOK_ONLY = {
 export function lookOnly(sub, rest) {
   const spec = Object.prototype.hasOwnProperty.call(LOOK_ONLY, sub) ? LOOK_ONLY[sub] : null;
   if (!spec) return false;
+  if (spec.custom) return spec.custom(rest);
   const flags = new Set(spec.flags || []), valued = new Set(spec.valued || []), optval = new Set(spec.optval || []);
   const words = [], seen = [];
   for (let i = 0; i < rest.length; i++) {

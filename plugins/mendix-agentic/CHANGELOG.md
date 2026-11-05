@@ -29,6 +29,18 @@ is look-only, rather than refusing only the forms it knows are harmful:
   word holding `"` or ending in `\`, a quote run straight into more text like `'x'--force`) is refused, with
   how to write it plainly (it was a question).
 
+- **From the fresh-context review:** a quoted `">"` is an argument, not a redirection; a line ending in `\`
+  (bash) or a backtick (PowerShell) runs on into the next; `-U`, `--unified`, `--min-parents` and
+  `--max-parents` take a value only when attached; git inside `{ }` blocks, function bodies, `case` arms,
+  `trap` and `source` is judged, with the folder unknown inside a block; `timeout`, `winpty`, `stdbuf` and
+  `coproc` are read past, and `node`, `python`, `perl`, `bash.exe`, `pwsh.exe`, `Invoke-Command`,
+  `Start-Job` and .NET calls that mention git are refused; PowerShell `$x = git …` is judged; `config edit`
+  and `fetch --prune-tags` are changes; `Push-Location -StackName`, `eval cd`, a cd through a variable or a
+  .NET call leave the folder unknown; a variable set again another way (`for M in`, `read M`, `Set-Variable`,
+  `$script:m`) is not trusted; git output redirected onto a file in the checkout is refused. Also look-only
+  now: `stash list/show`, `tag` listing, `worktree list`, `submodule status`, `diff-tree`, `config get <key>`,
+  bare `--color`, `--ignore-cr-at-eol`.
+
 **What a project must do:** nothing. A read in the checkout with an option the list doesn't have is refused
 with a note on the plain form; if one is needed, it is added to `look-only.mjs` in a suite release.
 

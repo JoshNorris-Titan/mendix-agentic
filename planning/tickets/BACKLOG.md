@@ -3,13 +3,13 @@
 
 # Backlog
 
-_74 tickets, 47 open._
+_75 tickets, 48 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 43 |
+| backlog | 44 |
 | ready | 2 |
 | in-progress | 2 |
 | done | 27 |
@@ -32,7 +32,7 @@ _74 tickets, 47 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 27/73 done_
+_in-progress · 27/74 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -109,6 +109,7 @@ _in-progress · 27/73 done_
 | [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | backlog | P3 | S |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | ready | P2 | S |
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | backlog | P3 | S |
+| [SPB-171](SPB-171-the-git-guard-can-t-see-git-whose-name-is-built.md) | The git guard can't see git whose name is built while the command runs | spike | backlog | P2 | S |
 
 ## Closed
 

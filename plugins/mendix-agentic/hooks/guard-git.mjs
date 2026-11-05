@@ -22,9 +22,11 @@ import { lookOnly } from "./look-only.mjs";
 
 // Read-only git is decided by look-only.mjs (SPB-147): the commands, and the exact options each may carry.
 
-const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe", "iex", "invoke-expression", "xargs", "find", "eval", "start-process"]);
+const INTERPRETERS = new Set(["sh", "bash", "zsh", "powershell", "powershell.exe", "pwsh", "cmd", "cmd.exe", "iex", "invoke-expression", "xargs", "find", "eval", "start-process",
+  "sh.exe", "bash.exe", "zsh.exe", "pwsh.exe", "wsl", "wsl.exe", "node", "node.exe", "python", "python3", "python.exe", "py", "py.exe",
+  "perl", "perl.exe", "ruby", "deno", "bun", "source", "trap", "invoke-command", "start-job", "start-threadjob", "invoke-item"]);
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
-const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice"]);
+const PREFIXES = new Set(["&", ".", "sudo", "env", "time", "exec", "nohup", "command", "builtin", "nice", "coproc", "timeout", "winpty", "stdbuf"]);
 
 const GIT_WORD = /(^|[^A-Za-z0-9_-])git(\.exe)?([^A-Za-z0-9_-]|$)/i;
 const VARIABLE = /[$`]|%[A-Za-z_][A-Za-z0-9_]*%/;
@@ -44,6 +46,7 @@ function ask(reason) {
 // backslash is a path separator, backtick escapes.
 function tokenize(s, powershell) {
   const out = [];
+  out.redirs = new Set(); // indexes of words that start with an unquoted > or < (a redirection, not an argument)
   let cur = "", has = false, q = null;
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
@@ -69,6 +72,7 @@ function tokenize(s, powershell) {
     if (/\s/.test(c)) { if (has) { out.push(cur); cur = ""; has = false; } continue; }
     if (!powershell && c === "\\" && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
     if (powershell && c === "`" && i + 1 < s.length) { cur += s[++i]; has = true; continue; }
+    if (!has && (/[<>]/.test(c) || (/[\d*]/.test(c) && /^[\d*]+[<>]/.test(s.slice(i))))) out.redirs.add(out.length);
     cur += c; has = true;
   }
   if (q) throw new ParseError("unbalanced quote");
@@ -143,8 +147,10 @@ function nativePath(p) {
 // inside quotes on the same line ("--format=%h|%s", a commit message with a semicolon).
 // A newline always ends a statement and resets the quote state, so a quote opened in a
 // heredoc body can never hide the lines after it.
+const OPEN = "\u0000{", CLOSE = "\u0000}";
 function splitStatements(cmd, powershell) {
   const out = [];
+  const braces = []; // true for a block brace, false for ${…}, @{…}, HEAD@{0} and the like
   for (const line of cmd.split("\n")) {
     let cur = "", q = null;
     for (let i = 0; i < line.length; i++) {
@@ -159,11 +165,21 @@ function splitStatements(cmd, powershell) {
       if (c === "'" || c === '"') { q = c; cur += c; continue; }
       if (!powershell && c === "\\" && i + 1 < line.length) { cur += c + line[++i]; continue; }
       if (powershell && c === "`" && i + 1 < line.length) { cur += c + line[++i]; continue; }
+      // PowerShell 5.1's & is the call operator (& $c app), not a separator; only bash's & and && end a statement
+      if (powershell && c === "&" && line[i + 1] !== "&") { cur += c; continue; }
       if (c === ";" || c === "&" || c === "|") {
         out.push(cur);
         cur = "";
         while (i + 1 < line.length && (line[i + 1] === "&" || line[i + 1] === "|")) i++;
         continue;
+      }
+      if (c === "{") {
+        const block = !/\S/.test(cur.slice(-1)) || /[)=;|&]$/.test(cur.trimEnd()) && !/[$@]$/.test(cur);
+        braces.push(block);
+        if (block) { out.push(cur, OPEN); cur = ""; continue; }
+      }
+      if (c === "}" && braces.length) {
+        if (braces.pop()) { out.push(cur, CLOSE); cur = ""; continue; }
       }
       cur += c;
     }
@@ -191,8 +207,17 @@ function subCommands(stmt, powershell) {
 // (PowerShell `$m = "C:\x"`, bash `M="/c/x"`). Any other variable target is refused.
 function assignmentCounts(cmd, powershell) {
   const counts = new Map();
-  const any = powershell ? /\$([A-Za-z_][A-Za-z0-9_]*)\s*[-+*/]?=(?!=)/g : /(?:^|[\s;&|(])([A-Za-z_][A-Za-z0-9_]*)\+?=/g;
-  for (const m of cmd.matchAll(any)) counts.set(m[1].toLowerCase(), (counts.get(m[1].toLowerCase()) || 0) + 1);
+  const add = (n) => counts.set(n.toLowerCase(), (counts.get(n.toLowerCase()) || 0) + 1);
+  const any = powershell ? /\$\{?(?:[A-Za-z]+:)?([A-Za-z_][A-Za-z0-9_]*)\}?\s*[-+*/]?=(?!=)/g : /(?:^|[\s;&|(])([A-Za-z_][A-Za-z0-9_]*)\+?=/g;
+  for (const m of cmd.matchAll(any)) add(m[1]);
+  if (powershell) for (const m of cmd.matchAll(/foreach\s*\(\s*\$([A-Za-z_][A-Za-z0-9_]*)\s+in\b/gi)) add(m[1]);
+  // a name that also appears bare outside quotes (bash: beyond its one NAME=, PowerShell: at all) can be set
+  // another way (for M in, read M, printf -v M, Set-Variable m, $script:m): count it again, so it isn't trusted
+  const bare = cmd.replace(/'[^']*'|"(?:[^"\\`]|\\.|`.)*"/g, " ");
+  for (const [name, n] of [...counts]) {
+    const hits = (bare.match(new RegExp(`(?<![\\w$:{.-])${name}(?![\\w])`, "gi")) || []).length;
+    if (hits > (powershell ? 0 : 1)) counts.set(name, n + 1);
+  }
   return counts;
 }
 function literalAssignment(stmt, powershell) {
@@ -258,14 +283,20 @@ function psQuirk(s) {
   return false;
 }
 
-// Redirections are not arguments: `2>$null`, `> out.txt`, `2>&1`.
+// Redirections are not arguments: `2>$null`, `> out.txt`, `2>&1`. Only words the tokenizer saw start with an
+// unquoted > or < count, so a quoted ">" stays an argument. Returns the other words, and where output is written.
 function stripRedirections(toks) {
   const out = [];
+  out.outputs = [];
+  const redirs = toks.redirs || new Set();
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
-    if (/^\d*(>>?|<)$/.test(t)) { i++; continue; }
-    if (/^\d*(>>?|<)\S/.test(t)) continue;
-    out.push(t);
+    if (!redirs.has(i)) { out.push(t); continue; }
+    const m = /^[\d*]*(>>?|<)(&\d*)?(.*)$/.exec(t);
+    if (!m) { out.push(t); continue; }
+    let target = m[3];
+    if (!target && !m[2]) target = toks[++i] ?? "";
+    if (m[1] !== "<" && !m[2] && target && !/^(\/dev\/null|\$null|nul)$/i.test(target)) out.outputs.push(target);
   }
   return out;
 }
@@ -305,6 +336,9 @@ function stripPrefixes(input) {
     } else if (low === "nice") opts(/^(-n|--adjustment)$/);
     else if (low === "time") opts(/^(-f|-o|--format|--output)$/);
     else if (low === "exec") opts(/^-a$/);
+    else if (low === "winpty") opts(/^$/);
+    else if (low === "stdbuf") opts(/^-[ioe]$/);
+    else if (low === "timeout") { opts(/^(-s|-k|--signal|--kill-after)$/); toks.shift(); } // then the duration
     else if (low === "command") {
       while (toks.length && toks[0].startsWith("-")) { if (/[vV]/.test(toks.shift())) return { toks: [] }; } // command -v only looks a name up
     } else if (low === "sudo") {
@@ -318,13 +352,23 @@ function stripPrefixes(input) {
   return { toks, envSet, chdir, called };
 }
 
-const CD_INSIDE = /[({`]\s*(?:\\?(?:builtin|command)\s+)?\\?(?:cd|chdir|pushd|popd|set-location|sl|push-location|pop-location)(?:\s|$|[;)])/i;
+// A folder-change word anywhere in a statement the guard doesn't read as one (eval cd x, $(cd x), a .NET
+// SetLocation call): from then on the folder is unknown.
+const CD_WORD = /(?:^|[^\w-])(?:cd|chdir|pushd|popd|set-location|setlocation|sl|push-location|pop-location)(?:[^\w-]|$)/i;
 const POP_VERBS = new Set(["popd", "pop-location", "popd.exe"]);
 
 // The folder after a cd-like statement, or null when the guard can't know it (popd, cd -, a variable).
 function follow(head, toks, cwd, vars) {
   if (POP_VERBS.has(head)) return null;
-  const args = toks.slice(1).filter((t) => !/^-(path|literalpath|stackname|passthru)$/i.test(t) && !/^-[LPe@]$/.test(t));
+  const args = [];
+  for (let i = 1; i < toks.length; i++) {
+    const t = toks[i];
+    if (/^-(stackname)$/i.test(t)) { i++; continue; }
+    if (/^-(path|literalpath)$/i.test(t)) { if (toks[i + 1] != null) args.unshift(toks[++i]); continue; }
+    if (/^-(passthru)$/i.test(t) || /^-[LPe@]$/.test(t)) continue;
+    if (/^-\w+:/.test(t)) return null; // -Path:<x> and the like: not followed
+    args.push(t);
+  }
   if (!args.length) return head === "cd" || head === "chdir" ? os.homedir() : null;
   if (args[0] === "-") return null;
   const t = nativePath(expandTarget(args[0], vars));
@@ -360,6 +404,8 @@ function judge(event) {
   const powershell = /powershell/i.test(event.tool_name || "");
   // PowerShell reads curly quotes as quotes; read them the same way so quoted text means the same thing
   if (powershell) cmd = cmd.replace(/[“”„]/g, '"').replace(/[‘’‚‛]/g, "'");
+  // a line ending in a continuation runs on into the next: join them before reading (bash \, PowerShell `)
+  cmd = powershell ? cmd.replace(/`\r?\n/g, " ") : cmd.replace(/\\\r?\n/g, "");
   const plain = deobfuscate(cmd, powershell);
   if (!GIT_WORD.test(cmd) && !GIT_WORD.test(plain)) return;
   const asks = [];
@@ -512,14 +558,20 @@ function isFree(sub, rest, cTargets, otherTop, vars, cwd) {
 function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
   if (depth > 5) deny("git nested too deeply in sub-commands to analyse. Run git directly.");
   const groups = []; // the folder before each "(" group, restored when it closes
+  // A { } block (a function body, a script block, an if or loop body) may run anywhere, any number of times,
+  // so inside one the folder starts unknown; a folder change inside one leaves it unknown after.
+  const blocks = [];
+  const moved = () => { for (const b of blocks) b.moved = true; };
   for (const raw of splitStatements(cmd, powershell)) {
+    if (raw === OPEN) { blocks.push({ outer: cwd, moved: false }); cwd = null; continue; }
+    if (raw === CLOSE) { const b = blocks.pop(); if (b) cwd = b.moved ? null : b.outer; else cwd = null; continue; }
     let stmt = raw.trim();
     if (!stmt) continue;
     const assigned = depth === 0 ? literalAssignment(stmt, powershell) : null;
     if (assigned) { if (vars.counts.get(assigned[0]) === 1) vars.set(assigned[0], assigned[1]); continue; }
-    while (/^[({]/.test(stmt) && !/^\(\s*\)/.test(stmt)) { groups.push(cwd); stmt = stmt.slice(1).trim(); }
+    while (/^\(/.test(stmt) && !/^\(\s*\)/.test(stmt)) { groups.push(cwd); stmt = stmt.slice(1).trim(); }
     let closes = 0;
-    while (/[)}]$/.test(stmt) && (stmt.endsWith("}") || closesGroup(stmt))) { closes++; stmt = stmt.slice(0, -1).trim(); }
+    while (/\)$/.test(stmt) && closesGroup(stmt)) { closes++; stmt = stmt.slice(0, -1).trim(); }
     const plain = deobfuscate(stmt, powershell);
     const mentionsGit = GIT_WORD.test(plain);
     // git inside $( ), ( ) or backticks is judged on its own, whatever the statement around it is
@@ -529,21 +581,44 @@ function judgeCommand(cmd, cwd, powershell, vars, asks, depth) {
       if (mentionsGit) deny("could not parse this git command. Run the git part as its own simple, quoted command.");
       toks = [];
     }
-    const pre = stripPrefixes(stripRedirections(toks));
+    const words = stripRedirections(toks);
+    // PowerShell: `$x = git …`, `$null = git …`, `[void] git …` run git; the assignment and casts are not the command
+    if (powershell) {
+      for (;;) {
+        if (words.length >= 2 && /^\$[\w:{}]+$/.test(words[0]) && /^[-+*/]?=$/.test(words[1])) words.splice(0, 2);
+        else if (words.length && /^\$[\w:{}]+[-+*/]?=$/.test(words[0])) words.splice(0, 1);
+        else if (words.length && /^\[[\w.]+\]$/.test(words[0])) words.splice(0, 1);
+        else break;
+      }
+    } else if (words[0] === "case") {
+      // bash `case x in p) cmd` : the command starts after the pattern
+      const k = words.findIndex((w) => w.endsWith(")"));
+      words.splice(0, k < 0 ? words.length : k + 1);
+    } else if (words.length > 1 && /^[^(]*\)$/.test(words[0])) words.splice(0, 1); // a later case arm
+    const pre = stripPrefixes(words);
     if (pre.unknown && mentionsGit) deny(`git run through '${pre.unknown}' cannot be analysed. Run git directly.`);
     toks = pre.toks;
     if (toks.length) {
       const head = path.basename(toks[0].replace(/\\/g, "/")).toLowerCase();
-      if (CD_VERBS.has(head) || POP_VERBS.has(head)) cwd = follow(head, toks, cwd, vars);
+      if (CD_VERBS.has(head) || POP_VERBS.has(head)) { cwd = follow(head, toks, cwd, vars); moved(); }
       else if (head === "git" || head === "git.exe") {
         if (powershell && psQuirk(stmt)) deny("PowerShell 5.1 hands git this command's quoting differently from how it reads (an empty '' or \"\", a quoted word holding a \" or ending in \\, or a quote run straight into more text like 'x'--force). Write each argument as one plain word or one quoted word.");
-        judgeGit(toks.slice(1), pre.chdir == null ? cwd : follow("cd", ["cd", pre.chdir], cwd, vars), pre, vars, asks);
-      } else if (INTERPRETERS.has(head)) {
-        if (mentionsGit) deny(`git invoked through ${head} cannot be analysed. Run git directly.`);
-      } else if ((!powershell || pre.called) && /[$`]/.test(toks[0]) && mentionsGit) {
-        deny("this command runs a program named by a variable alongside git, so the guard can't tell what runs. Run git directly.");
-      } else if (CD_INSIDE.test(stmt)) {
-        cwd = null; // a folder change inside a sub-command or block: can't be followed
+        const where = pre.chdir == null ? cwd : follow("cd", ["cd", pre.chdir], cwd, vars);
+        // output sent into the Mendix checkout (git log > Demo.mpr) overwrites a model file
+        for (const out of words.outputs) {
+          const t = nativePath(expandTarget(out, vars));
+          const abs = path.isAbsolute(t) ? t : where == null ? null : path.resolve(where, t);
+          if (abs == null || VARIABLE.test(t) || isModelRepo(path.dirname(abs))) deny(`this git command writes its output to '${out}', which is in the Mendix checkout (or a folder the guard can't tell). Send it somewhere outside the checkout.`);
+        }
+        judgeGit(toks.slice(1), where, pre, vars, asks);
+      } else if (INTERPRETERS.has(head) || (powershell && /^\[/.test(toks[0]))) {
+        if (mentionsGit) deny(`git invoked through ${toks[0]} cannot be analysed. Run git directly.`);
+        if (CD_WORD.test(plain)) { cwd = null; moved(); }
+      } else if ((!powershell || pre.called) && /[$`*?[]/.test(toks[0])) {
+        if (mentionsGit) deny("this command runs a program named by a variable alongside git, so the guard can't tell what runs. Run git directly.");
+        cwd = null; moved(); // it could be a folder change
+      } else if (CD_WORD.test(plain)) {
+        cwd = null; moved(); // a folder change the guard can't follow (inside a sub-command, through eval, a .NET call…)
       }
     }
     for (let k = 0; k < closes; k++) cwd = groups.length ? groups.pop() : null;
