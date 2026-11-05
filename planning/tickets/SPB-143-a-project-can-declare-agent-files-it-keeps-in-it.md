@@ -27,3 +27,5 @@ Titan Time keeps .claude\ and CLAUDE.md inside its Mendix checkout on purpose: t
 ## Notes
 
 SPB-137 (2026-11-04): the real Titan Time doctor warns on five: `CLAUDE.md` and `.claude` (tracked on purpose), and `AGENTS.md`, `.mcp.json` and `.ai-context` (gitignored in the checkout, so they can't ship; the doctor's "they would ship with the app" is wrong for them). The doctor could check `git check-ignore` before warning, as well as reading the new setting.
+
+SPB-144 close-out (2026-11-04): the reviewer half already works through the project's rule files. Suite 1.15.0 hands every reviewer `workflow.rules`, and on the Titan Time proof copy the reviewer left `.claude`/`CLAUDE.md` in the checkout alone ("intentional per the project rules"). What is left is the doctor. When the setting lands, the reviewer can read it as well, and the setting should go in the review brief (`lib/settings.mjs` `reviewBrief`).

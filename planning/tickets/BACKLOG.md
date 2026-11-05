@@ -3,7 +3,7 @@
 
 # Backlog
 
-_74 tickets, 48 open._
+_74 tickets, 47 open._
 
 ## Status
 
@@ -12,15 +12,13 @@ _74 tickets, 48 open._
 | backlog | 43 |
 | ready | 3 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 26 |
+| done | 27 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -34,7 +32,7 @@ _74 tickets, 48 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 26/73 done_
+_in-progress · 27/73 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -84,7 +82,7 @@ _in-progress · 26/73 done_
 | [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | backlog | P2 | S |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | backlog | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | backlog | P2 | S |
-| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | in-review | P1 | M |
+| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | done | P1 | M |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | backlog | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | backlog | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | ready | P1 | M |
@@ -141,4 +139,5 @@ _in-progress · 26/73 done_
 | [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | done | P1 | L |
 | [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | done | P1 | M |
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | done | P1 | M |
+| [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | done | P1 | M |
 | [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | done | P1 | S |

@@ -2,7 +2,7 @@
 id: SPB-144
 title: "The reviewer reads the project's own rules and applies starter rules only to starter-style projects"
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -11,6 +11,7 @@ labels: [titan-time]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-144 — The reviewer reads the project's own rules and applies starter rules only to starter-style projects
 
@@ -41,3 +42,5 @@ Built and proven (2026-11-04), suite 1.15.0. Evidence in `planning/reviews/spb-1
 - **Proven on a Titan Time proof copy:** `C:\Users\Josh\Mendix\spb-144-proof\titan-time` (a clone of the real checkout's committed history, no remote; the hand-pasted reviewer brief removed in setup commit `c48d0441`). Over the connection: a planned ProjectManager read rule on `Main.StatusOption`, and an unplanned Anonymous read rule; Josh saved. A fresh `claude -p` with the suite from this repo ran Gate 5 at level 2, risk surface: the intended `AssignmentAttachment_AssignmentEntry` grant was not flagged (kept, among 14), and the unplanned Anonymous rule was a BLOCKER (`proof-review.txt`, `proof-anon-access.txt`).
 - **Tests and release:** 257 of 257 suite tests pass (`suite-tests.txt`). Version 1.15.0 and its CHANGELOG entry. A fresh-context review found 7 issues: 5 fixed with tests, 1 refuted with evidence, the test gaps filled (`code-review.txt`). The fixes came after the proof run and only add to the brief (unit tests, settings problems, a missing naming file) and the adjudicator; the reviewer behaviour proven is unchanged. `proof-brief-after-fixes.txt` is the proof copy's brief with them in.
 - **Found along the way:** SPB-170 (the design-options check uses the starter's screen rules on every project). SPB-142 now notes what Titan Time sets and drops on its move.
+
+Approved by Josh on the evidence page (2026-11-04): "Approved, close it".
