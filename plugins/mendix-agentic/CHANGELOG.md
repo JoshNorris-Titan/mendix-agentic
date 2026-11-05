@@ -107,6 +107,15 @@ is look-only, rather than refusing only the forms it knows are harmful:
   (`node --test …/*.mjs`) are no longer refused: only their code, or a program read from a pipe, is judged.
   Clustered short options ending in one that takes a value (`grep -nC2`) are understood.
 
+- **From the ninth review:** `$( )` in an unquoted here-document body is judged; `<<` in an array subscript is
+  a shift; a `--git-dir`/`--work-tree` value the shell builds is an unknown folder; PowerShell trims program
+  names; shell code given to `bash -c` and `powershell -Command` is judged as shell code, cmd `%VAR%`-built
+  commands and joined strings (`'g'+'it'`) are caught; .NET/COM/WMI process launches, stored `$( )` evaluated
+  later, running a file the same command writes, and `PATH`/`BASH_ENV` changes alongside git are refused;
+  PowerShell writers given an expression path are refused; `PopLocation` and a cd to a glob leave the folder
+  unknown. A bare `*` no longer reads as naming git (so `rm -rf dist/*` and the like pass), writing notes that
+  mention git commands is no longer refused, and `git remote show` is look-only.
+
 Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 

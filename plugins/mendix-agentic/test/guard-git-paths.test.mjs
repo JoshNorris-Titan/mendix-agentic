@@ -1095,3 +1095,93 @@ test("git guard: SPB-147 review 8 — (( )) as bash reads it, decoded heredoc wo
     assert.deepEqual(bad, []);
   } finally { w.done(); }
 });
+
+// SPB-147's ninth fresh-context review.
+test("git guard: SPB-147 review 9 — expanding here-documents, array subscripts, built --git-dir, trimmed names, shell code in -c, process launches, stored commands, scripts written then run, PATH, expression paths, PopLocation, glob folders, and a bare *", () => {
+  const w = workspace();
+  try {
+    const app = w.app, ws = w.ws;
+    git(app, "remote", "add", "origin", "https://example.invalid/app.git");
+    fs.mkdirSync(path.join(ws, "a[p]p"));
+    const cases = [
+      // $( ) in an unquoted here-document body runs
+      ["Bash", "ws", "cat <<EOF\n$(git -C app commit -qam x)\nEOF"],
+      ["Bash", "ws", "cat <<EOF\n`git -C app commit -qam x`\nEOF"],
+      ["Bash", "ws", ": <<EOF\n${x:-$(git -C app commit -qam x)}\nEOF"],
+      ["Bash", "ws", "cat <<EOF >/dev/null\n$((x[$(git -C app commit -qam x)]))\nEOF"],
+      ["Bash", "ws", "echo \"$(cat <<EOF\n$(git -C app commit -qam x)\nEOF\n)\""],
+      // << in an array subscript is a shift
+      ["Bash", "ws", "a[1<<2]=5\ngit -C app commit -qam x"],
+      ["Bash", "ws", "arr=([1<<2]=5)\ngit -C app commit -qam x"],
+      ["Bash", "ws", "x[1<<2]+=5\ngit -C app commit -qam x"],
+      // a --git-dir the shell builds
+      ["Bash", "ws", "git --git-dir a[p]p/.git commit -qam x"],
+      ["Bash", "ws", "git --git-dir ap?/.git commit -qam x"],
+      ["Bash", "ws", "git --git-dir=ap?/.git commit -qam x"],
+      ["PowerShell", "ws", "git --git-dir ('app/.git') commit -qam x"],
+      ["PowerShell", "ws", "git --git-dir @('app/.git') commit -qam x"],
+      // PowerShell trims a program name
+      ["PowerShell", "ws", "& 'git ' -C app commit -qam x"],
+      // a name built inside another shell's code
+      ["Bash", "ws", "bash -c 'X=gi; ${X}t -C app commit -qam x'"],
+      ["PowerShell", "ws", "bash -c 'X=gi; ${X}t -C app commit -qam x'"],
+      ["Bash", "ws", "sh -c 'X=gi; $X\"t\" -C app commit -qam x'"],
+      ["Bash", "ws", "cmd //c \"set X=gi&& call %X%t -C app commit -qam x\""],
+      ["PowerShell", "ws", "Start-Process cmd '/c set X=gi&& call %X%t -C app commit -qam x' -Wait"],
+      ["Bash", "ws", "node -e \"require('child_process').execSync('g'+'it -C app commit -qam x')\""],
+      ["Bash", "ws", "python -c \"import os; os.system('g'+'it -C app commit -qam x')\""],
+      ["Bash", "ws", "powershell -Command '$x=\"gi\"+\"t\"; & $x -C app commit -qam x'"],
+      // process launches through .NET or COM
+      ["PowerShell", "ws", "$p = New-Object System.Diagnostics.ProcessStartInfo ('gi'+'t'); $p.Arguments = '-C app commit -qam x'; [Diagnostics.Process]::Start($p).WaitForExit()"],
+      ["PowerShell", "ws", "$s = New-Object -ComObject WScript.Shell; $c = 'gi'+'t -C app commit -qam x'; $s.Run($c,0,$true)"],
+      // a stored command evaluated by arithmetic and the like
+      ["Bash", "ws", "declare x='a[$(g\"\"it -C app commit -qam x)]'; echo $((x))"],
+      ["Bash", "ws", "read x <<< 'a[$(g\"\"it -C app commit -qam x)]'; (( x ))"],
+      ["Bash", "ws", "printf -v x '%s' 'a[$(g\"\"it -C app commit -qam x)]'; [[ x -eq 0 ]]"],
+      // a script written then run, PATH and BASH_ENV
+      ["Bash", "ws", "printf '%s\\n' 'g\"\"it -C \"$1\" commit -qam x' > /tmp/s; sh /tmp/s app"],
+      ["Bash", "ws", "echo Z2l0 | base64 -d > /tmp/t; sh /tmp/t"],
+      ["Bash", "ws", "PATH=/tmp/bin:$PATH; git -C app status"],
+      ["PowerShell", "ws", "$env:Path = \"C:\\tmp\\bin;\" + $env:Path; git -C app status"],
+      ["Bash", "ws", "BASH_ENV=/tmp/x bash -c :"],
+      // git output written through an expression path
+      ["PowerShell", "ws", "git -C app log -1 | Out-File ('app\\Demo.mpr')"],
+      ["PowerShell", "ws", "git -C app log -1 | Out-File (Join-Path app Demo.mpr)"],
+      ["PowerShell", "ws", "git -C app log -1 | Out-File -FilePath ('app\\' + 'Demo.mpr')"],
+      ["PowerShell", "ws", "git -C app log -1 | Tee-Object -FilePath ('app\\Demo.mpr')"],
+      ["PowerShell", "ws", "git -C app log -1 > ('app\\Demo.mpr')"],
+      // PopLocation, and a cd to a glob
+      ["PowerShell", "ws", "Set-Location app; Push-Location ..; [void]$ExecutionContext.SessionState.Path.PopLocation($null); git commit -qam x"],
+      ["Bash", "ws", "cd a[p]p && git commit -qam x"],
+      ["PowerShell", "ws", "Set-Location a[p]p; git commit -qam x"],
+    ];
+    const wrong = [];
+    for (const [tool, where, command] of cases) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== "deny") wrong.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}`);
+    }
+    assert.deepEqual(wrong, []);
+    const fine = [
+      ["Bash", "ws", "rm -rf dist/*", "allow"],
+      ["Bash", "ws", "cp src/* dest/", "allow"],
+      ["Bash", "ws", "chmod +x scripts/*", "allow"],
+      ["Bash", "ws", "tar czf x.tgz dist/*", "allow"],
+      ["Bash", "ws", "du -sh *", "allow"],
+      ["Bash", "ws", "npx prettier --write \"src/**/*\"", "allow"],
+      ["Bash", "ws", "find . -name \"*.mjs\" -not -path \"./node_modules/*\"", "allow"],
+      ["PowerShell", "ws", "Remove-Item dist\\* -Recurse", "allow"],
+      ["PowerShell", "ws", "Copy-Item src\\* dest\\", "allow"],
+      ["Bash", "ws", "cat <<'EOF' > /tmp/notes.md\ngit status shows clean\nEOF", "allow"],
+      ["Bash", "ws", "cat <<'EOF'\n$(git -C app commit -qam x)\nEOF", "allow"],
+      ["Bash", "app", "git remote show", "allow"],
+      ["PowerShell", "app", "git rev-parse --git-path hooks", "allow"],
+      ["Bash", "ws", "PATH=\"$PATH:/x\" npm test", "allow"],
+    ];
+    const bad = [];
+    for (const [tool, where, command, want] of fine) {
+      const got = decide(tool, command, where === "app" ? app : ws, w.env);
+      if (got !== want) bad.push(`${tool} (${where}): ${JSON.stringify(command)} -> ${got}, want ${want}`);
+    }
+    assert.deepEqual(bad, []);
+  } finally { w.done(); }
+});

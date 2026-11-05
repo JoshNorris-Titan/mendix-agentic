@@ -10,7 +10,7 @@
 //   BODY + text    one line of a here-document fed to the statement before it
 // subCommands(stmt, powershell) returns the text inside every $( ), ( ) and backtick span that the shell runs.
 
-export const OPEN = "\u0000{", CLOSE = "\u0000}", JOIN = "\u0000?", BODY = "\u0000B";
+export const OPEN = "\u0000{", CLOSE = "\u0000}", JOIN = "\u0000?", BODY = "\u0000B", XBODY = "\u0000X";
 
 export function skipSingle(s, i, ps) {
   for (let j = i + 1; j < s.length; j++) {
@@ -124,7 +124,7 @@ function heredocWord(s, i) {
     if (c === "\\") { word += s[j + 1] ?? ""; j += 2; continue; }
     word += c; j++;
   }
-  return j > begin ? { word, end: j } : null;
+  return j > begin ? { word, end: j, quoted: /['"\\]/.test(s.slice(begin, j)) } : null;
 }
 
 function scan(s, start, ps, inner) {
@@ -154,7 +154,7 @@ function scan(s, start, ps, inner) {
           if (e < 0) e = s.length;
           const line = s.slice(j, e).replace(/\r$/, "");
           if ((h.strip ? line.replace(/^\t+/, "") : line) === h.word) { i = e; break; }
-          if (inner) cur += line + "\n"; else out.push(BODY + line);
+          if (inner) cur += line + "\n"; else out.push((h.quoted ? BODY : XBODY) + line);
           j = e + 1;
         }
       }
@@ -191,11 +191,16 @@ function scan(s, start, ps, inner) {
       const e = arithmeticEnd(s, i);
       if (e > 0) { copy(e); continue; } // (( … )) arithmetic: its << is a shift, never a here-document
     }
+    // an array subscript in an assignment (a[1<<2]=5, arr=([1<<2]=5)): bash reads it as arithmetic
+    if (!ps && wasBoundary) {
+      const m = /^(?:[A-Za-z_]\w*)?\[[^\]\n]*\]\+?=/.exec(s.slice(i, i + 4096));
+      if (m) { cur += m[0]; i += m[0].length - 1; boundary = false; continue; }
+    }
     // here-documents (not <<< here-strings)
     if (!ps && c === "<" && s[i + 1] === "<" && s[i + 2] !== "<") {
       const strip = s[i + 2] === "-";
       const w = heredocWord(s, i + 2 + (strip ? 1 : 0));
-      if (w) { pending.push({ word: w.word, strip }); cur += s.slice(i, w.end); i = w.end - 1; continue; }
+      if (w) { pending.push({ word: w.word, strip, quoted: w.quoted }); cur += s.slice(i, w.end); i = w.end - 1; continue; }
     }
     if (inner) {
       if (!ps && wasBoundary && /^case\s/.test(s.slice(i, i + 5))) cases++;

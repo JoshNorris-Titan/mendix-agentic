@@ -69,7 +69,7 @@ export const LOOK_ONLY = {
     valued: ["-n", "--max-count", "--date", "--since", "--until"], optval: ["--pretty", "--format", "--abbrev"], patterns: [/^-\d+$/],
     pos: (w) => !w.length || !["expire", "delete", "drop", "write"].includes(w[0]) },
   remote: { flags: ["-v", "--verbose", "--push", "--all", "-n"],
-    pos: (w) => w.length === 0 || (w.length === 2 && ["show", "get-url"].includes(w[0]) && NAME.test(w[1])) },
+    pos: (w) => w.length === 0 || (w.length === 1 && w[0] === "show") || (w.length === 2 && ["show", "get-url"].includes(w[0]) && NAME.test(w[1])) },
   config: { flags: ["--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "--local", "--global", "--system",
     "--worktree", "--show-origin", "--show-scope", "--name-only", "--null", "-z", "--includes", "--no-includes", "--bool", "--int", "--path", "--all"],
     valued: ["--type", "--default", "--file", "-f", "--blob"], shorts: "lz",
