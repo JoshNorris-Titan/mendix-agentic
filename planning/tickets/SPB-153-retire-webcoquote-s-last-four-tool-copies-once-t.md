@@ -23,3 +23,5 @@ SPB-138 moved WebCoQuote onto the suite (1.10.0) but kept four of its own tools 
 - [ ] 
 
 ## Notes
+
+SPB-128 shipped in suite 1.13.0 (2026-11-04). The screen-demo setting WebCoQuote needs: `"screenDemo": { "target": "mirror", "mirrorPort": 5180 }` (proven on wq-proof in SPB-128). Its copy's `examples/jj4784-subtasks` batch is covered by the suite's `writing-a-demo.md` (A batch; grid helpers).

@@ -2,7 +2,7 @@
 id: SPB-128
 title: Screen demos can record the design mirror and cloud dev, chosen by a setting
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -47,3 +47,5 @@ Started 2026-11-04. Gate 1 page: `reviews/spb-128-gate-1.html`, waiting for appr
 - Found on the way: SPB-168 (tt-proof's mirror settings lost their backslashes).
 
 Evidence page: `reviews/spb-128-evidence.html`, waiting for approval.
+
+**Approved by Josh 2026-11-04** on `reviews/spb-128-evidence.html` (approved, close it).

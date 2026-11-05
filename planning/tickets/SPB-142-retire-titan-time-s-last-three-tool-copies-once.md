@@ -25,3 +25,5 @@ SPB-137 moved Titan Time onto the suite but kept three of its own copies because
 - [ ] A session in the workspace still refuses an mxcli model write and still records a screen demo on the mirror
 
 ## Notes
+
+SPB-128 shipped in suite 1.13.0 (2026-11-04). The screen-demo settings Titan Time needs (proven on cloud dev in SPB-128; `reviews/spb-128-evidence/dev-proof-settings.json`): `"screenDemo": { "target": "mirror", "mirrorPort": 5173, "dev": { "url": "https://titantime100-development.mendixcloud.com", "signInPath": "/", "usernameField": ".mx-name-txtLoginUsername input", "passwordField": ".mx-name-textBox2 input", "signInButton": ".mx-name-btnSignIn", "passwordEnv": "TT_PASS", "changeAccounts": ["manual_consultant", "manual_consultant2", "manual_consultant3", "manual_pm", "manual_pm2", "manual_hr", "manual_tm"] } }`. Titan's copy also carries a Dev evidence section (EVIDENCE.md at Gate 6); the suite's `cloud-dev-proof` covers that with `cloud.proofOnDev: true` and `cloud.appId`.

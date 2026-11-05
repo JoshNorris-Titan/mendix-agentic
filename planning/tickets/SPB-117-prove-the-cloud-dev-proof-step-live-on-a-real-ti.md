@@ -23,3 +23,5 @@ SPB-103 ports p1 (proof on cloud dev after the deploy, one evidence file, off un
 - [ ] 
 
 ## Notes
+
+SPB-128 (suite 1.13.0, 2026-11-04): `cloud-dev-proof`'s first kind of evidence, a recording on dev, now uses `screen-demo` with `target: "dev"`, once Titan Time sets `screenDemo.dev` (SPB-142 has the values). Proven on Titan Time's dev with a look-only sign-in demo.
