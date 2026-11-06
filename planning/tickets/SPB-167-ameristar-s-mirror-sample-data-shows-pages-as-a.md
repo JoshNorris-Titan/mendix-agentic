@@ -2,7 +2,7 @@
 id: SPB-167
 title: "Ameristar's mirror sample data shows pages as a role the app doesn't have"
 type: task
-status: in-progress
+status: done
 priority: P3
 epic: SPB-097
 estimate: S
@@ -20,6 +20,10 @@ Found by SPB-104 (2026-11-04) on the Ameristar proof copy. Its mirror's fixtures
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Pages show as the app's real roles (sample data defaultRole and users map)
+- [x] The lists over an association resolve (engine fix), so the app-owned pin file and DIVERGENCES D2 go
+- [x] The reference set is started
 
 ## Notes
+
+Done 2026-11-05: with suite engine 1.18.0 (caption fallback + association lists), Ameristar's mirror upgraded (64914a0); zz-association-lists.json deleted and D2 removed - the 9 pages diff SAME (0 pixels) without the pins and shoot with no unresolved markers; `npm run diff -- --update-reference` exit 0: 42 pages, each shot twice byte-identical; npm run check PENDING, 1005 tests passing. Commit 56f3c84 pushed. Picture list: planning/reviews/spb-167-evidence/rollout-1.18.0.txt. Caveat: shot with an uncompiled SCSS edit in the app; re-run --update-reference if that edit changes.

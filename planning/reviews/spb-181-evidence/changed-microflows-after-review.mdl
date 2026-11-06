@@ -1,0 +1,199 @@
+create or modify microflow OutlookIntegration.ACT_OutlookConfiguration_Save (
+  $OutlookConfiguration: OutlookIntegration.OutlookConfiguration
+)
+folder 'Configuration'
+begin
+  @position(225, 200)
+  @caption 'New secret entered?'
+  if $OutlookConfiguration/NewClientSecret != empty and $OutlookConfiguration/NewClientSecret != '' then
+    @position(400, 200)
+    $EncryptedSecret = call java action Encryption.EncryptString(value = $OutlookConfiguration/NewClientSecret, key = @Encryption.EncryptionKey, prefix = @Encryption.EncryptionPrefix) on error {
+      log error node 'OutlookIntegration' 'Encrypting the Outlook client secret failed; the settings were not saved. Check the Encryption.EncryptionKey constant. Error: {1}' with ({1} = $latestError/Message);
+      show message 'The client secret could not be stored securely, so the settings were not saved. Ask an administrator to check the app''s encryption key setting.' type Error;
+      return;
+    };
+    @position(590, 200)
+    change $OutlookConfiguration (ClientSecretEncrypted = $EncryptedSecret, NewClientSecret = empty);
+  end if;
+  @position(875, 200)
+  @caption 'Complete?'
+  if not($OutlookConfiguration/Active) or ($OutlookConfiguration/TenantId != empty and $OutlookConfiguration/TenantId != '' and $OutlookConfiguration/ClientId != empty and $OutlookConfiguration/ClientId != '' and $OutlookConfiguration/ClientSecretEncrypted != empty and $OutlookConfiguration/ClientSecretEncrypted != '' and $OutlookConfiguration/RedirectUrl != empty and $OutlookConfiguration/RedirectUrl != '') then
+    @position(1050, 200)
+    commit $OutlookConfiguration with events refresh on error rollback;
+    @position(1240, 200)
+    show message 'Outlook integration settings saved.' type Information;
+    @position(1380, 200)
+    return;
+  else
+    @position(875, 330)
+    @anchor(from: bottom, to: top)
+    show message 'To activate the Outlook integration, enter the tenant ID, client ID, client secret and redirect URL.' type Warning;
+    @position(875, 440)
+    @anchor(to: top)
+    return;
+  end if;
+end;
+
+grant execute on microflow OutlookIntegration.ACT_OutlookConfiguration_Save to OutlookIntegration.Administrator, OutlookIntegration.Administrator;
+/
+create or modify microflow OutlookIntegration.ACT_OutlookConfiguration_TestSettings (
+  $OutlookConfiguration: OutlookIntegration.OutlookConfiguration
+)
+folder 'Configuration'
+begin
+  @position(240, 200)
+  declare $ClientSecret String = $OutlookConfiguration/NewClientSecret;
+  @position(415, 200)
+  @caption 'Use stored secret?'
+  if ($ClientSecret = empty or $ClientSecret = '') and $OutlookConfiguration/ClientSecretEncrypted != empty and $OutlookConfiguration/ClientSecretEncrypted != '' then
+    @position(590, 200)
+    $StoredSecret = call java action Encryption.DecryptString(value = $OutlookConfiguration/ClientSecretEncrypted, key = @Encryption.EncryptionKey, prefix = @Encryption.EncryptionPrefix, legacyKey = @Encryption.LegacyEncryptionKey) on error {
+      log error node 'OutlookIntegration' 'Reading the stored Outlook client secret failed while testing the settings. The Encryption.EncryptionKey constant may have changed since the secret was saved. Error: {1}' with ({1} = $latestError/Message);
+      show message 'The stored client secret can''t be read (the app''s encryption key may have changed since it was saved). Enter the client secret again, save, and test again.' type Error;
+      return;
+    };
+    @position(780, 200)
+    set $ClientSecret = $StoredSecret;
+  end if;
+  @position(1070, 200)
+  $TestResponse = rest call post 'https://login.microsoftonline.com/{1}/oauth2/v2.0/token' with ({1} = urlEncode($OutlookConfiguration/TenantId))
+    header 'Content-Type' = 'application/x-www-form-urlencoded'
+    header 'Accept' = 'application/json'
+    body 'client_id={1}&client_secret={2}&scope={3}&grant_type=client_credentials' with ({1} = urlEncode($OutlookConfiguration/ClientId), {2} = urlEncode($ClientSecret), {3} = urlEncode('https://graph.microsoft.com/.default'))
+    timeout 30
+    returns response on error without rollback {
+    declare $Detail String = if $latestHttpResponse != empty then $latestHttpResponse/Content else 'No response from Microsoft. Check the tenant ID and that the app server can reach login.microsoftonline.com.';
+    set $Detail = if find($Detail, '"error_description":"') >= 0 then substring($Detail, find($Detail, '"error_description":"') + 21, find($Detail, '"', find($Detail, '"error_description":"') + 21) - find($Detail, '"error_description":"') - 21) else $Detail;
+    show message 'Test failed. Microsoft says: {1}' type Warning objects [$Detail];
+    return;
+  };
+  @position(1260, 200)
+  show message 'Test succeeded: Microsoft accepted the tenant ID, client ID and client secret. Next, use Test my Outlook connection to check the redirect URL and permissions.' type Information;
+  @position(1400, 200)
+  return;
+end;
+
+grant execute on microflow OutlookIntegration.ACT_OutlookConfiguration_TestSettings to OutlookIntegration.Administrator;
+/
+create or modify microflow OutlookIntegration.SUB_Graph_DownloadAttachment (
+  $MessageId: String,
+  $GraphAttachment: OutlookIntegration.GraphAttachment,
+  $TargetFile: System.FileDocument
+)
+returns Boolean
+folder 'Integration'
+begin
+  @position(240, 200)
+  $AccessToken = call microflow OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken() on error rollback;
+  @position(415, 200)
+  @caption 'Outlook connected?'
+  if $AccessToken != empty and $AccessToken != '' then
+    @position(780, 200)
+    rest call get '{1}/me/messages/{2}/attachments/{3}/$value' with ({1} = @OutlookIntegration.GraphBaseUrl, {2} = urlEncode($MessageId), {3} = urlEncode($GraphAttachment/_id))
+    header 'Authorization' = 'Bearer ' + $AccessToken
+    timeout 60
+    returns String on error without rollback {
+      log warning node 'OutlookIntegration' 'Downloading Outlook attachment ''{1}'' failed. HTTP status: {2}' with ({1} = $GraphAttachment/Name, {2} = if $latestHttpResponse != empty then toString($latestHttpResponse/StatusCode) else 'no response');
+      return false;
+    };
+    @position(970, 200)
+    $Copied = call java action CommunityCommons.DuplicateFileDocument(fileToClone = $TempFile, cloneTarget = $TargetFile) on error without rollback {
+      log error node 'OutlookIntegration' 'Copying a downloaded Outlook attachment into the quote''s files failed; the attachment was not imported. Error: {1}' with ({1} = $latestError/Message);
+      return false;
+    };
+    @position(1160, 200)
+    change $TargetFile (Name = $GraphAttachment/Name);
+    @position(1350, 200)
+    delete $TempFile;
+    @position(1490, 200)
+    return $Copied;
+  else
+    @position(415, 310)
+    @anchor(to: top)
+    return false;
+  end if;
+end;
+/
+create or modify microflow OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken ()
+returns String
+folder 'Connection'
+begin
+  @position(240, 200)
+  retrieve $Connection from OutlookIntegration.MicrosoftConnection
+    where OutlookIntegration.MicrosoftConnection_User = '[%CurrentUser%]'
+    limit 1;
+  @position(415, 200)
+  @caption 'Connected?'
+  if $Connection != empty then
+    @position(575, 200)
+    @caption 'Still valid?'
+    if $Connection/ExpiresAt > [%CurrentDateTime%] then
+      @position(750, 200)
+      $AccessToken = call java action Encryption.DecryptString(value = $Connection/AccessTokenEncrypted, key = @Encryption.EncryptionKey, prefix = @Encryption.EncryptionPrefix, legacyKey = @Encryption.LegacyEncryptionKey) on error without rollback {
+        log warning node 'OutlookIntegration' 'The stored Outlook access token for this user can''t be read (the Encryption.EncryptionKey constant may have changed). Treated as not connected; the user is asked to connect Outlook again. Error: {1}' with ({1} = $latestError/Message);
+        return empty;
+      };
+      @position(890, 200)
+      return $AccessToken;
+    else
+      @position(575, 330)
+      @anchor(from: bottom, to: top)
+      $RefreshToken = call java action Encryption.DecryptString(value = $Connection/RefreshTokenEncrypted, key = @Encryption.EncryptionKey, prefix = @Encryption.EncryptionPrefix, legacyKey = @Encryption.LegacyEncryptionKey) on error without rollback {
+        log warning node 'OutlookIntegration' 'The stored Outlook refresh token for this user can''t be read (the Encryption.EncryptionKey constant may have changed). Treated as not connected; the user is asked to connect Outlook again. Error: {1}' with ({1} = $latestError/Message);
+        return empty;
+      };
+      @position(575, 460)
+      @anchor(from: bottom, to: top)
+      $TokenResponse = call microflow OutlookIntegration.SUB_MicrosoftConnection_RequestToken(GrantBody = 'grant_type=refresh_token&refresh_token=' + urlEncode($RefreshToken)) on error rollback;
+      @position(575, 590)
+      @anchor(to: top, true: (to: top))
+      @caption 'Renewed?'
+      if $TokenResponse != empty and $TokenResponse/Access_token != empty and $TokenResponse/Access_token != '' then
+        @position(575, 720)
+        @anchor(from: bottom, to: top)
+        $NewAccessToken = call microflow OutlookIntegration.SUB_MicrosoftConnection_Store(TokenResponse = $TokenResponse) on error rollback;
+        @position(575, 830)
+        @anchor(to: top)
+        return $NewAccessToken;
+      end if;
+      @position(750, 590)
+      delete $Connection;
+      @position(890, 590)
+      return empty;
+    end if;
+  else
+    @position(415, 310)
+    @anchor(to: top)
+    return empty;
+  end if;
+end;
+/
+create or modify microflow OutlookIntegration.SUB_MicrosoftConnection_RequestToken (
+  $GrantBody: String
+)
+returns OutlookIntegration.MicrosoftTokenResponse
+folder 'Connection'
+begin
+  @position(240, 200)
+  $Configuration = call microflow OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate() on error rollback;
+  @position(430, 200)
+  $ClientSecret = call java action Encryption.DecryptString(value = $Configuration/ClientSecretEncrypted, key = @Encryption.EncryptionKey, prefix = @Encryption.EncryptionPrefix, legacyKey = @Encryption.LegacyEncryptionKey) on error without rollback {
+    log error node 'OutlookIntegration' 'Reading the stored Outlook client secret failed, so no token was requested from Microsoft. The Encryption.EncryptionKey constant may have changed since the secret was saved; an administrator must enter the client secret again. Error: {1}' with ({1} = $latestError/Message);
+    $SecretErrorResponse = create OutlookIntegration.MicrosoftTokenResponse (ErrorDescription = 'nothing - no request was sent. This app could not read its own stored client secret (its encryption key may have changed), so an administrator must enter the client secret again on the Outlook settings page.');
+    return $SecretErrorResponse;
+  };
+  @position(620, 200)
+  $TokenResponse = rest call post 'https://login.microsoftonline.com/{1}/oauth2/v2.0/token' with ({1} = urlEncode($Configuration/TenantId))
+    header 'Content-Type' = 'application/x-www-form-urlencoded'
+    header 'Accept' = 'application/json'
+    body 'client_id={1}&client_secret={2}&scope={3}&{4}' with ({1} = urlEncode($Configuration/ClientId), {2} = urlEncode($ClientSecret), {3} = urlEncode($Configuration/Scopes), {4} = $GrantBody)
+    timeout 60
+    returns mapping OutlookIntegration.IMM_MicrosoftToken as OutlookIntegration.MicrosoftTokenResponse on error without rollback {
+    log warning node 'OutlookIntegration' 'Microsoft token request failed. HTTP status: {1}. Response: {2}' with ({1} = if $latestHttpResponse != empty then toString($latestHttpResponse/StatusCode) else 'no response', {2} = if $latestHttpResponse != empty then $latestHttpResponse/Content else '');
+    $ErrorResponse = create OutlookIntegration.MicrosoftTokenResponse (ErrorDescription = if $latestHttpResponse = empty or $latestHttpResponse/Content = empty then 'No response from Microsoft. Check that the app server can reach login.microsoftonline.com.' else if find($latestHttpResponse/Content, '"error_description":"') >= 0 then substring($latestHttpResponse/Content, find($latestHttpResponse/Content, '"error_description":"') + 21, find($latestHttpResponse/Content, '"', find($latestHttpResponse/Content, '"error_description":"') + 21) - find($latestHttpResponse/Content, '"error_description":"') - 21) else $latestHttpResponse/Content);
+    return $ErrorResponse;
+  };
+  @position(760, 200)
+  return $TokenResponse;
+end;
+/

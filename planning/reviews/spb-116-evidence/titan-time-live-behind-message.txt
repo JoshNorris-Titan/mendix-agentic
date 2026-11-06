@@ -1,0 +1,7 @@
+# SPB-116 live proof: the SessionStart 'behind' hook for the Titan Time workspace, before the upgrade
+# 2026-11-05T22:52:53-06:00. Release cache refreshed from GitHub first: newest = mendix-agentic--v1.18.0 (tag at f41fe9e).
+# 1) What a real session start shows today: the INSTALLED suite 1.10.0's hooks/suite-version.mjs (old format; the SPB-116 fix ships in 1.18.0)
+systemMessage: mendix-agentic: this project is on 1.10.0; 1.18.0 is out. New: 1.18.0: Shell writes into the checkout are now refused (SPB-131).; 1.18.0: Titan Time:; 1.18.0: WebCoQuote:; 1.18.0: and 22 more; 1.17.0: Quick, after every mirror change:; 1.17.0: Background, at the mirror's approval:. To move up, ask Claude to upgrade the suite.
+
+# 2) The same release data through the 1.18.0 message code (newsLine over the released changelog cached from tag mendix-agentic--v1.18.0, 1.10.0 -> 1.18.0)
+New in 1.18.0: Shell writes into the checkout are now refused (SPB-131); Titan Time; WebCoQuote; and 22 more. In 1.17.0: Quick, after every mirror change; Background, at the mirror's approval; Nightly; and 6 more. In 1.16.0: Look-only, by allow-list; Top-level options; Spellings and prefixes; and 19 more. And 10 earlier releases.

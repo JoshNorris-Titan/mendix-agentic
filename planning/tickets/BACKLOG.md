@@ -3,16 +3,16 @@
 
 # Backlog
 
-_113 tickets, 73 open._
+_123 tickets, 82 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 31 |
-| in-progress | 18 |
+| backlog | 41 |
+| in-progress | 17 |
 | in-review | 24 |
-| done | 39 |
+| done | 40 |
 | cancelled | 1 |
 
 ## Now
@@ -48,7 +48,6 @@ _113 tickets, 73 open._
 | [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | in-review | P3 | S |
 | [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | in-progress | P2 | M |
 | [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | in-progress | P2 | S |
-| [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | in-progress | P3 | S |
 | [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | in-progress | P3 | S |
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | in-review | P3 | S |
 | [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | in-progress | P2 | L |
@@ -70,7 +69,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 39/112 done_
+_in-progress · 40/122 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -143,7 +142,7 @@ _in-progress · 39/112 done_
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | done | P1 | L |
 | [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | in-progress | P2 | M |
 | [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | in-progress | P2 | S |
-| [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | in-progress | P3 | S |
+| [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | done | P3 | S |
 | [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | in-progress | P3 | S |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | done | P2 | S |
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | in-review | P3 | S |
@@ -186,6 +185,16 @@ _in-progress · 39/112 done_
 | [SPB-207](SPB-207-builder-scope-limits-a-builder-s-mirror-port-to.md) | builder-scope limits a builder's mirror port to the pages in its brief | bug | backlog | P2 | S |
 | [SPB-208](SPB-208-the-naming-check-sees-a-port-s-widget-names.md) | The naming check sees a port's widget names | bug | backlog | P3 | S |
 | [SPB-209](SPB-209-the-port-s-instance-message-names-the-instance-m.md) | The port's --instance message names the instance marker, not the app | bug | backlog | P3 | S |
+| [SPB-210](SPB-210-the-mirror-s-data-source-hold-records-the-result.md) | The mirror's data-source hold records the result's identity after the run | bug | backlog | P2 | S |
+| [SPB-211](SPB-211-the-flow-generator-sorts-a-retrieve-along-an-ass.md) | The flow generator sorts a retrieve along an association path | bug | backlog | P2 | S |
+| [SPB-212](SPB-212-the-mirror-s-checkbox-adds-label-after-for-label.md) | The mirror's CheckBox adds label-after for label position Default | bug | backlog | P3 | S |
+| [SPB-213](SPB-213-the-expression-oracle-checks-tab-page-badges.md) | The expression oracle checks tab-page badges | chore | backlog | P3 | S |
+| [SPB-214](SPB-214-the-s7-placement-rules-match-where-studio-pro-st.md) | The S7 placement rules match where Studio Pro stores onChange/onEnter actions | bug | backlog | P3 | S |
+| [SPB-215](SPB-215-a-page-re-pull-also-refreshes-fixtures-expr.md) | A page re-pull also refreshes fixtures/expr | bug | backlog | P3 | S |
+| [SPB-216](SPB-216-titan-time-mirror-report-onproject-rows-below-th.md) | Titan Time mirror: Report_OnProject rows below the first screen use a narrower grid | bug | backlog | P3 | S |
+| [SPB-217](SPB-217-spb-166-s-second-session-reshoot-check-is-tested.md) | SPB-166's second-session reshoot check is tested and shipped | task | backlog | P3 | S |
+| [SPB-218](SPB-218-the-you-re-behind-headline-skips-the-changelog-s.md) | The 'you're behind' headline skips the changelog's per-project must-do bullets | bug | backlog | P3 | S |
+| [SPB-219](SPB-219-upgrade-mjs-check-warns-when-the-release-branch.md) | upgrade.mjs --check warns when the release branch is behind the newest tag | bug | backlog | P2 | S |
 
 ## Closed
 
@@ -225,6 +234,7 @@ _in-progress · 39/112 done_
 | [SPB-160](SPB-160-ameristar-s-poc-test-for-passing-an-order-to-the.md) | Ameristar's POC test for passing an order to the page a button opens fails | bug | done | P3 | S |
 | [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | done | P1 | S |
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | done | P1 | L |
+| [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | done | P3 | S |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | done | P2 | S |
 | [SPB-171](SPB-171-the-git-guard-can-t-see-git-whose-name-is-built.md) | The git guard can't see git whose name is built while the command runs | spike | done | P2 | S |
 | [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | done | P2 | S |

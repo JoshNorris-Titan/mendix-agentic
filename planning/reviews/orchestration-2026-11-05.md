@@ -73,3 +73,6 @@ SP versions: TT/tt-proof/WQ/wq-proof 11.12.2 (7782/7787); BF/throwaway/spb-start
 - STOPPED on usage limit. Suite-misc branch worktree-agent-a58827c8863cd9c5c has 145/182/190/200 committed (5 commits), unreviewed, agent died on rate limit.
 - RESUMED after limit reset: WQ 180/181 (a54e), TT rollout (afb3), BF/AM rollout (a1f0), 151 (a354). Still to resume later: engine 165/172 (ad6a, + its subagent ab14 for 172 S6/S8/S9), TT review (af99). Suite misc (a588) branch has 145/182/190/200 committed -> needs fresh review, not resume.
 - MERGED 151 (4d3aaa0), in-review; only the live tt-proof re-run left (11.12.2 lane). Filed 207-209. Resumed TT review (af99) + engine 165/172 (ad6a); suite-misc review launched (a1c8). Next release 1.19.0 = 151 + 145/182/190/200 + 166 patch (if TT review OK) + 165/172.
+- 2026-11-05 late: Josh approved moving `release` per release (I move it). release -> f41fe9e (1.18.0). RELEASE ORDER: tag, push main, move release, push tag.
+- Resumed: WQ 180/181 (told to move uncommitted model work off WQ main onto a local ticket branch), engine 172 (165 committed b7c0eb5), TT rollout (now incl. suite upgrade), BF/AM suite upgrade, suite-misc agent (review fixes 1,2,3,5,6,7 + merge main).
+- TT ui follow-ups done: c404a09 (journey stuck week -> SPB-210, M14 CopyTasks), 331e541. Filed 210-219.

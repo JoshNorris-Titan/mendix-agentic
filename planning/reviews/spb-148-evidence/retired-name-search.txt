@@ -1,0 +1,10 @@
+.\README.md:361:  above, and `guard-git.py` was never broken in the first place — it resolves each git target to
+.\main\.claude\hooks\guard-exec.sh:36:# guard-git.py and this file's fail-closed backstop for it retired when Titan Time moved onto the
+.\main\tools\PAGE-EDIT-SAFETY.md:101:- `pre-write-checkpoint.sh` snapshots via `git stash create` — that is the
+.\main\tools\page_edit_ledger.py:17:  - `pre-write-checkpoint.sh` snapshots via `git stash create`, which captures
+.\shared\.claude\hooks\guard-exec.sh:36:# guard-git.py and this file's fail-closed backstop for it retired when Titan Time moved onto the
+.\tests\CLAUDE.md:24:**What the guard hook enforces** (`guard-git.py`, which replaced a regex on 2026-09-08): it decides
+main\.claude\hooks\guard-exec.sh:36:# guard-git.py and this file's fail-closed backstop for it retired when Titan Time moved onto the
+main\tools\PAGE-EDIT-SAFETY.md:101:- `pre-write-checkpoint.sh` snapshots via `git stash create` — that is the
+main\tools\page_edit_ledger.py:17:  - `pre-write-checkpoint.sh` snapshots via `git stash create`, which captures
+shared\.claude\hooks\guard-exec.sh:36:# guard-git.py and this file's fail-closed backstop for it retired when Titan Time moved onto the
