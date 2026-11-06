@@ -574,3 +574,27 @@ If this is a long-running test, pass a timeout value as the last argument or con
 
 JSON report written to C:/Users/Josh/Mendix/Ameristar Orion X/mirror/out/verify/tests-nightly-29344.json
 --- oracle (M5) ---
+
+> app-ui-mirror@0.1.0 oracle
+> node --import tsx scripts/oracle.mjs
+
+(node:50836) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+oracle: fetch failed
+oracle: VERDICT unreachable — no Studio Pro answering on http://localhost:7790/mcp
+
+nightly through M5:
+PASS    sizes          43 quick, 2 background, 44 nightly test file(s)
+PASS    roundtrip      exit 0
+FAIL    tests:nightly  exit 1 — 1 failed, 724 passed; 103 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+PENDING oracle         exit 2 — no Studio Pro answering on the MCP port, so conformance was not proved either way
+
+PENDING — 1 step(s) are in the expected in-progress state, and nothing is broken:
+  oracle         exit 2 — no Studio Pro answering on the MCP port, so conformance was not proved either way
+  what would clear them:
+  oracle         open the model checkout in Studio Pro and re-run: npm run nightly
+
+FAIL — 1 step(s) are broken:
+  tests:nightly  exit 1 — 1 failed, 724 passed; 103 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+
+NIGHTLY FAIL (through M5) — 2 pass · 1 pending · 1 fail
