@@ -2,7 +2,7 @@
 id: SPB-149
 title: "Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets"
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M
@@ -11,6 +11,7 @@ labels: [suite, setting]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-149 — Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets
 

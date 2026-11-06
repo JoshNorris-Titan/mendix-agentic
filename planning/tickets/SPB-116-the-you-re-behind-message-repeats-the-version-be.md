@@ -2,7 +2,7 @@
 id: SPB-116
 title: "The 'you're behind' message repeats the version before every item"
 type: bug
-status: in-progress
+status: in-review
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ Found proving SPB-101 (2026-11-03). The session-start summary reads 'New: 1.1.0:
 - [ ] 
 
 ## Notes
+
+Work 2026-11-05: merged 6e1d6e4 (58c8dcc + review fix 3978914). Message is now "New in 1.17.0: A; B; C; and 6 more. In 1.16.0: ...", at most 3 releases then "And N earlier releases."; headlines drop a closing colon but keep ?, ! and abbreviation periods. suite-version.test.mjs 18/18; output from the real changelog in planning/reviews/spb-116-evidence/behind-message-real-changelog.txt. Remaining: the live proof at a real session start after the wave-1 release.

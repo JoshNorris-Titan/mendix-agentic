@@ -9,9 +9,9 @@ _90 tickets, 51 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 24 |
-| in-progress | 23 |
-| in-review | 4 |
+| backlog | 21 |
+| in-progress | 21 |
+| in-review | 9 |
 | done | 38 |
 | cancelled | 1 |
 
@@ -20,22 +20,25 @@ _90 tickets, 51 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | in-progress | P3 | S |
+| [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | in-review | P3 | S |
 | [SPB-118](SPB-118-a-starter-unit-test-can-t-fail-when-the-migratio.md) | A starter unit test can't fail when the migration check is inverted | bug | in-progress | P2 | S |
 | [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | in-progress | P2 | S |
 | [SPB-120](SPB-120-app-run-mjs-crashes-with-a-stack-trace-on-11-12.md) | app-run.mjs crashes with a stack trace on 11.12.x instead of pointing at run-app.ps1 | bug | in-progress | P3 | S |
+| [SPB-122](SPB-122-a-bug-plan-at-gate-2-doesn-t-check-the-authoring.md) | A bug plan at Gate 2 doesn't check the authoring guide's known traps | bug | in-progress | P2 | S |
 | [SPB-124](SPB-124-the-starter-s-mirror-scripts-read-the-project-se.md) | The starter's mirror scripts read the project settings through the suite's reader | chore | in-progress | P3 | S |
 | [SPB-125](SPB-125-read-jira-board-and-tests-unitfolder-or-drop-the.md) | Read jira.board and tests.unitFolder, or drop them from the settings list | chore | in-review | P3 | S |
+| [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | in-progress | P2 | M |
 | [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | in-progress | P2 | S |
-| [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | in-progress | P3 | S |
-| [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | in-progress | P3 | S |
+| [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | in-review | P3 | S |
+| [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | in-review | P3 | S |
 | [SPB-135](SPB-135-recheck-on-11-15-the-engine-abilities-only-ever.md) | Recheck on 11.15 the engine abilities only ever seen on 11.12 | spike | in-progress | P2 | M |
 | [SPB-136](SPB-136-the-starter-writes-mirror-remote-false-when-the.md) | The starter writes mirror.remote false when the kickoff says no remote | task | in-progress | P3 | S |
 | [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | in-progress | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | in-review | P2 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | in-review | P2 | M |
-| [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-progress | P3 | S |
-| [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | in-progress | P2 | S |
+| [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | in-progress | P2 | M |
+| [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-review | P3 | S |
+| [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | in-review | P2 | S |
 | [SPB-159](SPB-159-the-doctor-or-engine-flags-a-mirror-whose-mendix.md) | The doctor or engine flags a mirror whose mendix package differs from the project's Studio Pro version | bug | in-progress | P3 | S |
 | [SPB-161](SPB-161-11-12-6-writes-are-reported-as-unsaved-though-th.md) | 11.12.6 writes are reported as unsaved though they are on disk | bug | in-progress | P3 | S |
 | [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | in-progress | P3 | S |
@@ -77,13 +80,13 @@ _in-progress · 38/89 done_
 | [SPB-113](SPB-113-a-hands-off-run-hangs-when-a-phase-leaves-a-back.md) | A hands-off run hangs when a phase leaves a background process running | bug | done | P1 | S |
 | [SPB-114](SPB-114-studio-pro-11-12-6-s-connection-stops-answering.md) | Studio Pro 11.12.6's connection stops answering after three module creations | bug | done | P2 | M |
 | [SPB-115](SPB-115-new-mendix-project-can-t-finish-its-workspace-st.md) | new-mendix-project can't finish its workspace step unattended | spike | done | P3 | S |
-| [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | in-progress | P3 | S |
+| [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | in-review | P3 | S |
 | [SPB-117](SPB-117-prove-the-cloud-dev-proof-step-live-on-a-real-ti.md) | Prove the cloud-dev proof step live on a real Titan Time deploy | task | backlog | P2 | S |
 | [SPB-118](SPB-118-a-starter-unit-test-can-t-fail-when-the-migratio.md) | A starter unit test can't fail when the migration check is inverted | bug | in-progress | P2 | S |
 | [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | in-progress | P2 | S |
 | [SPB-120](SPB-120-app-run-mjs-crashes-with-a-stack-trace-on-11-12.md) | app-run.mjs crashes with a stack trace on 11.12.x instead of pointing at run-app.ps1 | bug | in-progress | P3 | S |
 | [SPB-121](SPB-121-prove-the-who-can-see-this-button-check-live-on.md) | Prove the who-can-see-this-button check live on a real screen ticket | task | backlog | P2 | S |
-| [SPB-122](SPB-122-a-bug-plan-at-gate-2-doesn-t-check-the-authoring.md) | A bug plan at Gate 2 doesn't check the authoring guide's known traps | bug | backlog | P2 | S |
+| [SPB-122](SPB-122-a-bug-plan-at-gate-2-doesn-t-check-the-authoring.md) | A bug plan at Gate 2 doesn't check the authoring guide's known traps | bug | in-progress | P2 | S |
 | [SPB-123](SPB-123-check-the-wording-limit-commit-refusal-and-gate.md) | Check the wording-limit commit refusal and Gate 7's commit message on their first real use | task | backlog | P2 | S |
 | [SPB-124](SPB-124-the-starter-s-mirror-scripts-read-the-project-se.md) | The starter's mirror scripts read the project settings through the suite's reader | chore | in-progress | P3 | S |
 | [SPB-125](SPB-125-read-jira-board-and-tests-unitfolder-or-drop-the.md) | Read jira.board and tests.unitFolder, or drop them from the settings list | chore | in-review | P3 | S |
@@ -91,10 +94,10 @@ _in-progress · 38/89 done_
 | [SPB-127](SPB-127-release-suite-1-7-0-and-starter-1-2-0-so-project.md) | Release suite 1.9.0 and starter 1.2.0 so projects can load them | chore | done | P1 | S |
 | [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | done | P1 | M |
 | [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | done | P1 | M |
-| [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | backlog | P2 | M |
+| [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | in-progress | P2 | M |
 | [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | in-progress | P2 | S |
-| [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | in-progress | P3 | S |
-| [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | in-progress | P3 | S |
+| [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | in-review | P3 | S |
+| [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | in-review | P3 | S |
 | [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | done | P2 | S |
 | [SPB-135](SPB-135-recheck-on-11-15-the-engine-abilities-only-ever.md) | Recheck on 11.15 the engine abilities only ever seen on 11.12 | spike | in-progress | P2 | M |
 | [SPB-136](SPB-136-the-starter-writes-mirror-remote-false-when-the.md) | The starter writes mirror.remote false when the kickoff says no remote | task | in-progress | P3 | S |
@@ -110,13 +113,13 @@ _in-progress · 38/89 done_
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | in-review | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | done | P1 | M |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | backlog | P3 | S |
-| [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | backlog | P2 | M |
+| [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | in-progress | P2 | M |
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | backlog | P2 | S |
 | [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | backlog | P2 | M |
 | [SPB-152](SPB-152-webcoquote-s-54-mirror-tests-that-already-failed.md) | WebCoQuote's 54 mirror tests that already failed before the suite move | task | backlog | P3 | M |
 | [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | backlog | P2 | S |
-| [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-progress | P3 | S |
-| [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | in-progress | P2 | S |
+| [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-review | P3 | S |
+| [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | in-review | P2 | S |
 | [SPB-156](SPB-156-build-brookfield-once-and-run-its-mirror-s-scree.md) | Build Brookfield once and run its mirror's screen tests and flows check | task | backlog | P2 | S |
 | [SPB-157](SPB-157-give-brookfield-s-mirror-a-private-github-backup.md) | Give Brookfield's mirror a private GitHub backup | task | done | P2 | S |
 | [SPB-158](SPB-158-decide-whether-the-cloud-standing-rules-belong-i.md) | Decide whether the Cloud standing rules belong in every session | spike | done | P2 | S |

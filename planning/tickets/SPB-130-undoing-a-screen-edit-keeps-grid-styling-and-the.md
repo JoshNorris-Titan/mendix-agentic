@@ -2,7 +2,7 @@
 id: SPB-130
 title: Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M

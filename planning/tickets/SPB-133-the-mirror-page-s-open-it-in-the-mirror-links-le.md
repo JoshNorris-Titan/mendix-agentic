@@ -2,7 +2,7 @@
 id: SPB-133
 title: "The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait"
 type: bug
-status: in-progress
+status: in-review
 priority: P3
 epic: SPB-097
 estimate: S
@@ -20,6 +20,10 @@ Found by the SPB-113 review (2026-11-03). The Phase B mirror page renders each p
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] The mirror approval page has no link that leads nowhere (no "Open it in the mirror", no undefined/... href)
+- [x] Each page's mirror path shows as text; before/after screenshots unchanged
+- [x] run.md Phase B and page.mjs header match
 
 ## Notes
+
+Evidence 2026-11-05: merged 6e1d6e4 (62651bb). Decision: drop the link rather than serve the mirror during the wait (no new long-running process; screenshots are what's approved). New test/mirror-page.test.mjs passes and fails on the old page.mjs (href="undefined/p/orders"). Fresh-context review: met.
