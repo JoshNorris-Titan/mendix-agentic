@@ -109,3 +109,101 @@ updated
 spb-243-proof at 8e5ce77
 exit 0 after 14 s
 checkout HEAD: 8e5ce77; has team file: true
+
+--- final: after the third review (pass per workspace; a message is spent only when the step acts) ---
+
+=== D. pass given in another project's session (WebCoQuote): refused, nothing runs
+Josh: "push it"
+$ vc.mjs push
+guard: allowed: guard-vc: Josh asked to push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+REFUSED: no pass from the version-control guard. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" push …
+exit 1 after 0 s
+
+=== A. not asked: refused, nothing runs
+Josh: "looks good, carry on"
+$ vc.mjs commit -m SPB-245 proof A: should not happen
+guard: denied: BLOCKED: Josh's latest message doesn't ask to commit and push. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.
+REFUSED: no pass from the version-control guard. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" commit …
+exit 1 after 0 s
+
+=== B. commit and push: runs straight away, no box
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof B: commit with no confirm box
+guard: allowed: guard-vc: Josh asked to commit and push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: COMMIT AND PUSH on spb-243-proof through Studio Pro (1 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+Commit message: SPB-245 proof B: commit with no confirm box
+committed
+committed b06022f50f on spb-243-proof; pushed; Studio Pro note: yes
+exit 0 after 28 s
+server spb-243-proof: b06022f50f; checkout HEAD: b06022f50f
+
+=== E1. commit and push: runs (this message's commit is now used)
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof E: one commit per message
+guard: allowed: guard-vc: Josh asked to commit and push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: COMMIT AND PUSH on spb-243-proof through Studio Pro (1 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+Commit message: SPB-245 proof E: one commit per message
+committed
+committed 472254d395 on spb-243-proof; pushed; Studio Pro note: yes
+exit 0 after 22 s
+
+=== E2. the same message again, a second commit: refused, nothing runs
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof E: should not happen
+guard: denied: BLOCKED: Josh's latest message has already had its commit and push; one message allows each step once. Tell him what was done and ask him before doing it again.
+REFUSED: no pass from the version-control guard. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" commit …
+exit 1 after 0 s
+checkout status after E2: M resources/spb-245-proof.txt
+
+teammate pushed 55ed2e3 "Team change SPB-245"
+
+=== C. pull the latest: runs straight away, no box
+Josh: "pull the latest"
+$ vc.mjs pull
+guard: allowed: guard-vc: Josh asked to pull. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: PULL the latest from the server into spb-243-proof through Studio Pro
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+REFUSED: FAILED: no result from the pull within 180 s
+exit 1 after 183 s
+checkout HEAD: 472254d; has team file: true
+
+(C above timed out with an uncommitted proof file in the copy; that file was reverted and C rerun on a clean checkout:)
+
+teammate pushed f9fd873 "Team change SPB-245"
+
+=== C. pull the latest: runs straight away, no box
+Josh: "pull the latest"
+$ vc.mjs pull
+guard: allowed: guard-vc: Josh asked to pull. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: PULL the latest from the server into spb-243-proof through Studio Pro
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+REFUSED: FAILED: Studio Pro's Pull isn't available: Version Control > Pull* is disabled
+exit 1 after 67 s
+checkout HEAD: 472254d; has team file: true
+
+(That second C found Pull disabled: the first try had left Studio Pro's Warning "unable to complete the pull because you have uncommitted changes" open. Closed it; C rerun:)
+
+teammate pushed 2ae2911 "Team change SPB-245"
+
+=== C. pull the latest: runs straight away, no box
+Josh: "pull the latest"
+$ vc.mjs pull
+guard: allowed: guard-vc: Josh asked to pull. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: PULL the latest from the server into spb-243-proof through Studio Pro
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+updated
+spb-243-proof at 2ae2911
+exit 0 after 15 s
+checkout HEAD: 2ae2911; has team file: true

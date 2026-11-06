@@ -3,14 +3,14 @@
 
 # Backlog
 
-_150 tickets, 64 open._
+_151 tickets, 65 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 58 |
-| ready | 2 |
+| ready | 3 |
 | in-progress | 2 |
 | in-review | 2 |
 | done | 85 |
@@ -31,12 +31,13 @@ _150 tickets, 64 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-242](SPB-242-first-real-use-of-version-control-in-webcoquote.md) | First real use of version-control, in WebCoQuote | task | ready | P2 | S |
 | [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
+| [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 85/149 done_
+_in-progress · 85/150 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -189,6 +190,7 @@ _in-progress · 85/149 done_
 | [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | done | P1 | S |
 | [SPB-245](SPB-245-confirm-version-control-steps-in-the-session-ins.md) | Confirm version-control steps in the session instead of a Windows popup | story | in-progress | P1 | M |
 | [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
+| [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
 
 ## Closed
 

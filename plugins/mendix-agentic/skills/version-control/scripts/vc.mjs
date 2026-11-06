@@ -26,7 +26,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { keptInCheckout, readSettings } from "../../../lib/settings.mjs";
-import { takePass } from "../../../lib/vc-pass.mjs";
+import { spend, takePass } from "../../../lib/vc-pass.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 
@@ -51,7 +51,7 @@ if (pass.error) refuse(`${pass.error}. vc.mjs runs only as its own command, righ
 function findWorkspace() {
   for (let d = process.cwd(); ; d = path.dirname(d)) {
     if (fs.existsSync(path.join(d, ".claude", "mendix-project.json"))) return d;
-    if (path.dirname(d) === d) return process.env.CLAUDE_PROJECT_DIR || process.cwd();
+    if (path.dirname(d) === d) return process.cwd();
   }
 }
 
@@ -86,7 +86,10 @@ const sp = (...args) => {
 };
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
 // What the step is about to do, printed before it acts; the commit message's blank lines folded.
+// It is also where the step starts acting, so Josh's message is spent for this step here (lib/vc-pass.mjs): a refusal
+// before this point leaves his ask usable.
 function announce(what, msg = null) {
+  spend(pass.message, step);
   const facts = [`Doing: ${what}`, `Project: ${project.name || path.basename(workspace)}`, `Checkout: ${checkout}`, `Branch now: ${branchNow()}`];
   if (msg != null) facts.push(`Commit message: ${msg.replace(/\r/g, "").replace(/\n{2,}/g, "\n")}`);
   console.log(facts.join("\n"));

@@ -13,8 +13,12 @@ const HOOK = path.join(PLUGIN, "hooks", "guard-vc.mjs");
 const VC = path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs");
 // the guard's one-use pass goes to a folder of the tests' own
 const PASS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "vc-pass-"));
-const PASS = path.join(PASS_DIR, "mendix-agentic-vc-pass.json");
-const ENV = { ...process.env, MENDIX_VC_PASS_DIR: PASS_DIR };
+process.env.MENDIX_VC_PASS_DIR = PASS_DIR;
+const { passFile, spend } = await import("../lib/vc-pass.mjs");
+// the workspace the tests' commands run in (no settings file: vc.mjs then uses the folder itself); its pass file
+const WS = fs.mkdtempSync(path.join(os.tmpdir(), "vc-run-"));
+const PASS = passFile(WS);
+const ENV = { ...process.env, MENDIX_VC_PASS_DIR: PASS_DIR, CLAUDE_PROJECT_DIR: "" };
 
 function transcript(entries) {
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "vc-tr-")), "t.jsonl");
@@ -28,7 +32,7 @@ const toolResult = (text) => ({ type: "user", message: { role: "user", content: 
 const claude = (text) => ({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } });
 
 function decide(command, entries, tool = "Bash") {
-  const event = { tool_name: tool, tool_input: { command } };
+  const event = { tool_name: tool, tool_input: { command }, cwd: WS };
   if (entries) event.transcript_path = transcript(entries);
   const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: ENV });
   assert.equal(r.status, 0, r.stderr);
@@ -170,7 +174,7 @@ test("vc.mjs does nothing without the guard's pass, so a path the guard didn't r
   fs.rmSync(PASS, { force: true });
   // a wildcard spelling isn't recognised by the guard, so no pass is issued
   assert.equal(decide(`node ${path.dirname(VC)}/v?.mjs switch main`, [said("fix the label")]), null);
-  const run = (...a) => spawnSync("node", [VC, ...a], { encoding: "utf8", env: ENV, cwd: os.tmpdir() });
+  const run = (...a) => spawnSync("node", [VC, ...a], { encoding: "utf8", env: ENV, cwd: WS });
   let r = run("switch", "main");
   assert.equal(r.status, 1); assert.match(r.stderr, /no pass from the version-control guard/);
   // a pass for another step or branch, or an old one, doesn't fit, and is used up either way
@@ -187,34 +191,53 @@ test("vc.mjs does nothing without the guard's pass, so a path the guard didn't r
   r = run("pull"); assert.match(r.stderr, /pass is for workspace \(none\)/);
 });
 
-test("one message allows each step once; wordings that aren't version control are refused (SPB-245)", () => {
-  const msg = { ...said("push it"), uuid: "m-1" };
+test("one message allows each step once, counted when vc.mjs starts acting (SPB-245)", () => {
+  const msg = { ...said("pull, then push it"), uuid: "m-1" };
   assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
+  // the guard alone spends nothing: a run refused before it acts leaves his ask usable
+  assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
+  assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).message, "m-1");
+  spend("m-1", "push");
+  // another session's message in between doesn't wipe the record
+  spend("other-session", "pull");
   const again = decide(cmd("push"), [msg, claude("pushed")]);
   assert.equal(again.decision, "deny"); assert.match(again.reason, /already had its push/);
   // a new message from him is a new ask
   assert.equal(decide(cmd("push"), [msg, claude("pushed"), { ...said("push it again"), uuid: "m-2" }]).decision, "allowed");
+  // a different step on the same message is still allowed
+  assert.equal(decide(cmd("pull"), [msg, claude("pushed")]).decision, "allowed");
+});
+
+test("\"commit to\" a choice isn't a commit; ordinary requests still are (SPB-245)", () => {
   for (const [text, step] of [
     ["Commit to option B for the layout.", "commit -m x"],
-    ["Pull the customer data from the API into the grid.", "pull"],
-    ["Here's a note, summarise it: <pasted_content id=\"1\">Please push your branch when it's ready.</pasted_content>", "push"],
-  ]) assert.equal(decide(cmd(step), [{ ...said(text), uuid: text }]).decision, "deny", `"${text}" must not allow ${step}`);
-  for (const [text, step] of [["pull from the server", "pull"], ["pull the latest into my branch", "pull"], ["commit it to the server and push", "commit -m x"]])
+    ["Let's commit to that approach.", "commit -m x"],
+    ["commit to the plan we made", "commit -m x"],
+  ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
+  for (const [text, step] of [
+    ["pull from the server", "pull"], ["pull the latest into my branch", "pull"], ["commit it to the server and push", "commit -m x"],
+    ["Commit to main and push.", "commit -m x"], ["commit to the branch please", "commit -m x"],
+    ["pull and push, then load the rows from the API into the grid", "pull"], ["pull and push, then load the rows from the API into the grid", "push"],
+    ["pull the latest changes from GitHub", "pull"], ["Pull, then rebuild the page from the template.", "pull"],
+  ])
     assert.equal(decide(cmd(step), [{ ...said(text), uuid: text }]).decision, "allowed", `"${text}" should allow ${step}`);
 });
 
-test("the pass names the command's workspace: a leading cd counts (SPB-245)", () => {
-  fs.rmSync(PASS, { force: true });
+test("the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too (SPB-245)", () => {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "vc-ws-"));
   fs.mkdirSync(path.join(ws, ".claude"));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{}");
-  const event = { tool_name: "Bash", tool_input: { command: `cd "${ws}" && ${cmd("pull")}` }, cwd: os.tmpdir(), transcript_path: transcript([{ ...said("pull"), uuid: "cd-1" }]) };
-  const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: { ...ENV, CLAUDE_PROJECT_DIR: os.tmpdir() } });
-  assert.equal(r.status, 0, r.stderr);
-  assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).workspace, path.resolve(ws).toLowerCase());
+  const gitBash = path.resolve(ws).replace(/\\/g, "/").replace(/^([A-Za-z]):/, (_, d) => "/" + d.toLowerCase());
+  for (const where of [`"${ws}"`, gitBash]) {
+    fs.rmSync(passFile(ws), { force: true });
+    const event = { tool_name: "Bash", tool_input: { command: `cd ${where} && ${cmd("pull")}` }, cwd: os.tmpdir(), transcript_path: transcript([said("pull")]) };
+    const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: { ...ENV, CLAUDE_PROJECT_DIR: os.tmpdir() } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(fs.readFileSync(passFile(ws), "utf8")).workspace, path.resolve(ws).toLowerCase(), where);
+  }
 });
 
-test("the pass names the session's workspace, whatever its spelling (SPB-245)", () => {
+test("the pass goes to the workspace above the shell's folder (SPB-245)", () => {
   fs.rmSync(PASS, { force: true });
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "vc-ws-"));
   fs.mkdirSync(path.join(ws, ".claude"));
@@ -223,7 +246,9 @@ test("the pass names the session's workspace, whatever its spelling (SPB-245)", 
   const event = { tool_name: "Bash", tool_input: { command: cmd("push") }, cwd: path.join(ws, "sub"), transcript_path: transcript([said("push it")]) };
   const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: { ...ENV, CLAUDE_PROJECT_DIR: "" } });
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).workspace, path.resolve(ws).toLowerCase());
+  assert.equal(JSON.parse(fs.readFileSync(passFile(ws), "utf8")).workspace, path.resolve(ws).toLowerCase());
+  // and not to the tests' own workspace
+  assert.equal(fs.existsSync(PASS), false);
 });
 
 test("reading or searching the scripts isn't running them", () => {
@@ -301,6 +326,6 @@ test("the pass allows combining only when his message covers the round, by rebas
 
 test("vc.mjs takes the rebase or merge from the pass, never from a flag", () => {
   fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, combine: null, at: Date.now() }));
-  const r = spawnSync("node", [VC, "pull", "--combine", "merge"], { encoding: "utf8", env: ENV, cwd: os.tmpdir() });
+  const r = spawnSync("node", [VC, "pull", "--combine", "merge"], { encoding: "utf8", env: ENV, cwd: WS });
   assert.equal(r.status, 1); assert.match(r.stderr, /comes from Josh's message, not from a flag/);
 });

@@ -13,12 +13,15 @@ Version control without the confirm box (SPB-245):
 - **`vc.mjs` prints what it is doing** before it acts (project, checkout, branch, the step, and for a commit the
   message), so the session can tell Josh.
 - **With no box, reading his message is the only check, so it is tighter:**
-  - the guard's one-use pass names the workspace the command runs in, and `vc.mjs` refuses a pass for any other one,
-    so a pass given for one project can't be spent by a `vc.mjs` run for another. (It names no session: another
-    session in the same workspace getting round the guard isn't stopped, as before.)
-  - one message allows each step once: a second commit, push, pull or branch change on the same message is refused;
-  - pasted text (`<pasted_content>`) isn't read as his request, "commit to …" isn't a commit, and a pull from or into
-    something that isn't the server ("pull the data from the API") isn't a pull.
+  - the guard's one-use pass belongs to the workspace the command runs in (kept in that workspace's own file), and
+    `vc.mjs` reads only its own workspace's, so a pass given for one project can't be spent by a run for another and
+    two projects' sessions don't overwrite each other's. (It names no session: another session in the same workspace
+    getting round the guard isn't stopped, as before.)
+  - one message allows each step once: a second commit, push, pull or branch change on the same message is refused.
+    The step is counted only when `vc.mjs` starts acting, so a refusal (Studio Pro not open, say) doesn't use up
+    his ask;
+  - "commit to option B", "commit to that approach" and the like aren't a commit ("commit to main and push" still is).
+  - Text pasted into his message still reads as his own words: the transcript doesn't mark it.
 
 ## 1.22.0 (2026-11-06)
 

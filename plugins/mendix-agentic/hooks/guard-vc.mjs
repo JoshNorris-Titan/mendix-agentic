@@ -8,9 +8,10 @@
 //     he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
 //     never recognised gets no pass and does nothing. His message is the confirmation: SPB-245 took out the Yes/No
-//     box vc.mjs used to show (it often never reached his screen). Reading his words can't be exact, so it is the only
-//     check now: it skips pasted text, "commit to …", and a pull from or into something that isn't the server, and
-//     one message allows each step once (lib/vc-pass.mjs spendMessage).
+//     box vc.mjs used to show (it often never reached his screen). Reading his words can't be exact and is now the only
+//     check, so: "commit to option B" and the like isn't a commit; the pass belongs to the workspace the command runs
+//     in; and one message allows each step once (lib/vc-pass.mjs). Text he pastes into his message reads as his own
+//     words: the transcript doesn't mark it.
 //   * Combining (SPB-243): when the server has work the branch lacks and the branch has work the server lacks, Studio
 //     Pro has to put them together. The pass allows that only when his message covers the whole round: a commit
 //     when it also asks to pull ("commit, pull and push"), a pull when it also asks to push. It's a rebase (his work
@@ -25,22 +26,22 @@
 import fs from "node:fs";
 import { projectDir, readEvent, reply } from "./lib.mjs";
 import { findWorkspace } from "../lib/settings.mjs";
-import { clearPass, issuePass, spendMessage } from "../lib/vc-pass.mjs";
+import { clearPass, issuePass, wasSpent } from "../lib/vc-pass.mjs";
 import crypto from "node:crypto";
+import os from "node:os";
 import path from "node:path";
 
 // The step's words, as a request: at the start of a sentence or clause, or after a word that makes it one
 const LEAD = String.raw`(?:^\s*|[,;:]\s*|\b(?:please|pls|go ahead and|ok(?:ay)?|yes|yep|now|then|and|so|just|lgtm|you can|can you|could you|would you|will you)\s+(?:please\s+)?)`;
 const VERB = {
-  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\b)`,
+  // "commit to option B", "commit to that approach": a decision, not version control
+  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\s+(?:option|an?\s|that\b|this\b|it\b|doing|using|going|the\s+(?:idea|plan|approach|design|layout|option)))`,
   push: String.raw`push\b`,
   pull: String.raw`(?:pull\b|update from (?:the )?(?:server|remote|team ?server|main)\b|get (?:the )?latest\b)`,
   switch: String.raw`(?:switch|check\s*out|checkout)\b`,
   branch: String.raw`(?:(?:make|create|start|open|cut)\b[^.!?\n]{0,30}\bbranch\b|branch (?:off|from)\b)`,
 };
 const ASKS = Object.fromEntries(Object.entries(VERB).map(([k, v]) => [k, new RegExp(LEAD + v, "i")]));
-// a pull from or into something other than the server or the branch ("pull the data from the API into the grid")
-const PULL_ELSEWHERE = /\bpull\b[^.!?\n]{0,60}?\b(?:from|into)\s+(?!(?:the\s+|my\s+|this\s+|our\s+)?(?:team\s*)?(?:server|remote|origin|branch|checkout|main|repo)\b)\S+/gi;
 const NOT_ASKS = /\bpull[- ]requests?\b|\bpull(ed|ing)? up\b|\bpush(ed|ing)? back\b|\bpush notifications?\b|\bcommit messages?\b/gi;
 // a sentence about something going wrong, or asking why, is a report, not a request
 const REPORT = /\b(fail(ed|s|ing)?|broke|broken|errors?|why|what|how come)\b/i;
@@ -69,8 +70,9 @@ function combineFor(text, step) {
 }
 const WHAT = { commit: "commit and push", push: "push", pull: "pull", switch: "switch branch", branch: "create and publish a branch" };
 
+let passWs = null;
 function deny(reason) {
-  clearPass();
+  clearPass(passWs);
   reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `BLOCKED: ${reason}` } });
   process.exit(0);
 }
@@ -101,7 +103,6 @@ function lastUserText(transcriptPath) {
     messageKey = e.uuid || crypto.createHash("sha256").update(`${e.timestamp ?? ""}\n${raw}`).digest("hex");
     return raw
       .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "")
-      .replace(/<pasted_content\b[^>]*>[\s\S]*?<\/pasted_content>/g, "")
       .replace(/<(bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr|command-name|command-message|command-args)>[\s\S]*?<\/\1>/g, "")
       .trim();
   }
@@ -110,7 +111,7 @@ function lastUserText(transcriptPath) {
 
 // Whether the message asks for the step, and for a branch change names the branch (or its last part) as a whole word
 function asksFor(text, step, name) {
-  const sentences = (text.match(/[^.!?\n]+[.!?]*/g) || []).map((s) => s.replace(PULL_ELSEWHERE, " ").replace(NOT_ASKS, " "));
+  const sentences = (text.match(/[^.!?\n]+[.!?]*/g) || []).map((s) => s.replace(NOT_ASKS, " "));
   // a commit pushes too: any sentence holding off a push rules it out
   if (step === "commit" && sentences.some((s) => /\bpush/i.test(s) && PUSH_HELD.test(s))) return false;
   const word = (s, w) => new RegExp(String.raw`(^|[^\w./-])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\w/-])`, "i").test(s);
@@ -135,6 +136,18 @@ const RUNS_SP = /(?:\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*|(?:^|[;&|\n]\s*)&
 if (RUNS_SP.test(cmd) && !handsOff) deny("Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). When Josh asks for a commit, push, pull or branch change, use mendix-agentic:version-control.");
 // running vc.mjs with node; anything else that merely names it (cat, grep) is left alone, and gets no pass
 if (!/\bnode(?:\.exe)?["']?\s[^|;&\n]*vc\.mjs/i.test(cmd)) process.exit(0);
+// the pass belongs to the workspace the command runs in (SPB-245): from a leading cd / Set-Location (Git Bash /c/…
+// and ~ spelt out; one with a variable in it isn't followed), else the shell's folder; then up to the nearest
+// .claude/mendix-project.json, as vc.mjs finds it. A wrong guess only means vc.mjs finds no pass and nothing happens.
+{
+  const home = os.homedir();
+  let cdTo = cmd.match(/^\s*(?:cd|Set-Location|sl|pushd)\s+(?:-LiteralPath\s+|-Path\s+)?("[^"]+"|'[^']+'|[^\s;&|]+)\s*(?:&&|;|\n)/i)?.[1]?.replace(/^["']|["']$/g, "");
+  if (cdTo && /[$%`]/.test(cdTo)) cdTo = null;
+  if (cdTo) cdTo = cdTo.replace(/^\/([a-z])(?=\/|$)/i, "$1:").replace(/^~(?=[\\/]|$)/, home);
+  const base = event.cwd || projectDir(event);
+  const start = cdTo ? path.resolve(base, cdTo) : base;
+  passWs = findWorkspace(start) ?? start;
+}
 if (handsOff) deny("a hands-off run doesn't use version-control; it commits through commit.mjs.");
 if (event.agent_id || event.agent_type) deny("a subagent doesn't commit, push, pull or change branch; the main session does, when Josh asks.");
 if (/--workspace\b/i.test(cmd)) deny("vc.mjs acts on the workspace it is run in; cd there instead of passing --workspace.");
@@ -147,14 +160,9 @@ if ((step === "switch" || step === "branch") && !name) deny(`vc.mjs ${step} need
 const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
 if (said == null) deny("version control in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
-if (!spendMessage(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
+if (wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
 const combine = combineFor(said, step);
-// the pass is good only for the workspace the command runs in (SPB-245): a leading cd / Set-Location, else the
-// shell's folder, else the project's; the same place vc.mjs starts from
-const cdTo = cmd.match(/^\s*(?:cd|Set-Location|sl|pushd)\s+(?:-LiteralPath\s+|-Path\s+)?("[^"]+"|'[^']+'|[^\s;&|]+)\s*(?:&&|;|\n)/i)?.[1]?.replace(/^["']|["']$/g, "");
-const base = event.cwd || projectDir(event);
-const start = cdTo ? path.resolve(base, cdTo) : base;
-issuePass(step, name, combine, findWorkspace(start) ?? start);
+issuePass(step, name, combine, passWs, messageKey);
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";
 reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}.${round} His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.` } });
 process.exit(0);
