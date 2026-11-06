@@ -133,6 +133,7 @@ export function tokenize(s, ps, vars = new Map()) {
 // $NAME, ${NAME}, $env:NAME (PowerShell), or a special that can't be known: { name | null, end }
 function variableAt(s, i, ps) {
   if (s[i] !== "$") return null;
+  if (/^\$\(\s*(pwd|Get-Location)\s*\)/i.test(s.slice(i, i + 32))) return { name: "pwd", end: s.indexOf(")", i) + 1 };
   if (s[i + 1] === "(") { const e = skipSubst(s, i + 1, ps); return { name: null, end: e < 0 ? s.length : e }; }
   if (s[i + 1] === "{") {
     const e = s.indexOf("}", i + 2);
@@ -363,6 +364,7 @@ export function writeTargets(verb, args, ps) {
     return { out, removes: false };
   }
   if (base === "patch") {
+    if (args.some((a) => a.v === "--dry-run")) return { out, removes: false };
     const { pos, named } = bashArgs(args, ["-d", "--directory", "-i", "--input", "-o", "--output", "-p", "-r", "-B", "-D", "-F", "-V", "-z"]);
     const dir = named.find((n) => n.flag === "-d" || n.flag === "--directory");
     const o = named.find((n) => n.flag === "-o" || n.flag === "--output");
@@ -414,11 +416,17 @@ export function writeTargets(verb, args, ps) {
   }
   if (base === "wget" && (!ps || exe)) {
     const named = ["-O", "--output-document", "-P", "--directory-prefix"];
-    for (let i = 0; i < args.length; i++) if (named.includes(args[i].v) && args[i + 1] && args[i + 1].v !== "-") all(args[i + 1]);
-    if (!args.some((a) => [...named, "--spider"].includes(a.v))) here();
+    let set = false;
+    for (let i = 0; i < args.length; i++) {
+      const v = args[i].v, m = /^-[a-zA-Z]*([OP])(.*)$/.exec(v);
+      if (named.includes(v)) { set = true; if (args[i + 1] && args[i + 1].v !== "-") all(args[i + 1]); }
+      else if (m && !v.startsWith("--")) { set = true; const val = m[2] || (args[i + 1] && args[i + 1].v); if (val && val !== "-") out.push({ v: val, dyn: args[i].dyn }); }
+      else if (v === "--spider" || v.startsWith("--output-document=")) { set = true; if (v.length > 19 && v.slice(19) !== "-") out.push({ v: v.slice(19), dyn: args[i].dyn }); }
+    }
+    if (!set) here();
     return { out, removes: false };
   }
-  const spec = SPECS[base];
+  const spec = exe && !SPECS[verb] && !["xcopy", "robocopy"].includes(base) ? null : SPECS[base];
   if (!spec || (!ps && !spec.cmd)) return { out, removes: false };
   const bound = psBind(args, spec);
   const removes = !!spec.removes || (base === "robocopy" && args.some((a) => /^\/(mov|move|mir|purge)$/i.test(a.v)));
@@ -515,10 +523,8 @@ function judgeMxcli(args, out) {
   if (sub === "docker") refuse(DOCKER_MSG);
   if (sub && MXCLI_WRITES.has(sub)) refuse(MXCLI_MSG(`'mxcli ${sub}'`));
   if (sub === "widget" && second === "init") refuse(MXCLI_MSG("'mxcli widget init'"));
-  if (sub == null) {
-    if (!cmds.length) refuse(MXCLI_MSG("'mxcli' with no command (the REPL, which runs any MDL it is given)"));
-    for (const c of cmds) judgeMdl(c);
-  }
+  for (const c of cmds) judgeMdl(c);
+  if (sub == null && !cmds.length) refuse(MXCLI_MSG("'mxcli' with no command (the REPL, which runs any MDL it is given)"));
 }
 
 function judgeMx(args) {
@@ -610,7 +616,8 @@ const plain = (v) => v.replace(/\.exe$/, "");
 
 function statement(s, ps, ctx, depth, piped = null) {
   const trimmed = s.trim();
-  if (!trimmed || trimmed.startsWith("(")) return null; // a ( ) group: its insides were walked already
+  if (!trimmed || trimmed.startsWith("(")) return null;
+  if (ctx.cwd) ctx.vars.set("pwd", ctx.cwd); else ctx.vars.delete("pwd"); // a ( ) group: its insides were walked already
   for (const t of dotnetTargets(trimmed, ctx.vars)) checkTarget(t, ctx, false);
   // PowerShell assignment: $x = 'literal' is remembered; $x = <command> runs the command
   if (ps) {
@@ -737,6 +744,7 @@ function statement(s, ps, ctx, depth, piped = null) {
 function changeDir(verb, args, ps, ctx) {
   if (verb === "pushd" || verb === "push-location") ctx.stack.push(ctx.cwd);
   const named = args.findIndex((a) => a.flagLike && /^-(path|literalpath|lp|pspath)$/i.test(a.v));
+  if (args.some((a) => a.v === "-")) { ctx.cwd = null; return; }
   const target = named >= 0 ? args[named + 1] : args.find((a) => !a.flagLike);
   if (!target) { if (!args.length) ctx.cwd = os.homedir(); return; }
   if (target.v === "-" || target.dyn) { ctx.cwd = null; return; }
@@ -748,6 +756,7 @@ function changeDir(verb, args, ps, ctx) {
 // (a remove or move) when it holds the project's checkout.
 function checkTarget(t, ctx, removes) {
   let v = String(t.v);
+  if (/^[A-Za-z][\w.]+:/.test(v) && !/^[A-Za-z]:/.test(v) && !/^FileSystem::/i.test(v.replace(/^Microsoft\.PowerShell\.Core\\/i, ""))) return;
   if (/^(\/dev\/(null|stdout|stderr|tty|fd\/\d+)|nul|\$null|con|-)$/i.test(v)) return;
   const shown = v.replace(new RegExp(MARK, "g"), "*");
   // text the shell builds: judge the literal folder in front of it ($X/out.txt with X unknown: where it runs)

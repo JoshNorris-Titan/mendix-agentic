@@ -27,7 +27,7 @@ REFRESH CATALOG FULL FORCE;
 ## The guard refuses `mxcli exec`
 
 The suite's command-write guard (`hooks/guard-exec.mjs`) refuses `mxcli exec` and every other
-mxcli form that writes the model. `mxcli -p <app>.mpr -c "REFRESH CATALOG FULL"` is a read and
+mxcli form that writes the model. `mxcli -p <app>.mpr -c "REFRESH CATALOG FULL"` leaves the model alone (it writes only mxcli's own catalog cache) and
 goes through; if a run still refuses it, any command that needs a full catalog builds one:
 
 ```bash

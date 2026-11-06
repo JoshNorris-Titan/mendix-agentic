@@ -333,6 +333,17 @@ test("review findings: /tmp, piped removes, cmd //c, built targets, prefix optio
     // more in-place writers
     for (const c of ["perl -pi -e 's/a/b/' app/theme/web/main.scss", "sort -o app/x.txt notes.md", "gzip app/Demo.mpr", "patch -p1 -d app < fix.diff"]) denied(w, "Bash", c);
     assert.match(denied(w, "Bash", "rm -rf app"), /the Mendix checkout itself/);
+    // second review: $PWD-built paths, provider paths, -c after a command, wget -qO-, sc.exe, patch --dry-run, cd -
+    for (const c of ["echo x > \"$PWD/a.txt\"", "echo x > $(pwd)/a.txt"]) denied(w, "Bash", c, w.app);
+    denied(w, "PowerShell", "'x' | Set-Content \"$PWD\\a.txt\"", w.app);
+    denied(w, "PowerShell", "[IO.File]::WriteAllText(\"$PWD\\app\\a.txt\", 'x')");
+    for (const c of ["Set-ItemProperty HKCU:\\Software\\X -Name a -Value 1", "Remove-Item Env:FOO", "Set-Item env:FOO bar"]) passes(w, "PowerShell", c, w.app);
+    denied(w, "Bash", "mxcli lint -p app/Demo.mpr -c \"DROP ENTITY Core.X\"");
+    denied(w, "Bash", "mxcli -p app/Demo.mpr --timeout 30 -c \"DROP ENTITY Core.X\"");
+    passes(w, "Bash", "wget -qO- https://example.com", w.app);
+    passes(w, "PowerShell", "sc.exe query wuauserv", w.app);
+    passes(w, "Bash", "patch --dry-run -p1 < fix.diff", w.app);
+    assert.match(denied(w, "Bash", "cd -; echo hi > x.txt"), /can't follow/);
   } finally { w.done(); }
 });
 
