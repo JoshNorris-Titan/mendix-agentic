@@ -91,7 +91,7 @@ export function doctor(root, project) {
     lines.push("== mirror ==");
     const w = mendixVersionWarning(mirror, project.studioProVersion);
     const pkg = mendixPackageOf(mirror);
-    if (w) warn(w);
+    if (w) warn(w); // a mismatch, a range, or a studioProVersion that can't be compared
     else if (!project.studioProVersion) info("no studioProVersion in .claude/mendix-project.json: the mirror's mendix package is not checked");
     else if (pkg) ok(`mirror's mendix package ${pkg.installed ?? pkg.spec} = studioProVersion ${project.studioProVersion}`);
     else info("the mirror's package.json names no mendix package");

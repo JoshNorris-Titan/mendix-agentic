@@ -301,8 +301,10 @@ export const HOW_TO_FIX =
   "suite's file back with `engine.mjs upgrade --take-suite <path>`.";
 
 /** `"^11.12.0"` → `"11.12.0"`; null when the spec is not a plain x.y.z version (a range, a tag, a path). */
-function plainVersion(spec) {
-  const m = /^[~^=v]?\s*(\d+\.\d+\.\d+)$/.exec(String(spec ?? "").trim());
+/** `"11.12.6"` (or `"=11.12.6"`, `"v11.12.6"`) → `"11.12.6"`; null for anything else — a range (`^`, `~`, `>=`), a tag,
+ *  a path, a two- or four-part version. The mirror's client must be pinned to exactly the app's version. */
+function exactVersion(spec) {
+  const m = /^[=v]?\s*(\d+\.\d+\.\d+)$/.exec(String(spec ?? "").trim());
   return m ? m[1] : null;
 }
 
@@ -317,21 +319,30 @@ export function mendixPackageOf(mirror) {
   if (spec == null) return null;
   let installed = null;
   try { installed = JSON.parse(fs.readFileSync(path.join(mirror, "node_modules", "mendix", "package.json"), "utf8")).version ?? null; } catch {}
-  return { spec: String(spec), version: plainVersion(spec), installed };
+  return { spec: String(spec), version: exactVersion(spec), installed };
 }
 
 /**
- * One line when the mirror's `mendix` package differs from the project's Studio Pro version (SPB-159), else
- * null. Compares x.y.z exactly: the client's code and chunk names change between patch versions. Null when
- * either side is unknown (no studioProVersion, no mendix dependency).
+ * One line when the mirror's `mendix` package is not exactly the project's Studio Pro version (SPB-159), else
+ * null. Compares x.y.z exactly: the client's code and chunk names change between patch versions. A range in
+ * package.json (`^11.12.6`) is named too: the mirror must pin the client. A studioProVersion that is not an
+ * x.y.z version (`11.12`, `11.12.6.12345`) can't be compared, and says so. Null when there is nothing to
+ * compare (no studioProVersion, no mirror, no mendix dependency).
  */
 export function mendixVersionWarning(mirror, studioProVersion) {
-  const want = plainVersion(studioProVersion);
-  if (!mirror || !want || !fs.existsSync(mirror)) return null;
+  if (!mirror || studioProVersion == null || studioProVersion === "" || !fs.existsSync(mirror)) return null;
   const p = mendixPackageOf(mirror);
   if (!p) return null;
+  const want = /^\d+\.\d+\.\d+$/.test(String(studioProVersion).trim()) ? String(studioProVersion).trim() : null;
+  if (!want) {
+    return (
+      `The mirror's mendix package can't be compared with the project's Studio Pro version: studioProVersion is ${JSON.stringify(studioProVersion)}, ` +
+      `not an x.y.z version (e.g. "11.12.6") in .claude/mendix-project.json; the mirror asks for mendix ${p.spec}${p.installed ? ` (node_modules has ${p.installed})` : ""}.`
+    );
+  }
   const problems = [];
-  if (p.version !== want) problems.push(`package.json asks for mendix ${p.spec}`);
+  if (!p.version) problems.push(`package.json asks for mendix ${p.spec}, a range rather than one exact version`);
+  else if (p.version !== want) problems.push(`package.json asks for mendix ${p.spec}`);
   if (p.installed && p.installed !== want) problems.push(`node_modules has mendix ${p.installed}`);
   if (!problems.length) return null;
   return (

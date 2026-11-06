@@ -407,7 +407,16 @@ test("a mirror whose mendix package is not the project's studioProVersion is nam
   pkg("11.15.0");
   assert.match(E.mendixVersionWarning(m, "11.12.6"), /package\.json asks for mendix 11\.15\.0, but studioProVersion is 11\.12\.6/);
   pkg("^11.12.6");
-  assert.equal(E.mendixVersionWarning(m, "11.12.6"), null, "a caret on the same version is the same version");
+  assert.match(E.mendixVersionWarning(m, "11.12.6"), /asks for mendix \^11\.12\.6, a range rather than one exact version/, "a range must be pinned");
+  pkg("~11.12.6");
+  assert.match(E.mendixVersionWarning(m, "11.12.6"), /a range/);
+  pkg("=11.12.6");
+  assert.equal(E.mendixVersionWarning(m, "11.12.6"), null, "=x.y.z is exact");
+  pkg("11.12.6");
+  // a studioProVersion that is not x.y.z can't be compared, and says so (never a silent pass)
+  for (const odd of ["11.12", "11.12.6.12345", "latest"]) {
+    assert.match(E.mendixVersionWarning(m, odd), /can't be compared .*not an x\.y\.z version/, odd);
+  }
   // the installed copy counts too: package.json fixed but npm install not run
   put(m, "node_modules/mendix/package.json", JSON.stringify({ name: "mendix", version: "11.12.0" }));
   assert.match(E.mendixVersionWarning(m, "11.12.6"), /node_modules has mendix 11\.12\.0/);
@@ -456,4 +465,9 @@ test("the workspace doctor warns on a mirror whose mendix package is not studioP
   put(ws, "ui/package.json", JSON.stringify({ devDependencies: { mendix: "11.12.6" } }));
   r = doctor(ws, readSettings(ws));
   assert.ok(r.lines.some((l) => /ok +mirror's mendix package 11\.12\.6 = studioProVersion 11\.12\.6/.test(l)), r.lines.join("\n"));
+  // a studioProVersion the doctor can't compare is a warning, never a false "ok"
+  put(ws, ".claude/mendix-project.json", JSON.stringify({ name: "Demo", checkout: "main", mcpPort: 7790, studioProVersion: "11.12", workflow: { mirror: "ui" } }));
+  r = doctor(ws, readSettings(ws));
+  assert.ok(r.lines.some((l) => /WARN .*can't be compared/.test(l)), r.lines.join("\n"));
+  assert.ok(!r.lines.some((l) => /ok +mirror's mendix package/.test(l)), r.lines.join("\n"));
 });
