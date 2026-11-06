@@ -20,6 +20,8 @@ Found by SPB-169 (2026-11-05): CONV013 flags 26 REST and Java action calls with 
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] Each of the 26 CONV013 calls (OutlookIntegration 15, SalesQuotation 11) has custom error handling that shows the user a clear message and logs the cause, or a register row saying why the default is right for that call
+- [ ] The changes go through WebCoQuote's gated workflow, never committed by the agent (WebCoQuote tooling rule)
+- [ ] A full-mode lint run with `lint-register.mjs --output` exits 0 for WebCoQuote
 
 ## Notes

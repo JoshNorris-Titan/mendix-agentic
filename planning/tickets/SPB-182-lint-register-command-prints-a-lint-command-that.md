@@ -20,6 +20,7 @@ Found on SPB-169 (2026-11-05). On WebCoQuote, running exactly what `lint-registe
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] Running exactly what `lint-register.mjs --command` prints, on a project with no catalog, gives a run whose catalog line says full mode
+- [ ] A suite test covers it, and the change ships as a suite release with a CHANGELOG entry
 
 ## Notes

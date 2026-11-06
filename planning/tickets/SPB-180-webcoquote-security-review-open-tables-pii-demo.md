@@ -20,6 +20,9 @@ Found by SPB-169 (2026-11-05): the first lint run with WebCoQuote's own rules fl
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] Each of the 21 register rows pointing at SPB-180 (CONV007 x15, SEC001 x5, SEC003, SEC004, SEC005, SEC008 x2) has a decision recorded in this ticket: right as it is (with why), or a change to the app
+- [ ] Every row decided 'right as it is' has its reason in `docs/lint-register.md` rewritten to say why, with no 'accepted for now' wording left
+- [ ] Every finding decided as a change has a ticket (or is fixed here through the normal gated workflow), and its register row is removed once fixed
+- [ ] A full-mode lint run after the changes shows no finding whose register reason points at SPB-180
 
 ## Notes
