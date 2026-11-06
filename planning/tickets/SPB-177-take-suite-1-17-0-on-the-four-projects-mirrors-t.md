@@ -2,7 +2,7 @@
 id: SPB-177
 title: "Take suite 1.17.0 on the four projects' mirrors (the three sizes of check)"
 type: task
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: M
@@ -20,10 +20,10 @@ SPB-164 shipped the mirror's three sizes of check and moved 73 project tests int
 
 ## Acceptance criteria
 
-- [ ] Titan Time's and WebCoQuote's mirrors are on 1.17.0: the old runner and the moved tests replaced, their own tests listed by size in `test/sizes.json`
-- [ ] Brookfield's and Ameristar's mirrors are on 1.17.0 with `test/sizes.json` listing their own tests
-- [ ] Each project's unstyled classes decided with Josh (SPB-173) and its widget definitions regenerated
-- [ ] Each mirror's `npm run check` and `npm run gate` run, the output in Notes, with any of the project's own already-failing tests named against SPB-141, SPB-152 or SPB-160
+- [x] Titan Time's and WebCoQuote's mirrors are on 1.17.0: the old runner and the moved tests replaced, their own tests listed by size in `test/sizes.json`
+- [x] Brookfield's and Ameristar's mirrors are on 1.17.0 with `test/sizes.json` listing their own tests
+- [x] Each project's unstyled classes decided with Josh (SPB-173) and its widget definitions regenerated
+- [x] Each mirror's `npm run check` and `npm run gate` run, the output in Notes, with any of the project's own already-failing tests named against SPB-141, SPB-152 or SPB-160
 
 ## Notes
 
@@ -44,3 +44,7 @@ SPB-164 shipped the mirror's three sizes of check and moved 73 project tests int
 - Ameristar: CHECK FAIL — tests:quick PASS (937, 100 NOT RUN), css:verify PENDING (an SCSS edit not compiled by Studio Pro); flows:check FAIL, there before the upgrade (SPB-179).
 
 **Background check (`spb-177-evidence/*-gate.txt`, `*-gate-status.txt`):** all four `--status gate` FAIL, each on the same causes as its quick check, plus: Titan Time reconcile ERROR on `Core.Account_New` (same verdict on the pre-upgrade engine, `tt-reconcile-on-1.9.0-head.txt`; SPB-178) and diff:reference PENDING (63 pages theme changed, SPB-178); WebCoQuote diff:reference stops on "AllQuotes has no reference" (SPB-152); Brookfield tests:background PENDING (all 12 NOT RUN), no reference set; Ameristar reconcile PENDING (6 stub pages), tests:background PASS 5 / 7 NOT RUN. lint PASS in all four. Nothing red is caused by the upgrade.
+
+**Review (fresh context, medium):** no correctness bugs; 4 low findings, 3 taken, placeholder allow-list reasons kept per Gate 1 (`spb-177-evidence/review.txt`). Tidy commits TT cc238f8, WQ ffa800a; quick checks unchanged after (`*-check-after-review.txt`). Unstyled classes: decided with Josh at Gate 1 — allow-listed as known in all three projects, each real decision on SPB-173.
+
+Evidence page: `reviews/spb-177-evidence.html`, waiting for Josh (then push Titan Time's and Ameristar's mirrors).
