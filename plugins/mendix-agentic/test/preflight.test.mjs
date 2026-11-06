@@ -307,6 +307,48 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
   }
 });
 
+test("workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (SPB-143)", async () => {
+  const w = workspace({ mcpPort: 7796, keepInCheckout: ["CLAUDE.md", ".claude/"] });
+  try {
+    const { doctor } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+    const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    // Titan Time's shape: CLAUDE.md and .claude tracked on purpose; AGENTS.md, .mcp.json and .ai-context ignored
+    fs.writeFileSync(path.join(w.app, ".gitignore"), "AGENTS.md\n.mcp.json\n.ai-context/\n");
+    fs.writeFileSync(path.join(w.app, "CLAUDE.md"), "x");
+    fs.mkdirSync(path.join(w.app, ".claude"));
+    fs.writeFileSync(path.join(w.app, ".claude", "settings.json"), "{}");
+    fs.writeFileSync(path.join(w.app, "AGENTS.md"), "x");
+    fs.writeFileSync(path.join(w.app, ".mcp.json"), "{}");
+    fs.mkdirSync(path.join(w.app, ".ai-context"));
+    fs.writeFileSync(path.join(w.app, ".ai-context", "a.md"), "x");
+    git(w.app, "add", "-A");
+    git(w.app, "commit", "-q", "-m", "agent files");
+    let r = doctor(w.ws, project);
+    let text = r.lines.join("\n");
+    assert.equal(r.bad, 0, text);
+    assert.match(text, /kept inside the checkout on purpose: CLAUDE\.md \(keepInCheckout\)/);
+    assert.match(text, /kept inside the checkout on purpose: \.claude \(keepInCheckout\)/);
+    for (const f of ["AGENTS.md", ".mcp.json", ".ai-context"]) assert.match(text, new RegExp(`ignored by its git so they don't ship: ${f.replace(".", "\\.")}`));
+    assert.match(text, /ok    no stray agent settings inside the checkout/);
+    // a real stray stands out: .cursorrules, neither kept nor ignored
+    fs.writeFileSync(path.join(w.app, ".cursorrules"), "x");
+    r = doctor(w.ws, project);
+    text = r.lines.join("\n");
+    assert.equal(r.bad, 1, text);
+    assert.match(text, /WARN  agent settings inside the checkout: \.cursorrules/);
+    // without the setting, the tracked ones warn again
+    fs.rmSync(path.join(w.app, ".cursorrules"));
+    r = doctor(w.ws, { ...project, keepInCheckout: undefined });
+    text = r.lines.join("\n");
+    assert.equal(r.bad, 2, text);
+    assert.match(text, /WARN  agent settings inside the checkout: CLAUDE\.md/);
+    assert.match(text, /WARN  agent settings inside the checkout: \.claude /);
+  } finally {
+    w.done();
+  }
+});
+
 test("an unchecked write from before 1.3.0 is not erased by a later refused call", () => {
   const w = workspace();
   try {

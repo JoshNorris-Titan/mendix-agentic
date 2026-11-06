@@ -88,6 +88,10 @@ function defaults(home) {
     // Where the project's list of emails lives, relative to the workspace (SPB-144). Unset: the starter's
     // docs/email-catalog.md for a starter-style project, otherwise none, and the reviewer skips its email-list row.
     "docs.emailCatalog": { value: null, kind: "string" },
+    // Agent files the project keeps inside its checkout on purpose, relative to the checkout (SPB-143: Titan Time
+    // tracks .claude and CLAUDE.md in its app repo). The workspace doctor shows them instead of warning, and the
+    // reviewer is told; any other agent file in the checkout is still a stray.
+    keepInCheckout: { value: [], kind: "strings" },
     "lint.enabled": { value: false, kind: "boolean" },
     "lint.register": { value: "docs/lint-register.md", kind: "string" },
     // Modules every lint run leaves out (SPB-112): System is Mendix's own, never the project's.
@@ -294,7 +298,7 @@ export function emailCatalog(s) {
 
 // What every Gate 5 reviewer is handed about the project (SPB-144): its house style, its own rule files (which
 // win over the reviewer's defaults, core.md "Which rules win"), its naming rules, its unit tests, where its email
-// list is, and any setting written wrongly (it fell back to its default, so the facts may not be what was meant).
+// list is, the agent files it keeps in its checkout (SPB-143), and any setting written wrongly (it fell back to its default, so the facts may not be what was meant).
 export function reviewFacts(s) {
   const at = (p) => (s && s.workspace ? path.resolve(s.workspace, p) : p);
   const exists = (abs) => (s && s.workspace ? fs.existsSync(abs) : null);
@@ -308,8 +312,16 @@ export function reviewFacts(s) {
     namingRules: !naming ? null : naming === "starter" ? "starter" : { path: at(naming), exists: exists(at(naming)) },
     unitTests: !s || !s.tests || s.tests.unit === false ? { none: true } : { folder: unitTestFolder(s) },
     emailCatalog: emailCatalog(s),
+    keepInCheckout: (s && Array.isArray(s.keepInCheckout) && s.keepInCheckout) || [],
     problems: (s && s.problems) || [],
   };
+}
+
+// Whether an agent file inside the checkout is one the project keeps there on purpose (keepInCheckout).
+// `rel` is relative to the checkout; slashes, a leading "./" and a trailing slash don't matter, nor does case.
+const relKey = (p) => String(p).replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "").toLowerCase();
+export function keptInCheckout(s, rel) {
+  return ((s && Array.isArray(s.keepInCheckout) && s.keepInCheckout) || []).some((k) => relKey(k) === relKey(rel));
 }
 
 // The same facts as lines for a reviewer's brief: flat facts, no reasons.
@@ -332,6 +344,9 @@ export function reviewBrief(s) {
   lines.push(f.emailCatalog
     ? `Email list: ${f.emailCatalog.path}${f.emailCatalog.exists === false ? " (does not exist yet)" : ""}`
     : `Email list: none named (skip the email-list row)`);
+  lines.push(f.keepInCheckout.length
+    ? `Kept in the checkout (keepInCheckout; not strays): ${f.keepInCheckout.join(", ")}`
+    : `Kept in the checkout: none named (keepInCheckout)`);
   return lines;
 }
 

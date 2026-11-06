@@ -35,7 +35,7 @@ first. A hook enforces this.
    level 1, say), the LEVEL line of your report says so, recommends the level, and says why.
    Then do the review at the level you were given; don't quietly raise or lower it.
 5. **Read the project's rules.** The parent hands you the project facts: house style, rule
-   files, naming rules, email list. If it didn't, get them yourself:
+   files, naming rules, email list, agent files kept in the checkout. If it didn't, get them yourself:
    `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" review` (run in the workspace). Read **every
    rule file in full** before the checklist. They are the project's rules and they **win** over
    this checklist (the suite's core, "Which rules win"): where a rule allows something by name
@@ -202,8 +202,9 @@ path that answers the question.
   videos, `node_modules/`, logs, `.env` files.
 - **Agent settings inside the checkout** are strays: `.claude/`, `CLAUDE.md`, `AGENTS.md`,
   `.mcp.json`, `.ai-context/`. The workspace holds them, beside the checkout, not in it. The
-  exception is a project whose rule files say its checkout carries them; then they are not strays,
-  and a change to one ships with the commit, so name it.
+  exceptions are the ones the **Kept in the checkout** fact names, and a project whose rule files
+  say its checkout carries them; those are not strays, and a change to one ships with the commit,
+  so name it.
 - Scaffolding-only things left in the model: a temporary scaffold page (the `mendix-layouts`
   skill makes them), a test flow, a debug log action.
 - A file this ticket needs that is ignored or untracked (a new Java action's source, a new doc) is

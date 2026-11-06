@@ -5,13 +5,14 @@
 //               plus any the project lists in "reservedPorts")
 //   connection  .mcp.json's mendix server points at mcpPort
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
-//               (a marker the project declares in identity.marker is allowed)
+//               (a marker the project declares in identity.marker is allowed, and so are the files
+//               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
 import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
-import { normalize } from "../../../lib/settings.mjs";
+import { normalize, keptInCheckout } from "../../../lib/settings.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
 import { branchWarning } from "./lib/checkout.mjs";
@@ -22,6 +23,17 @@ import { execFileSync } from "node:child_process";
 export const MENDIX_RESERVED = [8080, 8090];
 // Agent settings that must never live inside the app's own folder.
 export const STRAYS = ["CLAUDE.md", "AGENTS.md", ".claude", ".mcp.json", ".ai-context", ".cursor", ".cursorrules", ".github/copilot-instructions.md"];
+
+// Whether the checkout's git ignores a path (and doesn't track it): such a file can't ship with a commit.
+// Not a git repo, or git missing: false, so the file is still warned about.
+export function gitIgnored(checkoutDir, rel) {
+  try {
+    execFileSync("git", ["-C", checkoutDir, "check-ignore", "-q", rel], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function doctor(root, project) {
   // settings straight from the file get the shared reader's defaults (checkoutDir among them)
@@ -71,9 +83,17 @@ export function doctor(root, project) {
     if (mpr && fs.existsSync(mpr)) ok(`mpr: ${path.basename(mpr)}`);
     else warn(`no .mpr in ${checkoutDir}${project.mpr ? ` (mpr says ${project.mpr})` : ""}`);
     const marker = project.identity && project.identity.marker && project.identity.marker.path;
-    const strays = STRAYS.filter((s) => fs.existsSync(path.join(checkoutDir, s)));
-    if (strays.length) for (const s of strays) warn(`agent settings inside the checkout: ${s} (they would ship with the app; move them to the workspace)`);
-    else ok("no agent settings inside the checkout");
+    // A file the project keeps there on purpose (keepInCheckout, SPB-143) is shown, not warned; so is one the
+    // checkout's git ignores, which no commit can carry. Any other is a stray.
+    const found = STRAYS.filter((s) => fs.existsSync(path.join(checkoutDir, s)));
+    const strays = [];
+    for (const s of found) {
+      if (keptInCheckout(project, s)) info(`kept inside the checkout on purpose: ${s} (keepInCheckout)`);
+      else if (gitIgnored(checkoutDir, s)) info(`agent settings inside the checkout, ignored by its git so they don't ship: ${s}`);
+      else strays.push(s);
+    }
+    if (strays.length) for (const s of strays) warn(`agent settings inside the checkout: ${s} (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)`);
+    else ok(found.length ? "no stray agent settings inside the checkout" : "no agent settings inside the checkout");
     if (marker) info(`declared marker inside the app: ${marker} (allowed)`);
     // The branch only (SPB-112); whether it is current with the server is checkout-current's job.
     let branch = null;
