@@ -1,0 +1,418 @@
+
+> app-ui-mirror@0.1.0 check
+> node scripts/verify.mjs --path check
+
+check: after every mirror change, must be green — types, the stylesheet pipeline, the generated flows, the quick tests, and the pages you name against their reference pictures
+--- sizes (M1) --- PASS
+--- typecheck (M1) ---
+
+> app-ui-mirror@0.1.0 typecheck
+> tsc --noEmit
+
+--- css:verify (M1) ---
+
+> app-ui-mirror@0.1.0 css:verify
+> node --import tsx scripts/css-verify.mjs
+
+css:verify PASS — compile reproduces Studio Pro's stylesheet byte for byte (615722 bytes, 32 ms)
+  checkout      C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main
+  compiled css  C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\theme-cache\web\theme.compiled.css (2026-10-28 01:04:07 local, 615722 bytes)
+  inputs        159 files the compile reads
+  compile       32 ms, 615722 bytes, exit 0
+--- flows:check (M5) ---
+
+> app-ui-mirror@0.1.0 flows:check
+> node --import tsx scripts/flows.mjs --check
+
+node:fs:560
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\model.mdp'
+    at Object.openSync (node:fs:560:18)
+    at readFileSync (node:fs:444:35)
+    at readMdpFile (C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror\src\model\mdp.ts:51:15)
+    at readMdp (C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror\src\model\mdp.ts:72:10)
+    at generateFlows (C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror\src\flows\codegen\index.ts:95:15)
+    at file:///C:/Users/Josh/code/JoshNorris-Titan/Brookfield/mirror/scripts/flows.mjs:51:16
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\Josh\\code\\JoshNorris-Titan\\Brookfield\\main\\deployment\\model\\model.mdp'
+}
+
+Node.js v22.22.3
+--- tests:quick (M1) ---
+
+ RUN  v5.0.5 C:/Users/Josh/code/JoshNorris-Titan/Brookfield/mirror
+
+stdout | test/suite/P0/reference.test.ts > P0 — ui/baselines/ as committed > one folder per mirrored page the set does not leave out, and nothing else but left-out.json
+NOT RUN: one folder per mirrored page the set does not leave out, and nothing else but left-out.json: the app mirrors no page yet (src/pages/registry.ts is empty)
+
+stdout | test/suite/P0/reference.test.ts > P0 — ui/baselines/ as committed > left-out.json (when there is one) names mirrored pages, each once and with why, and the set's stylesheets
+NOT RUN: left-out.json (when there is one) names mirrored pages, each once and with why, and the set's stylesheets: the app mirrors no page yet (src/pages/registry.ts is empty)
+
+stdout | test/suite/P0/reference.test.ts > P0 — ui/baselines/ as committed > every page was shot with the same served stylesheets (one theme for the whole set)
+NOT RUN: every page was shot with the same served stylesheets (one theme for the whole set): the app mirrors no page yet (src/pages/registry.ts is empty)
+
+ ✓ |unit| test/suite/S5/provenance-head.test.ts (4 tests) 3187ms
+   ✓ S5 — readHeadCached (4)
+     ✓ gives what readHead gives, for a repository and for the real checkout 1035ms
+     ✓ really answers from the cache: HEAD rewritten behind git's back is not re-read 823ms
+     ✓ notices a commit at once — the stamp, not the TTL, is what makes it current 493ms
+stderr | test/S2/tabcontainer.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ❯ |unit| test/S2/types.test.tsx (0 test)
+ ❯ |unit| test/S2/actionbutton.test.tsx (0 test)
+ ❯ |unit| test/S2/tier0.test.tsx (0 test)
+ ❯ |unit| test/S2/golden-empty.test.tsx (0 test)
+ ❯ |unit| test/S2/dataview.test.tsx (0 test)
+ ❯ |unit| test/S2/contract.test.tsx (0 test)
+ ❯ |unit| test/S2/listview.test.tsx (0 test)
+stdout | test/suite/S5/shot-daemon.test.ts > the fingerprint covers what goes stale, and only that > the sample data is read per request, not held from startup > …and not from the real dataset: a page this app's fixtures/data/sample.json holds is not in the probe file
+NOT RUN: …and not from the real dataset: a page this app's fixtures/data/sample.json holds is not in the probe file: this app's fixtures/data/sample.json holds no page yet
+
+ ❯ |unit| test/S2/tabcontainer.test.tsx (0 test)
+ ❯ |unit| test/S2/inputs.test.tsx (0 test)
+stdout | test/suite/P0/w10-guard.test.ts > P0 — the W10 rule > the configured checkout passes (a normal build keeps pages/, layouts/ and widgets/)
+NOT RUN: the configured checkout passes (a normal build keeps pages/, layouts/ and widgets/): the checkout has never been built by Studio Pro (no deployment/web/ folder): run the app once (F5)
+
+ ✓ |unit| test/suite/S5/temp-dirs.test.ts (1 test) 298ms
+stdout | test/suite/S5/matrix.test.ts > role groups from the gate table (and the layout's menu) > gates differ by role → one group per distinct visible set, each with its own visible gates (another page's gate is ignored)
+NOT RUN: gates differ by role → one group per distinct visible set, each with its own visible gates (another page's gate is ignored): the app has fewer than two non-guest user roles (none)
+
+stdout | test/suite/S5/matrix.test.ts > role groups from the gate table (and the layout's menu) > roles whose visible set is identical produce one group, shot as the page's default role when it is in it (a gate and a menu item both see)
+NOT RUN: roles whose visible set is identical produce one group, shot as the page's default role when it is in it (a gate and a menu item both see): the app has fewer than two non-guest user roles (none)
+
+stdout | test/suite/S5/matrix.test.ts > role groups from the gate table (and the layout's menu) > the menu the matrix reads is the layout's compiled menu (navigation.ts)
+NOT RUN: the menu the matrix reads is the layout's compiled menu (navigation.ts): the app's layouts have no compiled Responsive menu (fixtures/data/navigation.json)
+
+stdout | test/suite/S5/matrix.test.ts > planShots > default: ONE shot — 1280, the page's default role
+NOT RUN: default: ONE shot — 1280, the page's default role: the app has fewer than two non-guest user roles (none)
+
+stdout | test/suite/S5/matrix.test.ts > planShots > --role / --width pin one shot
+NOT RUN: --role / --width pin one shot: the app has fewer than two non-guest user roles (none)
+
+stdout | test/suite/S5/matrix.test.ts > planShots > --all: every width × every role group; --all --role pins the role axis
+NOT RUN: --all: every width × every role group; --all --role pins the role axis: the app has fewer than two non-guest user roles (none)
+
+ ✓ |unit| test/suite/S5/matrix.test.ts (6 tests | 6 skipped) 17ms
+ ✓ |unit| test/suite/S5/diff.test.ts (6 tests) 176ms
+ ✓ |unit| test/suite/P0/w10-guard.test.ts (11 tests | 1 skipped) 1825ms
+stdout | test/suite/S5/blast.test.ts > blast file mode in a temporary copy: a token declared on a class list (the L1 reproduction) > changing a token declared on page classes reaches exactly the pages carrying the class that uses it
+NOT RUN: changing a token declared on page classes reaches exactly the pages carrying the class that uses it: this app's checkout has no complete build output (no deployment/web/pages/ folder; deployment/web/layouts/ is missing or empty; deployment/web/widgets/ is missing or empty)
+
+ ✓ |unit| test/suite/S8/definitions.test.ts (4 tests) 128ms
+ ✓ |unit| test/suite/S4/engine.test.ts (17 tests) 62ms
+stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the context widgets render, with no unresolved marker
+NOT RUN: the context widgets render, with no unresolved marker: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
+
+stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the selected object is read THROUGH the page parameter
+NOT RUN: the selected object is read THROUGH the page parameter: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
+
+ ✓ |unit| test/suite/P6/page-context.test.tsx (2 tests | 2 skipped) 37ms
+ ✓ |unit| test/suite/verify/verify.test.ts (27 tests) 605ms
+stdout | test/suite/P7/interpreter.test.tsx > the interpreter renders exactly what the generated module renders (0 module(s) over 0 page(s), 0 of them verbatim seed output and so compared, default role only) > every mirrored page has a readable model JSON, and the sweep is not vacuous
+NOT RUN: every mirrored page has a readable model JSON, and the sweep is not vacuous: the app mirrors no page yet (src/pages/registry.ts is empty)
+
+stdout | test/suite/P7/interpreter.test.tsx > the comparison can fail > two DIFFERENT pages do not compare equal
+NOT RUN: two DIFFERENT pages do not compare equal: the app mirrors fewer than two pages
+
+stdout | test/suite/P7/interpreter.test.tsx > the comparison can fail > a one-character change in the rendered HTML is caught
+NOT RUN: a one-character change in the rendered HTML is caught: the app mirrors no page yet (src/pages/registry.ts is empty)
+
+ ✓ |unit| test/suite/P7/interpreter.test.tsx (4 tests | 3 skipped) 49ms
+ ✓ |unit| test/suite/P0/reshoot-guard.test.ts (8 tests) 27ms
+ ✓ |unit| test/suite/S5/fs-access.test.ts (3 tests) 572ms
+   ✓ the dev server's file access to the checkout (3)
+     ✓ serves what the pages read, and refuses the credentials, the model and git 355ms
+stdout | test/suite/S5/blast.test.ts > blast selector mode on the real checkout (read-only) > a page class reaches exactly the pages carrying it — and not the others
+NOT RUN: a page class reaches exactly the pages carrying it — and not the others: this app's checkout has no complete build output (no deployment/web/pages/ folder; deployment/web/layouts/ is missing or empty; deployment/web/widgets/ is missing or empty)
+
+ ✓ |unit| test/suite/S5/blast.test.ts (18 tests | 2 skipped) 3859ms
+   ✓ the file argument is canonicalised and must be a theme SCSS source (L9) (3)
+     ✓ …and git finds the canonical name at HEAD (read-only) 3726ms
+stdout | test/suite/P7/materialized.test.ts > nothing that carries an edit is interpreted > every page reconcile does not call in-sync is materialized
+NOT RUN: every page reconcile does not call in-sync is materialized: the app mirrors no page yet (src/pages/registry.ts is empty): nothing to reconcile
+
+ ✓ |unit| test/suite/P7/materialized.test.ts (7 tests | 1 skipped) 17ms
+ ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 41ms
+ ✓ |unit| test/flows/codegen-cast.test.ts (2 tests) 29ms
+stdout | test/suite/S4/oracle.test.ts > S4 oracle — it can fail > an expression the model has and the compiled page does not is not a match (control: the unedited page has none)
+NOT RUN: an expression the model has and the compiled page does not is not a match (control: the unedited page has none): the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+stdout | test/suite/S4/oracle.test.ts > S4 function census — every function in a compiled client expression is implemented > implements all of them
+NOT RUN: implements all of them: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/oracle.test.ts (4 tests | 2 skipped) 19ms
+ ✓ |unit| test/suite/S5/profile.test.ts (10 tests) 22ms
+stdout | test/suite/S5/routes.test.ts > a page's path > round-trips every page this app mirrors
+NOT RUN: round-trips every page this app mirrors: this app has no mirrored page yet
+
+ ✓ |unit| test/suite/S5/routes.test.ts (8 tests | 1 skipped) 18ms
+stdout | test/suite/S4/store.test.ts > R10 the store rejects values an attribute cannot hold > an enumeration value that is not in the enumeration
+NOT RUN: an enumeration value that is not in the enumeration: the app has no enumeration with a value (fixtures/data/enumerations.json)
+
+stdout | test/suite/S4/store.test.ts > R10 the store rejects values an attribute cannot hold > … while a real value, and an empty one, are kept
+NOT RUN: … while a real value, and an empty one, are kept: the app has no enumeration with a value (fixtures/data/enumerations.json)
+
+ ✓ |unit| test/suite/S4/store.test.ts (6 tests | 2 skipped) 22ms
+stdout | test/suite/S8/combobox.test.tsx > S8 Combobox golden
+NOT RUN: S8 Combobox golden: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S8/combobox.test.tsx (1 test | 1 skipped) 9ms
+stdout | test/suite/S8/datagrid.test.tsx > S8 Datagrid golden
+NOT RUN: S8 Datagrid golden: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S8/datagrid.test.tsx (1 test | 1 skipped) 10ms
+stdout | test/suite/S4/action-roles.test.tsx > R3 canExecute follows the client's rule, per role
+NOT RUN: R3 canExecute follows the client's rule, per role: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/action-roles.test.tsx (1 test | 1 skipped) 9ms
+stdout | test/suite/S8/filters.test.tsx > S8 filter goldens
+NOT RUN: S8 filter goldens: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S8/filters.test.tsx (1 test | 1 skipped) 11ms
+stdout | test/suite/S8/gallery.test.tsx > S8 Gallery golden
+NOT RUN: S8 Gallery golden: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S8/gallery.test.tsx (1 test | 1 skipped) 9ms
+stdout | test/suite/S8/listview.test.tsx > S8 ListView on data
+NOT RUN: S8 ListView on data: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S8/listview.test.tsx (1 test | 1 skipped) 10ms
+stdout | test/suite/S3/marketplace.test.tsx > S3 marketplace widgets (Badge, Image, Tooltip)
+NOT RUN: S3 marketplace widgets (Badge, Image, Tooltip): the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S3/marketplace.test.tsx (1 test | 1 skipped) 10ms
+stdout | test/suite/S5/pages.test.tsx > S5 pages — library components only
+NOT RUN: S5 pages — library components only: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S5/pages.test.tsx (1 test | 1 skipped) 10ms
+stdout | test/suite/S5/copy-version.test.ts > a temporary checkout copy > reads the build's Mendix version as the real checkout does
+NOT RUN: reads the build's Mendix version as the real checkout does: the real checkout cannot name its build's Mendix version either: cannot read the build's Mendix version: neither C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\rollup.config.mjs, nor a Mendix_<version>_modeler chunk in C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\dist\chunks, nor (beside built chunks) a mendixInstallDir in C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\variables.gradle
+
+ ✓ |unit| test/suite/S5/copy-version.test.ts (1 test | 1 skipped) 14ms
+stdout | test/suite/S4/data.test.tsx > S4 sample data and the data resolver
+NOT RUN: S4 sample data and the data resolver: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/data.test.tsx (1 test | 1 skipped) 10ms
+ ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests | 1 skipped) 20296ms
+   ✓ the fingerprint covers what goes stale, and only that (6)
+     ✓ the sample data is read per request, not held from startup (3)
+       ✓ a WARM daemon's second request sees sample data added after it started 1165ms
+     ✓ is stable across calls, and MOVES when a covered file's bytes change 463ms
+   ✓ a running daemon (4)
+     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 1228ms
+     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 1241ms
+     ✓ runs one shot at a time, in the order asked 3033ms
+     ✓ refuses a request without the token 1121ms
+   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
+     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 4665ms
+     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 1462ms
+   ✓ a daemon file left behind by a dead process (3)
+     ✓ is reaped, so the next shot runs inline instead of wedging 1563ms
+     ✓ but a record whose process IS alive is left alone 547ms
+     ✓ a corrupt daemon file reads as no daemon rather than throwing 344ms
+   ✓ two daemons for one shots directory (1)
+     ✓ the second refuses to start 3418ms
+(node:46524) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason
+NOT RUN: every class on one of the app's own pages is styled, pending, or allow-listed with a reason: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\pages): run it once in Studio Pro
+
+stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > the allow-list holds only real orphans
+NOT RUN: the allow-list holds only real orphans: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\pages): run it once in Studio Pro
+
+stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every allow-list entry gives a reason
+NOT RUN: every allow-list entry gives a reason: the app's allow list (test/orphan-classes.allow.json) is empty or absent
+
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts (3 tests | 3 skipped) 10ms
+stdout | test/suite/S4/caption-template.test.tsx > R1 a caption template is one expression
+NOT RUN: R1 a caption template is one expression: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/caption-template.test.tsx (1 test | 1 skipped) 8ms
+stdout | test/suite/S4/runtime-r10.test.tsx > Gate 3 R10 runtime nits
+NOT RUN: Gate 3 R10 runtime nits: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/runtime-r10.test.tsx (1 test | 1 skipped) 10ms
+stdout | test/suite/P0/expr-census.test.ts > P0 — the flows' expressions parse and lower > model.mdp is where the census reads it
+NOT RUN: model.mdp is where the census reads it: the checkout has never been built by Studio Pro (no deployment/web/ folder): run the app once (F5)
+
+ ✓ |unit| test/suite/P0/expr-census.test.ts (1 test | 1 skipped) 14ms
+stdout | test/suite/S3/atlas-layouts.test.tsx > S3 Atlas layouts
+NOT RUN: S3 Atlas layouts: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx (1 test | 1 skipped) 12ms
+stdout | test/suite/S3/popup.test.tsx > S3 popup shell
+NOT RUN: S3 popup shell: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+stdout | test/suite/S8/bindings-keyed.test.tsx > R8: bindings keyed by widget and property
+NOT RUN: R8: bindings keyed by widget and property: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S3/popup.test.tsx (1 test | 1 skipped) 10ms
+ ✓ |unit| test/suite/S8/bindings-keyed.test.tsx (1 test | 1 skipped) 9ms
+stdout | test/suite/S4/client-functions.test.ts > R10 mirror FUNCTIONS vs the client's expression functions
+NOT RUN: R10 mirror FUNCTIONS vs the client's expression functions: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+stdout | test/suite/S8/list-format.test.tsx > R2: list attributes use the client's default formatter
+NOT RUN: R2: list attributes use the client's default formatter: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/client-functions.test.ts (1 test | 1 skipped) 8ms
+ ✓ |unit| test/suite/S8/list-format.test.tsx (1 test | 1 skipped) 8ms
+stdout | test/suite/S8/runtime.test.ts > runtime: $currentObject and association values
+NOT RUN: runtime: $currentObject and association values: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+stdout | test/suite/S4/gates.test.tsx > S4 role gates and ?role=
+NOT RUN: S4 role gates and ?role=: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S8/runtime.test.ts (1 test | 1 skipped) 8ms
+ ✓ |unit| test/suite/S4/gates.test.tsx (1 test | 1 skipped) 9ms
+stdout | test/suite/P6/pages.test.tsx > the data comes from the model: generated flows, not hand-written bindings > every flow call on a page with sample data is generated
+NOT RUN: every flow call on a page with sample data is generated: no mirrored page has a sample-data entry (fixtures/data/sample.json → pages)
+
+stdout | test/suite/P6/pages.test.tsx > the data comes from the model: generated flows, not hand-written bindings > every page parameter of every page with sample data is bound
+NOT RUN: every page parameter of every page with sample data is bound: no mirrored page has a sample-data entry (fixtures/data/sample.json → pages)
+
+ ✓ |unit| test/suite/P6/pages.test.tsx (2 tests | 2 skipped) 95ms
+stdout | test/suite/S3/layout-widgets.test.tsx > S3 layout widgets
+NOT RUN: S3 layout widgets: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S3/layout-widgets.test.tsx (1 test | 1 skipped) 9ms
+stdout | test/suite/P0/reference.test.ts > P0 — diff's reference flags > a page with no reference is exit 2, before anything is shot
+NOT RUN: a page with no reference is exit 2, before anything is shot: the app mirrors no page yet: `diff <page>` takes a mirrored page
+
+stdout | test/suite/P0/reference.test.ts > P0 — diff's reference flags > a page the set leaves out is skipped and counted, not 'no reference' (SPB-165) — before anything is shot
+NOT RUN: a page the set leaves out is skipped and counted, not 'no reference' (SPB-165) — before anything is shot: the app mirrors no page yet: `diff <page>` takes a mirrored page
+
+stdout | test/suite/P0/reference.test.ts > P0 — --reached-by turns blast's reach into the pages to shoot > selects the pages a changed rule or a token whose VALUE changed reaches — never 'token' alone
+NOT RUN: selects the pages a changed rule or a token whose VALUE changed reaches — never 'token' alone: the app mirrors no page yet: the selection keeps mirrored pages only
+
+stdout | test/suite/P0/reference.test.ts > P0 — --reached-by turns blast's reach into the pages to shoot > two mirrored pages reached the same ways are both shot, and nothing is reported as not mirrored
+NOT RUN: two mirrored pages reached the same ways are both shot, and nothing is reported as not mirrored: the app mirrors fewer than two pages
+
+stdout | test/suite/P0/reference.test.ts > P0 — --reached-by turns blast's reach into the pages to shoot > a page blast reaches that the mirror does not carry is reported, not shot (it has no reference)
+NOT RUN: a page blast reaches that the mirror does not carry is reported, not shot (it has no reference): the app mirrors no page yet: the selection keeps mirrored pages only
+
+stdout | test/suite/P0/reference.test.ts > P0 — --reached-by turns blast's reach into the pages to shoot > a changed selector blast cannot attribute means EVERY page — a narrowed run would be a false green
+NOT RUN: a changed selector blast cannot attribute means EVERY page — a narrowed run would be a false green: the app mirrors no page yet: the selection keeps mirrored pages only
+
+stdout | test/suite/P0/reference.test.ts > P0 — --reached-by on the command line > blast naming zero pages exits 0 and shoots nothing — it never falls back to every page
+NOT RUN: blast naming zero pages exits 0 and shoots nothing — it never falls back to every page: the checkout has never been built by Studio Pro (no deployment/web/ folder): run the app once (F5); blast reads the compiled pages
+
+ ✓ |unit| test/suite/P0/reference.test.ts (33 tests | 10 skipped) 34306ms
+   ✓ P0 — reference logic (12)
+     ✓ writes the PNG and a manifest carrying its sha256 and the served CSS hashes; reads them back 1230ms
+     ✓ a PNG edited by hand no longer matches its manifest, and is refused 519ms
+     ✓ the same pixels → SAME, exit 0, no diff image 621ms
+     ✓ one changed pixel → DIFFERS, exit 1, and the pixelmatch image shows where (out/shots/<page>/reference/) 537ms
+     ✓ a different page size DIFFERS even with no pixel of the overlap changed 427ms
+     ✓ served CSS that moved → THEME CHANGED, exit 2, 're-shoot' 1012ms
+     ✓ a theme-changed page still has its pixels measured, with the pixelmatch image 901ms
+     ✓ a theme-changed page that did NOT move reports 0, and is distinguishable from one that did 2115ms
+     ✓ a theme-changed page whose SIZE moved is reported as moved, with the size on its line 2088ms
+     ✓ never writes a reference into a checkout 1362ms
+   ✓ P0 — a reference set that leaves out the pages that can't be shot cleanly (7)
+     ✓ writes the clean pages, leaves the failing one out and lists it with why — still one theme 3598ms
+     ✓ a left-out page's old picture is deleted, so the set never mixes themes; a whole clean set removes the list 13025ms
+     ✓ naming pages adds to a set of the same theme, keeps the rest of the list, and takes a page off it once it is clean 3327ms
+     ✓ naming pages under another theme than the rest of the set is refused — the whole set is re-shot instead 1959ms
+     ✓ a malformed left-out.json is refused, not read as an empty list 1380ms
+stdout | test/suite/S4/signin.test.tsx > S4 signing in
+NOT RUN: S4 signing in: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/signin.test.tsx (1 test | 1 skipped) 8ms
+stdout | test/suite/S4/marker.test.tsx > S4 marker
+NOT RUN: S4 marker: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S4/marker.test.tsx (1 test | 1 skipped) 9ms
+stdout | test/suite/S3/login-widgets.test.tsx > S3 login-page marketplace widgets
+NOT RUN: S3 login-page marketplace widgets: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S3/login-widgets.test.tsx (1 test | 1 skipped) 10ms
+stdout | test/suite/S8/translator.test.ts > translator: composites and Datagrid columns
+NOT RUN: translator: composites and Datagrid columns: the app has not been built (no C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\web\index.js, C:\Users\Josh\code\JoshNorris-Titan\Brookfield\main\deployment\model\metadata.json): run it once in Studio Pro
+
+ ✓ |unit| test/suite/S8/translator.test.ts (1 test | 1 skipped) 13ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/S2/actionbutton.test.tsx [ test/S2/actionbutton.test.tsx ]
+ FAIL  |unit| test/S2/contract.test.tsx [ test/S2/contract.test.tsx ]
+ FAIL  |unit| test/S2/dataview.test.tsx [ test/S2/dataview.test.tsx ]
+ FAIL  |unit| test/S2/golden-empty.test.tsx [ test/S2/golden-empty.test.tsx ]
+ FAIL  |unit| test/S2/listview.test.tsx [ test/S2/listview.test.tsx ]
+ FAIL  |unit| test/S2/tier0.test.tsx [ test/S2/tier0.test.tsx ]
+ FAIL  |unit| test/S2/types.test.tsx [ test/S2/types.test.tsx ]
+Error: Failed to resolve import "@checkout/deployment/web/index.js?raw" from "src/components/systemTexts.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Josh/code/JoshNorris-Titan/Brookfield/mirror/src/components/systemTexts.ts:11:24
+  9  |  * `.claude/mendix-project.json` and its override. Language: the first one listed.
+  10 |  */
+  11 |  import indexSource from "@checkout/deployment/web/index.js?raw";
+     |                           ^
+  12 |  function parseSystemTexts(source) {
+  13 |  	const m = /startApp\((\{[\s\S]*\})\);?[\t\n\r ]*$/.exec(source);
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8803:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8800:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:26594:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26693:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26666:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8582:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20155:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  |unit| test/S2/inputs.test.tsx [ test/S2/inputs.test.tsx ]
+ FAIL  |unit| test/S2/tabcontainer.test.tsx [ test/S2/tabcontainer.test.tsx ]
+Error: Failed to resolve import "@checkout/deployment/web/index.js?raw" from "src/components/systemTexts.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Josh/code/JoshNorris-Titan/Brookfield/mirror/src/components/systemTexts.ts:11:24
+  9  |  * `.claude/mendix-project.json` and its override. Language: the first one listed.
+  10 |  */
+  11 |  import indexSource from "@checkout/deployment/web/index.js?raw";
+     |                           ^
+  12 |  function parseSystemTexts(source) {
+  13 |  	const m = /startApp\((\{[\s\S]*\})\);?[\t\n\r ]*$/.exec(source);
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8803:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8800:14
+ ❯ resolveId node_modules/vite/dist/node/chunks/node.js:26594:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26693:23
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26666:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8582:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:20155:26
+ ❯ fetchModule node_modules/vite/dist/node/chunks/node.js:36298:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+
+ Test Files  9 failed | 49 passed (58)
+      Tests  176 passed | 61 skipped (237)
+   Start at  00:44:06
+   Duration  38.42s (environment 71%, tests 21%, import 5%, transform 3%)
+
+JSON report written to C:/Users/Josh/code/JoshNorris-Titan/Brookfield/mirror/out/verify/tests-quick-15736.json
+--- diff:touched (M5) --- not run: no reference set
+
+check through M5:
+PASS    sizes          58 quick, 5 background, 57 nightly test file(s)
+PASS    typecheck      exit 0
+PASS    css:verify     exit 0 — the compile reproduces Studio Pro's stylesheet byte for byte
+FAIL    flows:check    exit 1 — a generated flow differs from the model — `npm run flows:generate`; a generated flow is never edited by hand (write an override in src/flows/overrides/)
+FAIL    tests:quick    exit 1 — 0 failed, 176 passed; 9 file(s) could not load: test\S2\actionbutton.test.tsx, test\S2\contract.test.tsx, test\S2\dataview.test.tsx, test\S2\golden-empty.test.tsx, test\S2\inputs.test.tsx, test\S2\listview.test.tsx, test\S2\tabcontainer.test.tsx, test\S2\tier0.test.tsx, test\S2\types.test.tsx; 61 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+PENDING diff:touched   this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture
+
+PENDING — 1 step(s) are in the expected in-progress state, and nothing is broken:
+  diff:touched   this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture
+  what would clear them:
+  diff:touched   npm run diff -- --update-reference (a page that can't be shot cleanly is left out and listed, the rest are written)
+
+FAIL — 2 step(s) are broken:
+  flows:check    exit 1 — a generated flow differs from the model — `npm run flows:generate`; a generated flow is never edited by hand (write an override in src/flows/overrides/)
+  tests:quick    exit 1 — 0 failed, 176 passed; 9 file(s) could not load: test\S2\actionbutton.test.tsx, test\S2\contract.test.tsx, test\S2\dataview.test.tsx, test\S2\golden-empty.test.tsx, test\S2\inputs.test.tsx, test\S2\listview.test.tsx, test\S2\tabcontainer.test.tsx, test\S2\tier0.test.tsx, test\S2\types.test.tsx; 61 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+
+CHECK FAIL (through M5) — 3 pass · 1 pending · 2 fail

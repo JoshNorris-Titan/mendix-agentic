@@ -3,13 +3,13 @@
 
 # Backlog
 
-_140 tickets, 66 open._
+_141 tickets, 67 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 56 |
+| backlog | 57 |
 | in-progress | 8 |
 | in-review | 2 |
 | done | 73 |
@@ -38,7 +38,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 73/139 done_
+_in-progress · 73/140 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -181,6 +181,7 @@ _in-progress · 73/139 done_
 | [SPB-234](SPB-234-titan-time-s-gates-and-action-role-checks-move-t.md) | Titan Time's gates and action-role checks move to the suite once its gates.json is rebuilt | chore | backlog | P3 | S |
 | [SPB-235](SPB-235-p6-stub-check-covers-pages-with-no-sample-entry.md) | P6 stub check covers pages with no sample entry | chore | backlog | P3 | S |
 | [SPB-236](SPB-236-a-viewport-rows-flake-on-throttled-full-page-sho.md) | A viewport-rows flake on throttled full-page shots | bug | backlog | P3 | S |
+| [SPB-237](SPB-237-starter-s-mirror-check-and-gate-6-read-the-1-20.md) | Starter's mirror check and Gate 6 read the 1.20.0 reference and test results | chore | backlog | P3 | S |
 
 ## Closed
 

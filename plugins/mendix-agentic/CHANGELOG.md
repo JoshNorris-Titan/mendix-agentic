@@ -17,7 +17,8 @@ Mirror reference pictures (SPB-165):
   --update-reference` leaves out a page whose shot fails for a reason of its own (an unresolved marker, a page error, an
   off-host fetch, a missing asset, a render that differs between two shots): it gets no picture, any old one is
   deleted, and it is listed with why in `baselines/left-out.json` (commit it with `baselines/`). The run ends
-  `VERDICT written=N left-out=N` and exits 1 when it left any out (0 the whole set, 2 nothing written).
+  `VERDICT written=N left-out=N` and exits 1 when the set has any page left out (0 the whole set, 2 nothing
+  written); a run that names pages counts the whole set's left-out pages, earlier runs' included.
 - **A busy machine never costs a good picture:** a page whose shot fails because the machine is loaded (never ready in
   time, main thread not held for the capture, a local request with no answer) is retried once; a second such failure
   writes nothing.
@@ -32,6 +33,9 @@ Mirror tests (SPB-172):
 - **The general halves of Titan Time's and WebCoQuote's mixed mirror tests are now the suite's** (`test/suite/` P1,
   P3, P4, P6, S0, S3, S4, S5, S6, S7, S8, S9). Each picks from its app by property and is NOT RUN where the app has
   nothing suitable or was never built, so Brookfield and Ameristar get them too. Sizes are in `test/suite/sizes.json`.
+- **The routine checks run more:** `npm run check` now also runs S5/matrix, S5/pages and the new P6, S3, S4 and S8
+  files; `npm run gate` adds the P1/interactive, S5/app and S5/profile browser tests; P4 and S9 run nightly. Expect
+  longer runs and new NOT RUN lines where an app has nothing suitable.
 - **Known gap, measured:** on 11.15 a container's `onClickAction` is stored last while the engine emits it after
   `widgets`; that one case reads NOT RUN (SPB-230), any other placement mismatch fails.
 
