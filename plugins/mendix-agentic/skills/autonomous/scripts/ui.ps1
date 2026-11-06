@@ -20,6 +20,13 @@ function Get-AppStudioPro([string]$App) {
   if (-not $p) { throw "$App isn't open in Studio Pro" }
   $p
 }
+# the Studio Pro that has this .mpr open, from its lock file, for a workspace with no autonomous block (SPB-240)
+function Get-MprStudioPro([string]$Mpr) {
+  $id = try { (Get-Content -LiteralPath "$Mpr.lock" -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
+  $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
+  if (-not $p) { throw "$Mpr isn't open in Studio Pro" }
+  $p
+}
 # the dialogs of that Studio Pro: its other top-level windows and the windows inside its main one. The toast window
 # ("Notification Stack") is left out: its own Close button once took a click meant for a dialog (SPB-027).
 function Get-Dialogs($p) {
