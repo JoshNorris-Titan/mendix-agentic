@@ -56,7 +56,7 @@ export const FLOOR = [
     exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
   },
   // SPB-240. Raw git in the checkout stays read-only (guard-git); this is the one way in, and nothing loosens it.
-  { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only when Josh asks in his latest message, through version-control (vc.mjs), and he confirms each call.", hooks: ["guard-vc.mjs"], exceptions: [] },
+  { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only when Josh asks in his latest message, through version-control (vc.mjs), and he confirms each call in its Yes/No box.", hooks: ["guard-vc.mjs"], exceptions: [] },
   {
     id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current.",
     hooks: ["model-preflight.mjs", "after-page-write.mjs"],

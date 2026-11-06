@@ -1,6 +1,6 @@
 ---
 name: version-control
-description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for, and he confirms every call. Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work.
+description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for, and he confirms every call in a Windows Yes/No box the script shows (No by default). Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work.
 ---
 
 # Version control in the Mendix checkout
@@ -21,7 +21,7 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
 | "make a branch X" | `branch X`: creates X from the current branch, publishes it, switches to it | Studio Pro closed, nothing uncommitted |
 
 - **Only the step he asked for.** The `guard-vc` hook reads his latest message and refuses a step it
-  doesn't ask for. When it allows one, he still confirms the call. One step per command, run as
+  doesn't ask for. When it allows one, `vc.mjs` shows him a Yes/No box naming the project, branch and step, and does nothing unless he says Yes. One step per command, run as
   `node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
   lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
   (or its last part) has to be in his message.

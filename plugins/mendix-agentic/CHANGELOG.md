@@ -15,8 +15,13 @@ Version control when Josh asks (SPB-240):
 - **A new hook, `guard-vc`, holds it to that:** it refuses a `vc.mjs` step Josh's latest message doesn't ask for
   (only an entry a person typed counts: not an older message, a tool result, a notice, a skill's text, a shell
   command's output or Claude's own words; a question, a "don't", an "I'll … myself/later", "pull request", "push back"
-  or "check out the logs" isn't asking; a switch or new branch needs the branch named), and otherwise Josh confirms
-  each call. A hands-off run or a subagent is refused. It is on the safety floor, and no setting loosens it.
+  or "check out the logs" isn't asking; a commit isn't asked for when the message holds off the push; a prompt he
+  declined or an interruption since means he hasn't asked; a switch or new branch needs the branch named). A hands-off
+  run or a subagent is refused. It is on the safety floor, and no setting loosens it.
+- **Josh confirms every step in a Windows Yes/No box `vc.mjs` shows** (system-modal, naming the project, checkout,
+  branch and step, and the commit message; No by default, and no answer in three minutes is No). It doesn't depend on
+  Claude Code's permission prompt, so it shows in any permission mode. `vc.mjs` takes no `--workspace`: it acts on the
+  workspace it runs in.
 - **Nothing goes around the guard.** When it allows a call it issues a one-use pass (`lib/vc-pass.mjs`: the step and
   branch, 90 seconds) that `vc.mjs` requires before doing anything, so a command the guard never recognised (a
   wildcard path, a path built at run time) does nothing. `sp-merge.ps1 -Mpr` runs only when `vc.mjs` drives it, and

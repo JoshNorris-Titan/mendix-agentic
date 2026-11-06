@@ -13,7 +13,9 @@
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
 // command line leaves it out. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (SPB-240 evidence).
-// The commit message is held to the project's outward.forbid words. Run from the workspace (or --workspace <dir>).
+// The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
+// Before every step Josh confirms in a Windows Yes/No box naming the project, branch and step (No by default, No after
+// three minutes): Claude can't answer it, and it shows whatever the session's permission mode.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -29,7 +31,8 @@ const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
 
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v ?? ""; };
-const workspace = path.resolve(opt("--workspace") ?? findWorkspace());
+if (argv.includes("--workspace")) refuse("vc.mjs acts on the workspace it is run in; cd there instead of passing --workspace");
+const workspace = path.resolve(findWorkspace());
 const message = opt("-m") ?? opt("--message");
 const [step, name] = argv;
 const STEPS = ["commit", "push", "pull", "switch", "branch"];
@@ -75,6 +78,20 @@ const sp = (...args) => {
   }
 };
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
+// Josh's own Yes/No, on top of everything (system-modal, No by default). Anything but Yes refuses.
+function confirmWithJosh(what) {
+  const text = `Claude wants to ${what}
+
+Project: ${project.name || path.basename(workspace)}
+Checkout: ${checkout}
+Branch now: ${branchNow()}
+
+Only say Yes if you asked for this.`;
+  const ps = "$t = [Console]::In.ReadToEnd(); $r = (New-Object -ComObject WScript.Shell).Popup($t, 180, 'Claude: version control', 4 + 48 + 256 + 4096); [Console]::Out.Write($r)";
+  let r;
+  try { r = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], { input: text, encoding: "utf8" }).trim(); } catch { r = "error"; }
+  if (r !== "6") refuse(r === "-1" ? "Josh didn't answer the confirm box within three minutes; nothing was done" : "Josh said No in the confirm box (or it couldn't be shown); nothing was done");
+}
 const ahead = () => Number(tryGit("rev-list", "--count", "@{u}..HEAD") ?? NaN);
 
 if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then ask again.`);
@@ -104,6 +121,10 @@ if (step === "commit") {
   let last = fs.statSync(mpr).mtimeMs, still = Date.now();
   const settleBy = Date.now() + 60_000;
   while (Date.now() - still < 8000 && Date.now() < settleBy) { await new Promise((r) => setTimeout(r, 1000)); const m = fs.statSync(mpr).mtimeMs; if (m !== last) { last = m; still = Date.now(); } }
+  const files = changed.length;
+  confirmWithJosh(`COMMIT AND PUSH on ${branchNow()} through Studio Pro (${files} file(s) changed on disk; model changes in Studio Pro aren't counted here), with the message:
+
+${message}`);
   const before = git("rev-parse", "HEAD");
   const r = sp("-Step", "commit", "-Message", message);
   if (r.failed) {
@@ -122,6 +143,7 @@ if (step === "commit") {
 } else if (step === "push") {
   const n = ahead();
   if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
+  confirmWithJosh(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro`);
   const r = sp("-Step", "push");
   if (r.failed) refuse(r.failed);
   console.log(r);
@@ -131,6 +153,7 @@ if (step === "commit") {
 } else if (step === "pull") {
   tryGit("fetch", "-q", "origin");
   if (ahead() > 0 && Number(tryGit("rev-list", "--count", "HEAD..@{u}")) > 0) refuse(`${branchNow()} has ${ahead()} commit(s) not on the server and the server has new ones, so the two have to be combined (rebase or merge), which is Josh's call: he pulls from Studio Pro and picks`);
+  confirmWithJosh(`PULL the latest from the server into ${branchNow()} through Studio Pro`);
   const r = sp("-Step", "pull");
   if (r.failed) refuse(r.failed);
   console.log(r);
@@ -138,19 +161,23 @@ if (step === "commit") {
 } else {
   if (!name) refuse(`${step} needs a branch name`);
   if (studioProOpen()) refuse(`${step} changes the checkout's files, so Studio Pro must be closed first (it's open on ${mpr}). Close it, then ask again.`);
-  const dirty = git("status", "--porcelain");
+  // untracked files don't stop a switch (git refuses one it would overwrite, below)
+  const dirty = git("status", "--porcelain", "--untracked-files=no");
   if (dirty) refuse(`the checkout has uncommitted changes; commit them (vc.mjs commit) or have Josh deal with them first:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
   if (step === "switch") {
     if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed); check the connection and ask again");
     const local = tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
     const remote = tryGit("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${name}`);
     if (!local && !remote) refuse(`no branch ${name} here or on the server`);
-    git("switch", "-q", name);
+    confirmWithJosh(`SWITCH the checkout to branch ${name}`);
+    try { git("switch", "-q", name); } catch (e) { refuse(`git couldn't switch to ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
     console.log(`switched to ${name} (${git("rev-parse", "--short", "HEAD")}); open Studio Pro on it`);
   } else {
     if (tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) || tryGit("ls-remote", "--exit-code", "origin", `refs/heads/${name}`)) refuse(`branch ${name} already exists; switch to it instead`);
     const from = branchNow();
-    git("switch", "-q", "-c", name);
+    if (tryGit("check-ref-format", "--branch", name) == null) refuse(`${name} isn't a valid branch name`);
+    confirmWithJosh(`CREATE branch ${name} from ${from}, PUBLISH it to the server and switch to it`);
+    try { git("switch", "-q", "-c", name); } catch (e) { refuse(`git couldn't create ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
     try { git("push", "-q", "-u", "origin", `HEAD:refs/heads/${name}`); }
     catch (e) {
       // Studio Pro can't use a branch that isn't on the server: undo the local one and stay where we were
