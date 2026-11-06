@@ -2,7 +2,7 @@
 id: SPB-115
 title: "new-mendix-project can't finish its workspace step unattended"
 type: spike
-status: in-progress
+status: done
 priority: P3
 epic: SPB-097
 estimate: S
@@ -42,3 +42,5 @@ From SPB-101 (2026-11-03): `scaffold-workspace` step 3 now runs four commands (m
 4. **Keep the kickoff interactive.** Opens up nothing; a new app always needs Josh for step 1.
 
 **Decision (recommended, pre-approved by Josh for this pass): option 1, a kickoff script.** It is the only option that covers all the stops without letting an agent edit its own settings or weakening the guard, and it is reusable by a person running the kickoff by hand. Until its trigger (the first time Josh wants a new app made with nobody at the keyboard), the kickoff stays interactive. Implementation: SPB-185 (backlog, carries the trigger).
+
+Approval (2026-11-05): Josh, in the orchestrating session, pre-approved the recommended answer on every open decision in this backlog pass and asked that tickets close without a final approval stop.

@@ -34,6 +34,8 @@ still pass: Studio Pro launched by the suite inherits the session's environment 
 - [ ] `open-studio-pro` starts Studio Pro without `CLAUDECODE` (or any other Claude Code session variable) in its environment
 - [ ] On the throwaway app: a commit made by a built-name git (`&("{0}it" -f 'g') commit`) from a Claude session is refused; a commit and push from Studio Pro (launched by the suite and by hand) still succeed
 - [ ] Session start or the workspace doctor says when a project's checkout is missing the hook, and installs it on Josh's word
+- [ ] The hook acts only on local branch and HEAD changes (`refs/heads/*`, `HEAD`), not on remote-tracking or notes refs, so `git fetch` from a session still works
+- [ ] The suite's sanctioned commit route still works: a hands-off run's Phase C `commit.mjs` (`git switch -c`, `git commit`, `git push`, run inside `claude -p`) passes, via a bypass that only that script can use after its gate checks; proven by one hands-off run on the throwaway
 - [ ] The suite's docs say what the hook covers and what it doesn't (a command that sets `core.hooksPath` or turns hooks off on purpose)
 - [ ] Shipped as a suite release with a `CHANGELOG.md` entry naming what each project must do to take it
 

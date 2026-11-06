@@ -2,7 +2,7 @@
 id: SPB-107
 title: Revisit the workflow additions parked for later
 type: spike
-status: in-progress
+status: done
 priority: P3
 epic: SPB-097
 estimate: 
@@ -46,3 +46,5 @@ whichever comes first.
 | w5 | Unused-widget and role-surface reports | **Port**: SPB-184 | Read-only, generic to any Mendix app (widget packages that add-on upgrades bring back; what a role can reach after a security change). WebCoQuote's security review (SPB-180) is the next use. |
 
 Tickets: p6's is SPB-129 (done); w5's is SPB-184.
+
+Approval (2026-11-05): Josh, in the orchestrating session, pre-approved the recommended answer on every open decision in this backlog pass and asked that tickets close without a final approval stop.

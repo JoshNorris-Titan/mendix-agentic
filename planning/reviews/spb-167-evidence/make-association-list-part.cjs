@@ -34,7 +34,30 @@ for (const f of fs.readdirSync(modelDir).filter((x) => x.endsWith(".json")).sort
           byScope[k].sort((a, b) => { for (const [attr, dir] of keys) { if (a[attr] < b[attr]) return -dir; if (a[attr] > b[attr]) return dir; } return 0; });
           byScope[k] = byScope[k].map((x) => x.$id);
         }
-        if (xp(ds)) report.push(`${page} ${o.name}: NOTE has an XPath constraint ${JSON.stringify(ds.xPathConstraint)}, not applied`);
+        // A constraint: each [Attr = 'text' | true() | false() | $PageState/Attr] is applied here.
+        // $PageState/... is read from the page's PageState parameter binding, one list per page case
+        // (so the list follows ?case=, but not a tab clicked on the page: DIVERGENCES.md D2).
+        const conds = xp(ds) ? [...ds.xPathConstraint.matchAll(/\[\s*(\w+)\s*=\s*('([^']*)'|true\(\)|false\(\)|\$PageState\/(\w+))\s*\]/g)] : [];
+        if (xp(ds) && conds.map((m) => m[0]).join("") !== ds.xPathConstraint.replace(/\]\s*\[/g, "][").trim()) { report.push(`${page} ${o.name}: constraint ${JSON.stringify(ds.xPathConstraint)} not understood, not pinned`); return; }
+        const psBinding = (sample.pages[page] && sample.pages[page].parameters || {}).PageState;
+        const psOf = (id) => (sample.objects["Main.PageState"] || []).find((x) => x.$id === id);
+        const matches = (row, ps) => conds.every((m) => {
+          const want = m[3] !== undefined ? m[3] : m[2] === "true()" ? true : m[2] === "false()" ? false : ps ? ps[m[4]] : undefined;
+          return (typeof want === "boolean" ? row[m[1]] === true : row[m[1]]) === want; // an unset Boolean is false
+        });
+        const usesPs = conds.some((m) => m[4] !== undefined);
+        const idsFor = (ids, ps) => ids.filter((id) => matches(objs.find((x) => x.$id === id), ps));
+        for (const k of Object.keys(byScope)) {
+          const ids = byScope[k];
+          if (!usesPs) byScope[k] = idsFor(ids);
+          else if (typeof psBinding === "string") byScope[k] = idsFor(ids, psOf(psBinding));
+          else if (psBinding && typeof psBinding === "object") {
+            const byCase = {};
+            for (const [c, id] of Object.entries(psBinding.byCase || {})) byCase[c] = idsFor(ids, psOf(id));
+            byScope[k] = { byCase, default: idsFor(ids, psOf(psBinding.default)) };
+          } else { report.push(`${page} ${o.name}: $PageState has no sample binding, not pinned`); return; }
+        }
+        if (conds.length) report.push(`${page} ${o.name}: constraint ${JSON.stringify(ds.xPathConstraint)} applied${usesPs ? " per page case" : ""}`);
         ((pages[page] ||= { dataSources: {} }).dataSources)[o.name] = { byScope, default: [] };
         report.push(`${page} ${o.name}: ${association} -> ${Object.keys(byScope).length} owner(s), ${objs.length} row(s)`);
       }

@@ -2,7 +2,7 @@
 id: SPB-157
 title: "Give Brookfield's mirror a private GitHub backup"
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: S

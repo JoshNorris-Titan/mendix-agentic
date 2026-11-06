@@ -2,7 +2,7 @@
 id: SPB-171
 title: "The git guard can't see git whose name is built while the command runs"
 type: spike
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: S
@@ -36,3 +36,5 @@ From SPB-147's last rounds (2026-11-05): the same class includes a program that 
 3. **Neither**: write the residual risk into the suite's docs as a known limit. Costs nothing; leaves prompt-injected or careless built names able to commit in the checkout.
 
 **Decision (recommended, pre-approved by Josh for this pass): option 2**, the checkout hook, with the text guard kept as the first line. It closes the class the text guard can't, at a cost only the suite pays, and option 1's breakage buys too little. Implementation: SPB-186 (proves Studio Pro's behaviour first, then ships).
+
+Approval (2026-11-05): Josh, in the orchestrating session, pre-approved the recommended answer on every open decision in this backlog pass and asked that tickets close without a final approval stop.
