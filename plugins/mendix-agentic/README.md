@@ -11,6 +11,14 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a git guard: in the Mendix checkout git may only look, in the plain shapes it knows
     (`hooks/look-only.mjs`), and anything else is refused; destructive git is refused everywhere; other
     git changes ask first, except in repos the project lists in `git.freeRepos`;
+  - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
+    mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
+    checkout (redirections, file commands, cmdlets), except in the folders listed in
+    `checkoutWrites.allowedPaths`. It stops the ordinary forms of an honest mistake and is not a
+    sandbox: a link made earlier in the same command and then written through, a script file's own
+    writes, and the Write and Edit tools are not covered. A project whose `checkout` is the workspace
+    itself (`"."`, like the throwaway) has every shell write in the workspace refused, on purpose: the
+    whole workspace is the app, so it lists the folders it writes;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
   - a restore point before every model write;
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
@@ -96,6 +104,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `git.freeRepos` | none | side repositories inside the workspace (each the top of its own repo) where a plain `git -C <repo>` add, commit, push to the repo's own network remote, or branch switch goes through without asking (the exact shapes are in the CHANGELOG's 1.10.0 entry); anything else asks, destructive forms are refused, and a Mendix repo never counts. It trusts the listed repo's own files (links, hooks, aliases): list only repos nothing untrusted writes into |
+| `checkoutWrites.allowedPaths` | none | folders inside the checkout, relative to it (`/` or `\`, `*` for one folder name), that a Bash or PowerShell command may write, for files the project edits there on purpose (`["theme/web", "themesource/*/web"]` for a theme, `".claude/lint-rules"` for lint rules kept beside the app). Everywhere else in the checkout, and in any other Mendix app folder (a `.mpr` beside `mprcontents`, `theme`, `javasource` or the like), the shell's writes are refused (`guard-exec.mjs`). It never lets mxcli or mx write the model |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
 | `tests.newEndToEnd` | `true` | `false`: a spec a change broke is fixed, but no new end-to-end spec is added unless Josh asks for one by name; a hands-off run's commit refuses a new spec file (`*.test.*` or `*.spec.*`; not a fixture or a moved spec) |
