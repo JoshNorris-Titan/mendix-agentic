@@ -2,7 +2,7 @@
 id: SPB-169
 title: "WebCoQuote's own lint rules never load: move them beside the app"
 type: bug
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S
