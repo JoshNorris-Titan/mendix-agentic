@@ -66,8 +66,8 @@ Placeholder roles and objects are listed under "Rename later" in `work/setup.md`
 
 | Key | Default | Override words |
 |---|---|---|
-| `git init` and first commit in `mirror/` | yes: starting the skill approves both | `no mirror git` |
-| Private GitHub remote | Claude creates `JoshNorris-Titan/<app-kebab>-mirror` (private) and pushes | `no remote` |
+| `git init` and first commit in `mirror/` | yes: starting the skill approves both | `no mirror git` (also recorded as `mirror.remote: false`) |
+| Private GitHub remote | Claude creates `JoshNorris-Titan/<app-kebab>-mirror` (private) and pushes | `no remote` (recorded as `mirror.remote: false` in `.claude/mendix-project.json`) |
 | Later commits in `mirror/` | ask, as the mirror's manual says | none |
 
 ## Verification (step 8)

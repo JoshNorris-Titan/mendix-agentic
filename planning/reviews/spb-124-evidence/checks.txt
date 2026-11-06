@@ -1,0 +1,31 @@
+﻿> node create-mirror.mjs --workspace C:\Users\Josh\Mendix\spb-starter --check-only
+PASSED   project file - SPB Starter, checkout main, port 7797, Studio Pro 11.12.6
+PASSED   node - 22.22.3
+PASSED   mendix install - C:\Program Files\Mendix\11.12.6
+PASSED   app built - 13 compiled pages, compiled theme present
+PASSED   workspace ignores mirror/
+NOT RUN  copy template - --check-only
+create-mirror: 5 passed, 0 failed, 1 not run
+exit=0
+
+> node add-layouts.mjs --workspace C:\Users\Josh\Mendix\spb-starter --check-only
+PASSED   project file - SPB Starter, checkout main
+PASSED   theme module - SPBStarter_Theme
+PASSED   SPBStarter_Theme.Layout_Main
+PASSED   SPBStarter_Theme.Layout_Plain
+PASSED   SPBStarter_Theme.Layout_Popup
+PASSED   SPBStarter_Theme.Layout_ModalPopup
+NOT RUN  write components - --check-only
+add-layouts: 6 passed, 0 failed, 1 not run
+exit=0
+
+> node --test plugins/mendix-starter/test/mirror-scripts.test.mjs
+
+ok 1 - settings come from the suite's reader: the checkout defaults to main
+ok 2 - a field of the wrong kind fails the project-file check, as the suite would report it
+ok 3 - no settings file, or one that doesn't parse, fails; a parent folder's file is never used
+# tests 3
+# pass 3
+# fail 0
+
+

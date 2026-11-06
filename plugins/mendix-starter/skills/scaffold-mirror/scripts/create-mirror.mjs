@@ -3,11 +3,16 @@
 // needs before `npm install` and `npm run generate` can work. Copies files only: it never runs
 // git, npm, or anything against the Mendix checkout or Studio Pro.
 //
-//   node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build]
+//   node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build] [--no-remote]
 //
 // --before-build: the app has not been built yet (a setup helper copying early); the "app built"
 // check is NOT RUN instead of FAILED, and generate waits for the first app run.
+// --no-remote: the kickoff said `no remote` (or `no mirror git`). Records it as mirror.remote: false in the
+// workspace's .claude/mendix-project.json (SPB-136), so the mirror engine and every later session know the mirror
+// never gets a remote and is never pushed. Done even with --check-only; it is the one write outside mirror/.
 //
+// The project file is read through the suite's settings reader (scripts/project-settings.mjs), so the checkout,
+// mirror.mendixInstall and the rest get the suite's defaults.
 // Template: --template, else the suite's mirror/template (found through scripts/suite.mjs). After the copy,
 // the suite's mirror/engine.mjs records the engine files as the suite's (.mendix-agentic/engine.json). Prints one line per check, PASSED / FAILED / NOT RUN; exit 1 when
 // any check failed.
@@ -15,6 +20,7 @@ import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readProjectSettings, setProjectSetting } from "../../../scripts/project-settings.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = resolve(HERE, "..", "..", "..");
@@ -28,9 +34,10 @@ const opt = (name) => {
 };
 const checkOnly = argv.includes("--check-only");
 const beforeBuild = argv.includes("--before-build");
+const noRemote = argv.includes("--no-remote");
 const workspaceArg = opt("--workspace");
 if (!workspaceArg) {
-  console.error("usage: node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build]");
+  console.error("usage: node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build] [--no-remote]");
   process.exit(2);
 }
 const workspace = resolve(workspaceArg);
@@ -43,13 +50,39 @@ const report = (status, what, detail = "") => {
 // 1. The project file every mirror script reads.
 const projectFile = join(workspace, ".claude", "mendix-project.json");
 let project;
-try {
-  project = JSON.parse(readFileSync(projectFile, "utf8"));
-  const missing = ["name", "checkout", "mcpPort", "studioProVersion"].filter((k) => project[k] === undefined || project[k] === "");
-  if (missing.length) report("FAILED", "project file", `${projectFile} has no ${missing.join(", ")}`);
-  else report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
-} catch (e) {
-  report("FAILED", "project file", `cannot read ${projectFile}: ${e.message}`);
+let projectOk = false;
+{
+  const r = readProjectSettings(workspace);
+  if (r.error) report("FAILED", "project file", `cannot read ${projectFile}: ${r.error}`);
+  else {
+    project = r.settings;
+    // Missing: not set at all. A field set to a value of the wrong kind falls back to its default (null) and is
+    // named by the reader's own problem line ("<field> in ... must be ..."), so it isn't called missing too.
+    const named = (k) => project.problems.some((p) => p.startsWith(`${k} in `));
+    const missing = ["name", "mcpPort", "studioProVersion"].filter((k) => project[k] == null && !named(k));
+    const issues = [...(missing.length ? [`${projectFile} has no ${missing.join(", ")}`] : []), ...project.problems];
+    if (issues.length) report("FAILED", "project file", issues.join("; "));
+    else {
+      projectOk = true;
+      report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
+    }
+  }
+}
+
+// 1b. No remote: recorded in the settings, where the mirror engine reads it (mirror.remote).
+if (noRemote) {
+  // Never written into a file that failed its check: fix the file first, then run again.
+  if (!projectOk) report("NOT RUN", "record no remote", "the project file check failed; nothing written");
+  else {
+    try {
+      const changed = setProjectSetting(workspace, "mirror.remote", false);
+      const after = readProjectSettings(workspace);
+      if (after.error || after.settings.mirror.remote !== false) report("FAILED", "record no remote", after.error || "mirror.remote does not read back false");
+      else report("PASSED", "record no remote", `mirror.remote: false in ${projectFile}${changed ? "" : " (already)"}`);
+    } catch (e) {
+      report("FAILED", "record no remote", e.message);
+    }
+  }
 }
 
 // 2. Node version (package.json engines: >= 22.22.2).
@@ -61,7 +94,7 @@ try {
 
 // 3. The Mendix install the mirror loads the client, widgets and Sass from.
 if (project?.studioProVersion) {
-  const install = project.mirror?.mendixInstall ?? join("C:\\Program Files\\Mendix", project.studioProVersion);
+  const install = project.mirror.mendixInstall ?? join("C:\\Program Files\\Mendix", project.studioProVersion);
   const pkg = join(install, "modeler", "tools", "node", "node_modules", "mendix");
   const sass = join(install, "modeler", "tools", "sass", "win-x64", "dart.exe");
   const ok = existsSync(pkg) && existsSync(sass);
@@ -70,8 +103,8 @@ if (project?.studioProVersion) {
 
 // 4. The checkout has been built (an app run) at least once: the mirror reads its compiled pages.
 if (beforeBuild) report("NOT RUN", "app built", "--before-build: check again before npm run generate");
-else if (project?.checkout) {
-  const checkout = resolve(workspace, project.checkout);
+else if (project?.checkoutDir) {
+  const checkout = project.checkoutDir;
   const pages = join(checkout, "deployment", "web", "pages");
   const n = existsSync(pages) ? readdirSync(pages).filter((f) => f.endsWith(".js")).length : 0;
   const css = existsSync(join(checkout, "theme-cache", "web", "theme.compiled.css"));

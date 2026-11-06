@@ -60,8 +60,9 @@ Steps (run on Ameristar Orion X, 11.15.0: Marketplace component 390, version pub
 4. `list_modules` again: `UnitTesting` present, `fromMarketplace: true`, not writable.
 5. Install any dependency the error check then reports missing (Accordion is the usual one) the
    same way.
-6. `ped_check_errors` with no filter. Widgets flagged as out of date are Sitting B4 (Update all
-   widgets). A Marketplace module that does not compile on this Studio Pro version is parked as a
+6. The whole-app `ped_check_errors`: on 11.15 with no filter; on 11.12.x every document named,
+   the new module's included (`new-mendix-project/reference/manual-steps.md` → *The whole-app
+   error check*). Widgets flagged as out of date are Sitting B4 (Update all widgets). A Marketplace module that does not compile on this Studio Pro version is parked as a
    Sitting B6 row with the error; never patch it.
 
 If the handler refuses or Studio Pro is not signed in, park it as a Sitting B6 row (Marketplace

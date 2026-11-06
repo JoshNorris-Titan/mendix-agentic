@@ -43,16 +43,39 @@ from the templates.
 |---|---|---|---|
 | B1 | Paste the two private values | App Settings → Configurations → Default → Constants: `UnitTesting.RemoteApiPassword` from `.claude/state/unittest-password`; `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` (Claude opens both files in VS Code) | the unit-test run authenticates; the seed flow signs in |
 | B2 | Scheduled event `ChangeLog_Prune` | Core → `997. Scheduled Events`; microflow `Core.SCE_ChangeLog_Prune_Guarded`; daily, 04:00, Server time; enabled | `read-unit.mjs` on the event (the connection cannot read scheduled events) |
-| B3 | Update security, only if the error check flags "entity access out of date" | Domain model of each listed module → *Update security* | whole-app `ped_check_errors` |
-| B4 | Update all widgets, only if flagged | App → *Update all widgets* | whole-app `ped_check_errors` |
+| B3 | Update security, only if the error check flags "entity access out of date" | Domain model of each listed module → *Update security* | whole-app `ped_check_errors` (by version, below) |
+| B4 | Update all widgets, only if flagged | App → *Update all widgets* | whole-app `ped_check_errors` (by version, below) |
 | B5 | Delete the Administration module | After the account pages exist (6b) | `list_modules` |
 | B6 | Every parked item | One row each, added during the run: the exact action and how Claude checks it | as written on the row |
 | B7 | Best Practice Recommender | Look at the pane; anything left goes into `docs/security.md` as an accepted exception or a fix | Josh's word (no tool reads it) |
 | B8 | Commit | From Studio Pro, when Josh is happy | `/version-control/status.json` |
 
-After Josh says Sitting B is done, Claude's final pass: whole-app `ped_check_errors`, app run
-(`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
+After Josh says Sitting B is done, Claude's final pass: whole-app `ped_check_errors` (below), app
+run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
 and as one test account. The result goes in `work/setup.md`.
+
+## The whole-app error check
+
+Every "whole-app `ped_check_errors`" or "`ped_check_errors` with no filter" in the starter means
+this. The argument depends on the version; read `ped_check_errors`'s own input schema:
+
+- **It takes `filters` (11.15 and later):** call it with no filter (`{}`).
+- **It takes `documents` (11.12.x):** there is no whole-app form. `{}` and `filters` are input
+  errors, and `documents: []` answers `No errors found.` having checked nothing, so it never
+  counts. Name every document instead. For each module `list_modules` shows (except `System`),
+  list its documents from disk (on 11.12.6 disk matches the model after every write):
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/read-unit.mjs --list <Module>`.
+  Each row becomes one `{documentType, documentName}` entry, with these changes:
+  - the domain model (`DomainModels$DomainModel`, shown as `<Module>.(unnamed)`) is
+    `{documentType: "DomainModels$DomainModel", documentName: "<Module>"}`;
+  - a page is listed on disk as `Forms$Page`; send it as `Pages$Page`;
+  - leave out what the 11.12.6 connection can't read: module security, module settings,
+    nanoflows, scheduled events, snippets and layouts (`tested-limits.md`). Say in the report
+    which types were left out.
+
+  Send the entries in batches (20 per call is a safe size) and read every answer: an answer of
+  `Could not find '<name>'` or an unknown-type error is a failure for that entry, not a pass.
+  The check is clean only when every batch answers `No errors found.`
 
 ## Parking during the run
 

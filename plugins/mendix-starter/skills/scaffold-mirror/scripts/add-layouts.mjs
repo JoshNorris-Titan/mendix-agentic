@@ -14,6 +14,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readProjectSettings } from "../../../scripts/project-settings.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = resolve(HERE, "..", "layout-templates");
@@ -84,15 +85,22 @@ const LAYOUTS = {
 };
 
 // 1. Project file and checkout.
+// Read through the suite's settings reader (scripts/project-settings.mjs): the checkout defaults to "main".
 let project;
-try {
-  project = JSON.parse(readFileSync(join(workspace, ".claude", "mendix-project.json"), "utf8"));
-  report("PASSED", "project file", `${project.name}, checkout ${project.checkout}`);
-} catch (e) {
-  report("FAILED", "project file", e.message);
-  finish();
+{
+  const r = readProjectSettings(workspace);
+  if (r.error) {
+    report("FAILED", "project file", r.error);
+    finish();
+  }
+  project = r.settings;
+  if (project.problems.length) {
+    report("FAILED", "project file", project.problems.join("; "));
+    finish();
+  }
+  report("PASSED", "project file", `${project.name ?? "(no name)"}, checkout ${project.checkout}`);
 }
-const compiledDir = join(resolve(workspace, project.checkout), "deployment", "web", "layouts");
+const compiledDir = join(project.checkoutDir, "deployment", "web", "layouts");
 if (!existsSync(compiledDir)) {
   report("FAILED", "compiled layouts", `${compiledDir} is missing: run the app once (app-run.mjs)`);
   finish();

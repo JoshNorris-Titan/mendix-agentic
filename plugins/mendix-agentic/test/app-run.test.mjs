@@ -1,0 +1,93 @@
+// app-run.mjs against a Studio Pro whose connection has no execute_handler (11.12.x, SPB-120): one line naming
+// run-app.ps1 and exit 2, never a stack trace. A fake MCP server on localhost stands in for Studio Pro.
+// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "studio-pro-authoring", "scripts", "app-run.mjs");
+
+// tools: the tool names tools/list reports. A tools/call to one not in `callable` answers as 11.12.6 does.
+function fakeStudioPro(tools, callable = tools) {
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const msg = JSON.parse(body || "{}");
+      res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" });
+      if (msg.id === undefined) return res.end("");
+      if (msg.method === "initialize") return res.end(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { protocolVersion: "2025-06-18", capabilities: {}, serverInfo: { name: "fake" } } }));
+      if (msg.method === "tools/list") return res.end(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { tools: tools.map((name) => ({ name, inputSchema: { type: "object" } })) } }));
+      const name = msg.params && msg.params.name;
+      if (!callable.includes(name)) return res.end(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: `Tool ${name} not found` } }));
+      res.end(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: "{}" }] } }));
+    });
+  });
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+const HANDS_OFF = { name: "Demo", allowRunApp: true, autonomous: { app: "demo" } };
+
+function run(port, settings, ...args) {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-apprun-"));
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(settings));
+  return new Promise((resolve) => {
+    const p = spawn(process.execPath, [SCRIPT, "--mcp-port", String(port), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+    let out = "";
+    p.stdout.on("data", (c) => (out += c));
+    p.stderr.on("data", (c) => (out += c));
+    p.on("close", (status) => { fs.rmSync(ws, { recursive: true, force: true }); resolve({ status, out }); });
+  });
+}
+
+test("on a connection with no execute_handler (11.12.x) it says in one line what runs the app instead, exit 2", async () => {
+  const s = await fakeStudioPro(["ped_read_document", "ped_check_errors", "ped_create_module"]);
+  const one = async (settings, ...args) => {
+    const r = await run(s.address().port, settings, ...args);
+    assert.equal(r.status, 2, r.out);
+    const lines = r.out.trim().split(/\r?\n/);
+    assert.equal(lines.length, 1, r.out);
+    assert.doesNotMatch(r.out, /\n\s+at /);
+    assert.match(lines[0], /^NO HANDLER: .*no execute_handler/);
+    return lines[0];
+  };
+  try {
+    // A workspace with the hands-off mode's settings and allowRunApp: run-app.ps1, by a path that exists.
+    for (const args of [[], ["--restart"]]) {
+      const l = await one(HANDS_OFF, ...args);
+      assert.match(l, /run-app\.ps1" -Action start/);
+      assert.ok(fs.existsSync(l.match(/"([^"]+run-app\.ps1)"/)[1]), "the path it names exists");
+    }
+    // --status is read-only: it never suggests starting the app.
+    assert.doesNotMatch(await one(HANDS_OFF, "--status"), /run-app|-Action/);
+    // allowRunApp not true: refused, Josh runs it.
+    const refused = await one({ name: "Demo", autonomous: { app: "demo" } });
+    assert.match(refused, /REFUSED.*allowRunApp.*F5/);
+    assert.doesNotMatch(refused, /run-app/);
+    // No autonomous block: run-app.ps1 would fail on its config, so Josh runs it.
+    const plain = await one({ name: "Demo", allowRunApp: true });
+    assert.match(plain, /ask Josh to run the app \(F5\)/);
+    assert.doesNotMatch(plain, /-Action start/);
+  } finally { s.close(); }
+});
+
+test("an unexpected failure is one line and exit 2, not a stack trace", async () => {
+  // tools/list says execute_handler exists, but every call to it fails as 11.12.6's did.
+  const s = await fakeStudioPro(["execute_handler"], []);
+  try {
+    for (const args of [["--status"], []]) {
+      const r = await run(s.address().port, HANDS_OFF, ...args);
+      assert.equal(r.status, 2, r.out);
+      const lines = r.out.trim().split(/\r?\n/);
+      assert.equal(lines.length, 1, r.out);
+      // tools/list names execute_handler, so it can't be NO HANDLER: one FAILED line, the schema warning folded in.
+      assert.match(lines[0], /^FAILED: execute_handler: .*Tool execute_handler not found.*\(before that: could not read the mendix_app handler's schema/);
+    }
+  } finally { s.close(); }
+});

@@ -284,6 +284,46 @@ test("session start re-states unchecked and unsaved documents", () => {
   } finally { w.done(); }
 });
 
+test("a write is only called unsaved on a Studio Pro version whose writes don't save themselves (SPB-161)", () => {
+  const w = workspace();
+  const settings = path.join(w.ws, ".claude", "mendix-project.json");
+  const base = JSON.parse(fs.readFileSync(settings, "utf8"));
+  const after = { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_create_module", tool_input: { moduleName: "Core" } };
+  try {
+    // The .mpr's time stays in the past, as it does when a write lands under mprcontents/ only.
+    const past = new Date(Date.now() - 60000);
+    fs.utimesSync(path.join(w.app, "Demo.mpr"), past, past);
+    run("before-write.mjs", write("ped_create_module", { moduleName: "Core" }), w.env);
+    for (const [version, unsaved] of [["11.12.2", true], [null, true], ["11.12.6", false], ["11.15.0", false]]) {
+      fs.writeFileSync(settings, JSON.stringify({ ...base, studioProVersion: version ?? undefined }));
+      const text = run("after-tool.mjs", after, w.env)?.hookSpecificOutput?.additionalContext || "";
+      assert.equal(/last save/.test(text), unsaved, `${version}: ${text}`);
+      const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "compact" }), encoding: "utf8", env: { ...process.env, ...w.env } });
+      assert.equal(/last save/.test(r.stdout), unsaved, `${version} session start`);
+    }
+  } finally { w.done(); }
+});
+
+test("which Studio Pro versions save a write by themselves (SPB-161)", async () => {
+  const { writesSaveThemselves } = await import("../hooks/lib.mjs");
+  // true only where tested-limits.md says so (11.12.6, 11.15.x); untested versions keep the save note (null).
+  const cases = { "11.12.2": false, "11.12.5": false, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": true, "11.16.0": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
+  for (const [v, want] of Object.entries(cases)) assert.equal(writesSaveThemselves(v), want, v);
+  assert.equal(writesSaveThemselves(null), null);
+  assert.equal(writesSaveThemselves(undefined), null);
+});
+
+test("an 11.12 error check with an empty documents list clears nothing (it checked nothing)", () => {
+  const w = workspace();
+  try {
+    run("before-write.mjs", write("ped_update_document", { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] }), w.env);
+    const check = (documents) => run("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_input: { documents }, tool_response: { content: [{ type: "text", text: "No errors found." }] } }, w.env);
+    const out = check([]);
+    assert.match(out.hookSpecificOutput.additionalContext, /Still unchecked after this error check: Main\.ACT_Save/);
+    assert.equal(check([{ documentType: "Microflows$Microflow", documentName: "Main.ACT_Save" }]), null);
+  } finally { w.done(); }
+});
+
 test("auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo", () => {
   const w = workspace();
   const remote = fs.mkdtempSync(path.join(os.tmpdir(), "mx-remote-"));

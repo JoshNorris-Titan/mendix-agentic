@@ -58,10 +58,11 @@ current record is `reference/tested-limits.md`.
 
 ## Saving, committing, running
 
-- **Writes save themselves on 11.15.** Every connection write is on disk at once; there is no
-  unsaved state to hand over. Disk matches the live model after each write.
-  `/version-control/changes.json` lists what is changed but uncommitted. (On 11.12.2 writes
-  stayed in memory until Josh's Ctrl+S.)
+- **Writes save themselves on 11.12.6 and 11.15.** Every connection write is on disk at once; there
+  is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
+  each write. `/version-control/changes.json` lists what is changed but uncommitted. (On 11.12.2 writes
+  stayed in memory until Josh's Ctrl+S; the after-write note names unsaved documents on every version
+  but the tested 11.12.6 and 11.15.x, and when `studioProVersion` isn't set.)
 - **Never commit or push the app.** `vc_commit` and `vc_push` (through `execute_handler`) are
   blocked. Josh reviews and commits from Studio Pro; a finished change is saved and
   uncommitted.
