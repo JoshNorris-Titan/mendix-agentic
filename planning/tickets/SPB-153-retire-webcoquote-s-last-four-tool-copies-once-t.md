@@ -20,9 +20,16 @@ SPB-138 moved WebCoQuote onto the suite (1.10.0) but kept four of its own tools 
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] WebCoQuote sets the settings the suite's versions need: `screenDemo` (mirror, 5180), `tests.unit: false`, `preCommit.checks` (Mirror checks), `checkoutWrites.allowedPaths` [".claude/lint-rules"]
+- [x] The `screen-demo`, `pre-commit-check` and `guard-exec.sh` copies are removed from the workspace `.claude`, with `guard-exec.sh`'s hook entry
+- [ ] `post-port-remind.sh` is removed with its hook entry (waits for the suite release that carries SPB-151)
+- [x] `CLAUDE.md` *Layout* and the gates (and README, `.ai-context`) stop naming the retired copies
+- [x] Local edits only, nothing committed (WebCoQuote's tooling is never committed)
 
 ## Notes
+
+2026-11-05, with the WebCoQuote rollout of 1.18.0 (pre-approved, recommended options taken): three copies retired, moved to `~\.claude\skills-retired\webcoquote-spb-153\` (the place SPB-102/138 used) rather than deleted; settings added; `CLAUDE.md`, `README.md` and three `.ai-context` skills point at the suite's versions. The installed 1.18.0 `guard-exec.mjs` with WebCoQuote's settings refuses mxcli exec / docker / -c CREATE / init and shell writes into Sales-main, allows `.claude/lint-rules` writes, mxcli lint and search (`planning/reviews/spb-153-evidence/webcoquote-guard-exec-proof.txt`). `post-port-remind.sh` stays: SPB-151 is merged but not in 1.18.0. Evidence: `planning/reviews/spb-153-evidence/webcoquote.txt`. Ticket stays in progress for the last box.
+
 
 SPB-128 shipped in suite 1.13.0 (2026-11-04). The screen-demo setting WebCoQuote needs: `"screenDemo": { "target": "mirror", "mirrorPort": 5180 }` (proven on wq-proof in SPB-128). Its copy's `examples/jj4784-subtasks` batch is covered by the suite's `writing-a-demo.md` (A batch; grid helpers).
 
