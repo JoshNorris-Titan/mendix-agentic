@@ -2,7 +2,7 @@
 id: SPB-167
 title: "Ameristar's mirror sample data shows pages as a role the app doesn't have"
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

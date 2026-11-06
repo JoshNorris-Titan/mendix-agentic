@@ -2,7 +2,7 @@
 id: SPB-168
 title: "tt-proof's mirror settings name a checkout path with its backslashes stripped"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

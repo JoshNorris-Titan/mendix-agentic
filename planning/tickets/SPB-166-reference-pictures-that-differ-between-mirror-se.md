@@ -2,7 +2,7 @@
 id: SPB-166
 title: Reference pictures that differ between mirror sessions on two Titan Time pages
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

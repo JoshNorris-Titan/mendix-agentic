@@ -2,7 +2,7 @@
 id: SPB-146
 title: "Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules"
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M

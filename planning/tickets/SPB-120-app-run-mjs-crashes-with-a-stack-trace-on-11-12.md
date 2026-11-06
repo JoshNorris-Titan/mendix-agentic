@@ -2,7 +2,7 @@
 id: SPB-120
 title: app-run.mjs crashes with a stack trace on 11.12.x instead of pointing at run-app.ps1
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

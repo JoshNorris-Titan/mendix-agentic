@@ -2,7 +2,7 @@
 id: SPB-115
 title: "new-mendix-project can't finish its workspace step unattended"
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

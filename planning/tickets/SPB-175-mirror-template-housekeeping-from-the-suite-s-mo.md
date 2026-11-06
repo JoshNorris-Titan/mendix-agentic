@@ -2,7 +2,7 @@
 id: SPB-175
 title: "Mirror template housekeeping from the suite's moved tests"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-160
 title: "Ameristar's POC test for passing an order to the page a button opens fails"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

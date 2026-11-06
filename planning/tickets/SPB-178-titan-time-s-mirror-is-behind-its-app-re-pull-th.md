@@ -2,7 +2,7 @@
 id: SPB-178
 title: "Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S
@@ -11,6 +11,7 @@ labels: [titan-time]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-178 — Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set
 

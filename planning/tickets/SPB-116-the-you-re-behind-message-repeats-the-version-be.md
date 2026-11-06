@@ -2,7 +2,7 @@
 id: SPB-116
 title: "The 'you're behind' message repeats the version before every item"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-133
 title: "The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

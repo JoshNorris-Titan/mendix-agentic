@@ -2,7 +2,7 @@
 id: SPB-158
 title: Decide whether the Cloud standing rules belong in every session
 type: spike
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

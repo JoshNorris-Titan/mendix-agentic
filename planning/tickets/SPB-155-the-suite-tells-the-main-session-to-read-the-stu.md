@@ -2,7 +2,7 @@
 id: SPB-155
 title: "The suite tells the main session to read the Studio Pro server's system prompt first"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

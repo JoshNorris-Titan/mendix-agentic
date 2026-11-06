@@ -2,7 +2,7 @@
 id: SPB-107
 title: Revisit the workflow additions parked for later
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: 

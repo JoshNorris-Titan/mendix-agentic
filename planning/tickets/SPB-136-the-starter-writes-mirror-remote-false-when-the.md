@@ -2,7 +2,7 @@
 id: SPB-136
 title: The starter writes mirror.remote false when the kickoff says no remote
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

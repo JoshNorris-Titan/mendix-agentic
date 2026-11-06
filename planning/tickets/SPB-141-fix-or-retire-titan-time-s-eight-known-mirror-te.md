@@ -2,7 +2,7 @@
 id: SPB-141
 title: "Fix or retire Titan Time's eight known mirror test failures"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

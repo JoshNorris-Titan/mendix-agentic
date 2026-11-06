@@ -2,7 +2,7 @@
 id: SPB-174
 title: "Mirror engine gaps on Studio Pro 11.15 found by the suite's moved tests"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M

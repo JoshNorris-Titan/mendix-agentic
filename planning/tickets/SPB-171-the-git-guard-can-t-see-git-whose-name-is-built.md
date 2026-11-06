@@ -2,7 +2,7 @@
 id: SPB-171
 title: "The git guard can't see git whose name is built while the command runs"
 type: spike
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

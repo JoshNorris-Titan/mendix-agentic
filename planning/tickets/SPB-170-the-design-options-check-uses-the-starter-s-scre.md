@@ -2,7 +2,7 @@
 id: SPB-170
 title: "The design-options check uses the starter's screen rules on every project"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

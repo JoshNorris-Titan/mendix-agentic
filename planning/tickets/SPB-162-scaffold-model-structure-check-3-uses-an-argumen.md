@@ -2,7 +2,7 @@
 id: SPB-162
 title: "scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

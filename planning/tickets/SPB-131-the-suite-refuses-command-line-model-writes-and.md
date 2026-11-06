@@ -2,7 +2,7 @@
 id: SPB-131
 title: The suite refuses command-line model writes and writes into the checkout, with a project allow list
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

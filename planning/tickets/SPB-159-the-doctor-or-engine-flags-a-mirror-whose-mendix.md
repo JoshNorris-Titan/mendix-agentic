@@ -2,7 +2,7 @@
 id: SPB-159
 title: "The doctor or engine flags a mirror whose mendix package differs from the project's Studio Pro version"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

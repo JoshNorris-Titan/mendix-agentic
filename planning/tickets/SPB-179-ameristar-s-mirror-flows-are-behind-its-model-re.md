@@ -2,7 +2,7 @@
 id: SPB-179
 title: "Ameristar's mirror flows are behind its model: re-pull them"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S
@@ -11,6 +11,7 @@ labels: [ameristar]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-179 — Ameristar's mirror flows are behind its model: re-pull them
 

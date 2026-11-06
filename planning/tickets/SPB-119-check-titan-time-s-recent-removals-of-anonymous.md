@@ -2,7 +2,7 @@
 id: SPB-119
 title: "Check Titan Time's recent removals of anonymous access against the app today"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S
