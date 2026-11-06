@@ -349,13 +349,19 @@ describe("captions with parameters", () => {
     ).rejects.toThrow(/caption of widget "t" evaluated to true, not a string/);
   });
 
-  it("{n} beyond the parameters throws; a non-empty fallback throws (unverified)", async () => {
+  it("{n} beyond the parameters throws; a fallback text shows only when the caption is unavailable (SPB-174)", async () => {
     await expect(render(<Text name="t">{{ template: "{1} {2}", parameters: [{ expression: "'a'" }] }}</Text>)).rejects.toThrow(
       /uses \{2\} but has 1 parameter/,
     );
-    await expect(render(<Text name="t">{{ template: "{1}", parameters: [{ expression: "'a'" }], fallback: "n/a" }}</Text>)).rejects.toThrow(/fallback/);
-    const r = await render(<Text name="t">{{ template: "{1}", parameters: [{ expression: "'a'" }], fallback: "" }}</Text>);
-    expect(r.container.textContent).toBe("a");
+    for (const fallback of ["", "n/a"]) {
+      const r = await render(<Text name="t">{{ template: "{1}", parameters: [{ expression: "'a'" }], fallback }}</Text>);
+      expect(r.container.textContent).toBe("a");
+      await r.unmount();
+    }
+    // the client's _catchEmptyVar: an unavailable caption (a parameter read through an empty variable) shows the fallback
+    const caption = { template: "Corrected value for {1}", parameters: [{ attribute: "Shop.X.Label" }], fallback: "Corrected value" };
+    const r = await render(mirror(<Text name="t">{caption}</Text>, { data: { attributes: { "Shop.X.Label": { displayValue: "", unavailable: true } } } }));
+    expect(r.container.textContent).toBe("Corrected value");
     await r.unmount();
   });
 
