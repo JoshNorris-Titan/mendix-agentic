@@ -1,6 +1,6 @@
 /**
  * S8 — src/components/composites/definitions.ts is exactly what the checkout's widget packages
- * declare today (widget XML inside widgets/*.mpk, read by ./widget-xml.ts). A widget upgrade in
+ * declare today (widget XML inside widgets/*.mpk, read by translator/widget-xml.ts). A widget upgrade in
  * the checkout fails this test until the file is regenerated:
  *
  *   S8_WRITE_DEFINITIONS=1 npx vitest run test/suite/S8/definitions.test.ts
@@ -12,7 +12,7 @@
  * Also checks each definition's version against the package the checkout installs (the version each
  * `.mjs` in deployment/web/widgets was built from is not in the file, so the check is that the `.mpk`
  * and the definition are the same release). A composite the app does not install (the Marketplace
- * Keyboard Shortcut) keeps the definition carried over from the engine's (./widget-xml.ts).
+ * Keyboard Shortcut) keeps the definition carried over from the engine's (translator/widget-xml.ts).
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -21,7 +21,7 @@ import { loadConfig } from "../../../src/config.ts";
 import { WIDGET_DEFINITIONS } from "../../../src/components/composites/definitions.ts";
 import { loadWidgetVersions } from "../../../translator/port/mpk.ts";
 import { notHere } from "../support/not-here.ts";
-import { COMPOSITE_PACKAGES, definitionsModule, modelPropsModule, parseXml, readCompositeDefinitions } from "./widget-xml.ts";
+import { COMPOSITE_PACKAGES, definitionsModule, modelPropsModule, parseXml, readCompositeDefinitions } from "../../../translator/widget-xml.ts";
 
 const cfg = loadConfig();
 const WIDGETS = resolve(cfg.checkout, "widgets");

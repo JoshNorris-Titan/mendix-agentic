@@ -1,6 +1,6 @@
 /**
  * The shape of ./definitions.ts — a pluggable widget's properties as its widget XML declares them
- * (read from the checkout's `.mpk` files by test/S8/widget-xml.ts, which owns the extraction).
+ * (read from the checkout's `.mpk` files by translator/widget-xml.ts, which owns the extraction).
  *
  * Erasable-only TypeScript: translator/specs.ts imports the definitions, and S7's staleness check
  * loads specs.ts with plain Node.
