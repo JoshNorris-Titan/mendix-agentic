@@ -731,10 +731,13 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     // page parameter or a widget) rather than an entity to query. Studio Pro writes the list kinds
     // as `…XPathSource` either way, so the entityRef is what tells them apart: an indirect one is
     // "the order lines of THIS order" (a list view on an order's detail pop-up, a history grid over
-    // one record's changes), which is an association step, not a database query.
+    // one record's changes), which is an association step, not a database query. With no
+    // `sourceVariable` the steps start at the enclosing data container's object (`$currentObject`):
+    // Ameristar's Main.AIExtraction_Review_Dashboard lstFields compiles to a list whose `scope` is the
+    // enclosing data view dvDoc (11.15.0) — 22 such lists on 9 of its pages were refused before.
     const indirect = (ds.entityRef as { $Type?: string } | undefined)?.$Type === "DomainModels$IndirectEntityRef";
     const sv = ds.sourceVariable as { pageParameter?: string; widget?: string } | null | undefined;
-    if (type === "Pages$DataViewSource" || type === "Pages$AssociationSource" || (indirect && sv && (type === "Pages$ListViewXPathSource" || type === "CustomWidgets$CustomWidgetXPathSource"))) {
+    if (type === "Pages$DataViewSource" || type === "Pages$AssociationSource" || (indirect && (type === "Pages$ListViewXPathSource" || type === "CustomWidgets$CustomWidgetXPathSource"))) {
       let start: Value;
       if (sv?.pageParameter) start = variable(sv.pageParameter, req.scope);
       else if (sv?.widget) start = variable(sv.widget, req.scope);
