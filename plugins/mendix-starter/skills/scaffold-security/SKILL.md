@@ -105,7 +105,7 @@ From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself:
 |---|---|---|
 | A2 | Delete the template `User` user role | reading `Security$ProjectSecurity`: no `User` role |
 | A10 | Admin password set to the local value | a browser sign-in as the admin after the first run |
-| B3 | Update security, only if the whole-app check reports entity access out of date | whole-app `ped_check_errors` |
+| B3 | Update security, only if the whole-app check reports entity access out of date | whole-app `ped_check_errors` (by version: `new-mendix-project/reference/manual-steps.md` → *The whole-app error check*) |
 | B5 | Delete the Administration module, after 6b | `list_modules` |
 | B7 | Best Practice Recommender look | Josh's word, recorded in `docs/security.md` |
 
