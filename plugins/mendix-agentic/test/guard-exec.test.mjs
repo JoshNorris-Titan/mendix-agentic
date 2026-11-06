@@ -1,0 +1,323 @@
+// The command-write guard (hooks/guard-exec.mjs, SPB-131): mxcli and mx only read, and no Bash or PowerShell command
+// writes into a Mendix checkout outside checkoutWrites.allowedPaths. Each test runs the hook as Claude Code would (one
+// JSON event on stdin) in a throwaway workspace under the OS temp folder.
+// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const HOOK = path.join(PLUGIN, "hooks", "guard-exec.mjs");
+
+function workspace(settings = {}) {
+  const ws = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "mx-exec-")));
+  const app = path.join(ws, "app");
+  for (const d of ["mprcontents", "theme/web", "theme/native", "themesource/mytheme/web", "javasource", ".claude/lint-rules"]) fs.mkdirSync(path.join(app, d), { recursive: true });
+  fs.writeFileSync(path.join(app, "Demo.mpr"), "index");
+  fs.writeFileSync(path.join(app, "theme", "web", "main.scss"), "a{}");
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", ...settings }));
+  fs.writeFileSync(path.join(ws, "notes.md"), "notes");
+  return { ws, app, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+}
+
+function run(w, tool, command, cwd = w.ws) {
+  const r = spawnSync("node", [HOOK], {
+    input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: tool, tool_input: { command }, cwd }),
+    encoding: "utf8",
+    env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws },
+  });
+  assert.equal(r.status, 0, `guard-exec exited ${r.status}: ${r.stderr}`);
+  const out = r.stdout ? JSON.parse(r.stdout) : null;
+  return out && out.hookSpecificOutput ? out.hookSpecificOutput : null;
+}
+const denied = (w, tool, cmd, cwd) => {
+  const d = run(w, tool, cmd, cwd);
+  assert.equal(d && d.permissionDecision, "deny", `${tool} should refuse: ${cmd}`);
+  return d.permissionDecisionReason;
+};
+const passes = (w, tool, cmd, cwd) => {
+  const d = run(w, tool, cmd, cwd);
+  assert.equal(d, null, `${tool} should let through: ${cmd}\n${d && d.permissionDecisionReason}`);
+};
+
+test("mxcli: every model-writing form is refused, from Bash and PowerShell", () => {
+  const w = workspace();
+  try {
+    for (const c of [
+      "mxcli exec script.mdl",
+      "mxcli -p app/Demo.mpr exec script.mdl",
+      "./mxcli rename -p app/Demo.mpr Main.A Main.B",
+      "mxcli init app",
+      "mxcli new Thing",
+      "mxcli add-tool cursor",
+      "mxcli test tests/ -p app/Demo.mpr",
+      "mxcli widget init -p app/Demo.mpr",
+      "mxcli -p app/Demo.mpr -c \"CREATE ENTITY Main.Thing (Name: String)\"",
+      "mxcli -p app/Demo.mpr -c 'CONNECT LOCAL \"app/Demo.mpr\"; DROP ENTITY Main.Thing'",
+      "mxcli -p app/Demo.mpr -c \"GRANT Main.User ON Main.Thing (READ *)\"",
+      "mxcli -p app/Demo.mpr -c \"$STMT\"",
+      "mxcli -p app/Demo.mpr",
+      "mxcli -p app/Demo.mpr <<'EOF'\nCREATE ENTITY Main.X (A: String);\nEOF",
+      "cd app && mxcli exec ../x.mdl",
+      "bash -c \"mxcli exec x.mdl\"",
+      "sh -lc 'mxcli -p app/Demo.mpr -c \"ALTER ENTITY Main.A ADD ATTRIBUTE B: String\"'",
+      "node -e \"require('child_process').execSync('mxcli exec x.mdl')\"",
+      "ls *.mdl | xargs mxcli exec",
+      "MX=mxcli; $MX exec x.mdl",
+    ]) denied(w, "Bash", c);
+    assert.match(denied(w, "Bash", "mxcli docker build -p app/Demo.mpr"), /Docker|container/i);
+    assert.match(denied(w, "Bash", "mxcli exec x.mdl"), /Studio Pro connection/);
+    for (const c of [
+      "& \"C:\\tools\\mxcli.exe\" exec script.mdl",
+      "mxcli.exe -p app\\Demo.mpr -c 'DROP ENTITY Main.Thing'",
+      "& mxcli rename -p app\\Demo.mpr Main.A Main.B",
+      "powershell -NoProfile -Command \"mxcli exec x.mdl\"",
+      "powershell -EncodedCommand " + Buffer.from("mxcli exec x.mdl", "utf16le").toString("base64"),
+      "cmd /c mxcli exec x.mdl",
+      "Start-Process mxcli -ArgumentList 'exec','x.mdl'",
+      "$s = 'x.mdl'; mxcli exec $s",
+      "Invoke-Expression 'mxcli init .'",
+    ]) denied(w, "PowerShell", c);
+  } finally { w.done(); }
+});
+
+test("mxcli: reads, help and mere mentions go through", () => {
+  const w = workspace();
+  try {
+    for (const c of [
+      "mxcli --version",
+      "mxcli exec --help",
+      "mxcli help exec",
+      "mxcli -p app/Demo.mpr -c \"SHOW ENTITIES\"",
+      "mxcli -p app/Demo.mpr -c \"SHOW MODULES; DESCRIBE ENTITY Main.Thing\"",
+      "mxcli -p app/Demo.mpr -c \"REFRESH CATALOG FULL\"",
+      "mxcli -p app/Demo.mpr -c \"SELECT Name FROM CATALOG.ENTITIES WHERE Name LIKE '%Delete%'\"",
+      "mxcli search \"anything\" -q --format names -p app/Demo.mpr >/dev/null",
+      "mxcli lint -p app/Demo.mpr --exclude System > lint.txt 2>&1",
+      "mxcli refs Main.Thing -p app/Demo.mpr",
+      "mxcli describe microflow Main.ACT_Save -p app/Demo.mpr",
+      "mxcli widget list -p app/Demo.mpr",
+      "echo \"mxcli exec is refused here\"",
+      "grep -n \"mxcli exec\" notes.md",
+      "git log --oneline -3",
+    ]) passes(w, "Bash", c);
+    for (const c of [
+      "mxcli show entities -p app\\Demo.mpr",
+      "& \"C:\\tools\\mxcli.exe\" lint -p app\\Demo.mpr --exclude System | Out-File lint.txt",
+      "Select-String -Path notes.md -Pattern 'mxcli exec'",
+    ]) passes(w, "PowerShell", c);
+  } finally { w.done(); }
+});
+
+test("mx: only its looking commands go through", () => {
+  const w = workspace();
+  try {
+    passes(w, "PowerShell", "& \"C:\\Program Files\\Mendix\\11.12.6\\modeler\\mx.exe\" check app\\Demo.mpr");
+    passes(w, "Bash", "\"/c/Program Files/Mendix/11.12.6/modeler/mx.exe\" show-version app/Demo.mpr");
+    passes(w, "Bash", "mx --help");
+    for (const c of ["convert app/Demo.mpr", "update-widgets app/Demo.mpr", "module-import x.mpk app/Demo.mpr", "set-app-version app/Demo.mpr 1.2.3", "merge a b c"])
+      assert.match(denied(w, "Bash", `mx ${c}`), /only looks/);
+    denied(w, "PowerShell", "& \"C:\\Program Files\\Mendix\\11.12.6\\modeler\\mx.exe\" convert app\\Demo.mpr");
+  } finally { w.done(); }
+});
+
+test("checkout writes: Bash forms into the checkout are refused", () => {
+  const w = workspace();
+  try {
+    for (const c of [
+      "echo x > app/a.txt",
+      "echo x >> app/theme/web/main.scss",
+      "printf 'x' 1> app/javasource/A.java",
+      "cd app && touch new.txt",
+      "cd app/theme; echo x > web/main.scss",
+      "pushd app && mkdir newdir && popd",
+      "cp notes.md app/",
+      "cp -r notes.md app/javasource/",
+      "cp -t app notes.md",
+      "mv app/theme/web/main.scss ../old.scss",
+      "rm -rf app/mprcontents",
+      "rm app/theme/web/*.scss",
+      "sed -i 's/a/b/' app/theme/web/main.scss",
+      "tee app/x.txt < notes.md",
+      "cat > app/x.txt <<'EOF'\nhello\nEOF",
+      "unzip widgets.zip -d app/widgets",
+      "tar -xzf t.tgz -C app",
+      "curl -o app/a.js https://example.com/a.js",
+      "ln -s notes.md app/notes.md",
+      "dd if=notes.md of=app/x.bin",
+      "find app -name '*.tmp' -delete",
+      "echo x > \"$CLAUDE_PROJECT_DIR/app/a.txt\"",
+      "D=app/javasource; cp notes.md $D/",
+      "bash -c 'echo x > app/a.txt'",
+      "bash <<'EOF'\nrm -rf app/mprcontents\nEOF",
+      "(cd app && rm Demo.mpr)",
+      "echo $(rm app/Demo.mpr)",
+      "rm -rf .",
+    ]) denied(w, "Bash", c, c === "rm -rf ." ? w.app : w.ws);
+    assert.match(denied(w, "Bash", "echo x > app/a.txt"), /checkoutWrites\.allowedPaths/);
+    assert.match(denied(w, "Bash", `rm -rf "${w.ws.replace(/\\/g, "/")}"`, os.tmpdir()), /holds the Mendix checkout/);
+    if (process.platform === "win32") {
+      const gitBash = "/" + w.app[0].toLowerCase() + w.app.slice(2).replace(/\\/g, "/");
+      denied(w, "Bash", `echo x > ${gitBash}/a.txt`, os.tmpdir());
+    }
+  } finally { w.done(); }
+});
+
+test("checkout writes: PowerShell forms into the checkout are refused", () => {
+  const w = workspace();
+  try {
+    for (const c of [
+      "Set-Content -Path app\\a.txt -Value 'x'",
+      "Set-Content app\\a.txt 'x'",
+      "Add-Content -LiteralPath app\\theme\\web\\main.scss -Value 'b{}'",
+      "'x' | Out-File app\\a.txt",
+      "'x' | Out-File -FilePath app\\a.txt -Encoding utf8",
+      "'x' > app\\a.txt",
+      "'x' | Tee-Object -FilePath app\\a.txt",
+      "New-Item -ItemType File -Path app -Name x.txt",
+      "New-Item -ItemType Directory -Force app\\newdir",
+      "mkdir app\\newdir",
+      "Remove-Item -Recurse -Force app\\mprcontents",
+      "rm app\\Demo.mpr",
+      "del app\\Demo.mpr",
+      "Copy-Item notes.md -Destination app\\",
+      "Copy-Item -Path notes.md app\\notes.md",
+      "cp notes.md app\\javasource",
+      "Move-Item app\\theme\\web\\main.scss ..\\old.scss",
+      "Rename-Item app\\Demo.mpr Old.mpr",
+      "Clear-Content app\\theme\\web\\main.scss",
+      "Expand-Archive w.zip -DestinationPath app\\widgets",
+      "Invoke-WebRequest https://example.com/a.js -OutFile app\\a.js",
+      "[IO.File]::WriteAllText(\"$env:CLAUDE_PROJECT_DIR\\app\\a.txt\", 'x')",
+      "[System.IO.File]::Delete('app\\Demo.mpr')",
+      "Set-Location app; Set-Content x.txt 'y'",
+      "Push-Location app\\theme; 'x' | Out-File web\\main.scss; Pop-Location",
+      "$p = 'app\\a.txt'; Set-Content $p 'y'",
+      "$null = New-Item -ItemType File app\\a.txt",
+      "Get-ChildItem *.md | ForEach-Object { Copy-Item $_ -Destination app\\javasource }",
+      "powershell -NoProfile -Command \"Set-Content app\\a.txt y\"",
+      "cmd /c \"echo x > app\\a.txt\"",
+      "cmd /c copy notes.md app\\notes.md",
+      "robocopy . app\\javasource notes.md",
+      "Set-Content -Path \"$env:CLAUDE_PROJECT_DIR\\app\\a.txt\" -Value x",
+    ]) denied(w, "PowerShell", c);
+  } finally { w.done(); }
+});
+
+test("checkout writes: reading the checkout and writing elsewhere go through", () => {
+  const w = workspace();
+  try {
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "mx-scratch-"));
+    try {
+      const s = scratch.replace(/\\/g, "/");
+      for (const c of [
+        "echo x > notes.txt",
+        "echo x >> work.log 2>&1",
+        "cat app/Demo.mpr > /dev/null",
+        "ls app > listing.txt",
+        `cp app/Demo.mpr "${s}/copy.mpr"`,
+        `cp -r app/theme "${s}/"`,
+        "grep -rn Thing app/javasource | tee found.txt",
+        "cd app && git status",
+        "cd app && ls; cd .. && echo x > out.txt",
+        "cd app && cat Demo.mpr > ../copy.mpr",
+        `sed 's/a/b/' app/theme/web/main.scss > "${s}/main.scss"`,
+        `tar -czf "${s}/app.tgz" app`,
+        `mkdir -p "${s}/a/b"`,
+        "rm -f notes.md",
+        "node -e \"console.log(1)\" > out.txt",
+        "npm run build",
+      ]) passes(w, "Bash", c);
+      for (const c of [
+        "Set-Content -Path notes.txt -Value 'app\\a.txt'",
+        "Get-Content app\\Demo.mpr | Out-File copy.txt",
+        "Get-ChildItem app -Recurse > listing.txt",
+        `Copy-Item app\\Demo.mpr -Destination "${scratch}\\copy.mpr"`,
+        `Copy-Item -Path app\\theme -Destination "${scratch}" -Recurse`,
+        "Remove-Item notes.md",
+        "$x = Get-Content app\\theme\\web\\main.scss; $x | Set-Content main.scss",
+        "Get-ChildItem app -Name 2>&1 | Out-Null",
+        "Test-Path app\\Demo.mpr > $null",
+      ]) passes(w, "PowerShell", c);
+    } finally { fs.rmSync(scratch, { recursive: true, force: true }); }
+  } finally { w.done(); }
+});
+
+test("checkout writes: the project's allowed folders take shell writes, the rest of the checkout doesn't", () => {
+  const w = workspace({ checkoutWrites: { allowedPaths: ["theme/web", "themesource\\*\\web", ".claude/lint-rules"] } });
+  try {
+    for (const c of [
+      "echo 'b{}' >> app/theme/web/main.scss",
+      "sed -i 's/a/b/' app/theme/web/main.scss",
+      "cp notes.md app/themesource/mytheme/web/notes.scss",
+      "cd app/theme/web && echo x > extra.scss",
+      "cp rules/*.star app/.claude/lint-rules/",
+      "mv app/.claude/lint-rules/a.star app/.claude/lint-rules/a.star.off",
+    ]) passes(w, "Bash", c);
+    for (const c of [
+      "Set-Content -Path app\\theme\\web\\x.scss -Value 'a{}'",
+      "Add-Content app\\themesource\\mytheme\\web\\main.scss 'b{}'",
+      "Copy-Item rules\\*.star -Destination app\\.claude\\lint-rules",
+    ]) passes(w, "PowerShell", c);
+    for (const c of ["echo x > app/theme/native/x.js", "echo x > app/theme/x.scss", "cp notes.md app/javasource/", "mv app/theme/web/main.scss app/x.scss", "rm -rf app/theme"])
+      assert.match(denied(w, "Bash", c), /allowed now: theme\/web/);
+    denied(w, "PowerShell", "Set-Content app\\javasource\\A.java 'x'");
+    denied(w, "PowerShell", "Remove-Item -Recurse app\\themesource");
+    // the allow list never lets mxcli write the model
+    denied(w, "Bash", "mxcli exec app/theme/web/x.mdl");
+  } finally { w.done(); }
+  // entries that climb out or are absolute allow nothing
+  const v = workspace({ checkoutWrites: { allowedPaths: ["../app", "C:\\x", "/abs", "."] } });
+  try {
+    denied(v, "Bash", "echo x > app/a.txt");
+  } finally { v.done(); }
+});
+
+test("checkout writes: any folder holding a .mpr counts, and links into one are followed", () => {
+  const w = workspace();
+  try {
+    const other = path.join(w.ws, "work", "release");
+    fs.mkdirSync(other, { recursive: true });
+    fs.writeFileSync(path.join(other, "Demo.mpr"), "index");
+    denied(w, "Bash", "echo x > work/release/a.txt");
+    denied(w, "PowerShell", "Set-Content work\\release\\a.txt 'x'");
+    passes(w, "Bash", "echo x > work/notes.txt");
+    const link = path.join(w.ws, "rules-link");
+    fs.symlinkSync(path.join(w.app, ".claude", "lint-rules"), link, process.platform === "win32" ? "junction" : "dir");
+    assert.match(denied(w, "Bash", "cp notes.md rules-link/"), /\.claude\/lint-rules/);
+    denied(w, "PowerShell", "Copy-Item notes.md -Destination rules-link\\");
+  } finally { w.done(); }
+});
+
+test("checkout writes: a folder change the guard can't follow is refused only when something is written", () => {
+  const w = workspace();
+  try {
+    assert.match(denied(w, "Bash", "cd \"$UNKNOWN_DIR_X\" && echo x > a.txt"), /can't follow/);
+    passes(w, "Bash", "cd \"$UNKNOWN_DIR_X\" && ls");
+  } finally { w.done(); }
+});
+
+test("guard-exec is wired for Bash and PowerShell, fails closed, and sits on the safety floor", async () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
+  const entry = cfg.hooks.PreToolUse.find((e) => e.matcher === "Bash|PowerShell");
+  const h = entry.hooks.find((x) => /guard-exec\.mjs/.test(x.command));
+  assert.ok(h, "guard-exec.mjs is on the Bash|PowerShell matcher");
+  assert.equal(h.onFailure, "block");
+  const S = await import("../lib/settings.mjs");
+  assert.deepEqual(S.normalize({}, null).checkoutWrites.allowedPaths, []);
+  assert.deepEqual(S.normalize({ checkoutWrites: { allowedPaths: "theme" } }, null).checkoutWrites.allowedPaths, []);
+  assert.ok(S.normalize({ checkoutWrites: { allowedPaths: "theme" } }, null).problems.some((p) => /checkoutWrites\.allowedPaths/.test(p)));
+  const f = S.FLOOR.find((x) => x.id === "command-writes");
+  assert.ok(f && f.hooks.includes("guard-exec.mjs") && f.exceptions.length === 0);
+  const core = fs.readFileSync(path.join(PLUGIN, "core.md"), "utf8");
+  assert.match(core, /command line never writes the model/);
+  assert.match(core, /checkoutWrites\.allowedPaths/);
+  // other tools are not its business
+  const r = spawnSync("node", [HOOK], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: "x", content: "mxcli exec" } }), encoding: "utf8" });
+  assert.equal(r.stdout, "");
+});

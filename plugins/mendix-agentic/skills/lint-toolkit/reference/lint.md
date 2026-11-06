@@ -158,8 +158,8 @@ Loading cached catalog (built 10s ago, full mode)...   <- trustworthy
 Building catalog (fast mode)...                        <- access-rule findings are missing
 ```
 
-On fast mode, rebuild in full mode (`refresh-catalog.md`, which also covers a project whose guard
-refuses `mxcli exec`) and lint again. Run `lint-register.mjs --output <saved output>` (see
+On fast mode, rebuild in full mode (`refresh-catalog.md`, which also covers the guard refusing
+`mxcli exec`) and lint again. Run `lint-register.mjs --output <saved output>` (see
 `lint-register.md`): it flags a fast-mode run, output with no result line, and every finding the
 register doesn't accept.
 

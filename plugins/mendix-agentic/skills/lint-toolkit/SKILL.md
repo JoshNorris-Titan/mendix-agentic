@@ -18,6 +18,13 @@ live validation use the error check (`ped_check_errors`), never lint.
 The app file is `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`, the project's modules
 `identity.modules`, its naming prefixes in its own rules: never a name written into a command here.
 
+**mxcli only reads.** The suite's command-write guard (`hooks/guard-exec.mjs`) refuses every mxcli
+form that writes the model (`exec`, `rename`, `init`, `new`, `add-tool`, `test`, `widget init`,
+`docker`, the bare REPL, and `-c` with anything but a read such as `SHOW`, `DESCRIBE`, `SELECT`,
+`SEARCH` or `REFRESH CATALOG`), and any shell write into the checkout, output redirections
+included: save a lint run's output in the scratchpad, never beside the app. Model changes go
+through the Studio Pro connection.
+
 ## The pieces
 
 | Job | Read |
@@ -40,7 +47,9 @@ The suite's Starlark rules are in this plugin's `lint/rules/` (`${CLAUDE_PLUGIN_
 not the workspace), so a project that turns the toolkit on copies them there, kept out of the
 app's history (`/.claude/` in the checkout's `.git/info/exclude` when the app's repo doesn't
 track it). Rules left in the workspace's `.claude/lint-rules/` never load: the run sees only
-Mendix's built-in rules, and `lint-register.mjs` says `MISPLACED`. A rule the project turns off keeps its file, renamed to `.star.off`.
+Mendix's built-in rules, and `lint-register.mjs` says `MISPLACED`. A rule the project turns off keeps its file, renamed to `.star.off`. That folder is in the
+checkout, so the shell may copy or rename rules there only when the project lists
+`.claude/lint-rules` in `checkoutWrites.allowedPaths`; otherwise Josh does it.
 The suite's copies are the source: a fix to a rule goes into the suite, not into one project's copy.
 A house-style rule the codebase never followed (CONV010, `ACT_` holds only UI actions, is the usual
 one) is turned off per project: its `.star.off` plus a register row.
@@ -63,7 +72,7 @@ finding in one.
 
 A `BLIND RUN` (the catalog was built in fast mode, so the security rules saw no access rules and
 reported nothing), `NO MODE` (no catalog line saying full mode) or `NO RESULT` is never a clean lint: rebuild the catalog in full mode and run
-it again (`reference/refresh-catalog.md`, also for a project whose guard refuses `mxcli exec`).
+it again (`reference/refresh-catalog.md`: the guard refuses `mxcli exec`, and that page says how to get a full catalog anyway).
 Each `FINDING` is fixed, or accepted in the register with its reason, before the
 commit. Shape and rules: `reference/lint-register.md`.
 

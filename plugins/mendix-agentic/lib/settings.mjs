@@ -48,6 +48,8 @@ export const FLOOR = [
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
+  // SPB-131. checkoutWrites.allowedPaths narrows where the second half applies; nothing loosens the first.
+  { id: "command-writes", rule: "The command line never writes the model (mxcli, mx), and the shell never writes into the checkout outside checkoutWrites.allowedPaths.", hooks: ["guard-exec.mjs"], exceptions: [] },
   {
     id: "studio-pro-commit", rule: "No commit or push through the Studio Pro connection, except a hands-off run set to commit that way.",
     hooks: ["guard-handlers.mjs", "guard-git.mjs"],
@@ -97,6 +99,9 @@ function defaults(home) {
     // Repositories, relative to the workspace, where the git guard lets a change through without asking
     // (SPB-137: Titan Time's test and mirror repos, where its unattended e2e loop commits). Never a Mendix repo.
     "git.freeRepos": { value: [], kind: "strings" },
+    // Folders inside the checkout, relative to it, that a Bash or PowerShell command may write (SPB-131: Titan Time
+    // edits its theme there). Everywhere else in a checkout the shell's writes are refused (hooks/guard-exec.mjs).
+    "checkoutWrites.allowedPaths": { value: [], kind: "strings" },
     // Unit tests (SPB-129). tests.unit false: the project has none, and no step writes, proposes or runs them.
     // tests.unitFolder: "<Module>/<folder path>" where they sit in the model (the starter's is Core/995. Unit Tests).
     "tests.unit": { value: true, kind: "boolean" },
