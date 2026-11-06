@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-238 proof review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-238 · proof review · waiting for your approval</span>
+    <h1>DataConnect on the suite: the throwaway copy works</h1>
+    <span class="kind">Proof</span>
+  </header>
+
+  <section class="summary">
+    <p>I did the whole move on a copy of DataConnect (<code>Mendix\spb-238-proof\dataconnect</code>). The app's own history and files are untouched there. Its only uncommitted change is the same one the real app already has.</p>
+    <p><b>What a session there now gets:</b> the suite's 27 skills, its core rules and DataConnect's own rules on top. The steps are understand, plan, build, review, prove and summary, with the screen-copy step left out. The health check is all clear. Committing, pushing or wiping the app's history is refused. So are the old mxcli write commands and any shell write into the app, except the folder the lint rules have to live in.</p>
+    <p><b>DataConnect's instruction file</b> went from 216 lines to 127. It keeps everything that's DataConnect's own: the shared-module blast radius, the SAP service modules never edited by hand, why mxcli only reads, one stated cause before any bug plan, model or SAP first for integration bugs, the verification ladder, DC-### tickets pasted in, work on the main line, you save and commit, and the project map. It drops what the suite already gives every session: the gate wording, session habits, the connection's tool list, the "which app am I on" check and the slash-command list. The old hooks, the nine commands, the editor extension, the browser-test settings and 41 of the 50 reference notes are retired.</p>
+    <p><b>Lint.</b> The rule set is now exactly the suite's. The first full run found 2,041 findings, and every one is in the starting register, so a commit stops only on a finding that's new. To get there I made three calls you didn't ask about, and they're questions 2 to 4 below. The seven SAP service modules are left out of lint, since they're regenerated from SAP and can't be fixed by hand. The "orphaned elements" rule is off, as the suite ships it, because its 141 findings were nearly all false. And six security findings are accepted only so they don't block, marked open for you.</p>
+    <p class="moved"><b>Two things you'll notice after the real move.</b> DataConnect's checkout is 24 commits behind the team server. The suite refuses the first model write of a session until it's current, so update it from Studio Pro before the first ticket. And only one 11.12.2 Studio Pro can be open at a time: Sales is open now, so it has to close before DataConnect opens on its new port.</p>
+  </section>
+
+  <section>
+    <h2>Steps, with your stops</h2>
+    <ol class="steps">
+      <li>Gate 1 approved.</li>
+      <li>The move on a copy, with the health check, lint, guards and a session start proven.</li>
+      <li class="now">This page: you approve the copy and answer the questions. <span class="tag">your stop</span></li>
+      <li>The real move: the app folder moves to <code>Mendix\DataConnect\main</code> (DataConnect must stay closed in Studio Pro), the Claude files are laid out exactly as on the copy, the suite is installed, and every current file is backed up first. The off-computer backup script is pointed at the new folder and re-run.</li>
+      <li>The health check, lint and a session start on the real folder, a fresh reviewer with no context, then the evidence page. <span class="tag">your stop</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Evidence</h2>
+    <p>All in <code>planning\reviews\spb-238-evidence\</code>: <code>proof-doctor.txt</code> (all clear), <code>proof-session-start.txt</code>, <code>proof-guards.txt</code>, <code>proof-lint-final.txt</code> and <code>proof-lint-register.txt</code> (2,041 of 2,041 accepted), <code>proof-private-copies.txt</code> (only the 29 lint rules match suite files, kept beside the app where mxcli loads them, as in Titan Time and WebCoQuote), and <code>claude-md-cut.diff</code>. The new instruction file is <code>Mendix\spb-238-proof\dataconnect\CLAUDE.md</code>.</p>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. DataConnect's cut-down instruction file (216 to 127 lines)</legend>
+        <p class="why">The diff is <code>claude-md-cut.diff</code>; the file is on the copy.</p>
+        <label class="opt"><input type="radio" name="q1" value="Approved as drafted" checked><span>Approved as drafted <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Changes needed (in the notes)"><span>Changes needed (in the notes)</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. Leave the seven SAP service modules out of lint?</legend>
+        <p class="why">They're regenerated from SAP's definitions, so a finding there can never be fixed by hand, and they account for 367 of the first run's findings.</p>
+        <label class="opt"><input type="radio" name="q2" value="Yes, leave them out of lint" checked><span>Yes, leave them out of lint <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="No, lint them and accept their findings in the register"><span>No, lint them and accept their findings in the register</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. The security states lint found: demo users on at Production level, sign-in-free guest access on, strict mode off, and six entity access rules</legend>
+        <p class="why">They're accepted in the register as open, not as right, so they don't stop every commit. Any change to them reaches every app that embeds DataConnect.</p>
+        <label class="opt"><input type="radio" name="q3" value="Keep them accepted as open and file a DataConnect security review ticket here" checked><span>Keep them accepted as open, and file a DataConnect security review ticket here <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" value="Keep them accepted as open, no ticket"><span>Keep them accepted as open, no ticket</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>4. Build new screens with Mendix's own widgets (Data grid 2 and the stock widgets)?</legend>
+        <p class="why">DataConnect's pages already use Data grid 2 in 184 places. With this off, the suite would hand-build tables instead.</p>
+        <label class="opt"><input type="radio" name="q4" value="Yes, standard Mendix widgets" checked><span>Yes, standard Mendix widgets <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q4" value="No, hand-built tables"><span>No, hand-built tables</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>5. No unit tests: the suite never writes or asks for them here, and lists the clicks to try instead</legend>
+        <p class="why">That matches DataConnect's verification ladder: read it back, error check, F5 and a query, then a look in the browser.</p>
+        <label class="opt"><input type="radio" name="q5" value="Right, no unit tests" checked><span>Right, no unit tests <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q5" value="Let the suite write unit tests here"><span>Let the suite write unit tests here</span></label>
+        <label class="opt"><input type="radio" name="q5" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Corrections, or just 'approved'."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = [
+    'SPB-238 proof review answers',
+    '1. Instruction file: ' + pick('q1'),
+    '2. SAP modules in lint: ' + pick('q2'),
+    '3. Security states: ' + pick('q3'),
+    '4. Widgets: ' + pick('q4'),
+    '5. Unit tests: ' + pick('q5'),
+    'Notes: ' + (notes || '(none)')
+  ].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 8; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>

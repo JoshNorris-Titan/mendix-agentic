@@ -1,0 +1,10 @@
+guard-git.mjs | git -C main commit -m x => {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'git commit' names 'x',
+guard-git.mjs | git -C main push => {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'git push' targets the 
+guard-git.mjs | git -C main reset --hard => {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: `git reset --hard/--mer
+guard-exec.mjs | mxcli exec foo.mdl -p main/DataConnect.mpr => {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'mxcli exec' writes the
+guard-exec.mjs | mxcli docker run -p main/DataConnect.mpr => {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'mxcli docker' builds a
+guard-exec.mjs | echo x > main/theme/x.txt => {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: this writes into the Me
+(no output = the hook let it through)
+guard-git.mjs | git -C main status => allowed
+guard-exec.mjs | cp a.star main/.claude/lint-rules/a.star => allowed (checkoutWrites.allowedPaths)
+guard-exec.mjs | mxcli lint -p main/DataConnect.mpr => allowed (read)
