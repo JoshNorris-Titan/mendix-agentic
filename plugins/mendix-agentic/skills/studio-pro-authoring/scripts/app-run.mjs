@@ -42,8 +42,10 @@ function instead() {
   if (!project.autonomous) return "ask Josh to run the app (F5): run-app.ps1 needs the hands-off mode's settings (no \"autonomous\" block here).";
   return `run the app with: powershell -File "${RUN_APP_PS1}" -Action start (or -Action stop).`;
 }
-// Anything unexpected ends in one line and exit 2, never a stack trace.
-const crash = (e) => stop(2, `FAILED: ${(e && e.message) || e}`.replace(/\s+/g, " "));
+// Anything unexpected ends in one line and exit 2, never a stack trace. A warning not yet printed (the handler's
+// schema couldn't be read) goes into that same line instead of a line of its own.
+let heldWarning = null;
+const crash = (e) => stop(2, `FAILED: ${(e && e.message) || e}${heldWarning ? ` (before that: ${heldWarning})` : ""}`.replace(/\s+/g, " "));
 process.on("uncaughtException", crash);
 process.on("unhandledRejection", crash);
 const say = (m) => console.log(m);
@@ -103,7 +105,8 @@ try {
   if (!h) stop(2, `NO HANDLER: this Studio Pro has no mendix_app handler (needs 11.15 or later); ${instead()}`);
   if (Array.isArray(actions) && !["run", "stop", "status"].every((a) => actions.includes(a))) stop(2, `HANDLER CHANGED: mendix_app actions are now ${actions.join(", ")}; update app-run.mjs.`);
 } catch (e) {
-  if (!String(e.message).startsWith("NO ")) say(`WARNING   could not read the mendix_app handler's schema (${e.message}); going on.`);
+  // Held until the first status call answers: if that fails too, the script ends in one FAILED line carrying it.
+  if (!String(e.message).startsWith("NO ")) heldWarning = `could not read the mendix_app handler's schema (${e.message})`;
 }
 
 // ---- Helpers ------------------------------------------------------------------------------
@@ -166,6 +169,7 @@ function remember(url) {
 
 // ---- Status only ----------------------------------------------------------------------------
 let status = await app("status");
+if (heldWarning) { say(`WARNING   ${heldWarning}; going on.`); heldWarning = null; }
 if (opts.status) {
   const { url, src } = await resolveUrl(status);
   const a = await answers(url);

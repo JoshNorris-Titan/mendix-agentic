@@ -81,9 +81,13 @@ test("an unexpected failure is one line and exit 2, not a stack trace", async ()
   // tools/list says execute_handler exists, but every call to it fails as 11.12.6's did.
   const s = await fakeStudioPro(["execute_handler"], []);
   try {
-    const r = await run(s.address().port, HANDS_OFF, "--status");
-    assert.equal(r.status, 2, r.out);
-    assert.doesNotMatch(r.out, /\n\s+at /);
-    assert.match(r.out.trim().split(/\r?\n/).pop(), /^(FAILED|NO HANDLER): /);
+    for (const args of [["--status"], []]) {
+      const r = await run(s.address().port, HANDS_OFF, ...args);
+      assert.equal(r.status, 2, r.out);
+      const lines = r.out.trim().split(/\r?\n/);
+      assert.equal(lines.length, 1, r.out);
+      // tools/list names execute_handler, so it can't be NO HANDLER: one FAILED line, the schema warning folded in.
+      assert.match(lines[0], /^FAILED: execute_handler: .*Tool execute_handler not found.*\(before that: could not read the mendix_app handler's schema/);
+    }
   } finally { s.close(); }
 });
