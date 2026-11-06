@@ -2,7 +2,7 @@
 id: SPB-243
 title: Let version-control commit, pull and push when the server has moved on
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -35,7 +35,7 @@ this works?" Without it, every time a teammate pushes first, Josh has to do the 
 - [x] Proven on a proof copy of the throwaway app with commits on both sides: no conflict, and a conflict
 - [x] Suite release (version, CHANGELOG, SKILL.md, README/core.md where they describe it); plugin tests pass
 - [x] Fresh-context review run and its findings dealt with
-- [ ] Josh approves the evidence page
+- [x] Josh approves the evidence page
 
 ## Notes
 
@@ -78,3 +78,6 @@ box after 10 s (low), and "pull and push" with only local commits (a guess about
 Re-proof `proof-t-after-second-review.txt`: uncommitted refusal, rebase clash and merge clash backed out (nothing
 left open), rebase pull with nothing left to push, commit + merge round, plain pull. Tests 394/394. Suite 1.22.0:
 version, CHANGELOG, SKILL.md, README. Moved to in-review for Josh's approval of `planning/reviews/spb-243-evidence.html`.
+
+**Approved by Josh, 2026-11-06:** "approved, go with recs": a clash keeps the saved change as a local commit (fine as
+is); mark done and put 1.22.0 on every project (SPB-244).
