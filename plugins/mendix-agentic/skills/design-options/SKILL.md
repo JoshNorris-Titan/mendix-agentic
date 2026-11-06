@@ -21,6 +21,9 @@ and ask once.
   designs must not reopen.
 - **How it looks today**: the live page (`pg_read_page`, narrow paths) and, if the workspace has a
   mirror, the mirror screen's file. Note the paths; the agents may read them.
+- **The project facts**: run `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" review` in the workspace and
+  keep its output word for word. It says which screen rules the designs are checked against: the
+  starter's only for a project marked `conventions: "starter"`, otherwise the project's own rule files.
 - **The project's tokens**: `glob /theme/themesource/*/web/_tokens.scss`, then `read_file` it and
   keep only the `:root { … }` block. A project with no theme module yet uses the starter defaults
   (leave `tokensCss` out).
@@ -35,13 +38,14 @@ with these args (full shape and defaults: `reference/workflow-args.md`):
   "brief": "<the element, who uses it, what is wrong today, in plain words>",
   "mustDo": ["..."], "constraints": ["<decisions already in the plan>"],
   "readFirst": ["work/plans/TT-812.md", "<mirror screen file>"],
+  "projectFacts": "<what settings.mjs review printed>",
   "tokensCss": ":root { --app-… }", "count": 4 }
 ```
 
 Pass `directions` (3–5 short strings) instead of `count` when Josh already named the takes he wants
 compared. The run is in the background; wait for its result, do not poll. It returns one design per
 direction (markup, CSS, a small script, Good / Watch out / Size, build notes, accessibility notes),
-an independent screen-rules check of each, and a "today" baseline mockup.
+an independent check of each against the project's screen rules, and a "today" baseline mockup.
 
 If fewer than 3 designs come back, say which were dropped and rerun once; do not build a page from 2.
 

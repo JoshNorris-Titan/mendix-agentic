@@ -17,6 +17,9 @@ The board comes from `jira` in `.claude/mendix-project.json`:
 
 No `jira.site` or `jira.project`: say "this workspace has no ticket board set" in one line and stop.
 
+`next-task` hands over to this skill when the project's list is its board (`nextTask.from: "jira"`);
+a project that keeps its own list file uses `next-task` instead.
+
 ## 1. Connect
 
 - `cloudId`: `jira.cloudId`, else the `id` from `mcp__<server>__getAccessibleAtlassianResources`

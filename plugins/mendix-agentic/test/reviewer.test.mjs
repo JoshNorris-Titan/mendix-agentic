@@ -142,6 +142,15 @@ test("unit tests: the brief names the project's folder, the starter's, or none",
   assert.doesNotMatch(reviewer, /Core 995/, "the reviewer takes the folder from the Unit tests fact");
 });
 
+test("agent files kept in the checkout reach the reviewer's brief, and the reviewer treats them as not strays (SPB-143)", () => {
+  assert.match(brief(workspace({ keepInCheckout: ["CLAUDE.md", ".claude"] })).stdout, /^Kept in the checkout \(keepInCheckout; not strays\): CLAUDE\.md, \.claude$/m);
+  assert.match(brief(workspace({})).stdout, /^Kept in the checkout: none named \(keepInCheckout\)$/m);
+  assert.match(brief(workspace({ keepInCheckout: "CLAUDE.md" })).stdout, /^Settings problem: keepInCheckout /m);
+  assert.match(reviewer, /\*\*Kept in the checkout\*\* fact/);
+  assert.equal(S.keptInCheckout(S.normalize({ keepInCheckout: ["./.Claude/"] }, null), ".claude"), true);
+  assert.equal(S.keptInCheckout(S.normalize({ keepInCheckout: ["CLAUDE.md"] }, null), "AGENTS.md"), false);
+});
+
 test("an absolute email list path is kept as given", () => {
   const abs = path.join(os.tmpdir(), "emails-elsewhere.md");
   assert.equal(S.emailCatalog(S.normalize({ docs: { emailCatalog: abs } }, os.tmpdir())).path, abs);

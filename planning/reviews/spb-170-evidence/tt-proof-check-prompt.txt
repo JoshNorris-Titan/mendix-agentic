@@ -1,0 +1,25 @@
+Screen rules for this Mendix app (built over the Studio Pro connection):
+This project follows its own screen and styling rules, not the starter's: read every rule file named in the project facts (read only) and design to what they say about screens, styling, layout and widgets. Where they say nothing, follow how the app's existing screens are built. The starter's rules (no Atlas, CSS-grid tables, a holder object and so on) do not apply unless the project's own rules say the same.
+- No snippets, no new layouts, no nanoflows (the connection cannot create them).
+- Every widget gets a meaningful name. Empty, loading and error states are designed, not left blank.
+- WCAG 2.2 AA: text 4.5:1 against its background (3:1 for large text and control borders); every input has a visible label; icon-only controls have a text alternative; status never shown by colour alone; everything reachable and operable by keyboard; focus visible; targets at least 24x24 px.
+
+Project facts:
+House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.
+Project rule files (read each in full; they win over your checklist): C:\Users\Josh\Mendix\tt-proof\main\CLAUDE.md; C:\Users\Josh\Mendix\tt-proof\ui\CLAUDE.md
+Naming rules: none named
+Unit tests: in Core/995. Unit Tests (tests.unitFolder)
+Email list: none named (skip the email-list row)
+Kept in the checkout: none named (keepInCheckout)
+
+Project tokens (the mockup uses these through var(), as the real build would):
+:root {
+  --app-space-1: 4px; --app-space-2: 8px; --app-space-4: 16px; --app-space-6: 24px;
+  --app-text: #1f2328; --app-text-muted: #59636e; --app-surface: #ffffff;
+  --app-border: #d1d9e0; --app-brand: #0b5cad; --app-danger: #b42318;
+  --app-focus: 0 0 0 3px rgb(11 92 173 / 45%); --app-radius: 6px;
+}
+
+Check this proposed design for "Timesheet week filter" against the screen rules above. Report only real breaks: anything the project's own rule files forbid (name the file and the rule), anything needing a snippet, layout or nanoflow, contrast below AA (work it out from the token values), unlabelled inputs, colour-only status, keyboard dead ends, CSS selectors without the prefix, script reaching outside root. Do not report a starter-only rule (Atlas, layout grid, table widget, holder object, default Save buttons) unless the project's own rules say it. Also report a build note the Studio Pro connection could not carry out. Do not judge taste. Read only; write nothing.
+
+Design: <the design JSON>

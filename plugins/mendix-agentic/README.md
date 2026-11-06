@@ -28,7 +28,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
     the project forbids is refused (`outward-wording`);
   - an automatic backup of the workspace repo that never pushes a commit someone else authored.
 - **Working process:** the gates (understand, plan, mirror, build, review, prove, summary; Gate 1
-  is the suite's own `gate-1-understand`), `next-ticket` and `my-tickets` (read-only on the board),
+  is the suite's own `gate-1-understand`), `next-task` (the top of the list the project keeps, or
+  its board), `next-ticket` and `my-tickets` (read-only on the board),
   `screen-demo` (a
   captioned recording of the change: the local app when review closes, the design mirror at its
   hand-off, or cloud dev after a deploy, by `screenDemo.target`), `handoff`,
@@ -84,6 +85,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `review.planCritic` | `true` | a critic reads risky plans before Josh does |
 | `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
 | `docs.emailCatalog` | none (the starter's `"docs/email-catalog.md"` for a starter-style project) | where the project's list of emails lives, relative to the workspace; the Gate 5 reviewer checks every new email has an entry there. Unset elsewhere: no email-list check |
+| `keepInCheckout` | none | agent files the project keeps inside its checkout on purpose, relative to the checkout (e.g. `["CLAUDE.md", ".claude"]`): the workspace doctor shows them instead of warning, and the reviewer's brief names them so it doesn't flag them as strays. Any other agent file in the checkout still warns, unless the checkout's git ignores it (then no commit carries it, and the doctor shows it) |
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
@@ -98,10 +100,11 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `tests.newEndToEnd` | `true` | `false`: a spec a change broke is fixed, but no new end-to-end spec is added unless Josh asks for one by name; a hands-off run's commit refuses a new spec file (`*.test.*` or `*.spec.*`; not a fixture or a moved spec) |
 | `preCommit.checks` | none | the project's own checks before a commit, in order, after lint: `[{ "name", "run", "cwd" }]` (`run` a shell command, `cwd` relative to the workspace). Any that fails stops the commit (`pre-commit-check` step L; a hands-off run's Gate 6), and so does a `lint` or `preCommit` setting written wrongly |
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
-| `jira.board` | none | the board to pick the next ticket from (not read yet: `next-ticket` narrows to the board's column with `jira.todo`) |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
 | `jira.todo` | `statusCategory = "To Do"` | JQL for the board's To Do column, when it is narrower |
+| `nextTask.from` | `"list"` | where `next-task` takes the next task from: `"list"` the project's own list file, `"jira"` the board's To Do column (through `next-ticket`) |
+| `nextTask.list` | `"docs/next-tasks.md"` | the project's next-task list, relative to the workspace; filled by the project's own rules (below the table) |
 | `commits.ticketKey` | `true` | commit messages start with the ticket key |
 | `outward.forbid` | none | words never allowed in anything posted or committed; whole words, any case, plurals count; `word*` for any ending |
 | `outward.label` | `"AI Generated Summary"` | the one required label line, exempt from `outward.forbid` |
@@ -134,6 +137,26 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `mirror.stylingFastLane` | `true` | `false`: no styling fast lane, because the app's checkout is never written from the mirror |
 | `mirror.remote` | `true` | `false`: the mirror repo never gets a remote and is never pushed |
 | `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
+
+**The next-task list** (`next-task`, SPB-146). A project keeps its own list of what to do next, and
+`/next-task` takes the top of it: the first item as written (never re-sorted or skipped), read in
+full and started at Gate 1. A parked item at the top (a `[parked]` or `[on hold]` tag, or "parked"
+or "on hold" in its note or a detail line under it) makes it stop and ask; a missing or empty list
+says so in one line. It never edits an outside board. To start a list, copy
+`skills/next-task/templates/next-tasks.md` to the `nextTask.list` path. **How the list is filled is
+the project's rule, not the suite's:** write it in one of the project's rule files under a heading
+`Next-task list` (any level), for example:
+
+```markdown
+## Next-task list
+
+Josh adds items by hand. Before taking one, add every ticket assigned to Josh in the board's To Do
+column that isn't on the list yet, at the bottom, as "<KEY> | <summary> | Jira <KEY>".
+```
+
+`next-task` reads every such section and follows it before it takes the top item; filling writes the
+list file only. A project whose list *is* its Jira board's To Do column sets `nextTask.from: "jira"`,
+and `next-task` hands over to `next-ticket` (board order, `jira.todo`).
 
 **The core.** `core.md` holds the rules that are true in every session, and session start gives it to
 every session in a project on the suite (SPB-111): which rules win, the safety floor, working in the

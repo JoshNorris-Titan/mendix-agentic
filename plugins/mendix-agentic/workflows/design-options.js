@@ -5,13 +5,14 @@ export const meta = {
   phases: [
     { title: 'Directions', detail: 'one agent proposes distinct directions, skipped when the main session supplies them' },
     { title: 'Design', detail: 'one agent per direction, plus an optional mockup of today' },
-    { title: 'Check', detail: 'one agent per design checks it against the starter screen rules' },
+    { title: 'Check', detail: "one agent per design checks it against the project's screen rules (the starter's only for a starter-style project)" },
   ],
 }
 
 // args: {
 //   ticket?: string, element: string, brief: string,
 //   mustDo?: string[], constraints?: string[], readFirst?: string[],
+//   projectFacts?: string,         // what `node lib/settings.mjs review` prints in the workspace, word for word
 //   tokensCss?: string,            // the project's :root token block (its theme module's _tokens.scss)
 //   count?: 3-5 (default 4), directions?: string[] (3-5; overrides count), today?: boolean (default true)
 // }
@@ -45,17 +46,40 @@ const CONTEXT = [
   list(a.readFirst).length ? `\nYou may read these for context (read only): ${list(a.readFirst).join(', ')}` : '',
 ].join('\n')
 
-const RULES = `Screen rules for this Mendix app (Studio Pro 11.15, built over the Studio Pro connection):
-- No Atlas: no Atlas classes (btn-primary, spacing-outer-*, card, badge or other Atlas helpers), no design properties, building blocks, page templates, Atlas layouts or Atlas icons.
+// Which screen rules apply (SPB-170): the starter's only for a project marked conventions: "starter"; any other
+// project designs to its own rule files. projectFacts is what `node lib/settings.mjs review` prints in the
+// workspace, passed through word for word; its "House style:" line says which. Not given: each agent works it out.
+const facts = typeof a.projectFacts === 'string' && a.projectFacts.trim() ? a.projectFacts.trim() : null
+const starter = facts ? /^House style: starter\b/m.test(facts) : null
+
+const STARTER_RULES = `- No Atlas: no Atlas classes (btn-primary, spacing-outer-*, card, badge or other Atlas helpers), no design properties, building blocks, page templates, Atlas layouts or Atlas icons.
 - Layout is containers using flexbox or CSS grid through the project's own classes. No layout grid, group box or table widget. Tables are hand-built CSS-grid tables with server-side paging and Previous/Next, never an unbounded list or "Load more".
 - Colours, spacing and radius come only from the project's tokens (below). No raw colours in a rule. No inline styles in the real build.
 - Data changes go through a button that calls a microflow; no default Save/Cancel/Delete buttons. Filters, sort, paging, mode and error text live on a non-persistent holder object.
-- Different scenarios share one page and switch parts with conditional visibility. No snippets, no new layouts, no nanoflows (the connection cannot create them).
-- Every widget gets a meaningful name. Empty, loading and error states are designed, not left blank.
-- WCAG 2.2 AA: text 4.5:1 against its background (3:1 for large text and control borders); every input has a visible label; icon-only controls have a text alternative; status never shown by colour alone; everything reachable and operable by keyboard; focus visible; targets at least 24x24 px.
+- Different scenarios share one page and switch parts with conditional visibility.`
 
-Project tokens (the mockup uses these through var(), as the real build would):
-${tokens}`
+// True on every project: what the Studio Pro connection can build, and the accessibility floor.
+const SHARED_RULES = `- No snippets, no new layouts, no nanoflows (the connection cannot create them).
+- Every widget gets a meaningful name. Empty, loading and error states are designed, not left blank.
+- WCAG 2.2 AA: text 4.5:1 against its background (3:1 for large text and control borders); every input has a visible label; icon-only controls have a text alternative; status never shown by colour alone; everything reachable and operable by keyboard; focus visible; targets at least 24x24 px.`
+
+const OWN_RULES = `This project follows its own screen and styling rules, not the starter's: read every rule file named in the project facts (read only) and design to what they say about screens, styling, layout and widgets. Where they say nothing, follow how the app's existing screens are built. The starter's rules (no Atlas, CSS-grid tables, a holder object and so on) do not apply unless the project's own rules say the same.`
+
+const RULES = (starter === true
+  ? `Screen rules for this Mendix app (the starter's house style; built over the Studio Pro connection):\n${STARTER_RULES}\n${SHARED_RULES}`
+  : starter === false
+    ? `Screen rules for this Mendix app (built over the Studio Pro connection):\n${OWN_RULES}\n${SHARED_RULES}`
+    : `Screen rules for this Mendix app (built over the Studio Pro connection):\n` +
+      `Project facts: not given. Run node "\${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" review in the workspace (read only). ` +
+      `If its House style line says starter, these starter rules apply:\n${STARTER_RULES}\n` +
+      `Otherwise: ${OWN_RULES}\nOn every project:\n${SHARED_RULES}`) +
+  (facts ? `\n\nProject facts:\n${facts}` : '') +
+  `\n\nProject tokens (the mockup uses these through var(), as the real build would):\n${tokens}`
+
+const CHECK_BREAKS = starter === true
+  ? `Atlas use, inline styles, raw colours, a layout grid or table widget, unbounded lists, default Save buttons, anything needing a snippet, layout or nanoflow, contrast below AA (work it out from the token values), unlabelled inputs, colour-only status, keyboard dead ends, CSS selectors without the prefix, script reaching outside root`
+  : `anything the project's own rule files forbid (name the file and the rule), anything needing a snippet, layout or nanoflow, contrast below AA (work it out from the token values), unlabelled inputs, colour-only status, keyboard dead ends, CSS selectors without the prefix, script reaching outside root` +
+    (starter === false ? `. Do not report a starter-only rule (Atlas, layout grid, table widget, holder object, default Save buttons) unless the project's own rules say it` : `. The starter-only rules count only when the House style line says starter`)
 
 function outputRules(prefix) {
   return `Output contract:
@@ -162,7 +186,7 @@ const results = await pipeline(
     if (item.kind === 'today') return { design, check: null }
     return agent(
       `${RULES}\n\nCheck this proposed design for "${a.element}" against the screen rules above. ` +
-        `Report only real breaks: Atlas use, inline styles, raw colours, a layout grid or table widget, unbounded lists, default Save buttons, anything needing a snippet, layout or nanoflow, contrast below AA (work it out from the token values), unlabelled inputs, colour-only status, keyboard dead ends, CSS selectors without the prefix, script reaching outside root. ` +
+        `Report only real breaks: ${CHECK_BREAKS}. ` +
         `Also report a build note the Studio Pro connection could not carry out. Do not judge taste. Read only; write nothing.\n\nDesign:\n${JSON.stringify(design)}`,
       { phase: 'Check', label: `check ${LETTERS[item.index]}`, schema: CHECK_SCHEMA, effort: 'medium' }
     ).then(check => ({ design, check }))

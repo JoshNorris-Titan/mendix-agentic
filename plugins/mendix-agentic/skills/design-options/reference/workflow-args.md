@@ -14,6 +14,7 @@ name). It cannot read or write files itself; its agents read, the main session w
 | `mustDo` | no | What any good design must do, one line each. |
 | `constraints` | no | Decisions already in the plan that the designs must not reopen. |
 | `readFirst` | no | Paths the agents may read: the plan file, the mirror screen, a screenshot. |
+| `projectFacts` | no | What `node lib/settings.mjs review` prints in the workspace, word for word. Its House style line picks the screen rules: the starter's for `conventions: "starter"`, otherwise the project's own rule files (named in the facts). Missing: each agent runs it itself. |
 | `tokensCss` | no | The project's `:root { --app-… }` block. Without it, the starter's default tokens. |
 | `count` | no | 3–5 directions, default 4. Ignored when `directions` is given. |
 | `directions` | no | 3–5 short strings naming the takes to compare; skips the directions agent. |
@@ -26,13 +27,16 @@ Pass arrays and objects as real JSON values, not as a JSON-encoded string.
 1. **Directions** (skipped when `directions` is given): one agent proposes `count` directions that
    differ in interaction or structure, from the smallest change to a bolder rethink.
 2. **Design**: one agent per direction, plus one for "today", in parallel. Each gets the brief, the
-   starter's screen rules (no Atlas; flex/grid containers and the project's own classes; tokens
-   only; ACT_ buttons; holder objects; no snippets, layouts or nanoflows; designed empty, loading
-   and error states; WCAG 2.2 AA), the tokens, its own direction and the names of the others.
+   screen rules, the project facts, the tokens, its own direction and the names of the others.
+   The screen rules are the starter's (no Atlas; flex/grid containers and the project's own
+   classes; tokens only; ACT_ buttons; holder objects) only for a starter-style project; any other
+   project's designs follow its own rule files. Every project also gets: no snippets, layouts or
+   nanoflows; designed empty, loading and error states; WCAG 2.2 AA.
 3. **Check**: as each design finishes, one agent checks it against the same rules and reports
-   only real breaks (Atlas, inline styles, raw colours, unbounded lists, default Save buttons,
-   contrast below AA, unlabelled inputs, colour-only status, keyboard dead ends, unscoped CSS, a
-   build note the connection cannot carry out).
+   only real breaks (for a starter-style project Atlas, inline styles, raw colours, unbounded lists,
+   default Save buttons; for any other, what its own rule files forbid; on every project contrast
+   below AA, unlabelled inputs, colour-only status, keyboard dead ends, unscoped CSS, a build note
+   the connection cannot carry out).
 
 Agents are told to read only and write nothing. The connection is reachable from workflow agents
 when the session has it; a design agent may read the live page to draw "today".

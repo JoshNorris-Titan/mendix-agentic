@@ -54,7 +54,7 @@ test("settings: an empty file gets every approved default", () => {
     "review.pickLevel": "after the build", "review.planCritic": true,
     "naming.rules": null, "lint.enabled": false, "lint.register": "docs/lint-register.md",
     "backup.autoPush": false, "tests.unitFolder": null,
-    "jira.site": "", "jira.project": "", "jira.board": null, "jira.server": "atlassian",
+    "jira.site": "", "jira.project": "", "jira.server": "atlassian",
     "commits.ticketKey": true, "outward.forbid": [], "outward.label": "AI Generated Summary",
     "cloud.environments.dev": "Development", "cloud.environments.production": null, "cloud.proofOnDev": false,
     "screenDemo.dir": path.join("H", "Desktop", "artifacts", "recordings"),
@@ -66,6 +66,9 @@ test("settings: an empty file gets every approved default", () => {
     "gate1.output": "chat",
   };
   for (const [field, value] of Object.entries(want)) assert.deepEqual(S.getPath(s, field), value, field);
+  // jira.board left the list (SPB-125): no default is filled in, and a file that still sets it is no problem
+  assert.equal(S.getPath(s, "jira.board"), undefined);
+  assert.deepEqual(S.normalize({ jira: { board: "42" } }, null).problems, []);
   assert.deepEqual(s.problems, []);
   assert.deepEqual(S.steps(s).map((x) => `${x.key}=${x.name}`), ["understand=Gate 1", "plan=Gate 2", "mirror=Gate 3", "build=Gate 4", "review=Gate 5", "verify=Gate 6", "summary=Gate 7"]);
   assert.deepEqual(S.sessionNotes(s), []);

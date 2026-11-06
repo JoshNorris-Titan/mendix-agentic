@@ -111,7 +111,8 @@ current record is `reference/tested-limits.md`.
 ## When the connection itself is the question
 
 `scripts/which-app.mjs` proves which app the connection serves; `scripts/workspace-doctor.mjs`
-checks ports, `.mcp.json`, and the checkout for agent settings that strayed into it.
+checks ports, `.mcp.json`, and the checkout for agent settings that strayed into it (files the
+project lists in `keepInCheckout`, and any the checkout's git ignores, are shown, not warned).
 `scripts/mcp-call.mjs <port> tools` lists the tools and their schemas;
 `scripts/probe-readonly.mjs <port> <module>` re-runs the read-only part of the connection test.
 After a Studio Pro upgrade, re-run the test and update `reference/tested-limits.md` before
