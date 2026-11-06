@@ -1,0 +1,6 @@
+﻿STARTED   http://localhost:8080/unittests/start -> HTTP 204
+COMPLETED in 7s (module runtime 4043 ms)
+API       tests=17 failures=0  (the tests count can be stale; not used to prove discovery)
+TESTS     17 known to the module; 17 ran this run; 17 passed; 0 failed
+MODEL     11 UT_/TEST_ microflows in Core -> 995. Unit Tests
+RESULT    all tests ran and passed

@@ -24,10 +24,16 @@ record the run as failed in `work/setup.md` with the reason, and never "fix" B.
 | Test | Arrange / Act | Assert | Would go red if… |
 |---|---|---|---|
 | `UT_SUB_Migration_HasRun_FalseForUnknownName` | Call `HasRun('ut-migration-unknown')` | returns `false` | `HasRun` ignored its parameter or always returned true |
-| `UT_SUB_Migration_HasRun_TrueAfterMarkApplied` | `MarkApplied('ut-migration-pair')`, then `HasRun('ut-migration-pair')` | returns `true` | guard and marker disagreed on the name or entity |
+| `UT_SUB_Migration_HasRun_TrueForAppliedRow` | Create and commit a `Core.AppliedMigration` row directly (`MigrationName` `'ut-migration-applied'`, `AppliedOn` `[%CurrentDateTime%]`), then `HasRun('ut-migration-applied')` | returns `true` | `HasRun`'s answer was inverted, or it looked for the name in the wrong attribute or entity |
 | `UT_SUB_Migration_MarkApplied_WritesOneRowOnRepeat` | `MarkApplied('ut-migration-repeat')` twice; retrieve rows with that name | exactly one row; its `AppliedOn` is not empty | `MarkApplied` stopped checking `HasRun` or stopped stamping |
 
 Synthetic `ut-migration-*` names can never match a real migration.
+
+Arrange a flow's input directly, never through another flow that calls the flow under test.
+`MarkApplied` calls `HasRun` itself, so a test that sets up with `MarkApplied` can't go red when
+`HasRun` is inverted: the inverted check skips the row and then still answers true (shown on
+SPB Starter, SPB-118). That pairing (the marker writes what the guard reads) is covered by
+`WritesOneRowOnRepeat`, which retrieves the rows by name itself.
 
 ## Change log (`995. Unit Tests/Change Log`)
 

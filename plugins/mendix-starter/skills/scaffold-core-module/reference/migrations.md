@@ -125,7 +125,7 @@ Safe to re-run is not the same as reversible.
 Written by `scaffold-verification`:
 
 - `UT_SUB_Migration_HasRun_FalseForUnknownName`
-- `UT_SUB_Migration_HasRun_TrueAfterMarkApplied`
+- `UT_SUB_Migration_HasRun_TrueForAppliedRow`
 - `UT_SUB_Migration_MarkApplied_WritesOneRowOnRepeat`
 
 They use synthetic `ut-migration-*` names, so they could never mark a real migration applied even
