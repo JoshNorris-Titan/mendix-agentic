@@ -31,7 +31,9 @@ const saidBlocks = (text) => ({ type: "user", uuid: crypto.randomUUID(), message
 const toolResult = (text) => ({ type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: "x", content: text }] } });
 const claude = (text) => ({ type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } });
 
-function decide(command, entries, tool = "Bash") {
+// each call stands for a run whose vc.mjs took the pass, so no pass is left waiting from the last one unless `keep`
+function decide(command, entries, tool = "Bash", keep = false) {
+  if (!keep) fs.rmSync(PASS, { force: true });
   const event = { tool_name: tool, tool_input: { command }, cwd: WS };
   if (entries) event.transcript_path = transcript(entries);
   const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: ENV });
@@ -166,7 +168,7 @@ test("an allowed call gets a one-use pass for that step; a refusal clears it", (
   decide(cmd("switch release-2"), [said("switch to release-2")]);
   const p = JSON.parse(fs.readFileSync(PASS, "utf8"));
   assert.equal(p.step, "switch"); assert.equal(p.name, "release-2");
-  decide(cmd("push"), [said("fix the label")]);
+  decide(cmd("push"), [said("fix the label")], "Bash", true);
   assert.equal(fs.existsSync(PASS), false);
 });
 
@@ -191,12 +193,18 @@ test("vc.mjs does nothing without the guard's pass, so a path the guard didn't r
   r = run("pull"); assert.match(r.stderr, /pass is for workspace \(none\)/);
 });
 
-test("one message allows each step once, counted when vc.mjs starts acting (SPB-245)", () => {
+test("one message allows each step once: spent when vc.mjs takes the pass, given back if it refuses first (SPB-245)", () => {
   const msg = { ...said("pull, then push it"), uuid: "m-1" };
   assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
-  // the guard alone spends nothing: a run refused before it acts leaves his ask usable
-  assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
   assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).message, "m-1");
+  // a second call while that pass still waits to be taken is refused, and the waiting pass is kept
+  const waiting = decide(cmd("push"), [msg], "Bash", true);
+  assert.equal(waiting.decision, "deny"); assert.match(waiting.reason, /just starting/);
+  assert.equal(fs.existsSync(PASS), true);
+  // vc.mjs takes it and spends the message; refusing before it acts (here: no settings file) gives it back
+  const r = spawnSync("node", [VC, "push"], { encoding: "utf8", env: ENV, cwd: WS });
+  assert.equal(r.status, 1); assert.match(r.stderr, /mendix-project\.json/);
+  assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
   spend("m-1", "push");
   // another session's message in between doesn't wipe the record
   spend("other-session", "pull");
@@ -217,6 +225,8 @@ test("\"commit to\" a choice isn't a commit; ordinary requests still are (SPB-24
   for (const [text, step] of [
     ["pull from the server", "pull"], ["pull the latest into my branch", "pull"], ["commit it to the server and push", "commit -m x"],
     ["Commit to main and push.", "commit -m x"], ["commit to the branch please", "commit -m x"],
+    ["commit to this branch and push", "commit -m x"], ["commit to that branch and push", "commit -m x"],
+    ["commit to it and push", "commit -m x"], ["check in to this branch", "commit -m x"],
     ["pull and push, then load the rows from the API into the grid", "pull"], ["pull and push, then load the rows from the API into the grid", "push"],
     ["pull the latest changes from GitHub", "pull"], ["Pull, then rebuild the page from the template.", "pull"],
   ])
@@ -228,9 +238,10 @@ test("the pass goes to the command's workspace: a leading cd counts, Git Bash sp
   fs.mkdirSync(path.join(ws, ".claude"));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{}");
   const gitBash = path.resolve(ws).replace(/\\/g, "/").replace(/^([A-Za-z]):/, (_, d) => "/" + d.toLowerCase());
-  for (const where of [`"${ws}"`, gitBash]) {
+  for (const command of [`cd "${ws}" && ${cmd("pull")}`, `cd ${gitBash} && ${cmd("pull")}`, `Push-Location "${ws}"; ${cmd("pull")}`]) {
+    const where = command;
     fs.rmSync(passFile(ws), { force: true });
-    const event = { tool_name: "Bash", tool_input: { command: `cd ${where} && ${cmd("pull")}` }, cwd: os.tmpdir(), transcript_path: transcript([said("pull")]) };
+    const event = { tool_name: "Bash", tool_input: { command }, cwd: os.tmpdir(), transcript_path: transcript([said("pull")]) };
     const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: { ...ENV, CLAUDE_PROJECT_DIR: os.tmpdir() } });
     assert.equal(r.status, 0, r.stderr);
     assert.equal(JSON.parse(fs.readFileSync(passFile(ws), "utf8")).workspace, path.resolve(ws).toLowerCase(), where);
@@ -328,4 +339,19 @@ test("vc.mjs takes the rebase or merge from the pass, never from a flag", () => 
   fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, combine: null, at: Date.now() }));
   const r = spawnSync("node", [VC, "pull", "--combine", "merge"], { encoding: "utf8", env: ENV, cwd: WS });
   assert.equal(r.status, 1); assert.match(r.stderr, /comes from Josh's message, not from a flag/);
+});
+
+test("a session in a workspace runs version control only there (SPB-245)", () => {
+  const mk = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "vc-ws-")); fs.mkdirSync(path.join(d, ".claude")); fs.writeFileSync(path.join(d, ".claude", "mendix-project.json"), "{}"); return d; };
+  const mine = mk(), other = mk();
+  const run = (command) => {
+    const event = { tool_name: "Bash", tool_input: { command }, cwd: mine, transcript_path: transcript([said("commit and push")]) };
+    const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: { ...ENV, CLAUDE_PROJECT_DIR: mine } });
+    const o = JSON.parse(r.stdout).hookSpecificOutput;
+    return { decision: o.permissionDecision ?? "allowed", reason: o.permissionDecisionReason ?? o.additionalContext };
+  };
+  const away = run(`cd "${other}" && ${cmd('commit -m "x"')}`);
+  assert.equal(away.decision, "deny"); assert.match(away.reason, /this session is in/);
+  assert.equal(fs.existsSync(passFile(other)), false);
+  assert.equal(run(`cd "${mine}" && ${cmd('commit -m "x"')}`).decision, "allowed");
 });

@@ -22,11 +22,13 @@
 //   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
 //     outside a hands-off run. A script file that runs them isn't seen here: that is a session set on getting round the
 //     suite, which these checks don't claim to stop.
-//   * The pass names this session's workspace (SPB-245), so a vc.mjs run for another project can't spend it.
+//   * The pass belongs to the workspace the command runs in (SPB-245), which must be the session's own workspace when
+//     the session is in one, so Josh's ask in one project can't commit in another. While a pass is still waiting to be
+//     taken, a second call is refused; once vc.mjs takes it, the message has had that step (lib/vc-pass.mjs).
 import fs from "node:fs";
 import { projectDir, readEvent, reply } from "./lib.mjs";
 import { findWorkspace } from "../lib/settings.mjs";
-import { clearPass, issuePass, wasSpent } from "../lib/vc-pass.mjs";
+import { clearPass, issuePass, passWaiting, samePlace, wasSpent } from "../lib/vc-pass.mjs";
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -35,7 +37,7 @@ import path from "node:path";
 const LEAD = String.raw`(?:^\s*|[,;:]\s*|\b(?:please|pls|go ahead and|ok(?:ay)?|yes|yep|now|then|and|so|just|lgtm|you can|can you|could you|would you|will you)\s+(?:please\s+)?)`;
 const VERB = {
   // "commit to option B", "commit to that approach": a decision, not version control
-  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\s+(?:option|an?\s|that\b|this\b|it\b|doing|using|going|the\s+(?:idea|plan|approach|design|layout|option)))`,
+  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\s+(?:option\b|(?:this|that|an?|the)\s+(?:option|idea|plan|approach|design|layout)\b|doing\b|using\b|going\b))`,
   push: String.raw`push\b`,
   pull: String.raw`(?:pull\b|update from (?:the )?(?:server|remote|team ?server|main)\b|get (?:the )?latest\b)`,
   switch: String.raw`(?:switch|check\s*out|checkout)\b`,
@@ -131,26 +133,29 @@ const event = readEvent();
 if (!event) process.exit(0);
 const cmd = String(event.tool_input?.command ?? "");
 const handsOff = !!process.env.MENDIX_AUTONOMOUS_RUN;
-// running Studio Pro's scripts (not reading or searching them)
-const RUNS_SP = /(?:\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*|(?:^|[;&|\n]\s*)&\s*["']?[^|;&\n]*|(?:^|[;&|\n]\s*)\.?[\\/]?["']?[^\s|;&]*)sp-(?:merge|commit)\.ps1/i;
-if (RUNS_SP.test(cmd) && !handsOff) deny("Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). When Josh asks for a commit, push, pull or branch change, use mendix-agentic:version-control.");
-// running vc.mjs with node; anything else that merely names it (cat, grep) is left alone, and gets no pass
-if (!/\bnode(?:\.exe)?["']?\s[^|;&\n]*vc\.mjs/i.test(cmd)) process.exit(0);
-// the pass belongs to the workspace the command runs in (SPB-245): from a leading cd / Set-Location (Git Bash /c/…
-// and ~ spelt out; one with a variable in it isn't followed), else the shell's folder; then up to the nearest
-// .claude/mendix-project.json, as vc.mjs finds it. A wrong guess only means vc.mjs finds no pass and nothing happens.
+// the pass belongs to the workspace the command runs in (SPB-245): from a leading cd / Set-Location / Push-Location
+// (Git Bash /c/… and ~ spelt out; one with a variable in it isn't followed), else the shell's folder; then up to the
+// nearest .claude/mendix-project.json, as vc.mjs finds it. A refusal clears that workspace's waiting pass.
 {
   const home = os.homedir();
-  let cdTo = cmd.match(/^\s*(?:cd|Set-Location|sl|pushd)\s+(?:-LiteralPath\s+|-Path\s+)?("[^"]+"|'[^']+'|[^\s;&|]+)\s*(?:&&|;|\n)/i)?.[1]?.replace(/^["']|["']$/g, "");
+  let cdTo = cmd.match(/^\s*(?:cd|chdir|Set-Location|sl|pushd|Push-Location)\s+(?:-LiteralPath\s+|-Path\s+)?("[^"]+"|'[^']+'|[^\s;&|]+)\s*(?:&&|;|\n)/i)?.[1]?.replace(/^["']|["']$/g, "");
   if (cdTo && /[$%`]/.test(cdTo)) cdTo = null;
   if (cdTo) cdTo = cdTo.replace(/^\/([a-z])(?=\/|$)/i, "$1:").replace(/^~(?=[\\/]|$)/, home);
   const base = event.cwd || projectDir(event);
   const start = cdTo ? path.resolve(base, cdTo) : base;
   passWs = findWorkspace(start) ?? start;
 }
+// running Studio Pro's scripts (not reading or searching them)
+const RUNS_SP = /(?:\b(?:powershell|pwsh)(?:\.exe)?\b[^|;&\n]*|(?:^|[;&|\n]\s*)&\s*["']?[^|;&\n]*|(?:^|[;&|\n]\s*)\.?[\\/]?["']?[^\s|;&]*)sp-(?:merge|commit)\.ps1/i;
+if (RUNS_SP.test(cmd) && !handsOff) deny("Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). When Josh asks for a commit, push, pull or branch change, use mendix-agentic:version-control.");
+// running vc.mjs with node; anything else that merely names it (cat, grep) is left alone, and gets no pass
+if (!/\bnode(?:\.exe)?["']?\s[^|;&\n]*vc\.mjs/i.test(cmd)) process.exit(0);
 if (handsOff) deny("a hands-off run doesn't use version-control; it commits through commit.mjs.");
 if (event.agent_id || event.agent_type) deny("a subagent doesn't commit, push, pull or change branch; the main session does, when Josh asks.");
 if (/--workspace\b/i.test(cmd)) deny("vc.mjs acts on the workspace it is run in; cd there instead of passing --workspace.");
+// a session in a workspace runs version control only there
+const sessionWs = findWorkspace(process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd());
+if (sessionWs && samePlace(sessionWs) !== samePlace(passWs)) deny(`this session is in ${sessionWs}, and the command runs version control in ${passWs}. Josh's ask covers his session's own project; run vc.mjs there (cd "${sessionWs}" && node …).`);
 const calls = [...cmd.matchAll(/vc\.mjs["']?\s+["']?(\w+)["']?(?:\s+("[^"]*"|'[^']*'|[^\s;&|]+))?/gi)]
   .map((m) => ({ step: m[1].toLowerCase(), name: m[2] && !/^["']?-/.test(m[2]) ? m[2].replace(/^["']|["']$/g, "") : null }));
 if (calls.length !== 1 || !ASKS[calls[0].step]) deny("the guard can't tell which version-control step this runs; call vc.mjs <commit|push|pull|switch|branch> directly, one step per command.");
@@ -161,6 +166,11 @@ const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
 if (said == null) deny("version control in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
 if (wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
+// another call's pass is still waiting to be taken: one step at a time (a deny here would clear it, so reply directly)
+if (passWaiting(passWs)) {
+  reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "BLOCKED: another version-control step for this workspace is just starting; wait for it to finish, then tell Josh how it ended." } });
+  process.exit(0);
+}
 const combine = combineFor(said, step);
 issuePass(step, name, combine, passWs, messageKey);
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";

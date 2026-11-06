@@ -1,15 +1,16 @@
 // The pass guard-vc.mjs issues when Josh's latest message asks for a version-control step (SPB-240). vc.mjs takes it
 // before doing anything and refuses without one, so a command the guard never saw (a wildcard path, a renamed copy,
 // a path built at run time) gets no pass and does nothing. A pass names its step (and branch), lasts 90 seconds and is
-// used once; a refusal by the guard clears any pass still waiting. SPB-243: it also carries `combine` ("rebase" or
+// used once; a refusal by the guard clears the pass waiting for that command's workspace. SPB-243: it also carries `combine` ("rebase" or
 // "merge", else null): whether Josh's message covers putting his work together with newer server work, and how.
 // SPB-245 (no confirm box any more, so his message is the only go-ahead):
 //   * a pass belongs to one workspace: it is kept in that workspace's own file, and vc.mjs reads only the file for the
 //     workspace it runs in, so a pass given for one project can't be spent by a run for another, and two projects'
 //     sessions don't overwrite each other's pass;
 //   * it names the message it was given for, and one message allows each step once: vc.mjs records the step against
-//     the message when it starts acting (spend), and the guard refuses that step again on the same message. A run
-//     refused before it acts spends nothing, so Josh's ask isn't lost to a refusal.
+//     the message as soon as it takes the pass (spend) and gives it back (unspend) if it refuses before acting, so a
+//     refusal doesn't use up Josh's ask; the guard refuses a step the message has had, and any second call while a
+//     pass for the workspace is still waiting to be taken (passWaiting). The record is shared and kept under a lock.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -26,6 +27,11 @@ export const passFile = (workspace) => path.join(dir(), passName(workspace));
 
 export function issuePass(step, name, combine = null, workspace = null, message = null, now = Date.now()) {
   fs.writeFileSync(passFile(workspace), JSON.stringify({ step, name: name ?? null, combine: combine ?? null, workspace: samePlace(workspace), message, at: now }));
+}
+
+// a pass for this workspace that is still live and not yet taken
+export function passWaiting(workspace, now = Date.now()) {
+  try { const p = JSON.parse(fs.readFileSync(passFile(workspace), "utf8")); return now - p.at >= 0 && now - p.at <= PASS_TTL_MS; } catch { return false; }
 }
 
 export function clearPass(workspace) {
@@ -50,10 +56,33 @@ const readSpent = () => { try { const s = JSON.parse(fs.readFileSync(spentFile()
 export function wasSpent(message, step) {
   return !!message && readSpent().some((e) => e.message === message && e.steps?.includes(step));
 }
+// read, change and write the record under a lock file, written whole by rename, so two sessions don't lose each
+// other's entry. A lock older than 10 s is a crashed writer's and is taken over; after 3 s of waiting, go ahead.
+function updateSpent(change) {
+  const lock = `${spentFile()}.lock`;
+  const wait = new Int32Array(new SharedArrayBuffer(4));
+  let held = false;
+  for (const until = Date.now() + 3000; Date.now() < until; Atomics.wait(wait, 0, 0, 25)) {
+    try { fs.closeSync(fs.openSync(lock, "wx")); held = true; break; } catch {
+      try { if (Date.now() - fs.statSync(lock).mtimeMs > 10_000) fs.unlinkSync(lock); } catch {}
+    }
+  }
+  try {
+    const next = change(readSpent()).slice(0, 50);
+    const tmp = `${spentFile()}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(next));
+    fs.renameSync(tmp, spentFile());
+  } finally { if (held) try { fs.unlinkSync(lock); } catch {} }
+}
 export function spend(message, step) {
   if (!message) return;
-  const all = readSpent();
-  const mine = all.find((e) => e.message === message) ?? { message, steps: [] };
-  if (!mine.steps.includes(step)) mine.steps.push(step);
-  fs.writeFileSync(spentFile(), JSON.stringify([mine, ...all.filter((e) => e.message !== message)].slice(0, 50)));
+  updateSpent((all) => {
+    const mine = all.find((e) => e.message === message) ?? { message, steps: [] };
+    if (!mine.steps.includes(step)) mine.steps.push(step);
+    return [mine, ...all.filter((e) => e.message !== message)];
+  });
+}
+export function unspend(message, step) {
+  if (!message) return;
+  updateSpent((all) => all.map((e) => (e.message === message ? { ...e, steps: (e.steps ?? []).filter((s) => s !== step) } : e)));
 }

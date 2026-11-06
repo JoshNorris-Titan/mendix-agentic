@@ -26,13 +26,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { keptInCheckout, readSettings } from "../../../lib/settings.mjs";
-import { spend, takePass } from "../../../lib/vc-pass.mjs";
+import { spend, takePass, unspend } from "../../../lib/vc-pass.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
-const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
+// Josh's message is spent for this step as soon as the pass is taken (SPB-245), so a second run started while this one
+// is still getting ready finds it spent. A refusal before announce() (nothing done yet) gives it back; after, it stays.
+let spentFor = null, acting = false;
+const refuse = (msg) => {
+  if (spentFor && !acting) unspend(spentFor, step);
+  console.error(`REFUSED: ${msg}`);
+  process.exit(1);
+};
 
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v ?? ""; };
@@ -46,7 +53,9 @@ if (!STEPS.includes(step)) refuse(`usage: vc.mjs ${STEPS.join("|")} …`);
 const pass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null, workspace);
 // the rebase or merge comes from the guard's pass (Josh's own words), never from the command line; the pass is spent
 if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from Josh's message, not from a flag; ask him");
-if (pass.error) refuse(`${pass.error}. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
+if (pass.error) refuse(`${pass.error} (for ${workspace}). vc.mjs runs only as its own command, right after Josh asks for this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
+spend(pass.message, step);
+spentFor = pass.message;
 
 function findWorkspace() {
   for (let d = process.cwd(); ; d = path.dirname(d)) {
@@ -86,10 +95,9 @@ const sp = (...args) => {
 };
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
 // What the step is about to do, printed before it acts; the commit message's blank lines folded.
-// It is also where the step starts acting, so Josh's message is spent for this step here (lib/vc-pass.mjs): a refusal
-// before this point leaves his ask usable.
+// It is also where the step starts acting: from here a refusal leaves Josh's message spent for this step.
 function announce(what, msg = null) {
-  spend(pass.message, step);
+  acting = true;
   const facts = [`Doing: ${what}`, `Project: ${project.name || path.basename(workspace)}`, `Checkout: ${checkout}`, `Branch now: ${branchNow()}`];
   if (msg != null) facts.push(`Commit message: ${msg.replace(/\r/g, "").replace(/\n{2,}/g, "\n")}`);
   console.log(facts.join("\n"));

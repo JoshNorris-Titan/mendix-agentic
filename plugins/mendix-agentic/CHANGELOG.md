@@ -13,14 +13,18 @@ Version control without the confirm box (SPB-245):
 - **`vc.mjs` prints what it is doing** before it acts (project, checkout, branch, the step, and for a commit the
   message), so the session can tell Josh.
 - **With no box, reading his message is the only check, so it is tighter:**
-  - the guard's one-use pass belongs to the workspace the command runs in (kept in that workspace's own file), and
-    `vc.mjs` reads only its own workspace's, so a pass given for one project can't be spent by a run for another and
-    two projects' sessions don't overwrite each other's. (It names no session: another session in the same workspace
-    getting round the guard isn't stopped, as before.)
-  - one message allows each step once: a second commit, push, pull or branch change on the same message is refused.
-    The step is counted only when `vc.mjs` starts acting, so a refusal (Studio Pro not open, say) doesn't use up
-    his ask;
-  - "commit to option B", "commit to that approach" and the like aren't a commit ("commit to main and push" still is).
+  - the guard's one-use pass belongs to the workspace the command runs in (a leading `cd`, `Set-Location` or
+    `Push-Location`, Git Bash `/c/…` paths included, else the shell's folder), kept in that workspace's own file;
+    `vc.mjs` reads only its own workspace's. A session that is in a workspace may run version control only there.
+    So a pass given for one project can't be spent by a run for another, and two projects' sessions don't overwrite
+    each other's. (It names no session: another session in the same workspace getting round the guard isn't stopped,
+    as before.)
+  - one message allows each step once: a second commit, push, pull or branch change on the same message is refused,
+    and so is a second call while the first one's pass is still waiting. `vc.mjs` counts the step as soon as it takes
+    the pass (so a run still getting ready can't be doubled) and gives it back if it refuses before acting (Studio Pro
+    not open, say), so a refusal doesn't use up his ask. The shared record is written under a lock.
+  - "commit to option B", "commit to that approach" and the like aren't a commit; "commit to main", "commit to this
+    branch" and "commit to it" still are.
   - Text pasted into his message still reads as his own words: the transcript doesn't mark it.
 
 ## 1.22.0 (2026-11-06)
