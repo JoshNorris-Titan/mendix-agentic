@@ -122,8 +122,11 @@ on. Creating the empty folders by hand is optional and never asked for.
 2. **Test switch.** `ped_find_document` (Core, `Constants$Constant`) finds
    `Core.CONST_IsTestEnv` in folder `998. Configuration`; a read shows type Boolean, default
    `False`, `exposedToClient` false, documentation set.
-3. **Error check.** `ped_check_errors` with `filters.documentNamePrefix: "Core.CONST_IsTestEnv"`
-   returns `No errors found.`
+3. **Error check.** `ped_check_errors` on `Core.CONST_IsTestEnv` returns `No errors found.` The
+   argument depends on the version (read the tool's own input schema): where it takes `filters`
+   (11.15 and later), `filters.documentNamePrefix: "Core.CONST_IsTestEnv"`; where it takes
+   `documents` (11.12.x), `documents: [{documentType: "Constants$Constant", documentName:
+   "Core.CONST_IsTestEnv"}]`. On 11.12.x `filters` is refused as an input error.
 4. **Structure record.** `docs/model-structure.md` exists and has no `{{` placeholders left.
 5. **Naming hook answers.** Run the hook locally on a sample bad payload (no write to the app):
    `echo '{"tool_name":"mcp__mendix__ped_create_document","tool_input":{"documents":[{"documentType":"Microflows$Microflow","moduleName":"Main","documentName":"SaveThing","documentContent":{}}]}}' | node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" hooks/naming-check.mjs`
