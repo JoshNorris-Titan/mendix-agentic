@@ -140,11 +140,12 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 
 **The next-task list** (`next-task`, SPB-146). A project keeps its own list of what to do next, and
 `/next-task` takes the top of it: the first item as written (never re-sorted or skipped), read in
-full and started at Gate 1. A parked item at the top makes it stop and ask; a missing or empty list
+full and started at Gate 1. A parked item at the top (a `[parked]` or `[on hold]` tag, or "parked"
+or "on hold" in its note or a detail line under it) makes it stop and ask; a missing or empty list
 says so in one line. It never edits an outside board. To start a list, copy
 `skills/next-task/templates/next-tasks.md` to the `nextTask.list` path. **How the list is filled is
 the project's rule, not the suite's:** write it in one of the project's rule files under a heading
-that names the list, for example:
+`Next-task list` (any level), for example:
 
 ```markdown
 ## Next-task list

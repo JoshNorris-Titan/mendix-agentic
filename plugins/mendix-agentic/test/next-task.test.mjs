@@ -119,8 +119,37 @@ test("the template parses: its Queue has one item, and its examples are not item
   assert.equal(items.length, 1);
   assert.equal(items[0].id, "TASK-1");
   assert.deepEqual(parseList("## Queue\n- Just a title\n  - detail, not an item\n```\n- fenced, not an item\n```\n1. N-2 | Numbered | x\n"),
-    [{ position: 1, id: null, title: "Just a title", source: null, note: null, parked: false, parkedWhy: null, line: "Just a title" },
-     { position: 2, id: "N-2", title: "Numbered", source: "x", note: null, parked: false, parkedWhy: null, line: "N-2 | Numbered | x" }]);
+    [{ position: 1, id: null, title: "Just a title", source: null, note: null, parked: false, parkedWhy: null, details: ["detail, not an item"], line: "Just a title" },
+     { position: 2, id: "N-2", title: "Numbered", source: "x", note: null, parked: false, parkedWhy: null, details: [], line: "N-2 | Numbered | x" }]);
+});
+
+test("parked said in the note column or an indented detail line also stops it", () => {
+  const note = run(workspace({}, { "docs/next-tasks.md": "## Queue\n- T-1 | Waits | by hand | on hold until the client signs off\n- T-2 | Ready | x\n" })).out;
+  assert.equal(note.stop, "parked");
+  assert.match(note.message, /on hold until the client signs off/);
+  const detail = run(workspace({}, { "docs/next-tasks.md": "## Queue\n- T-1 | Waits | by hand\n  - Parked: waiting on SMTP access\n- T-2 | Ready | x\n" })).out;
+  assert.equal(detail.stop, "parked");
+  assert.equal(detail.top.id, "T-1");
+  assert.match(detail.message, /Parked: waiting on SMTP access/);
+  // a detail under the second item doesn't park the first; a title that says "parked" isn't a mark
+  const ok = run(workspace({}, { "docs/next-tasks.md": "## Queue\n- T-1 | Fix the parked-car report | x\n- T-2 | Waits | x\n  on hold\n" })).out;
+  assert.equal(ok.stop, null);
+  assert.equal(ok.items[1].parked, true);
+});
+
+test("fill rules: only a heading named Next-task list starts them, and fenced code is skipped", () => {
+  const rules = [
+    "# Next-task and next-ticket", "Not the fill rules: this whole file would be grabbed by a loose match.",
+    "```", "## Next-task list", "a fenced example, not a section", "```",
+    "## Next task list", "Fill from the board.", "```", "# a fenced line that is not a heading", "```", "Still the fill rules.",
+    "## Other", "Not this.",
+  ].join("\n");
+  const ws = workspace({ workflow: { rules: ["CLAUDE.md"] } }, { "CLAUDE.md": rules, "docs/next-tasks.md": "- T-1 | One | x\n" });
+  const { fillRules } = run(ws).out;
+  assert.equal(fillRules.length, 1);
+  assert.equal(fillRules[0].heading, "Next task list");
+  assert.match(fillRules[0].text, /Fill from the board\.[\s\S]*Still the fill rules\./);
+  assert.doesNotMatch(fillRules[0].text, /Not this|Not the fill rules|a fenced example/);
 });
 
 test("the skill starts at Gate 1 and never edits an outside board", () => {

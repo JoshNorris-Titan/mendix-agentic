@@ -16,6 +16,8 @@ One item per line, at the start of the line, under Queue:
 - **title**: a few plain words.
 - **source**: where it came from and where to read it in full (a Jira key, a file path, "Josh, 2026-11-05").
 - An indented line under an item is detail for it, not another item.
+- An item is parked when it starts with `[parked]` or `[on hold]`, or when "parked" or "on hold"
+  appears in its note or in one of its detail lines.
 
 ## Queue
 

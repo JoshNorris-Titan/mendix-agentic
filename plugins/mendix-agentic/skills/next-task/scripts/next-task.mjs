@@ -10,7 +10,8 @@
 //
 // The list (templates/next-tasks.md): top-level list items under a "## Queue" heading (or, with no such
 // heading, anywhere in the file), first one first. Each is "<id> | <title> | <source> | <note>"; a leading
-// "[parked]" or "[on hold]" (optionally "[parked: why]") marks one that waits. A line with no "|" is a title alone.
+// "[parked]" or "[on hold]" (optionally "[parked: why]") marks one that waits, and so does "parked" or "on hold"
+// anywhere in its note or in an indented detail line under it. A line with no "|" is a title alone.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -19,6 +20,7 @@ const SETTINGS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "
 const { findWorkspace, readSettings, nextTaskList } = await import(pathToFileURL(SETTINGS).href);
 
 const PARKED = /^\[\s*(parked|on[ -]?hold)\s*(?::\s*([^\]]*))?\]\s*/i;
+const PARKED_WORD = /\b(parked|on[ -]?hold)\b/i;
 
 export function parseList(text) {
   const lines = text.replace(/^﻿/, "").split(/\r?\n/);
@@ -34,7 +36,12 @@ export function parseList(text) {
     if (/^\s*(```|~~~)/.test(line)) { fence = !fence; continue; }
     if (fence) continue;
     const m = /^(?:[-*+]|\d+[.)])\s+(.+?)\s*$/.exec(line); // top level only: an indented line is detail
-    if (!m) continue;
+    if (!m) {
+      // an indented line under an item is that item's detail
+      const d = /^\s+(?:(?:[-*+]|\d+[.)])\s+)?(.+?)\s*$/.exec(line);
+      if (d && items.length) items.at(-1).details.push(d[1]);
+      continue;
+    }
     let t = m[1];
     const p = PARKED.exec(t);
     if (p) t = t.slice(p[0].length);
@@ -48,13 +55,24 @@ export function parseList(text) {
       note: one ? null : parts.slice(3).join(" | ") || null,
       parked: !!p,
       parkedWhy: p ? (p[2] || "").trim() || null : null,
+      details: [],
       line: m[1],
     });
+  }
+  // Parked is also said in the note column or a detail line ("waiting: parked until May", "On hold: client").
+  // When in doubt it stops and asks: taking a parked item is worse than one question.
+  for (const it of items) {
+    if (it.parked) continue;
+    const said = [it.note, ...it.details].find((x) => x && PARKED_WORD.test(x));
+    if (said) { it.parked = true; it.parkedWhy = said; }
   }
   return items;
 }
 
-// The fill rules: every section in the project's rule files whose heading names the next-task list.
+// The fill rules: every section in the project's rule files headed exactly "Next-task list" (any level; the
+// hyphen may be a space, any case), up to the next heading at the same level or above. Headings inside fenced
+// code are neither starts nor ends.
+const FILL_HEADING = /^(#{1,6})\s+next[- ]task\s+list\s*#*\s*$/i;
 export function fillRules(s) {
   const out = [];
   for (const rel of (s.workflow && s.workflow.rules) || []) {
@@ -62,14 +80,18 @@ export function fillRules(s) {
     let text;
     try { text = fs.readFileSync(file, "utf8"); } catch { continue; }
     const lines = text.split(/\r?\n/);
+    let fence = false;
+    let open = null; // { level, start }
+    const close = (end) => { out.push({ file, heading: lines[open.start].replace(/^#+\s+|\s*#*\s*$/g, ""), text: lines.slice(open.start, end).join("\n").trim() }); open = null; };
     for (let i = 0; i < lines.length; i++) {
-      const h = /^(#{1,6})\s+(.*\bnext[- ]task\b.*)$/i.exec(lines[i]);
+      if (/^\s*(```|~~~)/.test(lines[i])) { fence = !fence; continue; }
+      if (fence) continue;
+      const h = /^(#{1,6})\s/.exec(lines[i]);
       if (!h) continue;
-      let j = i + 1;
-      while (j < lines.length && !(new RegExp(`^#{1,${h[1].length}}\\s`).test(lines[j]))) j++;
-      out.push({ file, heading: h[2].trim(), text: lines.slice(i, j).join("\n").trim() });
-      i = j - 1;
+      if (open && h[1].length <= open.level) close(i);
+      if (!open && FILL_HEADING.test(lines[i])) open = { level: h[1].length, start: i };
     }
+    if (open) close(lines.length);
   }
   return out;
 }

@@ -20,7 +20,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/next-task/scripts/next-task.mjs"
 ```
 
 It prints the list's items in order, the top one, the project's fill rules (every section of its rule
-files whose heading names the next-task list, e.g. `## Next-task list`), and a `stop`:
+files headed `Next-task list`, at any heading level), and a `stop`:
 
 - **`jira`**: say the `message` line, then run `mendix-agentic:next-ticket` and let it do the rest.
 - **`missing`** or **`empty`**: say the `message` in one line and stop. Don't make the list, and
