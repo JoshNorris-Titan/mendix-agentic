@@ -4,6 +4,8 @@
  * after any model change it wants the mirror to follow.
  *
  * Steps, in order (each one is a separate process, so one failure does not hide the next):
+ *   0. widgets    — the composite widget definitions from the checkout's widgets/*.mpk
+ *                   (scripts/widget-definitions.mjs; SPB-175)
  *   1. pages      — every page of the app's modules, from disk (no Studio Pro needed)
  *   2. layouts    — every layout, from disk (what src/layouts/app/ components are written from)
  *   3. domain     — every module's domain model, over the Studio Pro connection (read-only)
@@ -52,6 +54,7 @@ const step = (label, fn) => {
 };
 
 console.log(`generate: ${cfg.instance} — checkout ${cfg.checkout}, Studio Pro ${cfg.mendixVersion}, connection port ${cfg.mcpPort}`);
+step("widgets", () => run("widgets", tsx("scripts/widget-definitions.mjs")));
 step("pages", () => run("pages", tsx("fixtures/pull-model.mjs", "pages", "--all")));
 step("layouts", () => run("layouts", tsx("fixtures/pull-model.mjs", "layouts", "--all")));
 step("domain", () =>

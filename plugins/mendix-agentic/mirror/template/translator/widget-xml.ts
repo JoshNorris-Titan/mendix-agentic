@@ -10,13 +10,17 @@
  * value; an expression's return type; which widgets slot is an item template), which is what the
  * adapter (src/components/composites/adapter.ts) needs to build the runtime values.
  *
- * Node only (test code): a minimal ZIP reader (stored + deflate entries, via node:zlib) and a
+ * Shared by scripts/widget-definitions.mjs (`npm run generate` → "widgets") and the S8 test that
+ * checks the generated files (test/suite/S8/definitions.test.ts); moved here from test/suite/S8/
+ * so no script imports test code (SPB-175).
+ *
+ * Node only: a minimal ZIP reader (stored + deflate entries, via node:zlib) and a
  * minimal XML reader (elements, attributes, text, the five predefined entities, comments) — enough
  * for these files, and they fail loudly on anything else.
  */
 import { readFileSync, existsSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
-import type { PropertyDefinition, WidgetDefinition } from "../../../src/components/composites/definition-types.ts";
+import type { PropertyDefinition, WidgetDefinition } from "../src/components/composites/definition-types.ts";
 
 // ---------------------------------------------------------------------------------------- zip
 
@@ -239,7 +243,7 @@ export function definitionsModule(defs: Record<string, WidgetDefinition>): strin
   return [
     "/**",
     " * GENERATED — do not edit. The property definitions of the pluggable widgets S8 renders, read from",
-    " * the widget XML inside each `.mpk` in the checkout's widgets/ folder by test/suite/S8/widget-xml.ts.",
+    " * the widget XML inside each `.mpk` in the checkout's widgets/ folder by translator/widget-xml.ts (npm run generate).",
     " * test/suite/S8/definitions.test.ts fails when this file no longer matches the checkout's packages;",
     " * regenerate with `S8_WRITE_DEFINITIONS=1 npx vitest run test/suite/S8/definitions.test.ts`.",
     " *",

@@ -1,6 +1,6 @@
 /**
  * GENERATED — do not edit. The property definitions of the pluggable widgets S8 renders, read from
- * the widget XML inside each `.mpk` in the checkout's widgets/ folder by test/S8/widget-xml.ts.
+ * the widget XML inside each `.mpk` in the checkout's widgets/ folder by translator/widget-xml.ts.
  * test/S8/definitions.test.ts fails when this file no longer matches the checkout's packages;
  * regenerate with `S8_WRITE_DEFINITIONS=1 npx vitest run test/S8/definitions.test.ts`.
  *

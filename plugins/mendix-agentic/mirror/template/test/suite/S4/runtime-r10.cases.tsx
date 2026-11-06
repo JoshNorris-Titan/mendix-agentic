@@ -63,6 +63,25 @@ describe("R10 an unsupported token in an input's custom date format", () => {
   });
 });
 
+describe("a list over an association with no start variable starts at the object in scope", () => {
+  // Ameristar's lstFields (11.15.0): a Pages$ListViewXPathSource whose entityRef is indirect and which
+  // has NO sourceVariable — compiled with the enclosing data view as its scope. Refused before.
+  it("follows the steps from $currentObject, and sorts what it reached", () => {
+    const parts = createRuntime({ page: PAGE, role: ROLE, dataset: DATA });
+    const list = parts.resolver.list({
+      dataSource: {
+        $Type: "Pages$ListViewXPathSource",
+        entityRef: { $Type: "DomainModels$IndirectEntityRef", steps: [{ association: "System.User_Language", destinationEntity: "System.Language" }] },
+        sortBar: { sortItems: [] },
+      },
+      widget: { name: "lstLanguage", widgetId: `p.${PAGE}.lstLanguage` },
+      scope: { object: parts.store.require("u-fr"), entity: "System.User" },
+    });
+    expect(parts.registry.entries()).toEqual([]);
+    expect(list.map((s) => (s.object as { $id: string }).$id)).toEqual(["lang-fr"]);
+  });
+});
+
 describe("R10 sorting by an attribute through an association path", () => {
   const byLanguage = (direction: string, then?: { attribute: string; sortDirection: string }) => ({
     $Type: "Pages$DatabaseSource",

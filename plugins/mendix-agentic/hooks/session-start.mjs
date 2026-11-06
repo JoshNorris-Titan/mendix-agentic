@@ -43,7 +43,7 @@ async function projectLines(dir, settings, project) {
   // The mirror's engine, when the suite manages it here (mirror/engine.mjs, SPB-110).
   try {
     const { sessionLines } = await import("../mirror/engine.mjs");
-    lines.push(...sessionLines(settings?.mirrorDir));
+    lines.push(...sessionLines(settings?.mirrorDir, settings?.studioProVersion));
   } catch {}
   // The mirror's nightly check: its scheduled job made to match mirror.nightly, and a red last run named (SPB-164).
   try {

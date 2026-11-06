@@ -484,7 +484,9 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     /**
      * A caption template as the compiler flattens it (src/expr/template.ts): the literal pieces and
      * the parameters joined with `+` into ONE expression, evaluated once. Unavailable (a parameter
-     * reads an empty variable) → "" as a whole, as in the client. When the mirror cannot evaluate
+     * reads an empty variable) → "" as a whole, as in the client — or the fallback text, when the
+     * caption has one (the client's `_catchEmptyVar`; src/components/caption.ts says why only an
+     * unavailable caption shows it). When the mirror cannot evaluate
      * it — a part it cannot build or resolve, or an evaluation error the client would hit too — the
      * failure is marked and the caption is shown piece by piece, the marker text in place of each
      * failing part (the literal pieces kept, so a person can see where it failed).
@@ -513,7 +515,7 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
       if (trees.length === parts.length) {
         whole = evaluateOutcome(trees.length ? joinWithPlus(trees) : { type: "literal", value: "" }, h);
         if (whole.status === "available") return captionText(whole.value);
-        if (whole.status === "unavailable") return "";
+        if (whole.status === "unavailable") return req.fallback ?? "";
       }
       // It failed: mark each failing part with its own reason, and show the caption piece by piece.
       let marked = false;
@@ -730,10 +732,13 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     // page parameter or a widget) rather than an entity to query. Studio Pro writes the list kinds
     // as `…XPathSource` either way, so the entityRef is what tells them apart: an indirect one is
     // "the order lines of THIS order" (a list view on an order's detail pop-up, a history grid over
-    // one record's changes), which is an association step, not a database query.
+    // one record's changes), which is an association step, not a database query. With no
+    // `sourceVariable` the steps start at the enclosing data container's object (`$currentObject`):
+    // Ameristar's Main.AIExtraction_Review_Dashboard lstFields compiles to a list whose `scope` is the
+    // enclosing data view dvDoc (11.15.0) — 22 such lists on 9 of its pages were refused before.
     const indirect = (ds.entityRef as { $Type?: string } | undefined)?.$Type === "DomainModels$IndirectEntityRef";
     const sv = ds.sourceVariable as { pageParameter?: string; widget?: string } | null | undefined;
-    if (type === "Pages$DataViewSource" || type === "Pages$AssociationSource" || (indirect && sv && (type === "Pages$ListViewXPathSource" || type === "CustomWidgets$CustomWidgetXPathSource"))) {
+    if (type === "Pages$DataViewSource" || type === "Pages$AssociationSource" || (indirect && (type === "Pages$ListViewXPathSource" || type === "CustomWidgets$CustomWidgetXPathSource"))) {
       let start: Value;
       if (sv?.pageParameter) start = variable(sv.pageParameter, req.scope);
       else if (sv?.widget) start = variable(sv.widget, req.scope);

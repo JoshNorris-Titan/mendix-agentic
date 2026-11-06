@@ -320,7 +320,8 @@ const design: Codec = {
 const icon: Codec = {
   toTsx(model) {
     const o = asObj(model, "icon");
-    // Pages$GlyphIcon: the code, and the class the client compiles it to (measured on 11.12.0).
+    // Pages$GlyphIcon: the code, and the class the client compiles it to (measured on 11.12.0; on
+    // 11.15.0 3 of 3 in Ameristar's FeedbackModule.ShareFeedback compile to the same classes, SPB-135).
     if (o.$Type === "Pages$GlyphIcon" && typeof o.code === "number" && Object.keys(o).length === 2) {
       const iconClass = GLYPHICONS[o.code];
       if (!iconClass) throw new Refuse(`icon: glyph code ${o.code} has no glyphicon class in the compiled theme (translator/glyphicons.ts)`);

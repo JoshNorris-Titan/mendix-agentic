@@ -394,3 +394,82 @@ test("the real template ships the three sizes of check (SPB-164)", () => {
   const sizes = JSON.parse(read(E.TEMPLATE, "test/suite/sizes.json"));
   for (const k of ["quick", "background", "nightly"]) assert.ok(Array.isArray(sizes[k]), k);
 });
+
+// SPB-159: Brookfield's mirror carried mendix 11.15.0 on an 11.12.6 app, and nothing said so.
+test("a mirror whose mendix package is not the project's studioProVersion is named (warn, never refuse)", () => {
+  const ws = tmp("mx-ver-");
+  put(ws, ".claude/mendix-project.json", JSON.stringify({ name: "Demo", checkout: "main", studioProVersion: "11.12.6", workflow: { mirror: "ui" } }));
+  fs.mkdirSync(path.join(ws, "main"));
+  const m = path.join(ws, "ui");
+  const pkg = (spec) => put(m, "package.json", JSON.stringify({ devDependencies: { mendix: spec } }));
+
+  pkg("11.12.6");
+  assert.equal(E.mendixVersionWarning(m, "11.12.6"), null);
+  assert.equal(E.mendixVersionWarning(m, null), null, "no studioProVersion: nothing to compare");
+  pkg("11.15.0");
+  assert.match(E.mendixVersionWarning(m, "11.12.6"), /package\.json asks for mendix 11\.15\.0, but studioProVersion is 11\.12\.6/);
+  pkg("^11.12.6");
+  assert.match(E.mendixVersionWarning(m, "11.12.6"), /asks for mendix \^11\.12\.6, a range rather than one exact version/, "a range must be pinned");
+  pkg("~11.12.6");
+  assert.match(E.mendixVersionWarning(m, "11.12.6"), /a range/);
+  pkg("=11.12.6");
+  assert.equal(E.mendixVersionWarning(m, "11.12.6"), null, "=x.y.z is exact");
+  pkg("11.12.6");
+  // a studioProVersion that is not x.y.z can't be compared, and says so (never a silent pass)
+  for (const odd of ["11.12", "11.12.6.12345", "latest"]) {
+    assert.match(E.mendixVersionWarning(m, odd), /can't be compared .*not an x\.y\.z version/, odd);
+  }
+  // the installed copy counts too: package.json fixed but npm install not run
+  put(m, "node_modules/mendix/package.json", JSON.stringify({ name: "mendix", version: "11.12.0" }));
+  assert.match(E.mendixVersionWarning(m, "11.12.6"), /node_modules has mendix 11\.12\.0/);
+  fs.rmSync(path.join(m, "node_modules"), { recursive: true });
+  pkg("11.12.0"); // WebCoQuote's real case (read 2026-11-05): 11.12.0 against Studio Pro 11.12.2
+  assert.match(E.mendixVersionWarning(m, "11.12.2"), /mendix 11\.12\.0, but studioProVersion is 11\.12\.2/);
+
+  // session start names it
+  assert.equal(E.sessionLines(m, "11.12.6").length, 1);
+  assert.match(E.sessionLines(m, "11.12.6")[0], /not the project's Studio Pro version/);
+  assert.deepEqual(E.sessionLines(m, "11.12.0"), []);
+  // the CLI: status and check print WARN and keep their exit code; --mirror finds the workspace's settings
+  for (const args of [["check", "--mirror", m], ["status", "--workspace", ws]]) {
+    const r = cli(...args);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /^WARN: The mirror's mendix package is not the project's Studio Pro version/m);
+  }
+  pkg("11.12.6");
+  assert.doesNotMatch(cli("check", "--mirror", m).stdout, /WARN/);
+  // a mirror outside any workspace: nothing to compare against, no warning
+  const lone = tmp("mx-lone-");
+  put(lone, "package.json", JSON.stringify({ devDependencies: { mendix: "1.0.0" } }));
+  assert.doesNotMatch(cli("check", "--mirror", lone).stdout, /WARN/);
+});
+
+test("the session-start hook names a mirror on another mendix version than studioProVersion", () => {
+  const ws = tmp("mx-ws-");
+  put(ws, ".claude/mendix-project.json", JSON.stringify({ name: "Demo", checkout: "main", studioProVersion: "11.12.6", workflow: { mirror: "ui" } }));
+  fs.mkdirSync(path.join(ws, "main"));
+  put(ws, "ui/package.json", JSON.stringify({ devDependencies: { mendix: "11.15.0" } }));
+  const start = () => spawnSync(process.execPath, [path.join(PLUGIN, "hooks", "session-start.mjs")], { input: JSON.stringify({ source: "startup" }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: ws } }).stdout;
+  assert.match(start(), /mendix 11\.15\.0, but studioProVersion is 11\.12\.6/);
+  put(ws, "ui/package.json", JSON.stringify({ devDependencies: { mendix: "11.12.6" } }));
+  assert.doesNotMatch(start(), /studioProVersion is/);
+});
+
+test("the workspace doctor warns on a mirror whose mendix package is not studioProVersion", async () => {
+  const { doctor } = await import(pathToFileURL(path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "workspace-doctor.mjs")).href);
+  const { readSettings } = await import(pathToFileURL(path.join(PLUGIN, "lib", "settings.mjs")).href);
+  const ws = tmp("mx-doc-");
+  put(ws, ".claude/mendix-project.json", JSON.stringify({ name: "Demo", checkout: "main", mcpPort: 7790, studioProVersion: "11.12.6", workflow: { mirror: "ui" } }));
+  fs.mkdirSync(path.join(ws, "main"));
+  put(ws, "ui/package.json", JSON.stringify({ devDependencies: { mendix: "11.15.0" } }));
+  let r = doctor(ws, readSettings(ws));
+  assert.ok(r.lines.some((l) => /WARN .*mendix 11\.15\.0, but studioProVersion is 11\.12\.6/.test(l)), r.lines.join("\n"));
+  put(ws, "ui/package.json", JSON.stringify({ devDependencies: { mendix: "11.12.6" } }));
+  r = doctor(ws, readSettings(ws));
+  assert.ok(r.lines.some((l) => /ok +mirror's mendix package 11\.12\.6 = studioProVersion 11\.12\.6/.test(l)), r.lines.join("\n"));
+  // a studioProVersion the doctor can't compare is a warning, never a false "ok"
+  put(ws, ".claude/mendix-project.json", JSON.stringify({ name: "Demo", checkout: "main", mcpPort: 7790, studioProVersion: "11.12", workflow: { mirror: "ui" } }));
+  r = doctor(ws, readSettings(ws));
+  assert.ok(r.lines.some((l) => /WARN .*can't be compared/.test(l)), r.lines.join("\n"));
+  assert.ok(!r.lines.some((l) => /ok +mirror's mendix package/.test(l)), r.lines.join("\n"));
+});

@@ -30,6 +30,7 @@ import { MIRRORED_PAGES } from "../../../src/pages/registry.ts";
 import { isPlainObject, type JsonValue } from "../../../translator/ir.ts";
 import { checkStale } from "../../../translator/patch/stale.ts";
 import { indexWidgets } from "../../../translator/patch/tree.ts";
+import { nameOtherInstall } from "../support/build-version.ts";
 import { notHere } from "../support/not-here.ts";
 import { NO_MIRRORED_PAGE } from "./helpers.ts";
 
@@ -100,13 +101,6 @@ async function openProvenance(page: Page): Promise<void> {
 const saved = process.env.MIRROR_CHECKOUT;
 let copy: string | undefined;
 let session: MirrorSession | undefined;
-/**
- * Why the dev server cannot run over a copy of this build, when it cannot. Today one case (an ENGINE
- * gap, reported in SPB-164): a build that records its Mendix version only in deployment/web/dist/chunks
- * or deployment/variables.gradle (11.15 writes no rollup.config.mjs) loses it in the copy, because
- * src/app/checkout-copy.ts → MIRROR_COPY_PATHS carries rollup.config.mjs only.
- */
-let noSession: string | undefined;
 
 const BUILT = existsSync(PAGES_DIR);
 const NOT_BUILT = "the checkout has no compiled pages (deployment/web/pages): it has not been built";
@@ -116,14 +110,9 @@ beforeAll(async () => {
   copy = copyCheckout("s7-banner");
   process.env.MIRROR_CHECKOUT = copy;
   const { openMirror } = await import("../../../src/app/shot-core.ts");
-  try {
-    session = await openMirror();
-  } catch (e) {
-    const m = (e as Error).message;
-    if (!/MENDIX VERSION MISMATCH .*unreadable/.test(m) || existsSync(resolve(cfg.deploymentWeb, "rollup.config.mjs"))) throw e;
-    noSession = "a temporary copy of this build cannot tell its Mendix version (this build has no deployment/web/rollup.config.mjs, the one version source src/app/checkout-copy.ts copies)";
-    return;
-  }
+  // A copy carries every source of the build's Mendix version (src/app/checkout-copy.ts, SPB-174), so
+  // the dev server opens over it on 11.12 and 11.15 alike.
+  session = await openMirror();
   expect(session.cfg.checkout).toBe(copy);
 }, 180_000);
 
@@ -161,7 +150,6 @@ async function shell(): Promise<Page> {
 describe("the dev banner shows `stale`'s warning", () => {
   it("the copy's initial state; STALE with the widget once a compiled class changes", async (ctx) => {
     if (!target) return notHere(ctx, picked as string);
-    if (noSession) return notHere(ctx, noSession);
     const { page: PAGE, widget: WIDGET, fixtureClass, literal } = target;
     const rel = `deployment/web/pages/${PAGE}.js`;
     const before = await provenance();
@@ -220,8 +208,6 @@ describe("the dev banner shows `stale`'s warning", () => {
   // R4 (Gate 3, 2026-09-13): the dev server never checked the Mendix version; only the golden tests did.
   it("the banner shows the Mendix version, and a MISMATCH once the copy's build names another install", async (ctx) => {
     if (!BUILT) return notHere(ctx, NOT_BUILT);
-    if (noSession) return notHere(ctx, noSession);
-    const rel = "deployment/web/rollup.config.mjs";
     const pinned = session!.cfg.mendixVersion;
     const before = await provenance();
     expect(before.mendix).toMatchObject({ ok: true, pinned });
@@ -229,9 +215,7 @@ describe("the dev banner shows `stale`'s warning", () => {
     await openProvenance(page);
     expect(await chromeText(page, "mendix")).toMatch(new RegExp(`Mendix\\s*${pinned.replace(/\./g, "\\.")}`));
 
-    const text = readInCopy(copy!, rel);
-    expect(text).toContain(`Mendix/${pinned}/modeler/`);
-    writeInCopy(copy!, rel, text.split(`Mendix/${pinned}/modeler/`).join("Mendix/0.0.0/modeler/"));
+    nameOtherInstall(copy!, pinned); // the copy is removed after the file, so no undo
     const after = await provenance();
     expect(after.mendix.ok).toBe(false);
     expect(after.mendix.build.version).toBe("0.0.0");

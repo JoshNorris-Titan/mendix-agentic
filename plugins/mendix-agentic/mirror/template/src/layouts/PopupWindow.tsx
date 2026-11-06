@@ -12,7 +12,7 @@
  *       <div class="modal-content mx-window-content" style="height: 100%; display: flex; flex-direction: column;">
  *         <div class="modal-header mx-window-header" style="user-select: none; flex: 0 0 auto;">
  *           <button type="button" class="close" title="close" aria-label="close">×</button>
- *           <h4 id="…_caption" class="">{title}</h4>
+ *           <h4 id="…_caption" class="">{title}</h4>     ← 11.15+: <h4 id="…_caption" role="heading" aria-level="2" class="">
  *         </div>
  *         <div id="…_content" class="modal-body mx-window-body" style="flex: 1 1 auto;">{the layout's content}</div>
  *       </div>
@@ -43,6 +43,15 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { createPortal } from "react-dom";
 import { systemText } from "../components/systemTexts.ts";
 import { joinClasses } from "../components/universal.ts";
+import { MIRROR_SETTINGS, versionAtLeast } from "../model/mendix-version.ts";
+
+/**
+ * From Mendix 11.15.0 the client's ModalHeader gives the title `role: "heading", "aria-level": 2`
+ * (read in each install's mendix/index.js: absent on 11.12.2 and 11.12.6, present on 11.15.0;
+ * SPB-174). Read at render, so Node code that loads the config after importing this still sees it.
+ */
+const titleHeadingRole = (): { role?: "heading"; "aria-level"?: number } =>
+  versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0") ? { role: "heading", "aria-level": 2 } : {};
 
 /** The client's id for the first popup it opens (`"mxui_widget_Window_" + popupIndex++`). */
 export const FIRST_WINDOW_ID = "mxui_widget_Window_0";
@@ -239,7 +248,7 @@ export function PopupWindow(props: PopupWindowProps): ReactNode {
           <button type="button" className="close" title={close} aria-label={close}>
             {"×"}
           </button>
-          <h4 id={captionId} className="">
+          <h4 id={captionId} {...titleHeadingRole()} className="">
             {props.title}
           </h4>
         </div>

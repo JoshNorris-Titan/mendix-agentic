@@ -1,0 +1,13 @@
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > every compiled class list is on its own element of the mirror 59ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder 14ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > a page class is appended to .mx-page 7ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > every compiled class list is on its own element of the mirror 10ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder 6ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > a page class is appended to .mx-page 5ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > every compiled class list is on its own element of the mirror 8ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder 7ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > a page class is appended to .mx-page 5ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas layouts: scopes and roles > the page's content keeps the page's widget ids; the layout's widgets get their compiled l. ids 13ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > LayoutGrid rows (the grids pages put in the layouts' Main) > a row's vertical alignment Start compiles to align-children-start (as compiled grids have); Center to align-children-center 5ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > LayoutGrid rows (the grids pages put in the layouts' Main) > End is still refused, not guessed: no compiled grid in the build has it 4ms
+      Tests  12 passed (12)

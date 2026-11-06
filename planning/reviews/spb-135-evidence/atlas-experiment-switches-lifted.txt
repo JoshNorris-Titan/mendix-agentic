@@ -1,0 +1,16 @@
+71:    : false && !APP_SNIPPETS[SNIPPET[layout]!]
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > every compiled class list is on its own element of the mirror 323ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder 91ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > a page class is appended to .mx-page 39ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > every compiled class list is on its own element of the mirror 44ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder 51ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > a page class is appended to .mx-page 30ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > every compiled class list is on its own element of the mirror 40ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder 39ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > a page class is appended to .mx-page 30ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > Atlas layouts: scopes and roles > the page's content keeps the page's widget ids; the layout's widgets get their compiled l. ids 65ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > LayoutGrid rows (the grids pages put in the layouts' Main) > a row's vertical alignment Start compiles to align-children-start (as compiled grids have); Center to align-children-center 64ms
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx > LayoutGrid rows (the grids pages put in the layouts' Main) > End is still refused, not guessed: no compiled grid in the build has it 28ms
+      Tests  12 passed (12)
+
+[exited with code 0]

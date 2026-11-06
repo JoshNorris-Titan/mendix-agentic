@@ -1,0 +1,12 @@
+# Titan Time proof copy (Studio Pro 11.12.2), C:/Users/Josh/Mendix/spb-174-proof/titan-time/ui
+# (a private copy of spb-126-proof/titan-time), 2026-11-05.
+
+# before the engine change: npx vitest run test/suite/S3 test/suite/S4 test/S2 test/suite/P7
+ Test Files  23 passed (23)
+      Tests  876 passed | 3 skipped (879)
+
+# after `engine.mjs upgrade` to this branch (SPB-174, the association-list fix, SPB-135),
+# npx tsc --noEmit -> TSC OK
+# npx vitest run test/suite/S3 test/suite/S4 test/S2 test/suite/P7 test/suite/S5/copy-version.test.ts
+ Test Files  24 passed (24)
+      Tests  880 passed | 3 skipped (883)

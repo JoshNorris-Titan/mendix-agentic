@@ -18,7 +18,6 @@ import { ActionButton, Text } from "../../../src/components/index.ts";
 import { loadConfig } from "../../../src/config.ts";
 import { USER_ROLES } from "../../../src/context.ts";
 import { APP_SNIPPETS } from "../../../src/layouts/app/snippets.tsx";
-import { MIRROR_SETTINGS, versionAtLeast } from "../../../src/model/mendix-version.ts";
 import { compiledSource } from "../../../src/expr/compiled-files.ts";
 import { AtlasDefaultLayout, AtlasSideBarLayout, AtlasTopBarLayout, LayoutGrid, type ContentLayoutProps } from "../../../src/layouts/index.ts";
 import { render } from "../../golden/harness.ts";
@@ -33,13 +32,13 @@ const checkout = loadConfig().checkout;
 
 /**
  * WHICH ATLAS THE ENGINE REPRODUCES. src/layouts/AtlasLayouts.tsx was read from Atlas Core 4.3.7's
- * compiled layouts on Studio Pro 11.12 (its header → VERSION; on 11.15 it renders the unknown-layout
- * marker instead). Another Atlas Core release compiles other widgets into the same layouts (4.3.2's
+ * compiled layouts on Studio Pro 11.12, and rechecked against 4.5.0's on 11.15.0 (SPB-135: every
+ * class list outside the two app snippets matched; Ameristar). Another Atlas Core release compiles other widgets into the same layouts (4.3.2's
  * Atlas_TopBar has a layout grid where 4.3.7's has containers), so the drift check below only means
  * something on the release the engine was read from. Add a release here once the engine is checked
  * against it.
  */
-const ENGINE_ATLAS_CORE: readonly string[] = ["4.3.7"];
+const ENGINE_ATLAS_CORE: readonly string[] = ["4.3.7", "4.5.0"];
 const atlasCoreVersion = (() => {
   try {
     return readFileSync(resolve(checkout, "themesource", "atlas_core", ".version"), "utf8").trim();
@@ -50,11 +49,7 @@ const atlasCoreVersion = (() => {
 
 /** Why the engine's `layout` cannot be checked against this app's build at all, or undefined. */
 const notBuilt = (layout: string): string | undefined =>
-  versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0")
-    ? `the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on ${MIRROR_SETTINGS.mendixVersion} (src/layouts/AtlasLayouts.tsx → VERSION)`
-    : existsSync(resolve(web, "layouts", `${layout}.js`))
-      ? undefined
-      : `this app's build has no ${layout} (deployment/web/layouts/${layout}.js)`;
+  existsSync(resolve(web, "layouts", `${layout}.js`)) ? undefined : `this app's build has no ${layout} (deployment/web/layouts/${layout}.js)`;
 
 /** The language-selector snippet each layout places (the Feedback tab is left out, see the header). */
 const SNIPPET: Readonly<Record<string, string>> = {
@@ -63,13 +58,25 @@ const SNIPPET: Readonly<Record<string, string>> = {
   "Atlas_Core.Atlas_SideBar": "Atlas_Core.LanguageSelectorWidget_Dark",
 };
 
-/** Why the compiled class lists of `layout` are not the engine's to match, or undefined. */
+/**
+ * True when the compiled layout INLINES the snippet's widgets (their `l.<Snippet>.<widget>` keys are in
+ * the layout's file: 11.12.x builds), false when it imports the snippet as one component from
+ * deployment/web/snippets/<Snippet>.js (11.15.0, Ameristar; SPB-135).
+ */
+const snippetInlined = (layout: string): boolean => compiledSource(web, `layouts/${layout}.js`).includes(`"l.${SNIPPET[layout]!}.`);
+
+/**
+ * Why the compiled class lists of `layout` are not the engine's to match, or undefined. A snippet the
+ * app has not supplied (src/layouts/app/snippets.tsx → APP_SNIPPETS) is a marker in the mirror; that
+ * stops the check only where the build inlines the snippet's widgets into the layout's file. Where the
+ * build imports it, none of the layout file's class lists is a snippet widget's, so the check runs.
+ */
 const notStock = (layout: string): string | undefined =>
   notBuilt(layout) ??
   (!atlasCoreVersion || !ENGINE_ATLAS_CORE.includes(atlasCoreVersion)
     ? `this app's Atlas Core is ${atlasCoreVersion ?? "unknown (no themesource/atlas_core/.version)"}; the engine's layouts reproduce Atlas Core ${ENGINE_ATLAS_CORE.join(", ")}`
-    : !APP_SNIPPETS[SNIPPET[layout]!]
-      ? `the app has not supplied the ${SNIPPET[layout]} snippet the layout places (src/layouts/app/snippets.tsx → APP_SNIPPETS), so its widgets are a marker`
+    : !APP_SNIPPETS[SNIPPET[layout]!] && snippetInlined(layout)
+      ? `the app has not supplied the ${SNIPPET[layout]} snippet the layout places (src/layouts/app/snippets.tsx → APP_SNIPPETS), and this build inlines its widgets into the layout, so they would be a marker`
       : undefined);
 
 interface LayoutCase {

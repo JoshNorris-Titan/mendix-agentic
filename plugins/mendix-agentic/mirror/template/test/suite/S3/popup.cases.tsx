@@ -30,20 +30,6 @@ import { extractClientSource, MODAL_REGION, OVERLAY_REGION, realModal, realOverl
 
 const CAPTURE = portalCapture(".modal-dialog, .mx-underlay");
 
-/**
- * ENGINE GAP (found porting this file to the suite, SPB-164): from Mendix 11.15 the client's Modal
- * gives its title `<h4 role="heading" aria-level="2">`; the mirror's PopupWindow (src/layouts/
- * PopupWindow.tsx) still renders a bare `<h4>`. On a version whose Modal source has the new title,
- * a comparison whose ONLY differences are those two attributes is NOT RUN naming the gap; any
- * other difference still fails, and the match runs in full on a version without it.
- */
-const MODAL_TITLE_ROLE = /<h4>: attributes only in oracle \[aria-level="2" role="heading"\], only in mirror \[\]$/;
-const modalHasHeadingRole = (): boolean => /role:"heading"/.test(extractClientSource(MODAL_REGION).source);
-function popupTitleGap(diffs: readonly string[]): string | undefined {
-  if (!modalHasHeadingRole() || !diffs.every((d) => MODAL_TITLE_ROLE.test(d))) return undefined;
-  return "engine gap: this Mendix version's Modal title is <h4 role=\"heading\" aria-level=\"2\">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)";
-}
-
 interface OracleWindow {
   title: string;
   classes?: string;
@@ -98,7 +84,6 @@ const mirrorBody = () => <Text name="txtBody">Body</Text>;
 goldenS3({
   name: "S3 PopupWindow — modal, resizable, auto size (a New/Edit page's openers)",
   capture: CAPTURE,
-  knownEngineGap: popupTitleGap,
   oracle: () => oracleWindow({ title: "Customer New Edit", resizable: true, modal: true, children: body() }),
   mirror: () => mirror(<PopupWindow title="Customer New Edit" resizable>{mirrorBody()}</PopupWindow>),
 });
@@ -107,7 +92,6 @@ goldenS3({
 goldenS3({
   name: "S3 PopupWindow — width 1000, clamped to the viewport",
   capture: CAPTURE,
-  knownEngineGap: popupTitleGap,
   oracle: () => oracleWindow({ title: "Wide", width: 1000, resizable: true, modal: true, children: body() }),
   mirror: () => mirror(<PopupWindow title="Wide" width={1000} resizable>{mirrorBody()}</PopupWindow>),
 });
@@ -115,7 +99,6 @@ goldenS3({
 goldenS3({
   name: "S3 PopupWindow — width 600 × height 400, not resizable (inferred sizes; not resizable)",
   capture: CAPTURE,
-  knownEngineGap: popupTitleGap,
   oracle: () => oracleWindow({ title: "Fixed", width: 600, height: 400, resizable: false, modal: true, children: body() }),
   mirror: () => mirror(<PopupWindow title="Fixed" width={600} height={400} resizable={false}>{mirrorBody()}</PopupWindow>),
 });
@@ -123,7 +106,6 @@ goldenS3({
 goldenS3({
   name: "S3 PopupWindow — height taller than the viewport is clamped, top 20 (inferred)",
   capture: CAPTURE,
-  knownEngineGap: popupTitleGap,
   oracle: () => oracleWindow({ title: "Tall", width: 500, height: 900, resizable: true, modal: true, children: body() }),
   mirror: () => mirror(<PopupWindow title="Tall" width={500} height={900} resizable>{mirrorBody()}</PopupWindow>),
 });
@@ -131,7 +113,6 @@ goldenS3({
 goldenS3({
   name: "S3 PopupWindow — non-modal popup: no underlay, aria-modal false (inferred)",
   capture: CAPTURE,
-  knownEngineGap: popupTitleGap,
   oracle: () => oracleWindow({ title: "Popup", resizable: true, modal: false, children: body() }),
   mirror: () => mirror(<PopupWindow title="Popup" resizable location="popup">{mirrorBody()}</PopupWindow>),
 });
@@ -140,7 +121,6 @@ goldenS3({
 goldenS3({
   name: "S3 PopupWindow — page classes and style on .modal-dialog",
   capture: CAPTURE,
-  knownEngineGap: popupTitleGap,
   oracle: () => oracleWindow({ title: "Form", classes: "page-form page-form-default", style: { borderColor: "red" }, resizable: true, modal: true, children: body() }),
   mirror: () => mirror(<PopupWindow title="Form" classes="page-form page-form-default" style={{ borderColor: "red" }} resizable>{mirrorBody()}</PopupWindow>),
 });
@@ -172,7 +152,6 @@ function oraclePopupLayout(content: ReactElement[]): ReactElement {
 goldenS3({
   name: "S3 Atlas_Core.PopupLayout shell with New/Edit-form content",
   capture: CAPTURE,
-  knownEngineGap: popupTitleGap,
   oracle: () => oraclePopupLayout(oracleCustomerNewEditContent(CUSTOMER_NEWEDIT_PAGE)),
   mirror: () =>
     mirror(<PopupLayout title={CUSTOMER_NEWEDIT_TITLE} popupResizable Main={<CustomerNewEditContent />} />, { page: CUSTOMER_NEWEDIT_PAGE, data: CUSTOMER_DATA }),

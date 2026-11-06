@@ -25,8 +25,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a write-time naming check;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
-    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json` and stray agent
-    settings in one go;
+    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
+    settings and the mirror's `mendix` package against `studioProVersion` in one go;
   - before every page write a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at Gate 6 once the app has run (`role-visibility.mjs`);
@@ -79,7 +79,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version, checked against the versions hands-off runs are proven on |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on, and against the mirror's `mendix` package (`engine.mjs`, session start and the workspace doctor warn when the mirror is not pinned to exactly this version) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
@@ -214,6 +214,11 @@ node mirror/engine.mjs status  --workspace <ws>   what is installed, what an upg
 node mirror/engine.mjs upgrade --workspace <ws>   install or upgrade the engine; records .mendix-agentic/engine.json
 node mirror/engine.mjs check   --workspace <ws>   refuses when an engine file was edited in the project
 ```
+
+Each of them also prints a `WARN:` line (exit code unchanged) when the mirror's `mendix` package is not
+exactly `studioProVersion`: another version, a range such as `^11.12.6`, or a `studioProVersion` that
+isn't x.y.z. An upgrade never changes the project's version, so the fix is the project's: set it in the
+mirror's `package.json` and run `npm install`.
 
 `upgrade` writes nothing while any engine file would replace a change the project made (an edit since
 the suite installed it or, the first time, any engine file that differs from the suite's). Each one
