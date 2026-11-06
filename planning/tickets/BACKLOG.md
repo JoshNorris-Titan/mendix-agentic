@@ -3,16 +3,16 @@
 
 # Backlog
 
-_141 tickets, 67 open._
+_141 tickets, 60 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 57 |
-| in-progress | 8 |
+| in-progress | 1 |
 | in-review | 2 |
-| done | 73 |
+| done | 80 |
 | cancelled | 1 |
 
 ## Now
@@ -20,15 +20,8 @@ _141 tickets, 67 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | in-progress | P2 | S |
-| [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | in-progress | P2 | S |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | in-progress | P2 | M |
-| [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | in-progress | P2 | S |
-| [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | in-progress | P3 | S |
-| [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | in-progress | P2 | L |
-| [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | in-progress | P2 | S |
 
 ## Ready to pick up
 
@@ -38,7 +31,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 73/140 done_
+_in-progress · 80/140 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -63,7 +56,7 @@ _in-progress · 73/140 done_
 | [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | done | P3 | S |
 | [SPB-117](SPB-117-prove-the-cloud-dev-proof-step-live-on-a-real-ti.md) | Prove the cloud-dev proof step live on a real Titan Time deploy | task | backlog | P2 | S |
 | [SPB-118](SPB-118-a-starter-unit-test-can-t-fail-when-the-migratio.md) | A starter unit test can't fail when the migration check is inverted | bug | done | P2 | S |
-| [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | in-progress | P2 | S |
+| [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | done | P2 | S |
 | [SPB-120](SPB-120-app-run-mjs-crashes-with-a-stack-trace-on-11-12.md) | app-run.mjs crashes with a stack trace on 11.12.x instead of pointing at run-app.ps1 | bug | done | P3 | S |
 | [SPB-121](SPB-121-prove-the-who-can-see-this-button-check-live-on.md) | Prove the who-can-see-this-button check live on a real screen ticket | task | backlog | P2 | S |
 | [SPB-122](SPB-122-a-bug-plan-at-gate-2-doesn-t-check-the-authoring.md) | A bug plan at Gate 2 doesn't check the authoring guide's known traps | bug | done | P2 | S |
@@ -85,7 +78,7 @@ _in-progress · 73/140 done_
 | [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | done | P1 | L |
 | [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | done | P1 | M |
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | done | P1 | M |
-| [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | in-progress | P2 | S |
+| [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | done | P2 | S |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | done | P2 | S |
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | done | P1 | M |
@@ -109,20 +102,20 @@ _in-progress · 73/140 done_
 | [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | done | P3 | S |
 | [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | done | P1 | S |
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | done | P1 | L |
-| [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | in-progress | P2 | M |
-| [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | in-progress | P2 | S |
+| [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | done | P2 | M |
+| [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | done | P2 | S |
 | [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | done | P3 | S |
-| [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | in-progress | P3 | S |
+| [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | done | P3 | S |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | done | P2 | S |
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | done | P3 | S |
 | [SPB-171](SPB-171-the-git-guard-can-t-see-git-whose-name-is-built.md) | The git guard can't see git whose name is built while the command runs | spike | done | P2 | S |
-| [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | in-progress | P2 | L |
+| [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | done | P2 | L |
 | [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | done | P2 | S |
 | [SPB-174](SPB-174-mirror-engine-gaps-on-studio-pro-11-15-found-by.md) | Mirror engine gaps on Studio Pro 11.15 found by the suite's moved tests | bug | done | P2 | M |
 | [SPB-175](SPB-175-mirror-template-housekeeping-from-the-suite-s-mo.md) | Mirror template housekeeping from the suite's moved tests | chore | done | P3 | S |
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
-| [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | in-progress | P2 | S |
+| [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | done | P2 | S |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
 | [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | done | P2 | M |
 | [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | done | P2 | M |
@@ -207,6 +200,7 @@ _in-progress · 73/140 done_
 | [SPB-115](SPB-115-new-mendix-project-can-t-finish-its-workspace-st.md) | new-mendix-project can't finish its workspace step unattended | spike | done | P3 | S |
 | [SPB-116](SPB-116-the-you-re-behind-message-repeats-the-version-be.md) | The 'you're behind' message repeats the version before every item | bug | done | P3 | S |
 | [SPB-118](SPB-118-a-starter-unit-test-can-t-fail-when-the-migratio.md) | A starter unit test can't fail when the migration check is inverted | bug | done | P2 | S |
+| [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | done | P2 | S |
 | [SPB-120](SPB-120-app-run-mjs-crashes-with-a-stack-trace-on-11-12.md) | app-run.mjs crashes with a stack trace on 11.12.x instead of pointing at run-app.ps1 | bug | done | P3 | S |
 | [SPB-122](SPB-122-a-bug-plan-at-gate-2-doesn-t-check-the-authoring.md) | A bug plan at Gate 2 doesn't check the authoring guide's known traps | bug | done | P2 | S |
 | [SPB-124](SPB-124-the-starter-s-mirror-scripts-read-the-project-se.md) | The starter's mirror scripts read the project settings through the suite's reader | chore | done | P3 | S |
@@ -226,6 +220,7 @@ _in-progress · 73/140 done_
 | [SPB-138](SPB-138-move-webcoquote-onto-the-suite.md) | Move WebCoQuote onto the suite | story | done | P1 | L |
 | [SPB-139](SPB-139-move-brookfield-up-to-the-current-suite.md) | Move Brookfield up to the current suite | story | done | P1 | M |
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | done | P1 | M |
+| [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | done | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | done | P2 | S |
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | done | P1 | M |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | done | P3 | S |
@@ -245,15 +240,20 @@ _in-progress · 73/140 done_
 | [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | done | P3 | S |
 | [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | done | P1 | S |
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | done | P1 | L |
+| [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | done | P2 | M |
+| [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | done | P2 | S |
 | [SPB-167](SPB-167-ameristar-s-mirror-sample-data-shows-pages-as-a.md) | Ameristar's mirror sample data shows pages as a role the app doesn't have | task | done | P3 | S |
+| [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | done | P3 | S |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | done | P2 | S |
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | done | P3 | S |
 | [SPB-171](SPB-171-the-git-guard-can-t-see-git-whose-name-is-built.md) | The git guard can't see git whose name is built while the command runs | spike | done | P2 | S |
+| [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | done | P2 | L |
 | [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | done | P2 | S |
 | [SPB-174](SPB-174-mirror-engine-gaps-on-studio-pro-11-15-found-by.md) | Mirror engine gaps on Studio Pro 11.15 found by the suite's moved tests | bug | done | P2 | M |
 | [SPB-175](SPB-175-mirror-template-housekeeping-from-the-suite-s-mo.md) | Mirror template housekeeping from the suite's moved tests | chore | done | P3 | S |
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
+| [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | done | P2 | S |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
 | [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | done | P2 | M |
 | [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | done | P2 | M |

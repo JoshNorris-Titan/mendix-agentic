@@ -2,7 +2,7 @@
 id: SPB-172
 title: "Split the mirror's mixed tests: the general half to the suite, the project's facts stay"
 type: story
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: L
@@ -20,6 +20,11 @@ Filed at SPB-164's Gate 1 (approved 2026-11-05). About 40 test files in Titan Ti
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] The general halves of Titan Time's and WebCoQuote's mixed mirror tests are suite tests that pick by property and read NOT RUN where an app has nothing suitable
+- [x] Each project keeps only its own facts (Titan Time branch merged; WebCoQuote's working tree)
+- [x] Proven on all four apps with no new failure
+- [x] Shipped in a suite release
 
 ## Notes
+
+Closed 2026-11-06: shipped in 1.20.0 (28464ba, review fix 6e254c7; TT branch 206e2fe + a490bb2 merged into Titan Time's ui main as 57401ca). Rollout: Titan Time 2194 passed / 0 fail (codegen 253 of 309 passes on the real mirror); Ameristar 1304 passed / 0 fail; Brookfield only its never-built failures; WebCoQuote only SPB-152's known failures (33, down from 35). Kept-whole tests and gaps filed as SPB-230 to SPB-236.

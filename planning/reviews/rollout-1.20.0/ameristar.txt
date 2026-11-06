@@ -1,0 +1,22 @@
+Ameristar Orion X: rollout of mendix-agentic 1.20.0 (2026-11-06)
+Workspace C:\Users\Josh\Mendix\Ameristar Orion X (repo ameristar-orion-x); checkout main (Josh's, untouched); mirror
+`mirror` (repo ameristar-orion-x-mirror, git.freeRepos). Release: tag mendix-agentic--v1.20.0 = 85ba202 =
+origin/release. Raw output in raw/ameristar-*.txt.
+
+1. Suite upgrade: --check (exit 0) "Installed 1.19.0. Recorded 1.19.0. Newest release: 1.20.0."; run (exit 0, first
+   try) "Upgraded mendix-agentic 1.19.0 -> 1.20.0"; "suite": "1.20.0" recorded.
+2. Workspace doctor (installed 1.20.0): exit 0 "All clear." (stale .mpr lock pid 17880 shown as info, as before)
+3. Mirror engine upgrade: exit 0, 1.19.0 -> 1.20.0, add 52, update 9 (same list as Titan Time), unchanged 389, 450
+   files recorded. No superseded files listed; mendix already 11.15.0, nothing kept back.
+   npm install: exit 0. npm run check: exit 0, CHECK PENDING - 4 pass, 2 pending, 0 fail. tests:quick 1304 passed in
+   58 files, 131 NOT RUN (1.19.0: 1005 in 44, 38 NOT RUN; the difference is the added suite tests). PENDING css:verify
+   (the same SCSS edit not yet compiled by Studio Pro, last compile 2026-10-29) and diff:touched (no page named).
+   Nothing new.
+4. npm run diff -- --reference: exit 0, "VERDICT same=42 differs=0 theme-changed=0", "VERDICT-THEME moved=0
+   pixels=0". No LEFT OUT pages (no baselines/left-out.json), so not the new exit 3.
+   (raw/ameristar-diff-reference.txt)
+5. Commits (pushed, no force):
+   mirror    ce6c83f "Take suite 1.20.0 mirror engine: the suite's general mirror tests, partial reference sets
+             (SPB-165, SPB-172)"  2d72aa0..ce6c83f
+   workspace d87ae89 "Take suite 1.20.0: record the upgraded mendix-agentic install"  c403427..d87ae89
+Left: /reload-plugins or a new session.

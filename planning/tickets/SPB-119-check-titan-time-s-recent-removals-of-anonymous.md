@@ -2,7 +2,7 @@
 id: SPB-119
 title: "Check Titan Time's recent removals of anonymous access against the app today"
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: S
@@ -20,6 +20,8 @@ SPB-103's history replay (anon-access.mjs over 756 commits of the tt-proof copy,
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Each of commits 25959982, c8cb6095, b2202878, 0e5d73ea, 64a19fb4 is judged: intended, or a grant to restore
 
 ## Notes
+
+Closed 2026-11-06: all five intended; none needs restoring (planning/reviews/spb-103-evidence/spb-119-verdicts.md). Fresh-context review spot-checked 25959982 and 0e5d73ea against Titan Time main's history: both verdicts hold.

@@ -84,3 +84,4 @@ SP versions: TT/tt-proof/WQ/wq-proof 11.12.2 (7782/7787); BF/throwaway/spb-start
 - RELEASED 1.19.0 (d6e7f24; release+tag pushed in order). Rollout agent (4 projects; WQ local; closes 153) + release review running. 151 145 182 190 200 close after rollout. 165/172 -> 1.20.0 (engine agent ad6a still on 172).
 - 165+172 done on worktree-agent-ad6a22f6bd99dab15 (b7c0eb5, 28464ba); TT branch spb-172-split-mixed-tests (206e2fe) to merge with 1.20.0; WQ trimmed copies in working tree. Review running. Then release 1.20.0 + rollout (TT merge branch).
 - RELEASED 1.20.0 (85ba202, in order). Rollout agent (incl TT merge spb-172 branch) + release review running. Then close 165, 172; final summary.
+- 2026-11-06 PASS COMPLETE: 1.20.0 rolled out to all four; closed 165 172 178 141 168 119 166. Board: 80 done, 2 in-review (142/148 wait on Josh merging TT branch + PR #197), 57 backlog (follow-ups + real-event/blocked: 117 121 123 156).

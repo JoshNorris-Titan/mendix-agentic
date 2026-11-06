@@ -1,0 +1,53 @@
+WebCoQuote: rollout of mendix-agentic 1.20.0 (2026-11-06)
+Workspace C:\Users\Josh\Mendix\WebCoQuote (no git); checkout Sales-main (not touched: still main at af6b579 with Josh's
+own " M Sales.mpr" and one modified mxunit, as found); mirror ui (local repo, no remote; last commit still 98f6030).
+RULE: WebCoQuote's agentic tooling is never committed. Nothing was committed or pushed anywhere for WebCoQuote.
+Raw output in raw/webcoquote-*.txt.
+
+1. Suite upgrade: --check (exit 0) "Installed 1.19.0. Recorded 1.19.0. Newest release: 1.20.0."; run (exit 0, first
+   try) "Upgraded mendix-agentic 1.19.0 -> 1.20.0"; "suite": "1.20.0" recorded.
+2. Workspace doctor (installed 1.20.0): exit 0 "All clear."
+3. Mirror engine upgrade: exit 0, 1.19.0 -> 1.20.0, add 52, update 9 (same list as Titan Time), unchanged 389, 450
+   files recorded. No superseded files listed. Keeps mendix 11.12.2. npm install: exit 0.
+   npm run check: exit 1, CHECK FAIL - 4 pass, 1 pending, 1 fail. tests:quick 33 failed, 1626 passed, 65 NOT RUN;
+   by file S3/navigation 9, S4/oracle 8, S5/pages 7, P6/pages 1 (SPB-152's, now 25) + suite P0/reference 8 (the
+   known reference-set failures). 1.19.0 had 35: the two S5/matrix role-group failures are gone because those tests
+   left the trimmed copy for the suite's test/suite/S5/matrix.test.ts, which passes (6 tests). Diff of failing test
+   names against 1.19.0: those two removed, two renamed (P6 describe line; P0 "one folder per mirrored page the set
+   does not leave out, and nothing else but left-out.json"). Nothing new.
+   Trimmed test copies (already in ui's working tree): all load and run with the 1.20.0 engine; the only failures
+   among them are the SPB-152 ones above (S3/navigation, S4/oracle, S5/pages, P6/pages); the rest pass.
+
+WebCoQuote files changed by this run (all uncommitted, working tree only):
+   .claude\mendix-project.json             "suite": "1.20.0" (upgrade.mjs)
+   ui\.mendix-agentic\engine.json          engine 1.20.0 (already modified, uncommitted)
+   ui\CLAUDE.md                            engine manual 1.20.0 (already modified, uncommitted)
+   ui\test\suite\sizes.json                engine 1.20.0 (already modified, uncommitted)
+   ui\scripts\diff.mjs                     engine 1.20.0 (newly modified)
+   ui\scripts\verify.mjs                   engine 1.20.0 (newly modified)
+   ui\src\app\cli.ts                       engine 1.20.0 (newly modified)
+   ui\src\app\reference.ts                 engine 1.20.0 (newly modified)
+   ui\test\suite\P0\reference.test.ts      engine 1.20.0 (newly modified)
+   ui\test\suite\S7\added-keys.test.ts     engine 1.20.0 (newly modified)
+   ui\test\suite\verify\verify.test.ts     engine 1.20.0 (newly modified)
+   ui\test\suite\ 52 new untracked files:
+     P1: interactive.browser.test.ts, read-policy.cases.ts, read-policy.test.ts, read-policy.world.ts,
+         report-export.test.ts, shootable.ts, shot-settled.browser.test.ts, writable.cases.tsx, writable.domain.ts,
+         writable.test.tsx
+     P3: documents.test.ts
+     P4: census.test.ts, codegen.test.ts, generated.test.ts, xpath-flow-variables.test.ts
+     P6: pages.test.tsx
+     S0: config-and-verify.test.ts
+     S3: layout-widgets.cases.tsx, layout-widgets.test.tsx, marketplace.cases.tsx, marketplace.test.tsx
+     S4: action-roles.cases.tsx, action-roles.test.tsx, data.cases.tsx, data.test.tsx, gates.cases.tsx,
+         gates.test.tsx, oracle.test.ts
+     S5: app.browser.test.ts, matrix.test.ts, pages.cases.tsx, pages.test.tsx, profile.browser.test.ts
+     S6: design-properties.cases.tsx, design-properties.test.tsx, visibility.test.ts
+     S8: combobox.cases.tsx, combobox.test.tsx, datagrid.cases.tsx, datagrid.test.tsx, filters.cases.tsx,
+         filters.test.tsx, gallery.cases.tsx, gallery.test.tsx, golden.tsx, list-golden.tsx, listview.cases.tsx,
+         listview.test.tsx, oracle.tsx
+     S9: matrix.test.ts, render.cases.tsx, render.test.tsx
+   ui\node_modules                         npm install (package.json/lock were already modified before this run)
+   ui's other pre-existing uncommitted changes (earlier engines, the trimmed test copies) were left as found
+   (raw/webcoquote-ui-status-before.txt vs raw/webcoquote-ui-status-after.txt).
+Left: /reload-plugins or a new session.

@@ -1,0 +1,113 @@
+ M .mendix-agentic/engine.json
+ M CLAUDE.md
+ M DIVERGENCES.md
+ M docs/port-procedure.md
+ M package-lock.json
+ M package.json
+ M scripts/diff.mjs
+ M scripts/generate.mjs
+ M scripts/verify.mjs
+ M src/app/checkout-copy.ts
+ M src/app/cli.ts
+ M src/app/profile.ts
+ M src/app/reference.ts
+ M src/components/caption.ts
+ M src/components/composites/definition-types.ts
+ M src/context.ts
+ M src/data/runtime.ts
+ M src/expr/evaluate.ts
+ M src/expr/template.ts
+ M src/layouts/AtlasLayouts.tsx
+ M src/layouts/LayoutGrid.tsx
+ M src/layouts/PopupWindow.tsx
+ M src/layouts/ScrollContainer.tsx
+ M src/model/light.ts
+ M test/P3/documents.test.ts
+ M test/P6/pages.test.tsx
+ D test/S0/config-and-verify.test.ts
+ M test/S0/instance-and-write-guards.test.ts
+ M test/S2/contract.test.tsx
+ M test/S3/layout-widgets.test.tsx
+ D test/S3/marketplace.test.tsx
+ M test/S4/data.test.tsx
+ M test/S4/gates.test.tsx
+ M test/S4/oracle.test.ts
+ M test/S5/app.browser.test.ts
+ M test/S5/matrix.test.ts
+ M test/S5/pages.test.tsx
+ M test/S5/profile.browser.test.ts
+ M test/S6/design-properties.test.tsx
+ M test/S6/visibility.test.ts
+ M test/S8/combobox.test.tsx
+ M test/S8/datagrid.test.tsx
+ M test/S8/filters.test.tsx
+ M test/S9/render.test.tsx
+ M test/orphan-classes.allow.json
+ M test/suite/P0/reference.test.ts
+ M test/suite/S3/atlas-layouts.cases.tsx
+ M test/suite/S3/oracles/modal.ts
+ M test/suite/S3/popup.cases.tsx
+ M test/suite/S4/caption-template.cases.tsx
+ M test/suite/S4/engine.test.ts
+ M test/suite/S4/runtime-r10.cases.tsx
+ M test/suite/S5/blast-reach.browser.test.ts
+ M test/suite/S5/picks.ts
+ M test/suite/S5/shot-refusals.browser.test.ts
+ M test/suite/S7/added-keys.test.ts
+ M test/suite/S7/stale-banner.browser.test.ts
+ M test/suite/S8/definitions.test.ts
+ D test/suite/S8/widget-xml.ts
+ M test/suite/sizes.json
+ M test/suite/verify/verify.test.ts
+ M translator/codecs.ts
+?? scripts/widget-definitions.mjs
+?? test/suite/P1/interactive.browser.test.ts
+?? test/suite/P1/read-policy.cases.ts
+?? test/suite/P1/read-policy.test.ts
+?? test/suite/P1/read-policy.world.ts
+?? test/suite/P1/report-export.test.ts
+?? test/suite/P1/shootable.ts
+?? test/suite/P1/shot-settled.browser.test.ts
+?? test/suite/P1/writable.cases.tsx
+?? test/suite/P1/writable.domain.ts
+?? test/suite/P1/writable.test.tsx
+?? test/suite/P3/documents.test.ts
+?? test/suite/P4/
+?? test/suite/P6/pages.test.tsx
+?? test/suite/S0/config-and-verify.test.ts
+?? test/suite/S3/layout-widgets.cases.tsx
+?? test/suite/S3/layout-widgets.test.tsx
+?? test/suite/S3/marketplace.cases.tsx
+?? test/suite/S3/marketplace.test.tsx
+?? test/suite/S4/action-roles.cases.tsx
+?? test/suite/S4/action-roles.test.tsx
+?? test/suite/S4/data.cases.tsx
+?? test/suite/S4/data.test.tsx
+?? test/suite/S4/gates.cases.tsx
+?? test/suite/S4/gates.test.tsx
+?? test/suite/S4/oracle.test.ts
+?? test/suite/S5/app.browser.test.ts
+?? test/suite/S5/copy-version.test.ts
+?? test/suite/S5/matrix.test.ts
+?? test/suite/S5/pages.cases.tsx
+?? test/suite/S5/pages.test.tsx
+?? test/suite/S5/profile.browser.test.ts
+?? test/suite/S6/design-properties.cases.tsx
+?? test/suite/S6/design-properties.test.tsx
+?? test/suite/S6/visibility.test.ts
+?? test/suite/S8/combobox.cases.tsx
+?? test/suite/S8/combobox.test.tsx
+?? test/suite/S8/datagrid.cases.tsx
+?? test/suite/S8/datagrid.test.tsx
+?? test/suite/S8/filters.cases.tsx
+?? test/suite/S8/filters.test.tsx
+?? test/suite/S8/gallery.cases.tsx
+?? test/suite/S8/gallery.test.tsx
+?? test/suite/S8/golden.tsx
+?? test/suite/S8/list-golden.tsx
+?? test/suite/S8/listview.cases.tsx
+?? test/suite/S8/listview.test.tsx
+?? test/suite/S8/oracle.tsx
+?? test/suite/S9/
+?? test/suite/support/build-version.ts
+?? translator/widget-xml.ts

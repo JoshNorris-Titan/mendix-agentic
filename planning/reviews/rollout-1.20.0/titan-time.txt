@@ -1,0 +1,30 @@
+Titan Time: rollout of mendix-agentic 1.20.0 (2026-11-06)
+Workspace C:\Users\Josh\Mendix\Titan Time (no git); checkout main (Titan team repo: not touched); mirror ui
+(titan-time-ui, commit and push freely). Release: tag mendix-agentic--v1.20.0 = 85ba202 = origin/release.
+Raw output in raw/titan-time-*.txt.
+
+1. Suite upgrade (installed 1.19.0 upgrade.mjs): --check (exit 0) "Installed 1.19.0. Recorded 1.19.0. Newest
+   release: 1.20.0."; run (exit 0, first try) "Upgraded mendix-agentic 1.19.0 -> 1.20.0"; "suite": "1.20.0"
+   recorded. Nothing to commit (workspace has no repo).
+2. Workspace doctor (installed 1.20.0, skills/studio-pro-authoring/scripts/workspace-doctor.mjs): exit 0 "All clear."
+   tt-instance.ps1 doctor: exit 0 "All checks passed." (tests/ on main with 1 uncommitted path, pre-existing).
+3. Mirror engine upgrade (1.20.0 engine.mjs): exit 0, 1.19.0 -> 1.20.0, add 52 (test/suite/ P1 P3 P4 P6 S0 S3 S4 S5
+   S6 S8 S9), update 9 (CLAUDE.md, scripts/diff.mjs, scripts/verify.mjs, src/app/cli.ts, src/app/reference.ts,
+   test/suite/P0/reference.test.ts, test/suite/S7/added-keys.test.ts, test/suite/sizes.json,
+   test/suite/verify/verify.test.ts), unchanged 389, 450 files recorded. No superseded files listed. Keeps mendix
+   11.12.2.
+   Committed: 7a64e78 "Take suite 1.20.0: mirror engine upgrade (the suite's general mirror tests, partial reference
+   sets; SPB-165, SPB-172)".
+4. 1.20.0 must-do: merged origin/spb-172-split-mixed-tests (tip a490bb2) into main as 57401ca, a clean merge (no
+   conflicts: the branch touches test/ only, the engine test/suite/ only). 28 files, +198 -2425; deletes
+   test/S0/config-and-verify.test.ts and test/S3/marketplace.test.tsx; test/sizes.json drops test/S0/.
+5. npm install: exit 0.
+   npx vitest run test/P4/codegen.test.ts test/P6: exit 0, 2 files, 83 passed.
+   CODEGEN COUNT ON THE REAL MIRROR: PASSES - "generates 253 of the 309 flows in scope, and NAMES all 56 it refuses"
+   (raw/titan-time-vitest-codegen-verbose.txt). Suite halves test/suite/P4/codegen + test/suite/P6: 3 files, 70 passed.
+   npm run check: exit 0, CHECK PENDING - 5 pass, 1 pending, 0 fail. tests:quick 2194 passed in 83 files, 10 NOT RUN
+   (1.19.0: 1996 in 70, 4 NOT RUN; the new NOT RUNs are suite tests with nothing to check here: P0 left-out.json (no
+   left-out set), 4 S8 picked filters, a no-Badge build, 3 Atlas Core 4.3.2 class-list checks). diff:touched PENDING
+   (no page named). Nothing failing.
+6. Push: ui 82deda9..57401ca main -> main (no force).
+Left: /reload-plugins or a new session. The merged branch spb-172-split-mixed-tests is still on origin (not deleted).

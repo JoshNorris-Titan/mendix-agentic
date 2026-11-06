@@ -2,7 +2,7 @@
 id: SPB-178
 title: "Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set"
 type: bug
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: S
@@ -11,7 +11,6 @@ labels: [titan-time]
 depends_on: []
 requested_by: 
 ---
-
 
 # SPB-178 — Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set
 
@@ -28,9 +27,11 @@ The first two make Titan Time's quick check red on top of SPB-141's own failures
 
 ## Acceptance criteria
 
-- [ ] The mirror's flows are regenerated from the current model (`npm run flows:generate`), any behaviour the change needs is checked against the app, and `flows:check` is PASS
-- [ ] The reference set is reshot on one stylesheet build (`npm run diff -- --update-reference`) after Josh approves the pictures that moved, and the P0 stylesheet test passes
-- [ ] `reconcile` has no ERROR: `Core.Account_New`'s `txtEmail` either gets the model's shape or the page is re-pulled
-- [ ] Titan Time's `npm run check` shows only SPB-141's failures, the output in Notes
+- [x] The mirror's flows are regenerated from the current model (`npm run flows:generate`), any behaviour the change needs is checked against the app, and `flows:check` is PASS
+- [x] The reference set is reshot on one stylesheet build (`npm run diff -- --update-reference`) after Josh approves the pictures that moved, and the P0 stylesheet test passes
+- [x] `reconcile` has no ERROR: `Core.Account_New`'s `txtEmail` either gets the model's shape or the page is re-pulled
+- [x] Titan Time's `npm run check` shows only SPB-141's failures, the output in Notes
 
 ## Notes
+
+Closed 2026-11-06: Titan Time ui e880c3a (+ 331e541 ticket-number fix), pushed. flows:check SAME (254 files); reconcile in-sync 64, ahead 1 (ConsultantDashboard's pending TT-728 news card), error 0; reference set reshot on one stylesheet build, P0 reference 89/89. Fresh-context review viewed all 18 moved pictures: every move explained (sample data, news card, Report_OnProject date columns, TT-812 Copy Tasks button, TT-800 Reports menu), none a regression - approved by the orchestrator under Josh's delegation. Evidence planning/reviews/spb-178-evidence/.

@@ -2,7 +2,7 @@
 id: SPB-165
 title: "A mirror with pages that can't render cleanly can still keep reference pictures for the rest"
 type: story
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: M
@@ -20,6 +20,12 @@ Found by SPB-104 (2026-11-04) on the Ameristar proof copy: npm run diff -- --upd
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] --update-reference writes every page that shoots cleanly and leaves out the rest, listed with why in baselines/left-out.json, deleting any old picture
+- [x] A busy-machine failure is retried, never leaves a good page out
+- [x] One theme per set still holds
+- [x] A partial set never reads PASS (diff --reference exit 3, checks PENDING; Gate 3 names left-out pages)
+- [x] Shipped in a suite release
 
 ## Notes
+
+Closed 2026-11-06: shipped in 1.20.0 (b7c0eb5, review fix 8ebf385). Proven on a private Ameristar copy (8 written / 34 left out, planning/reviews/spb-165-evidence/). Two fresh-context reviews. All four projects on 1.20.0; Ameristar's real set diffs 42/42 SAME (planning/reviews/rollout-1.20.0/ameristar.txt).

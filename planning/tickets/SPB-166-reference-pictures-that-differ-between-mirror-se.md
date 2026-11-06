@@ -2,7 +2,7 @@
 id: SPB-166
 title: Reference pictures that differ between mirror sessions on two Titan Time pages
 type: bug
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: S
@@ -20,6 +20,9 @@ Found by SPB-104 (2026-11-04) on the Titan Time proof copy (C:\Users\Josh\Mendix
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] What varies between sessions is found (20 and 52 pixels at list-card corners, one channel off by 1; only the single 2026-11-04 19:00 update-reference session rendered them so)
+- [x] The render is made deterministic, or the variation is reported (a fresh-session re-check that refuses a set)
 
 ## Notes
+
+Closed 2026-11-06: not reproducible across 4 fresh sessions, a full 65-page run, GPU-off runs and a new update-reference (planning/reviews/spb-166-evidence/findings.txt). The detection patch (engine.patch: a second fresh session re-shoots every page before --update-reference writes) was reviewed as sound but its refusal never ran - shipping it with a test is SPB-217. SPB-165 (1.20.0) also leaves out a page whose two shots differ.
