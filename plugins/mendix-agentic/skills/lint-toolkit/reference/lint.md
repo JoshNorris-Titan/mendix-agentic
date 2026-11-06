@@ -33,7 +33,7 @@ mxcli lint -p app.mpr --color
 mxcli lint -p app.mpr --format json
 
 # SARIF output (for CI/GitHub)
-mxcli lint -p app.mpr --format sarif > results.sarif
+mxcli lint -p app.mpr --format sarif > "<scratchpad>/results.sarif"   # never beside the app: the guard refuses writes into the checkout
 
 # List available rules
 mxcli lint -p app.mpr --list-rules
@@ -158,8 +158,8 @@ Loading cached catalog (built 10s ago, full mode)...   <- trustworthy
 Building catalog (fast mode)...                        <- access-rule findings are missing
 ```
 
-On fast mode, rebuild in full mode (`refresh-catalog.md`, which also covers a project whose guard
-refuses `mxcli exec`) and lint again. Run `lint-register.mjs --output <saved output>` (see
+On fast mode, rebuild in full mode (`refresh-catalog.md`, which also covers the guard refusing
+`mxcli exec`) and lint again. Run `lint-register.mjs --output <saved output>` (see
 `lint-register.md`): it flags a fast-mode run, output with no result line, and every finding the
 register doesn't accept.
 

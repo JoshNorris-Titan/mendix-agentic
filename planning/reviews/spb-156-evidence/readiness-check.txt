@@ -1,0 +1,25 @@
+SPB-156 readiness check, 2026-11-05 (agent run; build pre-approved)
+
+Question: is Brookfield's navigation set (setup step 7), so the build can run?
+Answer: NO. Blocked. Nothing was built, Studio Pro was never opened.
+
+1. mx.exe check (11.12.6) on a scratch copy of Brookfield\main (App.mpr + mprcontents):
+   The mpr file version is '11.12.6'.
+   [error] [CE1613] "The selected page 'MyFirstModule.Home_Web' no longer exists." at Navigation profile 'Responsive'
+   [error] [CE1613] "The selected page 'MyFirstModule.Home_Web' no longer exists." at Menu item
+   The app contains: 2 errors.
+   (Same 2 errors as planning/reviews/spb-139-evidence/proof-build-blocker.txt.)
+
+2. Model on disk unchanged since the setup run: App.mpr last written 2026-10-27 12:03;
+   no mprcontents unit newer than it. Checkout git: still `b1f78fd Import app template`
+   with Josh's staged Studio Pro work uncommitted.
+
+3. Brookfield work/setup.md: step 7 "Post-Sitting-A model work | waiting on Sitting A (A1-A18)";
+   Sitting A check (2026-10-27) lists 7 open items (A3, A5, A8, L1, A11, A13, A14).
+
+4. Brookfield docs/tickets.md: navigation is BT-108 ("Responsive navigation shows each real role
+   only its own items"), unticked; it depends on BT-105, BT-107, BT-117, which depend on BT-101
+   (close the open Sitting A items, a Josh step), also unticked.
+
+What unblocks SPB-156: BT-101 (Josh's Studio Pro sitting) then BT-105/107/108 so the Responsive
+profile's home page and menu point at real pages. Per the brief, navigation was not designed here.

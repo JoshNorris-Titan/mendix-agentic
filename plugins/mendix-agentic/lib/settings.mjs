@@ -48,6 +48,8 @@ export const FLOOR = [
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
+  // SPB-131. checkoutWrites.allowedPaths narrows where the second half applies; nothing loosens the first.
+  { id: "command-writes", rule: "The command line never writes the model (mxcli, mx), and the shell never writes into the checkout outside checkoutWrites.allowedPaths.", hooks: ["guard-exec.mjs"], exceptions: [] },
   {
     id: "studio-pro-commit", rule: "No commit or push through the Studio Pro connection, except a hands-off run set to commit that way.",
     hooks: ["guard-handlers.mjs", "guard-git.mjs"],
@@ -85,6 +87,11 @@ function defaults(home) {
     // The house style a project follows (SPB-111): "starter" for an app the starter made, whose model, security,
     // runtime and styling rules are studio-pro-authoring/reference/starter-house-style.md. Unset: none.
     conventions: { value: null, kind: ["starter"] },
+    // Standard Mendix mode (SPB-149): true has the suite build with Mendix's own widgets, Data grid 2 for tables and
+    // the stock and Marketplace widgets for the rest (studio-pro-authoring/reference/pages.md, "Standard Mendix
+    // mode"), and stops treating their use as a deviation. Off: hand-built tables (grid-tables.md), as before.
+    // The Data grid 2 styling checks run the same either way.
+    standardMendixMode: { value: false, kind: "boolean" },
     // Where the project's list of emails lives, relative to the workspace (SPB-144). Unset: the starter's
     // docs/email-catalog.md for a starter-style project, otherwise none, and the reviewer skips its email-list row.
     "docs.emailCatalog": { value: null, kind: "string" },
@@ -101,6 +108,9 @@ function defaults(home) {
     // Repositories, relative to the workspace, where the git guard lets a change through without asking
     // (SPB-137: Titan Time's test and mirror repos, where its unattended e2e loop commits). Never a Mendix repo.
     "git.freeRepos": { value: [], kind: "strings" },
+    // Folders inside the checkout, relative to it, that a Bash or PowerShell command may write (SPB-131: Titan Time
+    // edits its theme there). Everywhere else in a checkout the shell's writes are refused (hooks/guard-exec.mjs).
+    "checkoutWrites.allowedPaths": { value: [], kind: "strings" },
     // Unit tests (SPB-129). tests.unit false: the project has none, and no step writes, proposes or runs them.
     // tests.unitFolder: "<Module>/<folder path>" where they sit in the model (the starter's is Core/995. Unit Tests).
     "tests.unit": { value: true, kind: "boolean" },
@@ -320,6 +330,7 @@ export function reviewFacts(s) {
   const naming = s && s.naming && s.naming.rules;
   return {
     conventions: (s && s.conventions) || null,
+    standardMendixMode: !!(s && s.standardMendixMode === true),
     rules,
     rulesNamed,
     namingRules: !naming ? null : naming === "starter" ? "starter" : { path: at(naming), exists: exists(at(naming)) },
@@ -345,6 +356,8 @@ export function reviewBrief(s) {
   lines.push(f.conventions === "starter"
     ? `House style: starter (conventions: "starter"): the starter's house-style rows apply.`
     : `House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.`);
+  // Only when on (SPB-149), so a project that doesn't set it gets the brief it always had.
+  if (f.standardMendixMode) lines.push(`Widgets: standard Mendix mode (standardMendixMode: true): tables are Data grid 2, and Mendix's stock and Marketplace widgets (layout grid, group box, combo box and the rest) are the project's choice. Using them is not a finding, including where a house-style row would otherwise steer away from them; styling rows still apply.`);
   const missing = f.rulesNamed ? " (MISSING)" : " (not there; the default, the project names no rule files)";
   lines.push(f.rules.length
     ? `Project rule files (read each in full; they win over your checklist): ${f.rules.map((r) => r.path + (r.exists === false ? missing : "")).join("; ")}`
@@ -405,6 +418,9 @@ export function sessionNotes(s) {
   }
   if (s.conventions === "starter") {
     lines.push("This project follows the starter's house style (conventions: \"starter\"): before changing its model, security, start-up work or screens, read studio-pro-authoring/reference/starter-house-style.md in the mendix-agentic plugin.");
+  }
+  if (s.standardMendixMode === true) {
+    lines.push("This project builds with Mendix's own widgets (standardMendixMode: true): tables are Data grid 2, and Mendix's stock and Marketplace widgets are used where they fit, following studio-pro-authoring/reference/pages.md, Standard Mendix mode, in the mendix-agentic plugin. The hand-built tables of grid-tables.md are not for new tables here. The Data grid 2 styling checks still run.");
   }
   if (s.tests && s.tests.unit === false) {
     lines.push("This project has no unit tests (tests.unit: false): no step writes, proposes, asks for or runs unit tests. Where a step would, list the clicks Josh should try in the running app instead, and report the tests as \"none (this project has no unit tests)\".");

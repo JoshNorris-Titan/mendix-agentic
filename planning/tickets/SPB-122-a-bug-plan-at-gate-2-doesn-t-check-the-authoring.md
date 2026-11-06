@@ -2,7 +2,7 @@
 id: SPB-122
 title: "A bug plan at Gate 2 doesn't check the authoring guide's known traps"
 type: bug
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-097
 estimate: S
@@ -20,6 +20,12 @@ Found proving SPB-106 (t2) on the throwaway: told a grid badge lost its bold, Ga
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Gate 2's bug section has the planner read the studio-pro-authoring Traps table and search tested-limits.md for the symptom before the first hypothesis
+- [x] A matching trap is the first hypothesis; otherwise the plan says 'known traps checked: none match'
+- [x] The plan template asks which trap matched
+- [x] The Data grid 2 styling trap is worded as a user reports it
+- [x] Proven by re-running SPB-106's t2 bug scenario
 
 ## Notes
+
+Evidence 2026-11-05: merged (462e017). New test/gate-2-plan.test.mjs (3). Live re-run on the throwaway (planning/reviews/spb-122-evidence/t2-bug-rerun.txt): the session grepped Traps and tested-limits first and its first hypothesis was the recorded trap, correct, high confidence (in SPB-106 both hypotheses were wrong). The plan file wasn't saved because that headless run's tools lacked Write; the plan is in the transcript. Fresh-context review: met.

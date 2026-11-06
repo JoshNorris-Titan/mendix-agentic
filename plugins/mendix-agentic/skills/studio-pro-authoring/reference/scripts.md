@@ -157,7 +157,9 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
 - `workspace-doctor.mjs`: the project's ports are unique and not Mendix's own (8080, 8090, plus
   `reservedPorts`); `.mcp.json` points at `mcpPort`; the checkout has its `.mpr` and no
   `CLAUDE.md`, `AGENTS.md`, `.claude`, `.mcp.json`, `.ai-context`, `.cursor*` or Copilot file
-  inside it; then `which-app`.
+  inside it; the mirror's `mendix` package is exactly `studioProVersion` (a mismatch, a range or a
+  `studioProVersion` that isn't x.y.z is a warning, `mirror/engine.mjs` → `mendixVersionWarning`);
+  then `which-app`.
 
 ## page-guard.mjs, role-visibility.mjs: what a page write lost
 
@@ -165,7 +167,9 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
 node page-guard.mjs list [Module.Page]            before-value records, newest first
 node page-guard.mjs check Module.Page [record]    live page vs a record (default: the oldest since the last commit)
 node page-guard.mjs grid-styling Module.Page      design properties inside Data grid 2 now
-node page-guard.mjs revert <record>               prints the pg_patch_page call that restores it
+node page-guard.mjs revert <record> [--root]      prints the pg_patch_page call that restores it: only the
+                                                  parts that changed since (read live); --root, or no
+                                                  connection, gives the whole-page replace
 node page-guard.mjs self-test
 node role-visibility.mjs check [--since ISO] [--allow-stale]
 node role-visibility.mjs snapshot <file> [pages] | compare <file> | self-test

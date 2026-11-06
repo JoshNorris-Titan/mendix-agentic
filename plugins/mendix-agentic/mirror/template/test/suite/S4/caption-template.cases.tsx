@@ -144,6 +144,41 @@ describe("R1 the mirror's DOM", () => {
   });
 });
 
+describe("a caption's fallback text (SPB-174): the client's _catchEmptyVar, and the mirror's two paths agree", () => {
+  const FALLBACK = "No total";
+  const withFb = (t: string) => ({ ...raw(t, TOTAL_RAW), "t:fallback": { translations: [{ languageCode: "en_US", text: FALLBACK }] } });
+
+  it("the client: unavailable → the fallback; an empty value → the literal pieces, not the fallback", () => {
+    const tree = templateTree(withFb("Total: {1} hrs"), appDomain());
+    expect((tree as { name?: string }).name).toBe("_catchEmptyVar");
+    expect(clientEvaluate(tree, undefined)).toEqual({ value: FALLBACK });
+  });
+
+  it("the runtime's evaluateTemplate and the parameter-by-parameter path give the same", async () => {
+    const parts = createRuntime({ page: PAGE, role: ROLE, dataset: EMPTY_TS });
+    const widget = { name: "txtX", widgetId: `p.${PAGE}.txtX` };
+    const req = { template: "Total: {1} hrs", parameters: [TOTAL], fallback: FALLBACK, widget };
+    expect(parts.evaluator.evaluateTemplate!({ ...req, scope: null })).toBe(FALLBACK);
+    expect(parts.evaluator.evaluateTemplate!({ ...req, scope: { object: parts.store.require("ts-r1-empty") } })).toBe("Total:  hrs");
+    for (const [state, want] of [
+      [{ displayValue: "", unavailable: true }, FALLBACK],
+      [{ displayValue: "" }, "Total:  hrs"],
+    ] as const) {
+      const r = await render(
+        <PageContext.Provider value={{ qualifiedName: PAGE }}>
+          <DataContext.Provider value={staticDataResolver({ attributes: { [TOTAL.attribute]: state } })}>
+            <ExpressionContext.Provider value={{ evaluate: () => "" }}>
+              <Text name="txtX">{{ template: "Total: {1} hrs", parameters: [TOTAL], fallback: FALLBACK }}</Text>
+            </ExpressionContext.Provider>
+          </DataContext.Provider>
+        </PageContext.Provider>,
+      );
+      expect(r.container.querySelector(".mx-name-txtX")!.textContent).toBe(want);
+      await r.unmount();
+    }
+  });
+});
+
 describe("R1 attribute parameters report UNAVAILABLE apart from an empty value", () => {
   it("DataResolver.attribute: no object → unavailable; an empty attribute → an empty value, not unavailable", () => {
     const { resolver, store } = createRuntime({ page: PAGE, role: ROLE, dataset: EMPTY_TS });

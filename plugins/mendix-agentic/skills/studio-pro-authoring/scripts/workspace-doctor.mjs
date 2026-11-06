@@ -4,9 +4,11 @@
 //   ports       the project's own ports are unique and not reserved (Mendix's own defaults,
 //               plus any the project lists in "reservedPorts")
 //   connection  .mcp.json's mendix server points at mcpPort
+//   widgets     which widgets the suite builds with: the default, or standard Mendix mode (standardMendixMode)
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
+//   mirror      the mirror's mendix package is the project's studioProVersion (SPB-159)
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
 import fs from "node:fs";
@@ -17,6 +19,7 @@ import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
 import { branchWarning } from "./lib/checkout.mjs";
 import { execFileSync } from "node:child_process";
+import { mendixPackageOf, mendixVersionWarning } from "../../../mirror/engine.mjs";
 
 // The ports a locally run Mendix app takes by default (app 8080, admin 8090); a connection or
 // review port on one of these collides the first time the app runs.
@@ -84,6 +87,13 @@ export function doctor(root, project) {
     }
   }
 
+  // Which widgets the suite builds with (SPB-149). A wrong value fell back to off; say so.
+  lines.push("== widgets ==");
+  const modeProblem = (project.problems || []).find((p) => /^standardMendixMode /.test(p));
+  if (modeProblem) warn(modeProblem);
+  else if (project.standardMendixMode === true) info("widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run");
+  else ok("widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets");
+
   lines.push("== checkout ==");
   const checkoutDir = project.checkoutDir;
   if (!fs.existsSync(checkoutDir)) warn(`checkout ${checkoutDir} is missing`);
@@ -110,6 +120,18 @@ export function doctor(root, project) {
     const wrong = branchWarning(branch, project.branch || "main");
     if (wrong) warn(wrong);
     else if (branch) ok(`on branch ${branch}`);
+  }
+
+  // The mirror's client must be the app's: engine.mjs upgrade never changes the project's mendix version (SPB-159).
+  const mirror = project.mirrorDir;
+  if (mirror && fs.existsSync(mirror)) {
+    lines.push("== mirror ==");
+    const w = mendixVersionWarning(mirror, project.studioProVersion);
+    const pkg = mendixPackageOf(mirror);
+    if (w) warn(w); // a mismatch, a range, or a studioProVersion that can't be compared
+    else if (!project.studioProVersion) info("no studioProVersion in .claude/mendix-project.json: the mirror's mendix package is not checked");
+    else if (pkg) ok(`mirror's mendix package ${pkg.installed ?? pkg.spec} = studioProVersion ${project.studioProVersion}`);
+    else info("the mirror's package.json names no mendix package");
   }
   return { lines, bad, checkoutDir };
 }

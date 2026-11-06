@@ -35,8 +35,20 @@
  * by one — attribute parameters → DataResolver.attribute(…).displayValue (the resolver formats by
  * type; `unavailable` makes the whole caption ""), expression parameters → the evaluator with kind
  * "caption". Without a resolver / evaluator installed a parameterized caption throws; a plain
- * string never needs either. `{n}` beyond the parameters throws. A non-empty `fallback` throws: no
- * compiled page has one, so what the client does with it is not verified.
+ * string never needs either. `{n}` beyond the parameters throws.
+ *
+ * FALLBACK (`t:fallback`, SPB-174). The compiler wraps a caption with a non-empty fallback text in
+ * `_catchEmptyVar(<the + expression>, "<fallback>")` (compiled by 11.15.0: Ameristar's
+ * Main.Order_FinalExam_Details, a text box's screen-reader label "Corrected value for {1}" with
+ * fallback "Corrected value"); the client's `_catchEmptyVar` is `arg1 ?? arg2` where an empty
+ * variable read in `arg1` makes it undefined (identical in 11.12.6's and 11.15.0's client). The
+ * `+` expression is never null itself — `+` turns an empty operand into "" and `_format` /
+ * `getCaption` return "" for an empty value — so the fallback shows when the caption is UNAVAILABLE,
+ * and not for an empty value. (The one exception would be a template that is exactly one String
+ * attribute whose value the client holds as null rather than ""; the mirror holds an empty String as
+ * undefined either way and cannot tell them apart, so it does not guess: an empty value shows "".)
+ * Both paths do this: the runtime's evaluateTemplate (src/data/runtime.ts) and the parameter-by-
+ * parameter one below. A template with no parameters is never unavailable, so its fallback never shows.
  */
 import {
   evaluateString,
@@ -72,7 +84,7 @@ export interface CaptionTemplate {
   /** The template text with `{1}`, `{2}`, … placeholders. */
   template: string;
   parameters: readonly CaptionParameter[];
-  /** `t:fallback`. Only "" (or absent) is supported — see the header. */
+  /** `t:fallback`: shown instead of an unavailable caption — see the header. */
   fallback?: string;
 }
 
@@ -90,9 +102,6 @@ export interface CaptionContext {
 /** The text a caption renders as. */
 export function resolveCaption(caption: Caption, ctx: CaptionContext): string {
   if (typeof caption === "string") return caption;
-  if (caption.fallback) {
-    throw new Error(`caption of widget "${ctx.widget.name}" has a fallback text; how the client uses it is not verified`);
-  }
   for (const m of caption.template.matchAll(/\{(\d+)\}/g)) {
     const n = Number(m[1]);
     if (n < 1 || n > caption.parameters.length) {
@@ -101,7 +110,13 @@ export function resolveCaption(caption: Caption, ctx: CaptionContext): string {
   }
   // The runtime's evaluator runs the whole template as the compiler's ONE `+` expression (header).
   if (ctx.evaluator.evaluateTemplate) {
-    return ctx.evaluator.evaluateTemplate({ template: caption.template, parameters: caption.parameters, widget: ctx.widget, scope: ctx.scope });
+    return ctx.evaluator.evaluateTemplate({
+      template: caption.template,
+      parameters: caption.parameters,
+      ...(caption.fallback ? { fallback: caption.fallback } : {}),
+      widget: ctx.widget,
+      scope: ctx.scope,
+    });
   }
   // Parameter by parameter (no runtime evaluator: tests, the literal-only default). An attribute the
   // resolver reports UNAVAILABLE still makes the whole caption unavailable, as the one expression would.
@@ -123,7 +138,7 @@ export function resolveCaption(caption: Caption, ctx: CaptionContext): string {
     if (state.unavailable) unavailable = true;
     return state.displayValue;
   });
-  if (unavailable) return "";
+  if (unavailable) return caption.fallback ?? "";
   return caption.template.replace(/\{(\d+)\}/g, (_m, n: string) => values[Number(n) - 1]!);
 }
 

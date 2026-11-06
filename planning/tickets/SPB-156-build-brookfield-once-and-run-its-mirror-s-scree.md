@@ -2,7 +2,7 @@
 id: SPB-156
 title: "Build Brookfield once and run its mirror's screen tests and flows check"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

@@ -15,7 +15,9 @@ null rules, `ct:`/`t:` shorthand, qualified parameter names. This chapter does n
 
 ## Where Mendix's skill and the starter disagree
 
-The starter wins every time. Mendix's skill is written for Atlas apps.
+The starter wins every time. Mendix's skill is written for Atlas apps. One exception: in
+standard Mendix mode (`standardMendixMode: true`, next section) Mendix's skill wins on which widget
+to use.
 
 | Mendix's skill says | The starter does |
 | --- | --- |
@@ -27,6 +29,40 @@ The starter wins every time. Mendix's skill is written for Atlas apps.
 | Names like `layoutGrid1`, `actionButton1` | A meaningful explicit name on every widget (below). |
 | Add a menu item for every new page; auto-rewrite a placeholder home page | Only what the approved plan names. Never touch navigation or the home page on your own. |
 | Ask before styling | Same, but the answer is already fixed: theme module classes, never inline `style`. |
+
+## Standard Mendix mode
+
+A project that sets `"standardMendixMode": true` in `.claude/mendix-project.json` builds with
+Mendix's own widgets (session start says so; `node <suite>/lib/settings.mjs standardMendixMode`
+prints it). It is off by default, and with it off nothing here applies: the table above stands.
+
+With it on, **for which widget to use, Mendix's skill wins.** The widget rows of the table above
+(layout grid, group box, table widget, the Data grid 2 list pattern) give way, in a starter-style
+project too. Follow Studio Pro's own `page-gen-common` recipe for each:
+
+| Need | Standard Mendix mode: follow | Default (mode off) |
+| --- | --- | --- |
+| A table or list of records: an overview, a report, child rows | **Data grid 2**, as `page-gen-common`'s `references/datagrid.md` builds it (columns, filters, sorting and paging from the grid itself) | Hand-built CSS-grid table with a holder and server-side paging (`grid-tables.md`) |
+| List, form and master-detail pages | `references/patterns.md` | Containers and the project's classes |
+| Rows and columns of a page | **Layout grid** (`references/widgets.md`) | `Pages$DivContainer` with flex or grid classes |
+| Fields grouped under a heading | **Group box** | A container with a heading |
+| Choosing a value or a related object | **Combo box** and the other inputs in `references/widgets.md` | The same inputs, laid out with containers |
+| Tabs, lists of cards, anything else a stock or Marketplace widget the app has already does | That widget (`/pagegen/customWidgetsVFS/**` for its schema) | What the project's rules say |
+
+What the mode does not change, because it is not about which widget:
+
+- **Styling** stays the project's rule: in a starter-style project, classes from the theme module
+  and never design properties or Atlas classes. Inside a Data grid 2 that matters: a class on a
+  widget in a column persists, a design property can't be written there at all.
+- **The Data grid 2 styling checks run in both modes**: the list before a write, the report after
+  it, and `page-guard.mjs revert` naming what Josh must set by hand (*Pages with a Data grid 2*,
+  below).
+- Naming every widget, data changes through `ACT_` buttons, holders for filters a grid doesn't
+  have itself, navigation only as the plan names it, and the accessibility baseline.
+- Adding a Marketplace widget the app doesn't have yet is a Marketplace module change: the plan
+  names it, at the risk-surface review tier.
+- Existing pages keep the widgets they have unless the plan changes them; a hand-built table is
+  not rebuilt as a Data grid 2 just because the mode is on.
 
 ## Reading a page
 
@@ -53,8 +89,10 @@ Josh moves it (seen on 11.12.2; re-check). `"widgets":[]` is rejected: a contain
 ## Patching a page
 
 Read the part you will change, then send targeted operations. Paths must point at existing
-elements; append with `/-`; list several removes from one array highest index first; never
-replace a whole array.
+elements; append with `/-`; never replace a whole array. **One add or one remove per array per
+call**, then re-read: several removes on one array in one call delete the wrong elements, and
+several adds land reversed (`tested-limits.md`). Replace operations at different indexes of one
+array are fine together.
 
 **The suite keeps the before-value for you.** Ctrl+Z in Studio Pro does not undo a connection
 write, so before every `pg_patch_page` the page is read and kept in
@@ -65,26 +103,31 @@ see:
 | Finding | Means |
 |---|---|
 | `LOST` | a named widget is gone (and what it ran) |
-| `CAPTION` | a caption, text, header or placeholder is gone or changed |
-| `BINDING` | a widget no longer shows or reads an attribute or entity (a grid's columns count as the grid's) |
-| `ACTION` | a button's action changed; who can see it follows the action's security, so it may have changed |
+| `CAPTION` | a caption, text, header or placeholder is gone or changed, or the expression a text's `{1}` shows |
+| `BINDING` | a widget no longer shows or reads an attribute or entity (a grid's columns count as the grid's; so does an attribute a text's `{1}` shows) |
+| `ACTION` | a button's action changed (who can see it follows the action's security, so it may have changed), or a field's on-change, on-enter or on-leave action (or another event) changed or went |
 | `VISIBILITY` | a widget's own visibility roles or condition changed |
+| `EDITABLE` | when a field or data view can be edited changed (always, never, or the condition) |
 | `ORDER` | named siblings changed order, or a widget moved to another parent |
 | `STYLE` | a class or design property is gone or changed |
 | `GRID-STYLE` | a design property inside a Data grid 2 is gone; only Josh can set it back, by hand |
 
 Each finding must be what the change meant; anything else is damage to repair before going on.
 Additions are the edit itself and aren't reported. To put a page back exactly, run
-`scripts/page-guard.mjs revert <record>` and send the call it prints (a root replace from the
-record, proven byte-exact on 11.12.6 and 11.12.2; from a shell, save it to a file and use
-`mcp-call.mjs <port> pg_patch_page @<file>`), then `page-guard.mjs check <Module.Page> <record>`.
+`scripts/page-guard.mjs revert <record>` and send the call it prints (from a shell, save it to a
+file and use `mcp-call.mjs <port> pg_patch_page @<file>`), then
+`page-guard.mjs check <Module.Page> <record>`. It reads the page now and puts back only the parts
+that changed, each at its own path, with at most one add or remove per array (more, and the
+object that owns the array is replaced) (SPB-130, proven exact on 11.12.6); `--root`, or a page it
+can't read, gives a root replace from the record (proven byte-exact on 11.12.6 and 11.12.2).
 The page's own title, layout and parameters are checked too.
 
 **Pages with a Data grid 2.** A design property on a widget inside the grid can't be written over
 the connection: `pg_patch_page` says `patched successfully` and saves nothing (11.12.2 and
 11.12.6). And a write anywhere else on the page strips the ones in column content: WebCoQuote
 lost them on 11.12.2 (2026-10-15), and adding one widget outside the grid stripped a hand-set one
-on 11.12.6 (2026-11-03). The toolbar's and empty message's survived the same kind of write
+on 11.12.6 (2026-11-03). On 11.12.6 every write strips them, even a no-op one, and so does an
+undo: a targeted one as much as a root replace (SPB-130). `page-guard.mjs revert` lists them. The toolbar's and empty message's survived the same kind of write
 (11.12.2). Before writing such a page you're told which exist; after, which are gone. Put the
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.

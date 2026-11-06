@@ -44,6 +44,7 @@ import { copyCheckout, deleteInCopy, readInCopy, realConfig, removeCopy, writeIn
 import { readManifest, SHOTS_DIR_ENV } from "../../../src/app/shot-core.ts";
 import { loadConfig, type MirrorConfig } from "../../../src/config.ts";
 import { localFontFaces, themePicks, type LocalFontFace } from "../S1/theme-picks.ts";
+import { nameOtherInstall } from "../support/build-version.ts";
 import { notHere } from "../support/not-here.ts";
 import { copyBuildGap, escapeRe, pageImage, shootablePage } from "./picks.ts";
 
@@ -198,18 +199,14 @@ describe("shot refuses, in a temporary copy of the checkout", () => {
   // R4: the Mendix version check ran only in the golden tests; shot / diff never checked.
   it("f. a Mendix version mismatch (the copy's build names another install): shot exit 1 (version), nothing shot", async (ctx) => {
     if (!PAGE) return notHere(ctx, noPage());
-    const rel = "deployment/web/rollup.config.mjs";
-    const text = readInCopy(copy, rel);
-    const pinned = `Mendix/${cfg.mendixVersion}/modeler/`;
-    expect(text).toContain(pinned);
-    writeInCopy(copy, rel, text.split(pinned).join("Mendix/0.0.0/modeler/"));
+    const undo = nameOtherInstall(copy, cfg.mendixVersion);
     try {
       const io = capture();
       expect(await runShot([PAGE], io)).toBe(1);
       expect(io.err.join("\n")).toMatch(/shot FAILED \(version\).*MENDIX VERSION MISMATCH.*build .* 0\.0\.0/s);
       expect(io.out.join("\n")).not.toMatch(/dev server/); // refused before any server started
     } finally {
-      writeInCopy(copy, rel, text);
+      undo();
     }
   }, 120_000);
 });

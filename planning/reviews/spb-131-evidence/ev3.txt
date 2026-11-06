@@ -1,0 +1,11 @@
+0 DENY  this writes into the Mendix checkout from the shell ('a.txt' in C:\Users\Josh\Men <= Bash echo x > main/a.txt
+0 ALLOW <= Bash echo x > ui/a.txt
+0 DENY  'mxcli -c "DROP ENTITY Main.X"' (not one of the reads the guard knows: SHOW, DESC <= Bash mxcli -p "main/Titan Timee.mpr" -c "SEARCH '--'; DROP ENTITY Main.X"
+0 DENY  this writes into the Mendix checkout from the shell ('.claude/tools/x.txt' in C:\ <= Bash echo x > .claude/tools/x.txt
+0 DENY  'mxcli exec' writes the Mendix model from the command line. mxcli only reads here <= Bash mxcli exec x.mdl
+0 DENY  'mxcli' with a command the shell builds at run time (the guard can't tell it only <= PowerShell $a = @('exec','x.mdl'); mxcli @a
+0 DENY  this writes into the Mendix checkout from the shell ('a.txt' in C:\Users\Josh\Men <= Bash cmd //c"echo x > main\a.txt"
+0 DENY  this writes into the Mendix checkout from the shell ('a.txt' in C:\Users\Josh\Men <= Bash bash -c -- 'echo x > main/a.txt'
+0 DENY  this writes into the Mendix checkout from the shell ('a.txt' in C:\Users\Josh\Men <= Bash echo 'echo x > main/a.txt' | bash
+0 DENY  this removes or moves '$?', a path built at run time, while the shell is in or ab <= PowerShell Get-ChildItem -Directory | ForEach-Object { Remove-Item $_ -Recurse -Force }
+0 ALLOW <= Bash tmp=$(mktemp); echo x > "$tmp"

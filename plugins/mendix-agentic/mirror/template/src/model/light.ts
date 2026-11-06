@@ -49,17 +49,21 @@ const RENAMES: Readonly<Record<string, string>> = {
   "Pages$PageClientAction.FormSettings": "pageSettings",
   "Pages$ActionButton.CaptionTemplate": "caption",
   "Pages$GridSortItem.SortOrder": "sortDirection",
+  // A snippet call and its snippet: measured on 11.12.0, and on 11.15.0 (SPB-135: pg_read_page of
+  // Ameristar's UnitTesting.UnitTestOverviewForm answers snippetCall / snippet, where the disk has
+  // FormCall / Form).
+  "Pages$SnippetCallWidget.FormCall": "snippetCall",
+  "Pages$SnippetCall.Form": "snippet",
 };
 
 /**
- * More renames, measured on 11.12.0 only (a group box's caption, a snippet call and its snippet).
- * They apply to apps before 11.15 until `npm run oracle` on an 11.15 Studio Pro shows `pg_read_page`
- * uses the same names there; then they move into RENAMES.
+ * More renames, measured on 11.12.0 only (a group box's caption: Ameristar, the one 11.15 app, has no
+ * group box to read; SPB-135 moved the snippet renames, which 11.15 shares, into RENAMES). They apply
+ * to apps before 11.15 until `npm run oracle` on an 11.15 Studio Pro shows `pg_read_page` uses the
+ * same names there; then they move into RENAMES.
  */
 const RENAMES_BEFORE_11_15: Readonly<Record<string, string>> = {
   "Pages$GroupBox.CaptionTemplate": "caption",
-  "Pages$SnippetCallWidget.FormCall": "snippetCall",
-  "Pages$SnippetCall.Form": "snippet",
 };
 
 /** The version read from the project file, per workspace (MIRROR_WORKSPACE), so it is read once. */

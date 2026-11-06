@@ -1,0 +1,3 @@
+Screen ticket on the throwaway app: add a new page ZZ_SPB105.Item_Report_Off that lists every Item (ZZ_SPB105.Item) with its Name, in a table a user can sort by Name, with the title "Item report". It uses the Atlas_Core.Atlas_Default layout. No navigation or menu change, no security change, no other page changes.
+
+Gate 1 is approved, and Josh has pre-approved the plan too: do not stop for any approval. Run Gate 2 (investigate read-only, write the plan file to work/plans/), then build it (Gate 4, as the gate-4-build skill says) and run the error check on every document written. Skip the review, verify and summary steps. Finish with a short report: the plan path, every document written, and which widget the table is built with.

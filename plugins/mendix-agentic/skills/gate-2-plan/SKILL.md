@@ -23,7 +23,10 @@ one line that the plan step was left out. Copy the approved Gate 1 wording in un
 2. **Copy `templates/plan.md`** to `work/plans/<TICKET>.md` in the workspace (no ticket: a short
    kebab-case name and today's date). Fill every section. Keep it short: Josh reads plans, so a
    plan that needs scrolling has failed.
-3. **Requirements and documents are the contract.** Number the requirements. List every document
+3. **Requirements and documents are the contract.** In standard Mendix mode
+   (`standardMendixMode: true`; session start says so), a screen's requirements name Mendix's own
+   widgets: a table is a Data grid 2, the rest stock and Marketplace widgets
+   (`studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*). Number the requirements. List every document
    the change will create, modify or delete. Gate 5's reviewer is handed both lists and checks
    the build against them; anything built outside the list is a finding.
 4. **How we'll know it worked**, split three ways: what Claude checks (error check on each
@@ -44,6 +47,15 @@ one line that the plan step was left out. Copy the approved Gate 1 wording in un
      Marketplace modules, anything cross-module, money paths) → level 4–5, and name the angles.
 
 ## A bug: one cause, then the next from what Josh ruled out
+
+**Check the known traps first.** Before forming any hypothesis, read the **Traps** table in the
+`studio-pro-authoring` skill (its `SKILL.md`) and search `reference/tested-limits.md` for the
+symptom (the widget, property or behaviour that changed: "bold", "styling", "Data grid 2",
+"dropped", "timeout", …). Several bugs are things the connection is already known to do, such as
+design properties inside a Data grid 2 column being stripped by a write elsewhere on the page.
+When a recorded trap matches, it is the first hypothesis: cite the trap and its tested version,
+then confirm or rule it out from the live model like any other. When none matches, say so in one
+line in **Approach** ("known traps checked: none match") and go on.
 
 For a bug, **Approach** opens with **one** hypothesis for the cause: the specific evidence for it
 (the document, the flow step or the data, quoted from a live read, not paraphrased), what would

@@ -2,7 +2,7 @@
 id: SPB-151
 title: "The mirror's port write gets the suite's restore point and error gate"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M

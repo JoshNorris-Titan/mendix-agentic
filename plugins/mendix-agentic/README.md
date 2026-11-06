@@ -11,6 +11,14 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a git guard: in the Mendix checkout git may only look, in the plain shapes it knows
     (`hooks/look-only.mjs`), and anything else is refused; destructive git is refused everywhere; other
     git changes ask first, except in repos the project lists in `git.freeRepos`;
+  - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
+    mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
+    checkout (redirections, file commands, cmdlets), except in the folders listed in
+    `checkoutWrites.allowedPaths`. It stops the ordinary forms of an honest mistake and is not a
+    sandbox: a link made earlier in the same command and then written through, a script file's own
+    writes, and the Write and Edit tools are not covered. A project whose `checkout` is the workspace
+    itself (`"."`, like the throwaway) has every shell write in the workspace refused, on purpose: the
+    whole workspace is the app, so it lists the folders it writes;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
   - a restore point before every model write, the mirror's `npm run port -- <Page> --apply` included;
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`
@@ -18,8 +26,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a write-time naming check;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
-    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json` and stray agent
-    settings in one go;
+    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
+    settings and the mirror's `mendix` package against `studioProVersion` in one go;
   - before every page write a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at Gate 6 once the app has run (`role-visibility.mjs`);
@@ -72,7 +80,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version, checked against the versions hands-off runs are proven on |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on, and against the mirror's `mendix` package (`engine.mjs`, session start and the workspace doctor warn when the mirror is not pinned to exactly this version) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
@@ -85,6 +93,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build |
 | `review.planCritic` | `true` | a critic reads risky plans before Josh does |
 | `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
+| `standardMendixMode` | `false` | `true`: standard Mendix mode. The suite builds with Mendix's own widgets: a table is a Data grid 2, and layout grids, group boxes, combo boxes and the app's other stock and Marketplace widgets are used where they fit (`studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*). The builder, the plan, design options and the reviewer follow it, session start and the workspace doctor say it is on, and the Data grid 2 styling checks run as before. `false`: tables are hand-built (`grid-tables.md`), as always |
 | `docs.emailCatalog` | none (the starter's `"docs/email-catalog.md"` for a starter-style project) | where the project's list of emails lives, relative to the workspace; the Gate 5 reviewer checks every new email has an entry there. Unset elsewhere: no email-list check |
 | `keepInCheckout` | none | agent files the project keeps inside its checkout on purpose, relative to the checkout (e.g. `["CLAUDE.md", ".claude"]`): the workspace doctor shows them instead of warning, and the reviewer's brief names them so it doesn't flag them as strays. Any other agent file in the checkout still warns, unless the checkout's git ignores it (then no commit carries it, and the doctor shows it) |
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
@@ -96,6 +105,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `allowRunApp` | `false` | Claude may run the app locally without asking |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `git.freeRepos` | none | side repositories inside the workspace (each the top of its own repo) where a plain `git -C <repo>` add, commit, push to the repo's own network remote, or branch switch goes through without asking (the exact shapes are in the CHANGELOG's 1.10.0 entry); anything else asks, destructive forms are refused, and a Mendix repo never counts. It trusts the listed repo's own files (links, hooks, aliases): list only repos nothing untrusted writes into |
+| `checkoutWrites.allowedPaths` | none | folders inside the checkout, relative to it (`/` or `\`, `*` for one folder name), that a Bash or PowerShell command may write, for files the project edits there on purpose (`["theme/web", "themesource/*/web"]` for a theme, `".claude/lint-rules"` for lint rules kept beside the app). Everywhere else in the checkout, and in any other Mendix app folder (a `.mpr` beside `mprcontents`, `theme`, `javasource` or the like), the shell's writes are refused (`guard-exec.mjs`). It never lets mxcli or mx write the model |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
 | `tests.newEndToEnd` | `true` | `false`: a spec a change broke is fixed, but no new end-to-end spec is added unless Josh asks for one by name; a hands-off run's commit refuses a new spec file (`*.test.*` or `*.spec.*`; not a fixture or a moved spec) |
@@ -205,6 +215,11 @@ node mirror/engine.mjs status  --workspace <ws>   what is installed, what an upg
 node mirror/engine.mjs upgrade --workspace <ws>   install or upgrade the engine; records .mendix-agentic/engine.json
 node mirror/engine.mjs check   --workspace <ws>   refuses when an engine file was edited in the project
 ```
+
+Each of them also prints a `WARN:` line (exit code unchanged) when the mirror's `mendix` package is not
+exactly `studioProVersion`: another version, a range such as `^11.12.6`, or a `studioProVersion` that
+isn't x.y.z. An upgrade never changes the project's version, so the fix is the project's: set it in the
+mirror's `package.json` and run `npm install`.
 
 `upgrade` writes nothing while any engine file would replace a change the project made (an edit since
 the suite installed it or, the first time, any engine file that differs from the suite's). Each one

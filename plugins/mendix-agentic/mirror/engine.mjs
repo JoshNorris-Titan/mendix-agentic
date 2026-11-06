@@ -35,6 +35,12 @@
 // named by its path (never by `all`, which a project may pass to settle an unrelated conflict). An unlisted test
 // fails the mirror's `npm run check`, so a leftover copy is never silently run twice or silently dropped.
 //
+// Every command also says when the mirror's `mendix` package (package.json, and the installed copy in node_modules) is
+// not the project's Studio Pro version (studioProVersion in .claude/mendix-project.json, SPB-159): the golden tests and
+// typecheck would run against the wrong client. It is a WARN line, never a refusal (the exit code is unchanged); the
+// fix is the project's, since upgrade never changes a version the project set. With --mirror the settings are read
+// from the mirror's parent folder when it is that workspace's mirror.
+//
 // upgrade also refuses a suite older than the one that installed the mirror's engine (--allow-older to go back).
 // Problems that stop the command before any comparison (no settings, no mirror, a damaged record) print
 // `CANNOT RUN:`, never `REFUSED:`, which always means an engine file the project changed.
@@ -294,17 +300,71 @@ export const HOW_TO_FIX =
   "project's own files (a behaviour override in src/flows/overrides/, a proposed page, DIVERGENCES.md). Then put the " +
   "suite's file back with `engine.mjs upgrade --take-suite <path>`.";
 
+/** `"^11.12.0"` → `"11.12.0"`; null when the spec is not a plain x.y.z version (a range, a tag, a path). */
+/** `"11.12.6"` (or `"=11.12.6"`, `"v11.12.6"`) → `"11.12.6"`; null for anything else — a range (`^`, `~`, `>=`), a tag,
+ *  a path, a two- or four-part version. The mirror's client must be pinned to exactly the app's version. */
+function exactVersion(spec) {
+  const m = /^[=v]?\s*(\d+\.\d+\.\d+)$/.exec(String(spec ?? "").trim());
+  return m ? m[1] : null;
+}
+
+/**
+ * The `mendix` package the mirror asks for (package.json's dependencies or devDependencies) and, when
+ * node_modules has it, the one installed. Null when package.json names none (or can't be read).
+ */
+export function mendixPackageOf(mirror) {
+  let pkg;
+  try { pkg = JSON.parse(fs.readFileSync(path.join(mirror, "package.json"), "utf8")); } catch { return null; }
+  const spec = pkg.dependencies?.mendix ?? pkg.devDependencies?.mendix;
+  if (spec == null) return null;
+  let installed = null;
+  try { installed = JSON.parse(fs.readFileSync(path.join(mirror, "node_modules", "mendix", "package.json"), "utf8")).version ?? null; } catch {}
+  return { spec: String(spec), version: exactVersion(spec), installed };
+}
+
+/**
+ * One line when the mirror's `mendix` package is not exactly the project's Studio Pro version (SPB-159), else
+ * null. Compares x.y.z exactly: the client's code and chunk names change between patch versions. A range in
+ * package.json (`^11.12.6`) is named too: the mirror must pin the client. A studioProVersion that is not an
+ * x.y.z version (`11.12`, `11.12.6.12345`) can't be compared, and says so. Null when there is nothing to
+ * compare (no studioProVersion, no mirror, no mendix dependency).
+ */
+export function mendixVersionWarning(mirror, studioProVersion) {
+  if (!mirror || studioProVersion == null || studioProVersion === "" || !fs.existsSync(mirror)) return null;
+  const p = mendixPackageOf(mirror);
+  if (!p) return null;
+  const want = /^\d+\.\d+\.\d+$/.test(String(studioProVersion).trim()) ? String(studioProVersion).trim() : null;
+  if (!want) {
+    return (
+      `The mirror's mendix package can't be compared with the project's Studio Pro version: studioProVersion is ${JSON.stringify(studioProVersion)}, ` +
+      `not an x.y.z version (e.g. "11.12.6") in .claude/mendix-project.json; the mirror asks for mendix ${p.spec}${p.installed ? ` (node_modules has ${p.installed})` : ""}.`
+    );
+  }
+  const problems = [];
+  if (!p.version) problems.push(`package.json asks for mendix ${p.spec}, a range rather than one exact version`);
+  else if (p.version !== want) problems.push(`package.json asks for mendix ${p.spec}`);
+  if (p.installed && p.installed !== want) problems.push(`node_modules has mendix ${p.installed}`);
+  if (!problems.length) return null;
+  return (
+    `The mirror's mendix package is not the project's Studio Pro version: ${problems.join(" and ")}, but studioProVersion is ${want}, ` +
+    `so the mirror's golden tests and typecheck run against another client. Set "mendix": "${want}" in ${path.join(mirror, "package.json")} and run npm install there ` +
+    `(an engine upgrade never changes the project's version).`
+  );
+}
+
 /** One or two lines for the session start; empty when there is nothing to say. */
-export function sessionLines(mirror) {
+export function sessionLines(mirror, studioProVersion) {
   if (!mirror || !fs.existsSync(mirror)) return [];
+  const lines = [];
+  const v = mendixVersionWarning(mirror, studioProVersion);
   let c;
-  try { c = check(mirror); } catch (e) { return [`The mirror's engine can't be checked: ${e.message}. The mirror step won't run until it's fixed.`]; }
-  if (!c.managed) return [];
-  const bad = [...c.edited, ...c.deleted];
-  if (!bad.length) return [];
-  return [
-    `The mirror's engine was changed in this project (${bad.join(", ")}), so the mirror step will refuse to run. ${HOW_TO_FIX}`,
-  ];
+  try { c = check(mirror); } catch (e) { return [`The mirror's engine can't be checked: ${e.message}. The mirror step won't run until it's fixed.`, ...(v ? [v] : [])]; }
+  const bad = c.managed ? [...c.edited, ...c.deleted] : [];
+  if (bad.length) {
+    lines.push(`The mirror's engine was changed in this project (${bad.join(", ")}), so the mirror step will refuse to run. ${HOW_TO_FIX}`);
+  }
+  if (v) lines.push(v);
+  return lines;
 }
 
 /** An option's value; a missing value, or another option in its place, is an error. */
@@ -316,14 +376,33 @@ function opt(argv, name) {
   return v;
 }
 
+async function readSettingsOf(ws) {
+  const { readSettings } = await import(pathToFileURL(path.join(SUITE_ROOT, "lib", "settings.mjs")).href);
+  return readSettings(ws);
+}
+
 async function mirrorFrom(argv) {
   if (opt(argv, "--mirror")) return path.resolve(opt(argv, "--mirror"));
   const ws = path.resolve(opt(argv, "--workspace") ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
-  const { readSettings } = await import(pathToFileURL(path.join(SUITE_ROOT, "lib", "settings.mjs")).href);
-  const s = readSettings(ws);
+  const s = await readSettingsOf(ws);
   if (!s || s.error) throw new Error(`no readable .claude/mendix-project.json in ${ws}; pass --mirror <dir>`);
   if (!s.mirrorDir) throw new Error(`${ws} has no mirror (workflow.mirror is not set and there is no mirror/ folder)`);
   return s.mirrorDir;
+}
+
+/** The project's studioProVersion for this mirror: from --workspace / CLAUDE_PROJECT_DIR / the current folder, or
+ *  with --mirror from the mirror's parent folder — only when that workspace's mirror IS this one. Null otherwise. */
+async function studioProVersionFor(argv, mirror) {
+  const candidates = opt(argv, "--mirror")
+    ? [path.dirname(mirror)]
+    : [path.resolve(opt(argv, "--workspace") ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd())];
+  for (const ws of candidates) {
+    try {
+      const s = await readSettingsOf(ws);
+      if (s && !s.error && s.mirrorDir && path.resolve(s.mirrorDir).toLowerCase() === path.resolve(mirror).toLowerCase()) return s.studioProVersion ?? null;
+    } catch {}
+  }
+  return null;
 }
 
 function list(label, items) {
@@ -339,6 +418,8 @@ async function main(argv) {
   let mirror;
   try { mirror = await mirrorFrom(argv); } catch (e) { console.log(`CANNOT RUN: ${e.message}`); return 1; }
   if (!fs.existsSync(mirror)) { console.log(`CANNOT RUN: ${mirror} does not exist`); return 1; }
+  const versionWarning = mendixVersionWarning(mirror, await studioProVersionFor(argv, mirror));
+  if (versionWarning) console.log(`WARN: ${versionWarning}`);
 
   if (cmd === "check") {
     let c;

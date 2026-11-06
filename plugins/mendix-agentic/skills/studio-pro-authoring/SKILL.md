@@ -51,9 +51,10 @@ current record is `reference/tested-limits.md`.
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill.
 - **Page writes are checked for you.** Before each `pg_patch_page` the suite keeps the page as a
   before-value record; after it, it reports what the write lost that the error check can't see:
-  widgets, captions, bindings, actions (who can see a button follows its action's security),
-  order, styling. Each finding must be what you meant; repair the rest at once.
-  `scripts/page-guard.mjs revert <record>` prints the call that puts the page back exactly.
+  widgets, captions and what their `{1}` shows, bindings, actions and field events (who can see a
+  button follows its action's security), editability, order, styling. Each finding must be what
+  you meant; repair the rest at once. `scripts/page-guard.mjs revert <record>` prints the call
+  that puts the page back exactly, touching only the parts that changed.
   Widgets with no name can't be followed, which is one more reason to name every widget.
 
 ## Saving, committing, running
@@ -82,7 +83,7 @@ current record is `reference/tested-limits.md`.
 | Trap | What to do |
 |---|---|
 | Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Pages also get a before-value record the connection can restore (`page-guard.mjs revert`); for other documents, note the before-value of anything you change. |
-| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. Re-test per version: `scripts/probe-grid-styling.mjs`. |
+| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). What a user reports: text in a grid lost its bold, colour or size after an unrelated change to the page. Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. Re-test per version: `scripts/probe-grid-styling.mjs`. |
 | An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
 | Removing access | Works on 11.15.0 (roles and rules both). On 11.12.2 it did not; there, report reductions as a manual step. |
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
@@ -105,7 +106,7 @@ current record is `reference/tested-limits.md`.
 | System module | | `system-module.md` |
 | REST, JSON, mappings, imports | `data-importer-common`, `database-connector-common` | `integrations.md` |
 | Pages, widgets | `page-gen-common`, `design-properties`, `glyph-icons` | `pages.md` |
-| Tables | `page-gen-common` | `grid-tables.md` |
+| Tables | `page-gen-common` (its `datagrid.md` in standard Mendix mode) | `grid-tables.md`; in standard Mendix mode (`standardMendixMode: true`) `pages.md`, *Standard Mendix mode* |
 | Navigation | `navigation` | `navigation.md` |
 | App settings | | `app-settings.md` |
 | Styling | `theming` | `styling.md` |

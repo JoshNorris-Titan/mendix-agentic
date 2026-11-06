@@ -1,0 +1,28 @@
+# SPB-135 evidence, 2026-11-05: each 11.12-only engine ability rechecked on Studio Pro 11.15.0
+# Where: a private copy of the Ameristar proof (C:/Users/Josh/Mendix/spb-174-proof/ameristar: checkout
+# main, 11.15.0 build, Atlas Core 4.5.0), the 11.12.6 and 11.15.0 installs' mendix packages, and Studio Pro
+# 11.15.0 opened read-only on that copy (MCP 7790; closed afterwards).
+
+| Ability | How it was rechecked | Result | Switch |
+|---|---|---|---|
+| Stock Atlas layouts (AtlasLayouts.tsx ATLAS_MEASURED) | S3 atlas-layouts test with the switch lifted, against the copy's compiled Atlas_TopBar/Default/SideBar | 12/12 pass (class lists checked with the app-snippet guard bypassed, experiment only) | LIFTED; ENGINE_ATLAS_CORE += 4.5.0 |
+| Sliding side menu (ScrollContainer TOGGLE_MEASURED) | client source diff, widgets/web/ScrollContainer(.Region), SidebarToggle, 11.12.6 vs 11.15.0 | same code except Escape: keyup -> keydown | LIFTED; Escape event by version |
+| container-fluid on outermost FullWidth grids (LayoutGrid) | every layout grid in the copy's build vs the disk model (grid-nesting) | 4/4 outermost FullWidth compiled with container-fluid (FeedbackModule x3, UnitTesting x1) | LIFTED for container-fluid |
+| container on outermost FixedWidth grids (LayoutGrid, stale.ts) | same | no fixed grid in the app: not measurable | KEPT (FIXED_CONTAINER_RULE, stale.ts requireContainer) |
+| Glyph icons | FeedbackModule.ShareFeedback: model codes vs compiled classes | 3/3 (57414 camera, 57703 open, 57364 remove) as translator/glyphicons.ts | no switch; note updated |
+| Snippet rendering | UnitTesting.UnitTestOverviewForm compiled: a Fragment with the snippet's content | same shape as the engine's SnippetCall | no switch |
+| Snippet-call renames (light.ts RENAMES_BEFORE_11_15) | pg_read_page on 11.15.0 (mcp-11.15.txt) | snippetCall / snippet, the 11.12 names | MOVED into RENAMES |
+| Group box caption rename | — | no group box in any of the app's or its marketplace modules' pages | KEPT before 11.15 |
+| Device profile class (profile.ts) | client source, 11.12.6 vs 11.15.0 | isPhone / isTablet / setupProfile identical | note updated |
+| ped_check_errors shape (translator/port/mcp.ts) | both shapes sent on 11.15.0 (mcp-11.15.txt) | filters: filtered; documents: filter ignored, project-level errors | KEPT (it is right) |
+| Page-parameter mapping shapes, FileUploader keys, the port's whole-page re-sort | — | none in Ameristar's pages (census: 0 PageParameterMapping, 0 FileUploader); the re-sort needs a port write | NOT RECHECKED: follow-up ticket |
+
+Disk reader vs pg_read_page after the change (oracle-11.15*.txt): 30 of 42 mirrored pages differed in key order
+only (the copy's project-owned src/model/property-order.json); after `npm run oracle -- --write-order` in the
+copy, 42/42 identical. FeedbackModule.ShareFeedback / UnitTesting.UnitTestOverviewForm differ only in key order
+too (Pages$ActionButton.icon and Pages$SnippetCall are not in the order table).
+
+Quick check on the copy after all changes (am-check-after.txt): CHECK PENDING, 956 passed, 85 NOT RUN, 0 fail
+(SPB-164's run on the same proof: 937 passed, 100 NOT RUN).
+Titan Time copy (11.12.2) regression (tt-11.12-regression.txt): S3/S4/S2/P7 880 passed, 3 skipped; tsc OK;
+S7 stale-banner + S5 shot-refusals 9/9.

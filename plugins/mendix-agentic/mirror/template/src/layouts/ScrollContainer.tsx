@@ -46,8 +46,9 @@ export type ToggleMode = "None" | "Slide" | "Push" | "Shrink";
  * reaches the state through this context. Open state is React state, as in the client; a click
  * outside a Slide / Push sidebar closes it, and so does Escape.
  *
- * Measured on 11.12.x only: on 11.15 a toggle mode other than None is still refused until the
- * 11.15 client's classes and behaviour are rechecked (`TOGGLE_MEASURED`).
+ * Rechecked on 11.15.0 (SPB-135): the client's ScrollContainer, ScrollContainerRegion and
+ * SidebarToggle are the same code as 11.12.6's except that Escape is heard on `keydown` from 11.15
+ * (`keyup` before; ESCAPE_EVENT); the compiled Atlas layouts with Slide and Shrink sidebars match.
  */
 export interface SidebarToggleState {
   scrollcontainerId: string;
@@ -64,8 +65,8 @@ export const SidebarToggleContext = createContext<SidebarToggleState>({
   resetSidebar: () => {},
 });
 
-/** The toggleable sidebar is reproduced from the 11.12 client; 11.15 refuses it until rechecked. */
-const TOGGLE_MEASURED = !versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0");
+/** The key event the client closes an open sidebar on with Escape: keydown from 11.15.0, keyup before. */
+const escapeEvent = (): "keydown" | "keyup" => (versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0") ? "keydown" : "keyup");
 
 /** One enabled outer region (Forms$ScrollContainerRegion). */
 export interface ScrollContainerRegion {
@@ -115,9 +116,6 @@ const isToggleable = (region: ScrollContainerRegion): boolean => (region.toggleM
 
 function checkToggle(name: string, region: ScrollContainerRegion | undefined): void {
   if (region === undefined || !isToggleable(region)) return;
-  if (!TOGGLE_MEASURED) {
-    throw new Error(`ScrollContainer "${name}": toggle mode "${region.toggleMode as string}" is reproduced from the 11.12 client only (measured on 11.12.x); recheck it on ${MIRROR_SETTINGS.mendixVersion}`);
-  }
   if (region.toggleMode !== "Slide" && region.toggleMode !== "Push" && region.toggleMode !== "Shrink") {
     throw new Error(`ScrollContainer "${name}": toggle mode "${region.toggleMode as string}" is not reproduced`);
   }
@@ -205,11 +203,12 @@ function Horizontal({ kind, fixed, className, style, containerId, props, sidebar
   }, [buttonId]);
   useEffect(() => {
     if (!open) return undefined;
-    const onKeyUp = (e: KeyboardEvent) => {
+    const onEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggle(false);
     };
-    document.addEventListener("keyup", onKeyUp);
-    return () => document.removeEventListener("keyup", onKeyUp);
+    const event = escapeEvent();
+    document.addEventListener(event, onEscape);
+    return () => document.removeEventListener(event, onEscape);
   }, [open, toggle]);
   const side = (name: "left" | "right", region: ScrollContainerRegion) => {
     const canToggle = isToggleable(region);

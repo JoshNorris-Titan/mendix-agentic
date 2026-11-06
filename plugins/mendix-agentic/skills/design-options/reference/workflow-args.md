@@ -31,7 +31,10 @@ Pass arrays and objects as real JSON values, not as a JSON-encoded string.
    The screen rules are the starter's (no Atlas; flex/grid containers and the project's own
    classes; tokens only; ACT_ buttons; holder objects) only for a starter-style project; any other
    project's designs follow its own rule files. Every project also gets: no snippets, layouts or
-   nanoflows; designed empty, loading and error states; WCAG 2.2 AA.
+   nanoflows; designed empty, loading and error states; WCAG 2.2 AA. A project in standard Mendix
+   mode (its facts have a `Widgets: standard Mendix mode` line, from `standardMendixMode: true`)
+   designs with Mendix's own widgets: a table is a Data grid 2, and a layout grid, group box or
+   other stock widget is never a break, whatever the house style says about widgets.
 3. **Check**: as each design finishes, one agent checks it against the same rules and reports
    only real breaks (for a starter-style project Atlas, inline styles, raw colours, unbounded lists,
    default Save buttons; for any other, what its own rule files forbid; on every project contrast

@@ -69,7 +69,7 @@ Until SPB-111 (suite 1.7.0) this text was copied into each new app's `CLAUDE.md`
 - Every colour, space and font comes from a purpose token in `_tokens.scss`; literal values live
   only in `_palette.scss`. A token change is listed in the plan with the screens it reaches.
 - Layout is flex or grid on containers (`app-row`, `app-stack`, `app-gap-*`, `app-grid`,
-  `app-page`). Tables follow `grid-tables.md`.
+  `app-page`). Tables follow `grid-tables.md` (in standard Mendix mode, Data grid 2 and Mendix's stock widgets instead: `pages.md`, *Standard Mendix mode*).
 - Every page uses a `<Theme>.Layout_*` layout, has a meaningful title, one H1, labelled inputs,
   validation on submit and a written empty state. The focus ring is never removed.
 - Layouts, nanoflows and the theme module order are Josh's Studio Pro steps.
