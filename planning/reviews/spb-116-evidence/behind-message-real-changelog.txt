@@ -1,0 +1,9 @@
+--- from 1.1.0 to 1.17.0 (23 releases):
+mendix-agentic: this project is on 1.1.0; 1.17.0 is out. New in 1.17.0: Quick, after every mirror change; Background, at the mirror's approval; Nightly; and 6 more. In 1.16.0: Look-only, by allow-list; Top-level options; Spellings and prefixes; and 19 more. In 1.15.0: Every reviewer is handed the project facts; The project's rules win; The starter's house style binds only a starter project; and 3 more. And 20 earlier releases. To move up, ask Claude to upgrade the suite.
+
+--- from 1.16.0 to 1.17.0 (1 releases):
+mendix-agentic: this project is on 1.16.0; 1.17.0 is out. New in 1.17.0: Quick, after every mirror change; Background, at the mirror's approval; Nightly; and 6 more. To move up, ask Claude to upgrade the suite.
+
+--- from 1.15.0 to 1.17.0 (2 releases):
+mendix-agentic: this project is on 1.15.0; 1.17.0 is out. New in 1.17.0: Quick, after every mirror change; Background, at the mirror's approval; Nightly; and 6 more. In 1.16.0: Look-only, by allow-list; Top-level options; Spellings and prefixes; and 19 more. To move up, ask Claude to upgrade the suite.
+

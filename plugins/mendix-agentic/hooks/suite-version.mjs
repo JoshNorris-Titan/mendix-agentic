@@ -14,7 +14,7 @@
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import {
   isInstalledCopy, runningVersion, declaredSource, cachedRelease, cachedChangelog, refreshInBackground,
-  sectionsBetween, headlines, compareVersions,
+  sectionsBetween, newsLine, compareVersions,
 } from "./suite-release.mjs";
 
 const event = readEvent();
@@ -57,10 +57,10 @@ if (stale) refreshInBackground();
 if (newest && compareVersions(newest.version, running) > 0) {
   const changelog = cachedChangelog(newest.tag);
   const sections = changelog ? sectionsBetween(changelog, running, newest.version) : [];
-  const brings = sections.flatMap((s) => headlines(s.body, 3).map((h) => `${s.version}: ${h}`));
+  const brings = newsLine(sections);
   notes.push(
     `mendix-agentic: this project is on ${running}; ${newest.version} is out.` +
-    (brings.length ? ` New: ${brings.slice(0, 6).join("; ")}.` : "") +
+    (brings ? ` ${brings}` : "") +
     " To move up, ask Claude to upgrade the suite.",
   );
   let full = sections.map((s) => `## ${s.heading}\n${s.body}`).join("\n\n");
