@@ -23,3 +23,15 @@ ped_check_errors on all five: "No errors found." (ped-check-errors.txt)
 Commit: Sales-main ticket/SPB-181 0868ab6 (local only, not pushed). main untouched.
 Lint: before wq-lint-before.txt / wq-register-before.txt (26 open, exit 3); after wq-lint-after.txt / wq-register-after.txt
 (254 findings, all accepted, exit 0).
+
+Fresh-context review (2026-11-05), acted on:
+ 1 handlers didn't log the real error -> every new log line now ends "Error: {1}" with $latestError/Message (commit ae18a1a).
+ 2 RequestToken's message read as if Microsoft said it -> reworded to start "nothing - no request was sent. This app could not read its own stored client secret..." (ae18a1a). A cleaner fix (Callback shows its own message) is left for Josh.
+ 3 a client-secret read failure leads GetAccessToken's existing "not renewed" path to delete the user's connection -> accepted and recorded (users reconnect after the admin re-enters the secret); not changed.
+ 4 DownloadAttachment leaves $TempFile on its error paths (old REST path too) -> not changed; recorded.
+ 6 Purchasing role missing from register reasons -> added to Quote, QuoteDetail, QuoteHeader, RFQHeader, RFQItems, RFQ_Helper, VendorMaster (CONV007, SEC008).
+ 7 Anonymous holds Administration.Administrator -> needs its own high-priority ticket (recommended to Josh; this session may only write evidence).
+ 8, 9 register wording -> fixed (caveat moved to the footnote, "every Java and REST call", Store reason).
+ 10 ApplyEntityAccess=false confirmed from the raw units for all microflows using the no-access entities.
+Final lint (full mode, main + register): wq-lint-final.txt / wq-register-final.txt -> 254 findings, all accepted, exit 0.
+Branch: Sales-main ticket/SPB-181 = 0868ab6, ae18a1a (local only).

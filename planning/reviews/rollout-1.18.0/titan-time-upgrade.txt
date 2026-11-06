@@ -6,3 +6,15 @@ An upgrade would move it to 1.18.0.
 
 # upgrade (no --check):
 REFUSED: after the update, mendix-agentic is installed at 1.10.0, not 1.18.0. Is the release branch on GitHub at mendix-agentic--v1.18.0?
+
+# second run, after release moved to f41fe9e (first retry hit a busy marketplace staging dir, EBUSY on mendix-agentic..clone, likely a concurrent update; the next run went through):
+REFUSED: `claude plugin marketplace update mendix-agentic` failed:
+Updating marketplace: mendix-agentic...
+✘ Failed to update marketplace(s): Failed to refresh marketplace 'mendix-agentic': Failed to clean up a leftover marketplace staging directory. Please manually delete the directory at C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic..clone and try again.
+
+Technical details: EBUSY: resource busy or locked, rmdir 'C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic..clone\.git\shallow.lock'
+mendix-agentic is installed at 1.10.0, unchanged.
+
+Upgraded mendix-agentic 1.10.0 -> 1.18.0 for C:\Users\Josh\Mendix\Titan Time.
+Recorded "suite": "1.18.0" in .claude/mendix-project.json.
+Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json.

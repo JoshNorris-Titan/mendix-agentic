@@ -2,7 +2,7 @@
 id: SPB-125
 title: Read jira.board and tests.unitFolder, or drop them from the settings list
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S

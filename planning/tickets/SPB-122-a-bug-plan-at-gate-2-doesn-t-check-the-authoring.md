@@ -2,7 +2,7 @@
 id: SPB-122
 title: "A bug plan at Gate 2 doesn't check the authoring guide's known traps"
 type: bug
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: S

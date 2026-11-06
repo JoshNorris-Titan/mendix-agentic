@@ -14,3 +14,5 @@ After:
 44:  `mendix://studio-pro/system-prompt` (`ReadMcpResourceTool`, server `mendix`) if the server
 
 Gap: the installed suite is still 1.10.0 (release branch not moved), whose core lacks this line, so until the upgrade a session here is not told to read the server's instructions first.
+
+Update 2026-11-05T23:21:29-06:00: the workspace now runs suite 1.18.0 (installed copy core.md line: 44:  `mendix://studio-pro/system-prompt` (`ReadMcpResourceTool`, server `mendix`), so the gap above is closed.

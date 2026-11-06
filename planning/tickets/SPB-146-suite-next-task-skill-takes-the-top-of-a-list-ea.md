@@ -2,7 +2,7 @@
 id: SPB-146
 title: "Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules"
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: M
@@ -34,13 +34,13 @@ Filed only, not worked (Josh, 2026-11-04).
 
 ## Acceptance criteria
 
-- [ ] The suite has a `next-task` skill (plugin release: version bump, `CHANGELOG.md` entry, plugin tests pass).
-- [ ] Where a project's list lives is a setting in `.claude/mendix-project.json`, with a default path, and the suite ships a template for the list file's structure (ordered items, each with an id/title, source, and an on-hold/parked marker).
-- [ ] The rules for filling the list are a project rule (in the project's own `CLAUDE.md` or `workflow.rules`), not suite text; the skill reads and follows them, and the suite README says how a project writes them.
-- [ ] The skill takes the first item in list order without re-sorting or skipping; a parked or on-hold item makes it stop and ask; an empty or missing list says so in one line and stops.
-- [ ] The taken item starts at `mendix-agentic:gate-1-understand`; the skill never edits an outside board (status, assignee, comments).
-- [ ] How it relates to `next-ticket` is decided and written down (one calls the other, Jira becomes one fill rule, or both stay), and SPB-112 / SPB-137 are updated so Titan Time keeps a working `/next-task`.
-- [ ] Proven on the throwaway app (SPB-011) or a proof copy with a sample list, with the run recorded in Notes.
+- [x] The suite has a `next-task` skill (plugin release: version bump, `CHANGELOG.md` entry, plugin tests pass).
+- [x] Where a project's list lives is a setting in `.claude/mendix-project.json`, with a default path, and the suite ships a template for the list file's structure (ordered items, each with an id/title, source, and an on-hold/parked marker).
+- [x] The rules for filling the list are a project rule (in the project's own `CLAUDE.md` or `workflow.rules`), not suite text; the skill reads and follows them, and the suite README says how a project writes them.
+- [x] The skill takes the first item in list order without re-sorting or skipping; a parked or on-hold item makes it stop and ask; an empty or missing list says so in one line and stops.
+- [x] The taken item starts at `mendix-agentic:gate-1-understand`; the skill never edits an outside board (status, assignee, comments).
+- [x] How it relates to `next-ticket` is decided and written down (one calls the other, Jira becomes one fill rule, or both stay), and SPB-112 / SPB-137 are updated so Titan Time keeps a working `/next-task`.
+- [x] Proven on the throwaway app (SPB-011) or a proof copy with a sample list, with the run recorded in Notes.
 
 ## Notes
 
@@ -48,3 +48,5 @@ Filed only, not worked (Josh, 2026-11-04).
 - Related: SPB-112 (merge drifted copies), SPB-137 (move Titan Time onto the suite), `planning/reviews/spb-098-sort.html` (next-task / jira-board rows).
 
 Work 2026-11-05: merged in 4221e26 (e5036e0 + review fix e09820d). Decision on next-ticket: both stay; new setting `nextTask.from` = "list" (default) | "jira"; with "jira" next-task hands straight to next-ticket. Titan Time keeps /next-task by setting `"nextTask": { "from": "jira" }` - nothing in TT's own files needs to name next-task, so no conflict with SPB-148. Throwaway proof (temp copy of spb-throwaway settings with a sample list + CLAUDE.md fill rule): missing, empty, out-of-order (takes first as written), on-hold top item stops, from:jira hands over; planning/reviews/spb-146-evidence/throwaway-proof.txt. next-task.test.mjs 10/10. Fresh-context review found heading matching too loose and parked-in-note not detected; both fixed (e09820d). Remaining: release, then TT setting.
+
+Closed 2026-11-05: shipped in 1.18.0; Titan Time sets nextTask.from jira; SPB-112/137 updated. Live run through Gate 1 is SPB-187.

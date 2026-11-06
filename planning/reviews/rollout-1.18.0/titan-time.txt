@@ -52,12 +52,25 @@ Release state: tag mendix-agentic--v1.18.0 is on GitHub (f41fe9e), but the relea
      now only confirms the instance marker; no manual in the workspace, main or shared names system-prompt.
      ../spb-189-evidence/titan-time.txt. Gap until the upgrade: the installed 1.10.0 core lacks the rule.
 
-Left until the install is 1.18.0 (removing these sooner would leave the workspace without the guard):
-   - workspace .claude/settings.json: drop the guard-exec.sh shim (PreToolUse) and post-write-remind.sh (PostToolUse);
-     delete .claude/hooks/guard-exec.sh and post-write-remind.sh (tt-checkout.py only serves them)
-   - shared\.claude\hooks\ (both files) and their two lines in tt-instance.ps1's $TierA
-   - shared\CLAUDE.md: copy the branch's main/CLAUDE.md once the branch is merged
-   - workspace CLAUDE.md: after the branch is merged, drop "and until SPB-142 its screen-demo and
-     pre-commit-check" from the skills paragraph
-   - Josh merges SPB-142-retire-titan-tool-copies into main from Studio Pro, after the upgrade
-   - commit .claude/mendix-project.json: the workspace has no repo, so there is nothing to commit there
+UPDATE after release moved to f41fe9e (2026-11-05 23:20):
+   upgrade.mjs: "Upgraded mendix-agentic 1.10.0 -> 1.18.0"; recorded "suite": "1.18.0". Installed doctor (1.18.0):
+   All clear, exit 0; suite-version hook silent (on the newest release); installed guard-exec.mjs refuses mxcli
+   exec / -c CREATE / javasource and Main writes (titan-time-after-upgrade.txt,
+   ../spb-142-evidence/titan-time-guard-exec-proof-installed-1.18.0.txt). Nothing to commit for the upgrade: the
+   workspace has no repo.
+   Done after the upgrade (local, no git; copies kept in the session scratchpad):
+   - workspace .claude/settings.json: guard-exec.sh shim and post-write-remind.sh wiring removed, comments updated;
+     .claude/hooks (guard-exec.sh, post-write-remind.sh, tt-checkout.py) deleted
+   - shared/.claude/hooks deleted, and the two hook lines out of tt-instance.ps1's $TierA
+   - workspace README.md: no hook shims at the parent any more
+   tt-instance.ps1 doctor: All checks passed (../spb-148-evidence/tt-instance-doctor-after-upgrade.txt).
+
+Still left:
+   - Josh merges SPB-142-retire-titan-tool-copies into main from Studio Pro (until then the checkout's own
+     screen-demo / pre-commit-check copies still reach the root through the skills junction, and a session
+     opened inside main still uses its guard-exec.sh)
+   - after that merge: copy the merged main/CLAUDE.md into sharedCLAUDE.md (else tt-instance doctor reports
+     Tier-A drift and a sync puts the old manual back); drop "and until SPB-142 its screen-demo and
+     pre-commit-check" from the workspace CLAUDE.md; re-run the retired-name search
+   - merge tests PR #197 and pull tests (it is 10 behind)
+   - /reload-plugins or a new session in the workspace to load 1.18.0

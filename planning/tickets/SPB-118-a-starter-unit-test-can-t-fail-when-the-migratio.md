@@ -2,7 +2,7 @@
 id: SPB-118
 title: "A starter unit test can't fail when the migration check is inverted"
 type: bug
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: S

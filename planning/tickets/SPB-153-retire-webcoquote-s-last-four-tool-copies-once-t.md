@@ -2,7 +2,7 @@
 id: SPB-153
 title: "Retire WebCoQuote's last four tool copies once the suite covers them"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

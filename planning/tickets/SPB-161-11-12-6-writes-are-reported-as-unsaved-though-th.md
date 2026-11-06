@@ -2,7 +2,7 @@
 id: SPB-161
 title: 11.12.6 writes are reported as unsaved though they are on disk
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S

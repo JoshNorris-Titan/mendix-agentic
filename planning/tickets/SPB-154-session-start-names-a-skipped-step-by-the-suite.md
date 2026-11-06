@@ -2,7 +2,7 @@
 id: SPB-154
 title: "Session start names a skipped step by the suite's gate number, not the project's"
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S

@@ -76,3 +76,6 @@ SP versions: TT/tt-proof/WQ/wq-proof 11.12.2 (7782/7787); BF/throwaway/spb-start
 - 2026-11-05 late: Josh approved moving `release` per release (I move it). release -> f41fe9e (1.18.0). RELEASE ORDER: tag, push main, move release, push tag.
 - Resumed: WQ 180/181 (told to move uncommitted model work off WQ main onto a local ticket branch), engine 172 (165 committed b7c0eb5), TT rollout (now incl. suite upgrade), BF/AM suite upgrade, suite-misc agent (review fixes 1,2,3,5,6,7 + merge main).
 - TT ui follow-ups done: c404a09 (journey stuck week -> SPB-210, M14 CopyTasks), 331e541. Filed 210-219.
+- BF + AM on suite 1.18.0 (bbba6e9, 3d452cf). CLOSED 116 118 120 122 124 125 130 131 132 133 135 136 143 146 149 154 155 159 161 162 167 170 174 175. Filed 220-225 (220 = WQ Anonymous has Administration.Administrator, P0, Josh in Studio Pro).
+- WQ 180/181 done: 181 on local branch ticket/SPB-181 (0868ab6, ae18a1a) under fresh review; 180 no model change. WQ rollout agent launched (local only; 150, 153 minus post-port-remind, 189-WQ).
+- TT rollout agent finishing suite upgrade + hook shims. Josh: merge TT branch SPB-142-retire-titan-tool-copies in Studio Pro; merge PR titan-time-e2e#197.

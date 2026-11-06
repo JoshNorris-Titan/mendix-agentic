@@ -2,7 +2,7 @@
 id: SPB-132
 title: "open-studio-pro's version check is only a warning on Node 22.5 to 22.12"
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S

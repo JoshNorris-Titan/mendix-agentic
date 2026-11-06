@@ -2,7 +2,7 @@
 id: SPB-124
 title: "The starter's mirror scripts read the project settings through the suite's reader"
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S

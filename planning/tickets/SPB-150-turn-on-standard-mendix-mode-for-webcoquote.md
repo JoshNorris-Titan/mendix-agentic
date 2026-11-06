@@ -2,7 +2,7 @@
 id: SPB-150
 title: Turn on standard Mendix mode for WebCoQuote
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S
@@ -11,6 +11,7 @@ labels: [webcoquote, setting]
 depends_on: [SPB-149, SPB-138]
 requested_by: 
 ---
+
 
 # SPB-150 — Turn on standard Mendix mode for WebCoQuote
 
