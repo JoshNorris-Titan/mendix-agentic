@@ -10,8 +10,9 @@ things differ from where this procedure was written (11.12.2): a write is on dis
 is no Ctrl+S step, so a bad write is saved immediately), and the port is a Node script, so the
 suite's write hooks see it only as a shell command. Since SPB-151 they recognise `--apply`: a
 restore point and the first-write checks (which app, checkout current) run before it, and the page
-is held by the error gate until `ped_check_errors` on it comes back clean (the port's own check
-doesn't count). The preflight refuses a page it can't qualify (give `Module.Page`, or a page the
+is held by the error gate, once the command has run, until `ped_check_errors` on it comes back
+clean (the port's own check doesn't count). Every port in one command counts, and so does one inside
+`bash -c`, `powershell -Command` or `cmd /c`. The preflight refuses a page it can't qualify (give `Module.Page`, or a page the
 mirror has pulled) and a `--port` other than `mcpPort`. The naming check does not see a port's
 widget names. After an `--apply`, run `ped_check_errors` on the page yourself, and say in the
 report that the write went through `npm run port`.

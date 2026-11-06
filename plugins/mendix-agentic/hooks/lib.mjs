@@ -142,6 +142,28 @@ export function saveLedger(dir, ledger) {
 
 export const docKey = (name) => String(name || "").trim().toLowerCase();
 
+// Records documents as written and owing an error check (pending), and in the write log. before-write.mjs calls it
+// before a connection write is sent; after-tool.mjs after the mirror's port has run (SPB-151).
+export function recordWrites(dir, event, docs, now = Date.now()) {
+  if (!docs.length) return;
+  const ledger = loadLedger(dir);
+  for (const d of docs) {
+    const k = docKey(d.name);
+    const prev = ledger.pending[k];
+    ledger.pending[k] = {
+      name: d.name,
+      type: d.type,
+      firstAt: prev ? prev.firstAt : now,
+      lastAt: now,
+      agentId: event.agent_id || null,
+      // An entry from before 1.3.0 has no ids: "legacy" keeps a later refused call from erasing it.
+      toolUseIds: [...(prev ? prev.toolUseIds || ["legacy"] : []), event.tool_use_id].filter(Boolean).slice(-50),
+    };
+    ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
+  }
+  saveLedger(dir, ledger);
+}
+
 // The model documents a write tool call touches, as qualified names. Names follow what
 // ped_check_errors takes back: "Module.Document", or the bare module name for a domain
 // model.
@@ -167,80 +189,7 @@ export function documentsWritten(toolName, input) {
   return out.filter((d) => d.name && !String(d.name).startsWith("undefined"));
 }
 
-// The mirror's port (SPB-151). `npm run port -- <Page> --apply …` writes a page into the live model from
-// a Node script, over its own connection, so the hooks keyed on the mendix tools never see it. The
-// shell hooks call this to treat that command as the page write it is. Returns null for anything else:
-// a dry run (no --apply), `port:report`, or a command that only mentions the port.
-// { page: the page argument as typed, mcpPort: the port it was pointed at (--port, MIRROR_MCP_PORT) or null }
-const SHELL_TOOLS = new Set(["Bash", "PowerShell"]);
-const PORT_VALUED = new Set(["--tsx", "--fresh", "--donor", "--rename", "--mode", "--out", "--instance", "--port", "--frozen-ok", "--prefix", "-C", "--workspace", "-w"]);
-
-function shellWords(command) {
-  // Words, honouring quotes; the operators that end a command (; & | && || newline) are words of their own.
-  const out = [];
-  let cur = null;
-  let q = null;
-  const s = String(command || "");
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (q) {
-      if (c === q) q = null;
-      else cur += c;
-      continue;
-    }
-    if (c === '"' || c === "'") { q = c; cur = cur ?? ""; continue; }
-    if (/\s/.test(c) && c !== "\n") { if (cur !== null) out.push(cur); cur = null; continue; }
-    if (c === "\n" || c === ";" || c === "&" || c === "|") {
-      if (cur !== null) out.push(cur);
-      cur = null;
-      out.push(";");
-      continue;
-    }
-    cur = (cur ?? "") + c;
-  }
-  if (cur !== null) out.push(cur);
-  return out;
-}
-
-export function portWrite(toolName, input) {
-  if (!SHELL_TOOLS.has(String(toolName || ""))) return null;
-  const command = String((input && input.command) || "");
-  if (!/port/i.test(command) || !/--apply\b/.test(command)) return null;
-  const words = shellWords(command);
-  const segments = [[]];
-  for (const w of words) w === ";" ? segments.push([]) : segments[segments.length - 1].push(w);
-  for (const seg of segments) {
-    let at = -1;
-    for (let i = 0; i < seg.length; i++) {
-      const base = seg[i].replace(/\\/g, "/").split("/").pop().toLowerCase();
-      // `npm run port`, `npm run-script port`, `pnpm run port`, `npm.cmd run port`
-      if ((seg[i] === "run" || seg[i] === "run-script") && seg[i + 1] === "port" && seg.slice(0, i).some((x) => /^(npm|pnpm|yarn)(\.cmd|\.ps1)?$/i.test(x.replace(/\\/g, "/").split("/").pop()))) { at = i + 2; break; }
-      // `node --import tsx scripts/port.mjs`, `npx tsx scripts/port.mjs`
-      if (base === "port.mjs") { at = i + 1; break; }
-    }
-    if (at < 0) continue;
-    const args = seg.slice(at);
-    if (!args.includes("--apply")) continue;
-    let page = null;
-    let port = null;
-    for (let i = 0; i < args.length; i++) {
-      const a = args[i];
-      if (a === "--") continue;
-      if (PORT_VALUED.has(a)) {
-        if (a === "--port") port = Number(args[i + 1]) || null;
-        i++;
-        continue;
-      }
-      if (a.startsWith("-")) continue;
-      if (page === null) page = a;
-    }
-    const env = command.match(/MIRROR_MCP_PORT\s*=\s*["']?(\d+)/);
-    return { page, mcpPort: port ?? (env ? Number(env[1]) : Number(process.env.MIRROR_MCP_PORT) || null) };
-  }
-  return null;
-}
-
-// The port takes a page as `Module.Page` or by its bare name (the mirror's registry, src/pages/registry.ts →
+// The mirror's port (SPB-151, port-command.mjs) takes a page as `Module.Page` or by its bare name (the mirror's registry, src/pages/registry.ts →
 // findPage). The ledger and the error check need the qualified name: a bare one is looked up among the
 // mirror's pulled pages (fixtures/model/<Module.Page>.json). null when it can't be told.
 export function portPageName(arg, project) {

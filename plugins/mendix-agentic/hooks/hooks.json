@@ -39,7 +39,7 @@
         ]
       },
       {
-        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|install_marketplace_module|execute_handler)|Bash|PowerShell",
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|install_marketplace_module|execute_handler)",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/before-write.mjs\"", "timeout": 60 }
         ]
@@ -51,9 +51,15 @@
         ]
       },
       {
-        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler|install_marketplace_module)|Bash|PowerShell",
+        "matcher": "mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|write_file|execute_handler|install_marketplace_module)",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/model-preflight.mjs\"", "onFailure": "block", "timeout": 90 }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/port-pre.mjs\"", "timeout": 150 }
         ]
       }
     ],
