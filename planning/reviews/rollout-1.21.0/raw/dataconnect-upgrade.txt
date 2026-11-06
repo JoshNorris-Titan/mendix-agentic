@@ -1,0 +1,45 @@
+Upgraded mendix-agentic 1.20.0 -> 1.21.0 for C:\Users\Josh\Mendix\DataConnect.
+Recorded "suite": "1.21.0" in .claude/mendix-project.json.
+Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json.
+
+What 1.21.0 brings:
+
+## 1.21.0 (2026-11-06)
+**What a project must do on taking this release:** nothing. To use it, Studio Pro needs a saved sign-in for the
+project's version control server ("Keep me signed in"), as for any commit Josh makes himself.
+
+Version control when Josh asks (SPB-240):
+
+- **Claude can commit, push, pull, switch branch and create a branch in the Mendix checkout, when Josh asks for it
+  in his message.** The new `version-control` skill (`vc.mjs`) is the only way. Commit (always Commit and Push), push
+  and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata note like one
+  Josh makes. Switch and new branch run git with Studio Pro closed and nothing uncommitted; a new branch is published
+  at once, since Studio Pro can't show a branch that isn't on the server.
+- **A new hook, `guard-vc`, holds it to that:** it refuses a `vc.mjs` step Josh's latest message doesn't ask for
+  (only an entry a person typed counts: not an older message, a tool result, a notice, a skill's text, a shell
+  command's output or Claude's own words; a question, a "don't", an "I'll … myself/later", "pull request", "push back"
+  or "check out the logs" isn't asking; a commit isn't asked for when the message holds off the push; a prompt he
+  declined or an interruption since means he hasn't asked; a switch or new branch needs the branch named). A hands-off
+  run or a subagent is refused. It is on the safety floor, and no setting loosens it.
+- **Josh confirms every step in a Windows Yes/No box `vc.mjs` shows** (system-modal, naming the project, checkout,
+  branch and step, and the commit message; No by default, and no answer in three minutes is No). It doesn't depend on
+  Claude Code's permission prompt, so it shows in any permission mode. `vc.mjs` takes no `--workspace`: it acts on the
+  workspace it runs in.
+- **Nothing goes around the guard.** When it allows a call it issues a one-use pass (`lib/vc-pass.mjs`: the step and
+  branch, 90 seconds) that `vc.mjs` requires before doing anything, so a command the guard never recognised (a
+  wildcard path, a path built at run time) does nothing. `sp-merge.ps1 -Mpr` runs only when `vc.mjs` drives it, and
+  running Studio Pro's scripts directly is refused outside a hands-off run.
+- **The git guard lets the suite's own `vc.mjs` through** (that exact file, never a copy); it still refuses any other
+  script that runs git.
+- **A commit is refused when an agent file (CLAUDE.md, .claude, .mcp.json, .ai-context, .mxcli and the rest of the
+  workspace doctor's list, at any depth) is among the checkout's changes**, since Studio Pro's Commit takes every
+  change on disk; files the project lists in `keepInCheckout` are allowed. When Studio Pro fails part way through a
+  commit, `vc.mjs` says whether the commit was made (then only a push is missing).
+- **Commit messages are held to the project's `outward.forbid` words.** A pull that would need a rebase or merge
+  (commits on both sides), or a commit while the server has commits the branch lacks, is refused: combining them is
+  Josh's call. A new branch whose publish fails is undone, leaving the checkout where it was.
+- **Unchanged:** raw git in the checkout still only looks, and destructive git is refused everywhere. The git guard's
+  refusal now points at `version-control`. `core.md` says the same.
+- **Studio Pro automation:** `sp-merge.ps1` gains a `push` step and `-Mpr` (find the Studio Pro by the app's lock
+  file, for a workspace with no `autonomous` block). The Commit window and message boxes are found by name when
+  Studio Pro 11.12.6 reports no control ids, and a Sign In box fails the step with what to do.

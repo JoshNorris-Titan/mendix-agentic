@@ -1,0 +1,5 @@
+Installed 1.21.0 hooks, run from C:\Users\Josh\Mendix\WebCoQuote:
+-- Bash: guard-git on node "C:/Users/Josh/.claude/plugins/cache/mendix-agentic/mendix-agentic/1.21.0/skills/version-control/scripts/vc.mjs" commit -m "JJ4784-1: x"
+(no output = allowed)
+-- PowerShell: guard-git on node "C:/Users/Josh/.claude/plugins/cache/mendix-agentic/mendix-agentic/1.21.0/skills/version-control/scripts/vc.mjs" commit -m "JJ4784-1: x"
+(no output = allowed)

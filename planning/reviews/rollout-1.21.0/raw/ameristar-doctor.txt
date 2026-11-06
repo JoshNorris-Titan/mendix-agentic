@@ -1,0 +1,17 @@
+# Ameristar Orion X
+== ports ==
+  ok    ports mcpPort 7790, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7790/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  ok    no agent settings inside the checkout
+  ok    on branch main
+== mirror ==
+  ok    mirror's mendix package 11.15.0 = studioProVersion 11.15.0
+== app ==
+  --    the .mpr lock names pid 17880, which is not running (a stale lock)
+  --    nothing is listening on port 7790 (or it can't be read on this system)
+All clear.

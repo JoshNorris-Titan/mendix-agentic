@@ -1,0 +1,15 @@
+Rollout of mendix-agentic 1.21.0 (SPB-241, 2026-11-06). Raw output in raw/.
+Release: tag mendix-agentic--v1.21.0 = 6b64646 = origin/release (fast-forward from 85ba202, 1.20.0).
+1.21.0 has no mirror engine change, so each project took the suite upgrade and the workspace doctor only.
+
+Project        upgrade --check                                      upgrade                     doctor (1.21.0)   commit
+Titan Time     exit 0, installed 1.20.0, newest 1.21.0              exit 0, 1.20.0 -> 1.21.0    exit 0 All clear  none (workspace has no repo)
+Brookfield     exit 0, installed 1.20.0, newest 1.21.0              exit 0, 1.20.0 -> 1.21.0    exit 0 All clear  bb9bdd1 pushed (mendix-project.json only)
+WebCoQuote     exit 0, installed 1.20.0, newest 1.21.0              exit 0, 1.20.0 -> 1.21.0    exit 0 All clear  none (no repo; tooling never committed)
+Ameristar      exit 0, installed 1.20.0, newest 1.21.0              exit 0, 1.20.0 -> 1.21.0    exit 0 All clear  1cbcf4c pushed (mendix-project.json only)
+DataConnect    exit 0, installed 1.20.0, newest 1.21.0              exit 0, 1.20.0 -> 1.21.0    exit 0 All clear  none (no repo)
+
+Installed copy (C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\1.21.0) carries hooks/guard-vc.mjs
+(registered in hooks.json), lib/vc-pass.mjs and skills/version-control; its guard-git lets that copy's vc.mjs through
+from WebCoQuote in Bash and PowerShell (raw/installed-guard-git.txt).
+No Mendix checkout was touched. Open sessions in each project take it on /reload-plugins or a new session.

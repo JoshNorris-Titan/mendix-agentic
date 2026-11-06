@@ -2,7 +2,7 @@
 id: SPB-240
 title: Let Claude commit and push in a Mendix checkout when Josh explicitly says to
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -30,7 +30,7 @@ Josh, 2026-11-06 - on projects like WebCoQuote he wants to be able to tell Claud
 - [x] Suite release 1.21.0: version, CHANGELOG, README, core.md, the plugin's tests pass (392/392)
 - [x] WebCoQuote's CLAUDE.md and the saved WebCoQuote memory say Claude commits/pushes when Josh asks
 - [x] Fresh-context reviews run (four) and their findings dealt with
-- [ ] Josh approves the evidence page (`planning/reviews/spb-240-evidence.html`)
+- [x] Josh approves the evidence page (`planning/reviews/spb-240-evidence.html`)
 
 ## Notes
 
@@ -54,3 +54,5 @@ confirmation moved from Claude Code's permission prompt (which auto mode may set
 box. Not closed, by design and said in the code: another program pressing the box's Yes, or a script file driving
 sp-merge.ps1 itself (possible before this change too); both need a session deliberately getting round the suite.
 Rollout of 1.21.0 to the projects is not done yet.
+
+**Approved by Josh, 2026-11-06:** "approved, go with recs" then "mark as done, put the new version on every project".

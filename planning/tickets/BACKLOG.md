@@ -3,16 +3,17 @@
 
 # Backlog
 
-_144 tickets, 62 open._
+_146 tickets, 62 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 58 |
+| ready | 1 |
 | in-progress | 1 |
-| in-review | 3 |
-| done | 81 |
+| in-review | 2 |
+| done | 83 |
 | cancelled | 1 |
 
 ## Now
@@ -22,17 +23,18 @@ _144 tickets, 62 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | in-review | P1 | M |
 
 ## Ready to pick up
 
-_Nothing marked ready._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-242](SPB-242-first-real-use-of-version-control-in-webcoquote.md) | First real use of version-control, in WebCoQuote | task | ready | P2 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 81/143 done_
+_in-progress · 83/145 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -178,7 +180,9 @@ _in-progress · 81/143 done_
 | [SPB-237](SPB-237-starter-s-mirror-check-and-gate-6-read-the-1-20.md) | Starter's mirror check and Gate 6 read the 1.20.0 reference and test results | chore | backlog | P3 | S |
 | [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | done | P1 | L |
 | [SPB-239](SPB-239-dataconnect-security-review-demo-users-guest-acc.md) | DataConnect security review — demo users, guest access, strict mode, open access rules | spike | backlog | P2 | M |
-| [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | in-review | P1 | M |
+| [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | done | P1 | M |
+| [SPB-241](SPB-241-take-suite-1-21-0-on-every-project-on-the-suite.md) | Take suite 1.21.0 on every project on the suite | chore | done | P1 | S |
+| [SPB-242](SPB-242-first-real-use-of-version-control-in-webcoquote.md) | First real use of version-control, in WebCoQuote | task | ready | P2 | S |
 
 ## Closed
 
@@ -266,3 +270,5 @@ _in-progress · 81/143 done_
 | [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | done | P2 | S |
 | [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | done | P3 | S |
 | [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | done | P1 | L |
+| [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | done | P1 | M |
+| [SPB-241](SPB-241-take-suite-1-21-0-on-every-project-on-the-suite.md) | Take suite 1.21.0 on every project on the suite | chore | done | P1 | S |
