@@ -35,3 +35,22 @@ Fresh-context review (2026-11-05), acted on:
  10 ApplyEntityAccess=false confirmed from the raw units for all microflows using the no-access entities.
 Final lint (full mode, main + register): wq-lint-final.txt / wq-register-final.txt -> 254 findings, all accepted, exit 0.
 Branch: Sales-main ticket/SPB-181 = 0868ab6, ae18a1a (local only).
+
+Round 3 (coordinator's second review, 2026-11-05), commit 72edc56 on ticket/SPB-181:
+ HIGH (pre-existing) confirmed: javasource/encryption/actions/DecryptString.java line 51 throws
+   "Prefix should be null when passed to DecryptString" whenever prefix != null; Encryption.EncryptionPrefix = '{AES3}'.
+   Fixed: prefix = empty in all 4 DecryptString calls (TestSettings, GetAccessToken x2, RequestToken). A scan of every
+   unit calling DecryptString now shows prefix 'empty' everywhere (the other two are marketplace modules).
+   Handler log texts no longer guess "the key may have changed"; they log "Decrypting ... failed ... Error: {1}".
+   TestSettings' message: "The stored client secret can't be read. Enter the client secret again, save, and test again.
+   If it still fails, ask an administrator to check the app's log."
+ MEDIUM fixed: new Boolean OutlookIntegration.MicrosoftTokenResponse.IsAppSideError (non-persistent, default false).
+   RequestToken's app-side handler sets it true. ACT_MicrosoftConnection_Callback's warning now shows
+   "Outlook couldn't be connected because of a problem in this app's Outlook settings, not at Microsoft. <reason>"
+   for app-side failures, and the old "Microsoft didn't accept the sign-in..." text otherwise.
+ MEDIUM fixed: GetAccessToken's "Renewed?" false path goes through a new split "Problem in this app?"; true -> return empty
+   and keep the stored connection; false -> delete the connection as before.
+ Studio Pro error check on the domain model + 6 microflows: No errors found (ped-check-errors-round3.txt).
+ Saved model text: changed-microflows-round3.mdl. Studio Pro opened on main with the branch content checked out
+   (a slashed branch name crashed the launch earlier), then the commit was made on ticket/SPB-181 and main's working
+   tree put back byte for byte.

@@ -114,3 +114,157 @@ begin
   end if;
 end;
 /
+create or modify microflow OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken ()
+returns String
+folder 'Connection'
+begin
+  @position(240, 200)
+  retrieve $Connection from OutlookIntegration.MicrosoftConnection
+    where OutlookIntegration.MicrosoftConnection_User = '[%CurrentUser%]'
+    limit 1;
+  @position(415, 200)
+  @caption 'Connected?'
+  if $Connection != empty then
+    @position(575, 200)
+    @caption 'Still valid?'
+    if $Connection/ExpiresAt > [%CurrentDateTime%] then
+      @position(750, 200)
+      $AccessToken = call java action Encryption.DecryptString(value = $Connection/AccessTokenEncrypted, key = @Encryption.EncryptionKey, prefix = empty, legacyKey = @Encryption.LegacyEncryptionKey) on error without rollback {
+        log warning node 'OutlookIntegration' 'Decrypting this user''s stored Outlook access token failed; treated as not connected, so the user is asked to connect Outlook again. Error: {1}' with ({1} = $latestError/Message);
+        return empty;
+      };
+      @position(890, 200)
+      return $AccessToken;
+    else
+      @position(575, 330)
+      @anchor(from: bottom, to: top)
+      $RefreshToken = call java action Encryption.DecryptString(value = $Connection/RefreshTokenEncrypted, key = @Encryption.EncryptionKey, prefix = empty, legacyKey = @Encryption.LegacyEncryptionKey) on error without rollback {
+        log warning node 'OutlookIntegration' 'Decrypting this user''s stored Outlook refresh token failed; treated as not connected, so the user is asked to connect Outlook again. Error: {1}' with ({1} = $latestError/Message);
+        return empty;
+      };
+      @position(575, 460)
+      @anchor(from: bottom, to: top)
+      $TokenResponse = call microflow OutlookIntegration.SUB_MicrosoftConnection_RequestToken(GrantBody = 'grant_type=refresh_token&refresh_token=' + urlEncode($RefreshToken)) on error rollback;
+      @position(575, 590)
+      @anchor(to: top, true: (to: top))
+      @caption 'Renewed?'
+      if $TokenResponse != empty and $TokenResponse/Access_token != empty and $TokenResponse/Access_token != '' then
+        @position(575, 720)
+        @anchor(from: bottom, to: top)
+        $NewAccessToken = call microflow OutlookIntegration.SUB_MicrosoftConnection_Store(TokenResponse = $TokenResponse) on error rollback;
+        @position(575, 830)
+        @anchor(to: top)
+        return $NewAccessToken;
+      end if;
+      @position(750, 590)
+      @anchor(true: (to: top))
+      @caption 'Problem in this app?'
+      if $TokenResponse != empty and $TokenResponse/IsAppSideError then
+        @position(750, 710)
+        @anchor(to: top)
+        return empty;
+      end if;
+      @position(920, 590)
+      delete $Connection;
+      @position(1060, 590)
+      return empty;
+    end if;
+  else
+    @position(415, 310)
+    @anchor(to: top)
+    return empty;
+  end if;
+end;
+/
+create or modify microflow OutlookIntegration.SUB_MicrosoftConnection_RequestToken (
+  $GrantBody: String
+)
+returns OutlookIntegration.MicrosoftTokenResponse
+folder 'Connection'
+begin
+  @position(240, 200)
+  $Configuration = call microflow OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate() on error rollback;
+  @position(430, 200)
+  $ClientSecret = call java action Encryption.DecryptString(value = $Configuration/ClientSecretEncrypted, key = @Encryption.EncryptionKey, prefix = empty, legacyKey = @Encryption.LegacyEncryptionKey) on error without rollback {
+    log error node 'OutlookIntegration' 'Decrypting the stored Outlook client secret failed, so no token was requested from Microsoft. Error: {1}' with ({1} = $latestError/Message);
+    $SecretErrorResponse = create OutlookIntegration.MicrosoftTokenResponse (ErrorDescription = 'This app could not read its stored client secret, so no request was sent to Microsoft. An administrator should enter the client secret again on the Outlook settings page and check the app log.', IsAppSideError = true);
+    return $SecretErrorResponse;
+  };
+  @position(620, 200)
+  $TokenResponse = rest call post 'https://login.microsoftonline.com/{1}/oauth2/v2.0/token' with ({1} = urlEncode($Configuration/TenantId))
+    header 'Content-Type' = 'application/x-www-form-urlencoded'
+    header 'Accept' = 'application/json'
+    body 'client_id={1}&client_secret={2}&scope={3}&{4}' with ({1} = urlEncode($Configuration/ClientId), {2} = urlEncode($ClientSecret), {3} = urlEncode($Configuration/Scopes), {4} = $GrantBody)
+    timeout 60
+    returns mapping OutlookIntegration.IMM_MicrosoftToken as OutlookIntegration.MicrosoftTokenResponse on error without rollback {
+    log warning node 'OutlookIntegration' 'Microsoft token request failed. HTTP status: {1}. Response: {2}' with ({1} = if $latestHttpResponse != empty then toString($latestHttpResponse/StatusCode) else 'no response', {2} = if $latestHttpResponse != empty then $latestHttpResponse/Content else '');
+    $ErrorResponse = create OutlookIntegration.MicrosoftTokenResponse (ErrorDescription = if $latestHttpResponse = empty or $latestHttpResponse/Content = empty then 'No response from Microsoft. Check that the app server can reach login.microsoftonline.com.' else if find($latestHttpResponse/Content, '"error_description":"') >= 0 then substring($latestHttpResponse/Content, find($latestHttpResponse/Content, '"error_description":"') + 21, find($latestHttpResponse/Content, '"', find($latestHttpResponse/Content, '"error_description":"') + 21) - find($latestHttpResponse/Content, '"error_description":"') - 21) else $latestHttpResponse/Content);
+    return $ErrorResponse;
+  };
+  @position(760, 200)
+  return $TokenResponse;
+end;
+/
+create or modify microflow OutlookIntegration.ACT_MicrosoftConnection_Callback (
+  $code: String,
+  $state: String,
+  $error: String,
+  $error_description: String
+)
+folder 'Connection'
+begin
+  @position(240, 200)
+  retrieve $AuthRequest from OutlookIntegration.AuthRequest
+    where [State = $state]
+    [OutlookIntegration.AuthRequest_User = '[%CurrentUser%]']
+    limit 1;
+  @position(415, 200)
+  @caption 'Valid sign-in?'
+  if $AuthRequest != empty and $AuthRequest/CreatedAt > addMinutes([%CurrentDateTime%], -15) and ($error = empty or $error = '') and $code != empty and $code != '' then
+    @position(590, 200)
+    delete $AuthRequest;
+    @position(780, 200)
+    $Configuration = call microflow OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate() on error rollback;
+    @position(970, 200)
+    $TokenResponse = call microflow OutlookIntegration.SUB_MicrosoftConnection_RequestToken(GrantBody = 'grant_type=authorization_code&code=' + urlEncode($code) + '&redirect_uri=' + urlEncode($Configuration/RedirectUrl)) on error rollback;
+    @position(1145, 200)
+    @caption 'Token received?'
+    if $TokenResponse != empty and $TokenResponse/Access_token != empty and $TokenResponse/Access_token != '' then
+      @position(1320, 200)
+      $AccessToken = call microflow OutlookIntegration.SUB_MicrosoftConnection_Store(TokenResponse = $TokenResponse) on error rollback;
+      @position(1510, 200)
+      show message 'Outlook is connected. You can close this tab and drop the attachment again.' type Information;
+      @position(1650, 200)
+      return;
+    else
+      @position(1145, 330)
+      @anchor(from: bottom, to: top)
+      show message '{1}' type Warning objects [if $TokenResponse != empty and $TokenResponse/IsAppSideError then 'Outlook couldn''t be connected because of a problem in this app''s Outlook settings, not at Microsoft. ' + $TokenResponse/ErrorDescription else 'Microsoft didn''t accept the sign-in. Microsoft says: ' + (if $TokenResponse != empty and $TokenResponse/ErrorDescription != empty then $TokenResponse/ErrorDescription else 'no details returned.') + ' Ask your administrator to check the Outlook integration settings (Test settings on the settings page shows the same reason).'];
+      @position(1145, 440)
+      @anchor(to: top)
+      return;
+    end if;
+  else
+    @position(415, 330)
+    @anchor(from: bottom, to: top)
+    show message 'The Outlook connection couldn''t be completed. {1} Close this tab and try connecting again.' type Warning objects [if $error != empty and $error != '' then 'Microsoft said: ' + (if $error_description != empty and $error_description != '' then $error_description else $error) else 'The sign-in link has expired or was already used.'];
+    @position(415, 440)
+    @anchor(to: top)
+    return;
+  end if;
+end;
+
+grant execute on microflow OutlookIntegration.ACT_MicrosoftConnection_Callback to OutlookIntegration.Administrator, OutlookIntegration.User;
+/
+@Position(20, 1998)
+create or modify non-persistent entity OutlookIntegration.MicrosoftTokenResponse (
+  Token_type: String(unlimited),
+  Scope: String(unlimited),
+  Expires_in: Integer default 0,
+  Ext_expires_in: Integer default 0,
+  Access_token: String(unlimited),
+  Refresh_token: String(unlimited),
+  ErrorDescription: String(unlimited),
+  IsAppSideError: Boolean default false
+);
+/
