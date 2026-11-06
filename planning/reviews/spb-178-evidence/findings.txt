@@ -1,0 +1,56 @@
+SPB-178 evidence (2026-11-05), Titan Time mirror C:\Users\Josh\Mendix\Titan Time\ui
+Clocks: save = 2026-11-04 12:52:49 (Titan Timee.mpr, checkout HEAD a7e4ad8f "bugfix"), build = model.mdp 2026-11-04 13:42:40.
+Studio Pro was not opened. Everything below reads the files on disk.
+
+BEFORE
+  npm run flows:check -> "flows: FAIL - 3 file(s) drifted from the model": ACT_AssignmentEntryChangeStatus.ts
+    (model's first activity is now "Exported?"), DS_GetStatusOptions.ts not generated from any flow in scope,
+    index.ts 250 -> 249.
+  npm run check -> tests:quick 41 failed (40 = SPB-141's + test/suite/P0/reference.test.ts "every page was shot
+    with the same served stylesheets": 4 sets).
+  npm run reconcile -- Core.Account_New -> ERROR "txtEmail: new <TextBox> lacks model properties ... /validation".
+  npm run sync -> PAGES STALE (13 of 65 differ fixtures vs build), FIXTURES STALE, GATES STALE (510 vs 512).
+
+WHAT WAS DONE (ui commit e880c3a, pushed to github JoshNorris-Titan/titan-time-ui main)
+  1. npm run flows:generate. The new ACT_AssignmentEntryChangeStatus is the un-export correction Josh approved
+     on 2026-11-04 (override src/flows/overrides/Main.UnexportCorrection.ts). Compared side by side: same
+     Exported? split, Has assignment? check, ChangeLog row (Exported -> AwaitingExport, Manual_Correction),
+     status change, TotalHoursWorked minus the seven-day sum, commits (entry with events, assignment without,
+     log), both warnings and the info message. So the override was retired (file deleted, RETIRED note in
+     overrides/index.ts) and test/P1/unexport-correction.test.ts now drives the model's flow:
+       npx vitest run test/P1/unexport-correction.test.ts -> 3 passed (incl. "no override stands in front").
+     DS_GetStatusOptions is gone from the model (the override's header said to delete it at Gate 3).
+  2. Fixtures re-pulled from disk: pull-model.mjs pages --all, snippets --all, layouts --all (17 pages moved;
+     Core.MCPConnect, MCPServer.ReadMe, Atlas_Core.NativePhone_SideMenu no longer in the app);
+     extract-enumerations (71), gates-build (512 gates), images-build (145); seed:all --registries-only.
+     Domain and schema not re-pulled: they need a Studio Pro connection (noted in fixtures/SOURCE.md).
+  3. flows:generate again after the fixture refresh (the closure grew to 254: Core.ACT_Account_Save,
+     Main.ACT_AssignmentEntry_CopyTasks, DS_AssignmentEntry_CopyTasksSource, NOCH_Assignment_SnapToWeek;
+     the last three still have overrides in front of them, which SPB-141 judges).
+  4. npm run diff -- --update-reference: all 65 pages, each shot twice byte-identical. 18 pictures moved
+     (list with pixel counts in moved-pages.txt; before/after/diff PNGs in reshoot/).
+  5. fixtures/SOURCE.md: new "Current pull - 2026-11-05" section.
+
+AFTER
+  npm run flows:check -> "flows: SAME - 254 generated file(s) match the model"
+  npm run reconcile -> "VERDICT in-sync=64 ahead=1 stale=0 unexplained=0 stub=0 error=0"
+     (Core.Account_New IN-SYNC; the one AHEAD is Main.ConsultantDashboard cntNewsCard = TT-814 pending Gate 2 work)
+  npx vitest run test/suite/P0/reference.test.ts -> 89 passed (one stylesheet set)
+  npm run engine:check -> OK, mendix-agentic 1.17.0, 395 engine files unchanged
+  npm run check (run before step 3; flows:check since PASS) -> sizes PASS, typecheck PASS, css:verify PASS,
+     tests:quick 47 failed / 1943 passed, diff:touched PENDING. The 47 are all Titan Time's own tests
+     (S4/oracle 7, S4/corpus 6, S3/layout-widgets 1, S8/listview 15, S8/pilots 2, S3/topbar 2,
+     S4/action-roles 2, S8/gallery 12). Versus SPB-177's 40: S4/gates (1) and 2 of action-roles now pass
+     (gates rebuilt); S4/corpus 6, S8/pilots 2, oracle +1 and gallery +1 are new because those tests pin
+     the older fixtures. All of them are SPB-141's (Titan Time's own tests pinned to an older model).
+     No suite test fails in the quick check.
+
+MOVED PICTURES (review)  C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-178-evidence\reshoot\
+  <Page>.before.png / <Page>.after.png / <Page>.diff.png for each of the 18 in moved-pages.txt.
+  Why they moved: the old set was shot across four stylesheet builds and several sessions, and mirror work
+  committed since then (sample data such as the Orion Rollout assignment, TT-814's news card on
+  ConsultantDashboard, the Report_OnProject start/end date columns, the model's new translations and named
+  widgets) never got a reshoot. None of the moves comes from this ticket's own changes except the fixture
+  refresh, which only brings the pages to the model as saved.
+  Seen while reviewing (not caused here): Main.Report_OnProject rows below the first screen sit on a narrower
+  column grid than the rows above (in the before picture too).
