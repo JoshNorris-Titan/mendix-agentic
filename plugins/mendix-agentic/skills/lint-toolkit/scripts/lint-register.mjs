@@ -5,6 +5,7 @@
 //
 //   node lint-register.mjs [--workspace <dir>] [--output <saved lint output>]
 //   node lint-register.mjs [--workspace <dir>] --command     the lint command for this project, and nothing else
+//                                                             (one line: a full-catalog build, then the lint)
 //
 // The register is `lint.register` in .claude/mendix-project.json (default docs/lint-register.md),
 // relative to the workspace. Its shape (the template is in ../reference/lint-register.md):
@@ -39,8 +40,14 @@ const exclude = settings.lint.exclude;
 
 if (opts.command) {
   if (!settings.mprPath) { console.log(`NO APP    no .mpr found in the checkout (${settings.checkoutDir}); set \`mpr\` in .claude/mendix-project.json`); process.exit(1); }
-  // mxcli can't open a Windows path written with backslashes ("unable to open database file"): forward slashes
-  console.log(`mxcli lint -p "${settings.mprPath.replace(/\\/g, "/")}"${exclude.map((m) => ` --exclude ${m}`).join("")}`);
+  // mxcli can't open a Windows path written with backslashes ("unable to open database file"): forward slashes.
+  // Its catalog cache is keyed on that path string, so the search and the lint use the same one.
+  const mpr = settings.mprPath.replace(/\\/g, "/");
+  // `mxcli lint` builds a FAST catalog when the cache is stale or missing, and fast mode leaves access rules out:
+  // a BLIND RUN (SPB-182). A search needs a full catalog, so it builds one first, and the lint then loads it.
+  // One line joined with `;`, which Bash and PowerShell both run in order; a redirect added at the end
+  // (`> lint.txt 2>&1`) catches the lint's output, its catalog line included.
+  console.log(`mxcli search "anything" -q --format names -p "${mpr}"; mxcli lint -p "${mpr}"${exclude.map((m) => ` --exclude ${m}`).join("")}`);
   process.exit(0);
 }
 const regPath = resolve(ws, regRel);

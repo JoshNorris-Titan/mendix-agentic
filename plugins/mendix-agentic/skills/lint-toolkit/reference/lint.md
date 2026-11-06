@@ -16,8 +16,12 @@ app file and `--exclude` flags filled in from its settings:
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --command
-# mxcli lint -p "<app>.mpr" --exclude System
+# mxcli search "anything" -q --format names -p "<app>.mpr"; mxcli lint -p "<app>.mpr" --exclude System
 ```
+
+The printed line builds a full catalog first (the search needs one), so the lint loads it from the
+cache and its catalog line says full mode. Run it as printed; a lint run alone on a stale or missing
+catalog builds a fast one, which the register check rejects as `BLIND RUN` (below).
 
 The register check doesn't count a finding in an excluded module (it reports it as `EXCLUDED`).
 The other forms below take the same `--exclude` flags.
@@ -166,7 +170,7 @@ register doesn't accept.
 ## Tips
 
 - The linter builds the catalog if needed, in fast mode when the cache is stale (above)
-- `--exclude` comes from `lint.exclude`; `--command` prints it
+- `--exclude` comes from `lint.exclude`; `--command` prints it, after the full-catalog build
 - SARIF output integrates with GitHub code scanning
 - Exit code is 1 if any errors are found (not warnings)
 - Use `mxcli report` for a comprehensive scored assessment

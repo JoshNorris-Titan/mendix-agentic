@@ -10,7 +10,7 @@ The register lives at `lint.register` in `.claude/mendix-project.json`, default
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" [--output <saved lint output>]
-node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --command   # the lint command to run
+node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --command   # the lint command to run: a full-catalog build, then the lint, on one line
 ```
 
 It reports a `.star.off` file with no row (UNRECORDED), a row with no reason (NO REASON), a row

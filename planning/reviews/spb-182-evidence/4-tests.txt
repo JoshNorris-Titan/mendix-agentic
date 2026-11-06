@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: mxcli: every model-writing form is refused, from Bash and PowerShell
+ok 1 - mxcli: every model-writing form is refused, from Bash and PowerShell
+  ---
+  duration_ms: 10589.2973
+  type: 'test'
+  ...
+# Subtest: mxcli: reads, help and mere mentions go through
+ok 2 - mxcli: reads, help and mere mentions go through
+  ---
+  duration_ms: 4985.6271
+  type: 'test'
+  ...
+# Subtest: mx: only its looking commands go through
+ok 3 - mx: only its looking commands go through
+  ---
+  duration_ms: 2116.6241
+  type: 'test'
+  ...
+# Subtest: checkout writes: Bash forms into the checkout are refused
+ok 4 - checkout writes: Bash forms into the checkout are refused
+  ---
+  duration_ms: 7735.0272
+  type: 'test'
+  ...
+# Subtest: checkout writes: PowerShell forms into the checkout are refused
+ok 5 - checkout writes: PowerShell forms into the checkout are refused
+  ---
+  duration_ms: 7553.3838
+  type: 'test'
+  ...
+# Subtest: checkout writes: reading the checkout and writing elsewhere go through
+ok 6 - checkout writes: reading the checkout and writing elsewhere go through
+  ---
+  duration_ms: 5460.1866
+  type: 'test'
+  ...
+# Subtest: checkout writes: the project's allowed folders take shell writes, the rest of the checkout doesn't
+ok 7 - checkout writes: the project's allowed folders take shell writes, the rest of the checkout doesn't
+  ---
+  duration_ms: 3704.1549
+  type: 'test'
+  ...
+# Subtest: checkout writes: any folder holding a .mpr counts, and links into one are followed
+ok 8 - checkout writes: any folder holding a .mpr counts, and links into one are followed
+  ---
+  duration_ms: 1351.679
+  type: 'test'
+  ...
+# Subtest: checkout writes: a folder change the guard can't follow is refused only when something is written
+ok 9 - checkout writes: a folder change the guard can't follow is refused only when something is written
+  ---
+  duration_ms: 374.6822
+  type: 'test'
+  ...
+# Subtest: review findings: /tmp, piped removes, cmd //c, built targets, prefix options, more writers
+ok 10 - review findings: /tmp, piped removes, cmd //c, built targets, prefix options, more writers
+  ---
+  duration_ms: 9337.0028
+  type: 'test'
+  ...
+# Subtest: third review: script variables, ( ) groups, built targets, diag --fix, bundled flags, xargs/find, globs, mentions
+ok 11 - third review: script variables, ( ) groups, built targets, diag --fix, bundled flags, xargs/find, globs, mentions
+  ---
+  duration_ms: 8951.6795
+  type: 'test'
+  ...
+# Subtest: last review: MDL strings, splatting, nested shells, built paths, .NET, writers, xargs names, link gap
+ok 12 - last review: MDL strings, splatting, nested shells, built paths, .NET, writers, xargs names, link gap
+  ---
+  duration_ms: 8227.179
+  type: 'test'
+  ...
+# Subtest: fails closed: an unreadable event, and an internal error near the checkout, are refused
+ok 13 - fails closed: an unreadable event, and an internal error near the checkout, are refused
+  ---
+  duration_ms: 834.2651
+  type: 'test'
+  ...
+# Subtest: guard-exec is wired for Bash and PowerShell, fails closed, and sits on the safety floor
+ok 14 - guard-exec is wired for Bash and PowerShell, fails closed, and sits on the safety floor
+  ---
+  duration_ms: 177.7363
+  type: 'test'
+  ...
+# Subtest: a complete register passes
+ok 15 - a complete register passes
+  ---
+  duration_ms: 464.234
+  type: 'test'
+  ...
+# Subtest: a rule turned off with no row, or a row with no reason, fails
+ok 16 - a rule turned off with no row, or a row with no reason, fails
+  ---
+  duration_ms: 930.3599
+  type: 'test'
+  ...
+# Subtest: no register at the configured place fails; lint.register moves it
+ok 17 - no register at the configured place fails; lint.register moves it
+  ---
+  duration_ms: 958.4179
+  type: 'test'
+  ...
+# Subtest: a row for a rule that is on again is STALE
+ok 18 - a row for a rule that is on again is STALE
+  ---
+  duration_ms: 445.7316
+  type: 'test'
+  ...
+# Subtest: findings: accepted ones pass, others are listed, prefixes match
+ok 19 - findings: accepted ones pass, others are listed, prefixes match
+  ---
+  duration_ms: 719.0454
+  type: 'test'
+  ...
+# Subtest: a fast-mode run, or output with no result line, is not counted as clean
+ok 20 - a fast-mode run, or output with no result line, is not counted as clean
+  ---
+  duration_ms: 1236.8341
+  type: 'test'
+  ...
+# Subtest: output with no catalog line saying full mode is NO MODE; a STALE row fails the check
+ok 21 - output with no catalog line saying full mode is NO MODE; a STALE row fails the check
+  ---
+  duration_ms: 761.7868
+  type: 'test'
+  ...
+# Subtest: lint.exclude: findings in an excluded module are left out of the count; --command passes --exclude
+ok 22 - lint.exclude: findings in an excluded module are left out of the count; --command passes --exclude
+  ---
+  duration_ms: 1380.8381
+  type: 'test'
+  ...
+# Subtest: lint register: reads the rules beside the app, and says MISPLACED when they are only in the workspace
+ok 23 - lint register: reads the rules beside the app, and says MISPLACED when they are only in the workspace
+  ---
+  duration_ms: 690.3824
+  type: 'test'
+  ...
+# Subtest: --command: running exactly what it prints on an app with no catalog gives a full-mode run
+ok 24 - --command: running exactly what it prints on an app with no catalog gives a full-mode run
+  ---
+  duration_ms: 2242.3328
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72019.3977

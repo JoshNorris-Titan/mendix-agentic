@@ -99,6 +99,8 @@ test("mxcli: reads, help and mere mentions go through", () => {
       "mxcli -p app/Demo.mpr -c \"SELECT Name FROM CATALOG.ENTITIES WHERE Name LIKE '%Delete%'\"",
       "mxcli search \"anything\" -q --format names -p app/Demo.mpr >/dev/null",
       "mxcli lint -p app/Demo.mpr --exclude System > lint.txt 2>&1",
+      // what lint-register.mjs --command prints (SPB-182), with the redirect added
+      "mxcli search \"anything\" -q --format names -p \"app/Demo.mpr\"; mxcli lint -p \"app/Demo.mpr\" --exclude System > lint.txt 2>&1",
       "mxcli refs Main.Thing -p app/Demo.mpr",
       "mxcli describe microflow Main.ACT_Save -p app/Demo.mpr",
       "mxcli widget list -p app/Demo.mpr",
@@ -110,6 +112,7 @@ test("mxcli: reads, help and mere mentions go through", () => {
       "mxcli show entities -p app\\Demo.mpr",
       "& \"C:\\tools\\mxcli.exe\" lint -p app\\Demo.mpr --exclude System | Out-File lint.txt",
       "Select-String -Path notes.md -Pattern 'mxcli exec'",
+      "mxcli search \"anything\" -q --format names -p \"app/Demo.mpr\"; mxcli lint -p \"app/Demo.mpr\" --exclude System *> lint.txt",
     ]) passes(w, "PowerShell", c);
   } finally { w.done(); }
 });
