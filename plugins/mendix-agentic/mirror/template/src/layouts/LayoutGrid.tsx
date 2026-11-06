@@ -25,15 +25,18 @@
  * `container` when the grid is not nested in another grid (measured on 11.12.0: the new-app
  * template's Home_Web page, a fixed grid at the top and two nested ones). Seen on 11.15.0: a fixed
  * grid compiled to `mx-layoutgrid-fixed` with no `container` — whether that grid was nested is not
- * known, so on 11.15 the mirror adds no `container` until it is rechecked.
+ * known, and Ameristar (11.15.0) has no fixed grid, so on 11.15 the mirror still adds no `container`
+ * until a fixed grid is measured there (FIXED_CONTAINER_RULE; SPB-135).
  *
  * `container-fluid` is COMPILED-ONLY (not the Width property). Measured on 11.12.0: the compiler
  * adds it to a FullWidth grid that is NOT nested in another grid, and never to a nested one (35 of
  * 35 outermost grids had it, 0 of 16 nested ones, whatever sat between them — a data view or a
  * container). A snippet's outermost grid compiled without it (a profile snippet, S3 golden), so
  * inside a snippet the default is none (inferred: no measured snippet had a grid to contradict
- * it). That is the default on 11.12 (measured on 11.12.x only); on 11.15 the rule is not yet
- * measured and the default stays none. The `containerFluid` prop overrides either way.
+ * it). That is the default on 11.12 and on 11.15: rechecked on 11.15.0 (SPB-135, Ameristar's build:
+ * 4 of 4 outermost FullWidth grids compiled with it — FeedbackModule.PopupFailure / PopupSuccess /
+ * ShareFeedback, UnitTesting.ExceptionActivity_StackTrace_View; no nested grid to count). The
+ * `containerFluid` prop overrides either way.
  *
  * TWO WAYS TO GIVE THE ROWS. The hand-built layouts nest `<LayoutGridRow>` / `<LayoutGridColumn>`
  * as children. A SEEDED page passes `rows` instead (M5 P3): rows and columns are not widgets in the
@@ -99,8 +102,8 @@ export interface LayoutGridProps extends UniversalProps {
 /** True inside another grid: a nested grid never gets `container` / `container-fluid` (see the header). */
 const NestedGrid = createContext(false);
 
-/** The outermost-grid rules (header) were measured on 11.12.0; 11.15 keeps the earlier behaviour until rechecked. */
-const OUTERMOST_GRID_RULES = !versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0");
+/** `container` on an outermost FixedWidth grid: measured on 11.12.0 only (header); 11.15 adds none until measured. */
+const FIXED_CONTAINER_RULE = !versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0");
 
 export function LayoutGrid(props: LayoutGridProps): ReactNode {
   const u = useUniversal(props, "LayoutGrid");
@@ -116,8 +119,8 @@ export function LayoutGrid(props: LayoutGridProps): ReactNode {
   const widthClass = fixed ? "mx-layoutgrid-fixed" : "mx-layoutgrid-fluid";
   // `container` (FixedWidth) / `container-fluid` (FullWidth): outermost grids only (header).
   const containerClass = fixed
-    ? OUTERMOST_GRID_RULES && !nested && "container"
-    : (props.containerFluid ?? (OUTERMOST_GRID_RULES && !nested && !inSnippet)) && "container-fluid";
+    ? FIXED_CONTAINER_RULE && !nested && "container"
+    : (props.containerFluid ?? (!nested && !inSnippet)) && "container-fluid";
   if (props.rows !== undefined && props.children !== undefined) {
     throw new Error(`LayoutGrid "${props.name}": give the rows as \`rows\` or as children, not both`);
   }

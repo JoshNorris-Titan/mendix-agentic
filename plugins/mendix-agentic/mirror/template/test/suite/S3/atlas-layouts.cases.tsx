@@ -18,7 +18,6 @@ import { ActionButton, Text } from "../../../src/components/index.ts";
 import { loadConfig } from "../../../src/config.ts";
 import { USER_ROLES } from "../../../src/context.ts";
 import { APP_SNIPPETS } from "../../../src/layouts/app/snippets.tsx";
-import { MIRROR_SETTINGS, versionAtLeast } from "../../../src/model/mendix-version.ts";
 import { compiledSource } from "../../../src/expr/compiled-files.ts";
 import { AtlasDefaultLayout, AtlasSideBarLayout, AtlasTopBarLayout, LayoutGrid, type ContentLayoutProps } from "../../../src/layouts/index.ts";
 import { render } from "../../golden/harness.ts";
@@ -33,13 +32,13 @@ const checkout = loadConfig().checkout;
 
 /**
  * WHICH ATLAS THE ENGINE REPRODUCES. src/layouts/AtlasLayouts.tsx was read from Atlas Core 4.3.7's
- * compiled layouts on Studio Pro 11.12 (its header → VERSION; on 11.15 it renders the unknown-layout
- * marker instead). Another Atlas Core release compiles other widgets into the same layouts (4.3.2's
+ * compiled layouts on Studio Pro 11.12, and rechecked against 4.5.0's on 11.15.0 (SPB-135: every
+ * class list outside the two app snippets matched; Ameristar). Another Atlas Core release compiles other widgets into the same layouts (4.3.2's
  * Atlas_TopBar has a layout grid where 4.3.7's has containers), so the drift check below only means
  * something on the release the engine was read from. Add a release here once the engine is checked
  * against it.
  */
-const ENGINE_ATLAS_CORE: readonly string[] = ["4.3.7"];
+const ENGINE_ATLAS_CORE: readonly string[] = ["4.3.7", "4.5.0"];
 const atlasCoreVersion = (() => {
   try {
     return readFileSync(resolve(checkout, "themesource", "atlas_core", ".version"), "utf8").trim();
@@ -50,11 +49,7 @@ const atlasCoreVersion = (() => {
 
 /** Why the engine's `layout` cannot be checked against this app's build at all, or undefined. */
 const notBuilt = (layout: string): string | undefined =>
-  versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0")
-    ? `the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on ${MIRROR_SETTINGS.mendixVersion} (src/layouts/AtlasLayouts.tsx → VERSION)`
-    : existsSync(resolve(web, "layouts", `${layout}.js`))
-      ? undefined
-      : `this app's build has no ${layout} (deployment/web/layouts/${layout}.js)`;
+  existsSync(resolve(web, "layouts", `${layout}.js`)) ? undefined : `this app's build has no ${layout} (deployment/web/layouts/${layout}.js)`;
 
 /** The language-selector snippet each layout places (the Feedback tab is left out, see the header). */
 const SNIPPET: Readonly<Record<string, string>> = {

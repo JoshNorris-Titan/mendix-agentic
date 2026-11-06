@@ -2,8 +2,9 @@
  * The profile class on the Mendix page root — what makes the theme's `.profile-desktop .hide-desktop`,
  * `.profile-tablet .hide-tablet` and `.profile-phone .hide-phone` rules apply.
  *
- * HOW THE CLIENT CHOOSES (deployment/web/dist/chunks/index-*.js, read 2026-10-11 on 11.12.2;
- * not yet rechecked on 11.15) — NOT from the window width, and it never changes on resize:
+ * HOW THE CLIENT CHOOSES (deployment/web/dist/chunks/index-*.js, read 2026-10-11 on 11.12.2; the
+ * same code in 11.12.6's and 11.15.0's mendix package, SPB-135) — NOT from the window width, and it
+ * never changes on resize:
  *
  *   function isPhone()  { return /Android.*Mobile|iPhone|iPod|BlackBerry|Windows.*Phone/.test(navigator.userAgent); }
  *   function isTablet() { return /iPad|Android/.test(navigator.userAgent)

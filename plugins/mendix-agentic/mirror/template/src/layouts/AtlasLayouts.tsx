@@ -1,7 +1,9 @@
 /**
  * Atlas Core's three content layouts, which every app made from the standard starting point has,
  * reproduced from the compiled output in deployment/web/layouts/Atlas_Core.*.js (the build clock;
- * MCP cannot read layouts) — widget for widget, class for class. Measured on 11.12.0.
+ * MCP cannot read layouts) — widget for widget, class for class. Measured on 11.12.0 (Atlas Core
+ * 4.3.7) and rechecked on 11.15.0 (Ameristar, Atlas Core 4.5.0, SPB-135): every compiled class list
+ * outside the two app snippets is on its own element of the mirror (test/suite/S3/atlas-layouts).
  *
  *   div.mx-page.{layout class}.{page class}                                    ← the client's page wrapper (./MxPage.tsx)
  *     ScrollContainer layoutContainer (per region)                             ← ./ScrollContainer.tsx
@@ -25,10 +27,10 @@
  * `unmodelled: Pages$SnippetCallWidget` marker. The menu is ./navigation.ts → RESPONSIVE_MENU
  * (app content). The static logo is served from the checkout's `img/` folder, as the client does.
  *
- * VERSION. Read from the 11.12 Atlas Core; the toggleable sidebar is the 11.12 client's
- * (./ScrollContainer.tsx). On 11.15 the layouts are not yet rechecked, so a page on one of them
- * renders inside `<Unmodelled type="Layout">` (its content shows, its chrome does not), as it did
- * before the engine had these layouts.
+ * VERSION. Read from the 11.12 Atlas Core 4.3.7; the toggleable sidebar is the client's
+ * (./ScrollContainer.tsx). On 11.15.0 the same layouts compile to the same class lists (Atlas Core
+ * 4.5.0) and the client's Scroll container is the same code apart from its Escape key event, so the
+ * layouts render on both versions (SPB-135 lifted the 11.15 switch).
  *
  * HOW A PAGE USES A LAYOUT: the page's content goes in the prop named after the placeholder, inside
  * the page's own PageContext —
@@ -45,7 +47,6 @@ import { Container } from "../components/Container.tsx";
 import { Image } from "../components/marketplace/Image.tsx";
 import { Unmodelled } from "../components/Unmodelled.tsx";
 import { joinClasses } from "../components/universal.ts";
-import { MIRROR_SETTINGS, versionAtLeast } from "../model/mendix-version.ts";
 import { MenuBar } from "./MenuBar.tsx";
 import { MxPage } from "./MxPage.tsx";
 import { NavigationTree } from "./NavigationTree.tsx";
@@ -67,9 +68,6 @@ export const ATLAS_DEFAULT_LAYOUT = "Atlas_Core.Atlas_Default";
 export const ATLAS_DEFAULT_LAYOUT_CLASS = "layout-atlas layout-atlas-responsive-default";
 export const ATLAS_SIDEBAR_LAYOUT = "Atlas_Core.Atlas_SideBar";
 export const ATLAS_SIDEBAR_LAYOUT_CLASS = "layout-atlas layout-atlas-responsive-sidebar";
-
-/** Measured on 11.12.x only (header → VERSION). */
-const ATLAS_MEASURED = !versionAtLeast(MIRROR_SETTINGS.mendixVersion, "11.15.0");
 
 /** The app's snippet components (./app/snippets.tsx), when the app has that file. */
 const APP_SNIPPET_FILES = import.meta.glob<{ APP_SNIPPETS?: Readonly<Record<string, ComponentType>> }>("./app/snippets.tsx", { eager: true });
@@ -119,18 +117,8 @@ function Logo({ name, class: className, width }: { name: string; class?: string;
   );
 }
 
-/** On 11.15 (not yet rechecked): the page's content inside the unknown-layout marker. */
-function NotMeasured({ layout, children }: { layout: string; children?: ReactNode }): ReactNode {
-  return (
-    <Unmodelled type="Layout" name={layout}>
-      {children}
-    </Unmodelled>
-  );
-}
-
 /** Atlas_Core.Atlas_TopBar: a top bar (logo, menu bar), the menu in a slide-in sidebar on small screens. */
 export function AtlasTopBarLayout(props: ContentLayoutProps): ReactNode {
-  if (!ATLAS_MEASURED) return <NotMeasured layout={ATLAS_TOPBAR_LAYOUT}>{props.Main}</NotMeasured>;
   return (
     <MxPage classes={joinClasses(ATLAS_TOPBAR_LAYOUT_CLASS, props.class)} style={props.style}>
       <LayoutScope layout={ATLAS_TOPBAR_LAYOUT}>
@@ -184,7 +172,6 @@ export function AtlasTopBarLayout(props: ContentLayoutProps): ReactNode {
 
 /** Atlas_Core.Atlas_Default: a header (menu toggle, logo) over the content, the menu in a shrinking sidebar. */
 export function AtlasDefaultLayout(props: ContentLayoutProps): ReactNode {
-  if (!ATLAS_MEASURED) return <NotMeasured layout={ATLAS_DEFAULT_LAYOUT}>{props.Main}</NotMeasured>;
   return (
     <MxPage classes={joinClasses(ATLAS_DEFAULT_LAYOUT_CLASS, props.class)} style={props.style}>
       <LayoutScope layout={ATLAS_DEFAULT_LAYOUT}>
@@ -243,14 +230,6 @@ function TopbarPlaceholder({ children }: { children?: ReactNode }): ReactNode {
 
 /** Atlas_Core.Atlas_SideBar: a permanent sidebar (logo, menu) beside a slim top bar the page fills (`Topbar`). */
 export function AtlasSideBarLayout(props: SideBarLayoutProps): ReactNode {
-  if (!ATLAS_MEASURED) {
-    return (
-      <NotMeasured layout={ATLAS_SIDEBAR_LAYOUT}>
-        {props.Topbar}
-        {props.Main}
-      </NotMeasured>
-    );
-  }
   return (
     <MxPage classes={joinClasses(ATLAS_SIDEBAR_LAYOUT_CLASS, props.class)} style={props.style}>
       <LayoutScope layout={ATLAS_SIDEBAR_LAYOUT}>
