@@ -1,0 +1,18 @@
+Ignoring 27 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects["C:/Users/Josh/Mendix/DataConnect"].hasTrustDialogAccepted: true in C:\Users\Josh\.claude.json.
+1. **27** skills start with `mendix-agentic:`. I counted only entries in the skills list, not the four `mendix-agentic:` agent types.
+
+2. `# DataConnect: project rules`
+
+3. **Yes.** It came in at session start, beginning with `# mendix-agentic: the core`.
+
+4. The session-start message's lines about this project, from its "This session" section:
+
+> Mendix workspace: DataConnect (checkout: main).
+> This project's workflow: Gate 1 (understand) → Gate 2 (plan) → Gate 4 (build) → Gate 5 (review) → Gate 6 (verify) → Gate 7 (summary). It leaves out the mirror step: go straight on to the next step, and don't write or wait for what the skipped step produces. Call each step by the project's name for it.
+> This project builds with Mendix's own widgets (standardMendixMode: true): tables are Data grid 2, and Mendix's stock and Marketplace widgets are used where they fit, following studio-pro-authoring/reference/pages.md, Standard Mendix mode, in the mendix-agentic plugin. The hand-built tables of grid-tables.md are not for new tables here. The Data grid 2 styling checks still run.
+> This project has no unit tests (tests.unit: false): no step writes, proposes, asks for or runs unit tests. Where a step would, list the clicks Josh should try in the running app instead, and report the tests as "none (this project has no unit tests)".
+> This project allows no new end-to-end specs (tests.newEndToEnd: false): fix a spec the change broke, but never add one unless Josh asks for it by name; a hands-off run never adds one. Behaviour no spec covers is reported as a gap.
+
+   **Warning:** the session-start message gives none. Nothing says the pre-write checks are off, and nothing mentions the starter house style.
+
+   One warning did come in, but from a separate system notice, not the session-start message: the `mendix` Studio Pro server **failed to connect (ECONNREFUSED)**. Studio Pro probably isn't open on port 7788.

@@ -3,13 +3,13 @@
 
 # Backlog
 
-_142 tickets, 61 open._
+_143 tickets, 62 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 57 |
+| backlog | 58 |
 | in-progress | 2 |
 | in-review | 2 |
 | done | 80 |
@@ -32,7 +32,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 80/141 done_
+_in-progress · 80/142 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -177,6 +177,7 @@ _in-progress · 80/141 done_
 | [SPB-236](SPB-236-a-viewport-rows-flake-on-throttled-full-page-sho.md) | A viewport-rows flake on throttled full-page shots | bug | backlog | P3 | S |
 | [SPB-237](SPB-237-starter-s-mirror-check-and-gate-6-read-the-1-20.md) | Starter's mirror check and Gate 6 read the 1.20.0 reference and test results | chore | backlog | P3 | S |
 | [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | in-progress | P1 | L |
+| [SPB-239](SPB-239-dataconnect-security-review-demo-users-guest-acc.md) | DataConnect security review — demo users, guest access, strict mode, open access rules | spike | backlog | P2 | M |
 
 ## Closed
 

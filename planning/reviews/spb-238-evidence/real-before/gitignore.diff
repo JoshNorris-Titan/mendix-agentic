@@ -1,0 +1,24 @@
+diff --git a/.gitignore b/.gitignore
+index 4aa80224..dd3adf81 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -29,6 +29,7 @@
+ /.mxcli-checkpoint
+ 
+ # AI agent setup files — local tooling, not part of the Mendix model
++/.mcp*
+ /.ai-context/
+ /.claude/
+ /.devcontainer/
+@@ -37,6 +38,11 @@
+ /AGENTS.md
+ /CLAUDE.md
+ /plans/
++/mdlsource/
++
++# playwright-cli run scratch — session snapshots/console logs + failure screenshots
++/.playwright-cli/
++/*-failure.png
+ theme-cache/web/theme.compiled.css
+ theme-cache/web/theme.compiled.css.map
+ modules/javasource/*/proxies/*
