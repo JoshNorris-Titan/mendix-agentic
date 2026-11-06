@@ -55,12 +55,14 @@ which is the suite's `mirror/machinery.json`.
 
 Once per session. **IN SYNC**, **PENDING** (work in flight; it names what clears it) or **OUT OF
 SYNC** (re-run `npm run generate`, with Studio Pro open; `-- --offline` skips the domain pull).
-Two clocks: the **save** clock (the model on disk) drives the pages and fixtures; the **build** clock (an app run; Claude runs it with `app-run.mjs`) drives the generated flows,
-role gates, images, navigation, `stale` and `css:verify`. Say which clock your evidence came from.
-What moves the save clock depends on `studioProVersion`: on **11.12.6 and 11.15** every connection
-write saves itself (no Ctrl+S to ask for); on **11.12.2** (and when the version is not set) a write
-stays in Studio Pro's memory until Josh's Ctrl+S, so the save clock is his Ctrl+S. The build clock
-is always an app run (Josh's F5, or `app-run.mjs` where the project lets Claude run the app).
+Two clocks: the **save** clock (the model on disk) drives the pages and fixtures; the **build**
+clock (an app run) drives the generated flows, role gates, images, navigation, `stale` and
+`css:verify`. Say which clock your evidence came from. What moves the save clock depends on
+`studioProVersion`: on **11.12.6 and 11.15** every connection write saves itself (no Ctrl+S to ask
+for); on **11.12.2**, any other version, or with no version set, treat a write as unsaved until
+Josh's Ctrl+S (Titan Time's 11.12.2 writes waited for it), so the save clock is his Ctrl+S. The
+build clock is an app run: Claude runs it with `app-run.mjs` on 11.15 where the project allows
+(`allowRunApp`); on 11.12.x it is Josh's F5 (that connection has no run handler).
 
 ## Commands
 

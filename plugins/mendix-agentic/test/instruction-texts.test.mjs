@@ -26,7 +26,8 @@ test("mirror manual: the save clock is right for 11.12.2 as well as 11.12.6 and 
   assert.doesNotMatch(t, /on 11\.15 every write saves itself\)/);
   assert.match(t, /`studioProVersion`/);
   assert.match(t, /11\.12\.6 and 11\.15\*\* every connection\s+write saves itself/);
-  assert.match(t, /11\.12\.2\*\*[^.]*until Josh's Ctrl\+S/);
+  assert.match(t, /11\.12\.2\*\*[^.]*until\s+Josh's Ctrl\+S/);
+  assert.match(t, /on 11\.12\.x it is Josh's F5/);
 });
 
 test("mirror manual: git.freeRepos, the dev port and standard Mendix mode are the project's", () => {

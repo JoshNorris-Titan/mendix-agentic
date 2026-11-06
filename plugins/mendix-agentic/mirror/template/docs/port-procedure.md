@@ -8,7 +8,7 @@ session start), and the project's own rules (the files `workflow.rules` names) w
 
 **By Studio Pro version** (`studioProVersion` in `.claude/mendix-project.json`). This procedure was
 written on **11.12.2**, where a write stays in Studio Pro's memory until Josh's Ctrl+S (so a bad
-write can still be left unsaved). On **11.12.6 and 11.15** a write is on disk at once: there is no
+write can still be left unsaved; treat any version not named here, or none set, the same way). On **11.12.6 and 11.15** a write is on disk at once: there is no
 Ctrl+S step, so a bad write is saved immediately. On 11.15 (starter, 2026-10-22) the port's read
 side (dry run, pre-flight, plan) was run on the POC and works; **`--apply` has NOT been run on
 11.15** (unverified there). On every version the port is a Node script, so the plugin's write
