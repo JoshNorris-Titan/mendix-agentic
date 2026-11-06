@@ -1,0 +1,462 @@
+
+> app-ui-mirror@0.1.0 check
+> node scripts/verify.mjs --path check Core.Entry Main.Pending_Overview
+
+check: after every mirror change, must be green — types, the stylesheet pipeline, the generated flows, the quick tests, and the pages you name against their reference pictures
+--- sizes (M1) --- PASS
+--- typecheck (M1) ---
+
+> app-ui-mirror@0.1.0 typecheck
+> tsc --noEmit
+
+--- css:verify (M1) ---
+
+> app-ui-mirror@0.1.0 css:verify
+> node --import tsx scripts/css-verify.mjs
+
+css:verify CHANGED — 1 stylesheet input edited since Studio Pro last compiled (2026-10-29T15:08:22.275Z); the output differs from Studio Pro's from byte 622963 (line 20793) — the mirror shows the edits, Studio Pro's stylesheet does not have them yet
+  checkout      C:\Users\Josh\Mendix\spb-165-proof\ameristar\main
+  compiled css  C:\Users\Josh\Mendix\spb-165-proof\ameristar\main\theme-cache\web\theme.compiled.css (2026-10-29 10:08:22 local, 695785 bytes)
+  inputs        168 files the compile reads
+  changed       themesource/orionx_theme/web/_shell.scss  2026-10-29 10:55:25 local
+  compile       76 ms, 695868 bytes, exit 0
+  first diff    byte 622963, line 20793, column 2
+  studio pro    ".app-account-menu {"
+  mirror        ".mx-demouserswitcher-toggle,"
+--- flows:check (M5) ---
+
+> app-ui-mirror@0.1.0 flows:check
+> node --import tsx scripts/flows.mjs --check
+
+flows: 104 flow(s) in scope; 100 generated, 4 refused
+  refused  Core.ACT_Password_Change
+           activity "Show home page": the action showHomePage is not printed as TypeScript
+  refused  Core.DS_Account_Rows
+           activity "Retrieve list of Account from database": a retrieve with a custom range (limit / offset)
+  refused  Core.SUB_TestData_IsAllowed
+           Core.SUB_TestData_IsAllowed: a activity node has 2 outgoing sequence flows
+  refused  Core.SUB_TestData_Seed_OneAccountPerRole
+           activity "Create AccountForm (Email, FullName, InitialPassword, Core.AccountForm_UserRole)": a change item with operation Add (only Set is printed)
+flows: SAME — 101 generated file(s) match the model
+--- tests:quick (M1) ---
+
+ RUN  v5.0.5 C:/Users/Josh/Mendix/spb-165-proof/ameristar/mirror
+
+(node:46148) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ |unit| test/suite/P0/w10-guard.test.ts (11 tests) 6878ms
+ ✓ |unit| test/suite/S5/provenance-head.test.ts (4 tests) 10377ms
+   ✓ S5 — readHeadCached (4)
+     ✓ gives what readHead gives, for a repository and for the real checkout 3276ms
+     ✓ really answers from the cache: HEAD rewritten behind git's back is not re-read 2017ms
+     ✓ notices a commit at once — the stamp, not the TTL, is what makes it current 2009ms
+     ✓ a folder that is not a git work tree of its own says so, and keeps saying so 647ms
+stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason
+orphan-classes: PENDING (defined in SCSS on disk, not yet built): mx-textbox
+
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts (3 tests) 13869ms
+   ✓ S3 orphan classes (3)
+     ✓ every class on one of the app's own pages is styled, pending, or allow-listed with a reason 13814ms
+ ✓ |unit| test/suite/P7/materialized.test.ts (7 tests) 16561ms
+   ✓ nothing that carries an edit is interpreted (3)
+     ✓ every page whose file is not seed(its fixture) is materialized 634ms
+     ✓ every page reconcile does not call in-sync is materialized 15815ms
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > mirror matches the real widget
+NOT RUN: mirror matches the real widget: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > the oracle renders something
+NOT RUN: the oracle renders something: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > negative control a-class makes the comparison fail
+NOT RUN: negative control a-class makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > negative control b-nbsp makes the comparison fail
+NOT RUN: negative control b-nbsp makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > negative control c-wrapper makes the comparison fail
+NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — bundled icons, beside a password box > negative control d-tag makes the comparison fail
+NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > the oracle renders something
+NOT RUN: the oracle renders something: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > negative control a-class makes the comparison fail
+NOT RUN: negative control a-class makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > negative control b-nbsp makes the comparison fail
+NOT RUN: negative control b-nbsp makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > negative control c-wrapper makes the comparison fail
+NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — both icons set (inferred) > negative control d-tag makes the comparison fail
+NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — nothing to attach to (inferred) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — nothing to attach to (inferred) > the oracle renders something
+NOT RUN: the oracle renders something: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — nothing to attach to (inferred) > negative control a-class makes the comparison fail
+NOT RUN: negative control a-class makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — nothing to attach to (inferred) > negative control b-nbsp makes the comparison fail
+NOT RUN: negative control b-nbsp makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — nothing to attach to (inferred) > negative control c-wrapper makes the comparison fail
+NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 ToggleShowPassword — nothing to attach to (inferred) > negative control d-tag makes the comparison fail
+NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/incentro/toggleshowpassword/ToggleShowPassword.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a literal aria-label on a matched target > mirror matches the real widget
+NOT RUN: mirror matches the real widget: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a literal aria-label on a matched target > the oracle renders something
+NOT RUN: the oracle renders something: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a literal aria-label on a matched target > negative control a-class makes the comparison fail
+NOT RUN: negative control a-class makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a literal aria-label on a matched target > negative control b-nbsp makes the comparison fail
+NOT RUN: negative control b-nbsp makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a literal aria-label on a matched target > negative control c-wrapper makes the comparison fail
+NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a literal aria-label on a matched target > negative control d-tag makes the comparison fail
+NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a false condition REMOVES the attribute (inferred) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a false condition REMOVES the attribute (inferred) > the oracle renders something
+NOT RUN: the oracle renders something: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a false condition REMOVES the attribute (inferred) > negative control a-class makes the comparison fail
+NOT RUN: negative control a-class makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a false condition REMOVES the attribute (inferred) > negative control b-nbsp makes the comparison fail
+NOT RUN: negative control b-nbsp makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a false condition REMOVES the attribute (inferred) > negative control c-wrapper makes the comparison fail
+NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a false condition REMOVES the attribute (inferred) > negative control d-tag makes the comparison fail
+NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > the oracle renders something
+NOT RUN: the oracle renders something: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control a-class makes the comparison fail
+NOT RUN: negative control a-class makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control b-nbsp makes the comparison fail
+NOT RUN: negative control b-nbsp makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control c-wrapper makes the comparison fail
+NOT RUN: negative control c-wrapper makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+stdout | test/suite/S3/login-widgets.test.tsx > golden: S3 AccessibilityHelper — a selector that matches nothing leaves the DOM alone (inferred) > negative control d-tag makes the comparison fail
+NOT RUN: negative control d-tag makes the comparison fail: widget deployment/web/widgets/com/mendix/widget/web/accessibilityhelper/AccessibilityHelper.mjs is not in this app's build (deployment/web/widgets), so there is no real widget to compare against
+
+ ✓ |unit| test/suite/S3/login-widgets.test.tsx (36 tests | 36 skipped) 3701ms
+ ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests) 36929ms
+   ✓ the fingerprint covers what goes stale, and only that (6)
+     ✓ the sample data is read per request, not held from startup (3)
+       ✓ a WARM daemon's second request sees sample data added after it started 5209ms
+     ✓ is stable across calls, and MOVES when a covered file's bytes change 2367ms
+   ✓ a running daemon (4)
+     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 3354ms
+     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 2757ms
+     ✓ runs one shot at a time, in the order asked 3905ms
+     ✓ refuses a request without the token 1690ms
+   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
+     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 7709ms
+     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 2380ms
+   ✓ a daemon file left behind by a dead process (3)
+     ✓ is reaped, so the next shot runs inline instead of wedging 1775ms
+     ✓ but a record whose process IS alive is left alone 917ms
+     ✓ a corrupt daemon file reads as no daemon rather than throwing 1050ms
+   ✓ two daemons for one shots directory (1)
+     ✓ the second refuses to start 3188ms
+ ✓ |unit| test/suite/verify/verify.test.ts (27 tests) 861ms
+ ✓ |unit| test/suite/S8/translator.test.ts (10 tests) 2931ms
+   ✓ a Datagrid's columns: an array prop with JSX in its items (6)
+     ✓ seeds each column as an object; content and filter widgets as elements inside it 317ms
+     ✓ an edited column header emits exactly that change 865ms
+     ✓ a DEFINED property the model's column does not store yet (a Dynamic cell class) is added, in definition order (ST-04) 343ms
+     ✓ S7's edit sees a class change on a widget INSIDE a column as that widget's own change 497ms
+ ✓ |unit| test/suite/S8/bindings-keyed.test.tsx (4 tests) 3727ms
+   ✓ R8 the rendered Combobox (1)
+     ✓ pinning the Combobox's options leaves its shown value the object's own reference 3557ms
+ ✓ |unit| test/S2/contract.test.tsx (31 tests) 2706ms
+   ✓ context.ts: the default expression evaluator (literals only, else throw) (3)
+     ✓ an unevaluated expression on a real component throws instead of rendering silently 335ms
+   ✓ context.ts: an installed evaluator (2)
+     ✓ receives the source, the kind, the widget (name + compiled id) and the object in scope 368ms
+   ✓ context.ts: the session's role gate (3)
+     ✓ gates tab pages too 424ms
+   ✓ hand fixtures are substantive (1)
+     ✓ each fixture parses to the tab container it describes 397ms
+ ✓ |unit| test/S2/tier0.test.tsx (180 tests) 3300ms
+   ✓ golden: S2 Container renderMode Div (6)
+     ✓ mirror matches the real widget 945ms
+ ✓ |unit| test/S2/actionbutton.test.tsx (60 tests) 1150ms
+   ✓ golden: S2 ActionButton button with icon (6)
+     ✓ mirror matches the real widget 570ms
+ ✓ |unit| test/suite/S5/temp-dirs.test.ts (1 test) 379ms
+   ✓ S7's tempDir (1)
+     ✓ is removed by removeTempDirs (the afterAll every importing test file runs) 373ms
+ ✓ |unit| test/S2/inputs.test.tsx (216 tests) 5788ms
+   ✓ golden: S2 TextBox vertical (6)
+     ✓ mirror matches the real widget 1073ms
+   ✓ golden: S2 TextArea vertical (6)
+     ✓ mirror matches the real widget 1575ms
+ ✓ |unit| test/suite/S5/fs-access.test.ts (3 tests) 510ms
+   ✓ the dev server's file access to the checkout (3)
+     ✓ serves what the pages read, and refuses the credentials, the model and git 315ms
+ ✓ |unit| test/S2/dataview.test.tsx (42 tests) 1431ms
+   ✓ golden: S2 DataView horizontal (labelWidth 3) with a TextBox (6)
+     ✓ mirror matches the real widget 522ms
+stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — modal, resizable, auto size (a New/Edit page's openers) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
+
+stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — width 1000, clamped to the viewport > mirror matches the real widget
+NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
+
+ ✓ |unit| test/suite/S5/blast.test.ts (18 tests) 56585ms
+   ✓ blast file mode in a temporary copy: a token declared on a class list (the L1 reproduction) (1)
+     ✓ changing a token declared on page classes reaches exactly the pages carrying the class that uses it 44382ms
+   ✓ the file argument is canonicalised and must be a theme SCSS source (L9) (3)
+     ✓ …and git finds the canonical name at HEAD (read-only) 3518ms
+   ✓ blast selector mode on the real checkout (read-only) (1)
+     ✓ a page class reaches exactly the pages carrying it — and not the others 4597ms
+stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — width 600 × height 400, not resizable (inferred sizes; not resizable) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
+
+ ✓ |unit| test/suite/S4/marker.test.tsx (4 tests) 1769ms
+   ✓ S4 marker (4)
+     ✓ an unknown function in a caption, a dynamic class and a visibility; an unknown attribute in an input — all marked and found 1440ms
+stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — height taller than the viewport is clamped, top 20 (inferred) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
+
+stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — non-modal popup: no underlay, aria-modal false (inferred) > mirror matches the real widget
+NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
+
+stdout | test/suite/S3/popup.test.tsx > golden: S3 PopupWindow — page classes and style on .modal-dialog > mirror matches the real widget
+NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
+
+stdout | test/suite/S3/popup.test.tsx > golden: S3 Atlas_Core.PopupLayout shell with New/Edit-form content > mirror matches the real widget
+NOT RUN: mirror matches the real widget: engine gap: this Mendix version's Modal title is <h4 role="heading" aria-level="2">, the mirror's PopupWindow renders a bare <h4> (src/layouts/PopupWindow.tsx needs the two attributes)
+
+stderr | test/S2/tabcontainer.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/S3/popup.test.tsx (45 tests | 7 skipped) 7623ms
+ ✓ |unit| test/suite/P0/reference.test.ts (74 tests) 67504ms
+   ✓ P0 — reference logic (12)
+     ✓ writes the PNG and a manifest carrying its sha256 and the served CSS hashes; reads them back 5884ms
+     ✓ a PNG edited by hand no longer matches its manifest, and is refused 2646ms
+     ✓ the same pixels → SAME, exit 0, no diff image 2547ms
+     ✓ one changed pixel → DIFFERS, exit 1, and the pixelmatch image shows where (out/shots/<page>/reference/) 2547ms
+     ✓ a different page size DIFFERS even with no pixel of the overlap changed 2283ms
+     ✓ served CSS that moved → THEME CHANGED, exit 2, 're-shoot' 3467ms
+     ✓ a theme-changed page still has its pixels measured, with the pixelmatch image 2338ms
+     ✓ a theme-changed page that did NOT move reports 0, and is distinguishable from one that did 4077ms
+     ✓ a theme-changed page whose SIZE moved is reported as moved, with the size on its line 2381ms
+     ✓ never writes a reference into a checkout 1484ms
+   ✓ P0 — a reference set that leaves out the pages that can't be shot cleanly (6)
+     ✓ writes the clean pages, leaves the failing one out and lists it with why — still one theme 5770ms
+     ✓ a left-out page's old picture is deleted, so the set never mixes themes; a whole clean set removes the list 12521ms
+     ✓ naming pages adds to a set of the same theme, keeps the rest of the list, and takes a page off it once it is clean 6065ms
+     ✓ naming pages under another theme than the rest of the set is refused — the whole set is re-shot instead 3042ms
+     ✓ a malformed left-out.json is refused, not read as an empty list 2664ms
+   ✓ P0 — diff's reference flags (3)
+     ✓ a page with no reference is exit 2, before anything is shot 627ms
+     ✓ a page the set leaves out is skipped and counted, not 'no reference' (SPB-165) — before anything is shot 457ms
+   ✓ P0 — --reached-by on the command line (3)
+     ✓ blast naming zero pages exits 0 and shoots nothing — it never falls back to every page 5673ms
+ ✓ |unit| test/suite/S8/definitions.test.ts (4 tests) 496ms
+   ✓ composite widget definitions (4)
+     ✓ covers every composite, each at the version the checkout installs 368ms
+ ✓ |unit| test/S2/listview.test.tsx (30 tests) 1699ms
+   ✓ golden: S2 ListView items (6)
+     ✓ mirror matches the real widget 781ms
+   ✓ golden: S2 ListView template bound per item (6)
+     ✓ mirror matches the real widget 353ms
+stderr | test/suite/S8/list-format.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/S5/diff.test.ts (6 tests) 46ms
+ ✓ |unit| test/suite/S4/engine.test.ts (15 tests) 249ms
+ ✓ |unit| test/S2/golden-empty.test.tsx (4 tests) 746ms
+   ✓ R9 the harness's oracle-content check (4)
+     ✓ two empty renders compare equal — the blind spot the check closes 372ms
+stderr | test/suite/S4/caption-template.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/P0/expr-census.test.ts (3 tests) 60ms
+ ✓ |unit| test/suite/S8/list-format.test.tsx (17 tests) 653ms
+   ✓ R2 list attributes: the mirror's display text is the client's default formatter's (17)
+     ✓ every attribute of every object of this app's sample data 496ms
+ ✓ |unit| test/suite/S4/runtime-r10.test.tsx (3 tests) 1095ms
+   ✓ R10 an unsupported token in an input's custom date format (1)
+     ✓ renders the marker instead of throwing 1057ms
+ ✓ |unit| test/S2/tabcontainer.test.tsx (13 tests) 1125ms
+   ✓ golden: S2 TabContainer 2 tabs (HAND FIXTURE, not the real widget) (6)
+     ✓ mirror matches the real widget 833ms
+ ✓ |unit| test/suite/S4/caption-template.test.tsx (24 tests) 607ms
+   ✓ golden: R1 Text 'Total: {1} hrs' with NO object — the whole caption is unavailable (real Text, caption unavailable → U+00A0) (6)
+     ✓ mirror matches the real widget 323ms
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder
+NOT RUN: .mx-page carries the layout's classes, and the page content sits in the Main placeholder: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > a page class is appended to .mx-page
+NOT RUN: a page class is appended to .mx-page: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder
+NOT RUN: .mx-page carries the layout's classes, and the page content sits in the Main placeholder: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > a page class is appended to .mx-page
+NOT RUN: a page class is appended to .mx-page: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > .mx-page carries the layout's classes, and the page content sits in the Main placeholder
+NOT RUN: .mx-page carries the layout's classes, and the page content sits in the Main placeholder: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > a page class is appended to .mx-page
+NOT RUN: a page class is appended to .mx-page: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas layouts: scopes and roles > the page's content keeps the page's widget ids; the layout's widgets get their compiled l. ids
+NOT RUN: the page's content keeps the page's widget ids; the layout's widgets get their compiled l. ids: the engine's Atlas layouts are measured on Studio Pro 11.12 only; this app is on 11.15.0 (src/layouts/AtlasLayouts.tsx → VERSION)
+
+ ✓ |unit| test/suite/S3/atlas-layouts.test.tsx (12 tests | 10 skipped) 389ms
+stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the context widgets render, with no unresolved marker
+NOT RUN: the context widgets render, with no unresolved marker: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
+
+stdout | test/suite/P6/page-context.test.tsx > a widget on the page reads the page's parameter as $currentObject > the selected object is read THROUGH the page parameter
+NOT RUN: the selected object is read THROUGH the page parameter: no mirrored page takes an object parameter and places a context-reading pluggable widget (source: "context") outside every data container
+
+ ✓ |unit| test/suite/P6/page-context.test.tsx (2 tests | 2 skipped) 190ms
+ ✓ |unit| test/suite/P0/reshoot-guard.test.ts (8 tests) 167ms
+ ✓ |unit| test/suite/S5/routes.test.ts (8 tests) 57ms
+stderr | test/suite/S4/client-functions.test.ts
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+ ✓ |unit| test/suite/S4/client-functions.test.ts (2 tests) 263ms
+ ✓ |unit| test/suite/S4/signin.test.tsx (14 tests) 263ms
+ ✓ |unit| test/suite/S5/profile.test.ts (10 tests) 74ms
+ ✓ |unit| test/suite/S8/runtime.test.ts (5 tests) 90ms
+ ✓ |unit| test/suite/S4/store.test.ts (6 tests) 123ms
+ ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 198ms
+ ✓ |unit| test/flows/codegen-cast.test.ts (2 tests) 157ms
+ ✓ |unit| test/S2/types.test.tsx (4 tests) 35ms
+stdout | test/suite/P7/interpreter.test.tsx > the interpreter renders exactly what the generated module renders (48 module(s) over 42 page(s), 42 of them verbatim seed output and so compared, default role only) > Main.Order_FinalExam_Details (generated module) — VERBATIM: the interpreter must render it identically
+NOT RUN: Main.Order_FinalExam_Details (generated module) — VERBATIM: the interpreter must render it identically: the engine refuses to render Main.Order_FinalExam_Details as RoleA: caption of widget "tbCorrected" has a fallback text; how the client uses it is not verified
+
+ ✓ |unit| test/suite/P7/interpreter.test.tsx (52 tests | 1 skipped) 65099ms
+   ✓ the interpreter renders exactly what the generated module renders (48 module(s) over 42 page(s), 42 of them verbatim seed output and so compared, default role only) (49)
+     ✓ Main.Abstracting_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 7307ms
+     ✓ Main.FinalExam_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 1022ms
+     ✓ Main.InitialExam_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 1673ms
+     ✓ Main.Operator_Dashboard (materialized module) — EDITED: the file is not seed output, so the two need not agree 1838ms
+     ✓ Main.Processing_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 1647ms
+     ✓ Main.Typing_Overview (materialized module) — EDITED: the file is not seed output, so the two need not agree 1498ms
+     ✓ Core.Account_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 3827ms
+     ✓ Core.Account_Overview (generated module) — VERBATIM: the interpreter must render it identically 1039ms
+     ✓ Core.Administrator_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 740ms
+     ✓ Core.Entry (generated module) — VERBATIM: the interpreter must render it identically 649ms
+     ✓ Core.MyPassword_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 605ms
+     ✓ Core.NotFound (generated module) — VERBATIM: the interpreter must render it identically 482ms
+     ✓ Core.Password_Reset_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 843ms
+     ✓ Core.TestUtilities_Overview (generated module) — VERBATIM: the interpreter must render it identically 520ms
+     ✓ Main.AIExtraction_Review_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 1281ms
+     ✓ Main.Abstracting_Overview (generated module) — VERBATIM: the interpreter must render it identically 1059ms
+     ✓ Main.AttorneyLetter_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 2805ms
+     ✓ Main.Client_Rules_Details (generated module) — VERBATIM: the interpreter must render it identically 2443ms
+     ✓ Main.CommentCode_Overview (generated module) — VERBATIM: the interpreter must render it identically 3885ms
+     ✓ Main.CopyRequest_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 3170ms
+     ✓ Main.FinalAttorneyReview_Overview (generated module) — VERBATIM: the interpreter must render it identically 973ms
+     ✓ Main.FinalExam_Overview (generated module) — VERBATIM: the interpreter must render it identically 1111ms
+     ✓ Main.InitialExamXML_Overview (generated module) — VERBATIM: the interpreter must render it identically 515ms
+     ✓ Main.InitialExam_Overview (generated module) — VERBATIM: the interpreter must render it identically 1178ms
+     ✓ Main.Lists_Overview (generated module) — VERBATIM: the interpreter must render it identically 1152ms
+     ✓ Main.Operations_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 1397ms
+     ✓ Main.Operator_Dashboard (generated module) — VERBATIM: the interpreter must render it identically 667ms
+     ✓ Main.Order_AbstractingRework_Details (generated module) — VERBATIM: the interpreter must render it identically 954ms
+     ✓ Main.Order_Abstracting_Details (generated module) — VERBATIM: the interpreter must render it identically 1259ms
+     ✓ Main.Order_History_View (generated module) — VERBATIM: the interpreter must render it identically 1007ms
+     ✓ Main.Order_InitialExam_Details (generated module) — VERBATIM: the interpreter must render it identically 839ms
+     ✓ Main.Order_P7Report_Details (generated module) — VERBATIM: the interpreter must render it identically 531ms
+     ✓ Main.Order_Processing_Details (generated module) — VERBATIM: the interpreter must render it identically 900ms
+     ✓ Main.Order_Reassign_Details (generated module) — VERBATIM: the interpreter must render it identically 1115ms
+     ✓ Main.Order_RejectParaAbstract_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 760ms
+     ✓ Main.Order_SendToTypist_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 1204ms
+     ✓ Main.Order_ThirdPartyTyping_Details (generated module) — VERBATIM: the interpreter must render it identically 1050ms
+     ✓ Main.Order_Typing_Details (generated module) — VERBATIM: the interpreter must render it identically 887ms
+     ✓ Main.Order_UpdateReport_Details (generated module) — VERBATIM: the interpreter must render it identically 541ms
+     ✓ Main.Order_VendorExam_Details (generated module) — VERBATIM: the interpreter must render it identically 782ms
+     ✓ Main.Order_VendorPending_NewEdit (generated module) — VERBATIM: the interpreter must render it identically 943ms
+     ✓ Main.Pending_Overview (generated module) — VERBATIM: the interpreter must render it identically 1342ms
+     ✓ Main.Processing_Overview (generated module) — VERBATIM: the interpreter must render it identically 871ms
+     ✓ Main.StuckMove_Overview (generated module) — VERBATIM: the interpreter must render it identically 753ms
+     ✓ Main.Typing_Overview (generated module) — VERBATIM: the interpreter must render it identically 806ms
+     ✓ Main.VendorPackage_Receive_Details (generated module) — VERBATIM: the interpreter must render it identically 880ms
+     ✓ Main.VendorReceiving_Overview (generated module) — VERBATIM: the interpreter must render it identically 790ms
+   ✓ the comparison can fail (3)
+     ✓ two DIFFERENT pages do not compare equal 552ms
+
+ Test Files  43 passed (43)
+      Tests  990 passed | 56 skipped (1046)
+   Start at  21:59:28
+   Duration  127.65s (tests 29%, transform 29%, environment 28%, import 12%)
+
+JSON report written to C:/Users/Josh/Mendix/spb-165-proof/ameristar/mirror/out/verify/tests-quick-50160.json
+--- diff:touched (M5) ---
+
+> app-ui-mirror@0.1.0 diff
+> node --import tsx scripts/diff.mjs --reference Core.Entry Main.Pending_Overview
+
+diff: dev server http://127.0.0.1:56619/ (checkout C:\Users\Josh\Mendix\spb-165-proof\ameristar\main)
+
+diff --reference: Core.Entry                   SAME           pixels 0
+diff --reference: LEFT OUT Main.Pending_Overview        not compared — the reference set leaves it out (unresolved: @1280 as RoleA: the page shows 1 unresolved marker(s): (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA)
+diff --reference: VERDICT-LEFT-OUT pages=1
+diff --reference: VERDICT-THEME moved=0 pixels=0
+diff --reference: VERDICT same=1 differs=0 theme-changed=0
+
+check through M5:
+PASS    sizes          43 quick, 2 background, 44 nightly test file(s)
+PASS    typecheck      exit 0
+PENDING css:verify     exit 2 — CHANGED: an SCSS edit in the checkout is not yet compiled by Studio Pro (its list above names the files)
+PASS    flows:check    exit 0
+PASS    tests:quick    990 passed in 43 file(s); 56 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+PENDING diff:touched   exit 0 — 1 page(s) pixel-identical to baselines/; 1 page(s) the reference set leaves out were not compared (baselines/left-out.json says why)
+
+PENDING — 2 step(s) are in the expected in-progress state, and nothing is broken:
+  css:verify     exit 2 — CHANGED: an SCSS edit in the checkout is not yet compiled by Studio Pro (its list above names the files)
+  diff:touched   exit 0 — 1 page(s) pixel-identical to baselines/; 1 page(s) the reference set leaves out were not compared (baselines/left-out.json says why)
+  what would clear them:
+  css:verify     Josh's F5 in Studio Pro, or reverting the edit
+  diff:touched   make the left-out pages shoot cleanly (baselines/left-out.json), then npm run diff -- --update-reference
+
+CHECK PENDING (through M5) — 4 pass · 2 pending · 0 fail
+EXIT 0

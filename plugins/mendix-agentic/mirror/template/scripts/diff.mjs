@@ -12,7 +12,8 @@
  * The committed reference pictures in `baselines/` (one shot per mirrored page, tracked in the
  * mirror's git): pixel-exact against them, and with `--reached-by` only on the pages `blast` says
  * that SCSS file's change can reach. The run ends on `VERDICT-THEME moved=N pixels=N` and `VERDICT
- * same=N differs=N theme-changed=N`. `--update-reference` re-shoots and rewrites the whole set.
+ * same=N differs=N theme-changed=N`. `--update-reference` re-shoots and rewrites the whole set,
+ * leaving out (and listing in `baselines/left-out.json`) a page that can't be shot cleanly.
  * `npm run diff:reference` is `--reference` over every page.
  *
  * Honours MIRROR_CHECKOUT and MIRROR_REFERENCE_DIR. Details: src/app/cli.ts, src/app/reference.ts,

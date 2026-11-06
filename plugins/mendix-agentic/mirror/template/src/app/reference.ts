@@ -33,11 +33,23 @@
  * papered over with a tolerance. Commit the result in the same commit as the change that moved it,
  * or alone after a theme change.
  *
+ * A PARTIAL SET (SPB-165). A page that cannot be shot cleanly — an unresolved marker, a page error,
+ * an off-host fetch, a missing asset, a render that is not the same twice — no longer stops the
+ * whole set. It is LEFT OUT: no picture is written for it, any old picture it had is deleted (an old
+ * picture shot under another theme is exactly the rot the one-theme rule forbids), and it is listed
+ * with its reason in `ui/baselines/left-out.json`. A failure that is not the page's own (the theme
+ * did not compile or settle, the stylesheets never got ready, a version or build mismatch) still
+ * writes nothing. The rule that a set is shot with ONE theme stands: every picture written in one
+ * run must have seen the same served stylesheets, and a run that names pages may only add to a set
+ * whose other pictures were shot with that same theme — otherwise it is refused and the whole set is
+ * to be re-shot. `diff --reference` skips a left-out page with a line saying so, and says how many
+ * it skipped (`VERDICT-LEFT-OUT pages=N`), so a partial set never reads as a whole one.
+ *
  * MIRROR_REFERENCE_DIR (absolute) moves `ui/baselines/` — tests use a temporary folder, so a test
  * never rewrites a tracked file.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { assertNotRealCheckout, type MirrorConfig } from "../config.ts";
 import { diffPixels } from "./diff-core.ts";
@@ -228,3 +240,117 @@ export function referenceSummaryLine(r: ReferenceComparison): string {
   }
   return `${r.page.padEnd(28)} ${label}  ${measured}`;
 }
+
+// ------------------------------------------------------------------ a partial set (SPB-165)
+
+/** The set's list of the pages it leaves out: ui/baselines/left-out.json. */
+export const LEFT_OUT_FILE = "left-out.json";
+
+/** ShotFailure kinds that are the page's own: the page is left out and the rest of the set is still written. */
+export const PAGE_FAILURE_KINDS: readonly string[] = ["page", "unresolved", "page-error", "off-host", "asset"];
+
+export interface LeftOutPage {
+  page: string;
+  /** A ShotFailure kind, or "not-deterministic" for two shots that differ. */
+  kind: string;
+  /** Why, in the shot's own words. */
+  reason: string;
+}
+
+export interface LeftOutList {
+  schema: 1;
+  /** The served stylesheets the set's pictures were shot with. */
+  css: ServedCss | null;
+  pages: LeftOutPage[];
+}
+
+export const leftOutPath = (cfg: MirrorConfig): string => resolve(referenceRoot(cfg), LEFT_OUT_FILE);
+
+/** The set's left-out list; an empty one when there is none. Throws on a malformed file. */
+export function readLeftOut(cfg: MirrorConfig): LeftOutList {
+  const file = leftOutPath(cfg);
+  if (!existsSync(file)) return { schema: 1, css: null, pages: [] };
+  const list = JSON.parse(readFileSync(file, "utf8")) as LeftOutList;
+  if (list?.schema !== 1 || !Array.isArray(list.pages) || list.pages.some((p) => typeof p?.page !== "string" || typeof p?.kind !== "string" || typeof p?.reason !== "string")) {
+    throw new Error(`${file}: not a left-out list (schema 1, pages: [{ page, kind, reason }])`);
+  }
+  return list;
+}
+
+/** One page's outcome in an `--update-reference` run: two identical clean shots, or why it is left out. */
+export type ReferenceOutcome = { page: string; shot: Shot } | { page: string; leftOut: LeftOutPage };
+
+export interface ReferenceSetWrite {
+  written: { manifest: ReferenceManifest; changed: boolean }[];
+  /** Every page the set now leaves out: this run's, and (for a run that names pages) the ones listed before it. */
+  leftOut: LeftOutPage[];
+  /** Pages this run left out whose old picture was deleted, so the set keeps one theme. */
+  deleted: string[];
+}
+
+const sameCss = (a: ServedCss, b: ServedCss) => a.theme === b.theme && a.widgets === b.widgets;
+
+/**
+ * Writes what one `--update-reference` run shot. `whole` is true when the run covered every mirrored
+ * page; false when it named pages, and then the other pages' pictures stay — so they must have been
+ * shot with the same served stylesheets as this run's, or nothing is written.
+ *
+ * Throws, writing nothing, when no page was shot cleanly, when the clean shots saw different
+ * stylesheets, or when a named-page run would leave the set with two themes.
+ */
+export function writeReferenceSet(cfg: MirrorConfig, outcomes: readonly ReferenceOutcome[], whole: boolean): ReferenceSetWrite {
+  const shots = outcomes.flatMap((o) => ("shot" in o ? [o.shot] : []));
+  const leftNow = outcomes.flatMap((o) => ("leftOut" in o ? [o.leftOut] : []));
+  if (shots.length === 0) {
+    throw new Error(`no page was shot cleanly (${leftNow.map((l) => l.page).join(", ") || "none was shot"}), so there is no set to write — nothing was written`);
+  }
+  const css = shots[0]!.css;
+  const other = shots.find((s) => !sameCss(s.css, css));
+  if (other) {
+    throw new Error(
+      `the served stylesheets moved during the run (${shots[0]!.request.page.name} and ${other.request.page.name} saw different ones): a set is shot with one theme — nothing was written; re-run it`,
+    );
+  }
+  const before = readLeftOut(cfg);
+  const inRun = new Set(outcomes.map((o) => o.page));
+  if (!whole) {
+    const root = referenceRoot(cfg);
+    const others = existsSync(root)
+      ? readdirSync(root, { withFileTypes: true })
+          .filter((d) => d.isDirectory() && !d.name.startsWith(".") && !inRun.has(d.name))
+          .map((d) => d.name)
+      : [];
+    for (const page of others) {
+      let ref: Reference | undefined;
+      try {
+        ref = readReference(cfg, page);
+      } catch (err) {
+        throw new Error(`${page}'s picture can't be read (${(err as Error).message}), so this run can't show the set keeps one theme — nothing was written; re-shoot the whole set: npm run diff -- --update-reference`);
+      }
+      if (ref && !sameCss(ref.manifest.css, css)) {
+        throw new Error(
+          `${page}'s picture was shot with other stylesheets than this run's: naming pages would leave the set with two themes — nothing was written; re-shoot the whole set: npm run diff -- --update-reference`,
+        );
+      }
+    }
+  }
+  const leftOut = [...(whole ? [] : before.pages.filter((p) => !inRun.has(p.page))), ...leftNow].sort((a, b) => a.page.localeCompare(b.page));
+  const written = shots.map((s) => writeReference(cfg, s));
+  const deleted: string[] = [];
+  for (const l of leftNow) {
+    const dir = referenceDir(cfg, l.page);
+    if (existsSync(dir)) {
+      assertNotRealCheckout(dir, cfg);
+      rmSync(dir, { recursive: true, force: true });
+      deleted.push(l.page);
+    }
+  }
+  const file = leftOutPath(cfg);
+  assertNotRealCheckout(file, cfg);
+  if (leftOut.length === 0) rmSync(file, { force: true });
+  else writeFileSync(file, `${JSON.stringify({ schema: 1, css, pages: leftOut } satisfies LeftOutList, null, 2)}\n`);
+  return { written, leftOut, deleted };
+}
+
+/** The machine line `diff --reference` prints before VERDICT-THEME: how many selected pages the set leaves out. */
+export const leftOutVerdict = (n: number): string => `diff --reference: VERDICT-LEFT-OUT pages=${n}`;

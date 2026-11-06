@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "css": {
+    "theme": "71486e8d1f23aa92422640c9b6dba9e3c4d90fa456a12ff1222de1259e1a1b5c",
+    "widgets": "e29b34de4c3be172af63963e67a473d2e85ff3c87e840996e1b517b54870ca23"
+  },
+  "pages": [
+    {
+      "page": "Main.Abstracting_Overview",
+      "kind": "unresolved",
+      "reason": "Main.Abstracting_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.AIExtraction_Review_Dashboard",
+      "kind": "unresolved",
+      "reason": "Main.AIExtraction_Review_Dashboard @1280 as RoleA: the page shows 2 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA\n  lstFields · dataSource · Pages$ListViewXPathSource without an entity"
+    },
+    {
+      "page": "Main.AttorneyLetter_NewEdit",
+      "kind": "unresolved",
+      "reason": "Main.AttorneyLetter_NewEdit @1280 as RoleA: the page shows 2 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA\n  lstExceptions · dataSource · Pages$ListViewXPathSource without an entity"
+    },
+    {
+      "page": "Main.Client_Rules_Details",
+      "kind": "unresolved",
+      "reason": "Main.Client_Rules_Details @1280 as RoleB: the page shows 5 unresolved marker(s):\n  (role) · role · ?role=RoleB is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleB\n  lstCopyRules · dataSource · Pages$ListViewXPathSource without an entity\n  lstChecklist · dataSource · Pages$ListViewXPathSource without an entity\n  lstTemplates · dataSource · Pages$ListViewXPathSource without an entity\n  lstHistory · dataSource · Pages$ListViewXPathSource without an entity"
+    },
+    {
+      "page": "Main.CommentCode_Overview",
+      "kind": "unresolved",
+      "reason": "Main.CommentCode_Overview @1280 as RoleB: the page shows 2 unresolved marker(s):\n  (role) · role · ?role=RoleB is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleB\n  lstHistory · dataSource · Pages$ListViewXPathSource without an entity"
+    },
+    {
+      "page": "Main.CopyRequest_NewEdit",
+      "kind": "unresolved",
+      "reason": "Main.CopyRequest_NewEdit @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.FinalAttorneyReview_Overview",
+      "kind": "unresolved",
+      "reason": "Main.FinalAttorneyReview_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.FinalExam_Overview",
+      "kind": "unresolved",
+      "reason": "Main.FinalExam_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.InitialExam_Overview",
+      "kind": "unresolved",
+      "reason": "Main.InitialExam_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.InitialExamXML_Overview",
+      "kind": "unresolved",
+      "reason": "Main.InitialExamXML_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Lists_Overview",
+      "kind": "unresolved",
+      "reason": "Main.Lists_Overview @1280 as RoleB: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleB is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleB"
+    },
+    {
+      "page": "Main.Operations_Dashboard",
+      "kind": "unresolved",
+      "reason": "Main.Operations_Dashboard @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Operator_Dashboard",
+      "kind": "unresolved",
+      "reason": "Main.Operator_Dashboard @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_Abstracting_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_Abstracting_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_AbstractingRework_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_AbstractingRework_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_FinalExam_Details",
+      "kind": "page-error",
+      "reason": "Main.Order_FinalExam_Details @1280 as RoleA: the page threw:\n  Error: caption of widget \"tbCorrected\" has a fallback text; how the client uses it is not verified"
+    },
+    {
+      "page": "Main.Order_History_View",
+      "kind": "unresolved",
+      "reason": "Main.Order_History_View @1280 as RoleA: the page shows 4 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA\n  lstEvents · dataSource · Pages$ListViewXPathSource without an entity\n  lstChanges · dataSource · Pages$ListViewXPathSource without an entity\n  lstCorr · dataSource · Pages$ListViewXPathSource without an entity"
+    },
+    {
+      "page": "Main.Order_InitialExam_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_InitialExam_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_P7Report_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_P7Report_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_Processing_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_Processing_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_Reassign_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_Reassign_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_RejectParaAbstract_NewEdit",
+      "kind": "unresolved",
+      "reason": "Main.Order_RejectParaAbstract_NewEdit @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_SendToTypist_NewEdit",
+      "kind": "unresolved",
+      "reason": "Main.Order_SendToTypist_NewEdit @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_ThirdPartyTyping_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_ThirdPartyTyping_Details @1280 as RoleA: the page shows 4 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA\n  lstSetup · dataSource · Pages$ListViewXPathSource without an entity\n  lstTaxes · dataSource · Pages$ListViewXPathSource without an entity\n  lstTaxesWide · dataSource · Pages$ListViewXPathSource without an entity"
+    },
+    {
+      "page": "Main.Order_Typing_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_Typing_Details @1280 as RoleA: the page shows 3 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA\n  lstDocument · dataSource · Pages$ListViewXPathSource without an entity\n  lstBookmarks · dataSource · Pages$ListViewXPathSource without an entity"
+    },
+    {
+      "page": "Main.Order_UpdateReport_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_UpdateReport_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_VendorExam_Details",
+      "kind": "unresolved",
+      "reason": "Main.Order_VendorExam_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Order_VendorPending_NewEdit",
+      "kind": "unresolved",
+      "reason": "Main.Order_VendorPending_NewEdit @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Pending_Overview",
+      "kind": "unresolved",
+      "reason": "Main.Pending_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Processing_Overview",
+      "kind": "unresolved",
+      "reason": "Main.Processing_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.StuckMove_Overview",
+      "kind": "unresolved",
+      "reason": "Main.StuckMove_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.Typing_Overview",
+      "kind": "unresolved",
+      "reason": "Main.Typing_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.VendorPackage_Receive_Details",
+      "kind": "unresolved",
+      "reason": "Main.VendorPackage_Receive_Details @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    },
+    {
+      "page": "Main.VendorReceiving_Overview",
+      "kind": "unresolved",
+      "reason": "Main.VendorReceiving_Overview @1280 as RoleA: the page shows 1 unresolved marker(s):\n  (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA"
+    }
+  ]
+}

@@ -47,13 +47,19 @@ pixels moved (not the ones at 0), the mirrored pages with no reference, and the 
 that are gone; then rewrite the set. A run that ends without its `VERDICT` line for any other
 reason (a shot failed, a manifest can't be read) is not "behind": name the error and carry on
 without the comparison, as below. If `baselines/` is missing or empty, skip the check and start the
-set. Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice and
-refuses a page that doesn't render the same both times; a folder for a page that is gone stays, so
-delete it), then ask Josh to commit `baselines/` as its own mirror commit, so this change is
-compared against the app as it is now. The set is all or nothing: **if a page can't be shot cleanly** (an
-unresolved marker, a role the app doesn't have, a failed shot), nothing is written. Then name that
-page and why, and carry on without the reference comparison for this change; say so in the
-hand-off. Don't change the project's sample data or pages just to get a set.
+set. Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice; a
+folder for a page that is gone stays, so delete it), then ask Josh to commit `baselines/` as its own
+mirror commit, so this change is compared against the app as it is now. **A page that can't be shot
+cleanly is left out, not the set**: a page with an unresolved marker (a role the app doesn't have,
+a data source it can't fill), a page error, an off-host fetch, a missing asset, or two shots that
+don't match gets no picture (an old one is deleted), and is listed with why in
+`baselines/left-out.json`; the rest are written, all with one theme. The run ends `VERDICT
+written=N left-out=N` and exits 1 when it left any out. Name each left-out page and why in the
+hand-off: those pages are not compared with anything for this change, and `--reference` reports
+them as LEFT OUT (the check reads that as PENDING, never PASS). A failure that isn't one page's own
+(the theme didn't compile or settle, a version or build mismatch) still writes nothing: name it and
+carry on without the comparison. Don't change the project's sample data or pages just to get a
+picture.
 
 ## 2. Before
 
@@ -135,7 +141,7 @@ through the normal authoring path. At Gate 6, each changed screen in the running
 with the screenshot approved here.
 
 Once Josh has approved, bring the reference set up to date: `npm run diff -- --update-reference`
-(the whole set; never a few pages), then ask him to commit `baselines/` in the same mirror commit as
+(the whole set; never a few pages; pages it leaves out are named in the hand-off), then ask him to commit `baselines/` in the same mirror commit as
 the change that moved it. When the change edited the app (a port, an SCSS file), do it after his
 next save and app run, so the pictures are of what the app now is. If the session ends before then,
 the next Gate 3's *The reference pictures* check finds the set behind and rewrites it.
