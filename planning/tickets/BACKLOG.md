@@ -3,13 +3,13 @@
 
 # Backlog
 
-_108 tickets, 69 open._
+_110 tickets, 71 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 29 |
+| backlog | 31 |
 | in-progress | 17 |
 | in-review | 23 |
 | done | 38 |
@@ -68,7 +68,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 38/107 done_
+_in-progress · 38/109 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -179,6 +179,8 @@ _in-progress · 38/107 done_
 | [SPB-202](SPB-202-starter-kickoff-offers-standard-mendix-mode.md) | Starter kickoff offers standard Mendix mode | story | backlog | P3 | S |
 | [SPB-203](SPB-203-the-authoring-guide-documents-conditional-visibi.md) | The authoring guide documents conditional visibility on a widget | chore | backlog | P3 | S |
 | [SPB-204](SPB-204-guard-exec-follows-a-link-or-junction-made-earli.md) | guard-exec follows a link or junction made earlier in the same command | bug | backlog | P3 | S |
+| [SPB-205](SPB-205-webcoquote-strip-five-unstyled-classes-from-home.md) | WebCoQuote: strip five unstyled classes from Homepage and Administration_Home | task | backlog | P3 | S |
+| [SPB-206](SPB-206-the-orphan-classes-check-ignores-classes-the-men.md) | The orphan-classes check ignores classes the Mendix client adds itself | bug | backlog | P3 | S |
 
 ## Closed
 
