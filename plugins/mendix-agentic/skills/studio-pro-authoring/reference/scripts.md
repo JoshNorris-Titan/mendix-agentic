@@ -157,7 +157,9 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
 - `workspace-doctor.mjs`: the project's ports are unique and not Mendix's own (8080, 8090, plus
   `reservedPorts`); `.mcp.json` points at `mcpPort`; the checkout has its `.mpr` and no
   `CLAUDE.md`, `AGENTS.md`, `.claude`, `.mcp.json`, `.ai-context`, `.cursor*` or Copilot file
-  inside it; then `which-app`.
+  inside it; the mirror's `mendix` package is exactly `studioProVersion` (a mismatch, a range or a
+  `studioProVersion` that isn't x.y.z is a warning, `mirror/engine.mjs` → `mendixVersionWarning`);
+  then `which-app`.
 
 ## page-guard.mjs, role-visibility.mjs: what a page write lost
 

@@ -53,7 +53,7 @@ role gates, images, navigation, `stale` and `css:verify`. Say which clock your e
 
 | Command | For |
 |---|---|
-| `npm run generate` | rebuild the mirror from the model and the last build (12 steps, passed/failed each) |
+| `npm run generate` | rebuild the mirror from the model and the last build (13 steps, passed/failed each; the first writes the composite widget definitions from the checkout's widget packages) |
 | `npm run sync` | am I current? |
 | `npm run dev` | the app at http://127.0.0.1:5173/ (`/<Module>/<Page>?role=<Role>`; `/?render=<Module.Page>` is the page alone) |
 | `npm run shot -- <Module.Page>… [--role R] [--all] [--baseline]` | screenshots and computed styles into `out/shots/` |
