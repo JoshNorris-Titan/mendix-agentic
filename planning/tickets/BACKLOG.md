@@ -3,16 +3,16 @@
 
 # Backlog
 
-_132 tickets, 66 open._
+_132 tickets, 64 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 48 |
-| in-progress | 11 |
+| in-progress | 9 |
 | in-review | 7 |
-| done | 65 |
+| done | 67 |
 | cancelled | 1 |
 
 ## Now
@@ -32,8 +32,6 @@ _132 tickets, 66 open._
 | [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | in-progress | P3 | S |
 | [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | in-progress | P2 | L |
 | [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | in-progress | P2 | S |
-| [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | in-progress | P2 | M |
-| [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | in-progress | P2 | M |
 | [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | in-review | P3 | S |
 | [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | in-review | P2 | S |
 | [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | in-review | P3 | S |
@@ -46,7 +44,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 65/131 done_
+_in-progress · 67/131 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -132,8 +130,8 @@ _in-progress · 65/131 done_
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
 | [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | in-progress | P2 | S |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
-| [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | in-progress | P2 | M |
-| [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | in-progress | P2 | M |
+| [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | done | P2 | M |
+| [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | done | P2 | M |
 | [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | in-review | P3 | S |
 | [SPB-183](SPB-183-the-suite-core-carries-the-mendix-cloud-standing.md) | The suite core carries the Mendix Cloud standing rules | story | backlog | P2 | S |
 | [SPB-184](SPB-184-port-the-unused-widget-and-role-surface-reports.md) | Port the unused-widget and role-surface reports into the suite | story | backlog | P3 | M |
@@ -251,4 +249,6 @@ _in-progress · 65/131 done_
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
+| [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | done | P2 | M |
+| [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | done | P2 | M |
 | [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | done | P3 | S |

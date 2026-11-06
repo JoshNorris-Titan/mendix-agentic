@@ -23,3 +23,5 @@ From SPB-181 (2026-11-05): the sign-in callback should show its own message for 
 - [ ] 
 
 ## Notes
+
+SPB-181 review (2026-11-05): on GetAccessToken's refresh path only a decrypt failure counts as app-side; a timeout/no response or an invalid_client after a wrong admin-saved secret still deletes the user's stored connection (a short outage forces a fresh Outlook sign-in). The callback's app-side message could also say to close the tab and try again.
