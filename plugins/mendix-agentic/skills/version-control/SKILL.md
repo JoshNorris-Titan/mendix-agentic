@@ -43,6 +43,8 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
 - **A clash** (both sides changed the same thing): Studio Pro's combine is aborted, the files are as they
   were, nothing is pushed, and the clashing files are named. A commit the step made stays as a local commit:
   never commit it again. Tell Josh; he settles a clash in Studio Pro (Pull, pick, resolve, push).
+- **A pull that would combine refuses uncommitted changes**: ask for the whole round ("commit, pull and push").
+  If a refusal says a rebase or merge is STILL OPEN, do nothing else in the checkout; Josh settles it in Studio Pro.
 - **Only through `vc.mjs`.** Running Studio Pro's scripts (`sp-merge.ps1`, `sp-commit.ps1`) yourself is
   refused outside a hands-off run.
 - **Studio Pro open or closed:** ask Josh to open or close it (`open-studio-pro` opens it). Don't kill

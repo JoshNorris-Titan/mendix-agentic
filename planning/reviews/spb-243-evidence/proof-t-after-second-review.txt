@@ -1,0 +1,127 @@
+=== T. after the second review's fixes (start: 1 local commit vs 1 server commit, clashing on spb-243-team-s2.txt)
+--- T1. pull and push with an uncommitted change: refused
+Josh: "pull and push"
+$ vc.mjs "pull"
+guard: allowed: guard-vc: Josh asked to pull. If the server has newer work, his message covers combining it with his by rebase and pushing the result. vc.mjs shows him a Yes/No box to confirm before it does anything.
+REFUSED: the checkout has uncommitted changes, and combining with the server's work could have to back out over them. Ask Josh for the whole round instead ("commit, pull and push"), which commits them first:
+M resources/spb-243-mine-1.txt
+exit 1
+setup: uncommitted change put back with git
+--- T2. pull and push, rebase clash: backed out
+Josh: "pull and push"
+$ vc.mjs "pull"
+guard: allowed: guard-vc: Josh asked to pull. If the server has newer work, his message covers combining it with his by rebase and pushing the result. vc.mjs shows him a Yes/No box to confirm before it does anything.
+REFUSED: CLASH: you and the server both changed resources/spb-243-team-s2.txt, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your 1 commit(s) are still here, not pushed. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push.
+﻿--- confirm box shown:
+Claude wants to do this on spb-243-proof through Studio Pro: PULL the server's 1 newer commit(s), combine them with your 1 unpushed commit(s) by REBASE (your work goes on top of the server's), then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.
+
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+
+Only say Yes if you asked for this.
+--- pressed: Yes
+exit 1
+  merge open: no; rebase open: no
+--- T3. pull and push, merge rather than rebase: merge clash backed out
+Josh: "pull and push, merge rather than rebase"
+$ vc.mjs "pull"
+guard: allowed: guard-vc: Josh asked to pull. If the server has newer work, his message covers combining it with his by merge and pushing the result. vc.mjs shows him a Yes/No box to confirm before it does anything.
+REFUSED: CLASH: you and the server both changed resources/spb-243-team-s2.txt, so Studio Pro couldn't combine them by merge. Backed out: the files are as they were before the merge. Your 1 commit(s) are still here, not pushed. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Merge, resolve the clash, then push.
+﻿--- confirm box shown:
+Claude wants to do this on spb-243-proof through Studio Pro: PULL the server's 1 newer commit(s), combine them with your 1 unpushed commit(s) by MERGE (both lines kept, joined by a merge commit), then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.
+
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+
+Only say Yes if you asked for this.
+--- pressed: Yes
+exit 1
+  merge open: no; rebase open: no
+--- T4. teammate settles it; pull and push (rebase)
+teammate pushed 782f9ec "Team change T4: settles" (resources/spb-243-team-s2.txt = my change S3 (clash))
+Josh: "pull and push"
+$ vc.mjs "pull"
+guard: allowed: guard-vc: Josh asked to pull. If the server has newer work, his message covers combining it with his by rebase and pushing the result. vc.mjs shows him a Yes/No box to confirm before it does anything.
+combined by rebase; nothing left to push
+pulled 2 commit(s); your 1 commit(s) were already on the server, so the rebase left nothing to push; spb-243-proof at 782f9ecab3; pushed, level with the server; Studio Pro note: MISSING
+﻿--- confirm box shown:
+Claude wants to do this on spb-243-proof through Studio Pro: PULL the server's 2 newer commit(s), combine them with your 1 unpushed commit(s) by REBASE (your work goes on top of the server's), then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.
+
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+
+Only say Yes if you asked for this.
+--- pressed: Yes
+exit 0
+--- T5. commit, pull and merge, then push, no clash
+teammate pushed 308543d "Team change T5" (resources/spb-243-team-t5.txt = team T5)
+Josh: "commit, pull and merge, then push"
+$ vc.mjs "commit" "-m" "SPB-243 proof T5"
+guard: allowed: guard-vc: Josh asked to commit and push. If the server has newer work, his message covers combining it with his by merge and pushing the result. vc.mjs shows him a Yes/No box to confirm before it does anything.
+combined by merge and pushed
+committed, combined with the server's 1 commit(s) by merge and pushed; spb-243-proof at 650337b084; pushed, level with the server; Studio Pro note: yes
+﻿--- confirm box shown:
+Claude wants to do this on spb-243-proof through Studio Pro: COMMIT your changes (1 file(s) changed on disk; model changes in Studio Pro aren't counted here), PULL the server's 1 newer commit(s) and combine them by MERGE (both lines kept, joined by a merge commit), then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.
+
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+
+Commit message:
+SPB-243 proof T5
+
+Only say Yes if you asked for this.
+--- pressed: Yes
+exit 0
+--- T6. plain pull
+teammate pushed 4cd4ccf "Team change T6" (resources/spb-243-team-t6.txt = team T6)
+Josh: "pull the latest"
+$ vc.mjs "pull"
+guard: allowed: guard-vc: Josh asked to pull. vc.mjs shows him a Yes/No box to confirm before it does anything.
+updated
+spb-243-proof at 4cd4ccf
+﻿--- confirm box shown:
+Claude wants to PULL the latest from the server into spb-243-proof through Studio Pro
+
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+
+Only say Yes if you asked for this.
+--- pressed: Yes
+exit 0
+state: ## spb-243-proof...origin/spb-243-proof 
+  HEAD 4cd4ccf, server 4cd4ccf
+  resources/spb-243-both-r5.txt: mine R5
+  resources/spb-243-both-r8.txt: same R8
+  resources/spb-243-both-s1.txt: same S1
+  resources/spb-243-mine-1.txt: my change 1
+  resources/spb-243-mine-4.txt: my change 4
+  resources/spb-243-mine-a.txt: my change A
+  resources/spb-243-mine-e.txt: my change E
+  resources/spb-243-mine-f.txt: my change F
+  resources/spb-243-mine-h.txt: my change H
+  resources/spb-243-mine-h2.txt: my change H2
+  resources/spb-243-mine-r1.txt: my change R1
+  resources/spb-243-mine-r1b.txt: my change R1b
+  resources/spb-243-mine-s2.txt: my change S2
+  resources/spb-243-mine-t5.txt: my change T5
+  resources/spb-243-team-1.txt: my change 2 (clash)
+  resources/spb-243-team-3.txt: team change 3
+  resources/spb-243-team-4.txt: team change 4
+  resources/spb-243-team-a.txt: my change B (clash)
+  resources/spb-243-team-e.txt: team E
+  resources/spb-243-team-f.txt: team F
+  resources/spb-243-team-h.txt: team H
+  resources/spb-243-team-h2.txt: team H2
+  resources/spb-243-team-r1.txt: my change R2 (clash)
+  resources/spb-243-team-r1b.txt: team R1b
+  resources/spb-243-team-r4.txt: team R4
+  resources/spb-243-team-r4b.txt: team R4b
+  resources/spb-243-team-s2.txt: my change S3 (clash)
+  resources/spb-243-team-t5.txt: team T5
+  resources/spb-243-team-t6.txt: team T6
+  log: * 4cd4ccf Team change T6 *   650337b Merge commit |\   | * 308543d Team change T5 * | a432b8d SPB-243 proof T5 |/   

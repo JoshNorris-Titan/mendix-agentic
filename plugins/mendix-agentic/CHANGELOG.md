@@ -22,7 +22,13 @@ Version control when the server has moved on (SPB-243):
   out the same way. When every local commit turns out to be on the server already (the rebase drops it as empty), the
   step finishes with nothing to push instead of waiting.
 - **What counts as "merge":** the word on its own, not "merge request", "merge-dialog" and the like, and not after a
-  "don't", "not", "instead of" … in its sentence. A pull's round needs the push asked for ("pull, then commit" doesn't).
+  "don't", "not", "rather than" … in its clause; and not when "rebase" is asked for too ("merge rather than rebase" is
+  a merge, "merge or rebase" is the default rebase). A pull's round needs the push asked for ("pull, then commit"
+  doesn't).
+- **A pull that would combine is refused while there are uncommitted changes** (a back-out could go over them): ask
+  for the whole round instead, which commits them first.
+- **If a rebase or merge is ever left open** (a back-out that didn't finish), the refusal says so first and that
+  nothing else should be done in the checkout until Josh settles or aborts it in Studio Pro.
 - **Unchanged:** a commit or pull whose message doesn't cover the round is still refused, now saying what to ask Josh;
   everything else in 1.21.0's guard and box.
 - **Studio Pro automation:** `sp-merge.ps1` gains `-Combine Rebase|Merge` (the vc.mjs route only), finds the merge bar

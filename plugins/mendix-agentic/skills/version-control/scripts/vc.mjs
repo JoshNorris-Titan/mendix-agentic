@@ -111,13 +111,20 @@ function checkPushed(what) {
   const local = git("rev-parse", "HEAD");
   const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
   const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
-  console.log(`${what}; ${branchNow()} at ${local.slice(0, 10)}; ${remote === local ? "pushed, level with the server" : `NOT level with the server (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
+  console.log(`${what}; ${branchNow()} at ${local.slice(0, 10)}; ${remote === local ? "level with the server" : `NOT level with the server (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
   if (remote !== local) process.exit(1);
 }
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
   ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`
   : null;
+// a rebase or merge Studio Pro left open (a back-out that didn't finish, a step that died part way): say so first, since
+// any other step now would be wrong
+function stillOpen(failed) {
+  const p = (x) => tryGit("rev-parse", "--path-format=absolute", "--git-path", x);
+  const open = [p("rebase-merge"), p("rebase-apply")].some((d) => d && fs.existsSync(d)) ? "rebase" : tryGit("rev-parse", "-q", "--verify", "MERGE_HEAD") ? "merge" : null;
+  return open ? `${failed.replace(/^FAILED:\s*/, "")}. A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "conflict window's Abort"}).` : null;
+}
 
 if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then ask again.`);
 
@@ -160,7 +167,7 @@ if (step === "commit") {
     // any move of HEAD means Studio Pro committed (a rebase may have rewritten what was here, so no ancestry test)
     const made = !!now && now !== before;
     const kept = made ? ` Your changes ARE committed locally (${now.slice(0, 10)}) but not pushed: never commit them again.` : "";
-    refuse(clash(r.failed, kept) ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
+    refuse(stillOpen(r.failed) ?? clash(r.failed, kept) ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
   }
   console.log(r);
   if (behind > 0) { checkPushed(`committed, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed`); process.exit(0); }
@@ -186,11 +193,14 @@ if (step === "commit") {
   const mine = ahead(), theirs = behindBy();
   const both = mine > 0 && theirs > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has ${mine} commit(s) not on the server and the server has ${theirs} new one(s), so Studio Pro has to combine them (rebase or merge) and the result has to be pushed. Josh's message asked to pull but not to push; ask him, e.g. "pull and push" (add "merge" to merge instead of rebase)`);
+  // backing a clash out discards what the combine changed; uncommitted work must not be in the way of that
+  const dirty = both ? git("status", "--porcelain", "--untracked-files=no") : "";
+  if (dirty) refuse(`the checkout has uncommitted changes, and combining with the server's work could have to back out over them. Ask Josh for the whole round instead ("commit, pull and push"), which commits them first:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
   confirmWithJosh(both
     ? `do this on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with your ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `PULL the latest from the server into ${branchNow()} through Studio Pro`);
   const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
-  if (r.failed) refuse(clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
+  if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
   console.log(r);
   if (both) checkPushed(/nothing left to push/.test(r)
     ? `pulled ${theirs} commit(s); your ${mine} commit(s) were already on the server, so the ${pass.combine} left nothing to push`

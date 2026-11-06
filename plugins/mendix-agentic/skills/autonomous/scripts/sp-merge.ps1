@@ -32,7 +32,8 @@ function Expect([string[]]$names, [int]$seconds) {
   if ($d.Current.Name -eq 'Error') { $m = Get-Message $d; try { Close-Message $d } catch {}; Fail "Studio Pro: $m" }
   $d
 }
-function Close-Message($d) { $b = (Find-In $d 'OK' $CT::Button); if (-not $b) { $b = Find-In $d 'Close' $CT::Button }; Press $b }
+# OK or Close, by name or (11.12.6, no names) by the text inside the button
+function Close-Message($d) { $b = Find-Button $d 'OK'; if (-not $b) { $b = Find-Button $d 'Close' }; Press $b }
 function Bar-Button([string]$name) {
   $main = $AE::FromHandle($p.MainWindowHandle)
   $main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq $name -and $_.Current.AutomationId -eq 'button' } | Select-Object -First 1
@@ -92,19 +93,22 @@ function Merge-Bar {
   [pscustomobject]@{ Text = "$text"; Abort = $abort; Commit = ($buttons.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq 'Commit' } | Select-Object -First 1) }
 }
 $checkout = if ($Mpr) { Split-Path -Parent $Mpr }
-function Clashing { (@(git -C $checkout diff --name-only --diff-filter=U 2>$null) | Where-Object { $_ }) -join ', ' }
+# git in the checkout, read-only. ui.ps1 sets ErrorActionPreference Stop, under which Windows PowerShell 5.1 turns any
+# stderr line from a native command (a warning, "no upstream") into a terminating error: here it's just no answer
+function G { $ErrorActionPreference = 'Continue'; try { & git -C $checkout @args 2>$null } catch { $null } }
+function Clashing { (@(G diff --name-only --diff-filter=U 2>$null) | Where-Object { $_ }) -join ', ' }
 # a combine is still open while git has a rebase or a merge in progress
 function Combine-Open {
-  $rb = git -C $checkout rev-parse --path-format=absolute --git-path rebase-merge 2>$null
-  $ra = git -C $checkout rev-parse --path-format=absolute --git-path rebase-apply 2>$null
-  $mh = git -C $checkout rev-parse -q --verify MERGE_HEAD 2>$null
+  $rb = G rev-parse --path-format=absolute --git-path rebase-merge 2>$null
+  $ra = G rev-parse --path-format=absolute --git-path rebase-apply 2>$null
+  $mh = G rev-parse -q --verify MERGE_HEAD 2>$null
   [bool](($rb -and (Test-Path -LiteralPath $rb)) -or ($ra -and (Test-Path -LiteralPath $ra)) -or $mh)
 }
 # this branch is what the server has (asked of the server itself, not a remote-tracking ref)
 function Level {
-  $h = git -C $checkout rev-parse HEAD 2>$null
-  $b = git -C $checkout rev-parse --abbrev-ref HEAD 2>$null
-  $r = (git -C $checkout ls-remote origin "refs/heads/$b" 2>$null) -split '\s' | Select-Object -First 1
+  $h = G rev-parse HEAD 2>$null
+  $b = G rev-parse --abbrev-ref HEAD 2>$null
+  $r = (G ls-remote origin "refs/heads/$b" 2>$null) -split '\s' | Select-Object -First 1
   [bool]($h -and $r -and $h -eq $r)
 }
 function Backed-Out([string]$files, [string]$how) {
@@ -194,7 +198,7 @@ switch ($Step) {
   'pull' {
     # Pull is disabled for a moment while Studio Pro finishes a commit or push (SPB-240): try for a minute
     $until = (Get-Date).AddSeconds(60)
-    $head0 = if ($checkout) { git -C $checkout rev-parse HEAD 2>$null }
+    $head0 = if ($checkout) { G rev-parse HEAD 2>$null }
     while ($true) { try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5 } }
     # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull (SPB-240). That's Josh's
     # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
@@ -214,7 +218,7 @@ switch ($Step) {
       # 11.12.6 sometimes reports a pull only as a notification, with no Information box (SPB-243): on the vc.mjs route,
       # the branch having moved to the server's latest, with Studio Pro's Pull and Update windows gone, is the result
       if ($head0 -and -not ($all | Where-Object { $_.Current.Name -in 'Pull', 'Update' })) {
-        $h = git -C $checkout rev-parse HEAD 2>$null; $u = git -C $checkout rev-parse '@{u}' 2>$null
+        $h = G rev-parse HEAD 2>$null; $u = G rev-parse '@{u}' 2>$null
         if ($h -and $h -ne $head0 -and $h -eq $u -and -not (Combine-Open)) { $settled++ } else { $settled = 0 }
         # 10 s settled, so an Information box that is merely slow is still read and closed above
         if ($settled -ge 20) { 'updated'; return }

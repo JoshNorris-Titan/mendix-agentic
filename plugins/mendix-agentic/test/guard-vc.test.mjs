@@ -241,7 +241,12 @@ test("the pass allows combining only when his message covers the round, by rebas
   assert.equal(combineOf("pull", "pull and push, don't merge"), "rebase");
   assert.equal(combineOf('commit -m "x"', "commit, pull and push. Don't merge."), "rebase");
   assert.equal(combineOf('commit -m "x"', "commit the merge-dialog fix, pull and push"), "rebase");
-  assert.equal(combineOf('commit -m "x"', "commit, pull and push, merge rather than rebase"), "rebase");
+  assert.equal(combineOf('commit -m "x"', "commit, pull and push, merge rather than rebase"), "merge");
+  assert.equal(combineOf("pull", "pull and push. merge, don't rebase"), "merge");
+  assert.equal(combineOf("pull", "pull and push. no rebase please, merge it"), "merge");
+  assert.equal(combineOf("pull", "pull and push. rebase, not merge"), "rebase");
+  // both asked for: unclear, so the default
+  assert.equal(combineOf("pull", "pull and push. merge or rebase, whichever"), "rebase");
   assert.equal(combineOf("pull", "pull, then commit"), null);
   // the guard says so to Claude
   assert.match(decide(cmd("pull"), [said("pull and push")]).reason, /combining it with his by rebase/);

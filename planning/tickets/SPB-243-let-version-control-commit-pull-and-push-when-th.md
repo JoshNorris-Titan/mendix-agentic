@@ -2,7 +2,7 @@
 id: SPB-243
 title: Let version-control commit, pull and push when the server has moved on
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: M
@@ -11,6 +11,7 @@ labels: [suite, git, webcoquote]
 depends_on: []
 requested_by: 
 ---
+
 
 
 # SPB-243 — Let version-control commit, pull and push when the server has moved on
@@ -32,8 +33,8 @@ this works?" Without it, every time a teammate pushes first, Josh has to do the 
 - [x] A conflict is handled the way the Gate 1 answers say, and leaves the checkout as described
 - [x] guard-vc still refuses anything Josh's latest message doesn't ask for; destructive git stays refused
 - [x] Proven on a proof copy of the throwaway app with commits on both sides: no conflict, and a conflict
-- [ ] Suite release (version, CHANGELOG, SKILL.md, README/core.md where they describe it); plugin tests pass
-- [ ] Fresh-context review run and its findings dealt with
+- [x] Suite release (version, CHANGELOG, SKILL.md, README/core.md where they describe it); plugin tests pass
+- [x] Fresh-context review run and its findings dealt with
 - [ ] Josh approves the evidence page
 
 ## Notes
@@ -65,4 +66,15 @@ fallback could finish early (10 s settle); a missing button gave a non-FAILED er
 pass unspent (now spent first). Re-proof (`proof-r-after-review.txt`, `proof-r-first-try-note.txt`) found two more,
 both fixed and proven in `proof-s-after-empty-fix.txt`: a both-sides-added clash comes as an Error box first (now
 backed out like any clash), and a rebase that drops an already-pushed commit as empty has nothing to push (now ends
-"nothing left to push"). Tests 394/394. A second fresh review is running.
+"nothing left to push"). Tests 394/394.
+
+**Second fresh review (2026-11-06), 9 findings:** fixed: "merge rather than rebase" / "no rebase, merge it" gave rebase
+(now a word counts only when not turned down in its clause; my own test had asserted the wrong answer); the Error box
+closed by name only (now by inner text too); a back-out failing part way gave the wrong next step (now "a rebase/merge
+is STILL OPEN … do nothing else"); a combining pull with uncommitted changes (now refused: ask for the whole round);
+git stderr under PowerShell 5.1's Stop (now a read-only helper that swallows it); the header comment. Not changed:
+a race where the server moves between merge and its commit (covered by the STILL OPEN message), the slow Information
+box after 10 s (low), and "pull and push" with only local commits (a guess about Studio Pro not seen in the proof).
+Re-proof `proof-t-after-second-review.txt`: uncommitted refusal, rebase clash and merge clash backed out (nothing
+left open), rebase pull with nothing left to push, commit + merge round, plain pull. Tests 394/394. Suite 1.22.0:
+version, CHANGELOG, SKILL.md, README. Moved to in-review for Josh's approval of `planning/reviews/spb-243-evidence.html`.

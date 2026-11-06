@@ -12,8 +12,9 @@
 //     box is the check that counts.
 //   * Combining (SPB-243): when the server has work the branch lacks and the branch has work the server lacks, Studio
 //     Pro has to put them together. The pass allows that only when his message covers the whole round: a commit
-//     when it also asks to pull ("commit, pull and push"), a pull when it also asks to push or commit. It's a rebase
-//     (his work on top of the server's) unless his message says "merge" and not "rebase". vc.mjs's one Yes/No box
+//     when it also asks to pull ("commit, pull and push"), a pull when it also asks to push. It's a rebase (his work
+//     on top of the server's) unless his message asks for "merge" and doesn't ask for "rebase" (a "don't", "not",
+//     "rather than" … before the word turns it down). vc.mjs's one Yes/No box
 //     names the round and the choice.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: nobody asked them.
 //   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
@@ -45,16 +46,19 @@ const POLITE_QUESTION = /\b(can|could|would|will) you\b/i;
 // something else), with no "don't", "not", "instead of" … before it in its sentence. Anything else is a rebase.
 const MERGE_WORD = /\bmerg(e|ing)\b(?![-\w]|\s+(requests?|commits?|conflicts?|bar|window|dialog)\b)/i;
 const MERGE_NOT = /\b(don'?t|do not|not|no|never|without|instead of|rather than|avoid|skip)\b/i;
-const SAYS_REBASE = /\breb(a|i)s(e|ing)\b/i;
-function saysMerge(text) {
-  return (text.match(/[^.!?\n]+/g) || []).some((s) => { const m = MERGE_WORD.exec(s); return m && !MERGE_NOT.test(s.slice(0, m.index)); });
+const REBASE_WORD = /\breb(a|i)s(e|ing)\b/i;
+// a word asked for: in some clause (split at . ! ? , ; and new lines) with no negation before it in that clause, so
+// "merge rather than rebase" and "no rebase please, merge it" ask for a merge and not a rebase
+function asksWord(text, re) {
+  return (text.match(/[^.!?\n,;]+/g) || []).some((s) => { const m = re.exec(s); return m && !MERGE_NOT.test(s.slice(0, m.index)); });
 }
 // how a step that has to combine may do it, or null when his message doesn't cover combining. A commit pushes anyway,
 // so it needs the pull asked for; a pull needs the push asked for.
 function combineFor(text, step) {
   const round = step === "commit" ? asksFor(text, "pull") : step === "pull" ? asksFor(text, "push") : false;
   if (!round) return null;
-  return saysMerge(text) && !SAYS_REBASE.test(text) ? "merge" : "rebase";
+  // a merge only when he asks for one and not also for a rebase; anything unclear is the default rebase
+  return asksWord(text, MERGE_WORD) && !asksWord(text, REBASE_WORD) ? "merge" : "rebase";
 }
 const WHAT = { commit: "commit and push", push: "push", pull: "pull", switch: "switch branch", branch: "create and publish a branch" };
 
