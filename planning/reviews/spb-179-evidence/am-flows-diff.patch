@@ -1,0 +1,418 @@
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenAbstracting.ts b/src/flows/generated/Main/ACT_WorkItem_OpenAbstracting.ts
+index 533da8e..294b070 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenAbstracting.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenAbstracting.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenAbstracting: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_Abstracting_Details_Open
+-      f.call("Main.NAV_Order_Abstracting_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_Abstracting_Details_Open
++        f.call("Main.NAV_Order_Abstracting_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenCopyRequest.ts b/src/flows/generated/Main/ACT_WorkItem_OpenCopyRequest.ts
+index e6f95c8..83e7c09 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenCopyRequest.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenCopyRequest.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenCopyRequest: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_CopyRequest_NewEdit_Open
+-      f.call("Main.NAV_CopyRequest_NewEdit_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_CopyRequest_NewEdit_Open
++        f.call("Main.NAV_CopyRequest_NewEdit_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenFinalExam.ts b/src/flows/generated/Main/ACT_WorkItem_OpenFinalExam.ts
+index 8aa99fc..43a4bad 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenFinalExam.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenFinalExam.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenFinalExam: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_FinalExam_Details_Open
+-      f.call("Main.NAV_Order_FinalExam_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_FinalExam_Details_Open
++        f.call("Main.NAV_Order_FinalExam_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenInitialExam.ts b/src/flows/generated/Main/ACT_WorkItem_OpenInitialExam.ts
+index fc93bd4..3496950 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenInitialExam.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenInitialExam.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenInitialExam: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_InitialExam_Details_Open
+-      f.call("Main.NAV_Order_InitialExam_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_InitialExam_Details_Open
++        f.call("Main.NAV_Order_InitialExam_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenP7Report.ts b/src/flows/generated/Main/ACT_WorkItem_OpenP7Report.ts
+index 5ebbabe..cbb7ca8 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenP7Report.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenP7Report.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenP7Report: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_P7Report_Details_Open
+-      f.call("Main.NAV_Order_P7Report_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_P7Report_Details_Open
++        f.call("Main.NAV_Order_P7Report_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenProcessing.ts b/src/flows/generated/Main/ACT_WorkItem_OpenProcessing.ts
+index 1a8d015..614b1e3 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenProcessing.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenProcessing.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenProcessing: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_Processing_Details_Open
+-      f.call("Main.NAV_Order_Processing_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_Processing_Details_Open
++        f.call("Main.NAV_Order_Processing_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenReassign.ts b/src/flows/generated/Main/ACT_WorkItem_OpenReassign.ts
+index c1e8509..ee5f24d 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenReassign.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenReassign.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenReassign: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_Reassign_Details_Open
+-      f.call("Main.NAV_Order_Reassign_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_Reassign_Details_Open
++        f.call("Main.NAV_Order_Reassign_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenTyping.ts b/src/flows/generated/Main/ACT_WorkItem_OpenTyping.ts
+index 782e515..332bcf0 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenTyping.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenTyping.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenTyping: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_Typing_Details_Open
+-      f.call("Main.NAV_Order_Typing_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_Typing_Details_Open
++        f.call("Main.NAV_Order_Typing_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenUpdateReport.ts b/src/flows/generated/Main/ACT_WorkItem_OpenUpdateReport.ts
+index cc8e410..1c705d6 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenUpdateReport.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenUpdateReport.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenUpdateReport: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_UpdateReport_Details_Open
+-      f.call("Main.NAV_Order_UpdateReport_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_UpdateReport_Details_Open
++        f.call("Main.NAV_Order_UpdateReport_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/ACT_WorkItem_OpenVendorExam.ts b/src/flows/generated/Main/ACT_WorkItem_OpenVendorExam.ts
+index 0bc4061..ebe2c76 100644
+--- a/src/flows/generated/Main/ACT_WorkItem_OpenVendorExam.ts
++++ b/src/flows/generated/Main/ACT_WorkItem_OpenVendorExam.ts
+@@ -25,17 +25,22 @@ export const ACT_WorkItem_OpenVendorExam: GeneratedFlow = {
+     // Order found?
+     if (f.notEmpty(Order)) {
+       // SUB_WorkItem_SetLock
+-      f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
++      const Locked = f.call("Main.SUB_WorkItem_SetLock", { WorkItem });
+ 
+-      // NAV_Order_VendorExam_Details_Open
+-      f.call("Main.NAV_Order_VendorExam_Details_Open", { Order });
++      // Locked?
++      if (Locked) {
++        // NAV_Order_VendorExam_Details_Open
++        f.call("Main.NAV_Order_VendorExam_Details_Open", { Order });
+ 
+-      return;
+-    }
++        return;
++      }
+ 
+-    // This work item has no order linked, so it cannot be opened.
+-    f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
++      return;
++    } else {
++      // This work item has no order linked, so it cannot be opened.
++      f.showMessage("Information", "This work item has no order linked, so it cannot be opened.");
+ 
+-    return;
++      return;
++    }
+   },
+ };
+diff --git a/src/flows/generated/Main/SUB_WorkItem_SetLock.ts b/src/flows/generated/Main/SUB_WorkItem_SetLock.ts
+index e976f20..148537d 100644
+--- a/src/flows/generated/Main/SUB_WorkItem_SetLock.ts
++++ b/src/flows/generated/Main/SUB_WorkItem_SetLock.ts
+@@ -2,7 +2,7 @@
+  * Main.SUB_WorkItem_SetLock — microflow, GENERATED from the model by `npm run flows:generate`.
+  *
+  * Parameters: WorkItem: Main.WorkItem
+- * Returns:    Void
++ * Returns:    Boolean
+  *
+  * DO NOT EDIT BY HAND — `npm run flows:check` fails when this file drifts from the model, and
+  * `npm run flows:generate` rewrites it. To change behaviour, edit a copy in src/flows/overrides/
+@@ -21,6 +21,17 @@ export const SUB_WorkItem_SetLock: GeneratedFlow = {
+     // Retrieve Account from database
+     const CurrentAccount = f.retrieveFirst("Core.Account", { xpath: "[id = '[%CurrentUser%]']" });
+ 
++    // Retrieve WorkItem from database
++    const FreshItem = f.retrieveFirst("Main.WorkItem", { xpath: "[id = $WorkItem]", variables: { WorkItem } });
++
++    // Held by someone else?
++    if ((((f.notEmpty(FreshItem) ? f.notEmpty(f.get(FreshItem, "LockState")) : false) ? f.ne(f.get(FreshItem, "LockState"), f.enumValue("Main.ENUM_LockState.Available")) : false) ? f.ne(f.get(FreshItem, "Main.WorkItem_LockedBy"), CurrentAccount) : false)) {
++      // This task is now held by {1}.
++      f.showMessage("Information", f.template("This task is now held by {1}.", [((f.notEmpty(f.get(FreshItem, "LockedByName")) ? f.ne(f.fn.trim(f.get(FreshItem, "LockedByName")), "") : false) ? f.get(FreshItem, "LockedByName") : "a colleague")]));
++
++      return false;
++    }
++
+     // Retrieve AccountProfile from database
+     const Profile = f.retrieveFirst("Core.AccountProfile", {
+       xpath: "[Core.AccountProfile_Account = $CurrentAccount]",
+@@ -65,6 +76,6 @@ export const SUB_WorkItem_SetLock: GeneratedFlow = {
+       NewStatus: "LockedToMe",
+     });
+ 
+-    return;
++    return true;
+   },
+ };
+diff --git a/src/flows/generated/index.ts b/src/flows/generated/index.ts
+index 52401d3..60b0ef4 100644
+--- a/src/flows/generated/index.ts
++++ b/src/flows/generated/index.ts
+@@ -5,7 +5,7 @@
+  * `src/flows/registry.ts` resolves a hand-written override first, then this table, then the
+  * binding adapter, then a loud stub — and no caller changes.
+  *
+- * 99 flow(s), from the closure of all 42 mirrored pages and the navigation document.
++ * 100 flow(s), from the closure of all 42 mirrored pages and the navigation document.
+  *
+  * DO NOT EDIT BY HAND — `npm run flows:check` fails when this tree drifts from the model.
+  */
+@@ -27,6 +27,7 @@ import { SUB_ChangeLog_Write } from "./Core/SUB_ChangeLog_Write.ts";
+ import { SUB_MyPassword_Show } from "./Core/SUB_MyPassword_Show.ts";
+ import { SUB_Password_IsChangeRequired } from "./Core/SUB_Password_IsChangeRequired.ts";
+ import { SUB_TestData_IsAllowedFor } from "./Core/SUB_TestData_IsAllowedFor.ts";
++import { SUB_TestData_Reset_OneAccountPerRole } from "./Core/SUB_TestData_Reset_OneAccountPerRole.ts";
+ import { VAL_AccountForm } from "./Core/VAL_AccountForm.ts";
+ import { ACT_Abstracting_TakeNext } from "./Main/ACT_Abstracting_TakeNext.ts";
+ import { ACT_AIExtractionDocument_OpenNext } from "./Main/ACT_AIExtractionDocument_OpenNext.ts";
+@@ -129,6 +130,7 @@ export const GENERATED_FLOWS: readonly GeneratedFlow[] = [
+   SUB_MyPassword_Show,
+   SUB_Password_IsChangeRequired,
+   SUB_TestData_IsAllowedFor,
++  SUB_TestData_Reset_OneAccountPerRole,
+   VAL_AccountForm,
+   ACT_Abstracting_TakeNext,
+   ACT_AIExtractionDocument_OpenNext,

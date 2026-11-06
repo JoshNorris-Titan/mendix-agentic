@@ -1,0 +1,15 @@
+
+> app-ui-mirror@0.1.0 flows:check
+> node --import tsx scripts/flows.mjs --check
+
+flows: 104 flow(s) in scope; 100 generated, 4 refused
+  refused  Core.ACT_Password_Change
+           activity "Show home page": the action showHomePage is not printed as TypeScript
+  refused  Core.DS_Account_Rows
+           activity "Retrieve list of Account from database": a retrieve with a custom range (limit / offset)
+  refused  Core.SUB_TestData_IsAllowed
+           Core.SUB_TestData_IsAllowed: a activity node has 2 outgoing sequence flows
+  refused  Core.SUB_TestData_Seed_OneAccountPerRole
+           activity "Create AccountForm (Email, FullName, InitialPassword, Core.AccountForm_UserRole)": a change item with operation Add (only Set is printed)
+flows: SAME — 101 generated file(s) match the model
+exit=0

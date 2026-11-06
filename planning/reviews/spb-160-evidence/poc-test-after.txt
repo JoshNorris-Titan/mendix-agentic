@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 C:/Users/Josh/Mendix/Ameristar Orion X/mirror
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  19:24:42
+   Duration  7.50s (environment 57%, transform 28%, tests 8%, import 7%)
+
