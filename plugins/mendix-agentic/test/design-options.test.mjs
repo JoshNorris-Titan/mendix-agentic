@@ -84,10 +84,39 @@ test("no project facts given: each agent is told to get them, and the starter's 
     assert.match(p, /If its House style line says starter, these starter rules apply/);
   }
   for (const p of prompts.Check) assert.match(p, /starter-only rules count only when the House style line says starter/);
+  // standard Mendix mode is decided the same way: from the review output the agent fetches (SPB-149)
+  for (const p of all(prompts)) assert.match(p, /If its output has a "Widgets: standard Mendix mode" line, this replaces every rule above about which widgets to use[\s\S]*A table is a Data grid 2/);
+  for (const p of prompts.Check) assert.match(p, /If the project facts have a "Widgets: standard Mendix mode" line, a Data grid 2, layout grid, table widget or another stock or Marketplace widget is never a break/);
 });
 
 test("the skill hands the workflow the project facts", () => {
   assert.match(skill, /lib\/settings\.mjs" review/);
   assert.match(skill, /"projectFacts":/);
   assert.match(workflow, /a\.projectFacts/);
+});
+
+test("standard Mendix mode: designs use Data grid 2 and stock widgets, which are never a break (SPB-149)", async () => {
+  for (const settings of [{ conventions: "starter", standardMendixMode: true }, { workflow: { rules: ["main/CLAUDE.md"] }, standardMendixMode: true }]) {
+    const f = facts(settings);
+    assert.match(f, /^Widgets: standard Mendix mode/m);
+    const { prompts } = await run({ ...base, projectFacts: f });
+    for (const p of all(prompts)) {
+      assert.match(p, /Standard Mendix mode is on for this project: design with Mendix's own widgets\. A table is a Data grid 2/);
+      assert.doesNotMatch(p, /Tables are hand-built CSS-grid tables/);
+      assert.doesNotMatch(p, /No layout grid, group box or table widget/);
+    }
+    for (const p of prompts.Check) assert.doesNotMatch(p, /Report only real breaks: [^\n]*a layout grid or table widget/);
+  }
+});
+
+test("standard Mendix mode off: the starter's designs keep hand-built tables, word for word as before", async () => {
+  const f = facts({ conventions: "starter", standardMendixMode: false });
+  assert.doesNotMatch(f, /^Widgets:/m);
+  const { prompts } = await run({ ...base, projectFacts: f });
+  for (const p of all(prompts)) {
+    assert.match(p, /No layout grid, group box or table widget\. Tables are hand-built CSS-grid tables with server-side paging/);
+    assert.match(p, /Filters, sort, paging, mode and error text live on a non-persistent holder object/);
+    assert.doesNotMatch(p, /Standard Mendix mode/);
+  }
+  for (const p of prompts.Check) assert.match(p, /Report only real breaks: Atlas use, inline styles, raw colours, a layout grid or table widget/);
 });

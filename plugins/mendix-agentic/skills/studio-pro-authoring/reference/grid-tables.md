@@ -5,6 +5,11 @@ detail page. The starter never uses Data grid 2 for new tables. Tables are hand-
 and never send an unbounded list to the browser. Read `pages.md` first for naming, holders and
 ACT_ buttons.
 
+**Standard Mendix mode** (`"standardMendixMode": true` in the project's settings; session start
+says so): this chapter is not for new tables. Build them as Data grid 2 from `page-gen-common`'s
+`references/datagrid.md`, as `pages.md`, *Standard Mendix mode*, says. An existing hand-built table
+keeps this recipe until a plan changes it.
+
 A project that does use Data grid 2 (WebCoQuote, existing pages anywhere): styling inside the grid
 can't be written over the connection and can be lost by other writes to the page. `pages.md`,
 *Pages with a Data grid 2*, says what the suite checks and what goes to Josh.

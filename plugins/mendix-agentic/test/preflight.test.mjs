@@ -258,6 +258,93 @@ test("page facts: each kind of loss is reported, additions and an identical page
   assert.deepEqual(gridStyling(base).map((g) => g.widget), ["txtBadge"], "the grid's own styling is not inside its columns");
 });
 
+// SPB-130: a form as the connection returns it (11.12.6, ZZ_SPB105.Item_SPB130 read 2026-11-05).
+const fi = { $Type: "Pages$FormattingInfo", decimalPrecision: 2, groupDigits: false, enumFormat: "Text", dateFormat: "Date" };
+const mfa = (mf) => ({ $Type: "Pages$MicroflowClientAction", microflowSettings: { $Type: "Pages$MicroflowSettings", parameterMappings: [], outputMappings: [], microflow: mf, progressBar: "None", asynchronous: false, formValidations: "None" }, disabledDuringExecution: true });
+function form() {
+  return { title: "Item", layout: "Atlas_Core.Atlas_Default", parameters: [], variables: [], widgets: [{ $Type: "Pages$Content", slot: "Main", widgets: [
+    { $Type: "Pages$DataView", name: "dvItem", appearance: ap(), editability: "Always", widgets: [
+      { $Type: "Pages$DynamicText", name: "txtSummary", appearance: ap(), "ct:content": { ...tpl("Item {1} ({2})"), parameters: [
+        { $Type: "Pages$ClientTemplateParameter", attributeRef: { $Type: "DomainModels$AttributeRef", attribute: "ZZ.Item.Name" }, formattingInfo: fi },
+        { $Type: "Pages$ClientTemplateParameter", expression: "$currentObject/Code", formattingInfo: fi },
+      ] } },
+      { $Type: "Pages$TextBox", name: "inpName", appearance: ap(), "ct:labelTemplate": tpl("Name"), attributeRef: { $Type: "DomainModels$AttributeRef", attribute: "ZZ.Item.Name" },
+        onChangeAction: mfa("ZZ.OCH_Item_Name"), onLeaveAction: mfa("ZZ.OLE_Item_Name"),
+        editable: "Conditional", conditionalEditabilitySettings: { $Type: "Pages$ConditionalEditabilitySettings", conditions: [], expression: "$currentObject/Name != empty" } },
+    ] },
+  ] }] };
+}
+
+test("page facts: a text's {1}, a field's events and its editability are seen (SPB-130)", async () => {
+  const { extractFacts, compareFacts } = await lib("page-facts.mjs");
+  const base = extractFacts(form());
+  const found = (mutate) => { const p = form(); mutate(p.widgets[0].widgets[0].widgets); return compareFacts(base, extractFacts(p)); };
+  const kinds = (mutate) => found(mutate).map((f) => f.kind).sort();
+  assert.deepEqual(kinds(() => {}), []);
+  assert.deepEqual(kinds((w) => { w[0]["ct:content"].parameters[0] = { $Type: "Pages$ClientTemplateParameter", expression: "'x'", formattingInfo: fi }; }), ["BINDING"], "the attribute a {1} showed is gone; a new expression is the edit");
+  assert.deepEqual(kinds((w) => { w[0]["ct:content"].parameters[1].expression = "$currentObject/Other"; }), ["CAPTION"]);
+  assert.match(found((w) => { w[0]["ct:content"].parameters[1].expression = "x"; })[0].text, /content\{2\}/);
+  const sv = (pageParameter) => ({ $Type: "Pages$PageVariable", pageParameter, useAllPages: false });
+  const withSource = () => { const p = form(); p.widgets[0].widgets[0].widgets[0]["ct:content"].parameters[0].sourceVariable = sv("Item"); return p; };
+  const srcBase = extractFacts(withSource());
+  const srcKinds = (name) => { const p = withSource(); p.widgets[0].widgets[0].widgets[0]["ct:content"].parameters[0].sourceVariable = name ? sv(name) : null; return compareFacts(srcBase, extractFacts(p)); };
+  assert.deepEqual(srcKinds("Item").map((f) => f.kind), []);
+  assert.match(srcKinds("Other")[0].text, /content\{1\} source was "pageParameter Item", now "pageParameter Other"/, "a {1} read from another source");
+  assert.deepEqual(srcKinds(null).map((f) => f.kind), ["CAPTION"], "a {1} that lost its source");
+  assert.deepEqual(kinds((w) => { delete w[1].onChangeAction; }), ["ACTION"]);
+  assert.deepEqual(kinds((w) => { w[1].onLeaveAction = { $Type: "Pages$NoClientAction" }; }), ["ACTION"], "doing nothing is losing the action");
+  assert.match(found((w) => { w[1].onChangeAction = mfa("ZZ.OCH_Other"); })[0].text, /on-change action changed \(was ZZ\.OCH_Item_Name, now ZZ\.OCH_Other\)/);
+  assert.deepEqual(kinds((w) => { w[1].onEnterAction = mfa("ZZ.OEN_New"); }), [], "an added event is the edit itself");
+  assert.deepEqual(kinds((w) => { w[1].conditionalEditabilitySettings.expression = "true"; }), ["EDITABLE"]);
+  assert.match(found((w) => { w[1].editable = "Always"; })[0].text, /was "Conditional if \$currentObject\/Name != empty", now "Always"/, "a condition left behind once Always is set doesn't count");
+  const dv = form(); dv.widgets[0].widgets[0].editability = "Never";
+  assert.deepEqual(compareFacts(base, extractFacts(dv)).map((f) => f.kind), ["EDITABLE"], "a data view's editability");
+});
+
+test("page revert: only the changed parts, each at its own path; the page comes back exactly (SPB-130)", async () => {
+  const { revertPatches, applyPatches, stable, revertReport } = await lib("page-revert.mjs");
+  // grid styling stripped and nothing else: no call to send, but the hand-set list is still printed
+  const stripped = page(); stripped.widgets[0].widgets[1].widgets[0].object.columns[1].content[0].appearance.designProperties = {};
+  const rep = revertReport({ page: "ZZ.Items", at: "t", before: page() }, stripped).join("\n");
+  assert.match(rep, /nothing to put back over the connection/);
+  assert.match(rep, /set by hand[\s\S]*txtBadge \(inside a data grid\): design properties lost: option:Weight=Bold/);
+  const rep2 = revertReport({ page: "ZZ.Items", at: "t", before: page() }, (() => { const p = structuredClone(stripped); p.title = "X"; return p; })());
+  assert.match(rep2.join("\n"), /#   txtBadge \(inside a data grid\)/);
+  assert.deepEqual(JSON.parse(rep2.at(-1)).patches.map((o) => o.path), ["/title"]);
+  const back = (mutate) => { const now = page(); mutate(now); const r = revertPatches(page(), now); return { r, same: stable(applyPatches(now, r.ops)) === stable(page()) }; };
+  let { r, same } = back((p) => { p.widgets[0].widgets[0].widgets[0]["ct:content"]["t:template"].translations[0].text = "Changed"; });
+  assert.ok(same && !r.root);
+  assert.deepEqual(r.ops.map((o) => [o.op, o.path]), [["replace", "/widgets/0/widgets/0/widgets/0/ct:content/t:template/translations/0/text"]]);
+  ({ r, same } = back((p) => { p.widgets[0].widgets[2].widgets.push({ $Type: "Pages$DivContainer", name: "a", appearance: ap(), widgets: [] }, { $Type: "Pages$DivContainer", name: "b", appearance: ap(), widgets: [] }); }));
+  assert.ok(same);
+  assert.deepEqual(r.ops.map((o) => [o.op, o.path]), [["replace", "/widgets/0/widgets/2"]],
+    "two added to one list: never two removes on one list in one call (they take out the wrong elements); the owning object is replaced");
+  ({ r, same } = back((p) => { p.widgets[0].widgets[2].widgets.push({ $Type: "Pages$DivContainer", name: "a", appearance: ap(), widgets: [] }); }));
+  assert.ok(same);
+  assert.deepEqual(r.ops.map((o) => [o.op, o.path]), [["remove", "/widgets/0/widgets/2/widgets/0"]], "one added widget: one remove");
+  ({ r, same } = back((p) => { p.widgets[0].widgets.splice(0, 2); }));
+  assert.ok(same && !r.root);
+  assert.deepEqual(r.ops.map((o) => [o.op, o.path]), [["replace", "/widgets/0"]], "two removed from one list: several adds would land reversed, so the slot that owns it is replaced");
+  ({ r, same } = back((p) => { p.widgets[0].widgets[0].widgets[0].$Type = "Pages$Text"; }));
+  assert.ok(same);
+  assert.deepEqual(r.ops.map((o) => [o.op, o.path]), [["replace", "/widgets/0/widgets/0/widgets/0"]], "another $Type: the whole object, never field by field");
+  for (const o of revertPatches(page(), (() => { const p = page(); p.widgets[0].widgets[0].widgets = []; return p; })()).ops) assert.notEqual(o.path, "/widgets/0/widgets/0/widgets", "never a whole list");
+  ({ r, same } = back((p) => { p.widgets[0].widgets.splice(0, 1); }));
+  assert.ok(same);
+  assert.deepEqual(r.ops.map((o) => [o.op, o.path]), [["add", "/widgets/0/widgets/0"]], "a removed widget comes back at its index");
+  ({ r, same } = back((p) => { delete p.widgets[0].widgets[0].widgets[1].action; }));
+  assert.ok(same);
+  assert.deepEqual(r.ops.map((o) => [o.op, o.path]), [["replace", "/widgets/0/widgets/0/widgets/1"]], "a property that went: its widget is replaced");
+  ({ r } = back((p) => { p.widgets[0].widgets[1].widgets[0].object.columns[1].content[0].appearance.designProperties = {}; }));
+  assert.deepEqual(r.ops, [], "design properties inside a grid aren't sent: the connection can't write them");
+  ({ r } = back((p) => { p.widgets[0].widgets[1].widgets[0].appearance.designProperties = {}; }));
+  assert.deepEqual(r.ops.map((o) => o.path), ["/widgets/0/widgets/1/widgets/0/appearance/designProperties"], "the grid's own styling is outside it and is sent");
+  ({ r, same } = back((p) => { p.layout = "Other.Layout"; p.extra = 1; }));
+  assert.ok(r.root && same, "a change at the page's top that can't be narrowed is a root replace");
+  ({ r } = back(() => {}));
+  assert.deepEqual(r.ops, []);
+});
+
 test("page guard self-test passes", () => {
   const r = spawnSync("node", [path.join(SCRIPTS, "page-guard.mjs"), "self-test"], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stdout + r.stderr);

@@ -25,7 +25,8 @@ scheduled event, file, … Change: new / modified / deleted.
 
 ## Approach
 
-A few sentences. For a bug: the one hypothesis, the specific evidence for it (quoted, not
+A few sentences. For a bug: which known trap (`studio-pro-authoring` Traps table,
+`reference/tested-limits.md`) matches the symptom, or "known traps checked: none match"; then the one hypothesis, the specific evidence for it (quoted, not
 paraphrased), what would disprove it, and a confidence. If Josh has disagreed with an earlier
 hypothesis, say what his disagreement ruled out and how this one follows from it.
 

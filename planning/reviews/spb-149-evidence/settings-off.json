@@ -1,0 +1,11 @@
+{
+  "_comment": "SPB-149 proof workspace (standard Mendix mode OFF, the default): points at the throwaway app. Safe to delete.",
+  "name": "SPB-149 proof, mode off (throwaway)",
+  "checkout": "../spb-throwaway",
+  "mpr": "SPB Throwaway.mpr",
+  "mcpPort": 7796,
+  "studioProVersion": "11.12.6",
+  "workflow": { "skip": ["mirror"] },
+  "tests": { "unit": false },
+  "preflight": { "whenBehind": "warn" }
+}

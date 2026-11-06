@@ -4,6 +4,7 @@
 //   ports       the project's own ports are unique and not reserved (Mendix's own defaults,
 //               plus any the project lists in "reservedPorts")
 //   connection  .mcp.json's mendix server points at mcpPort
+//   widgets     which widgets the suite builds with: the default, or standard Mendix mode (standardMendixMode)
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
@@ -83,6 +84,13 @@ export function doctor(root, project) {
       warn(`.mcp.json does not parse: ${e.message}`);
     }
   }
+
+  // Which widgets the suite builds with (SPB-149). A wrong value fell back to off; say so.
+  lines.push("== widgets ==");
+  const modeProblem = (project.problems || []).find((p) => /^standardMendixMode /.test(p));
+  if (modeProblem) warn(modeProblem);
+  else if (project.standardMendixMode === true) info("widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run");
+  else ok("widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets");
 
   lines.push("== checkout ==");
   const checkoutDir = project.checkoutDir;
