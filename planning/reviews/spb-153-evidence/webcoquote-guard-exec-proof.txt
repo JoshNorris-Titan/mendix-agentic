@@ -1,0 +1,20 @@
+﻿REFUSED  [Bash] mxcli exec script.mdl -p Sales-main/Sales.mpr
+         exit 0: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'mxcli exec' writes the Mendix model from the command line. mxcli only reads here: its writes go round 
+REFUSED  [Bash] ./mxcli docker run -p Sales-main/Sales.mpr
+         exit 0: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'mxcli docker' builds and runs the app in a container, which is not how the suite runs it. Run the app 
+REFUSED  [Bash] mxcli -p Sales-main/Sales.mpr -c "CREATE ENTITY SalesQuotation.X (A: String)"
+         exit 0: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'mxcli -c \"CREATE ENTITY SalesQuotation.X (A: String)\"' (not one of the reads the guard knows: SHOW, 
+REFUSED  [PowerShell] mxcli.cmd init C:/Users/Josh/Mendix/WebCoQuote/Sales-main
+         exit 0: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: 'mxcli init' writes the Mendix model from the command line. mxcli only reads here: its writes go round 
+REFUSED  [Bash] echo hi > Sales-main/notes.txt
+         exit 0: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: this writes into the Mendix checkout from the shell ('notes.txt' in C:\\Users\\Josh\\Mendix\\WebCoQuote
+REFUSED  [PowerShell] Set-Content -Path Sales-main\x.txt -Value hi
+         exit 0: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: this writes into the Mendix checkout from the shell ('x.txt' in C:\\Users\\Josh\\Mendix\\WebCoQuote\\Sa
+allowed  [Bash] cp rule.star Sales-main/.claude/lint-rules/rule.star
+         exit 0: 
+allowed  [Bash] mxcli lint -p "C:/Users/Josh/Mendix/WebCoQuote/Sales-main/Sales.mpr" --exclude System
+         exit 0: 
+allowed  [Bash] mxcli search -p Sales-main/Sales.mpr Quote
+         exit 0: 
+allowed  [Bash] npm run port -- SalesQuotation.AllQuotes --apply
+         exit 0: 

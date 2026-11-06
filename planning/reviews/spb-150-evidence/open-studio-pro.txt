@@ -1,0 +1,11 @@
+﻿== WebCoQuote proof
+  checkout:   C:\Users\Josh\Mendix\wq-proof\Sales-main (branch ticket/PRACTICE-1; the project's is main)
+  model:      C:\Users\Josh\Mendix\wq-proof\Sales-main\Sales.mpr (last saved by Studio Pro 11.12.2)
+  studio pro: C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe
+  mcp port:   7787
+  arguments:  (none)
+  free RAM:   5.9 GB (needs 1.5 GB)
+port: {"version":"11.12.2","before":7787,"after":7787,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-11-06T05-30-47-087Z.bak"}
+lock: WebCoQuote proof is held by studiopro pid 52692
+mcp: {"port":7787,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["pg_read_page","pg_patch_page","search_mendix_knowledge_base"],"appOpen":true}
+Open. A session started before this has no Studio Pro connection yet: reconnect it with /mcp (if that doesn't take, restart the session).

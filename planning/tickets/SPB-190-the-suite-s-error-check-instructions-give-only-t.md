@@ -2,7 +2,7 @@
 id: SPB-190
 title: "The suite's error-check instructions give only the 11.15 argument shape"
 type: bug
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-097
 estimate: S
@@ -20,6 +20,11 @@ From SPB-162 (2026-11-05): 11.12.x refuses filters.documentNamePrefix and {} (do
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Every place the ticket lists (error-gate block, studio-pro-authoring SKILL.md, model-reviewer, domain-model, microflows, expressions-and-errors, check-all) gives both shapes by version, matching the starter's whole-app section
+- [x] The error gate's block message writes out the call for the project's version; untested versions get both shapes and are told to read the tool's schema
+- [x] check-all.mjs sends the right shape (typed names on 11.12.x) and never counts 'Could not find' as clean
+- [x] Shipped in a suite release
 
 ## Notes
+
+Merged e075ad8 (788590f, review fix d6e6752) 2026-11-05: also gate-6-verify, view-entities-oql, scripts.md. errorCheckShape returns a shape only for 11.15.x and 11.12.x (review fix). instruction-texts test parses each call's shape and was shown red on a mangled call (planning/reviews/spb-190-evidence/3-text-test-shown-red.txt). Suite 376/376 on main after the merge.
