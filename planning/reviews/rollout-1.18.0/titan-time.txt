@@ -1,0 +1,62 @@
+Titan Time: rollout of mendix-agentic 1.18.0 (2026-11-05)
+Workspace C:\Users\Josh\Mendix\Titan Time (no git of its own); checkout main (Titan team repo); mirror ui.
+
+Release state: tag mendix-agentic--v1.18.0 is on GitHub (f41fe9e), but the release branch is still at 6ca099e
+(1.10.0). This run's attempt to tag and move release was refused by the permission classifier ("Production Deploy").
+
+1. Upgrade (titan-time-upgrade.txt)
+   --check: Installed 1.10.0, Recorded 1.10.0, Newest release 1.18.0; "An upgrade would move it to 1.18.0."
+   run: exit 2, REFUSED: after the update, installed at 1.10.0, not 1.18.0 (release branch not moved).
+   => NOT UPGRADED. "suite" stays 1.10.0. Re-run once release is at the tag:
+        git push origin 'mendix-agentic--v1.18.0^{commit}:refs/heads/release'
+        node <suite>/skills/upgrade-suite/scripts/upgrade.mjs --project "C:\Users\Josh\Mendix\Titan Time"
+   "You're behind" message captured before upgrading: ../spb-116-evidence/titan-time-live-behind-message.txt
+   (the installed 1.10.0 hook's live output, old format, plus the same data through the 1.18.0 code).
+
+2. Settings (.claude/mendix-project.json, workspace, not in git)
+   Added: checkoutWrites.allowedPaths ["theme/web","themesource/titan_theme/web",".claude/lint-rules",
+   ".claude/agent-memory","docs","tools"], keepInCheckout ["CLAUDE.md",".claude"], nextTask.from "jira".
+   SPB-142's settings too: tests {unitFolder "Core/995. Unit Tests", newEndToEnd false}, preCommit.checks
+   [Mirrored regions agree: python tools/check_mirrors.py --self-test, cwd main], docs.emailCatalog,
+   screenDemo (target mirror, port 5173, dev sign-in from SPB-128), cloud.appId c7cbf0b1-db95-4c5f-9134-7de738c1c609
+   (the team-server project id; proven by a read-only builds.mjs call returning titantime100's environments) and
+   cloud.proofOnDev true (Titan's Gate 6 dev evidence now runs through the suite's cloud-dev-proof).
+   Doctor (titan-time-doctor.txt), 1.18.0 code: "All clear.", exit 0; CLAUDE.md and .claude shown as kept on
+   purpose, AGENTS.md/.mcp.json/.ai-context as ignored by the checkout's git. Installed 1.10.0 doctor still
+   gives its 5 stray warnings (it predates keepInCheckout).
+
+3. Mirror (titan-time-mirror-upgrade.txt, titan-time-mirror-check.txt)
+   engine.mjs upgrade --workspace: suite 1.17.0 -> 1.18.0 (4 add, 29 update, 1 remove; 398 files recorded).
+   package.json unchanged (@babel/traverse ^8 already there); npm install ran.
+   npm run check: 5 pass, 1 pending (diff:touched, no page named), 0 fail; 1996 tests passed in 70 files.
+   Committed and pushed: ui 9349bca "Take suite 1.18.0: mirror engine upgrade" -> origin/main.
+
+4. Tickets
+   SPB-142: branch SPB-142-retire-titan-tool-copies in Titan's team repo (origin = Mendix team server), commit
+     59f932fd: removes skills/screen-demo, skills/pre-commit-check, hooks/guard-exec.sh, hooks/post-write-remind.sh
+     and their wiring in main/.claude/settings.json (adds a deny backstop for mxcli exec/docker in sessions opened
+     inside the checkout), takes the suite's example_microflow.star, drops the Gate 4 reviewer-brief sentence,
+     points main/CLAUDE.md at the suite's screen-demo / pre-commit-check / cloud-dev-proof.
+     Guard proof: ../spb-142-evidence/titan-time-guard-exec-proof.txt (1.18.0 guard-exec.mjs with this
+     workspace's settings: mxcli exec refused for Bash and PowerShell, -c CREATE refused, -c SHOW allowed,
+     javasource and Main/ writes refused, theme/web, docs, .claude/lint-rules writes allowed).
+     Screen demo on the mirror with the 1.18.0 library: Desktop\artifacts\recordings\titan-time\spb-142\
+     consultant-dashboard-mirror-proof.webm (contact sheet ../spb-142-evidence/titan-time-mirror-demo-contact.png).
+   SPB-148: same branch, commits 3a539589 and 0d54e24b (tools/PAGE-EDIT-SAFETY.md, tools/page_edit_ledger.py,
+     .gitignore comments, lint-rules/README.md cut to a pointer); local edits in the workspace (README.md,
+     tt-instance.ps1, tt-checkout.py, settings.json comment, instances.json _reservedPorts +7787) and in the
+     gitignored main\.ai-context and shared\.ai-context skills; tests repo PR
+     https://github.com/JoshNorris-Titan/titan-time-e2e/pull/197. Search: ../spb-148-evidence/retired-name-search.txt.
+     tt-instance.ps1 doctor: "All checks passed." (../spb-148-evidence/tt-instance-doctor.txt)
+   SPB-189 (Titan half): NOT done. The rule sits in the workspace CLAUDE.md (line 43); the suite core that
+     replaces it is only loaded once the workspace runs 1.18.0.
+
+Left until the install is 1.18.0 (removing these sooner would leave the workspace without the guard):
+   - workspace .claude/settings.json: drop the guard-exec.sh shim (PreToolUse) and post-write-remind.sh (PostToolUse);
+     delete .claude/hooks/guard-exec.sh and post-write-remind.sh (tt-checkout.py only serves them)
+   - shared\.claude\hooks\ (both files) and their two lines in tt-instance.ps1's $TierA
+   - shared\CLAUDE.md: copy the branch's main/CLAUDE.md once the branch is merged
+   - workspace CLAUDE.md: drop non-negotiable 3's "Read mendix://studio-pro/system-prompt" (keep the marker
+     check), and "until SPB-142" in the skills paragraph (SPB-189)
+   - Josh merges SPB-142-retire-titan-tool-copies into main from Studio Pro, after the upgrade
+   - commit .claude/mendix-project.json: the workspace has no repo, so there is nothing to commit there

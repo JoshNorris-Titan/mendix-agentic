@@ -1,0 +1,56 @@
+# workspace-doctor.mjs from suite files at ab1a293 (release 1.18.0 code), 2026-11-05T23:01:47-06:00
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  --    kept inside the checkout on purpose: CLAUDE.md (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: AGENTS.md
+  --    kept inside the checkout on purpose: .claude (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .mcp.json
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .ai-context
+  ok    no stray agent settings inside the checkout
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== mirror ==
+  ok    mirror's mendix package 11.12.2 = studioProVersion 11.12.2
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7782 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+exit=0
+
+# installed suite 1.10.0 doctor, same workspace (shows the pre-1.18 stray warnings keepInCheckout fixes)
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  WARN  agent settings inside the checkout: CLAUDE.md (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: AGENTS.md (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: .mcp.json (they would ship with the app; move them to the workspace)
+  WARN  agent settings inside the checkout: .ai-context (they would ship with the app; move them to the workspace)
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7782 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+5 warning(s).
+exit=1
+
+# settings.mjs review (1.18.0)
+House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.
+Project rule files (read each in full; they win over your checklist): C:\Users\Josh\Mendix\Titan Time\main\CLAUDE.md
+Naming rules: none named
+Unit tests: in Core/995. Unit Tests (tests.unitFolder)
+Email list: C:\Users\Josh\Mendix\Titan Time\main\docs\reference\EMAIL-CATALOG.md
+Kept in the checkout (keepInCheckout; not strays): CLAUDE.md, .claude
