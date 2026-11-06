@@ -3,16 +3,16 @@
 
 # Backlog
 
-_110 tickets, 71 open._
+_110 tickets, 70 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 31 |
-| in-progress | 17 |
+| in-progress | 16 |
 | in-review | 23 |
-| done | 38 |
+| done | 39 |
 | cancelled | 1 |
 
 ## Now
@@ -50,7 +50,6 @@ _110 tickets, 71 open._
 | [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | in-progress | P3 | S |
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | in-review | P3 | S |
 | [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | in-progress | P2 | L |
-| [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | in-progress | P2 | S |
 | [SPB-174](SPB-174-mirror-engine-gaps-on-studio-pro-11-15-found-by.md) | Mirror engine gaps on Studio Pro 11.15 found by the suite's moved tests | bug | in-review | P2 | M |
 | [SPB-175](SPB-175-mirror-template-housekeeping-from-the-suite-s-mo.md) | Mirror template housekeeping from the suite's moved tests | chore | in-review | P3 | S |
 | [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | in-progress | P2 | S |
@@ -68,7 +67,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 38/109 done_
+_in-progress · 39/109 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -147,7 +146,7 @@ _in-progress · 38/109 done_
 | [SPB-170](SPB-170-the-design-options-check-uses-the-starter-s-scre.md) | The design-options check uses the starter's screen rules on every project | bug | in-review | P3 | S |
 | [SPB-171](SPB-171-the-git-guard-can-t-see-git-whose-name-is-built.md) | The git guard can't see git whose name is built while the command runs | spike | done | P2 | S |
 | [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | in-progress | P2 | L |
-| [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | in-progress | P2 | S |
+| [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | done | P2 | S |
 | [SPB-174](SPB-174-mirror-engine-gaps-on-studio-pro-11-15-found-by.md) | Mirror engine gaps on Studio Pro 11.15 found by the suite's moved tests | bug | in-review | P2 | M |
 | [SPB-175](SPB-175-mirror-template-housekeeping-from-the-suite-s-mo.md) | Mirror template housekeeping from the suite's moved tests | chore | in-review | P3 | S |
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
@@ -222,6 +221,7 @@ _in-progress · 38/109 done_
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | done | P1 | L |
 | [SPB-169](SPB-169-webcoquote-s-own-lint-rules-never-load-move-them.md) | WebCoQuote's own lint rules never load: move them beside the app | bug | done | P2 | S |
 | [SPB-171](SPB-171-the-git-guard-can-t-see-git-whose-name-is-built.md) | The git guard can't see git whose name is built while the command runs | spike | done | P2 | S |
+| [SPB-173](SPB-173-unstyled-classes-the-suite-s-check-now-finds-on.md) | Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar | task | done | P2 | S |
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
