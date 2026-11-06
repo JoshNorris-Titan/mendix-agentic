@@ -3,14 +3,14 @@
 
 # Backlog
 
-_143 tickets, 62 open._
+_144 tickets, 63 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 58 |
-| in-progress | 2 |
+| in-progress | 3 |
 | in-review | 2 |
 | done | 80 |
 | cancelled | 1 |
@@ -23,6 +23,7 @@ _143 tickets, 62 open._
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
 | [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | in-progress | P1 | L |
+| [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -32,7 +33,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 80/142 done_
+_in-progress · 80/143 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -178,6 +179,7 @@ _in-progress · 80/142 done_
 | [SPB-237](SPB-237-starter-s-mirror-check-and-gate-6-read-the-1-20.md) | Starter's mirror check and Gate 6 read the 1.20.0 reference and test results | chore | backlog | P3 | S |
 | [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | in-progress | P1 | L |
 | [SPB-239](SPB-239-dataconnect-security-review-demo-users-guest-acc.md) | DataConnect security review — demo users, guest access, strict mode, open access rules | spike | backlog | P2 | M |
+| [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | in-progress | P1 | M |
 
 ## Closed
 
