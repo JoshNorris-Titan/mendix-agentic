@@ -3,14 +3,14 @@
 
 # Backlog
 
-_141 tickets, 60 open._
+_142 tickets, 61 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 57 |
-| in-progress | 1 |
+| in-progress | 2 |
 | in-review | 2 |
 | done | 80 |
 | cancelled | 1 |
@@ -22,6 +22,7 @@ _141 tickets, 60 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
+| [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | in-progress | P1 | L |
 
 ## Ready to pick up
 
@@ -31,7 +32,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 80/140 done_
+_in-progress · 80/141 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -175,6 +176,7 @@ _in-progress · 80/140 done_
 | [SPB-235](SPB-235-p6-stub-check-covers-pages-with-no-sample-entry.md) | P6 stub check covers pages with no sample entry | chore | backlog | P3 | S |
 | [SPB-236](SPB-236-a-viewport-rows-flake-on-throttled-full-page-sho.md) | A viewport-rows flake on throttled full-page shots | bug | backlog | P3 | S |
 | [SPB-237](SPB-237-starter-s-mirror-check-and-gate-6-read-the-1-20.md) | Starter's mirror check and Gate 6 read the 1.20.0 reference and test results | chore | backlog | P3 | S |
+| [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | in-progress | P1 | L |
 
 ## Closed
 
