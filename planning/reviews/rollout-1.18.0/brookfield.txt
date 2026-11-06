@@ -1,0 +1,60 @@
+Release state at rollout (2026-11-05): tag mendix-agentic--v1.18.0 is on GitHub (f41fe9e; plugin code identical to
+ef28dd9 except CHANGELOG/starter docs), but GitHub's release branch is still at 6ca099e (1.10.0). An attempt from this
+run to move release and push the tag was refused by the permission classifier; the tag was pushed afterwards outside
+this run, and release was not moved.
+
+1. Before upgrading (SPB-116): see planning/reviews/spb-116-evidence/live-brookfield.txt (message verbatim there).
+
+2. Suite upgrade: node <suite>/skills/upgrade-suite/scripts/upgrade.mjs
+   --check: Installed 1.10.0, Recorded 1.10.0, Newest release 1.18.0. "An upgrade would move it to 1.18.0."
+   run (exit 2): REFUSED: after the update, mendix-agentic is installed at 1.10.0, not 1.18.0. Is the release branch on GitHub at mendix-agentic--v1.18.0?
+   => NOT UPGRADED. The install stays 1.10.0 and .claude/mendix-project.json still records "suite": "1.10.0"
+   (nothing written, nothing to commit in the workspace). Re-run upgrade.mjs once release is at the 1.18.0 tag:
+     git push origin 'mendix-agentic--v1.18.0^{commit}:refs/heads/release'
+   Workspace doctor (repository copy, 1.18.0 code), exit 0 "All clear":
+     # Brookfield Timesheet ISV
+     == ports ==
+       ok    ports mcpPort 7795, localAppUrl 8080 are unique and not reserved
+     == connection settings ==
+       ok    mendix server -> http://localhost:7795/mcp
+     == widgets ==
+       ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+     == checkout ==
+       ok    mpr: App.mpr
+       ok    no agent settings inside the checkout
+       ok    on branch main
+     == mirror ==
+       ok    mirror's mendix package 11.12.6 = studioProVersion 11.12.6
+     == app ==
+       --    main is not open in Studio Pro (no .mpr lock)
+       --    nothing is listening on port 7795 (or it can't be read on this system)
+     All clear.
+
+3. Mirror (C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror)
+   node <repo>/plugins/mendix-agentic/mirror/engine.mjs upgrade --workspace <ws>: exit 0
+     mirror: C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror
+     engine: suite 1.17.0 -> suite 1.18.0
+     add (4):
+     update (29):
+     remove (1):
+     merge into package.json (1):
+     versions the project keeps (check they still work with this engine) (1):
+     unchanged: 365
+     installed: suite 1.18.0 engine, 398 files recorded in .mendix-agentic/engine.json
+     package.json changed: run npm install in the mirror
+   npm install: exit 0
+   npm run check: exit 1, CHECK FAIL (through M5) — 3 pass · 1 pending · 2 fail
+     PASS    sizes          44 quick, 2 background, 43 nightly test file(s)
+     PASS    typecheck      exit 0
+     PASS    css:verify     exit 0 — the compile reproduces Studio Pro's stylesheet byte for byte
+     FAIL    flows:check    exit 1 — a generated flow differs from the model — `npm run flows:generate`; a generated flow is never edited by hand (write an override in src/flows/overrides/)
+     FAIL    tests:quick    exit 1 — 0 failed, 166 passed; 9 file(s) could not load: test\S2\actionbutton.test.tsx, test\S2\contract.test.tsx, test\S2\dataview.test.tsx, test\S2\golden-empty.test.tsx, test\S2\inputs.test.tsx, test\S2\listview.test.tsx, test\S2\tabcontainer.test.tsx, test\S2\tier0.test.tsx, test\S2\types.test.tsx; 38 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+     PENDING diff:touched   this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture
+     PENDING — 1 step(s) are in the expected in-progress state, and nothing is broken:
+     FAIL — 2 step(s) are broken:
+   Both FAILs are the known never-built-app ones, identical to the 1.17.0 run (SPB-177 notes): flows:check reads
+   main/deployment/model/model.mdp (missing: the app was never built) and the 9 test/S2 files can't resolve
+   @checkout/deployment/web/index.js. Tracked by SPB-156 (build Brookfield once) and SPB-198 (report it as one
+   PENDING). Nothing red is caused by the upgrade.
+   Commit: brookfield-timesheet-isv-mirror 0e9839a "Take suite 1.18.0 mirror engine: ..." pushed ba3ab46..0e9839a.
+   Workspace repo (brookfield-timesheet-isv): no change, no commit.

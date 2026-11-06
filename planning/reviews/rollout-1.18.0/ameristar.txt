@@ -1,0 +1,66 @@
+Release state at rollout (2026-11-05): tag mendix-agentic--v1.18.0 is on GitHub (f41fe9e; plugin code identical to
+ef28dd9 except CHANGELOG/starter docs), but GitHub's release branch is still at 6ca099e (1.10.0). An attempt from this
+run to move release and push the tag was refused by the permission classifier; the tag was pushed afterwards outside
+this run, and release was not moved.
+
+1. Before upgrading (SPB-116): see planning/reviews/spb-116-evidence/live-ameristar.txt (message verbatim there).
+
+2. Suite upgrade: node <suite>/skills/upgrade-suite/scripts/upgrade.mjs
+   --check: Installed 1.10.0, Recorded 1.10.0, Newest release 1.18.0. "An upgrade would move it to 1.18.0."
+   run (exit 2): REFUSED: after the update, mendix-agentic is installed at 1.10.0, not 1.18.0. Is the release branch on GitHub at mendix-agentic--v1.18.0?
+   => NOT UPGRADED. The install stays 1.10.0 and .claude/mendix-project.json still records "suite": "1.10.0"
+   (nothing written, nothing to commit in the workspace). Re-run upgrade.mjs once release is at the 1.18.0 tag:
+     git push origin 'mendix-agentic--v1.18.0^{commit}:refs/heads/release'
+   Workspace doctor (repository copy, 1.18.0 code), exit 0 "All clear":
+     # Ameristar Orion X
+     == ports ==
+       ok    ports mcpPort 7790, localAppUrl 8080 are unique and not reserved
+     == connection settings ==
+       ok    mendix server -> http://localhost:7790/mcp
+     == widgets ==
+       ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+     == checkout ==
+       ok    mpr: App.mpr
+       ok    no agent settings inside the checkout
+       ok    on branch main
+     == mirror ==
+       ok    mirror's mendix package 11.15.0 = studioProVersion 11.15.0
+     == app ==
+       --    the .mpr lock names pid 17880, which is not running (a stale lock)
+       --    nothing is listening on port 7790 (or it can't be read on this system)
+     All clear.
+
+3. Mirror (C:\Users\Josh\Mendix\Ameristar Orion X\mirror)
+   engine.mjs upgrade --workspace <ws>: exit 0
+     mirror: C:\Users\Josh\Mendix\Ameristar Orion X\mirror
+     engine: suite 1.17.0 -> suite 1.18.0
+     add (4):
+     update (29):
+     remove (1):
+     merge into package.json (1):
+     unchanged: 365
+     installed: suite 1.18.0 engine, 398 files recorded in .mendix-agentic/engine.json
+     package.json changed: run npm install in the mirror
+   npm install: exit 0
+   npm run check (after the engine upgrade, before SPB-167): exit 0, CHECK PENDING — 4 pass · 2 pending · 0 fail
+     PASS    sizes          44 quick, 2 background, 44 nightly test file(s)
+     PASS    typecheck      exit 0
+     PENDING css:verify     exit 2 — CHANGED: an SCSS edit in the checkout is not yet compiled by Studio Pro (its list above names the files)
+     PASS    flows:check    exit 0
+     PASS    tests:quick    961 passed in 44 file(s); 82 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+     PENDING diff:touched   this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture
+     PENDING — 2 step(s) are in the expected in-progress state, and nothing is broken:
+   npm run check (after SPB-167, reference set in baselines/): exit 0
+     PASS    sizes          44 quick, 2 background, 44 nightly test file(s)
+     PASS    typecheck      exit 0
+     PENDING css:verify     exit 2 — CHANGED: an SCSS edit in the checkout is not yet compiled by Studio Pro (its list above names the files)
+     PASS    flows:check    exit 0
+     PASS    tests:quick    1005 passed in 44 file(s); 38 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+     PENDING diff:touched   NOT ONE PAGE WAS SHOT — no page was named, so this step was skipped (naming none would sweep every reference page, which is the background check's job). This check looked at ZERO pixels: its green says nothing about what the app looks like
+     PENDING — 2 step(s) are in the expected in-progress state, and nothing is broken:
+     CHECK PENDING (through M5) — 4 pass · 2 pending · 0 fail
+   css:verify PENDING is an SCSS edit in the checkout that Studio Pro hasn't compiled (pre-existing; Josh's F5).
+   Commits (ameristar-orion-x-mirror): 64914a0 "Take suite 1.18.0 mirror engine: ..." pushed 0ffb47e..64914a0;
+   56f3c84 "SPB-167: ..." pushed 64914a0..56f3c84. Workspace repo (ameristar-orion-x): no change, no commit.
+
+4. SPB-167: see planning/reviews/spb-167-evidence/rollout-1.18.0.txt.
