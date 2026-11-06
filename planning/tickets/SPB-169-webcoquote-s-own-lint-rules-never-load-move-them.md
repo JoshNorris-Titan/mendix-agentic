@@ -22,10 +22,11 @@ Found by SPB-129 (2026-11-04). mxcli loads a project's Starlark lint rules only 
 
 - [x] WebCoQuote's rules are in `Sales-main\.claude\lint-rules`, outside Sales-main's history (confirmed with `git check-ignore`), and the workspace copy is removed or left as a pointer
 - [x] `lint-register.mjs` on WebCoQuote reports no `MISPLACED`, and a saved lint run shows the project's own rules firing (CUSTOM / CONV / QUAL ids, not only the built-in ones)
-- [ ] Its register's turned-off rules match the `.star.off` files beside the app, and Josh has seen the new count of unaccepted findings (453 on wq-proof) with a plan for them: accept by rule, fix, or a follow-up ticket
+- [x] Its register's turned-off rules match the `.star.off` files beside the app, and Josh has seen the new count of unaccepted findings (453 on wq-proof) with a plan for them: accept by rule, fix, or a follow-up ticket
 
 ## Notes
 - 2026-11-05 Gate 1 approved (planning/reviews/spb-169-gate-1.html): move the rules, leave a pointer note; one decision per rule on the evidence page.
 - 2026-11-05 Moved: 29 files copied to `Sales-main\.claude\lint-rules`; `git check-ignore -v` gives `.git/info/exclude:8:/.claude/` for each. Workspace `.claude\lint-rules` now holds only `MOVED.md`.
 - 2026-11-05 `lint-register.mjs` now says `RESULT the register is complete` (was MISPLACED, exit 1). The first lint run used a fast-mode catalog (361 findings, BLIND); after a full catalog build (`mxcli search`), the run is full mode: 567 findings, CONV/QUAL/CUSTOM/DESIGN/SEC004-008 firing. Saved in `planning/reviews/spb-169-evidence/` (wq-lint.txt, wq-lint.json, wq-register.txt: 567 not accepted, exit 3).
-- 2026-11-05 Evidence page with one decision per rule: planning/reviews/spb-169-evidence.html. Waiting on Josh's decisions for criterion 3.
+- 2026-11-05 Evidence page with one decision per rule: planning/reviews/spb-169-evidence.html. Josh approved every rule as recommended (2026-11-05).
+- 2026-11-05 Applied: 9 rules turned off beside the app (QUAL002, CONV001-006, CONV008, CONV009) with register rows; 3 built-ins accepted with `*` (MPR001, MPR003, MPR008); 64 element rows for the rules kept on (DESIGN001, CUSTOM001/002, CONV015-017, QUAL001/003) and the security findings (CONV007, SEC001/003/004/005/008, pointing at SPB-180). CONV013 left unaccepted on purpose, to be fixed on SPB-181. Re-run (full mode, `spb-169-evidence/wq-lint-after.txt`): 254 findings, 228 accepted, 26 open, all CONV013; `wq-register-after.txt` shows 11 OFF rows matching the 11 `.star.off` files, no UNRECORDED/STALE, exit 3 only for CONV013. Follow-ups filed: SPB-180, SPB-181.

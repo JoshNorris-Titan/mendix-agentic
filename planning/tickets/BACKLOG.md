@@ -3,13 +3,13 @@
 
 # Backlog
 
-_83 tickets, 52 open._
+_86 tickets, 55 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 50 |
+| backlog | 53 |
 | in-progress | 1 |
 | in-review | 1 |
 | done | 30 |
@@ -30,7 +30,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 30/82 done_
+_in-progress · 30/85 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -116,6 +116,9 @@ _in-progress · 30/82 done_
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
 | [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | backlog | P2 | S |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | backlog | P2 | S |
+| [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | backlog | P2 | M |
+| [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | backlog | P2 | M |
+| [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | backlog | P3 | S |
 
 ## Closed
 
