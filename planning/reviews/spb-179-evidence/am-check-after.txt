@@ -1,0 +1,11 @@
+
+> app-ui-mirror@0.1.0 check
+> node scripts/verify.mjs --path check
+
+check: after every mirror change, must be green — types, the stylesheet pipeline, the generated flows, the quick tests, and the pages you name against their reference pictures
+--- sizes (M1) --- PASS
+--- typecheck (M1) ---
+
+> app-ui-mirror@0.1.0 typecheck
+> tsc --noEmit
+
