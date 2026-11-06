@@ -2,7 +2,7 @@
 id: SPB-182
 title: lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

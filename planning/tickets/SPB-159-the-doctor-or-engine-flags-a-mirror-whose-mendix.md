@@ -2,7 +2,7 @@
 id: SPB-159
 title: "The doctor or engine flags a mirror whose mendix package differs from the project's Studio Pro version"
 type: bug
-status: in-progress
+status: in-review
 priority: P3
 epic: SPB-097
 estimate: S
@@ -20,6 +20,9 @@ Found by SPB-139's review (2026-11-04). Brookfield's mirror carried mendix 11.15
 
 ## Acceptance criteria
 
-- [ ] engine.mjs status/check or workspace-doctor.mjs reports when the mirror's mendix package differs from studioProVersion, with a test
+- [x] The engine (status/check/upgrade), session start and workspace doctor warn when the mirror's mendix package differs from studioProVersion, or is a range, or can't be compared
+- [x] Warning only, never a refusal; with tests
 
 ## Notes
+
+Evidence 2026-11-05: merged 6910afa (bf8c001, review fix 329e319). Tests in mirror-engine.test.mjs (23/23). Read-only: WebCoQuote warned (mirror 11.12.0 vs Studio Pro 11.12.2); Titan Time and Ameristar match (planning/reviews/spb-159-evidence/). WebCoQuote's fix (ui/package.json mendix 11.12.2 + npm install) is a local project change.

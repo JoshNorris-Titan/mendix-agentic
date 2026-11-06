@@ -2,7 +2,7 @@
 id: SPB-173
 title: "Unstyled classes the suite's check now finds on Titan Time, WebCoQuote and Ameristar"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

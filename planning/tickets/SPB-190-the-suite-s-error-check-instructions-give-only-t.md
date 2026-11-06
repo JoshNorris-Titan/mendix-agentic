@@ -2,7 +2,7 @@
 id: SPB-190
 title: "The suite's error-check instructions give only the 11.15 argument shape"
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S

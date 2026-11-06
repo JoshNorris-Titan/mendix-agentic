@@ -2,7 +2,7 @@
 id: SPB-145
 title: "The mirror engine's instructions follow the project's step names and Studio Pro version"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S
@@ -11,6 +11,7 @@ labels: [titan-time]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-145 — The mirror engine's instructions follow the project's step names and Studio Pro version
 

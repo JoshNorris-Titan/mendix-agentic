@@ -2,7 +2,7 @@
 id: SPB-180
 title: "WebCoQuote security review: open tables, PII, demo users, guest access, strict mode"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M

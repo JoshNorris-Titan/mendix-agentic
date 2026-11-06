@@ -1,0 +1,17 @@
+# WebCoQuote/ui — 2026-11-05T21:38:34-06:00
+$ npx vitest run test/suite/S3/orphan-classes.test.ts --reporter=verbose
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/WebCoQuote/ui
+
+stdout | test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason
+orphan-classes: PENDING (defined in SCSS on disk, not yet built): card-title
+
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason 2118ms
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts > S3 orphan classes > the allow-list holds only real orphans 1ms
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every allow-list entry gives a reason 1ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  21:38:37
+   Duration  2.64s (tests 90%, transform 8%, import 2%)
+

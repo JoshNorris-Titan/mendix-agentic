@@ -2,7 +2,7 @@
 id: SPB-200
 title: Builder and Gate 4 texts name events and editability among page-check findings
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S
