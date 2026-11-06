@@ -89,8 +89,10 @@ Josh moves it (seen on 11.12.2; re-check). `"widgets":[]` is rejected: a contain
 ## Patching a page
 
 Read the part you will change, then send targeted operations. Paths must point at existing
-elements; append with `/-`; list several removes from one array highest index first; never
-replace a whole array.
+elements; append with `/-`; never replace a whole array. **One add or one remove per array per
+call**, then re-read: several removes on one array in one call delete the wrong elements, and
+several adds land reversed (`tested-limits.md`). Replace operations at different indexes of one
+array are fine together.
 
 **The suite keeps the before-value for you.** Ctrl+Z in Studio Pro does not undo a connection
 write, so before every `pg_patch_page` the page is read and kept in
@@ -115,7 +117,8 @@ Additions are the edit itself and aren't reported. To put a page back exactly, r
 `scripts/page-guard.mjs revert <record>` and send the call it prints (from a shell, save it to a
 file and use `mcp-call.mjs <port> pg_patch_page @<file>`), then
 `page-guard.mjs check <Module.Page> <record>`. It reads the page now and puts back only the parts
-that changed, each at its own path (SPB-130, proven exact on 11.12.6); `--root`, or a page it
+that changed, each at its own path, with at most one add or remove per array (more, and the
+object that owns the array is replaced) (SPB-130, proven exact on 11.12.6); `--root`, or a page it
 can't read, gives a root replace from the record (proven byte-exact on 11.12.6 and 11.12.2).
 The page's own title, layout and parameters are checked too.
 

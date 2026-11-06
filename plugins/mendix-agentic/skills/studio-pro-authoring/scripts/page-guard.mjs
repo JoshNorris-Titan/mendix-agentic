@@ -22,7 +22,7 @@ import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
 import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
-import { revertPatches, applyPatches, stable } from "./lib/page-revert.mjs";
+import { revertPatches, applyPatches, stable, revertReport } from "./lib/page-revert.mjs";
 
 const [cmd, a1, a2] = process.argv.slice(2);
 const root = findWorkspace();
@@ -157,24 +157,12 @@ try {
   if (cmd === "revert" && a1) {
     const rec = JSON.parse(fs.readFileSync(path.resolve(a1), "utf8"));
     if (!rec.before) { console.log("This record has no before-value: the page was new, or could not be read. Use git with Studio Pro closed."); process.exit(2); }
-    const [moduleName, pageName] = rec.page.split(".");
     // Undo only what changed (SPB-130): diff the record against the page now and put back each
     // changed part at its own path. --root, or a page that can't be read, gives the whole-page replace.
     let now = null, why = "";
     if (a2 === "--root") why = "asked for with --root";
     else { try { now = await readLive(rec.page); } catch (e) { why = `the page could not be read now (${e.message.split("\n")[0]})`; } }
-    const r = now ? revertPatches(rec.before, now) : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
-    if (!r.ops.length) { console.log(`${rec.page} already matches the record of ${rec.at}: nothing to put back.`); process.exit(0); }
-    const hand = now ? compareFacts(extractFacts(rec.before), extractFacts(now)).filter((f) => f.kind === "GRID-STYLE") : [];
-    console.log(`# Puts ${rec.page} back as it was at ${rec.at}.`);
-    console.log(r.root
-      ? `# A root replace: it rewrites the whole page (${why || "the changes could not be narrowed to their own parts"}).`
-      : `# ${r.ops.length} targeted operation(s): only the parts that changed (${[...new Set(r.ops.map((o) => o.op))].join(", ")}).`);
-    console.log("# Design properties inside a Data grid 2 do not come back over the connection, whichever way: any write to the page strips the ones in column content (11.12.6). Set those by hand in Studio Pro" + (hand.length ? ":" : "."));
-    for (const f of hand) console.log(`#   ${f.text}`);
-    console.log("# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),");
-    console.log("# then run: page-guard.mjs check " + rec.page + " " + JSON.stringify(path.resolve(a1)));
-    console.log(JSON.stringify({ moduleName, pageName, patches: r.ops }));
+    for (const l of revertReport(rec, now, { why, file: path.resolve(a1) })) console.log(l);
     process.exit(0);
   }
 } catch (e) {

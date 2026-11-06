@@ -2,16 +2,19 @@
 // the page as it is now (both as pg_read_page returns them) and returns the pg_patch_page operations
 // that put back each part that differs, at the narrowest path that can be patched:
 //   - a value that changed: replace at its own path;
-//   - widgets added to a list: remove them (highest index first);
-//   - widgets removed from a list: add them back at their old indexes (lowest first);
-//   - anything else (a list both added to and changed, a property that appeared or went):
-//     replace the nearest object above it.
+//   - one widget added to a list: remove it; one widget removed from a list: add it back at its index;
+//   - anything else (two or more added or removed in one list, a list both added to and changed, a
+//     property that appeared or went, an object of another $Type): replace the nearest object
+//     that owns it. Never a whole list, and never more than one add or remove on one list in a
+//     call: several land reversed or take out the wrong elements (tested-limits.md).
 // Design properties inside a Data grid 2 are left out: the connection can't write them (the write
 // says it succeeded and saves nothing). On 11.12.6 any write to the page strips the ones in column
 // content, a narrow one as much as a whole-page replace (SPB-130), so no undo over the connection
 // brings them back: compareFacts lists them (GRID-STYLE) for Josh to set by hand in Studio Pro.
 // When the differences can't be narrowed below the page itself, or would take more than `max`
 // operations, `root` is true and the one operation is the whole-page replace.
+
+import { extractFacts, compareFacts } from "./page-facts.mjs";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const stable = (v) => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
@@ -43,26 +46,34 @@ export function revertPatches(before, now, { max = 40 } = {}) {
         for (const i of local) ops.push({ op: "replace", path: `${ptr}/${i}`, value: b[i] });
         return true;
       }
+      // One add or one remove per list per call: several in one call land reversed or take out the
+      // wrong elements (tested-limits.md). More than one, and the object that owns the list is replaced.
       if (a.length > b.length) {
         const added = extras(a, b);
-        if (!added) return false;
-        for (const i of [...added].reverse()) ops.push({ op: "remove", path: `${ptr}/${i}` });
+        if (!added || added.length !== 1) return false;
+        ops.push({ op: "remove", path: `${ptr}/${added[0]}` });
         return true;
       }
       const gone = extras(b, a);
-      if (!gone) return false;
-      for (const i of gone) ops.push({ op: "add", path: `${ptr}/${i}`, value: b[i] });
+      if (!gone || gone.length !== 1) return false;
+      ops.push({ op: "add", path: `${ptr}/${gone[0]}`, value: b[gone[0]] });
       return true;
     }
     if (isObj(b) && isObj(a)) {
       const kb = Object.keys(b), ka = Object.keys(a);
       if (kb.length !== ka.length || kb.some((k) => !(k in a))) return false;
+      if (b.$Type !== a.$Type) return false; // another kind of object: replace it whole, never field by field
       const grid = inGrid || DATAGRID.test(String(b.widgetId || ""));
       for (const k of kb) {
         if (stable(b[k]) === stable(a[k])) continue;
         if (k === "designProperties" && inGrid) continue; // can't be written there; compareFacts lists it as GRID-STYLE
         const mark = ops.length;
-        if (!diff(b[k], a[k], `${ptr}/${esc(k)}`, k === "appearance" ? inGrid : grid)) { ops.length = mark; ops.push({ op: "replace", path: `${ptr}/${esc(k)}`, value: b[k] }); }
+        if (!diff(b[k], a[k], `${ptr}/${esc(k)}`, k === "appearance" ? inGrid : grid)) {
+          ops.length = mark;
+          // never replace a whole list (pages.md): the object that owns it is replaced instead
+          if (Array.isArray(b[k])) return false;
+          ops.push({ op: "replace", path: `${ptr}/${esc(k)}`, value: b[k] });
+        }
       }
       return true;
     }
@@ -95,3 +106,29 @@ export function applyPatches(page, ops) {
 }
 
 export { stable };
+
+// What page-guard.mjs revert prints for a record and the page now (null: not read, so a root
+// replace): comment lines, then the pg_patch_page call as the last line. Grid styling that differs
+// is always listed for Josh, also when nothing else needs putting back.
+export function revertReport(rec, now, { why = "", file = "<record>" } = {}) {
+  const [moduleName, pageName] = rec.page.split(".");
+  const r = now ? revertPatches(rec.before, now) : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
+  const hand = now ? compareFacts(extractFacts(rec.before), extractFacts(now)).filter((f) => f.kind === "GRID-STYLE") : [];
+  const lines = [];
+  if (!r.ops.length) {
+    lines.push(`${rec.page} already matches the record of ${rec.at}: nothing to put back over the connection.`);
+    if (hand.length) lines.push("Design properties inside a Data grid 2 that differ, for Josh to set by hand in Studio Pro:");
+    for (const f of hand) lines.push(`  ${f.text}`);
+    return lines;
+  }
+  lines.push(`# Puts ${rec.page} back as it was at ${rec.at}.`);
+  lines.push(r.root
+    ? `# A root replace: it rewrites the whole page (${why || "the changes could not be narrowed to their own parts"}).`
+    : `# ${r.ops.length} targeted operation(s): only the parts that changed (${[...new Set(r.ops.map((o) => o.op))].join(", ")}).`);
+  lines.push("# Design properties inside a Data grid 2 do not come back over the connection, whichever way: any write to the page strips the ones in column content (11.12.6). Set those by hand in Studio Pro" + (hand.length ? ":" : "."));
+  for (const f of hand) lines.push(`#   ${f.text}`);
+  lines.push("# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),");
+  lines.push("# then run: page-guard.mjs check " + rec.page + " " + JSON.stringify(file));
+  lines.push(JSON.stringify({ moduleName, pageName, patches: r.ops }));
+  return lines;
+}

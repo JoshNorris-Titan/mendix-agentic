@@ -48,8 +48,9 @@ function refsIn(v, keyFilter) {
   return [...out].sort();
 }
 
-// A text's parameters ({1}, {2} …): the attributes they show (into the widget's binds) and any
-// expression (into its texts, as "<key>{n}"). They sit beside the template in a ClientTemplate.
+// A text's parameters ({1}, {2} …): the attributes they show (into the widget's binds), and any
+// expression or source variable (into its texts, as "<key>{n}" and "<key>{n} source"). They sit
+// beside the template in a ClientTemplate.
 function paramsOf(v) {
   const refs = [];
   const exprs = {};
@@ -58,6 +59,9 @@ function paramsOf(v) {
     if (!isObj(p)) return;
     refs.push(...refsIn({ a: p.attributeRef, b: p.attribute }, null));
     if (typeof p.expression === "string" && p.expression) exprs[`{${i + 1}}`] = p.expression;
+    // where the attribute is read from (a page parameter, a widget, a variable): another source is another value
+    const sv = isObj(p.sourceVariable) ? Object.entries(p.sourceVariable).filter(([k, v]) => k !== "$Type" && v != null && v !== "" && v !== false) : [];
+    if (sv.length) exprs[`{${i + 1}} source`] = sv.map(([k, v]) => `${k} ${typeof v === "string" ? v : JSON.stringify(v)}`).sort().join(", ");
   });
   return { refs, exprs };
 }
