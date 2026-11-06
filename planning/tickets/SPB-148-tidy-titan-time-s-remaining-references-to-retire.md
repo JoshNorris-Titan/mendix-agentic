@@ -2,7 +2,7 @@
 id: SPB-148
 title: "Tidy Titan Time's remaining references to retired tools"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

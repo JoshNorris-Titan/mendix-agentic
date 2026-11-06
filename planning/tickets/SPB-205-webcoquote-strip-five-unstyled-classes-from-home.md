@@ -23,3 +23,5 @@ From SPB-173 (2026-11-05): no theme rule has ever targeted card-active, dashboar
 - [ ] 
 
 ## Notes
+
+SPB-173 review (2026-11-05): logo-container (SalesQuotation.Login, logoContainer) is also a strip - a custom name no Atlas template or Marketplace page uses. Six classes in all; Login is the third page.
