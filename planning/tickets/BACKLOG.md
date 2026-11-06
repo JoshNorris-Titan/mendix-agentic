@@ -3,13 +3,13 @@
 
 # Backlog
 
-_86 tickets, 54 open._
+_90 tickets, 58 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 20 |
+| backlog | 24 |
 | in-progress | 34 |
 | done | 31 |
 | cancelled | 1 |
@@ -61,7 +61,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 31/85 done_
+_in-progress · 31/89 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -150,6 +150,10 @@ _in-progress · 31/85 done_
 | [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | backlog | P2 | M |
 | [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | backlog | P2 | M |
 | [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | backlog | P3 | S |
+| [SPB-183](SPB-183-the-suite-core-carries-the-mendix-cloud-standing.md) | The suite core carries the Mendix Cloud standing rules | story | backlog | P2 | S |
+| [SPB-184](SPB-184-port-the-unused-widget-and-role-surface-reports.md) | Port the unused-widget and role-surface reports into the suite | story | backlog | P3 | M |
+| [SPB-185](SPB-185-a-kickoff-script-prepares-a-new-app-s-workspace.md) | A kickoff script prepares a new app's workspace so an unattended run can start | story | backlog | P3 | M |
+| [SPB-186](SPB-186-a-git-hook-in-each-mendix-checkout-refuses-commi.md) | A git hook in each Mendix checkout refuses commits and ref changes from Claude sessions | story | backlog | P2 | M |
 
 ## Closed
 
