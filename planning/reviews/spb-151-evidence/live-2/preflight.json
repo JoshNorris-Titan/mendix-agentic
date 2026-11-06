@@ -1,0 +1,12 @@
+{
+  "session": "2427e544-f470-4949-b5bf-3287de8c7e26",
+  "lockPid": 57280,
+  "proven": "proven",
+  "current": "current",
+  "at": "2026-11-06T05:50:05.325Z",
+  "lines": [
+    "ok    main is open in Studio Pro, pid 57280",
+    "ok    port 7782 is served by that same Studio Pro",
+    "ok    ticket/PRACTICE-5 is at the server's commit (d2b5013)"
+  ]
+}

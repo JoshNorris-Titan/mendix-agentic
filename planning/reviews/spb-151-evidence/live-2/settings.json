@@ -1,0 +1,8 @@
+{
+  "hooks": {
+    "PreToolUse": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/live2/log-hook.mjs\"" }] }],
+    "PostToolUse": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/live2/log-hook.mjs\"" }] }],
+    "PostToolUseFailure": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/live2/log-hook.mjs\"" }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/live2/log-hook.mjs\"" }] }]
+  }
+}

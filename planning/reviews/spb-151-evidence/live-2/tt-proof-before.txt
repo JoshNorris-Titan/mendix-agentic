@@ -1,0 +1,140 @@
+main HEAD d2b5013f06e94a3d03f886195e3bcafe4de39174
+ M .claude/lint-rules/example_microflow.star
+bdc2cc415b90cc20e2371cefc9a35dcb810d441f6c827c6f18461870526e2a74 *-
+ui HEAD 8e63a99ec1be783a8aead184bbef3a4b6942b8d9
+!! .cache/
+!! node_modules/
+!! out/
+Main.Consultant_DeleteWeek-20261030T182109487Z-10cb/
+Main.Consultant_DeleteWeek-20261030T182122364Z-a691/
+Main.Consultant_DeleteWeek-20261030T184054793Z-5e24/
+Main.Consultant_DeleteWeek-20261030T184100980Z-659b/
+Main.Consultant_DeleteWeek-20261030T185641897Z-70c0/
+Main.Consultant_DeleteWeek-20261030T185647844Z-7f99/
+Main.Consultant_DeleteWeek-20261106T032153798Z-fa40/
+Main.Consultant_DeleteWeek-20261106T032223902Z-a4f8/
+Main.Consultant_DeleteWeek-20261106T032245110Z-0a7b/
+Main.Consultant_DeleteWeek-20261106T032258993Z-9aac/
+state:
+6b32882e8c2bebd16f8145ac48acb96966cdb488d5c75386cb266fc47d524e2e *./autonomous/approvals.log
+4c6cc77ca10d4444edaa204ebb6b375b32f6bcc743477ab5205a7cc4c8bd2326 *./autonomous/current-ticket
+5fc2ddbf20e8a812cd3a249e67573e5b767f5dc9070397e63d13a2c7bd3d1cf9 *./autonomous/kickoff/PRACTICE-1-20261030-125458.jsonl
+fada994d3e4cffa528ab5879ac813883ae67946ae0f6e7f7f953f86cdb804755 *./autonomous/kickoff/PRACTICE-2-20261030-130027.jsonl
+c0e2be85eef9b5209fa603a67709a71bc5c23d5a8e548f4b8f2cfa0016b1ecc3 *./autonomous/kickoff/PRACTICE-2-20261030-130321.jsonl
+8d8c4aacb2a1ad0a023e32741a6fd3a4d1596e7f1106207a1b9e474a2839539e *./autonomous/kickoff/PRACTICE-3-20261030-131126.jsonl
+0a684133266db6e565084073c1f4dbea03a8dd753d9a6439075b56cf7f9c86e5 *./autonomous/kickoff/PRACTICE-3-20261030-131335.jsonl
+d29bfc0295d13175eb2520905595dbc40d530892a8fbe371e2b8e9d789bff40b *./autonomous/kickoff/PRACTICE-3-20261030-132029.jsonl
+17082f8dd2db8b7963c89b89b1aadba1717b8453cb844ad9a604da4e2c86dffa *./autonomous/kickoff/PRACTICE-4-20261030-133305.jsonl
+14c8822cae7e27f3af8a4a7b065b347415b696e99e1ab71b2de82cf4a5a0750d *./autonomous/kickoff/PRACTICE-4-20261030-133433.jsonl
+72c2e71445caf56c6627f111200a8211d8115c74e73cc44e54153234f360205b *./autonomous/kickoff/PRACTICE-4-20261030-134035.jsonl
+2989badd30aefe17849a2151689835008b5795f3f05b097408a8d8197246782b *./autonomous/kickoff/PRACTICE-5-20261030-135157.jsonl
+2abefd61f8d4949654a1eb148062530c52305c03e609525c2dfd82a102dbd14a *./autonomous/kickoff/PRACTICE-5-20261030-135311.jsonl
+90959eafdfbd48372c149cc03eea68a03fb05c355511e22422cc45ee6d5b01c4 *./autonomous/kickoff/PRACTICE-5-20261030-135625.jsonl
+7ee4f851e81b6c91bcac9313ea202ac3bf4973048e1168a98a72ea4b0282d20a *./autonomous/served/PRACTICE-1/parked.html
+735cf2889c7ac32da6a275edd83b37fdf875a2e5ecb9f84e195367cb4a2ea187 *./autonomous/served/PRACTICE-2/parked.html
+8918eebd5530ca3ca0cc106c08ead9360a6a0c6ece9a86e3c3a3b6637d4c3bca *./autonomous/served/PRACTICE-2/plan.html
+4221d89d4aa20e4efeedf9c7b8ba570e5232fd595b5a4ccc88868c94b149bbdf *./autonomous/served/PRACTICE-3/after-1.png
+7ca5c38a23de064d07fae2722a894155b4465e69d022c854a0881654f39da6a1 *./autonomous/served/PRACTICE-3/before-1.png
+0ec18620159d91375bf32e0b6041756a4b209d4782f4be32b280ab69e235e471 *./autonomous/served/PRACTICE-3/mirror.html
+31d5117f79c4cbdad2a8a1d1cf4d6e0ad6dcbc60698d2fee53e21693dee8d682 *./autonomous/served/PRACTICE-3/parked.html
+588e17f9197739fbb1040a5e158c60b5754d89bd5d9efb6e18c7c832e80d4274 *./autonomous/served/PRACTICE-3/plan.html
+4221d89d4aa20e4efeedf9c7b8ba570e5232fd595b5a4ccc88868c94b149bbdf *./autonomous/served/PRACTICE-4/after-1.png
+7ca5c38a23de064d07fae2722a894155b4465e69d022c854a0881654f39da6a1 *./autonomous/served/PRACTICE-4/before-1.png
+46472f09da432b6b1122fd70955ff7fcfeda9a5eb28af564acd0c8efa467c3b6 *./autonomous/served/PRACTICE-4/mirror.html
+1147ff287529ae4bc1760b62d713b47564f5b37847dcbecc76e001480425874d *./autonomous/served/PRACTICE-4/parked.html
+6ecf352e37c110e41739b981f9dbb8b614d866696dac41b5078e626615843989 *./autonomous/served/PRACTICE-4/plan.html
+4221d89d4aa20e4efeedf9c7b8ba570e5232fd595b5a4ccc88868c94b149bbdf *./autonomous/served/PRACTICE-5/after-1.png
+7ca5c38a23de064d07fae2722a894155b4465e69d022c854a0881654f39da6a1 *./autonomous/served/PRACTICE-5/before-1.png
+b40937d3a8997d78d1bc4bfdb72000af52e2484b5d893bb79ed7fe2409eba1e8 *./autonomous/served/PRACTICE-5/mirror.html
+9e82a376fcfd05e1bfc78405c350540d8d4326e2c7318d1e3916ac60c0ffa957 *./autonomous/served/PRACTICE-5/plan.html
+600a0ebe97fdc7fd86148a8c6f931004f7f7d241ab641c9092e40eba5a78f70b *./autonomous/served/PRACTICE-5/summary.html
+82fd31ec3b3c5c427faef2ad422f16c1bfa2638d608221016d3336ea15a41555 *./autonomous/served/PROOF-1/plan.html
+33ca7da87f33f2502f622f6a9c1313bdd8678269c0e7587f8d5917676faa5838 *./autonomous/served/PROOF-1/screens.json
+9d06071e74f854faafd26885ede88cc60e9227f6704cd16fd6274db6af5036b5 *./autonomous/served/approve.js
+ce267e86833ca2839da1c77f3ffd1aa77ebdeaccc7b0deb4bdb566c2af080bc4 *./autonomous/served/box.css
+efdb3b30cf837056fda8ae968273089c692b0490f794ab1f3d8fc66369e0c8a6 *./autonomous/served/index.html
+42dfc7ab80f915cfa7e470b1cd449dd5913922f32202e9e2756e27529ca0285d *./autonomous/served/render.js
+759f5760f3910cc4e92a86c38b52256c427aefe71cbe3a5244e1f174105796b6 *./autonomous/tickets/PRACTICE-1-parked.json
+12c6343d75771362b7b9c014de78083f02080e67c072f935cba76d83ba90c06c *./autonomous/tickets/PRACTICE-1-run.json
+4c1ab98c0163f5aef8fb428bec27edda3abb7a037b45747088d2aac2a388a590 *./autonomous/tickets/PRACTICE-1.json
+66a6108b31de843da39b64b5cd947d921d1866a33b201290a693a26597b0240f *./autonomous/tickets/PRACTICE-2-parked.json
+1eceb6592456bd1526291a45a5a26c7af8cd23b32bfa6bd7769c094c561dd170 *./autonomous/tickets/PRACTICE-2-run.json
+4f3de995c26bb0c730062aea630e7cafc493138169a341dad33a91dfbcc66487 *./autonomous/tickets/PRACTICE-2.json
+6b6988a3e89ac5a28293eac00694fad3180ed115ef07efa7a2e5fad120a5a3f4 *./autonomous/tickets/PRACTICE-3-gates.json
+1629f3dc4f807148043b1e63ea42fe95b7b174272e5c80a7290f41461585a805 *./autonomous/tickets/PRACTICE-3-parked.json
+174e792f6896f9159c5f1dd1e70f72f5509d1f6952817667682d39798eaba504 *./autonomous/tickets/PRACTICE-3-run.json
+7ff3f9a5b0afeec6c085f9af21ff1402bd79d3fa6379950e9d8f71a2c60a0833 *./autonomous/tickets/PRACTICE-3.json
+a4d2a27a5815aa977beea495311b453b54023feccad4efdab404dff2970838a4 *./autonomous/tickets/PRACTICE-4-gates.json
+de75e10de80b0e588a795a24f80484c3dc3ec91e824638d5031dc3bbdb6bdbf2 *./autonomous/tickets/PRACTICE-4-parked.json
+332f2127f406624d3b188640aeb74acb6a73c975769e5881008d9c86ac18b598 *./autonomous/tickets/PRACTICE-4-run.json
+def808053f22bf93ae47ae1eeff4cdc8e0ef88354ddc6b2018d39bbd789e96ea *./autonomous/tickets/PRACTICE-4.json
+35d2d2e0eb1e00393c60e8d367ca0b23f43d1eaad031dabd198a30c501250759 *./autonomous/tickets/PRACTICE-5-gates.json
+da875a3ce9bb1b6180fec572047d1c73ca7bc1d2a7ff2c5b6a9536b6ca1de335 *./autonomous/tickets/PRACTICE-5-run.json
+9260addd6c43ba5e9c4585282e40551dd84a3bcee1a21b4d1924e459321d32d6 *./autonomous/tickets/PRACTICE-5.json
+480fed39891a66f2a4dd4b752ab38ed42b0ee13e9950b5f257371eb9c08eaeac *./autonomous/tickets/PROOF-1-gates.json
+81fa4285efcdc7020de8c62e705f304950b7ccefded4720ed2c1ef2d6d67ffcf *./autonomous/tickets/PROOF-1.json
+59c1c1fa4f62000754d6f333f46ee262d6354c6243a078a96cf5c41e9fdc4d63 *./ledger.json
+f23cac19af0983a13ef21e42c44fa26f8b5129ef1e8dc1633ac42aff23de3909 *./pre-commit/lint-base.txt
+3d70fc2890c8114d17ce217014fb5bd55b2012edfccb2849906fb8a158a2ea10 *./pre-commit/lint.txt
+ef3bb33b0130288662850ca2340c6cc3a520860b1b522b043de7ba5d1516c4eb *./proof/fix-proofuser.mjs
+34b905737513e034ce6885ea638d07d3353337c58aabfab05ff283b991c95d59 *./proof/practice-1-run.log
+dba44865d123c3e03174ad3d08191fc8bb5835af587593dbb8c1db0268fe9928 *./proof/practice-2-run.log
+1df4d7a8e0f744e74ba7358150dd173d5de97d85dc2919ee941afc15d41349c9 *./proof/practice-3-run.log
+920abb4e0ceb2b529755cf16fb99a6405bb232aecf6272c30280eeb66ed69025 *./proof/practice-4-run.log
+e5b313f3deb5127504a4f99cada2053648a08fab97ee5ac83656f855ca984dc4 *./proof/practice-5-run.log
+7cac2dfbc57eb3dede5f32bbb9ed8279fdcb10fceddc506dcc8d1a946e78a8bd *./proof/pv.txt
+0a2675465564d01cbad48324bbfb5074c55c3cde0a4f73995968a4495167ccac *./proof/r1-modules.txt
+6a66438ca487d7134596d46aa8ba51bc51e12484bfeb68c69663b5fb5495031a *./proof/r2-layouts.txt
+917745b53a61ce4e565e05f323581de2145aee440b81be3881530a7eb5508ab6 *./proof/r3-nanoflows.txt
+26e3020190378504e265fb7fb462302c4cd867dd3c9d4382bf1c5cd6be4fb141 *./proof/r4-security.txt
+5255628355debb27333dea9994584b047f91a7a7cfbe30a618f035aa9d79b7eb *./proof/r5-settings.txt
+7eef50128228325c3602afa433aebcbbff8b93378623e08c193ea9dd189ebec2 *./proof/remove-proofbroken.mjs
+fc17902d96a5cef34392e4f9880c9399db8f18b0003f3fa26977aa94de1eac78 *./proof/remove-proofuser.mjs
+f17d1d4c338d28af21eede7f0f83bf48d4588b2b1b7d43bd96d692bdb4fc5a62 *./proof/serve-practice.log
+f17d1d4c338d28af21eede7f0f83bf48d4588b2b1b7d43bd96d692bdb4fc5a62 *./proof/serve.log
+4b77a6581d75dd372a81a5beeeecc66adf30f31ae5bc3d8e07e03afca6b5abad *./proof/w0-close.txt
+98a9b472aaa6902b383d539738cb72427c669ff53ae6c4e4d016f55ae6282997 *./proof/w1-start.txt
+2026f0f1f258c4a73747ba57887fbd0f31a07226a9f86a913d9370ac57e7f9fe *./proof/w10-constant.txt
+a39dab5331bd625012c01abef488dd2979b3a9aead9065318b4cdde160610ae0 *./proof/w11-javaaction.txt
+9d5bff9f1bb89cf8b11510cf0a852b5f842139804e283be7f9d16b17a5ad9958 *./proof/w12-afterstartup.txt
+5f773815f565bbb7b60b2d3ba150b22f14be51079d1ac7fb251fde54d0a58543 *./proof/w13-nanoflow.txt
+eeb0e80fcbb7a33fce7acd01dbf9546d133a5ce406bd4bdd22c4b16156135b1a *./proof/w14-nanoshow.txt
+da72fe18f501ccd47e44c0a57a2dbde25b7929d69446325bd4ef80add1934950 *./proof/w15-event.txt
+6a8cedb87df41220e06d9c970c99b2ee214f7e8f5985b10f99a7f829f84b4c25 *./proof/w16-eventset.txt
+2a0a0650ed0043be653029d7e18ab7d222d14e30ffbdbb8d2bd6ecf35eb5e9e8 *./proof/w17-queue.txt
+b52e74fb2659765b5d91f7d21095a73a49406a755c882c6b8bacea32bd82c915 *./proof/w18-secshow.txt
+2e805c0f9c62e8d3fc328a491a19581f9255dc92d30db14cad299880c27dbdb7 *./proof/w19-convert-to-mf.txt
+9fb9eb2eafd61835868d07c040baf07ea6b671d80487a9fa581077b4ea1fb039 *./proof/w19b-convert-to-nf.txt
+b9f16f263b755e9db6f11e7fd143014e49a98a6b28ac2a6558e0d295decdab8a *./proof/w19c-convert-again.txt
+5e69cd1310f6b43eff1e1c64c404baff6ab6e75ba658e4f1c53895558a697fa2 *./proof/w19d-convert-back.txt
+f8699b15240609ffca68382e81afe856264b561ff787f25bdff92b7f4a32e21d *./proof/w2-approve.txt
+1ebf5bc7b184511d83421daa9d7e303ad54ca75fc442e132179428f41969d0ea *./proof/w20-theme-order.txt
+3f98aa4bbd88a3f337c8ac4a12411ca7c7bf78c738249b1cf2cb13bfe1430383 *./proof/w21-private-value.txt
+ba7cc74eed14693594eff0d7751f687a14a18cbda02145bfff990eb987d9fdc5 *./proof/w22-run-start.txt
+37ed63d4666af6e0bcbeb9b9e0a32ec36180b3aaaf629b527c075de4674365f8 *./proof/w23-mxcheck.txt
+71a640063c58f2f3fb28245f52823de4973fa0b6d5f42a3fd1baeddce8a194fb *./proof/w24-role-screens.txt
+052d256cf43c142691b26e3b1a86dae677ad3924461287a8babe0645cdc2df3b *./proof/w25-run-stop.txt
+704af0761026a701cc842fbb73f3d06b3aadc907e5b69aeae2a62e93d8ed6b6a *./proof/w26-run-start-patched.txt
+052d256cf43c142691b26e3b1a86dae677ad3924461287a8babe0645cdc2df3b *./proof/w27-run-stop.txt
+42d05df7208f298b9be62f5cdfc62bcbd4d8308a15023d31da3dd9a51c61b032 *./proof/w28-run-start-error.txt
+48635f72b43c3f5237feb234ff4b1ee9c6c3850dea343d3e5ca26ac720fc9f6c *./proof/w29-gate5.txt
+bc123e9d400ac81dc75ff1ad66b34328464c3b16cc436d8197ec817853ba5f8f *./proof/w3-layout-new.txt
+8cf018d24416f0d59ef0853ea9ed7e3d5d7c4663a9ffe30051ea6504cc49d974 *./proof/w30-gate6.txt
+fa4ad571c79e58d4e96d31c1f410f04e523cc050cb308fe247961863e18518e4 *./proof/w31-status-before-reopen.txt
+fa4ad571c79e58d4e96d31c1f410f04e523cc050cb308fe247961863e18518e4 *./proof/w32-status-after-reopen.txt
+5fda62aff2b25f3ba92edf54c954434dc138eb701f8f9316e9f449e357399257 *./proof/w33-commit.txt
+d7d91f492e558c949b81dccb363f9e896befd860aa76015cd7c3697b7fdf911c *./proof/w34-sign-in.png
+1b01677ea951e4d540932ff6ea74c88df97e3b30dc3ec37fa3ee95d7fdc0db12 *./proof/w35-commit-git.txt
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *./proof/w36-sp-commit-signin.txt
+73ae19cb8a83e73b8ee7cc552c6da59489686956983433740da24c8978edb940 *./proof/w37-park-refuse.txt
+5d01ae73cb13107196ce1f1c2003fc4aa8dd40f1bbe6f6c57f86b75d7043d104 *./proof/w4-layout-addph.txt
+944629da143adf4d26a5ce4b0770a73aec7b7f1999dfbd4aa04cfd471b1c120b *./proof/w40-convert.txt
+874f0ceb6b99b8820f83c2571e1cab52b1108dec6c7bfcb0bf5ac9d52f4a9f14 *./proof/w41-convert.txt
+0ed57d3e8f33c46f3aee42482c11933eb72e1a0f2efc2ce673c7bd8605917860 *./proof/w42-start.txt
+77eba65b800ca9758422efa7f65b438eb4e4cc8e2f31b3e5e025a8309fe9279c *./proof/w43-stop.txt
+f010f6b46836c314f8e1d538cff992038d0da8efd20dc71a0eaa008ebe2f34df *./proof/w44-stop-again.txt
+42bf5688d143c0a2c5bbacf0cb133139b5c3348a63331688275021f8bdff09de *./proof/w5-layout-copy.txt
+340883aabb582e6224a7a624975c8cecc73e20dd5c6705a954699c66bb1e11cd *./proof/w6-layout-show.txt
+8cf2b948749c55822d6d02bc5d932575817a09c54db3434973e1370f27995b41 *./proof/w7-modrole.txt
+93787f3089a3f7c5d4023cb6b2aba71f31dac40a40d1b713b2c3f9249a8cd25e *./proof/w8-userrole.txt
+b9afe23f6fd6a898a76499531d549e8d9e5bef7c95a2068af12e749920bf74b5 *./proof/w9-pageaccess.txt

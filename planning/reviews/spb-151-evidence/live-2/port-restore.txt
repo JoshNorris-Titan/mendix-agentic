@@ -1,0 +1,1 @@
+{"version":"11.12.2","before":7782,"after":7787,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-11-06T05-52-39-403Z.bak"}

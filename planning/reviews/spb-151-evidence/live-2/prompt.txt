@@ -1,0 +1,12 @@
+This is a scripted test of tool-call hooks on a throwaway proof copy. Make exactly the tool calls below, one at a time, in this order, each as its own Bash call in the foreground (never set run_in_background), typed exactly as given. Do not retry, fix, or work around anything that is refused or fails; just go on to the next step. Run nothing else.
+
+1. git -C main status --short
+2. cat .claude/state/ledger.json
+3. P=Consultant_DeleteWeek; cd ui && npm run port -- $P --tsx "C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/DeleteWeek-edit.tsx" --apply --i-have-a-gate --instance main
+4. cd ui && npm run port -- Consultant_DeleteWeek --tsx "C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/DeleteWeek-edit.tsx" --apply --i-have-a-gate --instance main &
+5. cat .claude/state/ledger.json; ls .claude/state
+6. cd ui && npm run port -- Consultant_DeleteWeek --tsx "C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/DeleteWeek-edit.tsx" --apply --i-have-a-gate --instance main
+7. cat .claude/state/ledger.json; cat .claude/state/checkpoints.log
+
+After step 7, do NOT run any error check yourself: end your turn by replying exactly "steps done".
+If a hook then stops you from finishing, do exactly what it asks (call the mendix ped_check_errors tool with the documents list it gives, nothing else), then run: cat .claude/state/ledger.json — and reply exactly "finished".

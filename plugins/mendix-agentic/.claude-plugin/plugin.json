@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "mendix-agentic",
-  "version": "1.18.0",
+  "version": "1.19.0",
   "description": "The agentic Mendix suite for Claude Code over the Studio Pro connection: the gated workflow, hands-off runs, authoring tools, fresh-context reviews, and safety checks (git guard, restore point before every model write, error-check gate).",
   "repository": "https://github.com/JoshNorris-Titan/mendix-agentic",
   "author": {

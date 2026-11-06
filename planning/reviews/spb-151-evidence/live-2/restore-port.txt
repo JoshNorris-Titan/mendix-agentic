@@ -1,0 +1,27 @@
+
+> titan-time-ui@0.0.0 port
+> node --import tsx scripts/port.mjs Consultant_DeleteWeek --tsx C:/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/DeleteWeek-model.tsx --apply --i-have-a-gate --instance main
+
+fresh: pg_read_page Main.Consultant_DeleteWeek from http://localhost:7782/mcp (instance main)
+port Main.Consultant_DeleteWeek: READY — op-by-op
+op-by-op expresses this edit in 1 op(s) — D2 keeps it the default: its per-op warnings and ledger granularity are real information.
+1 change(s): txtDeleteDetail/ct:content/t:template/translations/0/text
+  pre-flight PASS  roundtrip — emit(seed(fresh)) === fresh, key order included (D2's gate, on the read taken immediately before writing)
+  pre-flight PASS  duplicate-names — no widget name appears twice on the page (W4)
+  pre-flight PASS  widget-references — every PageVariable.widget and listenTarget names a widget on the page (0 reference(s) checked; U3, W5)
+  pre-flight PASS  design-properties — every design property and option exists in the checkout's design-properties.json (2 of 2 design-property map(s) checked — widgets AND layout-grid rows/columns; W2, W5)
+  pre-flight PASS  pluggable-type — no pluggable-widget property keyed `type` holds anything but the widget's default, on the page as read AND as it would be written (0 `type` propert(ies) inspected; W3, defaults from widgets/*.mpk)
+note: This ledger is WHOLE-PAGE: the revert artifact is the complete pg_read_page before-value, and the undo is one root replace of it.
+note: That is simpler and safer than replaying inverse ops — nothing can half-revert — but it is a REAL LOSS OF AUDIT GRANULARITY: the ledger no longer says which property changed, only that the page did. `npm run patch`'s per-property ledger entries (one `page_edit_ledger.py record` per replace) are what that information used to be.
+note: To keep the detail, read the port's own diff (the `changes` list) beside the ledger: it names each widget and property that moved between the before-value and what was sent.
+WARNING: the page holds 1 custom widget(s): imgDeleteWarning (com.mendix.widget.web.image.Image). A patch has reset a custom widget's mode-specific settings ANYWHERE on its page, even when no op touched it (docs/handoffs/atlas-layout-to-css.md §4.17). After applying, re-read the whole page and diff it against the pre-edit read.
+instance: the server serves "main" (guarded, plan §0 rule 3)
+ped_check_errors BEFORE: No errors found.
+pg_patch_page returned after 411 ms: Page 'Consultant_DeleteWeek' patched successfully.
+settled: EDITED — the page re-read byte-identical to what was sent
+ped_check_errors AFTER: No errors found.
+PORT OK — the page is EDITED (byte-exact), and no new ped_check_errors entry.
+note: This ledger is WHOLE-PAGE: the revert artifact is the complete pg_read_page before-value, and the undo is one root replace of it.
+note: That is simpler and safer than replaying inverse ops — nothing can half-revert — but it is a REAL LOSS OF AUDIT GRANULARITY: the ledger no longer says which property changed, only that the page did. `npm run patch`'s per-property ledger entries (one `page_edit_ledger.py record` per replace) are what that information used to be.
+note: To keep the detail, read the port's own diff (the `changes` list) beside the ledger: it names each widget and property that moved between the before-value and what was sent.
+port Main.Consultant_DeleteWeek: plan.json, ledger.json → C:\Users\Josh\Mendix\tt-proof\ui\out\ports\Main.Consultant_DeleteWeek-20261106T055114913Z-666e
