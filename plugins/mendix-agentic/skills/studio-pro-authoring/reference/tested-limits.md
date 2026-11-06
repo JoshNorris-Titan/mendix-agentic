@@ -24,6 +24,12 @@ Argument shapes differ from 11.15: `ped_check_errors` takes `documents: [{docume
 documentName}]` (no `filters`); `ped_read_document` has no `depth`; `ped_get_schema` has no
 `kind`. The probe scripts need these shapes before they run cleanly on 11.12.x.
 
+`ped_check_errors` on 11.12.6 (SPB Starter, 2026-11-05, SPB-162): `documents` is required, so
+`filters` and `{}` are input errors and there is no whole-module or whole-app check; name every
+document (a domain model as `{documentType: "DomainModels$DomainModel", documentName: "<Module>"}`).
+`documents: []` answers `No errors found.` having checked nothing. A name that doesn't exist answers
+`Could not find '<name>'`, not `No errors found.`
+
 ### Results
 
 | What | Result |
