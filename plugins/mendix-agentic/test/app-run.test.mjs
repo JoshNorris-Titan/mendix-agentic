@@ -31,10 +31,12 @@ function fakeStudioPro(tools, callable = tools) {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
 }
 
-function run(port, ...args) {
+const HANDS_OFF = { name: "Demo", allowRunApp: true, autonomous: { app: "demo" } };
+
+function run(port, settings, ...args) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-apprun-"));
   fs.mkdirSync(path.join(ws, ".claude"));
-  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", allowRunApp: true }));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(settings));
   return new Promise((resolve) => {
     const p = spawn(process.execPath, [SCRIPT, "--mcp-port", String(port), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
     let out = "";
@@ -44,18 +46,34 @@ function run(port, ...args) {
   });
 }
 
-test("on a connection with no execute_handler (11.12.x) it says to use run-app.ps1 in one line, exit 2", async () => {
+test("on a connection with no execute_handler (11.12.x) it says in one line what runs the app instead, exit 2", async () => {
   const s = await fakeStudioPro(["ped_read_document", "ped_check_errors", "ped_create_module"]);
+  const one = async (settings, ...args) => {
+    const r = await run(s.address().port, settings, ...args);
+    assert.equal(r.status, 2, r.out);
+    const lines = r.out.trim().split(/\r?\n/);
+    assert.equal(lines.length, 1, r.out);
+    assert.doesNotMatch(r.out, /\n\s+at /);
+    assert.match(lines[0], /^NO HANDLER: .*no execute_handler/);
+    return lines[0];
+  };
   try {
-    for (const args of [[], ["--status"], ["--restart"]]) {
-      const r = await run(s.address().port, ...args);
-      assert.equal(r.status, 2, r.out);
-      const lines = r.out.trim().split(/\r?\n/);
-      assert.equal(lines.length, 1, r.out);
-      assert.match(lines[0], /^NO HANDLER: .*no execute_handler.*run-app\.ps1" -Action start/);
-      assert.ok(fs.existsSync(lines[0].match(/"([^"]+run-app\.ps1)"/)[1]), "the path it names exists");
-      assert.doesNotMatch(r.out, /\n\s+at /);
+    // A workspace with the hands-off mode's settings and allowRunApp: run-app.ps1, by a path that exists.
+    for (const args of [[], ["--restart"]]) {
+      const l = await one(HANDS_OFF, ...args);
+      assert.match(l, /run-app\.ps1" -Action start/);
+      assert.ok(fs.existsSync(l.match(/"([^"]+run-app\.ps1)"/)[1]), "the path it names exists");
     }
+    // --status is read-only: it never suggests starting the app.
+    assert.doesNotMatch(await one(HANDS_OFF, "--status"), /run-app|-Action/);
+    // allowRunApp not true: refused, Josh runs it.
+    const refused = await one({ name: "Demo", autonomous: { app: "demo" } });
+    assert.match(refused, /REFUSED.*allowRunApp.*F5/);
+    assert.doesNotMatch(refused, /run-app/);
+    // No autonomous block: run-app.ps1 would fail on its config, so Josh runs it.
+    const plain = await one({ name: "Demo", allowRunApp: true });
+    assert.match(plain, /ask Josh to run the app \(F5\)/);
+    assert.doesNotMatch(plain, /-Action start/);
   } finally { s.close(); }
 });
 
@@ -63,7 +81,7 @@ test("an unexpected failure is one line and exit 2, not a stack trace", async ()
   // tools/list says execute_handler exists, but every call to it fails as 11.12.6's did.
   const s = await fakeStudioPro(["execute_handler"], []);
   try {
-    const r = await run(s.address().port, "--status");
+    const r = await run(s.address().port, HANDS_OFF, "--status");
     assert.equal(r.status, 2, r.out);
     assert.doesNotMatch(r.out, /\n\s+at /);
     assert.match(r.out.trim().split(/\r?\n/).pop(), /^(FAILED|NO HANDLER): /);

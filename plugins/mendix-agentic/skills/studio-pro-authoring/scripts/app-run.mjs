@@ -19,8 +19,9 @@
 // Studio Pro moves the port when 8080 is taken (8081 on Ameristar).
 // Output: progress lines, then URL=<url> as the last line. The URL is also written to
 // <workspace>/.claude/state/app-url, where run-unit-tests.mjs reads it.
-// Exit codes: 0 up; 1 did not come up (timeout, no build); 2 refused, no connection, or a Studio Pro whose
-// connection has no execute_handler (11.12.x: it says to use autonomous/scripts/run-app.ps1 instead).
+// Exit codes: 0 up; 1 did not come up (timeout, no build); 2 refused, no connection, a Studio Pro whose
+// connection has no execute_handler (11.12.x: NO HANDLER, saying what runs the app there instead), or an
+// unexpected failure (one FAILED: line, never a stack trace).
 
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -33,7 +34,14 @@ const project = readProject(root);
 function stop(code, msg) { console.log(msg); process.exit(code); }
 // On 11.12.x the app is run through Studio Pro's Run menu instead (SPB-120).
 const RUN_APP_PS1 = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "autonomous", "scripts", "run-app.ps1");
-const USE_PS1 = `run the app with: powershell -File "${RUN_APP_PS1}" -Action start (or -Action stop).`;
+// What runs the app instead, from settings already read: run-app.ps1 needs the hands-off mode's settings
+// (an "autonomous" block) and does no allowRunApp check of its own, so it is named only where both allow it.
+function instead() {
+  if (opts.status) return "it can't report the app's status here; check http://localhost:8080/ (or the configured port) in a browser.";
+  if (project.allowRunApp !== true) return "REFUSED anyway: allowRunApp is not true in .claude/mendix-project.json. Ask Josh to run the app (F5).";
+  if (!project.autonomous) return "ask Josh to run the app (F5): run-app.ps1 needs the hands-off mode's settings (no \"autonomous\" block here).";
+  return `run the app with: powershell -File "${RUN_APP_PS1}" -Action start (or -Action stop).`;
+}
 // Anything unexpected ends in one line and exit 2, never a stack trace.
 const crash = (e) => stop(2, `FAILED: ${(e && e.message) || e}`.replace(/\s+/g, " "));
 process.on("uncaughtException", crash);
@@ -84,7 +92,7 @@ try {
 try {
   const list = await post({ jsonrpc: "2.0", id: nextId++, method: "tools/list", params: {} });
   const names = ((list && list.result && list.result.tools) || []).map((t) => t.name);
-  if (names.length && !names.includes("execute_handler")) stop(2, `NO HANDLER: this Studio Pro's connection has no execute_handler (11.12.x); ${USE_PS1}`);
+  if (names.length && !names.includes("execute_handler")) stop(2, `NO HANDLER: this Studio Pro's connection has no execute_handler (11.12.x); ${instead()}`);
 } catch {}
 
 // The handler's argument shape, checked rather than assumed.
@@ -92,7 +100,7 @@ try {
   const det = JSON.parse(await tool("query_handlers", { operation: "getDetails", names: ["mendix_app"] }));
   const h = (det.handlers || [])[0];
   const actions = h && h.inputSchema && h.inputSchema.properties && h.inputSchema.properties.action && h.inputSchema.properties.action.enum;
-  if (!h) stop(2, `NO HANDLER: this Studio Pro has no mendix_app handler (needs 11.15 or later); ${USE_PS1}`);
+  if (!h) stop(2, `NO HANDLER: this Studio Pro has no mendix_app handler (needs 11.15 or later); ${instead()}`);
   if (Array.isArray(actions) && !["run", "stop", "status"].every((a) => actions.includes(a))) stop(2, `HANDLER CHANGED: mendix_app actions are now ${actions.join(", ")}; update app-run.mjs.`);
 } catch (e) {
   if (!String(e.message).startsWith("NO ")) say(`WARNING   could not read the mendix_app handler's schema (${e.message}); going on.`);
