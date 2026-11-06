@@ -23,3 +23,5 @@ From SPB-181 (2026-11-05): CONV013 stays on a call after its error handling is s
 - [ ] 
 
 ## Notes
+
+SPB-238 (2026-11-06): DataConnect (11.12.2) has the same pattern, 89 CONV013 findings, all accepted in its starting lint register as existing; a fix here would let those rows go.

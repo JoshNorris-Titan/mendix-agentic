@@ -2,7 +2,7 @@
 id: SPB-238
 title: Move DataConnect onto the suite
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -45,3 +45,7 @@ Josh asked (2026-11-06) to put the suite on DataConnect, C:\Users\Josh\Mendix\Da
 **Fresh-context review (2026-11-06)**, 11 findings. Wrong, checked: (1) "the before copies are incomplete": `real-before/` holds every hidden file too (`.claude/settings.json`, `.mcp.json`, all three hooks, all nine commands, all 55 notes incl. `studio-pro-mcp.md` and `mxcli-fallback.md`); the reviewer listed without hidden files. (2) "lint never runs because Claude never commits": Gate 6 runs `pre-commit-check` step L (lint against the register) on every ticket. Fixed: (3) `main\.gitattributes` (gitignored, local) added to `backup.ps1`/`restore.ps1`; (7) `.playwright\cli.config.json` (headless, isolated, localhost 8079-8085) restored at the workspace root and backed up; (8) the notes README names the dead links and their replacements; (9) `plans\README.md` marked as the planner-era archive; (10) `CLAUDE.md` lists everything `main\.claude\settings.json` denies, says a session in `main\` still reads the rules, restores the Marketplace modules, OIDC and 30 modules to the project map, and names the backup; `main\CLAUDE.md` likewise. Backup re-run, committed `b3a4835` (the commit before it, `d60ecb6`, carries only the doc updates despite its message). Left for Josh: (4) update from Studio Pro before the first write (24 behind); (5) accept the workspace trust dialog once; (6) the pre-existing `.gitignore` edit in `main` stays his to commit or drop. Left as is: (11) the `git -C * commit:*` deny shapes are the same ones Titan Time's checkout uses. After the fixes: doctor all clear, `main` git state unchanged.
 
 Evidence page `reviews/spb-238-evidence.html`, waiting on Josh.
+
+**Evidence approved (Josh, 2026-11-06):** close approved. Page: `reviews/spb-238-evidence.html`.
+
+**Close-out review (2026-11-06).** Discovered: the repository CLAUDE.md project list now names DataConnect; SPB-221 noted (89 CONV013 rows in DataConnect). The security review was already filed as SPB-239. Invalidated: none. Deferrable: none (nothing is ready). Assumptions: no decision records exist. Proof copy `C:\Users\Josh\Mendix\spb-238-proof` kept, like the other proofs.

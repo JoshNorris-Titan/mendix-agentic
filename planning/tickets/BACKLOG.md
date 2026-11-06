@@ -3,7 +3,7 @@
 
 # Backlog
 
-_144 tickets, 63 open._
+_144 tickets, 62 open._
 
 ## Status
 
@@ -11,8 +11,8 @@ _144 tickets, 63 open._
 | --- | --- |
 | backlog | 58 |
 | in-progress | 2 |
-| in-review | 3 |
-| done | 80 |
+| in-review | 2 |
+| done | 81 |
 | cancelled | 1 |
 
 ## Now
@@ -22,7 +22,6 @@ _144 tickets, 63 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | in-review | P1 | L |
 | [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | in-progress | P1 | M |
 
 ## Ready to pick up
@@ -33,7 +32,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 80/143 done_
+_in-progress · 81/143 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -177,7 +176,7 @@ _in-progress · 80/143 done_
 | [SPB-235](SPB-235-p6-stub-check-covers-pages-with-no-sample-entry.md) | P6 stub check covers pages with no sample entry | chore | backlog | P3 | S |
 | [SPB-236](SPB-236-a-viewport-rows-flake-on-throttled-full-page-sho.md) | A viewport-rows flake on throttled full-page shots | bug | backlog | P3 | S |
 | [SPB-237](SPB-237-starter-s-mirror-check-and-gate-6-read-the-1-20.md) | Starter's mirror check and Gate 6 read the 1.20.0 reference and test results | chore | backlog | P3 | S |
-| [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | in-review | P1 | L |
+| [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | done | P1 | L |
 | [SPB-239](SPB-239-dataconnect-security-review-demo-users-guest-acc.md) | DataConnect security review — demo users, guest access, strict mode, open access rules | spike | backlog | P2 | M |
 | [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | in-progress | P1 | M |
 
@@ -266,3 +265,4 @@ _in-progress · 80/143 done_
 | [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | done | P3 | S |
 | [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | done | P2 | S |
 | [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | done | P3 | S |
+| [SPB-238](SPB-238-move-dataconnect-onto-the-suite.md) | Move DataConnect onto the suite | story | done | P1 | L |
