@@ -349,6 +349,44 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
   }
 });
 
+test("workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns", async () => {
+  const { doctor, gitIgnored } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+  // a checkout with no .git of its own, inside a workspace repo that ignores the whole checkout folder
+  const ws = tmp("mx-doc-parent-");
+  try {
+    repo(ws);
+    fs.writeFileSync(path.join(ws, ".gitignore"), "app/\n");
+    const app = path.join(ws, "app");
+    fs.mkdirSync(app);
+    fs.writeFileSync(path.join(app, "Demo.mpr"), "index");
+    fs.writeFileSync(path.join(app, "AGENTS.md"), "x");
+    fs.writeFileSync(path.join(ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    assert.equal(gitIgnored(app, "AGENTS.md"), false, "the parent repo's ignore doesn't count");
+    const r = doctor(ws, { name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 7796 });
+    assert.match(r.lines.join("\n"), /WARN  agent settings inside the checkout: AGENTS\.md/);
+  } finally {
+    fs.rmSync(ws, { recursive: true, force: true });
+  }
+  // the checkout's own repo ignores .ai-context/, but a file inside it is force-added and tracked
+  const w = workspace({ mcpPort: 7796 });
+  try {
+    fs.writeFileSync(path.join(w.app, ".gitignore"), ".ai-context/\nAGENTS.md\n");
+    fs.mkdirSync(path.join(w.app, ".ai-context"));
+    fs.writeFileSync(path.join(w.app, ".ai-context", "a.md"), "x");
+    fs.writeFileSync(path.join(w.app, "AGENTS.md"), "x");
+    git(w.app, "add", "-f", ".gitignore", ".ai-context/a.md");
+    git(w.app, "commit", "-q", "-m", "force-added");
+    assert.equal(gitIgnored(w.app, ".ai-context"), false, "a tracked file lives under it");
+    assert.equal(gitIgnored(w.app, "AGENTS.md"), true);
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    const text = doctor(w.ws, JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"))).lines.join("\n");
+    assert.match(text, /WARN  agent settings inside the checkout: \.ai-context/);
+    assert.match(text, /ignored by its git so they don't ship: AGENTS\.md/);
+  } finally {
+    w.done();
+  }
+});
+
 test("an unchecked write from before 1.3.0 is not erased by a later refused call", () => {
   const w = workspace();
   try {

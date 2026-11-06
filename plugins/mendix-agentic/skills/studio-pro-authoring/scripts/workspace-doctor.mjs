@@ -24,12 +24,21 @@ export const MENDIX_RESERVED = [8080, 8090];
 // Agent settings that must never live inside the app's own folder.
 export const STRAYS = ["CLAUDE.md", "AGENTS.md", ".claude", ".mcp.json", ".ai-context", ".cursor", ".cursorrules", ".github/copilot-instructions.md"];
 
-// Whether the checkout's git ignores a path (and doesn't track it): such a file can't ship with a commit.
-// Not a git repo, or git missing: false, so the file is still warned about.
+// Whether the checkout's own git ignores a path and tracks nothing under it: such a file can't ship with a
+// commit. Only the checkout's own repo counts: a checkout with no .git of its own (SVN, unversioned) sitting in
+// a workspace repo that ignores the whole checkout would otherwise read as "ignored" while its files ship.
+// Not its own git repo, or git missing: false, so the file is still warned about.
+const sameDir = (a, b) => {
+  const norm = (p) => { try { p = fs.realpathSync.native(p); } catch {} return path.resolve(p).replace(/[\\/]+$/, "").toLowerCase(); };
+  return norm(a) === norm(b);
+};
 export function gitIgnored(checkoutDir, rel) {
+  const git = (...a) => execFileSync("git", ["-C", checkoutDir, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   try {
-    execFileSync("git", ["-C", checkoutDir, "check-ignore", "-q", rel], { stdio: "ignore" });
-    return true;
+    if (!sameDir(git("rev-parse", "--show-toplevel").trim(), checkoutDir)) return false;
+    git("check-ignore", "-q", rel); // throws (exit 1) when not ignored
+    // a directory pattern can match while files inside are force-added and tracked: those ship
+    return git("ls-files", "--", rel).trim() === "";
   } catch {
     return false;
   }
