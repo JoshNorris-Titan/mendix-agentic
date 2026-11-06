@@ -65,26 +65,30 @@ see:
 | Finding | Means |
 |---|---|
 | `LOST` | a named widget is gone (and what it ran) |
-| `CAPTION` | a caption, text, header or placeholder is gone or changed |
-| `BINDING` | a widget no longer shows or reads an attribute or entity (a grid's columns count as the grid's) |
-| `ACTION` | a button's action changed; who can see it follows the action's security, so it may have changed |
+| `CAPTION` | a caption, text, header or placeholder is gone or changed, or the expression a text's `{1}` shows |
+| `BINDING` | a widget no longer shows or reads an attribute or entity (a grid's columns count as the grid's; so does an attribute a text's `{1}` shows) |
+| `ACTION` | a button's action changed (who can see it follows the action's security, so it may have changed), or a field's on-change, on-enter or on-leave action (or another event) changed or went |
 | `VISIBILITY` | a widget's own visibility roles or condition changed |
+| `EDITABLE` | when a field or data view can be edited changed (always, never, or the condition) |
 | `ORDER` | named siblings changed order, or a widget moved to another parent |
 | `STYLE` | a class or design property is gone or changed |
 | `GRID-STYLE` | a design property inside a Data grid 2 is gone; only Josh can set it back, by hand |
 
 Each finding must be what the change meant; anything else is damage to repair before going on.
 Additions are the edit itself and aren't reported. To put a page back exactly, run
-`scripts/page-guard.mjs revert <record>` and send the call it prints (a root replace from the
-record, proven byte-exact on 11.12.6 and 11.12.2; from a shell, save it to a file and use
-`mcp-call.mjs <port> pg_patch_page @<file>`), then `page-guard.mjs check <Module.Page> <record>`.
+`scripts/page-guard.mjs revert <record>` and send the call it prints (from a shell, save it to a
+file and use `mcp-call.mjs <port> pg_patch_page @<file>`), then
+`page-guard.mjs check <Module.Page> <record>`. It reads the page now and puts back only the parts
+that changed, each at its own path (SPB-130, proven exact on 11.12.6); `--root`, or a page it
+can't read, gives a root replace from the record (proven byte-exact on 11.12.6 and 11.12.2).
 The page's own title, layout and parameters are checked too.
 
 **Pages with a Data grid 2.** A design property on a widget inside the grid can't be written over
 the connection: `pg_patch_page` says `patched successfully` and saves nothing (11.12.2 and
 11.12.6). And a write anywhere else on the page strips the ones in column content: WebCoQuote
 lost them on 11.12.2 (2026-10-15), and adding one widget outside the grid stripped a hand-set one
-on 11.12.6 (2026-11-03). The toolbar's and empty message's survived the same kind of write
+on 11.12.6 (2026-11-03). On 11.12.6 every write strips them, even a no-op one, and so does an
+undo: a targeted one as much as a root replace (SPB-130). `page-guard.mjs revert` lists them. The toolbar's and empty message's survived the same kind of write
 (11.12.2). Before writing such a page you're told which exist; after, which are gone. Put the
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.

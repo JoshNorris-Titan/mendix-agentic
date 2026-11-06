@@ -3,13 +3,15 @@
 // (check_page_semantics.py, check_page_order.py), but run on the live model straight after the
 // write, so no save or run is needed.
 //
-// Per named widget: its type, captions and texts, the attributes it binds, what its action
-// runs or opens, its classes and design properties, and whether it sits inside a Data grid 2.
-// Per parent: the order of its named children.
+// Per named widget: its type, captions and texts (with what each text's {1}, {2} … shows), the
+// attributes it binds, what its action and its field events (on change, on enter, on leave, …)
+// run or open, when it can be edited, its classes and design properties, and whether it sits
+// inside a Data grid 2. Per parent: the order of its named children.
 //
 // compareFacts reports only losses and moves: a widget gone, a caption or binding gone or
-// changed, an action changed (who can see a button follows the action's security), sections
-// reordered, styling gone. Additions are the edit itself and are not reported.
+// changed, an action or field event changed (who can see a button follows the action's
+// security), editability changed, sections reordered, styling gone. Additions are the edit
+// itself and are not reported.
 
 const DATAGRID = /datagrid\.Datagrid$/i;
 const TEXT_KEYS = /^(ct:|t:)?(caption|content|header|label|placeholder|placeholderTemplate|tooltip|title|text|emptyOptionCaption)$/i;
@@ -46,6 +48,47 @@ function refsIn(v, keyFilter) {
   return [...out].sort();
 }
 
+// A text's parameters ({1}, {2} …): the attributes they show (into the widget's binds) and any
+// expression (into its texts, as "<key>{n}"). They sit beside the template in a ClientTemplate.
+function paramsOf(v) {
+  const refs = [];
+  const exprs = {};
+  if (!isObj(v) || !Array.isArray(v.parameters)) return { refs, exprs };
+  v.parameters.forEach((p, i) => {
+    if (!isObj(p)) return;
+    refs.push(...refsIn({ a: p.attributeRef, b: p.attribute }, null));
+    if (typeof p.expression === "string" && p.expression) exprs[`{${i + 1}}`] = p.expression;
+  });
+  return { refs, exprs };
+}
+
+// An action value, or null for none: an absent event and Pages$NoClientAction are the same thing
+// (a read leaves out an event that does nothing).
+const isAction = (v) => isObj(v) && /Action$/.test(String(v.$Type || ""));
+const actionOf = (v) => (isAction(v) && !/\$NoClientAction$/.test(v.$Type) ? v : null);
+
+// A conditional visibility or editability setting as one readable line: the attribute and the
+// values that switch it on, and the expression.
+function conditionOf(c) {
+  if (!isObj(c)) return "";
+  const parts = [];
+  if (typeof c.attribute === "string" && c.attribute) {
+    const vals = Array.isArray(c.conditions) ? c.conditions.filter((x) => isObj(x) && x.editableVisible !== false).map((x) => x.attributeValue).filter((x) => x != null) : [];
+    parts.push(`${c.attribute}${vals.length ? ` in ${vals.join("|")}` : ""}`);
+  }
+  if (typeof c.expression === "string" && c.expression) parts.push(c.expression);
+  return parts.join("; ");
+}
+
+// When a widget can be edited: its own setting (editable on a field, editability on a data view)
+// and, when conditional, what decides it (a read keeps the condition after the setting moves off
+// Conditional, where it no longer counts).
+function editableOf(node) {
+  const own = ["editable", "editability"].filter((k) => typeof node[k] === "string" || typeof node[k] === "boolean").map((k) => String(node[k]));
+  const cond = own.includes("Conditional") ? conditionOf(node.conditionalEditabilitySettings) : "";
+  return [...own, cond ? `if ${cond}` : ""].filter(Boolean).join(" ");
+}
+
 const stable = (v) => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
 
 // Page JSON -> { widgets: { name: {...} }, order: { parentKey: [names] }, unnamed }.
@@ -71,10 +114,18 @@ export function extractFacts(page) {
     if (isWidget) {
       me = node.name;
       const texts = {};
+      const paramBinds = [];
+      const events = {};
       for (const [k, v] of Object.entries(node)) {
         if (TEXT_KEYS.test(k)) {
+          const key = k.replace(/^c?t:/, "");
           const t = textOf(v);
-          if (t != null) texts[k.replace(/^c?t:/, "")] = t;
+          if (t != null) texts[key] = t;
+          const p = paramsOf(v);
+          paramBinds.push(...p.refs);
+          for (const [n, e] of Object.entries(p.exprs)) texts[`${key}${n}`] = e;
+        } else if (k !== "action" && actionOf(v)) {
+          events[k] = v;
         }
       }
       const obj = isObj(node.object) ? node.object : {};
@@ -85,16 +136,22 @@ export function extractFacts(page) {
         if (Array.isArray(v)) return v.forEach((x, i) => ownSettings(x, `${at}[${i}]`));
         if (!isObj(v) || (typeof v.name === "string" && v.name && "appearance" in v)) return;
         for (const [k, x] of Object.entries(v)) {
+          const here = `${at}${at ? "." : ""}${k.replace(/^c?t:/, "")}`;
           if (/^c?t:/.test(k) && /caption|label|header|placeholder|title|text|tooltip|exportValue/i.test(k)) {
             const t = textOf(x);
-            if (t) texts[`${at}${at ? "." : ""}${k.replace(/^c?t:/, "")}`] = t;
+            if (t) texts[here] = t;
+            const p = paramsOf(x);
+            objBinds.push(...p.refs);
+            for (const [n, e] of Object.entries(p.exprs)) texts[`${here}${n}`] = e;
+          } else if (isAction(x)) {
+            if (actionOf(x)) events[here] = x;
           } else if (k === "attribute" || k === "attributeRef" || k === "datasource" || k === "entityRef" || k === "attributes") {
             objBinds.push(...refsIn(x, null));
           } else if (Array.isArray(x) || isObj(x)) ownSettings(x, `${at}${at ? "." : ""}${k}`);
         }
       };
       ownSettings(obj, "");
-      const binds = [...new Set([...refsIn({ a: node.attributeRef, b: node.attribute, c: node.attributePath, d: node.dataSource, e: node.datasource }, null), ...objBinds])].sort();
+      const binds = [...new Set([...refsIn({ a: node.attributeRef, b: node.attribute, c: node.attributePath, d: node.dataSource, e: node.datasource }, null), ...objBinds, ...paramBinds])].sort();
       const action = node.action ? stable(node.action) : null;
       const app = isObj(node.appearance) ? node.appearance : {};
       const dp = isObj(app.designProperties) ? app.designProperties : {};
@@ -107,10 +164,12 @@ export function extractFacts(page) {
         binds,
         action,
         actionRefs: node.action ? refsIn(node.action) : [],
+        events: Object.fromEntries(Object.entries(events).map(([k, v]) => [k, { action: stable(v), refs: refsIn(v) }])),
+        editable: editableOf(node),
         class: typeof app.class === "string" ? app.class : "",
         designProperties: dp,
         visibleTo: cvs && Array.isArray(cvs.moduleRoles) ? [...cvs.moduleRoles].sort() : [],
-        visibleIf: cvs && typeof cvs.expression === "string" ? cvs.expression : "",
+        visibleIf: conditionOf(cvs),
         inDataGrid: !!inGrid,
       };
     } else if (typeof node.name !== "string" && /\$/.test(type) && /Pages\$|CustomWidgets\$CustomWidget$/.test(type) && !/\$(Appearance|Content|ConditionalVisibilitySettings|ClientTemplate|Text|Translation|AttributeRef|PageParameter|LocalVariable)$/.test(type) && "appearance" in node) {
@@ -118,7 +177,7 @@ export function extractFacts(page) {
     }
     const grid = inGrid || (isWidget && DATAGRID.test(String(node.widgetId || "")));
     for (const [k, v] of Object.entries(node)) {
-      if (k === "appearance" || k === "action") continue;
+      if (k === "appearance" || k === "action" || (isWidget && isAction(v))) continue;
       if (Array.isArray(v) || isObj(v)) walk(v, me, isWidget ? k : `${slot}.${k}`, grid);
     }
   };
@@ -129,16 +188,20 @@ export function extractFacts(page) {
     widgets["(page)"] = {
       type: "Page", parent: "", texts: t != null ? { title: t } : {},
       binds: [...new Set([...(typeof page.layout === "string" && page.layout ? [page.layout] : []), ...refsIn(page.parameters || [], null)])].sort(),
-      action: null, actionRefs: [], class: "", designProperties: {}, visibleTo: [], visibleIf: "", inDataGrid: false,
+      action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: [], visibleIf: "", inDataGrid: false,
     };
   }
   return { widgets, order, unnamed };
 }
 
+// "onChangeAction" -> "on-change action"; a pluggable widget's setting path stays as it is.
+const eventName = (k) => (/^on[A-Z]\w*Action$/.test(k) ? `${k.slice(0, -6).replace(/([A-Z])/g, "-$1").toLowerCase()} action` : `${k} action`);
+
 const fmt = (o) => (Object.keys(o).length ? Object.entries(o).map(([k, v]) => `${k}=${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ") : "(none)");
 
 // Losses and moves between two extractFacts results. Each finding: { kind, widget, text }.
-//   kinds: LOST, CAPTION, BINDING, ACTION, VISIBILITY, ORDER, STYLE, GRID-STYLE
+//   kinds: LOST, CAPTION, BINDING, ACTION (a button's action or a field event), VISIBILITY,
+//   EDITABLE, ORDER, STYLE, GRID-STYLE
 // GRID-STYLE is a design property lost inside a Data grid 2: the connection cannot write it
 // back, so it goes on Josh's list to set by hand in Studio Pro.
 export function compareFacts(before, after) {
@@ -159,6 +222,11 @@ export function compareFacts(before, after) {
     if (b.action !== a.action) {
       out.push({ kind: "ACTION", widget: name, text: `${name}: its action changed (was ${b.actionRefs.join(", ") || "an action with no reference"}, now ${a.actionRefs.join(", ") || (a.action ? "an action with no reference" : "no action")}). Who can see a button follows its action's security, so who sees it may have changed.` });
     }
+    for (const [k, e] of Object.entries(b.events || {})) {
+      const now = (a.events || {})[k];
+      if (!now || now.action !== e.action) out.push({ kind: "ACTION", widget: name, text: `${name}: its ${eventName(k)} changed (was ${e.refs.join(", ") || "an action with no reference"}, now ${now ? now.refs.join(", ") || "an action with no reference" : "nothing"})` });
+    }
+    if ((b.editable || "") !== (a.editable || "")) out.push({ kind: "EDITABLE", widget: name, text: `${name}: when it can be edited changed (was "${b.editable || "default"}", now "${a.editable || "default"}")` });
     if (b.visibleTo.join() !== a.visibleTo.join() || b.visibleIf !== a.visibleIf) {
       out.push({ kind: "VISIBILITY", widget: name, text: `${name}: its visibility settings changed (roles ${b.visibleTo.join(", ") || "none"} -> ${a.visibleTo.join(", ") || "none"}${b.visibleIf !== a.visibleIf ? `; condition "${b.visibleIf}" -> "${a.visibleIf}"` : ""})` });
     }

@@ -47,9 +47,10 @@ current record is `reference/tested-limits.md`.
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill.
 - **Page writes are checked for you.** Before each `pg_patch_page` the suite keeps the page as a
   before-value record; after it, it reports what the write lost that the error check can't see:
-  widgets, captions, bindings, actions (who can see a button follows its action's security),
-  order, styling. Each finding must be what you meant; repair the rest at once.
-  `scripts/page-guard.mjs revert <record>` prints the call that puts the page back exactly.
+  widgets, captions and what their `{1}` shows, bindings, actions and field events (who can see a
+  button follows its action's security), editability, order, styling. Each finding must be what
+  you meant; repair the rest at once. `scripts/page-guard.mjs revert <record>` prints the call
+  that puts the page back exactly, touching only the parts that changed.
   Widgets with no name can't be followed, which is one more reason to name every widget.
 
 ## Saving, committing, running
