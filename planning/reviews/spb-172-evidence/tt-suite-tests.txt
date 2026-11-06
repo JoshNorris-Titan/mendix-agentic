@@ -1,0 +1,286 @@
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/spb-172-proof/titan-time/ui
+
+(node:27176) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27592) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+······················································································································································Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+·····Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+·················stdout | test/suite/P2/request.test.ts > §3a's three edits — the ones `npm run patch` refuses today > 3. a DATA GRID 2 COLUMN REORDER
+NOT RUN: 3. a DATA GRID 2 COLUMN REORDER: no portable mirrored page has a Data Grid 2 with two different columns
+
+-·······stdout | test/suite/P2/request.test.ts > after the port, a fresh pull + reconcile reports in-sync (step 9's acceptance, offline) > a Data Grid 2 column reorder: ahead before the port, in-sync after it
+NOT RUN: a Data Grid 2 column reorder: ahead before the port, in-sync after it: no portable mirrored page has a Data Grid 2 with two different columns
+
+·-····Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+·······································································(node:31796) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+·x···stdout | test/suite/P3/pull-offline.test.ts > the fixture pull with Studio Pro closed (P3 step 2) > writes the committed fixtures byte for byte, while they are current
+NOT RUN: writes the committed fixtures byte for byte, while they are current: 15 of 65 committed page fixtures are not the checkout's current pages (the model moved since the last pull; npm run sync says so) — re-pull to compare, e.g. Core.Account_Edit.json, Core.Account_New.json, Main.AssignmentAttachment_Upload.json
+
+-·················································································································(node:48508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+··················································(node:55384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+·················································stdout | test/suite/P0/reference.test.ts > P0 — ui/baselines/ as committed > left-out.json (when there is one) names mirrored pages, each once and with why, and the set's stylesheets
+NOT RUN: left-out.json (when there is one) names mirrored pages, each once and with why, and the set's stylesheets: the committed set leaves no page out (no ui/baselines/left-out.json)
+
+···-·······················································stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > acceptance 1: a fresh copy → PASS, byte for byte (function and CLI)
+NOT RUN: acceptance 1: a fresh copy → PASS, byte for byte (function and CLI): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+-····················stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > acceptance 2: one rule appended to the copy's compiled file → FAIL at that byte (function and CLI)
+NOT RUN: acceptance 2: one rule appended to the copy's compiled file → FAIL at that byte (function and CLI): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+-·········stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > FAIL names the line and column of a changed byte mid-file
+NOT RUN: FAIL names the line and column of a changed byte mid-file: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+·-········stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > an input only TOUCHED after the compile (same bytes) → PASS with a note, the file listed as touched (exit 0)
+NOT RUN: an input only TOUCHED after the compile (same bytes) → PASS with a note, the file listed as touched (exit 0): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+-··············stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > an input edited and then reverted → PASS (touched); a real edit to it → CHANGED (exit 2), with the first difference
+NOT RUN: an input edited and then reverted → PASS (touched); a real edit to it → CHANGED (exit 2), with the first difference: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+··-··················stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > two css:verify runs at once in one process do not share (or delete) an output folder
+NOT RUN: two css:verify runs at once in one process do not share (or delete) an output folder: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+···-··············(node:47304) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+··stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > touching SCSS the compile does not read (the theme's orphan partials, a new unimported partial) leaves PASS
+NOT RUN: touching SCSS the compile does not read (the theme's orphan partials, a new unimported partial) leaves PASS: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+······-···········stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > editing an input deep in the import graph → CHANGED, listing exactly that file
+NOT RUN: editing an input deep in the import graph → CHANGED, listing exactly that file: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+-······················stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > editing an input that is not in Studio Pro's source map → CHANGED, listing exactly that file
+NOT RUN: editing an input that is not in Studio Pro's source map → CHANGED, listing exactly that file: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+··-·····················stdout | test/suite/S1/css-verify.test.ts > css:verify on a temporary copy > deleting an input of Studio Pro's compile → CHANGED, marked deleted (a deletion touches no mtime)
+NOT RUN: deleting an input of Studio Pro's compile → CHANGED, marked deleted (a deletion touches no mtime): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+-·················································································································stdout | test/suite/P2/preflight.test.ts > (d) an unknown design property or option — W5, and W2's sort > W2 — a map on a layout-grid ROW or COLUMN, which is not a widget, is checked and sorted too
+NOT RUN: W2 — a map on a layout-grid ROW or COLUMN, which is not a widget, is checked and sorted too: no mirrored page holds a design-property map with two or more keys on a layout-grid row or column
+
+-··························(node:27884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+·································stdout | test/suite/P4/codegen.test.ts > P4 step 2 — the generator > every flow in scope is generated or refused, and every refusal is named with its reason
+
+  in scope 302; generated 250; refused 52
+
+····························(node:28260) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+····································(node:200) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+·······stdout | test/suite/S7/added-keys.test.ts > PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures > Pages$ActionButton /action
+NOT RUN: Pages$ActionButton /action: PROVEN_OPTIONAL Pages$ActionButton /action has no witness in the fixtures (engine origin (not re-provable from a stock page: every stock button has an action))
+
+···-·········stdout | test/suite/S7/added-keys.test.ts > a raw key the model's widget does not store yet (PROVEN_RAW_KEYS) > onChangeAction (Pages$TextBox, Pages$DatePicker): its witness stores the key straight after one of its `after` keys
+NOT RUN: onChangeAction (Pages$TextBox, Pages$DatePicker): its witness stores the key straight after one of its `after` keys: PROVEN_RAW_KEYS onChangeAction's witness is not a widget in the fixtures (a text box with an On change, measured on 11.12.2 (…, attributeRef, validation, onChangeAction, ct:placeholderTemplate, …))
+
+stdout | test/suite/S7/added-keys.test.ts > a raw key the model's widget does not store yet (PROVEN_RAW_KEYS) > onEnterAction (Pages$TextBox): its witness stores the key straight after one of its `after` keys
+NOT RUN: onEnterAction (Pages$TextBox): its witness stores the key straight after one of its `after` keys: PROVEN_RAW_KEYS onEnterAction is unproven: no fixture stores it yet (first written by the port to two pages' quantity text boxes (2026-10, 11.12.2))
+
+··--···························stdout | test/suite/P2/order.test.ts > (b) a real edit keeps the model's design-property order > a design property ADDED on a touched widget lands last; the existing keys keep their order
+NOT RUN: a design property ADDED on a touched widget lands last; the existing keys keep their order: this app's theme defines no Alignment design property, so an added key can't be ported
+
+-································stdout | test/suite/S4/oracle.test.ts > S4 function census — every function in a compiled client expression is implemented > implements all of them
+
+[S4 functions] 194 compiled pages, 39 distinct functions in client expressions:
+  = 954, + 579, _hasSomeRole 553, _format 387, != 259, toString 188, round 162, not 139, > 136, length 101, * 93, daysBetween 91, - 80, formatDateTime 79, addDays 75, substring 75, div 54, floor 52, toLowerCase 48, <= 46, trim 36, getCaption 34, >= 25, < 21, weeksBetween 20, getKey 14, isNew 14, beginOfDay 13, endOfDay 13, ceil 10, formatDecimal 4, mod 4, parseInteger 4, : 3, formatDateTimeUTC 3, subtractDays 2, addHours 1, find 1, secondsBetween 1
+  XPath constraints (data sources, not client expressions): = 166, and 60, or 33, != 29, not 19, contains 5, false 3, < 2, > 2, starts-with 2, true 2
+
+··········································································································································································stderr | test/suite/S3/layout-widgets.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+····················stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_TopBar against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: this app's Atlas Core is 4.3.2; the engine's layouts reproduce Atlas Core 4.3.7, 4.5.0
+
+····-···stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_Default against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: this app's Atlas Core is 4.3.2; the engine's layouts reproduce Atlas Core 4.3.7, 4.5.0
+
+·-··stdout | test/suite/S3/atlas-layouts.test.tsx > Atlas_Core.Atlas_SideBar against the compiled layout > every compiled class list is on its own element of the mirror
+NOT RUN: every compiled class list is on its own element of the mirror: this app's Atlas Core is 4.3.2; the engine's layouts reproduce Atlas Core 4.3.7, 4.5.0
+
+-················-··-----------------·------·······················································································································································································································································································stderr | test/suite/S8/gallery.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+··························stderr | test/suite/S8/listview.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+·····························································································································································································································································································stderr | test/suite/S8/datagrid.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+···················································································································································································stdout | test/suite/S3/marketplace.test.tsx > a widget absent from the build resolves to a marked stand-in (what skipIfOracleMissing keys on) > a build without Badge: the real Badge import is the stub, tagged, rendering the marker, and found by missingWidgetOf
+NOT RUN: a build without Badge: the real Badge import is the stub, tagged, rendering the marker, and found by missingWidgetOf: this app's build has the Badge widget, so its import is the real widget, not the stand-in
+
+····················-······························································stderr | test/suite/S4/caption-template.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+·································································································································································stderr | test/suite/S8/list-format.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+············································stderr | test/suite/S4/client-functions.test.ts
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+····································································································································································································································stderr | test/suite/S8/combobox.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+······································································································································································································································································································································································stderr | test/suite/S8/filters.test.tsx
+[mobx] you are running a minified build, but 'process.env.NODE_ENV' was not set to 'production' in your bundler. This results in an unnecessarily large and slow bundle
+
+stdout | test/suite/S8/filters.test.tsx > S8 Text filter (a picked filter)
+NOT RUN: S8 Text filter (a picked filter): no named corpus page the build compiled has a Text filter in a Data grid 2 column over a direct attribute the domain knows
+
+stdout | test/suite/S8/filters.test.tsx > S8 Number filter (a picked filter)
+NOT RUN: S8 Number filter (a picked filter): no named corpus page the build compiled has a Number filter in a Data grid 2 column over a direct attribute the domain knows
+
+stdout | test/suite/S8/filters.test.tsx > S8 Date filter (a picked filter)
+NOT RUN: S8 Date filter (a picked filter): no named corpus page the build compiled has a Date filter in a Data grid 2 column over a direct attribute the domain knows
+
+stdout | test/suite/S8/filters.test.tsx > S8 Drop-down filter (a picked filter)
+NOT RUN: S8 Drop-down filter (a picked filter): no named corpus page the build compiled has a Drop-down filter in a Data grid 2 column over a direct attribute the domain knows
+
+----··········································································stdout | test/suite/S5/app.browser.test.ts > dev-server routes > /@mirror-app/provenance.json: checkout, HEAD, Studio Pro's compile, css:verify, gate staleness, the mirrored pages
+[S5] provenance: HEAD b98fc41b, css:verify PASS, gates STALE
+
+·stderr | test/suite/S5/app.browser.test.ts > dev-server routes > /@fs/ refuses the checkout's runtime config (credentials), the model and git — while the pages load
+The request id "C:\Users\Josh\Mendix\spb-172-proof\titan-time\main\deployment\model\config.json" is outside of Vite serving allow list.
+
+stderr | test/suite/S5/app.browser.test.ts > dev-server routes > /@fs/ refuses the checkout's runtime config (credentials), the model and git — while the pages load
+The request id "C:\Users\Josh\Mendix\spb-172-proof\titan-time\main\Titan Timee.mpr" is outside of Vite serving allow list.
+
+stderr | test/suite/S5/app.browser.test.ts > dev-server routes > /@fs/ refuses the checkout's runtime config (credentials), the model and git — while the pages load
+The request id "C:\Users\Josh\Mendix\spb-172-proof\titan-time\main\mprcontents\00\0f\000f6613-39b1-460c-bbd1-c1a47067112a.mxunit" is outside of Vite serving allow list.
+
+stderr | test/suite/S5/app.browser.test.ts > dev-server routes > /@fs/ refuses the checkout's runtime config (credentials), the model and git — while the pages load
+The request id "C:\Users\Josh\Mendix\spb-172-proof\titan-time\main\.git\config" is outside of Vite serving allow list.
+
+stderr | test/suite/S5/app.browser.test.ts > dev-server routes > /@fs/ refuses the checkout's runtime config (credentials), the model and git — while the pages load
+The request id "C:\Users\Josh\Mendix\spb-172-proof\titan-time\main\.git\HEAD" is outside of Vite serving allow list.
+
+stderr | test/suite/S5/app.browser.test.ts > dev-server routes > /@fs/ refuses the checkout's runtime config (credentials), the model and git — while the pages load
+The request id "C:\Users\Josh\Mendix\spb-172-proof\titan-time\main\deployment\model\model.mdp" is outside of Vite serving allow list.
+
+····stdout | test/suite/S7/stale-banner.browser.test.ts > the dev banner shows `stale`'s warning > the copy's initial state; STALE with the widget once a compiled class changes
+[S7] the copy's build already differs from the fixtures (the real checkout's last build): Core.Account_Edit differs; Core.Account_New differs; Main.AssignmentAttachment_Upload differs; Main.AssignmentEntry_Details differs; Main.AssignmentEntry_Process differs; Main.ConsultantDashboard differs; Main.CreateTimesheet differs; Main.Customer_ReviewTimesheetEntry differs; Main.MonthlyExportPDF differs; Main.Project_Overview differs; Main.Report_OnProject differs; Main.ReviewTimesheetEntry differs
+
+···stdout | test/suite/S5/app.browser.test.ts > the app at / (the mirror's chrome, in the app's own document) > the page at / is the page `shot` captures — the same computed style on every element, with nothing reserved
+[S5] / vs ?render=: 0 style change(s) over 38 elements
+
+····stderr | test/suite/S5/app.browser.test.ts > a page is a URL, and ?user= says who is looking at it > a ?user= that names nobody is loud, and signs nobody in
+12:03:23 AM [vite] (client) [console.error] [mirror] ?user=not-an-account names no account the mirror can sign in as (MxAdmin, demo_titanManager, demo_HR, demo_consultant, Blake, Sam, Warren, demo_projectManager, wcruz)
+
+···stderr | test/suite/S5/app.browser.test.ts > a page is a URL, and ?user= says who is looking at it > a path that names no mirrored page opens the app anyway, and says what it did
+12:03:29 AM [vite] (client) [console.error] [mirror] "Core.NoSuchPage" is not a mirrored page — opening where the app opens instead
+
+····················stderr | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > b. the stylesheets never reach ready (widgets.css missing from the copy)
+12:04:41 AM [vite] (client) [console.error] [mirror] the page document failed: stylesheet failed to load: http://127.0.0.1:57057/@mirror/dist/widgets.css?v=1
+
+stderr | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > b. the stylesheets never reach ready (widgets.css missing from the copy)
+12:04:48 AM [vite] (client) [console.error] [mirror] the page document failed: stylesheet failed to load: http://127.0.0.1:57057/@mirror/dist/widgets.css?v=1
+
+·-·stderr | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > d. a declared font face that does not load (its file missing)
+12:05:55 AM [vite] (client) [console.error] [mirror] 1 font face(s) failed to load:
+  Atlas_Core$Atlas normal normal: A network error occurred.
+
+stderr | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > d. a declared font face that does not load (its file missing)
+12:06:00 AM [vite] (client) [console.error] [mirror] 1 font face(s) failed to load:
+  Atlas_Core$Atlas normal normal: A network error occurred.
+
+·stderr | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > e. a Sass error in the copy: shot exit 1 (theme), diff exit 2
+[mirror] sass failed (the page shows Sass's error sheet, as Studio Pro does):
+Error: expected "}".
+   ,
+29 | .mirror-s5-broken {
+   |                    ^
+   '
+  themesource\administration\web\main.scss 29:20  @use
+  deployment\sass\main.scss 3:1                   root stylesheet
+
+··stderr | test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > e. a Sass error in the copy: shot exit 1 (theme), diff exit 2
+[mirror] sass failed (the page shows Sass's error sheet, as Studio Pro does):
+Error: expected "}".
+   ,
+29 | .mirror-s5-broken {
+   |                    ^
+   '
+  themesource\administration\web\main.scss 29:20  @use
+  deployment\sass\main.scss 3:1                   root stylesheet
+
+····stdout | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > serves widgets.css byte for byte, and the theme = the compiled bytes with only the Inter import rewritten
+NOT RUN: serves widgets.css byte for byte, and the theme = the compiled bytes with only the Inter import rewritten: the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+-··stdout | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > acceptance 3a: editing the picked colour rule in the copy changes the probes' computed colour within 5 s, without a reload
+[S1] 3a: .text-muted in themesource/atlas_core/web/core/_legacy/bootstrap/_bootstrap.scss: colour changed after 709 ms; the edit's Sass compile took 580 ms
+
+·stdout | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > acceptance 3b: css:verify on the copy → CHANGED, listing exactly the edited file (function and CLI, exit 2)
+NOT RUN: acceptance 3b: css:verify on the copy → CHANGED, listing exactly the edited file (function and CLI, exit 2): the real checkout has stylesheet inputs edited since Studio Pro last compiled (themesource/titan_theme/web/custom.scss), so a fresh copy is CHANGED, not PASS: save + F5 in Studio Pro, or revert, then rerun
+
+-stderr | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > a Sass error swaps in Sass's error sheet (as Studio Pro does); fixing it recovers
+[mirror] sass failed (the page shows Sass's error sheet, as Studio Pro does):
+Error: expected "}".
+     ,
+5685 | .mirror-s1-broken {
+     |                    ^
+     '
+  themesource\atlas_core\web\core\_legacy\bootstrap\_bootstrap.scss 5685:20  @import
+  themesource\atlas_core\web\main.scss 25:9                                  @use
+  deployment\sass\main.scss 12:1                                             root stylesheet
+
+stderr | test/suite/S1/hot-swap.browser.test.ts > stylesheet pipeline under vite dev (temporary copy) > a Sass error swaps in Sass's error sheet (as Studio Pro does); fixing it recovers
+12:06:15 AM [vite] (client) [console.error] [mirror] Sass error — the page shows Sass's error sheet, as Studio Pro does:
+Error: expected "}".
+     ,
+5685 | .mirror-s1-broken {
+     |                    ^
+     '
+  themesource\atlas_core\web\core\_legacy\bootstrap\_bootstrap.scss 5685:20  @import
+  themesource\atlas_core\web\main.scss 25:9                                  @use
+  deployment\sass\main.scss 12:1                                             root stylesheet
+
+·
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |browser| test/suite/P1/shot-settled.browser.test.ts [ test/suite/P1/shot-settled.browser.test.ts ]
+TimeoutError: page.goto: Timeout 30000ms exceeded.
+Call log:
+[2m  - navigating to "http://127.0.0.1:64442/?render=Core.Account_Edit", waiting until "load"[22m
+
+ ❯ open src/app/shot-core.ts:543:18
+    541|       await blockOffHost(context, []);
+    542|       const page = await context.newPage();
+    543|       await page.goto(new URL(path.replace(/^\//, ""), base).href, { w…
+       |                  ^
+    544|       await waitForSettled(page, READY_TIMEOUT_MS);
+    545|       return page;
+ ❯ openMirror src/app/shot-core.ts:635:17
+ ❯ test/suite/P1/shot-settled.browser.test.ts:32:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/suite/P3/pull-offline.test.ts > the fixture pull with Studio Pro closed (P3 step 2) > pulls every page of the app's own modules from disk in a process that cannot open a socket
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/suite/P3/pull-offline.test.ts:57:3
+     55|
+     56| describe("the fixture pull with Studio Pro closed (P3 step 2)", () => {
+     57|   it("pulls every page of the app's own modules from disk in a process…
+       |   ^
+     58|     if (EXPECTED.length === 0) return notHere(ctx, NO_PAGES);
+     59|     const res = pull(["pages", "--all"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 108 passed (110)
+      Tests  1 failed | 2981 passed | 54 skipped (3036)
+   Start at  23:59:34
+   Duration  401.34s (tests 70%, environment 12%, import 9%, transform 8%)
+
+EXIT 1

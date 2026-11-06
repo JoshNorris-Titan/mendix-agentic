@@ -1,0 +1,10 @@
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/spb-172-proof/webcoquote/ui
+
+
+ Test Files  2 passed (2)
+      Tests  139 passed (139)
+   Start at  00:15:46
+   Duration  28.19s (tests 87%, transform 8%, environment 3%, import 2%)
+
+EXIT 0
