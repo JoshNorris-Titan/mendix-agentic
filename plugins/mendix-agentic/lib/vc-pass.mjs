@@ -8,9 +8,9 @@
 //     workspace it runs in, so a pass given for one project can't be spent by a run for another, and two projects'
 //     sessions don't overwrite each other's pass;
 //   * it names the message it was given for, and one message allows each step once: vc.mjs records the step against
-//     the message as soon as it takes the pass (spend) and gives it back (unspend) if it refuses before acting, so a
-//     refusal doesn't use up Josh's ask; the guard refuses a step the message has had, and any second call while a
-//     pass for the workspace is still waiting to be taken (passWaiting). The record is shared and kept under a lock.
+//     the message as soon as it takes the pass (spend) and gives it back (unspend) if it ends without success before
+//     acting, so a refusal or a failure then doesn't use up Josh's ask; the guard refuses a step the message has had.
+//     A workspace holds one pass at a time, so two calls can't both start. The record is shared and kept under a lock.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -27,11 +27,6 @@ export const passFile = (workspace) => path.join(dir(), passName(workspace));
 
 export function issuePass(step, name, combine = null, workspace = null, message = null, now = Date.now()) {
   fs.writeFileSync(passFile(workspace), JSON.stringify({ step, name: name ?? null, combine: combine ?? null, workspace: samePlace(workspace), message, at: now }));
-}
-
-// a pass for this workspace that is still live and not yet taken
-export function passWaiting(workspace, now = Date.now()) {
-  try { const p = JSON.parse(fs.readFileSync(passFile(workspace), "utf8")); return now - p.at >= 0 && now - p.at <= PASS_TTL_MS; } catch { return false; }
 }
 
 export function clearPass(workspace) {

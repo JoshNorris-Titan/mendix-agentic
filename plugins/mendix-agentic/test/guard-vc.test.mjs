@@ -197,10 +197,8 @@ test("one message allows each step once: spent when vc.mjs takes the pass, given
   const msg = { ...said("pull, then push it"), uuid: "m-1" };
   assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
   assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).message, "m-1");
-  // a second call while that pass still waits to be taken is refused, and the waiting pass is kept
-  const waiting = decide(cmd("push"), [msg], "Bash", true);
-  assert.equal(waiting.decision, "deny"); assert.match(waiting.reason, /just starting/);
-  assert.equal(fs.existsSync(PASS), true);
+  // a pass nobody took (a wrong path, a declined prompt) doesn't block a retry: the retry's pass replaces it
+  assert.equal(decide(cmd("push"), [msg], "Bash", true).decision, "allowed");
   // vc.mjs takes it and spends the message; refusing before it acts (here: no settings file) gives it back
   const r = spawnSync("node", [VC, "push"], { encoding: "utf8", env: ENV, cwd: WS });
   assert.equal(r.status, 1); assert.match(r.stderr, /mendix-project\.json/);
@@ -221,6 +219,9 @@ test("\"commit to\" a choice isn't a commit; ordinary requests still are (SPB-24
     ["Commit to option B for the layout.", "commit -m x"],
     ["Let's commit to that approach.", "commit -m x"],
     ["commit to the plan we made", "commit -m x"],
+    ["Yes, commit to that.", "commit -m x"], ["OK, commit to the second option.", "commit -m x"],
+    ["Let's just commit to B.", "commit -m x"], ["Commit to that and move on to the grid.", "commit -m x"],
+    ["commit to the blue layout", "commit -m x"], ["ok commit to plan B", "commit -m x"], ["Fine, commit to it.", "commit -m x"],
   ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
   for (const [text, step] of [
     ["pull from the server", "pull"], ["pull the latest into my branch", "pull"], ["commit it to the server and push", "commit -m x"],

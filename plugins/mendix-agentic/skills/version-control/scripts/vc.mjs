@@ -33,13 +33,11 @@ import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
 // Josh's message is spent for this step as soon as the pass is taken (SPB-245), so a second run started while this one
-// is still getting ready finds it spent. A refusal before announce() (nothing done yet) gives it back; after, it stays.
+// is still getting ready finds it spent. Ending without success before announce() (nothing done yet: a refusal, or a
+// git call that throws) gives it back; after announce() it stays.
 let spentFor = null, acting = false;
-const refuse = (msg) => {
-  if (spentFor && !acting) unspend(spentFor, step);
-  console.error(`REFUSED: ${msg}`);
-  process.exit(1);
-};
+process.on("exit", (code) => { if (code !== 0 && spentFor && !acting) unspend(spentFor, step); });
+const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
 
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v ?? ""; };

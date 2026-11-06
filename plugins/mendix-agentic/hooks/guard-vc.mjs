@@ -23,12 +23,13 @@
 //     outside a hands-off run. A script file that runs them isn't seen here: that is a session set on getting round the
 //     suite, which these checks don't claim to stop.
 //   * The pass belongs to the workspace the command runs in (SPB-245), which must be the session's own workspace when
-//     the session is in one, so Josh's ask in one project can't commit in another. While a pass is still waiting to be
-//     taken, a second call is refused; once vc.mjs takes it, the message has had that step (lib/vc-pass.mjs).
+//     the session is in one, so Josh's ask in one project can't commit in another. A workspace holds one pass at a
+//     time (a second call's replaces it), and once vc.mjs takes it the message has had that step (lib/vc-pass.mjs).
+//     Any refusal here clears the workspace's waiting pass: that fails safe (a run then finds none and does nothing).
 import fs from "node:fs";
 import { projectDir, readEvent, reply } from "./lib.mjs";
 import { findWorkspace } from "../lib/settings.mjs";
-import { clearPass, issuePass, passWaiting, samePlace, wasSpent } from "../lib/vc-pass.mjs";
+import { clearPass, issuePass, samePlace, wasSpent } from "../lib/vc-pass.mjs";
 import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
@@ -36,8 +37,9 @@ import path from "node:path";
 // The step's words, as a request: at the start of a sentence or clause, or after a word that makes it one
 const LEAD = String.raw`(?:^\s*|[,;:]\s*|\b(?:please|pls|go ahead and|ok(?:ay)?|yes|yep|now|then|and|so|just|lgtm|you can|can you|could you|would you|will you)\s+(?:please\s+)?)`;
 const VERB = {
-  // "commit to option B", "commit to that approach": a decision, not version control
-  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\s+(?:option\b|(?:this|that|an?|the)\s+(?:option|idea|plan|approach|design|layout)\b|doing\b|using\b|going\b))`,
+  // "commit to …" is version control only when it names where ("commit to main", "commit to this branch") or the
+  // sentence also asks to push ("commit to it and push"); otherwise it's a decision ("Yes, commit to that.")
+  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\b(?![^.!?\n]*\bpush)(?!\s+(?:the\s+|this\s+|that\s+|my\s+|our\s+)?(?:team\s*)?(?:branch|server|remote|origin|repo|main|master)\b))`,
   push: String.raw`push\b`,
   pull: String.raw`(?:pull\b|update from (?:the )?(?:server|remote|team ?server|main)\b|get (?:the )?latest\b)`,
   switch: String.raw`(?:switch|check\s*out|checkout)\b`,
@@ -102,7 +104,8 @@ function lastUserText(transcriptPath) {
     if (e.interruptedMessageId || /^\s*\[Request interrupted/.test(raw)) return "";
     if (e.origin ? e.origin.kind !== "human" : (e.isMeta || e.isCompactSummary)) continue;
     if (/^\s*<task-notification>/.test(raw)) continue;
-    messageKey = e.uuid || crypto.createHash("sha256").update(`${e.timestamp ?? ""}\n${raw}`).digest("hex");
+    // an entry without a uuid: its line number keeps two identical messages apart (the transcript only grows)
+    messageKey = e.uuid || crypto.createHash("sha256").update(`${i}\n${e.timestamp ?? ""}\n${raw}`).digest("hex");
     return raw
       .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "")
       .replace(/<(bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr|command-name|command-message|command-args)>[\s\S]*?<\/\1>/g, "")
@@ -166,11 +169,6 @@ const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
 if (said == null) deny("version control in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
 if (wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
-// another call's pass is still waiting to be taken: one step at a time (a deny here would clear it, so reply directly)
-if (passWaiting(passWs)) {
-  reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "BLOCKED: another version-control step for this workspace is just starting; wait for it to finish, then tell Josh how it ended." } });
-  process.exit(0);
-}
 const combine = combineFor(said, step);
 issuePass(step, name, combine, passWs, messageKey);
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";

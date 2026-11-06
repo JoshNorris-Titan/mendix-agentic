@@ -19,12 +19,12 @@ Version control without the confirm box (SPB-245):
     So a pass given for one project can't be spent by a run for another, and two projects' sessions don't overwrite
     each other's. (It names no session: another session in the same workspace getting round the guard isn't stopped,
     as before.)
-  - one message allows each step once: a second commit, push, pull or branch change on the same message is refused,
-    and so is a second call while the first one's pass is still waiting. `vc.mjs` counts the step as soon as it takes
-    the pass (so a run still getting ready can't be doubled) and gives it back if it refuses before acting (Studio Pro
-    not open, say), so a refusal doesn't use up his ask. The shared record is written under a lock.
-  - "commit to option B", "commit to that approach" and the like aren't a commit; "commit to main", "commit to this
-    branch" and "commit to it" still are.
+  - one message allows each step once: a second commit, push, pull or branch change on the same message is refused.
+    A workspace holds one pass at a time, so two calls can't both start. `vc.mjs` counts the step as soon as it takes
+    the pass (so a run still getting ready can't be doubled) and gives it back if it ends without success before
+    acting (Studio Pro not open, a git error), so that doesn't use up his ask. The shared record is written under a lock.
+  - "commit to …" is a commit only when it names where ("commit to main", "commit to this branch") or the sentence also
+    asks to push ("commit to it and push"); "Yes, commit to that.", "commit to plan B" and the like are decisions.
   - Text pasted into his message still reads as his own words: the transcript doesn't mark it.
 
 ## 1.22.0 (2026-11-06)
