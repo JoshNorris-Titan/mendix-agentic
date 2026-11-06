@@ -12,7 +12,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
     (`hooks/look-only.mjs`), and anything else is refused; destructive git is refused everywhere; other
     git changes ask first, except in repos the project lists in `git.freeRepos`;
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
-    mxcli REPL and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
+    mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
     checkout (redirections, file commands, cmdlets), except in the folders listed in
     `checkoutWrites.allowedPaths`;
   - Studio Pro commit and push refused, and running the app allowed per workspace;

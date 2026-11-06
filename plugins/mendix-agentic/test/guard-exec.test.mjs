@@ -318,8 +318,9 @@ test("review findings: /tmp, piped removes, cmd //c, built targets, prefix optio
     // Git Bash's cmd //c
     denied(w, "Bash", "cmd //c mxcli exec x.mdl");
     denied(w, "Bash", "cmd //c \"dir > x.txt\"", w.app);
-    // with the shell inside the checkout, a target built whole elsewhere is not judged as the checkout
-    for (const c of ["echo x > \"$UNSET_SCRATCH_X/o.txt\"", "echo x > $(mktemp)"]) passes(w, "Bash", c, w.app);
+    // a target built whole at run time: refused with the shell inside the checkout, let through from a temp folder
+    const scratch = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "mx-scratch-")));
+    for (const c of ["echo x > \"$UNSET_SCRATCH_X/o.txt\"", "echo x > $(mktemp)"]) { denied(w, "Bash", c, w.app); passes(w, "Bash", c, scratch); }
     passes(w, "PowerShell", "$out = \"$env:TEMP\\a.txt\"; 'x' | Out-File $out", w.app);
     denied(w, "PowerShell", "$out = \"$env:CLAUDE_PROJECT_DIR\\app\\a.txt\"; 'x' | Out-File $out");
     // prefix commands with option values
@@ -344,6 +345,66 @@ test("review findings: /tmp, piped removes, cmd //c, built targets, prefix optio
     passes(w, "PowerShell", "sc.exe query wuauserv", w.app);
     passes(w, "Bash", "patch --dry-run -p1 < fix.diff", w.app);
     assert.match(denied(w, "Bash", "cd -; echo hi > x.txt"), /can't follow/);
+  } finally { w.done(); }
+});
+
+test("third review: script variables, ( ) groups, built targets, diag --fix, bundled flags, xargs/find, globs, mentions", () => {
+  const w = workspace();
+  try {
+    const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "mx-scratch-")));
+    // 1. PowerShell $_ and plain variables are script variables, never the environment
+    denied(w, "PowerShell", "Get-ChildItem app/javasource | ForEach-Object { Remove-Item $_ -Recurse }");
+    denied(w, "PowerShell", "Get-ChildItem app/javasource | % { Remove-Item $_ -Recurse }");
+    denied(w, "Bash", "ls app | while read _; do rm \"$_\"; done", w.app);
+    // 2. a statement that starts with a ( ) group still has its redirections checked
+    denied(w, "Bash", "(echo x) > app/a.txt");
+    denied(w, "PowerShell", "(Get-Content notes.md) -replace 'a','b' > app\\theme\\web\\a.scss");
+    // 3. targets built whole at run time: refused near the checkout or when the command names it
+    denied(w, "Bash", "f=$(echo app/a.txt); echo x > \"$f\"");
+    denied(w, "PowerShell", "$f = Join-Path app 'a.txt'; Set-Content $f x");
+    denied(w, "PowerShell", "Set-Content -Path ('app'+'\\a.txt') x");
+    passes(w, "Bash", "echo x > $(mktemp)", tmp);
+    // 4. mxcli diag --fix and tui
+    denied(w, "Bash", "mxcli diag --check-units --fix -p app/Demo.mpr");
+    denied(w, "Bash", "mxcli tui -p app/Demo.mpr");
+    passes(w, "Bash", "mxcli diag --check-units -p app/Demo.mpr");
+    // 5. bundled short flags, xargs -I, find -exec, cmd's own switches
+    denied(w, "Bash", "cp -rt app/javasource notes.md");
+    denied(w, "Bash", "ls *.md | xargs -I {} cp {} app/javasource/");
+    denied(w, "Bash", "find . -name '*.md' -exec cp {} app/javasource/ \\;");
+    denied(w, "Bash", "find app -name '*.java' -exec rm {} \\;");
+    passes(w, "Bash", `find app -name '*.java' -exec cp {} "${tmp.replace(/\\/g, "/")}" \\;`);
+    denied(w, "PowerShell", "cmd /c copy /y notes.md app\\b.md");
+    // 6. patterns at the workspace root: judged on what they match
+    fs.mkdirSync(path.join(w.ws, "tests-wt-a"));
+    fs.mkdirSync(path.join(w.ws, "docs"));
+    fs.writeFileSync(path.join(w.ws, "a.png"), "x");
+    fs.writeFileSync(path.join(w.ws, "b.tmp"), "x");
+    for (const c of ["rm -f *.png", "rm -rf tests-wt-*", "mv *.md docs/", "for f in *.png; do rm \"$f\"; done"]) passes(w, "Bash", c);
+    for (const c of ["Remove-Item tests-wt-* -Recurse", "Get-ChildItem *.tmp | Remove-Item"]) passes(w, "PowerShell", c);
+    for (const c of ["rm -rf *", "rm -rf ap*", "rm -rf */mprcontents"]) denied(w, "Bash", c);
+    denied(w, "PowerShell", "Remove-Item a* -Recurse");
+    // 7. mxcli as a word inside other text is not a command
+    passes(w, "Bash", "node x.mjs --log out/mxcli.log --suite test");
+    denied(w, "Bash", "python -c \"import subprocess; subprocess.run(['mxcli', 'exec', 'x.mdl'])\"");
+  } finally { w.done(); }
+});
+
+test("fails closed: an unreadable event, and an internal error near the checkout, are refused", () => {
+  const w = workspace();
+  try {
+    const raw = (input, cwd) => {
+      const r = spawnSync("node", [HOOK], { input, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws } });
+      assert.equal(r.status, 0);
+      return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : null;
+    };
+    assert.equal(raw("{not json"), "deny");
+    // 200 nested $( ) overflows the shell reader: an internal error, not a refusal
+    const deep = "echo " + "$(".repeat(200) + "x" + ")".repeat(200);
+    const ev = (cwd) => JSON.stringify({ tool_name: "Bash", tool_input: { command: deep }, cwd });
+    assert.equal(raw(ev(w.app)), "deny");
+    assert.equal(raw(ev(w.ws)), "deny");
+    assert.equal(raw(ev(fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "mx-scratch-"))))), null);
   } finally { w.done(); }
 });
 

@@ -20,7 +20,7 @@ The app file is `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`, the pro
 
 **mxcli only reads.** The suite's command-write guard (`hooks/guard-exec.mjs`) refuses every mxcli
 form that writes the model (`exec`, `rename`, `init`, `new`, `add-tool`, `test`, `widget init`,
-`docker`, the bare REPL, and `-c` with anything but a read such as `SHOW`, `DESCRIBE`, `SELECT`,
+`diag --fix`, `tui`, `docker`, the bare REPL, and `-c` with anything but a read such as `SHOW`, `DESCRIBE`, `SELECT`,
 `SEARCH` or `REFRESH CATALOG`), and any shell write into the checkout, output redirections
 included: save a lint run's output in the scratchpad, never beside the app. Model changes go
 through the Studio Pro connection.
