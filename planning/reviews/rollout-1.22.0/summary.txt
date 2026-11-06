@@ -1,0 +1,14 @@
+Rollout of mendix-agentic 1.22.0 (SPB-244, 2026-11-06). Raw output in raw/.
+Release: tag mendix-agentic--v1.22.0 = dce033e = origin/release = origin/main.
+1.22.0 has no mirror engine change, so each project took the suite upgrade and the workspace doctor only.
+
+Project        upgrade --check   upgrade                     doctor (installed 1.22.0)   commit
+Titan Time     exit 0            exit 0, 1.21.0 -> 1.22.0    exit 0 All clear            none (workspace has no repo)
+Brookfield     exit 0            exit 0, 1.21.0 -> 1.22.0    exit 0 All clear            ccca17b pushed (mendix-project.json only)
+WebCoQuote     exit 0            exit 0, 1.21.0 -> 1.22.0    exit 0 All clear            none (tooling never committed)
+Ameristar      exit 0            exit 0, 1.21.0 -> 1.22.0    exit 0 All clear            4f64310 pushed (mendix-project.json only)
+DataConnect    exit 0            exit 0, 1.21.0 -> 1.22.0    exit 0 All clear            none (no repo)
+
+The installed copy's guard-vc, run from WebCoQuote on Josh's words from the session that started SPB-243, allows the
+commit and issues a pass with combine "rebase" (raw/installed-guard-vc.txt).
+No Mendix checkout was touched. Open sessions in each project take it on /reload-plugins or a new session.

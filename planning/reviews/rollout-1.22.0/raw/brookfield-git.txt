@@ -1,0 +1,17 @@
+== brookfield: git status before
+ M .claude/mendix-project.json
+main
+diff --git a/.claude/mendix-project.json b/.claude/mendix-project.json
+index 213d05d..3c7e82b 100644
+--- a/.claude/mendix-project.json
++++ b/.claude/mendix-project.json
+@@ -1,5 +1,5 @@
+ {
+-  "suite": "1.21.0",
++  "suite": "1.22.0",
+   "_comment": "Project facts and settings the mendix-agentic suite reads. The checkout path is relative to the workspace root.",
+   "name": "Brookfield Timesheet ISV",
+   "checkout": "main",
+== after
+ccca17b Take mendix-agentic suite 1.22.0
+## main...origin/main

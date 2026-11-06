@@ -1,0 +1,3 @@
+Installed 1.22.0 guard-vc, run from C:\Users\Josh\Mendix\WebCoQuote, on Josh's words from the WebCoQuote session:
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-vc: Josh asked to commit and push. If the server has newer work, his message covers combining it with his by rebase and pushing the result. vc.mjs shows him a Yes/No box to confirm before it does anything."}}
+pass: {"step":"commit","name":null,"combine":"rebase","at":1793987227428}

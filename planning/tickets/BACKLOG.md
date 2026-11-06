@@ -3,7 +3,7 @@
 
 # Backlog
 
-_148 tickets, 63 open._
+_148 tickets, 62 open._
 
 ## Status
 
@@ -11,9 +11,9 @@ _148 tickets, 63 open._
 | --- | --- |
 | backlog | 58 |
 | ready | 1 |
-| in-progress | 2 |
+| in-progress | 1 |
 | in-review | 2 |
-| done | 84 |
+| done | 85 |
 | cancelled | 1 |
 
 ## Now
@@ -23,7 +23,6 @@ _148 tickets, 63 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | in-progress | P1 | S |
 
 ## Ready to pick up
 
@@ -35,7 +34,7 @@ _148 tickets, 63 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 84/147 done_
+_in-progress · 85/147 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -185,7 +184,7 @@ _in-progress · 84/147 done_
 | [SPB-241](SPB-241-take-suite-1-21-0-on-every-project-on-the-suite.md) | Take suite 1.21.0 on every project on the suite | chore | done | P1 | S |
 | [SPB-242](SPB-242-first-real-use-of-version-control-in-webcoquote.md) | First real use of version-control, in WebCoQuote | task | ready | P2 | S |
 | [SPB-243](SPB-243-let-version-control-commit-pull-and-push-when-th.md) | Let version-control commit, pull and push when the server has moved on | story | done | P1 | M |
-| [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | in-progress | P1 | S |
+| [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | done | P1 | S |
 
 ## Closed
 
@@ -276,3 +275,4 @@ _in-progress · 84/147 done_
 | [SPB-240](SPB-240-let-claude-commit-and-push-in-a-mendix-checkout.md) | Let Claude commit and push in a Mendix checkout when Josh explicitly says to | story | done | P1 | M |
 | [SPB-241](SPB-241-take-suite-1-21-0-on-every-project-on-the-suite.md) | Take suite 1.21.0 on every project on the suite | chore | done | P1 | S |
 | [SPB-243](SPB-243-let-version-control-commit-pull-and-push-when-th.md) | Let version-control commit, pull and push when the server has moved on | story | done | P1 | M |
+| [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | done | P1 | S |

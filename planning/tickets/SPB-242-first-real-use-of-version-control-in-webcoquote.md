@@ -25,3 +25,5 @@ From SPB-241 (2026-11-06): 1.21.0 is on every project, proven on the throwaway's
 - [ ] Anything that went wrong is filed
 
 ## Notes
+
+2026-11-06: 1.22.0 (SPB-243/244) is on WebCoQuote, so the first real use can be the whole round Josh asked for originally: "commit, pull and push" with a teammate ahead. Watch for: Studio Pro 11.x on WebCoQuote may differ from the throwaway's 11.12.6 windows.
