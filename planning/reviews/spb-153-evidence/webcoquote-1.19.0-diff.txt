@@ -1,0 +1,89 @@
+# SPB-153 last box, 2026-11-06, on suite 1.19.0. Workspace files, never committed (WebCoQuote rule). Diffs against copies taken before the edit.
+--- /c/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/wq-before/CLAUDE.md	2026-11-06 00:06:17.301067000 -0600
++++ CLAUDE.md	2026-11-06 00:09:37.254478200 -0600
+@@ -25,7 +25,7 @@
+ ```
+ Mendix\WebCoQuote\          <- sessions run HERE. All agentic config lives here.
+   CLAUDE.md  README.md  instances.json  .mcp.json  wq-instance.ps1
+-  .claude\    mendix-project.json, settings.json, hooks\ (post-port-remind.sh), lint-rules\MOVED.md
++  .claude\    mendix-project.json, settings.json, lint-rules\MOVED.md
+   .ai-context\skills\        Mendix reference, read on demand
+   docs\
+   ui\                        <- the React UI mirror: its own local git repo, no remote. ui\CLAUDE.md is its manual.
+@@ -51,16 +51,10 @@
+ - **The mirror's dev server runs on port 5180**: `npm run dev -- --port 5180 --strictPort` from `ui\`,
+   so it never takes Titan Time's 5173–5174. Give Josh `http://localhost:5180/...` URLs; the suite's
+   `screen-demo` records the mirror on that port (`screenDemo` in `.claude\mendix-project.json`).
+-- **`ui\CLAUDE.md` is the suite's engine manual, written for every project; where it differs from
+-  this file, this file wins:** its gate numbers are the suite's (its Gate 3 is WebCoQuote's Gate 2,
+-  its Gate 4 is Gate 3, its Gate 6 is Gate 5); its *Building pages* rules against layout grids and
+-  Data grid 2 don't apply here (standard Mendix mode is on, see *Design direction*); its dev-server port is 5180 here, not 5173;
+-  and commits in `ui\` go through without asking (`git.freeRepos`; still never a remote). This
+-  mirror's own notes, divergences and state are in `ui\DIVERGENCES.md`.
+-- **WebCoQuote's one own tool that stays for now:** the `post-port-remind.sh` hook (the reminder
+-  after `npm run port --apply`), until the suite release that carries SPB-151; it then goes with its
+-  hook entry in `.claude\settings.json` (SPB-153). Its `screen-demo`, `pre-commit-check` and
+-  `guard-exec.sh` copies retired on 2026-11-05 (SPB-153): the gates below mean `mendix-agentic:`'s.
++- **WebCoQuote has no tools of its own left:** its `screen-demo`, `pre-commit-check` and
++  `guard-exec.sh` copies retired on 2026-11-05 and `post-port-remind.sh` on 2026-11-06 (SPB-153;
++  the suite covers `npm run port --apply` since 1.19.0, SPB-151): the gates below mean
++  `mendix-agentic:`'s.
+ - **mxcli never writes.** The suite's shell guard refuses every mxcli disk-write form and
+   `mxcli docker` (11.12 refuses to load a model they write). mxcli reads are a last resort: they show the last save
+   and can misread 11.12. Mendix reference for the MDL era is in `.ai-context\skills\`: read at most
+--- /c/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/4350eeb8-7f3f-46cc-aea8-a91587883f7a/scratchpad/wq-before/settings.json	2026-11-06 00:06:17.303067300 -0600
++++ .claude/settings.json	2026-11-06 00:09:28.340348900 -0600
+@@ -57,17 +57,6 @@
+           }
+         ]
+       }
+-    ],
+-    "PostToolUse": [
+-      {
+-        "matcher": "Bash|PowerShell",
+-        "hooks": [
+-          {
+-            "type": "command",
+-            "command": "sh \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-port-remind.sh\""
+-          }
+-        ]
+-      }
+     ]
+   },
+   "enabledPlugins": {
+@@ -83,5 +72,5 @@
+       "autoUpdate": false
+     }
+   },
+-  "_comment": "WebCoQuote on the mendix-agentic suite (SPB-138, 2026-11-04). The suite brings the git guard, the restore point before every model write, the error gate and the reviewer. Since suite 1.18.0 it also brings the shell guard (mxcli and docker writes, shell writes into the checkout; SPB-131), so WebCoQuote's guard-exec.sh retired (SPB-153, 2026-11-05). WebCoQuote keeps only post-port-remind.sh (the mirror's port write), until the suite release that carries SPB-151. Sessions run at this workspace; nothing here goes into Sales-main."
++  "_comment": "WebCoQuote on the mendix-agentic suite (SPB-138, 2026-11-04). The suite brings the git guard, the restore point before every model write, the error gate and the reviewer. Since suite 1.18.0 it also brings the shell guard (mxcli and docker writes, shell writes into the checkout; SPB-131), so WebCoQuote's guard-exec.sh retired (SPB-153, 2026-11-05). Since suite 1.19.0 the suite also covers the mirror's port write (restore point, first-write checks, error gate; SPB-151), so post-port-remind.sh retired too (SPB-153, 2026-11-06): WebCoQuote carries no hook scripts of its own. Sessions run at this workspace; nothing here goes into Sales-main."
+ }
+# ui/DIVERGENCES.md (working tree, uncommitted)
+diff --git a/DIVERGENCES.md b/DIVERGENCES.md
+index f18faca..c38380c 100644
+--- a/DIVERGENCES.md
++++ b/DIVERGENCES.md
+@@ -2,7 +2,7 @@
+ 
+ What this app's mirror does differently from the app, one entry per difference, with an ID that
+ handoffs cite. Add an entry when a Gate 2 handoff has to say "the mirror shows this differently",
+-and say whether it can move a screenshot. (WebCoQuote's Gate 2 is the engine manual's Gate 3.)
++and say whether it can move a screenshot.
+ 
+ | ID | What differs | Can it move a screenshot? | Since |
+ |---|---|---|---|
+
+# README.md: lines 82-84 'Still WebCoQuote's until the suite release that carries SPB-151: post-port-remind.sh' -> 'Retired on suite 1.19.0 (SPB-153, 2026-11-06, same folder): post-port-remind.sh (the suite now covers the mirror's port write, SPB-151).' (no before-copy kept; text quoted from the file before the edit)
+
+# moved:
+total 12
+drwxr-xr-x 1 Josh 197121    0 Nov  6 00:09 ./
+drwxr-xr-x 1 Josh 197121    0 Nov  5 23:28 ../
+-rwxr-xr-x 1 Josh 197121 4118 Nov  4 12:11 guard-exec.sh*
+-rwxr-xr-x 1 Josh 197121 1324 Nov  4 12:11 post-port-remind.sh*
+lint-rules/
+mendix-project.json
+settings.json
+settings.json.bak-2026-10-30
+settings.local.json
+state/

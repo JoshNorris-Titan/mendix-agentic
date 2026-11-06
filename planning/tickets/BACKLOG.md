@@ -3,16 +3,16 @@
 
 # Backlog
 
-_132 tickets, 64 open._
+_133 tickets, 59 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 48 |
-| in-progress | 9 |
-| in-review | 7 |
-| done | 67 |
+| backlog | 49 |
+| in-progress | 8 |
+| in-review | 2 |
+| done | 73 |
 | cancelled | 1 |
 
 ## Now
@@ -23,18 +23,12 @@ _132 tickets, 64 open._
 | [SPB-119](SPB-119-check-titan-time-s-recent-removals-of-anonymous.md) | Check Titan Time's recent removals of anonymous access against the app today | task | in-progress | P2 | S |
 | [SPB-141](SPB-141-fix-or-retire-titan-time-s-eight-known-mirror-te.md) | Fix or retire Titan Time's eight known mirror test failures | task | in-progress | P2 | S |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
-| [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | in-review | P3 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-review | P2 | M |
-| [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | in-progress | P2 | S |
 | [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | in-progress | P2 | M |
 | [SPB-166](SPB-166-reference-pictures-that-differ-between-mirror-se.md) | Reference pictures that differ between mirror sessions on two Titan Time pages | bug | in-progress | P2 | S |
 | [SPB-168](SPB-168-tt-proof-s-mirror-settings-name-a-checkout-path.md) | tt-proof's mirror settings name a checkout path with its backslashes stripped | bug | in-progress | P3 | S |
 | [SPB-172](SPB-172-split-the-mirror-s-mixed-tests-the-general-half.md) | Split the mirror's mixed tests: the general half to the suite, the project's facts stay | story | in-progress | P2 | L |
 | [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | in-progress | P2 | S |
-| [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | in-review | P3 | S |
-| [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | in-review | P2 | S |
-| [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | in-review | P3 | S |
 
 ## Ready to pick up
 
@@ -44,7 +38,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 67/131 done_
+_in-progress · 73/132 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -95,15 +89,15 @@ _in-progress · 67/131 done_
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | done | P2 | S |
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | done | P1 | M |
-| [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | in-review | P3 | S |
+| [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | done | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | done | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | done | P1 | M |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | done | P2 | M |
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | done | P2 | S |
-| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-review | P2 | M |
+| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | done | P2 | M |
 | [SPB-152](SPB-152-webcoquote-s-54-mirror-tests-that-already-failed.md) | WebCoQuote's 54 mirror tests that already failed before the suite move | task | backlog | P3 | M |
-| [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | in-progress | P2 | S |
+| [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | done | P2 | S |
 | [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | done | P3 | S |
 | [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | done | P2 | S |
 | [SPB-156](SPB-156-build-brookfield-once-and-run-its-mirror-s-scree.md) | Build Brookfield once and run its mirror's screen tests and flows check | task | backlog | P2 | S |
@@ -132,7 +126,7 @@ _in-progress · 67/131 done_
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
 | [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | done | P2 | M |
 | [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | done | P2 | M |
-| [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | in-review | P3 | S |
+| [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | done | P3 | S |
 | [SPB-183](SPB-183-the-suite-core-carries-the-mendix-cloud-standing.md) | The suite core carries the Mendix Cloud standing rules | story | backlog | P2 | S |
 | [SPB-184](SPB-184-port-the-unused-widget-and-role-surface-reports.md) | Port the unused-widget and role-surface reports into the suite | story | backlog | P3 | M |
 | [SPB-185](SPB-185-a-kickoff-script-prepares-a-new-app-s-workspace.md) | A kickoff script prepares a new app's workspace so an unattended run can start | story | backlog | P3 | M |
@@ -140,7 +134,7 @@ _in-progress · 67/131 done_
 | [SPB-187](SPB-187-prove-next-task-live-through-gate-1-on-a-titan-t.md) | Prove next-task live through Gate 1 on a Titan Time proof copy | task | backlog | P3 | S |
 | [SPB-188](SPB-188-timing-sensitive-tests-flake-under-a-full-run.md) | Timing-sensitive tests flake under a full run | bug | backlog | P3 | S |
 | [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | done | P3 | S |
-| [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | in-review | P2 | S |
+| [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | done | P2 | S |
 | [SPB-191](SPB-191-re-test-whether-studio-pro-11-12-2-writes-save-t.md) | Re-test whether Studio Pro 11.12.2 writes save themselves | spike | backlog | P3 | S |
 | [SPB-192](SPB-192-prove-the-11-12-6-whole-app-error-check-by-named.md) | Prove the 11.12.6 whole-app error check by named documents for every document type | task | backlog | P3 | S |
 | [SPB-193](SPB-193-decide-whether-write-and-edit-into-the-checkout.md) | Decide whether Write and Edit into the checkout are limited by checkoutWrites.allowedPaths | spike | backlog | P2 | S |
@@ -150,7 +144,7 @@ _in-progress · 67/131 done_
 | [SPB-197](SPB-197-ameristar-s-property-order-json-is-stale-and-the.md) | Ameristar's property-order.json is stale and the template's starting copy lacks keys | chore | backlog | P3 | S |
 | [SPB-198](SPB-198-the-mirror-check-reports-a-never-built-app-as-on.md) | The mirror check reports a never-built app as one PENDING, not failures | bug | backlog | P3 | S |
 | [SPB-199](SPB-199-re-run-the-data-grid-2-styling-strip-test-on-11.md) | Re-run the Data grid 2 styling strip test on 11.15 | spike | backlog | P3 | S |
-| [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | in-review | P3 | S |
+| [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | done | P3 | S |
 | [SPB-201](SPB-201-decide-whether-standard-mendix-mode-also-allows.md) | Decide whether standard Mendix mode also allows Atlas design properties and classes | spike | backlog | P3 | S |
 | [SPB-202](SPB-202-starter-kickoff-offers-standard-mendix-mode.md) | Starter kickoff offers standard Mendix mode | story | backlog | P3 | S |
 | [SPB-203](SPB-203-the-authoring-guide-documents-conditional-visibi.md) | The authoring guide documents conditional visibility on a widget | chore | backlog | P3 | S |
@@ -179,6 +173,7 @@ _in-progress · 67/131 done_
 | [SPB-226](SPB-226-the-mirrored-region-warning-fires-right-after-a.md) | The mirrored-region warning fires right after a page edit again | bug | backlog | P3 | S |
 | [SPB-227](SPB-227-the-mirror-s-scripts-say-ctrl-s-only-on-versions.md) | The mirror's scripts say Ctrl+S only on versions that need it | bug | backlog | P3 | S |
 | [SPB-228](SPB-228-probe-writes-mjs-and-the-nanoflows-app-settings.md) | probe-writes.mjs and the nanoflows/app-settings texts give a full error-check call by version | bug | backlog | P3 | S |
+| [SPB-229](SPB-229-titan-time-drops-its-gate-numbers-correction-now.md) | Titan Time drops its Gate numbers correction now the mirror manual follows the project | chore | backlog | P3 | S |
 
 ## Closed
 
@@ -225,10 +220,13 @@ _in-progress · 67/131 done_
 | [SPB-140](SPB-140-move-ameristar-orion-x-up-to-the-current-suite.md) | Move Ameristar Orion X up to the current suite | story | done | P1 | M |
 | [SPB-143](SPB-143-a-project-can-declare-agent-files-it-keeps-in-it.md) | A project can declare agent files it keeps in its checkout on purpose | story | done | P2 | S |
 | [SPB-144](SPB-144-the-reviewer-reads-the-project-s-own-rules-and-a.md) | The reviewer reads the project's own rules and applies starter rules only to starter-style projects | story | done | P1 | M |
+| [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | done | P3 | S |
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | done | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | done | P1 | M |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | done | P2 | M |
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | done | P2 | S |
+| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | done | P2 | M |
+| [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | done | P2 | S |
 | [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | done | P3 | S |
 | [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | done | P2 | S |
 | [SPB-157](SPB-157-give-brookfield-s-mirror-a-private-github-backup.md) | Give Brookfield's mirror a private GitHub backup | task | done | P2 | S |
@@ -251,4 +249,7 @@ _in-progress · 67/131 done_
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
 | [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | done | P2 | M |
 | [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | done | P2 | M |
+| [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | done | P3 | S |
 | [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | done | P3 | S |
+| [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | done | P2 | S |
+| [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | done | P3 | S |

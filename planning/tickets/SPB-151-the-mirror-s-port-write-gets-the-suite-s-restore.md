@@ -2,7 +2,7 @@
 id: SPB-151
 title: "The mirror's port write gets the suite's restore point and error gate"
 type: bug
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: M
@@ -32,3 +32,5 @@ Found in SPB-138 (2026-11-04). `npm run port -- <Page> --apply` writes a page in
 Evidence 2026-11-05: merged 4d3aaa0 (d84f670, 76606ec, 05abf77, 3316d2d, 7e7c334, af1e022, 8205d09, 8b16c9e). Two fresh-context reviews; all findings fixed. port-write.test.mjs 11/11; full suite 361/362 (the one failure is the phase-exit timing flake, SPB-188; passes alone 14/14). Orchestrator re-ran the reviewer's probes (scratchpad probe.mjs/probe2.mjs) against 8b16c9e: every port form detected, comments/quotes/heredoc-to-file not, variables and MIRROR_WORKSPACE flagged. Hook semantics proven with claude -p 2.1.318 (planning/reviews/spb-151-evidence/hook-semantics/result.txt): non-zero exit -> PostToolUseFailure; hook-denied or rule-denied call -> PreToolUse only. hook-timing.txt: ordinary shell call 2 Node starts (was 3). LIVE: the tt-proof proof covers the first version (d84f670); re-run with the current hooks when the 11.12.2 lane is free - the one box left.
 
 Live proof with the current hooks 2026-11-05 (planning/reviews/spb-151-evidence/live-2/): real headless claude -p 2.1.318 in tt-proof with the suite from main (hooks as of 4d3aaa0), Studio Pro 11.12.2 on 7782. A real `npm run port -- Consultant_DeleteWeek ... --apply` got a restore point (checkpoints.log, before the port's output) and the first-write checks (preflight.json: app, port, branch); after it ran Main.Consultant_DeleteWeek was pending and the Stop gate blocked with the 11.12.x call shape until a clean ped_check_errors released it. A variable page and a backgrounded port were denied with their plain reasons; nothing pending, no restore point. Ordinary commands passed untouched. tt-proof restored (fingerprint before/after identical), Studio Pro closed, 11.12.2 port setting back to 7787. Ships in 1.19.0.
+
+Shipped in 1.19.0 (2026-11-06); all four projects on 1.19.0 (planning/reviews/rollout-1.19.0/).

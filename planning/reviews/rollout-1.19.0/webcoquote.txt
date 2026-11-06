@@ -1,0 +1,41 @@
+WebCoQuote: rollout of mendix-agentic 1.19.0 (2026-11-06)
+Workspace C:\Users\Josh\Mendix\WebCoQuote (no git); checkout Sales-main (not touched: still main at af6b579 with Josh's
+own " M Sales.mpr" and one modified mxunit, as found); mirror ui (local repo, no remote).
+RULE: WebCoQuote's agentic tooling is never committed. Nothing was committed or pushed anywhere for WebCoQuote.
+Raw output in raw/webcoquote-*.txt.
+
+1. Suite upgrade: --check (exit 0) "Installed 1.18.0. Recorded 1.18.0. Newest release: 1.19.0."; run (exit 0, first
+   try) "Upgraded mendix-agentic 1.18.0 -> 1.19.0"; "suite": "1.19.0" recorded. studioProVersion 11.12.2 already set.
+2. Workspace doctor (installed 1.19.0): exit 0 "All clear." before and after the SPB-153 edits
+   (raw/webcoquote-doctor.txt, raw/webcoquote-doctor-final.txt). settings.mjs: "problems": [].
+3. Mirror engine upgrade: exit 0, 1.18.0 -> 1.19.0, update 2 (CLAUDE.md, docs/port-procedure.md), unchanged 396;
+   keeps mendix 11.12.2. npm install: exit 0 (package.json/lock not changed by it).
+   npm run check: exit 1, CHECK FAIL - 4 pass, 1 pending, 1 fail. tests:quick 35 failed, 1526 passed, 63 NOT RUN;
+   by file S3/navigation 9, S4/oracle 8, S5/pages 7, S5/matrix 2, P6/pages 1 (SPB-152's 27) + suite P0/reference 8:
+   exactly the 35 of 1.17.0/1.18.0. Nothing new.
+4. SPB-153 last box + SPB-145 clean-up (../spb-153-evidence/webcoquote-1.19.0-diff.txt):
+   - .claude\hooks\post-port-remind.sh moved to ~\.claude\skills-retired\webcoquote-spb-153\hooks\; the empty
+     .claude\hooks folder removed.
+   - .claude\settings.json: PostToolUse entry (Bash|PowerShell -> post-port-remind.sh) removed; _comment updated.
+     JSON valid.
+   - CLAUDE.md: the "`ui\CLAUDE.md` is the suite's engine manual ..." override bullet dropped (SPB-145); the
+     "one own tool that stays for now" bullet rewritten (no tools of its own left); layout block no longer lists
+     hooks\. Kept: the 5180 rule and Design direction.
+   - README.md: post-port-remind.sh moved from "still WebCoQuote's" to "retired on suite 1.19.0".
+   - ui\DIVERGENCES.md: dropped the stale "(WebCoQuote's Gate 2 is the engine manual's Gate 3.)" (the manual no
+     longer numbers gates).
+   No other reference to post-port-remind.sh remains (except the old .claude\settings.json.bak-2026-10-30 backup).
+
+WebCoQuote files changed by this run (all uncommitted, working tree only):
+   .claude\mendix-project.json       "suite": "1.19.0" (upgrade.mjs)
+   .claude\settings.json             post-port-remind hook entry removed; _comment
+   .claude\hooks\post-port-remind.sh moved out (to ~\.claude\skills-retired\webcoquote-spb-153\hooks\); .claude\hooks\ removed
+   CLAUDE.md                         override bullet dropped; tools bullet; layout line
+   README.md                         post-port-remind.sh retired
+   ui\.mendix-agentic\engine.json    engine 1.19.0 (already modified since 1.18.0, uncommitted)
+   ui\CLAUDE.md                      engine manual 1.19.0 (already modified since 1.18.0, uncommitted)
+   ui\docs\port-procedure.md         engine 1.19.0 (newly modified)
+   ui\DIVERGENCES.md                 stale gate note dropped
+   ui\node_modules                   npm install (no package change)
+   ui's other pre-existing uncommitted changes (the 1.18.0 engine etc.) were left as found; last commit still 98f6030.
+Left: /reload-plugins or a new session; tick SPB-153's last box on the ticket.

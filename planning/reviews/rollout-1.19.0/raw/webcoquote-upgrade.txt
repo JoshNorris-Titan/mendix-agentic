@@ -1,0 +1,49 @@
+Upgraded mendix-agentic 1.18.0 -> 1.19.0 for C:\Users\Josh\Mendix\WebCoQuote.
+Recorded "suite": "1.19.0" in .claude/mendix-project.json.
+Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json.
+
+What 1.19.0 brings:
+
+## 1.19.0 (2026-11-05)
+**What a project must do on taking this release:**
+
+- **Nothing is required.** Optional clean-ups once taken: WebCoQuote can drop its own `post-port-remind.sh` hook and
+  its `.claude/settings.json` entry (SPB-151); after the mirror engine upgrade, Titan Time can drop its *Gate numbers*
+  correction in `main/CLAUDE.md` and WebCoQuote the "`ui\CLAUDE.md` is the suite's engine manual" override bullet in its
+  `CLAUDE.md` (SPB-145; lines listed in the repository's `planning/reviews/spb-145-evidence/project-lines-to-drop.txt`).
+- **Projects on 11.12.x:** set `studioProVersion`, so the error gate and `check-all.mjs` send the right call shape.
+
+Safety:
+
+- **The mirror's port write is covered by the safety checks (SPB-151).** `npm run port -- <Page> --apply` writes a page
+  from a script, so until now it got no restore point, no first-write checks and no error gate. Before every Bash and
+  PowerShell call the suite reads the command the way the shell does and finds each port, including ones behind `if`,
+  loops, `timeout`, `eval`, `bash -c`, `powershell -Command`, `cmd /c`, `Start-Process` or `npm exec`.
+  - **Before the call:** a restore point, then the first-write checks.
+  - **Refused before anything is sent:** a page given by a variable, a loop or `xargs`; a port run in the background;
+    `MIRROR_WORKSPACE` or `MIRROR_CHECKOUT` pointing elsewhere; a page that can't be named as `Module.Page`; a `--port`
+    or `MIRROR_MCP_PORT` other than `mcpPort`.
+  - **Once the command has run:** each page is held by the error gate until `ped_check_errors` on it is clean. The
+    port's own check doesn't count.
+  - Other shell commands pay one Node start before the call and one after.
+
+Error checks by version (SPB-190):
+
+- **Both argument shapes, by version:** `filters.documentNamePrefix` on 11.15.x, `documents: [{documentType,
+  documentName}]` on 11.12.x; other versions read the tool's own schema. The 11.12.x whole-app check names every
+  document (`studio-pro-authoring/reference/expressions-and-errors.md`).
+- **The error gate's block message writes out the call for the project's version** (both shapes when no version is set).
+- **`check-all.mjs`** picks the shape by version (`--shape` overrides), accepts typed names (`Page:Main.X`) so a mixed
+  list runs in one go, and reports "Could not find" as NOT FOUND, never clean.
+
+Instructions:
+
+- **The mirror manual and port procedure follow the project (SPB-145):** steps are named by what they do, with
+  `workflow.steps` and the project's `workflow.rules` (which win); the save and build clocks follow `studioProVersion`
+  (on 11.12.2 or an untested version, treat a write as unsaved until Ctrl+S without counting on it); `git.freeRepos`, a
+  dev port named in the project's rules, and `standardMendixMode` are honoured. Projects get it with the next mirror
+  engine upgrade.
+- **The builder and the build step name the page check's findings (SPB-200):** field events (`ACTION`), editability
+  (`EDITABLE`) and what a text's `{1}` shows (`BINDING`/`CAPTION`).
+- **`lint-register.mjs --command` prints a full-catalog build ahead of the lint (SPB-182),** on one line, so running
+  what it prints gives a full-mode run the register counts.

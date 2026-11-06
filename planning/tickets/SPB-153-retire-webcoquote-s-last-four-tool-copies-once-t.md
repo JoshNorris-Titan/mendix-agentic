@@ -2,7 +2,7 @@
 id: SPB-153
 title: "Retire WebCoQuote's last four tool copies once the suite covers them"
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: S
@@ -22,7 +22,7 @@ SPB-138 moved WebCoQuote onto the suite (1.10.0) but kept four of its own tools 
 
 - [x] WebCoQuote sets the settings the suite's versions need: `screenDemo` (mirror, 5180), `tests.unit: false`, `preCommit.checks` (Mirror checks), `checkoutWrites.allowedPaths` [".claude/lint-rules"]
 - [x] The `screen-demo`, `pre-commit-check` and `guard-exec.sh` copies are removed from the workspace `.claude`, with `guard-exec.sh`'s hook entry
-- [ ] `post-port-remind.sh` is removed with its hook entry (waits for the suite release that carries SPB-151)
+- [x] `post-port-remind.sh` is removed with its hook entry (waits for the suite release that carries SPB-151)
 - [x] `CLAUDE.md` *Layout* and the gates (and README, `.ai-context`) stop naming the retired copies
 - [x] Local edits only, nothing committed (WebCoQuote's tooling is never committed)
 
@@ -38,3 +38,5 @@ SPB-129 shipped in suite 1.14.0 (2026-11-04). WebCoQuote's settings, proven on w
 SPB-151 (merged 2026-11-05, ships in the next suite release): WebCoQuote can then drop its own post-port-remind.sh.
 
 Review 2026-11-05: the suite's guard refuses everything the retired guard-exec.sh refused and allows everything it allowed (19 commands, both shells; stricter on .claude/settings.json); screen-demo and pre-commit-check behaviour covered by the suite. The review found preCommit.checks running `npm run gate` would block every commit and park every hands-off run while SPB-152's 35 failures stand (and duplicated CLAUDE.md's 'when Gate 2 touched ui' rule); the orchestrator removed preCommit.checks (local) - re-add once SPB-152 is fixed, as a check that reads the background result. README's 'no .claude' line corrected to keep the lint rules. Remaining: post-port-remind.sh goes with the next suite release (SPB-151).
+
+Closed 2026-11-06: with 1.19.0 (SPB-151) WebCoQuote's post-port-remind.sh moved to C:/Users/Josh/.claude/skills-retired/webcoquote-spb-153/hooks/ and its hook entry removed (local, uncommitted - WebCoQuote tooling is never committed). All four tool copies retired; doctor All clear (planning/reviews/spb-153-evidence/webcoquote-1.19.0-diff.txt, rollout-1.19.0/webcoquote.txt).

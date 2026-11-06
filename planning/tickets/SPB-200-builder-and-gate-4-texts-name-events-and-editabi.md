@@ -2,7 +2,7 @@
 id: SPB-200
 title: Builder and Gate 4 texts name events and editability among page-check findings
 type: chore
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S
@@ -26,3 +26,5 @@ From SPB-130 (2026-11-05): the screen check now reports ACTION (events), EDITABL
 ## Notes
 
 Merged e075ad8 (899551b) 2026-11-05. Fresh-context review: met.
+
+Shipped in 1.19.0 (2026-11-06).

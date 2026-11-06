@@ -2,7 +2,7 @@
 id: SPB-190
 title: "The suite's error-check instructions give only the 11.15 argument shape"
 type: bug
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: S
@@ -28,3 +28,5 @@ From SPB-162 (2026-11-05): 11.12.x refuses filters.documentNamePrefix and {} (do
 ## Notes
 
 Merged e075ad8 (788590f, review fix d6e6752) 2026-11-05: also gate-6-verify, view-entities-oql, scripts.md. errorCheckShape returns a shape only for 11.15.x and 11.12.x (review fix). instruction-texts test parses each call's shape and was shown red on a mangled call (planning/reviews/spb-190-evidence/3-text-test-shown-red.txt). Suite 376/376 on main after the merge.
+
+Shipped in 1.19.0 (2026-11-06).
