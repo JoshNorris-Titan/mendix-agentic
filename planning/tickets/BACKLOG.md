@@ -3,13 +3,13 @@
 
 # Backlog
 
-_90 tickets, 51 open._
+_102 tickets, 63 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 21 |
+| backlog | 33 |
 | in-progress | 15 |
 | in-review | 15 |
 | done | 38 |
@@ -58,7 +58,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 38/89 done_
+_in-progress · 38/101 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -151,6 +151,18 @@ _in-progress · 38/89 done_
 | [SPB-184](SPB-184-port-the-unused-widget-and-role-surface-reports.md) | Port the unused-widget and role-surface reports into the suite | story | backlog | P3 | M |
 | [SPB-185](SPB-185-a-kickoff-script-prepares-a-new-app-s-workspace.md) | A kickoff script prepares a new app's workspace so an unattended run can start | story | backlog | P3 | M |
 | [SPB-186](SPB-186-a-git-hook-in-each-mendix-checkout-refuses-commi.md) | A git hook in each Mendix checkout refuses commits and ref changes from Claude sessions | story | backlog | P2 | M |
+| [SPB-187](SPB-187-prove-next-task-live-through-gate-1-on-a-titan-t.md) | Prove next-task live through Gate 1 on a Titan Time proof copy | task | backlog | P3 | S |
+| [SPB-188](SPB-188-timing-sensitive-tests-flake-under-a-full-run.md) | Timing-sensitive tests flake under a full run | bug | backlog | P3 | S |
+| [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | backlog | P3 | S |
+| [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | backlog | P2 | S |
+| [SPB-191](SPB-191-re-test-whether-studio-pro-11-12-2-writes-save-t.md) | Re-test whether Studio Pro 11.12.2 writes save themselves | spike | backlog | P3 | S |
+| [SPB-192](SPB-192-prove-the-11-12-6-whole-app-error-check-by-named.md) | Prove the 11.12.6 whole-app error check by named documents for every document type | task | backlog | P3 | S |
+| [SPB-193](SPB-193-decide-whether-write-and-edit-into-the-checkout.md) | Decide whether Write and Edit into the checkout are limited by checkoutWrites.allowedPaths | spike | backlog | P2 | S |
+| [SPB-194](SPB-194-guard-exec-follows-loop-and-pipeline-variables.md) | guard-exec follows loop and pipeline variables | bug | backlog | P3 | S |
+| [SPB-195](SPB-195-a-way-to-add-the-checkout-s-git-info-exclude-ent.md) | A way to add the checkout's .git/info/exclude entries now that the shell can't write there | chore | backlog | P3 | S |
+| [SPB-196](SPB-196-recheck-on-11-15-the-engine-abilities-ameristar.md) | Recheck on 11.15 the engine abilities Ameristar has none of | spike | backlog | P3 | M |
+| [SPB-197](SPB-197-ameristar-s-property-order-json-is-stale-and-the.md) | Ameristar's property-order.json is stale and the template's starting copy lacks keys | chore | backlog | P3 | S |
+| [SPB-198](SPB-198-the-mirror-check-reports-a-never-built-app-as-on.md) | The mirror check reports a never-built app as one PENDING, not failures | bug | backlog | P3 | S |
 
 ## Closed
 

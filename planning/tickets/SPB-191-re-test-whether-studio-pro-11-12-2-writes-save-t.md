@@ -1,0 +1,25 @@
+---
+id: SPB-191
+title: Re-test whether Studio Pro 11.12.2 writes save themselves
+type: spike
+status: backlog
+priority: P3
+epic: SPB-097
+estimate: S
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-191 — Re-test whether Studio Pro 11.12.2 writes save themselves
+
+## Context
+
+From SPB-161 (2026-11-05): Titan Time's notes say 11.12.2 writes don't save themselves; the wq-proof notes say they do. The hook treats 11.12.2 as not saving. Measure on tt-proof and set writesSaveThemselves (hooks/lib.mjs) and tested-limits.md from the result.
+
+## Acceptance criteria
+
+- [ ] 
+
+## Notes

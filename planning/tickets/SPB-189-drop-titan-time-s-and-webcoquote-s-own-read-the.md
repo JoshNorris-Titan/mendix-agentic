@@ -1,0 +1,25 @@
+---
+id: SPB-189
+title: "Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release"
+type: chore
+status: backlog
+priority: P3
+epic: SPB-097
+estimate: S
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-189 — Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release
+
+## Context
+
+SPB-155 put 'read mendix://studio-pro/system-prompt first' in the suite core. TT's workspace CLAUDE.md (line ~43) and WQ's stopgap carry their own copy; remove after each takes the release. WebCoQuote: local edit only, tooling is never committed there.
+
+## Acceptance criteria
+
+- [ ] 
+
+## Notes
