@@ -2,7 +2,7 @@
 id: SPB-148
 title: "Tidy Titan Time's remaining references to retired tools"
 type: chore
-status: in-progress
+status: in-review
 priority: P3
 epic: SPB-097
 estimate: S
@@ -24,3 +24,5 @@ Left by SPB-137's move (two fresh reviews of the workspace, 2026-11-04). None br
 - [ ] `tt-instance.ps1 doctor` still passes
 
 ## Notes
+
+2026-11-05: same team-repo branch as SPB-142 (3a539589, 0d54e24b) plus local workspace edits; tests repo PR https://github.com/JoshNorris-Titan/titan-time-e2e/pull/197. tt-instance.ps1 doctor passes. Remaining retired-name hits clear once Josh merges the SPB-142 branch and PR #197 (a dated README history entry stays). next-task is not a retired name (suite skill since 1.18.0).

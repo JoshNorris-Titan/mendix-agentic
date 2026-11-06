@@ -23,3 +23,5 @@ SPB-155 put 'read mendix://studio-pro/system-prompt first' in the suite core. TT
 - [ ] 
 
 ## Notes
+
+2026-11-05: Titan Time half done (workspace CLAUDE.md rule 3 now only confirms the instance marker; the 1.18.0 core carries the rule). WebCoQuote half with the WebCoQuote rollout (local only).
