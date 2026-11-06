@@ -1,0 +1,5 @@
+VERIFY-STATUS gate FAIL — finished 2026-11-06T00:41:37.551Z
+  FAIL    flows:check: exit 1 — a generated flow differs from the model — `npm run flows:generate`; a generated flow is never edited by hand (write an override in src/flows/overrides/)
+  FAIL    tests:quick: exit 1 — 0 failed, 164 passed; 9 file(s) could not load: test\S2\actionbutton.test.tsx, test\S2\contract.test.tsx, test\S2\dataview.test.tsx, test\S2\golden-empty.test.tsx, test\S2\inputs.test.tsx, test\S2\listview.test.tsx, test\S2\tabcontainer.test.tsx, test\S2\tier0.test.tsx, test\S2\types.test.tsx; 37 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
+  PENDING tests:background: 0 passed: all 12 test(s) at this size found nothing to check in this app (NOT RUN), so this step proved nothing (clears: an app with something for these tests to check (a mirrored page, a build); nothing to fix in the change)
+  PENDING diff:reference: this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture (clears: npm run diff -- --update-reference, once every mirrored page shoots cleanly)

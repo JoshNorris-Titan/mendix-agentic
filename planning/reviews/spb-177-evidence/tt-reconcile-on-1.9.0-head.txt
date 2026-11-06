@@ -1,0 +1,237 @@
+
+> titan-time-ui@0.0.0 reconcile
+> node --import tsx scripts/reconcile.mjs
+
+Core.Account_Edit                             AHEAD       stale 0 · ahead 8 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AccountEdit.tsx
+  AHEAD       dvAccount  added in the TSX (in cntPageR0C0/widgets); the model does not have it yet
+  AHEAD       dataView1  removed in the TSX; the model still has it (in cntPageR0C0/widgets)
+  AHEAD       label4  position: TSX dvAccount/widgets#0, model dataView1/widgets#0, fixture dataView1/widgets#0 (from dvAccount/widgets to dataView1/widgets)
+  AHEAD       cntCCContactPicker  position: TSX dvAccount/widgets#4, model dataView1/widgets#4, fixture dataView1/widgets#4 (from dvAccount/widgets to dataView1/widgets)
+  AHEAD       txtCCContactsHelp  position: TSX dvAccount/widgets#5, model dataView1/widgets#5, fixture dataView1/widgets#5 (from dvAccount/widgets to dataView1/widgets)
+  AHEAD       cbEmploymentStatus  position: TSX dvAccount/widgets#6, model dataView1/widgets#6, fixture dataView1/widgets#6 (from dvAccount/widgets to dataView1/widgets)
+  AHEAD       txtEmploymentStatusHelp  position: TSX dvAccount/widgets#7, model dataView1/widgets#7, fixture dataView1/widgets#7 (from dvAccount/widgets to dataView1/widgets)
+  AHEAD       cancelButton1  position: TSX dvAccount/footerWidgets#1, model dataView1/footerWidgets#1, fixture dataView1/footerWidgets#1 (from dvAccount/footerWidgets to dataView1/footerWidgets)
+Core.Account_New                              ERROR       the TSX does not emit against the fixture: txtEmail: new <TextBox> lacks model properties its type has (shape from textBox6): /validation (prop raw.validation) — textBox6 has {"$Type":"Pages$WidgetValidation","t:message":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","langua…
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AccountNew.tsx
+Core.Account_Overview                         IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AccountOverview.tsx
+Core.AdministratorDashboard                   IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AdministratorDashboard.tsx
+Core.EmailsSent_Overview                      IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\EmailsSentOverview.tsx
+Core.Login                                    IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\Login.tsx
+Main.AssignmentAttachment_Upload              AHEAD       stale 0 · ahead 4 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentAttachmentUpload.tsx
+  AHEAD       text4  /appearance/dynamicClasses: TSX "if $currentObject/Status = empty then 'tt-status tt-status--Draft'\nelse 'tt-status tt-st…, model "'tt-status tt-status--' + getKey($AssignmentEntry/Status)", fixture "'tt-status tt-status--' + getKey($AssignmentEntry/Status)"
+  AHEAD       text4  /ct:content/parameters/0/expression: TSX "if $currentObject/Status = Main.ENUM_TimesheetStatus.Draft then 'Draft'\nelse if $current…, model "getCaption($AssignmentEntry/Status)", fixture "getCaption($AssignmentEntry/Status)"
+  AHEAD       dvWeekStatus  added in the TSX (in cntTabBtn4/widgets); the model does not have it yet
+  AHEAD       text4  position: TSX dvWeekStatus/widgets#0, model cntTabBtn4/widgets#1, fixture cntTabBtn4/widgets#1 (from dvWeekStatus/widgets to cntTabBtn4/widgets)
+Main.AssignmentEntry_Assignment               IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryAssignment.tsx
+Main.AssignmentEntry_ChangeLog                IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryChangeLog.tsx
+Main.AssignmentEntry_ChangeStatus             AHEAD       stale 0 · ahead 4 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryChangeStatus.tsx
+  AHEAD       text7  /ct:content/t:template/translations/0/text: TSX "Move back to Awaiting Export", model "New Status", fixture "New Status"
+  AHEAD       btnConfirmStatus  /ct:caption/t:template/translations/0/text: TSX "Move back to Awaiting Export", model "Confirm Status ", fixture "Confirm Status "
+  AHEAD       txtUnexportHelp  added in the TSX (in container2/widgets); the model does not have it yet
+  AHEAD       cbNewStatus  removed in the TSX; the model still has it (in container2/widgets)
+Main.AssignmentEntry_Details                  AHEAD       stale 0 · ahead 3 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryDetails.tsx
+  AHEAD       tabExpenseReport  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       tabAttachments  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       cntReviewExtras  added in the TSX (in cntEntryHeader/widgets); the model does not have it yet
+Main.AssignmentEntry_Process                  AHEAD       stale 0 · ahead 5 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryProcess.tsx
+  AHEAD       tabPage2  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       tabPage3  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       text15  /appearance/style: TSX "", model "color:grey;", fixture "color:grey;"
+  AHEAD       text15  /appearance/designProperties: TSX {"option:Color":"Detail color","option:Size":"Small"}, model {"option:Size":"Small"}, fixture {"option:Size":"Small"}
+  AHEAD       cntReviewExtras  added in the TSX (in dataView1/widgets); the model does not have it yet
+Main.AssignmentEntry_RejectPage               IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryRejectPage.tsx
+Main.AssignmentEntry_RejectionReview          AHEAD       stale 0 · ahead 14 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryRejectionReview.tsx
+  AHEAD       txtDaySun  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…
+  AHEAD       txtDayMon  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…
+  AHEAD       txtDayTues  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…
+  AHEAD       txtDayWed  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…
+  AHEAD       txtDayThurs  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…
+  AHEAD       txtDayFri  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…
+  AHEAD       txtDaySat  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"widt…
+  AHEAD       txtLineSun  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…
+  AHEAD       txtLineMon  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…
+  AHEAD       txtLineTues  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…
+  AHEAD       txtLineWed  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…
+  AHEAD       txtLineThurs  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…
+  AHEAD       txtLineFri  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…
+  AHEAD       txtLineSat  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-mb-0 tt-mt-0…
+Main.AssignmentEntry_Timesheet                IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentEntryTimesheet.tsx
+Main.Assignment_NewCustomer                   IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Assignment_NewCustomer.json) — the page is interpreted, it has no file
+Main.Assignment_NewEdit                       AHEAD       stale 0 · ahead 2 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentNewEdit.tsx
+  AHEAD       dpStartDate  (the widget): TSX {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, model {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, fixture {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…
+  AHEAD       dpEndDate  (the widget): TSX {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, model {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, fixture {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…
+Main.Assignment_NewProject                    IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Assignment_NewProject.json) — the page is interpreted, it has no file
+Main.Assignment_Overview                      IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\AssignmentOverview.tsx
+Main.ChangeLog_LineItems                      IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ChangeLogLineItems.tsx
+Main.ChangeLog_RejectionComments              IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ChangeLogRejectionComments.tsx
+Main.ChangePassword_Tester                    IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.ChangePassword_Tester.json) — the page is interpreted, it has no file
+Main.ConsultantDashboard                      AHEAD       stale 0 · ahead 21 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ConsultantDashboard.tsx
+  AHEAD       txtDaySun  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayMon  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayTues  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayWed  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayThurs  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayFri  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDaySat  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       cntRowTasks  /appearance/dynamicClasses: TSX "if $currentObject/ShowLineItems then '' else 'tt-tasks-collapsed'", model "", fixture ""
+  AHEAD       cntRowTasks  /conditionalVisibilitySettings/expression: TSX "$currentObject/NeedsLineItems", model "$currentObject/ShowLineItems", fixture "$currentObject/ShowLineItems"
+  AHEAD       txtLineSun  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineMon  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineTues  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineWed  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineThurs  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineFri  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineSat  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       galFirstTask  added in the TSX (in cntRowCells/widgets); the model does not have it yet
+  AHEAD       cntRowTasksBody  added in the TSX (in cntRowTasks/widgets); the model does not have it yet
+  AHEAD       cntNewsCard  added in the TSX (in cntDashSide/widgets); the model does not have it yet
+  AHEAD       galLineItems  position: TSX cntRowTasksBody/widgets#0, model cntRowTasks/widgets#0, fixture cntRowTasks/widgets#0 (from cntRowTasksBody/widgets to cntRowTasks/widgets)
+  AHEAD       btnAddTask  position: TSX cntRowTasksBody/widgets#1, model cntRowTasks/widgets#1, fixture cntRowTasks/widgets#1 (from cntRowTasksBody/widgets to cntRowTasks/widgets)
+Main.ConsultantDetailsPopup                   IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ConsultantDetailsPopup.tsx
+Main.Consultant_AssignmentView                IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ConsultantAssignmentView.tsx
+Main.Consultant_DeleteWeek                    IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ConsultantDeleteWeek.tsx
+Main.Consultant_OverFortyHours                IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ConsultantOverFortyHours.tsx
+Main.Consultant_OverWeeklyHours               IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ConsultantOverWeeklyHours.tsx
+Main.Consultant_TimesheetSubmitted            IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Consultant_TimesheetSubmitted.json) — the page is interpreted, it has no file
+Main.CreateTimesheet                          AHEAD       stale 0 · ahead 20 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\CreateTimesheet.tsx
+  AHEAD       txtDaySun  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayMon  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayTues  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayWed  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayThurs  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDayFri  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       txtDaySat  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"tt-day-cell","s…
+  AHEAD       cntRowTasks  /appearance/dynamicClasses: TSX "if $currentObject/ShowLineItems then '' else 'tt-tasks-collapsed'", model "", fixture ""
+  AHEAD       cntRowTasks  /conditionalVisibilitySettings/expression: TSX "$currentObject/NeedsLineItems", model "$currentObject/ShowLineItems", fixture "$currentObject/ShowLineItems"
+  AHEAD       txtLineSun  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineMon  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineTues  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineWed  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineThurs  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineFri  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       txtLineSat  (the widget): TSX {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, model {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…, fixture {"$Type":"Pages$TextBox","appearance":{"$Type":"Pages$Appearance","class":"","style":"","d…
+  AHEAD       galFirstTask  added in the TSX (in cntRowCells/widgets); the model does not have it yet
+  AHEAD       cntRowTasksBody  added in the TSX (in cntRowTasks/widgets); the model does not have it yet
+  AHEAD       galLineItems  position: TSX cntRowTasksBody/widgets#0, model cntRowTasks/widgets#0, fixture cntRowTasks/widgets#0 (from cntRowTasksBody/widgets to cntRowTasks/widgets)
+  AHEAD       btnAddTask  position: TSX cntRowTasksBody/widgets#1, model cntRowTasks/widgets#1, fixture cntRowTasks/widgets#1 (from cntRowTasksBody/widgets to cntRowTasks/widgets)
+Main.CustomerDetailsPopup                     IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\CustomerDetailsPopup.tsx
+Main.Customer_Approval                        IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\CustomerApproval.tsx
+Main.Customer_Approval_Tester                 IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Customer_Approval_Tester.json) — the page is interpreted, it has no file
+Main.Customer_LinkInvalid                     IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\CustomerLinkInvalid.tsx
+Main.Customer_NewEdit                         IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\CustomerNewEdit.tsx
+Main.Customer_Remind_Tester                   IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Customer_Remind_Tester.json) — the page is interpreted, it has no file
+Main.Customer_ReviewTimesheetEntry            AHEAD       stale 0 · ahead 3 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\CustomerReviewTimesheetEntry.tsx
+  AHEAD       tabExpenseReport  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       tabAttachments  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       cntReviewExtras  added in the TSX (in cntEntryHeader/widgets); the model does not have it yet
+Main.EmailTester                              IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.EmailTester.json) — the page is interpreted, it has no file
+Main.ExportAll_Waiting                        IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ExportAllWaiting.tsx
+Main.HRDashboard                              AHEAD       stale 0 · ahead 2 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\HRDashboard.tsx
+  AHEAD       btnProcessGroupOrder  /ct:caption/parameters/0/expression: TSX "if $currentObject/SortColumn = Main.ENUM_HRDashboardSort.Week and not($currentObject/Sort…, model "if $currentObject/SortColumn = Main.ENUM_HRDashboardSort.Week and $currentObject/SortAsce…, fixture "if $currentObject/SortColumn = Main.ENUM_HRDashboardSort.Week and $currentObject/SortAsce…
+  AHEAD       cntProcessRow  /onClickAction: TSX {"$Type":"Pages$CallNanoflowClientAction","parameterMappings":[],"outputMappings":[],"disa…, model {"$Type":"Pages$MicroflowClientAction","microflowSettings":{"$Type":"Pages$MicroflowSettin…, fixture {"$Type":"Pages$MicroflowClientAction","microflowSettings":{"$Type":"Pages$MicroflowSettin…
+Main.HR_ConfirmRewriteTimesheet               IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\HRConfirmRewriteTimesheet.tsx
+Main.HR_ConfirmZeroHours                      IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.HR_ConfirmZeroHours.json) — the page is interpreted, it has no file
+Main.Manager_Approval_Tester                  IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Manager_Approval_Tester.json) — the page is interpreted, it has no file
+Main.Manager_Remind_Tester                    IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Manager_Remind_Tester.json) — the page is interpreted, it has no file
+Main.MonthlyExportPDF                         AHEAD       stale 0 · ahead 2 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\MonthlyExportPDF.tsx
+  AHEAD       cntDocEntry  (the widget): TSX {"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"tt-doc-row…, model {"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"tt-doc-row…, fixture {"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"tt-doc-row…
+  AHEAD       textLineItemTotal  added in the TSX (in cellTaskTotal/widgets); the model does not have it yet
+Main.NewAccount_Tester                        IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.NewAccount_Tester.json) — the page is interpreted, it has no file
+Main.OverHours_tester                         IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.OverHours_tester.json) — the page is interpreted, it has no file
+Main.PDFMonthHelper_Overview                  IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\PDFMonthHelperOverview.tsx
+Main.ProjectManagerDashboard                  IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ProjectManagerDashboard.tsx
+Main.Project_Customer                         IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ProjectCustomer.tsx
+Main.Project_Details                          IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ProjectDetails.tsx
+Main.Project_Details_TitanManager             IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ProjectDetailsTitanManager.tsx
+Main.Project_Manager                          IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Project_Manager.json) — the page is interpreted, it has no file
+Main.Project_NewEdit                          IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Project_NewEdit.json) — the page is interpreted, it has no file
+Main.Project_Overview                         IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ProjectOverview.tsx
+Main.Rejection_Tester                         IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Rejection_Tester.json) — the page is interpreted, it has no file
+Main.Remind_Consultant_Tester                 IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX seed(fixtures/model/Main.Remind_Consultant_Tester.json) — the page is interpreted, it has no file
+Main.Report_MonthlyHours                      IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ReportMonthlyHours.tsx
+Main.Report_OnProject                         AHEAD       stale 0 · ahead 9 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ReportOnProject.tsx
+  AHEAD       lblHdrEnds  /ct:content/t:template/translations/0/text: TSX "End", model "Ends", fixture "Ends"
+  AHEAD       lstRoster  /editable: TSX true, model false, fixture false
+  AHEAD       dpStartDate  (the widget): TSX {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, model {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, fixture {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…
+  AHEAD       dpEndDate  (the widget): TSX {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, model {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…, fixture {"$Type":"Pages$DatePicker","appearance":{"$Type":"Pages$Appearance","class":"","style":""…
+  AHEAD       hdrStart  added in the TSX (in cntRosterHead/widgets); the model does not have it yet
+  AHEAD       cellFltStart  added in the TSX (in cntRosterFilters/widgets); the model does not have it yet
+  AHEAD       cellStart  added in the TSX (in cntRosterRow/widgets); the model does not have it yet
+  AHEAD       dpRowEnd  added in the TSX (in cellEnds/widgets); the model does not have it yet
+  AHEAD       txtRowEnds  removed in the TSX; the model still has it (in cellEnds/widgets)
+Main.Reports                                  IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\Reports.tsx
+Main.ReviewTimesheetEntry                     AHEAD       stale 0 · ahead 4 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\ReviewTimesheetEntry.tsx
+  AHEAD       tabExpenseReport  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       tabAttachments  (the widget): TSX {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, model {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…, fixture {"$Type":"Pages$TabPage","t:caption":{"$Type":"Texts$Text","translations":[{"$Type":"Texts…
+  AHEAD       cntFooterDecision  (the widget): TSX {"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"tt-auto","…, model {"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"tt-auto","…, fixture {"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"tt-auto","…
+  AHEAD       cntReviewExtras  added in the TSX (in cntEntryHeader/widgets); the model does not have it yet
+Main.Timesheet_Overview                       IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\TimesheetOverview.tsx
+Main.TitanManagerDashboard                    IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\TitanManagerDashboard.tsx
+Main.TitanManager_ConsultantAssignment_Popup  IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\TitanManagerConsultantAssignmentPopup.tsx
+Main.WeeklyExportPDF                          IN-SYNC     stale 0 · ahead 0 · unexplained 0
+  fresh = the fixture (no --fresh) · TSX C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\f91ab1b4-c8c2-4b3f-a9d3-8be8b647351c\scratchpad\tt-old\src\pages\WeeklyExportPDF.tsx
+reconcile: VERDICT in-sync=50 ahead=14 stale=0 unexplained=0 stub=0 error=1
+reconcile: FAIL (--allow-ahead: pending patches allowed)
