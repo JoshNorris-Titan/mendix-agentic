@@ -3,15 +3,15 @@
 
 # Backlog
 
-_110 tickets, 70 open._
+_113 tickets, 73 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 28 |
-| in-progress | 19 |
-| in-review | 23 |
+| backlog | 31 |
+| in-progress | 18 |
+| in-review | 24 |
 | done | 39 |
 | cancelled | 1 |
 
@@ -40,7 +40,7 @@ _110 tickets, 70 open._
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | in-review | P2 | M |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-progress | P3 | S |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | in-review | P2 | M |
-| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-progress | P2 | M |
+| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-review | P2 | M |
 | [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-review | P3 | S |
 | [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | in-review | P2 | S |
 | [SPB-159](SPB-159-the-doctor-or-engine-flags-a-mirror-whose-mendix.md) | The doctor or engine flags a mirror whose mendix package differs from the project's Studio Pro version | bug | in-review | P3 | S |
@@ -70,7 +70,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 39/109 done_
+_in-progress · 39/112 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -127,7 +127,7 @@ _in-progress · 39/109 done_
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-progress | P3 | S |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | in-review | P2 | M |
 | [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | backlog | P2 | S |
-| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-progress | P2 | M |
+| [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-review | P2 | M |
 | [SPB-152](SPB-152-webcoquote-s-54-mirror-tests-that-already-failed.md) | WebCoQuote's 54 mirror tests that already failed before the suite move | task | backlog | P3 | M |
 | [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | backlog | P2 | S |
 | [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-review | P3 | S |
@@ -183,6 +183,9 @@ _in-progress · 39/109 done_
 | [SPB-204](SPB-204-guard-exec-follows-a-link-or-junction-made-earli.md) | guard-exec follows a link or junction made earlier in the same command | bug | backlog | P3 | S |
 | [SPB-205](SPB-205-webcoquote-strip-five-unstyled-classes-from-home.md) | WebCoQuote: strip five unstyled classes from Homepage and Administration_Home | task | backlog | P3 | S |
 | [SPB-206](SPB-206-the-orphan-classes-check-ignores-classes-the-men.md) | The orphan-classes check ignores classes the Mendix client adds itself | bug | backlog | P3 | S |
+| [SPB-207](SPB-207-builder-scope-limits-a-builder-s-mirror-port-to.md) | builder-scope limits a builder's mirror port to the pages in its brief | bug | backlog | P2 | S |
+| [SPB-208](SPB-208-the-naming-check-sees-a-port-s-widget-names.md) | The naming check sees a port's widget names | bug | backlog | P3 | S |
+| [SPB-209](SPB-209-the-port-s-instance-message-names-the-instance-m.md) | The port's --instance message names the instance marker, not the app | bug | backlog | P3 | S |
 
 ## Closed
 
