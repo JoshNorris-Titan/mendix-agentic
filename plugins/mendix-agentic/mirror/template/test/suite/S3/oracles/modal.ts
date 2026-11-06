@@ -45,10 +45,10 @@ export interface ExtractedSource {
 }
 
 /**
- * Babel's traverse, for its scope analysis. The suite's package.json does not list it (an app may):
- * it is always installed with the build tools (@babel/core, under @vitejs/plugin-react), so it is
- * imported by a computed name with the one call this file makes typed here, and an app without it
- * fails loudly at this import.
+ * Babel's traverse, for its scope analysis. The suite's package.json lists it (SPB-175; before, it
+ * came only through @babel/core, under @vitejs/plugin-react). It has no types for this Babel's AST,
+ * so it is imported by a computed name with the one call this file makes typed here, and an app
+ * without it fails loudly at this import.
  */
 type Traverse = (ast: unknown, visitors: { Program(path: { scope: unknown }): void }) => void;
 const TRAVERSE = "@babel/traverse";
