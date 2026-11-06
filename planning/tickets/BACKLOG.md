@@ -3,7 +3,7 @@
 
 # Backlog
 
-_107 tickets, 68 open._
+_108 tickets, 69 open._
 
 ## Status
 
@@ -11,7 +11,7 @@ _107 tickets, 68 open._
 | --- | --- |
 | backlog | 37 |
 | in-progress | 13 |
-| in-review | 18 |
+| in-review | 19 |
 | done | 38 |
 | cancelled | 1 |
 
@@ -28,7 +28,7 @@ _107 tickets, 68 open._
 | [SPB-124](SPB-124-the-starter-s-mirror-scripts-read-the-project-se.md) | The starter's mirror scripts read the project settings through the suite's reader | chore | in-review | P3 | S |
 | [SPB-125](SPB-125-read-jira-board-and-tests-unitfolder-or-drop-the.md) | Read jira.board and tests.unitFolder, or drop them from the settings list | chore | in-review | P3 | S |
 | [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | in-review | P2 | M |
-| [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | in-progress | P2 | S |
+| [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | in-review | P2 | S |
 | [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | in-review | P3 | S |
 | [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | in-review | P3 | S |
 | [SPB-135](SPB-135-recheck-on-11-15-the-engine-abilities-only-ever.md) | Recheck on 11.15 the engine abilities only ever seen on 11.12 | spike | in-progress | P2 | M |
@@ -40,6 +40,7 @@ _107 tickets, 68 open._
 | [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-progress | P2 | M |
 | [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-review | P3 | S |
 | [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | in-review | P2 | S |
+| [SPB-156](SPB-156-build-brookfield-once-and-run-its-mirror-s-scree.md) | Build Brookfield once and run its mirror's screen tests and flows check | task | in-progress | P2 | S |
 | [SPB-159](SPB-159-the-doctor-or-engine-flags-a-mirror-whose-mendix.md) | The doctor or engine flags a mirror whose mendix package differs from the project's Studio Pro version | bug | in-progress | P3 | S |
 | [SPB-161](SPB-161-11-12-6-writes-are-reported-as-unsaved-though-th.md) | 11.12.6 writes are reported as unsaved though they are on disk | bug | in-review | P3 | S |
 | [SPB-162](SPB-162-scaffold-model-structure-check-3-uses-an-argumen.md) | scaffold-model-structure check 3 uses an argument 11.12.6's error check doesn't take | bug | in-review | P3 | S |
@@ -59,7 +60,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 38/106 done_
+_in-progress · 38/107 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -96,7 +97,7 @@ _in-progress · 38/106 done_
 | [SPB-128](SPB-128-screen-demos-can-record-the-design-mirror-and-cl.md) | Screen demos can record the design mirror and cloud dev, chosen by a setting | story | done | P1 | M |
 | [SPB-129](SPB-129-the-pre-commit-check-works-on-studio-pro-11-12-p.md) | The pre-commit check works on Studio Pro 11.12 projects, with lint and without unit tests | story | done | P1 | M |
 | [SPB-130](SPB-130-undoing-a-screen-edit-keeps-grid-styling-and-the.md) | Undoing a screen edit keeps grid styling, and the screen check sees links in text and field actions | story | in-review | P2 | M |
-| [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | in-progress | P2 | S |
+| [SPB-131](SPB-131-the-suite-refuses-command-line-model-writes-and.md) | The suite refuses command-line model writes and writes into the checkout, with a project allow list | story | in-review | P2 | S |
 | [SPB-132](SPB-132-open-studio-pro-s-version-check-is-only-a-warnin.md) | open-studio-pro's version check is only a warning on Node 22.5 to 22.12 | bug | in-review | P3 | S |
 | [SPB-133](SPB-133-the-mirror-page-s-open-it-in-the-mirror-links-le.md) | The mirror page's 'Open it in the mirror' links lead nowhere during the approval wait | bug | in-review | P3 | S |
 | [SPB-134](SPB-134-prove-on-a-real-hands-off-run-that-a-phase-s-lef.md) | Prove on a real hands-off run that a phase's leftovers are stopped and recorded | task | done | P2 | S |
@@ -121,7 +122,7 @@ _in-progress · 38/106 done_
 | [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | backlog | P2 | S |
 | [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | in-review | P3 | S |
 | [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | in-review | P2 | S |
-| [SPB-156](SPB-156-build-brookfield-once-and-run-its-mirror-s-scree.md) | Build Brookfield once and run its mirror's screen tests and flows check | task | backlog | P2 | S |
+| [SPB-156](SPB-156-build-brookfield-once-and-run-its-mirror-s-scree.md) | Build Brookfield once and run its mirror's screen tests and flows check | task | in-progress | P2 | S |
 | [SPB-157](SPB-157-give-brookfield-s-mirror-a-private-github-backup.md) | Give Brookfield's mirror a private GitHub backup | task | done | P2 | S |
 | [SPB-158](SPB-158-decide-whether-the-cloud-standing-rules-belong-i.md) | Decide whether the Cloud standing rules belong in every session | spike | done | P2 | S |
 | [SPB-159](SPB-159-the-doctor-or-engine-flags-a-mirror-whose-mendix.md) | The doctor or engine flags a mirror whose mendix package differs from the project's Studio Pro version | bug | in-progress | P3 | S |
@@ -169,6 +170,7 @@ _in-progress · 38/106 done_
 | [SPB-201](SPB-201-decide-whether-standard-mendix-mode-also-allows.md) | Decide whether standard Mendix mode also allows Atlas design properties and classes | spike | backlog | P3 | S |
 | [SPB-202](SPB-202-starter-kickoff-offers-standard-mendix-mode.md) | Starter kickoff offers standard Mendix mode | story | backlog | P3 | S |
 | [SPB-203](SPB-203-the-authoring-guide-documents-conditional-visibi.md) | The authoring guide documents conditional visibility on a widget | chore | backlog | P3 | S |
+| [SPB-204](SPB-204-guard-exec-follows-a-link-or-junction-made-earli.md) | guard-exec follows a link or junction made earlier in the same command | bug | backlog | P3 | S |
 
 ## Closed
 
