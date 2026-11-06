@@ -45,6 +45,15 @@ one line that the plan step was left out. Copy the approved Gate 1 wording in un
 
 ## A bug: one cause, then the next from what Josh ruled out
 
+**Check the known traps first.** Before forming any hypothesis, read the **Traps** table in the
+`studio-pro-authoring` skill (its `SKILL.md`) and search `reference/tested-limits.md` for the
+symptom (the widget, property or behaviour that changed: "bold", "styling", "Data grid 2",
+"dropped", "timeout", …). Several bugs are things the connection is already known to do, such as
+design properties inside a Data grid 2 column being stripped by a write elsewhere on the page.
+When a recorded trap matches, it is the first hypothesis: cite the trap and its tested version,
+then confirm or rule it out from the live model like any other. When none matches, say so in one
+line in **Approach** ("known traps checked: none match") and go on.
+
 For a bug, **Approach** opens with **one** hypothesis for the cause: the specific evidence for it
 (the document, the flow step or the data, quoted from a live read, not paraphrased), what would
 **disprove** it, and an honest confidence. One, not a list of possibilities to cover every case.
