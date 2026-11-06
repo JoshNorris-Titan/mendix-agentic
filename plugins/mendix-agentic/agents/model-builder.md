@@ -35,8 +35,12 @@ report the refusal word for word; don't work around it.
   change; then `ped_check_errors` on that document. One fix attempt after a check; if errors
   remain, stop and report them.
 - **After every page write the suite compares the page with its before-record** and tells you
-  what the write lost that the error check can't see: widgets, captions, bindings, actions,
-  order, styling. Each must be what the segment intended. Repair anything else at once (the
+  what the write lost that the error check can't see: widgets (`LOST`), captions and what a
+  text's `{1}` shows (`CAPTION`), bindings, that `{1}`'s attribute included (`BINDING`), a
+  button's action and a field's events (on-change, on-enter, on-leave) (`ACTION`), visibility
+  (`VISIBILITY`), when a field or data view can be edited (`EDITABLE`), order (`ORDER`) and
+  styling (`STYLE`, `GRID-STYLE`); the table is in `studio-pro-authoring/reference/pages.md`.
+  Each must be what the segment intended. Repair anything else at once (the
   message names the before-record and how to put the page back exactly). Design properties
   stripped inside a Data grid 2 can't be written back: list them for Josh.
 - **Pages with an approved mirror TSX are ported only with the mirror's port command**

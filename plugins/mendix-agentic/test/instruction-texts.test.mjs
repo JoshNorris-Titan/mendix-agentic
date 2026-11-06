@@ -71,3 +71,20 @@ test("error-check instructions give both argument shapes by version", () => {
   }
   assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
 });
+
+// SPB-200: the builder and the build step name the screen check's newer findings: field events under ACTION,
+// EDITABLE, and the `{1}` a text shows under BINDING / CAPTION. Every finding they name is one pages.md's table has.
+test("builder and build-step texts name events, editability and {1} among the page-check findings", () => {
+  const table = read("skills/studio-pro-authoring/reference/pages.md");
+  const tags = new Set([...table.matchAll(/^\| `([A-Z-]+)` \|/gm)].map((m) => m[1]));
+  for (const t of ["ACTION", "EDITABLE", "BINDING", "CAPTION"]) assert.ok(tags.has(t), t);
+  for (const rel of ["agents/model-builder.md", "skills/gate-4-build/SKILL.md"]) {
+    const t = read(rel);
+    assert.doesNotMatch(t, /widgets, captions, bindings, actions,\s+order, styling/, rel);
+    for (const tag of ["ACTION", "EDITABLE", "BINDING", "CAPTION"]) assert.match(t, new RegExp("`" + tag + "`"), `${rel}: ${tag}`);
+    assert.match(t, /on-change/, rel);
+    assert.match(t, /\{1\}/, rel);
+    // every finding tag the text names is one the screen check reports
+    for (const m of t.matchAll(/`([A-Z][A-Z-]{3,})`/g)) assert.ok(tags.has(m[1]), `${rel}: ${m[1]} is not a finding in pages.md`);
+  }
+});
