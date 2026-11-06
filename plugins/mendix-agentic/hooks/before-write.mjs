@@ -8,13 +8,19 @@
 //    It covers the last SAVED state only; unsaved Studio Pro edits are not on disk.
 //
 // Never blocks the write: every failure here is logged and the tool call goes ahead.
+//
+// Also on Bash / PowerShell, for the mirror's port only (SPB-151): `npm run port -- <Page> --apply`
+// writes that page from a script, around the mendix tools, so it is recorded and checkpointed here as
+// the page write it is. Every other shell command leaves at once.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, loadLedger, saveLedger, docKey, documentsWritten } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, loadLedger, saveLedger, docKey, documentsWritten, portWrite, portPageName } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
+const port = portWrite(event.tool_name, event.tool_input);
+if (/^(Bash|PowerShell)$/.test(String(event.tool_name || "")) && !port) process.exit(0);
 const dir = projectDir(event);
 const now = Date.now();
 
@@ -28,7 +34,11 @@ try {
 } catch {}
 
 try {
-  const docs = refusedByNaming ? [] : documentsWritten(event.tool_name || "", event.tool_input);
+  // A port names its page as typed; a bare name the mirror can't qualify is kept as typed (the preflight
+  // refuses it unless switched off, and a refused call owes no check).
+  const docs = port
+    ? (port.page ? [{ name: portPageName(port.page, loadProject(dir)) || port.page, type: "Pages$Page" }] : [])
+    : refusedByNaming ? [] : documentsWritten(event.tool_name || "", event.tool_input);
   if (docs.length) {
     const ledger = loadLedger(dir);
     for (const d of docs) {
@@ -55,16 +65,17 @@ try {
 // handlers change nothing in the checkout.
 const isHandler = String(event.tool_name || "").endsWith("execute_handler");
 const isInstall = isHandler && String((event.tool_input && event.tool_input.name) || "").toLowerCase() === "install_marketplace_module";
-const project = (isHandler && !isInstall) || refusedByNaming ? null : loadProject(dir);
+const project = (isHandler && !isInstall) || (refusedByNaming && !port) ? null : loadProject(dir);
+const label = port ? `npm run port --apply${port.page ? ` ${port.page}` : ""}` : event.tool_name;
 if (project) {
   let line;
   try {
     const sha = execFileSync("git", ["-C", project.checkoutDir, "stash", "create"], { encoding: "utf8", timeout: 20000 }).trim();
     line = sha
-      ? `${new Date(now).toISOString()}\t${sha}\t${event.tool_name}\trestore: git -C "${project.checkoutDir}" checkout ${sha} -- *.mpr mprcontents/`
-      : `${new Date(now).toISOString()}\t(clean)\t${event.tool_name}\tworking tree matches HEAD`;
+      ? `${new Date(now).toISOString()}\t${sha}\t${label}\trestore: git -C "${project.checkoutDir}" checkout ${sha} -- *.mpr mprcontents/`
+      : `${new Date(now).toISOString()}\t(clean)\t${label}\tworking tree matches HEAD`;
   } catch (e) {
-    line = `${new Date(now).toISOString()}\t(failed)\t${event.tool_name}\t${e.message.split("\n")[0]}`;
+    line = `${new Date(now).toISOString()}\t(failed)\t${label}\t${e.message.split("\n")[0]}`;
   }
   try {
     fs.appendFileSync(path.join(stateDir(dir), "checkpoints.log"), line + "\n");

@@ -3,12 +3,16 @@
 // After a write: a one-line ledger (what is still unchecked, what is unsaved) replaces
 // Titan Time's four-line reminder, which repeated itself on every write.
 // After an error check that came back clean: clears exactly the documents it checked.
+// Also after the mirror's port write (`npm run port -- <Page> --apply`, a shell command, SPB-151):
+// the same ledger line, and the reminder that the port's own error check does not clear the gate.
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, portWrite, MCP_PREFIX } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
+const port = portWrite(event.tool_name, event.tool_input);
+if (/^(Bash|PowerShell)$/.test(String(event.tool_name || "")) && !port) process.exit(0);
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -82,7 +86,9 @@ if (event.tool_use_id) {
 if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
 const { pending, unsavedNames } = summary(dir, loadProject(dir));
 const parts = [];
-if (eventName === "PostToolUseFailure") {
+if (port) {
+  parts.push("The port wrote around the mendix tools, so its own error check doesn't count: run ped_check_errors on the page now, even if the port said it was clean or reverted.");
+} else if (eventName === "PostToolUseFailure") {
   parts.push("This write reported a failure, but a timed-out write can still land: re-read the document before retrying, never re-send blindly.");
 }
 if (pending.length) parts.push(`Unchecked until ped_check_errors runs clean on them: ${pending.join(", ")}.`);

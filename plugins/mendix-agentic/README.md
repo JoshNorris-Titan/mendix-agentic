@@ -12,8 +12,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
     (`hooks/look-only.mjs`), and anything else is refused; destructive git is refused everywhere; other
     git changes ask first, except in repos the project lists in `git.freeRepos`;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
-  - a restore point before every model write;
-  - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
+  - a restore point before every model write, the mirror's `npm run port -- <Page> --apply` included;
+  - a gate that holds the end of a turn until every written document passes `ped_check_errors`
+    (a page the port wrote too);
   - a write-time naming check;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
