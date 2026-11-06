@@ -1,16 +1,21 @@
 # Porting a page change from the mirror
 
-**Read this before running `npm run port`.** It is the page-structure procedure for **Gate 4
-(build in the model)**, after Josh approved the mirror build at Gate 3. The gates themselves are
-the suite's (its core and gate skills).
+**Read this before running `npm run port`.** It is the page-structure procedure for **the build
+step (build in the model; the suite's Gate 4)**, after Josh approved the mirror build in the mirror
+step (the suite's Gate 3). The steps themselves are the suite's (its core and gate skills); call
+each by this project's name for it (`workflow.steps` in `.claude/mendix-project.json`, printed at
+session start), and the project's own rules (the files `workflow.rules` names) win over this file.
 
-**Studio Pro 11.15 (starter, 2026-10-22):** the port's read side (dry run, pre-flight, plan) was
-run on the POC and works. **`--apply` has NOT been run on 11.15** (unverified on 11.15). Two
-things differ from where this procedure was written (11.12.2): a write is on disk at once (there
-is no Ctrl+S step, so a bad write is saved immediately), and the port is a Node script, so the
-plugin's write hooks (error-check gate, naming check, write ledger) do not see its write. After
-an `--apply`, run `ped_check_errors` on the page yourself so the gate records it, and say in the
-report that the write went through `npm run port`.
+**By Studio Pro version** (`studioProVersion` in `.claude/mendix-project.json`). This procedure was
+written on **11.12.2**, where a write stays in Studio Pro's memory until Josh's Ctrl+S (so a bad
+write can still be left unsaved). On **11.12.6 and 11.15** a write is on disk at once: there is no
+Ctrl+S step, so a bad write is saved immediately. On 11.15 (starter, 2026-10-22) the port's read
+side (dry run, pre-flight, plan) was run on the POC and works; **`--apply` has NOT been run on
+11.15** (unverified there). On every version the port is a Node script, so the plugin's write
+hooks (error-check gate, naming check, write ledger) do not see its write. After an `--apply`, run
+`ped_check_errors` on the page yourself so the gate records it (the argument shape for this
+version is in the suite's `studio-pro-authoring` skill), and say in the report that the write went
+through `npm run port`.
 
 Two rules from this procedure are also in the suite's core, given to every session, because they govern **your** behaviour rather
 than the tool's, and a session that never opens this file still has to obey them: **a
@@ -38,7 +43,7 @@ tool returns *patched successfully* and `ped_check_errors` stays clean while dat
    added after the original manual was written, which said "the five pre-flight refusals".)
    Three ways past it, and only three:
 
-   - **`npm run materialize -- <Page> --why "<reason>"`** — the first step of a page edit at Gate 3, and the
+   - **`npm run materialize -- <Page> --why "<reason>"`** — the first step of a page edit in the mirror step, and the
      answer whenever there is an edit to port. It writes `seed(fixtures/model/<Page>.json)` byte for
      byte, so the page renders identically before and after; the edit goes in that file, `port`
      carries it into the model, and `npm run dematerialize -- <Page>` takes the file away again once
@@ -84,8 +89,9 @@ tool returns *patched successfully* and `ped_check_errors` stays clean while dat
       unless `--allow-normalize`;
    e. **no pluggable-widget property keyed `type` at a non-default value.** See the hard rule below.
 4. **`--apply` needs the gate open**, and says so: `--apply --i-have-a-gate --instance "<app name>"`
-   (the `name` in `.claude/mendix-project.json`). It is a model write like any other and needs
-   Josh's Gate 4 approval; the app is proven by its module set before anything is sent.
+   (the `name` in `.claude/mendix-project.json`). It is a model write like any other: it runs only
+   in the build step, on the go-ahead that opens it (Josh's approval of the mirror build); the app
+   is proven by its module set before anything is sent.
 5. **A `Request timed out` is NOT a failure.** The MCP server gives up at 30 s; the write lands
    anyway (a 291 KB page takes ~50 s), and because Studio Pro serves one request at a time the next
    read blocks until it is done. `port` re-reads and **classifies** the page EDITED / ORIGINAL /
@@ -130,9 +136,9 @@ be fixed, only by git. So the whole page is refused, and the change is made **by
 Pro**. `port` derives the affected pages from each widget's `.mpk` on every run, so trust its
 refusal. (The case seen so far was a progress bar with `type: "expression"`, on 11.12.2.)
 
-## What Gate 4 reports about the port
+## What the build step reports about the port
 
-Written from this procedure's output, in the Gate 4 decision report. `npm run port:report -- <Page>`
+Written from this procedure's output, in the build step's decision report. `npm run port:report -- <Page>`
 prints the first three from the page's latest run (`out/ports/<Page>-<runId>/`); the departures are
 the session's to fill in:
 
@@ -141,7 +147,7 @@ the session's to fill in:
   with `--allow-normalize`; op-by-op and no-op never fire it), and a newly stored parameter mapping
   — and that a fired W6 means MCP can no longer revert this page exactly;
 - that the ledger is coarser for a root replace (step 8);
-- **deviations from what Josh approved at Gate 3** (the mirror build), one line each.
+- **deviations from what Josh approved in the mirror step** (the mirror build), one line each.
 
 The suite ships no `npm run patch` command (it was an inspection tool built on a ledger script
 outside the mirror). The library stays: `port/port.ts` imports
