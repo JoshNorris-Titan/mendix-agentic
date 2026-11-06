@@ -1,5 +1,96 @@
 # Changelog
 
+## 1.18.0 (2026-11-05)
+
+**What a project must do on taking this release:**
+
+- **Shell writes into the checkout are now refused (SPB-131).** If Claude writes files in the checkout from the shell
+  on purpose, list those folders in `checkoutWrites.allowedPaths` (relative to the checkout, `*` for one folder name),
+  or those writes are refused. Titan Time: `["theme/web", "themesource/titan_theme/web", ".claude/lint-rules",
+  ".claude/agent-memory", "docs", "tools"]`. WebCoQuote: `[".claude/lint-rules"]`. A project whose checkout is `"."`
+  must list every folder it writes from the shell. Write and Edit are not affected. A project's own `guard-exec.sh`
+  can then be removed, with its hook entries in `.claude/settings.json` (inside the checkout, remove the file with the
+  Write/Edit tools or by hand: the new guard refuses a shell `rm` there unless the folder is listed).
+- **Titan Time:** add `"keepInCheckout": ["CLAUDE.md", ".claude"]` (SPB-143) and `"nextTask": { "from": "jira" }`
+  (SPB-146) to keep `/next-task`.
+- **WebCoQuote:** set `"mendix": "11.12.2"` in `ui/package.json` and run `npm install` (SPB-159). Its own copy of the
+  read-the-system-prompt rule can go (SPB-155), as can Titan Time's in its workspace `CLAUDE.md`.
+- **Mirrors:** run `npm install` after the engine upgrade (`@babel/traverse` ^8 is now in the template).
+- **A mirror that took 1.17.0 before its entry was finished** also gets that entry's later items with this release:
+  a step where every test is NOT RUN is PENDING, a listed file no test group runs is a FAIL, `--take-suite all` never
+  deletes a superseded file, the nightly job is rewritten (one per mirror folder, launcher in `%LOCALAPPDATA%`), and
+  1.17.0's step 6: remove or narrow a `test/app-projects.ts` group whose files the suite's `unit` group also runs, or
+  the check fails with "ran in more than one test group".
+
+Safety:
+
+- **New guard on Bash and PowerShell (`hooks/guard-exec.mjs`, on the safety floor) (SPB-131).** mxcli only reads:
+  `exec`, `rename`, `init`, `new`, `add-tool`, `test`, `widget init/docs/extract`, `fmt -w`, `diag --fix`, `tui`,
+  `docker`, the REPL and `-c` with any statement that isn't a read are refused, also through the `mxcli.cmd`, `.bat`
+  and `.ps1` wrappers.
+  mx.exe only looks (check, show-*, dump-mpr, analyze-mpr, diff, export-*, create-*-package). Ordinary shell writes
+  into the checkout (or any other Mendix app folder) are refused: redirections, file commands, cmdlets, cmd's
+  copy/del, .NET file calls, nested shells and scripts piped to a shell, xargs and find -exec, links already on disk,
+  and removing the checkout. A path built at run time is refused when the shell is inside the checkout or names it (a
+  remove, also when the shell's folder holds it). It stops the ordinary forms of an honest mistake and is not a
+  sandbox: a link made earlier in the same command, a script file's own writes and the Write/Edit tools are not
+  covered.
+- **The Studio Pro launch check reads the model's version on Node 22.5 and later (SPB-132)**, through a child Node
+  with `--experimental-sqlite` on 22.5-22.12; on older Node, or when it can't, it names why. It never writes the model
+  file.
+- **On 11.12.x an error check with an empty `documents` list no longer clears the error gate** (Studio Pro answers
+  "No errors found." to it without checking anything) (SPB-162).
+
+Messages and instructions:
+
+- **Every session reads the Studio Pro server's own instructions first (SPB-155):** the core and the
+  studio-pro-authoring front page say to read `mendix://studio-pro/system-prompt` before the first connection call.
+- **"You're behind" names each release once (SPB-116):** "New in 1.18.0: A; B; and N more. In 1.17.0: ...", at most
+  three releases; headlines keep ?, ! and abbreviation periods.
+- **A skipped step is named by what it is, not a gate number (SPB-154),** in session start and the mirror engine.
+- **Only tested versions (11.12.6, 11.15.x) skip the after-write "unsaved" note (SPB-161).**
+- **`app-run.mjs` on 11.12.x exits 2 with one line** saying what runs the app instead (`run-app.ps1`, or Josh with
+  F5); any other failure is one `FAILED:` line, never a stack trace (SPB-120).
+- **The hands-off run's mirror page drops its dead "Open it in the mirror" link** and shows the path as text
+  (SPB-133).
+
+Planning, building and reviewing:
+
+- **Gate 2's bug plan checks the authoring guide's known traps first (SPB-122);** a matching trap is the first
+  hypothesis, otherwise the plan says "known traps checked: none match".
+- **New setting `standardMendixMode` (default false) (SPB-149):** on, the builder, Gate 2, design options and the
+  reviewer use Mendix's own widgets (tables become Data grid 2; `studio-pro-authoring/reference/pages.md`, "Standard
+  Mendix mode"), and session start and the doctor say when it is on. Off, nothing changes.
+- **`design-options` checks designs against the project's own screen rules (SPB-170):** the starter's rules apply
+  only to `conventions: "starter"`. The workflow takes `projectFacts` (the output of `settings.mjs review`).
+- **`page-guard.mjs revert` puts back only what changed (SPB-130),** at most one add or remove per list (more, or a
+  changed type, replaces the owning object; `--root` for the whole page), and always lists the Data grid 2 column
+  styling Josh must set back by hand (on 11.12.6 every page write strips it). The screen check also reports a text's
+  `{1}` losing its attribute or source (BINDING, CAPTION), a changed or lost on-change/enter/leave action (ACTION) and
+  an editability change (EDITABLE).
+- **New skill `next-task` (SPB-146)** takes the top of the list a project keeps (`nextTask.list`, default
+  `docs/next-tasks.md`; template in `skills/next-task/templates/`), following the project's "Next-task list" rules;
+  it stops on a parked top item, starts at Gate 1 and never edits an outside board. `nextTask.from: "jira"` hands over
+  to `next-ticket`.
+- **New setting `keepInCheckout` (SPB-143):** agent files a project keeps in its checkout on purpose. The doctor shows
+  them (and files the checkout's own git ignores, when nothing under them is tracked) instead of warning, and the
+  reviewer's brief carries them.
+- **`jira.board` is no longer a setting (SPB-125);** a file that still sets it is ignored.
+
+Mirror engine:
+
+- **On 11.15 (SPB-174, SPB-135):** a caption with a fallback text renders (the client's behaviour) instead of refusing
+  the page; popup titles carry 11.15's heading role; a temporary checkout copy keeps the build's Mendix version; stock
+  Atlas layouts (Atlas Core 4.5.0) render with their toggleable sidebar; outermost full-width grids get
+  `container-fluid`; snippet calls are read with `pg_read_page`'s names. Fixed-width `container` and group box
+  captions stay as before until measured.
+- **A list over an association with no start variable follows the object in scope** instead of being unresolved.
+- **The engine, session start and doctor warn when the mirror's `mendix` package isn't the project's
+  `studioProVersion`** (a different version, a range, or one that can't be compared) (SPB-159). A warning, never a
+  refusal.
+- **`npm run generate` regenerates the composite widget definitions** from the checkout's widget packages (new step
+  "widgets") (SPB-175).
+
 ## 1.17.0 (2026-11-05)
 
 The mirror's three sizes of check come into the suite (SPB-164), merged from Titan Time's and WebCoQuote's own

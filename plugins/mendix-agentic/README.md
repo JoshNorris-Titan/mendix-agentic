@@ -20,8 +20,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
     itself (`"."`, like the throwaway) has every shell write in the workspace refused, on purpose: the
     whole workspace is the app, so it lists the folders it writes;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
-  - a restore point before every model write;
-  - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
+  - a restore point before every model write, the mirror's `npm run port -- <Page> --apply` included;
+  - a gate that holds the end of a turn until every written document passes `ped_check_errors`
+    (a page the port wrote too);
   - a write-time naming check;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,

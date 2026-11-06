@@ -1,0 +1,1022 @@
+WARNING: This is a vibe-coded PoC, alpha quality, use with caution.
+Connected to: C:/Users/Josh/Mendix/WebCoQuote/Sales-main/Sales.mpr (Mendix 11.12.2)
+Loading cached catalog (built 2s ago, full mode)...
+✓ Catalog ready (from cache)
+(no module)
+-----------
+  ⚠ Demo users are enabled at Production security level [SEC003]
+      at ProjectSecurity
+      → ALTER PROJECT SECURITY DEMO USERS OFF
+
+  ⚠ Guest access is enabled. Review entity access rules granted to the anonymous user role - any unconstrained READ exposes data to unauthenticated users (DIVD-2022-00019). [SEC004]
+      at ProjectSecurity
+      → For each entity accessible to the anonymous role, add an XPath constraint or remove the grant entirely if the data should not be public.
+
+  ⚠ Strict mode is disabled. This weakens XPath constraint enforcement and is relevant to CVE-2023-23835. [SEC005]
+      at ProjectSecurity
+      → ALTER PROJECT SECURITY STRICT MODE ON
+
+Administrative
+--------------
+  ℹ Entity 'Administrative.ImpersonationRole' has unconstrained READ access for role 'Administrative.Administrator' - all rows are accessible [CONV007]
+      at Administrative.Administrative.ImpersonationRole
+      → Add an XPath constraint to limit which rows 'Administrative.Administrator' can READ on 'ImpersonationRole'
+
+  ℹ Entity 'Administrative.ImpersonationRole' has unconstrained WRITE access for role 'Administrative.Administrator' - all rows are accessible [CONV007]
+      at Administrative.Administrative.ImpersonationRole
+      → Add an XPath constraint to limit which rows 'Administrative.Administrator' can WRITE on 'ImpersonationRole'
+
+  ⚠ Persistent entity 'Administrative.ImpersonationOverride' has no access rules [SEC001]
+      at Administrative.ImpersonationOverride
+      → GRANT <Role> ON Administrative.ImpersonationOverride (READ *)
+
+DataConnect
+-----------
+  ⚠ Entity 'Customers' has 31 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at DataConnect.DataConnect.Customers
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ⚠ Entity 'Plants' has 65 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at DataConnect.DataConnect.Plants
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ⚠ Entity 'UnitOfMeasures' has 11 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at DataConnect.DataConnect.UnitOfMeasures
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+OutlookIntegration
+------------------
+  ⚠ Java action call in 'OutlookIntegration.ACT_OutlookConfiguration_Save' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.ACT_OutlookConfiguration_Save
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.ACT_OutlookConfiguration_TestSettings' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.ACT_OutlookConfiguration_TestSettings
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.ACT_OutlookConfiguration_TestSettings' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.ACT_OutlookConfiguration_TestSettings
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Persistent entity 'OutlookIntegration.AuthRequest' has no access rules [SEC001]
+      at OutlookIntegration.AuthRequest
+      → GRANT <Role> ON OutlookIntegration.AuthRequest (READ *)
+
+  ⚠ Persistent entity 'OutlookIntegration.DownloadedFile' has no access rules [SEC001]
+      at OutlookIntegration.DownloadedFile
+      → GRANT <Role> ON OutlookIntegration.DownloadedFile (READ *)
+
+  ⚠ Persistent entity 'OutlookIntegration.MicrosoftConnection' has no access rules [SEC001]
+      at OutlookIntegration.MicrosoftConnection
+      → GRANT <Role> ON OutlookIntegration.MicrosoftConnection (READ *)
+
+  ℹ Entity 'OutlookIntegration.OutlookConfiguration' has unconstrained WRITE access for role 'OutlookIntegration.Administrator' - all rows are accessible [CONV007]
+      at OutlookIntegration.OutlookIntegration.OutlookConfiguration
+      → Add an XPath constraint to limit which rows 'OutlookIntegration.Administrator' can WRITE on 'OutlookConfiguration'
+
+  ℹ Entity 'OutlookIntegration.OutlookConfiguration' has unconstrained READ access for role 'OutlookIntegration.Administrator' - all rows are accessible [CONV007]
+      at OutlookIntegration.OutlookIntegration.OutlookConfiguration
+      → Add an XPath constraint to limit which rows 'OutlookIntegration.Administrator' can READ on 'OutlookConfiguration'
+
+  ⚠ Microflow 'SUB_OutlookDrop_PrepareImport' has 26 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at OutlookIntegration.OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ⚠ REST call in 'OutlookIntegration.SUB_Graph_DownloadAttachment' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_DownloadAttachment
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_Graph_DownloadAttachment' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_DownloadAttachment
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.SUB_Graph_Get' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_Get
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.SUB_Graph_Post' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_Post
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_CreateAuthorizationUrl' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_CreateAuthorizationUrl
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_RequestToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_RequestToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.SUB_MicrosoftConnection_RequestToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_RequestToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_Store' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_Store
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_Store' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_Store
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (620,200) and 'Activity' (605,230) overlap in microflow 'OutlookIntegration.SUB_OutlookDrop_PrepareImport'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (430,200) and 'Activity' (445,230) overlap in microflow 'OutlookIntegration.SUB_OutlookDrop_PrepareImport'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (240,200) and 'Activity' (285,230) overlap in microflow 'OutlookIntegration.SUB_OutlookDrop_PrepareImport'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+SalesQuotation
+--------------
+  ⚠ Activities 'Activity' (520,200) and 'Activity' (465,210) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (175,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (175,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (230,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (230,80) and 'Activity' (175,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (230,80) and 'Activity' (170,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (200,80) overlap in microflow 'SalesQuotation.ACT_RFQItems_EmailVendor'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQItems_EmailVendor
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,130) and 'Activity' (215,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (875,310) and 'Activity' (885,330) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,80) and 'Emailed?' (435,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (215,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (170,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,130) and 'Activity' (170,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (215,130) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities '(loop)' (720,130) and 'Activity' (610,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,130) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,130) and 'Emailed?' (435,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,130) and 'Activity' (360,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,130) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Persistent entity 'SalesQuotation.Attachment_2' has no access rules [SEC001]
+      at SalesQuotation.Attachment_2
+      → GRANT <Role> ON SalesQuotation.Attachment_2 (READ *)
+
+  ⚠ Entity name 'Attachment_2' should use PascalCase [MPR001]
+      at SalesQuotation.Attachment_2
+      → Attachment2
+
+  ⚠ Module 'SalesQuotation' has 19 persistent entities (max 15). Consider splitting into smaller modules. [MPR003]
+      at SalesQuotation.DomainModel
+      → Split module 'SalesQuotation' into smaller modules with focused domain models
+
+  ⚠ Enumeration name 'Enum_BusinessPartnerType' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_BusinessPartnerType
+      → EnumBusinessPartnerType
+
+  ⚠ Enumeration name 'Enum_ChargeType' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_ChargeType
+      → EnumChargeType
+
+  ⚠ Enumeration name 'Enum_CustomerPartnerType' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_CustomerPartnerType
+      → EnumCustomerPartnerType
+
+  ⚠ Enumeration name 'Enum_LeadTime' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_LeadTime
+      → EnumLeadTime
+
+  ⚠ Enumeration name 'Enum_LeadTimeBasis' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_LeadTimeBasis
+      → EnumLeadTimeBasis
+
+  ⚠ Enumeration name 'Enum_MyQuotesView' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_MyQuotesView
+      → EnumMyQuotesView
+
+  ⚠ Enumeration name 'Enum_QuoteCategory' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteCategory
+      → EnumQuoteCategory
+
+  ⚠ Enumeration name 'Enum_QuoteCurrency' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteCurrency
+      → EnumQuoteCurrency
+
+  ⚠ Enumeration name 'Enum_QuoteHeaderStatus' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteHeaderStatus
+      → EnumQuoteHeaderStatus
+
+  ⚠ Enumeration name 'Enum_QuoteStatusActions' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteStatusActions
+      → EnumQuoteStatusActions
+
+  ⚠ Enumeration name 'Enum_RFQItemStatus' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_RFQItemStatus
+      → EnumRfqitemStatus
+
+  ⚠ Enumeration name 'Enum_RFQSendMethod' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_RFQSendMethod
+      → EnumRfqsendMethod
+
+  ⚠ Enumeration name 'Enum_RFQWorklistView' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_RFQWorklistView
+      → EnumRfqworklistView
+
+  ⚠ Enumeration name 'Enum_Urgency' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_Urgency
+      → EnumUrgency
+
+  ⚠ Entity name 'RFQ_Helper' should use PascalCase [MPR001]
+      at SalesQuotation.RFQ_Helper
+      → RfqHelper
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOption' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (100,140) and 'Activity' (110,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (260,140) and 'Activity' (280,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (420,140) and 'Activity' (450,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (580,140) and 'Activity' (620,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOption' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (240,200) and 'Activity' (310,150) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities '(loop)' (1580,200) and '(loop)' (1590,150) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (310,150) and 'Activity' (310,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (500,150) and 'Activity' (500,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (690,150) and 'Activity' (690,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOptionList' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOptionList' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (430,200) and 'Activity' (500,150) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (120,150) and 'Activity' (120,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Success?' (861,207) and 'Copy pricing options' (831,195) overlap in microflow 'SalesQuotation.SUB_CopyQuote_NewVersion'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyQuote_NewVersion
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyQuote_NewVersion' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyQuote_NewVersion
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyQuote_NewVersion' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyQuote_NewVersion
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (780,200) and 'Activity' (665,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (590,200) and 'Activity' (665,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (590,200) and 'Activity' (475,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Ready to import?' (415,200) and 'Activity' (475,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteItemDuplicate' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteItemDuplicate
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Microflow 'ACT_RFQHeader_SendChange' has 40 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at SalesQuotation.SalesQuotation.ACT_RFQHeader_SendChange
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ⚠ Microflow 'ACT_RFQHeader_SendChange' has complexity 12 (max: 10). Consider splitting into smaller microflows. [QUAL001]
+      at SalesQuotation.SalesQuotation.ACT_RFQHeader_SendChange
+      → Break down complex logic into sub-microflows. Extract decision branches into separate SUB_ microflows.
+
+  ⚠ Microflow 'ACT_RFQRequest_Send' has complexity 13 (max: 10). Consider splitting into smaller microflows. [QUAL001]
+      at SalesQuotation.SalesQuotation.ACT_RFQRequest_Send
+      → Break down complex logic into sub-microflows. Extract decision branches into separate SUB_ microflows.
+
+  ⚠ Microflow 'ACT_RFQRequest_Send' has 41 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at SalesQuotation.SalesQuotation.ACT_RFQRequest_Send
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'Attachment'
+
+  ⚠ Entity 'Attachment_2' should use PascalCase naming [CUSTOM001]
+      at SalesQuotation.SalesQuotation.Attachment_2
+
+  ℹ Microflow 'Attachment_NewEdit' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.Attachment_NewEdit
+
+  ℹ Microflow 'BCo_CustomerMaster_UppercaseCountry' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.BCo_CustomerMaster_UppercaseCountry
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'BusinessPartner'
+
+  ℹ Microflow 'CalculateDashboardData' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.CalculateDashboardData
+
+  ⚠ Microflow 'CalculateDashboardData' has 29 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at SalesQuotation.SalesQuotation.CalculateDashboardData
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has 3 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Replace entity validation rules with a VAL_ContactMaster microflow for explicit, testable validation
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'ContactMaster'
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' contains PII attributes (EMail) and is readable without XPath row constraints by: SalesQuotation.Administrator, SalesQuotation.Manager, SalesQuotation.SalesAssociate [SEC008]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add XPath constraints to scope access to the current user's own data, e.g. [Sales.Order_Customer/Sales.Customer/id = '[%CurrentUser%]']
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has event handlers. Event handlers execute implicitly and can cause hidden side effects. [CONV016]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Replace event handlers with explicit microflow calls (BCO_, ACO_, BCR_, ACR_, BDE_, ADE_ prefixes)
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has 1 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Replace entity validation rules with a VAL_CustomerMaster microflow for explicit, testable validation
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'CustomerMaster'
+
+  ℹ Microflow 'DeleteAttachment' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.DeleteAttachment
+
+  ⚠ Entity 'MyRequestsDashboard' has 15 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Microflow 'OCe_QuoteHeaderSoldTo' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.OCe_QuoteHeaderSoldTo
+
+  ℹ Microflow 'OCh_RFQItems_QuoteLine' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.OCh_RFQItems_QuoteLine
+
+  ℹ Microflow 'OCh_RFQRequest_Quote' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.OCh_RFQRequest_Quote
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has 1 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Replace entity validation rules with a VAL_PricingCondition microflow for explicit, testable validation
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'PricingOption'
+
+  ⚠ Entity 'PricingOption' has 16 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'PricingOption'
+
+  ℹ Attribute 'PricingOption.OptionTotalPrice' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_PricingOption)
+
+  ℹ Attribute 'PricingOption.ConditionsTotal' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_PricingOption)
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'Products'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'Quote'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has 1 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace entity validation rules with a VAL_QuoteDetail microflow for explicit, testable validation
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'QuoteDetail'
+
+  ℹ Attribute 'QuoteDetail.AcceptedScenarioPrice' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteDetail)
+
+  ℹ Attribute 'QuoteDetail.IsPricingLocked' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteDetail)
+
+  ℹ Attribute 'QuoteDetail.LineItemPrice' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteDetail)
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'QuoteDetail'
+
+  ⚠ Entity 'QuoteDetail' has 18 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has 2 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Replace entity validation rules with a VAL_QuoteHeader microflow for explicit, testable validation
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'QuoteHeader'
+
+  ⚠ Entity 'QuoteHeader' has 16 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'QuoteHeader'
+
+  ℹ Attribute 'QuoteHeader.QuoteAmount' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteHeader)
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can WRITE on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQItems'
+
+  ⚠ Entity 'RFQItems' has 15 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQ_Helper'
+
+  ⚠ Entity 'RFQ_Helper' should use PascalCase naming [CUSTOM001]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQ_Helper'
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQ_Helper'
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQ_Helper'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can WRITE on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'VendorMaster'
+
+  ⚠ Entity 'SalesQuotation.VendorMaster' contains PII attributes (Email) and is readable without XPath row constraints by: SalesQuotation.Administrator, SalesQuotation.Administrator, SalesQuotation.Manager, SalesQuotation.Manager, SalesQuotation.Purchasing, SalesQuotation.Purchasing, SalesQuotation.SalesAssociate, SalesQuotation.SalesAssociate [SEC008]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add XPath constraints to scope access to the current user's own data, e.g. [Sales.Order_Customer/Sales.Customer/id = '[%CurrentUser%]']
+
+254 issues: 0 errors, 110 warnings, 144 info

@@ -45,7 +45,13 @@ test("port procedure: no hard-coded gate approval, save behaviour by version", (
   assert.match(t, /`workflow\.steps`/);
   assert.match(t, /`workflow\.rules`/);
   assert.match(t, /`studioProVersion`/);
-  assert.match(t, /11\.12\.2\*\*, where a write stays in Studio Pro's memory until Josh's Ctrl\+S/);
+  // 11.12.2's evidence is mixed (tested-limits.md): hedged, never stated as fact
+  assert.doesNotMatch(t, /where a write stays in Studio Pro's memory/);
+  assert.match(t, /treat a write\s+as unsaved until Josh's Ctrl\+S, and don't count on it/);
+  assert.match(t, /SPB-191/);
+  // SPB-151's hook coverage of `npm run port --apply` is kept beside the by-version framing
+  assert.match(t, /Since SPB-151 they recognise `--apply`/);
+  assert.match(t, /expressions-and-errors\.md/);
 });
 
 // SPB-190: every place that tells a session how to call ped_check_errors gives the 11.12.x shape (documents) beside

@@ -2,7 +2,7 @@
 id: SPB-181
 title: "WebCoQuote: custom error handling on outside calls and Java actions (CONV013)"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M

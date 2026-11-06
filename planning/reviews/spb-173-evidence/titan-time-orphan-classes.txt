@@ -1,0 +1,14 @@
+# Titan Time/ui — 2026-11-05T21:38:29-06:00
+$ npx vitest run test/suite/S3/orphan-classes.test.ts --reporter=verbose
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/Titan Time/ui
+
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every class on one of the app's own pages is styled, pending, or allow-listed with a reason 2218ms
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts > S3 orphan classes > the allow-list holds only real orphans 1ms
+ ✓ |unit| test/suite/S3/orphan-classes.test.ts > S3 orphan classes > every allow-list entry gives a reason 1ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  21:38:31
+   Duration  2.75s (tests 90%, transform 8%, import 2%)
+

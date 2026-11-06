@@ -48,15 +48,16 @@ Release state: tag mendix-agentic--v1.18.0 is on GitHub (f41fe9e), but the relea
      gitignored main\.ai-context and shared\.ai-context skills; tests repo PR
      https://github.com/JoshNorris-Titan/titan-time-e2e/pull/197. Search: ../spb-148-evidence/retired-name-search.txt.
      tt-instance.ps1 doctor: "All checks passed." (../spb-148-evidence/tt-instance-doctor.txt)
-   SPB-189 (Titan half): NOT done. The rule sits in the workspace CLAUDE.md (line 43); the suite core that
-     replaces it is only loaded once the workspace runs 1.18.0.
+   SPB-189 (Titan half): done (coordinator's call, 2026-11-05): non-negotiable 3 in the workspace CLAUDE.md
+     now only confirms the instance marker; no manual in the workspace, main or shared names system-prompt.
+     ../spb-189-evidence/titan-time.txt. Gap until the upgrade: the installed 1.10.0 core lacks the rule.
 
 Left until the install is 1.18.0 (removing these sooner would leave the workspace without the guard):
    - workspace .claude/settings.json: drop the guard-exec.sh shim (PreToolUse) and post-write-remind.sh (PostToolUse);
      delete .claude/hooks/guard-exec.sh and post-write-remind.sh (tt-checkout.py only serves them)
    - shared\.claude\hooks\ (both files) and their two lines in tt-instance.ps1's $TierA
    - shared\CLAUDE.md: copy the branch's main/CLAUDE.md once the branch is merged
-   - workspace CLAUDE.md: drop non-negotiable 3's "Read mendix://studio-pro/system-prompt" (keep the marker
-     check), and "until SPB-142" in the skills paragraph (SPB-189)
+   - workspace CLAUDE.md: after the branch is merged, drop "and until SPB-142 its screen-demo and
+     pre-commit-check" from the skills paragraph
    - Josh merges SPB-142-retire-titan-tool-copies into main from Studio Pro, after the upgrade
    - commit .claude/mendix-project.json: the workspace has no repo, so there is nothing to commit there

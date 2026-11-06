@@ -13,28 +13,42 @@
 //    Studio Pro does not cover a connection write, so this record is the way back.
 //    after-page-write.mjs compares against it once the write is done.
 //
+// The mirror's port (SPB-151): `npm run port -- <Page> --apply` writes a page from a script, so this
+// hook also runs on Bash / PowerShell and treats that command as a page write. Job 1 runs as for any
+// write, plus two refusals of its own: a page named so the suite can't tell which document it is
+// (so the error gate could not hold the turn for it), and a port pointed at another port than mcpPort
+// (`--port`, MIRROR_MCP_PORT). Job 2 is the port's own: it keeps the page's before-value in
+// out/ports/<Page>-<runId>/ledger.json before it sends anything. A command with several ports is checked for each.
+// Every other shell command leaves in shell-gate.mjs, before the checks below are loaded.
+//
 // The whole hook runs on a time budget below its 90 s limit; running out ends in a question to
 // Josh, never in a write that went ahead unchecked. Set "preflight": { "enabled": false } to
 // switch both jobs off.
-import fs from "node:fs";
-import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, reply, recordRefused, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
-import { proveApp, lockOwner } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
-import { checkoutCurrent, whenBehind, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
-import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
-import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
-import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
+import { hookEvent, isShell } from "./shell-gate.mjs";
 
 const BUDGET_MS = 75000;
 const started = Date.now();
 const overBudget = () => Date.now() - started > BUDGET_MS;
 
-const event = readEvent();
-if (!event) process.exit(0);
+const event = hookEvent();
+let ports = [];
+if (isShell(event.tool_name)) {
+  ports = (await import("./port-command.mjs")).portWrites(event.tool_name, event.tool_input);
+  if (!ports.length) process.exit(0);
+}
+const port = ports.length > 0;
+const { default: fs } = await import("node:fs");
+const { default: path } = await import("node:path");
+const { projectDir, loadProject, stateDir, reply, recordRefused, connectionPort, portPageName, MCP_PREFIX, SCRIPTS } = await import("./lib.mjs");
+const { proveApp, lockOwner } = await import("../skills/studio-pro-authoring/scripts/lib/app-identity.mjs");
+const { checkoutCurrent, whenBehind, describe, branchWarning } = await import("../skills/studio-pro-authoring/scripts/lib/checkout.mjs");
+const { connect } = await import("../skills/studio-pro-authoring/scripts/lib/mcp.mjs");
+const { extractFacts, gridStyling } = await import("../skills/studio-pro-authoring/scripts/lib/page-facts.mjs");
+const { scanGates, buildTime } = await import("../skills/studio-pro-authoring/scripts/lib/role-gates.mjs");
 const dir = projectDir(event);
 const project = loadProject(dir);
 if (!project || (project.preflight && project.preflight.enabled === false)) process.exit(0);
-const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
+const tool = port ? "port" : String(event.tool_name || "").replace(MCP_PREFIX, "");
 const input = event.tool_input || {};
 // execute_handler is matched for a Marketplace install only; other handlers change nothing.
 // (install_marketplace_module, the direct tool on older versions, always counts.)
@@ -68,6 +82,23 @@ const client = async () => {
 
 async function main() {
   const notes = [];
+  if (port) {
+    const pages = [];
+    for (const p of ports) {
+      const page = portPageName(p.page, project);
+      if (!page) {
+        decide("deny", `The port's page${p.page ? ` "${p.page}"` : ""} can't be told as a Module.Page${project.mirrorDir ? " (it is not one of the mirror's pulled pages, fixtures/model/)" : ""}, so the suite can't record which document this write changes or hold the turn until it passes the error check. Name it as Module.Page and retry.`);
+        return;
+      }
+      if (p.mcpPort && project.mcpPort && p.mcpPort !== project.mcpPort) {
+        decide("deny", `This port is pointed at port ${p.mcpPort}, but .claude/mendix-project.json says mcpPort ${project.mcpPort}. The suite proves which app it writes to only on mcpPort. Drop --port / MIRROR_MCP_PORT (or fix mcpPort), then retry.`);
+        return;
+      }
+      if (!pages.includes(page)) pages.push(page);
+    }
+    const list = pages.join(", ");
+    notes.push(`The port writes ${list} from a script, around the mendix tools: once it has run (whatever it printed), run ped_check_errors on ${list} yourself. The error gate holds the turn until that check is clean. If the port reverted, re-read the page first.`);
+  }
   let pendingAsk = null; // asked after the page's before-record is kept, so an allowed write has one
   const lockPid = lockOwner(project.checkoutDir, project.mpr);
   if (state.session !== session || state.lockPid !== lockPid || !state.proven) {

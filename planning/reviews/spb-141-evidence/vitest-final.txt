@@ -1,272 +1,32 @@
 
  RUN  v5.0.0 C:/Users/Josh/Mendix/Titan Time/ui
 
-(node:15804) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:3656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
 Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
 Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
 Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+(node:1676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
-(node:20996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:56856) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:37536) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:43984) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:8084) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:52612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:56876) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:21440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:27708) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:53716) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:40220) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:38488) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:24120) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:47808) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:53504) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
- ❯ |unit| test/suite/S1/css-verify.test.ts (21 tests) 173620ms
- ❯ |unit| test/S9/bindings.test.ts (36 tests | 1 failed) 117ms
-   ❯ fixtures/data/sample.json: Main.ProjectManagerDashboard's bindings = the microflows over the sample data, per role (25)
-     × ProjectManager: dataView1 (DS_AssignmentCount) per project row — Count = the project's assignments 26ms
- ❯ |browser| test/P1/interactive.browser.test.ts (8 tests | 8 skipped) 107637ms
- ❯ |browser| test/suite/S5/shot-refusals.browser.test.ts (7 tests | 2 failed) 382332ms
-   ❯ shot refuses, in a temporary copy of the checkout (7)
-     × b. the stylesheets never reach ready (widgets.css missing from the copy) 88119ms
-     × c. a missing image (one the page shows from img/, e.g. the top bar's logo: HTTP 404): shot fails and writes nothing 82491ms
- ❯ |browser| test/suite/S5/shot-daemon.browser.test.ts (5 tests | 5 failed) 100565ms
-   ❯ a real session, driven through the shot daemon (5)
-     × 1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference 86896ms
-     × 2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions 4ms
-     × 3. a second shot through the SAME long-lived session does not drift from the first 2ms
-     × 4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (unresolved), and nothing written 167ms
-     × 5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering 133ms
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  |unit| test/suite/S1/css-verify.test.ts [ test/suite/S1/css-verify.test.ts ]
-Error: Hook timed out in 10000ms.
-If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
- ❯ test/suite/S1/css-verify.test.ts:38:1
-     36| };
-     37|
-     38| afterAll(() => {
-       | ^
-     39|   for (const c of copies) removeCopy(c);
-     40| });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
-
- FAIL  |browser| test/P1/interactive.browser.test.ts [ test/P1/interactive.browser.test.ts ]
-TimeoutError: page.goto: Timeout 30000ms exceeded.
-Call log:
-  - navigating to "http://127.0.0.1:50062/?render=Core.Account_Edit", waiting until "load"
-
- ❯ open src/app/shot-core.ts:543:18
-    541|       await blockOffHost(context, []);
-    542|       const page = await context.newPage();
-    543|       await page.goto(new URL(path.replace(/^\//, ""), base).href, { w…
-       |                  ^
-    544|       await waitForSettled(page, READY_TIMEOUT_MS);
-    545|       return page;
- ❯ openMirror src/app/shot-core.ts:635:17
- ❯ test/P1/interactive.browser.test.ts:35:13
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
-
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  |unit| test/S9/bindings.test.ts > fixtures/data/sample.json: Main.ProjectManagerDashboard's bindings = the microflows over the sample data, per role > ProjectManager: dataView1 (DS_AssignmentCount) per project row — Count = the project's assignments
-AssertionError: proj-zephyr: expected Big{ s: 1, e: +0, c: [ 1 ], …(1) } to deeply equal Big{ s: 1, e: +0, c: [ 5 ], …(1) }
-
-- Expected
-+ Received
-
-- "5"
-+ "1"
-
- ❯ test/S9/bindings.test.ts:166:45
-    164|         const helper = store.require(ids(bindingFor(pmd.dataView1, rol…
-    165|         const assignments = store.all("Main.Assignment").filter((a) =>…
-    166|         expect(val(helper, "Count"), p.$id).toEqual(new Big(assignment…
-       |                                             ^
-    167|       }
-    168|     });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
-
- FAIL  |browser| test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 1. the inline control: `shot --no-daemon` opens its own session, shoots the copy clean, and is the reference
-AssertionError: shot: page.goto: Timeout 30000ms exceeded.
-Call log:
-  - navigating to "http://127.0.0.1:63363/?render=Core.Account_Edit", waiting until "load"
-
-    at open (C:/Users/Josh/Mendix/Titan Time/ui/src/app/shot-core.ts:543:18)
-    at openMirror (C:/Users/Josh/Mendix/Titan Time/ui/src/app/shot-core.ts:635:17)
-    at runShotOn (C:/Users/Josh/Mendix/Titan Time/ui/src/app/cli.ts:236:28)
-    at C:/Users/Josh/Mendix/Titan Time/ui/test/suite/S5/shot-daemon.browser.test.ts:155:12
-    at C:\Users\Josh\Mendix\Titan Time\ui\node_modules\vitest\dist\chunks\run.CQOUYP-x.js:2783:20: expected 1 to be +0 // Object.is equality
-
-- Expected
-+ Received
-
-- 0
-+ 1
-
- ❯ open src/app/shot-core.ts:543:18
-    541|       await blockOffHost(context, []);
-    542|       const page = await context.newPage();
-    543|       await page.goto(new URL(path.replace(/^\//, ""), base).href, { w…
-       |                  ^
-    544|       await waitForSettled(page, READY_TIMEOUT_MS);
-    545|       return page;
- ❯ openMirror src/app/shot-core.ts:635:17
- ❯ runShotOn src/app/cli.ts:236:28
- ❯ test/suite/S5/shot-daemon.browser.test.ts:155:12
- ❯ test/suite/S5/shot-daemon.browser.test.ts:155:73
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
-
- FAIL  |browser| test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 2. the same shot through the daemon is byte-identical, and the manifests agree on the theme and the Mendix versions
-AssertionError: case 1 must have left a control: expected undefined to be truthy
-
-- Expected:
-true
-
-+ Received:
-undefined
-
- ❯ test/suite/S5/shot-daemon.browser.test.ts:164:55
-    162|   it("2. the same shot through the daemon is byte-identical, and the m…
-    163|     if (!PAGE) return notHere(ctx, noPage());
-    164|     expect(inline, "case 1 must have left a control").toBeTruthy();
-       |                                                       ^
-    165|     daemonIo = capture();
-    166|     daemon = await serve(daemonIo, {
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
-
- FAIL  |browser| test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 3. a second shot through the SAME long-lived session does not drift from the first
-AssertionError: case 2 must have shot through the daemon: expected undefined to be truthy
-
-- Expected:
-true
-
-+ Received:
-undefined
-
- ❯ test/suite/S5/shot-daemon.browser.test.ts:192:67
-    190|   it("3. a second shot through the SAME long-lived session does not dr…
-    191|     if (!PAGE) return notHere(ctx, noPage());
-    192|     expect(viaDaemon, "case 2 must have shot through the daemon").toBe…
-       |                                                                   ^
-    193|     const io = capture();
-    194|     expect(await runShot([PAGE], io), io.err.join("\n")).toBe(0);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
-
- FAIL  |browser| test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 4. a refusal still refuses through the daemon: exit 1, the same shot FAILED (unresolved), and nothing written
-AssertionError: there is a set to leave alone: expected undefined to be truthy
-
-- Expected:
-true
-
-+ Received:
-undefined
-
- ❯ test/suite/S5/shot-daemon.browser.test.ts:204:53
-    202|     if (!PAGE) return notHere(ctx, noPage());
-    203|     const before = readManifest(cfg, PAGE, "current")?.takenAt;
-    204|     expect(before, "there is a set to leave alone").toBeTruthy();
-       |                                                     ^
-    205|     const io = capture();
-    206|     expect(await runShot([PAGE, "--role", "NotARole"], io)).toBe(1);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
-
- FAIL  |browser| test/suite/S5/shot-daemon.browser.test.ts > a real session, driven through the shot daemon > 5. stop() closes the session's Chromium, removes the daemon file, and the port stops answering
-AssertionError: the daemon file is there while it runs: expected undefined to be truthy
-
-- Expected:
-true
-
-+ Received:
-undefined
-
- ❯ test/suite/S5/shot-daemon.browser.test.ts:216:62
-    214|     if (!PAGE) return notHere(ctx, noPage());
-    215|     const record = readDaemonRecord(cfg);
-    216|     expect(record, "the daemon file is there while it runs").toBeTruth…
-       |                                                              ^
-    217|     expect(session?.browser.isConnected(), "the session is open before…
-    218|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
-
- FAIL  |browser| test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > b. the stylesheets never reach ready (widgets.css missing from the copy)
-AssertionError: expected 'shot: page.goto: Timeout 30000ms exce…' to match /shot FAILED \(stylesheets\)/
-
-- Expected:
-/shot FAILED \(stylesheets\)/
-
-+ Received:
-"shot: page.goto: Timeout 30000ms exceeded.
-Call log:
-  - navigating to \"http://127.0.0.1:49678/?render=Core.Account_Edit\", waiting until \"load\"
-
-    at open (C:/Users/Josh/Mendix/Titan Time/ui/src/app/shot-core.ts:543:18)
-    at openMirror (C:/Users/Josh/Mendix/Titan Time/ui/src/app/shot-core.ts:635:17)
-    at runShotOn (C:/Users/Josh/Mendix/Titan Time/ui/src/app/cli.ts:236:28)
-    at C:/Users/Josh/Mendix/Titan Time/ui/test/suite/S5/shot-refusals.browser.test.ts:143:14
-    at withoutFile (C:/Users/Josh/Mendix/Titan Time/ui/test/suite/S5/shot-refusals.browser.test.ts:75:5)
-    at C:/Users/Josh/Mendix/Titan Time/ui/test/suite/S5/shot-refusals.browser.test.ts:141:5
-    at C:\\Users\\Josh\\Mendix\\Titan Time\\ui\\node_modules\\vitest\\dist\\chunks\\run.CQOUYP-x.js:2783:20"
-
- ❯ test/suite/S5/shot-refusals.browser.test.ts:144:33
-    142|       const io = capture();
-    143|       expect(await runShot([PAGE], io)).toBe(1);
-    144|       expect(io.err.join("\n")).toMatch(/shot FAILED \(stylesheets\)/);
-       |                                 ^
-    145|     });
-    146|   }, 120_000);
- ❯ withoutFile test/suite/S5/shot-refusals.browser.test.ts:75:5
- ❯ test/suite/S5/shot-refusals.browser.test.ts:141:5
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
-
- FAIL  |browser| test/suite/S5/shot-refusals.browser.test.ts > shot refuses, in a temporary copy of the checkout > c. a missing image (one the page shows from img/, e.g. the top bar's logo: HTTP 404): shot fails and writes nothing
-AssertionError: expected 'shot: page.goto: Timeout 30000ms exce…' to match /shot FAILED \(asset\).*HTTP 404 \S*T…/s
-
-- Expected:
-/shot FAILED \(asset\).*HTTP 404 \S*Titan_Consulting_logo\.svg/s
-
-+ Received:
-"shot: page.goto: Timeout 30000ms exceeded.
-Call log:
-  - navigating to \"http://127.0.0.1:51521/?render=Core.Account_Edit\", waiting until \"load\"
-
-    at open (C:/Users/Josh/Mendix/Titan Time/ui/src/app/shot-core.ts:543:18)
-    at openMirror (C:/Users/Josh/Mendix/Titan Time/ui/src/app/shot-core.ts:635:17)
-    at runShotOn (C:/Users/Josh/Mendix/Titan Time/ui/src/app/cli.ts:236:28)
-    at C:/Users/Josh/Mendix/Titan Time/ui/test/suite/S5/shot-refusals.browser.test.ts:157:14
-    at withoutFile (C:/Users/Josh/Mendix/Titan Time/ui/test/suite/S5/shot-refusals.browser.test.ts:75:5)
-    at C:/Users/Josh/Mendix/Titan Time/ui/test/suite/S5/shot-refusals.browser.test.ts:155:5
-    at C:\\Users\\Josh\\Mendix\\Titan Time\\ui\\node_modules\\vitest\\dist\\chunks\\run.CQOUYP-x.js:2783:20"
-
- ❯ test/suite/S5/shot-refusals.browser.test.ts:160:33
-    158|       // the failed request names the file; its tail after the last `/…
-    159|       const tail = encodeURIComponent(logo.slice(Math.max(logo.lastInd…
-    160|       expect(io.err.join("\n")).toMatch(new RegExp(`shot FAILED \\(ass…
-       |                                 ^
-    161|     });
-    162|     expect(readManifest(cfg, PAGE, "current")?.takenAt).toBe(before);
- ❯ withoutFile test/suite/S5/shot-refusals.browser.test.ts:75:5
- ❯ test/suite/S5/shot-refusals.browser.test.ts:155:5
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
-
-
- Test Files  5 failed | 170 passed (175)
-      Tests  8 failed | 3688 passed | 41 skipped | 1 todo (3738)
-   Start at  21:10:14
-   Duration  905.34s (tests 69%, environment 15%, import 8%, transform 7%)
+ Test Files  175 passed (175)
+      Tests  3704 passed | 33 skipped | 1 todo (3738)
+   Start at  21:32:00
+   Duration  571.35s (tests 66%, environment 19%, import 11%, transform 4%)
 

@@ -2,7 +2,7 @@
 id: SPB-165
 title: "A mirror with pages that can't render cleanly can still keep reference pictures for the rest"
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: M

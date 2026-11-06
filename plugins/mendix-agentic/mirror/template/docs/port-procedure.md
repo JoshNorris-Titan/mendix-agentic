@@ -7,15 +7,27 @@ each by this project's name for it (`workflow.steps` in `.claude/mendix-project.
 session start), and the project's own rules (the files `workflow.rules` names) win over this file.
 
 **By Studio Pro version** (`studioProVersion` in `.claude/mendix-project.json`). This procedure was
-written on **11.12.2**, where a write stays in Studio Pro's memory until Josh's Ctrl+S (so a bad
-write can still be left unsaved; treat any version not named here, or none set, the same way). On **11.12.6 and 11.15** a write is on disk at once: there is no
-Ctrl+S step, so a bad write is saved immediately. On 11.15 (starter, 2026-10-22) the port's read
-side (dry run, pre-flight, plan) was run on the POC and works; **`--apply` has NOT been run on
-11.15** (unverified there). On every version the port is a Node script, so the plugin's write
-hooks (error-check gate, naming check, write ledger) do not see its write. After an `--apply`, run
-`ped_check_errors` on the page yourself so the gate records it (the argument shape for this
-version is in the suite's `studio-pro-authoring` skill), and say in the report that the write went
-through `npm run port`.
+written on **11.12.2**. There, and on any version not named here or with none set, treat a write
+as unsaved until Josh's Ctrl+S, and don't count on it either way: the evidence is mixed (Titan
+Time's 11.12.2 writes waited for Ctrl+S, the WebCoQuote proof copy's reached disk without it;
+SPB-191 re-tests). On **11.12.6 and 11.15** a write is on disk at once: there is no Ctrl+S step,
+so a bad write is saved immediately. On 11.15 (starter, 2026-10-22) the port's read side (dry
+run, pre-flight, plan) was run on the POC and works; **`--apply` has NOT been run on 11.15**
+(unverified there). On every version the port is a Node script, so the suite's write hooks see it
+only as a shell command. Since SPB-151 they recognise `--apply`: a
+restore point and the first-write checks (which app, checkout current) run before it, and the page
+is held by the error gate, once the command has run, until `ped_check_errors` on it comes back
+clean (the port's own check doesn't count). Each port in one command counts when its page is written
+out, also inside `bash -c`, `powershell -Command`, `cmd /c`, `eval` or behind `timeout`, `sudo`, `if …
+then`. **Run one port per page, in the foreground, with the page's `Module.Page` name written out.**
+Refused before anything is sent: a page given by a variable, a loop or `xargs` (the suite can't tell
+which page it is); a port in the background (`&`, `Start-Job`, `Start-Process` without `-Wait`, a
+background tool call), because the turn could go on before the write lands; `MIRROR_WORKSPACE` or
+`MIRROR_CHECKOUT` pointing elsewhere. The preflight also refuses a page it can't qualify (give
+`Module.Page`, or a page the mirror has pulled) and a `--port` other than `mcpPort`. The naming check does not see a port's
+widget names. After an `--apply`, run `ped_check_errors` on the page yourself (its argument shape
+depends on the version: the suite's `studio-pro-authoring` skill, `reference/expressions-and-errors.md`),
+and say in the report that the write went through `npm run port`.
 
 Two rules from this procedure are also in the suite's core, given to every session, because they govern **your** behaviour rather
 than the tool's, and a session that never opens this file still has to obey them: **a

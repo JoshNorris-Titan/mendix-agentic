@@ -23,3 +23,5 @@ Found 2026-11-05: suite test/phase-exit.test.mjs 'a phase whose session leaves a
 - [ ] 
 
 ## Notes
+
+Also (2026-11-05, SPB-151 run): phase-exit.test.mjs 'a session that stays alive after its result' flaked in a full run, passed alone.

@@ -1,0 +1,16 @@
+# SPB-189, Titan Time half (2026-11-05T23:18:13-06:00)
+Workspace CLAUDE.md (no git; local edit). Non-negotiable 3 before:
+3. **Read `mendix://studio-pro/system-prompt`** before the first `mcp__mendix__*` call, and confirm
+   the instance marker (`read_file("/theme/web/_instance-id.scss")`) names `main`.
+After:
+3. **Confirm the instance marker** (`read_file("/theme/web/_instance-id.scss")`) names `main`.
+   (Reading the server's own instructions first is the suite's rule,
+   SPB-155/SPB-189.)
+
+# grep system-prompt across workspace, main and shared manuals (no hits expected):
+(none)
+
+# suite core that replaces it (release 1.18.0, f41fe9e):
+44:  `mendix://studio-pro/system-prompt` (`ReadMcpResourceTool`, server `mendix`) if the server
+
+Gap: the installed suite is still 1.10.0 (release branch not moved), whose core lacks this line, so until the upgrade a session here is not told to read the server's instructions first.

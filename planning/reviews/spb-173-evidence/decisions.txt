@@ -1,0 +1,25 @@
+SPB-173 decisions (2026-11-05). Each mirror's test/orphan-classes.allow.json now carries the decision as the reason.
+Evidence: *-orphan-classes.txt in this folder (the mirror's S3 orphan-classes test, 3/3 passing, after the change).
+
+Titan Time (ui 59c2233, pushed to origin/main)
+  tt-first-task-none  KEEP  empty, screen-reader-hidden "has tasks" item of galFirstTask; the gallery is hidden by
+                            .tt-row-cells > .tt-first-task:not(:has(.tt-first-task-prompt)), so it never renders.
+
+Ameristar Orion X (mirror 0bdbb4e, pushed to origin/main; Studio Pro not needed, not opened)
+  mx-datepicker       KEEP  platform class the client puts on every date picker; not in the model, can't be stripped.
+  typ-doc-list        KEEP  lstDocument on Order_Typing_Details; _controls.scss resets every list view globally,
+                            body styled by .typ-doc-body; the name belongs to the typ- scheme.
+
+WebCoQuote (ui 98f6030, local only, no remote; nothing written in Sales-main)
+  card-active               STRIP IN MODEL  Homepage: cntTileRFQWorklist, container3, container6, container7, container8
+  dashboard-container       STRIP IN MODEL  Homepage: container11
+  dashboard-wrapper         STRIP IN MODEL  Homepage: container10
+  homepage-icon-container   STRIP IN MODEL  Homepage: cntTileRFQWorklistIcon, container2, container9, container15,
+                                            container16, container17, containerAllQuotesIcon, image2, imgTileRFQWorklist
+  inner-card                STRIP IN MODEL  Administration_Home: container6, container9, container12
+  card-content              KEEP  Atlas page-template class (Login loginContent)
+  logo-container            KEEP  Atlas login-template class (Login logoContainer)
+  mx-filemanager            KEEP  platform class the client puts on every file manager; not in the model
+  pageheader, pageheader-fullwidth, pageheader-title, pageheader-subtitle, tabsfullwidth
+                            KEEP  copied verbatim from Marketplace Administration.Account_Overview (same classes there)
+  The five STRIP entries stay allow-listed until a follow-up strips them at the next gated edit of the page.

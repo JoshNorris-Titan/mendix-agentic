@@ -2,7 +2,7 @@
 id: SPB-172
 title: "Split the mirror's mixed tests: the general half to the suite, the project's facts stay"
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: L

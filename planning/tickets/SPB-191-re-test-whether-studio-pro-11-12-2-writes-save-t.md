@@ -23,3 +23,5 @@ From SPB-161 (2026-11-05): Titan Time's notes say 11.12.2 writes don't save them
 - [ ] 
 
 ## Notes
+
+SPB-151 (2026-11-05): on tt-proof (11.12.2) the port's writes were on disk by the time Studio Pro closed, with no save prompt - evidence that 11.12.2 writes may save themselves.

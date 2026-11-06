@@ -1,0 +1,24 @@
+SPB-180 decisions (2026-11-05). Evidence from disk reads of Sales-main main (mxcli describe/catalog) and Sales.mpr raw units.
+
+Project security (mxcli SHOW PROJECT SECURITY): level Production, strict mode false, demo users on (5), guest access on (role Anonymous), password min length 12.
+
+SEC003 demo users on        -> CLIENT DECISION for Josh. Recommended: turn off before any production deploy.
+SEC004 guest access on      -> CLIENT DECISION for Josh (keep only if the sign-in page needs it).
+   REAL FIX FOUND, not made: user role Anonymous includes module role Administration.Administrator
+   (catalog role_mappings row 28). That module role has Create/Read/Write/Delete on Administration.Account,
+   Read/Write on AccountPasswordData, NewAccount/SaveNewAccount/ChangePassword, Account_New/Edit/Overview pages.
+   Nothing anonymous needs it (Anonymous pages: SalesQuotation.Login, Homepage; flow SUB_Account_GrabCurrentAccount).
+   Not changed: Studio Pro 11.12.2's connection refuses Security$ProjectSecurity ("Unknown document type"),
+   and mxcli writes are forbidden on this project. Josh: App Security > User roles > Anonymous > untick
+   Administration.Administrator, save, commit on a ticket branch.
+SEC005 strict mode off      -> CLIENT DECISION for Josh. Recommended: on, after a test pass.
+SEC001 x5                   -> right as it is. No role has access; refs (catalog) show only microflows with
+   ApplyEntityAccess=false use ImpersonationOverride, AuthRequest, MicrosoftConnection; DownloadedFile and
+   Attachment_2 have no references at all (cleanup is housekeeping).
+CONV007 (17 entity rows)    -> right as it is. Admin/config entities reachable only by admin roles; SalesQuotation
+   business entities shared by the sales team by design (worklists show all owners, JJ4784-55); master data from SAP.
+SEC008 ContactMaster/VendorMaster -> right as it is: business contacts the sales roles must e-mail.
+
+Register: 29 rows that said "Accepted for now ... SPB-180" rewritten with their reason (ticket said 21; the register held 29).
+No model change for SPB-180, so no ticket/SPB-180 branch.
+Lint after (full mode): wq-lint-after.txt; register: wq-register-after.txt -> 254 findings, 254 accepted, exit 0.

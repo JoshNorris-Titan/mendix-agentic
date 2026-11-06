@@ -34,7 +34,7 @@ WHAT WAS DONE (ui commit e880c3a, pushed to github JoshNorris-Titan/titan-time-u
 AFTER
   npm run flows:check -> "flows: SAME - 254 generated file(s) match the model"
   npm run reconcile -> "VERDICT in-sync=64 ahead=1 stale=0 unexplained=0 stub=0 error=0"
-     (Core.Account_New IN-SYNC; the one AHEAD is Main.ConsultantDashboard cntNewsCard = TT-814 pending Gate 2 work)
+     (Core.Account_New IN-SYNC; the one AHEAD is Main.ConsultantDashboard cntNewsCard = TT-728 pending Gate 2 work, DIVERGENCES M11)
   npx vitest run test/suite/P0/reference.test.ts -> 89 passed (one stylesheet set)
   npm run engine:check -> OK, mendix-agentic 1.17.0, 395 engine files unchanged
   npm run check (run before step 3; flows:check since PASS) -> sizes PASS, typecheck PASS, css:verify PASS,
@@ -48,7 +48,7 @@ AFTER
 MOVED PICTURES (review)  C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-178-evidence\reshoot\
   <Page>.before.png / <Page>.after.png / <Page>.diff.png for each of the 18 in moved-pages.txt.
   Why they moved: the old set was shot across four stylesheet builds and several sessions, and mirror work
-  committed since then (sample data such as the Orion Rollout assignment, TT-814's news card on
+  committed since then (sample data such as the Orion Rollout assignment, TT-728's news card on
   ConsultantDashboard, the Report_OnProject start/end date columns, the model's new translations and named
   widgets) never got a reshoot. None of the moves comes from this ticket's own changes except the fixture
   refresh, which only brings the pages to the model as saved.

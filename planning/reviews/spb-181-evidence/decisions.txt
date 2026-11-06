@@ -1,0 +1,25 @@
+SPB-181 decisions (2026-11-05). 26 CONV013 findings in 15 microflows.
+
+Key fact: mxcli's CONV013 flags every REST/Java call on this 11.12.2 model whatever its handling. Tested:
+ACT_OutlookConfiguration_Save's Java call set to CustomWithoutRollBack, saved, linted -> still flagged; set to Custom,
+saved, linted -> still flagged (raw unit shows ErrorHandlingType Custom; mxcli describe shows "on error {").
+So CONV013 can't prove a fix; each microflow has a register row with the reason, and lint exits 0.
+
+Fixed (custom handler: log with stack trace + user message or failure return), 6 Java calls in 5 microflows:
+  ACT_OutlookConfiguration_Save         EncryptString  -> Custom: log error, show error message, end
+  ACT_OutlookConfiguration_TestSettings DecryptString  -> Custom: log error, show error message, end
+  SUB_Graph_DownloadAttachment          DuplicateFileDocument -> CustomWithoutRollBack: log error, return false (caller handles false)
+  SUB_MicrosoftConnection_GetAccessToken DecryptString x2 -> CustomWithoutRollBack: log warning, return empty (= not connected)
+  SUB_MicrosoftConnection_RequestToken  DecryptString  -> CustomWithoutRollBack: log error, return MicrosoftTokenResponse with ErrorDescription (callback shows it)
+Already custom (no change): REST calls in TestSettings, DownloadAttachment, Graph_Get, Graph_Post, RequestToken (5).
+Default right (register row): CreateAuthorizationUrl (RandomString), GetOrCreate (GetApplicationUrl), Store (EncryptString x2,
+  only after RequestToken decrypted with the same key), SalesQuotation SUB_CopyPricingOption/List, SUB_CopyQuote_NewVersion,
+  SUB_QuoteItemDuplicate (Clone: rollback undoes a half copy), SUB_QuoteHasUnsavedChanges (in-memory checks) = 15 calls.
+
+Mechanism note (11.12.2 connection): errorHandlingType on an existing action can't be set ("Cannot set element-valued
+property"); each Java activity was re-created with the new handling, flows re-pointed, the old one removed.
+Studio Pro 11.12.2 writes stayed in memory; saved with File > Save All, then committed.
+ped_check_errors on all five: "No errors found." (ped-check-errors.txt)
+Commit: Sales-main ticket/SPB-181 0868ab6 (local only, not pushed). main untouched.
+Lint: before wq-lint-before.txt / wq-register-before.txt (26 open, exit 3); after wq-lint-after.txt / wq-register-after.txt
+(254 findings, all accepted, exit 0).

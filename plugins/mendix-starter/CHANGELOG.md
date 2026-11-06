@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.1 (2026-11-05)
+
+- scaffold-mirror expects 13 generate steps (suite 1.18.0 added "widgets" first). Text only.
+
+## 1.4.0 (2026-11-05)
+
+Needs mendix-agentic 1.18.0.
+
+- **Error checks on 11.12.x (SPB-162):** model-structure check 3 and core-module check 1 give both argument shapes
+  (`filters.documentNamePrefix` on 11.15, `documents: [{documentType, documentName}]` on 11.12.x). Every whole-app
+  check (model-structure 7, verification 2 and B4, Unit Testing step 6, security B3, the Sitting B final pass) names
+  each document on 11.12.x, which has no whole-app check: `new-mendix-project/reference/manual-steps.md`, "The
+  whole-app error check".
+- **The first migration test can fail (SPB-118):** `UT_SUB_Migration_HasRun_TrueForAppliedRow` commits its own row.
+  The old `..._TrueAfterMarkApplied` set up through MarkApplied, which calls HasRun, so it stayed green with HasRun
+  inverted. Existing starter apps: replace the old test the same way.
+- **The scaffold-mirror scripts read the project settings through the suite's reader (SPB-124);** an unset
+  `checkout` is `main`, and a setting of the wrong kind fails the project-file check.
+- **`create-mirror.mjs --no-remote` records `mirror.remote: false` (SPB-136)** when the kickoff says `no remote` or
+  `no mirror git`. It writes nothing into a settings file that fails its check and never replaces a non-block setting.
+
 ## 1.3.2 (2026-11-04)
 
 - The mirror's workspace notes no longer list the fast lane's screenshot comparison as dropped: suite 1.12.0
