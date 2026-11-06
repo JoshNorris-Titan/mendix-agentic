@@ -3,7 +3,7 @@
 
 # Backlog
 
-_152 tickets, 65 open._
+_152 tickets, 64 open._
 
 ## Status
 
@@ -11,9 +11,9 @@ _152 tickets, 65 open._
 | --- | --- |
 | backlog | 58 |
 | ready | 3 |
-| in-progress | 2 |
+| in-progress | 1 |
 | in-review | 2 |
-| done | 86 |
+| done | 87 |
 | cancelled | 1 |
 
 ## Now
@@ -23,7 +23,6 @@ _152 tickets, 65 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | in-progress | P1 | S |
 
 ## Ready to pick up
 
@@ -37,7 +36,7 @@ _152 tickets, 65 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 86/151 done_
+_in-progress · 87/151 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -191,7 +190,7 @@ _in-progress · 86/151 done_
 | [SPB-245](SPB-245-confirm-version-control-steps-in-the-session-ins.md) | Confirm version-control steps in the session instead of a Windows popup | story | done | P1 | M |
 | [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
 | [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
-| [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | in-progress | P1 | S |
+| [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | done | P1 | S |
 
 ## Closed
 
@@ -284,3 +283,4 @@ _in-progress · 86/151 done_
 | [SPB-243](SPB-243-let-version-control-commit-pull-and-push-when-th.md) | Let version-control commit, pull and push when the server has moved on | story | done | P1 | M |
 | [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | done | P1 | S |
 | [SPB-245](SPB-245-confirm-version-control-steps-in-the-session-ins.md) | Confirm version-control steps in the session instead of a Windows popup | story | done | P1 | M |
+| [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | done | P1 | S |

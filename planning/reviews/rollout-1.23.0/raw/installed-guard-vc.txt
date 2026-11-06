@@ -1,0 +1,2 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-vc: Josh asked to commit and push. If the server has newer work, his message covers combining it with his by rebase and pushing the result. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended."}}--- pass written (to a temp folder, then removed):
+{"step":"commit","name":null,"combine":"rebase","workspace":"c:\\users\\josh\\mendix\\webcoquote","message":"rollout-check-1","target":null,"at":1793993523201}
