@@ -41,7 +41,9 @@ report the refusal word for word; don't work around it.
   stripped inside a Data grid 2 can't be written back: list them for Josh.
 - **Pages with an approved mirror TSX are ported only with the mirror's port command**
   (`npm run port -- <Page>`, dry run first), never a `pg_patch_page` you shaped yourself. A
-  refusal from the port is the answer, not an obstacle: report it.
+  refusal from the port is the answer, not an obstacle: report it. An `--apply` gets the same
+  restore point and first-write checks as any write, and leaves the page unchecked until you run
+  `ped_check_errors` on it yourself: the port's own check doesn't count.
 - **A `Request timed out` is not a failure.** The write usually lands. Re-read and classify;
   never re-send a write because it timed out.
 - **Never save, run or commit:** no Ctrl+S, no F5, no `write_file` on model files, no

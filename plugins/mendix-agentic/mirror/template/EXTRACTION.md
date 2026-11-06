@@ -102,8 +102,8 @@ failing the whole dev server. After Ameristar Orion X (2026-10-22): the XPath re
 ## What is not proven, or partial
 
 - **The port's write step (`--apply`) has never run on 11.15.** The tool schema matches
-  (`pg_patch_page` with moduleName, pageName, patches). It is a Node script, so the plugin's write
-  hooks do not see its write (unverified on 11.15).
+  (`pg_patch_page` with moduleName, pageName, patches). It is a Node script; the suite's shell hooks
+  recognise `--apply` (restore point, first-write checks, error gate; SPB-151, proven on 11.12.2).
 - **Layouts.** No layout interpreter exists: each layout a page uses needs a component in
   `src/layouts/app/`. The starter's four layouts ship as templates
   (`scaffold-mirror/layout-templates/`, copied and registered by `scaffold-mirror/scripts/add-layouts.mjs`),

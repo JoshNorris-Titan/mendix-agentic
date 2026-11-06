@@ -142,6 +142,28 @@ export function saveLedger(dir, ledger) {
 
 export const docKey = (name) => String(name || "").trim().toLowerCase();
 
+// Records documents as written and owing an error check (pending), and in the write log. before-write.mjs calls it
+// before a connection write is sent; after-tool.mjs after the mirror's port has run (SPB-151).
+export function recordWrites(dir, event, docs, now = Date.now()) {
+  if (!docs.length) return;
+  const ledger = loadLedger(dir);
+  for (const d of docs) {
+    const k = docKey(d.name);
+    const prev = ledger.pending[k];
+    ledger.pending[k] = {
+      name: d.name,
+      type: d.type,
+      firstAt: prev ? prev.firstAt : now,
+      lastAt: now,
+      agentId: event.agent_id || null,
+      // An entry from before 1.3.0 has no ids: "legacy" keeps a later refused call from erasing it.
+      toolUseIds: [...(prev ? prev.toolUseIds || ["legacy"] : []), event.tool_use_id].filter(Boolean).slice(-50),
+    };
+    ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
+  }
+  saveLedger(dir, ledger);
+}
+
 // The model documents a write tool call touches, as qualified names. Names follow what
 // ped_check_errors takes back: "Module.Document", or the bare module name for a domain
 // model.
@@ -165,6 +187,24 @@ export function documentsWritten(toolName, input) {
     out.push({ name: input.moduleName || input.name, type: "Projects$Module" });
   }
   return out.filter((d) => d.name && !String(d.name).startsWith("undefined"));
+}
+
+// The mirror's port (SPB-151, port-command.mjs) takes a page as `Module.Page` or by its bare name (the mirror's registry, src/pages/registry.ts →
+// findPage). The ledger and the error check need the qualified name: a bare one is looked up among the
+// mirror's pulled pages (fixtures/model/<Module.Page>.json). null when it can't be told.
+export function portPageName(arg, project) {
+  if (!arg) return null;
+  if (arg.includes(".")) return arg;
+  const dir = project && project.mirrorDir ? path.join(project.mirrorDir, "fixtures", "model") : null;
+  if (!dir) return null;
+  let hits = [];
+  try {
+    hits = fs.readdirSync(dir)
+      .filter((f) => f.toLowerCase().endsWith(".json"))
+      .map((f) => f.slice(0, -5))
+      .filter((n) => n.includes(".") && n.slice(n.indexOf(".") + 1).toLowerCase() === arg.toLowerCase());
+  } catch {}
+  return hits.length === 1 ? hits[0] : null;
 }
 
 // Last time the user saved in Studio Pro, read from the .mpr file's modified time.
