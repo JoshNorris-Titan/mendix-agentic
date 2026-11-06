@@ -18,6 +18,11 @@ Version control when the server has moved on (SPB-243):
 - **One Yes/No box for the round**, naming the commit, the pull, how they're combined and the push.
 - **A clash is backed out:** Studio Pro's Abort (and its discard / Yes), the files are as they were, nothing is pushed,
   and the step names the clashing files. A commit the step made stays as a local commit, and the refusal says so.
+  A clash Studio Pro first reports as an Error ("Unable to merge changes", both sides adding the same file) is backed
+  out the same way. When every local commit turns out to be on the server already (the rebase drops it as empty), the
+  step finishes with nothing to push instead of waiting.
+- **What counts as "merge":** the word on its own, not "merge request", "merge-dialog" and the like, and not after a
+  "don't", "not", "instead of" … in its sentence. A pull's round needs the push asked for ("pull, then commit" doesn't).
 - **Unchanged:** a commit or pull whose message doesn't cover the round is still refused, now saying what to ask Josh;
   everything else in 1.21.0's guard and box.
 - **Studio Pro automation:** `sp-merge.ps1` gains `-Combine Rebase|Merge` (the vc.mjs route only), finds the merge bar

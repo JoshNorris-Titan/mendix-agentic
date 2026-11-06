@@ -41,11 +41,11 @@ const workspace = path.resolve(findWorkspace());
 const message = opt("-m") ?? opt("--message");
 const [step, name] = argv;
 const STEPS = ["commit", "push", "pull", "switch", "branch"];
-// the rebase or merge comes from the guard's pass (Josh's own words), never from the command line
-if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from Josh's message, not from a flag; ask him");
 if (!STEPS.includes(step)) refuse(`usage: vc.mjs ${STEPS.join("|")} …`);
 // the guard-vc hook issues a one-use pass when Josh's latest message asks for this step; without one, nothing happens
 const pass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null);
+// the rebase or merge comes from the guard's pass (Josh's own words), never from the command line; the pass is spent
+if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from Josh's message, not from a flag; ask him");
 if (pass.error) refuse(`${pass.error}. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
 
 function findWorkspace() {
@@ -157,7 +157,8 @@ if (step === "commit") {
   if (r.failed) {
     // a Sign In or Error box during the push half, or a clash while combining, leaves a commit made but not pushed
     const now = tryGit("rev-parse", "HEAD");
-    const made = now && now !== before && tryGit("merge-base", "--is-ancestor", before, now) != null;
+    // any move of HEAD means Studio Pro committed (a rebase may have rewritten what was here, so no ancestry test)
+    const made = !!now && now !== before;
     const kept = made ? ` Your changes ARE committed locally (${now.slice(0, 10)}) but not pushed: never commit them again.` : "";
     refuse(clash(r.failed, kept) ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
   }
@@ -181,7 +182,7 @@ if (step === "commit") {
   if (remote !== git("rev-parse", "HEAD")) refuse(`Studio Pro said pushed, but the server's ${branchNow()} is ${remote.slice(0, 10) || "missing"}`);
   console.log(`pushed ${n} commit(s) on ${branchNow()}`);
 } else if (step === "pull") {
-  tryGit("fetch", "-q", "origin");
+  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether both sides have new commits; check the connection and ask again");
   const mine = ahead(), theirs = behindBy();
   const both = mine > 0 && theirs > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has ${mine} commit(s) not on the server and the server has ${theirs} new one(s), so Studio Pro has to combine them (rebase or merge) and the result has to be pushed. Josh's message asked to pull but not to push; ask him, e.g. "pull and push" (add "merge" to merge instead of rebase)`);
@@ -191,7 +192,9 @@ if (step === "commit") {
   const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
   if (r.failed) refuse(clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
   console.log(r);
-  if (both) checkPushed(`pulled ${theirs} commit(s), combined by ${pass.combine} and pushed`);
+  if (both) checkPushed(/nothing left to push/.test(r)
+    ? `pulled ${theirs} commit(s); your ${mine} commit(s) were already on the server, so the ${pass.combine} left nothing to push`
+    : `pulled ${theirs} commit(s), combined by ${pass.combine} and pushed`);
   else console.log(`${branchNow()} at ${git("rev-parse", "--short", "HEAD")}`);
 } else {
   if (!name) refuse(`${step} needs a branch name`);

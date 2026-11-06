@@ -56,3 +56,13 @@ was fixed). Evidence in `planning/reviews/spb-243-evidence/`:
 **Not as Gate 1 said:** "leave everything as it was before" holds for the files and the server, but a commit the step
 made before the clash stays as a local commit (Studio Pro's Abort restores to the last local commit). Undoing it would
 need a git reset in the checkout; left as is and said in the refusal.
+
+**First fresh review (2026-11-06), 8 findings, all dealt with:** "don't merge" / "merge-dialog" picked merge (now the
+word on its own, not after a negation); a pull's round counted "commit" (now only push, as documented); a merge clash
+shown as the "Detected conflicts while merging" window wasn't handled (added); "Nothing was committed" after a rebase
+rewrote history (now any HEAD move counts as committed); pull ignored a failed fetch (now refused); the plain-pull
+fallback could finish early (10 s settle); a missing button gave a non-FAILED error (handled); a refused flag left the
+pass unspent (now spent first). Re-proof (`proof-r-after-review.txt`, `proof-r-first-try-note.txt`) found two more,
+both fixed and proven in `proof-s-after-empty-fix.txt`: a both-sides-added clash comes as an Error box first (now
+backed out like any clash), and a rebase that drops an already-pushed commit as empty has nothing to push (now ends
+"nothing left to push"). Tests 394/394. A second fresh review is running.

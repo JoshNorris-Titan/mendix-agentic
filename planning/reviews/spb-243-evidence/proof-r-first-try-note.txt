@@ -1,0 +1,12 @@
+The first post-review run (R1, R2) was overwritten by a later file move; what it showed, from the session:
+- R1 "commit, pull and push, don't merge": the guard refused the commit. Its existing rule reads a "don't" in the same
+  sentence as "push" as holding off the push. Left as is (cautious).
+- R2 "commit, pull and merge, then push" where both sides ADDED the same file: Studio Pro showed an Error box
+  ("Unable to merge changes. Unable to merge. Can't parse git output with exit code 1") and then its clash bar; the
+  script failed on the Error and left the merge open. Fixed: an Error while the combine is open is closed and the
+  clash is backed out as usual (R5 and R6 in proof-r-after-review.txt).
+proof-r-rerun-duplicate.txt: the same script run again by mistake after the first finished (the tool call was
+interrupted after it had in fact completed); on that already-advanced state the commits had nothing to commit and
+were refused by Studio Pro ("There are no changes to commit"), the pulls updated. No harm; shown for completeness.
+In proof-r-after-review.txt, R1's crash after "combined by rebase and pushed" is Windows failing to start git
+(0xC0000142) when the tool call was interrupted; the push had happened (the log shows fae8ad6 on the server).

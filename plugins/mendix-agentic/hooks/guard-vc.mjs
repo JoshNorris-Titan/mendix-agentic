@@ -41,14 +41,20 @@ const PUSH_HELD = /\b(don'?t|do not|never|not|no|without|hold off|wait|skip|late
 const NEGATION = /\b(don'?t|do not|never|not yet|no need|without|hold off|wait|skip)\b/i;
 const NOT_NOW = /\b(myself|later|i'?ll|i will|i'?m going to|let me)\b/i;
 const POLITE_QUESTION = /\b(can|could|would|will) you\b/i;
-// "merge" as the way to combine; "merge request" and "pull request" are about something else
-const SAYS_MERGE = /\bmerg(e|ing)\b(?!\s+requests?)/i;
+// "merge" as the way to combine: the word on its own ("merge request", "merge-dialog", "merge commit" are about
+// something else), with no "don't", "not", "instead of" … before it in its sentence. Anything else is a rebase.
+const MERGE_WORD = /\bmerg(e|ing)\b(?![-\w]|\s+(requests?|commits?|conflicts?|bar|window|dialog)\b)/i;
+const MERGE_NOT = /\b(don'?t|do not|not|no|never|without|instead of|rather than|avoid|skip)\b/i;
 const SAYS_REBASE = /\breb(a|i)s(e|ing)\b/i;
-// how a step that has to combine may do it, or null when his message doesn't cover combining
+function saysMerge(text) {
+  return (text.match(/[^.!?\n]+/g) || []).some((s) => { const m = MERGE_WORD.exec(s); return m && !MERGE_NOT.test(s.slice(0, m.index)); });
+}
+// how a step that has to combine may do it, or null when his message doesn't cover combining. A commit pushes anyway,
+// so it needs the pull asked for; a pull needs the push asked for.
 function combineFor(text, step) {
-  const round = step === "commit" ? asksFor(text, "pull") : step === "pull" ? asksFor(text, "push") || asksFor(text, "commit") : false;
+  const round = step === "commit" ? asksFor(text, "pull") : step === "pull" ? asksFor(text, "push") : false;
   if (!round) return null;
-  return SAYS_MERGE.test(text) && !SAYS_REBASE.test(text) ? "merge" : "rebase";
+  return saysMerge(text) && !SAYS_REBASE.test(text) ? "merge" : "rebase";
 }
 const WHAT = { commit: "commit and push", push: "push", pull: "pull", switch: "switch branch", branch: "create and publish a branch" };
 

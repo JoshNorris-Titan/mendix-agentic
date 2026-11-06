@@ -100,6 +100,13 @@ function Combine-Open {
   $mh = git -C $checkout rev-parse -q --verify MERGE_HEAD 2>$null
   [bool](($rb -and (Test-Path -LiteralPath $rb)) -or ($ra -and (Test-Path -LiteralPath $ra)) -or $mh)
 }
+# this branch is what the server has (asked of the server itself, not a remote-tracking ref)
+function Level {
+  $h = git -C $checkout rev-parse HEAD 2>$null
+  $b = git -C $checkout rev-parse --abbrev-ref HEAD 2>$null
+  $r = (git -C $checkout ls-remote origin "refs/heads/$b" 2>$null) -split '\s' | Select-Object -First 1
+  [bool]($h -and $r -and $h -eq $r)
+}
 function Backed-Out([string]$files, [string]$how) {
   if (-not $files) { $files = 'the same files' }
   $until = (Get-Date).AddSeconds(90)
@@ -110,14 +117,22 @@ function Backed-Out([string]$files, [string]$how) {
 # after the combine started: follow Studio Pro to a pushed result, or back a clash out. A Crash Report box (Studio Pro's
 # own, e.g. a portal look-up failing) is left alone.
 function Finish-Combine([string]$how) {
-  $until = (Get-Date).AddSeconds(300); $pushed = $false
+  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null
   do {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
     $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
     if ($s) { try { Press (Find-In $s 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
     $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
-    if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
+    if ($err) {
+      $m = Get-Message $err; try { Close-Message $err } catch {}
+      # a clash Studio Pro can't parse (both sides added the same file) comes as an Error first, then the usual clash
+      # bar or window: with the combine open, keep going so it's backed out like any clash (SPB-243 review re-proof)
+      if (-not (Combine-Open)) { Fail "Studio Pro: $m" }
+      $soon = (Get-Date).AddSeconds(60); if ($soon -lt $until) { $until = $soon }
+      $errSeen = $m
+      continue
+    }
     if ($how -eq 'Rebase') {
       $c = $all | Where-Object { $_.Current.Name -eq 'Detected conflicts while rebase' } | Select-Object -First 1
       if ($c) {
@@ -128,12 +143,31 @@ function Finish-Combine([string]$how) {
         Backed-Out $files 'rebase'
       }
       $done = $all | Where-Object { $_.Current.Name -eq 'Rebase complete' } | Select-Object -First 1
+      # pushed, but the window closed without its message: the server's branch is the result
+      if ($pushed -and -not $done -and -not (Combine-Open) -and (Level)) { return 'combined by rebase and pushed' }
       if ($done) {
         $m = Get-Message $done
-        if ($m -like '*pushed to the server successfully*') { Press (Find-Button $done 'OK'); return 'combined by rebase and pushed' }
-        if (-not $pushed) { Press (Find-Button $done 'Push without testing'); $pushed = $true }
+        # pushed: closing the box is tidying only, so a missing OK doesn't turn a push into a failure
+        if ($m -like '*pushed to the server successfully*') { try { Press (Find-Button $done 'OK') } catch {}; return 'combined by rebase and pushed' }
+        # every local commit was already on the server (the rebase dropped it as empty): nothing to push, and Push
+        # without testing would just close the window with no message (SPB-243 re-proof R7/R8)
+        if (-not $pushed -and (Level)) { try { Press (Find-Button $done 'Finish') } catch {}; return 'combined by rebase; nothing left to push' }
+        if (-not $pushed) {
+          $b = Find-Button $done 'Push without testing'
+          if (-not $b) { Fail 'the rebase finished but Rebase complete has no Push without testing button; the combined commits are here, not pushed' }
+          Press $b; $pushed = $true
+        }
       }
     } else {
+      # a merge clash can also come as the window the merge step knows (SPB-027): its Abort, then Warning Yes
+      $c = $all | Where-Object { $_.Current.Name -eq 'Detected conflicts while merging' } | Select-Object -First 1
+      if ($c) {
+        $files = Clashing
+        Press (Find-Button $c 'Abort')
+        $w = Expect @('Warning') 30
+        Press (Find-Button $w 'Yes')
+        Backed-Out $files 'merge'
+      }
       $bar = Merge-Bar
       if ($bar -and $bar.Text -like 'Merge: Conflicts*') {
         $files = Clashing
@@ -151,7 +185,9 @@ function Finish-Combine([string]$how) {
       }
     }
   } until ((Get-Date) -gt $until)
-  Fail "the $($how.ToLower()) didn't finish within 300 s; look at Studio Pro"
+  $open = if (Combine-Open) { " The $($how.ToLower()) is still open in Studio Pro for Josh to settle or abort." } else { '' }
+  $said = if ($errSeen) { " Studio Pro said: $errSeen" } else { '' }
+  Fail "the $($how.ToLower()) didn't finish in time; look at Studio Pro.$open$said"
 }
 
 switch ($Step) {
@@ -180,7 +216,8 @@ switch ($Step) {
       if ($head0 -and -not ($all | Where-Object { $_.Current.Name -in 'Pull', 'Update' })) {
         $h = git -C $checkout rev-parse HEAD 2>$null; $u = git -C $checkout rev-parse '@{u}' 2>$null
         if ($h -and $h -ne $head0 -and $h -eq $u -and -not (Combine-Open)) { $settled++ } else { $settled = 0 }
-        if ($settled -ge 6) { 'updated'; return }
+        # 10 s settled, so an Information box that is merely slow is still read and closed above
+        if ($settled -ge 20) { 'updated'; return }
       }
       Start-Sleep -Milliseconds 500
     } until ((Get-Date) -gt $until)
