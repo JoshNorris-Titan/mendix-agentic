@@ -53,13 +53,44 @@ const run = (cmd, args) => {
   return { code: r.status ?? (r.error ? -1 : 1), out: `${r.stdout ?? ""}${r.stderr ?? ""}` };
 };
 
-/** The task as Windows has it: null when there is none, else { time, command }. */
+/**
+ * The task's definition. schtasks' own /SC DAILY leaves Windows' defaults, which never start a task on battery and
+ * stop it when the laptop unplugs: on a laptop the nightly run would sit "Queued" and never run (seen 2026-11-05).
+ * So the suite writes the whole task: it runs on battery, a night missed while the computer slept runs when it wakes,
+ * one run at a time, stopped after two hours; as Josh, only while he is signed in.
+ */
+export function taskXml(time, launcher) {
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return [
+    '<?xml version="1.0" encoding="UTF-16"?>',
+    '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">',
+    "  <RegistrationInfo><Description>mendix-agentic: the mirror's nightly check (npm run nightly). Managed by the suite's mirror/nightly.mjs; turn it off with mirror.nightly in the project's settings.</Description></RegistrationInfo>",
+    `  <Triggers><CalendarTrigger><StartBoundary>2026-01-01T${time}:00</StartBoundary><Enabled>true</Enabled><ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger></Triggers>`,
+    '  <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>',
+    "  <Settings>",
+    "    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>",
+    "    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>",
+    "    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>",
+    "    <StartWhenAvailable>true</StartWhenAvailable>",
+    "    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>",
+    "    <Enabled>true</Enabled>",
+    "  </Settings>",
+    `  <Actions Context="Author"><Exec><Command>"${esc(launcher)}"</Command></Exec></Actions>`,
+    "</Task>",
+    "",
+  ].join("\r\n");
+}
+const xmlPath = (launcher) => launcher.replace(/\.cmd$/, ".xml");
+
+/** The task as Windows has it: null when there is none, else { time, command, batteryBlocked }. */
 export function queryTask(name, { exec = run } = {}) {
   const r = exec("schtasks", ["/Query", "/TN", name, "/XML"]);
   if (r.code !== 0) return null;
   const time = (/<StartBoundary>[^<]*T(\d\d:\d\d)/.exec(r.out) || [])[1] ?? null;
   const command = (/<Command>([^<]*)<\/Command>/.exec(r.out) || [])[1] ?? null;
-  return { time, command: command && command.replace(/&quot;/g, '"').replace(/^"|"$/g, "") };
+  // A task made before the suite wrote the whole definition keeps Windows' battery defaults: it is made again.
+  const batteryBlocked = /<DisallowStartIfOnBatteries>true</.test(r.out) || /<StopIfGoingOnBatteries>true</.test(r.out);
+  return { time, command: command && command.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/^"|"$/g, ""), batteryBlocked };
 }
 
 /**
@@ -91,7 +122,7 @@ function removeJob(job, { exec, fsImpl }) {
   const r = exec("schtasks", ["/Delete", "/TN", job.name, "/F"]);
   if (r.code !== 0 && queryTask(job.name, { exec })) return r.out.trim() || `schtasks exit ${r.code}`;
   if (r.code !== 0 && !/cannot find|does not exist|not found/i.test(r.out)) return r.out.trim() || `schtasks exit ${r.code}`;
-  for (const f of [job.launcher, job.marker]) { try { fsImpl.rmSync(f, { force: true }); } catch { /* already gone */ } }
+  for (const f of [job.launcher, job.marker, xmlPath(job.launcher)]) { try { fsImpl.rmSync(f, { force: true }); } catch { /* already gone */ } }
   return null;
 }
 
@@ -151,17 +182,19 @@ export function sync(settings, { exec = run, platform = process.platform, fsImpl
     catch (e) { return ` (its record couldn't be written: ${e.message}; a job that never runs won't be named)`; }
   };
   const strayNote = stray.message ? ` ${stray.message}` : "";
-  if (have && have.time === time && have.command && path.resolve(have.command).toLowerCase() === path.resolve(launcher).toLowerCase()) {
+  if (have && !have.batteryBlocked && have.time === time && have.command && path.resolve(have.command).toLowerCase() === path.resolve(launcher).toLowerCase()) {
     // The job is right; a missing record (written by nothing yet, or deleted) is put back so the job stays findable.
     const note = fsImpl.existsSync(marker) ? "" : writeMarker();
     return strayNote || note ? { action: stray.action === "removed" ? "removed" : "none", message: `${strayNote.trim()}${note}`.trim() } : { action: "none", message: "" };
   }
-  const r = exec("schtasks", ["/Create", "/F", "/TN", name, "/SC", "DAILY", "/ST", time, "/TR", `"${launcher}"`]);
+  // schtasks reads a task definition as UTF-16 with its byte-order mark.
+  fsImpl.writeFileSync(xmlPath(launcher), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(taskXml(time, launcher), "utf16le")]));
+  const r = exec("schtasks", ["/Create", "/F", "/TN", name, "/XML", xmlPath(launcher)]);
   if (r.code !== 0) return { action: "failed", message: `The mirror's nightly check is on, but its scheduled job couldn't be ${have ? "updated" : "created"}: ${r.out.trim()}.${strayNote}` };
   const note = writeMarker();
   return {
     action: have ? "updated" : "created",
-    message: `The mirror's nightly check is on: scheduled job "${name}" ${have ? "updated" : "created"}, daily at ${time}, while Josh is signed in to Windows. Its result is ${path.join(mirrorDir, "out", "verify", "nightly.json")}.${note}${strayNote}`,
+    message: `The mirror's nightly check is on: scheduled job "${name}" ${have ? "updated" : "created"}, daily at ${time} (a night missed while the computer slept runs when it wakes; on battery too), while Josh is signed in to Windows. Its result is ${path.join(mirrorDir, "out", "verify", "nightly.json")}.${note}${strayNote}`,
   };
 }
 

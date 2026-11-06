@@ -24,7 +24,12 @@ function fakeSchtasks(initial = {}) {
       const t = tasks[name];
       return t ? { code: 0, out: `<Task><Triggers><CalendarTrigger><StartBoundary>2026-11-05T${t.time}:00</StartBoundary></CalendarTrigger></Triggers><Actions><Exec><Command>&quot;${t.command}&quot;</Command></Exec></Actions></Task>` } : { code: 1, out: "ERROR: The system cannot find the file specified." };
     }
-    if (args[0] === "/Create") { tasks[name] = { time: arg(args, "/ST"), command: arg(args, "/TR").replace(/"/g, "") }; return { code: 0, out: "SUCCESS" }; }
+    if (args[0] === "/Create") {
+      // The suite hands schtasks a UTF-16 definition file: read the time and command back out of it, as Windows does.
+      const xml = fs.readFileSync(arg(args, "/XML")).toString("utf16le").replace(/^\uFEFF/, "");
+      tasks[name] = { time: /T(\d\d:\d\d):00</.exec(xml)[1], command: /<Command>"([^<]*)"<\/Command>/.exec(xml)[1].replace(/&amp;/g, "&"), xml };
+      return { code: 0, out: "SUCCESS" };
+    }
     if (args[0] === "/Delete") { delete tasks[name]; return { code: 0, out: "SUCCESS" }; }
     return { code: 1, out: "?" };
   };
@@ -42,6 +47,23 @@ test("the task name and launcher are per project and mirror folder, outside ever
   const text = N.launcherText("C:\\m\\ui");
   assert.match(text, /cd \/d "C:\\m\\ui"/);
   assert.match(text, /call npm run nightly > "out\\verify\\nightly\.log" 2>&1/);
+});
+
+test("a task made with Windows' battery defaults is made again", () => {
+  const m = tmp("nightly-m-");
+  const lad = tmp("nightly-l-");
+  const launcher = N.launcherPath("Titan Time", m, { localAppData: lad });
+  const name = N.taskName("Titan Time", m);
+  const calls = [];
+  const exec = (cmd, args) => {
+    calls.push(args[0]);
+    if (args[0] === "/Query") return { code: 0, out: `<Task><StartBoundary>2026-11-05T02:00:00</StartBoundary><DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries><Command>&quot;${launcher}&quot;</Command></Task>` };
+    return { code: 0, out: "SUCCESS" };
+  };
+  fs.mkdirSync(path.dirname(launcher), { recursive: true });
+  fs.writeFileSync(launcher, N.launcherText(m));
+  assert.equal(N.sync(settings(m, { nightly: true }), { exec, platform: "win32", localAppData: lad }).action, "updated");
+  assert.ok(calls.includes("/Create"), name);
 });
 
 test("off by default: nothing is scheduled, and a leftover task is removed with its launcher", () => {
@@ -71,7 +93,11 @@ test("turned on: the launcher and its record are written and the task created; a
   const record = JSON.parse(fs.readFileSync(launcher.replace(/\.cmd$/, ".json"), "utf8"));
   assert.equal(record.workspace, path.dirname(m));
   const t = f.tasks[N.taskName("Titan Time", m)];
-  assert.deepEqual(t, { time: "02:00", command: launcher });
+  assert.deepEqual({ time: t.time, command: t.command }, { time: "02:00", command: launcher });
+  // Windows' defaults would keep it from ever starting on a laptop on battery.
+  assert.match(t.xml, /<DisallowStartIfOnBatteries>false<\/DisallowStartIfOnBatteries>/);
+  assert.match(t.xml, /<StopIfGoingOnBatteries>false<\/StopIfGoingOnBatteries>/);
+  assert.match(t.xml, /<StartWhenAvailable>true<\/StartWhenAvailable>/);
   assert.equal(N.sync(on, { exec: f.exec, platform: "win32", localAppData: lad }).action, "none");
   assert.equal(N.sync(settings(m, { nightly: true, nightlyTime: "03:30" }), { exec: f.exec, platform: "win32", localAppData: lad }).action, "updated");
   assert.equal(f.tasks[N.taskName("Titan Time", m)].time, "03:30");
