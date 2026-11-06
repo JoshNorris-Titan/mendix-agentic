@@ -60,9 +60,13 @@ clock (an app run) drives the generated flows, role gates, images, navigation, `
 `css:verify`. Say which clock your evidence came from. What moves the save clock depends on
 `studioProVersion`: on **11.12.6 and 11.15** every connection write saves itself (no Ctrl+S to ask
 for); on **11.12.2**, any other version, or with no version set, treat a write as unsaved until
-Josh's Ctrl+S (Titan Time's 11.12.2 writes waited for it), so the save clock is his Ctrl+S. The
-build clock is an app run: Claude runs it with `app-run.mjs` on 11.15 where the project allows
-(`allowRunApp`); on 11.12.x it is Josh's F5 (that connection has no run handler).
+Josh's Ctrl+S, and don't count on it either way: the evidence is mixed (Titan Time's 11.12.2
+writes waited for Ctrl+S, the WebCoQuote proof copy's reached disk without it; SPB-191 re-tests).
+So there the save clock is his Ctrl+S. The build clock is an app run: Claude runs it with
+`app-run.mjs` on 11.15 where the project allows (`allowRunApp`); on 11.12.x it is Josh's F5 (that
+connection has no run handler); on any other version, or with no version set, it is Josh's F5
+unless the connection offers `execute_handler` with `mendix_app` and the project allows it (then
+`app-run.mjs`, as on 11.15).
 
 ## Commands
 
