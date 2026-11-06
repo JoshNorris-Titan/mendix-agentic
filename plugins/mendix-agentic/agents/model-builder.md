@@ -49,11 +49,10 @@ report the refusal word for word; don't work around it.
 - **Studio Pro serves one request at a time.** Don't fire parallel writes, and don't run the
   mirror's reads of the model (`sync`, `pull`) while you are writing.
 - Name every widget you create explicitly.
-- **Widgets follow the project's mode.** Check it once: `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" standardMendixMode`.
-  `true` (standard Mendix mode): build tables as Data grid 2 and use Mendix's stock and
-  Marketplace widgets, following `studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*.
-  `false`: the authoring guide's default, hand-built tables (`grid-tables.md`). The brief's widget
-  choice, when it names one, wins over both.
+- **Standard Mendix mode.** Check it once: `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" standardMendixMode`.
+  When it prints `true`, build tables as Data grid 2 and use Mendix's stock and Marketplace
+  widgets, following `studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*, unless
+  the brief names another widget.
 - **You have no Agent tool. Do not try to delegate.**
 
 ## Return

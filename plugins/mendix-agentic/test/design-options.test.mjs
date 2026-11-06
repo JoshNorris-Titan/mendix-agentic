@@ -84,6 +84,9 @@ test("no project facts given: each agent is told to get them, and the starter's 
     assert.match(p, /If its House style line says starter, these starter rules apply/);
   }
   for (const p of prompts.Check) assert.match(p, /starter-only rules count only when the House style line says starter/);
+  // standard Mendix mode is decided the same way: from the review output the agent fetches (SPB-149)
+  for (const p of all(prompts)) assert.match(p, /If its output has a "Widgets: standard Mendix mode" line, this replaces every rule above about which widgets to use[\s\S]*A table is a Data grid 2/);
+  for (const p of prompts.Check) assert.match(p, /If the project facts have a "Widgets: standard Mendix mode" line, a Data grid 2, layout grid, table widget or another stock or Marketplace widget is never a break/);
 });
 
 test("the skill hands the workflow the project facts", () => {

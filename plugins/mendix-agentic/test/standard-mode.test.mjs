@@ -91,8 +91,25 @@ test("the builder, the plan gate and design options follow the mode", () => {
   const plan = read(PLUGIN, "skills", "gate-2-plan", "SKILL.md");
   assert.match(plan, /standardMendixMode/);
   assert.match(plan, /Data grid 2/);
-  assert.match(plan, /grid-tables\.md/);
   assert.match(read(PLUGIN, "skills", "design-options", "reference", "workflow-args.md"), /standard Mendix mode/i);
+});
+
+test("mode off: the builder and Gate 2 say nothing new about tables (the project's own rules decide, as before)", () => {
+  // the only new text is the mode-on paragraph; it never tells a mode-off project to hand-build tables
+  // the list item (or numbered step) that mentions the mode
+  const para = (text) => {
+    const i = text.search(/standard Mendix mode/i);
+    assert.ok(i >= 0);
+    const starts = [...text.slice(0, i).matchAll(/\n(- |\d+\. )/g)];
+    const from = starts.length ? starts.at(-1).index : 0;
+    const next = text.slice(i).search(/\n(- |\d+\. |\n)/);
+    return text.slice(from, next < 0 ? undefined : i + next);
+  };
+  for (const [name, text] of [["model-builder.md", read(PLUGIN, "agents", "model-builder.md")], ["gate-2-plan", read(PLUGIN, "skills", "gate-2-plan", "SKILL.md")]]) {
+    const p = para(text);
+    assert.doesNotMatch(p, /grid-tables|hand-built|false/i, `${name}: the mode paragraph speaks only of the mode on`);
+    assert.doesNotMatch(text, /grid-tables\.md/, `${name}: no table recipe for a mode-off project`);
+  }
 });
 
 test("the Data grid 2 styling checks don't read the mode, so they run the same in both", () => {

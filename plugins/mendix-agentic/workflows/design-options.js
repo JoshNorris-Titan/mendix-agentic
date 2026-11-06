@@ -78,7 +78,9 @@ const RULES = (starter === true
     : `Screen rules for this Mendix app (built over the Studio Pro connection):\n` +
       `Project facts: not given. Run node "\${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" review in the workspace (read only). ` +
       `If its House style line says starter, these starter rules apply:\n${STARTER_RULES}\n` +
-      `Otherwise: ${OWN_RULES}\nOn every project:\n${SHARED_RULES}`) +
+      `Otherwise: ${OWN_RULES}\n` +
+      `If its output has a "Widgets: standard Mendix mode" line, this replaces every rule above about which widgets to use (layout grid, group box, table widget, hand-built tables):\n${STANDARD_RULES}\n` +
+      `On every project:\n${SHARED_RULES}`) +
   (facts ? `\n\nProject facts:\n${facts}` : '') +
   `\n\nProject tokens (the mockup uses these through var(), as the real build would):\n${tokens}`
 
@@ -86,7 +88,8 @@ const CHECK_BREAKS = starter === true
   ? `Atlas use, inline styles, raw colours, ${standard ? '' : 'a layout grid or table widget, '}unbounded lists, default Save buttons, anything needing a snippet, layout or nanoflow, contrast below AA (work it out from the token values), unlabelled inputs, colour-only status, keyboard dead ends, CSS selectors without the prefix, script reaching outside root`
   : `anything the project's own rule files forbid (name the file and the rule), anything needing a snippet, layout or nanoflow, contrast below AA (work it out from the token values), unlabelled inputs, colour-only status, keyboard dead ends, CSS selectors without the prefix, script reaching outside root` +
     (starter === false ? `. Do not report a starter-only rule (Atlas, layout grid, table widget, holder object, default Save buttons) unless the project's own rules say it` : `. The starter-only rules count only when the House style line says starter`) +
-    (standard ? `. Standard Mendix mode is on: a Data grid 2 or another stock or Marketplace widget is never a break` : '')
+    (standard ? `. Standard Mendix mode is on: a Data grid 2 or another stock or Marketplace widget is never a break`
+      : starter === null ? `. If the project facts have a "Widgets: standard Mendix mode" line, a Data grid 2, layout grid, table widget or another stock or Marketplace widget is never a break` : '')
 
 function outputRules(prefix) {
   return `Output contract:
