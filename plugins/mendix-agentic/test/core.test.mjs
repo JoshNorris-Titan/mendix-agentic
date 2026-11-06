@@ -47,6 +47,17 @@ test("core: under 5,000 characters, with every general section", () => {
   for (let g = 1; g <= 7; g++) assert.match(core, new RegExp(`\\b${g} [A-Z]`), `gate ${g}`);
 });
 
+test("SPB-155: the main session is told to read the Studio Pro server's system prompt before its first connection call", () => {
+  const rule = /first Studio Pro connection call of a session\*\*, a read included, read\s+`mendix:\/\/studio-pro\/system-prompt`/;
+  assert.match(core, rule);
+  const authoring = read(PLUGIN, "skills", "studio-pro-authoring", "SKILL.md");
+  const front = authoring.slice(0, authoring.indexOf("## Every write"));
+  assert.match(front, /`mendix:\/\/studio-pro\/system-prompt`/);
+  for (const agent of ["model-builder.md", "model-reviewer.md"]) {
+    assert.match(read(PLUGIN, "agents", agent), /mendix:\/\/studio-pro\/system-prompt/, agent);
+  }
+});
+
 test("session start: every Mendix session gets the core whole, and the project's lines after it", () => {
   const ws = workspace({ name: "Demo" });
   try {

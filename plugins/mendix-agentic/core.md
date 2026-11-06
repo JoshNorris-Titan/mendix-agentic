@@ -38,6 +38,9 @@ another workspace).
 
 ## Working in the app
 
+- **Before the first Studio Pro connection call of a session**, a read included, read
+  `mendix://studio-pro/system-prompt` (`ReadMcpResourceTool`, server `mendix`) if the server
+  offers it. The server requires it.
 - **Before the first Studio Pro write of a session**, read `mendix-agentic:studio-pro-authoring`
   (front page only), then the one chapter for the change in hand. A project marked
   `conventions: "starter"` follows the starter's house style: its chapter is
