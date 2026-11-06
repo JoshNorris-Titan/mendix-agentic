@@ -19,6 +19,19 @@ export function issuePass(step, name, combine = null, workspace = null, now = Da
   fs.writeFileSync(passFile(), JSON.stringify({ step, name: name ?? null, combine: combine ?? null, workspace: samePlace(workspace), at: now }));
 }
 
+// SPB-245: one message from Josh allows each step once. The guard records the message it issued a pass for and the
+// steps it allowed; a second run of the same step on the same message is refused, so one "commit it" can't commit and
+// push twice in a turn. false when this message has already had this step.
+export const spentFile = () => path.join(process.env.MENDIX_VC_PASS_DIR || os.tmpdir(), "mendix-agentic-vc-spent.json");
+export function spendMessage(key, step) {
+  let s = {};
+  try { s = JSON.parse(fs.readFileSync(spentFile(), "utf8")); } catch {}
+  const steps = s.key === key && Array.isArray(s.steps) ? s.steps : [];
+  if (steps.includes(step)) return false;
+  fs.writeFileSync(spentFile(), JSON.stringify({ key, steps: [...steps, step] }));
+  return true;
+}
+
 export function clearPass() {
   try { fs.unlinkSync(passFile()); } catch {}
 }

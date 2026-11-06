@@ -8,8 +8,9 @@
 //     he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
 //     never recognised gets no pass and does nothing. His message is the confirmation: SPB-245 took out the Yes/No
-//     box vc.mjs used to show (it often never reached his screen). Reading his words can't be exact, so it leans to
-//     refusing: anything unclear is refused and he's asked.
+//     box vc.mjs used to show (it often never reached his screen). Reading his words can't be exact, so it is the only
+//     check now: it skips pasted text, "commit to …", and a pull from or into something that isn't the server, and
+//     one message allows each step once (lib/vc-pass.mjs spendMessage).
 //   * Combining (SPB-243): when the server has work the branch lacks and the branch has work the server lacks, Studio
 //     Pro has to put them together. The pass allows that only when his message covers the whole round: a commit
 //     when it also asks to pull ("commit, pull and push"), a pull when it also asks to push. It's a rebase (his work
@@ -24,18 +25,22 @@
 import fs from "node:fs";
 import { projectDir, readEvent, reply } from "./lib.mjs";
 import { findWorkspace } from "../lib/settings.mjs";
-import { clearPass, issuePass } from "../lib/vc-pass.mjs";
+import { clearPass, issuePass, spendMessage } from "../lib/vc-pass.mjs";
+import crypto from "node:crypto";
+import path from "node:path";
 
 // The step's words, as a request: at the start of a sentence or clause, or after a word that makes it one
 const LEAD = String.raw`(?:^\s*|[,;:]\s*|\b(?:please|pls|go ahead and|ok(?:ay)?|yes|yep|now|then|and|so|just|lgtm|you can|can you|could you|would you|will you)\s+(?:please\s+)?)`;
 const VERB = {
-  commit: String.raw`(?:commit|check\s*in)\b`,
+  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\b)`,
   push: String.raw`push\b`,
   pull: String.raw`(?:pull\b|update from (?:the )?(?:server|remote|team ?server|main)\b|get (?:the )?latest\b)`,
   switch: String.raw`(?:switch|check\s*out|checkout)\b`,
   branch: String.raw`(?:(?:make|create|start|open|cut)\b[^.!?\n]{0,30}\bbranch\b|branch (?:off|from)\b)`,
 };
 const ASKS = Object.fromEntries(Object.entries(VERB).map(([k, v]) => [k, new RegExp(LEAD + v, "i")]));
+// a pull from or into something other than the server or the branch ("pull the data from the API into the grid")
+const PULL_ELSEWHERE = /\bpull\b[^.!?\n]{0,60}?\b(?:from|into)\s+(?!(?:the\s+|my\s+|this\s+|our\s+)?(?:team\s*)?(?:server|remote|origin|branch|checkout|main|repo)\b)\S+/gi;
 const NOT_ASKS = /\bpull[- ]requests?\b|\bpull(ed|ing)? up\b|\bpush(ed|ing)? back\b|\bpush notifications?\b|\bcommit messages?\b/gi;
 // a sentence about something going wrong, or asking why, is a report, not a request
 const REPORT = /\b(fail(ed|s|ing)?|broke|broken|errors?|why|what|how come)\b/i;
@@ -73,6 +78,7 @@ function deny(reason) {
 // Josh's latest word. An entry carrying `origin` counts only when it says a person typed it; older transcripts without
 // `origin` fall back to skipping harness entries by shape. A prompt he declined or an interruption after his message
 // is newer than it: then he hasn't asked (""). A shell command he ran at the prompt (!cmd) asks for nothing.
+let messageKey = null;
 function lastUserText(transcriptPath) {
   let lines;
   try { lines = fs.readFileSync(transcriptPath, "utf8").split("\n"); } catch { return null; }
@@ -92,8 +98,10 @@ function lastUserText(transcriptPath) {
     if (e.interruptedMessageId || /^\s*\[Request interrupted/.test(raw)) return "";
     if (e.origin ? e.origin.kind !== "human" : (e.isMeta || e.isCompactSummary)) continue;
     if (/^\s*<task-notification>/.test(raw)) continue;
+    messageKey = e.uuid || crypto.createHash("sha256").update(`${e.timestamp ?? ""}\n${raw}`).digest("hex");
     return raw
       .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "")
+      .replace(/<pasted_content\b[^>]*>[\s\S]*?<\/pasted_content>/g, "")
       .replace(/<(bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr|command-name|command-message|command-args)>[\s\S]*?<\/\1>/g, "")
       .trim();
   }
@@ -102,7 +110,7 @@ function lastUserText(transcriptPath) {
 
 // Whether the message asks for the step, and for a branch change names the branch (or its last part) as a whole word
 function asksFor(text, step, name) {
-  const sentences = (text.match(/[^.!?\n]+[.!?]*/g) || []).map((s) => s.replace(NOT_ASKS, " "));
+  const sentences = (text.match(/[^.!?\n]+[.!?]*/g) || []).map((s) => s.replace(PULL_ELSEWHERE, " ").replace(NOT_ASKS, " "));
   // a commit pushes too: any sentence holding off a push rules it out
   if (step === "commit" && sentences.some((s) => /\bpush/i.test(s) && PUSH_HELD.test(s))) return false;
   const word = (s, w) => new RegExp(String.raw`(^|[^\w./-])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\w/-])`, "i").test(s);
@@ -139,9 +147,13 @@ if ((step === "switch" || step === "branch") && !name) deny(`vc.mjs ${step} need
 const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
 if (said == null) deny("version control in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
+if (!spendMessage(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
 const combine = combineFor(said, step);
-// the pass is good only for this session's workspace (SPB-245)
-const start = projectDir(event);
+// the pass is good only for the workspace the command runs in (SPB-245): a leading cd / Set-Location, else the
+// shell's folder, else the project's; the same place vc.mjs starts from
+const cdTo = cmd.match(/^\s*(?:cd|Set-Location|sl|pushd)\s+(?:-LiteralPath\s+|-Path\s+)?("[^"]+"|'[^']+'|[^\s;&|]+)\s*(?:&&|;|\n)/i)?.[1]?.replace(/^["']|["']$/g, "");
+const base = event.cwd || projectDir(event);
+const start = cdTo ? path.resolve(base, cdTo) : base;
 issuePass(step, name, combine, findWorkspace(start) ?? start);
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";
 reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}.${round} His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.` } });
