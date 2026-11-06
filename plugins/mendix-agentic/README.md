@@ -80,7 +80,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on, and against the mirror's `mendix` package (`engine.mjs`, session start and the workspace doctor warn when the mirror is not pinned to exactly this version) |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on, and against the mirror's `mendix` package (`engine.mjs`, session start and the workspace doctor warn when the mirror is not pinned to exactly this version). It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested), whether a write saves itself (11.12.6, 11.15.x), and the mirror manual's save and build clocks |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |

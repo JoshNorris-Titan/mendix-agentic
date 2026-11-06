@@ -8,7 +8,8 @@
   its `.claude/settings.json` entry (SPB-151); after the mirror engine upgrade, Titan Time can drop its *Gate numbers*
   correction in `main/CLAUDE.md` and WebCoQuote the "`ui\CLAUDE.md` is the suite's engine manual" override bullet in its
   `CLAUDE.md` (SPB-145; lines listed in the repository's `planning/reviews/spb-145-evidence/project-lines-to-drop.txt`).
-- **Projects on 11.12.x:** set `studioProVersion`, so the error gate and `check-all.mjs` send the right call shape.
+- **Recommended on 11.12.x:** set `studioProVersion` (every onboarded project already does), so the error gate and
+  `check-all.mjs` send the right call shape first time; without it they give or try both shapes.
 
 Safety:
 
@@ -18,8 +19,9 @@ Safety:
   loops, `timeout`, `eval`, `bash -c`, `powershell -Command`, `cmd /c`, `Start-Process` or `npm exec`.
   - **Before the call:** a restore point, then the first-write checks.
   - **Refused before anything is sent:** a page given by a variable, a loop or `xargs`; a port run in the background;
-    `MIRROR_WORKSPACE` or `MIRROR_CHECKOUT` pointing elsewhere; a page that can't be named as `Module.Page`; a `--port`
-    or `MIRROR_MCP_PORT` other than `mcpPort`.
+    `MIRROR_WORKSPACE` or `MIRROR_CHECKOUT` pointing elsewhere. While the preflight is on (the default), also a page
+    that can't be named as `Module.Page` and a `--port` or `MIRROR_MCP_PORT` other than `mcpPort`; with
+    `preflight.enabled: false` those go ahead, and a page the suite can't name is not held by the error gate.
   - **Once the command has run:** each page is held by the error gate until `ped_check_errors` on it is clean. The
     port's own check doesn't count.
   - Other shell commands pay one Node start before the call and one after.
