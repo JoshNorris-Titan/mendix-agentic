@@ -2,7 +2,7 @@
 id: SPB-169
 title: "WebCoQuote's own lint rules never load: move them beside the app"
 type: bug
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-097
 estimate: S
@@ -20,8 +20,12 @@ Found by SPB-129 (2026-11-04). mxcli loads a project's Starlark lint rules only 
 
 ## Acceptance criteria
 
-- [ ] WebCoQuote's rules are in `Sales-main\.claude\lint-rules`, outside Sales-main's history (confirmed with `git check-ignore`), and the workspace copy is removed or left as a pointer
-- [ ] `lint-register.mjs` on WebCoQuote reports no `MISPLACED`, and a saved lint run shows the project's own rules firing (CUSTOM / CONV / QUAL ids, not only the built-in ones)
+- [x] WebCoQuote's rules are in `Sales-main\.claude\lint-rules`, outside Sales-main's history (confirmed with `git check-ignore`), and the workspace copy is removed or left as a pointer
+- [x] `lint-register.mjs` on WebCoQuote reports no `MISPLACED`, and a saved lint run shows the project's own rules firing (CUSTOM / CONV / QUAL ids, not only the built-in ones)
 - [ ] Its register's turned-off rules match the `.star.off` files beside the app, and Josh has seen the new count of unaccepted findings (453 on wq-proof) with a plan for them: accept by rule, fix, or a follow-up ticket
 
 ## Notes
+- 2026-11-05 Gate 1 approved (planning/reviews/spb-169-gate-1.html): move the rules, leave a pointer note; one decision per rule on the evidence page.
+- 2026-11-05 Moved: 29 files copied to `Sales-main\.claude\lint-rules`; `git check-ignore -v` gives `.git/info/exclude:8:/.claude/` for each. Workspace `.claude\lint-rules` now holds only `MOVED.md`.
+- 2026-11-05 `lint-register.mjs` now says `RESULT the register is complete` (was MISPLACED, exit 1). The first lint run used a fast-mode catalog (361 findings, BLIND); after a full catalog build (`mxcli search`), the run is full mode: 567 findings, CONV/QUAL/CUSTOM/DESIGN/SEC004-008 firing. Saved in `planning/reviews/spb-169-evidence/` (wq-lint.txt, wq-lint.json, wq-register.txt: 567 not accepted, exit 3).
+- 2026-11-05 Evidence page with one decision per rule: planning/reviews/spb-169-evidence.html. Waiting on Josh's decisions for criterion 3.
