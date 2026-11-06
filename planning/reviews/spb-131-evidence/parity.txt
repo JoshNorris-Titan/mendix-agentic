@@ -1,5 +1,5 @@
 suite guard-exec.mjs vs C:/Users/Josh/Mendix/Titan Time/main/.claude/hooks/guard-exec.sh
-workspace C:\Users\Josh\AppData\Local\Temp\spb131-qXMZnT, settings {"name":"Titan Time","checkout":"main","checkoutWrites":{"allowedPaths":["theme/web","themesource/titan_theme/web",".claude/lint-rules"]}}
+workspace C:\Users\Josh\AppData\Local\Temp\spb131-pEXtfY, settings {"name":"Titan Time","checkout":"main","checkoutWrites":{"allowedPaths":["theme/web","themesource/titan_theme/web",".claude/lint-rules"]}}
 
 titan  suite  tool        command
 deny   deny   Bash        mxcli exec script.mdl

@@ -6,7 +6,7 @@
 //     REFRESH CATALOG ...). Its writes go round Studio Pro and skip the restore point and the error check, and mxcli
 //     0.12's writes give a model Studio Pro 11.12 refuses to open (`mxcli check` doesn't catch it). --help is fine.
 //   * Mendix's own mx.exe only looks: check, show-*, dump-mpr, analyze-mpr, diff, export-*, create-*-package.
-//   * The shell writes nothing into a Mendix checkout (the project's `checkout`, and any folder holding a .mpr): not a
+//   * The shell writes nothing into a Mendix checkout (the project's `checkout`, and any app folder: a .mpr beside mprcontents, theme, javasource ...): not a
 //     redirection (> >> tee), not a file command (cp, mv, rm, mkdir, touch, sed -i, Set-Content, Out-File, Copy-Item,
 //     Remove-Item, New-Item, [IO.File]::Write*, unzip, Expand-Archive ...) aimed inside one, not a remove or move of a
 //     folder that holds the checkout. Folders a project edits there on purpose (Titan Time's theme) are listed in
@@ -161,6 +161,8 @@ function nativePath(p) {
   if (p === "~" || p.startsWith("~/") || p.startsWith("~\\")) p = os.homedir() + p.slice(1);
   p = p.replace(/^(?:Microsoft\.PowerShell\.Core\\)?FileSystem::/i, "");
   if (!WIN) return p;
+  // Git Bash's /tmp is the user's temp folder
+  if (/^\/tmp(\/|$)/.test(p)) return path.join(os.tmpdir(), p.slice(4));
   const m = /^\/(?:cygdrive\/|mnt\/)?([a-zA-Z])(?=\/|$)(.*)$/.exec(p);
   if (m) return `${m[1].toUpperCase()}:\\${m[2].replace(/^\/+/, "").replace(/\//g, "\\")}`;
   return p;
@@ -186,7 +188,11 @@ function holdsMpr(d) {
   const k = norm(d);
   if (!mprCache.has(k)) {
     let v = false;
-    try { v = fs.readdirSync(d).some((n) => n.toLowerCase().endsWith(".mpr")); } catch {}
+    // an app folder: a .mpr beside an app's own folders (a lone .mpr, like a diff's mpr_HEAD.mpr in a temp folder, isn't one)
+    try {
+      const names = fs.readdirSync(d).map((n) => n.toLowerCase());
+      v = names.some((n) => n.endsWith(".mpr")) && names.some((n) => ["mprcontents", "themesource", "theme", "javasource", "javascriptsource", "widgets", "deployment", "userlib", ".mendix-cache"].includes(n));
+    } catch {}
     mprCache.set(k, v);
   }
   return mprCache.get(k);
@@ -345,6 +351,29 @@ export function writeTargets(verb, args, ps) {
     (scripted ? pos : pos.slice(1)).forEach(all);
     return { out, removes: false };
   }
+  if (base === "sort") {
+    const { named } = bashArgs(args, ["-o", "--output", "-k", "-t", "-S", "-T", "--key", "--field-separator", "--buffer-size", "--temporary-directory"]);
+    named.filter((n) => n.flag === "-o" || n.flag === "--output").forEach((n) => all(n.w));
+    return { out, removes: false };
+  }
+  if (base === "perl" || base === "ruby") {
+    if (!args.some((a) => a.flagLike && /^-[a-zA-Z]*i/.test(a.v))) return { out, removes: false };
+    const { pos } = bashArgs(args, ["-e", "-E", "-M", "-I"]);
+    pos.forEach(all);
+    return { out, removes: false };
+  }
+  if (base === "patch") {
+    const { pos, named } = bashArgs(args, ["-d", "--directory", "-i", "--input", "-o", "--output", "-p", "-r", "-B", "-D", "-F", "-V", "-z"]);
+    const dir = named.find((n) => n.flag === "-d" || n.flag === "--directory");
+    const o = named.find((n) => n.flag === "-o" || n.flag === "--output");
+    if (o) all(o.w); else if (pos.length) all(pos[0]); else if (dir) all(dir.w); else here();
+    return { out, removes: false };
+  }
+  if (["gzip", "gunzip", "bzip2", "bunzip2", "xz", "unxz", "zstd"].includes(base)) {
+    if (args.some((a) => a.flagLike && /^-[a-zA-Z]*[clt]/.test(a.v) || ["--stdout", "--list", "--test"].includes(a.v))) return { out, removes: false };
+    bashArgs(args, ["-S", "--suffix"]).pos.forEach(all);
+    return { out, removes: true };
+  }
   if (base === "dd") { for (const a of args) if (a.v.startsWith("of=")) out.push({ v: a.v.slice(3), dyn: a.dyn }); return { out, removes: false }; }
   if (base === "unzip") {
     if (args.some((a) => /^-[a-zA-Z]*[lvtZp]/.test(a.v))) return { out, removes: false }; // listing, testing, to stdout
@@ -438,7 +467,8 @@ function dotnetTargets(stmt, vars) {
 const MXCLI_WRITES = new Set(["exec", "rename", "init", "new", "add-tool", "test"]);
 // The MDL statements that only read; any other (CREATE, ALTER, DROP, MOVE, GRANT ...) or one the guard doesn't know is refused.
 const MDL_READS = new Set(["SHOW", "DESCRIBE", "SELECT", "SEARCH", "REFRESH", "CONNECT", "DISCONNECT", "EXPLAIN", "HELP", "STATUS", "LIST", "EXIT", "QUIT"]);
-const MDL_WRITE_WORD = /(?<![\w-])(CREATE|ALTER|DROP|RENAME|MOVE|GRANT|REVOKE|DELETE|INSERT|REPLACE|UPDATE|IMPORT|EXECUTE)(?![\w-])/i;
+const MDL_WRITE_WORD = /(?<![\w.-])(CREATE|ALTER|DROP|RENAME|MOVE|GRANT|REVOKE|DELETE|INSERT|REPLACE|UPDATE|IMPORT|EXECUTE)(?![\w.-])/i;
+const MDL_WRITE_LINE = /^\s*(CREATE|ALTER|DROP|RENAME|MOVE|GRANT|REVOKE|DELETE|INSERT|REPLACE|UPDATE|IMPORT|EXECUTE|SET)\b/im;
 const MX_READS = new Set(["check", "show-version", "show-app-version", "show-module-version", "show-java-version", "dump-mpr", "analyze-mpr", "diff",
   "export-security-overview", "export-update-assistant", "create-project-package", "create-solution-package", "create-module-package", "help"]);
 
@@ -451,6 +481,8 @@ function judgeMdl(text) {
   const stmts = text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, " ").replace(/'(?:[^']|'')*'/g, "''")
     .split(/;|\n\s*\/\s*(?:\n|$)/).map((x) => x.trim()).filter(Boolean);
   if (!stmts.length) refuse(MXCLI_MSG("'mxcli -c' with no statement"));
+  // a statement on a line of its own, after a newline, starts there whatever the separators
+  for (const st of stmts) if (MDL_WRITE_LINE.test(st.split("\n").slice(1).join("\n"))) refuse(MXCLI_MSG(`'mxcli -c' with a line that changes something`));
   for (const st of stmts) {
     const words = st.split(/\s+/);
     const first = words[0].toUpperCase();
@@ -466,7 +498,7 @@ function judgeMxcli(args, out) {
     const a = args[i], v = a.v;
     if (a.flagLike && /^(-h|--help)$/.test(v)) return; // help runs nothing
     if (sub == null && !a.flagLike && v === "help") return;
-    if (sub == null && a.flagLike && /^(-v|--version)$/.test(v)) return;
+    if (sub == null && a.flagLike && /^(-v|--version)$/.test(v) && args.length === 1) return;
     if (a.flagLike) {
       if (v === "-c" || v === "--command") { cmds.push(args[i + 1] ? args[++i].v : ""); continue; }
       if (v.startsWith("--command=")) { cmds.push(v.slice(10)); continue; }
@@ -517,7 +549,7 @@ const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh"]);
 const PWSH = new Set(["powershell", "pwsh"]);
 const EVALS = new Set(["eval", "iex", "invoke-expression"]);
 const OPAQUE = new Set(["node", "python", "python3", "py", "perl", "ruby", "deno", "bun", "start-process", "saps", "start", "invoke-command", "icm",
-  "start-job", "wsl", "ssh", "xargs", "find", "parallel", "watch", "script", "runas", "schtasks", "wt", "mintty", "conhost", "awk", "gawk", "source"]);
+  "start-job", "wsl", "ssh", "xargs", "find", "parallel", "watch", "script", "runas", "schtasks", "wt", "mintty", "conhost", "awk", "gawk", "source", "npx", "npm", "pnpm", "yarn"]);
 const CD_VERBS = new Set(["cd", "chdir", "pushd", "set-location", "sl", "push-location"]);
 const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switch", "trap", "try", "catch", "finally", "return", "exit", "break", "continue", "param"]);
 
@@ -525,7 +557,7 @@ const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switc
 export function judgeCommand(command, { powershell = false, cwd = process.cwd(), checkoutDir = null, allowed = [] } = {}) {
   mprCache.clear();
   const co = checkoutDir ? path.resolve(checkoutDir) : null;
-  const ctx = { cwd: cwd ? path.resolve(cwd) : null, vars: new Map(), checkoutDir: co ? realish(co) : null, shownCheckout: co, allowed, stack: [] };
+  const ctx = { cwd: cwd ? path.resolve(cwd) : null, vars: new Map(), piped: null, lastPaths: [], checkoutDir: co ? realish(co) : null, shownCheckout: co, allowed, stack: [] };
   walk(String(command || ""), powershell, ctx, 0);
 }
 
@@ -546,7 +578,8 @@ function walk(text, ps, ctx, depth) {
   for (const raw of splitStatements(text, ps)) {
     if (raw.startsWith(BODY) || raw.startsWith(XBODY)) { body.push(raw.slice(BODY.length)); continue; }
     flush();
-    if (raw === OPEN || raw === CLOSE || raw.startsWith(JOIN)) continue;
+    if (raw === OPEN || raw === CLOSE) continue;
+    if (raw.startsWith(JOIN)) { ctx.piped = raw.slice(JOIN.length) === "|" ? ctx.lastPaths : null; continue; }
     let s = raw, closes = 0;
     const bal = parenBalance(raw);
     if (bal > 0 && /^\s*\(/.test(raw)) {
@@ -557,7 +590,10 @@ function walk(text, ps, ctx, depth) {
       s = raw.replace(/\s*$/, "").slice(0, -closes);
     }
     for (const inner of subCommands(s, ps)) walk(inner, ps, { ...ctx, vars: new Map(ctx.vars), stack: [...ctx.stack] }, depth + 1);
-    prev = statement(s, ps, ctx, depth);
+    const piped = ctx.piped;
+    ctx.lastPaths = [];
+    prev = statement(s, ps, ctx, depth, piped);
+    ctx.piped = null;
     for (let k = 0; k < closes && groups.length; k++) Object.assign(ctx, groups.pop());
   }
   flush();
@@ -572,7 +608,7 @@ function parenBalance(s) {
 const verbOf = (w) => path.basename(String(w).replace(/\\/g, "/")).toLowerCase();
 const plain = (v) => v.replace(/\.exe$/, "");
 
-function statement(s, ps, ctx, depth) {
+function statement(s, ps, ctx, depth, piped = null) {
   const trimmed = s.trim();
   if (!trimmed || trimmed.startsWith("(")) return null; // a ( ) group: its insides were walked already
   for (const t of dotnetTargets(trimmed, ctx.vars)) checkTarget(t, ctx, false);
@@ -583,8 +619,10 @@ function statement(s, ps, ctx, depth) {
       const rest = trimmed.slice(m[0].length);
       const lit = /^(?:'((?:[^']|'')*)'|"([^"`$]*)")\s*$/.exec(rest);
       if (lit) { ctx.vars.set(m[1].toLowerCase(), lit[1] != null ? lit[1].replace(/''/g, "'") : lit[2]); return null; }
+      const one = tokenize(rest, true, ctx.vars);
+      if (/^"/.test(rest) && one.words.length === 1 && !one.redirs.length) { ctx.vars.set(m[1].toLowerCase(), one.words[0].v); return null; }
       ctx.vars.set(m[1].toLowerCase(), MARK);
-      return rest ? statement(rest, ps, ctx, depth) : null;
+      return rest ? statement(rest, ps, ctx, depth, piped) : null;
     }
   }
   const { words, redirs } = tokenize(trimmed, ps, ctx.vars);
@@ -606,8 +644,11 @@ function statement(s, ps, ctx, depth) {
     if (PREFIXES.has(v)) {
       i++;
       if (v === "env") while (i < words.length && (/^[A-Za-z_]\w*=/.test(words[i].v) || words[i].flagLike)) i++;
-      if (v === "timeout") while (i < words.length && (words[i].flagLike || /^\d/.test(words[i].v))) i++;
-      if (v === "nice" || v === "stdbuf") while (i < words.length && words[i].flagLike) i++;
+      // their own options, and the values those take (nice -n 10, sudo -u x, timeout -s KILL 5)
+      const valued = { nice: ["-n"], sudo: ["-u", "-g", "-C", "-h", "-p", "-U", "-r", "-t"], doas: ["-u", "-C"], timeout: ["-s", "-k"], stdbuf: ["-i", "-o", "-e"] }[v] || [];
+      if (["sudo", "doas", "nice", "timeout", "stdbuf", "exec", "command", "nohup", "time"].includes(v))
+        while (i < words.length && words[i].flagLike) i += valued.includes(words[i].v) ? 2 : 1;
+      if (v === "timeout") while (i < words.length && /^\d/.test(words[i].v)) i++;
       continue;
     }
     if (!ps && /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i].v)) { i++; continue; }
@@ -649,7 +690,7 @@ function statement(s, ps, ctx, depth) {
     return name;
   }
   if (name === "cmd") {
-    const k = args.findIndex((a) => /^\/[ckCK]$/.test(a.v));
+    const k = args.findIndex((a) => /^\/\/?[ckCK]$/.test(a.v));
     // cmd /c "a b > c" runs the text inside the quotes; several words are joined back as typed
     const rest = args.slice(k + 1);
     if (k >= 0) walk(rest.length === 1 ? rest[0].v : rest.map((a) => (/\s/.test(a.v) ? `"${a.v}"` : a.v)).join(" "), true, ctx, depth + 1);
@@ -658,6 +699,7 @@ function statement(s, ps, ctx, depth) {
   if (EVALS.has(name)) { walk(args.map((a) => a.v).join(" "), ps, ctx, depth + 1); return name; }
   if (OPAQUE.has(name)) {
     backstop(trimmed);
+    if (name === "perl" || name === "ruby") { const r = writeTargets(verb, args, ps); for (const t of r.out) checkTarget(t, ctx, false); }
     if (name === "xargs") {
       // xargs <command> ...: the command runs on paths read from the pipe, relative to here
       const j = args.findIndex((a) => !a.flagLike);
@@ -680,7 +722,14 @@ function statement(s, ps, ctx, depth) {
     }
     return name;
   }
+  // the paths this statement names, for a remove further down a PowerShell pipeline (gci main | Remove-Item)
+  if (ps) ctx.lastPaths = args.filter((a, k) => !a.flagLike && !(k > 0 && args[k - 1].flagLike && !/^-(path|literalpath|lp)$/i.test(args[k - 1].v)));
   const { out, removes } = writeTargets(verb, args, ps);
+  if (ps && removes && !out.length) {
+    // Remove-Item / Move-Item / Rename-Item given its items through the pipe: what came down it, else where it runs
+    const from = piped && piped.length ? piped : [{ v: ".", dyn: false }];
+    for (const w of from) for (const p of (w.parts && w.parts.length ? w.parts : [w.v])) out.push({ v: p, dyn: w.dyn });
+  }
   for (const t of out) checkTarget(t, ctx, removes);
   return name;
 }
@@ -704,6 +753,7 @@ function checkTarget(t, ctx, removes) {
   // text the shell builds: judge the literal folder in front of it ($X/out.txt with X unknown: where it runs)
   if (v.includes(MARK)) {
     const lit = nativePath(v.slice(0, v.indexOf(MARK)));
+    if (lit === "" && !removes) return;
     v = lit === "" ? "." : /[\\/]$/.test(lit) ? lit : /[\\/]/.test(lit) ? path.dirname(lit) : ".";
   }
   const p = nativePath(v);
@@ -714,6 +764,7 @@ function checkTarget(t, ctx, removes) {
     refuse(`this removes or moves '${shown}', which holds the Mendix checkout (${ctx.shownCheckout}). The checkout changes only through Studio Pro.`);
   const root = checkoutOf(real, ctx.checkoutDir);
   if (!root || allowedIn(real, root, ctx.allowed)) return;
+  if (removes && norm(real) === norm(root)) refuse(`this removes or moves '${shown}', the Mendix checkout itself (${root}). The checkout changes only through Studio Pro.`);
   const rel = path.relative(root, real).replace(/\\/g, "/") || ".";
   refuse(`this writes into the Mendix checkout from the shell ('${rel}' in ${root}). The model and the checkout's files change through Studio Pro and its connection, where the restore point and the error check run. Write scratch and output files outside the checkout (the scratchpad, the workspace). A folder the project edits there on purpose (its theme) goes in checkoutWrites.allowedPaths in .claude/mendix-project.json, relative to the checkout${ctx.allowed && ctx.allowed.length ? ` (allowed now: ${ctx.allowed.join(", ")})` : " (none now)"}; that is Josh's call, not the session's.`);
 }

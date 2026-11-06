@@ -284,6 +284,9 @@ test("checkout writes: any folder holding a .mpr counts, and links into one are 
     const other = path.join(w.ws, "work", "release");
     fs.mkdirSync(other, { recursive: true });
     fs.writeFileSync(path.join(other, "Demo.mpr"), "index");
+    // a lone .mpr (a diff's mpr_HEAD.mpr in a temp folder) is not an app folder
+    passes(w, "Bash", "echo x > work/release/a.txt");
+    fs.mkdirSync(path.join(other, "mprcontents"));
     denied(w, "Bash", "echo x > work/release/a.txt");
     denied(w, "PowerShell", "Set-Content work\\release\\a.txt 'x'");
     passes(w, "Bash", "echo x > work/notes.txt");
@@ -299,6 +302,37 @@ test("checkout writes: a folder change the guard can't follow is refused only wh
   try {
     assert.match(denied(w, "Bash", "cd \"$UNKNOWN_DIR_X\" && echo x > a.txt"), /can't follow/);
     passes(w, "Bash", "cd \"$UNKNOWN_DIR_X\" && ls");
+  } finally { w.done(); }
+});
+
+test("review findings: /tmp, piped removes, cmd //c, built targets, prefix options, more writers", () => {
+  const w = workspace();
+  try {
+    // Git Bash's /tmp is the temp folder, never a checkout
+    for (const c of ["echo hi > /tmp/out.txt", "mkdir -p /tmp/foo", "cp app/Demo.mpr /tmp/b.mpr"]) passes(w, "Bash", c);
+    // a remove fed through the pipe is judged on what the pipe names, else where it runs
+    denied(w, "PowerShell", "Get-ChildItem -Path app -Recurse | Remove-Item");
+    denied(w, "PowerShell", "Get-ChildItem app -Filter *.tmp | Remove-Item -Force");
+    denied(w, "PowerShell", "Get-ChildItem | Remove-Item", w.app);
+    passes(w, "PowerShell", "Get-ChildItem notes.md | Remove-Item");
+    // Git Bash's cmd //c
+    denied(w, "Bash", "cmd //c mxcli exec x.mdl");
+    denied(w, "Bash", "cmd //c \"dir > x.txt\"", w.app);
+    // with the shell inside the checkout, a target built whole elsewhere is not judged as the checkout
+    for (const c of ["echo x > \"$UNSET_SCRATCH_X/o.txt\"", "echo x > $(mktemp)"]) passes(w, "Bash", c, w.app);
+    passes(w, "PowerShell", "$out = \"$env:TEMP\\a.txt\"; 'x' | Out-File $out", w.app);
+    denied(w, "PowerShell", "$out = \"$env:CLAUDE_PROJECT_DIR\\app\\a.txt\"; 'x' | Out-File $out");
+    // prefix commands with option values
+    denied(w, "Bash", "nice -n 10 mxcli exec x.mdl");
+    denied(w, "Bash", "sudo -u x mxcli exec x.mdl");
+    denied(w, "Bash", "npx mxcli exec x.mdl");
+    denied(w, "Bash", "mxcli -v exec x.mdl");
+    // MDL: a changing statement on its own line; a module named like a keyword is still a read
+    denied(w, "Bash", "mxcli -p app/Demo.mpr -c \"DESCRIBE ENTITY M.X\nCREATE ENTITY M.Y (A: String)\"");
+    passes(w, "Bash", "mxcli -p app/Demo.mpr -c \"DESCRIBE MICROFLOW Import.ACT_X\"");
+    // more in-place writers
+    for (const c of ["perl -pi -e 's/a/b/' app/theme/web/main.scss", "sort -o app/x.txt notes.md", "gzip app/Demo.mpr", "patch -p1 -d app < fix.diff"]) denied(w, "Bash", c);
+    assert.match(denied(w, "Bash", "rm -rf app"), /the Mendix checkout itself/);
   } finally { w.done(); }
 });
 
