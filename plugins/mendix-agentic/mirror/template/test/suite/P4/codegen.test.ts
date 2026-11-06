@@ -102,11 +102,11 @@ describe("P4 step 2 — what the graph → program pass rests on", () => {
     return out;
   };
 
-  it("no body of a generated flow has a cycle — the only loop is a loop activity", (ctx) => {
+  it("every flow in scope is checked for a cycle: a generated flow never has one (the only loop is a loop activity), and a flow with one is refused", (ctx) => {
     if (NO_BUILD) return notHere(ctx, NO_BUILD);
-    if (generatedIR().length === 0) return notHere(ctx, "the generator writes no flow for this app");
+    if (closure.length === 0) return notHere(ctx, "no flow is in the generator's scope for this app");
     const cyclic: string[] = [];
-    for (const flow of generatedIR()) {
+    for (const flow of closure) {
       for (const ids of bodies(flow)) {
         const edges = flow.edges.filter((e) => ids.has(e.from) && ids.has(e.to));
         const state = new Map<string, 1 | 2>();
@@ -122,15 +122,25 @@ describe("P4 step 2 — what the graph → program pass rests on", () => {
         for (const id of ids) if (!state.has(id) && visit(id)) cyclic.push(flow.name);
       }
     }
-    expect([...new Set(cyclic)]).toEqual([]);
+    // A model flow can loop back on itself (a retry, e.g. WebCoQuote's OIDC.GET / OIDC.POST): the pass cannot
+    // structure that, so such a flow must be refused — never written.
+    const refused = new Set(result!.refused.map((r) => r.flow));
+    expect([...new Set(cyclic)].filter((name) => !refused.has(name)), "a flow with a cycle that the generator wrote").toEqual([]);
   });
 
-  it("every sequence flow out of a generated flow's split carries exactly one case, and a boolean split has both", (ctx) => {
+  it("every sequence flow out of a split carries exactly one case, and a boolean split has both — in every flow in scope, or the flow is refused", (ctx) => {
     if (NO_BUILD) return notHere(ctx, NO_BUILD);
-    if (generatedIR().length === 0) return notHere(ctx, "the generator writes no flow for this app");
+    if (closure.length === 0) return notHere(ctx, "no flow is in the generator's scope for this app");
     // A flow whose split branch carries 2 cases (two enumeration values to one target) is not structured
-    // by the pass; the generator refuses it by name — so it is never among these.
-    for (const flow of generatedIR()) {
+    // by the pass; the generator must refuse it. Every other flow in scope, generated or refused for
+    // another reason, carries one case per branch.
+    const refused = new Set(result!.refused.map((r) => r.flow));
+    for (const flow of closure) {
+      const multi = allNodes(flow).some((n) => (n.kind === "split" || n.kind === "inheritanceSplit") && flow.edges.some((e) => e.from === n.id && e.cases.length > 1));
+      if (multi) {
+        expect(refused.has(flow.name), `${flow.name}: a split branch carrying several cases, and the generator did not refuse it`).toBe(true);
+        continue;
+      }
       for (const n of allNodes(flow)) {
         if (n.kind !== "split" && n.kind !== "inheritanceSplit") continue;
         const out = flow.edges.filter((e) => e.from === n.id);

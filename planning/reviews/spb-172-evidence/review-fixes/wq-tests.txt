@@ -1,0 +1,38 @@
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/spb-172-proof/webcoquote/ui
+
+ ❯ |unit| test/suite/P4/codegen.test.ts (9 tests | 1 failed) 74ms
+   ❯ P4 step 2 — what the graph → program pass rests on (3)
+     × no body of a flow in the generator's scope (generated or refused) has a cycle — the only loop is a loop activity 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/suite/P4/codegen.test.ts > P4 step 2 — what the graph → program pass rests on > no body of a flow in the generator's scope (generated or refused) has a cycle — the only loop is a loop activity
+AssertionError: expected [ 'OIDC.GET', 'OIDC.POST' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "OIDC.GET",
++   "OIDC.POST",
++ ]
+
+ ❯ test/suite/P4/codegen.test.ts:125:34
+    123|       }
+    124|     }
+    125|     expect([...new Set(cyclic)]).toEqual([]);
+       |                                  ^
+    126|   });
+    127|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 121 passed | 2 skipped (124)
+   Start at  00:31:09
+   Duration  10.71s (tests 52%, environment 22%, transform 17%, import 9%)
+
+EXIT 1

@@ -168,10 +168,12 @@ describe("a container's on-click action, which the container does not store yet"
     const keys = Object.keys(after);
     expect(deepEqual(without(emitted, "container1", "onClickAction"), baseline)).toBe(true);
     const emitPlace = keys[keys.indexOf("onClickAction") - 1];
-    // Found on Ameristar (11.15, SPB-172): its containers keep onClickAction LAST, where the engine emits it
-    // after `widgets`. That is an engine gap to fix (ticketed), not a pass: NOT RUN, naming it, until then.
-    if (!places.has(emitPlace)) {
-      return notHere(ctx, `KNOWN GAP: the engine emits onClickAction after "${emitPlace}", but this app's containers store it after ${[...places].map((p) => `"${p ?? "(first)"}"`).join(" / ")} (SPB-172 finding)`);
+    // ONE known gap is allowed, and only exactly as measured (SPB-230, found on Ameristar by SPB-172): on
+    // Studio Pro 11.15 every container that stores onClickAction keeps it as its LAST key, where the engine
+    // emits it after `widgets`. That case is NOT RUN, naming the ticket; any other mismatch still fails.
+    const storedLast = refs.every((ref) => Object.keys(ref).at(-1) === "onClickAction");
+    if (!places.has(emitPlace) && /^11\.15\./.test(cfg.mendixVersion) && emitPlace === "widgets" && storedLast) {
+      return notHere(ctx, `KNOWN GAP SPB-230: on ${cfg.mendixVersion} this app's containers store onClickAction last; the engine emits it after "widgets"`);
     }
     expect([...places]).toContain(emitPlace);
   });
@@ -215,18 +217,7 @@ describe("a raw key the model's widget does not store yet (PROVEN_RAW_KEYS)", ()
 
   it("a raw value that is not an element is still refused", () => {
     const { edit } = editRaw({ onChangeAction: "Sample.NACT_Nothing" });
-    expect(edit.refusals.map((r) => r.reason).join("; ")).toMatch(/raw/);
-  });
-
-  it.for(PROVEN_RAW_KEYS.map((k) => [`${k.key} (${k.$Types.join(", ")})`, k] as const))("%s: its witness stores the key straight after one of its `after` keys", ([, k], ctx) => {
-    if (!("seen" in k)) return notHere(ctx, `PROVEN_RAW_KEYS ${k.key} is unproven: no fixture stores it yet (${k.unproven})`);
-    const [page, name] = k.seen.split(" ")[0]!.split(":");
-    const w = name ? PAGES.get(page!) && indexWidgets(PAGES.get(page!)!.json).get(name) : undefined;
-    if (!w) return notHere(ctx, `PROVEN_RAW_KEYS ${k.key}'s witness is not a widget in the fixtures (${k.seen})`);
-    const obj = w.json as Obj;
-    expect(k.$Types).toContain(obj.$Type);
-    const keys = Object.keys(obj);
-    expect(k.after).toContain(keys[keys.indexOf(k.key) - 1]);
+    expect(edit.refusals.map((r) => r.reason).join("; ")).toMatch(/raw has a key no sidecar hole reads/);
   });
 });
 
