@@ -2,7 +2,7 @@
 id: SPB-142
 title: "Retire Titan Time's last three tool copies once the suite covers them"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-097
 estimate: S
@@ -11,6 +11,7 @@ labels: [titan-time]
 depends_on: [SPB-137, SPB-128, SPB-129, SPB-131]
 requested_by: 
 ---
+
 
 # SPB-142 — Retire Titan Time's last three tool copies once the suite covers them
 

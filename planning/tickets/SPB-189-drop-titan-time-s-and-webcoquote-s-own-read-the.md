@@ -2,7 +2,7 @@
 id: SPB-189
 title: "Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S
