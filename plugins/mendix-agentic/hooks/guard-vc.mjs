@@ -10,6 +10,11 @@
 //     never recognised gets no pass and does nothing. Josh's confirmation is vc.mjs's own Yes/No box, shown before
 //     every step whatever the session's permission mode. Reading his words is a first filter and can't be exact; the
 //     box is the check that counts.
+//   * Combining (SPB-243): when the server has work the branch lacks and the branch has work the server lacks, Studio
+//     Pro has to put them together. The pass allows that only when his message covers the whole round: a commit
+//     when it also asks to pull ("commit, pull and push"), a pull when it also asks to push or commit. It's a rebase
+//     (his work on top of the server's) unless his message says "merge" and not "rebase". vc.mjs's one Yes/No box
+//     names the round and the choice.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: nobody asked them.
 //   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
 //     outside a hands-off run. A script file that runs them isn't seen here: that, like a program pressing the box's
@@ -36,6 +41,15 @@ const PUSH_HELD = /\b(don'?t|do not|never|not|no|without|hold off|wait|skip|late
 const NEGATION = /\b(don'?t|do not|never|not yet|no need|without|hold off|wait|skip)\b/i;
 const NOT_NOW = /\b(myself|later|i'?ll|i will|i'?m going to|let me)\b/i;
 const POLITE_QUESTION = /\b(can|could|would|will) you\b/i;
+// "merge" as the way to combine; "merge request" and "pull request" are about something else
+const SAYS_MERGE = /\bmerg(e|ing)\b(?!\s+requests?)/i;
+const SAYS_REBASE = /\breb(a|i)s(e|ing)\b/i;
+// how a step that has to combine may do it, or null when his message doesn't cover combining
+function combineFor(text, step) {
+  const round = step === "commit" ? asksFor(text, "pull") : step === "pull" ? asksFor(text, "push") || asksFor(text, "commit") : false;
+  if (!round) return null;
+  return SAYS_MERGE.test(text) && !SAYS_REBASE.test(text) ? "merge" : "rebase";
+}
 const WHAT = { commit: "commit and push", push: "push", pull: "pull", switch: "switch branch", branch: "create and publish a branch" };
 
 function deny(reason) {
@@ -113,6 +127,8 @@ if ((step === "switch" || step === "branch") && !name) deny(`vc.mjs ${step} need
 const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
 if (said == null) deny("version control in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
-issuePass(step, name);
-reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}. vc.mjs shows him a Yes/No box to confirm before it does anything.` } });
+const combine = combineFor(said, step);
+issuePass(step, name, combine);
+const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";
+reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}.${round} vc.mjs shows him a Yes/No box to confirm before it does anything.` } });
 process.exit(0);

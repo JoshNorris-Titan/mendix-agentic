@@ -1,0 +1,23 @@
+﻿open dialogs now:
+  Detected conflicts while rebase
+  Crash Report
+--- t=1s
+=== DIALOG: Abort rebase
+  ControlType.Button |  | MaximizeWindow | enabled=True
+  ControlType.Button |  | CloseWindow | enabled=True
+  ControlType.Text | Are you sure you want to abort rebasing? /  / All changes made during the rebasing process will be discarded.  / Your app will be restored to your latest local commit. |  | enabled=True
+  ControlType.Button | Continue rebase |  | enabled=True
+  ControlType.Text | Continue rebase |  | enabled=True
+  ControlType.Button | Discard changes and abort rebase |  | enabled=True
+  ControlType.Text | Discard changes and abort rebase |  | enabled=True
+--- t=1s
+=== DIALOG: Crash Report
+  ControlType.Text | We detected that something went wrong |  | enabled=True
+  ControlType.Text | Did the application crash or behave unexpectedly? |  | enabled=True
+  ControlType.Button | Yes |  | enabled=True
+  ControlType.Text | Yes |  | enabled=True
+  ControlType.Button | No |  | enabled=True
+  ControlType.Text | No |  | enabled=True
+  ControlType.Text | Can you describe the issue you encountered? (optional) |  | enabled=True
+  ControlType.Button | Send Report |  | enabled=True
+  ControlType.Text | Send Report |  | enabled=True

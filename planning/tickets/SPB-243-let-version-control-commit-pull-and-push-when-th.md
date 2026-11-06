@@ -26,14 +26,33 @@ this works?" Without it, every time a teammate pushes first, Josh has to do the 
 
 ## Acceptance criteria
 
-- [ ] Gate 1 approved (`planning/reviews/spb-243-gate-1.html`)
-- [ ] When Josh asks to commit, pull and push and the server has moved on, the suite combines his work with the server's the way the Gate 1 answers say, and ends with the branch level with the server
-- [ ] The combine choice (rebase or merge) is named in the Yes/No box before anything happens
-- [ ] A conflict is handled the way the Gate 1 answers say, and leaves the checkout as described
-- [ ] guard-vc still refuses anything Josh's latest message doesn't ask for; destructive git stays refused
-- [ ] Proven on a proof copy of the throwaway app with commits on both sides: no conflict, and a conflict
+- [x] Gate 1 approved (`planning/reviews/spb-243-gate-1.html`)
+- [x] When Josh asks to commit, pull and push and the server has moved on, the suite combines his work with the server's the way the Gate 1 answers say, and ends with the branch level with the server
+- [x] The combine choice (rebase or merge) is named in the Yes/No box before anything happens
+- [x] A conflict is handled the way the Gate 1 answers say, and leaves the checkout as described
+- [x] guard-vc still refuses anything Josh's latest message doesn't ask for; destructive git stays refused
+- [x] Proven on a proof copy of the throwaway app with commits on both sides: no conflict, and a conflict
 - [ ] Suite release (version, CHANGELOG, SKILL.md, README/core.md where they describe it); plugin tests pass
 - [ ] Fresh-context review run and its findings dealt with
 - [ ] Josh approves the evidence page
 
 ## Notes
+
+**Gate 1 approved by Josh, 2026-11-06 ("approved", recommendations as preselected):** rebase by default, merge only
+when his message says "merge"; on a clash, back out and leave the checkout exactly as before, saying what clashed; one
+Yes/No box naming the whole round (commit, pull, how combined, push).
+
+**Built and proven, 2026-11-06.** Spike on the proof copy (`C:\Users\Josh\Mendix\spb-240-proof`, branch
+`spb-243-proof` on the throwaway's remote, a sparse clone in the session scratchpad as the teammate) mapped Studio Pro's
+combine windows; recorded in `research-notes.md`. Then through the real guard (typed-message transcript) and `vc.mjs`,
+the Yes/No box pressed by a proof helper (scenario A's box was answered by Josh himself: the helper's press failed and
+was fixed). Evidence in `planning/reviews/spb-243-evidence/`:
+- A `proof-a-commit-rebase.txt`: Josh's own words, server 1 ahead, uncommitted file: committed, rebased, pushed, level, note yes.
+- G1/B `proof-b-clash-rebase.txt`: "commit and push" while behind is refused; "commit, pull and push" with a clash is backed out (no rebase open, files as before, nothing pushed, local commit kept and named).
+- G2/D `proof-d-clash-merge.txt`: "pull the latest" with both sides is refused; "pull, merge it and push" with a clash is backed out. (`-first-try.txt`: the merge bar lookup missed; fixed.)
+- C `proof-c-pull-merge.txt`, E `proof-e-commit-merge.txt`, F `proof-f-pull-rebase.txt`: merge pull, commit + merge, rebase pull, each pushed and level with the note.
+- H `proof-h-unchanged.txt`: plain commit and plain pull (updated, then up to date). (`-first-try.txt`: a plain pull failed after 180 s with no Information box although it had pulled, as in SPB-240's proof-pull; fixed by reading the branch.)
+- Plugin tests: 394 pass, 0 fail (`suite-tests.txt`).
+**Not as Gate 1 said:** "leave everything as it was before" holds for the files and the server, but a commit the step
+made before the clash stays as a local commit (Studio Pro's Abort restores to the last local commit). Undoing it would
+need a git reset in the checkout; left as is and said in the refusal.

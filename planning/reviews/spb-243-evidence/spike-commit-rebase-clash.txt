@@ -1,0 +1,50 @@
+﻿--- t=1s
+=== DIALOG: Commit
+  ControlType.DataItem | Mendix.Modeler.Utility.Progress.Step |  | enabled=True
+  ControlType.Custom | Item: Mendix.Modeler.Utility.Progress.Step, Column Display Index: 0 |  | enabled=True
+  ControlType.Custom | Check working copy |  | enabled=True
+  ControlType.Custom | Commit to repository |  | enabled=True
+  ControlType.Custom | Refresh status information... |  | enabled=True
+  ControlType.Custom | Refresh file system status information... |  | enabled=True
+  ControlType.Text | Committing local changes to repository... |  | enabled=True
+--- t=1s
+=== DIALOG: Crash Report
+  ControlType.Text | We detected that something went wrong |  | enabled=True
+  ControlType.Text | Did the application crash or behave unexpectedly? |  | enabled=True
+  ControlType.Button | Yes |  | enabled=True
+  ControlType.Text | Yes |  | enabled=True
+  ControlType.Button | No |  | enabled=True
+  ControlType.Text | No |  | enabled=True
+  ControlType.Text | Can you describe the issue you encountered? (optional) |  | enabled=True
+  ControlType.Button | Send Report |  | enabled=True
+  ControlType.Text | Send Report |  | enabled=True
+--- t=2s
+=== DIALOG: Commit
+  ControlType.DataItem | Mendix.Modeler.Utility.Progress.Step |  | enabled=True
+  ControlType.Custom | Item: Mendix.Modeler.Utility.Progress.Step, Column Display Index: 0 |  | enabled=True
+  ControlType.Custom | Check working copy |  | enabled=True
+  ControlType.Custom | Commit to repository |  | enabled=True
+  ControlType.Custom | Refresh status information... |  | enabled=True
+  ControlType.Custom | Refresh file system status information... |  | enabled=True
+  ControlType.Text | Refreshing status information... |  | enabled=True
+--- t=3s
+=== DIALOG: Rebase
+  ControlType.Text | Preparing... |  | enabled=True
+  ControlType.Button | Cancel |  | enabled=False
+  ControlType.Text | Cancel |  | enabled=False
+--- t=5s
+=== DIALOG: Rebase
+  ControlType.Text | Rebasing 1/1 local commit(s) - (693791e) SPB-243 clash commit /  / # Conflict... |  | enabled=True
+  ControlType.Button | Cancel |  | enabled=False
+  ControlType.Text | Cancel |  | enabled=False
+--- t=8s
+=== DIALOG: Detected conflicts while rebase
+  ControlType.Button |  | MaximizeWindow | enabled=True
+  ControlType.Button |  | CloseWindow | enabled=True
+  ControlType.Text | The branch name is too long. /  |  | enabled=True
+  ControlType.Text | Please resolve the conflicts shown in the Changes pane and continue. /  / Note: don't use 3rd-party tooling to change the .mpr file or mprcontents directory. /  |  | enabled=True
+  ControlType.Button | Resolve Conflict |  | enabled=True
+  ControlType.Text | Resolve Conflict |  | enabled=True
+  ControlType.Button | Abort |  | enabled=True
+  ControlType.Text | Abort |  | enabled=True
+--- main window buttons (merge bar?)

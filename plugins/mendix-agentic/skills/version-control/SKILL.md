@@ -15,8 +15,10 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
 | Josh says | Step | Needs |
 | --- | --- | --- |
 | "commit", "commit and push" | `commit -m "<message>"`: Studio Pro's Commit, then Commit and Push | Studio Pro open on the checkout, the branch on the server |
+| "commit, pull and push" (server ahead) | `commit -m "<message>"`: Commit and combine (rebase, or merge if he says so), then push | as above |
 | "push" (commits already made) | `push`: Studio Pro's Push | Studio Pro open |
 | "pull", "update" | `pull`: Studio Pro's Pull | Studio Pro open |
+| "pull and push" (commits on both sides) | `pull`: Pull, combine (rebase, or merge if he says so), then push | Studio Pro open |
 | "switch to X" | `switch X` | Studio Pro closed, nothing uncommitted |
 | "make a branch X" | `branch X`: creates X from the current branch, publishes it, switches to it | Studio Pro closed, nothing uncommitted |
 
@@ -32,9 +34,15 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
   agent file (CLAUDE.md, .claude, .mcp.json, .ai-context …) is among the checkout's changes, unless the
   project keeps it there (`keepInCheckout`).
 - **Commit pushes too.** Studio Pro's Commit and Push is one button. Say so in the confirm line.
-- **When the server has new commits**, commit is refused (Studio Pro would rebase or merge them in): ask
-  Josh to pull first. A pull with commits on both sides is refused too; combining them is his call in
-  Studio Pro.
+- **When the server has moved on** (SPB-243), Studio Pro has to combine its work with Josh's. That runs only
+  when his message covers the whole round: `commit` when it also asks to pull ("commit, pull and push"),
+  `pull` with commits on both sides when it also asks to push. It's a rebase unless his message says
+  "merge" (and not "rebase"); the guard puts the choice in its pass, never a flag. One Yes/No box names the
+  round and the choice, then Studio Pro commits, combines and pushes, and `vc.mjs` checks the branch is level
+  with the server. If his message doesn't cover the round, the step is refused with what to ask him.
+- **A clash** (both sides changed the same thing): Studio Pro's combine is aborted, the files are as they
+  were, nothing is pushed, and the clashing files are named. A commit the step made stays as a local commit:
+  never commit it again. Tell Josh; he settles a clash in Studio Pro (Pull, pick, resolve, push).
 - **Only through `vc.mjs`.** Running Studio Pro's scripts (`sp-merge.ps1`, `sp-commit.ps1`) yourself is
   refused outside a hands-off run.
 - **Studio Pro open or closed:** ask Josh to open or close it (`open-studio-pro` opens it). Don't kill

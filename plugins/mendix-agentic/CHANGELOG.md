@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.22.0 (2026-11-06)
+
+**What a project must do on taking this release:** nothing.
+
+Version control when the server has moved on (SPB-243):
+
+- **"Commit, pull and push" now works when a teammate has pushed first.** Before, `version-control` refused a commit
+  while the server had newer commits, and a pull with commits on both sides, so Josh had to do the round in Studio Pro.
+  Now, when his latest message covers the whole round (a commit that also asks to pull, or a pull that also asks to
+  push), Studio Pro combines his work with the server's and pushes the result: the Commit window's Commit and combine,
+  or the Pull window's Pull, then Rebase complete's Push without testing, or the merge bar's Commit and Commit and Push.
+  `vc.mjs` then checks the branch is level with the server and carries Studio Pro's note.
+- **Rebase by default; merge when his message says "merge"** (and not "rebase"). The `guard-vc` hook reads it from his
+  message and puts it in its one-use pass (`lib/vc-pass.mjs` gains `combine`; `takePass` now returns `{ error }` or
+  `{ combine }`). `vc.mjs` refuses a `--combine`, `--rebase` or `--merge` flag.
+- **One Yes/No box for the round**, naming the commit, the pull, how they're combined and the push.
+- **A clash is backed out:** Studio Pro's Abort (and its discard / Yes), the files are as they were, nothing is pushed,
+  and the step names the clashing files. A commit the step made stays as a local commit, and the refusal says so.
+- **Unchanged:** a commit or pull whose message doesn't cover the round is still refused, now saying what to ask Josh;
+  everything else in 1.21.0's guard and box.
+- **Studio Pro automation:** `sp-merge.ps1` gains `-Combine Rebase|Merge` (the vc.mjs route only), finds the merge bar
+  and its buttons with no ids (11.12.6), presses a button that has no name by its inner text (the Warning box's
+  "_Yes"), and takes a plain pull's result from the branch itself when 11.12.6 shows only a notification instead of
+  the Information box (that pull used to fail after 180 s although it had worked). Studio Pro's own Crash Report box (a
+  portal look-up failing on an app with no portal project) is left alone.
+
 ## 1.21.0 (2026-11-06)
 
 **What a project must do on taking this release:** nothing. To use it, Studio Pro needs a saved sign-in for the

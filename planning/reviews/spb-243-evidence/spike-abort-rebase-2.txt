@@ -1,0 +1,19 @@
+﻿open dialogs now:
+  Abort rebase
+  Crash Report
+--- t=1s
+=== DIALOG: Rebase
+  ControlType.Text | Finishing... |  | enabled=True
+  ControlType.Button | Cancel |  | enabled=False
+  ControlType.Text | Cancel |  | enabled=False
+--- t=1s
+=== DIALOG: Crash Report
+  ControlType.Text | We detected that something went wrong |  | enabled=True
+  ControlType.Text | Did the application crash or behave unexpectedly? |  | enabled=True
+  ControlType.Button | Yes |  | enabled=True
+  ControlType.Text | Yes |  | enabled=True
+  ControlType.Button | No |  | enabled=True
+  ControlType.Text | No |  | enabled=True
+  ControlType.Text | Can you describe the issue you encountered? (optional) |  | enabled=True
+  ControlType.Button | Send Report |  | enabled=True
+  ControlType.Text | Send Report |  | enabled=True

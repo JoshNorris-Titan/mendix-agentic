@@ -7,15 +7,22 @@
 #   -Step revert -Revision <sha>  Revert a Commit with that revision; leaves the reverse changes uncommitted
 #   -Step commit -Message <m>     Version Control > Commit, Commit and Push
 #   -Step push                    Version Control > Push (n commit(s)), for commits not yet pushed. "pushed" (SPB-240)
+# -Combine Rebase|Merge (with -Mpr; SPB-243) on commit or pull: when the server has moved on, Studio Pro combines its work
+#   with this branch's that way and the result is pushed: the Commit window's Commit and combine, or the Pull window's
+#   Pull. Rebase ends in "Rebase complete" (Push without testing); Merge in the "Merge complete" bar (its Commit, then
+#   Commit and Push, keeping Studio Pro's own merge message). A clash is backed out (Abort, then the discard / Yes) and
+#   the step fails with "CLASH: <files>". Without -Combine those windows are cancelled and the step fails, as before.
 # -Mpr <path> finds the Studio Pro by the app file's lock instead of the autonomous block's app (vc.mjs, SPB-240).
 # A Sign In box (no saved sign-in for the server) fails the step: only a person can answer it.
 # The steps and window names were mapped on SPB-027 and SPB-045 (spikes/spb-027/dump-*.txt).
 param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push')][string]$Step,
-      [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision)
+      [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision,
+      [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '')
 . (Join-Path $PSScriptRoot 'ui.ps1')
 function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg"); exit 1 }
 # -Mpr is vc.mjs's route, which runs only after the guard-vc hook's check; vc.mjs marks its calls with MENDIX_VC_RUN
 if ($Mpr -and $env:MENDIX_VC_RUN -ne '1') { Fail '-Mpr is only for vc.mjs (mendix-agentic:version-control), which runs when Josh asks' }
+if ($Combine -and -not $Mpr) { Fail '-Combine is only for vc.mjs (-Mpr)' }
 $p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
 function Expect([string[]]$names, [int]$seconds) {
   $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -in 'Error', 'Sign In' } $seconds
@@ -30,15 +37,25 @@ function Bar-Button([string]$name) {
   $main = $AE::FromHandle($p.MainWindowHandle)
   $main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq $name -and $_.Current.AutomationId -eq 'button' } | Select-Object -First 1
 }
-function Commit-Window([string]$msg) {
+function Commit-Window([string]$msg, [string]$combine = '') {
   $d = Expect @('Commit') 90
   # the ids SPB-027 mapped can be missing (SPB-240, 11.12.6): then the window's one message box, and the button by its name
   $e = Find-In $d 'Message' $CT::Edit
   if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
-  Set-Text $e $msg
+  # an empty message keeps the one Studio Pro filled in (a merge's own "Merge commit")
+  if ($msg) { Set-Text $e $msg }
   $b = Find-In $d 'CommitandPush' $CT::Button; if (-not $b) { $b = Find-In $d 'Commit and Push' $CT::Button }
   # the server has commits this branch lacks: the window offers only "Commit and combine" (rebase or merge, SPB-240)
-  if (-not $b -and (Find-In $d 'Commit and combine' $CT::Button)) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'the server has commits this branch lacks, so Studio Pro would commit and combine them (rebase or merge); pull first' }
+  $cc = if (-not $b) { Find-In $d 'Commit and combine' $CT::Button }
+  if ($cc -and -not $combine) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'the server has commits this branch lacks, so Studio Pro would commit and combine them (rebase or merge); pull first' }
+  if ($cc) {
+    Select-Radio $d $combine
+    Press $cc
+    # the Commit window closes and the combine's own windows follow
+    $until = (Get-Date).AddSeconds(90)
+    while ((Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+    return (Finish-Combine $combine)
+  }
   if (-not $b) { Fail 'no Commit and Push button in the Commit window' }
   Press $b
   $until = (Get-Date).AddMinutes(3)
@@ -50,15 +67,103 @@ function Commit-Window([string]$msg) {
   if (Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Commit' }) { Fail 'the Commit window was still open after 3 minutes' }
 }
 
+function Select-Radio($d, [string]$name) {
+  $r = Find-In $d $name $CT::RadioButton
+  if (-not $r) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail "no $name option in the $($d.Current.Name) window" }
+  $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+  Start-Sleep -Milliseconds 500
+  if (-not $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) { Fail "couldn't pick $name" }
+}
+# a button by its own name or, when 11.12.6 gives it none, by the text inside it ("_Yes" for Yes)
+function Find-Button($d, [string]$name) {
+  $b = Find-In $d $name $CT::Button
+  if ($b) { return $b }
+  @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.IsEnabled -and @($_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | Where-Object { ($_.Current.Name -replace '_', '') -eq $name }).Count }) | Select-Object -First 1
+}
+# the merge bar across the top of Studio Pro: its message, and the buttons in it (no ids on 11.12.6), found by its Abort Merge
+function Merge-Bar {
+  $main = $AE::FromHandle($p.MainWindowHandle)
+  $abort = $main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq 'Abort Merge' } | Select-Object -First 1
+  if (-not $abort) { return $null }
+  # the buttons sit in a panel of their own; the bar's message is two levels up from them (11.12.6)
+  $buttons = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($abort)
+  $bar = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($buttons)
+  $text = @($bar.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -like 'Merge*' -and $_ -ne 'Abort Merge' }) | Select-Object -First 1
+  [pscustomobject]@{ Text = "$text"; Abort = $abort; Commit = ($buttons.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { $_.Current.Name -eq 'Commit' } | Select-Object -First 1) }
+}
+$checkout = if ($Mpr) { Split-Path -Parent $Mpr }
+function Clashing { (@(git -C $checkout diff --name-only --diff-filter=U 2>$null) | Where-Object { $_ }) -join ', ' }
+# a combine is still open while git has a rebase or a merge in progress
+function Combine-Open {
+  $rb = git -C $checkout rev-parse --path-format=absolute --git-path rebase-merge 2>$null
+  $ra = git -C $checkout rev-parse --path-format=absolute --git-path rebase-apply 2>$null
+  $mh = git -C $checkout rev-parse -q --verify MERGE_HEAD 2>$null
+  [bool](($rb -and (Test-Path -LiteralPath $rb)) -or ($ra -and (Test-Path -LiteralPath $ra)) -or $mh)
+}
+function Backed-Out([string]$files, [string]$how) {
+  if (-not $files) { $files = 'the same files' }
+  $until = (Get-Date).AddSeconds(90)
+  while ((Combine-Open) -and (Get-Date) -lt $until) { Start-Sleep -Seconds 1 }
+  if (Combine-Open) { Fail "CLASH: you and the server both changed $files, and backing the $how out didn't finish: it is still open in Studio Pro for Josh to settle or abort." }
+  Fail "CLASH: you and the server both changed $files, so Studio Pro couldn't combine them by $how. Backed out: the files are as they were before the $how."
+}
+# after the combine started: follow Studio Pro to a pushed result, or back a clash out. A Crash Report box (Studio Pro's
+# own, e.g. a portal look-up failing) is left alone.
+function Finish-Combine([string]$how) {
+  $until = (Get-Date).AddSeconds(300); $pushed = $false
+  do {
+    Start-Sleep -Milliseconds 700
+    $all = @(Get-Dialogs $p)
+    $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
+    if ($s) { try { Press (Find-In $s 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
+    $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
+    if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
+    if ($how -eq 'Rebase') {
+      $c = $all | Where-Object { $_.Current.Name -eq 'Detected conflicts while rebase' } | Select-Object -First 1
+      if ($c) {
+        $files = Clashing
+        Press (Find-Button $c 'Abort')
+        $a = Expect @('Abort rebase') 30
+        Press (Find-Button $a 'Discard changes and abort rebase')
+        Backed-Out $files 'rebase'
+      }
+      $done = $all | Where-Object { $_.Current.Name -eq 'Rebase complete' } | Select-Object -First 1
+      if ($done) {
+        $m = Get-Message $done
+        if ($m -like '*pushed to the server successfully*') { Press (Find-Button $done 'OK'); return 'combined by rebase and pushed' }
+        if (-not $pushed) { Press (Find-Button $done 'Push without testing'); $pushed = $true }
+      }
+    } else {
+      $bar = Merge-Bar
+      if ($bar -and $bar.Text -like 'Merge: Conflicts*') {
+        $files = Clashing
+        Press $bar.Abort
+        $w = Expect @('Warning') 30
+        Press (Find-Button $w 'Yes')
+        Backed-Out $files 'merge'
+      }
+      if ($bar -and $bar.Text -like 'Merge complete*' -and -not ($all | Where-Object { $_.Current.Name -eq 'Update' })) {
+        if (-not $bar.Commit) { Fail 'the merge bar has no Commit button' }
+        Press $bar.Commit
+        Commit-Window ''
+        if (Combine-Open) { Fail 'the merge commit window closed but the merge is still open' }
+        return 'combined by merge and pushed'
+      }
+    }
+  } until ((Get-Date) -gt $until)
+  Fail "the $($how.ToLower()) didn't finish within 300 s; look at Studio Pro"
+}
+
 switch ($Step) {
   'pull' {
     # Pull is disabled for a moment while Studio Pro finishes a commit or push (SPB-240): try for a minute
     $until = (Get-Date).AddSeconds(60)
+    $head0 = if ($checkout) { git -C $checkout rev-parse HEAD 2>$null }
     while ($true) { try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5 } }
     # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull (SPB-240). That's Josh's
     # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
     # Every open window is looked at on each pass, so a lingering Pull window can't hide the Information box.
-    $until = (Get-Date).AddSeconds(180); $d = $null
+    $until = (Get-Date).AddSeconds(180); $d = $null; $settled = 0
     do {
       $all = @(Get-Dialogs $p)
       $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
@@ -66,9 +171,17 @@ switch ($Step) {
       $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
       if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
       $q = $all | Where-Object { $_.Current.Name -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
+      if ($q -and $Combine) { Select-Radio $q $Combine; Press (Find-Button $q 'Pull'); Finish-Combine $Combine; return }
       if ($q) { $c = Find-In $q 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
       $d = $all | Where-Object { $_.Current.Name -eq 'Information' } | Select-Object -First 1
       if ($d) { break }
+      # 11.12.6 sometimes reports a pull only as a notification, with no Information box (SPB-243): on the vc.mjs route,
+      # the branch having moved to the server's latest, with Studio Pro's Pull and Update windows gone, is the result
+      if ($head0 -and -not ($all | Where-Object { $_.Current.Name -in 'Pull', 'Update' })) {
+        $h = git -C $checkout rev-parse HEAD 2>$null; $u = git -C $checkout rev-parse '@{u}' 2>$null
+        if ($h -and $h -ne $head0 -and $h -eq $u -and -not (Combine-Open)) { $settled++ } else { $settled = 0 }
+        if ($settled -ge 6) { 'updated'; return }
+      }
       Start-Sleep -Milliseconds 500
     } until ((Get-Date) -gt $until)
     if (-not $d) { Fail 'no result from the pull within 180 s' }
@@ -144,7 +257,7 @@ switch ($Step) {
   }
   'commit' {
     Invoke-Menu $p 'Version Control' 'Commit*'
-    Commit-Window $Message
-    'committed'
+    $r = Commit-Window $Message $Combine
+    if ($r) { $r } else { 'committed' }
   }
 }

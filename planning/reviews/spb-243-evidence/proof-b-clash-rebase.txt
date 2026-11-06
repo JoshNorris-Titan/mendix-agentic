@@ -1,0 +1,47 @@
+=== G1. 'commit and push' while the server is ahead: refused (the message doesn't cover pulling)
+teammate pushed e3aad9f "Team change B" (resources/spb-243-team-a.txt = team B (clash))
+state: ## spb-243-proof...origin/spb-243-proof [behind 1]  M resources/spb-243-team-a.txt 
+  HEAD a42bfb5, server e3aad9f
+  resources/spb-243-mine-1.txt: my change 1
+  resources/spb-243-mine-4.txt: my change 4
+  resources/spb-243-mine-a.txt: my change A
+  resources/spb-243-team-1.txt: my change 2 (clash)
+  resources/spb-243-team-3.txt: team change 3
+  resources/spb-243-team-4.txt: team change 4
+  resources/spb-243-team-a.txt: my change B (clash)
+  log: * a42bfb5 SPB-243 proof A: quote drop-down * 5bf5af8 Team change A *   5844ae7 Merge commit |\   | * a90d21b Team change 4 
+Josh: "commit and push"
+$ vc.mjs "commit" "-m" "SPB-243 proof G1"
+guard: allowed: guard-vc: Josh asked to commit and push. vc.mjs shows him a Yes/No box to confirm before it does anything.
+REFUSED: the server has 1 commit(s) spb-243-proof doesn't, so Studio Pro has to combine them with this commit (rebase or merge). Josh's message asked to commit but not to pull them in; ask him, e.g. "commit, pull and push" (add "merge" to merge instead of rebase)
+exit 1
+
+=== B. commit, pull and push with a clash (rebase): backed out, nothing pushed
+Josh: "commit, pull and push"
+$ vc.mjs "commit" "-m" "SPB-243 proof B: clash"
+guard: allowed: guard-vc: Josh asked to commit and push. If the server has newer work, his message covers combining it with his by rebase and pushing the result. vc.mjs shows him a Yes/No box to confirm before it does anything.
+REFUSED: CLASH: you and the server both changed resources/spb-243-team-a.txt, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your changes ARE committed locally (92e912cba0) but not pushed: never commit them again. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push.
+﻿--- confirm box shown:
+Claude wants to on spb-243-proof, through Studio Pro: COMMIT your changes (1 file(s) changed on disk; model changes in Studio Pro aren't counted here), PULL the server's 1 newer commit(s) and combine them by REBASE (your work goes on top of the server's), then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.
+
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+
+Commit message:
+SPB-243 proof B: clash
+
+Only say Yes if you asked for this.
+--- pressed: Yes
+exit 1
+state: ## spb-243-proof...origin/spb-243-proof [ahead 1, behind 1] 
+  HEAD 92e912c, server e3aad9f
+  resources/spb-243-mine-1.txt: my change 1
+  resources/spb-243-mine-4.txt: my change 4
+  resources/spb-243-mine-a.txt: my change A
+  resources/spb-243-team-1.txt: my change 2 (clash)
+  resources/spb-243-team-3.txt: team change 3
+  resources/spb-243-team-4.txt: team change 4
+  resources/spb-243-team-a.txt: my change B (clash)
+  log: * 92e912c SPB-243 proof B: clash * a42bfb5 SPB-243 proof A: quote drop-down * 5bf5af8 Team change A *   5844ae7 Merge commit |\   
+  rebase open: no; merge open: no

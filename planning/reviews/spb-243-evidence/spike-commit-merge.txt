@@ -1,0 +1,62 @@
+﻿--- t=1s
+=== DIALOG: Commit
+  ControlType.DataItem | Mendix.Modeler.Utility.Progress.Step |  | enabled=True
+  ControlType.Custom | Item: Mendix.Modeler.Utility.Progress.Step, Column Display Index: 0 |  | enabled=True
+  ControlType.Custom | Check working copy |  | enabled=True
+  ControlType.Custom | Commit to repository |  | enabled=True
+  ControlType.Custom | Refresh status information... |  | enabled=True
+  ControlType.Custom | Refresh file system status information... |  | enabled=True
+  ControlType.Text | Committing local changes to repository... |  | enabled=True
+--- t=1s
+=== DIALOG: Crash Report
+  ControlType.Text | We detected that something went wrong |  | enabled=True
+  ControlType.Text | Did the application crash or behave unexpectedly? |  | enabled=True
+  ControlType.Button | Yes |  | enabled=True
+  ControlType.Text | Yes |  | enabled=True
+  ControlType.Button | No |  | enabled=True
+  ControlType.Text | No |  | enabled=True
+  ControlType.Text | Can you describe the issue you encountered? (optional) |  | enabled=True
+  ControlType.Button | Send Report |  | enabled=True
+  ControlType.Text | Send Report |  | enabled=True
+--- t=2s
+=== DIALOG: Commit
+  ControlType.DataItem | Mendix.Modeler.Utility.Progress.Step |  | enabled=True
+  ControlType.Custom | Item: Mendix.Modeler.Utility.Progress.Step, Column Display Index: 0 |  | enabled=True
+  ControlType.Custom | Check working copy |  | enabled=True
+  ControlType.Custom | Commit to repository |  | enabled=True
+  ControlType.Custom | Refresh status information... |  | enabled=True
+  ControlType.Custom | Refresh file system status information... |  | enabled=True
+  ControlType.Text | Refreshing status information... |  | enabled=True
+--- t=3s
+=== DIALOG: Update
+  ControlType.DataItem | Mendix.Modeler.Utility.Progress.Step |  | enabled=True
+  ControlType.Custom | Item: Mendix.Modeler.Utility.Progress.Step, Column Display Index: 0 |  | enabled=True
+  ControlType.Custom | Check latest revision |  | enabled=True
+  ControlType.Custom | Check update prerequisites |  | enabled=True
+  ControlType.Custom | Back-up app file |  | enabled=True
+  ControlType.Custom | Prepare for refresh |  | enabled=True
+  ControlType.Custom | Update from repository |  | enabled=True
+  ControlType.Custom | Convert original file |  | enabled=True
+  ControlType.Custom | Convert their file |  | enabled=True
+  ControlType.Custom | Merge model changes |  | enabled=True
+  ControlType.Custom | Refresh app |  | enabled=True
+  ControlType.Custom | Synchronize with file system |  | enabled=True
+  ControlType.Custom | Check for file conflicts |  | enabled=True
+  ControlType.Text | Checking latest revision... |  | enabled=True
+--- t=5s
+=== DIALOG: Update
+  ControlType.DataItem | Mendix.Modeler.Utility.Progress.Step |  | enabled=True
+  ControlType.Custom | Item: Mendix.Modeler.Utility.Progress.Step, Column Display Index: 0 |  | enabled=True
+  ControlType.Custom | Check latest revision |  | enabled=True
+  ControlType.Custom | Check update prerequisites |  | enabled=True
+  ControlType.Custom | Back-up app file |  | enabled=True
+  ControlType.Custom | Prepare for refresh |  | enabled=True
+  ControlType.Custom | Update from repository |  | enabled=True
+  ControlType.Custom | Convert original file |  | enabled=True
+  ControlType.Custom | Convert their file |  | enabled=True
+  ControlType.Custom | Merge model changes |  | enabled=True
+  ControlType.Custom | Refresh app |  | enabled=True
+  ControlType.Custom | Synchronize with file system |  | enabled=True
+  ControlType.Custom | Check for file conflicts |  | enabled=True
+  ControlType.Text | Retrieving the latest changes from the repository... |  | enabled=True
+--- main window buttons (merge bar?)

@@ -216,3 +216,33 @@ test("reports and other uses of the words, and every way of holding off the push
   ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
   assert.equal(decide(cmd("commit -m x"), [said("commit it with the message JJ-1 totals")]).decision, "allowed");
 });
+
+// SPB-243: combining with newer server work is in the pass only when Josh's message covers the whole round
+test("the pass allows combining only when his message covers the round, by rebase unless he says merge", () => {
+  const combineOf = (step, text) => {
+    fs.rmSync(PASS, { force: true });
+    const r = decide(cmd(step), [said(text)]);
+    assert.equal(r.decision, "allowed", `"${text}" should allow ${step}`);
+    return JSON.parse(fs.readFileSync(PASS, "utf8")).combine;
+  };
+  // Josh's own words from the WebCoQuote session
+  assert.equal(combineOf('commit -m "x"', "go ahead and commit my current cahnges, pull in the ones I'm behind on and push it all"), "rebase");
+  assert.equal(combineOf('commit -m "x"', "commit, pull and push"), "rebase");
+  assert.equal(combineOf('commit -m "x"', "commit, pull and merge, then push"), "merge");
+  assert.equal(combineOf('commit -m "x"', "commit, pull and push. rebase, don't merge"), "rebase");
+  assert.equal(combineOf('commit -m "x"', "I read the merge request. Now commit, pull and push"), "rebase");
+  assert.equal(combineOf("pull", "pull and push"), "rebase");
+  assert.equal(combineOf("pull", "pull, merge it and push"), "merge");
+  // the round isn't covered: no combining
+  assert.equal(combineOf('commit -m "x"', "commit and push"), null);
+  assert.equal(combineOf("pull", "pull the latest"), null);
+  assert.equal(combineOf("push", "pull and push"), null);
+  // the guard says so to Claude
+  assert.match(decide(cmd("pull"), [said("pull and push")]).reason, /combining it with his by rebase/);
+});
+
+test("vc.mjs takes the rebase or merge from the pass, never from a flag", () => {
+  fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, combine: null, at: Date.now() }));
+  const r = spawnSync("node", [VC, "pull", "--combine", "merge"], { encoding: "utf8", env: ENV, cwd: os.tmpdir() });
+  assert.equal(r.status, 1); assert.match(r.stderr, /comes from Josh's message, not from a flag/);
+});

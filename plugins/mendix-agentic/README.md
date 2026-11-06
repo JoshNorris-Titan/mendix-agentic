@@ -67,7 +67,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
   dry run, and refuses when it isn't safe (open elsewhere, wrong version, port taken, low memory).
 - **Version control:** `version-control`, the one way Claude commits, pushes, pulls or changes branch
   in the checkout, when Josh asks. Commit, push and pull press Studio Pro's own buttons (Studio Pro
-  open); switch and new branch run with Studio Pro closed and nothing uncommitted.
+  open); when the server has moved on and Josh asks for the whole round ("commit, pull and push"), Studio
+  Pro combines the two by rebase (merge if he says so) and pushes, and a clash is backed out. Switch and new
+  branch run with Studio Pro closed and nothing uncommitted.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project

@@ -13,6 +13,10 @@
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
 // command line leaves it out. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (SPB-240 evidence).
+// When the server has moved on (SPB-243): a commit while the server has newer work, or a pull with new commits on both
+// sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries, and push the result, but only
+// when Josh's message covers the round (the pass's `combine`). A clash is backed out in Studio Pro (Abort), nothing is
+// pushed, and the clashing files are named; a commit the step made stays as a local commit.
 // The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
 // Before every step Josh confirms in a Windows Yes/No box naming the project, branch and step (No by default, No after
 // three minutes). It shows whatever the session's permission mode. It is a guard against mistakes, not against a
@@ -37,10 +41,12 @@ const workspace = path.resolve(findWorkspace());
 const message = opt("-m") ?? opt("--message");
 const [step, name] = argv;
 const STEPS = ["commit", "push", "pull", "switch", "branch"];
+// the rebase or merge comes from the guard's pass (Josh's own words), never from the command line
+if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from Josh's message, not from a flag; ask him");
 if (!STEPS.includes(step)) refuse(`usage: vc.mjs ${STEPS.join("|")} …`);
 // the guard-vc hook issues a one-use pass when Josh's latest message asks for this step; without one, nothing happens
-const noPass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null);
-if (noPass) refuse(`${noPass}. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
+const pass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null);
+if (pass.error) refuse(`${pass.error}. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
 
 function findWorkspace() {
   for (let d = process.cwd(); ; d = path.dirname(d)) {
@@ -97,6 +103,21 @@ Only say Yes if you asked for this.`;
   if (r !== "6") refuse(r === "-1" ? "Josh didn't answer the confirm box within three minutes; nothing was done" : "Josh said No in the confirm box (or it couldn't be shown); nothing was done");
 }
 const ahead = () => Number(tryGit("rev-list", "--count", "@{u}..HEAD") ?? NaN);
+const behindBy = () => Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
+const HOW = { rebase: "REBASE (your work goes on top of the server's)", merge: "MERGE (both lines kept, joined by a merge commit)" };
+// after a combine: the server's branch should be this checkout's HEAD, with Studio Pro's note on it
+function checkPushed(what) {
+  tryGit("fetch", "-q", "origin");
+  const local = git("rev-parse", "HEAD");
+  const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
+  console.log(`${what}; ${branchNow()} at ${local.slice(0, 10)}; ${remote === local ? "pushed, level with the server" : `NOT level with the server (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
+  if (remote !== local) process.exit(1);
+}
+// Studio Pro's clash report: the files, then what was backed out
+const clash = (failed, extra = "") => /CLASH:/.test(failed)
+  ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`
+  : null;
 
 if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then ask again.`);
 
@@ -116,25 +137,32 @@ if (step === "commit") {
   const agent = changed.filter((f) => AGENT.some((s) => under(f, s) && !keptInCheckout(project, s)));
   if (agent.length) refuse(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so Studio Pro can't push it; create branches with vc.mjs branch`);
-  // the server has commits this branch lacks: Studio Pro would only "commit and combine" (rebase or merge), Josh's call
+  // the server has commits this branch lacks: Studio Pro only offers "commit and combine" (rebase or merge), which runs
+  // only when Josh's message covers the whole round (SPB-243)
   if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and ask again");
-  const behind = Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
-  if (behind > 0) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro would have to combine them (rebase or merge) to commit; ask Josh to pull first (vc.mjs pull), then commit`);
+  const behind = behindBy();
+  if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit (rebase or merge). Josh's message asked to commit but not to pull them in; ask him, e.g. "commit, pull and push" (add "merge" to merge instead of rebase)`);
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
   // settling for 8 s (60 s at most) is only a pause so Studio Pro has taken the last call before its Commit window opens
   let last = fs.statSync(mpr).mtimeMs, still = Date.now();
   const settleBy = Date.now() + 60_000;
   while (Date.now() - still < 8000 && Date.now() < settleBy) { await new Promise((r) => setTimeout(r, 1000)); const m = fs.statSync(mpr).mtimeMs; if (m !== last) { last = m; still = Date.now(); } }
   const files = changed.length;
-  confirmWithJosh(`COMMIT AND PUSH on ${branchNow()} through Studio Pro (${files} file(s) changed on disk; model changes in Studio Pro aren't counted here).`, message);
+  const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
+  confirmWithJosh(behind > 0
+    ? `do this on ${branchNow()} through Studio Pro: COMMIT your changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
+    : `COMMIT AND PUSH on ${branchNow()} through Studio Pro (${changes}).`, message);
   const before = git("rev-parse", "HEAD");
-  const r = sp("-Step", "commit", "-Message", message);
+  const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : sp("-Step", "commit", "-Message", message);
   if (r.failed) {
-    // a Sign In or Error box during the push half leaves a commit made but not pushed: say which it is
+    // a Sign In or Error box during the push half, or a clash while combining, leaves a commit made but not pushed
     const now = tryGit("rev-parse", "HEAD");
-    refuse(now && now !== before ? `${r.failed}. The commit WAS made (${now.slice(0, 10)}) but not pushed: never commit again; when Josh asks, push it (vc.mjs push)` : `${r.failed}. Nothing was committed`);
+    const made = now && now !== before && tryGit("merge-base", "--is-ancestor", before, now) != null;
+    const kept = made ? ` Your changes ARE committed locally (${now.slice(0, 10)}) but not pushed: never commit them again.` : "";
+    refuse(clash(r.failed, kept) ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
   }
   console.log(r);
+  if (behind > 0) { checkPushed(`committed, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed`); process.exit(0); }
   const local = git("rev-parse", "HEAD");
   if (local === before) refuse("Studio Pro's Commit window closed but no commit was made");
   tryGit("fetch", "-q", "origin");
@@ -154,12 +182,17 @@ if (step === "commit") {
   console.log(`pushed ${n} commit(s) on ${branchNow()}`);
 } else if (step === "pull") {
   tryGit("fetch", "-q", "origin");
-  if (ahead() > 0 && Number(tryGit("rev-list", "--count", "HEAD..@{u}")) > 0) refuse(`${branchNow()} has ${ahead()} commit(s) not on the server and the server has new ones, so the two have to be combined (rebase or merge), which is Josh's call: he pulls from Studio Pro and picks`);
-  confirmWithJosh(`PULL the latest from the server into ${branchNow()} through Studio Pro`);
-  const r = sp("-Step", "pull");
-  if (r.failed) refuse(r.failed);
+  const mine = ahead(), theirs = behindBy();
+  const both = mine > 0 && theirs > 0;
+  if (both && !pass.combine) refuse(`${branchNow()} has ${mine} commit(s) not on the server and the server has ${theirs} new one(s), so Studio Pro has to combine them (rebase or merge) and the result has to be pushed. Josh's message asked to pull but not to push; ask him, e.g. "pull and push" (add "merge" to merge instead of rebase)`);
+  confirmWithJosh(both
+    ? `do this on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with your ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
+    : `PULL the latest from the server into ${branchNow()} through Studio Pro`);
+  const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
+  if (r.failed) refuse(clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
   console.log(r);
-  console.log(`${branchNow()} at ${git("rev-parse", "--short", "HEAD")}`);
+  if (both) checkPushed(`pulled ${theirs} commit(s), combined by ${pass.combine} and pushed`);
+  else console.log(`${branchNow()} at ${git("rev-parse", "--short", "HEAD")}`);
 } else {
   if (!name) refuse(`${step} needs a branch name`);
   if (studioProOpen()) refuse(`${step} changes the checkout's files, so Studio Pro must be closed first (it's open on ${mpr}). Close it, then ask again.`);
