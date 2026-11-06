@@ -1,0 +1,33 @@
+=== 25959982^ -> HEAD (a7e4ad8f)
+ANONYMOUS ROLES at 25959982^: System.User, Main.Anonymous, Core.Anonymous (guest user role Anonymous)
+CHECKED   254 changed document(s) from 25959982^ to HEAD; 21 name an anonymous role
+ADDED     Core.Anonymous  Nanoflow NACT_ShowHidePassword  AllowedModuleRoles[]
+ADDED     Main.Anonymous  DomainModel Main (module)  Entities[AttachmentDocument].AccessRules[].AllowedModuleRoles[]  (1 more)
+ADDED     Main.Anonymous  DomainModel Main (module)  Entities[AssignmentEntryApproval].AccessRules[].AllowedModuleRoles[]
+RESULT    every anonymous grant in the changed documents is still there (37 kept); 3 added, review each as new
+exit 0
+=== c8cb6095^ -> HEAD (a7e4ad8f)
+ANONYMOUS ROLES at c8cb6095^: Administration.User, DocumentGeneration.User, System.User, Main.Anonymous, Core.Anonymous (guest user role Anonymous)
+CHECKED   279 changed document(s) from c8cb6095^ to HEAD; 34 name an anonymous role
+LOST      Administration.User is no longer held by the guest user role
+LOST      DocumentGeneration.User is no longer held by the guest user role
+LOST      Main.Anonymous  Microflow ACT_Customer_ApproveHelper_All  AllowedModuleRoles[]
+LOST      Main.Anonymous  Microflow ACT_PDF_GoTo  AllowedModuleRoles[]
+LOST      Main.Anonymous  DomainModel Main (module)  Entities[WeekSelectorHelper].AccessRules[].AllowedModuleRoles[]
+LOST      Main.Anonymous  Microflow ACT_Approval_Email  AllowedModuleRoles[]
+LOST      Main.Anonymous  Microflow DS_ApprovalHelper_Customer  AllowedModuleRoles[]
+LOST      Main.Anonymous  Page MonthlyExportPDF  AllowedModuleRoles[]
+LOST      Main.Anonymous  Microflow SUB_GrabMyAccount  AllowedModuleRoles[]
+LOST      Administration.User  ProjectSecurity unit bd6f65bd-2393-539d-9388-4684a54d0646  UserRoles[Anonymous].ModuleRoles[]
+LOST      DocumentGeneration.User  ProjectSecurity unit bd6f65bd-2393-539d-9388-4684a54d0646  UserRoles[Anonymous].ModuleRoles[]
+LOST      Main.Anonymous  Microflow SUB_Send_ApprovalEmail  AllowedModuleRoles[]
+LOST      Main.Anonymous  Microflow DS_CustomerApproval_HasPending  AllowedModuleRoles[]
+ADDED     Core.Anonymous  DomainModel Core (module)  Entities[PasswordResetForm].AccessRules[].AllowedModuleRoles[]
+ADDED     Core.Anonymous  Nanoflow NACT_ShowHidePassword  AllowedModuleRoles[]
+ADDED     Main.Anonymous  DomainModel Main (module)  Entities[AttachmentDocument].AccessRules[].AllowedModuleRoles[]  (1 more)
+ADDED     Main.Anonymous  DomainModel Main (module)  Entities[AssignmentEntryApproval].AccessRules[].AllowedModuleRoles[]
+ADDED     Main.Anonymous  Page Customer_ReviewTimesheetEntry  AllowedModuleRoles[]
+ADDED     Main.Anonymous  Microflow SUB_DownloadExpenseReport  AllowedModuleRoles[]
+RESULT    13 anonymous grant(s) that existed at c8cb6095^ are gone. Restore them, or the change must say why each was removed.
+exit 1
+=== b2202878^ -> HEAD (a7e4ad8f)
