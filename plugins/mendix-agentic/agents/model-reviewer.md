@@ -162,6 +162,10 @@ path that answers the question.
   were changed too, or the report says why not.
 - **Otherwise none of those rows apply**, and a project that breaks one is not a finding. Its rule
   files are the house style: check what they set.
+- **When the facts have a Widgets line saying standard Mendix mode**, a Data grid 2, layout grid,
+  group box, combo box or any other stock or Marketplace widget is the project's choice and never
+  a finding, even in a starter-style project where a house-style row would steer away from it
+  (styling rows still apply). With no **Widgets** fact, review widget choice as before.
 
 **Logic**
 - No commit or retrieve inside a loop; one commit per object per flow; bulk work batched.

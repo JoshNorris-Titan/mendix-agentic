@@ -101,7 +101,7 @@ current record is `reference/tested-limits.md`.
 | System module | | `system-module.md` |
 | REST, JSON, mappings, imports | `data-importer-common`, `database-connector-common` | `integrations.md` |
 | Pages, widgets | `page-gen-common`, `design-properties`, `glyph-icons` | `pages.md` |
-| Tables | `page-gen-common` | `grid-tables.md` |
+| Tables | `page-gen-common` (its `datagrid.md` in standard Mendix mode) | `grid-tables.md`; in standard Mendix mode (`standardMendixMode: true`) `pages.md`, *Standard Mendix mode* |
 | Navigation | `navigation` | `navigation.md` |
 | App settings | | `app-settings.md` |
 | Styling | `theming` | `styling.md` |

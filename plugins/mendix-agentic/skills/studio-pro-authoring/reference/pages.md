@@ -15,7 +15,9 @@ null rules, `ct:`/`t:` shorthand, qualified parameter names. This chapter does n
 
 ## Where Mendix's skill and the starter disagree
 
-The starter wins every time. Mendix's skill is written for Atlas apps.
+The starter wins every time. Mendix's skill is written for Atlas apps. One exception: in
+standard Mendix mode (`standardMendixMode: true`, next section) Mendix's skill wins on which widget
+to use.
 
 | Mendix's skill says | The starter does |
 | --- | --- |
@@ -27,6 +29,40 @@ The starter wins every time. Mendix's skill is written for Atlas apps.
 | Names like `layoutGrid1`, `actionButton1` | A meaningful explicit name on every widget (below). |
 | Add a menu item for every new page; auto-rewrite a placeholder home page | Only what the approved plan names. Never touch navigation or the home page on your own. |
 | Ask before styling | Same, but the answer is already fixed: theme module classes, never inline `style`. |
+
+## Standard Mendix mode
+
+A project that sets `"standardMendixMode": true` in `.claude/mendix-project.json` builds with
+Mendix's own widgets (session start says so; `node <suite>/lib/settings.mjs standardMendixMode`
+prints it). It is off by default, and with it off nothing here applies: the table above stands.
+
+With it on, **for which widget to use, Mendix's skill wins.** The widget rows of the table above
+(layout grid, group box, table widget, the Data grid 2 list pattern) give way, in a starter-style
+project too. Follow Studio Pro's own `page-gen-common` recipe for each:
+
+| Need | Standard Mendix mode: follow | Default (mode off) |
+| --- | --- | --- |
+| A table or list of records: an overview, a report, child rows | **Data grid 2**, as `page-gen-common`'s `references/datagrid.md` builds it (columns, filters, sorting and paging from the grid itself) | Hand-built CSS-grid table with a holder and server-side paging (`grid-tables.md`) |
+| List, form and master-detail pages | `references/patterns.md` | Containers and the project's classes |
+| Rows and columns of a page | **Layout grid** (`references/widgets.md`) | `Pages$DivContainer` with flex or grid classes |
+| Fields grouped under a heading | **Group box** | A container with a heading |
+| Choosing a value or a related object | **Combo box** and the other inputs in `references/widgets.md` | The same inputs, laid out with containers |
+| Tabs, lists of cards, anything else a stock or Marketplace widget the app has already does | That widget (`/pagegen/customWidgetsVFS/**` for its schema) | What the project's rules say |
+
+What the mode does not change, because it is not about which widget:
+
+- **Styling** stays the project's rule: in a starter-style project, classes from the theme module
+  and never design properties or Atlas classes. Inside a Data grid 2 that matters: a class on a
+  widget in a column persists, a design property can't be written there at all.
+- **The Data grid 2 styling checks run in both modes**: the list before a write, the report after
+  it, and `page-guard.mjs revert` naming what Josh must set by hand (*Pages with a Data grid 2*,
+  below).
+- Naming every widget, data changes through `ACT_` buttons, holders for filters a grid doesn't
+  have itself, navigation only as the plan names it, and the accessibility baseline.
+- Adding a Marketplace widget the app doesn't have yet is a Marketplace module change: the plan
+  names it, at the risk-surface review tier.
+- Existing pages keep the widgets they have unless the plan changes them; a hand-built table is
+  not rebuilt as a Data grid 2 just because the mode is on.
 
 ## Reading a page
 

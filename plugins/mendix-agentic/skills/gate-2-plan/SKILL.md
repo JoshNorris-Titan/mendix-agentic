@@ -23,7 +23,12 @@ one line that the plan step was left out. Copy the approved Gate 1 wording in un
 2. **Copy `templates/plan.md`** to `work/plans/<TICKET>.md` in the workspace (no ticket: a short
    kebab-case name and today's date). Fill every section. Keep it short: Josh reads plans, so a
    plan that needs scrolling has failed.
-3. **Requirements and documents are the contract.** Number the requirements. List every document
+3. **Requirements and documents are the contract.** For a screen, the requirements name the
+   widgets, chosen by the project's mode (`node <suite>/lib/settings.mjs standardMendixMode`;
+   session start says when it is on). `true`, standard Mendix mode: a table is a Data grid 2 and
+   the rest are Mendix's stock and Marketplace widgets (`studio-pro-authoring/reference/pages.md`,
+   *Standard Mendix mode*). `false`: the authoring guide's default, a hand-built table
+   (`grid-tables.md`) with its holder and data-source flow in the documents list. Number the requirements. List every document
    the change will create, modify or delete. Gate 5's reviewer is handed both lists and checks
    the build against them; anything built outside the list is a finding.
 4. **How we'll know it worked**, split three ways: what Claude checks (error check on each
