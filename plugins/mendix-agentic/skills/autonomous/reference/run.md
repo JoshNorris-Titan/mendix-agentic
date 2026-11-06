@@ -172,7 +172,9 @@ when the project's own verify step never signs in to the local app as each role.
 3. Write the mirror page: a manifest `work/autonomous/<TICKET>-mirror.json` with `ticket`,
    `title`, `changed` (one plain paragraph), `pages` (`page`, `role`, `path` on the dev server,
    `before` and `after` screenshot files) and `cannotShow` (one line each, the `gate-3-mirror`
-   step 5 list), then `node <scripts>/page.mjs mirror <manifest>`.
+   step 5 list), then `node <scripts>/page.mjs mirror <manifest>`. The page shows each `path` as
+   text, not a link: the dev server stops when this phase ends, so nothing serves the mirror
+   during the approval wait, and the screenshots are what Josh approves.
 4. Write `Gate 3, awaiting mirror approval` to `work/autonomous/<TICKET>-status.md`, and end
    your turn.
 
