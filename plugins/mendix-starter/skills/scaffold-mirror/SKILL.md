@@ -44,7 +44,9 @@ data, behaviour overrides and divergence list are not part of it.
    ```
    Every line must be PASSED. It checks the project file, Node, the Mendix install for
    `studioProVersion`, that the app has been built, and that the workspace ignores `/mirror/`,
-   then copies the suite's mirror and records its engine files as the suite's.
+   then copies the suite's mirror and records its engine files as the suite's. The project file
+   is read through the suite's settings reader: an unset `checkout` is `main`, and any field set
+   to a value of the wrong kind fails the check (fix the field; `add-layouts.mjs` does the same).
    If the kickoff said `no remote` or `no mirror git`, add `--no-remote`: it writes
    `"mirror": { "remote": false }` into `.claude/mendix-project.json`, so the mirror's engine and
    every later session know the mirror never gets a remote and is never pushed.

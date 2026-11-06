@@ -94,6 +94,10 @@ let project;
     finish();
   }
   project = r.settings;
+  if (project.problems.length) {
+    report("FAILED", "project file", project.problems.join("; "));
+    finish();
+  }
   report("PASSED", "project file", `${project.name ?? "(no name)"}, checkout ${project.checkout}`);
 }
 const compiledDir = join(project.checkoutDir, "deployment", "web", "layouts");
