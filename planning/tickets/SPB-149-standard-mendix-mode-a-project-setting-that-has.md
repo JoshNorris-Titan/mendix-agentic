@@ -2,7 +2,7 @@
 id: SPB-149
 title: "Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets"
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-097
 estimate: M
@@ -11,7 +11,6 @@ labels: [suite, setting]
 depends_on: []
 requested_by: 
 ---
-
 
 # SPB-149 — Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets
 
@@ -52,3 +51,5 @@ hand-built tables it didn't want, or has to fight the suite's advice on every sc
 - Turning it on for WebCoQuote is SPB-150.
 - Open for Gate 1: whether the starter (`mendix-starter`) should offer the mode at kickoff for a new
   app, or whether that waits until a new client project needs it.
+
+Work 2026-11-05: merged (fadc9c0 + review fix cc199d5). Key `standardMendixMode` (boolean, default false). Places that steer away from Mendix's widgets and what each does: pages.md 'Where Mendix's skill and the starter disagree' (off stands; on gives way to new '## Standard Mendix mode'); grid-tables.md (off: recipe for tables; on: not for new tables, Data grid 2 per page-gen-common datagrid.md); studio-pro-authoring SKILL.md Tables row (by mode); starter-house-style.md (starter-style only; on: Data grid 2 + stock widgets); styling.md (unchanged - styling, not widgets); model-builder.md and gate-2-plan step 3 (new text only when on - off says nothing new, review fix); model-reviewer.md (Widgets fact: stock/Marketplace widgets never a finding); design-options.js + workflow-args.md (on: standard rules; off: unchanged, tested; no-facts branch follows the review output); plan-critic/adjudicator (no widget steer); DG2 styling checks (model-preflight, after-page-write, page-guard, page-facts, page-revert, probe-grid-styling) don't read the mode (test); lint rules and naming.json (no widget steer); mirror (Datagrid component exists); core.md unchanged; starter unchanged (new apps default mode; kickoff option filed for later). Proof on the throwaway: on -> Data grid 2 (page-On.json contains com.mendix.widget.web.datagrid.Datagrid); off -> hand-built table as before (planning/reviews/spb-149-evidence/). standard-mode.test.mjs 9 + design-options tests. Remaining: release.
