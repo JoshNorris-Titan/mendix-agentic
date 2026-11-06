@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.23.0 (2026-11-06)
+
+**What a project must do on taking this release:** nothing.
+
+Version control without the confirm box (SPB-245):
+
+- **No more Windows Yes/No box.** `vc.mjs` showed one before every commit, push, pull or branch change, and it often
+  never reached Josh's screen (in WebCoQuote it timed out unseen twice). Now Josh's message asking for the step is the
+  go-ahead: the `guard-vc` hook still refuses any step his latest message doesn't ask for and still issues the
+  one-use pass `vc.mjs` needs, and `vc.mjs` runs straight away.
+- **`vc.mjs` prints what it is doing** before it acts (project, checkout, branch, the step, and for a commit the
+  message), so the session can tell Josh.
+- **The guard's one-use pass now names the session's workspace**, and `vc.mjs` refuses a pass for any other one. With
+  no box left to name the project, a pass given in one project's session can't be spent by a `vc.mjs` run for another.
+
 ## 1.22.0 (2026-11-06)
 
 **What a project must do on taking this release:** nothing.

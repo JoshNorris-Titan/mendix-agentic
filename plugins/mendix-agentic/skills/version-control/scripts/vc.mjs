@@ -1,7 +1,7 @@
 // version-control (SPB-240): the one way Claude commits, pushes, pulls or changes branch in a project's Mendix
 // checkout, and only when Josh has asked for it in his latest message. The guard-vc hook enforces that: it refuses
-// this script unless Josh's last message asks for the step, asks him to confirm every call, and issues the one-use
-// pass (lib/vc-pass.mjs) this script requires before it does anything. Raw git in the checkout stays read-only.
+// this script unless Josh's last message asks for the step, and issues the one-use pass (lib/vc-pass.mjs) this script
+// requires before it does anything. His message is the confirmation (SPB-245). Raw git in the checkout stays read-only.
 //
 //   commit -m "<message>"   Studio Pro's own Commit, then Commit and Push (Studio Pro open on the checkout)
 //   push                    Studio Pro's own Push, for commits not yet pushed (Studio Pro open)
@@ -18,9 +18,9 @@
 // when Josh's message covers the round (the pass's `combine`). A clash is backed out in Studio Pro (Abort), nothing is
 // pushed, and the clashing files are named; a commit the step made stays as a local commit.
 // The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
-// Before every step Josh confirms in a Windows Yes/No box naming the project, branch and step (No by default, No after
-// three minutes). It shows whatever the session's permission mode. It is a guard against mistakes, not against a
-// session set on getting round it: a desktop window can be pressed by another program.
+// Before every step it prints what it is about to do (project, checkout, branch, step, commit message). SPB-245 took
+// out the Windows Yes/No box that SPB-240 showed here: it often never reached Josh's screen, and his message asking for
+// the step is the confirmation.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -43,7 +43,7 @@ const [step, name] = argv;
 const STEPS = ["commit", "push", "pull", "switch", "branch"];
 if (!STEPS.includes(step)) refuse(`usage: vc.mjs ${STEPS.join("|")} …`);
 // the guard-vc hook issues a one-use pass when Josh's latest message asks for this step; without one, nothing happens
-const pass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null);
+const pass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null, workspace);
 // the rebase or merge comes from the guard's pass (Josh's own words), never from the command line; the pass is spent
 if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from Josh's message, not from a flag; ask him");
 if (pass.error) refuse(`${pass.error}. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
@@ -85,22 +85,11 @@ const sp = (...args) => {
   }
 };
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
-// Josh's own Yes/No, on top of everything (system-modal, No by default). Anything but Yes refuses.
-// The facts come first and the commit message last, its blank lines folded, so nothing in it can push them out of
-// sight. The text goes over as base64 of UTF-16, so accented letters show as they will be committed.
-function confirmWithJosh(what, msg = null) {
-  const text = `Claude wants to ${what}
-
-Project: ${project.name || path.basename(workspace)}
-Checkout: ${checkout}
-Branch now: ${branchNow()}
-${msg == null ? "" : `\nCommit message:\n${msg.replace(/\r/g, "").replace(/\n{2,}/g, "\n").slice(0, 600)}\n`}
-Only say Yes if you asked for this.`;
-  const b64 = Buffer.from(text, "utf16le").toString("base64");
-  const ps = `$t = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('${b64}')); $r = (New-Object -ComObject WScript.Shell).Popup($t, 180, 'Claude: version control', 4 + 48 + 256 + 4096); [Console]::Out.Write($r)`;
-  let r;
-  try { r = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], { encoding: "utf8" }).trim(); } catch { r = "error"; }
-  if (r !== "6") refuse(r === "-1" ? "Josh didn't answer the confirm box within three minutes; nothing was done" : "Josh said No in the confirm box (or it couldn't be shown); nothing was done");
+// What the step is about to do, printed before it acts; the commit message's blank lines folded.
+function announce(what, msg = null) {
+  const facts = [`Doing: ${what}`, `Project: ${project.name || path.basename(workspace)}`, `Checkout: ${checkout}`, `Branch now: ${branchNow()}`];
+  if (msg != null) facts.push(`Commit message: ${msg.replace(/\r/g, "").replace(/\n{2,}/g, "\n")}`);
+  console.log(facts.join("\n"));
 }
 const ahead = () => Number(tryGit("rev-list", "--count", "@{u}..HEAD") ?? NaN);
 const behindBy = () => Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
@@ -156,8 +145,8 @@ if (step === "commit") {
   while (Date.now() - still < 8000 && Date.now() < settleBy) { await new Promise((r) => setTimeout(r, 1000)); const m = fs.statSync(mpr).mtimeMs; if (m !== last) { last = m; still = Date.now(); } }
   const files = changed.length;
   const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
-  confirmWithJosh(behind > 0
-    ? `do this on ${branchNow()} through Studio Pro: COMMIT your changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
+  announce(behind > 0
+    ? `on ${branchNow()} through Studio Pro: COMMIT Josh's changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `COMMIT AND PUSH on ${branchNow()} through Studio Pro (${changes}).`, message);
   const before = git("rev-parse", "HEAD");
   const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : sp("-Step", "commit", "-Message", message);
@@ -181,7 +170,7 @@ if (step === "commit") {
 } else if (step === "push") {
   const n = ahead();
   if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
-  confirmWithJosh(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro`);
+  announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro`);
   const r = sp("-Step", "push");
   if (r.failed) refuse(r.failed);
   console.log(r);
@@ -196,8 +185,8 @@ if (step === "commit") {
   // backing a clash out discards what the combine changed; uncommitted work must not be in the way of that
   const dirty = both ? git("status", "--porcelain", "--untracked-files=no") : "";
   if (dirty) refuse(`the checkout has uncommitted changes, and combining with the server's work could have to back out over them. Ask Josh for the whole round instead ("commit, pull and push"), which commits them first:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
-  confirmWithJosh(both
-    ? `do this on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with your ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
+  announce(both
+    ? `on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with Josh's ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `PULL the latest from the server into ${branchNow()} through Studio Pro`);
   const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
   if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
@@ -217,14 +206,14 @@ if (step === "commit") {
     const local = tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
     const remote = tryGit("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${name}`);
     if (!local && !remote) refuse(`no branch ${name} here or on the server`);
-    confirmWithJosh(`SWITCH the checkout to branch ${name}`);
+    announce(`SWITCH the checkout to branch ${name}`);
     try { git("switch", "-q", name); } catch (e) { refuse(`git couldn't switch to ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
     console.log(`switched to ${name} (${git("rev-parse", "--short", "HEAD")}); open Studio Pro on it`);
   } else {
     if (tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) || tryGit("ls-remote", "--exit-code", "origin", `refs/heads/${name}`)) refuse(`branch ${name} already exists; switch to it instead`);
     const from = branchNow();
     if (tryGit("check-ref-format", "--branch", name) == null) refuse(`${name} isn't a valid branch name`);
-    confirmWithJosh(`CREATE branch ${name} from ${from}, PUBLISH it to the server and switch to it`);
+    announce(`CREATE branch ${name} from ${from}, PUBLISH it to the server and switch to it`);
     try { git("switch", "-q", "-c", name); } catch (e) { refuse(`git couldn't create ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
     try { git("push", "-q", "-u", "origin", `HEAD:refs/heads/${name}`); }
     catch (e) {

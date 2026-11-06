@@ -1,4 +1,4 @@
-// guard-vc.mjs (SPB-240): vc.mjs runs only when Josh's latest message asks for that step, and he confirms each call.
+// guard-vc.mjs (SPB-240): vc.mjs runs only when Josh's latest message asks for that step; that message is the go-ahead.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -40,10 +40,11 @@ test("a command without vc.mjs is left alone", () => {
   assert.equal(decide("git status", [said("commit it")]), null);
 });
 
-test("Josh asked for the step: allowed, and vc.mjs asks him to confirm", () => {
+test("Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box, SPB-245)", () => {
   const r = decide(cmd('commit -m "JJ4784-12: totals on the quote page"'), [said("looks good, commit and push it")]);
   assert.equal(r.decision, "allowed");
-  assert.match(r.reason, /commit and push[\s\S]*Yes\/No/);
+  assert.match(r.reason, /commit and push[\s\S]*go-ahead/);
+  assert.doesNotMatch(r.reason, /Yes\/No/);
   assert.equal(decide(cmd("push"), [saidBlocks("push it please")]).decision, "allowed");
   assert.equal(decide(cmd("pull"), [said("update from the server")]).decision, "allowed");
   assert.equal(decide(cmd("switch ticket/X-1"), [said("switch to ticket/X-1")]).decision, "allowed");
@@ -177,6 +178,23 @@ test("vc.mjs does nothing without the guard's pass, so a path the guard didn't r
   r = run("switch", "b"); assert.match(r.stderr, /pass is for branch a, not b/);
   fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, at: Date.now() - 120_000 }));
   r = run("pull"); assert.match(r.stderr, /expired/);
+  // SPB-245: a pass for another workspace, or one naming none, doesn't fit
+  fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, workspace: "c:\\mendix\\otherproject", at: Date.now() }));
+  r = run("pull"); assert.match(r.stderr, /pass is for workspace c:\\mendix\\otherproject, not /); assert.equal(fs.existsSync(PASS), false);
+  fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, at: Date.now() }));
+  r = run("pull"); assert.match(r.stderr, /pass is for workspace \(none\)/);
+});
+
+test("the pass names the session's workspace, whatever its spelling (SPB-245)", () => {
+  fs.rmSync(PASS, { force: true });
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "vc-ws-"));
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{}");
+  fs.mkdirSync(path.join(ws, "sub"));
+  const event = { tool_name: "Bash", tool_input: { command: cmd("push") }, cwd: path.join(ws, "sub"), transcript_path: transcript([said("push it")]) };
+  const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: { ...ENV, CLAUDE_PROJECT_DIR: "" } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).workspace, path.resolve(ws).toLowerCase());
 });
 
 test("reading or searching the scripts isn't running them", () => {

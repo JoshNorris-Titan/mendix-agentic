@@ -1,6 +1,6 @@
 ---
 name: version-control
-description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for, and he confirms every call in a Windows Yes/No box the script shows (No by default). Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work.
+description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for; that message is the go-ahead, with no confirm box. Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work.
 ---
 
 # Version control in the Mendix checkout
@@ -23,7 +23,9 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
 | "make a branch X" | `branch X`: creates X from the current branch, publishes it, switches to it | Studio Pro closed, nothing uncommitted |
 
 - **Only the step he asked for.** The `guard-vc` hook reads his latest message and refuses a step it
-  doesn't ask for. When it allows one, `vc.mjs` shows him a Yes/No box naming the project, branch and step, and does nothing unless he says Yes. One step per command, run as
+  doesn't ask for. When it allows one, his message is the go-ahead: run it straight away, with no confirm box
+  (SPB-245 took the Yes/No box out). `vc.mjs` prints what it's doing (project, branch, step, commit message);
+  tell him that and how it ended. One step per command, run as
   `node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
   lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
   (or its last part) has to be in his message.
@@ -33,11 +35,11 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
 - **No agent files ship.** Studio Pro's Commit takes every change on disk, so a commit is refused while an
   agent file (CLAUDE.md, .claude, .mcp.json, .ai-context …) is among the checkout's changes, unless the
   project keeps it there (`keepInCheckout`).
-- **Commit pushes too.** Studio Pro's Commit and Push is one button. Say so in the confirm line.
+- **Commit pushes too.** Studio Pro's Commit and Push is one button. Say so when you tell him what it did.
 - **When the server has moved on** (SPB-243), Studio Pro has to combine its work with Josh's. That runs only
   when his message covers the whole round: `commit` when it also asks to pull ("commit, pull and push"),
   `pull` with commits on both sides when it also asks to push. It's a rebase unless his message says
-  "merge" (and not "rebase"); the guard puts the choice in its pass, never a flag. One Yes/No box names the
+  "merge" (and not "rebase"); the guard puts the choice in its pass, never a flag. `vc.mjs` prints the
   round and the choice, then Studio Pro commits, combines and pushes, and `vc.mjs` checks the branch is level
   with the server. If his message doesn't cover the round, the step is refused with what to ask him.
 - **A clash** (both sides changed the same thing): Studio Pro's combine is aborted, the files are as they

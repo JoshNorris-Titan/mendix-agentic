@@ -12,7 +12,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
     (`hooks/look-only.mjs`), and anything else is refused; destructive git is refused everywhere; other
     git changes ask first, except in repos the project lists in `git.freeRepos`;
   - a version-control guard (`hooks/guard-vc.mjs`): `version-control` runs only for the step Josh's
-    latest message asks for (commit, push, pull, switch, new branch), and he confirms each call in a Yes/No box `vc.mjs` shows;
+    latest message asks for (commit, push, pull, switch, new branch), and that message is the go-ahead (no confirm box since 1.23.0);
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
     mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
     checkout (redirections, file commands, cmdlets), except in the folders listed in

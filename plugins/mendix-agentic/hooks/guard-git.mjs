@@ -554,7 +554,7 @@ function interpreterCode(name, args) {
 // it involves git. A script that doesn't exist yet (written by the same command) can't be read: refused by
 // writesGit instead.
 // The suite's own version-control script runs git in the checkout by design; guard-vc.mjs decides whether it may run
-// (only when Josh asked, and he confirms). This exact file only, never a copy (SPB-240).
+// (only when Josh's latest message asks for the step). This exact file only, never a copy (SPB-240).
 const VC_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "version-control", "scripts", "vc.mjs").toLowerCase();
 function scriptRunsGit(args, cwd) {
   for (const a of args) {

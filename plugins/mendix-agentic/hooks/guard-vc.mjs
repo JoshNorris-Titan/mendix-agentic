@@ -7,21 +7,23 @@
 //     switch or new branch needs the branch named. A prompt he declined, or an interruption, since his message means
 //     he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
-//     never recognised gets no pass and does nothing. Josh's confirmation is vc.mjs's own Yes/No box, shown before
-//     every step whatever the session's permission mode. Reading his words is a first filter and can't be exact; the
-//     box is the check that counts.
+//     never recognised gets no pass and does nothing. His message is the confirmation: SPB-245 took out the Yes/No
+//     box vc.mjs used to show (it often never reached his screen). Reading his words can't be exact, so it leans to
+//     refusing: anything unclear is refused and he's asked.
 //   * Combining (SPB-243): when the server has work the branch lacks and the branch has work the server lacks, Studio
 //     Pro has to put them together. The pass allows that only when his message covers the whole round: a commit
 //     when it also asks to pull ("commit, pull and push"), a pull when it also asks to push. It's a rebase (his work
 //     on top of the server's) unless his message asks for "merge" and doesn't ask for "rebase" (a "don't", "not",
-//     "rather than" … before the word turns it down). vc.mjs's one Yes/No box
-//     names the round and the choice.
+//     "rather than" … before the word turns it down). vc.mjs prints the
+//     round and the choice before it starts.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: nobody asked them.
 //   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
-//     outside a hands-off run. A script file that runs them isn't seen here: that, like a program pressing the box's
-//     Yes, is a session set on getting round the suite, which these checks don't claim to stop.
+//     outside a hands-off run. A script file that runs them isn't seen here: that is a session set on getting round the
+//     suite, which these checks don't claim to stop.
+//   * The pass names this session's workspace (SPB-245), so a vc.mjs run for another project can't spend it.
 import fs from "node:fs";
-import { readEvent, reply } from "./lib.mjs";
+import { projectDir, readEvent, reply } from "./lib.mjs";
+import { findWorkspace } from "../lib/settings.mjs";
 import { clearPass, issuePass } from "../lib/vc-pass.mjs";
 
 // The step's words, as a request: at the start of a sentence or clause, or after a word that makes it one
@@ -138,7 +140,9 @@ const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
 if (said == null) deny("version control in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
 const combine = combineFor(said, step);
-issuePass(step, name, combine);
+// the pass is good only for this session's workspace (SPB-245)
+const start = projectDir(event);
+issuePass(step, name, combine, findWorkspace(start) ?? start);
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";
-reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}.${round} vc.mjs shows him a Yes/No box to confirm before it does anything.` } });
+reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}.${round} His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.` } });
 process.exit(0);
