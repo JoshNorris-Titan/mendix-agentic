@@ -2,7 +2,7 @@
 id: SPB-177
 title: "Take suite 1.17.0 on the four projects' mirrors (the three sizes of check)"
 type: task
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
@@ -26,3 +26,5 @@ SPB-164 shipped the mirror's three sizes of check and moved 73 project tests int
 - [ ] Each mirror's `npm run check` and `npm run gate` run, the output in Notes, with any of the project's own already-failing tests named against SPB-141, SPB-152 or SPB-160
 
 ## Notes
+
+**Gate 1 (2026-11-05):** `reviews/spb-177-gate-1.html`. Real mirrors: Titan Time `ui/` (engine 1.9.0, remote), WebCoQuote `ui/` (1.10.0, local only), Brookfield `mirror/` (1.10.0, local only), Ameristar `mirror/` (1.10.0, remote); all clean on `main`. Titan Time and WebCoQuote also take `scripts/diff.mjs` (the 1.12.0 step) alongside the 1.17.0 steps. Proposed: unstyled classes allow-listed pointing at SPB-173; commit locally, push after evidence approval; nightly off. Waiting for approval.
