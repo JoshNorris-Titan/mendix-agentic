@@ -1,0 +1,27 @@
+// Usage: node model.mjs <checkout> roles <Name...> | callers <Qualified.Name...> | dump <Name>
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { decode, clean } from "file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/bson.mjs";
+const [dir, cmd, ...args] = process.argv.slice(2);
+const units = [];
+(function walk(d) { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith(".mxunit")) units.push({ p, buf: readFileSync(p) }); } })(join(dir, "mprcontents"));
+const dec = (u) => (u.obj ??= clean(decode(u.buf)));
+if (cmd === "roles") for (const n of args) {
+  const hits = units.filter((u) => u.buf.includes(n) && dec(u).Name === n);
+  if (!hits.length) console.log(`${n}: NOT FOUND at this checkout`);
+  for (const u of hits) { const o = dec(u); console.log(`${n} [${o.$Type}] AllowedModuleRoles=${JSON.stringify(o.AllowedModuleRoles ?? null)} ${o.Excluded ? "EXCLUDED" : ""} ${u.p.split("mprcontents")[1]}`); }
+}
+if (cmd === "callers") for (const n of args) {
+  console.log(`--- callers of ${n}`);
+  for (const u of units) if (u.buf.includes(n)) { const o = dec(u); if (`${o.Name}` && n.endsWith("." + o.Name) && !JSON.stringify(o).includes(`"${n}"`)) continue; console.log(`  ${o.$Type} ${o.Name ?? "(unnamed)"} roles=${JSON.stringify(o.AllowedModuleRoles ?? null)} ${o.Excluded ? "EXCLUDED" : ""}`); }
+}
+if (cmd === "dump") { const u = units.find((u) => u.buf.includes(args[0]) && dec(u).Name === args[0]); console.log(JSON.stringify(dec(u), null, 1)); }
+if (cmd === "entity") { for (const u of units) { const o = dec(u); if (o.$Type !== "DomainModels$DomainModel") continue; for (const e of o.Entities || []) if (args.includes(e.Name)) console.log(e.Name, JSON.stringify(e.AccessRules, null, 1)); } }
+if (cmd === "anon") {
+  const sec = units.map(dec).find((o) => o.$Type === "Security$ProjectSecurity");
+  const ur = sec.UserRoles.find((r) => r.Name === sec.GuestUserRole);
+  console.log(`guest access=${sec.EnableGuestAccess} guest role=${sec.GuestUserRole} module roles=${JSON.stringify(ur.ModuleRoles)}`);
+  const roles = new Set(ur.ModuleRoles);
+  for (const u of units) { const o = dec(u); if ((o.AllowedModuleRoles || []).some((r) => roles.has(r))) console.log(`  ${o.$Type} ${o.Name} ${JSON.stringify(o.AllowedModuleRoles)}${o.Excluded ? " EXCLUDED" : ""}`); }
+  for (const u of units) { const o = dec(u); if (o.$Type !== "DomainModels$DomainModel") continue; for (const e of o.Entities || []) for (const r of e.AccessRules || []) if ((r.AllowedModuleRoles||[]).some((x) => roles.has(x))) console.log(`  Entity ${e.Name} rule roles=${JSON.stringify(r.AllowedModuleRoles)} create=${r.AllowCreate} delete=${r.AllowDelete} default=${r.DefaultMemberAccessRights} xpath=${JSON.stringify(r.XPathConstraint||"")}`); }
+}
