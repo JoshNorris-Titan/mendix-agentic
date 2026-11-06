@@ -367,7 +367,12 @@ export function sessionNotes(s) {
       else groups.push({ name: x.name, keys: [x.key] });
     }
     const order = groups.map((g) => `${g.name} (${g.keys.join(", ")})`).join(" → ");
-    lines.push(`This project's workflow: ${order}.${skipped.length ? ` It leaves out ${skipped.map((x) => `the ${x.key} step (${STEPS.find((y) => y.key === x.key).name})`).join(" and ")}: go straight on to the next step, and don't write or wait for what the skipped step produces.` : ""} Call each step by the project's name for it.`);
+    // A skipped step is named by its key, never the suite's default gate number: in a project that renumbers
+    // its gates that number can be a step that runs (SPB-154: "the plan step (Gate 2)" where Gate 2 is the
+    // mirror). The project's own name for it is added only when no step that runs shares it.
+    const running = new Set(groups.map((g) => g.name));
+    const skipName = (x) => `the ${x.key} step${x.name !== STEPS.find((y) => y.key === x.key).name && !running.has(x.name) ? ` ("${x.name}")` : ""}`;
+    lines.push(`This project's workflow: ${order}.${skipped.length ? ` It leaves out ${skipped.map(skipName).join(" and ")}: go straight on to the next step, and don't write or wait for what the skipped step produces.` : ""} Call each step by the project's name for it.`);
   }
   if (s.conventions === "starter") {
     lines.push("This project follows the starter's house style (conventions: \"starter\"): before changing its model, security, start-up work or screens, read studio-pro-authoring/reference/starter-house-style.md in the mendix-agentic plugin.");

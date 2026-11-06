@@ -298,12 +298,12 @@ export const HOW_TO_FIX =
 export function sessionLines(mirror) {
   if (!mirror || !fs.existsSync(mirror)) return [];
   let c;
-  try { c = check(mirror); } catch (e) { return [`The mirror's engine can't be checked: ${e.message}. The mirror step (Gate 3) won't run until it's fixed.`]; }
+  try { c = check(mirror); } catch (e) { return [`The mirror's engine can't be checked: ${e.message}. The mirror step won't run until it's fixed.`]; }
   if (!c.managed) return [];
   const bad = [...c.edited, ...c.deleted];
   if (!bad.length) return [];
   return [
-    `The mirror's engine was changed in this project (${bad.join(", ")}), so the mirror step (Gate 3) will refuse to run. ${HOW_TO_FIX}`,
+    `The mirror's engine was changed in this project (${bad.join(", ")}), so the mirror step will refuse to run. ${HOW_TO_FIX}`,
   ];
 }
 
