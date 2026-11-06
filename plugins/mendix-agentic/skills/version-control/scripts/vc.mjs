@@ -124,6 +124,8 @@ function stillOpen(failed) {
   return open ? `${failed.replace(/^FAILED:\s*/, "")}. A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "conflict window's Abort"}).` : null;
 }
 
+// his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
+if (pass.target && ["commit", "push", "pull"].includes(step) && pass.target.toLowerCase() !== branchNow().toLowerCase()) refuse(`Josh's message names branch ${pass.target}, but the checkout is on ${branchNow()}, and ${step} only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed`);
 if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then ask again.`);
 
 if (step === "commit") {
@@ -216,18 +218,19 @@ if (step === "commit") {
     const remote = tryGit("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${name}`);
     if (!local && !remote) refuse(`no branch ${name} here or on the server`);
     announce(`SWITCH the checkout to branch ${name}`);
-    try { git("switch", "-q", name); } catch (e) { refuse(`git couldn't switch to ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
+    try { git("switch", "-q", name); } catch (e) { acting = false; refuse(`git couldn't switch to ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
     console.log(`switched to ${name} (${git("rev-parse", "--short", "HEAD")}); open Studio Pro on it`);
   } else {
     if (tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) || tryGit("ls-remote", "--exit-code", "origin", `refs/heads/${name}`)) refuse(`branch ${name} already exists; switch to it instead`);
     const from = branchNow();
     if (tryGit("check-ref-format", "--branch", name) == null) refuse(`${name} isn't a valid branch name`);
     announce(`CREATE branch ${name} from ${from}, PUBLISH it to the server and switch to it`);
-    try { git("switch", "-q", "-c", name); } catch (e) { refuse(`git couldn't create ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
+    try { git("switch", "-q", "-c", name); } catch (e) { acting = false; refuse(`git couldn't create ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
     try { git("push", "-q", "-u", "origin", `HEAD:refs/heads/${name}`); }
     catch (e) {
       // Studio Pro can't use a branch that isn't on the server: undo the local one and stay where we were
       tryGit("switch", "-q", from); tryGit("branch", "-D", name);
+      acting = false; // nothing changed: his ask isn't used up
       const lines = String(e.stderr || e.message).trim().split("\n");
       refuse(`couldn't publish ${name} (${(lines.find((l) => /^(fatal|error):/.test(l)) ?? lines[0]).trim()}); nothing changed, still on ${from}`);
     }

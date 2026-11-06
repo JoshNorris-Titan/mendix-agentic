@@ -356,3 +356,22 @@ test("a session in a workspace runs version control only there (SPB-245)", () =>
   assert.equal(fs.existsSync(passFile(other)), false);
   assert.equal(run(`cd "${mine}" && ${cmd('commit -m "x"')}`).decision, "allowed");
 });
+
+test("sixth review: other uses of the words, and \"commit to\" a branch (SPB-245)", () => {
+  for (const [text, step] of [
+    ["Please check in with Reed about the date.", "commit -m x"],
+    ["just push the button in the UI to test", "push"],
+    ["Yes, commit to option B, then push the doc to Reed.", "commit -m x"],
+  ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
+  for (const [text, step] of [["commit to the feature branch", "commit -m x"], ["commit to develop", "commit -m x"]])
+    assert.equal(decide(cmd(step), [said(text)]).decision, "allowed", `"${text}" should allow ${step}`);
+});
+
+test("a branch his message names goes in the pass, for vc.mjs to check against the one checked out (SPB-245)", () => {
+  const targetOf = (step, text) => { decide(cmd(step), [said(text)]); return JSON.parse(fs.readFileSync(PASS, "utf8")).target; };
+  assert.equal(targetOf('commit -m "x"', "commit to main"), "main");
+  assert.equal(targetOf("pull", "update from main"), "main");
+  assert.equal(targetOf("push", "push to origin/ticket/X-1"), "ticket/X-1");
+  assert.equal(targetOf("push", "push it to the server"), null);
+  assert.equal(targetOf('commit -m "x"', "commit and push"), null);
+});

@@ -37,16 +37,16 @@ import path from "node:path";
 // The step's words, as a request: at the start of a sentence or clause, or after a word that makes it one
 const LEAD = String.raw`(?:^\s*|[,;:]\s*|\b(?:please|pls|go ahead and|ok(?:ay)?|yes|yep|now|then|and|so|just|lgtm|you can|can you|could you|would you|will you)\s+(?:please\s+)?)`;
 const VERB = {
-  // "commit to …" is version control only when it names where ("commit to main", "commit to this branch") or the
-  // sentence also asks to push ("commit to it and push"); otherwise it's a decision ("Yes, commit to that.")
-  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\b(?![^.!?\n]*\bpush)(?!\s+(?:the\s+|this\s+|that\s+|my\s+|our\s+)?(?:team\s*)?(?:branch|server|remote|origin|repo|main|master)\b))`,
+  // "commit to option B", "Yes, commit to that.", "commit to the blue layout": a decision, not version control, unless
+  // the same clause also asks to push ("commit to it and push"). Any other "commit to …" (a branch) is a commit.
+  commit: String.raw`(?:commit|check\s*in)\b(?!\s+with\b)(?!\s+to\s+(?:(?:(?:this|that|the|an?)\s+)?(?:\w+\s+)?(?:option|idea|plan|approach|design|layout|choice|version)\b|(?:that|it|this)\s*(?:[.!?,;]|$|and\b|then\b)|[a-z]\s*(?:[.!?,;]|$))(?![^.!?\n,;]*\bpush))`,
   push: String.raw`push\b`,
   pull: String.raw`(?:pull\b|update from (?:the )?(?:server|remote|team ?server|main)\b|get (?:the )?latest\b)`,
   switch: String.raw`(?:switch|check\s*out|checkout)\b`,
   branch: String.raw`(?:(?:make|create|start|open|cut)\b[^.!?\n]{0,30}\bbranch\b|branch (?:off|from)\b)`,
 };
 const ASKS = Object.fromEntries(Object.entries(VERB).map(([k, v]) => [k, new RegExp(LEAD + v, "i")]));
-const NOT_ASKS = /\bpull[- ]requests?\b|\bpull(ed|ing)? up\b|\bpush(ed|ing)? back\b|\bpush notifications?\b|\bcommit messages?\b/gi;
+const NOT_ASKS = /\bpush(?:es|ed|ing)? (?:the |a |that |this )?buttons?\b|\bcheck(?:ed|ing)? in with\b|\bpull[- ]requests?\b|\bpull(ed|ing)? up\b|\bpush(ed|ing)? back\b|\bpush notifications?\b|\bcommit messages?\b/gi;
 // a sentence about something going wrong, or asking why, is a report, not a request
 const REPORT = /\b(fail(ed|s|ing)?|broke|broken|errors?|why|what|how come)\b/i;
 // holding off the push: a commit pushes too, so any of these near "push" rules a commit out
@@ -170,7 +170,12 @@ if (said == null) deny("version control in the Mendix checkout runs only when Jo
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
 if (wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
 const combine = combineFor(said, step);
-issuePass(step, name, combine, passWs, messageKey);
+// a branch his message names as where a commit, push or pull goes ("commit to main", "update from ticket/X-1"):
+// vc.mjs acts only on the branch checked out, so it refuses when that isn't the one he named (SPB-245)
+const target = step === "commit" || step === "push" || step === "pull"
+  ? (said.match(/\b(?:to|from|into|onto)\s+(?:the\s+)?(?:branch\s+)?([\w.-]+(?:\/[\w.-]+)+|main|master|develop|development)\b/i)?.[1]?.replace(/^origin\//i, "") ?? null)
+  : null;
+issuePass(step, name, combine, passWs, messageKey, target);
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";
 reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}.${round} His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.` } });
 process.exit(0);

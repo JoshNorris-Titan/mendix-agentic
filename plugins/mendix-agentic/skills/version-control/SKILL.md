@@ -9,8 +9,11 @@ Git in the checkout only looks (the git guard refuses every git change there). T
 in, and only for the step Josh just asked for:
 
 ```
-node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
+cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
 ```
+
+Run it in the session's own workspace (the folder with `.claude/mendix-project.json`): the hook's pass belongs to
+the workspace the command runs in, and a session in a workspace may run version control only there.
 
 | Josh says | Step | Needs |
 | --- | --- | --- |
@@ -28,7 +31,10 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
   tell him that and how it ended. One step per command, run as
   `node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
   lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
-  (or its last part) has to be in his message.
+  (or its last part) has to be in his message. One message allows each step once: to do a step again, ask him.
+- **A branch he names must be the one checked out.** Commit, push and pull act on the current branch only. If his
+  message names another ("commit to main" while on a ticket branch), `vc.mjs` refuses: tell him which branch the
+  checkout is on; switching is its own step.
 - **The commit message:** his words if he gave them; otherwise the ticket key first, then a plain line
   about what changed in the app. The project's `outward.forbid` words are refused; a project's own
   rules on outward wording (no mention of mirrors, tooling or Claude) apply too.

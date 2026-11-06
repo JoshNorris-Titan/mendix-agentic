@@ -339,3 +339,84 @@ updated
 spb-243-proof at b7c97d7
 exit 0 after 14 s
 checkout HEAD: b7c97d7; has team file: true
+
+--- final: after the sixth review (a named branch must be the one checked out; narrower readings) ---
+
+=== F1. "commit to main and push" while the checkout is on spb-243-proof: refused, nothing runs
+Josh: "commit to main and push"
+$ vc.mjs commit -m SPB-245 proof F: should not happen
+guard: allowed: guard-vc: Josh asked to commit and push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+REFUSED: Josh's message names branch main, but the checkout is on spb-243-proof, and commit only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed
+exit 1 after 0 s
+checkout HEAD still b7c97d7e1d (was b7c97d7e1d); status: M resources/spb-245-proof.txt
+
+=== F2. the same message tried again: still refused for the branch, not for 'already had its commit' (a refusal didn't use it up)
+Josh: "commit to main and push"
+$ vc.mjs commit -m SPB-245 proof F: should not happen
+guard: allowed: guard-vc: Josh asked to commit and push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+REFUSED: Josh's message names branch main, but the checkout is on spb-243-proof, and commit only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed
+exit 1 after 0 s
+
+=== D. asked in the WebCoQuote session, command run in the proof copy: refused, nothing runs
+Josh: "push it"
+$ vc.mjs push
+guard: denied: BLOCKED: this session is in C:\Users\Josh\Mendix\WebCoQuote, and the command runs version control in C:\Users\Josh\Mendix\spb-240-proof. Josh's ask covers his session's own project; run vc.mjs there (cd "C:\Users\Josh\Mendix\WebCoQuote" && node …).
+REFUSED: no pass from the version-control guard (for C:\Users\Josh\Mendix\spb-240-proof). vc.mjs runs only as its own command, right after Josh asks for this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" push …
+exit 1 after 0 s
+
+=== A. not asked: refused, nothing runs
+Josh: "looks good, carry on"
+$ vc.mjs commit -m SPB-245 proof A: should not happen
+guard: denied: BLOCKED: Josh's latest message doesn't ask to commit and push. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.
+REFUSED: no pass from the version-control guard (for C:\Users\Josh\Mendix\spb-240-proof). vc.mjs runs only as its own command, right after Josh asks for this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" commit …
+exit 1 after 0 s
+
+=== B. commit and push: runs straight away, no box
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof B: commit with no confirm box
+guard: allowed: guard-vc: Josh asked to commit and push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: COMMIT AND PUSH on spb-243-proof through Studio Pro (1 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+Commit message: SPB-245 proof B: commit with no confirm box
+committed
+committed c05eacbb91 on spb-243-proof; pushed; Studio Pro note: yes
+exit 0 after 21 s
+server spb-243-proof: c05eacbb91; checkout HEAD: c05eacbb91
+
+=== E1. commit and push: runs (this message's commit is now used)
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof E: one commit per message
+guard: allowed: guard-vc: Josh asked to commit and push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: COMMIT AND PUSH on spb-243-proof through Studio Pro (1 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+Commit message: SPB-245 proof E: one commit per message
+committed
+committed 5726bc1ec9 on spb-243-proof; pushed; Studio Pro note: yes
+exit 0 after 20 s
+
+=== E2. the same message again, a second commit: refused, nothing runs
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof E: should not happen
+guard: denied: BLOCKED: Josh's latest message has already had its commit and push; one message allows each step once. Tell him what was done and ask him before doing it again.
+REFUSED: no pass from the version-control guard (for C:\Users\Josh\Mendix\spb-240-proof). vc.mjs runs only as its own command, right after Josh asks for this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" commit …
+exit 1 after 0 s
+checkout status after E2: M resources/spb-245-proof.txt
+
+teammate pushed 32060ed "Team change SPB-245"
+
+=== C. pull the latest: runs straight away, no box
+Josh: "pull the latest"
+$ vc.mjs pull
+guard: allowed: guard-vc: Josh asked to pull. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: PULL the latest from the server into spb-243-proof through Studio Pro
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+updated
+spb-243-proof at 32060ed
+exit 0 after 13 s
+checkout HEAD: 32060ed; has team file: true

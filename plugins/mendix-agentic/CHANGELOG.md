@@ -23,8 +23,14 @@ Version control without the confirm box (SPB-245):
     A workspace holds one pass at a time, so two calls can't both start. `vc.mjs` counts the step as soon as it takes
     the pass (so a run still getting ready can't be doubled) and gives it back if it ends without success before
     acting (Studio Pro not open, a git error), so that doesn't use up his ask. The shared record is written under a lock.
-  - "commit to …" is a commit only when it names where ("commit to main", "commit to this branch") or the sentence also
-    asks to push ("commit to it and push"); "Yes, commit to that.", "commit to plan B" and the like are decisions.
+  - "Yes, commit to that.", "commit to option B", "commit to the blue layout" and the like are decisions, not a commit
+    (unless the same clause asks to push: "commit to it and push"); "commit to main", "commit to develop", "commit to
+    the feature branch" are commits. "Check in with Reed" isn't a commit; "push the button" isn't a push.
+  - a branch his message names ("commit to main", "update from main") must be the one checked out: commit, push and
+    pull act on the current branch only, so otherwise `vc.mjs` refuses and says which branch it's on. (The box used to
+    show the branch; this replaces that.)
+  - a branch switch or new branch that fails with nothing changed doesn't use up his ask.
+  - The skill now says to run `vc.mjs` from the session's own workspace (`cd "<workspace>" && node …`).
   - Text pasted into his message still reads as his own words: the transcript doesn't mark it.
 
 ## 1.22.0 (2026-11-06)

@@ -25,8 +25,10 @@ export const passName = (workspace) =>
   `mendix-agentic-vc-pass-${crypto.createHash("sha256").update(String(samePlace(workspace))).digest("hex").slice(0, 16)}.json`;
 export const passFile = (workspace) => path.join(dir(), passName(workspace));
 
-export function issuePass(step, name, combine = null, workspace = null, message = null, now = Date.now()) {
-  fs.writeFileSync(passFile(workspace), JSON.stringify({ step, name: name ?? null, combine: combine ?? null, workspace: samePlace(workspace), message, at: now }));
+// `target`: a branch his message names as where the step goes ("commit to main"), else null; vc.mjs refuses when the
+// checkout is on another branch
+export function issuePass(step, name, combine = null, workspace = null, message = null, target = null, now = Date.now()) {
+  fs.writeFileSync(passFile(workspace), JSON.stringify({ step, name: name ?? null, combine: combine ?? null, workspace: samePlace(workspace), message, target, at: now }));
 }
 
 export function clearPass(workspace) {
@@ -42,7 +44,7 @@ export function takePass(step, name, workspace, now = Date.now()) {
   if ((p.name ?? null) !== (name ?? null)) return { error: `the guard's pass is for branch ${p.name}, not ${name}` };
   if (!(now - p.at >= 0 && now - p.at <= PASS_TTL_MS)) return { error: "the guard's pass has expired" };
   if (!p.workspace || p.workspace !== samePlace(workspace)) return { error: `the guard's pass is for workspace ${p.workspace ?? "(none)"}, not ${samePlace(workspace)}` };
-  return { combine: p.combine === "rebase" || p.combine === "merge" ? p.combine : null, message: p.message ?? null };
+  return { combine: p.combine === "rebase" || p.combine === "merge" ? p.combine : null, message: p.message ?? null, target: p.target ?? null };
 }
 
 // Steps already run per message, for the last 50 messages across every session (one shared record, keyed by message).
