@@ -230,7 +230,10 @@ if (step === "commit") {
     catch (e) {
       // Studio Pro can't use a branch that isn't on the server: undo the local one and stay where we were
       tryGit("switch", "-q", from); tryGit("branch", "-D", name);
-      acting = false; // nothing changed: his ask isn't used up
+      // nothing changed only if it's back where it was; then his ask isn't used up
+      const back = branchNow() === from && !tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
+      if (back) acting = false;
+      else refuse(`couldn't publish ${name}, and couldn't put the checkout back: it is on ${branchNow()}${tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) ? `, and the local branch ${name} still exists` : ""}. Tell Josh; don't try again until he has looked`);
       const lines = String(e.stderr || e.message).trim().split("\n");
       refuse(`couldn't publish ${name} (${(lines.find((l) => /^(fatal|error):/.test(l)) ?? lines[0]).trim()}); nothing changed, still on ${from}`);
     }

@@ -26,9 +26,12 @@ Version control without the confirm box (SPB-245):
   - "Yes, commit to that.", "commit to option B", "commit to the blue layout" and the like are decisions, not a commit
     (unless the same clause asks to push: "commit to it and push"); "commit to main", "commit to develop", "commit to
     the feature branch" are commits. "Check in with Reed" isn't a commit; "push the button" isn't a push.
-  - a branch his message names ("commit to main", "update from main") must be the one checked out: commit, push and
-    pull act on the current branch only, so otherwise `vc.mjs` refuses and says which branch it's on. (The box used to
-    show the branch; this replaces that.)
+  - a branch his message names for the step ("commit to main", "update from main", "push to branch ticket/X-1") must
+    be the one checked out: commit, push and pull act on the current branch only, so otherwise `vc.mjs` refuses and
+    says which branch it's on. (The box used to show the branch; this replaces that.) Only the clause asking for the
+    step counts ("commit and push, then switch to develop" names none), and only main / master / develop,
+    "branch <name>" or "origin/<name>" (a path or a date isn't a branch).
+  - "commit with the message …" and "commit to version control" are commits.
   - a branch switch or new branch that fails with nothing changed doesn't use up his ask.
   - The skill now says to run `vc.mjs` from the session's own workspace (`cd "<workspace>" && node …`).
   - Text pasted into his message still reads as his own words: the transcript doesn't mark it.

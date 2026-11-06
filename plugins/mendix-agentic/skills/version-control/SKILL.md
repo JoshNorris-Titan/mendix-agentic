@@ -29,7 +29,7 @@ the workspace the command runs in, and a session in a workspace may run version 
   doesn't ask for. When it allows one, his message is the go-ahead: run it straight away, with no confirm box
   (SPB-245 took the Yes/No box out). `vc.mjs` prints what it's doing (project, branch, step, commit message);
   tell him that and how it ended. One step per command, run as
-  `node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
+  `cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
   lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
   (or its last part) has to be in his message. One message allows each step once: to do a step again, ask him.
 - **A branch he names must be the one checked out.** Commit, push and pull act on the current branch only. If his

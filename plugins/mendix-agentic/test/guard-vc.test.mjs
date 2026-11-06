@@ -375,3 +375,15 @@ test("a branch his message names goes in the pass, for vc.mjs to check against t
   assert.equal(targetOf("push", "push it to the server"), null);
   assert.equal(targetOf('commit -m "x"', "commit and push"), null);
 });
+
+test("seventh review: a branch counts only in the step's own clause; commit with a message; version control (SPB-245)", () => {
+  const targetOf = (step, text) => { decide(cmd(step), [said(text)]); return JSON.parse(fs.readFileSync(PASS, "utf8")).target; };
+  assert.equal(targetOf('commit -m "x"', "commit and push, then switch to develop"), null);
+  assert.equal(targetOf('commit -m "x"', "commit and push, and then we'll merge it to main"), null);
+  assert.equal(targetOf("push", "push it, then switch to main"), null);
+  assert.equal(targetOf('commit -m "x"', "commit the changes to Admin/Users and push"), null);
+  assert.equal(targetOf('commit -m "x"', "commit and push the fix from 11/06"), null);
+  assert.equal(targetOf('commit -m "x"', "commit to branch ticket/TT-1 and push"), "ticket/TT-1");
+  for (const text of ["commit with the message 'TT-12 fix totals'", "commit with message TT-12", "commit to version control"])
+    assert.equal(decide(cmd('commit -m "x"'), [said(text)]).decision, "allowed", `"${text}" should allow commit`);
+});

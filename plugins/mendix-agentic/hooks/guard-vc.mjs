@@ -39,7 +39,7 @@ const LEAD = String.raw`(?:^\s*|[,;:]\s*|\b(?:please|pls|go ahead and|ok(?:ay)?|
 const VERB = {
   // "commit to option B", "Yes, commit to that.", "commit to the blue layout": a decision, not version control, unless
   // the same clause also asks to push ("commit to it and push"). Any other "commit to …" (a branch) is a commit.
-  commit: String.raw`(?:commit|check\s*in)\b(?!\s+with\b)(?!\s+to\s+(?:(?:(?:this|that|the|an?)\s+)?(?:\w+\s+)?(?:option|idea|plan|approach|design|layout|choice|version)\b|(?:that|it|this)\s*(?:[.!?,;]|$|and\b|then\b)|[a-z]\s*(?:[.!?,;]|$))(?![^.!?\n,;]*\bpush))`,
+  commit: String.raw`(?:commit|check\s*in)\b(?!\s+to\s+(?:(?:(?:this|that|the|an?)\s+)?(?:\w+\s+)?(?:option|idea|plan|approach|design|layout|choice)\b|(?:that|it|this)\s*(?:[.!?,;]|$|and\b|then\b)|[a-z]\s*(?:[.!?,;]|$))(?![^.!?\n,;]*\bpush))`,
   push: String.raw`push\b`,
   pull: String.raw`(?:pull\b|update from (?:the )?(?:server|remote|team ?server|main)\b|get (?:the )?latest\b)`,
   switch: String.raw`(?:switch|check\s*out|checkout)\b`,
@@ -170,10 +170,21 @@ if (said == null) deny("version control in the Mendix checkout runs only when Jo
 if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
 if (wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
 const combine = combineFor(said, step);
+// Only in the clause that asks for the step ("commit and push, then switch to develop" names no branch for the commit),
+// and only as main / master / develop, "branch <name>" or "origin/<name>": a path or a date isn't a branch.
+function branchNamedFor(text, step) {
+  const clauses = text.split(/[.!?\n,;]|\b(?:and\s+)?then\b/i);
+  const verb = step === "pull" ? ASKS.pull : step === "push" ? /\bpush\b/i : /\b(?:commit|check\s*in)\b/i;
+  for (const c of clauses.filter((c) => verb.test(c))) {
+    const m = c.match(/\b(?:to|from|into|onto)\s+(?:the\s+)?(?:branch\s+([\w./-]+)|origin\/([\w./-]+)|(main|master|develop|development)\b)/i);
+    if (m) return m[1] ?? m[2] ?? m[3];
+  }
+  return null;
+}
 // a branch his message names as where a commit, push or pull goes ("commit to main", "update from ticket/X-1"):
 // vc.mjs acts only on the branch checked out, so it refuses when that isn't the one he named (SPB-245)
 const target = step === "commit" || step === "push" || step === "pull"
-  ? (said.match(/\b(?:to|from|into|onto)\s+(?:the\s+)?(?:branch\s+)?([\w.-]+(?:\/[\w.-]+)+|main|master|develop|development)\b/i)?.[1]?.replace(/^origin\//i, "") ?? null)
+  ? branchNamedFor(said, step)
   : null;
 issuePass(step, name, combine, passWs, messageKey, target);
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";
