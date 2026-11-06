@@ -2,7 +2,7 @@
 id: SPB-143
 title: A project can declare agent files it keeps in its checkout on purpose
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-097
 estimate: S
