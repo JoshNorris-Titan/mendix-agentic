@@ -2,7 +2,7 @@
 id: SPB-124
 title: "The starter's mirror scripts read the project settings through the suite's reader"
 type: chore
-status: in-progress
+status: in-review
 priority: P3
 epic: SPB-097
 estimate: S
@@ -20,6 +20,10 @@ Found by SPB-109's fresh-context review (2026-11-03). The starter's scaffold-mir
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] create-mirror.mjs and add-layouts.mjs read settings through the suite's settings reader
+- [x] They get the suite's defaults (unset checkout = main)
+- [x] A setting of the wrong kind fails the project-file check, named as such
 
 ## Notes
+
+Evidence 2026-11-05: merged (7204f4a, 7b3063f, review fix 1cad2a4). New plugins/mendix-starter/scripts/project-settings.mjs calls lib/settings.mjs --workspace via suite.mjs; starter's first tests mirror-scripts.test.mjs; live check-only runs on spb-starter in planning/reviews/spb-124-evidence/checks.txt. Starter 5/5.
