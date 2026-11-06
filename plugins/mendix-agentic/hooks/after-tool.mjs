@@ -26,8 +26,9 @@ if (tool === "ped_check_errors") {
   if (clean) {
     // A clean check clears what it covers, parked documents included.
     for (const bucket of [ledger.pending, ledger.parked || {}]) {
-      if (Array.isArray(input.documents) && input.documents.length) {
-        // Studio Pro 11.12: an explicit list of documents.
+      if (Array.isArray(input.documents)) {
+        // Studio Pro 11.12: an explicit list of documents. An empty list checks nothing (11.12.6 answers
+        // "No errors found." to it), so it clears nothing.
         for (const d of input.documents) delete bucket[docKey(d.documentName)];
       } else {
         // Studio Pro 11.15: optional filters. A name prefix covers every document whose
