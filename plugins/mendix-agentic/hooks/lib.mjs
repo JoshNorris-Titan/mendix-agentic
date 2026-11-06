@@ -180,9 +180,24 @@ export function lastSaveTime(project) {
   }
 }
 
+// Does a connection write save itself on this Studio Pro version (studio-pro-authoring/reference/tested-limits.md,
+// "Does a write save itself?")? true from 11.12.6 on (11.12.6 and 11.15.0 tested: disk matches the model after every
+// write), false before it (11.12.2 kept writes in memory until Ctrl+S), null when the version isn't set or can't be read.
+export function writesSaveThemselves(version) {
+  const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!m) return null;
+  const [maj, min, patch] = m.slice(1).map(Number);
+  if (maj !== 11) return maj > 11;
+  if (min !== 12) return min > 12;
+  return patch >= 6;
+}
+
 export function summary(dir, project) {
   const ledger = loadLedger(dir);
   const pending = Object.values(livePending(dir, ledger)).map((p) => p.name);
+  // On a version whose writes save themselves nothing is ever "live but not on disk" (SPB-161): the .mpr's own
+  // time need not move on a write (a module or document lands under mprcontents/), so the save-time test misfires.
+  if (writesSaveThemselves(project && project.studioProVersion) === true) return { pending, unsavedNames: null };
   const saved = lastSaveTime(project);
   const unsaved = saved == null ? null : liveWrites(dir, ledger).filter((w) => w.at > saved);
   const unsavedNames = unsaved == null ? null : [...new Set(unsaved.map((w) => w.name))];

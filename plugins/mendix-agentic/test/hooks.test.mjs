@@ -284,6 +284,26 @@ test("session start re-states unchecked and unsaved documents", () => {
   } finally { w.done(); }
 });
 
+test("a write is only called unsaved on a Studio Pro version whose writes don't save themselves (SPB-161)", () => {
+  const w = workspace();
+  const settings = path.join(w.ws, ".claude", "mendix-project.json");
+  const base = JSON.parse(fs.readFileSync(settings, "utf8"));
+  const after = { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_create_module", tool_input: { moduleName: "Core" } };
+  try {
+    // The .mpr's time stays in the past, as it does when a write lands under mprcontents/ only.
+    const past = new Date(Date.now() - 60000);
+    fs.utimesSync(path.join(w.app, "Demo.mpr"), past, past);
+    run("before-write.mjs", write("ped_create_module", { moduleName: "Core" }), w.env);
+    for (const [version, unsaved] of [["11.12.2", true], [null, true], ["11.12.6", false], ["11.15.0", false]]) {
+      fs.writeFileSync(settings, JSON.stringify({ ...base, studioProVersion: version ?? undefined }));
+      const text = run("after-tool.mjs", after, w.env)?.hookSpecificOutput?.additionalContext || "";
+      assert.equal(/last save/.test(text), unsaved, `${version}: ${text}`);
+      const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "compact" }), encoding: "utf8", env: { ...process.env, ...w.env } });
+      assert.equal(/last save/.test(r.stdout), unsaved, `${version} session start`);
+    }
+  } finally { w.done(); }
+});
+
 test("auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo", () => {
   const w = workspace();
   const remote = fs.mkdtempSync(path.join(os.tmpdir(), "mx-remote-"));
