@@ -135,6 +135,34 @@ test("the plan: a clean workspace has nothing to refuse; the wrong version and b
   } finally { none.done(); }
 });
 
+test("SPB-132: on a Node whose node:sqlite needs --experimental-sqlite, the version is read with the flag, and a Node without it is named", async () => {
+  const { plan, readSavedBy, readSavedByInChild } = await load(LAUNCH);
+  const noSqlite = () => Promise.reject(Object.assign(new Error("No such built-in module: node:sqlite"), { code: "ERR_UNKNOWN_BUILTIN_MODULE" }));
+  const w = await workspace({}, { savedBy: "11.12.2" });
+  try {
+    const mpr = path.join(w.app, "Demo.mpr");
+    // the retry, in a real child Node with the flag
+    assert.deepEqual(readSavedByInChild(mpr), { savedBy: "11.12.2", cause: null });
+    assert.deepEqual(await readSavedBy(mpr, { importSqlite: noSqlite }), { savedBy: "11.12.2", cause: null });
+    // so the refusal of a model saved by another version holds when the import fails (it was a warning)
+    let r = await plan(w.ws, { facts: { ...calm, readSavedBy: { importSqlite: noSqlite } } });
+    assert.ok(r.refuse.some((x) => /last saved by Studio Pro 11\.12\.2/.test(x)), JSON.stringify(r));
+    // a Node with no node:sqlite even with the flag (before 22.5: exit 9, the flag unknown): the warning names Node
+    const old = (mpr2) => readSavedByInChild(mpr2, () => ({ status: 9, stdout: "", stderr: "node: bad option: --experimental-sqlite" }));
+    r = await plan(w.ws, { facts: { ...calm, readSavedBy: { importSqlite: noSqlite, child: old } } });
+    assert.equal(r.savedBy, null);
+    const warning = r.warn.find((x) => /version check was skipped/.test(x));
+    assert.match(warning, /this Node \(v\d+\.\d+\.\d+\) has no node:sqlite.*needs Node 22\.5 or later/);
+    // a file that isn't a database: the cause is the file, not Node
+    const junk = path.join(w.ws, "junk.mpr");
+    fs.writeFileSync(junk, "not a database at all, just text that is long enough to have a header".repeat(4));
+    const bad = await readSavedBy(junk);
+    assert.equal(bad.savedBy, null);
+    assert.match(bad.cause, /couldn't be read/);
+    assert.match(readSavedByInChild(junk).cause, /couldn't be read/);
+  } finally { w.done(); }
+});
+
 test("the launcher's command line: settings without an autonomous block print a plan, not a refusal to read them", async () => {
   const w = await workspace({});
   try {

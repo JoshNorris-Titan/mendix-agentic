@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
 import { branchWarning, compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
@@ -45,14 +45,40 @@ export function launchSettings(project, { handsOff = false } = {}) {
 
 // The Studio Pro version that last saved an .mpr, from its _MetaData table (_ProductVersion), opened read-only.
 // null when it can't be read (a model kept in mprcontents/ still has the .mpr with this table).
-export async function mprSavedBy(mpr) {
+export async function mprSavedBy(mpr, opts) {
+  return (await readSavedBy(mpr, opts)).savedBy;
+}
+
+const SAVED_BY_SQL = "select _ProductVersion as v from _MetaData";
+// Read in a child Node with --experimental-sqlite, for Node 22.5 to 22.12, where node:sqlite exists only behind that
+// flag (SPB-132). Exit 3: no node:sqlite even with the flag (or the flag unknown, exit 9, before 22.5).
+const CHILD_READ = `process.removeAllListeners("warning");
+let S; try { S = require("node:sqlite"); } catch { process.exit(3); }
+try { const db = new S.DatabaseSync(process.argv[1], { readOnly: true });
+  try { process.stdout.write(String(db.prepare(${JSON.stringify(SAVED_BY_SQL)}).get()?.v ?? "")); } finally { db.close(); } }
+catch (e) { process.stderr.write(String(e && e.message || e)); process.exit(4); }`;
+export function readSavedByInChild(mpr, run = spawnSync) {
+  const r = run(process.execPath, ["--experimental-sqlite", "--no-warnings", "-e", CHILD_READ, mpr], { encoding: "utf8", timeout: 15000, windowsHide: true });
+  if (r.status === 0) return { savedBy: r.stdout.trim() || null, cause: r.stdout.trim() ? null : "its _MetaData table names no version" };
+  if (r.status === 4) return { savedBy: null, cause: `it couldn't be read (${(r.stderr || "").trim().split("\n")[0]})` };
+  return { savedBy: null, cause: sqliteMissing() };
+}
+const sqliteMissing = () => `this Node (${process.version}) has no node:sqlite, even with --experimental-sqlite: the check needs Node 22.5 or later (22.13 or later needs no flag)`;
+
+// The version and, when there's none, why: so a warning can name the cause (an old Node, an unreadable file).
+// `importSqlite` and `child` are seams for the tests.
+export async function readSavedBy(mpr, { importSqlite = () => import("node:sqlite"), child = readSavedByInChild } = {}) {
+  let DatabaseSync;
+  try { ({ DatabaseSync } = await importSqlite()); }
+  catch { return child(mpr); } // Node 22.5 to 22.12 without the flag: node:sqlite isn't there, so retry with it
   try {
-    const { DatabaseSync } = await import("node:sqlite");
     const db = new DatabaseSync(mpr, { readOnly: true });
-    try { return db.prepare("select _ProductVersion as v from _MetaData").get()?.v ?? null; }
-    finally { db.close(); }
-  } catch {
-    return null;
+    try {
+      const v = db.prepare(SAVED_BY_SQL).get()?.v ?? null;
+      return { savedBy: v, cause: v ? null : "its _MetaData table names no version" };
+    } finally { db.close(); }
+  } catch (e) {
+    return { savedBy: null, cause: `it couldn't be read (${String(e && e.message || e).split("\n")[0]})` };
   }
 }
 
@@ -99,10 +125,11 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
   const out = { ...settings, savedBy: null, actualBranch: null, freeRamGB: null, portHolder: null, refuse, warn };
   if (problems.length) return out;
   if (!fs.existsSync(settings.studioPro)) refuse.push(`Studio Pro ${settings.version} isn't installed at ${settings.studioPro} (set "mirror.mendixInstall" if it's elsewhere)`);
-  out.savedBy = facts.savedBy !== undefined ? facts.savedBy : await mprSavedBy(settings.mpr);
+  const read = facts.savedBy !== undefined ? { savedBy: facts.savedBy, cause: facts.savedByCause ?? null } : await readSavedBy(settings.mpr, facts.readSavedBy);
+  out.savedBy = read.savedBy;
   const v = versionProblem(out.savedBy, settings.version);
   if (v) refuse.push(v);
-  else if (!out.savedBy) warn.push(`couldn't read which Studio Pro last saved ${path.basename(settings.mpr)}; the version check was skipped`);
+  else if (!out.savedBy) warn.push(`couldn't read which Studio Pro last saved ${path.basename(settings.mpr)}${read.cause ? `: ${read.cause}` : ""}; the version check was skipped, so check it by hand before opening`);
   out.portHolder = facts.portHolder !== undefined ? facts.portHolder : portListener(settings.port);
   out.freeRamGB = facts.freeRamGB !== undefined ? facts.freeRamGB : os.freemem() / 1024 ** 3;
   refuse.push(...machineProblems({ ...settings, portHolder: out.portHolder, freeRamGB: out.freeRamGB }));
