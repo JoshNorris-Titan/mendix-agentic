@@ -24,3 +24,5 @@ Left over from moving Titan Time's mirror onto the suite engine (SPB-126, SPB-13
 - [ ] `npx vitest run` in Titan Time's mirror has no failures
 
 ## Notes
+
+SPB-164 (2026-11-05): on the spb-126-proof copy under suite 1.17.0, 40 of Titan Time's own quick tests fail (S8/listview 15, S8/gallery 11, S4/oracle 6, S4/action-roles 4, S3/topbar 2, S4/gates 1, S3/layout-widgets 1), identically on the 1.16.0 engine files (`reviews/spb-164-evidence/tt-project-failures-on-1.16.0.txt`). Several of the moved P1 tests are now the suite's (`test/suite/P1/`). Check the count on the real mirror when it takes 1.17.0 (SPB-177).

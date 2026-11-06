@@ -36,3 +36,12 @@ Review 3 — `git diff c06526a -- plugins/`, level medium. 9 findings, 8 taken:
  7  low  a test folder linked outside the mirror reads as "not run"       -> NOT TAKEN: no mirror links test folders outside itself; noted
  8  low  per-pid reports and P7 folders left by killed runs               -> swept at the next run (dead pids only)
  9  low  S7/added-keys counted an unverifiable entry as a pass            -> NOT RUN with its reason (it.for gives the test its context)
+
+Review 4 — `git diff 365a0a4 --` nightly.mjs, its tests, CHANGELOG, README (the task-definition change after the real
+job sat "Queued" on battery), level medium. 5 findings, all taken:
+ 1  med  Task Scheduler's 2-hour limit may end only the launcher, not the check it started -> a run still going after
+         three hours is named at session start; docs no longer promise "stopped after two hours"
+ 2  low  "unchanged" check looked only for battery settings set true      -> every setting the suite owns must read back as written
+ 3  low  launcher / definition writes could throw out of sync            -> caught, "failed" with the reason
+ 4  low  &apos; &lt; &gt; in the read-back command not unescaped           -> unescaped
+ 5  low  the re-create test never read the definition it handed over      -> it reads it, and a sync of that task changes nothing

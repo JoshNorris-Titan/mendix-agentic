@@ -24,3 +24,5 @@ Split from SPB-139 (2026-11-04, Josh: move now, build later). Brookfield's app h
 - [ ] The mirror's screen tests (S2) and flows check run against the build; each failure is fixed or filed as Brookfield's own work
 
 ## Notes
+
+SPB-164 (2026-11-05): until Brookfield is built, its mirror's `npm run check` is red: the suite's older `test/S2` goldens can't load and `flows:check` fails with no build (`reviews/spb-164-evidence/bf-check.txt`); most `test/suite/` tests report NOT RUN for the same reason. SPB-175 item 3 asks whether the engine should load without a build.

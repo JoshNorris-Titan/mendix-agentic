@@ -23,3 +23,5 @@ Found in SPB-138 (2026-11-04); Josh chose at its Gate 1 that remaining mirror te
 - [ ] 
 
 ## Notes
+
+SPB-164 (2026-11-05): on the spb-126-proof copy under suite 1.17.0, 27 of WebCoQuote's own quick tests fail (S3/navigation 9, S4/oracle 8, S5/pages 7, S5/matrix 2, P6/pages 1), identically on the 1.16.0 engine files (`reviews/spb-164-evidence/wcq-project-failures-on-1.16.0.txt`); many of the 54 were in tests now moved to the suite and pass there. Recount on the real mirror when it takes 1.17.0 (SPB-177).

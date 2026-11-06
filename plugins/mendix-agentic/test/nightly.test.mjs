@@ -22,7 +22,8 @@ function fakeSchtasks(initial = {}) {
     const name = arg(args, "/TN");
     if (args[0] === "/Query") {
       const t = tasks[name];
-      return t ? { code: 0, out: `<Task><Triggers><CalendarTrigger><StartBoundary>2026-11-05T${t.time}:00</StartBoundary></CalendarTrigger></Triggers><Actions><Exec><Command>&quot;${t.command}&quot;</Command></Exec></Actions></Task>` } : { code: 1, out: "ERROR: The system cannot find the file specified." };
+      // What Windows reads back: the stored definition (with its own escaping of the quotes round the command).
+      return t ? { code: 0, out: t.xml.replace(/<Command>"([^<]*)"<\/Command>/, "<Command>&quot;$1&quot;</Command>") } : { code: 1, out: "ERROR: The system cannot find the file specified." };
     }
     if (args[0] === "/Create") {
       // The suite hands schtasks a UTF-16 definition file: read the time and command back out of it, as Windows does.
@@ -64,6 +65,19 @@ test("a task made with Windows' battery defaults is made again", () => {
   fs.writeFileSync(launcher, N.launcherText(m));
   assert.equal(N.sync(settings(m, { nightly: true }), { exec, platform: "win32", localAppData: lad }).action, "updated");
   assert.ok(calls.includes("/Create"), name);
+  // The definition it handed over runs on battery, and a sync of that task changes nothing more.
+  const xml = fs.readFileSync(launcher.replace(/\.cmd$/, ".xml")).toString("utf16le");
+  assert.match(xml, /<DisallowStartIfOnBatteries>false</);
+  const f = fakeSchtasks({ [name]: { time: "02:00", command: launcher, xml: xml.replace(/^\uFEFF/, "") } });
+  assert.equal(N.sync(settings(m, { nightly: true }), { exec: f.exec, platform: "win32", localAppData: lad }).action, "none");
+});
+
+test("a run still going after three hours is named as probably stuck", () => {
+  const m = tmp("nightly-m-");
+  fs.mkdirSync(path.join(m, "out", "verify"), { recursive: true });
+  fs.writeFileSync(path.join(m, "out", "verify", "nightly.json"), JSON.stringify({ status: "RUNNING", startedAt: "2026-11-05T02:00:00Z", pid: 4242 }));
+  assert.match(N.lastRunLines(settings(m), { now: Date.parse("2026-11-05T05:30:00Z"), alive: () => true })[0], /still running .* after three hours/);
+  assert.deepEqual(N.lastRunLines(settings(m), { now: Date.parse("2026-11-05T03:00:00Z"), alive: () => true }), []);
 });
 
 test("off by default: nothing is scheduled, and a leftover task is removed with its launcher", () => {
@@ -203,7 +217,7 @@ test("the session start names a red nightly run, one that died, one overdue, and
   assert.match(N.lastRunLines(settings(m), { now })[0], /last nightly check is RED .*tests:nightly \(exit 1 — 2 failed, 40 passed\)/);
   write({ status: "RUNNING", startedAt: "2026-11-05T02:00:00Z", pid: 99999 });
   assert.match(N.lastRunLines(settings(m), { now, alive: () => false })[0], /stopped before writing a verdict/);
-  assert.deepEqual(N.lastRunLines(settings(m), { now, alive: () => true }), []);
+  assert.deepEqual(N.lastRunLines(settings(m), { now: Date.parse("2026-11-05T03:00:00Z"), alive: () => true }), [], "still running an hour in: nothing to say");
   write({ status: "PASS", finishedAt: "2026-10-30T02:04:00Z", results: [] });
   assert.match(N.lastRunLines(settings(m, { nightly: true }), { now })[0], /last run was 2026-10-30/);
   assert.deepEqual(N.lastRunLines(settings(m), { now }), [], "overdue only matters when it is switched on");

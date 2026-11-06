@@ -2,7 +2,7 @@
 id: SPB-164
 title: "The mirror's three sizes of check: quick on every change, background at approval, nightly"
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -22,7 +22,7 @@ Split from SPB-104 at its Gate 1 (approved 2026-11-04): m2 on reviews/spb-098-so
 
 - [x] A quick check runs on every mirror change (types, the stylesheet pipeline, flows, the fast unit tests, the touched pages against their reference pictures) and must be green
 - [x] A fuller check starts in the background when Josh approves the mirror, and Gate 6 reads its result
-- [ ] A nightly run exists, started by a scheduled job on this machine that a project turns on in its settings (off by default)
+- [x] A nightly run exists, started by a scheduled job on this machine that a project turns on in its settings (off by default)
 - [x] The projects' test tiers are sorted into engine tests (shipped by the suite) and project tests (left with the project), on a page Josh approves
 - [x] Shown working on a proof copy with a mirror, with the evidence in Notes
 
@@ -48,3 +48,9 @@ Filed SPB-172 (split the mixed tests). Sort page: `reviews/spb-164-test-sort.htm
 - Three fresh-context reviews (high, medium, medium): 13 + 9 + 9 findings, 30 taken, 1 noted (`reviews.txt`).
 
 Evidence page: `reviews/spb-164-evidence.html`, waiting for Josh (open question: create a real scheduled job on the Ameristar copy to prove it, then delete it).
+
+**Josh's answers (2026-11-05, evidence page):** yes, create a real nightly job on the Ameristar copy, run it once, then delete it; approved, close once that is done.
+
+**Real scheduled job (2026-11-05, `reviews/spb-164-evidence/real-nightly-*.txt`).** Turned `mirror.nightly` on in the Ameristar copy: the job was created and reads back from Windows with its time and launcher. Its first run sat "Queued": schtasks' `/SC DAILY` leaves Windows' defaults, which never start a task on battery (the laptop was at 64%, discharging). Fixed in 1.17.0: the suite writes the whole task definition (`/XML`: runs on battery, a missed night runs on waking, one at a time; a task with the defaults is made again). Re-synced ("updated"), run through Task Scheduler: started 18:06:30, `nightly.json` finished 18:07:50 with the same verdict as the hand run (red only on Ameristar's own poc test, SPB-176); the real session-start hook printed the RED line. Switched off: the next session start removed the job ("was removed"), `schtasks /Query` finds no such task, no launcher, record or definition left; the copy's settings restored byte for byte. Review 4 (fresh, medium) on the change: 5 findings, all taken (`reviews.txt`). Suite tests 288/288.
+
+**Approved and closed 2026-11-05** (Josh, evidence page: real nightly job yes, close once done; done). Close-out: SPB-176 cancelled as a duplicate of SPB-141, SPB-152, SPB-160 (its evidence added to each); SPB-156 noted; filed SPB-177 (take 1.17.0 on the four real mirrors).

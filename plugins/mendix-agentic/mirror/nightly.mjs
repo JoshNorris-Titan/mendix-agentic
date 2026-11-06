@@ -57,7 +57,8 @@ const run = (cmd, args) => {
  * The task's definition. schtasks' own /SC DAILY leaves Windows' defaults, which never start a task on battery and
  * stop it when the laptop unplugs: on a laptop the nightly run would sit "Queued" and never run (seen 2026-11-05).
  * So the suite writes the whole task: it runs on battery, a night missed while the computer slept runs when it wakes,
- * one run at a time, stopped after two hours; as Josh, only while he is signed in.
+ * one run at a time; as Josh, only while he is signed in. Task Scheduler ends the launcher after two hours, which
+ * may leave the check it started running: a run still going after three hours is named at session start.
  */
 export function taskXml(time, launcher) {
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -82,15 +83,17 @@ export function taskXml(time, launcher) {
 }
 const xmlPath = (launcher) => launcher.replace(/\.cmd$/, ".xml");
 
-/** The task as Windows has it: null when there is none, else { time, command, batteryBlocked }. */
+/** The task as Windows has it: null when there is none, else { time, command, outdated }. */
 export function queryTask(name, { exec = run } = {}) {
   const r = exec("schtasks", ["/Query", "/TN", name, "/XML"]);
   if (r.code !== 0) return null;
   const time = (/<StartBoundary>[^<]*T(\d\d:\d\d)/.exec(r.out) || [])[1] ?? null;
   const command = (/<Command>([^<]*)<\/Command>/.exec(r.out) || [])[1] ?? null;
-  // A task made before the suite wrote the whole definition keeps Windows' battery defaults: it is made again.
-  const batteryBlocked = /<DisallowStartIfOnBatteries>true</.test(r.out) || /<StopIfGoingOnBatteries>true</.test(r.out);
-  return { time, command: command && command.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/^"|"$/g, ""), batteryBlocked };
+  // The settings the suite owns must read back as it wrote them; a task made with Windows' defaults (or changed by
+  // hand in Task Scheduler) is made again.
+  const outdated = !(/<DisallowStartIfOnBatteries>false</.test(r.out) && /<StopIfGoingOnBatteries>false</.test(r.out) && /<StartWhenAvailable>true</.test(r.out) && /<MultipleInstancesPolicy>IgnoreNew</.test(r.out));
+  const unescape = (t) => t.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return { time, command: command && unescape(command).replace(/^"|"$/g, ""), outdated };
 }
 
 /**
@@ -170,10 +173,12 @@ export function sync(settings, { exec = run, platform = process.platform, fsImpl
   const text = launcherText(mirrorDir);
   let current = null;
   try { current = fsImpl.readFileSync(launcher, "utf8"); } catch { /* not written yet */ }
-  if (current !== text) {
-    fsImpl.mkdirSync(path.dirname(launcher), { recursive: true });
-    fsImpl.writeFileSync(launcher, text);
-  }
+  try {
+    if (current !== text) {
+      fsImpl.mkdirSync(path.dirname(launcher), { recursive: true });
+      fsImpl.writeFileSync(launcher, text);
+    }
+  } catch (e) { return { action: "failed", message: `The mirror's nightly check is on, but its launcher couldn't be written (${launcher}): ${e.message}` }; }
   const time = settings.mirror.nightlyTime || "02:00";
   const have = queryTask(name, { exec });
   const marker = markerPath(launcher);
@@ -182,13 +187,14 @@ export function sync(settings, { exec = run, platform = process.platform, fsImpl
     catch (e) { return ` (its record couldn't be written: ${e.message}; a job that never runs won't be named)`; }
   };
   const strayNote = stray.message ? ` ${stray.message}` : "";
-  if (have && !have.batteryBlocked && have.time === time && have.command && path.resolve(have.command).toLowerCase() === path.resolve(launcher).toLowerCase()) {
+  if (have && !have.outdated && have.time === time && have.command && path.resolve(have.command).toLowerCase() === path.resolve(launcher).toLowerCase()) {
     // The job is right; a missing record (written by nothing yet, or deleted) is put back so the job stays findable.
     const note = fsImpl.existsSync(marker) ? "" : writeMarker();
     return strayNote || note ? { action: stray.action === "removed" ? "removed" : "none", message: `${strayNote.trim()}${note}`.trim() } : { action: "none", message: "" };
   }
   // schtasks reads a task definition as UTF-16 with its byte-order mark.
-  fsImpl.writeFileSync(xmlPath(launcher), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(taskXml(time, launcher), "utf16le")]));
+  try { fsImpl.writeFileSync(xmlPath(launcher), Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(taskXml(time, launcher), "utf16le")])); }
+  catch (e) { return { action: "failed", message: `The mirror's nightly check is on, but its task definition couldn't be written: ${e.message}` }; }
   const r = exec("schtasks", ["/Create", "/F", "/TN", name, "/XML", xmlPath(launcher)]);
   if (r.code !== 0) return { action: "failed", message: `The mirror's nightly check is on, but its scheduled job couldn't be ${have ? "updated" : "created"}: ${r.out.trim()}.${strayNote}` };
   const note = writeMarker();
@@ -226,6 +232,9 @@ export function lastRunLines(settings, { now = Date.now(), alive = pidAlive, fsI
     lines.push(`The mirror's last nightly check is RED (${at}): ${failed.join("; ") || "see out/verify/nightly.log"}. Tell Josh before other mirror work; the full output is ${path.join(mirrorDir, "out", "verify", "nightly.log")}.`);
   } else if (r.status === "RUNNING" && r.pid && !alive(r.pid) && now - Date.parse(r.startedAt) > 60 * 60 * 1000) {
     lines.push(`The mirror's last nightly check, started ${r.startedAt}, stopped before writing a verdict. Tell Josh; its output is ${path.join(mirrorDir, "out", "verify", "nightly.log")}.`);
+  } else if (r.status === "RUNNING" && r.pid && alive(r.pid) && now - Date.parse(r.startedAt) > 3 * 60 * 60 * 1000) {
+    // Task Scheduler ends the launcher at two hours, but not always what it started: a hung run can outlive it.
+    lines.push(`The mirror's nightly check started ${r.startedAt} is still running (process ${r.pid}) after three hours: it is probably stuck. Tell Josh before other mirror work; its output so far is ${path.join(mirrorDir, "out", "verify", "nightly.log")}.`);
   }
   if (on && at && now - Date.parse(at) > 3 * 24 * 60 * 60 * 1000) {
     lines.push(`The mirror's nightly check is on, but its last run was ${at}: the scheduled job isn't running it (the computer off or signed out at that time?).`);
