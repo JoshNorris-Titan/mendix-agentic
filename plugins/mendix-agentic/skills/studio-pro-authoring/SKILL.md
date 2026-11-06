@@ -11,6 +11,10 @@ current record is `reference/tested-limits.md`.
 
 ## Before the first write
 
+0. **The server's own instructions come first.** Before the session's first `mcp__mendix__*`
+   call (a read counts), read `mendix://studio-pro/system-prompt` with `ReadMcpResourceTool`
+   (server `mendix`), if the server offers it. The server requires it; the core and the
+   builder and reviewer agents say the same.
 1. **Which app, and is it current: the suite checks before the session's first write.** It
    proves from outside the app that the connection's port is served by the Studio Pro holding
    this checkout (plus `identity.modules` / `identity.marker` when the project sets them), and

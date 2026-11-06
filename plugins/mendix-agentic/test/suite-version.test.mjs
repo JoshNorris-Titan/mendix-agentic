@@ -9,6 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { headlines, newsLine, sectionsBetween } from "../hooks/suite-release.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOK = path.join(ROOT, "hooks", "suite-version.mjs");
@@ -106,13 +107,37 @@ test("a project behind the newest release is told so, with what the newer releas
   try {
     const out = hook(w);
     assert.match(out.systemMessage, /this project is on 1\.0\.0; 1\.1\.0 is out/);
-    assert.match(out.systemMessage, /1\.1\.0: Projects hear when they are behind/);
-    assert.match(out.systemMessage, /1\.1\.0: The upgrade is one step:/);
+    // SPB-116: the version is named once, and a headline drops the colon that ended it
+    assert.match(out.systemMessage, /New in 1\.1\.0: Projects hear when they are behind; The upgrade is one step\. To move up/);
+    assert.equal(out.systemMessage.match(/1\.1\.0/g).length, 2, out.systemMessage);
     assert.equal(out.hookSpecificOutput.hookEventName, "SessionStart");
     assert.match(out.hookSpecificOutput.additionalContext, /## 1\.1\.0 \(2026-11-04\)/);
     assert.doesNotMatch(out.hookSpecificOutput.additionalContext, /Old news/);
     assert.match(out.hookSpecificOutput.additionalContext, /Don't upgrade unless he asks/);
   } finally { w.done(); }
+});
+
+test("SPB-116: the news names each version once, drops a bold lead's colon, and never puts a version before 'and N more'", () => {
+  const log =
+    "## 1.2.0 (x)\n\n- **Projects stay on their version.** a\n- **Upgrading is one step:** b\n" +
+    "- **What a project must do:** c\n- **A fourth.** d\n- **A fifth.** e\n\n" +
+    "## 1.1.1 (y)\n\n- A plain bullet that runs on: and on. Second.\n\n## 1.1.0 (z)\n\n- **Old.** o\n";
+  const line = newsLine(sectionsBetween(log, "1.1.0", "1.2.0"));
+  assert.equal(line,
+    "New in 1.2.0: Projects stay on their version; Upgrading is one step; What a project must do; and 2 more. " +
+    "In 1.1.1: A plain bullet that runs on.");
+  assert.doesNotMatch(line, /:;|\d: and \d+ more/);
+  assert.deepEqual(headlines("- **Lead:** x\n- **Lead.** y\n"), ["Lead", "Lead"]);
+  // review: an abbreviation keeps its period, "?" and "!" stay, and nothing gets a period after them
+  assert.deepEqual(
+    headlines("- **Pages, flows, etc.** x\n- **Why upgrade?** y\n- **Done!** z\n- Use one, e.g. the starter. More.\n- **Wait...** w\n"),
+    ["Pages, flows, etc.", "Why upgrade?", "Done!", "Use one, e.g. the starter", "Wait..."]);
+  assert.equal(newsLine([{ version: "1.3.0", body: "- **Plain.** a\n- **Why upgrade?** y\n" }]), "New in 1.3.0: Plain; Why upgrade?");
+  assert.equal(newsLine([{ version: "1.3.0", body: "- **Done!** a\n" }]), "New in 1.3.0: Done!");
+  assert.equal(newsLine([{ version: "1.3.0", body: "- **Pages, flows, etc.** a\n" }]), "New in 1.3.0: Pages, flows, etc.");
+  assert.equal(newsLine([]), "");
+  const many = [5, 4, 3, 2, 1].map((n) => ({ version: `1.${n}.0`, body: "- **X.** y" }));
+  assert.equal(newsLine(many), "New in 1.5.0: X. In 1.4.0: X. In 1.3.0: X. And 2 earlier releases.");
 });
 
 test("a project on the newest release hears nothing", () => {
@@ -150,7 +175,7 @@ test("with nothing remembered, a session start says nothing and refreshes in the
     for (let i = 0; i < 100 && !fs.existsSync(log); i++) await new Promise((r) => setTimeout(r, 200));
     const cache = JSON.parse(fs.readFileSync(path.join(w.tmp, "data", "newest-release.json"), "utf8"));
     assert.equal(cache.release.version, "1.1.0");
-    assert.match(hook(w, { refreshFirst: false }).systemMessage, /1\.1\.0 is out\. New: 1\.1\.0: Projects hear/);
+    assert.match(hook(w, { refreshFirst: false }).systemMessage, /1\.1\.0 is out\. New in 1\.1\.0: Projects hear/);
   } finally { w.done(); }
 });
 

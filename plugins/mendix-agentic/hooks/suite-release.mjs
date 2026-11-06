@@ -187,15 +187,34 @@ export function sectionsBetween(changelog, from, to) {
   return out;
 }
 
-// One line per bullet: its bold lead if it has one, else its first sentence.
+// A period that ends a sentence, not one that ends an abbreviation ("e.g.", "i.e.", "etc.") or an ellipsis.
+const FULL_STOP = String.raw`(?<!\.|\b[A-Za-z]\.[A-Za-z]|\b(?:etc|vs|al|approx|incl|cf))\.`;
+// One line per bullet: its bold lead if it has one, else its first sentence, without the colon, semicolon,
+// comma or full stop that ends it (a list joins them with "; ", and "Upgrading is one step:;" reads badly).
+// A "?" or "!" stays, and so does an abbreviation's period.
 export function headlines(body, max = 6) {
   const bullets = body.split(/^- /m).slice(1).map((b) => b.replace(/\s+/g, " ").trim());
   const lines = bullets.map((b) => {
     const bold = b.match(/^\*\*(.+?)\*\*/);
-    const text = bold ? bold[1] : b.split(/(?<=[.:;])\s/)[0];
+    const first = bold ? bold[1] : b.split(new RegExp(`(?<=[:;?!]|${FULL_STOP})\\s`))[0];
+    const text = first.replace(/\s*[:;,]+$/, "").replace(new RegExp(`${FULL_STOP}$`), "");
     return text.length > 140 ? text.slice(0, 137) + "..." : text;
   });
   return lines.length > max ? [...lines.slice(0, max), `and ${lines.length - max} more`] : lines;
+}
+
+// What the newer releases bring, as one sentence per version, each naming its version once:
+// "New in 1.1.0: A; B; and 2 more. In 1.0.1: C." ("" when there's nothing to say.) At most
+// `perVersion` headlines from each and `versions` versions (newest first); further versions become
+// one "And N earlier releases." (SPB-116)
+export function newsLine(sections, { perVersion = 3, versions = 3 } = {}) {
+  const parts = sections
+    .map((s) => ({ version: s.version, lines: headlines(s.body, perVersion) }))
+    .filter((s) => s.lines.length)
+    .map((s, i) => `${i ? "In" : "New in"} ${s.version}: ${s.lines.join("; ")}`.replace(/([^.?!])$/, "$1."));
+  if (parts.length <= versions) return parts.join(" ");
+  const rest = parts.length - versions;
+  return [...parts.slice(0, versions), `And ${rest} earlier release${rest === 1 ? "" : "s"}.`].join(" ");
 }
 
 const real = (p) => { try { return fs.realpathSync(p).toLowerCase(); } catch { return path.resolve(p).toLowerCase(); } };

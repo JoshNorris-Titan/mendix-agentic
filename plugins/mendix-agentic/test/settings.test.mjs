@@ -223,11 +223,30 @@ test("workflow: a project that skips the written plan is told so at session star
   try {
     const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, w.env);
     assert.match(out, /This project's workflow: Gate 1 \(understand\) → Gate 3 \(mirror\) → Build it \(build\)/);
-    assert.match(out, /leaves out the plan step \(Gate 2\)/);
+    assert.match(out, /leaves out the plan step: go straight on/);
+    assert.doesNotMatch(out, /Gate 2/);
     const steps = JSON.parse(execFileSync("node", [path.join(PLUGIN, "lib", "settings.mjs"), "--workspace", w.ws, "steps"], { encoding: "utf8" }));
     assert.deepEqual(steps.filter((x) => x.skipped).map((x) => x.key), ["plan"]);
     assert.equal(steps.find((x) => x.key === "build").name, "Build it");
   } finally { w.done(); }
+});
+
+test("SPB-154: a skipped step is named by its key or the project's own name, never the suite's gate number", () => {
+  // WebCoQuote and Titan Time: the plan is folded into Gate 1 and skipped, so their Gate 2 is the mirror
+  const w = workspace({ name: "Demo", workflow: { skip: ["plan"], steps: { plan: "Gate 1", mirror: "Gate 2", build: "Gate 3" } } });
+  try {
+    const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, w.env);
+    assert.match(out, /Gate 1 \(understand\) → Gate 2 \(mirror\) → Gate 3 \(build\)/);
+    assert.match(out, /It leaves out the plan step: go straight on/);
+    assert.doesNotMatch(out, /plan step \(/);
+  } finally { w.done(); }
+  // a name of the project's own that no running step uses is given
+  const v = workspace({ name: "Demo", workflow: { skip: ["mirror"], steps: { mirror: "Mock-up" } } });
+  try {
+    const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, v.env);
+    assert.match(out, /It leaves out the mirror step \("Mock-up"\): go straight on/);
+    assert.doesNotMatch(out, /mirror step \(Gate 3\)/);
+  } finally { v.done(); }
 });
 
 test("safety floor: no project setting turns a floor check off, except the named ones", () => {

@@ -5,7 +5,8 @@
 // Manifests (paths are absolute, or relative to the manifest):
 //   plan    { ticket, title }   shows the workspace plan file (<workspace>/work/plans/<ticket>.md) as written
 //   mirror  { ticket, title, changed, pages: [{ page, role, path, before, after }], cannotShow: [..] }
-//           `path` is the page's path in the mirror's dev server; `before`/`after` are screenshot files
+//           `path` is the page's path in the mirror's dev server, shown as text, not a link: nothing serves the
+//           mirror during the approval wait (SPB-133); `before`/`after` are screenshot files
 //   summary { ticket, title, summaryFile, recording, commit: { repo, sha } }   recording may be null
 //   parked  { ticket, step, why, evidence, restore, discarded, parkedAt }
 // Writes <servedDir>/<ticket>/<kind>.html, copies images and video next to it, and rewrites <servedDir>/index.html.
@@ -82,9 +83,10 @@ if (kind === "plan") {
   for (const f of fs.readdirSync(outDir).filter((f) => /^(before|after)-\d+\.\w+$/.test(f))) fs.rmSync(path.join(outDir, f));
   const rows = m.pages.map((p, i) => {
     const before = publish(p.before, `before-${i + 1}`), after = publish(p.after, `after-${i + 1}`);
-    const url = cfg.links.mirror + p.path;
+    // No live link (SPB-133): nothing serves the mirror while the page waits for approval (the run stops the
+    // dev server it started when Phase B ends), so the screenshots are the evidence. The path is shown as text.
     return `  <section class="card"><span class="kind">${esc(p.page)} · as ${esc(p.role)}</span>
-    <p><a href="${esc(url)}" target="_blank" rel="noopener">Open it in the mirror</a> <span class="muted">(${esc(url)})</span></p>
+    ${p.path ? `<p class="muted">In the mirror at <code>${esc(p.path)}</code> (not served while this page waits).</p>` : ""}
     <div class="pair">
       <figure><figcaption>Before</figcaption><a href="${before}"><img src="${before}" alt="${esc(p.page)} as ${esc(p.role)}, before" loading="lazy"></a></figure>
       <figure><figcaption>After</figcaption><a href="${after}"><img src="${after}" alt="${esc(p.page)} as ${esc(p.role)}, after" loading="lazy"></a></figure>

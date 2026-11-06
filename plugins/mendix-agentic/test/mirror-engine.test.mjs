@@ -182,7 +182,9 @@ test("session start names an edited engine file, and says nothing when the engin
   const lines = E.sessionLines(m);
   assert.equal(lines.length, 1);
   assert.match(lines[0], /src\/app\/shell\.tsx/);
-  assert.match(lines[0], /Gate 3\) will refuse/);
+  // SPB-154: named as the mirror step, not by the suite's gate number (a project's own numbering can differ)
+  assert.match(lines[0], /the mirror step will refuse/);
+  assert.doesNotMatch(lines[0], /Gate \d/);
   assert.deepEqual(E.sessionLines(path.join(m, "nope")), []);
 });
 
