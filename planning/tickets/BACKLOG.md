@@ -3,13 +3,13 @@
 
 # Backlog
 
-_82 tickets, 52 open._
+_83 tickets, 53 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 49 |
+| backlog | 50 |
 | ready | 1 |
 | in-progress | 2 |
 | done | 29 |
@@ -32,7 +32,7 @@ _82 tickets, 52 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 29/81 done_
+_in-progress · 29/82 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -117,6 +117,7 @@ _in-progress · 29/81 done_
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | in-progress | P1 | M |
 | [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | backlog | P2 | S |
+| [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | backlog | P2 | S |
 
 ## Closed
 

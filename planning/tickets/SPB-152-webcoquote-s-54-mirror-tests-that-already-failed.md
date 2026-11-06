@@ -25,3 +25,5 @@ Found in SPB-138 (2026-11-04); Josh chose at its Gate 1 that remaining mirror te
 ## Notes
 
 SPB-164 (2026-11-05): on the spb-126-proof copy under suite 1.17.0, 27 of WebCoQuote's own quick tests fail (S3/navigation 9, S4/oracle 8, S5/pages 7, S5/matrix 2, P6/pages 1), identically on the 1.16.0 engine files (`reviews/spb-164-evidence/wcq-project-failures-on-1.16.0.txt`); many of the 54 were in tests now moved to the suite and pass there. Recount on the real mirror when it takes 1.17.0 (SPB-177).
+
+SPB-177 (2026-11-05): on the real WebCoQuote mirror under 1.17.0 the same 27 own quick tests fail as on the proof copy, plus 8 in the suite's `test/suite/P0/reference.test.ts` about the committed reference set (6 pages whose PNG + manifest no longer hold, a folder for no mirrored page, and more than one stylesheet build in the set). The project's old copy of that test fails the same 8 at the mirror's HEAD, so they predate the upgrade; the proof copy passed only because its reference set was rewritten (`reviews/spb-164-evidence/spb-164-evidence-wcq-update-reference.txt`). Fix: reshoot the reference set after Josh approves the pictures that moved.
