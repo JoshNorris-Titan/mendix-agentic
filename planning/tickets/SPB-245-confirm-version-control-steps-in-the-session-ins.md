@@ -2,7 +2,7 @@
 id: SPB-245
 title: Confirm version-control steps in the session instead of a Windows popup
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: M
@@ -26,7 +26,7 @@ Josh, 2026-11-06, WebCoQuote: the Yes/No popup vc.mjs shows before every step ti
 - [x] `vc.mjs` prints what it is doing (project, checkout, branch, step, commit message) before it acts
 - [x] Proven on a proof copy of the throwaway app: commit and push, pull, a refusal, a second run on the same message, a run for another project
 - [x] Suite release 1.23.0 (version, CHANGELOG, SKILL.md, README, core.md, the floor rule text); plugin tests pass
-- [ ] Fresh-context review run and its findings dealt with
+- [x] Fresh-context review run and its findings dealt with
 - [ ] Josh approves the evidence page
 
 ## Notes
@@ -44,13 +44,12 @@ With the box gone, reviews found that reading his message had become the only ch
 Not tightened, and said so in the CHANGELOG: text pasted into his message reads as his own words (real transcripts
 don't mark pasted text: checked); another session in the same workspace getting round the guard isn't stopped.
 
-**Reviews:** five fresh-context rounds so far, each finding dealt with (round 2 found the box's removal left reading
+**Reviews:** seven fresh-context rounds, each finding fixed or listed as a known limit on the evidence page (round 2 found the box's removal left reading
 his words as the only check; rounds 3–5 found problems in the tightening itself, which were reworked or taken out).
 
 **Evidence** in `planning/reviews/spb-245-evidence/`:
 - `proof.txt`: through the real guard (a typed-message transcript) and `vc.mjs` on `C:\Users\Josh\Mendix\spb-240-proof`
-  (branch `spb-243-proof`), Studio Pro 11.12.6 open on it. The last block ("after the fifth review") is the final
-  code: D asked in another project's session, refused; A "looks good, carry on" refused; B "commit and push it"
+  (branch `spb-243-proof`), Studio Pro 11.12.6 open on it. The last block, headed "FINAL CODE", is the final code: F "commit to main and push" on another branch refused, retry not used up; D asked in another project's session, refused; A "looks good, carry on" refused; B "commit and push it"
   committed and pushed with no box, level with the server, Studio Pro note yes; E the same message's second commit
   refused; C "pull the latest" pulled a teammate's commit with no box.
 - `suite-tests.txt`: the plugin's full test run.

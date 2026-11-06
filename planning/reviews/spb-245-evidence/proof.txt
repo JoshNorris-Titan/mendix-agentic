@@ -465,3 +465,39 @@ committed
 committed 1b33c2f96b on spb-243-proof; pushed; Studio Pro note: yes
 exit 0 after 18 s
 server spb-243-proof: 1b33c2f96b; checkout HEAD: 1b33c2f96b
+
+=== E1. commit and push: runs (this message's commit is now used)
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof E: one commit per message
+guard: allowed: guard-vc: Josh asked to commit and push. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: COMMIT AND PUSH on spb-243-proof through Studio Pro (1 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+Commit message: SPB-245 proof E: one commit per message
+committed
+committed 8efe0be2a7 on spb-243-proof; pushed; Studio Pro note: yes
+exit 0 after 21 s
+
+=== E2. the same message again, a second commit: refused, nothing runs
+Josh: "commit and push it"
+$ vc.mjs commit -m SPB-245 proof E: should not happen
+guard: denied: BLOCKED: Josh's latest message has already had its commit and push; one message allows each step once. Tell him what was done and ask him before doing it again.
+REFUSED: no pass from the version-control guard (for C:\Users\Josh\Mendix\spb-240-proof). vc.mjs runs only as its own command, right after Josh asks for this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" commit …
+exit 1 after 0 s
+checkout status after E2: M resources/spb-245-proof.txt
+
+teammate pushed 3230ff7 "Team change SPB-245"
+
+=== C. pull the latest: runs straight away, no box
+Josh: "pull the latest"
+$ vc.mjs pull
+guard: allowed: guard-vc: Josh asked to pull. His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.
+Doing: PULL the latest from the server into spb-243-proof through Studio Pro
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-240-proof
+Branch now: spb-243-proof
+updated
+spb-243-proof at 3230ff7
+exit 0 after 17 s
+checkout HEAD: 3230ff7; has team file: true
