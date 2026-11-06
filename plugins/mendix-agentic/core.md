@@ -47,8 +47,9 @@ another workspace).
   (front page only), then the one chapter for the change in hand. A project marked
   `conventions: "starter"` follows the starter's house style: its chapter is
   `reference/starter-house-style.md`, and session start says so.
-- **Never commit, push or otherwise change git in the Mendix checkout.** Josh commits from Studio
-  Pro. Model files are never edited directly; every change goes over the connection.
+- **Git in the Mendix checkout only looks.** Commit, push, pull or branch only when Josh asks,
+  through `mendix-agentic:version-control`; he confirms each. Model files are never edited
+  directly; every change goes over the connection.
 - **Read the live model, not the files**, and say which you used.
 - **A timeout is not a failure.** A write that times out can still land: re-read and classify,
   never re-send blindly.

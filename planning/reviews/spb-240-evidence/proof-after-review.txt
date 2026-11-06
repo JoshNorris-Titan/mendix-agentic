@@ -1,0 +1,23 @@
+--- rerun after the review fixes (branch spb-240-proof-b)
+$ vc.mjs commit -m "-SPB-240"
+REFUSED: the message can't start with a dash; start it with the ticket key
+exit 1
+$ vc.mjs commit -m "SPB-240: commit after review fixes"   (server is one commit ahead)
+REFUSED: FAILED: no Commit and Push button in the Commit window
+exit 1
+## spb-240-proof-b...origin/spb-240-proof-b [behind 1]
+--- after the commit-and-combine fix
+$ vc.mjs commit -m "SPB-240: commit after review fixes"   (server one commit ahead)
+REFUSED: the server has 1 commit(s) spb-240-proof-b doesn't, so Studio Pro would have to combine them (rebase or merge) to commit; ask Josh to pull first (vc.mjs pull), then commit
+exit 1
+$ vc.mjs pull   (server one ahead, one uncommitted file here)
+updated
+spb-240-proof-b at 111a02d
+exit 0
+## spb-240-proof-b...origin/spb-240-proof-b
+?? resources/spb-240-commit-c.txt
+$ vc.mjs commit -m "SPB-240: commit after review fixes"
+committed
+committed 21fa8d5082 on spb-240-proof-b; pushed; Studio Pro note: yes
+exit 0
+## spb-240-proof-b...origin/spb-240-proof-b

@@ -11,6 +11,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a git guard: in the Mendix checkout git may only look, in the plain shapes it knows
     (`hooks/look-only.mjs`), and anything else is refused; destructive git is refused everywhere; other
     git changes ask first, except in repos the project lists in `git.freeRepos`;
+  - a version-control guard (`hooks/guard-vc.mjs`): `version-control` runs only for the step Josh's
+    latest message asks for (commit, push, pull, switch, new branch), and he confirms each call;
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
     mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
     checkout (redirections, file commands, cmdlets), except in the folders listed in
@@ -63,6 +65,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
   tested per Studio Pro version.
 - **Opening Studio Pro:** `open-studio-pro`, which opens the project's checkout from its settings, with a
   dry run, and refuses when it isn't safe (open elsewhere, wrong version, port taken, low memory).
+- **Version control:** `version-control`, the one way Claude commits, pushes, pulls or changes branch
+  in the checkout, when Josh asks. Commit, push and pull press Studio Pro's own buttons (Studio Pro
+  open); switch and new branch run with Studio Pro closed and nothing uncommitted.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project

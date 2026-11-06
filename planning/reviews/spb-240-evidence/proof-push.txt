@@ -1,0 +1,12 @@
+$ vc.mjs push   (nothing ahead)
+REFUSED: nothing to push
+exit 1
+$ vc.mjs push   (1 commit ahead)
+REFUSED:     + FullyQualifiedErrorId : Version Control > Push (* not found
+exit 1
+--- rerun after the push step learned to wait for Studio Pro's count
+$ vc.mjs push   (1 commit ahead)
+pushed
+pushed 1 commit(s) on spb-240-proof
+exit 0
+## spb-240-proof...origin/spb-240-proof

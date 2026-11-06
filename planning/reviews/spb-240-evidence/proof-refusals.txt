@@ -1,0 +1,12 @@
+$ vc.mjs commit -m "JJ-1: ported from the mirror"   (outward.forbid: mirror*, Claude)
+REFUSED: the message has "mirror*" in it, which this project's outward.forbid forbids; reword it
+exit 1
+$ vc.mjs branch spb-240-proof-b   (Studio Pro open)
+REFUSED: branch changes the checkout's files, so Studio Pro must be closed first (it's open on C:\Users\Josh\Mendix\spb-240-proof\SPB Throwaway.mpr). Close it, then ask again.
+exit 1
+$ vc.mjs switch main   (Studio Pro open)
+REFUSED: switch changes the checkout's files, so Studio Pro must be closed first (it's open on C:\Users\Josh\Mendix\spb-240-proof\SPB Throwaway.mpr). Close it, then ask again.
+exit 1
+$ vc.mjs commit -m "SPB-240: stray probe"   (an untracked CLAUDE.md in the checkout)
+REFUSED: these agent files are among the checkout's changes and Studio Pro's commit would take them: CLAUDE.md. Move them out or have the checkout's git ignore them first
+exit 1

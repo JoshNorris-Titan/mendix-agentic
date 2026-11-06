@@ -1,0 +1,43 @@
+---
+name: version-control
+description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for, and he confirms every call. Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work.
+---
+
+# Version control in the Mendix checkout
+
+Git in the checkout only looks (the git guard refuses every git change there). This skill is the one way
+in, and only for the step Josh just asked for:
+
+```
+node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
+```
+
+| Josh says | Step | Needs |
+| --- | --- | --- |
+| "commit", "commit and push" | `commit -m "<message>"`: Studio Pro's Commit, then Commit and Push | Studio Pro open on the checkout, the branch on the server |
+| "push" (commits already made) | `push`: Studio Pro's Push | Studio Pro open |
+| "pull", "update" | `pull`: Studio Pro's Pull | Studio Pro open |
+| "switch to X" | `switch X` | Studio Pro closed, nothing uncommitted |
+| "make a branch X" | `branch X`: creates X from the current branch, publishes it, switches to it | Studio Pro closed, nothing uncommitted |
+
+- **Only the step he asked for.** The `guard-vc` hook reads his latest message and refuses a step it
+  doesn't ask for. When it allows one, he still confirms the call. One step per command.
+- **The commit message:** his words if he gave them; otherwise the ticket key first, then a plain line
+  about what changed in the app. The project's `outward.forbid` words are refused; a project's own
+  rules on outward wording (no mention of mirrors, tooling or Claude) apply too.
+- **No agent files ship.** Studio Pro's Commit takes every change on disk, so a commit is refused while an
+  agent file (CLAUDE.md, .claude, .mcp.json, .ai-context …) is among the checkout's changes, unless the
+  project keeps it there (`keepInCheckout`).
+- **Commit pushes too.** Studio Pro's Commit and Push is one button. Say so in the confirm line.
+- **When the server has new commits**, commit is refused (Studio Pro would rebase or merge them in): ask
+  Josh to pull first. A pull with commits on both sides is refused too; combining them is his call in
+  Studio Pro.
+- **Only through `vc.mjs`.** Running Studio Pro's scripts (`sp-merge.ps1`, `sp-commit.ps1`) yourself is
+  refused outside a hands-off run.
+- **Studio Pro open or closed:** ask Josh to open or close it (`open-studio-pro` opens it). Don't kill
+  Studio Pro to make a step possible.
+- **A Sign In box** means Studio Pro has no saved sign-in for the server: only Josh can answer it, once,
+  with "Keep me signed in". The step fails and says so. If the commit was made, only the push is missing:
+  ask again with `push`, never commit twice.
+- **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
+- Destructive git (reset, force push, discarding changes) stays refused whatever Josh says.

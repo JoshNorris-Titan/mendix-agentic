@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.21.0 (2026-11-06)
+
+**What a project must do on taking this release:** nothing. To use it, Studio Pro needs a saved sign-in for the
+project's version control server ("Keep me signed in"), as for any commit Josh makes himself.
+
+Version control when Josh asks (SPB-240):
+
+- **Claude can commit, push, pull, switch branch and create a branch in the Mendix checkout, when Josh asks for it
+  in his message.** The new `version-control` skill (`vc.mjs`) is the only way. Commit (always Commit and Push), push
+  and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata note like one
+  Josh makes. Switch and new branch run git with Studio Pro closed and nothing uncommitted; a new branch is published
+  at once, since Studio Pro can't show a branch that isn't on the server.
+- **A new hook, `guard-vc`, holds it to that:** it refuses a `vc.mjs` step Josh's latest message doesn't ask for
+  (only an entry a person typed counts: not an older message, a tool result, a notice, a skill's text or Claude's own
+  words; a question or a "don't" about the step isn't asking), and otherwise Josh confirms each call. A hands-off run
+  or a subagent is refused. Studio Pro's own scripts (`sp-merge.ps1`, `sp-commit.ps1`) are refused outside a hands-off
+  run, so nothing goes around it. It is on the safety floor, and no setting loosens it.
+- **The git guard lets the suite's own `vc.mjs` through** (that exact file, never a copy); it still refuses any other
+  script that runs git.
+- **A commit is refused when an agent file (CLAUDE.md, .claude, .mcp.json, .ai-context and the rest of the workspace
+  doctor's list) is among the checkout's changes**, since Studio Pro's Commit takes every change on disk; files the
+  project lists in `keepInCheckout` are allowed.
+- **Commit messages are held to the project's `outward.forbid` words.** A pull that would need a rebase or merge
+  (commits on both sides), or a commit while the server has commits the branch lacks, is refused: combining them is
+  Josh's call. A new branch whose publish fails is undone, leaving the checkout where it was.
+- **Unchanged:** raw git in the checkout still only looks, and destructive git is refused everywhere. The git guard's
+  refusal now points at `version-control`. `core.md` says the same.
+- **Studio Pro automation:** `sp-merge.ps1` gains a `push` step and `-Mpr` (find the Studio Pro by the app's lock
+  file, for a workspace with no `autonomous` block). The Commit window and message boxes are found by name when
+  Studio Pro 11.12.6 reports no control ids, and a Sign In box fails the step with what to do.
+
 ## 1.20.0 (2026-11-06)
 
 **What a project must do on taking this release:**

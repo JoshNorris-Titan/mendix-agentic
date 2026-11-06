@@ -40,7 +40,7 @@ test("core: under 5,000 characters, with every general section", () => {
   for (const h of ["## Which rules win", "## The safety floor", "## Working in the app", "## How work runs", "## Working style"]) {
     assert.ok(core.includes(h), h);
   }
-  for (const phrase of ["studio-pro-authoring", "Never commit, push or otherwise change git in the Mendix checkout", "A timeout is not a failure",
+  for (const phrase of ["studio-pro-authoring", "Git in the Mendix checkout only looks", "mendix-agentic:version-control", "A timeout is not a failure",
     "Undo doesn't undo", "Read the live model", "# Questions", "Subagents never launch subagents", "handoff", "Quiet mode is the default"]) {
     assert.ok(core.includes(phrase), phrase);
   }

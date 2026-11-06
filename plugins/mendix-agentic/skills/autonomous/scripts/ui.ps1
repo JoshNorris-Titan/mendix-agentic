@@ -62,7 +62,13 @@ function Set-Text($el, [string]$text) {
   if ($v.Current.Value -ne $text) { throw "read-back was '$($v.Current.Value)'" }
 }
 # the text of every message in a dialog (error and information boxes put it in an element with id "message")
-function Get-Message($dlg) { ($dlg.FindAll($Desc, (Cond $AE::AutomationIdProperty 'message')) | Select-Object -First 1).Current.Name }
+# When the ids are missing (SPB-240, 11.12.6), the dialog's texts other than its buttons' own words.
+function Get-Message($dlg) {
+  $m = ($dlg.FindAll($Desc, (Cond $AE::AutomationIdProperty 'message')) | Select-Object -First 1).Current.Name
+  if ($m) { return $m }
+  $buttons = @($dlg.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | ForEach-Object { $_.Current.Name })
+  (@($dlg.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -and $_ -notin $buttons }) | Select-Object -Unique) -join ' '
+}
 
 # Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From SPB-015.
 Add-Type @'

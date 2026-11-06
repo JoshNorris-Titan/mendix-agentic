@@ -1,0 +1,139 @@
+// version-control (SPB-240): the one way Claude commits, pushes, pulls or changes branch in a project's Mendix
+// checkout, and only when Josh has asked for it in his latest message. The guard-vc hook enforces that: it refuses
+// this script unless Josh's last message asks for the step, and otherwise asks him to confirm every call.
+// Raw git in the checkout stays read-only (guard-git).
+//
+//   commit -m "<message>"   Studio Pro's own Commit, then Commit and Push (Studio Pro open on the checkout)
+//   push                    Studio Pro's own Push, for commits not yet pushed (Studio Pro open)
+//   pull                    Studio Pro's own Pull (Studio Pro open)
+//   switch <branch>         check out an existing branch (Studio Pro closed, no uncommitted changes)
+//   branch <name>           create a branch from the current one, publish it and switch to it (Studio Pro closed,
+//                           no uncommitted changes). Studio Pro can't show a branch with nothing on the server.
+//
+// Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
+// command line leaves it out. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
+// lacks a note, and Studio Pro's branch manager is unreliable to drive (SPB-240 evidence).
+// The commit message is held to the project's outward.forbid words. Run from the workspace (or --workspace <dir>).
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { keptInCheckout, readSettings } from "../../../lib/settings.mjs";
+import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
+import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
+const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
+
+const argv = process.argv.slice(2);
+const opt = (name) => { const i = argv.indexOf(name); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v ?? ""; };
+const workspace = path.resolve(opt("--workspace") ?? findWorkspace());
+const message = opt("-m") ?? opt("--message");
+const [step, name] = argv;
+const STEPS = ["commit", "push", "pull", "switch", "branch"];
+if (!STEPS.includes(step)) refuse(`usage: vc.mjs ${STEPS.join("|")} …`);
+
+function findWorkspace() {
+  for (let d = process.cwd(); ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, ".claude", "mendix-project.json"))) return d;
+    if (path.dirname(d) === d) return process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  }
+}
+
+const project = readSettings(workspace);
+if (!project || project.error) refuse(`no readable .claude/mendix-project.json in ${workspace}${project?.error ? `: ${project.error}` : ""}`);
+const checkout = project.checkoutDir;
+const mpr = project.mprPath;
+if (!mpr || !fs.existsSync(mpr)) refuse(`no .mpr in ${checkout}`);
+const git = (...a) => execFileSync("git", ["-C", checkout, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const tryGit = (...a) => { try { return git(...a); } catch { return null; } };
+
+// Studio Pro is open on this checkout when its lock file names a running studiopro process
+function studioProOpen() {
+  let id;
+  try { id = JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8")).ProcessId; } catch { return false; }
+  try {
+    const out = execFileSync("tasklist", ["/FI", `PID eq ${id}`, "/NH"], { encoding: "utf8" });
+    return /studiopro/i.test(out);
+  } catch { return false; }
+}
+const sp = (...args) => {
+  try {
+    return execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SP_MERGE, "-Mpr", mpr, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  } catch (e) { refuse(String(e.stderr || e.stdout || e.message).trim().split("\n").pop()); }
+};
+const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
+const ahead = () => Number(tryGit("rev-list", "--count", "@{u}..HEAD") ?? NaN);
+
+if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then ask again.`);
+
+if (step === "commit") {
+  if (!message || !message.trim()) refuse('commit needs a message: vc.mjs commit -m "<message>"');
+  // PowerShell -File would read a leading dash as a parameter name
+  if (/^\s*-/.test(message)) refuse("the message can't start with a dash; start it with the ticket key");
+  const bad = findForbidden(message, outwardRules(project));
+  if (bad.length) refuse(`the message has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project's outward.forbid forbids; reword it`);
+  // Studio Pro's Commit takes every change on disk: an agent file among them would ship with the app
+  const key = (p) => p.replace(/\\/g, "/").toLowerCase();
+  const under = (f, s) => key(f) === key(s) || key(f).startsWith(key(s) + "/");
+  // -z: paths unquoted, NUL-separated; a rename's entry is followed by its old path, which is checked too
+  const changed = git("status", "--porcelain", "-z", "--untracked-files=all").split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l));
+  const agent = changed.filter((f) => STRAYS.some((s) => under(f, s) && !keptInCheckout(project, s)));
+  if (agent.length) refuse(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
+  if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so Studio Pro can't push it; create branches with vc.mjs branch`);
+  // the server has commits this branch lacks: Studio Pro would only "commit and combine" (rebase or merge), Josh's call
+  tryGit("fetch", "-q", "origin");
+  const behind = Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
+  if (behind > 0) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro would have to combine them (rebase or merge) to commit; ask Josh to pull first (vc.mjs pull), then commit`);
+  // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
+  // settling for 8 s is only a pause so Studio Pro has taken the last call before its Commit window opens
+  let last = fs.statSync(mpr).mtimeMs, still = Date.now();
+  while (Date.now() - still < 8000) { await new Promise((r) => setTimeout(r, 1000)); const m = fs.statSync(mpr).mtimeMs; if (m !== last) { last = m; still = Date.now(); } }
+  const before = git("rev-parse", "HEAD");
+  console.log(sp("-Step", "commit", "-Message", message));
+  const local = git("rev-parse", "HEAD");
+  if (local === before) refuse("Studio Pro's Commit window closed but no commit was made");
+  tryGit("fetch", "-q", "origin");
+  const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
+  console.log(`committed ${local.slice(0, 10)} on ${branchNow()}; ${remote === local ? "pushed" : `NOT pushed (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
+  if (remote !== local) process.exit(1);
+} else if (step === "push") {
+  const n = ahead();
+  if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
+  console.log(sp("-Step", "push"));
+  const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  if (remote !== git("rev-parse", "HEAD")) refuse(`Studio Pro said pushed, but the server's ${branchNow()} is ${remote.slice(0, 10) || "missing"}`);
+  console.log(`pushed ${n} commit(s) on ${branchNow()}`);
+} else if (step === "pull") {
+  tryGit("fetch", "-q", "origin");
+  if (ahead() > 0 && Number(tryGit("rev-list", "--count", "HEAD..@{u}")) > 0) refuse(`${branchNow()} has ${ahead()} commit(s) not on the server and the server has new ones, so the two have to be combined (rebase or merge), which is Josh's call: he pulls from Studio Pro and picks`);
+  console.log(sp("-Step", "pull"));
+  console.log(`${branchNow()} at ${git("rev-parse", "--short", "HEAD")}`);
+} else {
+  if (!name) refuse(`${step} needs a branch name`);
+  if (studioProOpen()) refuse(`${step} changes the checkout's files, so Studio Pro must be closed first (it's open on ${mpr}). Close it, then ask again.`);
+  const dirty = git("status", "--porcelain");
+  if (dirty) refuse(`the checkout has uncommitted changes; commit them (vc.mjs commit) or have Josh deal with them first:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
+  if (step === "switch") {
+    if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed); check the connection and ask again");
+    const local = tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
+    const remote = tryGit("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${name}`);
+    if (!local && !remote) refuse(`no branch ${name} here or on the server`);
+    git("switch", "-q", name);
+    console.log(`switched to ${name} (${git("rev-parse", "--short", "HEAD")}); open Studio Pro on it`);
+  } else {
+    if (tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) || tryGit("ls-remote", "--exit-code", "origin", `refs/heads/${name}`)) refuse(`branch ${name} already exists; switch to it instead`);
+    const from = branchNow();
+    git("switch", "-q", "-c", name);
+    try { git("push", "-q", "-u", "origin", `HEAD:refs/heads/${name}`); }
+    catch (e) {
+      // Studio Pro can't use a branch that isn't on the server: undo the local one and stay where we were
+      tryGit("switch", "-q", from); tryGit("branch", "-D", name);
+      const lines = String(e.stderr || e.message).trim().split("\n");
+      refuse(`couldn't publish ${name} (${(lines.find((l) => /^(fatal|error):/.test(l)) ?? lines[0]).trim()}); nothing changed, still on ${from}`);
+    }
+    console.log(`created ${name} from ${from} at ${git("rev-parse", "--short", "HEAD")}, published it and switched to it; open Studio Pro on it`);
+  }
+}

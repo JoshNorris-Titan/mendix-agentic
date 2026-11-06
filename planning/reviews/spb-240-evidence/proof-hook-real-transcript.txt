@@ -1,0 +1,7 @@
+guard-vc against this session's own transcript (Josh's latest message: "okay, continue")
+$ node vc.mjs commit -m "x"
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: Josh's latest message doesn't ask to commit and push. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him."}}
+$ node vc.mjs push
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: Josh's latest message doesn't ask to push. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him."}}
+$ node vc.mjs pull
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: Josh's latest message doesn't ask to pull. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him."}}

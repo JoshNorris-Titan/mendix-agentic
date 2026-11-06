@@ -6,15 +6,19 @@
 #   -Step conclude -Message <m>   the merge bar's Commit, then Commit and Push with <m>
 #   -Step revert -Revision <sha>  Revert a Commit with that revision; leaves the reverse changes uncommitted
 #   -Step commit -Message <m>     Version Control > Commit, Commit and Push
+#   -Step push                    Version Control > Push (n commit(s)), for commits not yet pushed. "pushed" (SPB-240)
+# -Mpr <path> finds the Studio Pro by the app file's lock instead of the autonomous block's app (vc.mjs, SPB-240).
+# A Sign In box (no saved sign-in for the server) fails the step: only a person can answer it.
 # The steps and window names were mapped on SPB-027 and SPB-045 (spikes/spb-027/dump-*.txt).
-param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit')][string]$Step,
-      [string]$App = '', [string]$Branch, [string]$Message, [string]$Revision)
+param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push')][string]$Step,
+      [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision)
 . (Join-Path $PSScriptRoot 'ui.ps1')
-$p = Get-AppStudioPro $App
+$p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
 function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg"); exit 1 }
 function Expect([string[]]$names, [int]$seconds) {
-  $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -eq 'Error' } $seconds
+  $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -in 'Error', 'Sign In' } $seconds
   if (-not $d) { Fail "none of '$($names -join "', '")' within $seconds s" }
+  if ($d.Current.Name -eq 'Sign In') { try { Press (Find-In $d 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
   # an Error box: close it (it has OK or Close) and fail with Studio Pro's own words
   if ($d.Current.Name -eq 'Error') { $m = Get-Message $d; try { Close-Message $d } catch {}; Fail "Studio Pro: $m" }
   $d
@@ -26,8 +30,15 @@ function Bar-Button([string]$name) {
 }
 function Commit-Window([string]$msg) {
   $d = Expect @('Commit') 90
-  Set-Text (Find-In $d 'Message' $CT::Edit) $msg
-  Press (Find-In $d 'CommitandPush' $CT::Button)
+  # the ids SPB-027 mapped can be missing (SPB-240, 11.12.6): then the window's one message box, and the button by its name
+  $e = Find-In $d 'Message' $CT::Edit
+  if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
+  Set-Text $e $msg
+  $b = Find-In $d 'CommitandPush' $CT::Button; if (-not $b) { $b = Find-In $d 'Commit and Push' $CT::Button }
+  # the server has commits this branch lacks: the window offers only "Commit and combine" (rebase or merge, SPB-240)
+  if (-not $b -and (Find-In $d 'Commit and combine' $CT::Button)) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'the server has commits this branch lacks, so Studio Pro would commit and combine them (rebase or merge); pull first' }
+  if (-not $b) { Fail 'no Commit and Push button in the Commit window' }
+  Press $b
   $until = (Get-Date).AddMinutes(3)
   do {
     Start-Sleep -Seconds 2
@@ -40,7 +51,16 @@ function Commit-Window([string]$msg) {
 switch ($Step) {
   'pull' {
     Invoke-Menu $p 'Version Control' 'Pull*'
-    $d = Expect @('Information') 180
+    # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull (SPB-240). That's Josh's
+    # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
+    $until = (Get-Date).AddSeconds(180)
+    do {
+      $d = Expect @('Information', 'Pull') 180
+      if ($d.Current.Name -ne 'Pull') { break }
+      if (Find-In $d 'Rebase' $CT::RadioButton) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
+      Start-Sleep -Seconds 2
+    } until ((Get-Date) -gt $until)
+    if ($d.Current.Name -ne 'Information') { Fail 'no result from the pull within 180 s' }
     $m = Get-Message $d; Close-Message $d
     if ($m -like '*already up to date*') { 'up to date' } elseif ($m -like '*was updated*') { 'updated' } else { Fail "unexpected: $m" }
   }
@@ -102,6 +122,14 @@ switch ($Step) {
     $m = Get-Dialogs $p | Select-Object -First 1
     if ($m -and $m.Current.Name -eq 'Error') { Fail "Studio Pro: $(Get-Message $m)" }
     if ($m) { "after revert: $($m.Current.Name): $(Get-Message $m)"; Close-Message $m } else { 'reverted (uncommitted)' }
+  }
+  'push' {
+    # Studio Pro counts the commits to push a little after they're made (SPB-240): try for a minute
+    $until = (Get-Date).AddSeconds(60)
+    while ($true) { try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds 10 } }
+    $d = Expect @('Information') 180
+    $m = Get-Message $d; Close-Message $d
+    if ($m -like '*pushed to the server successfully*') { 'pushed' } else { Fail "unexpected: $m" }
   }
   'commit' {
     Invoke-Menu $p 'Version Control' 'Commit*'

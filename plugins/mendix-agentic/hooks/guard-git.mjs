@@ -17,6 +17,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { readEvent, reply, loadProject } from "./lib.mjs";
 import { lookOnly } from "./look-only.mjs";
 import { OPEN, CLOSE, JOIN, BODY, XBODY, splitStatements, subCommands as spans, skipSubst, skipBacktick } from "./shell-read.mjs";
@@ -241,7 +242,7 @@ function destructive(sub, rest) {
 }
 
 const MODEL_MSG = (sub, root) =>
-  `'git ${sub}' targets the Mendix checkout at ${root}. Model changes stay uncommitted: Josh reviews, saves and commits from Studio Pro. A CLI commit loses metadata and can break the Mendix Cloud deploy.`;
+  `'git ${sub}' targets the Mendix checkout at ${root}. Git there only looks: a CLI commit loses Studio Pro's metadata and can break the Mendix Cloud deploy. When Josh asks for a commit, push, pull or branch change, use mendix-agentic:version-control (vc.mjs).`;
 
 // Git Bash spells Windows paths /c/Users/...; Node on Windows reads that as \c\Users on the
 // current drive, which is no repo at all. Map the drive forms (and ~) to native paths before
@@ -552,12 +553,16 @@ function interpreterCode(name, args) {
 // A script file an interpreter is about to run (bash x.sh, pwsh -File x.ps1, python x.py): read it, and refuse when
 // it involves git. A script that doesn't exist yet (written by the same command) can't be read: refused by
 // writesGit instead.
+// The suite's own version-control script runs git in the checkout by design; guard-vc.mjs decides whether it may run
+// (only when Josh asked, and he confirms). This exact file only, never a copy (SPB-240).
+const VC_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "version-control", "scripts", "vc.mjs").toLowerCase();
 function scriptRunsGit(args, cwd) {
   for (const a of args) {
     if (/^-/.test(a)) continue;
     const t = nativePath(a);
     const abs = path.isAbsolute(t) ? t : cwd == null ? null : path.resolve(cwd, t);
     if (!abs) continue;
+    if (path.resolve(abs).toLowerCase() === VC_SCRIPT) continue;
     let text;
     try {
       const st = fs.statSync(abs);
