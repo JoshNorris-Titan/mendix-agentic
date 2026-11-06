@@ -34,9 +34,35 @@ starter's error-handling convention.
 
 ## `ped_check_errors`
 
-- Check one document at a time:
-  `{"filters": {"documentType": "Microflows$Microflow", "documentNamePrefix": "Main.ACT_Order_Save"}}`.
-  A module-wide check lists problems without exact paths.
+**The argument depends on the Studio Pro version** (`studioProVersion` in
+`.claude/mendix-project.json`). Only 11.12.x and 11.15.x are tested: on any other version, or with
+none set, read the tool's own input schema and use the shape it asks for):
+
+| | 11.15.x: it takes `filters` | 11.12.x: it takes `documents` |
+|---|---|---|
+| One document | `{"filters": {"documentType": "Microflows$Microflow", "documentNamePrefix": "Main.ACT_Order_Save"}}` | `{"documents": [{"documentType": "Microflows$Microflow", "documentName": "Main.ACT_Order_Save"}]}` |
+| A domain model | `{"filters": {"documentType": "DomainModels$DomainModel", "documentNamePrefix": "Main"}}` | `{"documents": [{"documentType": "DomainModels$DomainModel", "documentName": "Main"}]}` |
+| Several documents | one call per document (a module name as the prefix covers the whole module, without exact paths) | one call with several entries |
+| The whole app | `{}` (no filter) | **none**: see *The whole-app check on 11.12.x* below |
+| A name that doesn't exist | answers `No errors found.` (so check the name first) | answers `Could not find '<name>'`: a failure, not a pass |
+
+On 11.12.x `filters` and `{}` are input errors, and `documents: []` answers `No errors found.`
+having checked nothing, so it never counts. A page is `Pages$Page` in either shape.
+`scripts/check-all.mjs` picks the shape from the version.
+
+**The whole-app check on 11.12.x** (where a step asks for the whole app clean) names every
+document, as the starter's *The whole-app error check* (`new-mendix-project/reference/manual-steps.md`)
+does: for each module `list_modules` shows (except `System`), list its documents from disk
+(`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/read-unit.mjs" --list <Module>`; on 11.12.6
+disk matches the model after every write), and send each row as one `{documentType, documentName}`
+entry: the domain model (`<Module>.(unnamed)`) as `{documentType: "DomainModels$DomainModel",
+documentName: "<Module>"}`, a page listed as `Forms$Page` as `Pages$Page`, and leave out what the
+11.12.6 connection can't read (module security, module settings, nanoflows, scheduled events,
+snippets and layouts, `tested-limits.md`; say which types were left out). Batches of 20 entries
+are a safe size. It is clean only when every batch answers `No errors found.`
+
+- Check one document at a time where you can: a single document gives exact paths, and a
+  module-wide check (11.15) lists problems without them.
 - Default severity is errors only. Ask for warnings only when Josh asks.
 - The tool's own rule: after an error check you get **one** more update to fix the document. If
   errors remain after that, report them and stop.

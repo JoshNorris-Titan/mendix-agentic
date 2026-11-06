@@ -31,7 +31,10 @@ background and carry on; Gate 6 reads it.
   under `# Next Steps` with the line it gave. A project that set `preflight.whenBehind: "warn"`
   gets a warning instead; say so in the report.
 - **Pages:** after each page write the suite reports what the write lost (`studio-pro-authoring`,
-  `reference/pages.md`). Repair what wasn't meant at once. Design properties stripped inside a
+  `reference/pages.md`): widgets, captions and what a text's `{1}` shows (`CAPTION`), bindings,
+  that `{1}`'s attribute included (`BINDING`), button actions and field events such as on-change
+  (`ACTION`), visibility, editability (`EDITABLE`), order and styling. Repair what wasn't meant
+  at once. Design properties stripped inside a
   Data grid 2 can't be written back: list them in the report for Josh (page, widget, value).
 - **Segments from the plan go to `mendix-agentic:model-builder` subagents.** Before launching
   them, record the documents they may write:

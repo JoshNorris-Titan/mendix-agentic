@@ -120,8 +120,10 @@ silently. No `Events` folder: there are no event handlers.
 ## After the write
 
 1. `ped_check_errors` with
-   `filters: {documentType: "Microflows$Microflow", documentNamePrefix: "Main.SUB_Order_RecalculateTotal"}`.
-   One document per check gives exact paths. See `expressions-and-errors.md` for what the
+   `filters: {documentType: "Microflows$Microflow", documentNamePrefix: "Main.SUB_Order_RecalculateTotal"}`
+   on 11.15.x, or
+   `documents: [{documentType: "Microflows$Microflow", documentName: "Main.SUB_Order_RecalculateTotal"}]`
+   on 11.12.x. One document per check gives exact paths. See `expressions-and-errors.md` for what the
    messages mean and the one-fix rule.
 2. Lay out the canvas with the `mendix-microflow-format` skill. Pass this app's port (the
    skill's default is another project's). It was written against 11.12.2 shapes

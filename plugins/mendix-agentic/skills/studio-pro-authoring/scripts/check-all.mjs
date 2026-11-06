@@ -3,15 +3,23 @@
 // checker. Read-only: it only calls ped_check_errors.
 //
 //   node check-all.mjs --docs Core.ACT_A,Core.SUB_B,Main [--mcp-port 7790] [--type <$Type>]
-//                      [--retries 1] [--wait 5]
+//                      [--retries 1] [--wait 5] [--shape filters|documents]
 //
-// --docs     qualified names (a module name checks the module's singletons and documents).
-//            The name is a prefix filter: Core.ACT_Save also covers Core.ACT_Save_All.
-// --type     optional documentType filter sent with every check.
+// The call's shape follows `studioProVersion` (SPB-190; --shape overrides):
+//   11.15.x          `filters.documentNamePrefix`: a module name checks the module's singletons and documents,
+//                    and the name is a prefix: Core.ACT_Save also covers Core.ACT_Save_All.
+//   11.12.x          `documents: [{documentType, documentName}]`: exactly that document, nothing wider. Its type is
+//                    --type, else the one the hooks recorded when it was written; a bare module name is its domain
+//                    model. A name with no type known is reported NO TYPE, not checked. A name can carry its
+//                    own type, so a mixed list runs at once: Page:Main.Order_Edit, Microflow:Main.ACT_Save,
+//                    or a full type (Pages$Page:Main.Order_Edit); it wins over --type.
+//   other / not set  filters, switching to documents when the answer is an input error about them.
+// --type     the documentType sent with every check (a filter on 11.15, the entry's type on 11.12.x).
 // --retries  how many times to re-check a STALE document (default 1), --wait seconds between.
 //
 // Output: one line per document, then a JSON summary on the last line.
-//   CLEAN      "No errors found." Note: a name that does not exist also answers this way.
+//   CLEAN      "No errors found." Note: on 11.15 a name that does not exist also answers this way; on
+//              11.12.x it answers "Could not find '<name>'", reported UNKNOWN (NOT FOUND).
 //   ERRORS n   n errors (the first few are printed under it). Check ID shown.
 //   STALE      the error listing repeated the previous Check ID: Studio Pro's checker had not
 //              re-run (seen on 11.15.0, IDs 6, 7, 23), so neither the errors nor a clean answer
@@ -25,6 +33,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
+import { errorCheckShape, docKey } from "../../../hooks/lib.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
 const root = findWorkspace();
@@ -51,6 +60,9 @@ function saveId(id) {
 }
 
 export function parseCheck(text) {
+  // 11.12.x names a document that doesn't exist; that is not a pass (SPB-162)
+  const missing = String(text).match(/Could not find '([^']*)'/);
+  if (missing) return { status: "UNKNOWN", errors: 0, checkId: null, first: `NOT FOUND: Could not find '${missing[1]}'` };
   if (/No errors found\./.test(text)) return { status: "CLEAN", errors: 0, checkId: null };
   const id = text.match(/Check ID:\s*(\d+)/);
   const outOf = text.match(/out of\s+(\d+)/i);
@@ -63,14 +75,64 @@ export function parseCheck(text) {
 let client;
 try { client = await connect(port); } catch (e) { stop(2, `NO CONNECTION on port ${port}: ${e.message}. Is Studio Pro open with this app?`); }
 
+// The argument shape by Studio Pro version (SPB-190): `filters` on 11.15.x, `documents` on 11.12.x (which
+// refuses `filters` and `{}`). --shape overrides; on any other version or with none set, filters first, and documents if the answer is an
+// input error about them.
+let shape = opts.shape === "documents" || opts.shape === "filters" ? opts.shape : errorCheckShape(project.studioProVersion);
+const guessed = !shape;
+if (!shape) shape = "filters";
+// On 11.12.x each document needs its type: --type, else the type the hooks recorded when it was written, else a
+// bare module name is its domain model. Anything else can't be checked by name alone.
+// A name may carry its own type, `<Type>:<Module.Name>`, so a mixed list runs at once: a full type
+// (`Pages$Page:Main.Order_Edit`) or a short one from TYPES (`Page:Main.Order_Edit`). It wins over --type.
+const TYPES = {
+  Page: "Pages$Page", Snippet: "Pages$Snippet", Layout: "Pages$Layout", Microflow: "Microflows$Microflow",
+  Nanoflow: "Microflows$Nanoflow", DomainModel: "DomainModels$DomainModel", Enumeration: "Enumerations$Enumeration",
+  Constant: "Constants$Constant", JavaAction: "JavaActions$JavaAction",
+};
+function splitEntry(entry) {
+  const i = entry.indexOf(":");
+  if (i < 0) return { name: entry, type: null };
+  const t = entry.slice(0, i).trim();
+  return { name: entry.slice(i + 1).trim(), type: t.includes("$") ? t : TYPES[t] || t };
+}
+function typeOf(entry) {
+  const { name, type } = splitEntry(entry);
+  if (type) return type;
+  if (opts.type) return String(opts.type);
+  try {
+    const l = JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8"));
+    const p = (l.pending || {})[docKey(name)] || (l.parked || {})[docKey(name)];
+    if (p && p.type) return p.type === "Projects$Module" ? "DomainModels$DomainModel" : p.type;
+  } catch {}
+  return name.includes(".") ? null : "DomainModels$DomainModel";
+}
+function args(entry) {
+  const { name, type } = splitEntry(entry);
+  if (shape === "filters") {
+    const t = type || (opts.type ? String(opts.type) : null);
+    return { filters: { documentNamePrefix: name, ...(t ? { documentType: t } : {}) } };
+  }
+  const documentType = typeOf(entry);
+  return documentType ? { documents: [{ documentType, documentName: name }] } : null;
+}
+const refusesFilters = (text) => /documents/.test(text) && /(required|invalid|expected|unrecognized|validation|not allowed)/i.test(text);
+
 let prev = previousId();
 const results = [];
 for (const doc of docs) {
-  const filters = { documentNamePrefix: doc, ...(opts.type ? { documentType: String(opts.type) } : {}) };
   let r; let tries = 0;
   for (;;) {
     let text;
-    try { text = await client.call("ped_check_errors", { filters }); } catch (e) { text = `CALL FAILED ${e.message}`; }
+    let a = args(doc);
+    if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: on 11.12.x every document is named with its type; pass --type <$Type>" }; break; }
+    try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }
+    if (guessed && shape === "filters" && refusesFilters(text)) {
+      shape = "documents";
+      a = args(doc);
+      if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: on 11.12.x every document is named with its type; pass --type <$Type>" }; break; }
+      try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }
+    }
     r = parseCheck(text);
     if (r.status === "ERRORS" && prev != null && r.checkId === prev) r.status = "STALE";
     if (r.checkId != null) { prev = r.checkId; saveId(r.checkId); }

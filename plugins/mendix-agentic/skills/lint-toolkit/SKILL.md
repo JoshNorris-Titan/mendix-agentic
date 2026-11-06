@@ -63,7 +63,8 @@ both:
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --command
-mxcli lint -p "<app>.mpr" --exclude System > "<scratchpad>/lint.txt" 2>&1   # the command it printed
+# it prints one line: a full-catalog build, then the lint. Run it as printed, adding the redirect:
+mxcli search "anything" -q --format names -p "<app>.mpr"; mxcli lint -p "<app>.mpr" --exclude System > "<scratchpad>/lint.txt" 2>&1
 node "${CLAUDE_PLUGIN_ROOT}/skills/lint-toolkit/scripts/lint-register.mjs" --output "<scratchpad>/lint.txt"
 ```
 

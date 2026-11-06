@@ -156,7 +156,8 @@ Main
     fs.cpSync(path.join(ws, ".claude", "lint-rules"), path.join(ws, "main", ".claude", "lint-rules"), { recursive: true });
     r = run(ws, "--command");
     assert.equal(r.status, 0, r.stdout);
-    assert.match(r.stdout, /^mxcli lint -p ".*App\.mpr" --exclude System\s*$/);
+    // one line: a full-catalog build on the same path, then the lint (SPB-182)
+    assert.match(r.stdout, /^mxcli search "anything" -q --format names -p "(.*App\.mpr)"; mxcli lint -p "\1" --exclude System\s*$/);
     // a project that sets its own list replaces the default, and System then counts like any module
     fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Lint test", lint: { exclude: ["Administration"] } }));
     r = run(ws, "--command");
@@ -183,4 +184,48 @@ test("lint register: reads the rules beside the app, and says MISPLACED when the
   r = run(ws);
   assert.equal(r.status, 0, r.stdout);
   assert.match(r.stdout, /OFF\s+CONV010/);
+});
+
+// SPB-182: what --command prints, run as printed on an app with no catalog, gives a run the register counts. A fake
+// mxcli stands in: like mxcli 0.12, its lint builds a FAST catalog when there is none cached, and a search builds
+// and caches a FULL one that a later lint loads. Run in Bash (the line is also valid PowerShell: `;` runs in order).
+const posix = (p) => p.replace(/\\/g, "/");
+const hasBash = spawnSync("bash", ["-c", "echo ok"], { encoding: "utf8" }).status === 0;
+test("--command: running exactly what it prints on an app with no catalog gives a full-mode run", { skip: !hasBash && "no bash" }, () => {
+  const ws = workspace();
+  try {
+    fs.mkdirSync(path.join(ws, "main"));
+    fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
+    fs.cpSync(path.join(ws, ".claude", "lint-rules"), path.join(ws, "main", ".claude", "lint-rules"), { recursive: true });
+    const bin = path.join(ws, "bin");
+    fs.mkdirSync(bin);
+    const fake = path.join(bin, "fake-mxcli.mjs");
+    fs.writeFileSync(fake, [
+      `import fs from "node:fs"; import path from "node:path";`,
+      `const a = process.argv.slice(2); const mpr = a[a.indexOf("-p") + 1];`,
+      `const cache = path.join(path.dirname(mpr), ".mxcli", "catalog.db");`,
+      `if (a[0] === "search") { fs.mkdirSync(path.dirname(cache), { recursive: true }); fs.writeFileSync(cache, "full"); console.log("No matches found."); }`,
+      `else if (a[0] === "lint") {`,
+      `  console.error(fs.existsSync(cache) && fs.readFileSync(cache, "utf8") === "full" ? "Loading cached catalog (built 1s ago, full mode)..." : "Building catalog (fast mode)...");`,
+      `  for (const l of ["Main", "----", "  ! Entity has no access rules [SEC001]", "      at Main.ApprovalToken", "1 issues: 0 errors, 1 warnings, 0 info"]) console.log(l);`,
+      `}`,
+    ].join("\n"));
+    fs.writeFileSync(path.join(bin, "mxcli"), `#!/bin/sh\nexec "${posix(process.execPath)}" "${posix(fake)}" "$@"\n`, { mode: 0o755 });
+    const binPosix = spawnSync("bash", ["-c", `cd "${posix(bin)}" && pwd`], { encoding: "utf8" }).stdout.trim();
+    const saved = posix(path.join(ws, "lint-run.txt"));
+    const sh = (line) => spawnSync("bash", ["-c", `export PATH="${binPosix}:$PATH"; ${line} > "${saved}" 2>&1`], { encoding: "utf8" });
+
+    const printed = run(ws, "--command").stdout.trim();
+    assert.equal(sh(printed).status, 0);
+    assert.match(fs.readFileSync(saved, "utf8"), /catalog[^\n]*full mode/);
+    let r = run(ws, "--output", saved);
+    assert.doesNotMatch(r.stdout, /BLIND RUN|NO MODE/);
+    assert.equal(r.status, 0, r.stdout);
+
+    // the lint half alone (what --command printed before SPB-182) on an app with no catalog is the blind run
+    fs.rmSync(path.join(ws, "main", ".mxcli"), { recursive: true, force: true });
+    sh(printed.slice(printed.indexOf("mxcli lint")));
+    r = run(ws, "--output", saved);
+    assert.match(r.stdout, /BLIND RUN/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });

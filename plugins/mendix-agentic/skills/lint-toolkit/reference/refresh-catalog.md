@@ -34,7 +34,8 @@ goes through; if a run still refuses it, any command that needs a full catalog b
 mxcli search "anything" -q --format names >/dev/null   # forces a FULL catalog build
 ```
 
-then lint again and check the catalog line says full mode.
+then lint again and check the catalog line says full mode. `lint-register.mjs --command` already
+prints this search ahead of the lint, on one line, so running what it prints gives a full-mode run.
 
 ## When to Use
 

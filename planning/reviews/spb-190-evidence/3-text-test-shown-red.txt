@@ -1,0 +1,8 @@
+not ok 5 - error-check instructions give both argument shapes, each right for its version
+  error: 'skills/studio-pro-authoring/reference/domain-model.md: documents: [{documentType: "DomainModels$DomainModel", documentNamePrefix: "<Module>"}]'
+# pass 5
+# fail 1
+not ok 5 - error-check instructions give both argument shapes, each right for its version
+  error: |-
+# pass 5
+# fail 1

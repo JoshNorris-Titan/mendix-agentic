@@ -1,0 +1,214 @@
+TAP version 13
+# Subtest: errorCheckShape: filters on 11.15.x, documents on 11.12.x, unknown (null) for every untested version
+ok 1 - errorCheckShape: filters on 11.15.x, documents on 11.12.x, unknown (null) for every untested version
+  ---
+  duration_ms: 11.7196
+  type: 'test'
+  ...
+# Subtest: check-all on 11.12.x sends documents with each type, and an unknown name is not a pass
+ok 2 - check-all on 11.12.x sends documents with each type, and an unknown name is not a pass
+  ---
+  duration_ms: 1894.1152
+  type: 'test'
+  ...
+# Subtest: check-all on 11.15 sends filters.documentNamePrefix
+ok 3 - check-all on 11.15 sends filters.documentNamePrefix
+  ---
+  duration_ms: 678.6582
+  type: 'test'
+  ...
+# Subtest: check-all with no version set switches to documents when filters are refused
+ok 4 - check-all with no version set switches to documents when filters are refused
+  ---
+  duration_ms: 615.5858
+  type: 'test'
+  ...
+# Subtest: check-all on an untested version (11.16) tries filters and falls back to documents
+ok 5 - check-all on an untested version (11.16) tries filters and falls back to documents
+  ---
+  duration_ms: 603.5631
+  type: 'test'
+  ...
+# Subtest: check-all: a name can carry its own type, so a mixed list runs at once
+ok 6 - check-all: a name can carry its own type, so a mixed list runs at once
+  ---
+  duration_ms: 1205.1292
+  type: 'test'
+  ...
+# Subtest: git guard: read-only git passes, model repo changes are denied, other changes ask
+ok 7 - git guard: read-only git passes, model repo changes are denied, other changes ask
+  ---
+  duration_ms: 4148.625
+  type: 'test'
+  ...
+# Subtest: git guard: destructive forms are denied in every repo
+ok 8 - git guard: destructive forms are denied in every repo
+  ---
+  duration_ms: 2554.8003
+  type: 'test'
+  ...
+# Subtest: git guard: hidden or unparseable git is denied, mentions of git are not
+ok 9 - git guard: hidden or unparseable git is denied, mentions of git are not
+  ---
+  duration_ms: 2214.3926
+  type: 'test'
+  ...
+# Subtest: git guard: PowerShell paths and the call operator
+ok 10 - git guard: PowerShell paths and the call operator
+  ---
+  duration_ms: 1751.8834
+  type: 'test'
+  ...
+# Subtest: error gate: a write blocks the stop until a clean error check of that document
+ok 11 - error gate: a write blocks the stop until a clean error check of that document
+  ---
+  duration_ms: 2185.085
+  type: 'test'
+  ...
+# Subtest: error gate: the block gives the error-check call in the project's version's shape
+ok 12 - error gate: the block gives the error-check call in the project's version's shape
+  ---
+  duration_ms: 2710.6082
+  type: 'test'
+  ...
+# Subtest: error gate on 11.15: a filtered check clears only what its filter covers
+ok 13 - error gate on 11.15: a filtered check clears only what its filter covers
+  ---
+  duration_ms: 1759.4666
+  type: 'test'
+  ...
+# Subtest: error gate: a parked document does not block, is reported once, and a clean check clears it
+ok 14 - error gate: a parked document does not block, is reported once, and a clean check clears it
+  ---
+  duration_ms: 2150.9667
+  type: 'test'
+  ...
+# Subtest: after-tool: a repeated Check ID after a write is flagged as a stale checker
+ok 15 - after-tool: a repeated Check ID after a write is flagged as a stale checker
+  ---
+  duration_ms: 1738.9267
+  type: 'test'
+  ...
+# Subtest: handler guard: commit and push denied; run/stop follow allowRunApp; status passes
+ok 16 - handler guard: commit and push denied; run/stop follow allowRunApp; status passes
+  ---
+  duration_ms: 1821.8364
+  type: 'test'
+  ...
+# Subtest: reviewer guard: review agents write only to their memory folder
+ok 17 - reviewer guard: review agents write only to their memory folder
+  ---
+  duration_ms: 1245.7115
+  type: 'test'
+  ...
+# Subtest: session start mentions parked plans
+ok 18 - session start mentions parked plans
+  ---
+  duration_ms: 779.098
+  type: 'test'
+  ...
+# Subtest: a write the naming check refuses leaves no ledger entry and no restore point
+ok 19 - a write the naming check refuses leaves no ledger entry and no restore point
+  ---
+  duration_ms: 1028.5665
+  type: 'test'
+  ...
+# Subtest: error gate: a subagent is held only for its own writes
+ok 20 - error gate: a subagent is held only for its own writes
+  ---
+  duration_ms: 1104.1555
+  type: 'test'
+  ...
+# Subtest: after a failed write, Claude is told it may still have landed
+ok 21 - after a failed write, Claude is told it may still have landed
+  ---
+  duration_ms: 916.5098
+  type: 'test'
+  ...
+# Subtest: session start re-states unchecked and unsaved documents
+ok 22 - session start re-states unchecked and unsaved documents
+  ---
+  duration_ms: 897.2723
+  type: 'test'
+  ...
+# Subtest: a write is only called unsaved on a Studio Pro version whose writes don't save themselves (SPB-161)
+ok 23 - a write is only called unsaved on a Studio Pro version whose writes don't save themselves (SPB-161)
+  ---
+  duration_ms: 2451.7754
+  type: 'test'
+  ...
+# Subtest: which Studio Pro versions save a write by themselves (SPB-161)
+ok 24 - which Studio Pro versions save a write by themselves (SPB-161)
+  ---
+  duration_ms: 9.4385
+  type: 'test'
+  ...
+# Subtest: an 11.12 error check with an empty documents list clears nothing (it checked nothing)
+ok 25 - an 11.12 error check with an empty documents list clears nothing (it checked nothing)
+  ---
+  duration_ms: 2290.2948
+  type: 'test'
+  ...
+# Subtest: auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo
+ok 26 - auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo
+  ---
+  duration_ms: 9241.1506
+  type: 'test'
+  ...
+# Subtest: auto-push: without a .gitignore it still never records the checkout, a nested repo or its state
+ok 27 - auto-push: without a .gitignore it still never records the checkout, a nested repo or its state
+  ---
+  duration_ms: 3889.2689
+  type: 'test'
+  ...
+# Subtest: hooks stay silent outside a starter workspace
+ok 28 - hooks stay silent outside a starter workspace
+  ---
+  duration_ms: 650.4205
+  type: 'test'
+  ...
+# Subtest: mirror manual: names steps by role and points at workflow.steps / workflow.rules
+ok 29 - mirror manual: names steps by role and points at workflow.steps / workflow.rules
+  ---
+  duration_ms: 5.5414
+  type: 'test'
+  ...
+# Subtest: mirror manual: the save clock is right for 11.12.2 as well as 11.12.6 and 11.15
+ok 30 - mirror manual: the save clock is right for 11.12.2 as well as 11.12.6 and 11.15
+  ---
+  duration_ms: 1.4823
+  type: 'test'
+  ...
+# Subtest: mirror manual: git.freeRepos, the dev port and standard Mendix mode are the project's
+ok 31 - mirror manual: git.freeRepos, the dev port and standard Mendix mode are the project's
+  ---
+  duration_ms: 1.1878
+  type: 'test'
+  ...
+# Subtest: port procedure: no hard-coded gate approval, save behaviour by version
+ok 32 - port procedure: no hard-coded gate approval, save behaviour by version
+  ---
+  duration_ms: 1.3036
+  type: 'test'
+  ...
+# Subtest: error-check instructions give both argument shapes, each right for its version
+ok 33 - error-check instructions give both argument shapes, each right for its version
+  ---
+  duration_ms: 13.6863
+  type: 'test'
+  ...
+# Subtest: builder and build-step texts name events, editability and {1} among the page-check findings
+ok 34 - builder and build-step texts name events, editability and {1} among the page-check findings
+  ---
+  duration_ms: 2.4125
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 47891.1687

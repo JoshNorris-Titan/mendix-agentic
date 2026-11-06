@@ -129,6 +129,34 @@ test("error gate: a write blocks the stop until a clean error check of that docu
   } finally { w.done(); }
 });
 
+// SPB-190: the block names the call in the shape this project's Studio Pro takes; 11.12.x refuses `filters`.
+test("error gate: the block gives the error-check call in the project's version's shape", () => {
+  const w = workspace();
+  try {
+    const settings = path.join(w.ws, ".claude", "mendix-project.json");
+    const base = JSON.parse(fs.readFileSync(settings, "utf8"));
+    run("before-write.mjs", write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" }] }), w.env);
+    run("before-write.mjs", write("ped_update_document", { documentType: "DomainModels$DomainModel", documentName: "Main", operations: [] }), w.env);
+    const block = (version) => {
+      fs.writeFileSync(settings, JSON.stringify(version ? { ...base, studioProVersion: version } : base));
+      const l = ledger(w.ws); l.lastBlock = null; fs.writeFileSync(path.join(w.ws, ".claude", "state", "ledger.json"), JSON.stringify(l));
+      return run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason;
+    };
+    const docs = '{"documents":[{"documentType":"DomainModels$DomainModel","documentName":"Main"},{"documentType":"Microflows$Microflow","documentName":"Main.ACT_Save"}]}';
+    let r = block("11.12.6");
+    assert.ok(r.includes(`11.12.x) it takes a documents list and has no filters: ped_check_errors ${docs}`), r);
+    assert.doesNotMatch(r, /documentNamePrefix/);
+    r = block("11.15.0");
+    assert.ok(r.includes('ped_check_errors {"filters":{"documentNamePrefix":"Main"}}, then {"filters":{"documentNamePrefix":"Main.ACT_Save"}}'), r);
+    assert.doesNotMatch(r, /"documents"/);
+    for (const v of [null, "11.16.0", "12.0.0"]) {
+      r = block(v);
+      assert.match(r, /read ped_check_errors's input schema/, String(v));
+      assert.ok(r.includes(docs) && r.includes("documentNamePrefix"), r);
+    }
+  } finally { w.done(); }
+});
+
 test("error gate on 11.15: a filtered check clears only what its filter covers", () => {
   const w = workspace();
   try {

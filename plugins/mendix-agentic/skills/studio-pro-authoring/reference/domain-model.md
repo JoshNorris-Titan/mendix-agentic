@@ -17,7 +17,9 @@ starter's rules and the traps.
   reversed array (seen on 11.15.0, Ameristar Orion X: associations wired to the wrong entities).
   Add one, re-read, then add the next or reference it.
 - Error check after the write: `ped_check_errors` with
-  `filters: {documentType: "DomainModels$DomainModel", documentNamePrefix: "<Module>"}`.
+  `filters: {documentType: "DomainModels$DomainModel", documentNamePrefix: "<Module>"}` on 11.15.x,
+  or `documents: [{documentType: "DomainModels$DomainModel", documentName: "<Module>"}]`
+  on 11.12.x (`expressions-and-errors.md`, *`ped_check_errors`*).
 
 ## Adding an entity (one call, then a second for details)
 
