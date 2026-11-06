@@ -1,0 +1,32 @@
+=== every call goes through the guard first; 'ask' then stands in for Josh's confirm
+
+Josh: "fix the label, don't commit yet"
+$ vc.mjs "commit" "-m" "SPB-240: pass probe"
+guard: deny: BLOCKED: Josh's latest message doesn't ask to commit and push. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.
+
+$ node .../scripts/v?.mjs commit -m "SPB-240: pass probe"   (a wildcard path: the guard never sees vc.mjs)
+REFUSED: no pass from the version-control guard. vc.mjs runs only as its own command, right after Josh asks for this step: node "<suite>/skills/version-control/scripts/vc.mjs" commit …
+exit 1
+
+$ powershell -File sp-merge.ps1 -Step commit -Mpr ...   (run directly, outside vc.mjs)
+FAILED: -Mpr is only for vc.mjs (mendix-agentic:version-control), which runs when Josh asks
+exit 1
+
+Josh: "looks good, commit and push it"
+$ vc.mjs "commit" "-m" "SPB-240: pass probe"
+guard: ask: Josh asked for it: confirm to commit and push in the Mendix checkout through version-control.
+committed
+committed 957302a246 on spb-240-proof-b; pushed; Studio Pro note: yes
+exit 0
+
+(rerun of the pull after it learned to wait for Studio Pro; the server is one commit ahead)
+Josh: "pull the latest from the server"
+$ vc.mjs "pull"
+guard: ask: Josh asked for it: confirm to pull in the Mendix checkout through version-control.
+updated
+spb-240-proof-b at 8c92d75
+exit 0
+
+Josh: "review the pull request"
+$ vc.mjs "pull"
+guard: deny: BLOCKED: Josh's latest message doesn't ask to pull. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.

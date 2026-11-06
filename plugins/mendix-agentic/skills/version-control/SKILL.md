@@ -21,7 +21,10 @@ node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
 | "make a branch X" | `branch X`: creates X from the current branch, publishes it, switches to it | Studio Pro closed, nothing uncommitted |
 
 - **Only the step he asked for.** The `guard-vc` hook reads his latest message and refuses a step it
-  doesn't ask for. When it allows one, he still confirms the call. One step per command.
+  doesn't ask for. When it allows one, he still confirms the call. One step per command, run as
+  `node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
+  lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
+  (or its last part) has to be in his message.
 - **The commit message:** his words if he gave them; otherwise the ticket key first, then a plain line
   about what changed in the app. The project's `outward.forbid` words are refused; a project's own
   rules on outward wording (no mention of mirrors, tooling or Claude) apply too.

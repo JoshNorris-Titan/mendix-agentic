@@ -11,4 +11,16 @@
 <li><b>Renamed files with spaces, and messages starting with a dash.</b> Fixed: file names read safely; such a message is refused.</li>
 </ul></details>
 <p><i>Also found while re-proving:</i> committing while the server has newer work makes Studio Pro offer "Commit and combine". That's now refused up front, with "pull first".</p>
-<details open><summary>Second review<span>Still running.</span></summary></details>
+<details open><summary>Second review: 8 findings<span>Found by the reviewer; the fix is mine.</span></summary>
+<ul class="plain">
+<li><b>A wildcard spelling of the command's path (<code>v?.mjs</code>) slipped past both guards</b>, so it ran with no check and no confirm. Fixed: the guard now issues a one-use pass the command requires before it does anything, so any spelling the guard didn't see does nothing. The Studio Pro script's new route also refuses unless the command drives it. Proven on the test copy.</li>
+<li><b>Ordinary sentences still counted as asking</b>: "review the pull request", "push back on that", "check out the logs", "I'll commit it myself later", and git output from a command you ran at the prompt. Fixed, each tested with those exact words; a branch change also needs the branch named.</li>
+<li><b>Whether your confirm prompt still appears in auto mode.</b> Not settled: it depends on Claude Code, and this can only be checked in a project that has the suite turned on. It's the first thing to check on rollout (see below).</li>
+<li><b>Merely reading or searching the scripts was refused.</b> Fixed: only running them is.</li>
+<li><b>mxcli's folder and Claude files below the top folder weren't in the stray-file check.</b> Fixed.</li>
+<li><b>A lingering progress window could make a good pull look failed.</b> Fixed: every open window is looked at on each pass.</li>
+<li><b>The settle wait had no limit.</b> Fixed: a minute at most.</li>
+<li><b>A commit that failed part way didn't say whether it had committed.</b> Fixed: it says so, and says to push rather than commit again.</li>
+</ul></details>
+<p><i>Also found while re-proving:</i> a pull right after a commit found Studio Pro's Pull greyed out for a moment; it now waits for it.</p>
+<details open><summary>Third review<span>Still running.</span></summary></details>

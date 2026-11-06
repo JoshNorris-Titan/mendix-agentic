@@ -10,6 +10,10 @@ import { fileURLToPath } from "node:url";
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOK = path.join(PLUGIN, "hooks", "guard-vc.mjs");
 const VC = path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs");
+// the guard's one-use pass goes to a folder of the tests' own
+const PASS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "vc-pass-"));
+const PASS = path.join(PASS_DIR, "mendix-agentic-vc-pass.json");
+const ENV = { ...process.env, MENDIX_VC_PASS_DIR: PASS_DIR };
 
 function transcript(entries) {
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "vc-tr-")), "t.jsonl");
@@ -24,7 +28,7 @@ const claude = (text) => ({ type: "assistant", message: { role: "assistant", con
 function decide(command, entries, tool = "Bash") {
   const event = { tool_name: tool, tool_input: { command } };
   if (entries) event.transcript_path = transcript(entries);
-  const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8" });
+  const r = spawnSync("node", [HOOK], { input: JSON.stringify(event), encoding: "utf8", env: ENV });
   assert.equal(r.status, 0, r.stderr);
   if (!r.stdout) return null;
   const o = JSON.parse(r.stdout).hookSpecificOutput;
@@ -104,7 +108,7 @@ test("with origin on entries, only one a person typed counts", () => {
 
 test("a hands-off run or a subagent can't use it, and Studio Pro's scripts can't be called around it", () => {
   const ev = (command, extra = {}, env = {}) => {
-    const r = spawnSync("node", [HOOK], { input: JSON.stringify({ tool_name: "PowerShell", tool_input: { command }, transcript_path: transcript([said("commit and push")]), ...extra }), encoding: "utf8", env: { ...process.env, ...env } });
+    const r = spawnSync("node", [HOOK], { input: JSON.stringify({ tool_name: "PowerShell", tool_input: { command }, transcript_path: transcript([said("commit and push")]), ...extra }), encoding: "utf8", env: { ...ENV, ...env } });
     return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : null;
   };
   assert.equal(ev(cmd('commit -m x'), {}, { MENDIX_AUTONOMOUS_RUN: "1" }), "deny");
@@ -134,4 +138,49 @@ test("hooks.json sends shell commands to guard-vc, and the floor lists it", asyn
   assert.match(shell, /guard-vc\.mjs/);
   const S = await import("../lib/settings.mjs");
   assert.ok(S.FLOOR.some((f) => f.id === "version-control" && f.hooks.includes("guard-vc.mjs") && !f.exceptions.length));
+});
+
+test("ordinary sentences that use the words for something else don't ask", () => {
+  for (const [text, step] of [
+    ["review the pull request", "pull"],
+    ["push back on that design, it's wrong", "push"],
+    ["check out the logs", "switch main"],
+    ["I'll commit it myself later", "commit -m x"],
+    ["switch to the other tab", "switch main"],
+    ["<bash-input>git log -1</bash-input><bash-stdout>commit 1a2b3c4d Fix label</bash-stdout>", "commit -m x"],
+  ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
+  // a branch step needs the branch named in his message
+  assert.equal(decide(cmd("switch release-2"), [said("switch branches please")]).decision, "deny");
+  assert.equal(decide(cmd("switch release-2"), [said("switch to release-2")]).decision, "ask");
+});
+
+test("an allowed call gets a one-use pass for that step; a refusal clears it", () => {
+  fs.rmSync(PASS, { force: true });
+  decide(cmd("switch release-2"), [said("switch to release-2")]);
+  const p = JSON.parse(fs.readFileSync(PASS, "utf8"));
+  assert.equal(p.step, "switch"); assert.equal(p.name, "release-2");
+  decide(cmd("push"), [said("fix the label")]);
+  assert.equal(fs.existsSync(PASS), false);
+});
+
+test("vc.mjs does nothing without the guard's pass, so a path the guard didn't recognise gets nowhere", () => {
+  fs.rmSync(PASS, { force: true });
+  // a wildcard spelling isn't recognised by the guard, so no pass is issued
+  assert.equal(decide(`node ${path.dirname(VC)}/v?.mjs switch main`, [said("fix the label")]), null);
+  const run = (...a) => spawnSync("node", [VC, ...a], { encoding: "utf8", env: ENV, cwd: os.tmpdir() });
+  let r = run("switch", "main");
+  assert.equal(r.status, 1); assert.match(r.stderr, /no pass from the version-control guard/);
+  // a pass for another step or branch, or an old one, doesn't fit, and is used up either way
+  fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, at: Date.now() }));
+  r = run("push"); assert.match(r.stderr, /pass is for pull, not push/); assert.equal(fs.existsSync(PASS), false);
+  fs.writeFileSync(PASS, JSON.stringify({ step: "switch", name: "a", at: Date.now() }));
+  r = run("switch", "b"); assert.match(r.stderr, /pass is for branch a, not b/);
+  fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, at: Date.now() - 120_000 }));
+  r = run("pull"); assert.match(r.stderr, /expired/);
+});
+
+test("reading or searching the scripts isn't running them", () => {
+  assert.equal(decide(`cat "${VC}"`, [said("fix the label")]), null);
+  assert.equal(decide("grep -n Fail skills/autonomous/scripts/sp-merge.ps1", [said("fix the label")]), null);
+  assert.equal(decide(".\skills\autonomous\scripts\sp-merge.ps1 -Step push -Mpr x", [said("push")], "PowerShell").decision, "deny");
 });

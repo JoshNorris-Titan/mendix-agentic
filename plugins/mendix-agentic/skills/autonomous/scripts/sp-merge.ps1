@@ -13,8 +13,10 @@
 param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push')][string]$Step,
       [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision)
 . (Join-Path $PSScriptRoot 'ui.ps1')
-$p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
 function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg"); exit 1 }
+# -Mpr is vc.mjs's route, which runs only after the guard-vc hook's check; vc.mjs marks its calls with MENDIX_VC_RUN
+if ($Mpr -and $env:MENDIX_VC_RUN -ne '1') { Fail '-Mpr is only for vc.mjs (mendix-agentic:version-control), which runs when Josh asks' }
+$p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
 function Expect([string[]]$names, [int]$seconds) {
   $d = Wait-Dialog $p { $_.Current.Name -in $names -or $_.Current.Name -in 'Error', 'Sign In' } $seconds
   if (-not $d) { Fail "none of '$($names -join "', '")' within $seconds s" }
@@ -50,17 +52,26 @@ function Commit-Window([string]$msg) {
 
 switch ($Step) {
   'pull' {
-    Invoke-Menu $p 'Version Control' 'Pull*'
+    # Pull is disabled for a moment while Studio Pro finishes a commit or push (SPB-240): try for a minute
+    $until = (Get-Date).AddSeconds(60)
+    while ($true) { try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5 } }
     # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull (SPB-240). That's Josh's
     # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
-    $until = (Get-Date).AddSeconds(180)
+    # Every open window is looked at on each pass, so a lingering Pull window can't hide the Information box.
+    $until = (Get-Date).AddSeconds(180); $d = $null
     do {
-      $d = Expect @('Information', 'Pull') 180
-      if ($d.Current.Name -ne 'Pull') { break }
-      if (Find-In $d 'Rebase' $CT::RadioButton) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
-      Start-Sleep -Seconds 2
+      $all = @(Get-Dialogs $p)
+      $s = $all | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
+      if ($s) { try { Press (Find-In $s 'Cancel' $CT::Button) } catch {}; Fail "Studio Pro asks to sign in to the version control server; sign in once in Studio Pro with 'Keep me signed in', then ask again" }
+      $err = $all | Where-Object { $_.Current.Name -eq 'Error' } | Select-Object -First 1
+      if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
+      $q = $all | Where-Object { $_.Current.Name -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
+      if ($q) { $c = Find-In $q 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
+      $d = $all | Where-Object { $_.Current.Name -eq 'Information' } | Select-Object -First 1
+      if ($d) { break }
+      Start-Sleep -Milliseconds 500
     } until ((Get-Date) -gt $until)
-    if ($d.Current.Name -ne 'Information') { Fail 'no result from the pull within 180 s' }
+    if (-not $d) { Fail 'no result from the pull within 180 s' }
     $m = Get-Message $d; Close-Message $d
     if ($m -like '*already up to date*') { 'up to date' } elseif ($m -like '*was updated*') { 'updated' } else { Fail "unexpected: $m" }
   }

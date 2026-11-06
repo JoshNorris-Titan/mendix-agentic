@@ -13,15 +13,20 @@ Version control when Josh asks (SPB-240):
   Josh makes. Switch and new branch run git with Studio Pro closed and nothing uncommitted; a new branch is published
   at once, since Studio Pro can't show a branch that isn't on the server.
 - **A new hook, `guard-vc`, holds it to that:** it refuses a `vc.mjs` step Josh's latest message doesn't ask for
-  (only an entry a person typed counts: not an older message, a tool result, a notice, a skill's text or Claude's own
-  words; a question or a "don't" about the step isn't asking), and otherwise Josh confirms each call. A hands-off run
-  or a subagent is refused. Studio Pro's own scripts (`sp-merge.ps1`, `sp-commit.ps1`) are refused outside a hands-off
-  run, so nothing goes around it. It is on the safety floor, and no setting loosens it.
+  (only an entry a person typed counts: not an older message, a tool result, a notice, a skill's text, a shell
+  command's output or Claude's own words; a question, a "don't", an "I'll … myself/later", "pull request", "push back"
+  or "check out the logs" isn't asking; a switch or new branch needs the branch named), and otherwise Josh confirms
+  each call. A hands-off run or a subagent is refused. It is on the safety floor, and no setting loosens it.
+- **Nothing goes around the guard.** When it allows a call it issues a one-use pass (`lib/vc-pass.mjs`: the step and
+  branch, 90 seconds) that `vc.mjs` requires before doing anything, so a command the guard never recognised (a
+  wildcard path, a path built at run time) does nothing. `sp-merge.ps1 -Mpr` runs only when `vc.mjs` drives it, and
+  running Studio Pro's scripts directly is refused outside a hands-off run.
 - **The git guard lets the suite's own `vc.mjs` through** (that exact file, never a copy); it still refuses any other
   script that runs git.
-- **A commit is refused when an agent file (CLAUDE.md, .claude, .mcp.json, .ai-context and the rest of the workspace
-  doctor's list) is among the checkout's changes**, since Studio Pro's Commit takes every change on disk; files the
-  project lists in `keepInCheckout` are allowed.
+- **A commit is refused when an agent file (CLAUDE.md, .claude, .mcp.json, .ai-context, .mxcli and the rest of the
+  workspace doctor's list, at any depth) is among the checkout's changes**, since Studio Pro's Commit takes every
+  change on disk; files the project lists in `keepInCheckout` are allowed. When Studio Pro fails part way through a
+  commit, `vc.mjs` says whether the commit was made (then only a push is missing).
 - **Commit messages are held to the project's `outward.forbid` words.** A pull that would need a rebase or merge
   (commits on both sides), or a commit while the server has commits the branch lacks, is refused: combining them is
   Josh's call. A new branch whose publish fails is undone, leaving the checkout where it was.
