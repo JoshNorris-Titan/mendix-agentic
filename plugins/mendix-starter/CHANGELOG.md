@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 (2026-11-05)
+
+- scaffold-mirror expects 13 generate steps (suite 1.18.0 added "widgets" first). Text only.
+
 ## 1.4.0 (2026-11-05)
 
 Needs mendix-agentic 1.18.0.

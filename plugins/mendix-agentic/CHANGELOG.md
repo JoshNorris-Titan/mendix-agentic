@@ -9,18 +9,25 @@
   or those writes are refused. Titan Time: `["theme/web", "themesource/titan_theme/web", ".claude/lint-rules",
   ".claude/agent-memory", "docs", "tools"]`. WebCoQuote: `[".claude/lint-rules"]`. A project whose checkout is `"."`
   must list every folder it writes from the shell. Write and Edit are not affected. A project's own `guard-exec.sh`
-  can then be removed.
+  can then be removed, with its hook entries in `.claude/settings.json` (inside the checkout, remove the file with the
+  Write/Edit tools or by hand: the new guard refuses a shell `rm` there unless the folder is listed).
 - **Titan Time:** add `"keepInCheckout": ["CLAUDE.md", ".claude"]` (SPB-143) and `"nextTask": { "from": "jira" }`
   (SPB-146) to keep `/next-task`.
 - **WebCoQuote:** set `"mendix": "11.12.2"` in `ui/package.json` and run `npm install` (SPB-159). Its own copy of the
-  read-the-system-prompt rule can go (SPB-155).
+  read-the-system-prompt rule can go (SPB-155), as can Titan Time's in its workspace `CLAUDE.md`.
 - **Mirrors:** run `npm install` after the engine upgrade (`@babel/traverse` ^8 is now in the template).
+- **A mirror that took 1.17.0 before its entry was finished** also gets that entry's later items with this release:
+  a step where every test is NOT RUN is PENDING, a listed file no test group runs is a FAIL, `--take-suite all` never
+  deletes a superseded file, the nightly job is rewritten (one per mirror folder, launcher in `%LOCALAPPDATA%`), and
+  1.17.0's step 6: remove or narrow a `test/app-projects.ts` group whose files the suite's `unit` group also runs, or
+  the check fails with "ran in more than one test group".
 
 Safety:
 
 - **New guard on Bash and PowerShell (`hooks/guard-exec.mjs`, on the safety floor) (SPB-131).** mxcli only reads:
   `exec`, `rename`, `init`, `new`, `add-tool`, `test`, `widget init/docs/extract`, `fmt -w`, `diag --fix`, `tui`,
-  `docker`, the REPL, wrappers (`.cmd`, `.bat`, `.ps1`) and `-c` with any statement that isn't a read are refused.
+  `docker`, the REPL and `-c` with any statement that isn't a read are refused, also through the `mxcli.cmd`, `.bat`
+  and `.ps1` wrappers.
   mx.exe only looks (check, show-*, dump-mpr, analyze-mpr, diff, export-*, create-*-package). Ordinary shell writes
   into the checkout (or any other Mendix app folder) are refused: redirections, file commands, cmdlets, cmd's
   copy/del, .NET file calls, nested shells and scripts piped to a shell, xargs and find -exec, links already on disk,
@@ -28,8 +35,9 @@ Safety:
   remove, also when the shell's folder holds it). It stops the ordinary forms of an honest mistake and is not a
   sandbox: a link made earlier in the same command, a script file's own writes and the Write/Edit tools are not
   covered.
-- **The Studio Pro launch check reads the model's version on any Node 22 (SPB-132)**, through a child Node with
-  `--experimental-sqlite` on 22.5-22.12, names why when it can't, and never writes the model file.
+- **The Studio Pro launch check reads the model's version on Node 22.5 and later (SPB-132)**, through a child Node
+  with `--experimental-sqlite` on 22.5-22.12; on older Node, or when it can't, it names why. It never writes the model
+  file.
 - **On 11.12.x an error check with an empty `documents` list no longer clears the error gate** (Studio Pro answers
   "No errors found." to it without checking anything) (SPB-162).
 

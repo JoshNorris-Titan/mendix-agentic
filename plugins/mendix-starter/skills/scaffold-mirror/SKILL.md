@@ -59,7 +59,7 @@ data, behaviour overrides and divergence list are not part of it.
    clears out builds no registered Playwright install still claims. A project whose install
    isn't registered there loses its browser (seen 2026-10-28: `chromium-1248` went). If another
    project's browser tests then can't find their browser, run `npx playwright install` in it.
-4. **Generate**: `npm run generate`. All 12 steps must say PASSED (`-- --offline` skips the
+4. **Generate**: `npm run generate`. All 13 steps must say PASSED (`-- --offline` skips the
    domain pull when Studio Pro is closed; then rerun with it open before going on).
 5. **Seed**: `npm run seed:all` lists the layouts with no component and the pages that do not
    seed cleanly. Then `npm run seed:ds`: every list fed by a flow the mirror cannot generate gets
@@ -112,7 +112,7 @@ Report each as **passed / failed / parked / not run**, with the command and its 
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" lib/settings.mjs --workspace <ws> mirror.remote`
    prints `false`.
 2. **Install**: `npm ci` exited 0.
-3. **Generate**: `generate: 12 passed, 0 failed, 0 not run`.
+3. **Generate**: `generate: 13 passed, 0 failed, 0 not run`.
 4. **Layouts**: `add-layouts.mjs` printed `0 failed`, and `npm run seed:all` names no layout
    without a component.
 5. **Sample bindings**: `npm run seed:ds -- --check` exits 0.

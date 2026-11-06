@@ -1,0 +1,46 @@
+mirror: C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror
+engine: suite 1.17.0 -> suite 1.18.0
+add (4):
+  scripts/widget-definitions.mjs
+  test/suite/S5/copy-version.test.ts
+  test/suite/support/build-version.ts
+  translator/widget-xml.ts
+update (29):
+  CLAUDE.md
+  scripts/generate.mjs
+  src/app/checkout-copy.ts
+  src/app/profile.ts
+  src/components/caption.ts
+  src/components/composites/definition-types.ts
+  src/context.ts
+  src/data/runtime.ts
+  src/expr/evaluate.ts
+  src/expr/template.ts
+  src/layouts/AtlasLayouts.tsx
+  src/layouts/LayoutGrid.tsx
+  src/layouts/PopupWindow.tsx
+  src/layouts/ScrollContainer.tsx
+  src/model/light.ts
+  test/S2/contract.test.tsx
+  test/suite/S3/atlas-layouts.cases.tsx
+  test/suite/S3/oracles/modal.ts
+  test/suite/S3/popup.cases.tsx
+  test/suite/S4/caption-template.cases.tsx
+  test/suite/S4/engine.test.ts
+  test/suite/S4/runtime-r10.cases.tsx
+  test/suite/S5/blast-reach.browser.test.ts
+  test/suite/S5/picks.ts
+  test/suite/S5/shot-refusals.browser.test.ts
+  test/suite/S7/stale-banner.browser.test.ts
+  test/suite/S8/definitions.test.ts
+  test/suite/sizes.json
+  translator/codecs.ts
+remove (1):
+  test/suite/S8/widget-xml.ts
+merge into package.json (1):
+  dev dependency @babel/traverse@^8.0.5 added
+versions the project keeps (check they still work with this engine) (1):
+  package.json: mendix: the project keeps 11.12.6; the suite's engine is built against 11.15.0 (follows the project's Studio Pro version)
+unchanged: 365
+installed: suite 1.18.0 engine, 398 files recorded in .mendix-agentic/engine.json
+package.json changed: run npm install in the mirror

@@ -1,6 +1,7 @@
 # What each generate step reads, and when one fails
 
-`npm run generate` (in `<ws>\mirror\`) runs 12 steps as separate processes and prints the last
+`npm run generate` (in `<ws>\mirror\`) runs 13 steps as separate processes (the first, "widgets", regenerates the
+composite widget definitions from the checkout's widget packages) and prints the last
 lines of any that failed. Results below are from the POC on Studio Pro 11.15.0 (2026-10-22).
 
 | Step | Reads | Writes | Needs |
