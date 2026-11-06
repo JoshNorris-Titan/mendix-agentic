@@ -99,10 +99,10 @@ test("the launch settings need no autonomous block, and Josh's launch takes laun
 });
 
 test("the plan: a clean workspace has nothing to refuse; the wrong version and branch are caught", async () => {
-  const { plan, mprSavedBy } = await load(LAUNCH);
+  const { plan, readSavedBy } = await load(LAUNCH);
   const ok = await workspace({});
   try {
-    assert.equal(await mprSavedBy(path.join(ok.app, "Demo.mpr")), "11.12.6");
+    assert.deepEqual(await readSavedBy(path.join(ok.app, "Demo.mpr")), { savedBy: "11.12.6", cause: null });
     // no Studio Pro where the settings say it's installed: refused
     const install = path.join(ok.ws, "sp");
     fs.writeFileSync(path.join(ok.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, mirror: { mendixInstall: install } }));
@@ -160,6 +160,43 @@ test("SPB-132: on a Node whose node:sqlite needs --experimental-sqlite, the vers
     assert.equal(bad.savedBy, null);
     assert.match(bad.cause, /couldn't be read/);
     assert.match(readSavedByInChild(junk).cause, /couldn't be read/);
+  } finally { w.done(); }
+});
+
+test("SPB-132 review: a child that can't start, times out, is killed or fails otherwise is named as that, not as an old Node", async () => {
+  const { readSavedByInChild } = await load(LAUNCH);
+  const child = (r) => readSavedByInChild("x.mpr", () => ({ stdout: "", stderr: "", ...r })).cause;
+  const notNode = (cause) => assert.doesNotMatch(cause, /no node:sqlite/, cause);
+  let c = child({ status: null, signal: null, error: Object.assign(new Error("spawnSync node EPERM"), { code: "EPERM" }) });
+  assert.match(c, /couldn't be started \(EPERM\)/); notNode(c);
+  c = child({ status: null, signal: null, error: Object.assign(new Error("spawnSync node ENOENT"), { code: "ENOENT" }) });
+  assert.match(c, /couldn't be started \(ENOENT\)/); notNode(c);
+  c = child({ status: null, signal: "SIGTERM", error: Object.assign(new Error("spawnSync node ETIMEDOUT"), { code: "ETIMEDOUT" }) });
+  assert.match(c, /didn't finish within 15 s/); notNode(c);
+  c = child({ status: null, signal: "SIGKILL" });
+  assert.match(c, /was ended by SIGKILL/); notNode(c);
+  c = child({ status: null, signal: null });
+  assert.match(c, /couldn't be started \(no exit code\)/); notNode(c);
+  c = child({ status: 1, stderr: "something odd\nmore" });
+  assert.match(c, /failed with exit code 1 \(something odd\)/); notNode(c);
+  assert.match(child({ status: 3 }), /no node:sqlite/);
+  assert.match(child({ status: 9 }), /no node:sqlite/);
+});
+
+test("SPB-132 review: the read never writes, on any Node: a missing .mpr is not created, and an existing one is unchanged", async () => {
+  const { readSavedBy, readSavedByInChild } = await load(LAUNCH);
+  const w = await workspace({});
+  try {
+    const missing = path.join(w.ws, "gone.mpr");
+    assert.match((await readSavedBy(missing)).cause, /couldn't be read \(no such file/);
+    assert.match(readSavedByInChild(missing).cause, /couldn't be read \(no such file/);
+    assert.equal(fs.existsSync(missing), false);
+    const mpr = path.join(w.app, "Demo.mpr");
+    const before = fs.readFileSync(mpr);
+    assert.equal((await readSavedBy(mpr)).savedBy, "11.12.6");
+    assert.equal(readSavedByInChild(mpr).savedBy, "11.12.6");
+    assert.ok(fs.readFileSync(mpr).equals(before));
+    assert.deepEqual(fs.readdirSync(w.app).filter((f) => /^Demo\.mpr-/.test(f)), [], "no journal or WAL files left");
   } finally { w.done(); }
 });
 

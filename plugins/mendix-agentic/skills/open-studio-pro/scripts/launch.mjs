@@ -43,25 +43,41 @@ export function launchSettings(project, { handsOff = false } = {}) {
   };
 }
 
-// The Studio Pro version that last saved an .mpr, from its _MetaData table (_ProductVersion), opened read-only.
-// null when it can't be read (a model kept in mprcontents/ still has the .mpr with this table).
-export async function mprSavedBy(mpr, opts) {
-  return (await readSavedBy(mpr, opts)).savedBy;
+// The Studio Pro version that last saved an .mpr, from its _MetaData table (_ProductVersion); null when there is none
+// (a model kept in mprcontents/ still has the .mpr with this table). Never writes: DatabaseSync's `readOnly` option
+// only exists from Node 22.12 (22.5 to 22.11 ignore it and open read-write, and would create a missing file), so a
+// missing file is refused first and the connection is made query-only whatever the Node. This function's own source
+// also runs in the child Node below, so it uses nothing from outside its arguments.
+function readVersion(DatabaseSync, file, existsSync) {
+  if (!existsSync(file)) throw new Error(`no such file: ${file}`);
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    db.exec("PRAGMA query_only = ON");
+    return db.prepare("select _ProductVersion as v from _MetaData").get()?.v ?? null;
+  } finally { db.close(); }
 }
 
-const SAVED_BY_SQL = "select _ProductVersion as v from _MetaData";
 // Read in a child Node with --experimental-sqlite, for Node 22.5 to 22.12, where node:sqlite exists only behind that
-// flag (SPB-132). Exit 3: no node:sqlite even with the flag (or the flag unknown, exit 9, before 22.5).
+// flag (SPB-132). Exit 3: no node:sqlite even with the flag; exit 9: the flag unknown (before 22.5); exit 4: the file.
+const CHILD_TIMEOUT_MS = 15000;
 const CHILD_READ = `process.removeAllListeners("warning");
+${readVersion.toString()}
 let S; try { S = require("node:sqlite"); } catch { process.exit(3); }
-try { const db = new S.DatabaseSync(process.argv[1], { readOnly: true });
-  try { process.stdout.write(String(db.prepare(${JSON.stringify(SAVED_BY_SQL)}).get()?.v ?? "")); } finally { db.close(); } }
+try { process.stdout.write(String(readVersion(S.DatabaseSync, process.argv[1], require("node:fs").existsSync) ?? "")); }
 catch (e) { process.stderr.write(String(e && e.message || e)); process.exit(4); }`;
+const firstLine = (s) => String(s || "").trim().split("\n")[0];
 export function readSavedByInChild(mpr, run = spawnSync) {
-  const r = run(process.execPath, ["--experimental-sqlite", "--no-warnings", "-e", CHILD_READ, mpr], { encoding: "utf8", timeout: 15000, windowsHide: true });
+  const r = run(process.execPath, ["--experimental-sqlite", "--no-warnings", "-e", CHILD_READ, mpr], { encoding: "utf8", timeout: CHILD_TIMEOUT_MS, windowsHide: true });
+  const via = "a child Node run with --experimental-sqlite to read it";
+  if (r.error?.code === "ETIMEDOUT") return { savedBy: null, cause: `${via} didn't finish within ${CHILD_TIMEOUT_MS / 1000} s` };
+  if (r.signal && !r.error) return { savedBy: null, cause: `${via} was ended by ${r.signal}` };
+  if (r.error || r.status === null) {
+    return { savedBy: null, cause: `${via} couldn't be started (${r.error ? r.error.code || r.error.message : "no exit code"})` };
+  }
   if (r.status === 0) return { savedBy: r.stdout.trim() || null, cause: r.stdout.trim() ? null : "its _MetaData table names no version" };
-  if (r.status === 4) return { savedBy: null, cause: `it couldn't be read (${(r.stderr || "").trim().split("\n")[0]})` };
-  return { savedBy: null, cause: sqliteMissing() };
+  if (r.status === 4) return { savedBy: null, cause: `it couldn't be read (${firstLine(r.stderr)})` };
+  if (r.status === 3 || r.status === 9) return { savedBy: null, cause: sqliteMissing() };
+  return { savedBy: null, cause: `${via} failed with exit code ${r.status}${firstLine(r.stderr) ? ` (${firstLine(r.stderr)})` : ""}` };
 }
 const sqliteMissing = () => `this Node (${process.version}) has no node:sqlite, even with --experimental-sqlite: the check needs Node 22.5 or later (22.13 or later needs no flag)`;
 
@@ -72,13 +88,10 @@ export async function readSavedBy(mpr, { importSqlite = () => import("node:sqlit
   try { ({ DatabaseSync } = await importSqlite()); }
   catch { return child(mpr); } // Node 22.5 to 22.12 without the flag: node:sqlite isn't there, so retry with it
   try {
-    const db = new DatabaseSync(mpr, { readOnly: true });
-    try {
-      const v = db.prepare(SAVED_BY_SQL).get()?.v ?? null;
-      return { savedBy: v, cause: v ? null : "its _MetaData table names no version" };
-    } finally { db.close(); }
+    const v = readVersion(DatabaseSync, mpr, fs.existsSync);
+    return { savedBy: v, cause: v ? null : "its _MetaData table names no version" };
   } catch (e) {
-    return { savedBy: null, cause: `it couldn't be read (${String(e && e.message || e).split("\n")[0]})` };
+    return { savedBy: null, cause: `it couldn't be read (${firstLine(e && e.message || e)})` };
   }
 }
 
