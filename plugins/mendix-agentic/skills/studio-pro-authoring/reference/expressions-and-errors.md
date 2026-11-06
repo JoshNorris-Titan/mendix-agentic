@@ -35,9 +35,10 @@ starter's error-handling convention.
 ## `ped_check_errors`
 
 **The argument depends on the Studio Pro version** (`studioProVersion` in
-`.claude/mendix-project.json`; when it isn't set, read the tool's own input schema):
+`.claude/mendix-project.json`). Only 11.12.x and 11.15.x are tested: on any other version, or with
+none set, read the tool's own input schema and use the shape it asks for):
 
-| | 11.15 and later: it takes `filters` | 11.12.x: it takes `documents` |
+| | 11.15.x: it takes `filters` | 11.12.x: it takes `documents` |
 |---|---|---|
 | One document | `{"filters": {"documentType": "Microflows$Microflow", "documentNamePrefix": "Main.ACT_Order_Save"}}` | `{"documents": [{"documentType": "Microflows$Microflow", "documentName": "Main.ACT_Order_Save"}]}` |
 | A domain model | `{"filters": {"documentType": "DomainModels$DomainModel", "documentNamePrefix": "Main"}}` | `{"documents": [{"documentType": "DomainModels$DomainModel", "documentName": "Main"}]}` |

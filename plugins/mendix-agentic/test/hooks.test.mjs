@@ -149,9 +149,11 @@ test("error gate: the block gives the error-check call in the project's version'
     r = block("11.15.0");
     assert.ok(r.includes('ped_check_errors {"filters":{"documentNamePrefix":"Main"}}, then {"filters":{"documentNamePrefix":"Main.ACT_Save"}}'), r);
     assert.doesNotMatch(r, /"documents"/);
-    r = block(null);
-    assert.match(r, /read ped_check_errors's input schema/);
-    assert.ok(r.includes(docs) && r.includes("documentNamePrefix"), r);
+    for (const v of [null, "11.16.0", "12.0.0"]) {
+      r = block(v);
+      assert.match(r, /read ped_check_errors's input schema/, String(v));
+      assert.ok(r.includes(docs) && r.includes("documentNamePrefix"), r);
+    }
   } finally { w.done(); }
 });
 

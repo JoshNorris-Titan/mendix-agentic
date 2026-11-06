@@ -234,15 +234,16 @@ export function writesSaveThemselves(version) {
   return null;
 }
 
-// The argument shape ped_check_errors takes on this Studio Pro (SPB-162, SPB-190): "filters" on 11.15 and later
+// The argument shape ped_check_errors takes on this Studio Pro (SPB-162, SPB-190): "filters" on 11.15.x
 // (`filters.documentNamePrefix`, `{}` checks the whole app), "documents" on 11.12.x (`documents: [{documentType,
 // documentName}]` required; no whole-module or whole-app check). null when the version isn't set or is one neither
-// shape was seen on (11.13, 11.14, 10.x): read the tool's own input schema then.
+// shape was tested on (11.13, 11.14, 11.16 and later, 12.x, 10.x): read the tool's own input schema then. Like
+// writesSaveThemselves, only tested versions get an answer.
 export function errorCheckShape(version) {
   const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
   if (!m) return null;
   const [maj, min] = m.slice(1).map(Number);
-  if (maj > 11 || (maj === 11 && min >= 15)) return "filters";
+  if (maj === 11 && min === 15) return "filters";
   if (maj === 11 && min === 12) return "documents";
   return null;
 }

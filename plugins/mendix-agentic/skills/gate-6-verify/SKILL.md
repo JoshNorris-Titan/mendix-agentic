@@ -11,9 +11,11 @@ needs. "It passed" with no output is not a result.
 ## 1. Error check
 
 `ped_check_errors` on the whole app, after the last fix: the whole app clean, not only the
-documents in the plan. Quote the result. On 11.15 and later that is the call with no filter
+documents in the plan. Quote the result. On 11.15.x that is the call with no filter
 (`{}`); 11.12.x has no whole-app form (`{}` and `filters` are input errors), so every document is
 named: `studio-pro-authoring/reference/expressions-and-errors.md`, *The whole-app check on 11.12.x*.
+On any other version, or none set, read the tool's input schema: `filters` means the 11.15.x form,
+`documents` the 11.12.x one.
 
 ## 1a. The mirror's background check
 

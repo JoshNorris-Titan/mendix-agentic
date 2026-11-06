@@ -121,7 +121,7 @@ silently. No `Events` folder: there are no event handlers.
 
 1. `ped_check_errors` with
    `filters: {documentType: "Microflows$Microflow", documentNamePrefix: "Main.SUB_Order_RecalculateTotal"}`
-   on 11.15 and later, or
+   on 11.15.x, or
    `documents: [{documentType: "Microflows$Microflow", documentName: "Main.SUB_Order_RecalculateTotal"}]`
    on 11.12.x. One document per check gives exact paths. See `expressions-and-errors.md` for what the
    messages mean and the one-fix rule.

@@ -59,10 +59,10 @@ const how =
   shape === "documents"
     ? `On this project's Studio Pro (11.12.x) it takes a documents list and has no filters: ped_check_errors ${calls.documents}. `
     : shape === "filters"
-      ? `On this project's Studio Pro (11.15 and later) it takes filters: ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `
+      ? `On this project's Studio Pro (11.15.x) it takes filters: ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `
       : "The argument depends on the Studio Pro version (read ped_check_errors's input schema): " +
         `if it takes documents (11.12.x), ped_check_errors ${calls.documents}; ` +
-        `if it takes filters (11.15 and later), ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `;
+        `if it takes filters (11.15.x), ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `;
 reply({
   decision: "block",
   reason:

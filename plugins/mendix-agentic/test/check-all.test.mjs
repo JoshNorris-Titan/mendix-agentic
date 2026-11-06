@@ -56,10 +56,11 @@ function run(ws, port, ...args) {
   });
 }
 
-test("errorCheckShape: filters on 11.15 and later, documents on 11.12.x, unknown otherwise", () => {
+test("errorCheckShape: filters on 11.15.x, documents on 11.12.x, unknown (null) for every untested version", () => {
   assert.equal(errorCheckShape("11.15.0"), "filters");
-  assert.equal(errorCheckShape("11.16.1"), "filters");
-  assert.equal(errorCheckShape("12.0.0"), "filters");
+  assert.equal(errorCheckShape("11.15.3"), "filters");
+  assert.equal(errorCheckShape("11.16.1"), null);
+  assert.equal(errorCheckShape("12.0.0"), null);
   assert.equal(errorCheckShape("11.12.2"), "documents");
   assert.equal(errorCheckShape("11.12.6"), "documents");
   assert.equal(errorCheckShape("11.13.0"), null);
@@ -110,4 +111,37 @@ test("check-all with no version set switches to documents when filters are refus
     assert.equal(r.status, 0, r.out);
     assert.deepEqual(calls, [{ filters: { documentNamePrefix: "Main" } }, { documents: [{ documentType: "DomainModels$DomainModel", documentName: "Main" }] }]);
   } finally { server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+// An untested version (11.16) gets no assumed shape: the same fallback as no version.
+test("check-all on an untested version (11.16) tries filters and falls back to documents", async () => {
+  const { server, calls } = await studioPro("11.12", ["Main"]);
+  const ws = workspace({ studioProVersion: "11.16.0" });
+  try {
+    const r = await run(ws, server.address().port, "--docs", "Main");
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(calls, [{ filters: { documentNamePrefix: "Main" } }, { documents: [{ documentType: "DomainModels$DomainModel", documentName: "Main" }] }]);
+  } finally { server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("check-all: a name can carry its own type, so a mixed list runs at once", async () => {
+  const { server, calls } = await studioPro("11.12", ["Main.Order_Edit", "Main.ACT_Save", "Main.ENUM_Status"]);
+  const ws = workspace({ studioProVersion: "11.12.6" });
+  try {
+    const r = await run(ws, server.address().port, "--docs", "Page:Main.Order_Edit,Microflow:Main.ACT_Save,Enumerations$Enumeration:Main.ENUM_Status", "--type", "Pages$Snippet");
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(calls, [
+      { documents: [{ documentType: "Pages$Page", documentName: "Main.Order_Edit" }] },
+      { documents: [{ documentType: "Microflows$Microflow", documentName: "Main.ACT_Save" }] },
+      { documents: [{ documentType: "Enumerations$Enumeration", documentName: "Main.ENUM_Status" }] },
+    ]);
+  } finally { server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+  // on 11.15 the type goes in as a documentType filter
+  const s15 = await studioPro("11.15", []);
+  const ws15 = workspace({ studioProVersion: "11.15.0" });
+  try {
+    const r = await run(ws15, s15.server.address().port, "--docs", "Page:Main.Order_Edit");
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(s15.calls, [{ filters: { documentNamePrefix: "Main.Order_Edit", documentType: "Pages$Page" } }]);
+  } finally { s15.server.close(); fs.rmSync(ws15, { recursive: true, force: true }); }
 });

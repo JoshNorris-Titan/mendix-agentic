@@ -6,12 +6,14 @@
 //                      [--retries 1] [--wait 5] [--shape filters|documents]
 //
 // The call's shape follows `studioProVersion` (SPB-190; --shape overrides):
-//   11.15 and later  `filters.documentNamePrefix`: a module name checks the module's singletons and documents,
+//   11.15.x          `filters.documentNamePrefix`: a module name checks the module's singletons and documents,
 //                    and the name is a prefix: Core.ACT_Save also covers Core.ACT_Save_All.
 //   11.12.x          `documents: [{documentType, documentName}]`: exactly that document, nothing wider. Its type is
 //                    --type, else the one the hooks recorded when it was written; a bare module name is its domain
-//                    model. A name with no type known is reported NO TYPE, not checked.
-//   not set          filters, switching to documents when the answer is an input error about them.
+//                    model. A name with no type known is reported NO TYPE, not checked. A name can carry its
+//                    own type, so a mixed list runs at once: Page:Main.Order_Edit, Microflow:Main.ACT_Save,
+//                    or a full type (Pages$Page:Main.Order_Edit); it wins over --type.
+//   other / not set  filters, switching to documents when the answer is an input error about them.
 // --type     the documentType sent with every check (a filter on 11.15, the entry's type on 11.12.x).
 // --retries  how many times to re-check a STALE document (default 1), --wait seconds between.
 //
@@ -73,27 +75,46 @@ export function parseCheck(text) {
 let client;
 try { client = await connect(port); } catch (e) { stop(2, `NO CONNECTION on port ${port}: ${e.message}. Is Studio Pro open with this app?`); }
 
-// The argument shape by Studio Pro version (SPB-190): `filters` on 11.15 and later, `documents` on 11.12.x (which
-// refuses `filters` and `{}`). --shape overrides; with no version set, filters first, and documents if the answer is an
+// The argument shape by Studio Pro version (SPB-190): `filters` on 11.15.x, `documents` on 11.12.x (which
+// refuses `filters` and `{}`). --shape overrides; on any other version or with none set, filters first, and documents if the answer is an
 // input error about them.
 let shape = opts.shape === "documents" || opts.shape === "filters" ? opts.shape : errorCheckShape(project.studioProVersion);
 const guessed = !shape;
 if (!shape) shape = "filters";
 // On 11.12.x each document needs its type: --type, else the type the hooks recorded when it was written, else a
 // bare module name is its domain model. Anything else can't be checked by name alone.
-function typeOf(doc) {
+// A name may carry its own type, `<Type>:<Module.Name>`, so a mixed list runs at once: a full type
+// (`Pages$Page:Main.Order_Edit`) or a short one from TYPES (`Page:Main.Order_Edit`). It wins over --type.
+const TYPES = {
+  Page: "Pages$Page", Snippet: "Pages$Snippet", Layout: "Pages$Layout", Microflow: "Microflows$Microflow",
+  Nanoflow: "Microflows$Nanoflow", DomainModel: "DomainModels$DomainModel", Enumeration: "Enumerations$Enumeration",
+  Constant: "Constants$Constant", JavaAction: "JavaActions$JavaAction",
+};
+function splitEntry(entry) {
+  const i = entry.indexOf(":");
+  if (i < 0) return { name: entry, type: null };
+  const t = entry.slice(0, i).trim();
+  return { name: entry.slice(i + 1).trim(), type: t.includes("$") ? t : TYPES[t] || t };
+}
+function typeOf(entry) {
+  const { name, type } = splitEntry(entry);
+  if (type) return type;
   if (opts.type) return String(opts.type);
   try {
     const l = JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8"));
-    const p = (l.pending || {})[docKey(doc)] || (l.parked || {})[docKey(doc)];
+    const p = (l.pending || {})[docKey(name)] || (l.parked || {})[docKey(name)];
     if (p && p.type) return p.type === "Projects$Module" ? "DomainModels$DomainModel" : p.type;
   } catch {}
-  return doc.includes(".") ? null : "DomainModels$DomainModel";
+  return name.includes(".") ? null : "DomainModels$DomainModel";
 }
-function args(doc) {
-  if (shape === "filters") return { filters: { documentNamePrefix: doc, ...(opts.type ? { documentType: String(opts.type) } : {}) } };
-  const documentType = typeOf(doc);
-  return documentType ? { documents: [{ documentType, documentName: doc }] } : null;
+function args(entry) {
+  const { name, type } = splitEntry(entry);
+  if (shape === "filters") {
+    const t = type || (opts.type ? String(opts.type) : null);
+    return { filters: { documentNamePrefix: name, ...(t ? { documentType: t } : {}) } };
+  }
+  const documentType = typeOf(entry);
+  return documentType ? { documents: [{ documentType, documentName: name }] } : null;
 }
 const refusesFilters = (text) => /documents/.test(text) && /(required|invalid|expected|unrecognized|validation|not allowed)/i.test(text);
 
