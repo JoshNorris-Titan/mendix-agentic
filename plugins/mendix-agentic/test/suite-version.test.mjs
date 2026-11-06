@@ -128,6 +128,13 @@ test("SPB-116: the news names each version once, drops a bold lead's colon, and 
     "In 1.1.1: A plain bullet that runs on.");
   assert.doesNotMatch(line, /:;|\d: and \d+ more/);
   assert.deepEqual(headlines("- **Lead:** x\n- **Lead.** y\n"), ["Lead", "Lead"]);
+  // review: an abbreviation keeps its period, "?" and "!" stay, and nothing gets a period after them
+  assert.deepEqual(
+    headlines("- **Pages, flows, etc.** x\n- **Why upgrade?** y\n- **Done!** z\n- Use one, e.g. the starter. More.\n- **Wait...** w\n"),
+    ["Pages, flows, etc.", "Why upgrade?", "Done!", "Use one, e.g. the starter", "Wait..."]);
+  assert.equal(newsLine([{ version: "1.3.0", body: "- **Plain.** a\n- **Why upgrade?** y\n" }]), "New in 1.3.0: Plain; Why upgrade?");
+  assert.equal(newsLine([{ version: "1.3.0", body: "- **Done!** a\n" }]), "New in 1.3.0: Done!");
+  assert.equal(newsLine([{ version: "1.3.0", body: "- **Pages, flows, etc.** a\n" }]), "New in 1.3.0: Pages, flows, etc.");
   assert.equal(newsLine([]), "");
   const many = [5, 4, 3, 2, 1].map((n) => ({ version: `1.${n}.0`, body: "- **X.** y" }));
   assert.equal(newsLine(many), "New in 1.5.0: X. In 1.4.0: X. In 1.3.0: X. And 2 earlier releases.");
