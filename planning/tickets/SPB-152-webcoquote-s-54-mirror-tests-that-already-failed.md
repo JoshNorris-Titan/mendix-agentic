@@ -28,3 +28,5 @@ SPB-164 (2026-11-05): on the spb-126-proof copy under suite 1.17.0, 27 of WebCoQ
 
 SPB-177 (2026-11-05): on the real WebCoQuote mirror under 1.17.0 the same 27 own quick tests fail as on the proof copy, plus 8 in the suite's `test/suite/P0/reference.test.ts` about the committed reference set (6 pages whose PNG + manifest no longer hold, a folder for no mirrored page, and more than one stylesheet build in the set). The project's old copy of that test fails the same 8 at the mirror's HEAD, so they predate the upgrade; the proof copy passed only because its reference set was rewritten (`reviews/spb-164-evidence/spb-164-evidence-wcq-update-reference.txt`). Fix: reshoot the reference set after Josh approves the pictures that moved.
 The background check's reference sweep stops on the same cause: `diff --reference: SalesQuotation.AllQuotes has no reference` (`reviews/spb-177-evidence/wq-gate.txt`).
+
+2026-11-05: when this is fixed, consider re-adding WebCoQuote's preCommit mirror check (removed from its settings while these failures stand - SPB-153's Notes).

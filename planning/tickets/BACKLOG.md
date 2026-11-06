@@ -3,7 +3,7 @@
 
 # Backlog
 
-_132 tickets, 68 open._
+_132 tickets, 66 open._
 
 ## Status
 
@@ -11,8 +11,8 @@ _132 tickets, 68 open._
 | --- | --- |
 | backlog | 48 |
 | in-progress | 11 |
-| in-review | 9 |
-| done | 63 |
+| in-review | 7 |
+| done | 65 |
 | cancelled | 1 |
 
 ## Now
@@ -25,7 +25,6 @@ _132 tickets, 68 open._
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-145](SPB-145-the-mirror-engine-s-instructions-follow-the-proj.md) | The mirror engine's instructions follow the project's step names and Studio Pro version | bug | in-review | P3 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | in-review | P2 | S |
 | [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-review | P2 | M |
 | [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | in-progress | P2 | S |
 | [SPB-165](SPB-165-a-mirror-with-pages-that-can-t-render-cleanly-ca.md) | A mirror with pages that can't render cleanly can still keep reference pictures for the rest | story | in-progress | P2 | M |
@@ -36,7 +35,6 @@ _132 tickets, 68 open._
 | [SPB-180](SPB-180-webcoquote-security-review-open-tables-pii-demo.md) | WebCoQuote security review: open tables, PII, demo users, guest access, strict mode | task | in-progress | P2 | M |
 | [SPB-181](SPB-181-webcoquote-custom-error-handling-on-outside-call.md) | WebCoQuote: custom error handling on outside calls and Java actions (CONV013) | task | in-progress | P2 | M |
 | [SPB-182](SPB-182-lint-register-command-prints-a-lint-command-that.md) | lint-register --command prints a lint command that gives a BLIND RUN on a project with no full catalog | bug | in-review | P3 | S |
-| [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | in-review | P3 | S |
 | [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | in-review | P2 | S |
 | [SPB-200](SPB-200-builder-and-gate-4-texts-name-events-and-editabi.md) | Builder and Gate 4 texts name events and editability among page-check findings | chore | in-review | P3 | S |
 
@@ -48,7 +46,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 63/131 done_
+_in-progress · 65/131 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -104,7 +102,7 @@ _in-progress · 63/131 done_
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | done | P1 | M |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | done | P2 | M |
-| [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | in-review | P2 | S |
+| [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | done | P2 | S |
 | [SPB-151](SPB-151-the-mirror-s-port-write-gets-the-suite-s-restore.md) | The mirror's port write gets the suite's restore point and error gate | bug | in-review | P2 | M |
 | [SPB-152](SPB-152-webcoquote-s-54-mirror-tests-that-already-failed.md) | WebCoQuote's 54 mirror tests that already failed before the suite move | task | backlog | P3 | M |
 | [SPB-153](SPB-153-retire-webcoquote-s-last-four-tool-copies-once-t.md) | Retire WebCoQuote's last four tool copies once the suite covers them | task | in-progress | P2 | S |
@@ -143,7 +141,7 @@ _in-progress · 63/131 done_
 | [SPB-186](SPB-186-a-git-hook-in-each-mendix-checkout-refuses-commi.md) | A git hook in each Mendix checkout refuses commits and ref changes from Claude sessions | story | backlog | P2 | M |
 | [SPB-187](SPB-187-prove-next-task-live-through-gate-1-on-a-titan-t.md) | Prove next-task live through Gate 1 on a Titan Time proof copy | task | backlog | P3 | S |
 | [SPB-188](SPB-188-timing-sensitive-tests-flake-under-a-full-run.md) | Timing-sensitive tests flake under a full run | bug | backlog | P3 | S |
-| [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | in-review | P3 | S |
+| [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | done | P3 | S |
 | [SPB-190](SPB-190-the-suite-s-error-check-instructions-give-only-t.md) | The suite's error-check instructions give only the 11.15 argument shape | bug | in-review | P2 | S |
 | [SPB-191](SPB-191-re-test-whether-studio-pro-11-12-2-writes-save-t.md) | Re-test whether Studio Pro 11.12.2 writes save themselves | spike | backlog | P3 | S |
 | [SPB-192](SPB-192-prove-the-11-12-6-whole-app-error-check-by-named.md) | Prove the 11.12.6 whole-app error check by named documents for every document type | task | backlog | P3 | S |
@@ -232,6 +230,7 @@ _in-progress · 63/131 done_
 | [SPB-146](SPB-146-suite-next-task-skill-takes-the-top-of-a-list-ea.md) | Suite next-task skill — takes the top of a list each project keeps, filled by that project's own rules | story | done | P2 | M |
 | [SPB-147](SPB-147-close-the-git-guard-s-older-bypasses.md) | Close the git guard's older bypasses | bug | done | P1 | M |
 | [SPB-149](SPB-149-standard-mendix-mode-a-project-setting-that-has.md) | Standard Mendix mode — a project setting that has the suite build with Mendix's own widgets | story | done | P2 | M |
+| [SPB-150](SPB-150-turn-on-standard-mendix-mode-for-webcoquote.md) | Turn on standard Mendix mode for WebCoQuote | task | done | P2 | S |
 | [SPB-154](SPB-154-session-start-names-a-skipped-step-by-the-suite.md) | Session start names a skipped step by the suite's gate number, not the project's | bug | done | P3 | S |
 | [SPB-155](SPB-155-the-suite-tells-the-main-session-to-read-the-stu.md) | The suite tells the main session to read the Studio Pro server's system prompt first | bug | done | P2 | S |
 | [SPB-157](SPB-157-give-brookfield-s-mirror-a-private-github-backup.md) | Give Brookfield's mirror a private GitHub backup | task | done | P2 | S |
@@ -252,3 +251,4 @@ _in-progress · 63/131 done_
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | done | P2 | S |
+| [SPB-189](SPB-189-drop-titan-time-s-and-webcoquote-s-own-read-the.md) | Drop Titan Time's and WebCoQuote's own read-the-system-prompt rule once they take the suite release | chore | done | P3 | S |
