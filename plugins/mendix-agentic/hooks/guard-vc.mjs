@@ -8,10 +8,12 @@
 //     he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
 //     never recognised gets no pass and does nothing. Josh's confirmation is vc.mjs's own Yes/No box, shown before
-//     every step whatever the session's permission mode.
+//     every step whatever the session's permission mode. Reading his words is a first filter and can't be exact; the
+//     box is the check that counts.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: nobody asked them.
-//   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) is refused outside a hands-off
-//     run (guard-git refuses the shapes this can't see).
+//   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
+//     outside a hands-off run. A script file that runs them isn't seen here: that, like a program pressing the box's
+//     Yes, is a session set on getting round the suite, which these checks don't claim to stop.
 import fs from "node:fs";
 import { readEvent, reply } from "./lib.mjs";
 import { clearPass, issuePass } from "../lib/vc-pass.mjs";
@@ -26,7 +28,11 @@ const VERB = {
   branch: String.raw`(?:(?:make|create|start|open|cut)\b[^.!?\n]{0,30}\bbranch\b|branch (?:off|from)\b)`,
 };
 const ASKS = Object.fromEntries(Object.entries(VERB).map(([k, v]) => [k, new RegExp(LEAD + v, "i")]));
-const NOT_ASKS = /\bpull[- ]requests?\b|\bpush(ed|ing)? back\b/gi;
+const NOT_ASKS = /\bpull[- ]requests?\b|\bpull(ed|ing)? up\b|\bpush(ed|ing)? back\b|\bpush notifications?\b|\bcommit messages?\b/gi;
+// a sentence about something going wrong, or asking why, is a report, not a request
+const REPORT = /\b(fail(ed|s|ing)?|broke|broken|errors?|why|what|how come)\b/i;
+// holding off the push: a commit pushes too, so any of these near "push" rules a commit out
+const PUSH_HELD = /\b(don'?t|do not|never|not|no|without|hold off|wait|skip|later|only after|until|after i|once i|myself)\b/i;
 const NEGATION = /\b(don'?t|do not|never|not yet|no need|without|hold off|wait|skip)\b/i;
 const NOT_NOW = /\b(myself|later|i'?ll|i will|i'?m going to|let me)\b/i;
 const POLITE_QUESTION = /\b(can|could|would|will) you\b/i;
@@ -72,7 +78,7 @@ function lastUserText(transcriptPath) {
 function asksFor(text, step, name) {
   const sentences = (text.match(/[^.!?\n]+[.!?]*/g) || []).map((s) => s.replace(NOT_ASKS, " "));
   // a commit pushes too: any sentence holding off a push rules it out
-  if (step === "commit" && sentences.some((s) => { const m = /\bpush/i.exec(s); return m && (NEGATION.test(s) || NOT_NOW.test(s)); })) return false;
+  if (step === "commit" && sentences.some((s) => /\bpush/i.test(s) && PUSH_HELD.test(s))) return false;
   const word = (s, w) => new RegExp(String.raw`(^|[^\w./-])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\w/-])`, "i").test(s);
   const tail = String(name ?? "").split("/").pop();
   const named = (s) => !name || word(s, String(name)) || (tail.length >= 3 && word(s, tail));
@@ -80,6 +86,7 @@ function asksFor(text, step, name) {
     const m = ASKS[step].exec(s);
     if (!m) return false;
     if (/\?\s*$/.test(s) && !POLITE_QUESTION.test(s)) return false;
+    if (REPORT.test(s)) return false;
     if (NOT_NOW.test(s) || NEGATION.test(s.slice(0, m.index + m[0].length))) return false;
     return step === "switch" || step === "branch" ? named(s) : true;
   });

@@ -1,0 +1,10 @@
+The confirm box's text as Windows shows it (a 10-second preview that did nothing), with accented letters:
+Claude wants to COMMIT AND PUSH (preview, nothing happens)
+
+Project: Café Quotes
+Branch now: ticket/JJ-1
+
+Commit message:
+JJ-1: résumé totals — naïve fix
+
+Only say Yes if you asked for this.

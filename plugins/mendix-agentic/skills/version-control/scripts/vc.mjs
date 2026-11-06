@@ -15,7 +15,8 @@
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (SPB-240 evidence).
 // The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
 // Before every step Josh confirms in a Windows Yes/No box naming the project, branch and step (No by default, No after
-// three minutes): Claude can't answer it, and it shows whatever the session's permission mode.
+// three minutes). It shows whatever the session's permission mode. It is a guard against mistakes, not against a
+// session set on getting round it: a desktop window can be pressed by another program.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -79,17 +80,20 @@ const sp = (...args) => {
 };
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
 // Josh's own Yes/No, on top of everything (system-modal, No by default). Anything but Yes refuses.
-function confirmWithJosh(what) {
+// The facts come first and the commit message last, its blank lines folded, so nothing in it can push them out of
+// sight. The text goes over as base64 of UTF-16, so accented letters show as they will be committed.
+function confirmWithJosh(what, msg = null) {
   const text = `Claude wants to ${what}
 
 Project: ${project.name || path.basename(workspace)}
 Checkout: ${checkout}
 Branch now: ${branchNow()}
-
+${msg == null ? "" : `\nCommit message:\n${msg.replace(/\r/g, "").replace(/\n{2,}/g, "\n").slice(0, 600)}\n`}
 Only say Yes if you asked for this.`;
-  const ps = "$t = [Console]::In.ReadToEnd(); $r = (New-Object -ComObject WScript.Shell).Popup($t, 180, 'Claude: version control', 4 + 48 + 256 + 4096); [Console]::Out.Write($r)";
+  const b64 = Buffer.from(text, "utf16le").toString("base64");
+  const ps = `$t = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('${b64}')); $r = (New-Object -ComObject WScript.Shell).Popup($t, 180, 'Claude: version control', 4 + 48 + 256 + 4096); [Console]::Out.Write($r)`;
   let r;
-  try { r = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], { input: text, encoding: "utf8" }).trim(); } catch { r = "error"; }
+  try { r = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps], { encoding: "utf8" }).trim(); } catch { r = "error"; }
   if (r !== "6") refuse(r === "-1" ? "Josh didn't answer the confirm box within three minutes; nothing was done" : "Josh said No in the confirm box (or it couldn't be shown); nothing was done");
 }
 const ahead = () => Number(tryGit("rev-list", "--count", "@{u}..HEAD") ?? NaN);
@@ -113,7 +117,7 @@ if (step === "commit") {
   if (agent.length) refuse(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so Studio Pro can't push it; create branches with vc.mjs branch`);
   // the server has commits this branch lacks: Studio Pro would only "commit and combine" (rebase or merge), Josh's call
-  tryGit("fetch", "-q", "origin");
+  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and ask again");
   const behind = Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
   if (behind > 0) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro would have to combine them (rebase or merge) to commit; ask Josh to pull first (vc.mjs pull), then commit`);
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
@@ -122,9 +126,7 @@ if (step === "commit") {
   const settleBy = Date.now() + 60_000;
   while (Date.now() - still < 8000 && Date.now() < settleBy) { await new Promise((r) => setTimeout(r, 1000)); const m = fs.statSync(mpr).mtimeMs; if (m !== last) { last = m; still = Date.now(); } }
   const files = changed.length;
-  confirmWithJosh(`COMMIT AND PUSH on ${branchNow()} through Studio Pro (${files} file(s) changed on disk; model changes in Studio Pro aren't counted here), with the message:
-
-${message}`);
+  confirmWithJosh(`COMMIT AND PUSH on ${branchNow()} through Studio Pro (${files} file(s) changed on disk; model changes in Studio Pro aren't counted here).`, message);
   const before = git("rev-parse", "HEAD");
   const r = sp("-Step", "commit", "-Message", message);
   if (r.failed) {

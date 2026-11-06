@@ -202,3 +202,17 @@ test("a mention, a commit that holds off the push, another project, or a decline
   const interrupted = { ...said("[Request interrupted by user for tool use]"), interruptedMessageId: "m" };
   assert.equal(decide(cmd("push"), [said("push it"), interrupted]).decision, "deny");
 });
+
+test("reports and other uses of the words, and every way of holding off the push, aren't asking", () => {
+  for (const [text, step] of [
+    ["The commit and push failed.", "push"],
+    ["Why did the build and push step fail", "push"],
+    ["Push notifications are broken on the quote page.", "push"],
+    ["Commit message should mention the ticket.", "commit -m x"],
+    ["so commit is the thing that broke it", "commit -m x"],
+    ["Pull up the logs for me.", "pull"],
+    ["Commit it, but not the push yet", "commit -m x"],
+    ["Commit it and push only after I review", "commit -m x"],
+  ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
+  assert.equal(decide(cmd("commit -m x"), [said("commit it with the message JJ-1 totals")]).decision, "allowed");
+});

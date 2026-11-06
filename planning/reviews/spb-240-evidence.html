@@ -85,7 +85,7 @@ ul.plain { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
   <section class="summary">
     <p>In every Mendix project, when you tell Claude to commit, push, pull, switch branch or make a branch, it now does that step, after you say Yes in a small Windows box that names the project, branch and step. It never does it on its own: if your latest message doesn't ask for that step, it's refused. A mention ("the push failed"), a question about it, or a "don't push yet" doesn't count as asking. The box defaults to No, counts no answer as No, and appears whatever Claude Code's permission mode, so auto mode can't skip it. Commits, pushes and pulls press Studio Pro's own buttons, so they look exactly like yours. A commit message with the project's forbidden words, or a commit that would carry a Claude file, is refused. Combining your work with newer work on the server stays your call.</p>
     <p class="moved"><b>Where it moved from Gate 1:</b> branch switching and making go around Studio Pro with it closed. Its branch manager asked for a sign-in and then crashed on the test copy, and a branch change makes no commit, so nothing is lost by it. WebCoQuote can't use any of this until it takes the new suite version (1.21.0); it's still on 1.20.0.</p>
-    <p class="stat">Suite tests: 391 of 391 pass, 0 fail</p>
+    <p class="stat">Suite tests: 392 of 392 pass, 0 fail</p>
   </section>
 
   <section>
@@ -313,6 +313,16 @@ Untouched, the box returns -1 (no answer), checked on its own:
   PS&gt; (New-Object -ComObject WScript.Shell).Popup("...", 10, 'Claude: version control (test)', 4 + 48 + 256 + 4096)
   returned: -1
 Anything but Yes (6) refuses: vc.mjs confirmWithJosh().</pre></details>
+      <details><summary>What the box shows<span>Windows shows the box's text exactly, accented letters included (a preview that did nothing).</span></summary><pre>The confirm box's text as Windows shows it (a 10-second preview that did nothing), with accented letters:
+Claude wants to COMMIT AND PUSH (preview, nothing happens)
+
+Project: Café Quotes
+Branch now: ticket/JJ-1
+
+Commit message:
+JJ-1: résumé totals — naïve fix
+
+Only say Yes if you asked for this.</pre></details>
       <details><summary>Through the guard, as for real<span>Each call goes through the guard first: "don't commit yet" is refused, a wildcard path and the Studio Pro script run directly do nothing, "commit and push it" commits with Studio Pro's note, "pull the latest" pulls, and "review the pull request" is refused.</span></summary><pre>=== every call goes through the guard first; 'ask' then stands in for Josh's confirm
 
 Josh: "fix the label, don't commit yet"
@@ -406,7 +416,15 @@ $ node vc.mjs pull
 <li><b>Other ways of running the Studio Pro script</b> are caught by the git guard, not this one. Checked; no route through found.</li>
 <li><b>Untracked files blocked a switch</b>, and <b>a bad branch name crashed</b> instead of refusing. Both fixed.</li>
 </ul></details>
-<details open><summary>Fourth review<span>Still running.</span></summary></details>
+<details open><summary>Fourth review: the Yes/No box holds; 7 findings<span>Found by the reviewer; the fix is mine.</span></summary>
+<ul class="plain">
+<li><b>Confirmed: nothing commits, pushes, pulls or changes branch unless you press Yes.</b> No answer, No, or a box that can't be shown all refuse.</li>
+<li><b>Reports still read as requests</b> ("the commit and push failed", "push notifications are broken", "pull up the logs"), and <b>two more ways of holding off the push</b> got through. Fixed and tested with those sentences. Reading your words will never be exact; it's a first filter, and the box is the check that counts.</li>
+<li><b>The box's text</b>: a long commit message could push the project and branch out of sight, and accented letters showed garbled. Fixed: the facts come first, and the text is shown exactly (preview below).</li>
+<li><b>A commit went ahead when the server couldn't be checked for newer work.</b> Fixed: it refuses.</li>
+<li><b>Not closed, and said so in the code:</b> another program can press the box's Yes, and a script file can drive Studio Pro's commit itself (that one was already possible before this change). Both mean a session deliberately getting round the suite; these checks guard against mistakes, not that. The comments no longer claim otherwise.</li>
+<li><b>A leftover pass</b> (when something else refuses the command) still meets the Yes/No box, so it can't act on its own.</li>
+</ul></details>
 
   </section>
 

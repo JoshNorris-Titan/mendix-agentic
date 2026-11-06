@@ -34,4 +34,12 @@
 <li><b>Other ways of running the Studio Pro script</b> are caught by the git guard, not this one. Checked; no route through found.</li>
 <li><b>Untracked files blocked a switch</b>, and <b>a bad branch name crashed</b> instead of refusing. Both fixed.</li>
 </ul></details>
-<details open><summary>Fourth review<span>Still running.</span></summary></details>
+<details open><summary>Fourth review: the Yes/No box holds; 7 findings<span>Found by the reviewer; the fix is mine.</span></summary>
+<ul class="plain">
+<li><b>Confirmed: nothing commits, pushes, pulls or changes branch unless you press Yes.</b> No answer, No, or a box that can't be shown all refuse.</li>
+<li><b>Reports still read as requests</b> ("the commit and push failed", "push notifications are broken", "pull up the logs"), and <b>two more ways of holding off the push</b> got through. Fixed and tested with those sentences. Reading your words will never be exact; it's a first filter, and the box is the check that counts.</li>
+<li><b>The box's text</b>: a long commit message could push the project and branch out of sight, and accented letters showed garbled. Fixed: the facts come first, and the text is shown exactly (preview below).</li>
+<li><b>A commit went ahead when the server couldn't be checked for newer work.</b> Fixed: it refuses.</li>
+<li><b>Not closed, and said so in the code:</b> another program can press the box's Yes, and a script file can drive Studio Pro's commit itself (that one was already possible before this change). Both mean a session deliberately getting round the suite; these checks guard against mistakes, not that. The comments no longer claim otherwise.</li>
+<li><b>A leftover pass</b> (when something else refuses the command) still meets the Yes/No box, so it can't act on its own.</li>
+</ul></details>
