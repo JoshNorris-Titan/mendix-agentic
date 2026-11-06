@@ -3,7 +3,7 @@
 
 # Backlog
 
-_83 tickets, 53 open._
+_83 tickets, 52 open._
 
 ## Status
 
@@ -12,8 +12,7 @@ _83 tickets, 53 open._
 | backlog | 50 |
 | ready | 1 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 29 |
+| done | 30 |
 | cancelled | 1 |
 
 ## Now
@@ -21,7 +20,6 @@ _83 tickets, 53 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
-| [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -33,7 +31,7 @@ _83 tickets, 53 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 29/82 done_
+_in-progress · 30/82 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -116,7 +114,7 @@ _in-progress · 29/82 done_
 | [SPB-174](SPB-174-mirror-engine-gaps-on-studio-pro-11-15-found-by.md) | Mirror engine gaps on Studio Pro 11.15 found by the suite's moved tests | bug | backlog | P2 | M |
 | [SPB-175](SPB-175-mirror-template-housekeeping-from-the-suite-s-mo.md) | Mirror template housekeeping from the suite's moved tests | chore | backlog | P3 | S |
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
-| [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | in-review | P1 | M |
+| [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |
 | [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | backlog | P2 | S |
 | [SPB-179](SPB-179-ameristar-s-mirror-flows-are-behind-its-model-re.md) | Ameristar's mirror flows are behind its model: re-pull them | bug | backlog | P2 | S |
 
@@ -154,3 +152,4 @@ _in-progress · 29/82 done_
 | [SPB-163](SPB-163-a-phase-is-held-up-to-10-minutes-and-its-helper.md) | A phase is held up to 10 minutes, and its helper leaks, when its session leaves a background command running | bug | done | P1 | S |
 | [SPB-164](SPB-164-the-mirror-s-three-sizes-of-check-quick-on-every.md) | The mirror's three sizes of check: quick on every change, background at approval, nightly | story | done | P1 | L |
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
+| [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | done | P1 | M |

@@ -29,3 +29,5 @@ Found on SPB-140 (2026-11-04). In Ameristar's mirror, test/poc/poc.test.ts 'POC 
 From SPB-140's fresh-context review (2026-11-04): the cause reaches past the test. The test signs in as `RoleA`, but `fixtures/data/gates.json` allows `btnOpenAndLock` only for `Operations`; the app's roles are `Administrator`, `ConfigurationAdmin`, `Operations` (`fixtures/data/roles.ts`). `fixtures/data/sample.json` also sets `"defaultRole": "RoleA"` at the top (line 4) and on pages (lines 4909, 4921), so the mirror shows those pages as a role that doesn't exist and every role-gated action there does nothing. Fix the sample data's default role, not just the test.
 
 SPB-164 (2026-11-05): `test/poc/poc.test.ts` is now listed at the nightly size in the copy's `test/sizes.json`; the real nightly job's run (`reviews/spb-164-evidence/real-nightly-2-run.txt`) fails only on this test.
+
+SPB-177 (2026-11-05): the real Ameristar mirror's `test/sizes.json` puts `test/poc/poc.test.ts` at nightly, so it now runs (and fails) only in `npm run nightly`, which is off; the quick and background checks don't run it.

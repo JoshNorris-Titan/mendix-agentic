@@ -2,7 +2,7 @@
 id: SPB-177
 title: "Take suite 1.17.0 on the four projects' mirrors (the three sizes of check)"
 type: task
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -48,3 +48,5 @@ SPB-164 shipped the mirror's three sizes of check and moved 73 project tests int
 **Review (fresh context, medium):** no correctness bugs; 4 low findings, 3 taken, placeholder allow-list reasons kept per Gate 1 (`spb-177-evidence/review.txt`). Tidy commits TT cc238f8, WQ ffa800a; quick checks unchanged after (`*-check-after-review.txt`). Unstyled classes: decided with Josh at Gate 1 — allow-listed as known in all three projects, each real decision on SPB-173.
 
 Evidence page: `reviews/spb-177-evidence.html`, waiting for Josh (then push Titan Time's and Ameristar's mirrors).
+
+**Approved 2026-11-05** (Josh: "approved, push both and close it"). Pushed: titan-time-ui 8b57c59..cc238f8, ameristar-orion-x-mirror e8f329d..91a15f8. WebCoQuote and Brookfield mirrors are local-only (no remote).

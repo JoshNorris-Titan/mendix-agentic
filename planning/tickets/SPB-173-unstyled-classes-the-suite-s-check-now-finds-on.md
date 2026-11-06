@@ -23,3 +23,5 @@ Found by SPB-164: the suite's orphan-classes test checks each app's own modules 
 - [ ] 
 
 ## Notes
+
+SPB-177 (2026-11-05, Josh at Gate 1): on the four real mirrors the classes are allow-listed as known, each reason "Known, not yet decided (SPB-177)... under SPB-173" — Titan Time `tt-first-task-none`, WebCoQuote's 13, Ameristar's 2 (in each mirror's `test/orphan-classes.allow.json`). Their quick checks are no longer red on them; this ticket replaces each placeholder reason with a decision (style, strip, or a real reason).
