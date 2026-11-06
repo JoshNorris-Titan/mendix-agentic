@@ -1,0 +1,46 @@
+guest access=true guest role=Anonymous module roles=["System.User","Main.Anonymous","Core.Anonymous"]
+  Microflows$Microflow DS_Customer_Approval_PM ["Main.Anonymous"]
+  Forms$Page Customer_Approval ["Main.Administrator","Main.Anonymous","Main.TitanManager"]
+  Microflows$Microflow ACT_Password_SetFromToken ["Core.Anonymous"]
+  Microflows$Microflow ACT_Customer_ApproveHelper ["Main.Anonymous"]
+  Forms$Page Login ["Core.Anonymous"]
+  Microflows$Nanoflow NACT_Login ["Core.Anonymous"]
+  Microflows$Microflow DS_Projects_ByToken ["Main.Anonymous"]
+  Forms$Page ResetPassword_FromToken ["Core.Anonymous"]
+  Microflows$Microflow SUB_GetAttchmentDocmentslist ["Main.Consultant","Main.HR","Main.ProjectManager","Main.TitanManager","Main.Anonymous"]
+  Microflows$Nanoflow NACT_ShowHidePassword ["Core.Administrator","Core.Anonymous","Core.User"]
+  Microflows$Microflow NAV_Email_RecieveToken ["Main.Anonymous"]
+  Microflows$Microflow SUB_ShowAttachmentDocument ["Main.Consultant","Main.HR","Main.ProjectManager","Main.TitanManager","Main.Anonymous"]
+  Microflows$Microflow ACT_Customer_RejectPage ["Main.Anonymous"]
+  Microflows$Nanoflow NACT_CreateNewLoginHelper ["Core.Anonymous"]
+  Microflows$Microflow DS_Project_ByToken ["Main.Anonymous"]
+  Microflows$Microflow NAV_Password_ResetToken ["Core.Anonymous"]
+  Forms$Page Customer_ReviewTimesheetEntry ["Main.Administrator","Main.Anonymous"]
+  Microflows$Microflow DS_ApprovalHelper_ByToken ["Main.Anonymous"]
+  Microflows$Microflow ACT_Password_Forgot ["Core.Anonymous"] EXCLUDED
+  Microflows$Microflow ACT_Password_Forgot_Request ["Core.Anonymous"]
+  Microflows$Microflow ACT_Customer_ShowPage ["Main.Anonymous"]
+  Forms$Page Customer_LinkInvalid ["Main.TitanManager","Main.Administrator","Main.Anonymous"]
+  Forms$Page PrivacyPolicy ["Core.Administrator","Core.User","Core.Anonymous"]
+  Microflows$Microflow DS_Customer_Approval_Client ["Main.Anonymous"]
+  Microflows$Microflow SUB_GetExpenseReportDocs ["Main.Administrator","Main.Anonymous","Main.Consultant","Main.HR","Main.ProjectManager","Main.TitanManager"]
+  Microflows$Microflow SUB_DownloadExpenseReport ["Main.Administrator","Main.Consultant","Main.HR","Main.ProjectManager","Main.TitanManager","Main.Anonymous"]
+  Microflows$Microflow SUB_downladAttachment ["Main.Administrator","Main.Consultant","Main.HR","Main.ProjectManager","Main.TitanManager","Main.Anonymous"]
+  Microflows$Microflow ACT_Customer_ApprovePage ["Main.Anonymous"]
+  Entity LoginHelper rule roles=["Core.Anonymous","Core.Administrator"] create=true delete=true default=ReadWrite xpath=""
+  Entity PasswordVisible rule roles=["Core.Anonymous","Core.Administrator","Core.User"] create=true delete=true default=None xpath=""
+  Entity PasswordResetForm rule roles=["Core.Anonymous"] create=false delete=false default=None xpath=""
+  Entity Project rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]"
+  Entity Assignment rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.AssignmentEntry_Assignment/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval']][Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]"
+  Entity Timesheet rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.AssignmentEntry_Timesheet/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]]"
+  Entity AssignmentEntry rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]"
+  Entity ApprovalHelper rule roles=["Main.Anonymous"] create=false delete=false default=None xpath=""
+  Entity CustomerApprovalHelper rule roles=["Main.Anonymous"] create=false delete=false default=None xpath=""
+  Entity Customer rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.Project_Customer/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]"
+  Entity LineItem rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.LineItem_AssignmentEntry/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]]"
+  Entity AssignmentAttachment rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.AssignmentAttachment_AssignmentEntry/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]]"
+  Entity ExpenseReport rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.ExpenseReport_AssignmentEntry/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]]"
+  Entity ExpenseReportDocuments rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.ExpenseReportDocuments_ExpenseReport/Main.ExpenseReport/Main.ExpenseReport_AssignmentEntry/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]]"
+  Entity AttachmentDocument rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.AttachmentDocument_AssignmentAttachment/Main.AssignmentAttachment/Main.AssignmentAttachment_AssignmentEntry/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]]"
+  Entity AttachmentDocument rule roles=["Main.Anonymous"] create=false delete=false default=None xpath="[Main.AttachmentDocument_AssignmentAttachment/Main.AssignmentAttachment/Main.AssignmentAttachment_AssignmentEntry/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval'][Main.AssignmentEntry_Assignment/Main.Assignment/Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]]"
+  Entity AssignmentEntryApproval rule roles=["Main.Anonymous"] create=false delete=false default=ReadOnly xpath=""
