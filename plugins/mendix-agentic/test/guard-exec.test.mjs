@@ -25,23 +25,23 @@ function workspace(settings = {}) {
   return { ws, app, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 
-function run(w, tool, command, cwd = w.ws) {
+function run(w, tool, command, cwd = w.ws, env = {}) {
   const r = spawnSync("node", [HOOK], {
     input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: tool, tool_input: { command }, cwd }),
     encoding: "utf8",
-    env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws },
+    env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws, ...env },
   });
   assert.equal(r.status, 0, `guard-exec exited ${r.status}: ${r.stderr}`);
   const out = r.stdout ? JSON.parse(r.stdout) : null;
   return out && out.hookSpecificOutput ? out.hookSpecificOutput : null;
 }
-const denied = (w, tool, cmd, cwd) => {
-  const d = run(w, tool, cmd, cwd);
+const denied = (w, tool, cmd, cwd, env) => {
+  const d = run(w, tool, cmd, cwd, env);
   assert.equal(d && d.permissionDecision, "deny", `${tool} should refuse: ${cmd}`);
   return d.permissionDecisionReason;
 };
-const passes = (w, tool, cmd, cwd) => {
-  const d = run(w, tool, cmd, cwd);
+const passes = (w, tool, cmd, cwd, env) => {
+  const d = run(w, tool, cmd, cwd, env);
   assert.equal(d, null, `${tool} should let through: ${cmd}\n${d && d.permissionDecisionReason}`);
 };
 
@@ -355,6 +355,10 @@ test("third review: script variables, ( ) groups, built targets, diag --fix, bun
     // 1. PowerShell $_ and plain variables are script variables, never the environment
     denied(w, "PowerShell", "Get-ChildItem app/javasource | ForEach-Object { Remove-Item $_ -Recurse }");
     denied(w, "PowerShell", "Get-ChildItem app/javasource | % { Remove-Item $_ -Recurse }");
+    // $_ is never read from the environment: an environment _ pointing elsewhere doesn't make the write look safe,
+    // and one pointing into the checkout doesn't make a write from a scratch folder look unsafe
+    denied(w, "PowerShell", "Set-Content $_ x", w.app, { _: path.join(tmp, "elsewhere.txt") });
+    passes(w, "PowerShell", "Set-Content $_ x", tmp, { _: path.join(w.app, "a.txt") });
     denied(w, "Bash", "ls app | while read _; do rm \"$_\"; done", w.app);
     // 2. a statement that starts with a ( ) group still has its redirections checked
     denied(w, "Bash", "(echo x) > app/a.txt");
@@ -387,6 +391,59 @@ test("third review: script variables, ( ) groups, built targets, diag --fix, bun
     // 7. mxcli as a word inside other text is not a command
     passes(w, "Bash", "node x.mjs --log out/mxcli.log --suite test");
     denied(w, "Bash", "python -c \"import subprocess; subprocess.run(['mxcli', 'exec', 'x.mdl'])\"");
+  } finally { w.done(); }
+});
+
+test("last review: MDL strings, splatting, nested shells, built paths, .NET, writers, xargs names, link gap", () => {
+  const w = workspace();
+  try {
+    const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "mx-scratch-")));
+    // 1. MDL strings and comments read in one pass
+    denied(w, "Bash", "mxcli -p app/Demo.mpr -c \"SEARCH '--'; DROP ENTITY Main.X\"");
+    denied(w, "Bash", "mxcli -p app/Demo.mpr -c \"SEARCH '/*'; CREATE ENTITY Main.X (A: String); SEARCH '*/';\"");
+    passes(w, "Bash", "mxcli -p app/Demo.mpr -c \"SEARCH 'drop -- table'; SHOW ENTITIES -- CREATE later\"");
+    // 2. PowerShell splatting
+    denied(w, "PowerShell", "$a=@('exec','x.mdl'); mxcli @a");
+    denied(w, "PowerShell", "mxcli @a");
+    // 3. nested shells
+    denied(w, "Bash", "cmd //c\"echo x > app\\a.txt\"");
+    denied(w, "PowerShell", "cmd /c\"echo x > app\\a.txt\"");
+    denied(w, "Bash", "bash -c -- 'echo x > app/a.txt'");
+    denied(w, "Bash", "echo 'echo x > app/a.txt' | bash");
+    denied(w, "Bash", "bash <<< 'echo x > app/a.txt'");
+    denied(w, "PowerShell", "'Set-Content app\\a.txt x' | powershell -Command -");
+    denied(w, "Bash", "cat script.sh | bash", w.app);
+    passes(w, "Bash", "cat script.sh | bash", tmp);
+    denied(w, "Bash", "ls | xargs sh -c 'echo x > app/a.txt'");
+    denied(w, "Bash", "find . -name '*.md' -exec sh -c 'cp \"$1\" app/javasource/' _ {} \\;");
+    passes(w, "Bash", "echo 'echo hi > out.txt' | bash");
+    // 4+5. removes of a built path from a folder holding the checkout are refused; writes there pass
+    for (const c of ["for d in */; do rm -rf \"$d\"javasource; done", "rm -rf \"$(ls -d a*p)/javasource\""]) denied(w, "Bash", c);
+    denied(w, "PowerShell", "Get-ChildItem -Directory | ForEach-Object { Remove-Item $_ -Recurse -Force }");
+    for (const c of ["tmp=$(mktemp); echo x > \"$tmp\"", "echo x > \"$SCRATCH_UNSET_Y/run-1.log\""]) passes(w, "Bash", c);
+    passes(w, "PowerShell", "$t = New-TemporaryFile; Set-Content $t x");
+    passes(w, "PowerShell", "$p = Join-Path $env:TEMP x.txt; 'x' | Out-File $p");
+    // 6. .NET calls judge the path they are given, built or not
+    denied(w, "PowerShell", "[IO.File]::WriteAllText((Join-Path $PWD 'app\\a.txt'),'x')");
+    passes(w, "PowerShell", `[IO.File]::WriteAllText((Join-Path '${tmp}' 'a.txt'),'x')`);
+    // 8. more writers
+    denied(w, "Bash", "env -C app touch a.txt");
+    denied(w, "PowerShell", "Start-Transcript -Path app\\a.txt");
+    denied(w, "Bash", "awk '{ print > \"app/a.txt\" }' notes.md");
+    denied(w, "Bash", "sort notes.md | sponge app/a.txt");
+    for (const c of ["mxcli.cmd exec x.mdl", "mxcli.bat exec x.mdl", "mxcli widget docs -p app/Demo.mpr", "mxcli widget extract x.mpk", "mxcli fmt -w x.mdl"]) denied(w, "Bash", c);
+    denied(w, "PowerShell", "& .\\mxcli.ps1 exec x.mdl");
+    passes(w, "Bash", "awk '{ print $1 }' notes.md > out.txt");
+    // find from a folder holding the checkout: refused only when it can reach a file in the checkout
+    fs.writeFileSync(path.join(w.app, "theme", "web", "logo.png"), "x");
+    denied(w, "Bash", "find . -name '*.png' -exec rm {} \\;");
+    passes(w, "Bash", "find . -name '*.orig' -delete");
+    denied(w, "Bash", "find . -type f -delete");
+    passes(w, "Bash", "find . -path ./app -prune -o -name '*.png' -exec rm {} \\;");
+    // 9. names piped into xargs are judged against the folder it runs in
+    fs.mkdirSync(path.join(w.ws, "docs"), { recursive: true });
+    denied(w, "Bash", "echo ../app | xargs rm -rf", path.join(w.ws, "docs"));
+    passes(w, "Bash", "echo old.log | xargs rm -f", path.join(w.ws, "docs"));
   } finally { w.done(); }
 });
 

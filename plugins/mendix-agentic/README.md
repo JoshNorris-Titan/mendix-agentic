@@ -14,7 +14,11 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
     mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
     checkout (redirections, file commands, cmdlets), except in the folders listed in
-    `checkoutWrites.allowedPaths`;
+    `checkoutWrites.allowedPaths`. It stops the ordinary forms of an honest mistake and is not a
+    sandbox: a link made earlier in the same command and then written through, a script file's own
+    writes, and the Write and Edit tools are not covered. A project whose `checkout` is the workspace
+    itself (`"."`, like the throwaway) has every shell write in the workspace refused, on purpose: the
+    whole workspace is the app, so it lists the folders it writes;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
   - a restore point before every model write;
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
