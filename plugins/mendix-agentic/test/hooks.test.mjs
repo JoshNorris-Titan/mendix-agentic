@@ -304,6 +304,25 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
   } finally { w.done(); }
 });
 
+test("which Studio Pro versions save a write by themselves (SPB-161)", async () => {
+  const { writesSaveThemselves } = await import("../hooks/lib.mjs");
+  const cases = { "11.12.2": false, "11.12.5": false, "11.12.6": true, "11.13.0": true, "11.15.0": true, "12.0.0": true, "10.24.0": false, "": null, "Mendix 11.15": null };
+  for (const [v, want] of Object.entries(cases)) assert.equal(writesSaveThemselves(v), want, v);
+  assert.equal(writesSaveThemselves(null), null);
+  assert.equal(writesSaveThemselves(undefined), null);
+});
+
+test("an 11.12 error check with an empty documents list clears nothing (it checked nothing)", () => {
+  const w = workspace();
+  try {
+    run("before-write.mjs", write("ped_update_document", { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] }), w.env);
+    const check = (documents) => run("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_input: { documents }, tool_response: { content: [{ type: "text", text: "No errors found." }] } }, w.env);
+    const out = check([]);
+    assert.match(out.hookSpecificOutput.additionalContext, /Still unchecked after this error check: Main\.ACT_Save/);
+    assert.equal(check([{ documentType: "Microflows$Microflow", documentName: "Main.ACT_Save" }]), null);
+  } finally { w.done(); }
+});
+
 test("auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo", () => {
   const w = workspace();
   const remote = fs.mkdtempSync(path.join(os.tmpdir(), "mx-remote-"));
