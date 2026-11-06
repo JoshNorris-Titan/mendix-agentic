@@ -154,6 +154,45 @@ describe("S4 evaluator — the client's semantics", () => {
     expect(evaluateTree(tree, host({ currentObject: ts("Draft") }))).toBe("This week · Sep 6 – 12");
   });
 
+  // SPB-174: a caption with a fallback text compiles to `_catchEmptyVar(<+ expression>, "<fallback>")`
+  // (11.15.0, Ameristar's Main.Order_FinalExam_Details tbCorrected); the client's function is
+  // `arg1 ?? arg2`, an empty variable read in arg1 counting as undefined.
+  it("a caption with a fallback text: wrapped as the compiler wraps it, and shown when the caption is unavailable", () => {
+    const tree = templateTree(
+      {
+        "t:template": { translations: [{ languageCode: "en_US", text: "Corrected value for {1}" }] },
+        "t:fallback": { translations: [{ languageCode: "en_US", text: "Corrected value" }] },
+        parameters: [{ expression: "$currentObject/Status" }],
+      },
+      SAMPLE,
+    );
+    expect(tree).toEqual({
+      type: "function",
+      name: "_catchEmptyVar",
+      parameters: [
+        { type: "function", name: "+", parameters: [{ type: "literal", value: "Corrected value for " }, { type: "variable", variable: "currentObject", path: "Status" }] },
+        { type: "literal", value: "Corrected value" },
+      ],
+    });
+    expect(evaluateTree(tree, host({ currentObject: ts("Draft") }))).toBe("Corrected value for Draft");
+    // an empty $currentObject: unavailable without the wrapper, the fallback with it
+    expect(evaluateOutcome((tree as unknown as { parameters: Parameters<typeof evaluateOutcome>[0][] }).parameters[0]!, host({ currentObject: undefined })).status).toBe("unavailable");
+    expect(evaluateOutcome(tree, host({ currentObject: undefined }))).toEqual({ status: "available", value: "Corrected value" });
+    // an empty fallback compiles to no wrapper
+    const plain = templateTree(
+      { "t:template": { translations: [{ languageCode: "en_US", text: "/ {1}" }] }, "t:fallback": { translations: [{ languageCode: "en_US", text: "" }] }, parameters: [{ expression: "$o/Status" }] },
+      SAMPLE,
+    );
+    expect((plain as { name: string }).name).toBe("+");
+  });
+
+  it("_catchEmptyVar: a non-empty first argument wins; an error other than an empty variable still fails", () => {
+    const tree = (first: string) => ({ type: "function" as const, name: "_catchEmptyVar", parameters: [compileExpression(first), { type: "literal" as const, value: "fb" }] });
+    expect(evaluateTree(tree("$o/Status"), host({ o: ts("Draft") }))).toBe("Draft");
+    expect(evaluateTree(tree("$o/Status"), host({ o: ts(undefined) }))).toBe("fb"); // empty value: `undefined ?? "fb"`
+    expect(evaluateOutcome(tree("$o/Missing > 1"), host({ o: ts() })).status).toBe("error");
+  });
+
   it("numbers: round HALF_UP, floor/ceil, toString, formatDecimal, _format", () => {
     expect(run("round(2.5)")).toEqual(new Big(3));
     expect(run("round(-2.5)")).toEqual(new Big(-3));

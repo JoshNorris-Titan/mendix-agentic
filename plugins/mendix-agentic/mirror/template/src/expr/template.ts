@@ -7,6 +7,13 @@
  * Verified on one app's page captions (11.12.2) by the oracle test.
  * Empty literal pieces are dropped; a template that is exactly one parameter is that parameter.
  *
+ * A non-empty FALLBACK text (`t:fallback`) wraps the whole tree: `_catchEmptyVar(tree, "fallback")`
+ * (compiled by 11.15.0, Ameristar's Main.Order_FinalExam_Details tbCorrected screen-reader label;
+ * SPB-174). The client's `_catchEmptyVar` is `arg1 ?? arg2` with an error handler that turns an
+ * EmptyVariableAccessError in its FIRST argument into `undefined` — the same code in 11.12.6's and
+ * 11.15.0's mendix package — so the fallback shows when the caption is unavailable or empty-valued.
+ * An empty fallback compiles to no wrapper.
+ *
  * A parameter becomes:
  *   expression parameter → the lowered expression;
  *   attribute parameter  → the attribute, read from the object in scope (`currentObject`), or from
@@ -109,6 +116,13 @@ export function templateTree(template: RawClientTemplate, domain: DomainModel, s
     if (!p) throw new Error(`caption template uses {${piece}} but has ${params.length} parameter(s)`);
     return p.expression ? compileExpression(p.expression, stats) : attributeParameterTree(p, domain);
   });
-  if (parts.length === 0) return { type: "literal", value: "" };
-  return parts.slice(1).reduce<ExprNode>((acc, x) => ({ type: "function", name: "+", parameters: [acc, x] }), parts[0]!);
+  const joined: ExprNode =
+    parts.length === 0 ? { type: "literal", value: "" } : parts.slice(1).reduce<ExprNode>((acc, x) => ({ type: "function", name: "+", parameters: [acc, x] }), parts[0]!);
+  return withFallback(joined, englishText(template["t:fallback"]));
+}
+
+/** `tree` wrapped as the compiler wraps a caption with a non-empty fallback text (see the header). */
+export function withFallback(tree: ExprNode, fallback: string | undefined): ExprNode {
+  if (!fallback) return tree;
+  return { type: "function", name: "_catchEmptyVar", parameters: [tree, { type: "literal", value: fallback }] };
 }

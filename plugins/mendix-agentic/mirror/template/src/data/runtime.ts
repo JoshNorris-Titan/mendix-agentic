@@ -103,7 +103,7 @@ import {
 } from "../expr/format.ts";
 import { compileExpression } from "../expr/lower.ts";
 import { ExpressionSyntaxError } from "../expr/parse.ts";
-import { attributeParameterTree, templatePieces, type RawTemplateParameter } from "../expr/template.ts";
+import { attributeParameterTree, templatePieces, withFallback, type RawTemplateParameter } from "../expr/template.ts";
 import { bindingTier, boundObjects, callSiteBinding, chosenBinding, scopeObjectId, type BindingLookup } from "../flows/adapter.ts";
 import { flowArgs, type ArgsHost } from "../flows/args.ts";
 import { createFlows, FlowStubError, type CallSite, type FlowContext, type FlowKind, type FlowResult, type Flows, type FlowsOptions } from "../flows/registry.ts";
@@ -484,7 +484,8 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
     /**
      * A caption template as the compiler flattens it (src/expr/template.ts): the literal pieces and
      * the parameters joined with `+` into ONE expression, evaluated once. Unavailable (a parameter
-     * reads an empty variable) → "" as a whole, as in the client. When the mirror cannot evaluate
+     * reads an empty variable) → "" as a whole, as in the client — or the fallback text, when the
+     * caption has one (`_catchEmptyVar`, src/expr/template.ts). When the mirror cannot evaluate
      * it — a part it cannot build or resolve, or an evaluation error the client would hit too — the
      * failure is marked and the caption is shown piece by piece, the marker text in place of each
      * failing part (the literal pieces kept, so a person can see where it failed).
@@ -511,7 +512,7 @@ export function createRuntime(options: RuntimeOptions): MirrorRuntimeParts {
       const trees = parts.flatMap((x) => (x.tree ? [x.tree] : []));
       let whole: Outcome | undefined;
       if (trees.length === parts.length) {
-        whole = evaluateOutcome(trees.length ? joinWithPlus(trees) : { type: "literal", value: "" }, h);
+        whole = evaluateOutcome(withFallback(trees.length ? joinWithPlus(trees) : { type: "literal", value: "" }, req.fallback), h);
         if (whole.status === "available") return captionText(whole.value);
         if (whole.status === "unavailable") return "";
       }

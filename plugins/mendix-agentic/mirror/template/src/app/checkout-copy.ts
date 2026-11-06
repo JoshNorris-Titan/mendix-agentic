@@ -43,6 +43,11 @@ export const MIRROR_COPY_PATHS: readonly string[] = [
   // the runtime and the pages: system texts, the build's install version, widgets, images
   "deployment/web/index.js",
   "deployment/web/rollup.config.mjs",
+  // where a build without rollup.config.mjs names its install (src/config.ts → readBuildInstallVersion,
+  // SPB-174): 11.15 in its chunks' file names (3.4 MB on Ameristar), 11.12 in variables.gradle, read
+  // only beside built chunks
+  "deployment/web/dist/chunks",
+  "deployment/variables.gradle",
   "deployment/web/widgets",
   "deployment/web/img",
   // the compiled pages and layouts (blast, the gate table's staleness)

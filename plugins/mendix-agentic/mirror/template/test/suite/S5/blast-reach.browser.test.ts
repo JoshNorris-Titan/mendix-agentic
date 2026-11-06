@@ -107,12 +107,16 @@ beforeAll(() => {
   original = readInCopy(copy, SCSS);
 
   const index = indexCompiledSources(copy);
-  const source = compiledSources(copy, PAGE).page;
+  // the page's own source decides which class is picked; the widgets a rule on it styles are the
+  // page's AND its layout's (Ameristar's Layout_Workspace puts .app-stack on cntNavSection0…3 too,
+  // so the outline moved on them as well — found once this test first ran there, SPB-174)
+  const { page: source, layout } = compiledSources(copy, PAGE);
   const classes = pageLevelClasses(index);
   for (const cls of classes) {
     if (!index.pages.get(PAGE)?.has(cls)) continue;
     const widgets = widgetsWithClass(source, cls);
     if (widgets.length > 0) {
+      for (const w of widgetsWithClass(layout, cls)) if (!widgets.includes(w)) widgets.push(w);
       OWN = { cls, widgets, carrying: carriers(index, cls) };
       break;
     }

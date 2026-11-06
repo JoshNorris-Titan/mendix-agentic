@@ -17,7 +17,8 @@
     "test/suite/S5/routes.test.ts",
     "test/suite/S5/shot-daemon.test.ts",
     "test/suite/S5/blast.test.ts",
-    "test/suite/S5/profile.test.ts"
+    "test/suite/S5/profile.test.ts",
+    "test/suite/S5/copy-version.test.ts"
   ],
   "background": [
     "test/suite/S1/hot-swap.browser.test.ts",

@@ -511,6 +511,20 @@ export function evaluateTree(node: ExprNode, host: EvalHost): Value {
       return host.attribute(obj, node.path);
     }
     case "function": {
+      // The client's `_catchEmptyVar(a, b)` (the compiler's wrapper for a caption with a fallback
+      // text, src/expr/template.ts): `a ?? b`, where an empty variable read inside `a` makes `a`
+      // undefined instead of making the whole expression unavailable. Read in 11.12.6's and 11.15.0's
+      // mendix package (expressionFunctions._catchEmptyVar), identical in both.
+      if (node.name === "_catchEmptyVar" && node.parameters.length === 2) {
+        let first: Value;
+        try {
+          first = evaluateTree(node.parameters[0]!, host);
+        } catch (e) {
+          if (!(e instanceof EmptyVariableError)) throw e;
+          first = undefined;
+        }
+        return first ?? evaluateTree(node.parameters[1]!, host);
+      }
       const fn = FUNCTIONS[node.name];
       if (!fn) throw new UnresolvedError(`unknown function ${node.name}()`);
       const args = node.parameters.map((p) => evaluateTree(p, host));
