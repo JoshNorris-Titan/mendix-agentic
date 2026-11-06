@@ -3,15 +3,15 @@
 
 # Backlog
 
-_148 tickets, 62 open._
+_150 tickets, 64 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 58 |
-| ready | 1 |
-| in-progress | 1 |
+| ready | 2 |
+| in-progress | 2 |
 | in-review | 2 |
 | done | 85 |
 | cancelled | 1 |
@@ -23,18 +23,20 @@ _148 tickets, 62 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
+| [SPB-245](SPB-245-confirm-version-control-steps-in-the-session-ins.md) | Confirm version-control steps in the session instead of a Windows popup | story | in-progress | P1 | M |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-242](SPB-242-first-real-use-of-version-control-in-webcoquote.md) | First real use of version-control, in WebCoQuote | task | ready | P2 | S |
+| [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 85/147 done_
+_in-progress · 85/149 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -185,6 +187,8 @@ _in-progress · 85/147 done_
 | [SPB-242](SPB-242-first-real-use-of-version-control-in-webcoquote.md) | First real use of version-control, in WebCoQuote | task | ready | P2 | S |
 | [SPB-243](SPB-243-let-version-control-commit-pull-and-push-when-th.md) | Let version-control commit, pull and push when the server has moved on | story | done | P1 | M |
 | [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | done | P1 | S |
+| [SPB-245](SPB-245-confirm-version-control-steps-in-the-session-ins.md) | Confirm version-control steps in the session instead of a Windows popup | story | in-progress | P1 | M |
+| [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
 
 ## Closed
 
