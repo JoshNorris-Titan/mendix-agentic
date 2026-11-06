@@ -11,8 +11,7 @@
  * (compiled by 11.15.0, Ameristar's Main.Order_FinalExam_Details tbCorrected screen-reader label;
  * SPB-174). The client's `_catchEmptyVar` is `arg1 ?? arg2` with an error handler that turns an
  * EmptyVariableAccessError in its FIRST argument into `undefined` — the same code in 11.12.6's and
- * 11.15.0's mendix package — so the fallback shows when the caption is unavailable or empty-valued.
- * An empty fallback compiles to no wrapper.
+ * 11.15.0's mendix package. An empty fallback compiles to no wrapper.
  *
  * A parameter becomes:
  *   expression parameter → the lowered expression;

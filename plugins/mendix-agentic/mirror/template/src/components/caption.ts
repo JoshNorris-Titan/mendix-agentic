@@ -41,11 +41,14 @@
  * `_catchEmptyVar(<the + expression>, "<fallback>")` (compiled by 11.15.0: Ameristar's
  * Main.Order_FinalExam_Details, a text box's screen-reader label "Corrected value for {1}" with
  * fallback "Corrected value"); the client's `_catchEmptyVar` is `arg1 ?? arg2` where an empty
- * variable read in `arg1` makes it undefined (identical in 11.12.6's and 11.15.0's client). So an
- * UNAVAILABLE caption shows the fallback instead of "". The runtime's evaluator gets the fallback in
- * the request and evaluates the client's wrapper (src/expr/template.ts → withFallback); the
- * parameter-by-parameter path shows the fallback when the caption is unavailable. A template with no
- * parameters is never unavailable, so its fallback never shows.
+ * variable read in `arg1` makes it undefined (identical in 11.12.6's and 11.15.0's client). The
+ * `+` expression is never null itself — `+` turns an empty operand into "" and `_format` /
+ * `getCaption` return "" for an empty value — so the fallback shows when the caption is UNAVAILABLE,
+ * and not for an empty value. (The one exception would be a template that is exactly one String
+ * attribute whose value the client holds as null rather than ""; the mirror holds an empty String as
+ * undefined either way and cannot tell them apart, so it does not guess: an empty value shows "".)
+ * Both paths do this: the runtime's evaluateTemplate (src/data/runtime.ts) and the parameter-by-
+ * parameter one below. A template with no parameters is never unavailable, so its fallback never shows.
  */
 import {
   evaluateString,

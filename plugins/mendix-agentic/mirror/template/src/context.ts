@@ -48,7 +48,7 @@
  *   interface TemplateRequest {        // a whole caption template (Pages$ClientTemplate)
  *     template: string;                // the text with {1}, {2}, … (every {n} has a parameter)
  *     parameters: readonly TemplateParameter[];   // src/components/caption.ts's CaptionParameter
- *     fallback?: string;               // t:fallback, when not empty (the client's _catchEmptyVar)
+ *     fallback?: string;               // t:fallback, when not empty: shown when the caption is unavailable
  *     widget: WidgetRef;
  *     scope: ObjectScope | null | undefined;
  *   }
@@ -281,7 +281,7 @@ export interface TemplateRequest {
   /** The template text with `{1}`, `{2}`, … — every `{n}` has a parameter (the caller checks). */
   template: string;
   parameters: readonly TemplateParameter[];
-  /** `t:fallback` when not empty: the text shown instead of an unavailable (or empty-valued) caption. */
+  /** `t:fallback` when not empty: the text shown instead of an UNAVAILABLE caption (src/components/caption.ts → FALLBACK). */
   fallback?: string;
   widget: WidgetRef;
   scope: ObjectScope | null | undefined;
