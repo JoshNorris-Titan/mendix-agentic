@@ -3,13 +3,13 @@
 
 # Backlog
 
-_133 tickets, 59 open._
+_140 tickets, 66 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 49 |
+| backlog | 56 |
 | in-progress | 8 |
 | in-review | 2 |
 | done | 73 |
@@ -38,7 +38,7 @@ _Nothing marked ready._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 73/132 done_
+_in-progress · 73/139 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -174,6 +174,13 @@ _in-progress · 73/132 done_
 | [SPB-227](SPB-227-the-mirror-s-scripts-say-ctrl-s-only-on-versions.md) | The mirror's scripts say Ctrl+S only on versions that need it | bug | backlog | P3 | S |
 | [SPB-228](SPB-228-probe-writes-mjs-and-the-nanoflows-app-settings.md) | probe-writes.mjs and the nanoflows/app-settings texts give a full error-check call by version | bug | backlog | P3 | S |
 | [SPB-229](SPB-229-titan-time-drops-its-gate-numbers-correction-now.md) | Titan Time drops its Gate numbers correction now the mirror manual follows the project | chore | backlog | P3 | S |
+| [SPB-230](SPB-230-the-mirror-places-a-container-s-on-click-action.md) | The mirror places a container's on-click action where 11.15 stores it | bug | backlog | P3 | S |
+| [SPB-231](SPB-231-the-mirror-s-image-widget-renders-on-11-15.md) | The mirror's Image widget renders on 11.15 | bug | backlog | P3 | S |
+| [SPB-232](SPB-232-the-mirror-s-menubar-check-runs-on-11-15.md) | The mirror's MenuBar check runs on 11.15 | chore | backlog | P3 | S |
+| [SPB-233](SPB-233-s3-shells-becomes-a-suite-test.md) | S3/shells becomes a suite test | chore | backlog | P3 | M |
+| [SPB-234](SPB-234-titan-time-s-gates-and-action-role-checks-move-t.md) | Titan Time's gates and action-role checks move to the suite once its gates.json is rebuilt | chore | backlog | P3 | S |
+| [SPB-235](SPB-235-p6-stub-check-covers-pages-with-no-sample-entry.md) | P6 stub check covers pages with no sample entry | chore | backlog | P3 | S |
+| [SPB-236](SPB-236-a-viewport-rows-flake-on-throttled-full-page-sho.md) | A viewport-rows flake on throttled full-page shots | bug | backlog | P3 | S |
 
 ## Closed
 
