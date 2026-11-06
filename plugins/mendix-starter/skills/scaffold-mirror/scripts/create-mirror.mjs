@@ -3,10 +3,13 @@
 // needs before `npm install` and `npm run generate` can work. Copies files only: it never runs
 // git, npm, or anything against the Mendix checkout or Studio Pro.
 //
-//   node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build]
+//   node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build] [--no-remote]
 //
 // --before-build: the app has not been built yet (a setup helper copying early); the "app built"
 // check is NOT RUN instead of FAILED, and generate waits for the first app run.
+// --no-remote: the kickoff said `no remote` (or `no mirror git`). Records it as mirror.remote: false in the
+// workspace's .claude/mendix-project.json (SPB-136), so the mirror engine and every later session know the mirror
+// never gets a remote and is never pushed. Done even with --check-only; it is the one write outside mirror/.
 //
 // The project file is read through the suite's settings reader (scripts/project-settings.mjs), so the checkout,
 // mirror.mendixInstall and the rest get the suite's defaults.
@@ -17,7 +20,7 @@ import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { readProjectSettings } from "../../../scripts/project-settings.mjs";
+import { readProjectSettings, setProjectSetting } from "../../../scripts/project-settings.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = resolve(HERE, "..", "..", "..");
@@ -31,9 +34,10 @@ const opt = (name) => {
 };
 const checkOnly = argv.includes("--check-only");
 const beforeBuild = argv.includes("--before-build");
+const noRemote = argv.includes("--no-remote");
 const workspaceArg = opt("--workspace");
 if (!workspaceArg) {
-  console.error("usage: node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build]");
+  console.error("usage: node create-mirror.mjs --workspace <path> [--template <path>] [--check-only] [--before-build] [--no-remote]");
   process.exit(2);
 }
 const workspace = resolve(workspaceArg);
@@ -55,6 +59,21 @@ let project;
     if (missing.length) report("FAILED", "project file", `${projectFile} has no ${missing.join(", ")}`);
     else if (project.problems.length) report("FAILED", "project file", project.problems.join("; "));
     else report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
+  }
+}
+
+// 1b. No remote: recorded in the settings, where the mirror engine reads it (mirror.remote).
+if (noRemote) {
+  if (!project) report("NOT RUN", "record no remote", "the project file could not be read");
+  else {
+    try {
+      const changed = setProjectSetting(workspace, "mirror.remote", false);
+      const after = readProjectSettings(workspace);
+      if (after.error || after.settings.mirror.remote !== false) report("FAILED", "record no remote", after.error || "mirror.remote does not read back false");
+      else report("PASSED", "record no remote", `mirror.remote: false in ${projectFile}${changed ? "" : " (already)"}`);
+    } catch (e) {
+      report("FAILED", "record no remote", e.message);
+    }
   }
 }
 

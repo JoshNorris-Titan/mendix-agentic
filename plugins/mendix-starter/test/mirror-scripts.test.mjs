@@ -55,6 +55,33 @@ test("a field of the wrong kind fails the project-file check, as the suite would
   } finally { w.done(); }
 });
 
+test("--no-remote records mirror.remote false in the settings, keeping every other field (SPB-136)", () => {
+  const given = { _comment: "kept", name: "Demo", mcpPort: 7797, studioProVersion: "11.12.6", mirror: { modules: ["Core"] }, jira: { site: "" } };
+  const w = workspace(given);
+  try {
+    const c = run("create-mirror.mjs", "--workspace", w.ws, "--check-only", "--no-remote");
+    assert.match(line(c.out, "record no remote"), /^PASSED\s+record no remote - mirror\.remote: false in /);
+    const after = JSON.parse(fs.readFileSync(w.file, "utf8"));
+    assert.deepEqual(after, { ...given, mirror: { modules: ["Core"], remote: false } });
+    assert.equal(readProjectSettings(w.ws).settings.mirror.remote, false);
+    // The suite's own command line, as the skill's check 1 runs it, reads it back false.
+    const r = spawnSync(process.execPath, [path.join(STARTER, "scripts", "suite.mjs"), "lib/settings.mjs", "--workspace", w.ws, "mirror.remote"], { encoding: "utf8" });
+    assert.equal(r.stdout.trim(), "false");
+    // A second run says it was already recorded and changes nothing.
+    const again = run("create-mirror.mjs", "--workspace", w.ws, "--check-only", "--no-remote");
+    assert.match(line(again.out, "record no remote"), /\(already\)$/);
+
+    // Without the flag nothing is written: the default stays a remote.
+    const plain = workspace({ name: "Demo", mcpPort: 7797, studioProVersion: "11.12.6" });
+    try {
+      const before = fs.readFileSync(plain.file, "utf8");
+      const p = run("create-mirror.mjs", "--workspace", plain.ws, "--check-only");
+      assert.equal(line(p.out, "record no remote"), "");
+      assert.equal(fs.readFileSync(plain.file, "utf8"), before);
+    } finally { plain.done(); }
+  } finally { w.done(); }
+});
+
 test("no settings file, or one that doesn't parse, fails; a parent folder's file is never used", () => {
   const parent = workspace({ name: "Parent", mcpPort: 7797, studioProVersion: "11.12.6" });
   const child = path.join(parent.ws, "child");

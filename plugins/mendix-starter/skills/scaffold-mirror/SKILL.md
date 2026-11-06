@@ -45,6 +45,9 @@ data, behaviour overrides and divergence list are not part of it.
    Every line must be PASSED. It checks the project file, Node, the Mendix install for
    `studioProVersion`, that the app has been built, and that the workspace ignores `/mirror/`,
    then copies the suite's mirror and records its engine files as the suite's.
+   If the kickoff said `no remote` or `no mirror git`, add `--no-remote`: it writes
+   `"mirror": { "remote": false }` into `.claude/mendix-project.json`, so the mirror's engine and
+   every later session know the mirror never gets a remote and is never pushed.
    Before the first build, add `--before-build` (the "app built" line is then NOT RUN); run
    `--check-only` again before step 4.
 2. **Repo**: in `<ws>\mirror\`, `git init -b main`. The first commit comes after step 8.
@@ -102,7 +105,10 @@ data, behaviour overrides and divergence list are not part of it.
 Report each as **passed / failed / parked / not run**, with the command and its last lines:
 
 1. **Copy**: `create-mirror.mjs` printed `7 passed, 0 failed` (or `6 passed, 0 failed, 1 not run`
-   with `--before-build`, then `--check-only` shows "app built" PASSED before step 4).
+   with `--before-build`, then `--check-only` shows "app built" PASSED before step 4). With
+   `--no-remote`, one more PASSED line, `record no remote`, and
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" lib/settings.mjs --workspace <ws> mirror.remote`
+   prints `false`.
 2. **Install**: `npm ci` exited 0.
 3. **Generate**: `generate: 12 passed, 0 failed, 0 not run`.
 4. **Layouts**: `add-layouts.mjs` printed `0 failed`, and `npm run seed:all` names no layout
@@ -120,4 +126,5 @@ Report each as **passed / failed / parked / not run**, with the command and its 
     `/@fs/<app>/deployment/model/config.json` answers 403.
 13. **Repo**: `<ws>\mirror\` is a git repo with one commit, `git -C <ws> status` does not list
     `mirror/`, and (unless `no remote`) `git -C <ws>\mirror status -sb` shows it tracking
-    `origin/main`.
+    `origin/main`. With `no remote`: `git -C <ws>\mirror remote` prints nothing and
+    `mirror.remote` is `false` (check 1).
