@@ -107,9 +107,10 @@ function defaults(home) {
     // pre-commit-check/scripts/project-checks.mjs: { "name", "run" (a shell command), "cwd" (relative to the
     // workspace; default the workspace) }. Any check that exits non-zero stops the commit.
     "preCommit.checks": { value: [], kind: "checks" },
+    // The board's To Do column is picked by jira.project and jira.todo (next-ticket). jira.board was on the
+    // approved list, but no step needs a board id, so it was taken off (SPB-125).
     "jira.site": { value: "", kind: "text" },
     "jira.project": { value: "", kind: "text" },
-    "jira.board": { value: null, kind: "string" },
     "jira.server": { value: "atlassian", kind: "string" },
     "jira.cloudId": { value: null, kind: "string" },
     "jira.todo": { value: null, kind: "string" },

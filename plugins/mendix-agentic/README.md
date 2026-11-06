@@ -98,7 +98,6 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `tests.newEndToEnd` | `true` | `false`: a spec a change broke is fixed, but no new end-to-end spec is added unless Josh asks for one by name; a hands-off run's commit refuses a new spec file (`*.test.*` or `*.spec.*`; not a fixture or a moved spec) |
 | `preCommit.checks` | none | the project's own checks before a commit, in order, after lint: `[{ "name", "run", "cwd" }]` (`run` a shell command, `cwd` relative to the workspace). Any that fails stops the commit (`pre-commit-check` step L; a hands-off run's Gate 6), and so does a `lint` or `preCommit` setting written wrongly |
 | `jira.site`, `jira.project` | none | the ticket board for `next-ticket`, `my-tickets` and Gate 7's comment |
-| `jira.board` | none | the board to pick the next ticket from (not read yet: `next-ticket` narrows to the board's column with `jira.todo`) |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
 | `jira.todo` | `statusCategory = "To Do"` | JQL for the board's To Do column, when it is narrower |
