@@ -52,6 +52,9 @@ test("a field of the wrong kind fails the project-file check, as the suite would
     const c = run("create-mirror.mjs", "--workspace", w.ws, "--check-only");
     assert.match(line(c.out, "project file"), /^FAILED\s+project file - .*mcpPort/);
     assert.equal(c.status, 1);
+    const a = run("add-layouts.mjs", "--workspace", w.ws, "--check-only");
+    assert.match(line(a.out, "project file"), /^FAILED\s+project file - .*mcpPort/);
+    assert.equal(a.status, 1);
   } finally { w.done(); }
 });
 
@@ -70,6 +73,18 @@ test("--no-remote records mirror.remote false in the settings, keeping every oth
     // A second run says it was already recorded and changes nothing.
     const again = run("create-mirror.mjs", "--workspace", w.ws, "--check-only", "--no-remote");
     assert.match(line(again.out, "record no remote"), /\(already\)$/);
+
+    // A file with a byte-order mark, CRLF line endings and a 4-space indent keeps all three.
+    const crlf = workspace();
+    try {
+      fs.writeFileSync(crlf.file, "﻿" + JSON.stringify({ name: "Demo", mcpPort: 7797, studioProVersion: "11.12.6" }, null, 4).replace(/\n/g, "\r\n") + "\r\n");
+      run("create-mirror.mjs", "--workspace", crlf.ws, "--check-only", "--no-remote");
+      const t = fs.readFileSync(crlf.file, "utf8");
+      assert.ok(t.startsWith("﻿{\r\n    \"name\""), JSON.stringify(t.slice(0, 20)));
+      assert.ok(!/[^\r]\n/.test(t), "every line ends CRLF");
+      assert.equal(JSON.parse(t.slice(1)).mirror.remote, false);
+      assert.deepEqual(fs.readdirSync(path.dirname(crlf.file)), ["mendix-project.json"]); // no temporary file left
+    } finally { crlf.done(); }
 
     // Without the flag nothing is written: the default stays a remote.
     const plain = workspace({ name: "Demo", mcpPort: 7797, studioProVersion: "11.12.6" });

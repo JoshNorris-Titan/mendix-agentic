@@ -7,7 +7,7 @@
 //   readProjectSettings(workspace) -> { settings } | { error }
 //   setProjectSetting(workspace, "a.b", value)   writes one field into the file, keeping every other field
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,7 +33,11 @@ export function readProjectSettings(workspace) {
 
 export function setProjectSetting(workspace, dotted, value) {
   const file = join(resolve(workspace), SETTINGS_FILE);
-  const text = readFileSync(file, "utf8").replace(/^﻿/, "");
+  const original = readFileSync(file, "utf8");
+  const bom = original.startsWith("﻿") ? "﻿" : "";
+  const text = original.slice(bom.length);
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const indent = (text.match(/^[{[][ \t]*\r?\n([ \t]+)\S/) || [])[1] || "  ";
   const raw = JSON.parse(text);
   const keys = dotted.split(".");
   let o = raw;
@@ -44,6 +48,9 @@ export function setProjectSetting(workspace, dotted, value) {
   const before = o[keys.at(-1)];
   if (before === value) return false;
   o[keys.at(-1)] = value;
-  writeFileSync(file, JSON.stringify(raw, null, 2) + "\n");
+  // The file's own byte-order mark, line ending and indent are kept; written to a temporary file, then renamed.
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, bom + JSON.stringify(raw, null, indent).replace(/\n/g, eol) + eol);
+  renameSync(tmp, file);
   return true;
 }
