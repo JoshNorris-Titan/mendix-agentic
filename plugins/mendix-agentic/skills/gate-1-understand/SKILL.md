@@ -86,8 +86,8 @@ the narration between gates, not the gates themselves.
 - **How it works today** means the live model over the connection (read-only tools only) and the
   project's own rules files (`workflow.rules` in `.claude/mendix-project.json`). Nothing is
   written to the model, the checkout or the workspace before approval, except the Gate 1 page below.
-- **A ticket from the board** (`next-ticket`) is read in full, comments included, before anything
-  is said.
+- **A ticket from the board** (`next-ticket`), or a task from the project's list (`next-task`), is
+  read in full, comments included, before anything is said.
 - **The project's workflow.** Session start says when a project renames steps (`workflow.steps`) or
   leaves one out (`workflow.skip`); run in the workspace,
   `node "<suite>/lib/settings.mjs" steps` prints them (`<suite>` is two folders up from this skill's

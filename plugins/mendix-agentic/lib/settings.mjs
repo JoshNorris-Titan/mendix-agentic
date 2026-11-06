@@ -118,6 +118,11 @@ function defaults(home) {
     "jira.server": { value: "atlassian", kind: "string" },
     "jira.cloudId": { value: null, kind: "string" },
     "jira.todo": { value: null, kind: "string" },
+    // The project's own list of what to do next (SPB-146), read by next-task: a file in the workspace, filled by the
+    // project's own rules ("Next-task list" in its rule files). from "jira": the list is the board's To Do
+    // column, and next-task hands over to next-ticket.
+    "nextTask.from": { value: "list", kind: ["list", "jira"] },
+    "nextTask.list": { value: "docs/next-tasks.md", kind: "string" },
     "commits.ticketKey": { value: true, kind: "boolean" },
     "outward.forbid": { value: [], kind: "strings" },
     "outward.label": { value: DEFAULT_LABEL, kind: "string" },
@@ -294,6 +299,14 @@ export function emailCatalog(s) {
   if (!rel) return null;
   const abs = s.workspace ? path.resolve(s.workspace, rel) : rel;
   return { path: abs, rel, from: set ? "docs.emailCatalog" : "the starter's layout", exists: s.workspace ? fs.existsSync(abs) : null };
+}
+
+// Where the project's next-task list lives: { path (absolute), rel, from, exists } (SPB-146).
+export function nextTaskList(s) {
+  const nt = (s && s.nextTask) || {};
+  const rel = nt.list || "docs/next-tasks.md";
+  const abs = s && s.workspace ? path.resolve(s.workspace, rel) : rel;
+  return { path: abs, rel, from: nt.from || "list", exists: s && s.workspace ? fs.existsSync(abs) : null };
 }
 
 // What every Gate 5 reviewer is handed about the project (SPB-144): its house style, its own rule files (which

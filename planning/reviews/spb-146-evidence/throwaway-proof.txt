@@ -1,0 +1,27 @@
+workspace: C:\Users\Josh\AppData\Local\Temp\spb146-proof-sKdeMO (settings copied from C:/Users/Josh/Mendix/spb-throwaway)
+
+## no list yet
+exit 0  stop="missing"  top=none  items=0
+message: No next-task list at docs/next-tasks.md (nextTask.list).
+fillRules: CLAUDE.md "Next-task list"
+
+## empty list
+exit 0  stop="empty"  top=none  items=0
+message: The next-task list docs/next-tasks.md is empty.
+fillRules: CLAUDE.md "Next-task list"
+
+## three items, written out of id order
+exit 0  stop=null  top=["SPB-T3","Rename the order overview","by hand"]  items=3
+message: Next: SPB-T3 Rename the order overview (by hand).
+fillRules: CLAUDE.md "Next-task list"
+
+## top item on hold
+exit 0  stop="parked"  top=["SPB-T3","Rename the order overview","by hand"]  items=2
+message: The top of docs/next-tasks.md, SPB-T3 Rename the order overview, is parked (waiting on Josh). Not starting it, and not taking the next one: what should happen?
+fillRules: CLAUDE.md "Next-task list"
+
+## nextTask.from: "jira" (Titan Time's shape)
+exit 0  stop="jira"  top=none  items=0
+message: This project's list is its Jira board (nextTask.from: "jira"): taking the top To Do ticket with next-ticket.
+fillRules: CLAUDE.md "Next-task list"
+
