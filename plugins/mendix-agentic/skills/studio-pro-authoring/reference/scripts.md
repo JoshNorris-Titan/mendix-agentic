@@ -63,8 +63,13 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   `.claude/state/last-check-id`), so Studio Pro's checker had not re-run and the answer cannot be
   trusted. It re-checks once after 5 s (`--retries`, `--wait`). Still stale: park the document
   with `park.mjs` and carry on; the final pass re-checks it.
-- A name is a prefix (`Core.ACT_Save` also covers `Core.ACT_Save_All`), and a name that does not
-  exist also answers "No errors found.", so spell names exactly.
+- The call's shape follows `studioProVersion` (`--shape filters|documents` overrides). On 11.15
+  and later a name is a prefix (`Core.ACT_Save` also covers `Core.ACT_Save_All`), and a name that
+  does not exist also answers "No errors found.", so spell names exactly. On 11.12.x each name is
+  sent as `documents: [{documentType, documentName}]`: the type is `--type`, else the one the hooks
+  recorded when the document was written, and a bare module name is its domain model; a name with
+  no known type is reported `UNKNOWN` (NO TYPE) and not sent, and `Could not find` is `UNKNOWN`
+  (NOT FOUND). With no version set it tries `filters` and switches when they are refused.
 - Exit 0 all clean, 1 errors, 3 stale or unknown.
 
 ## mf-build.mjs: microflow payloads from a spec

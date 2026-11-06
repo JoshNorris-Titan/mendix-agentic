@@ -194,6 +194,34 @@ export function writesSaveThemselves(version) {
   return null;
 }
 
+// The argument shape ped_check_errors takes on this Studio Pro (SPB-162, SPB-190): "filters" on 11.15 and later
+// (`filters.documentNamePrefix`, `{}` checks the whole app), "documents" on 11.12.x (`documents: [{documentType,
+// documentName}]` required; no whole-module or whole-app check). null when the version isn't set or is one neither
+// shape was seen on (11.13, 11.14, 10.x): read the tool's own input schema then.
+export function errorCheckShape(version) {
+  const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!m) return null;
+  const [maj, min] = m.slice(1).map(Number);
+  if (maj > 11 || (maj === 11 && min >= 15)) return "filters";
+  if (maj === 11 && min === 12) return "documents";
+  return null;
+}
+
+// The ped_check_errors call(s) that check these written documents, in each shape. A module (ped_create_module) is
+// checked through its domain model, whose name is the module's: the check clears both.
+export function errorCheckCalls(docs) {
+  const entry = (d) => ({
+    documentType: d.type === "Projects$Module" ? "DomainModels$DomainModel" : d.type || "<its type>",
+    documentName: d.name,
+  });
+  const seen = new Set();
+  const documents = docs.map(entry).filter((e) => !seen.has(e.documentName.toLowerCase()) && seen.add(e.documentName.toLowerCase()));
+  return {
+    documents: JSON.stringify({ documents }),
+    filters: docs.map((d) => JSON.stringify({ filters: { documentNamePrefix: d.name } })),
+  };
+}
+
 export function summary(dir, project) {
   const ledger = loadLedger(dir);
   const pending = Object.values(livePending(dir, ledger)).map((p) => p.name);

@@ -3,15 +3,21 @@
 // checker. Read-only: it only calls ped_check_errors.
 //
 //   node check-all.mjs --docs Core.ACT_A,Core.SUB_B,Main [--mcp-port 7790] [--type <$Type>]
-//                      [--retries 1] [--wait 5]
+//                      [--retries 1] [--wait 5] [--shape filters|documents]
 //
-// --docs     qualified names (a module name checks the module's singletons and documents).
-//            The name is a prefix filter: Core.ACT_Save also covers Core.ACT_Save_All.
-// --type     optional documentType filter sent with every check.
+// The call's shape follows `studioProVersion` (SPB-190; --shape overrides):
+//   11.15 and later  `filters.documentNamePrefix`: a module name checks the module's singletons and documents,
+//                    and the name is a prefix: Core.ACT_Save also covers Core.ACT_Save_All.
+//   11.12.x          `documents: [{documentType, documentName}]`: exactly that document, nothing wider. Its type is
+//                    --type, else the one the hooks recorded when it was written; a bare module name is its domain
+//                    model. A name with no type known is reported NO TYPE, not checked.
+//   not set          filters, switching to documents when the answer is an input error about them.
+// --type     the documentType sent with every check (a filter on 11.15, the entry's type on 11.12.x).
 // --retries  how many times to re-check a STALE document (default 1), --wait seconds between.
 //
 // Output: one line per document, then a JSON summary on the last line.
-//   CLEAN      "No errors found." Note: a name that does not exist also answers this way.
+//   CLEAN      "No errors found." Note: on 11.15 a name that does not exist also answers this way; on
+//              11.12.x it answers "Could not find '<name>'", reported UNKNOWN (NOT FOUND).
 //   ERRORS n   n errors (the first few are printed under it). Check ID shown.
 //   STALE      the error listing repeated the previous Check ID: Studio Pro's checker had not
 //              re-run (seen on 11.15.0, IDs 6, 7, 23), so neither the errors nor a clean answer
@@ -25,6 +31,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
+import { errorCheckShape, docKey } from "../../../hooks/lib.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
 const root = findWorkspace();
@@ -51,6 +58,9 @@ function saveId(id) {
 }
 
 export function parseCheck(text) {
+  // 11.12.x names a document that doesn't exist; that is not a pass (SPB-162)
+  const missing = String(text).match(/Could not find '([^']*)'/);
+  if (missing) return { status: "UNKNOWN", errors: 0, checkId: null, first: `NOT FOUND: Could not find '${missing[1]}'` };
   if (/No errors found\./.test(text)) return { status: "CLEAN", errors: 0, checkId: null };
   const id = text.match(/Check ID:\s*(\d+)/);
   const outOf = text.match(/out of\s+(\d+)/i);
@@ -63,14 +73,45 @@ export function parseCheck(text) {
 let client;
 try { client = await connect(port); } catch (e) { stop(2, `NO CONNECTION on port ${port}: ${e.message}. Is Studio Pro open with this app?`); }
 
+// The argument shape by Studio Pro version (SPB-190): `filters` on 11.15 and later, `documents` on 11.12.x (which
+// refuses `filters` and `{}`). --shape overrides; with no version set, filters first, and documents if the answer is an
+// input error about them.
+let shape = opts.shape === "documents" || opts.shape === "filters" ? opts.shape : errorCheckShape(project.studioProVersion);
+const guessed = !shape;
+if (!shape) shape = "filters";
+// On 11.12.x each document needs its type: --type, else the type the hooks recorded when it was written, else a
+// bare module name is its domain model. Anything else can't be checked by name alone.
+function typeOf(doc) {
+  if (opts.type) return String(opts.type);
+  try {
+    const l = JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8"));
+    const p = (l.pending || {})[docKey(doc)] || (l.parked || {})[docKey(doc)];
+    if (p && p.type) return p.type === "Projects$Module" ? "DomainModels$DomainModel" : p.type;
+  } catch {}
+  return doc.includes(".") ? null : "DomainModels$DomainModel";
+}
+function args(doc) {
+  if (shape === "filters") return { filters: { documentNamePrefix: doc, ...(opts.type ? { documentType: String(opts.type) } : {}) } };
+  const documentType = typeOf(doc);
+  return documentType ? { documents: [{ documentType, documentName: doc }] } : null;
+}
+const refusesFilters = (text) => /documents/.test(text) && /(required|invalid|expected|unrecognized|validation|not allowed)/i.test(text);
+
 let prev = previousId();
 const results = [];
 for (const doc of docs) {
-  const filters = { documentNamePrefix: doc, ...(opts.type ? { documentType: String(opts.type) } : {}) };
   let r; let tries = 0;
   for (;;) {
     let text;
-    try { text = await client.call("ped_check_errors", { filters }); } catch (e) { text = `CALL FAILED ${e.message}`; }
+    let a = args(doc);
+    if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: on 11.12.x every document is named with its type; pass --type <$Type>" }; break; }
+    try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }
+    if (guessed && shape === "filters" && refusesFilters(text)) {
+      shape = "documents";
+      a = args(doc);
+      if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: on 11.12.x every document is named with its type; pass --type <$Type>" }; break; }
+      try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }
+    }
     r = parseCheck(text);
     if (r.status === "ERRORS" && prev != null && r.checkId === prev) r.status = "STALE";
     if (r.checkId != null) { prev = r.checkId; saveId(r.checkId); }

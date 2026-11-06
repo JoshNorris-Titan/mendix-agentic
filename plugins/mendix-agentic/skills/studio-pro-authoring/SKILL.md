@@ -39,9 +39,12 @@ current record is `reference/tested-limits.md`.
   default, which can differ from what a read reports. A new access rule omitted
   `defaultMemberAccessRights` grants **ReadWrite** (11.15.0 constructor); always send `"None"`
   and read it back.
-- **After the last write to a document, check it:** `ped_check_errors` with
-  `filters.documentNamePrefix` set to that document's qualified name (the module name for a
-  domain model). Detailed errors only come back for a single document. You get one fix attempt
+- **After the last write to a document, check it:** `ped_check_errors` on that document. The
+  argument depends on the version: on **11.15 and later**, `filters.documentNamePrefix` set to the
+  document's qualified name (the module name for a domain model); on **11.12.x**, which refuses
+  `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
+  name answers `Could not find`, which is not a pass). Both shapes, and the whole-app check, are in
+  `reference/expressions-and-errors.md`. Detailed errors only come back for a single document. You get one fix attempt
   after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
   written document is unchecked.* In an unattended run (`new-mendix-project`, or a batch Josh
   kicked off and left) the budget is two retries, then the document is parked and the run goes

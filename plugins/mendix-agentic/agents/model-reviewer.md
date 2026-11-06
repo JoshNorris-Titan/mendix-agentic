@@ -109,7 +109,9 @@ path that answers the question.
 ## Checklist
 
 **Gate**
-- `ped_check_errors` clean for each document (`filters.documentNamePrefix`).
+- `ped_check_errors` clean for each document: `filters.documentNamePrefix` on 11.15 and later,
+  `documents: [{documentType, documentName}]` on 11.12.x (`studioProVersion`; both shapes in
+  `studio-pro-authoring/reference/expressions-and-errors.md`). On 11.12.x `Could not find` is a failure.
 
 **Contract**
 - Every numbered requirement is met. Name the requirement and the evidence.

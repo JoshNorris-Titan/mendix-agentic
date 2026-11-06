@@ -47,3 +47,27 @@ test("port procedure: no hard-coded gate approval, save behaviour by version", (
   assert.match(t, /`studioProVersion`/);
   assert.match(t, /11\.12\.2\*\*, where a write stays in Studio Pro's memory until Josh's Ctrl\+S/);
 });
+
+// SPB-190: every place that tells a session how to call ped_check_errors gives the 11.12.x shape (documents) beside
+// 11.15's (filters), and no whole-app check is given as `{}` alone.
+test("error-check instructions give both argument shapes by version", () => {
+  for (const rel of [
+    "skills/studio-pro-authoring/SKILL.md",
+    "agents/model-reviewer.md",
+    "skills/studio-pro-authoring/reference/domain-model.md",
+    "skills/studio-pro-authoring/reference/microflows.md",
+    "skills/studio-pro-authoring/reference/expressions-and-errors.md",
+    "hooks/lib.mjs", // error-gate.mjs builds its block message from errorCheckCalls here (hooks.test.mjs runs it)
+    "skills/studio-pro-authoring/scripts/check-all.mjs",
+  ]) {
+    const t = read(rel);
+    assert.match(t, /documentNamePrefix/, rel);
+    assert.match(t, /documents/, rel);
+    assert.match(t, /11\.12/, rel);
+    assert.match(t, /11\.15/, rel);
+  }
+  for (const rel of ["skills/gate-6-verify/SKILL.md", "skills/studio-pro-authoring/reference/view-entities-oql.md"]) {
+    assert.match(read(rel), /The whole-app check on 11\.12\.x/, rel);
+  }
+  assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
+});

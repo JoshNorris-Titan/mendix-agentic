@@ -12,7 +12,8 @@ View entities need OQL version 2. It is a runtime setting:
 `Settings$ProjectSettings` (project-level, omit `documentName`) → the `Settings$RuntimeSettings`
 part → `useOQLVersion2`. Its schema default is `false`. Read it; if it is false, turning it on
 is a project-wide change: put it in the plan, then set it and run the error check on the whole
-app (`ped_check_errors` with no filters), because OQL v2 can change how existing OQL behaves.
+app (`ped_check_errors` with no filters on 11.15 and later; on 11.12.x, every document named,
+`expressions-and-errors.md`, *The whole-app check on 11.12.x*), because OQL v2 can change how existing OQL behaves.
 
 ## When the starter uses a view entity
 

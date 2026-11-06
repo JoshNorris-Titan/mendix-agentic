@@ -13,7 +13,7 @@
 // blocks once per set of unchecked documents. If Claude stops again with the same set
 // (stop_hook_active and nothing cleared), it lets the turn end with a loud warning to
 // the user instead, so a down Studio Pro cannot burn eight turns.
-import { readEvent, projectDir, loadLedger, saveLedger, livePending, reply } from "./lib.mjs";
+import { readEvent, projectDir, loadLedger, saveLedger, livePending, reply, loadProject, errorCheckShape, errorCheckCalls } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
@@ -52,11 +52,23 @@ if (event.stop_hook_active && ledger.lastBlock === signature) {
 
 ledger.lastBlock = signature;
 saveLedger(dir, ledger);
+// The call's argument shape depends on the Studio Pro version (SPB-190): 11.12.x refuses `filters`.
+const shape = errorCheckShape(loadProject(dir)?.studioProVersion);
+const calls = errorCheckCalls([...pending].sort((a, b) => a.name.localeCompare(b.name)));
+const how =
+  shape === "documents"
+    ? `On this project's Studio Pro (11.12.x) it takes a documents list and has no filters: ped_check_errors ${calls.documents}. `
+    : shape === "filters"
+      ? `On this project's Studio Pro (11.15 and later) it takes filters: ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `
+      : "The argument depends on the Studio Pro version (read ped_check_errors's input schema): " +
+        `if it takes documents (11.12.x), ped_check_errors ${calls.documents}; ` +
+        `if it takes filters (11.15 and later), ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `;
 reply({
   decision: "block",
   reason:
     `These model documents were written but have not passed ped_check_errors: ${names.join(", ")}. ` +
-    "Run ped_check_errors on each (filters.documentNamePrefix set to the document's qualified name, or the module name for a domain model) and fix anything it reports before finishing. " +
+    "Run ped_check_errors on them and fix anything it reports before finishing. " + how +
+    "An answer of `Could not find '<name>'` is not a pass. " +
     "If the checker is stale (the same Check ID after a write) or the document waits on a Studio Pro step, park it with " +
     "skills/studio-pro-authoring/scripts/park.mjs <name> --reason \"<what clears it>\" and carry on. " +
     "If Studio Pro is unreachable, say so plainly to Josh instead.",
