@@ -1,0 +1,42 @@
+diff --git a/plugins/mendix-agentic/mirror/template/src/app/cli.ts b/plugins/mendix-agentic/mirror/template/src/app/cli.ts
+index 948d729..901795f 100644
+--- a/plugins/mendix-agentic/mirror/template/src/app/cli.ts
++++ b/plugins/mendix-agentic/mirror/template/src/app/cli.ts
+@@ -750,6 +750,28 @@ async function runReference(positionals: readonly string[], update: boolean, io:
+       }
+       compare.push(p);
+     }
++    if (update) {
++      // SPB-166: two shots in a row in ONE browser session cannot see a render that differs
++      // BETWEEN sessions. On 2026-11-04 one --update-reference session wrote two Titan Time
++      // pictures (list-card corners, 20 and 52 px, ±1 in a colour channel) that no later session
++      // reproduced, so every later --reference run called them DIFFERS. A second, fresh session
++      // re-shoots each page once; a page it renders differently is refused, nothing is written.
++      const first = session;
++      session = undefined;
++      await first.close();
++      session = await openMirror({ log: (l) => io.log(`diff: second session: ${l}`) });
++      for (const a of written) {
++        const [c] = await shootAll(session, [a.request], io);
++        const why = sameRender(a, c!);
++        if (why) {
++          io.error(
++            `diff ${flag}: ${a.request.page.name}: a second browser session renders it differently (${why}). ` +
++              `Nothing written — a reference must survive a new session; re-run, and if it repeats, the page has a session-dependent render to find.`,
++          );
++          return 2;
++        }
++      }
++    }
+     // --reference only. Every shot is independent (its own context, its own comparison against a
+     // committed PNG), so they run `jobs` at a time; --update-reference above stays strictly serial,
+     // because it proves a render is deterministic by shooting the same page twice in a row.
+@@ -780,7 +802,7 @@ async function runReference(positionals: readonly string[], update: boolean, io:
+   if (update) {
+     for (const s of written) {
+       const { manifest, changed } = writeReference(cfg, s);
+-      io.log(`diff: reference ${s.request.page.name.padEnd(28)} ${changed ? "CHANGED  " : "unchanged"}  ${rel(cfg, resolve(referenceDir(cfg, manifest.page), manifest.png))}  (${manifest.width}×${manifest.height} as ${manifest.role}; two shots byte-identical)`);
++      io.log(`diff: reference ${s.request.page.name.padEnd(28)} ${changed ? "CHANGED  " : "unchanged"}  ${rel(cfg, resolve(referenceDir(cfg, manifest.page), manifest.png))}  (${manifest.width}×${manifest.height} as ${manifest.role}; two shots byte-identical, and a third in a second session)`);
+     }
+     io.log("diff: commit ui/baselines/ with the change that moved it — or alone, after a theme change; never mixed with unrelated work");
+     return 0;

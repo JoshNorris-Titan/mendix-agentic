@@ -1,0 +1,47 @@
+SPB-166 evidence (2026-11-05). Proof copy C:\Users\Josh\Mendix\spb-126-proof\titan-time\ui (engine 1.17.0).
+Studio Pro not opened. Scratch outputs: C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\4350eeb8-7f3f-46cc-aea8-a91587883f7a\scratchpad\s166\
+
+WHAT DIFFERS
+  baselines/Main.Project_Details (written by the 2026-11-04 19:00 --update-reference session) vs any later shot:
+  20 pixels, all at x=905, at the top-right and bottom-right rounded corners (radius 8px) of the four list cards
+  (container12, box x373 w534), each off by 1 in one or more colour channels, e.g. (243,243,244) vs (243,243,245),
+  (252,252,252) vs (253,253,253). Main.TitanManager_ConsultantAssignment_Popup: 52 pixels, the same kind
+  (card-edge anti-aliasing, +-1 per channel). No layout, text or colour change: anti-aliasing coverage of
+  the cards' right corners.
+
+WHAT WAS TRIED (each a fresh `npm run shot -- <both pages>` unless said)
+  1. Four separate sessions:                       byte-identical to each other (sha1 2fec73a1..., 2a3b3ac3...)
+  2. One session shooting all 65 pages in registry order (the --update-reference order): Project_Details
+     identical to 1 -> page order / what the browser rendered before does not matter.
+  3. Chromium with --disable-gpu, and with --disable-gpu-rasterization (temporary env switch in the proof
+     copy's shot-core.ts, restored byte-for-byte afterwards): identical to 1 -> already a software raster;
+     not a GPU / driver effect.
+  4. `diff -- --update-reference` on the two pages today (proof baselines restored afterwards): identical to 1.
+  5. The 11-04 19:09 shot left in out/shots/<page>/reference/: identical to 1.
+  6. The real Titan Time mirror's whole reshoot today (SPB-178) left both pages "unchanged" against
+     references shot in older sessions.
+  So every session since 2026-11-04 19:09 renders both pages the same, and ONLY the 19:00
+  --update-reference session rendered them 1 LSB differently. Its two shots agreed with each other, so its
+  guard passed. It could not be reproduced (that session ran right before SPB-104's stray SCSS edit and its
+  undo; the theme hash was the same before and after, so the served CSS is not the explanation either).
+
+CONCLUSION
+  A one-session render outlier, not a page that varies from session to session. The engine's determinism
+  guard (two shots in a row, one session) cannot see that kind of error, and a reference written from such a
+  session makes every later --reference run report DIFFERS on pixels nobody changed.
+
+FIX (the suite's mirror engine, so NOT committed; written as a patch)
+  planning/reviews/spb-166-evidence/engine.patch, against plugins/mendix-agentic/mirror/template/src/app/cli.ts
+  (`git apply --check` passes at the repo's HEAD). --update-reference closes its session after the
+  two-in-a-row pass, opens a second fresh session, re-shoots every page once and refuses (exit 2, nothing
+  written) if any page renders differently from the first session. The report line says
+  "two shots byte-identical, and a third in a second session". Cost: one more shot per page and one more
+  dev-server start per --update-reference run.
+  Proven on the proof copy (patched cli.ts, typecheck clean, then restored): see patched-updref.txt.
+  For the release: bump the suite, CHANGELOG ("--update-reference re-shoots each page in a second browser
+  session and refuses a page that renders differently there; a reshoot takes about 1.5x as long"), and add a
+  case to test/suite/P0 for the new refusal message if the suite wants one.
+
+THE PROOF COPY'S REFERENCE SET
+  Its two pictures from the 19:00 session are still the outliers; the next whole --update-reference there
+  rewrites them. The real Titan Time set (reshot today, SPB-178) does not have the problem.
