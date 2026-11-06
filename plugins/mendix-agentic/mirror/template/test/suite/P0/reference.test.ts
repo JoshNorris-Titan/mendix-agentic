@@ -29,6 +29,10 @@ import type { BlastReport } from "../../../src/app/blast.ts";
 import { defaultRoleFor, DEFAULT_WIDTH, heightFor, type RoleDefaults } from "../../../src/app/matrix.ts";
 import {
   compareWithReference,
+  failureOwner,
+  LEFT_OUT_FILE,
+  leftOutPath,
+  readLeftOut,
   readReference,
   REFERENCE_DIR_ENV,
   referenceDir,
@@ -41,6 +45,8 @@ import {
   THEME_CHANGED,
   themeChangedMovement,
   writeReference,
+  writeReferenceSet,
+  type LeftOutList,
   type ReferenceComparison,
 } from "../../../src/app/reference.ts";
 import { hasSampleData, SHOTS_DIR_ENV, type ServedCss, type Shot, type StyleDump, type ThemeState } from "../../../src/app/shot-core.ts";
@@ -62,19 +68,51 @@ const noBaselines = (): string | undefined =>
       ? "the app has committed no reference screenshots yet (no ui/baselines/ folder; `npm run diff -- --update-reference` writes them)"
       : undefined;
 
+/** The pages the committed set leaves out (ui/baselines/left-out.json, SPB-165), with the list itself. */
+const committedLeftOut = (): { list: LeftOutList | null; pages: Set<string> } => {
+  const file = resolve(BASELINES, LEFT_OUT_FILE);
+  if (!existsSync(file)) return { list: null, pages: new Set() };
+  const list = JSON.parse(readFileSync(file, "utf8")) as LeftOutList;
+  return { list, pages: new Set((list.pages ?? []).map((p) => p.page)) };
+};
+
 describe("P0 — ui/baselines/ as committed", () => {
   const root = BASELINES;
 
-  it("one folder per mirrored page, and nothing else", (ctx) => {
+  it("one folder per mirrored page the set does not leave out, and nothing else but left-out.json", (ctx) => {
     const why = noBaselines();
     if (why) return notHere(ctx, why);
-    expect(readdirSync(root).filter((n) => !n.startsWith(".")).sort()).toEqual(MIRRORED_PAGES.map((p) => p.name).sort());
+    const { list, pages: left } = committedLeftOut();
+    const want = MIRRORED_PAGES.map((p) => p.name).filter((n) => !left.has(n));
+    expect(readdirSync(root).filter((n) => !n.startsWith(".")).sort()).toEqual([...want, ...(list ? [LEFT_OUT_FILE] : [])].sort());
+  });
+
+  it("left-out.json (when there is one) names mirrored pages, each once and with why, and the set's stylesheets", (ctx) => {
+    const why = noBaselines();
+    if (why) return notHere(ctx, why);
+    const { list } = committedLeftOut();
+    if (!list) return notHere(ctx, "the committed set leaves no page out (no ui/baselines/left-out.json)");
+    expect(list.schema).toBe(1);
+    expect(list.pages.length).toBeGreaterThan(0);
+    const names = list.pages.map((p) => p.page);
+    expect(new Set(names).size).toBe(names.length);
+    for (const p of list.pages) {
+      expect(MIRRORED_PAGES.map((m) => m.name)).toContain(p.page);
+      expect(p.kind).toMatch(/^(page|unresolved|page-error|off-host|asset|not-deterministic)$/);
+      expect(p.reason.length).toBeGreaterThan(0);
+    }
+    const kept = MIRRORED_PAGES.find((m) => !names.includes(m.name));
+    if (kept) expect(list.css).toEqual((JSON.parse(readFileSync(resolve(root, kept.name, "manifest.json"), "utf8")) as { css: ServedCss }).css);
   });
 
   for (const p of MIRRORED_PAGES) {
     it(`${p.name}: the default shot's PNG + manifest.json only; hashes hold`, (ctx) => {
       const why = noBaselines();
       if (why) return notHere(ctx, why);
+      if (committedLeftOut().pages.has(p.name)) {
+        expect(existsSync(resolve(root, p.name)), "a left-out page keeps no picture").toBe(false);
+        return;
+      }
       const dir = resolve(root, p.name);
       const role = defaultRoleFor(p.name, DATASET);
       const png = `${p.name}@${DEFAULT_WIDTH}@${role}.png`;
@@ -93,7 +131,8 @@ describe("P0 — ui/baselines/ as committed", () => {
   it("every page was shot with the same served stylesheets (one theme for the whole set)", (ctx) => {
     const why = noBaselines();
     if (why) return notHere(ctx, why);
-    const css = MIRRORED_PAGES.map((p) => JSON.stringify((JSON.parse(readFileSync(resolve(root, p.name, "manifest.json"), "utf8")) as { css: ServedCss }).css));
+    const left = committedLeftOut().pages;
+    const css = MIRRORED_PAGES.filter((p) => !left.has(p.name)).map((p) => JSON.stringify((JSON.parse(readFileSync(resolve(root, p.name, "manifest.json"), "utf8")) as { css: ServedCss }).css));
     expect(new Set(css).size).toBe(1);
   });
 });
@@ -279,6 +318,95 @@ describe("P0 — reference logic", () => {
   });
 });
 
+// ------------------------------------------------------------------ a partial set (SPB-165)
+
+describe("P0 — a reference set that leaves out the pages that can't be shot cleanly", () => {
+  let tmp: string;
+  const saved: Record<string, string | undefined> = {};
+  beforeEach(() => {
+    tmp = mkdtempSync(join(tmpdir(), "mirror-p0-ref-partial-"));
+    for (const k of [REFERENCE_DIR_ENV, SHOTS_DIR_ENV]) saved[k] = process.env[k];
+    process.env[REFERENCE_DIR_ENV] = join(tmp, "baselines");
+    process.env[SHOTS_DIR_ENV] = join(tmp, "shots");
+  });
+  afterEach(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  const page = (name: string): MirroredPage => ({ ...PAGE, name });
+  const shotOf = (name: string, css: ServedCss = CSS, bytes: Buffer = png(8, 6)): Shot => ({ ...shot(bytes, css), request: { ...shot(bytes).request, page: page(name) } });
+  const ok = (name: string, css?: ServedCss) => ({ page: name, shot: shotOf(name, css) });
+  const left = (name: string, kind = "unresolved") => ({ page: name, leftOut: { page: name, kind, reason: `${name} shows 2 unresolved marker(s)` } });
+  const folders = () => readdirSync(join(tmp, "baselines")).sort();
+  const OTHER: ServedCss = { theme: "c".repeat(64), widgets: "b".repeat(64) };
+
+  it("writes the clean pages, leaves the failing one out and lists it with why — still one theme", () => {
+    const r = writeReferenceSet(cfg, [ok("A.One"), left("A.Two"), ok("A.Three")], true);
+    expect(r.written.map((w) => w.manifest.page)).toEqual(["A.One", "A.Three"]);
+    expect(folders()).toEqual(["A.One", "A.Three", LEFT_OUT_FILE].sort());
+    const list = readLeftOut(cfg);
+    expect(list).toEqual({ schema: 1, css: CSS, pages: [{ page: "A.Two", kind: "unresolved", reason: "A.Two shows 2 unresolved marker(s)" }] });
+  });
+
+  it("a left-out page's old picture is deleted, so the set never mixes themes; a whole clean set removes the list", () => {
+    writeReferenceSet(cfg, [ok("A.One", OTHER), ok("A.Two", OTHER)], true);
+    expect(existsSync(leftOutPath(cfg))).toBe(false);
+    const r = writeReferenceSet(cfg, [ok("A.One"), left("A.Two", "not-deterministic")], true);
+    expect(r.deleted).toEqual(["A.Two"]);
+    expect(folders()).toEqual(["A.One", LEFT_OUT_FILE].sort());
+    writeReferenceSet(cfg, [ok("A.One"), ok("A.Two")], true);
+    expect(folders()).toEqual(["A.One", "A.Two"]);
+    expect(readLeftOut(cfg).pages).toEqual([]);
+  });
+
+  it("no clean page, or clean pages under two themes: nothing is written", () => {
+    expect(() => writeReferenceSet(cfg, [left("A.One"), left("A.Two")], true)).toThrow(/no page was shot cleanly .* nothing was written/);
+    expect(existsSync(join(tmp, "baselines"))).toBe(false);
+    expect(() => writeReferenceSet(cfg, [ok("A.One"), ok("A.Two", OTHER)], true)).toThrow(/one theme — nothing was written/);
+    expect(existsSync(join(tmp, "baselines"))).toBe(false);
+  });
+
+  it("naming pages adds to a set of the same theme, keeps the rest of the list, and takes a page off it once it is clean", () => {
+    writeReferenceSet(cfg, [ok("A.One"), left("A.Two"), left("A.Three")], true);
+    writeReferenceSet(cfg, [ok("A.Two")], false);
+    expect(folders()).toEqual(["A.One", "A.Two", LEFT_OUT_FILE].sort());
+    expect(readLeftOut(cfg).pages.map((p) => p.page)).toEqual(["A.Three"]);
+  });
+
+  it("naming pages under another theme than the rest of the set is refused — the whole set is re-shot instead", () => {
+    writeReferenceSet(cfg, [ok("A.One"), left("A.Two")], true);
+    expect(() => writeReferenceSet(cfg, [ok("A.Two", OTHER)], false)).toThrow(/two themes — nothing was written; re-shoot the whole set/);
+    expect(folders()).toEqual(["A.One", LEFT_OUT_FILE].sort());
+  });
+
+  it("a load failure is not the page's own: retried, never a reason to leave a good page out", () => {
+    // The page's own, reproducible: left out.
+    expect(failureOwner("unresolved", "the page shows 2 unresolved marker(s):\n  (role) · role")).toBe("page");
+    expect(failureOwner("page-error", "the page threw:\n  TypeError")).toBe("page");
+    expect(failureOwner("off-host", "the page tried to fetch off-host (blocked):\n  https://x")).toBe("page");
+    expect(failureOwner("page", "the page document failed: boom")).toBe("page");
+    expect(failureOwner("page", "an editable element has focus (txt1): its blinking caret would make the shot depend on timing")).toBe("page");
+    expect(failureOwner("asset", "the page is missing 1 asset(s) — it would be captured with a fallback or a hole:\n  HTTP 404 http://127.0.0.1:5173/img/x.png")).toBe("page");
+    expect(failureOwner("asset", "the page is missing 2 asset(s) — …:\n  request failed (net::ERR_ABORTED) http://127.0.0.1/a.js\n  HTTP 404 http://127.0.0.1/b.png")).toBe("page");
+    // The machine's, not the page's (shot-core.ts's own messages): retried once, then the run writes nothing.
+    expect(failureOwner("page", 'the page never became ready within 30 s: stylesheets "ready", page "loading"')).toBe("load");
+    expect(failureOwner("page", "the page's main thread could not be held for the capture within 10 s")).toBe("load");
+    expect(failureOwner("asset", "the page is missing 1 asset(s) — it would be captured with a fallback or a hole:\n  request failed (net::ERR_CONNECTION_RESET) http://127.0.0.1:5173/a.js")).toBe("load");
+    // Not one page's at all: the run writes nothing.
+    for (const kind of ["theme", "stylesheets", "version", "build", "usage"]) expect(failureOwner(kind, "x"), kind).toBe("run");
+  });
+
+  it("a malformed left-out.json is refused, not read as an empty list", () => {
+    writeReferenceSet(cfg, [ok("A.One")], true);
+    writeFileSync(leftOutPath(cfg), JSON.stringify({ schema: 1, pages: [{ page: "A.Two" }] }));
+    expect(() => readLeftOut(cfg)).toThrow(/not a left-out list/);
+  });
+});
+
 describe("P0 — diff's reference flags", () => {
   const io = () => {
     const out: string[] = [];
@@ -304,6 +432,29 @@ describe("P0 — diff's reference flags", () => {
       expect(await runDiff([page, "--reference"], sink)).toBe(2);
       expect(out.join("\n")).toContain(`${page} has no reference`);
       expect(out.join("\n")).toMatch(/has no reference .* run: diff --update-reference/);
+    } finally {
+      if (before === undefined) delete process.env[REFERENCE_DIR_ENV];
+      else process.env[REFERENCE_DIR_ENV] = before;
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("a page the set leaves out is skipped and counted, not 'no reference' (SPB-165) — before anything is shot", async (ctx) => {
+    if (MIRRORED_PAGES.length === 0) return notHere(ctx, "the app mirrors no page yet: `diff <page>` takes a mirrored page");
+    const page = MIRRORED_PAGES[0]!.name;
+    const tmp = mkdtempSync(join(tmpdir(), "mirror-p0-ref-left-"));
+    const before = process.env[REFERENCE_DIR_ENV];
+    process.env[REFERENCE_DIR_ENV] = tmp;
+    try {
+      writeFileSync(join(tmp, LEFT_OUT_FILE), JSON.stringify({ schema: 1, css: null, pages: [{ page, kind: "unresolved", reason: "2 unresolved marker(s)" }] }));
+      const { out, io: sink } = io();
+      // Exit 3, never 0: 0 means every selected page was compared.
+      expect(await runDiff([page, "--reference"], sink)).toBe(3);
+      const text = out.join("\n");
+      expect(text).toContain(`diff --reference: LEFT OUT ${page}`);
+      expect(text).not.toContain("has no reference");
+      // The machine lines, in order, VERDICT last: a partial run never reads as a whole one.
+      expect(out.slice(-3)).toEqual(["diff --reference: VERDICT-LEFT-OUT pages=1", "diff --reference: VERDICT-THEME moved=0 pixels=0", "diff --reference: VERDICT same=0 differs=0 theme-changed=0"]);
     } finally {
       if (before === undefined) delete process.env[REFERENCE_DIR_ENV];
       else process.env[REFERENCE_DIR_ENV] = before;

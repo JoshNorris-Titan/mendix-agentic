@@ -18,11 +18,16 @@
     "test/suite/S5/shot-daemon.test.ts",
     "test/suite/S5/blast.test.ts",
     "test/suite/S5/profile.test.ts",
-    "test/suite/S5/copy-version.test.ts"
+    "test/suite/S5/copy-version.test.ts",
+    "test/suite/S5/matrix.test.ts",
+    "test/suite/S5/pages.test.tsx"
   ],
   "background": [
     "test/suite/S1/hot-swap.browser.test.ts",
-    "test/suite/S5/shot-daemon.browser.test.ts"
+    "test/suite/S5/shot-daemon.browser.test.ts",
+    "test/suite/P1/interactive.browser.test.ts",
+    "test/suite/S5/app.browser.test.ts",
+    "test/suite/S5/profile.browser.test.ts"
   ],
   "nightly": [
     "test/suite/P1/",
@@ -36,6 +41,8 @@
     "test/suite/S1/css-verify.test.ts",
     "test/suite/S2/textarea.browser.test.ts",
     "test/suite/S5/blast-reach.browser.test.ts",
-    "test/suite/S5/shot-refusals.browser.test.ts"
+    "test/suite/S5/shot-refusals.browser.test.ts",
+    "test/suite/P4/",
+    "test/suite/S9/"
   ]
 }

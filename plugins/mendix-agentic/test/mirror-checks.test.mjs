@@ -29,7 +29,7 @@ test("the diff and port:report commands are engine files with npm scripts", () =
 
 test("Gate 3 compares with the reference pictures and runs Titan Time's fast lane", () => {
   const g3 = read(PLUGIN, "skills", "gate-3-mirror", "SKILL.md");
-  for (const s of ["npm run diff -- --update-reference", "npm run diff -- --reference", "--reached-by <scss file>", "VERDICT-THEME moved=N", "One human look", "never named", "stops the lane", "The set is all or nothing"]) {
+  for (const s of ["npm run diff -- --update-reference", "npm run diff -- --reference", "--reached-by <scss file>", "VERDICT-THEME moved=N", "One human look", "never named", "stops the lane", "A page that can't be shot cleanly is left out, not the set", "baselines/left-out.json", "never PASS"]) {
     assert.ok(g3.replace(/\s+/g, " ").includes(s), `gate-3-mirror mentions ${JSON.stringify(s)}`);
   }
   assert.ok(!/no screenshot\s+comparison/i.test(g3), "the old lane's 'no screenshot comparison' is gone");

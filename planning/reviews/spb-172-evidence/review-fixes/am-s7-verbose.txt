@@ -1,0 +1,30 @@
+
+ RUN  v5.0.5 C:/Users/Josh/Mendix/spb-165-proof/ameristar/mirror
+
+stdout | test/suite/S7/added-keys.test.ts > PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures > Pages$ActionButton /action
+NOT RUN: Pages$ActionButton /action: PROVEN_OPTIONAL Pages$ActionButton /action has no witness in the fixtures (engine origin (not re-provable from a stock page: every stock button has an action))
+
+stdout | test/suite/S7/added-keys.test.ts > a container's on-click action, which the container does not store yet > lands in a place a container that stores one keeps it (Account_Overview's container1)
+NOT RUN: lands in a place a container that stores one keeps it (Account_Overview's container1): KNOWN GAP SPB-230: on 11.15.0 this app's containers store onClickAction last; the engine emits it after "widgets"
+
+ ✓ |unit| test/suite/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > an action button's action (a synthetic 'Do nothing' button): the original action's shape, in the original's place among the keys 50ms
+ ✓ |unit| test/suite/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > an action button's icon: an icon-collection icon, after the tooltip and before the action 23ms
+ ✓ |unit| test/suite/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > a prop the widget's spec has no rule for is still refused 11ms
+ ✓ |unit| test/suite/S7/added-keys.test.ts > a property the model's widget does not store yet is emitted in the model's shape > emit itself stays strict: against the bare sidecar the same TSX is refused (so a sidecar that LOST a key still fails the round trip) 14ms
+ ↓ |unit| test/suite/S7/added-keys.test.ts > PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures > Pages$ActionButton /action 1ms [PROVEN_OPTIONAL Pages$ActionButton /action has no witness in the fixtures (engine origin (not re-provable from a stock page: every stock button has an action))]
+ ✓ |unit| test/suite/S7/added-keys.test.ts > PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures > Pages$ActionButton /icon 0ms
+ ✓ |unit| test/suite/S7/added-keys.test.ts > PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures > CustomWidgets$CustomWidget com.mendix.widget.web.combobox.Combobox /object/attributeEnumeration 0ms
+ ↓ |unit| test/suite/S7/added-keys.test.ts > a container's on-click action, which the container does not store yet > lands in a place a container that stores one keeps it (Account_Overview's container1) 48ms [KNOWN GAP SPB-230: on 11.15.0 this app's containers store onClickAction last; the engine emits it after "widgets"]
+stdout | test/suite/S7/added-keys.test.ts > an editability condition on an input whose shape has none > the empty settings object gains the expression in place; nothing else moves
+NOT RUN: the empty settings object gains the expression in place; nothing else moves: no input in this app's fixtures has an empty editability-settings object and is always editable
+
+ ✓ |unit| test/suite/S7/added-keys.test.ts > a raw key the model's widget does not store yet (PROVEN_RAW_KEYS) > a text box's onChangeAction lands verbatim straight after the first of the entry's `after` keys it stores 14ms
+ ✓ |unit| test/suite/S7/added-keys.test.ts > a raw key the model's widget does not store yet (PROVEN_RAW_KEYS) > a text box's onEnterAction lands verbatim straight after the first of the entry's `after` keys it stores 12ms
+ ✓ |unit| test/suite/S7/added-keys.test.ts > a raw key the model's widget does not store yet (PROVEN_RAW_KEYS) > a raw value that is not an element is still refused 9ms
+ ↓ |unit| test/suite/S7/added-keys.test.ts > an editability condition on an input whose shape has none > the empty settings object gains the expression in place; nothing else moves 20ms [no input in this app's fixtures has an empty editability-settings object and is always editable]
+
+ Test Files  1 passed (1)
+      Tests  9 passed | 3 skipped (12)
+   Start at  00:33:04
+   Duration  648ms (import 39%, tests 38%, transform 22%, setup 1%, worker 1%)
+

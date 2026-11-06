@@ -13,13 +13,21 @@
  * Account_Overview's row buttons (an icon-collection icon), and
  * a SYNTHETIC baseline — Account_Edit's saveButton1 with its `action` key taken out, which is what
  * the model stores for "Do nothing" — so the key's expected shape is the widget's own.
+ *
+ * Also (SPB-172, split from Titan Time's test/S7/added-keys.test.ts, whose ported-ticket widgets stay in
+ * its own file): a container's on-click action (Account_Overview's container1, against a container that
+ * stores one, picked from this app's fixtures BY PROPERTY — NOT RUN when none does); the raw keys of
+ * `PROVEN_RAW_KEYS` (an On change and an On enter on Account_Edit's textBox6, a raw value that is not an
+ * element refused, and every entry's witness re-checked where the fixtures hold it); and an editability
+ * condition on an input whose settings hold none (the first such input in this app's fixtures — NOT RUN
+ * when there is none).
  */
 import { existsSync, readdirSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { emit, seed } from "../../../translator/index.ts";
 import { deepEqual, isPlainObject, type JsonValue } from "../../../translator/ir.ts";
-import { prepareEdit, PROVEN_OPTIONAL } from "../../../translator/patch/edit.ts";
+import { prepareEdit, PROVEN_OPTIONAL, PROVEN_RAW_KEYS } from "../../../translator/patch/edit.ts";
 import { indexWidgets } from "../../../translator/patch/tree.ts";
 import { ACCOUNT_EDIT, cfg, defs, json, OVERVIEW } from "./helpers.ts";
 import { notHere } from "../support/not-here.ts";
@@ -123,5 +131,129 @@ describe("PROVEN_OPTIONAL: every entry is a fact about the pulled fixtures", () 
     for (const p of path.slice(0, -1)) parent = (parent as Obj)[p]!;
     expect(isPlainObject(parent)).toBe(true);
     expect(path.at(-1)! in (parent as Obj)).toBe(false);
+  });
+});
+
+/** Every page in this app's fixtures/model, its corpus folders and the shipped stock pages: page → { rel path, json }. */
+function fixturePages(): Map<string, { rel: string; json: JsonValue; app: boolean }> {
+  const out = new Map<string, { rel: string; json: JsonValue; app: boolean }>();
+  const app = resolve(cfg.uiRoot, "fixtures", "model");
+  const dirs = [app, ...cfg.corpusFolders, resolve(cfg.uiRoot, "test", "suite", "S6", "fixtures")];
+  for (const dir of dirs.filter((d) => existsSync(d))) {
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+      const rel = relative(cfg.uiRoot, resolve(dir, f));
+      out.set(f.slice(0, -".json".length), { rel, json: json(rel), app: dir === app });
+    }
+  }
+  return out;
+}
+const PAGES = fixturePages();
+
+describe("a container's on-click action, which the container does not store yet", () => {
+  it("lands in a place a container that stores one keeps it (Account_Overview's container1)", (ctx) => {
+    const refs = [...PAGES.values()].flatMap((p) => [...indexWidgets(p.json).values()].map((w) => w.json as Obj)).filter((w) => w.$Type === "Pages$DivContainer" && isPlainObject(w.onClickAction));
+    if (refs.length === 0) return notHere(ctx, "no container in this app's fixtures stores an on-click action");
+    const baseline = json(OVERVIEW.fixture);
+    const before = widgetIn(baseline, "container1");
+    expect("onClickAction" in before).toBe(false);
+    const { after, emitted } = emitWith(OVERVIEW.page, baseline, "container1", `onClickAction=${jsx(refs[0]!.onClickAction!)}`);
+    expect(after.onClickAction).toEqual(refs[0]!.onClickAction);
+    // Where a reference keeps it: straight after the same key, of the keys both have. (Studio Pro does not
+    // always store it in one place — measured on one app, 2026-11-05: right after `widgets` on some
+    // containers, last on others — so the emit must match one of the app's own.)
+    const places = new Set(refs.map((ref) => {
+      const refKeys = Object.keys(ref);
+      return refKeys.slice(0, refKeys.indexOf("onClickAction")).filter((k) => k in before).at(-1);
+    }));
+    const keys = Object.keys(after);
+    expect(deepEqual(without(emitted, "container1", "onClickAction"), baseline)).toBe(true);
+    const emitPlace = keys[keys.indexOf("onClickAction") - 1];
+    // ONE known gap is allowed, and only exactly as measured (SPB-230, found on Ameristar by SPB-172): on
+    // Studio Pro 11.15 every container that stores onClickAction keeps it as its LAST key, where the engine
+    // emits it after `widgets`. That case is NOT RUN, naming the ticket; any other mismatch still fails.
+    const storedLast = refs.every((ref) => Object.keys(ref).at(-1) === "onClickAction");
+    if (!places.has(emitPlace) && /^11\.15\./.test(cfg.mendixVersion) && emitPlace === "widgets" && storedLast) {
+      return notHere(ctx, `KNOWN GAP SPB-230: on ${cfg.mendixVersion} this app's containers store onClickAction last; the engine emits it after "widgets"`);
+    }
+    expect([...places]).toContain(emitPlace);
+  });
+});
+
+describe("a raw key the model's widget does not store yet (PROVEN_RAW_KEYS)", () => {
+  /** Seeds Account_Edit, adds `raw` keys to textBox6 (inside the raw prop it is seeded with, or a new one), and runs the edit. */
+  function editRaw(raw: Record<string, unknown>) {
+    const baseline = json(ACCOUNT_EDIT.fixture);
+    const s = seed(baseline, { page: ACCOUNT_EDIT.page, designDefinitions: defs });
+    const anchor = `name="textBox6"`;
+    expect(s.tsx.split(anchor).length).toBe(2);
+    const at = s.tsx.indexOf(anchor);
+    const end = s.tsx.indexOf("/>", at);
+    const open = s.tsx.indexOf("raw={{", at);
+    const entries = Object.entries(raw).map(([k, v]) => `${k}: ${JSON.stringify(v)},`).join(" ");
+    const tsx = open >= 0 && open < end
+      ? `${s.tsx.slice(0, open + "raw={{".length)} ${entries}${s.tsx.slice(open + "raw={{".length)}`
+      : s.tsx.replace(anchor, `${anchor} raw=${jsx(raw as JsonValue)}`);
+    return { baseline, edit: prepareEdit({ page: ACCOUNT_EDIT.page, baseline, tsx, tsxFile: `${ACCOUNT_EDIT.page}.tsx`, designDefinitions: defs }) };
+  }
+  const nanoflow = (n: string) => ({ $Type: "Pages$CallNanoflowClientAction", parameterMappings: [], outputMappings: [], disabledDuringExecution: true, nanoflow: n, progressBar: "None" });
+
+  for (const key of ["onChangeAction", "onEnterAction"]) {
+    it(`a text box's ${key} lands verbatim straight after the first of the entry's \`after\` keys it stores`, () => {
+      const entry = PROVEN_RAW_KEYS.find((k) => k.key === key && k.$Types.includes("Pages$TextBox"))!;
+      expect(entry, `PROVEN_RAW_KEYS has a text-box entry for ${key}`).toBeDefined();
+      const action = nanoflow(`Sample.NACT_${key}`);
+      const { baseline, edit } = editRaw({ [key]: action });
+      expect(edit.refusals).toEqual([]);
+      expect(edit.warnings.some((w) => w.includes(`prop "raw.${key}"`) && w.includes("PROVEN_RAW_KEYS"))).toBe(true);
+      const before = widgetIn(baseline, "textBox6");
+      const after = indexWidgets(edit.edited!).get("textBox6")!.json as Obj;
+      expect(after[key]).toEqual(action);
+      const keys = Object.keys(before);
+      keys.splice(keys.indexOf(entry.after.find((a) => a in before)!) + 1, 0, key);
+      expect(Object.keys(after)).toEqual(keys);
+      expect(deepEqual(without(edit.edited!, "textBox6", key), baseline)).toBe(true);
+    });
+  }
+
+  it("a raw value that is not an element is still refused", () => {
+    const { edit } = editRaw({ onChangeAction: "Sample.NACT_Nothing" });
+    expect(edit.refusals.map((r) => r.reason).join("; ")).toMatch(/raw has a key no sidecar hole reads/);
+  });
+});
+
+describe("an editability condition on an input whose shape has none", () => {
+  const condition = "$currentObject/Name = empty";
+
+  it("the empty settings object gains the expression in place; nothing else moves", (ctx) => {
+    let pick: { page: string; tree: JsonValue; name: string } | undefined;
+    for (const [page, p] of PAGES) {
+      if (!p.app) continue;
+      const w = [...indexWidgets(p.json).values()].find((x) => {
+        const j = x.json as Obj;
+        const s = j.conditionalEditabilitySettings as Obj | undefined;
+        return j.editable === "Always" && isPlainObject(s) && Array.isArray(s.conditions) && (s.conditions as unknown[]).length === 0 && !("expression" in s);
+      });
+      if (w) {
+        pick = { page, tree: p.json, name: w.name };
+        break;
+      }
+    }
+    if (!pick) return notHere(ctx, "no input in this app's fixtures has an empty editability-settings object and is always editable");
+    const { page, tree, name } = pick;
+    const s = seed(tree, { page, designDefinitions: defs });
+    const at = s.tsx.indexOf(`name="${name}"`);
+    const end = s.tsx.indexOf("/>", at);
+    const el = s.tsx.slice(at, end);
+    if (!el.includes('editable="Always"')) return notHere(ctx, `${page} ${name} is not seeded with editable="Always" on its own element`);
+    const tsx = s.tsx.slice(0, at) + el.replace('editable="Always"', `editable="Conditional"\n editabilityCondition="${condition}"`) + s.tsx.slice(end);
+    const e = prepareEdit({ page, baseline: tree, tsx, tsxFile: `${page}.tsx`, designDefinitions: defs });
+    expect(e.refusals).toEqual([]);
+    expect(e.warnings.some((w) => w.startsWith(`widget "${name}": an editability condition was added`))).toBe(true);
+    const before = widgetIn(tree, name);
+    const after = indexWidgets(e.edited!).get(name)!.json as Obj;
+    expect(after.conditionalEditabilitySettings).toEqual({ ...(before.conditionalEditabilitySettings as Obj), expression: condition });
+    expect(Object.keys(after.conditionalEditabilitySettings as Obj)).toEqual(["$Type", "conditions", "expression"]);
+    expect(after.editable).toBe("Conditional");
+    expect(Object.keys(after)).toEqual(Object.keys(before));
   });
 });

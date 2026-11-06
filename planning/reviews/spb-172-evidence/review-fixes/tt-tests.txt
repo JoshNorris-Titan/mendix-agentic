@@ -1,0 +1,143 @@
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/spb-172-proof/titan-time/ui
+
+stdout | test/P4/codegen.test.ts > P4 step 2 — the generator > generates 253 of the 309 flows in scope, and NAMES all 56 it refuses
+
+  in scope 302; generated 250; refused 52
+    Core.ACT_ForceReset
+      activity: Microflows$GetWorkflowsAction: action type Microflows$GetWorkflowsAction is not modelled by src/flows/read.ts
+    Core.ACT_MCP_Connect_Open
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Core.DS_AccountOverview_Rows
+      activity: Microflows$Intersect: list operation not modelled
+    Core.DS_EmailsSent_Rows
+      activity: Microflows$ListRange: list operation not modelled
+    Core.Email_NewAccount
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Core.NACT_Login
+      activity "Sign in": the action javaScriptActionCall is not printed as TypeScript
+    Core.SUB_AutogenPassword
+      activity "Random strong password": the action javaActionCall is not printed as TypeScript
+    Core.SUB_NeedReset
+      expression: $currentSession is not a variable this flow binds
+    Core.SUB_PasswordResetLink_Queue
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Core.SUB_PasswordResetToken_Create
+      activity "Create_Token": the action javaActionCall is not printed as TypeScript
+    Email_Connector.SUB_SendQueuedEmail
+      Email_Connector.SUB_SendQueuedEmail: a activity node has 2 outgoing sequence flows
+    Main.ACT_Approval_Email
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Main.ACT_ApprovalHelper_Reject
+      activity "executeMicroflowInBackground": the action javaActionCall is not printed as TypeScript
+    Main.ACT_Email_RemindConsultant
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Main.ACT_Email_RemindCustomer
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Main.ACT_Email_RemindManager
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Main.ACT_ExportAll_HRDash
+      Main.ACT_ExportAll_HRDash: a activity node has 2 outgoing sequence flows
+    Main.ACT_Homepage
+      activity "Show home page": the action showHomePage is not printed as TypeScript
+    Main.ACT_PDF_ExportZip
+      Main.ACT_PDF_ExportZip: a activity node has 2 outgoing sequence flows
+    Main.ACT_RejectAfterExport
+      activity "executeMicroflowInBackground": the action javaActionCall is not printed as TypeScript
+    Main.ACT_Report_MonthlyHours_Export
+      Main.ACT_Report_MonthlyHours_Export loop: node frVxPkXnBEqbpdV34aPdyA== (activity) would be emitted 2 time(s), not once — the graph does not structure
+    Main.ACT_Report_MonthlyHours_Run
+      Main.ACT_Report_MonthlyHours_Run loop: node wvqZX8/JXkqy8/EpaBtcgw== (activity) would be emitted 2 time(s), not once — the graph does not structure
+    Main.ACT_Report_Row_Cancel
+      activity: Microflows$RollbackAction: action type Microflows$RollbackAction is not modelled by src/flows/read.ts
+    Main.ACT_SendEmailToPMApprover
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Main.ACT_SendTemplate1
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Main.DS_AEAssignment_Rows
+      Main.DS_AEAssignment_Rows: a sequence flow out of a split carries 2 cases, expected 1
+    Main.DS_AETimesheet_Rows
+      Main.DS_AETimesheet_Rows: a sequence flow out of a split carries 2 cases, expected 1
+    Main.DS_AssignmentOverview_Rows
+      Main.DS_AssignmentOverview_Rows: a sequence flow out of a split carries 2 cases, expected 1
+    Main.DS_ChangeLog_Rows
+      Main.DS_ChangeLog_Rows: a sequence flow out of a split carries 2 cases, expected 1
+    Main.DS_EntriesForTab
+      activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+    Main.DS_EntriesForWeek
+      activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+    Main.DS_InvoiceRowsForMonth
+      activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+    Main.DS_MonthGroupsForTab
+      activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+    Main.DS_PDFMonthHelper_Rows
+      Main.DS_PDFMonthHelper_Rows: a sequence flow out of a split carries 2 cases, expected 1
+    Main.DS_ProjectOverview_Rows
+      Main.DS_ProjectOverview_Rows: a sequence flow out of a split carries 2 cases, expected 1
+    Main.DS_Report_OnProject
+      activity: Microflows$Union: list operation not modelled
+    Main.DS_TimesheetOverview_Rows
+      activity: Microflows$ListRange: list operation not modelled
+    Main.DS_WeekGroupsForTab
+      activity "JA_HRDashboardTab_GetRows": the action javaActionCall is not printed as TypeScript
+    Main.SUB_ApprovalToken_Mint
+      activity "Create_Token": the action javaActionCall is not printed as TypeScript
+    Main.SUB_downladAttachment
+      activity "Download file AttachmentDocument": the action downloadFile is not printed as TypeScript
+    Main.SUB_DownloadExpenseReport
+      activity "Download file ExpenseReportDocuments": the action downloadFile is not printed as TypeScript
+    Main.SUB_Email_AttachTimesheetFiles
+      activity "Duplicate file document": the action javaActionCall is not printed as TypeScript
+    Main.SUB_Email_TimesheetRejected
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    Main.SUB_PDFGenReturn
+      activity "Generate PDF from page": the action javaActionCall is not printed as TypeScript
+    Main.SUB_Report_OnProject_Order
+      activity: Microflows$Union: list operation not modelled
+    Main.SUB_ReportExport_Download
+      activity "JA_Xlsx_FromText": the action javaActionCall is not printed as TypeScript
+    Main.SUB_Send_ApprovalEmail
+      Main.SUB_Send_ApprovalEmail: a activity node has 2 outgoing sequence flows
+    Main.SUB_SendEmail_Template
+      activity "String split": the action javaActionCall is not printed as TypeScript
+    Main.SUB_ShowAttachmentDocument
+      activity "Download file AttachmentDocument": the action downloadFile is not printed as TypeScript
+    Main.WFS_Approval_AfterReject
+      activity "executeMicroflowInBackground": the action javaActionCall is not printed as TypeScript
+    Main.WFS_Approval_OverHoursEmail
+      activity "Get application URL": the action javaActionCall is not printed as TypeScript
+    WorkflowCommons.SUB_UserTask_Assignees_Add
+      activity "Change 'WorkflowUserTask' (WorkflowUserTask_Assignees, WorkflowUserTask_TargetUsers)": a change item with operation Add (only Set is printed)
+
+ ❯ |unit| test/P4/codegen.test.ts (2 tests | 1 failed) 15ms
+   ❯ P4 step 2 — the generator (1)
+     × generates 253 of the 309 flows in scope, and NAMES all 56 it refuses 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| test/P4/codegen.test.ts > P4 step 2 — the generator > generates 253 of the 309 flows in scope, and NAMES all 56 it refuses
+AssertionError: expected [ …(302) ] to have a length of 309 but got 302
+
+- Expected
++ Received
+
+- 309
++ 302
+
+ ❯ test/P4/codegen.test.ts:38:31
+     36|     // refusals are named below; several are the ST-17 rows sources, r…
+     37|     // carries 2 cases, and the rest a Java / JavaScript action, a lis…
+     38|     expect(result.considered).toHaveLength(309);
+       |                               ^
+     39|     expect(result.files.filter((f) => f.flow !== "(index)")).toHaveLen…
+     40|     // Every refusal, and the reason it is refused. Most are D7's sync…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 296 passed | 2 skipped (299)
+   Start at  00:30:32
+   Duration  19.83s (tests 44%, transform 29%, environment 18%, import 10%)
+
+EXIT 1

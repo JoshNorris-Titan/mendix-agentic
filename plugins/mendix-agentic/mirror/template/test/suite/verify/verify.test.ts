@@ -183,6 +183,23 @@ describe("the verdict-line classifiers", () => {
     expect(p.detail).toMatch(/2 of them moved pixels \(99 px in total\)/);
     expect(classifyDiffReference(0, "diff --reference: VERDICT same=3 differs=0 theme-changed=0").status).toBe("PASS");
   });
+  it("diff --reference over a set that leaves pages out (SPB-165): never PASS, a DIFFERS still FAILs, the count is named", () => {
+    const lo = "diff --reference: VERDICT-LEFT-OUT pages=2\ndiff --reference: VERDICT-THEME moved=0 pixels=0\n";
+    // diff --reference exits 3 for "every compared page SAME, some left out"; without the left-out line, 3 is a FAIL.
+    expect(classifyDiffReference(3, "diff --reference: VERDICT same=3 differs=0 theme-changed=0").status).toBe("FAIL");
+    expect(classifyDiffReference(3, `${lo}diff --reference: VERDICT same=3 differs=0 theme-changed=0`).status).toBe("PENDING");
+    const same = classifyDiffReference(0, `${lo}diff --reference: VERDICT same=3 differs=0 theme-changed=0`);
+    expect(same).toMatchObject({ status: "PENDING", clears: expect.stringMatching(/left-out\.json/) });
+    expect(same.detail).toMatch(/3 page\(s\) pixel-identical.*2 page\(s\) the reference set leaves out were not compared/);
+    const diff = classifyDiffReference(1, `${lo}diff --reference: VERDICT same=3 differs=1 theme-changed=0`);
+    expect(diff.status).toBe("FAIL");
+    expect(diff.detail).toMatch(/2 page\(s\) the reference set leaves out/);
+    const none = classifyDiffReference(0, `${lo}diff --reference: VERDICT same=0 differs=0 theme-changed=0`);
+    expect(none).toMatchObject({ status: "PENDING", detail: expect.stringMatching(/every selected page is left out/) });
+    const tc = classifyDiffReference(2, `${lo}diff --reference: VERDICT same=1 differs=0 theme-changed=2`);
+    expect(tc.status).toBe("PENDING");
+    expect(tc.detail).toMatch(/THEME CHANGED.*2 page\(s\) the reference set leaves out/);
+  });
   it("reconcile: ahead pends, stale fails, no line fails", () => {
     expect(classifyReconcile(0, "reconcile: VERDICT in-sync=4 ahead=1 stale=0 unexplained=0 stub=0 error=0").status).toBe("PENDING");
     expect(classifyReconcile(1, "reconcile: VERDICT in-sync=4 ahead=0 stale=1 unexplained=0 stub=0 error=0").status).toBe("FAIL");

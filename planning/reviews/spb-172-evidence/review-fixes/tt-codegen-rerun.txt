@@ -1,0 +1,9 @@
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/spb-172-proof/titan-time/ui
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  00:32:45
+   Duration  2.66s (transform 49%, environment 27%, import 20%, tests 3%)
+

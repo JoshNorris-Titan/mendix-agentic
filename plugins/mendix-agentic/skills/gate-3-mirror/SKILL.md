@@ -36,7 +36,9 @@ generated from the app, so it is stale after any model write; never build on a s
 
 **The reference pictures.** The mirror keeps one committed picture of every mirrored page in
 `baselines/` (its own git), and every change is compared with them. Before anything is changed,
-check the set is current: `npm run diff -- --reference`. Every page SAME: go on. Otherwise the set
+check the set is current: `npm run diff -- --reference`. Every page SAME (exit 0): go on. Every page it
+compared SAME but some left out (exit 3, a `VERDICT-LEFT-OUT pages=N` line): go on, and carry the
+LEFT OUT pages into the hand-off, because nothing compares them. Otherwise the set
 is behind the app (a page added since it was shot, or an earlier change ported or styled and never
 re-shot). If it stopped on "`<page>` has no reference" or "`<name>` is not a mirrored page", nothing
 was compared. Work out the two lists by hand: the mirrored pages (`src/pages/registry.ts`) with no
@@ -47,13 +49,20 @@ pixels moved (not the ones at 0), the mirrored pages with no reference, and the 
 that are gone; then rewrite the set. A run that ends without its `VERDICT` line for any other
 reason (a shot failed, a manifest can't be read) is not "behind": name the error and carry on
 without the comparison, as below. If `baselines/` is missing or empty, skip the check and start the
-set. Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice and
-refuses a page that doesn't render the same both times; a folder for a page that is gone stays, so
-delete it), then ask Josh to commit `baselines/` as its own mirror commit, so this change is
-compared against the app as it is now. The set is all or nothing: **if a page can't be shot cleanly** (an
-unresolved marker, a role the app doesn't have, a failed shot), nothing is written. Then name that
-page and why, and carry on without the reference comparison for this change; say so in the
-hand-off. Don't change the project's sample data or pages just to get a set.
+set. Either way: `npm run diff -- --update-reference` (the whole set; it shoots each page twice; a
+folder for a page that is gone stays, so delete it), then ask Josh to commit `baselines/` as its own
+mirror commit, so this change is compared against the app as it is now. **A page that can't be shot
+cleanly is left out, not the set**: a page with an unresolved marker (a role the app doesn't have,
+a data source it can't fill), a page error, an off-host fetch, a missing asset, or two shots that
+don't match gets no picture (an old one is deleted), and is listed with why in
+`baselines/left-out.json`; the rest are written, all with one theme. The run ends `VERDICT
+written=N left-out=N` and exits 1 when it left any out. Name each left-out page and why in the
+hand-off: those pages are not compared with anything for this change, and `--reference` reports
+them as LEFT OUT (exit 3; the check reads that as PENDING, never PASS). A failure that isn't one page's own
+(the theme didn't compile or settle, a version or build mismatch, or a page that twice never got ready
+or couldn't be held for the capture on a busy machine: the run retries it once) still writes nothing: name it and
+carry on without the comparison. Don't change the project's sample data or pages just to get a
+picture.
 
 ## 2. Before
 
@@ -93,7 +102,9 @@ its reference picture. The pages the change was meant to move are expected to di
 differs which the change was not meant to touch is a regression**: fix it, or name it to Josh as
 one. When the change edited the theme's SCSS, the pages show THEME CHANGED with a pixel count; read
 it the same way (`VERDICT-THEME moved=N` counts them), and compare the moved pages with what
-`npm run blast -- <scss file>` names. `--reached-by` (only the pages an SCSS file reaches) is for the
+`npm run blast -- <scss file>` names. Read `VERDICT-LEFT-OUT pages=N` too: the LEFT OUT pages were not
+compared, so a change that touches one of them has no reference check there, and Josh looks at those
+pages himself. `--reached-by` (only the pages an SCSS file reaches) is for the
 styling fast lane, where nothing but SCSS changed.
 
 ## 5. Hand Josh
@@ -101,7 +112,8 @@ styling fast lane, where nothing but SCSS changed.
 - the running app: the dev server URL for each page and role;
 - the before and after screenshots (paths);
 - the reference comparison: which pages moved (the `out/shots/<page>/reference/` images), split into
-  the ones the change meant to move and any it did not;
+  the ones the change meant to move and any it did not, and the LEFT OUT pages (not compared, with why,
+  from `baselines/left-out.json`) for Josh to look at himself;
 - **when the project's `screenDemo.target` is `mirror`** and a user sees the change: a captioned demo
   video per role of the plan's **Demo** path, recorded in the mirror with `mendix-agentic:screen-demo`
   once the design loop has settled (never inside it), with its NOT SHOWN line;
@@ -135,7 +147,7 @@ through the normal authoring path. At Gate 6, each changed screen in the running
 with the screenshot approved here.
 
 Once Josh has approved, bring the reference set up to date: `npm run diff -- --update-reference`
-(the whole set; never a few pages), then ask him to commit `baselines/` in the same mirror commit as
+(the whole set; never a few pages; pages it leaves out are named in the hand-off), then ask him to commit `baselines/` in the same mirror commit as
 the change that moved it. When the change edited the app (a port, an SCSS file), do it after his
 next save and app run, so the pictures are of what the app now is. If the session ends before then,
 the next Gate 3's *The reference pictures* check finds the set behind and rewrites it.
@@ -156,7 +168,8 @@ applies. In the mirror:
    reaches. Then `npm run css:verify` (CHANGED is expected until the next app run) and the theme
    checks (`studio-pro-authoring/scripts/compile-theme.mjs`, then `check-theme.mjs`).
 3. `npm run diff -- --reference --reached-by <scss file>`, and read `VERDICT-THEME moved=N`: how many
-   of the reached screens moved, against their reference pictures.
+   of the reached screens moved, against their reference pictures. Read `VERDICT-LEFT-OUT pages=N` too:
+   a reached screen the set leaves out was not compared, so it goes into step 4's look by name.
 4. **One human look:** Josh, at the dev server, starting with the screens that moved (the
    `out/shots/<page>/reference/` images). **A screen that moved which this lane's step 1 `blast`
    never named stops the lane**: report it, and the change goes back to Gate 1. With no reference

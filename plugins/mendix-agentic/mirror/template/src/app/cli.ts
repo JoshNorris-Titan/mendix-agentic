@@ -32,10 +32,19 @@
  *     only those — the whole set when blast cannot attribute a changed selector to pages, and
  *     nothing at all when it names none. It cannot be combined with pages of your own, and
  *     --update-reference never takes it (a partial reference set is a rotting one).
- *     --update-reference shoots each page's default shot twice, and rewrites ui/baselines/ only when
- *     every pair is byte-identical.
- *     Exit (--reference) 0 every page SAME · 1 a page DIFFERS · 2 the served theme changed since the
- *     reference ("re-shoot"), a page has no reference, usage, or a shot failed. Because that 2 is
+ *     --update-reference shoots each page's default shot twice and writes the pages whose pair is
+ *     byte-identical. A page whose shot fails for a reason of its own (an unresolved marker, a page
+ *     error, an off-host fetch, a missing asset) or whose two shots differ is LEFT OUT (SPB-165): no
+ *     picture, any old one deleted, listed with why in ui/baselines/left-out.json. A failure that is
+ *     not the page's own (theme, stylesheets, version, build) writes nothing. Every picture written
+ *     must have seen the same served stylesheets; naming pages only adds to a set of that same theme.
+ *     It ends on `diff --update-reference: VERDICT written=N left-out=N`. --reference skips a
+ *     left-out page with a LEFT OUT line and prints `diff --reference: VERDICT-LEFT-OUT pages=N`
+ *     before VERDICT-THEME when it skipped any.
+ *     Exit (--reference) 0 every selected page SAME · 1 a page DIFFERS · 2 the served theme changed since the
+ *     reference ("re-shoot"), a page has no reference, usage, or a shot failed · 3 every page it compared
+ *     is SAME, but some selected pages are left out of the set and were not compared (so 0 always means
+ *     every selected page was compared). DIFFERS and a theme change outrank 3. Because that 2 is
  *     ambiguous — and because `referenceExit` ranks a theme change ABOVE a page that genuinely
  *     DIFFERS — a completed run ends on a machine line, `diff --reference: VERDICT same=N
  *     differs=N theme-changed=N`, which is what `scripts/verify.mjs` classifies from. No line
@@ -43,7 +52,11 @@
  *     included. The line before it, `diff --reference: VERDICT-THEME moved=N pixels=N`, says how
  *     many of the theme-changed pages actually moved pixels: theme-changed no longer means "not
  *     looked at".
- *     Exit (--update-reference) 0 written · 2 usage, a shot failed, or a render was not deterministic.
+ *     Exit (--update-reference) 0 the set written whole · 1 written, with pages left out · 2 usage, a
+ *     shot failed for a reason that is not the page's own, no page shot cleanly, or the run would
+ *     leave the set with two themes (nothing written). A shot that fails under load (never ready in
+ *     time, the main thread not held for the capture, a local request with no answer) is retried once;
+ *     failing so twice writes nothing (reference.ts → failureOwner).
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
@@ -55,6 +68,10 @@ import { diffPixels, diffStyles, formatStyleChange, type StyleChange } from "./d
 import { casesFor, WIDTHS } from "./matrix.ts";
 import {
   compareWithReference,
+  leftOutPath,
+  leftOutVerdict,
+  failureOwner,
+  readLeftOut,
   readReference,
   referenceDir,
   referenceExit,
@@ -62,9 +79,11 @@ import {
   referenceSummaryLine,
   sameRender,
   themeChangedMovement,
-  writeReference,
+  writeReferenceSet,
+  type LeftOutPage,
   type Reference,
   type ReferenceComparison,
+  type ReferenceOutcome,
 } from "./reference.ts";
 import { assertShotsDirUsable, reapStaleRecord, serve, shootViaDaemon } from "./shot-daemon.ts";
 import {
@@ -689,12 +708,35 @@ export async function confirmDifferences({
   return unverified;
 }
 
+/**
+ * `--reference`: the selected pages the set leaves out, one line each, then the machine line
+ * `VERDICT-LEFT-OUT pages=N` (only when N > 0, so a whole set's output is unchanged). It comes
+ * before VERDICT-THEME and VERDICT, which stay the last two lines of a completed run.
+ */
+/** A left-out page's reason on one line: the failure and its first detail (the first marker, the first error). */
+const briefReason = (l: LeftOutPage): string =>
+  l.reason
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(" ")
+    .replace(new RegExp(`^${l.page.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} `), "");
+
+function reportLeftOut(leftOut: readonly LeftOutPage[], io: Io): void {
+  if (leftOut.length === 0) return;
+  for (const l of leftOut) io.log(`diff --reference: LEFT OUT ${l.page.padEnd(28)} not compared — the reference set leaves it out (${l.kind}: ${briefReason(l)})`);
+  io.log(leftOutVerdict(leftOut.length));
+}
+
 /** `diff [<page>…] --reference | --update-reference` (the header; ./reference.ts). */
 async function runReference(positionals: readonly string[], update: boolean, io: Io, jobs: number = REFERENCE_JOBS, reachedBy?: string): Promise<number> {
   const cfg = loadConfig();
   const flag = update ? "--update-reference" : "--reference";
   let pages: MirroredPage[];
   const refs = new Map<string, Reference>();
+  /** --reference: the selected pages the set leaves out, skipped. */
+  const leftOut: LeftOutPage[] = [];
   try {
     pages = positionals.length > 0 ? positionals.map(requirePage) : [...MIRRORED_PAGES];
     if (reachedBy !== undefined) {
@@ -711,10 +753,28 @@ async function runReference(positionals: readonly string[], update: boolean, io:
       }
     }
     if (!update) {
+      // A page the set leaves out (baselines/left-out.json, SPB-165) has no picture by design: it is
+      // skipped and counted, never compared and never "has no reference".
+      const listed = new Map(readLeftOut(cfg).pages.map((l) => [l.page, l]));
+      const kept: MirroredPage[] = [];
       for (const p of pages) {
         const r = readReference(cfg, p.name);
+        if (!r && listed.has(p.name)) {
+          leftOut.push(listed.get(p.name)!);
+          continue;
+        }
         if (!r) throw new UsageError(`${p.name} has no reference (${rel(cfg, referenceDir(cfg, p.name))}) — run: diff --update-reference`);
         refs.set(p.name, r);
+        kept.push(p);
+      }
+      pages = kept;
+      if (pages.length === 0 && leftOut.length > 0) {
+        io.log("");
+        io.log(`diff ${flag}: nothing to shoot — every selected page is left out of the reference set. Nothing was compared; this is not "every page is SAME".`);
+        reportLeftOut(leftOut, io);
+        io.log(REFERENCE_THEME_VERDICT(0, 0));
+        io.log(REFERENCE_VERDICT(0, 0, 0));
+        return 3;
       }
     }
   } catch (err) {
@@ -725,7 +785,8 @@ async function runReference(positionals: readonly string[], update: boolean, io:
   const table = readGateTable(cfg);
   const dataset = readRoleDefaults(cfg);
   const results: ReferenceComparison[] = [];
-  const written: Shot[] = [];
+  /** --update-reference: each page's two clean shots, or why it is left out. */
+  const outcomes: ReferenceOutcome[] = [];
   /** --reference: the pages whose shot is still to be taken, in report order. */
   const compare: MirroredPage[] = [];
   let session: MirrorSession | undefined;
@@ -734,14 +795,37 @@ async function runReference(positionals: readonly string[], update: boolean, io:
     for (const p of pages) {
       const [planned] = planShots(p, {}, table, dataset);
       if (update) {
-        // D5 f: two in a row, byte-identical, or nothing is written.
-        const [a, b] = await shootAll(session, [planned!, planned!], io);
-        const why = sameRender(a!, b!);
-        if (why) {
-          io.error(`diff ${flag}: ${p.name}: ${why}. Nothing written — the reference assumes a deterministic render; do not add a tolerance.`);
-          return 2;
+        // D5 f: two in a row, byte-identical, or the page gets no picture. A failure that is the
+        // page's own leaves that page out (SPB-165); any other failure still writes nothing.
+        // A load failure (the machine, not the page: failureOwner) is retried once; a second one writes
+        // nothing, so a busy machine can never leave a good page out and delete its valid picture.
+        let pair: Shot[] | undefined;
+        let leftOutBy: ShotFailure | undefined;
+        for (let attempt = 1; attempt <= 2 && !pair && !leftOutBy; attempt++) {
+          try {
+            pair = await shootAll(session, [planned!, planned!], io);
+          } catch (err) {
+            if (!(err instanceof ShotFailure)) throw err;
+            const owner = failureOwner(err.kind, err.message);
+            if (owner === "page") leftOutBy = err;
+            else if (owner === "load" && attempt === 1) io.error(`diff ${flag}: ${p.name}: a shot FAILED under load (${err.kind}): ${err.message.split("\n")[0]} — not the page's own; shooting it once more`);
+            else if (owner === "load") throw new ShotFailure(err.kind, `${err.message}\n(it failed the same way twice: the machine, not the page — nothing written; re-run when the machine is quieter)`);
+            else throw err;
+          }
         }
-        written.push(a!);
+        if (leftOutBy) {
+          io.error(`diff ${flag}: ${p.name}: LEFT OUT — a shot FAILED (${leftOutBy.kind}): ${leftOutBy.message}`);
+          outcomes.push({ page: p.name, leftOut: { page: p.name, kind: leftOutBy.kind, reason: leftOutBy.message } });
+          continue;
+        }
+        if (!pair) throw new Error(`${p.name}: no shot and no failure`); // unreachable
+        const why = sameRender(pair[0]!, pair[1]!);
+        if (why) {
+          io.error(`diff ${flag}: ${p.name}: LEFT OUT — ${why}. The reference assumes a deterministic render; do not add a tolerance.`);
+          outcomes.push({ page: p.name, leftOut: { page: p.name, kind: "not-deterministic", reason: why } });
+          continue;
+        }
+        outcomes.push({ page: p.name, shot: pair[0]! });
         continue;
       }
       const m = refs.get(p.name)!.manifest;
@@ -778,12 +862,28 @@ async function runReference(positionals: readonly string[], update: boolean, io:
   }
 
   if (update) {
-    for (const s of written) {
-      const { manifest, changed } = writeReference(cfg, s);
-      io.log(`diff: reference ${s.request.page.name.padEnd(28)} ${changed ? "CHANGED  " : "unchanged"}  ${rel(cfg, resolve(referenceDir(cfg, manifest.page), manifest.png))}  (${manifest.width}×${manifest.height} as ${manifest.role}; two shots byte-identical)`);
+    let set;
+    try {
+      set = writeReferenceSet(cfg, outcomes, positionals.length === 0);
+    } catch (err) {
+      io.error(`diff ${flag}: ${(err as Error).message}`);
+      return 2;
     }
+    for (const { manifest, changed } of set.written) {
+      io.log(`diff: reference ${manifest.page.padEnd(28)} ${changed ? "CHANGED  " : "unchanged"}  ${rel(cfg, resolve(referenceDir(cfg, manifest.page), manifest.png))}  (${manifest.width}×${manifest.height} as ${manifest.role}; two shots byte-identical)`);
+    }
+    for (const page of set.deleted) io.log(`diff: reference ${page.padEnd(28)} DELETED    its old picture — the page is left out now, and a picture of another theme would rot the set`);
+    if (set.leftOut.length > 0) {
+      io.log("");
+      for (const l of set.leftOut) io.log(`diff ${flag}: LEFT OUT ${l.page.padEnd(28)} ${l.kind}: ${briefReason(l)}`);
+      io.log(
+        `diff ${flag}: the set leaves out ${set.leftOut.length} page(s), listed with why in ${rel(cfg, leftOutPath(cfg))}: they have no picture and are not compared until they shoot cleanly. ` +
+          `Fix what each line says (not by changing the app just to get a picture), then re-shoot the whole set.`,
+      );
+    }
+    io.log(`diff ${flag}: VERDICT written=${set.written.length} left-out=${set.leftOut.length}`);
     io.log("diff: commit ui/baselines/ with the change that moved it — or alone, after a theme change; never mixed with unrelated work");
-    return 0;
+    return set.leftOut.length > 0 ? 1 : 0;
   }
   for (const r of results) {
     if (r.status === "differs" && r.diffPng) io.log(`${r.page}: ${r.pixels.changed} changed pixel(s) — ${rel(cfg, r.diffPng)} (which property: README → Reference screenshots)`);
@@ -813,7 +913,10 @@ async function runReference(positionals: readonly string[], update: boolean, io:
         `The theme moved, so none of those is a verdict — but "0 moved" and "${count("theme-changed")} moved" are very different runs.`,
     );
   }
+  reportLeftOut(leftOut, io);
   io.log(REFERENCE_THEME_VERDICT(moved.pages, moved.pixels));
   io.log(REFERENCE_VERDICT(count("same"), count("differs"), count("theme-changed")));
-  return referenceExit(results);
+  const exit = referenceExit(results);
+  // 3: everything compared is SAME, but pages were left out — 0 must mean every selected page was compared.
+  return exit === 0 && leftOut.length > 0 ? 3 : exit;
 }

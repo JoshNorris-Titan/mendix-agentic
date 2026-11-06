@@ -78,7 +78,7 @@ unless the connection offers `execute_handler` with `mendix_app` and the project
 | `npm run shot -- <Module.Page>… [--role R] [--all] [--baseline]` | screenshots and computed styles into `out/shots/` |
 | `npm run blast -- <scss file \| selector>` | which pages a style rule reaches (the styling fast lane's check) |
 | `npm run diff -- --reference [--reached-by <scss file>]` | every page (or only those the SCSS change reaches) against its committed reference picture in `baselines/` |
-| `npm run diff -- --update-reference` | re-shoot and rewrite the whole reference set; commit `baselines/` with the change that moved it |
+| `npm run diff -- --update-reference` | re-shoot and rewrite the whole reference set (a page that can't be shot cleanly is left out and listed in `baselines/left-out.json`); commit `baselines/` with the change that moved it |
 | `npm run diff -- <pages>` | the session's "after" against the `shot --baseline` "before" (pixels and computed styles by widget) |
 | `npm run css:verify` | does the mirror's Sass compile reproduce Studio Pro's stylesheet byte for byte |
 | `npm run materialize -- <Page> --why "<reason>"` | give a page a TSX file to edit (`dematerialize` takes it away after the port) |
@@ -127,7 +127,9 @@ screens that moved (a moved screen `blast` never named stops the lane), and afte
 default role) and the stylesheet fingerprints it was shot with. It is this app's, never the
 suite's: an upgrade never touches it. A change is compared with it in the mirror step; a page that moved
 which the change was not meant to touch is a regression. Rewrite it only whole
-(`--update-reference`), never page by page.
+(`--update-reference`), never page by page. A page that can't be shot cleanly (an unresolved
+marker, a page error, two shots that differ) is left out of the set and listed with why in
+`baselines/left-out.json`; it is not compared until it shoots cleanly and the set is re-shot.
 
 ## Building pages
 

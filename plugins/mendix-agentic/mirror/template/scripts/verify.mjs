@@ -96,15 +96,20 @@ export function classifyDiffReference(code, output) {
     return { status: "FAIL", detail: `exit ${code} — no verdict line: the run did not finish, so nothing was proved (a page with no reference, a failed shot, truncated output, or a usage error — read its lines above)` };
   }
   const [same, differs, themeChanged] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  // SPB-165: pages the reference set leaves out (baselines/left-out.json) were skipped, never compared.
+  const lo = /^diff --reference: VERDICT-LEFT-OUT pages=(\d+)$/m.exec(output ?? "");
+  const leftOut = lo ? Number(lo[1]) : 0;
+  const leftOutNote = leftOut > 0 ? `; ${leftOut} page(s) the reference set leaves out were not compared (baselines/left-out.json says why)` : "";
+  const leftOutClears = "make the left-out pages shoot cleanly (baselines/left-out.json), then npm run diff -- --update-reference";
   if (same + differs + themeChanged === 0) {
     return {
       status: "PENDING",
-      detail: `exit ${code} — nothing was compared: no page was selected, so this run proved nothing about pixels`,
-      clears: "naming the pages, or a --reached-by that reaches one",
+      detail: `exit ${code} — nothing was compared: ${leftOut > 0 ? "every selected page is left out of the reference set" : "no page was selected"}, so this run proved nothing about pixels${leftOutNote}`,
+      clears: leftOut > 0 ? leftOutClears : "naming the pages, or a --reached-by that reaches one",
     };
   }
   if (differs > 0) {
-    return { status: "FAIL", detail: `exit ${code} — ${differs} page(s) DIFFER from baselines/ under the same theme: a regression, or an intended change to re-shoot in the same commit` };
+    return { status: "FAIL", detail: `exit ${code} — ${differs} page(s) DIFFER from baselines/ under the same theme: a regression, or an intended change to re-shoot in the same commit${leftOutNote}` };
   }
   if (themeChanged > 0) {
     const t = /^diff --reference: VERDICT-THEME moved=(\d+) pixels=(\d+)$/m.exec(output ?? "");
@@ -113,9 +118,14 @@ export function classifyDiffReference(code, output) {
       : "how many of them moved pixels was not reported (an older diff --reference: re-run it)";
     return {
       status: "PENDING",
-      detail: `exit ${code} — ${themeChanged} page(s) THEME CHANGED and ${same} SAME: the served stylesheets moved since the references, so those pages carry no verdict — ${movement}. Look at the moved ones before re-shooting`,
+      detail: `exit ${code} — ${themeChanged} page(s) THEME CHANGED and ${same} SAME: the served stylesheets moved since the references, so those pages carry no verdict — ${movement}. Look at the moved ones before re-shooting${leftOutNote}`,
       clears: "npm run diff -- --update-reference, committed with the change that moved it — after looking at the pages that moved",
     };
+  }
+  // Exit 3 is `diff --reference`'s "everything compared is SAME, but pages were left out" (SPB-165): it is
+  // only that with the left-out line; 0 with a left-out line is an older diff, read the same way.
+  if (leftOut > 0 && (code === 3 || code === 0)) {
+    return { status: "PENDING", detail: `exit ${code} — ${same} page(s) pixel-identical to baselines/${leftOutNote}`, clears: leftOutClears };
   }
   if (code !== 0) return { status: "FAIL", detail: `exit ${code} — every page compared SAME, but the step exited non-zero: read its lines above` };
   return { status: "PASS", detail: `exit 0 — ${same} page(s) pixel-identical to baselines/` };
@@ -166,7 +176,7 @@ export function classifyOracle(code, output) {
 const NO_REFERENCE_SET = {
   status: "PENDING",
   detail: "this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture",
-  clears: "npm run diff -- --update-reference, once every mirrored page shoots cleanly",
+  clears: "npm run diff -- --update-reference (a page that can't be shot cleanly is left out and listed, the rest are written)",
 };
 
 export function hasReferenceSet(uiRoot, env = process.env) {
