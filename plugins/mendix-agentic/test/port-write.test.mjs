@@ -60,7 +60,7 @@ const checkpoints = (ws) => {
 const APPLY = 'cd mirror && npm run port -- Core.Login --apply --i-have-a-gate --instance "Demo"';
 
 test("portWrites: only an applying port is a write, and its page and port are read from the command", () => {
-  const w = (c, tool = "Bash") => portWrites(tool, { command: c });
+  const w = (c, tool = "Bash") => portWrites(tool, { command: c }).map(({ page, mcpPort }) => ({ page, mcpPort }));
   const one = (page, mcpPort = null) => [{ page, mcpPort }];
   assert.deepEqual(w(APPLY), one("Core.Login"));
   assert.deepEqual(w(APPLY, "PowerShell"), one("Core.Login"));
@@ -107,6 +107,43 @@ test("portWrites: only an applying port is a write, and its page and port are re
   assert.deepEqual(w("export MIRROR_MCP_PORT=7790 && npm run port -- Core.Login --apply"), one("Core.Login", 7790));
   assert.deepEqual(w("npm run port -- Core.Login --apply; echo MIRROR_MCP_PORT=7790"), one("Core.Login"), "a later mention is not the port's");
   assert.deepEqual(w("echo 'MIRROR_MCP_PORT=7790' && npm run port -- Core.Login --apply"), one("Core.Login"), "nor a quoted one");
+});
+
+test("portWrites: loops, branches, prefixes, eval, pipes into a shell, xargs, Start-Process, npm exec, the background", () => {
+  const w = (c, tool = "Bash", extra = {}) => portWrites(tool, { command: c, ...extra });
+  const page = (c, tool) => w(c, tool).map((p) => p.page);
+  assert.deepEqual(page("if true; then npm run port -- Core.A --apply; fi"), ["Core.A"]);
+  assert.deepEqual(page("timeout 300 npm run port -- Core.A --apply"), ["Core.A"]);
+  assert.deepEqual(page("sudo -u me npm run port -- Core.A --apply"), ["Core.A"]);
+  assert.deepEqual(page("eval 'npm run port -- Core.A --apply'"), ["Core.A"]);
+  assert.deepEqual(page("Invoke-Expression 'npm run port -- Core.A --apply'", "PowerShell"), ["Core.A"]);
+  assert.deepEqual(page("printf 'npm run port -- Core.A --apply' | sh"), ["Core.A"]);
+  assert.deepEqual(page("cat <<EOF | bash\nnpm run port -- Core.A --apply\nEOF"), ["Core.A"]);
+  assert.deepEqual(page("npm exec -- node scripts/port.mjs Core.A --apply"), ["Core.A"]);
+  assert.deepEqual(page("pnpm exec tsx scripts/port.mjs Core.A --apply"), ["Core.A"]);
+  assert.deepEqual(page("npm start port -- Core.A --apply"), [], "npm start runs the start script");
+  const st = w("Start-Process npm -ArgumentList 'run','port','--','Core.A','--apply'", "PowerShell");
+  assert.deepEqual(st.map((p) => [p.page, p.background]), [["Core.A", true]], "Start-Process without -Wait is in the background");
+  assert.deepEqual(w("Start-Process npm -ArgumentList 'run','port','--','Core.A','--apply' -Wait", "PowerShell").map((p) => p.background), [false]);
+  // a page the command doesn't name
+  for (const c of ["for p in A.B C.D; do npm run port -- $p --apply; done", "while read p; do npm run port -- \"$p\" --apply; done < pages.txt",
+    "npm run port -- $PAGE --apply", "xargs -I{} npm run port -- {} --apply < pages.txt"]) {
+    assert.deepEqual(w(c).map((p) => [p.page, p.dynamic]), [[null, true]], c);
+  }
+  assert.deepEqual(w("foreach ($p in 'A.B','C.D') { npm run port -- $p --apply }", "PowerShell").map((p) => p.dynamic), [true]);
+  // the background
+  assert.deepEqual(w("npm run port -- Core.A --apply &").map((p) => p.background), [true]);
+  assert.deepEqual(w("npm run port -- Core.A --apply & echo started").map((p) => p.background), [true]);
+  assert.deepEqual(w("npm run port -- Core.A --apply && echo done").map((p) => p.background), [false]);
+  assert.deepEqual(w("Start-Job { npm run port -- Core.A --apply }", "PowerShell").map((p) => p.background), [true]);
+  assert.deepEqual(w("npm run port -- Core.A --apply", "Bash", { run_in_background: true }).map((p) => p.background), [true]);
+  // MIRROR_* only where the port sees it
+  assert.deepEqual(w("set MIRROR_MCP_PORT=7790; npm run port -- Core.A --apply").map((p) => p.mcpPort), [null], "bash set sets no variable");
+  assert.deepEqual(w("cmd /c \"set MIRROR_MCP_PORT=7790&& npm run port -- Core.A --apply\"", "PowerShell").map((p) => p.mcpPort), [7790], "cmd set does");
+  assert.deepEqual(w("(export MIRROR_MCP_PORT=7790); npm run port -- Core.A --apply").map((p) => p.mcpPort), [null], "a subshell's export stays in it");
+  assert.deepEqual(w("(export MIRROR_MCP_PORT=7790; npm run port -- Core.A --apply)").map((p) => p.mcpPort), [7790]);
+  assert.deepEqual(w("MIRROR_WORKSPACE=../other npm run port -- Core.A --apply").map((p) => p.workspace), ["../other"]);
+  assert.deepEqual(w("$env:MIRROR_CHECKOUT='C:/x'; npm run port -- Core.A --apply", "PowerShell").map((p) => p.checkout), ["C:/x"]);
 });
 
 test("shell gate: only Bash, PowerShell and the mendix tools get past it, and only a command that may be a port", () => {
@@ -211,8 +248,8 @@ test("the preflight refuses a port it can't place: an unknown page, or another p
   const w = workspace();
   try {
     let id = 0;
-    const refused = (command, env = {}) => {
-      const ev = shell(command, `r${++id}`);
+    const refused = (command, env = {}, tool = "Bash") => {
+      const ev = shell(command, `r${++id}`, tool);
       hook("before-write.mjs", ev, { ...w.env, ...env });
       const out = hook("model-preflight.mjs", ev, { ...w.env, ...env }); // denied: Claude Code never runs it, so no PostToolUse
       assert.equal(out.hookSpecificOutput.permissionDecision, "deny", command);
@@ -221,7 +258,7 @@ test("the preflight refuses a port it can't place: an unknown page, or another p
     };
     assert.match(refused("npm run port -- Missing --apply --i-have-a-gate --instance Demo"), /"Missing" can't be told as a Module\.Page/);
     assert.match(refused("npm run port -- Core.Login --apply --i-have-a-gate --instance Demo --port 7790"), /port 7790.*mcpPort 1/);
-    assert.match(refused("$env:MIRROR_MCP_PORT=7790; npm run port -- Core.Login --apply"), /port 7790/);
+    assert.match(refused("$env:MIRROR_MCP_PORT=7790; npm run port -- Core.Login --apply", {}, "PowerShell"), /port 7790/);
     assert.match(refused("npm run port -- Core.Login --apply", { MIRROR_MCP_PORT: "7790" }), /port 7790/);
     assert.match(refused("npm run port -- Core.Login --apply && npm run port -- Missing --apply"), /"Missing"/, "every port in the command is checked");
     // the right port named outright is fine
@@ -248,6 +285,52 @@ test("port-pre: one hook for a shell call runs the restore point and the preflig
     const denied = hook("port-pre.mjs", shell("npm run port -- Core.Login --apply --port 7790", "p2"), w.env);
     assert.equal(denied.hookSpecificOutput.permissionDecision, "deny");
   } finally { w.done(); }
+});
+
+test("port-pre refuses what the error gate can't hold, whatever the preflight setting", () => {
+  const w = workspace();
+  try {
+    const pj = path.join(w.ws, ".claude", "mendix-project.json");
+    fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { enabled: false } }));
+    const reason = (command, extra = {}) => {
+      const ev = { ...shell(command, "q"), tool_input: { command, ...extra }, cwd: w.ws };
+      const out = hook("port-pre.mjs", ev, w.env);
+      return out && out.hookSpecificOutput.permissionDecision === "deny" ? out.hookSpecificOutput.permissionDecisionReason : null;
+    };
+    const loop = reason("for p in Core.Login Core.Other; do npm run port -- $p --apply; done");
+    assert.match(loop, /given by a variable, a loop or xargs.*one port per page/);
+    assert.ok(!/\u0001/.test(loop), "no placeholder in the message");
+    assert.match(reason("npm run port -- Core.Login --apply &"), /in the background/);
+    assert.match(reason("npm run port -- Core.Login --apply", { run_in_background: true }), /in the background/);
+    assert.match(reason("MIRROR_WORKSPACE=C:/elsewhere npm run port -- Core.Login --apply"), /another workspace/);
+    assert.match(reason("MIRROR_CHECKOUT=C:/elsewhere npm run port -- Core.Login --apply"), /another checkout/);
+    assert.equal(reason(`MIRROR_WORKSPACE="${w.ws}" npm run port -- Core.Login --apply`), null, "this workspace, named outright, is fine");
+    assert.equal(checkpoints(w.ws).split("\n").filter(Boolean).length, 1, "a refused port takes no restore point; the allowed one did");
+  } finally { w.done(); }
+});
+
+test("port-pre fails closed for a port only", () => {
+  const w = workspace();
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "mx-hooks-"));
+  try {
+    const hooksCopy = path.join(copy, "plugin", "hooks");
+    fs.cpSync(path.join(ROOT, "hooks"), hooksCopy, { recursive: true });
+    fs.cpSync(path.join(ROOT, "lib"), path.join(copy, "plugin", "lib"), { recursive: true });
+    fs.cpSync(path.join(ROOT, "skills", "studio-pro-authoring", "scripts"), path.join(copy, "plugin", "skills", "studio-pro-authoring", "scripts"), { recursive: true });
+    const run = (command) => {
+      const r = spawnSync("node", [path.join(hooksCopy, "port-pre.mjs")], { input: JSON.stringify({ ...shell(command, "f"), cwd: w.ws }), encoding: "utf8", env: { ...process.env, ...w.env } });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : null;
+    };
+    // a preflight that crashes
+    fs.writeFileSync(path.join(hooksCopy, "model-preflight.mjs"), "process.exit(3);\n");
+    assert.equal(run(APPLY), "deny");
+    assert.equal(run("git status"), null);
+    // a reader that can't load
+    fs.writeFileSync(path.join(hooksCopy, "port-command.mjs"), "throw new Error('broken');\n");
+    assert.equal(run(APPLY), "deny");
+    assert.equal(run("npm run port -- Core.Login"), null, "not a port: the call goes ahead");
+  } finally { w.done(); fs.rmSync(copy, { recursive: true, force: true }); }
 });
 
 test("hooks.json sends shell commands to the write hooks, so the port is seen", () => {

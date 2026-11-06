@@ -1,18 +1,21 @@
-node --test plugins/mendix-agentic/test/*.test.mjs (2026-11-05, after the review fixes and the merge of main)
-# tests 359
-# pass 359
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 260623.4565
+node --test plugins/mendix-agentic/test/*.test.mjs (2026-11-05, third round, after merging main with release 1.18.0)
+# tests 362
+# pass 361
+# fail 1
+# duration_ms 342059.245
+
+not ok 200 - a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named
+  -> phase-exit.test.mjs alone right after: 14 of 14 pass (a timing-sensitive test under a full run, SPB-188; not touched by SPB-151)
 
 SPB-151 tests (test/port-write.test.mjs):
 ok 206 - portWrites: only an applying port is a write, and its page and port are read from the command
-ok 207 - shell gate: only Bash, PowerShell and the mendix tools get past it, and only a command that may be a port
-ok 208 - portPageName: a qualified name stands, a bare one is found among the mirror's pulled pages
-ok 209 - a port write gets a restore point and a ledger entry, and the error gate holds the turn until a clean check
-ok 210 - a page the suite can't qualify is never recorded (it could never be cleared): Claude is told instead
-ok 211 - the preflight refuses a port it can't place: an unknown page, or another port than mcpPort
-ok 212 - port-pre: one hook for a shell call runs the restore point and the preflight for a port, and nothing else
-ok 213 - hooks.json sends shell commands to the write hooks, so the port is seen
+ok 207 - portWrites: loops, branches, prefixes, eval, pipes into a shell, xargs, Start-Process, npm exec, the background
+ok 208 - shell gate: only Bash, PowerShell and the mendix tools get past it, and only a command that may be a port
+ok 209 - portPageName: a qualified name stands, a bare one is found among the mirror's pulled pages
+ok 210 - a port write gets a restore point and a ledger entry, and the error gate holds the turn until a clean check
+ok 211 - a page the suite can't qualify is never recorded (it could never be cleared): Claude is told instead
+ok 212 - the preflight refuses a port it can't place: an unknown page, or another port than mcpPort
+ok 213 - port-pre: one hook for a shell call runs the restore point and the preflight for a port, and nothing else
+ok 214 - port-pre refuses what the error gate can't hold, whatever the preflight setting
+ok 215 - port-pre fails closed for a port only
+ok 216 - hooks.json sends shell commands to the write hooks, so the port is seen
