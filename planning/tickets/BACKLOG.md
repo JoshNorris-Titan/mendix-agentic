@@ -3,7 +3,7 @@
 
 # Backlog
 
-_152 tickets, 64 open._
+_153 tickets, 64 open._
 
 ## Status
 
@@ -13,7 +13,7 @@ _152 tickets, 64 open._
 | ready | 3 |
 | in-progress | 1 |
 | in-review | 2 |
-| done | 87 |
+| done | 88 |
 | cancelled | 1 |
 
 ## Now
@@ -36,7 +36,7 @@ _152 tickets, 64 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 87/151 done_
+_in-progress · 88/152 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -191,6 +191,7 @@ _in-progress · 87/151 done_
 | [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
 | [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
 | [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | done | P1 | S |
+| [SPB-249](SPB-249-take-suite-1-23-0-on-titan-time-brookfield-ameri.md) | Take suite 1.23.0 on Titan Time, Brookfield, Ameristar Orion X and DataConnect | task | done | P1 | S |
 
 ## Closed
 
@@ -284,3 +285,4 @@ _in-progress · 87/151 done_
 | [SPB-244](SPB-244-take-suite-1-22-0-on-every-project-on-the-suite.md) | Take suite 1.22.0 on every project on the suite | chore | done | P1 | S |
 | [SPB-245](SPB-245-confirm-version-control-steps-in-the-session-ins.md) | Confirm version-control steps in the session instead of a Windows popup | story | done | P1 | M |
 | [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | done | P1 | S |
+| [SPB-249](SPB-249-take-suite-1-23-0-on-titan-time-brookfield-ameri.md) | Take suite 1.23.0 on Titan Time, Brookfield, Ameristar Orion X and DataConnect | task | done | P1 | S |
