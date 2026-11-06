@@ -1,4 +1,2276 @@
 WARNING: This is a vibe-coded PoC, alpha quality, use with caution.
 Connected to: C:/Users/Josh/Mendix/WebCoQuote/Sales-main/Sales.mpr (Mendix 11.12.2)
-Widget definitions: 32 new, 0 refreshed
-Building catalog (fast mode)...
+Loading cached catalog (built 1s ago, full mode)...
+✓ Catalog ready (from cache)
+(no module)
+-----------
+  ⚠ Demo users are enabled at Production security level [SEC003]
+      at ProjectSecurity
+      → ALTER PROJECT SECURITY DEMO USERS OFF
+
+  ℹ Module role 'Administration.Administrator' is mapped to 2 user roles: Administrator, Anonymous. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'Administration.Administrator' and ensure a 1:1 mapping
+
+  ℹ Module role 'FeedbackModule.User' is mapped to 3 user roles: Administrator, SalesAssociate, Purchasing. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'FeedbackModule.User' and ensure a 1:1 mapping
+
+  ℹ Module role 'FileUploader.User' is mapped to 4 user roles: Administrator, SalesAssociate, Manager, Purchasing. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'FileUploader.User' and ensure a 1:1 mapping
+
+  ℹ Module role 'DataConnect.User' is mapped to 4 user roles: Administrator, SalesAssociate, Manager, Purchasing. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'DataConnect.User' and ensure a 1:1 mapping
+
+  ℹ Module role 'Administration.User' is mapped to 3 user roles: SalesAssociate, Manager, Purchasing. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'Administration.User' and ensure a 1:1 mapping
+
+  ℹ Module role 'Atlas_Core.User' is mapped to 4 user roles: SalesAssociate, Anonymous, Manager, Purchasing. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'Atlas_Core.User' and ensure a 1:1 mapping
+
+  ℹ Module role 'System.User' is mapped to 5 user roles: SalesAssociate, Anonymous, Manager, Purchasing, Impersonator. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'System.User' and ensure a 1:1 mapping
+
+  ℹ Module role 'OutlookIntegration.User' is mapped to 3 user roles: SalesAssociate, Manager, Purchasing. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'OutlookIntegration.User' and ensure a 1:1 mapping
+
+  ℹ Module role 'OIDC.User' is mapped to 2 user roles: Manager, Purchasing. Each module role should map to exactly one user role. [CONV008]
+      at ProjectSecurity
+      → Review the user role assignments for 'OIDC.User' and ensure a 1:1 mapping
+
+  ⚠ Guest access is enabled. Review entity access rules granted to the anonymous user role - any unconstrained READ exposes data to unauthenticated users (DIVD-2022-00019). [SEC004]
+      at ProjectSecurity
+      → For each entity accessible to the anonymous role, add an XPath constraint or remove the grant entirely if the data should not be public.
+
+  ⚠ Strict mode is disabled. This weakens XPath constraint enforcement and is relevant to CVE-2023-23835. [SEC005]
+      at ProjectSecurity
+      → ALTER PROJECT SECURITY STRICT MODE ON
+
+Administrative
+--------------
+  ℹ Microflow 'ACT_ImpersonationRole_Save' has no documentation. [QUAL002]
+      at Administrative.Administrative.ACT_ImpersonationRole_Save
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'DS_RoleOption_GetList' has no documentation. [QUAL002]
+      at Administrative.Administrative.DS_RoleOption_GetList
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Entity 'ImpersonationOverride' has no documentation. [QUAL002]
+      at Administrative.Administrative.ImpersonationOverride
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'ImpersonationPanel' has no documentation. [QUAL002]
+      at Administrative.Administrative.ImpersonationPanel
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'Administrative.ImpersonationRole' has unconstrained WRITE access for role 'Administrative.Administrator' - all rows are accessible [CONV007]
+      at Administrative.Administrative.ImpersonationRole
+      → Add an XPath constraint to limit which rows 'Administrative.Administrator' can WRITE on 'ImpersonationRole'
+
+  ℹ Entity 'Administrative.ImpersonationRole' has unconstrained READ access for role 'Administrative.Administrator' - all rows are accessible [CONV007]
+      at Administrative.Administrative.ImpersonationRole
+      → Add an XPath constraint to limit which rows 'Administrative.Administrator' can READ on 'ImpersonationRole'
+
+  ⚠ Entity 'Administrative.ImpersonationRole' grants DELETE to role 'Administrative.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at Administrative.Administrative.ImpersonationRole
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'Administrative.ImpersonationRole' grants CREATE to role 'Administrative.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at Administrative.Administrative.ImpersonationRole
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'ImpersonationRole' has no documentation. [QUAL002]
+      at Administrative.Administrative.ImpersonationRole
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Page 'Impersonation_Home' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at Administrative.Administrative.Impersonation_Home
+      → Rename the page to include a suffix indicating its purpose, e.g., 'Impersonation_Home_Overview'
+
+  ℹ Entity 'RoleOption' has no documentation. [QUAL002]
+      at Administrative.Administrative.RoleOption
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Snippet 'SNIP_ImpersonationPanel' does not start with SNIPPET_ prefix [CONV005]
+      at Administrative.Administrative.SNIP_ImpersonationPanel
+      → Rename to 'SNIPPET_SNIP_ImpersonationPanel'
+
+  ℹ Microflow 'SUB_Impersonation_ApplyRole' has no documentation. [QUAL002]
+      at Administrative.Administrative.SUB_Impersonation_ApplyRole
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_Impersonation_Reset' has no documentation. [QUAL002]
+      at Administrative.Administrative.SUB_Impersonation_Reset
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ⚠ Persistent entity 'Administrative.ImpersonationOverride' has no access rules [SEC001]
+      at Administrative.ImpersonationOverride
+      → GRANT <Role> ON Administrative.ImpersonationOverride (READ *)
+
+DataConnect
+-----------
+  ⚠ Entity 'Customers' has 31 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at DataConnect.DataConnect.Customers
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'Customers' has no documentation. [QUAL002]
+      at DataConnect.DataConnect.Customers
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'IncoTerms' has no documentation. [QUAL002]
+      at DataConnect.DataConnect.IncoTerms
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'PaymentTerms' has no documentation. [QUAL002]
+      at DataConnect.DataConnect.PaymentTerms
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ⚠ Entity 'Plants' has 65 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at DataConnect.DataConnect.Plants
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'Plants' has no documentation. [QUAL002]
+      at DataConnect.DataConnect.Plants
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ⚠ Entity 'UnitOfMeasures' has 11 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at DataConnect.DataConnect.UnitOfMeasures
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'UnitOfMeasures' has no documentation. [QUAL002]
+      at DataConnect.DataConnect.UnitOfMeasures
+      → Add a description explaining the entity's purpose and what data it represents.
+
+DataConnect_UI
+--------------
+  ℹ Page 'Breadcrumbs' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at DataConnect_UI.DataConnect_UI.Breadcrumbs
+      → Rename the page to include a suffix indicating its purpose, e.g., 'Breadcrumbs_Overview'
+
+OutlookIntegration
+------------------
+  ⚠ Java action call in 'OutlookIntegration.ACT_OutlookConfiguration_Save' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.ACT_OutlookConfiguration_Save
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.ACT_OutlookConfiguration_TestSettings' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.ACT_OutlookConfiguration_TestSettings
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.ACT_OutlookConfiguration_TestSettings' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.ACT_OutlookConfiguration_TestSettings
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Persistent entity 'OutlookIntegration.AuthRequest' has no access rules [SEC001]
+      at OutlookIntegration.AuthRequest
+      → GRANT <Role> ON OutlookIntegration.AuthRequest (READ *)
+
+  ⚠ Persistent entity 'OutlookIntegration.DownloadedFile' has no access rules [SEC001]
+      at OutlookIntegration.DownloadedFile
+      → GRANT <Role> ON OutlookIntegration.DownloadedFile (READ *)
+
+  ⚠ Persistent entity 'OutlookIntegration.MicrosoftConnection' has no access rules [SEC001]
+      at OutlookIntegration.MicrosoftConnection
+      → GRANT <Role> ON OutlookIntegration.MicrosoftConnection (READ *)
+
+  ℹ Microflow 'ACT_MicrosoftConnection_Callback' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.ACT_MicrosoftConnection_Callback
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_MicrosoftConnection_TestMyConnection' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.ACT_MicrosoftConnection_TestMyConnection
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_OutlookConfiguration_Save' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.ACT_OutlookConfiguration_Save
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_OutlookConfiguration_TestSettings' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.ACT_OutlookConfiguration_TestSettings
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Entity 'AuthRequest' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.AuthRequest
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'ConnectHelper' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.ConnectHelper
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'DownloadedFile' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.DownloadedFile
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Attribute 'DropFile.Size' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at OutlookIntegration.OutlookIntegration.DropFile
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'DropFile'
+
+  ℹ Attribute 'DropFile.FileType' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at OutlookIntegration.OutlookIntegration.DropFile
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'DropFile'
+
+  ℹ Entity 'DropFile' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.DropFile
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'DropFiles' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.DropFiles
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'DropMailbox' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.DropMailbox
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'DropMailboxes' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.DropMailboxes
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'DropSourceItem' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.DropSourceItem
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'DropSourceItems' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.DropSourceItems
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Attribute 'GraphAttachment.Size' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at OutlookIntegration.OutlookIntegration.GraphAttachment
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'GraphAttachment'
+
+  ℹ Entity 'GraphAttachment' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.GraphAttachment
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'GraphAttachmentList' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.GraphAttachmentList
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'GraphAttachments' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.GraphAttachments
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'GraphConvertedId' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.GraphConvertedId
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'GraphConvertedIds' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.GraphConvertedIds
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'GraphTranslateResult' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.GraphTranslateResult
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'ImportRequest' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.ImportRequest
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'MicrosoftConnection' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.MicrosoftConnection
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Page 'MicrosoftConnection_Connect' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at OutlookIntegration.OutlookIntegration.MicrosoftConnection_Connect
+      → Rename the page to include a suffix indicating its purpose, e.g., 'MicrosoftConnection_Connect_Overview'
+
+  ℹ Attribute 'MicrosoftTokenResponse.Ext_expires_in' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at OutlookIntegration.OutlookIntegration.MicrosoftTokenResponse
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MicrosoftTokenResponse'
+
+  ℹ Attribute 'MicrosoftTokenResponse.Expires_in' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at OutlookIntegration.OutlookIntegration.MicrosoftTokenResponse
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MicrosoftTokenResponse'
+
+  ℹ Entity 'MicrosoftTokenResponse' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.MicrosoftTokenResponse
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'OutlookIntegration.OutlookConfiguration' has unconstrained READ access for role 'OutlookIntegration.Administrator' - all rows are accessible [CONV007]
+      at OutlookIntegration.OutlookIntegration.OutlookConfiguration
+      → Add an XPath constraint to limit which rows 'OutlookIntegration.Administrator' can READ on 'OutlookConfiguration'
+
+  ℹ Entity 'OutlookIntegration.OutlookConfiguration' has unconstrained WRITE access for role 'OutlookIntegration.Administrator' - all rows are accessible [CONV007]
+      at OutlookIntegration.OutlookIntegration.OutlookConfiguration
+      → Add an XPath constraint to limit which rows 'OutlookIntegration.Administrator' can WRITE on 'OutlookConfiguration'
+
+  ℹ Entity 'OutlookConfiguration' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.OutlookConfiguration
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Boolean attribute 'OutlookConfiguration.Active' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at OutlookIntegration.OutlookIntegration.OutlookConfiguration
+      → Rename to 'IsActive' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Page 'OutlookConfiguration_Edit' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at OutlookIntegration.OutlookIntegration.OutlookConfiguration_Edit
+      → Rename the page to include a suffix indicating its purpose, e.g., 'OutlookConfiguration_Edit_Overview'
+
+  ℹ Entity 'OutlookDrop' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.OutlookDrop
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Snippet 'README' does not start with SNIPPET_ prefix [CONV005]
+      at OutlookIntegration.OutlookIntegration.README
+      → Rename to 'SNIPPET_README'
+
+  ℹ Snippet 'SNIP_OutlookDropZone_Example' does not start with SNIPPET_ prefix [CONV005]
+      at OutlookIntegration.OutlookIntegration.SNIP_OutlookDropZone_Example
+      → Rename to 'SNIPPET_SNIP_OutlookDropZone_Example'
+
+  ℹ Microflow 'SUB_Graph_DownloadAttachment' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_Graph_DownloadAttachment
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_Graph_ListAttachments' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_Graph_ListAttachments
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_Graph_TranslateMessageId' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_Graph_TranslateMessageId
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_MicrosoftConnection_CreateAuthorizationUrl' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_MicrosoftConnection_CreateAuthorizationUrl
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_MicrosoftConnection_GetAccessToken' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_MicrosoftConnection_RequestToken' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_MicrosoftConnection_RequestToken
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_MicrosoftConnection_Store' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_MicrosoftConnection_Store
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_OutlookConfiguration_GetOrCreate' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_OutlookDrop_PrepareImport' has 26 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at OutlookIntegration.OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ⚠ Microflow 'SUB_OutlookDrop_PrepareImport' has 26 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at OutlookIntegration.OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ℹ Microflow 'SUB_OutlookDrop_PrepareImport' has no documentation. [QUAL002]
+      at OutlookIntegration.OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ⚠ REST call in 'OutlookIntegration.SUB_Graph_DownloadAttachment' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_DownloadAttachment
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_Graph_DownloadAttachment' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_DownloadAttachment
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.SUB_Graph_Get' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_Get
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.SUB_Graph_Post' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_Graph_Post
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_CreateAuthorizationUrl' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_CreateAuthorizationUrl
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_GetAccessToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_RequestToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_RequestToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ REST call in 'OutlookIntegration.SUB_MicrosoftConnection_RequestToken' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_RequestToken
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_Store' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_Store
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_MicrosoftConnection_Store' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_MicrosoftConnection_Store
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate' uses '' error handling instead of Custom. [CONV013]
+      at OutlookIntegration.SUB_OutlookConfiguration_GetOrCreate
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (620,200) and 'Activity' (605,230) overlap in microflow 'OutlookIntegration.SUB_OutlookDrop_PrepareImport'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (430,200) and 'Activity' (445,230) overlap in microflow 'OutlookIntegration.SUB_OutlookDrop_PrepareImport'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (240,200) and 'Activity' (285,230) overlap in microflow 'OutlookIntegration.SUB_OutlookDrop_PrepareImport'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at OutlookIntegration.SUB_OutlookDrop_PrepareImport
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+SalesQuotation
+--------------
+  ⚠ Activities 'Activity' (230,80) and 'Activity' (175,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (230,80) and 'Activity' (170,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (520,200) and 'Activity' (465,210) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (175,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (175,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (230,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQHeader_SendChange'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQHeader_SendChange
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (200,80) overlap in microflow 'SalesQuotation.ACT_RFQItems_EmailVendor'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQItems_EmailVendor
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,130) and 'Activity' (215,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (215,130) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (875,310) and 'Activity' (885,330) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,80) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,80) and 'Emailed?' (435,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (215,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,80) and 'Activity' (170,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities '(loop)' (720,130) and 'Activity' (610,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,130) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,130) and 'Emailed?' (435,130) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (360,130) and 'Activity' (360,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,130) and 'Activity' (255,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (170,130) and 'Activity' (170,80) overlap in microflow 'SalesQuotation.ACT_RFQRequest_Send'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.ACT_RFQRequest_Send
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Entity name 'Attachment_2' should use PascalCase [MPR001]
+      at SalesQuotation.Attachment_2
+      → Attachment2
+
+  ⚠ Persistent entity 'SalesQuotation.Attachment_2' has no access rules [SEC001]
+      at SalesQuotation.Attachment_2
+      → GRANT <Role> ON SalesQuotation.Attachment_2 (READ *)
+
+  ⚠ Module 'SalesQuotation' has 19 persistent entities (max 15). Consider splitting into smaller modules. [MPR003]
+      at SalesQuotation.DomainModel
+      → Split module 'SalesQuotation' into smaller modules with focused domain models
+
+  ⚠ Enumeration name 'Enum_BusinessPartnerType' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_BusinessPartnerType
+      → EnumBusinessPartnerType
+
+  ⚠ Enumeration name 'Enum_ChargeType' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_ChargeType
+      → EnumChargeType
+
+  ⚠ Enumeration name 'Enum_CustomerPartnerType' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_CustomerPartnerType
+      → EnumCustomerPartnerType
+
+  ⚠ Enumeration name 'Enum_LeadTime' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_LeadTime
+      → EnumLeadTime
+
+  ⚠ Enumeration name 'Enum_LeadTimeBasis' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_LeadTimeBasis
+      → EnumLeadTimeBasis
+
+  ⚠ Enumeration name 'Enum_MyQuotesView' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_MyQuotesView
+      → EnumMyQuotesView
+
+  ⚠ Enumeration name 'Enum_QuoteCategory' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteCategory
+      → EnumQuoteCategory
+
+  ⚠ Enumeration name 'Enum_QuoteCurrency' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteCurrency
+      → EnumQuoteCurrency
+
+  ⚠ Enumeration name 'Enum_QuoteHeaderStatus' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteHeaderStatus
+      → EnumQuoteHeaderStatus
+
+  ⚠ Enumeration name 'Enum_QuoteStatusActions' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_QuoteStatusActions
+      → EnumQuoteStatusActions
+
+  ⚠ Enumeration name 'Enum_RFQItemStatus' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_RFQItemStatus
+      → EnumRfqitemStatus
+
+  ⚠ Enumeration name 'Enum_RFQSendMethod' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_RFQSendMethod
+      → EnumRfqsendMethod
+
+  ⚠ Enumeration name 'Enum_RFQWorklistView' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_RFQWorklistView
+      → EnumRfqworklistView
+
+  ⚠ Enumeration name 'Enum_Urgency' should use PascalCase [MPR001]
+      at SalesQuotation.Enum_Urgency
+      → EnumUrgency
+
+  ⚠ Entity name 'RFQ_Helper' should use PascalCase [MPR001]
+      at SalesQuotation.RFQ_Helper
+      → RfqHelper
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOption' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (260,140) and 'Activity' (280,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (420,140) and 'Activity' (450,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (580,140) and 'Activity' (620,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (100,140) and 'Activity' (110,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOption'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOption' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOption
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (500,150) and 'Activity' (500,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (120,150) and 'Activity' (120,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (310,150) and 'Activity' (310,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOptionList' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (690,150) and 'Activity' (690,100) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyPricingOptionList' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities '(loop)' (1580,200) and '(loop)' (1590,150) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (430,200) and 'Activity' (500,150) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (240,200) and 'Activity' (310,150) overlap in microflow 'SalesQuotation.SUB_CopyPricingOptionList'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyPricingOptionList
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Success?' (861,207) and 'Copy pricing options' (831,195) overlap in microflow 'SalesQuotation.SUB_CopyQuote_NewVersion'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_CopyQuote_NewVersion
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyQuote_NewVersion' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyQuote_NewVersion
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_CopyQuote_NewVersion' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_CopyQuote_NewVersion
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Activities 'Activity' (780,200) and 'Activity' (665,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (590,200) and 'Activity' (665,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Activity' (590,200) and 'Activity' (475,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Activities 'Ready to import?' (415,200) and 'Activity' (475,230) overlap in microflow 'SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments'. Each MDL statement that creates a canvas activity needs its own @position annotation. [MPR008]
+      at SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a separate @position(x, y) annotation before each statement. Use 190px spacing between activities.
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteHasUnsavedChanges' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ⚠ Java action call in 'SalesQuotation.SUB_QuoteItemDuplicate' uses '' error handling instead of Custom. [CONV013]
+      at SalesQuotation.SUB_QuoteItemDuplicate
+      → Set error handling to 'Custom with rollback' and add an error handler flow
+
+  ℹ Microflow 'ACT_CancelQuote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CancelQuote
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_ConfirmChangeQuoteStatus' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_ConfirmChangeQuoteStatus
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_CreateBusinessPartner' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CreateBusinessPartner
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_CreateBusinessPartner_FromQuote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CreateBusinessPartner_FromQuote
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_CreateContact_FromBusinessPartner' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CreateContact_FromBusinessPartner
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_CreateNewQuoteDetail' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CreateNewQuoteDetail
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_CreateNewQuoteHeader_NewVersion' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CreateNewQuoteHeader_NewVersion
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_CreateQuote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CreateQuote
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_CreateSoldTo' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_CreateSoldTo
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_DeletePricingOption' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_DeletePricingOption
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_DeleteQuoteVersion' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_DeleteQuoteVersion
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_DiscardQuoteChanges' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_DiscardQuoteChanges
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_EditBusinessPartnerContacts_FromQuote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_EditBusinessPartnerContacts_FromQuote
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_EditBusinessPartner_FromQuote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_EditBusinessPartner_FromQuote
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_ImportOutlookAttachments' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_ImportOutlookAttachments
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_OpenChangeQuoteStatus' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_OpenChangeQuoteStatus
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_PricingOptionDraft_Add' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_PricingOptionDraft_Add
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_PricingOption_SaveInline' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_PricingOption_SaveInline
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_PricingOption_SaveSimple' has 19 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.ACT_PricingOption_SaveSimple
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'ACT_Products_Add' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_Products_Add
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_Products_Delete' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_Products_Delete
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_QuoteItemSave' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_QuoteItemSave
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_QuoteItemSaveAndNew' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_QuoteItemSaveAndNew
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ⚠ Microflow 'ACT_RFQHeader_SendChange' has complexity 12 (max: 10). Consider splitting into smaller microflows. [QUAL001]
+      at SalesQuotation.SalesQuotation.ACT_RFQHeader_SendChange
+      → Break down complex logic into sub-microflows. Extract decision branches into separate SUB_ microflows.
+
+  ℹ Microflow 'ACT_RFQHeader_SendChange' has 40 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.ACT_RFQHeader_SendChange
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ⚠ Microflow 'ACT_RFQHeader_SendChange' has 40 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at SalesQuotation.SalesQuotation.ACT_RFQHeader_SendChange
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ℹ Microflow 'ACT_RFQItems_Award' has 16 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.ACT_RFQItems_Award
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'ACT_RFQItems_ChangeRFQ' has 17 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.ACT_RFQItems_ChangeRFQ
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'ACT_RFQItems_EmailVendor' has 17 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.ACT_RFQItems_EmailVendor
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ⚠ Microflow 'ACT_RFQRequest_Send' has complexity 13 (max: 10). Consider splitting into smaller microflows. [QUAL001]
+      at SalesQuotation.SalesQuotation.ACT_RFQRequest_Send
+      → Break down complex logic into sub-microflows. Extract decision branches into separate SUB_ microflows.
+
+  ⚠ Microflow 'ACT_RFQRequest_Send' has 41 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at SalesQuotation.SalesQuotation.ACT_RFQRequest_Send
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ℹ Microflow 'ACT_RFQRequest_Send' has 41 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.ACT_RFQRequest_Send
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'ACT_SaveAndNewPricingCondition' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_SaveAndNewPricingCondition
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_SaveAndNewPricingOptionCondition' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_SaveAndNewPricingOptionCondition
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_SaveBusinessPartner_FromQuote' has 20 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.ACT_SaveBusinessPartner_FromQuote
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'ACT_SaveBusinessPartner_FromQuote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_SaveBusinessPartner_FromQuote
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_SavePricingScenario' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_SavePricingScenario
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_SaveQuote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_SaveQuote
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_SaveQuote_FromUnsavedChanges' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_SaveQuote_FromUnsavedChanges
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_ShowLastestQuoteVersion' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_ShowLastestQuoteVersion
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'ACT_ValidateQuoteStatusAction' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ACT_ValidateQuoteStatusAction
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Entity 'ActionQuoteRequest' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ActionQuoteRequest
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Boolean attribute 'ActionQuoteRequest.ShowApprovalActions' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.ActionQuoteRequest
+      → Rename to 'IsShowApprovalActions' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Page 'ActionQuoteRequest_ChangeStatus' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.ActionQuoteRequest_ChangeStatus
+      → Rename the page to include a suffix indicating its purpose, e.g., 'ActionQuoteRequest_ChangeStatus_Overview'
+
+  ℹ Page 'Administration_Home' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.Administration_Home
+      → Rename the page to include a suffix indicating its purpose, e.g., 'Administration_Home_Overview'
+
+  ℹ Page 'AllQuotesWorklist' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.AllQuotesWorklist
+      → Rename the page to include a suffix indicating its purpose, e.g., 'AllQuotesWorklist_Overview'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'Attachment'
+
+  ℹ Entity 'SalesQuotation.Attachment' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'Attachment'
+
+  ℹ Entity 'Attachment' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.Attachment
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'Attachment_2' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.Attachment_2
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ⚠ Entity 'Attachment_2' should use PascalCase naming [CUSTOM001]
+      at SalesQuotation.SalesQuotation.Attachment_2
+
+  ℹ Microflow 'Attachment_NewEdit' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.Attachment_NewEdit
+
+  ℹ Microflow 'Attachment_NewEdit' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.Attachment_NewEdit
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'BCo_CustomerMaster_UppercaseCountry' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.BCo_CustomerMaster_UppercaseCountry
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'BusinessPartner'
+
+  ⚠ Entity 'SalesQuotation.BusinessPartner' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'BusinessPartner' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Attribute 'BusinessPartner.ActiveTab' has default value '1'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'BusinessPartner'
+
+  ⚠ Entity 'SalesQuotation.BusinessPartner' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'BusinessPartner'
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'BusinessPartner'
+
+  ⚠ Entity 'SalesQuotation.BusinessPartner' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.BusinessPartner' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.BusinessPartner' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'BusinessPartner'
+
+  ⚠ Entity 'SalesQuotation.BusinessPartner' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.BusinessPartner' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.BusinessPartner
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Page 'BusinessPartner_UserNewEdit' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.BusinessPartner_UserNewEdit
+      → Rename the page to include a suffix indicating its purpose, e.g., 'BusinessPartner_UserNewEdit_Overview'
+
+  ℹ Microflow 'CalculateDashboardData' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.CalculateDashboardData
+
+  ℹ Microflow 'CalculateDashboardData' has 29 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.CalculateDashboardData
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'CalculateDashboardData' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.CalculateDashboardData
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ⚠ Microflow 'CalculateDashboardData' has 29 activities (max: 25). Consider splitting into smaller microflows. [QUAL003]
+      at SalesQuotation.SalesQuotation.CalculateDashboardData
+      → Extract logical sections into SUB_ microflows. This improves readability, testability, and reusability.
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'ContactMaster'
+
+  ℹ Entity 'ContactMaster' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'ContactMaster'
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'ContactMaster'
+
+  ℹ Entity 'SalesQuotation.ContactMaster' has 3 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Replace entity validation rules with a VAL_ContactMaster microflow for explicit, testable validation
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' contains PII attributes (EMail) and is readable without XPath row constraints by: SalesQuotation.Administrator, SalesQuotation.Manager, SalesQuotation.SalesAssociate [SEC008]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Add XPath constraints to scope access to the current user's own data, e.g. [Sales.Order_Customer/Sales.Customer/id = '[%CurrentUser%]']
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.ContactMaster' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ContactMaster
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'CustomerDetail'
+
+  ⚠ Entity 'SalesQuotation.CustomerDetail' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerDetail' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerDetail' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerDetail' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerDetail' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerDetail' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'CustomerDetail'
+
+  ℹ Entity 'SalesQuotation.CustomerDetail' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'CustomerDetail'
+
+  ⚠ Entity 'SalesQuotation.CustomerMaster' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has 1 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Replace entity validation rules with a VAL_CustomerMaster microflow for explicit, testable validation
+
+  ⚠ Entity 'SalesQuotation.CustomerMaster' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerMaster' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerMaster' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerMaster' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.CustomerMaster' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has event handlers. Event handlers execute implicitly and can cause hidden side effects. [CONV016]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Replace event handlers with explicit microflow calls (BCO_, ACO_, BCR_, ACR_, BDE_, ADE_ prefixes)
+
+  ℹ Attribute 'CustomerMaster.Country' has default value 'US'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'CustomerMaster'
+
+  ℹ Entity 'CustomerMaster' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'CustomerMaster'
+
+  ℹ Entity 'SalesQuotation.CustomerMaster' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.CustomerMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'CustomerMaster'
+
+  ℹ Microflow 'DS_AllQuotesDashboard_Load' has 18 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.DS_AllQuotesDashboard_Load
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'DS_GetFileUploadContext' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.DS_GetFileUploadContext
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'DeleteAttachment' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.DeleteAttachment
+
+  ℹ Snippet 'Entity_Menu' does not start with SNIPPET_ prefix [CONV005]
+      at SalesQuotation.SalesQuotation.Entity_Menu
+      → Rename to 'SNIPPET_Entity_Menu'
+
+  ℹ Enumeration 'Enum_BusinessPartnerType' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_BusinessPartnerType
+      → Rename to 'ENUM_Enum_BusinessPartnerType'
+
+  ℹ Enumeration 'Enum_ChargeType' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_ChargeType
+      → Rename to 'ENUM_Enum_ChargeType'
+
+  ℹ Enumeration 'Enum_CustomerPartnerType' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_CustomerPartnerType
+      → Rename to 'ENUM_Enum_CustomerPartnerType'
+
+  ℹ Enumeration 'Enum_LeadTime' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_LeadTime
+      → Rename to 'ENUM_Enum_LeadTime'
+
+  ℹ Enumeration 'Enum_LeadTimeBasis' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_LeadTimeBasis
+      → Rename to 'ENUM_Enum_LeadTimeBasis'
+
+  ℹ Enumeration 'Enum_MyQuotesView' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_MyQuotesView
+      → Rename to 'ENUM_Enum_MyQuotesView'
+
+  ℹ Enumeration 'Enum_QuoteCategory' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_QuoteCategory
+      → Rename to 'ENUM_Enum_QuoteCategory'
+
+  ℹ Enumeration 'Enum_QuoteCurrency' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_QuoteCurrency
+      → Rename to 'ENUM_Enum_QuoteCurrency'
+
+  ℹ Enumeration 'Enum_QuoteHeaderStatus' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_QuoteHeaderStatus
+      → Rename to 'ENUM_Enum_QuoteHeaderStatus'
+
+  ℹ Enumeration 'Enum_QuoteStatusActions' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_QuoteStatusActions
+      → Rename to 'ENUM_Enum_QuoteStatusActions'
+
+  ℹ Enumeration 'Enum_RFQItemStatus' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_RFQItemStatus
+      → Rename to 'ENUM_Enum_RFQItemStatus'
+
+  ℹ Enumeration 'Enum_RFQSendMethod' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_RFQSendMethod
+      → Rename to 'ENUM_Enum_RFQSendMethod'
+
+  ℹ Enumeration 'Enum_RFQWorklistView' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_RFQWorklistView
+      → Rename to 'ENUM_Enum_RFQWorklistView'
+
+  ℹ Enumeration 'Enum_Urgency' does not start with ENUM_ prefix [CONV004]
+      at SalesQuotation.SalesQuotation.Enum_Urgency
+      → Rename to 'ENUM_Enum_Urgency'
+
+  ℹ Page 'Homepage' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.Homepage
+      → Rename the page to include a suffix indicating its purpose, e.g., 'Homepage_Overview'
+
+  ℹ Page 'Login' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.Login
+      → Rename the page to include a suffix indicating its purpose, e.g., 'Login_Overview'
+
+  ℹ Page 'MyQuotesWorklist' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.MyQuotesWorklist
+      → Rename the page to include a suffix indicating its purpose, e.g., 'MyQuotesWorklist_Overview'
+
+  ℹ Attribute 'MyRequestsDashboard.DeclinedByManager' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.Regret' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.WaitingOnCustomerCreation' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.Draft' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.WaitingOnApproval' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.Waiting' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Entity 'MyRequestsDashboard' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Attribute 'MyRequestsDashboard.ToDo' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.Sent' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.Closed' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.ReadyToSend' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.ReadyToConvert' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.AllQuotes' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Attribute 'MyRequestsDashboard.WaitingOnRFQ' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ⚠ Entity 'MyRequestsDashboard' has 15 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Attribute 'MyRequestsDashboard.WaitingOnMaterialCreation' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.MyRequestsDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'MyRequestsDashboard'
+
+  ℹ Microflow 'OCe_QuoteHeaderSoldTo' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.OCe_QuoteHeaderSoldTo
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'OCe_QuoteHeaderSoldTo' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.OCe_QuoteHeaderSoldTo
+
+  ℹ Microflow 'OCh_RFQItems_QuoteLine' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.OCh_RFQItems_QuoteLine
+
+  ℹ Microflow 'OCh_RFQRequest_Quote' should start with a standard prefix (ACT_, SUB_, DS_, VAL_, SCH_, IVK_, OCH_) [CUSTOM002]
+      at SalesQuotation.SalesQuotation.OCh_RFQRequest_Quote
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'PricingCondition'
+
+  ⚠ Entity 'SalesQuotation.PricingCondition' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'PricingCondition'
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'PricingCondition'
+
+  ℹ Entity 'PricingCondition' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'PricingCondition'
+
+  ⚠ Entity 'SalesQuotation.PricingCondition' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.PricingCondition' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.PricingCondition' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.PricingCondition' has 1 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Replace entity validation rules with a VAL_PricingCondition microflow for explicit, testable validation
+
+  ⚠ Entity 'SalesQuotation.PricingCondition' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.PricingCondition' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingCondition
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Attribute 'PricingOption.LeadTimePrice' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'PricingOption'
+
+  ℹ Boolean attribute 'PricingOption.Accepted' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Rename to 'IsAccepted' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ⚠ Entity 'SalesQuotation.PricingOption' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'PricingOption' has 16 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ⚠ Entity 'SalesQuotation.PricingOption' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Attribute 'PricingOption.LeadTime' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'PricingOption'
+
+  ⚠ Entity 'SalesQuotation.PricingOption' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Attribute 'PricingOption.OptionTotalPrice' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_PricingOption)
+
+  ℹ Attribute 'PricingOption.ConditionsTotal' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_PricingOption)
+
+  ℹ Boolean attribute 'PricingOption.ShowLeadTimePrice' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Rename to 'IsShowLeadTimePrice' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'PricingOption'
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'PricingOption'
+
+  ⚠ Entity 'SalesQuotation.PricingOption' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'PricingOption' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Attribute 'PricingOption.OptionPrice' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOption'
+
+  ℹ Attribute 'PricingOption.PricingOptionNumber' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOption'
+
+  ℹ Attribute 'PricingOption.Quantity' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOption'
+
+  ⚠ Entity 'SalesQuotation.PricingOption' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.PricingOption' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.PricingOption' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOption
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'PricingOption'
+
+  ℹ Boolean attribute 'PricingOptionCopyChoice.Copy' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.PricingOptionCopyChoice
+      → Rename to 'IsCopy' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Attribute 'PricingOptionDraft.Quantity' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOptionDraft
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOptionDraft'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'PricingOptionHelper'
+
+  ⚠ Entity 'SalesQuotation.PricingOptionHelper' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.PricingOptionHelper' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'PricingOptionHelper'
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'PricingOptionHelper'
+
+  ⚠ Entity 'SalesQuotation.PricingOptionHelper' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.PricingOptionHelper' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.PricingOptionHelper' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.PricingOptionHelper' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'PricingOptionHelper'
+
+  ℹ Attribute 'PricingOptionHelper.QuantityPer' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOptionHelper'
+
+  ℹ Attribute 'PricingOptionHelper.OptionPrice' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'PricingOptionHelper'
+
+  ℹ Boolean attribute 'PricingOptionHelper.ShowPricingDetail' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Rename to 'IsShowPricingDetail' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ⚠ Entity 'SalesQuotation.PricingOptionHelper' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'PricingOptionHelper' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.PricingOptionHelper
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Page 'PricingOption_SimpleNewEdit' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.PricingOption_SimpleNewEdit
+      → Rename the page to include a suffix indicating its purpose, e.g., 'PricingOption_SimpleNewEdit_Overview'
+
+  ⚠ Entity 'SalesQuotation.Products' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Products
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'Products'
+
+  ℹ Entity 'SalesQuotation.Products' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Products
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'Products'
+
+  ⚠ Entity 'SalesQuotation.Products' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Products
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Products' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Products
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Products' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Products
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Products' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Products
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Products' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Products
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'Products' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.Products
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ⚠ Entity 'SalesQuotation.Quote' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Quote
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Quote' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Quote
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Boolean attribute 'Quote.ShowHeader' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.Quote
+      → Rename to 'IsShowHeader' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Boolean attribute 'Quote.ShowItems' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.Quote
+      → Rename to 'IsShowItems' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Boolean attribute 'Quote.ShowQuoteAttachments' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.Quote
+      → Rename to 'IsShowQuoteAttachments' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Boolean attribute 'Quote.ShowQuoteVersions' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.Quote
+      → Rename to 'IsShowQuoteVersions' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ⚠ Entity 'SalesQuotation.Quote' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Quote
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Quote' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Quote
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Quote' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Quote
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.Quote' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.Quote
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'Quote' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'Quote'
+
+  ℹ Entity 'SalesQuotation.Quote' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.Quote
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'Quote'
+
+  ℹ Page 'QuoteAttachment_Header' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.QuoteAttachment_Header
+      → Rename the page to include a suffix indicating its purpose, e.g., 'QuoteAttachment_Header_Overview'
+
+  ⚠ Entity 'SalesQuotation.QuoteDetail' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'QuoteDetail'
+
+  ⚠ Entity 'SalesQuotation.QuoteDetail' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Attribute 'QuoteDetail.BasePrice' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'QuoteDetail'
+
+  ℹ Attribute 'QuoteDetail.LineItemPrice' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteDetail)
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'QuoteDetail'
+
+  ℹ Attribute 'QuoteDetail.AcceptedScenarioPrice' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteDetail)
+
+  ⚠ Entity 'SalesQuotation.QuoteDetail' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.QuoteDetail' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'QuoteDetail' has 18 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'QuoteDetail' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has 1 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace entity validation rules with a VAL_QuoteDetail microflow for explicit, testable validation
+
+  ⚠ Entity 'SalesQuotation.QuoteDetail' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Attribute 'QuoteDetail.IsPricingLocked' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteDetail)
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'QuoteDetail'
+
+  ℹ Entity 'SalesQuotation.QuoteDetail' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'QuoteDetail'
+
+  ⚠ Entity 'SalesQuotation.QuoteDetail' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteDetail
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Attribute 'QuoteDetailEditSnapshot.ItemQuantity' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.QuoteDetailEditSnapshot
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'QuoteDetailEditSnapshot'
+
+  ℹ Page 'QuoteDetail_DuplicatePrompt' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.QuoteDetail_DuplicatePrompt
+      → Rename the page to include a suffix indicating its purpose, e.g., 'QuoteDetail_DuplicatePrompt_Overview'
+
+  ℹ Page 'QuoteDetail_NewEdit_2' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.QuoteDetail_NewEdit_2
+      → Rename the page to include a suffix indicating its purpose, e.g., 'QuoteDetail_NewEdit_2_Overview'
+
+  ℹ Page 'QuoteDetail_PricingOptions' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.QuoteDetail_PricingOptions
+      → Rename the page to include a suffix indicating its purpose, e.g., 'QuoteDetail_PricingOptions_Overview'
+
+  ℹ Page 'QuoteDetail_PricingOptionsSimple' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.QuoteDetail_PricingOptionsSimple
+      → Rename the page to include a suffix indicating its purpose, e.g., 'QuoteDetail_PricingOptionsSimple_Overview'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has 2 validation rule(s). Use VAL_ microflows for validation logic instead. [CONV015]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Replace entity validation rules with a VAL_QuoteHeader microflow for explicit, testable validation
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'QuoteHeader'
+
+  ℹ Attribute 'QuoteHeader.QuoteAmount' is calculated. Calculated attributes can cause performance issues. [CONV017]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Replace with a stored attribute updated by a microflow (e.g., ACO_QuoteHeader)
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'QuoteHeader'
+
+  ⚠ Entity 'QuoteHeader' has 16 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'QuoteHeader'
+
+  ⚠ Entity 'SalesQuotation.QuoteHeader' grants DELETE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.QuoteHeader' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.QuoteHeader' grants DELETE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.QuoteHeader' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.QuoteHeader' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.QuoteHeader' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'QuoteHeader'
+
+  ℹ Entity 'SalesQuotation.QuoteHeader' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'QuoteHeader'
+
+  ℹ Entity 'QuoteHeader' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.QuoteHeader
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Page 'QuoteHeader_ReadOnlyView' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.QuoteHeader_ReadOnlyView
+      → Rename the page to include a suffix indicating its purpose, e.g., 'QuoteHeader_ReadOnlyView_Overview'
+
+  ℹ Page 'Quote_Saved' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.Quote_Saved
+      → Rename the page to include a suffix indicating its purpose, e.g., 'Quote_Saved_Overview'
+
+  ℹ Page 'Quote_UnsavedChanges' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.Quote_UnsavedChanges
+      → Rename the page to include a suffix indicating its purpose, e.g., 'Quote_UnsavedChanges_Overview'
+
+  ℹ Page 'QuotesAwaitingApproval' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.QuotesAwaitingApproval
+      → Rename the page to include a suffix indicating its purpose, e.g., 'QuotesAwaitingApproval_Overview'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQHeader'
+
+  ℹ Attribute 'RFQHeader.VersionNo' has default value '1'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQHeader'
+
+  ℹ Entity 'RFQHeader' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can WRITE on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQHeader'
+
+  ℹ Entity 'SalesQuotation.RFQHeader' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQHeader
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'RFQHeader'
+
+  ℹ Page 'RFQHeader_Change' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.RFQHeader_Change
+      → Rename the page to include a suffix indicating its purpose, e.g., 'RFQHeader_Change_Overview'
+
+  ⚠ Entity 'RFQItems' has 15 attributes (max: 10). Consider splitting into smaller entities. [DESIGN001]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Extract related attributes into separate entities with associations, or use entity generalization.
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQItems'
+
+  ℹ Entity 'RFQItems' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Attribute 'RFQItems.VersionNo' has default value '1'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQItems'
+
+  ℹ Attribute 'RFQItems.ItemQuantity' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained WRITE access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can WRITE on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQItems'
+
+  ℹ Entity 'SalesQuotation.RFQItems' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQItems
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQItems'
+
+  ℹ Page 'RFQItems_EditRequest' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.RFQItems_EditRequest
+      → Rename the page to include a suffix indicating its purpose, e.g., 'RFQItems_EditRequest_Overview'
+
+  ℹ Boolean attribute 'RFQRequest.PickQuote' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.RFQRequest
+      → Rename to 'IsPickQuote' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Page 'RFQRequest_New' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.RFQRequest_New
+      → Rename the page to include a suffix indicating its purpose, e.g., 'RFQRequest_New_Overview'
+
+  ℹ Attribute 'RFQWorklistDashboard.ClosedRegretted' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.RFQWorklistDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'RFQWorklistDashboard'
+
+  ℹ Attribute 'RFQWorklistDashboard.TotalLast30Days' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.RFQWorklistDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'RFQWorklistDashboard'
+
+  ℹ Attribute 'RFQWorklistDashboard.Awarded' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.RFQWorklistDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'RFQWorklistDashboard'
+
+  ℹ Attribute 'RFQWorklistDashboard.Pending' has default value '0'. Use a BCR_ microflow to set defaults instead. [CONV002]
+      at SalesQuotation.SalesQuotation.RFQWorklistDashboard
+      → Remove the default value and set it in a Before Create (BCR_) microflow for 'RFQWorklistDashboard'
+
+  ℹ Entity 'RFQWorklistDashboard' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.RFQWorklistDashboard
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'RFQ_Helper'
+
+  ⚠ Entity 'RFQ_Helper' should use PascalCase naming [CUSTOM001]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+
+  ℹ Entity 'RFQ_Helper' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'RFQ_Helper'
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'RFQ_Helper'
+
+  ℹ Boolean attribute 'RFQ_Helper.ShowHeader' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Rename to 'IsShowHeader' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Boolean attribute 'RFQ_Helper.ShowItems' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Rename to 'IsShowItems' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Boolean attribute 'RFQ_Helper.ShowRFQVersions' should start with Is, Has, Can, Should, Was, or Will [CONV001]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Rename to 'IsShowRFQVersions' or another appropriate prefix (Has, Can, Should, Was, Will)
+
+  ℹ Entity 'SalesQuotation.RFQ_Helper' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.RFQ_Helper
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'RFQ_Helper'
+
+  ℹ Page 'RFQ_Worklist' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.RFQ_Worklist
+      → Rename the page to include a suffix indicating its purpose, e.g., 'RFQ_Worklist_Overview'
+
+  ℹ Microflow 'SUB_Account_GrabCurrentAccount' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_Account_GrabCurrentAccount
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_BusinessPartner_SaveWithSoldTo' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_BusinessPartner_SaveWithSoldTo
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_CopyQuote_NewVersion' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_CopyQuote_NewVersion
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_FileUploadContext_ImportOutlookAttachments' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_FileUploadContext_ImportOutlookAttachments
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_GetLastQuote_FromBusinessPartner' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_GetLastQuote_FromBusinessPartner
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_IsPricingLocked' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_IsPricingLocked
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_QuoteHasUnsavedChanges' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_QuoteHasUnsavedChanges
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_RFQItems_Validate' has 25 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.SUB_RFQItems_Validate
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'SUB_RFQItems_ValidateRequest' has 19 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.SUB_RFQItems_ValidateRequest
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'SUB_RFQRequest_Validate' has 24 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.SUB_RFQRequest_Validate
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'SUB_Sum_QuoteDetailTotalPrice' has 16 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.SUB_Sum_QuoteDetailTotalPrice
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'SUB_ValidateChangeQuoteStatus' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_ValidateChangeQuoteStatus
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_ValidatePricingOption' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_ValidatePricingOption
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_ValidatePricingOptionCondition' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_ValidatePricingOptionCondition
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_Validate_PricingOptionDraft' has 16 activities (convention max: 15). Split into sub-microflows. [CONV009]
+      at SalesQuotation.SalesQuotation.SUB_Validate_PricingOptionDraft
+      → Extract logical sections into SUB_ microflows to keep each under 15 activities
+
+  ℹ Microflow 'SUB_Validate_PricingOptionDraft' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_Validate_PricingOptionDraft
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_Validate_Products' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_Validate_Products
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_Validate_QuoteDetail' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_Validate_QuoteDetail
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ℹ Microflow 'SUB_Validate_QuoteHeader' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.SUB_Validate_QuoteHeader
+      → Add a description explaining what this microflow does and when it should be called.
+
+  ⚠ Entity 'SalesQuotation.ScenarioDescription' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.ScenarioDescription' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'ScenarioDescription'
+
+  ⚠ Entity 'SalesQuotation.ScenarioDescription' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.ScenarioDescription' grants DELETE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Remove the DELETE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'ScenarioDescription'
+
+  ℹ Entity 'SalesQuotation.ScenarioDescription' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.ScenarioDescription
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'ScenarioDescription'
+
+  ℹ Snippet 'Snip_Login_Button' does not start with SNIPPET_ prefix [CONV005]
+      at SalesQuotation.SalesQuotation.Snip_Login_Button
+      → Rename to 'SNIPPET_Snip_Login_Button'
+
+  ⚠ Entity 'SalesQuotation.UserGridSettings' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.UserGridSettings
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.UserGridSettings' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.UserGridSettings
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.UserGridSettings' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.UserGridSettings
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'VendorMaster'
+
+  ⚠ Entity 'SalesQuotation.VendorMaster' grants CREATE to role 'SalesQuotation.Administrator'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can WRITE on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.Purchasing' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Purchasing' can WRITE on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.SalesAssociate' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.SalesAssociate' can WRITE on 'VendorMaster'
+
+  ⚠ Entity 'SalesQuotation.VendorMaster' contains PII attributes (Email) and is readable without XPath row constraints by: SalesQuotation.Administrator, SalesQuotation.Administrator, SalesQuotation.Manager, SalesQuotation.Manager, SalesQuotation.Purchasing, SalesQuotation.Purchasing, SalesQuotation.SalesAssociate, SalesQuotation.SalesAssociate [SEC008]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add XPath constraints to scope access to the current user's own data, e.g. [Sales.Order_Customer/Sales.Customer/id = '[%CurrentUser%]']
+
+  ⚠ Entity 'SalesQuotation.VendorMaster' grants CREATE to role 'SalesQuotation.SalesAssociate'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.VendorMaster' grants CREATE to role 'SalesQuotation.Purchasing'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ⚠ Entity 'SalesQuotation.VendorMaster' grants CREATE to role 'SalesQuotation.Manager'. Use a microflow to enforce business logic. [CONV006]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Remove the CREATE right and implement a microflow (ACT_) with security checks
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Manager' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Manager' can READ on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained WRITE access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can WRITE on 'VendorMaster'
+
+  ℹ Entity 'SalesQuotation.VendorMaster' has unconstrained READ access for role 'SalesQuotation.Administrator' - all rows are accessible [CONV007]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add an XPath constraint to limit which rows 'SalesQuotation.Administrator' can READ on 'VendorMaster'
+
+  ℹ Entity 'VendorMaster' has no documentation. [QUAL002]
+      at SalesQuotation.SalesQuotation.VendorMaster
+      → Add a description explaining the entity's purpose and what data it represents.
+
+  ℹ Page 'VendorMaster_New' does not end with a recognized suffix (_NewEdit, _View, _Overview, _Select, _Details, _Dashboard) [CONV003]
+      at SalesQuotation.SalesQuotation.VendorMaster_New
+      → Rename the page to include a suffix indicating its purpose, e.g., 'VendorMaster_New_Overview'
+
+567 issues: 0 errors, 189 warnings, 378 info
