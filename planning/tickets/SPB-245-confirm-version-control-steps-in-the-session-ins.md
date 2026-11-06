@@ -2,7 +2,7 @@
 id: SPB-245
 title: Confirm version-control steps in the session instead of a Windows popup
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -27,7 +27,7 @@ Josh, 2026-11-06, WebCoQuote: the Yes/No popup vc.mjs shows before every step ti
 - [x] Proven on a proof copy of the throwaway app: commit and push, pull, a refusal, a second run on the same message, a run for another project
 - [x] Suite release 1.23.0 (version, CHANGELOG, SKILL.md, README, core.md, the floor rule text); plugin tests pass
 - [x] Fresh-context review run and its findings dealt with
-- [ ] Josh approves the evidence page
+- [x] Josh approves the evidence page
 
 ## Notes
 
@@ -56,3 +56,5 @@ his words as the only check; rounds 3–5 found problems in the tightening itsel
 
 **Found on the way:** SPB-247, a plain pull with uncommitted changes leaves Studio Pro's Warning open and hangs
 (pre-existing; not this ticket's change).
+
+**Approved, 2026-11-06:** Josh on `planning/reviews/spb-245-evidence.html`: "approved, release it and roll out to WebCoQuote". Rollout of 1.23.0 to WebCoQuote is its own ticket.
