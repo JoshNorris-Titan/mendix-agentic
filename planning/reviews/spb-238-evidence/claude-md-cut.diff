@@ -1,6 +1,6 @@
---- retired-proof/CLAUDE.old.md	2026-08-04 00:28:41.153170800 -0500
-+++ CLAUDE.md	2026-11-06 07:41:43.026946800 -0600
-@@ -1,216 +1,127 @@
+--- planning/reviews/spb-238-evidence/real-before/CLAUDE.md	2026-11-06 07:45:54.736284300 -0600
++++ /c/Users/Josh/Mendix/DataConnect/CLAUDE.md	2026-11-06 07:53:06.564783100 -0600
+@@ -1,216 +1,137 @@
 -# Mendix Project: DataConnect
 +# DataConnect: project rules
  
@@ -91,7 +91,7 @@
 +
 +```
 +Mendix\DataConnect\        <- sessions run HERE. All agentic config lives here.
-+  CLAUDE.md  .mcp.json
++  CLAUDE.md  .mcp.json  .playwright\
 +  .claude\                 mendix-project.json, settings.json
 +  .ai-context\skills\      DataConnect's integration notes, read on demand
 +  docs\lint-register.md
@@ -99,12 +99,18 @@
 +  main\                    <- the DataConnect model repo (Team Server). Nothing agentic is committed there.
 +```
 +
-+- Start sessions at the workspace root. A session opened inside `main\` has no suite and no Studio
-+  Pro connection; `main\.claude\settings.json` only denies git commits there.
++- Start sessions at the workspace root. A session opened inside `main\` still reads this file but
++  has no suite and no Studio Pro connection; `main\.claude\settings.json` denies git commit, push
++  and the destructive forms (reset --hard, checkout --, restore ., clean -f, stash drop/clear) there.
 +- The only agentic files in `main\` are gitignored: `.claude\lint-rules\` (where `mxcli lint`
 +  loads rules from, by design), `main\CLAUDE.md` (a pointer here), `main\.claude\settings.json`, and
-+  mxcli's catalog `.mxcli\`. The suite's restore point before each model write adds a snapshot
-+  object to `main\.git`; it is never committed or pushed.
++  mxcli's catalog `.mxcli\`. `main\.gitattributes` (model files binary, no text merge) is local and
++  gitignored too. The suite's restore point before each model write adds a snapshot object to
++  `main\.git`; it is never committed or pushed.
++- `.playwright\cli.config.json` keeps `playwright-cli` headless, isolated, and on localhost
++  8079-8085 only.
++- **Backup:** none of this is in the team repo. `C:\Users\Josh\dataconnect-agentic-config` holds a
++  copy; run its `backup.ps1` after changing these files, and `restore.ps1` after a re-download.
  
  ## Shared-module rules
 -DataConnect ships inside other apps. Before you write, and again at handoff, know which of these
@@ -311,7 +317,7 @@
 -  **ExcelImporter**, **AuditTrail**, **XLSReport**, **MxModelReflection**, **Encryption**,
 -  **UserCommons**. Everything else is standard Mendix marketplace/system. 30 modules total.
 -- Auth = **OIDC**. Tickets: **DC-###**.
--
+ 
 -## Host workflow
 -Claude Code runs **on the Windows host** (no devcontainer) alongside an open Studio Pro 11.12.2.
 -Safety hooks (all match **both** the Bash and PowerShell tools):
@@ -327,7 +333,6 @@
 -`.claude/settings.local.json`. Enable it in Studio Pro under **Preferences → AI → MCP Server**
 -(port 7782). Durable backup of this config: `C:\Users\Josh\dataconnect-agentic-config` (run
 -`restore.ps1` after a re-download, then re-activate settings).
-+
 +- **DataConnect**: the core module: 46 entities, 436 microflows, 167 pages, 40 constants, 1
 +  published OData service. Microflows are named `SUB_` (259) and `ACT_` (175), one `DS_`. It maps
 +  outside systems (SAP above all) into Mendix.
@@ -336,3 +341,7 @@
 +  `ZMX_INVENTORY_SRV`, `ZMX_MASTERDATA_SRV`, `ZMX_PM_SRV`, `ZMX_PURCHASING_SRV`, `ZMX_SALES_SRV`),
 +  each a consumed OData service definition (entities and one constant). Plus the Marketplace
 +  **SAPODataConnector** 7.1.6.
++- Other custom-wired Marketplace modules: **Email_Connector**, **DocumentGeneration**,
++  **ExcelImporter**, **AuditTrail**, **XLSReport**, **MxModelReflection**, **Encryption**,
++  **UserCommons**. Everything else is standard Mendix Marketplace or system. 30 modules in all.
++- Sign-in is **OIDC**.

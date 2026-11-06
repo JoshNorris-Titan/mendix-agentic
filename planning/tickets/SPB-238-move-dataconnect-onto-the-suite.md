@@ -2,7 +2,7 @@
 id: SPB-238
 title: Move DataConnect onto the suite
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-097
 estimate: L
@@ -12,6 +12,7 @@ depends_on: []
 requested_by: 
 ---
 
+
 # SPB-238 — Move DataConnect onto the suite
 
 ## Context
@@ -20,14 +21,14 @@ Josh asked (2026-11-06) to put the suite on DataConnect, C:\Users\Josh\Mendix\Da
 
 ## Acceptance criteria
 
-- [ ] The move is done on a proof copy first (`C:\Users\Josh\Mendix\spb-238-proof\dataconnect`), with `workspace-doctor.mjs` run there, and Josh approves a proof page before the real folder changes
-- [ ] DataConnect has a workspace folder `C:\Users\Josh\Mendix\DataConnect` with the checkout moved inside it as `main`; the checkout's git state (branch, commits, uncommitted `.gitignore` edit) is unchanged by the move
-- [ ] The workspace declares the suite from GitHub at `ref: "release"` with `autoUpdate: false`, enables only `mendix-agentic@mendix-agentic`, has it installed at project scope, and records the version with `upgrade-suite`
-- [ ] `mendix-project.json` carries `checkout: "main"`, `studioProVersion: "11.12.2"`, `mcpPort: 7788`, `identity.modules` (DataConnect, DataConnect_UI, ZMX_MASTERDATA_SRV), `lint.enabled` with a register started from today's findings, no mirror, no end-to-end tests; `settings.mjs problems` is empty
-- [ ] DataConnect's own rules (shared-module blast radius, SAP service modules not hand-edited, why mxcli is read-only, bug hypothesis before plan, DC-### tickets, no E2E, project map) are in the workspace `CLAUDE.md`; what duplicates the suite core is cut, shown on the proof first
-- [ ] Its own hooks and slash commands are retired (the suite covers them); of `.ai-context/skills` only the integration notes stay
-- [ ] No file in the workspace is a private copy of a suite file (listed and checked against the suite)
-- [ ] `workspace-doctor.mjs` passes in the real workspace, a session started there loads the suite and reads DataConnect's rules, and the external backup `C:\Users\Josh\dataconnect-agentic-config` is updated to the new layout
+- [x] The move is done on a proof copy first (`C:\Users\Josh\Mendix\spb-238-proof\dataconnect`), with `workspace-doctor.mjs` run there, and Josh approves a proof page before the real folder changes
+- [x] DataConnect has a workspace folder `C:\Users\Josh\Mendix\DataConnect` with the checkout moved inside it as `main`; the checkout's git state (branch, commits, uncommitted `.gitignore` edit) is unchanged by the move
+- [x] The workspace declares the suite from GitHub at `ref: "release"` with `autoUpdate: false`, enables only `mendix-agentic@mendix-agentic`, has it installed at project scope, and records the version with `upgrade-suite`
+- [x] `mendix-project.json` carries `checkout: "main"`, `studioProVersion: "11.12.2"`, `mcpPort: 7788`, `identity.modules` (DataConnect, DataConnect_UI, ZMX_MASTERDATA_SRV), `lint.enabled` with a register started from today's findings, no mirror, no end-to-end tests; `settings.mjs problems` is empty
+- [x] DataConnect's own rules (shared-module blast radius, SAP service modules not hand-edited, why mxcli is read-only, bug hypothesis before plan, DC-### tickets, no E2E, project map) are in the workspace `CLAUDE.md`; what duplicates the suite core is cut, shown on the proof first
+- [x] Its own hooks and slash commands are retired (the suite covers them); of `.ai-context/skills` only the integration notes stay
+- [x] No file in the workspace is a private copy of a suite file (listed and checked against the suite)
+- [x] `workspace-doctor.mjs` passes in the real workspace, a session started there loads the suite and reads DataConnect's rules, and the external backup `C:\Users\Josh\dataconnect-agentic-config` is updated to the new layout
 
 ## Notes
 
@@ -40,3 +41,7 @@ Josh asked (2026-11-06) to put the suite on DataConnect, C:\Users\Josh\Mendix\Da
 **Proof review approved (Josh, 2026-11-06), all recommendations:** (1) the CLAUDE.md cut as drafted; (2) the seven `ZMX_*_SRV` modules out of lint (`lint.exclude`); (3) the security findings stay accepted as open, and a DataConnect security review ticket is filed here; (4) `standardMendixMode: true`; (5) `tests.unit: false`.
 
 **Real move (2026-11-06).** Backups of every agentic file and the checkout's git state in `reviews/spb-238-evidence/real-before/` (152 files). `DataConnect-main` moved (one `Move-Item`, Studio Pro had it closed) to `C:\Users\Josh\Mendix\DataConnect\main`; HEAD still `7937a452`, `git status` still only ` M .gitignore`. Workspace laid out as the proof: `diff -rq` against the proof shows only the proof's `.claude/state` (session state). `claude plugin install --scope project`; `upgrade.mjs --check` 1.20.0/1.20.0/1.20.0. Evidence: `real-doctor.txt` (settings problems [], doctor all clear, standard Mendix mode shown), `real-lint.txt` + `real-lint-register.txt` (2,041 of 2,041 accepted, full mode), `real-guards.txt` (main commit/push/reset --hard, mxcli exec/docker, shell write into main denied; status, lint, lint-rules copy allowed), `real-session-start.txt` (27 skills, core, `# DataConnect: project rules`, mirror step left out), `real-launch-checks.txt` (checkout BEHIND server `549f4f2`, so first writes stop until Josh updates from Studio Pro; `open-studio-pro -WhatIf` refuses only for the open Sales 11.12.2 and 1.3 GB free RAM). External backup `C:\Users\Josh\dataconnect-agentic-config`: `backup.ps1`/`restore.ps1` point at the workspace layout, re-run, committed `f416061` (local repo, no remote). Security review filed as SPB-239. A `claude -p` there notes the workspace isn't trusted yet: Josh opens Claude Code there once interactively and accepts the trust dialog.
+
+**Fresh-context review (2026-11-06)**, 11 findings. Wrong, checked: (1) "the before copies are incomplete": `real-before/` holds every hidden file too (`.claude/settings.json`, `.mcp.json`, all three hooks, all nine commands, all 55 notes incl. `studio-pro-mcp.md` and `mxcli-fallback.md`); the reviewer listed without hidden files. (2) "lint never runs because Claude never commits": Gate 6 runs `pre-commit-check` step L (lint against the register) on every ticket. Fixed: (3) `main\.gitattributes` (gitignored, local) added to `backup.ps1`/`restore.ps1`; (7) `.playwright\cli.config.json` (headless, isolated, localhost 8079-8085) restored at the workspace root and backed up; (8) the notes README names the dead links and their replacements; (9) `plans\README.md` marked as the planner-era archive; (10) `CLAUDE.md` lists everything `main\.claude\settings.json` denies, says a session in `main\` still reads the rules, restores the Marketplace modules, OIDC and 30 modules to the project map, and names the backup; `main\CLAUDE.md` likewise. Backup re-run, committed `b3a4835` (the commit before it, `d60ecb6`, carries only the doc updates despite its message). Left for Josh: (4) update from Studio Pro before the first write (24 behind); (5) accept the workspace trust dialog once; (6) the pre-existing `.gitignore` edit in `main` stays his to commit or drop. Left as is: (11) the `git -C * commit:*` deny shapes are the same ones Titan Time's checkout uses. After the fixes: doctor all clear, `main` git state unchanged.
+
+Evidence page `reviews/spb-238-evidence.html`, waiting on Josh.
