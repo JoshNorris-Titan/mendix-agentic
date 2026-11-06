@@ -171,7 +171,7 @@ At Gate 4, `npm run port:report -- <Page>` prints the report each ported page ca
 PASS or PENDING); `npm run gate` started in the background when Josh approves the mirror, its result
 read at Gate 6 (`node scripts/verify.mjs --status gate`); `npm run nightly`, run by a scheduled job on
 this machine when the project sets `mirror.nightly` (off by default; `mirror.nightlyTime`, default
-02:00), with a red result named at the next session start (`mirror/nightly.mjs status|sync|remove`).
+02:00; it runs on battery too, and a night missed while the computer slept runs when it wakes), with a red result named at the next session start (`mirror/nightly.mjs status|sync|remove`).
 The suite's own tests live under `test/suite/` and pick what they check from each app; one that
 finds nothing suitable is NOT RUN, never passed. Which tests run at which size: `test/suite/sizes.json`
 (the suite's) and `test/sizes.json` (the project's); every test file must be on one.

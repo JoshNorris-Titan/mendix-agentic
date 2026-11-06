@@ -35,7 +35,10 @@ The mirror's three sizes of check come into the suite (SPB-164), merged from Tit
 - **Upgrades list superseded files:** `machinery.json` → `superseded` maps a project's copy of a moved test to the
   suite's. An upgrade lists each one the mirror still has and deletes it only when named, `--take-suite <path>`
   (`all` never deletes one).
-- **The nightly job** is one per mirror folder (named after the project plus a short id of the folder, so a proof copy
+- **The nightly job** is written whole by the suite (a task definition, not schtasks' defaults, which never start a
+  task on battery: on a laptop it sat "Queued"): it runs on battery, a night missed while the computer slept runs when
+  it wakes, one run at a time, stopped after two hours, as Josh while he is signed in. A job made with the defaults is
+  made again. It is one per mirror folder (named after the project plus a short id of the folder, so a proof copy
   that kept the project's name gets its own); its launcher and a record of when it was scheduled live in
   `%LOCALAPPDATA%\mendix-agentic\nightly\`. A project renamed, or its mirror moved, has its old job replaced; switched
   off (or `node mirror/nightly.mjs remove`), every job its workspace scheduled is removed; switched on with the mirror
