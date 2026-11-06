@@ -7,7 +7,7 @@
 //   readProjectSettings(workspace) -> { settings } | { error }
 //   setProjectSetting(workspace, "a.b", value)   writes one field into the file, keeping every other field
 import { spawnSync } from "node:child_process";
-import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,15 +34,17 @@ export function readProjectSettings(workspace) {
 export function setProjectSetting(workspace, dotted, value) {
   const file = join(resolve(workspace), SETTINGS_FILE);
   const original = readFileSync(file, "utf8");
-  const bom = original.startsWith("﻿") ? "﻿" : "";
+  const bom = original.startsWith("\uFEFF") ? "\uFEFF" : "";
   const text = original.slice(bom.length);
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   const indent = (text.match(/^[{[][ \t]*\r?\n([ \t]+)\S/) || [])[1] || "  ";
   const raw = JSON.parse(text);
   const keys = dotted.split(".");
   let o = raw;
-  for (const k of keys.slice(0, -1)) {
-    if (o[k] === null || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {};
+  for (const [i, k] of keys.slice(0, -1).entries()) {
+    if (o[k] === undefined) o[k] = {};
+    // A parent set to something that isn't a block ("mirror": true) is the project's mistake to fix, never overwritten.
+    else if (o[k] === null || typeof o[k] !== "object" || Array.isArray(o[k])) throw new Error(`${keys.slice(0, i + 1).join(".")} in ${file} is not a block ({ ... }); nothing written`);
     o = o[k];
   }
   const before = o[keys.at(-1)];
@@ -50,7 +52,12 @@ export function setProjectSetting(workspace, dotted, value) {
   o[keys.at(-1)] = value;
   // The file's own byte-order mark, line ending and indent are kept; written to a temporary file, then renamed.
   const tmp = `${file}.${process.pid}.tmp`;
-  writeFileSync(tmp, bom + JSON.stringify(raw, null, indent).replace(/\n/g, eol) + eol);
-  renameSync(tmp, file);
+  try {
+    writeFileSync(tmp, bom + JSON.stringify(raw, null, indent).replace(/\n/g, eol) + eol);
+    renameSync(tmp, file);
+  } catch (e) {
+    try { rmSync(tmp, { force: true }); } catch {}
+    throw e;
+  }
   return true;
 }

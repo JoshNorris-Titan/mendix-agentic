@@ -8,7 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readProjectSettings } from "../scripts/project-settings.mjs";
+import { readProjectSettings, setProjectSetting } from "../scripts/project-settings.mjs";
 
 const STARTER = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPTS = path.join(STARTER, "skills", "scaffold-mirror", "scripts");
@@ -50,8 +50,15 @@ test("a field of the wrong kind fails the project-file check, as the suite would
   const w = workspace({ name: "Demo", mcpPort: "seven", studioProVersion: "11.12.6" });
   try {
     const c = run("create-mirror.mjs", "--workspace", w.ws, "--check-only");
-    assert.match(line(c.out, "project file"), /^FAILED\s+project file - .*mcpPort/);
+    // Named as the wrong kind, not as missing.
+    assert.match(line(c.out, "project file"), /^FAILED\s+project file - mcpPort in \.claude\/mendix-project\.json must be a port number; using the default$/);
+    assert.doesNotMatch(c.out, /has no/);
     assert.equal(c.status, 1);
+    // --no-remote never writes into a file that failed its check.
+    const before = fs.readFileSync(w.file, "utf8");
+    const nr = run("create-mirror.mjs", "--workspace", w.ws, "--check-only", "--no-remote");
+    assert.match(line(nr.out, "record no remote"), /^NOT RUN/);
+    assert.equal(fs.readFileSync(w.file, "utf8"), before);
     const a = run("add-layouts.mjs", "--workspace", w.ws, "--check-only");
     assert.match(line(a.out, "project file"), /^FAILED\s+project file - .*mcpPort/);
     assert.equal(a.status, 1);
@@ -94,6 +101,21 @@ test("--no-remote records mirror.remote false in the settings, keeping every oth
       assert.equal(line(p.out, "record no remote"), "");
       assert.equal(fs.readFileSync(plain.file, "utf8"), before);
     } finally { plain.done(); }
+  } finally { w.done(); }
+});
+
+test("a settings field set to something other than a block is never overwritten", () => {
+  const w = workspace({ name: "Demo", mcpPort: 7797, studioProVersion: "11.12.6", mirror: true });
+  try {
+    const before = fs.readFileSync(w.file, "utf8");
+    assert.throws(() => setProjectSetting(w.ws, "mirror.remote", false), /mirror in .* is not a block/);
+    assert.equal(fs.readFileSync(w.file, "utf8"), before);
+    assert.deepEqual(fs.readdirSync(path.dirname(w.file)), ["mendix-project.json"]);
+    // create-mirror fails its project-file check on it (the reader's problem), so --no-remote writes nothing.
+    const c = run("create-mirror.mjs", "--workspace", w.ws, "--check-only", "--no-remote");
+    assert.match(line(c.out, "project file"), /^FAILED\s+project file - mirror in .* must be a block/);
+    assert.match(line(c.out, "record no remote"), /^NOT RUN/);
+    assert.equal(fs.readFileSync(w.file, "utf8"), before);
   } finally { w.done(); }
 });
 

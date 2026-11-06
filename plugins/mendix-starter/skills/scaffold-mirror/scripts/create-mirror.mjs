@@ -50,21 +50,29 @@ const report = (status, what, detail = "") => {
 // 1. The project file every mirror script reads.
 const projectFile = join(workspace, ".claude", "mendix-project.json");
 let project;
+let projectOk = false;
 {
   const r = readProjectSettings(workspace);
   if (r.error) report("FAILED", "project file", `cannot read ${projectFile}: ${r.error}`);
   else {
     project = r.settings;
-    const missing = ["name", "mcpPort", "studioProVersion"].filter((k) => project[k] == null);
-    if (missing.length) report("FAILED", "project file", `${projectFile} has no ${missing.join(", ")}`);
-    else if (project.problems.length) report("FAILED", "project file", project.problems.join("; "));
-    else report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
+    // Missing: not set at all. A field set to a value of the wrong kind falls back to its default (null) and is
+    // named by the reader's own problem line ("<field> in ... must be ..."), so it isn't called missing too.
+    const named = (k) => project.problems.some((p) => p.startsWith(`${k} in `));
+    const missing = ["name", "mcpPort", "studioProVersion"].filter((k) => project[k] == null && !named(k));
+    const issues = [...(missing.length ? [`${projectFile} has no ${missing.join(", ")}`] : []), ...project.problems];
+    if (issues.length) report("FAILED", "project file", issues.join("; "));
+    else {
+      projectOk = true;
+      report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
+    }
   }
 }
 
 // 1b. No remote: recorded in the settings, where the mirror engine reads it (mirror.remote).
 if (noRemote) {
-  if (!project) report("NOT RUN", "record no remote", "the project file could not be read");
+  // Never written into a file that failed its check: fix the file first, then run again.
+  if (!projectOk) report("NOT RUN", "record no remote", "the project file check failed; nothing written");
   else {
     try {
       const changed = setProjectSetting(workspace, "mirror.remote", false);
