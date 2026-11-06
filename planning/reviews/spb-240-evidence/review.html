@@ -1,0 +1,14 @@
+<p>Each review was run by a fresh reviewer with none of this session's context.</p>
+<details open><summary>First review: 8 findings, all fixed<span>Found by the reviewer; the fix is mine, and each fix is proven by a test or a run on the test copy.</span></summary>
+<ul class="plain">
+<li><b>The suite's own git guard blocked the new command every time</b>, so it couldn't be used at all. Fixed: the guard lets that one script through (a copy of it is still refused); tested.</li>
+<li><b>The Studio Pro script underneath could be run directly</b>, skipping the "only when you ask" check. Fixed: running it yourself is refused outside a hands-off run; tested.</li>
+<li><b>Loose word matching</b>: "don't push anything yet", "what branch am I on?", "update the ticket" and "is it committed?" all counted as asking. Fixed: a question or a "don't" isn't asking, "update" alone isn't a pull, and "branch" alone isn't a branch change; tested with those exact sentences.</li>
+<li><b>Notices and agent reports could pass as your message.</b> Fixed: only an entry the conversation log marks as typed by a person counts, and a subagent or hands-off run is refused; tested.</li>
+<li><b>A new branch whose publish failed was left half-made.</b> Fixed: it's undone; proven with an unreachable server.</li>
+<li><b>A pull could mistake another window for the rebase-or-merge question.</b> Fixed: only the window with a Rebase option counts.</li>
+<li><b>The "let the model settle" wait might not wait.</b> No change needed: Studio Pro commits its own in-memory model, so nothing in flight is lost. The comment now says so.</li>
+<li><b>Renamed files with spaces, and messages starting with a dash.</b> Fixed: file names read safely; such a message is refused.</li>
+</ul></details>
+<p><i>Also found while re-proving:</i> committing while the server has newer work makes Studio Pro offer "Commit and combine". That's now refused up front, with "pull first".</p>
+<details open><summary>Second review<span>Still running.</span></summary></details>

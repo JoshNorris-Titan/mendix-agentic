@@ -1,0 +1,13 @@
+WebCoQuote CLAUDE.md: the passages changed by SPB-240 (the file is local-only, not under git)
+
+69:  remote**, never push it anywhere). `Sales-main` gets only what Studio Pro commits: Josh's own
+70-  commits, or the ones he asks Claude for (below).
+
+78:- **Commit, push, pull or a branch change in `Sales-main` only when Josh asks for it** (Josh,
+79-  2026-11-06, SPB-240), through `mendix-agentic:version-control` (suite 1.21.0 on), never on Claude's
+80-  own initiative or at the end of a gate. The commit message puts the ticket key first and follows the
+81-  wording rule above. Only what Studio Pro commits goes in: nothing agentic, ever.
+
+192:mirror files, no `ui\`, no "ported from"; describe the model change as if built directly. The commit
+193-message (Josh's own, or the one used when he asks Claude to commit) puts the ticket key first, so a
+194-later summary can find the commit.
