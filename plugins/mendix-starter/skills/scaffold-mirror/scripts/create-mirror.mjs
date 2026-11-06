@@ -8,6 +8,8 @@
 // --before-build: the app has not been built yet (a setup helper copying early); the "app built"
 // check is NOT RUN instead of FAILED, and generate waits for the first app run.
 //
+// The project file is read through the suite's settings reader (scripts/project-settings.mjs), so the checkout,
+// mirror.mendixInstall and the rest get the suite's defaults.
 // Template: --template, else the suite's mirror/template (found through scripts/suite.mjs). After the copy,
 // the suite's mirror/engine.mjs records the engine files as the suite's (.mendix-agentic/engine.json). Prints one line per check, PASSED / FAILED / NOT RUN; exit 1 when
 // any check failed.
@@ -15,6 +17,7 @@ import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readProjectSettings } from "../../../scripts/project-settings.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PLUGIN = resolve(HERE, "..", "..", "..");
@@ -43,13 +46,16 @@ const report = (status, what, detail = "") => {
 // 1. The project file every mirror script reads.
 const projectFile = join(workspace, ".claude", "mendix-project.json");
 let project;
-try {
-  project = JSON.parse(readFileSync(projectFile, "utf8"));
-  const missing = ["name", "checkout", "mcpPort", "studioProVersion"].filter((k) => project[k] === undefined || project[k] === "");
-  if (missing.length) report("FAILED", "project file", `${projectFile} has no ${missing.join(", ")}`);
-  else report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
-} catch (e) {
-  report("FAILED", "project file", `cannot read ${projectFile}: ${e.message}`);
+{
+  const r = readProjectSettings(workspace);
+  if (r.error) report("FAILED", "project file", `cannot read ${projectFile}: ${r.error}`);
+  else {
+    project = r.settings;
+    const missing = ["name", "mcpPort", "studioProVersion"].filter((k) => project[k] == null);
+    if (missing.length) report("FAILED", "project file", `${projectFile} has no ${missing.join(", ")}`);
+    else if (project.problems.length) report("FAILED", "project file", project.problems.join("; "));
+    else report("PASSED", "project file", `${project.name}, checkout ${project.checkout}, port ${project.mcpPort}, Studio Pro ${project.studioProVersion}`);
+  }
 }
 
 // 2. Node version (package.json engines: >= 22.22.2).
@@ -61,7 +67,7 @@ try {
 
 // 3. The Mendix install the mirror loads the client, widgets and Sass from.
 if (project?.studioProVersion) {
-  const install = project.mirror?.mendixInstall ?? join("C:\\Program Files\\Mendix", project.studioProVersion);
+  const install = project.mirror.mendixInstall ?? join("C:\\Program Files\\Mendix", project.studioProVersion);
   const pkg = join(install, "modeler", "tools", "node", "node_modules", "mendix");
   const sass = join(install, "modeler", "tools", "sass", "win-x64", "dart.exe");
   const ok = existsSync(pkg) && existsSync(sass);
@@ -70,8 +76,8 @@ if (project?.studioProVersion) {
 
 // 4. The checkout has been built (an app run) at least once: the mirror reads its compiled pages.
 if (beforeBuild) report("NOT RUN", "app built", "--before-build: check again before npm run generate");
-else if (project?.checkout) {
-  const checkout = resolve(workspace, project.checkout);
+else if (project?.checkoutDir) {
+  const checkout = project.checkoutDir;
   const pages = join(checkout, "deployment", "web", "pages");
   const n = existsSync(pages) ? readdirSync(pages).filter((f) => f.endsWith(".js")).length : 0;
   const css = existsSync(join(checkout, "theme-cache", "web", "theme.compiled.css"));

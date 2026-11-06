@@ -1,0 +1,69 @@
+// The starter's scaffold-mirror scripts read a workspace's settings through the suite's reader (SPB-124).
+// Each test builds a throwaway workspace under the OS temp folder and removes it afterwards. The suite is found
+// beside the starter in this repository (scripts/suite.mjs). Run with: node --test plugins/mendix-starter/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { readProjectSettings } from "../scripts/project-settings.mjs";
+
+const STARTER = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPTS = path.join(STARTER, "skills", "scaffold-mirror", "scripts");
+
+function workspace(settings) {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-starter-"));
+  fs.mkdirSync(path.join(ws, ".claude"));
+  if (settings !== undefined) fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), typeof settings === "string" ? settings : JSON.stringify(settings, null, 2));
+  return { ws, file: path.join(ws, ".claude", "mendix-project.json"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+}
+
+function run(script, ...args) {
+  const r = spawnSync(process.execPath, [path.join(SCRIPTS, script), ...args], { encoding: "utf8" });
+  return { status: r.status, out: r.stdout + r.stderr };
+}
+
+const line = (out, what) => out.split(/\r?\n/).find((l) => l.includes(` ${what}`)) || "";
+
+test("settings come from the suite's reader: the checkout defaults to main", () => {
+  const w = workspace({ name: "Demo", mcpPort: 7797, studioProVersion: "11.12.6" });
+  try {
+    const { settings, error } = readProjectSettings(w.ws);
+    assert.equal(error, undefined);
+    assert.equal(settings.checkout, "main");
+    assert.equal(path.resolve(settings.checkoutDir), path.resolve(w.ws, "main"));
+    assert.equal(settings.mirror.remote, true);
+
+    const c = run("create-mirror.mjs", "--workspace", w.ws, "--check-only");
+    assert.match(line(c.out, "project file"), /^PASSED\s+project file - Demo, checkout main, port 7797, Studio Pro 11\.12\.6/);
+    assert.ok(line(c.out, "app built").includes(path.join(w.ws, "main")), c.out);
+
+    const a = run("add-layouts.mjs", "--workspace", w.ws, "--check-only");
+    assert.match(line(a.out, "project file"), /^PASSED\s+project file - Demo, checkout main/);
+    assert.ok(line(a.out, "compiled layouts").includes(path.join(w.ws, "main", "deployment", "web", "layouts")), a.out);
+  } finally { w.done(); }
+});
+
+test("a field of the wrong kind fails the project-file check, as the suite would report it", () => {
+  const w = workspace({ name: "Demo", mcpPort: "seven", studioProVersion: "11.12.6" });
+  try {
+    const c = run("create-mirror.mjs", "--workspace", w.ws, "--check-only");
+    assert.match(line(c.out, "project file"), /^FAILED\s+project file - .*mcpPort/);
+    assert.equal(c.status, 1);
+  } finally { w.done(); }
+});
+
+test("no settings file, or one that doesn't parse, fails; a parent folder's file is never used", () => {
+  const parent = workspace({ name: "Parent", mcpPort: 7797, studioProVersion: "11.12.6" });
+  const child = path.join(parent.ws, "child");
+  fs.mkdirSync(child);
+  const broken = workspace("{ not json");
+  try {
+    assert.match(readProjectSettings(child).error, /does not exist/);
+    assert.match(line(run("create-mirror.mjs", "--workspace", child, "--check-only").out, "project file"), /^FAILED/);
+    assert.match(line(run("add-layouts.mjs", "--workspace", child, "--check-only").out, "project file"), /^FAILED/);
+    assert.match(readProjectSettings(broken.ws).error, /doesn't parse/);
+  } finally { parent.done(); broken.done(); }
+});
