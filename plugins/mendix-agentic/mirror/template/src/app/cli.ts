@@ -41,8 +41,10 @@
  *     It ends on `diff --update-reference: VERDICT written=N left-out=N`. --reference skips a
  *     left-out page with a LEFT OUT line and prints `diff --reference: VERDICT-LEFT-OUT pages=N`
  *     before VERDICT-THEME when it skipped any.
- *     Exit (--reference) 0 every page SAME · 1 a page DIFFERS · 2 the served theme changed since the
- *     reference ("re-shoot"), a page has no reference, usage, or a shot failed. Because that 2 is
+ *     Exit (--reference) 0 every selected page SAME · 1 a page DIFFERS · 2 the served theme changed since the
+ *     reference ("re-shoot"), a page has no reference, usage, or a shot failed · 3 every page it compared
+ *     is SAME, but some selected pages are left out of the set and were not compared (so 0 always means
+ *     every selected page was compared). DIFFERS and a theme change outrank 3. Because that 2 is
  *     ambiguous — and because `referenceExit` ranks a theme change ABOVE a page that genuinely
  *     DIFFERS — a completed run ends on a machine line, `diff --reference: VERDICT same=N
  *     differs=N theme-changed=N`, which is what `scripts/verify.mjs` classifies from. No line
@@ -52,7 +54,9 @@
  *     looked at".
  *     Exit (--update-reference) 0 the set written whole · 1 written, with pages left out · 2 usage, a
  *     shot failed for a reason that is not the page's own, no page shot cleanly, or the run would
- *     leave the set with two themes (nothing written).
+ *     leave the set with two themes (nothing written). A shot that fails under load (never ready in
+ *     time, the main thread not held for the capture, a local request with no answer) is retried once;
+ *     failing so twice writes nothing (reference.ts → failureOwner).
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
@@ -66,7 +70,7 @@ import {
   compareWithReference,
   leftOutPath,
   leftOutVerdict,
-  PAGE_FAILURE_KINDS,
+  failureOwner,
   readLeftOut,
   readReference,
   referenceDir,
@@ -770,7 +774,7 @@ async function runReference(positionals: readonly string[], update: boolean, io:
         reportLeftOut(leftOut, io);
         io.log(REFERENCE_THEME_VERDICT(0, 0));
         io.log(REFERENCE_VERDICT(0, 0, 0));
-        return 0;
+        return 3;
       }
     }
   } catch (err) {
@@ -793,17 +797,28 @@ async function runReference(positionals: readonly string[], update: boolean, io:
       if (update) {
         // D5 f: two in a row, byte-identical, or the page gets no picture. A failure that is the
         // page's own leaves that page out (SPB-165); any other failure still writes nothing.
-        let pair: Shot[];
-        try {
-          pair = await shootAll(session, [planned!, planned!], io);
-        } catch (err) {
-          if (err instanceof ShotFailure && PAGE_FAILURE_KINDS.includes(err.kind)) {
-            io.error(`diff ${flag}: ${p.name}: LEFT OUT — a shot FAILED (${err.kind}): ${err.message}`);
-            outcomes.push({ page: p.name, leftOut: { page: p.name, kind: err.kind, reason: err.message } });
-            continue;
+        // A load failure (the machine, not the page: failureOwner) is retried once; a second one writes
+        // nothing, so a busy machine can never leave a good page out and delete its valid picture.
+        let pair: Shot[] | undefined;
+        let leftOutBy: ShotFailure | undefined;
+        for (let attempt = 1; attempt <= 2 && !pair && !leftOutBy; attempt++) {
+          try {
+            pair = await shootAll(session, [planned!, planned!], io);
+          } catch (err) {
+            if (!(err instanceof ShotFailure)) throw err;
+            const owner = failureOwner(err.kind, err.message);
+            if (owner === "page") leftOutBy = err;
+            else if (owner === "load" && attempt === 1) io.error(`diff ${flag}: ${p.name}: a shot FAILED under load (${err.kind}): ${err.message.split("\n")[0]} — not the page's own; shooting it once more`);
+            else if (owner === "load") throw new ShotFailure(err.kind, `${err.message}\n(it failed the same way twice: the machine, not the page — nothing written; re-run when the machine is quieter)`);
+            else throw err;
           }
-          throw err;
         }
+        if (leftOutBy) {
+          io.error(`diff ${flag}: ${p.name}: LEFT OUT — a shot FAILED (${leftOutBy.kind}): ${leftOutBy.message}`);
+          outcomes.push({ page: p.name, leftOut: { page: p.name, kind: leftOutBy.kind, reason: leftOutBy.message } });
+          continue;
+        }
+        if (!pair) throw new Error(`${p.name}: no shot and no failure`); // unreachable
         const why = sameRender(pair[0]!, pair[1]!);
         if (why) {
           io.error(`diff ${flag}: ${p.name}: LEFT OUT — ${why}. The reference assumes a deterministic render; do not add a tolerance.`);
@@ -901,5 +916,7 @@ async function runReference(positionals: readonly string[], update: boolean, io:
   reportLeftOut(leftOut, io);
   io.log(REFERENCE_THEME_VERDICT(moved.pages, moved.pixels));
   io.log(REFERENCE_VERDICT(count("same"), count("differs"), count("theme-changed")));
-  return referenceExit(results);
+  const exit = referenceExit(results);
+  // 3: everything compared is SAME, but pages were left out — 0 must mean every selected page was compared.
+  return exit === 0 && leftOut.length > 0 ? 3 : exit;
 }

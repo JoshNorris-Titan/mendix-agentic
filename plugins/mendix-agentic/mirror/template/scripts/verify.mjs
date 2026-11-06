@@ -122,10 +122,12 @@ export function classifyDiffReference(code, output) {
       clears: "npm run diff -- --update-reference, committed with the change that moved it — after looking at the pages that moved",
     };
   }
-  if (code !== 0) return { status: "FAIL", detail: `exit ${code} — every page compared SAME, but the step exited non-zero: read its lines above` };
-  if (leftOut > 0) {
-    return { status: "PENDING", detail: `exit 0 — ${same} page(s) pixel-identical to baselines/${leftOutNote}`, clears: leftOutClears };
+  // Exit 3 is `diff --reference`'s "everything compared is SAME, but pages were left out" (SPB-165): it is
+  // only that with the left-out line; 0 with a left-out line is an older diff, read the same way.
+  if (leftOut > 0 && (code === 3 || code === 0)) {
+    return { status: "PENDING", detail: `exit ${code} — ${same} page(s) pixel-identical to baselines/${leftOutNote}`, clears: leftOutClears };
   }
+  if (code !== 0) return { status: "FAIL", detail: `exit ${code} — every page compared SAME, but the step exited non-zero: read its lines above` };
   return { status: "PASS", detail: `exit 0 — ${same} page(s) pixel-identical to baselines/` };
 }
 

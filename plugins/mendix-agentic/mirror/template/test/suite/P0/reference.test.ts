@@ -29,6 +29,7 @@ import type { BlastReport } from "../../../src/app/blast.ts";
 import { defaultRoleFor, DEFAULT_WIDTH, heightFor, type RoleDefaults } from "../../../src/app/matrix.ts";
 import {
   compareWithReference,
+  failureOwner,
   LEFT_OUT_FILE,
   leftOutPath,
   readLeftOut,
@@ -382,6 +383,23 @@ describe("P0 — a reference set that leaves out the pages that can't be shot cl
     expect(folders()).toEqual(["A.One", LEFT_OUT_FILE].sort());
   });
 
+  it("a load failure is not the page's own: retried, never a reason to leave a good page out", () => {
+    // The page's own, reproducible: left out.
+    expect(failureOwner("unresolved", "the page shows 2 unresolved marker(s):\n  (role) · role")).toBe("page");
+    expect(failureOwner("page-error", "the page threw:\n  TypeError")).toBe("page");
+    expect(failureOwner("off-host", "the page tried to fetch off-host (blocked):\n  https://x")).toBe("page");
+    expect(failureOwner("page", "the page document failed: boom")).toBe("page");
+    expect(failureOwner("page", "an editable element has focus (txt1): its blinking caret would make the shot depend on timing")).toBe("page");
+    expect(failureOwner("asset", "the page is missing 1 asset(s) — it would be captured with a fallback or a hole:\n  HTTP 404 http://127.0.0.1:5173/img/x.png")).toBe("page");
+    expect(failureOwner("asset", "the page is missing 2 asset(s) — …:\n  request failed (net::ERR_ABORTED) http://127.0.0.1/a.js\n  HTTP 404 http://127.0.0.1/b.png")).toBe("page");
+    // The machine's, not the page's (shot-core.ts's own messages): retried once, then the run writes nothing.
+    expect(failureOwner("page", 'the page never became ready within 30 s: stylesheets "ready", page "loading"')).toBe("load");
+    expect(failureOwner("page", "the page's main thread could not be held for the capture within 10 s")).toBe("load");
+    expect(failureOwner("asset", "the page is missing 1 asset(s) — it would be captured with a fallback or a hole:\n  request failed (net::ERR_CONNECTION_RESET) http://127.0.0.1:5173/a.js")).toBe("load");
+    // Not one page's at all: the run writes nothing.
+    for (const kind of ["theme", "stylesheets", "version", "build", "usage"]) expect(failureOwner(kind, "x"), kind).toBe("run");
+  });
+
   it("a malformed left-out.json is refused, not read as an empty list", () => {
     writeReferenceSet(cfg, [ok("A.One")], true);
     writeFileSync(leftOutPath(cfg), JSON.stringify({ schema: 1, pages: [{ page: "A.Two" }] }));
@@ -430,7 +448,8 @@ describe("P0 — diff's reference flags", () => {
     try {
       writeFileSync(join(tmp, LEFT_OUT_FILE), JSON.stringify({ schema: 1, css: null, pages: [{ page, kind: "unresolved", reason: "2 unresolved marker(s)" }] }));
       const { out, io: sink } = io();
-      expect(await runDiff([page, "--reference"], sink)).toBe(0);
+      // Exit 3, never 0: 0 means every selected page was compared.
+      expect(await runDiff([page, "--reference"], sink)).toBe(3);
       const text = out.join("\n");
       expect(text).toContain(`diff --reference: LEFT OUT ${page}`);
       expect(text).not.toContain("has no reference");

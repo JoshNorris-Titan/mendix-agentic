@@ -246,8 +246,29 @@ export function referenceSummaryLine(r: ReferenceComparison): string {
 /** The set's list of the pages it leaves out: ui/baselines/left-out.json. */
 export const LEFT_OUT_FILE = "left-out.json";
 
-/** ShotFailure kinds that are the page's own: the page is left out and the rest of the set is still written. */
+/** ShotFailure kinds that CAN be the page's own; `failureOwner` decides from the kind and the message. */
 export const PAGE_FAILURE_KINDS: readonly string[] = ["page", "unresolved", "page-error", "off-host", "asset"];
+
+/**
+ * Whose a failed shot is, for `--update-reference`:
+ * - "page": the page's own, and reproducible — an unresolved marker, a page that throws, an off-host
+ *   fetch, an asset that answers HTTP ≥ 400 or a font face that fails, a page document that failed, a
+ *   focused editable. The page is left out of the set.
+ * - "load": what a busy machine does to a good page — it never became ready in time, its main thread
+ *   could not be held for the capture, or a local request failed without an answer. NOT the page's own:
+ *   the run retries the page once, and if it happens again the run writes nothing (a good page must never
+ *   be left out, and its valid old picture deleted, because the machine was loaded).
+ * - "run": not one page's at all (theme, stylesheets, version, build, usage): the run writes nothing.
+ */
+export function failureOwner(kind: string, message: string): "page" | "load" | "run" {
+  if (!PAGE_FAILURE_KINDS.includes(kind)) return "run";
+  if (kind === "page" && /never became ready within|could not be held for the capture/.test(message)) return "load";
+  if (kind === "asset") {
+    const lines = message.split("\n").map((l) => l.trim()).filter((l) => /^(HTTP \d|request failed|font face failed)/.test(l));
+    if (lines.length > 0 && lines.every((l) => l.startsWith("request failed"))) return "load";
+  }
+  return "page";
+}
 
 export interface LeftOutPage {
   page: string;

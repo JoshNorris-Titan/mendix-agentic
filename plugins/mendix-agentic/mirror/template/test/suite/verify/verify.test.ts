@@ -185,6 +185,9 @@ describe("the verdict-line classifiers", () => {
   });
   it("diff --reference over a set that leaves pages out (SPB-165): never PASS, a DIFFERS still FAILs, the count is named", () => {
     const lo = "diff --reference: VERDICT-LEFT-OUT pages=2\ndiff --reference: VERDICT-THEME moved=0 pixels=0\n";
+    // diff --reference exits 3 for "every compared page SAME, some left out"; without the left-out line, 3 is a FAIL.
+    expect(classifyDiffReference(3, "diff --reference: VERDICT same=3 differs=0 theme-changed=0").status).toBe("FAIL");
+    expect(classifyDiffReference(3, `${lo}diff --reference: VERDICT same=3 differs=0 theme-changed=0`).status).toBe("PENDING");
     const same = classifyDiffReference(0, `${lo}diff --reference: VERDICT same=3 differs=0 theme-changed=0`);
     expect(same).toMatchObject({ status: "PENDING", clears: expect.stringMatching(/left-out\.json/) });
     expect(same.detail).toMatch(/3 page\(s\) pixel-identical.*2 page\(s\) the reference set leaves out were not compared/);
