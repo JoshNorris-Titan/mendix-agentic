@@ -50,5 +50,37 @@ Release state: GitHub's release branch is at 1.18.0 (f41fe9e); the installed cop
 
 3-5. Tickets: see ../spb-150-evidence/, ../spb-153-evidence/, ../spb-189-evidence/ and the ticket Notes.
 
-WebCoQuote files changed (all uncommitted; the workspace has no repo, ui changes are working-tree only):
-   (filled in at the end of the run, below)
+   SPB-150: standardMendixMode on, Design-direction rule points at it; proven on wq-proof (plan chose Data grid 2,
+     reviewer no finding on it; wq-proof restored byte for byte). Commit criterion superseded by the never-commit rule.
+   SPB-153: screen-demo, pre-commit-check, guard-exec.sh retired (moved to ~\.claude\skills-retired\webcoquote-spb-153\);
+     post-port-remind.sh KEPT until the suite release that carries SPB-151.
+   SPB-189 (WebCoQuote half): the read-system-prompt stopgap removed from CLAUDE.md.
+   Final doctor (webcoquote-doctor-final.txt): exit 0 "All clear."; settings.mjs problems []. Studio Pro closed.
+
+WebCoQuote files changed (all uncommitted; the workspace has no repo; ui is working tree only, last commit still
+98f6030; Sales-main untouched, still main at af6b579 with Josh's own 2 modified files):
+   .claude\mendix-project.json        suite 1.18.0 (upgrade.mjs); standardMendixMode, checkoutWrites, tests, preCommit, screenDemo
+   .claude\settings.json              guard-exec.sh hook entry removed; _comment
+   .claude\skills\                    removed (screen-demo, pre-commit-check moved to ~\.claude\skills-retired\webcoquote-spb-153\)
+   .claude\hooks\guard-exec.sh        moved to ~\.claude\skills-retired\webcoquote-spb-153\hooks\
+   CLAUDE.md                          Layout, Design direction, Gate 2 and Gate 5 (SPB-150/153/189, lint-rules exception)
+   README.md                          layout, Sales-main exception, "On the suite"
+   .ai-context\skills\mxcli-fallback.md, run-app.md, studio-pro-mcp.md   guard-exec.sh -> the suite's shell guard
+   ui\package.json                    mendix 11.12.0 -> 11.12.2
+   ui\package-lock.json, ui\node_modules   npm install
+   ui\ engine files (engine.mjs upgrade): .mendix-agentic\engine.json, CLAUDE.md, scripts\generate.mjs,
+     src\app\checkout-copy.ts, src\app\profile.ts, src\components\caption.ts,
+     src\components\composites\definition-types.ts, src\context.ts, src\data\runtime.ts, src\expr\evaluate.ts,
+     src\expr\template.ts, src\layouts\AtlasLayouts.tsx, LayoutGrid.tsx, PopupWindow.tsx, ScrollContainer.tsx,
+     src\model\light.ts, test\S2\contract.test.tsx, test\suite\S3\atlas-layouts.cases.tsx, S3\oracles\modal.ts,
+     S3\popup.cases.tsx, S4\caption-template.cases.tsx, S4\engine.test.ts, S4\runtime-r10.cases.tsx,
+     S5\blast-reach.browser.test.ts, S5\picks.ts, S5\shot-refusals.browser.test.ts, S7\stale-banner.browser.test.ts,
+     S8\definitions.test.ts, test\suite\sizes.json, translator\codecs.ts; added scripts\widget-definitions.mjs,
+     test\suite\S5\copy-version.test.ts, test\suite\support\build-version.ts, translator\widget-xml.ts;
+     deleted test\suite\S8\widget-xml.ts
+   ui\out\verify\tests-quick-24396.json (check report, ignored output)
+   (ui\test\orphan-classes.allow.json was already modified before this run; not touched.)
+
+Left: /reload-plugins or a new session in the workspace to load 1.18.0; drop post-port-remind.sh (and its hook
+entry) and CLAUDE.md's ui\CLAUDE.md override bullet when WebCoQuote takes the release carrying SPB-151 and SPB-145;
+SPB-152's 27 + the 8 reference-set failures stand.

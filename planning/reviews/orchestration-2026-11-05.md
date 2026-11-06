@@ -79,3 +79,4 @@ SP versions: TT/tt-proof/WQ/wq-proof 11.12.2 (7782/7787); BF/throwaway/spb-start
 - BF + AM on suite 1.18.0 (bbba6e9, 3d452cf). CLOSED 116 118 120 122 124 125 130 131 132 133 135 136 143 146 149 154 155 159 161 162 167 170 174 175. Filed 220-225 (220 = WQ Anonymous has Administration.Administrator, P0, Josh in Studio Pro).
 - WQ 180/181 done: 181 on local branch ticket/SPB-181 (0868ab6, ae18a1a) under fresh review; 180 no model change. WQ rollout agent launched (local only; 150, 153 minus post-port-remind, 189-WQ).
 - TT rollout agent finishing suite upgrade + hook shims. Josh: merge TT branch SPB-142-retire-titan-tool-copies in Studio Pro; merge PR titan-time-e2e#197.
+- WQ 181 review: DecryptString prefix bug (Outlook never connects) + callback text + connection deletion -> resume WQ agent a54eb77 AFTER WQ rollout agent (a572) frees 11.12.2 lane.

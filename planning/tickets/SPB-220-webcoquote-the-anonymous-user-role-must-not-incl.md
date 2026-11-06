@@ -23,3 +23,5 @@ From SPB-180 (2026-11-05): WebCoQuote's Anonymous user role (people not signed i
 - [ ] 
 
 ## Notes
+
+Review 2026-11-05: the Anonymous Homepage has a data view on Administration.Account sourced from SUB_Account_GrabCurrentAccount - probably why Administration.Administrator was granted. Removing it without giving Anonymous some other read (or hiding that data view for guests) may raise a security consistency error on that page; plan the fix with that.
