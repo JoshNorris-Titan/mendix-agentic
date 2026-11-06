@@ -3,13 +3,13 @@
 
 # Backlog
 
-_81 tickets, 51 open._
+_82 tickets, 52 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 48 |
+| backlog | 49 |
 | ready | 1 |
 | in-progress | 2 |
 | done | 29 |
@@ -32,7 +32,7 @@ _81 tickets, 51 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 29/80 done_
+_in-progress · 29/81 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -116,6 +116,7 @@ _in-progress · 29/80 done_
 | [SPB-175](SPB-175-mirror-template-housekeeping-from-the-suite-s-mo.md) | Mirror template housekeeping from the suite's moved tests | chore | backlog | P3 | S |
 | [SPB-176](SPB-176-titan-time-s-and-webcoquote-s-own-mirror-tests-a.md) | Titan Time's and WebCoQuote's own mirror tests already fail on their proof copies | bug | cancelled | P2 | S |
 | [SPB-177](SPB-177-take-suite-1-17-0-on-the-four-projects-mirrors-t.md) | Take suite 1.17.0 on the four projects' mirrors (the three sizes of check) | task | in-progress | P1 | M |
+| [SPB-178](SPB-178-titan-time-s-mirror-is-behind-its-app-re-pull-th.md) | Titan Time's mirror is behind its app: re-pull the flows and reshoot the mixed reference set | bug | backlog | P2 | S |
 
 ## Closed
 

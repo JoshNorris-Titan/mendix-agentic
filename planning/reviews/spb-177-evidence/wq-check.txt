@@ -1,0 +1,218 @@
+typecheck exit 0
+
+> webcoquote-ui@0.0.0 check
+> node scripts/verify.mjs --path check
+
+check: after every mirror change, must be green — types, the stylesheet pipeline, the generated flows, the quick tests, and the pages you name against their reference pictures
+--- sizes (M1) --- PASS
+--- typecheck (M1) ---
+
+> webcoquote-ui@0.0.0 typecheck
+> tsc --noEmit
+
+--- css:verify (M1) ---
+
+> webcoquote-ui@0.0.0 css:verify
+> node --import tsx scripts/css-verify.mjs
+
+css:verify PASS — compile reproduces Studio Pro's stylesheet byte for byte (1444719 bytes, 29 ms)
+  checkout      C:\Users\Josh\Mendix\WebCoQuote\Sales-main
+  compiled css  C:\Users\Josh\Mendix\WebCoQuote\Sales-main\theme-cache\web\theme.compiled.css (2026-11-05 09:01:38 local, 1444719 bytes)
+  inputs        191 files the compile reads
+  compile       29 ms, 1444719 bytes, exit 0
+--- flows:check (M5) ---
+
+> webcoquote-ui@0.0.0 flows:check
+> node --import tsx scripts/flows.mjs --check
+
+flows: 111 flow(s) in scope; 95 generated, 16 refused
+  refused  Email_Connector.SUB_SendEmail
+           Email_Connector.SUB_SendEmail: a activity node has 2 outgoing sequence flows
+  refused  Email_Connector.SUB_ValidateBodyContent
+           activity "HTML to plain text": the action javaActionCall is not printed as TypeScript
+  refused  OIDC.Decrypt
+           OIDC.Decrypt: a activity node has 2 outgoing sequence flows
+  refused  OIDC.Encrypt
+           OIDC.Encrypt: a activity node has 2 outgoing sequence flows
+  refused  OIDC.GET
+           activity: Microflows$RestCallAction: action type Microflows$RestCallAction is not modelled by src/flows/read.ts
+  refused  OIDC.GetNewAccessTokenUsingRefreshToken
+           activity: Microflows$RestCallAction: action type Microflows$RestCallAction is not modelled by src/flows/read.ts
+  refused  OIDC.POST
+           activity: Microflows$RestCallAction: action type Microflows$RestCallAction is not modelled by src/flows/read.ts
+  refused  OutlookIntegration.SUB_Graph_DownloadAttachment
+           activity: Microflows$RestCallAction: action type Microflows$RestCallAction is not modelled by src/flows/read.ts
+  refused  OutlookIntegration.SUB_Graph_ListAttachments
+           activity: Microflows$ImportXmlAction: action type Microflows$ImportXmlAction is not modelled by src/flows/read.ts
+  refused  OutlookIntegration.SUB_Graph_TranslateMessageId
+           activity: Microflows$ImportXmlAction: action type Microflows$ImportXmlAction is not modelled by src/flows/read.ts
+  refused  OutlookIntegration.SUB_OutlookDrop_PrepareImport
+           activity: Microflows$ImportXmlAction: action type Microflows$ImportXmlAction is not modelled by src/flows/read.ts
+  refused  SalesQuotation.ACT_DownloadAttachment
+           activity "Download file Attachment": the action downloadFile is not printed as TypeScript
+  refused  SalesQuotation.ACT_VendorMaster_SaveNew
+           activity "Change 'RFQRequest' (RFQRequest_VendorMaster)": a change item with operation Add (only Set is printed)
+  refused  SalesQuotation.SUB_CopyPricingScenarios
+           activity "Clone": the action javaActionCall is not printed as TypeScript
+  refused  SalesQuotation.SUB_CopyQuote_NewVersion
+           activity "Clone": the action javaActionCall is not printed as TypeScript
+  refused  SalesQuotation.SUB_RFQHeader_SendEmail
+           SalesQuotation.SUB_RFQHeader_SendEmail: a activity node has 2 outgoing sequence flows
+flows: SAME — 96 generated file(s) match the model
+--- tests:quick (M1) ---
+
+ RUN  v5.0.0 C:/Users/Josh/Mendix/WebCoQuote/ui
+
+ ✓ |unit| test/suite/verify/verify.test.ts (26 tests) 160ms
+ ✓ |unit| test/suite/S4/engine.test.ts (15 tests) 51ms
+ ✓ |unit| test/suite/S4/xpath.test.ts (10 tests) 20ms
+stdout | test/S4/oracle.test.ts > S4 oracle — model expression strings vs the compiled trees > covers the corpus, page by page: the Sales home page's expressions; the one visibility expression is on ShareFeedback
+
+[S4 oracle]
+fixtures/model/SalesQuotation.Account_Overview: 0/0 expressions matched — 1 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.ActionQuoteRequest_ChangeStatus: 1/2 expressions matched — 3 comparisons against 2 compiled trees
+fixtures/model/SalesQuotation.Administration_Home: 0/1 expressions matched — 1 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.AllQuotes: 2/2 expressions matched — 6 comparisons against 5 compiled trees
+fixtures/model/SalesQuotation.Attachment_View: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.BusinessPartner_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.BusinessPartner_Overview: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.BusinessPartner_UserNewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.ContactMaster_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.ContactMaster_Overview: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.CustomerMaster_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.CustomerMaster_Overview: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.Homepage: 2/2 expressions matched — 3 comparisons against 3 compiled trees
+fixtures/model/SalesQuotation.Login: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.MyQuote_View: 7/7 expressions matched — 20 comparisons against 21 compiled trees
+fixtures/model/SalesQuotation.PricingOption_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.Entity_Menu: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.PricingScenarioOption_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.Entity_Menu: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.PricingScenario_NewEdit: 0/3 expressions matched — 5 comparisons against 1 compiled trees
+fixtures/model/SalesQuotation.Entity_Menu: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.QuoteAttachment_Header: 0/0 expressions matched — 5 comparisons against 5 compiled trees
+fixtures/model/SalesQuotation.QuoteDetail_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios: 13/13 expressions matched — 19 comparisons against 14 compiled trees
+fixtures/model/SalesQuotation.QuoteHeader_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.QuoteHeader_Overview: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: 0/0 expressions matched — 8 comparisons against 6 compiled trees
+fixtures/model/SalesQuotation.QuotesAwaitingApproval: 5/5 expressions matched — 9 comparisons against 8 compiled trees
+fixtures/model/SalesQuotation.QuotesDashboard: 5/5 expressions matched — 14 comparisons against 13 compiled trees
+fixtures/model/SalesQuotation.Quote_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.Quote_Overview: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.RFQHeader_Change: 1/1 expressions matched — 1 comparisons against 1 compiled trees
+fixtures/model/SalesQuotation.RFQItems_EditRequest: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.RFQItems_View: 12/13 expressions matched — 13 comparisons against 13 compiled trees
+fixtures/model/SalesQuotation.RFQRequest_New: 0/1 expressions matched — 1 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.RFQ_Worklist: 8/8 expressions matched — 20 comparisons against 20 compiled trees
+fixtures/model/SalesQuotation.ScenarioDescription_NewEdit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+fixtures/model/SalesQuotation.VendorMaster_New: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+test/fixtures/model/Administration.Account_Edit: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+test/fixtures/model/Administration.Account_New: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+test/fixtures/model/Administration.Account_Overview: 0/0 expressions matched — 1 comparisons against 0 compiled trees
+test/fixtures/model/Administration.ActiveSessions: 0/0 expressions matched — 1 comparisons against 0 compiled trees
+test/fixtures/model/Administration.ChangePasswordForm: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+test/fixtures/model/Administration.MyAccount: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+test/fixtures/model/Administration.RuntimeInstances: 0/0 expressions matched — 1 comparisons against 0 compiled trees
+test/fixtures/model/Administration.ScheduledEvents: 0/0 expressions matched — 2 comparisons against 0 compiled trees
+test/fixtures/model/FeedbackModule.PopupSuccess: 0/0 expressions matched — 0 comparisons against 0 compiled trees
+test/fixtures/model/FeedbackModule.ShareFeedback: 2/2 expressions matched — 3 comparisons against 2 compiled trees
+
+stdout | test/S4/oracle.test.ts > S4 function census — every function in a compiled client expression is implemented > implements all of them
+
+[S4 functions] 215 compiled pages, 30 distinct functions in client expressions:
+  = 950, _hasSomeRole 670, != 291, + 289, _format 165, > 135, length 125, toString 114, not 111, round 86, daysBetween 84, substring 52, - 50, toLowerCase 48, getCaption 43, <= 36, < 14, addDays 14, isNew 14, trim 13, beginOfDay 12, endOfDay 12, getKey 5, formatDateTime 4, : 3, >= 3, parseInteger 2, * 1, formatDecimal 1, secondsBetween 1
+  Main+Core pages only: 8 distinct: _hasSomeRole 15, > 7, length 7, toString 7, _format 5, = 4, not 2, != 1
+  XPath constraints (data sources, not client expressions): = 308, and 73, or 66, != 39, not 22, contains 5, > 4, < 2, starts-with 2, true 2, >= 1
+
+ ❯ |unit| test/S4/oracle.test.ts (54 tests | 8 failed) 54ms
+   ❯ S4 oracle — model expression strings vs the compiled trees (53)
+     ✓ fixtures/model/SalesQuotation.Account_Overview: every expression parses and matches its compiled tree (known gaps aside) 3ms
+     ✓ fixtures/model/SalesQuotation.ActionQuoteRequest_ChangeStatus: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.Administration_Home: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     × fixtures/model/SalesQuotation.AllQuotes: every expression parses and matches its compiled tree (known gaps aside) 10ms
+     ✓ fixtures/model/SalesQuotation.Attachment_View: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.BusinessPartner_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.BusinessPartner_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.BusinessPartner_UserNewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.ContactMaster_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     ✓ fixtures/model/SalesQuotation.ContactMaster_Overview: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     ✓ fixtures/model/SalesQuotation.CustomerMaster_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.CustomerMaster_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.Homepage: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.Login: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     × fixtures/model/SalesQuotation.MyQuote_View: every expression parses and matches its compiled tree (known gaps aside) 2ms
+     ✓ fixtures/model/SalesQuotation.PricingOption_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.Entity_Menu: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.PricingScenarioOption_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.Entity_Menu: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     × fixtures/model/SalesQuotation.PricingScenario_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     ✓ fixtures/model/SalesQuotation.Entity_Menu: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.QuoteAttachment_Header: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.QuoteDetail_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     × fixtures/model/SalesQuotation.QuoteDetail_PricingScenarios: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     ✓ fixtures/model/SalesQuotation.QuoteHeader_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.QuoteHeader_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     × fixtures/model/SalesQuotation.QuoteHeader_ReadOnlyView: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     ✓ fixtures/model/SalesQuotation.QuotesAwaitingApproval: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.QuotesDashboard: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.Quote_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.Quote_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.RFQHeader_Change: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.RFQItems_EditRequest: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     × fixtures/model/SalesQuotation.RFQItems_View: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     × fixtures/model/SalesQuotation.RFQRequest_New: every expression parses and matches its compiled tree (known gaps aside) 1ms
+     ✓ fixtures/model/SalesQuotation.RFQ_Worklist: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.ScenarioDescription_NewEdit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ fixtures/model/SalesQuotation.VendorMaster_New: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.Account_Edit: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.Account_New: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.Account_Overview: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.ActiveSessions: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.ChangePasswordForm: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.MyAccount: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.RuntimeInstances: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/Administration.ScheduledEvents: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/FeedbackModule.PopupSuccess: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ test/fixtures/model/FeedbackModule.ShareFeedback: every expression parses and matches its compiled tree (known gaps aside) 0ms
+     ✓ covers the corpus, page by page: the Sales home page's expressions; the one visibility expression is on ShareFeedback 7ms
+     × the known gaps are real: each listed comparison is still not a match (an entry that starts matching must be deleted) 3ms
+     ✓ can fail: an expression the model has and the compiled page does not is not a match (control: the unedited page has none) 10ms
+     ✓ a lowering that drops a rule does not equal the compiled shape (`and` as a plain function is not the compiled conditional) 1ms
+     ✓ a role gate is stripped before comparing: splitRoleGate separates the gate from the model's own expression 1ms
+   ✓ S4 function census — every function in a compiled client expression is implemented (1)
+     ✓ implements all of them 2ms
+ ❯ |unit| test/S3/navigation.test.ts (15 tests | 9 failed) 63ms
+   ❯ RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_TopBar (5)
+     ✓ the layout has a menu, and every menu in it is the same 6ms
+     × has the same items in the same order 22ms
+     × each item's icon compiles to the compiled icon 4ms
+     × each item's allowedRoles equal the compiled ones (the app has no page security yet: none) 5ms
+     ✓ page actions target the compiled page 1ms
+   ❯ RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_Default (5)
+     ✓ the layout has a menu, and every menu in it is the same 0ms
+     × has the same items in the same order 4ms
+     × each item's icon compiles to the compiled icon 2ms
+     × each item's allowedRoles equal the compiled ones (the app has no page security yet: none) 4ms
+     ✓ page actions target the compiled page 1ms
+   ❯ RESPONSIVE_MENU matches the compiled Atlas_Core.Atlas_SideBar (5)
+     ✓ the layout has a menu, and every menu in it is the same 1ms
+     × has the same items in the same order 2ms
+     × each item's icon compiles to the compiled icon 3ms
+     × each item's allowedRoles equal the compiled ones (the app has no page security yet: none) 3ms
+     ✓ page actions target the compiled page 0ms
+ ✓ |unit| test/suite/S5/shot-daemon.test.ts (16 tests) 7039ms
+   ✓ the fingerprint covers what goes stale, and only that (6)
+     ✓ the sample data is read per request, not held from startup (3)
+       ✓ a WARM daemon's second request sees sample data added after it started 1074ms
+     ✓ is stable across calls, and MOVES when a covered file's bytes change 473ms
+   ✓ a running daemon (4)
+     ✓ advertises itself, answers /shot with the runner's exit code and output, and cleans up on stop 721ms
+     ✓ passes a non-zero exit code and stderr straight through, so a refusal still refuses 427ms
+     ✓ runs one shot at a time, in the order asked 788ms
+     ✓ refuses a request without the token 363ms
+   ✓ a daemon that cannot be trusted is REFUSED, not bypassed (2)
+     ✓ different protocol, different checkout, different shots dir, different code — each named, and none of them shoots 1666ms
+     ✓ a daemon file pointing at a port nobody is listening on is refused, not hung 367ms
+   ✓ two daemons for one shots directory (1)
+     ✓ the second refuses to start 535ms
