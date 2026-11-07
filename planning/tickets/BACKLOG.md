@@ -3,7 +3,7 @@
 
 # Backlog
 
-_157 tickets, 66 open._
+_159 tickets, 68 open._
 
 ## Status
 
@@ -11,8 +11,8 @@ _157 tickets, 66 open._
 | --- | --- |
 | backlog | 59 |
 | ready | 4 |
-| in-progress | 1 |
-| in-review | 2 |
+| in-progress | 2 |
+| in-review | 3 |
 | done | 90 |
 | cancelled | 1 |
 
@@ -23,6 +23,8 @@ _157 tickets, 66 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
+| [SPB-254](SPB-254-suite-release-check-and-upgrade-port-the-studio.md) | Suite release check and upgrade — port the studio-agentic SAG-055 review fixes | bug | in-progress | P2 | M |
+| [SPB-255](SPB-255-studio-pro-ui-scripts-take-the-machine-wide-inpu.md) | Studio Pro UI scripts take the machine-wide input lock shared with studio-agentic | task | in-review | P2 | S |
 
 ## Ready to pick up
 
@@ -37,7 +39,7 @@ _157 tickets, 66 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 90/156 done_
+_in-progress · 90/158 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -197,6 +199,8 @@ _in-progress · 90/156 done_
 | [SPB-251](SPB-251-guard-git-refuses-any-node-script-holding-an-unc.md) | guard-git refuses any node script holding an unclosed bracket word with a g in it | bug | ready | P2 | S |
 | [SPB-252](SPB-252-take-suite-1-24-0-on-every-project.md) | Take suite 1.24.0 on every project | task | done | P1 | S |
 | [SPB-253](SPB-253-phase-exit-test-s-within-seconds-check-fails-und.md) | phase-exit test's within-seconds check fails under machine load | bug | backlog | P3 | S |
+| [SPB-254](SPB-254-suite-release-check-and-upgrade-port-the-studio.md) | Suite release check and upgrade — port the studio-agentic SAG-055 review fixes | bug | in-progress | P2 | M |
+| [SPB-255](SPB-255-studio-pro-ui-scripts-take-the-machine-wide-inpu.md) | Studio Pro UI scripts take the machine-wide input lock shared with studio-agentic | task | in-review | P2 | S |
 
 ## Closed
 
