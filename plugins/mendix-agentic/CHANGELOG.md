@@ -7,19 +7,22 @@
 
 Studio Pro opens itself when a session starts (SPB-250):
 
-- **A new session in a suite workspace opens the app** when nothing answers on its `mcpPort`: `hooks/open-on-start.mjs`
-  runs `open-studio-pro`'s dry run first (about 2 s), and when it is clean starts the launcher in the background
-  (backing up and setting the version's MCP port, then opening the app), its output in
-  `.claude/state/open-on-start.log`. Resumed, cleared and compacted sessions don't; an app already answering is left
-  alone; a second session starting while a launch runs doesn't start another.
+- **A new session in a suite workspace opens the app** when its `mcpPort` doesn't serve it (`mcp-ping.mjs`: the app
+  open, not just the server up). `hooks/open-on-start.mjs` runs `open-studio-pro`'s dry run (about 2 s); when it is
+  clean, the session is told to start `open-on-start.mjs --launch` as a background command, and its `--wake` twin
+  (`async`, `asyncRewake`) wakes the session at once so that happens before Josh types anything. The launch is
+  `open-studio-pro`'s (backs up and sets the version's MCP port, opens the app, waits for it to answer), its output
+  also in `.claude/state/open-on-start.log`. The session runs it, not the hook, because Claude Code ends every
+  process a hook starts when the hook exits (tested, `Start-Process` included).
+- **Resumed, cleared and compacted sessions don't; an app already answering is left alone; only one launch at a
+  time** (a lock taken exclusively, so two sessions starting together don't both launch).
 - **Something in the way is reported, never cleared.** When the dry run refuses (another Studio Pro of the version
   open, too little free memory, the model saved by another version, the port taken), the session is told why and
   carries on without the app. Nothing is closed or started.
-- **The session says when to reconnect.** A session connects to Studio Pro once, alongside its start hooks, so one
+- **Then Josh reconnects once with `/mcp`.** A session connects to Studio Pro once, alongside its start hooks, so one
   that started before Studio Pro answered has no mendix tools, and holding the start doesn't help (tested: a hook
-  that held startup 30 s until a server answered still left the session without it). A background waiter
-  (`open-on-start.mjs --wait`, `asyncRewake`) wakes the session when Studio Pro answers, or when the launch ends
-  without it, so Claude tells Josh to reconnect with `/mcp` without waiting for his next message.
+  that held startup 30 s until a server answered still left the session without it). When the launch finishes the
+  session is told, and tells Josh to reconnect, or what went wrong.
 - **New setting** `launch.onSessionStart` (default `true`).
 
 ## 1.23.0 (2026-11-06)

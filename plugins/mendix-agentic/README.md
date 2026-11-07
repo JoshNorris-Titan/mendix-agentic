@@ -147,7 +147,7 @@ field, and anything added since 1.4.0 starts off. The starter writes a new app's
 | `branch` | `"main"` | the branch the checkout should be on; the launcher, first-write check and doctor warn on another one that isn't a ticket branch |
 | `launch.args` | none | extra arguments for Josh's own Studio Pro launch (`open-studio-pro`); hands-off runs keep `autonomous.studioProArgs` |
 | `launch.minFreeRamGB` | `1.5` | the free memory `open-studio-pro` needs before it launches |
-| `launch.onSessionStart` | `true` | a new session opens the app in Studio Pro (through `open-studio-pro`, with all its checks) when it isn't answering on `mcpPort`, and says when to reconnect with `/mcp`; `false` turns it off |
+| `launch.onSessionStart` | `true` | a new session opens the app in Studio Pro (through `open-studio-pro`, with all its checks, as a background command it starts at once) when it isn't answering on `mcpPort`, and says when to reconnect with `/mcp`; `false` turns it off |
 | `mirror.modules` | `[]` (every module not from the Marketplace) | the modules whose pages the mirror holds |
 | `mirror.extraPages` | `[]` | single pages from other modules the mirror also holds |
 | `mirror.defaultRole` | `null` (the first role that is not Anonymous) | the role mirror pages are shown as when neither the page nor the sample data names one |

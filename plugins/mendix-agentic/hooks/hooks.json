@@ -123,8 +123,8 @@
       {
         "matcher": "startup",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\"", "timeout": 90 },
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\" --wait", "async": true, "asyncRewake": true, "timeout": 600 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\"", "timeout": 120 },
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/open-on-start.mjs\" --wake", "async": true, "asyncRewake": true, "timeout": 120 }
         ]
       }
     ]
