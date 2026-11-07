@@ -19,6 +19,7 @@ param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', '
       [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision,
       [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '')
 . (Join-Path $PSScriptRoot 'ui.ps1')
+try {   # the whole script holds the input lock; the finally at the end releases it (SPB-250)
 function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg"); exit 1 }
 # -Mpr is vc.mjs's route, which runs only after the guard-vc hook's check; vc.mjs marks its calls with MENDIX_VC_RUN
 if ($Mpr -and $env:MENDIX_VC_RUN -ne '1') { Fail '-Mpr is only for vc.mjs (mendix-agentic:version-control), which runs when Josh asks' }
@@ -302,3 +303,4 @@ switch ($Step) {
     if ($r) { $r } else { 'committed' }
   }
 }
+} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-250)

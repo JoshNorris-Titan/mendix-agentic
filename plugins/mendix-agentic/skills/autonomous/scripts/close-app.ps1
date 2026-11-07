@@ -4,6 +4,9 @@
 # Usage: powershell -File close-app.ps1 [-App <app>]   (run from the workspace)
 param([string]$App)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'input-lock.ps1')
+Assert-UiInputLock   # before launching or closing Studio Pro: refuses while another agent holds the input lock (SPB-250)
+try {   # the whole script holds the input lock; the finally at the end releases it (SPB-250)
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
 if (-not $a) { throw "This workspace's app is '$($cfg.app)', not '$App'" }
@@ -34,3 +37,4 @@ if (-not $p.HasExited) {
 $until = (Get-Date).AddSeconds(10)
 while ((Test-Path -LiteralPath $lock) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
 "closed: $App (studiopro pid $($p.Id)); lock present: $(Test-Path -LiteralPath $lock)$(if (Test-Path -LiteralPath $lock) { ' (left by the exited process)' })"
+} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-250)

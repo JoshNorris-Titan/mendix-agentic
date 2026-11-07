@@ -9,6 +9,7 @@
 param([string]$App, [Parameter(Mandatory)][string]$Constant, [Parameter(Mandatory)][string]$ValueFile,
       [string]$Config = 'Default')
 . (Join-Path $PSScriptRoot 'ui.ps1')
+try {   # the whole script holds the input lock; the finally at the end releases it (SPB-250)
 . (Join-Path $PSScriptRoot 'config.ps1'); if (-not $App) { $App = (Get-AutoConfig).app }
 $gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 4 --app $App
 if ($LASTEXITCODE -ne 0) { throw "Gate 4: $gate" }
@@ -115,3 +116,4 @@ try {
   foreach ($w in @(Get-Dialogs $p)) { foreach ($c in @($w.FindAll($Desc, (Cond $AE::NameProperty 'Cancel')) | Where-Object { $_.Current.ControlType -eq $CT::Button })) { try { Press $c; Start-Sleep -Milliseconds 500 } catch {} } }
   throw
 } finally { $value = $null }
+} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-250)

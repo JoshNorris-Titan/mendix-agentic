@@ -1,18 +1,20 @@
 # The machine-wide input lock shared with studio-agentic (studio-agentic SAG-041; its decision
 # planning/decisions/2026-11-06-mouse-and-keyboard.md, rule 4). Only one agent may drive the mouse and keyboard on this
 # machine at a time, across suites: the lock is the named mutex Global\agentic-input, the same one studio-agentic's AI
-# Studio driver takes. Below the marker line this file is studio-agentic's plugins/studio-agentic/scripts/input-lock.ps1
-# with only the default -Suite changed (keep the two the same), plus Assert-UiInputLock at the end for this suite's
-# one-shot UI scripts. Dot-source it; it defines functions only and takes nothing on load.
+# Studio driver takes. Between the marker lines this file is studio-agentic's plugins/studio-agentic/scripts/input-lock.ps1
+# (from its $script:InputLockName line to the end) with only the default -Suite changed; keep the two the same
+# (test/input-lock.test.mjs pins the copy by hash). After the copy: Assert-UiInputLock and Exit-UiInputLock for this
+# suite's UI scripts. Dot-source it; it defines functions only and takes nothing on load.
 #
-# Assert-UiInputLock  what Assert-Front (ui.ps1, run-app-ui.ps1) calls before any foreground switch, key or click: takes
-#                     the lock the first time (WaitOne(0): now or a refusal, never a wait), holds it until the script's
-#                     process exits, and checks this thread really holds it. Throws "refused: ..." when another agent
-#                     holds it, so the script stops before touching the screen.
+# Assert-UiInputLock  takes the lock the first time (WaitOne(0): now or a refusal, never a wait) and checks this thread
+#                     really holds it. Throws "refused: ..." when another agent holds it, so the script stops before
+#                     touching Studio Pro. Called as ui.ps1 / run-app-ui.ps1 load, at the top of open-app.ps1 and
+#                     close-app.ps1, and first thing in both Assert-Fronts.
+# Exit-UiInputLock    releases it; each script that takes it calls this in a finally around its whole body.
 # Enter-InputLock / Exit-InputLock / Test-InputLock / Assert-InputLock / Get-InputLockRecord   as in studio-agentic.
 #
-# A finished or dead owner frees the mutex: when the owning process exits holding it (this suite's scripts do; they
-# hold it for their whole run), Windows marks it abandoned and the next taker gets it with Abandoned = $true.
+# A dead owner frees the mutex: when a script dies holding it, Windows marks it abandoned and the next taker gets it
+# with Abandoned = $true. A normal end releases it (Exit-UiInputLock).
 # %ProgramData%\agentic-input\input.lock is an information record only, never read to decide anything.
 
 # ---- copied from studio-agentic input-lock.ps1 ----
@@ -28,6 +30,19 @@ function Get-InputLockOtherThreadView([System.Threading.Mutex]$Mutex) {
   } finally { $ps.Dispose() }
 }
 
+# What Enter-InputLock recorded for this name in this process: { Mutex; ManagedThreadId; NativeThreadId; Lock }.
+function Get-InputLockSlot([string]$Name) { [AppDomain]::CurrentDomain.GetData("agentic-input-held:$Name") }
+
+# $null when $Lock is the object Enter-InputLock made in this process and this is the thread that took it; else why not.
+function Get-InputLockSlotProblem($Lock) {
+  $slot = Get-InputLockSlot "$($Lock.Name)"
+  if ($null -eq $slot) { return 'this process holds no input lock by that name (never taken, or released)' }
+  if (-not [object]::ReferenceEquals($slot.Mutex, $Lock.Mutex)) { return 'this lock object was not made by Enter-InputLock' }
+  if ($slot.ManagedThreadId -ne [System.Threading.Thread]::CurrentThread.ManagedThreadId) {
+    return 'the input lock was taken on another thread; every lock call must run on the thread that took it' }
+  $null
+}
+
 function Test-InputLock {
   [CmdletBinding()] param($Lock)
   $why = New-Object System.Collections.Generic.List[string]
@@ -36,6 +51,7 @@ function Test-InputLock {
     else {
       $m = if ($Lock.PSObject.Properties['Mutex']) { $Lock.Mutex } else { $null }
       if ($m -isnot [System.Threading.Mutex] -or $Lock.Held -ne $true) { $why.Add('the input lock is not held') }
+      elseif ($p = Get-InputLockSlotProblem $Lock) { $why.Add($p) }
       else {
         $own = $false; $abandoned = $false
         try { $own = $m.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $own = $true; $abandoned = $true }
@@ -65,17 +81,31 @@ function Enter-InputLock {
         [string]$Suite = 'mendix-agentic', [string]$Ticket = '', [string]$Purpose = '', [int]$MaxSeconds = 600)
   if (-not $Name) { throw 'no lock name' }   # an unnamed mutex would lock nothing
   if ($MaxSeconds -le 0) { throw 'MaxSeconds must be positive' }
-  $slot = "agentic-input-held:$Name"
-  if ([AppDomain]::CurrentDomain.GetData($slot)) { throw "input lock is already held by this process: $Name" }
+  $key = "agentic-input-held:$Name"
+  $stale = $null
+  $slot = Get-InputLockSlot $Name
+  if ($null -ne $slot) {
+    $alive = @([System.Diagnostics.Process]::GetCurrentProcess().Threads | ForEach-Object { $_.Id }) -contains $slot.NativeThreadId
+    if ($alive -and $slot.ManagedThreadId -eq [System.Threading.Thread]::CurrentThread.ManagedThreadId) {
+      throw "input lock is already held by this process: $Name" }
+    if ($alive) { throw "input lock is already held by this process, on another thread: $Name" }
+    $stale = $slot   # the thread that took it has ended, so Windows has abandoned the mutex: drop that hold below
+  }
   $m = New-Object System.Threading.Mutex($false, $Name)
+  if ($stale) {   # after opening ours, so the abandoned mutex stays alive and the take below reports it
+    $stale.Lock.Held = $false; [AppDomain]::CurrentDomain.SetData($key, $null)
+    try { $stale.Mutex.Dispose() } catch { }
+  }
   $abandoned = $false
   try { $got = $m.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $got = $true; $abandoned = $true }
   if (-not $got) { $m.Dispose(); throw "input lock is held: $Name" }
-  [AppDomain]::CurrentDomain.SetData($slot, $true)
   $now = [DateTime]::UtcNow
   $lock = [pscustomobject][ordered]@{ Name = $Name; Mutex = $m; Held = $true; Abandoned = $abandoned; Pid = $PID
+                                      ThreadId = [System.Threading.Thread]::CurrentThread.ManagedThreadId
                                       StartUtc = $now; ExpiresUtc = $now.AddSeconds($MaxSeconds); RecordPath = $RecordPath
                                       RecordError = $null }
+  [AppDomain]::CurrentDomain.SetData($key, @{ Mutex = $m; ManagedThreadId = $lock.ThreadId
+                                               NativeThreadId = [AppDomain]::GetCurrentThreadId(); Lock = $lock })
   if ($RecordPath) {
     try {
       $dir = Split-Path $RecordPath -Parent; if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force $dir | Out-Null }
@@ -92,6 +122,8 @@ function Enter-InputLock {
 function Exit-InputLock {
   [CmdletBinding()] param($Lock)
   if ($null -eq $Lock -or $Lock.Held -ne $true) { return }
+  if ($Lock.Mutex -isnot [System.Threading.Mutex]) { throw "not our lock: $($Lock.Name)" }
+  if ($p = Get-InputLockSlotProblem $Lock) { throw "not our lock: $($Lock.Name) ($p)" }
   # prove we own it before touching the record: re-entering a mutex this thread owns succeeds without an abandon
   $own = $false; $abandoned = $false
   try { $own = $Lock.Mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $own = $true; $abandoned = $true }
@@ -108,16 +140,28 @@ function Exit-InputLock {
 function Get-InputLockRecord([string]$RecordPath = $script:InputLockRecordPath) {
   try { Get-Content -LiteralPath $RecordPath -Raw -ErrorAction Stop | ConvertFrom-Json } catch { $null }
 }
-
 # ---- end of the copy ----
 
-# The lock for this suite's one-shot UI scripts: taken on the first Assert-Front, held until the process exits. The job
-# limit is long (2 h) so a slow Studio Pro step isn't cut off here; the scripts' own timeouts end them.
+# The lock for this suite's UI scripts, held until the script's finally calls Exit-UiInputLock. The job limit is long
+# (2 h) so a slow Studio Pro step isn't cut off here; the scripts' own timeouts end them.
 function Assert-UiInputLock {
   if (-not $global:AgenticUiInputLock -or $global:AgenticUiInputLock.Held -ne $true) {
     $global:AgenticUiInputLock = $null
     try { $global:AgenticUiInputLock = Enter-InputLock -Suite 'mendix-agentic' -Purpose 'Studio Pro UI script' -MaxSeconds 7200 }
-    catch { throw "refused: another agent is using the mouse and keyboard on this machine (input lock $script:InputLockName); not acting. $($_.Exception.Message)" }
+    catch {
+      $msg = $_.Exception.Message
+      if ($msg -like 'input lock is held:*') {
+        throw "refused: another agent is using the mouse and keyboard on this machine (input lock $script:InputLockName); not acting. $msg" }
+      throw "refused: the input lock could not be taken; not acting. $msg"
+    }
   }
   Assert-InputLock $global:AgenticUiInputLock
+}
+
+# Release the lock at the end of the script that took it, so after a normal run the next taker doesn't see an abandoned
+# mutex (a false "the last job died") and the record doesn't name a dead process. Never throws, so it can't hide the
+# script's own error. A PowerShell.Exiting handler can't do this: it runs on another thread, and only the thread that
+# took a mutex can release it.
+function Exit-UiInputLock {
+  if ($global:AgenticUiInputLock -and $global:AgenticUiInputLock.Held -eq $true) { try { Exit-InputLock $global:AgenticUiInputLock } catch { } }
 }

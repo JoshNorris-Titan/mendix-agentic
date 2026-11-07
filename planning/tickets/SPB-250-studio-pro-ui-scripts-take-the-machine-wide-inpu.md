@@ -22,45 +22,69 @@ machine at a time. During studio-agentic's SAG-006 spike another session was dri
 Studio run was clicking, so both suites must take the same lock.
 
 The lock is the named mutex **`Global\agentic-input`**, taken with `WaitOne(0)` (it gets it at once or refuses; no
-waiting, no file to go stale). A dead or finished owner leaves it abandoned, which frees it.
+waiting, no file to go stale). A dead owner leaves it abandoned, which frees it.
 `%ProgramData%\agentic-input\input.lock` is an information record only (owner PID, suite, purpose, times) and is never
 read to decide anything. A lock file with an owner PID and expiry was tried first and raced (two winners in 5 of 10
 rounds), so it was dropped.
 
-Without this, a hands-off run here (convert, private value, Studio Pro commit/merge, run-app) could take the
-foreground or click while studio-agentic's driver is in the middle of an AI Studio step, or the other way round.
+Without this, a hands-off run here (convert, private value, Studio Pro commit/merge, run-app, open and close) could
+take the foreground or click while studio-agentic's driver is in the middle of an AI Studio step, or the other way
+round.
 
 ## Acceptance criteria
 
 - [x] `skills/autonomous/scripts/input-lock.ps1` takes the same mutex `Global\agentic-input` as studio-agentic, from a
-  copy of studio-agentic's `plugins/studio-agentic/scripts/input-lock.ps1` (only the default suite name differs)
-- [x] Both `Assert-Front` functions (`ui.ps1`, `run-app-ui.ps1`) take the lock as their first statement and refuse
-  while another agent holds it; every click and key in the UI scripts comes after an `Assert-Front`
+  copy of studio-agentic's `plugins/studio-agentic/scripts/input-lock.ps1` (only the default suite name differs),
+  pinned by hash in the test
+- [x] Every script that drives Studio Pro (UI Automation, keys, clicks, launch, close) takes the lock before its first
+  such call and refuses while another agent holds it: `ui.ps1` and `run-app-ui.ps1` take it as they load (so
+  `convert-ui`, `private-value`, `sp-commit`, `sp-merge` and `run-app` hold it from their first line), `open-app.ps1`
+  and `close-app.ps1` at their top, and both `Assert-Front`s check it first
+- [x] Each of those scripts releases the lock in a `finally` however it ends, so a normal end isn't seen as an
+  abandoned mutex ("the last job died")
 - [x] A test shows the check refusing while another process holds the mutex and taking it once free
 - [ ] Shipped as a suite release (version bump and CHANGELOG entry) when this branch is merged
 
 ## Notes
 
 2026-11-07, implemented on the local branch `local/sag041-input-lock` (not pushed; Josh allowed the change only on
-an unpushed branch). Evidence:
+an unpushed branch). Reworked the same day after studio-agentic's no-context review of SAG-041.
 
-- `node --test plugins/mendix-agentic/test/input-lock.test.mjs`: 3 of 3 pass. It checks the mutex name, that
-  both `Assert-Front`s call `Assert-UiInputLock` first, that every `.ps1` in `skills/autonomous/scripts` that clicks
-  or presses keys loads `ui.ps1` or `run-app-ui.ps1`, and the probe: a windowless child holds a test mutex,
-  `Assert-UiInputLock` refuses ("refused: another agent is using the mouse and keyboard on this machine ..."), and
-  takes it once the child is gone. No UI script is run and no Studio Pro is touched.
+Evidence:
+
+- `node --test plugins/mendix-agentic/test/input-lock.test.mjs`: 8 of 8 pass.
+  - Static checks: the mutex name; the copied region's hash; `ui.ps1` / `run-app-ui.ps1` call `Assert-UiInputLock`
+    at the top level after loading `input-lock.ps1`, and first in `Assert-Front`; every `.ps1` in
+    `skills/autonomous/scripts` that drives Studio Pro (UI Automation patterns, `Invoke-Menu` / `Press` / `Set-Text` /
+    clicks, keys, `SetForegroundWindow`, `CloseMainWindow`, `Start-AppInStudioPro`) takes the lock before its first
+    such call and ends with `} finally { Exit-UiInputLock }`. Comments and DllImport declarations don't count.
+  - Probes on test mutex names: a windowless child holds the mutex and `Assert-UiInputLock` refuses ("refused:
+    another agent is using the mouse and keyboard on this machine ..."), then takes it once the child is gone; a
+    failure that isn't another holder (no lock name) is reported as itself; a script that ends normally, by `exit 3`
+    or by an error releases the lock (next Enter not Abandoned, record gone), while the same script without the
+    `finally` leaves it abandoned.
+  - No UI script is run and no Studio Pro is touched.
 - Cross-suite probe on the real mutex, in studio-agentic: `planning/reviews/SAG-041-evidence/cross-suite-probe-output.txt`.
-  studio-agentic's `Enter-InputLock` holds `Global\agentic-input`, this suite's `Assert-UiInputLock` refuses; and the
-  other way round.
+  While studio-agentic's `Enter-InputLock` holds `Global\agentic-input`: `Assert-UiInputLock` refuses, loading
+  `ui.ps1` refuses, and the real `Assert-Front` called with a dummy process refuses at its first statement (foreground
+  unchanged). The other way round, studio-agentic's Enter refuses while `ui.ps1` holds it; after `Exit-UiInputLock`
+  studio-agentic takes it with Abandoned = False.
 
-How it behaves: the first `Assert-Front` in a script takes the lock and the script holds it until its process exits
-(these scripts are one-shot, so the process is the job). Windows then marks it abandoned or drops it, and the next taker
-gets it. The lock object's job limit is 2 hours here, so a slow Studio Pro step isn't cut off by it.
+Why a `finally` and not a `PowerShell.Exiting` handler: the handler runs on another thread, and only the thread that
+took a mutex can release it (tried: "Object synchronization method was called from an unsynchronized block of code").
 
-Not covered: the Studio Pro launcher (`skills/open-studio-pro`), which Josh runs himself, and the research tools in
-`planning/tools/`. UI Automation pattern calls (`Invoke`, `SetValue`, menu `Expand`) don't go through `Assert-Front`,
-so they don't take the lock; they move no mouse and press no key, but they can open menus and dialogs.
+Not covered (out of scope):
+
+- Josh's own interactive launcher, `skills/open-studio-pro/scripts/open-studio-pro.ps1` (and `launch-core.ps1`'s
+  `Start-AppInStudioPro` when it calls it): Josh runs it himself, at the keyboard. The hands-off launch,
+  `open-app.ps1`, is gated.
+- `skills/open-studio-pro/scripts/revive.mjs` asks a hung Studio Pro to close (`CloseMainWindow`) and force-stops it
+  before reopening it through the gated `open-app.ps1` (hands-off) or Josh's launcher. Its close step doesn't take
+  the lock. Candidate follow-up.
+- The research tools in `planning/tools/`.
+
+The lock object's job limit is 2 hours here, so a slow Studio Pro step isn't cut off by it.
 
 The release step is left for the merge: bump `plugin.json` and add the CHANGELOG entry then ("What a project must do:
-nothing. The Studio Pro UI scripts now refuse while another agent, including studio-agentic, is using the mouse and
-keyboard").
+nothing. The Studio Pro UI scripts, open-app and close-app now refuse while another agent, including studio-agentic,
+is using the mouse and keyboard, and release the lock when they end").
