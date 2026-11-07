@@ -1,5 +1,6 @@
 // SPB-250: a new session opens the app in Studio Pro when it isn't answering (hooks/open-on-start.mjs).
-// Nothing here opens Studio Pro: the launch itself is open-studio-pro's, tested in open-studio-pro.test.mjs.
+// Nothing here opens Studio Pro: the real launcher is open-studio-pro's (open-studio-pro.test.mjs); the success path
+// runs a stand-in launcher through OPEN_ON_START_LAUNCHER.
 // Run with: node --test plugins/mendix-agentic/test/open-on-start.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,16 +14,26 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOK = path.join(ROOT, "hooks", "open-on-start.mjs");
 const load = () => import(pathToFileURL(HOOK).href);
+const PROJECT = { name: "Demo", studioProVersion: "11.12.6", mcpPort: 7, checkout: "." };
 
 function workspace(project) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-"));
-  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
   if (project) fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(project));
-  return { ws, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  return { ws, lock: path.join(ws, ".claude", "state", "open-on-start.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
-const run = (ws, source, ...args) => spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify({ source }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: ws }, timeout: 60000 });
+const clean = () => { const e = { ...process.env }; delete e.MENDIX_AUTONOMOUS_RUN; delete e.OPEN_ON_START_LAUNCHER; return e; };
+const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify(event), encoding: "utf8", env: { ...clean(), CLAUDE_PROJECT_DIR: ws, ...env }, timeout: 120000 });
 
-test("the hook is registered for new sessions only, with its wake-up in the background", () => {
+// A stand-in launcher: the dry run passes, the launch prints the real one's last line.
+function fakeLauncher(dir) {
+  const f = path.join(dir, "fake-launcher.ps1");
+  fs.writeFileSync(f, "param([string]$Workspace, [switch]$WhatIf)\nif ($WhatIf) { 'WhatIf: would start studiopro'; exit 0 }\n'lock: Demo is held by studiopro pid 1'\n'Open. A session started before this has no Studio Pro connection yet.'\n");
+  return f;
+}
+
+test("the hook is registered for new sessions only, with its wake-up in the background", async () => {
+  const { WAKE_WAIT_S } = await load();
   const hooks = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8")).hooks.SessionStart;
   const entry = hooks.find((h) => h.hooks.some((x) => x.command.includes("open-on-start.mjs")));
   assert.equal(entry.matcher, "startup");
@@ -31,24 +42,26 @@ test("the hook is registered for new sessions only, with its wake-up in the back
   assert.match(waker.command, /--wake$/);
   assert.equal(waker.async, true);
   assert.equal(waker.asyncRewake, true);
-  assert.ok(waker.timeout >= 95, "the wake-up outlives its 90 s wait for the hook");
+  assert.ok(waker.timeout >= WAKE_WAIT_S + 5, "the wake-up outlives its wait for the hook's note");
   assert.ok(open.timeout * 1000 >= 20000 + 60000, "the open outlives its ping and its dry run");
 });
 
-test("who is skipped: no suite workspace, the switch off, no port", async () => {
+test("who is skipped: no suite workspace, a hands-off run, the switch off, no port", async () => {
   const { skipReason } = await load();
-  assert.match(skipReason(null), /not a suite workspace/);
-  assert.match(skipReason({ mcpPort: 7796, launch: { onSessionStart: false } }), /false/);
-  assert.match(skipReason({ launch: { onSessionStart: true } }), /no mcpPort/);
-  assert.equal(skipReason({ mcpPort: 7796, launch: { onSessionStart: true } }), null);
+  const on = { mcpPort: 7796, launch: { onSessionStart: true } };
+  assert.match(skipReason(null, {}), /not a suite workspace/);
+  assert.match(skipReason(on, { MENDIX_AUTONOMOUS_RUN: "1" }), /hands-off/);
+  assert.match(skipReason({ mcpPort: 7796, launch: { onSessionStart: false } }, {}), /false/);
+  assert.match(skipReason({ launch: { onSessionStart: true } }, {}), /no mcpPort/);
+  assert.equal(skipReason(on, {}), null);
 });
 
 test("the switch is a known setting, on by default", async () => {
   const { readSettings } = await import(pathToFileURL(path.join(ROOT, "lib", "settings.mjs")).href);
-  const w = workspace({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, checkout: "." });
+  const w = workspace(PROJECT);
   try {
     assert.equal(readSettings(w.ws).launch.onSessionStart, true);
-    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, checkout: ".", launch: { onSessionStart: false } }));
+    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ ...PROJECT, launch: { onSessionStart: false } }));
     assert.equal(readSettings(w.ws).launch.onSessionStart, false);
   } finally { w.done(); }
 });
@@ -60,38 +73,40 @@ test("refusals are read from the dry run's REFUSE lines", async () => {
   assert.deepEqual(refusals("WhatIf: would start x"), []);
 });
 
-test("a launch lock: a running launch while its process runs, a wanted one for a few minutes, nothing past the limit", async () => {
-  const { liveLock, LOCK_MS, WANT_MS } = await load();
+test("a launch lock is live while its launcher runs, and never past the limit", async () => {
+  const { liveLock, LOCK_MS } = await load();
   const w = workspace();
   try {
-    const f = path.join(w.ws, "lock");
-    assert.equal(liveLock(f), null, "no file");
-    fs.writeFileSync(f, JSON.stringify({ state: "launching", pid: 42, at: 1000 }));
-    assert.equal(liveLock(f, 2000, () => true).pid, 42);
-    assert.equal(liveLock(f, 2000, () => false), null, "launcher gone");
-    assert.equal(liveLock(f, 1000 + LOCK_MS + 1, () => true), null, "past the limit");
-    fs.writeFileSync(f, JSON.stringify({ state: "wanted", pid: 0, at: 1000 }));
-    assert.equal(liveLock(f, 1000 + WANT_MS - 1, () => false).state, "wanted", "waiting for the session to start it");
-    assert.equal(liveLock(f, 1000 + WANT_MS + 1, () => false), null, "the session never started it");
+    assert.equal(liveLock(w.lock), null, "no file");
+    fs.writeFileSync(w.lock, JSON.stringify({ pid: 42, at: 1000 }));
+    assert.equal(liveLock(w.lock, 2000, () => true).pid, 42);
+    assert.equal(liveLock(w.lock, 2000, () => false), null, "launcher gone");
+    assert.equal(liveLock(w.lock, 1000 + LOCK_MS + 1, () => true), null, "past the limit");
   } finally { w.done(); }
 });
 
-test("only one session takes the lock; a dead one is replaced; the session's launch takes over its wanted lock", async () => {
-  const { takeLock } = await load();
+test("the lock: one holder; a dead one is cleared; two callers clearing the same dead lock leave one winner", async () => {
+  const { takeLock, dropLock } = await load();
   const w = workspace();
   try {
-    const f = path.join(w.ws, "lock");
-    const read = () => JSON.parse(fs.readFileSync(f, "utf8"));
-    assert.equal(takeLock(f, { state: "wanted", pid: process.pid, session: "s1" }), true);
-    assert.equal(read().session, "s1");
-    assert.equal(takeLock(f, { state: "wanted", pid: process.pid, session: "s2" }), false, "held by a live process (this one)");
-    fs.writeFileSync(f, JSON.stringify({ state: "launching", pid: 42, at: 1000 }));
-    assert.equal(takeLock(f, { state: "wanted", session: "s3" }, { alive: () => false }), true, "the old launcher is gone");
-    assert.equal(read().session, "s3");
-    fs.writeFileSync(f, JSON.stringify({ state: "wanted", pid: 0, at: Date.now() }));
-    assert.equal(takeLock(f, { state: "launching", pid: 7 }), false, "someone else's wanted lock");
-    assert.equal(takeLock(f, { state: "launching", pid: 7 }, { owns: (l) => l.state === "wanted" }), true, "the launch takes it over");
-    assert.equal(read().state, "launching");
+    const t1 = await takeLock(w.lock, process.pid, { settle: 0 });
+    assert.ok(t1);
+    assert.equal(await takeLock(w.lock, process.pid, { settle: 0 }), false, "held by a live launcher (this process)");
+    dropLock(w.lock, "someone-else");
+    assert.ok(fs.existsSync(w.lock), "only its own token drops it");
+    dropLock(w.lock, t1);
+    assert.ok(!fs.existsSync(w.lock));
+    // two real processes at once, over a lock whose launcher is gone (pid 0 is never alive)
+    const taker = path.join(w.ws, "taker.mjs");
+    fs.writeFileSync(taker, `import { takeLock } from ${JSON.stringify(pathToFileURL(HOOK).href)};\nconst t = await takeLock(process.argv[2], process.pid, { settle: 300 });\nconsole.log(t ? "won" : "lost");\nawait new Promise((r) => setTimeout(r, 1500));\n`);
+    const { spawn } = await import("node:child_process");
+    const once = () => new Promise((resolve) => { const c = spawn(process.execPath, [taker, w.lock]); let o = ""; c.stdout.on("data", (d) => (o += d)); c.on("close", () => resolve(o.trim())); });
+    for (let round = 0; round < 5; round++) {
+      fs.writeFileSync(w.lock, JSON.stringify({ pid: 0, at: Date.now(), token: "dead" }));
+      const results = await Promise.all([once(), once()]);
+      assert.equal(results.filter((x) => x === "won").length, 1, `round ${round}: exactly one takes it (${results})`);
+      fs.rmSync(w.lock, { force: true });
+    }
   } finally { w.done(); }
 });
 
@@ -124,56 +139,67 @@ test("the app counts as answering only when it is open, not when the server mere
   assert.equal(await appAnswers(port, 10000), false, "closed");
 });
 
-test("the hook says nothing and starts nothing outside a suite workspace, on resume, or with the switch off", () => {
+test("the hook says nothing and starts nothing outside a suite workspace, on resume, in a hands-off run, or with the switch off", () => {
   const plain = workspace();
-  const off = workspace({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, checkout: ".", launch: { onSessionStart: false } });
-  const on = workspace({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, checkout: "." });
+  const off = workspace({ ...PROJECT, launch: { onSessionStart: false } });
+  const on = workspace(PROJECT);
   try {
-    for (const [ws, source] of [[plain.ws, "startup"], [off.ws, "startup"], [on.ws, "resume"], [on.ws, "compact"]]) {
-      const r = run(ws, source);
+    const cases = [[plain.ws, "startup", {}], [off.ws, "startup", {}], [on.ws, "resume", {}], [on.ws, "compact", {}], [on.ws, "startup", { MENDIX_AUTONOMOUS_RUN: "1" }]];
+    for (const [ws, source, env] of cases) {
+      const r = run(ws, { source, session_id: "s" }, [], env);
       assert.equal(r.status, 0);
       assert.equal(r.stdout, "", `${source} in ${ws}`);
       assert.ok(!fs.existsSync(path.join(ws, ".claude", "state", "open-on-start.lock")));
     }
-    assert.equal(run(off.ws, "startup", "--wake").status, 0, "the wake-up stays quiet too");
+    assert.equal(run(off.ws, { source: "startup", session_id: "s" }, ["--wake"]).status, 0, "the wake-up stays quiet too");
   } finally { plain.done(); off.done(); on.done(); }
 });
 
-test("a workspace the launcher refuses is told why, and nothing is started", () => {
-  // no .mpr in the checkout: the dry run refuses before any machine check
-  const w = workspace({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7, checkout: "." });
+test("a workspace the launcher refuses is told why; nothing is started and the wake-up stays quiet", () => {
+  // no .mpr in the checkout: the real dry run refuses before any machine check
+  const w = workspace(PROJECT);
   try {
-    const r = run(w.ws, "startup");
+    const r = run(w.ws, { source: "startup", session_id: "s1" });
     assert.equal(r.status, 0);
-    assert.match(r.stdout, /Demo isn't open and answering in Studio Pro, and it was not opened automatically/);
+    assert.match(r.stdout, /Demo isn't answering in Studio Pro, and it was not opened automatically/);
     assert.match(r.stdout, /carry on without the app/);
-    assert.ok(!fs.existsSync(path.join(w.ws, ".claude", "state", "open-on-start.lock")), "no launch started");
+    assert.ok(!fs.existsSync(w.lock), "no launch started");
+    assert.equal(run(w.ws, { source: "startup", session_id: "s1" }, ["--wake"]).status, 0);
   } finally { w.done(); }
 });
 
-test("a launch asked for wakes its own session only", () => {
-  const w = workspace({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7, checkout: "." });
+test("checks pass: the session is told to launch, woken with the command, and the launch runs once", () => {
+  const w = workspace(PROJECT);
   try {
-    fs.mkdirSync(path.join(w.ws, ".claude", "state"));
-    const lock = path.join(w.ws, ".claude", "state", "open-on-start.lock");
-    const wake = (session) => spawnSync(process.execPath, [HOOK, "--wake"], { input: JSON.stringify({ source: "startup", session_id: session }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws }, timeout: 60000 });
-    fs.writeFileSync(lock, JSON.stringify({ state: "wanted", pid: 0, session: "mine", at: Date.now() }));
-    const r = wake("mine");
-    assert.equal(r.status, 2);
-    assert.match(r.stderr, /open Studio Pro/);
-    fs.writeFileSync(lock, JSON.stringify({ state: "launching", pid: process.pid, session: null, at: Date.now() }));
-    assert.equal(wake("mine").status, 0, "a launch already running: nothing to wake for");
+    const env = { OPEN_ON_START_LAUNCHER: fakeLauncher(w.ws) };
+    const r = run(w.ws, { source: "startup", session_id: "s1" }, [], env);
+    assert.equal(r.status, 0);
+    assert.match(r.stdout, /launch checks passed.*run_in_background.*--launch --workspace/s);
+    const other = run(w.ws, { source: "startup", session_id: "s2" }, ["--wake"], env);
+    assert.equal(other.status, 0, "another session's wake-up doesn't fire on this session's note (it times out quietly)");
+    const woke = run(w.ws, { source: "startup", session_id: "s1" }, ["--wake"], env);
+    assert.equal(woke.status, 2);
+    assert.match(woke.stderr, /open Studio Pro.*--launch --workspace/s);
+    assert.equal(run(w.ws, { source: "startup", session_id: "s1" }, ["--wake"], env).status, 0, "the note is used once");
+
+    const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: { ...clean(), ...env }, timeout: 60000 });
+    assert.equal(l.status, 0);
+    assert.match(l.stdout, /^Open\./m);
+    assert.match(fs.readFileSync(path.join(w.ws, ".claude", "state", "open-on-start.log"), "utf8"), /^Open\./m);
+    assert.ok(!fs.existsSync(w.lock), "the lock is dropped when the launch ends");
   } finally { w.done(); }
 });
 
-test("a second launch is refused while one runs", () => {
-  const w = workspace({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7, checkout: "." });
+test("while a launch runs: a new session is told it is opening, and a second launch is refused", () => {
+  const w = workspace(PROJECT);
   try {
-    fs.mkdirSync(path.join(w.ws, ".claude", "state"));
-    fs.writeFileSync(path.join(w.ws, ".claude", "state", "open-on-start.lock"), JSON.stringify({ state: "launching", pid: process.pid, at: Date.now() }));
-    const r = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", timeout: 60000 });
-    assert.equal(r.status, 1);
-    assert.match(r.stdout, /already running/);
+    fs.writeFileSync(w.lock, JSON.stringify({ pid: process.pid, at: Date.now(), token: "x" }));
+    const r = run(w.ws, { source: "startup", session_id: "s3" });
+    assert.match(r.stdout, /Another session is already opening Demo/);
+    const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: clean(), timeout: 60000 });
+    assert.equal(l.status, 1);
+    assert.match(l.stdout, /already running/);
+    assert.ok(fs.existsSync(w.lock), "the running launch's lock is left alone");
   } finally { w.done(); }
 });
 
@@ -182,6 +208,7 @@ test("the messages name the app, the port, the command and /mcp", async () => {
   const cmd = launchCommand("C:/ws");
   assert.match(cmd, /open-on-start\.mjs" --launch --workspace "C:\/ws"$/);
   assert.match(say.launch("Demo", 7796, "11.12.6", cmd), /Demo.*run_in_background.*--launch.*11\.12\.6.*7796.*Open\..*\/mcp/s);
+  assert.match(say.wake(cmd), /--launch/);
   assert.match(say.refused("Demo", ["a", "b"]), /- a\n- b/);
   assert.match(say.already("Demo"), /Another session/);
 });

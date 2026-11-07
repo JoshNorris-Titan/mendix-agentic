@@ -1,0 +1,2590 @@
+TAP version 13
+# Subtest: nothing changed: nothing lost
+ok 1 - nothing changed: nothing lost
+  ---
+  duration_ms: 1972.2324
+  type: 'test'
+  ...
+# Subtest: a change that keeps every grant passes, even when the rules are reordered
+ok 2 - a change that keeps every grant passes, even when the rules are reordered
+  ---
+  duration_ms: 1807.7196
+  type: 'test'
+  ...
+# Subtest: a page and an access rule that lost the anonymous role are reported
+ok 3 - a page and an access rule that lost the anonymous role are reported
+  ---
+  duration_ms: 1772.1646
+  type: 'test'
+  ...
+# Subtest: a deleted document that held a grant is reported
+ok 4 - a deleted document that held a grant is reported
+  ---
+  duration_ms: 1802.5846
+  type: 'test'
+  ...
+# Subtest: guest access turned off, or a module role taken from the guest user role, is reported
+ok 5 - guest access turned off, or a module role taken from the guest user role, is reported
+  ---
+  duration_ms: 3027.3579
+  type: 'test'
+  ...
+# Subtest: an app with no anonymous access at the base has nothing to keep
+ok 6 - an app with no anonymous access at the base has nothing to keep
+  ---
+  duration_ms: 1980.0541
+  type: 'test'
+  ...
+# Subtest: --base compares with an older commit
+ok 7 - --base compares with an older commit
+  ---
+  duration_ms: 3158.6816
+  type: 'test'
+  ...
+# Subtest: --to compares two commits, ignoring the files on disk
+ok 8 - --to compares two commits, ignoring the files on disk
+  ---
+  duration_ms: 3426.3724
+  type: 'test'
+  ...
+# Subtest: a widget moved into a new container keeps its grant; one whose grant is dropped is LOST
+ok 9 - a widget moved into a new container keeps its grant; one whose grant is dropped is LOST
+  ---
+  duration_ms: 4438.1818
+  type: 'test'
+  ...
+# Subtest: two anonymous rules on one entity, one dropped: reported as 1 of 2
+ok 10 - two anonymous rules on one entity, one dropped: reported as 1 of 2
+  ---
+  duration_ms: 2962.0151
+  type: 'test'
+  ...
+# Subtest: --json with no anonymous access prints JSON; a bad ref is exit 2
+ok 11 - --json with no anonymous access prints JSON; a bad ref is exit 2
+  ---
+  duration_ms: 1790.3907
+  type: 'test'
+  ...
+# Subtest: an entity reference with a role's name (System.User) is not a grant
+ok 12 - an entity reference with a role's name (System.User) is not a grant
+  ---
+  duration_ms: 2058.1153
+  type: 'test'
+  ...
+# Subtest: on a connection with no execute_handler (11.12.x) it says in one line what runs the app instead, exit 2
+ok 13 - on a connection with no execute_handler (11.12.x) it says in one line what runs the app instead, exit 2
+  ---
+  duration_ms: 3996.1181
+  type: 'test'
+  ...
+# Subtest: an unexpected failure is one line and exit 2, not a stack trace
+ok 14 - an unexpected failure is one line and exit 2, not a stack trace
+  ---
+  duration_ms: 1311.2877
+  type: 'test'
+  ...
+# Subtest: errorCheckShape: filters on 11.15.x, documents on 11.12.x, unknown (null) for every untested version
+ok 15 - errorCheckShape: filters on 11.15.x, documents on 11.12.x, unknown (null) for every untested version
+  ---
+  duration_ms: 4.0127
+  type: 'test'
+  ...
+# Subtest: check-all on 11.12.x sends documents with each type, and an unknown name is not a pass
+ok 16 - check-all on 11.12.x sends documents with each type, and an unknown name is not a pass
+  ---
+  duration_ms: 2150.0044
+  type: 'test'
+  ...
+# Subtest: check-all on 11.15 sends filters.documentNamePrefix
+ok 17 - check-all on 11.15 sends filters.documentNamePrefix
+  ---
+  duration_ms: 622.7964
+  type: 'test'
+  ...
+# Subtest: check-all with no version set switches to documents when filters are refused
+ok 18 - check-all with no version set switches to documents when filters are refused
+  ---
+  duration_ms: 793.9645
+  type: 'test'
+  ...
+# Subtest: check-all on an untested version (11.16) tries filters and falls back to documents
+ok 19 - check-all on an untested version (11.16) tries filters and falls back to documents
+  ---
+  duration_ms: 788.7911
+  type: 'test'
+  ...
+# Subtest: check-all: a name can carry its own type, so a mixed list runs at once
+ok 20 - check-all: a name can carry its own type, so a mixed list runs at once
+  ---
+  duration_ms: 1385.0887
+  type: 'test'
+  ...
+# Subtest: waits through the old build and a restart, then reports this commit running
+ok 21 - waits through the old build and a restart, then reports this commit running
+  ---
+  duration_ms: 3052.7294
+  type: 'test'
+  ...
+# Subtest: a later build that contains the commit counts
+ok 22 - a later build that contains the commit counts
+  ---
+  duration_ms: 2454.8523
+  type: 'test'
+  ...
+# Subtest: an older build never counts; it times out with exit 4
+ok 23 - an older build never counts; it times out with exit 4
+  ---
+  duration_ms: 2734.2597
+  type: 'test'
+  ...
+# Subtest: a stand-in that isn't on this machine is refused
+ok 24 - a stand-in that isn't on this machine is refused
+  ---
+  duration_ms: 497.0335
+  type: 'test'
+  ...
+# Subtest: a failed read is retried, not fatal
+ok 25 - a failed read is retried, not fatal
+  ---
+  duration_ms: 2438.4121
+  type: 'test'
+  ...
+# Subtest: a model version ending in a build number is never taken for a hash
+ok 26 - a model version ending in a build number is never taken for a hash
+  ---
+  duration_ms: 2980.8092
+  type: 'test'
+  ...
+# Subtest: core: under 5,000 characters, with every general section
+ok 27 - core: under 5,000 characters, with every general section
+  ---
+  duration_ms: 3.089
+  type: 'test'
+  ...
+# Subtest: SPB-155: the main session is told to read the Studio Pro server's system prompt before its first connection call
+ok 28 - SPB-155: the main session is told to read the Studio Pro server's system prompt before its first connection call
+  ---
+  duration_ms: 17.0831
+  type: 'test'
+  ...
+# Subtest: session start: every Mendix session gets the core whole, and the project's lines after it
+ok 29 - session start: every Mendix session gets the core whole, and the project's lines after it
+  ---
+  duration_ms: 846.7115
+  type: 'test'
+  ...
+# Subtest: session start: a settings file that doesn't parse still gets the core, with the problem
+ok 30 - session start: a settings file that doesn't parse still gets the core, with the problem
+  ---
+  duration_ms: 249.1424
+  type: 'test'
+  ...
+# Subtest: session start: a folder that isn't a Mendix workspace gets nothing
+ok 31 - session start: a folder that isn't a Mendix workspace gets nothing
+  ---
+  duration_ms: 291.2038
+  type: 'test'
+  ...
+# Subtest: session start: many project lines are cut, never the core, and the total stays under Claude Code's limit
+ok 32 - session start: many project lines are cut, never the core, and the total stays under Claude Code's limit
+  ---
+  duration_ms: 660.0278
+  type: 'test'
+  ...
+# Subtest: compose: everything that fits is kept; the cut note says how many were left out
+ok 33 - compose: everything that fits is kept; the cut note says how many were left out
+  ---
+  duration_ms: 1.2033
+  type: 'test'
+  ...
+# Subtest: conventions: unset by default; "starter" names the house-style chapter at session start; anything else is a problem
+ok 34 - conventions: unset by default; "starter" names the house-style chapter at session start; anything else is a problem
+  ---
+  duration_ms: 7.1507
+  type: 'test'
+  ...
+# Subtest: each longer section the starter used to copy has a home in the suite
+ok 35 - each longer section the starter used to copy has a home in the suite
+  ---
+  duration_ms: 3.5197
+  type: 'test'
+  ...
+# Subtest: the starter writes only project sections, and marks a new app as starter-style
+ok 36 - the starter writes only project sections, and marks a new app as starter-style
+  ---
+  duration_ms: 2.6746
+  type: 'test'
+  ...
+# Subtest: session start runs on every way a session starts, /clear included
+ok 37 - session start runs on every way a session starts, /clear included
+  ---
+  duration_ms: 1.2211
+  type: 'test'
+  ...
+# Subtest: a core that can't be read is said, not left out silently
+ok 38 - a core that can't be read is said, not left out silently
+  ---
+  duration_ms: 0.3739
+  type: 'test'
+  ...
+# Subtest: a cancelled or finished plan isn't reported as work in progress; the cut note points at the plans
+ok 39 - a cancelled or finished plan isn't reported as work in progress; the cut note points at the plans
+  ---
+  duration_ms: 400.9284
+  type: 'test'
+  ...
+# Subtest: a wrong conventions value is said at session start
+ok 40 - a wrong conventions value is said at session start
+  ---
+  duration_ms: 1.4717
+  type: 'test'
+  ...
+# Subtest: no suite or starter file still points at the old workspace manual
+ok 41 - no suite or starter file still points at the old workspace manual
+  ---
+  duration_ms: 634.9287
+  type: 'test'
+  ...
+# Subtest: a starter-style project's designs are checked against the starter's screen rules
+ok 42 - a starter-style project's designs are checked against the starter's screen rules
+  ---
+  duration_ms: 510.4642
+  type: 'test'
+  ...
+# Subtest: any other project designs to its own rule files, and the starter's rules are not checked (SPB-170)
+ok 43 - any other project designs to its own rule files, and the starter's rules are not checked (SPB-170)
+  ---
+  duration_ms: 281.4173
+  type: 'test'
+  ...
+# Subtest: no project facts given: each agent is told to get them, and the starter's rules are conditional
+ok 44 - no project facts given: each agent is told to get them, and the starter's rules are conditional
+  ---
+  duration_ms: 1.5766
+  type: 'test'
+  ...
+# Subtest: the skill hands the workflow the project facts
+ok 45 - the skill hands the workflow the project facts
+  ---
+  duration_ms: 0.362
+  type: 'test'
+  ...
+# Subtest: standard Mendix mode: designs use Data grid 2 and stock widgets, which are never a break (SPB-149)
+ok 46 - standard Mendix mode: designs use Data grid 2 and stock widgets, which are never a break (SPB-149)
+  ---
+  duration_ms: 726.9522
+  type: 'test'
+  ...
+# Subtest: standard Mendix mode off: the starter's designs keep hand-built tables, word for word as before
+ok 47 - standard Mendix mode off: the starter's designs keep hand-built tables, word for word as before
+  ---
+  duration_ms: 419.9178
+  type: 'test'
+  ...
+# Subtest: the suite's Gate 1 has exactly one marked core
+ok 48 - the suite's Gate 1 has exactly one marked core
+  ---
+  duration_ms: 4.4686
+  type: 'test'
+  ...
+# Subtest: each personal gate-1 on this machine carries the suite's core word for word
+ok 49 - each personal gate-1 on this machine carries the suite's core word for word
+  ---
+  duration_ms: 6.2003
+  type: 'test'
+  ...
+# Subtest: the core check notices a one-word drift
+ok 50 - the core check notices a one-word drift
+  ---
+  duration_ms: 1.0303
+  type: 'test'
+  ...
+# Subtest: gate 2's bug section sends the planner to the known traps before the first hypothesis
+ok 51 - gate 2's bug section sends the planner to the known traps before the first hypothesis
+  ---
+  duration_ms: 20.0086
+  type: 'test'
+  ...
+# Subtest: the plan template's Approach asks a bug plan which trap matched
+ok 52 - the plan template's Approach asks a bug plan which trap matched
+  ---
+  duration_ms: 1.3236
+  type: 'test'
+  ...
+# Subtest: what gate 2 points at exists: the Traps table, tested-limits, and the grid styling trap's symptom
+ok 53 - what gate 2 points at exists: the Traps table, tested-limits, and the grid styling trap's symptom
+  ---
+  duration_ms: 2.0949
+  type: 'test'
+  ...
+# Subtest: mxcli: every model-writing form is refused, from Bash and PowerShell
+ok 54 - mxcli: every model-writing form is refused, from Bash and PowerShell
+  ---
+  duration_ms: 10604.7157
+  type: 'test'
+  ...
+# Subtest: mxcli: reads, help and mere mentions go through
+ok 55 - mxcli: reads, help and mere mentions go through
+  ---
+  duration_ms: 7893.0179
+  type: 'test'
+  ...
+# Subtest: mx: only its looking commands go through
+ok 56 - mx: only its looking commands go through
+  ---
+  duration_ms: 2718.3932
+  type: 'test'
+  ...
+# Subtest: checkout writes: Bash forms into the checkout are refused
+ok 57 - checkout writes: Bash forms into the checkout are refused
+  ---
+  duration_ms: 9712.2306
+  type: 'test'
+  ...
+# Subtest: checkout writes: PowerShell forms into the checkout are refused
+ok 58 - checkout writes: PowerShell forms into the checkout are refused
+  ---
+  duration_ms: 10654.9435
+  type: 'test'
+  ...
+# Subtest: checkout writes: reading the checkout and writing elsewhere go through
+ok 59 - checkout writes: reading the checkout and writing elsewhere go through
+  ---
+  duration_ms: 8742.4035
+  type: 'test'
+  ...
+# Subtest: checkout writes: the project's allowed folders take shell writes, the rest of the checkout doesn't
+ok 60 - checkout writes: the project's allowed folders take shell writes, the rest of the checkout doesn't
+  ---
+  duration_ms: 4997.1699
+  type: 'test'
+  ...
+# Subtest: checkout writes: any folder holding a .mpr counts, and links into one are followed
+ok 61 - checkout writes: any folder holding a .mpr counts, and links into one are followed
+  ---
+  duration_ms: 1731.8959
+  type: 'test'
+  ...
+# Subtest: checkout writes: a folder change the guard can't follow is refused only when something is written
+ok 62 - checkout writes: a folder change the guard can't follow is refused only when something is written
+  ---
+  duration_ms: 614.281
+  type: 'test'
+  ...
+# Subtest: review findings: /tmp, piped removes, cmd //c, built targets, prefix options, more writers
+ok 63 - review findings: /tmp, piped removes, cmd //c, built targets, prefix options, more writers
+  ---
+  duration_ms: 9495.1525
+  type: 'test'
+  ...
+# Subtest: third review: script variables, ( ) groups, built targets, diag --fix, bundled flags, xargs/find, globs, mentions
+ok 64 - third review: script variables, ( ) groups, built targets, diag --fix, bundled flags, xargs/find, globs, mentions
+  ---
+  duration_ms: 7899.3772
+  type: 'test'
+  ...
+# Subtest: last review: MDL strings, splatting, nested shells, built paths, .NET, writers, xargs names, link gap
+ok 65 - last review: MDL strings, splatting, nested shells, built paths, .NET, writers, xargs names, link gap
+  ---
+  duration_ms: 9218.2849
+  type: 'test'
+  ...
+# Subtest: fails closed: an unreadable event, and an internal error near the checkout, are refused
+ok 66 - fails closed: an unreadable event, and an internal error near the checkout, are refused
+  ---
+  duration_ms: 808.857
+  type: 'test'
+  ...
+# Subtest: guard-exec is wired for Bash and PowerShell, fails closed, and sits on the safety floor
+ok 67 - guard-exec is wired for Bash and PowerShell, fails closed, and sits on the safety floor
+  ---
+  duration_ms: 177.5251
+  type: 'test'
+  ...
+# Subtest: git guard: Git Bash /c/... paths reach the Mendix checkout
+ok 68 - git guard: Git Bash /c/... paths reach the Mendix checkout
+  ---
+  duration_ms: 5682.4
+  type: 'test'
+  ...
+# Subtest: git guard: PowerShell literal -C paths, quoted separators, Set-Location
+ok 69 - git guard: PowerShell literal -C paths, quoted separators, Set-Location
+  ---
+  duration_ms: 4346.8116
+  type: 'test'
+  ...
+# Subtest: git guard: a variable target is used only when assigned a literal once, before git
+ok 70 - git guard: a variable target is used only when assigned a literal once, before git
+  ---
+  duration_ms: 3439.3673
+  type: 'test'
+  ...
+# Subtest: git guard: git inside sub-commands and after heredocs is still judged
+ok 71 - git guard: git inside sub-commands and after heredocs is still judged
+  ---
+  duration_ms: 3764.982
+  type: 'test'
+  ...
+# Subtest: git guard: git.freeRepos lets a few plain, everyday changes through in a listed side repo only
+ok 72 - git guard: git.freeRepos lets a few plain, everyday changes through in a listed side repo only
+  ---
+  duration_ms: 35431.6355
+  type: 'test'
+  ...
+# Subtest: git guard: git.freeRepos ignores a repo whose .git points into another
+ok 73 - git guard: git.freeRepos ignores a repo whose .git points into another
+  ---
+  duration_ms: 1261.6568
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 — odd spellings, prefix options and folder changes the guard used to miss
+ok 74 - git guard: SPB-147 — odd spellings, prefix options and folder changes the guard used to miss
+  ---
+  duration_ms: 15423.4185
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 — everyday read-only commands still pass in the checkout
+ok 75 - git guard: SPB-147 — everyday read-only commands still pass in the checkout
+  ---
+  duration_ms: 40306.4328
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review — quoted redirections, continuations, blocks, wrappers, folders, variables
+ok 76 - git guard: SPB-147 review — quoted redirections, continuations, blocks, wrappers, folders, variables
+  ---
+  duration_ms: 8111.329
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 2 — brace expansion, expanded words, built names, companions, folders, destructive forms
+ok 77 - git guard: SPB-147 review 2 — brace expansion, expanded words, built names, companions, folders, destructive forms
+  ---
+  duration_ms: 6246.2805
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 3 — $'…' in the splitter, and folder changes that may not run
+ok 78 - git guard: SPB-147 review 3 — $'…' in the splitter, and folder changes that may not run
+  ---
+  duration_ms: 1509.8801
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 3 — quotes across lines, comments, runners, built names, .git files, side-repo destruction, redirections
+ok 79 - git guard: SPB-147 review 3 — quotes across lines, comments, runners, built names, .git files, side-repo destruction, redirections
+  ---
+  duration_ms: 5626.7015
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 4 — glued call operators, --work-tree, config moved, alias drive, -L --output
+ok 80 - git guard: SPB-147 review 4 — glued call operators, --work-tree, config moved, alias drive, -L --output
+  ---
+  duration_ms: 2967.3587
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 5 — NUL, nested quotes, comments, heredoc delimiters, built names, eval, launchers, writers, git folders
+ok 81 - git guard: SPB-147 review 5 — NUL, nested quotes, comments, heredoc delimiters, built names, eval, launchers, writers, git folders
+  ---
+  duration_ms: 5806.7271
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 6 — word boundaries, $[ ], (( ) ), <<<, commas, hidden variables, git never spelled, writers, decoy .git, and everyday commands
+ok 82 - git guard: SPB-147 review 6 — word boundaries, $[ ], (( ) ), <<<, commas, hidden variables, git never spelled, writers, decoy .git, and everyday commands
+  ---
+  duration_ms: 5975.5658
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 7 — interpreter code, arithmetic, $'EOF', PowerShell blocks, case arms, \\U, rg --pre, .git and model files, paths into the checkout, scripts
+ok 83 - git guard: SPB-147 review 7 — interpreter code, arithmetic, $'EOF', PowerShell blocks, case arms, \\U, rg --pre, .git and model files, paths into the checkout, scripts
+  ---
+  duration_ms: 6600.8855
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 8 — (( )) as bash reads it, decoded heredoc words, PowerShell comments after quotes, a trailing \\, launchers with globs, fetch from a path, and interpreters with plain arguments
+ok 84 - git guard: SPB-147 review 8 — (( )) as bash reads it, decoded heredoc words, PowerShell comments after quotes, a trailing \\, launchers with globs, fetch from a path, and interpreters with plain arguments
+  ---
+  duration_ms: 3516.303
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 9 — expanding here-documents, array subscripts, built --git-dir, trimmed names, shell code in -c, process launches, stored commands, scripts written then run, PATH, expression paths, PopLocation, glob folders, and a bare *
+ok 85 - git guard: SPB-147 review 9 — expanding here-documents, array subscripts, built --git-dir, trimmed names, shell code in -c, process launches, stored commands, scripts written then run, PATH, expression paths, PopLocation, glob folders, and a bare *
+  ---
+  duration_ms: 5365.894
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 10 — test -v, stored commands, hidden variable setting, PowerShell environment and functions, U+0085, xargs and cmd, scripts, launchers, writes into .git, gh
+ok 86 - git guard: SPB-147 review 10 — test -v, stored commands, hidden variable setting, PowerShell environment and functions, U+0085, xargs and cmd, scripts, launchers, writes into .git, gh
+  ---
+  duration_ms: 5177.7674
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 11 — {a,{a,… answers fast, exported built names and sourced files are refused, more reads pass
+ok 87 - git guard: SPB-147 review 11 — {a,{a,… answers fast, exported built names and sourced files are refused, more reads pass
+  ---
+  duration_ms: 1342.8434
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 12 — here-document ends the guard missed
+ok 88 - git guard: SPB-147 review 12 — here-document ends the guard missed
+  ---
+  duration_ms: 1008.792
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 13 — CR and Unicode spaces, uncertain folder changes, globs, scripts
+ok 89 - git guard: SPB-147 review 13 — CR and Unicode spaces, uncertain folder changes, globs, scripts
+  ---
+  duration_ms: 6464.1357
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 14 — separator runs, --opt=git, .[g]it, global config, commondir
+ok 90 - git guard: SPB-147 review 14 — separator runs, --opt=git, .[g]it, global config, commondir
+  ---
+  duration_ms: 2523.7302
+  type: 'test'
+  ...
+# Subtest: git guard: SPB-147 review 15 — {.git,z}, ~/.gitconfi?, GIT~1
+ok 91 - git guard: SPB-147 review 15 — {.git,z}, ~/.gitconfi?, GIT~1
+  ---
+  duration_ms: 1677.2717
+  type: 'test'
+  ...
+# Subtest: a command without vc.mjs is left alone
+ok 92 - a command without vc.mjs is left alone
+  ---
+  duration_ms: 497.7595
+  type: 'test'
+  ...
+# Subtest: Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box, SPB-245)
+ok 93 - Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box, SPB-245)
+  ---
+  duration_ms: 2004.7723
+  type: 'test'
+  ...
+# Subtest: Josh didn't ask for that step: refused
+ok 94 - Josh didn't ask for that step: refused
+  ---
+  duration_ms: 949.2347
+  type: 'test'
+  ...
+# Subtest: only Josh's latest message counts, not an older one, a tool result, Claude's own text or a reminder
+ok 95 - only Josh's latest message counts, not an older one, a tool result, Claude's own text or a reminder
+  ---
+  duration_ms: 1619.5478
+  type: 'test'
+  ...
+# Subtest: no transcript (a hands-off run) or an unknown step: refused
+ok 96 - no transcript (a hands-off run) or an unknown step: refused
+  ---
+  duration_ms: 835.2287
+  type: 'test'
+  ...
+# Subtest: a question or a 'don't' about the step is not asking for it
+ok 97 - a question or a 'don't' about the step is not asking for it
+  ---
+  duration_ms: 4087.6661
+  type: 'test'
+  ...
+# Subtest: with origin on entries, only one a person typed counts
+ok 98 - with origin on entries, only one a person typed counts
+  ---
+  duration_ms: 1337.802
+  type: 'test'
+  ...
+# Subtest: a hands-off run or a subagent can't use it, and Studio Pro's scripts can't be called around it
+ok 99 - a hands-off run or a subagent can't use it, and Studio Pro's scripts can't be called around it
+  ---
+  duration_ms: 2107.5095
+  type: 'test'
+  ...
+# Subtest: the git guard lets the suite's own vc.mjs through, not a copy of it
+ok 100 - the git guard lets the suite's own vc.mjs through, not a copy of it
+  ---
+  duration_ms: 1000.3483
+  type: 'test'
+  ...
+# Subtest: hooks.json sends shell commands to guard-vc, and the floor lists it
+ok 101 - hooks.json sends shell commands to guard-vc, and the floor lists it
+  ---
+  duration_ms: 8.982
+  type: 'test'
+  ...
+# Subtest: ordinary sentences that use the words for something else don't ask
+ok 102 - ordinary sentences that use the words for something else don't ask
+  ---
+  duration_ms: 2976.6631
+  type: 'test'
+  ...
+# Subtest: an allowed call gets a one-use pass for that step; a refusal clears it
+ok 103 - an allowed call gets a one-use pass for that step; a refusal clears it
+  ---
+  duration_ms: 552.9834
+  type: 'test'
+  ...
+# Subtest: vc.mjs does nothing without the guard's pass, so a path the guard didn't recognise gets nowhere
+ok 104 - vc.mjs does nothing without the guard's pass, so a path the guard didn't recognise gets nowhere
+  ---
+  duration_ms: 2472.3933
+  type: 'test'
+  ...
+# Subtest: one message allows each step once: spent when vc.mjs takes the pass, given back if it refuses first (SPB-245)
+ok 105 - one message allows each step once: spent when vc.mjs takes the pass, given back if it refuses first (SPB-245)
+  ---
+  duration_ms: 2176.5347
+  type: 'test'
+  ...
+# Subtest: "commit to" a choice isn't a commit; ordinary requests still are (SPB-245)
+ok 106 - "commit to" a choice isn't a commit; ordinary requests still are (SPB-245)
+  ---
+  duration_ms: 7276.012
+  type: 'test'
+  ...
+# Subtest: the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too (SPB-245)
+ok 107 - the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too (SPB-245)
+  ---
+  duration_ms: 850.2806
+  type: 'test'
+  ...
+# Subtest: the pass goes to the workspace above the shell's folder (SPB-245)
+ok 108 - the pass goes to the workspace above the shell's folder (SPB-245)
+  ---
+  duration_ms: 329.4285
+  type: 'test'
+  ...
+# Subtest: reading or searching the scripts isn't running them
+ok 109 - reading or searching the scripts isn't running them
+  ---
+  duration_ms: 947.7
+  type: 'test'
+  ...
+# Subtest: a mention, a commit that holds off the push, another project, or a declined prompt isn't asking
+ok 110 - a mention, a commit that holds off the push, another project, or a declined prompt isn't asking
+  ---
+  duration_ms: 3260.2709
+  type: 'test'
+  ...
+# Subtest: reports and other uses of the words, and every way of holding off the push, aren't asking
+ok 111 - reports and other uses of the words, and every way of holding off the push, aren't asking
+  ---
+  duration_ms: 2826.2731
+  type: 'test'
+  ...
+# Subtest: the pass allows combining only when his message covers the round, by rebase unless he says merge
+ok 112 - the pass allows combining only when his message covers the round, by rebase unless he says merge
+  ---
+  duration_ms: 6292.3235
+  type: 'test'
+  ...
+# Subtest: vc.mjs takes the rebase or merge from the pass, never from a flag
+ok 113 - vc.mjs takes the rebase or merge from the pass, never from a flag
+  ---
+  duration_ms: 291.9221
+  type: 'test'
+  ...
+# Subtest: a session in a workspace runs version control only there (SPB-245)
+ok 114 - a session in a workspace runs version control only there (SPB-245)
+  ---
+  duration_ms: 674.1506
+  type: 'test'
+  ...
+# Subtest: sixth review: other uses of the words, and "commit to" a branch (SPB-245)
+ok 115 - sixth review: other uses of the words, and "commit to" a branch (SPB-245)
+  ---
+  duration_ms: 1402.3262
+  type: 'test'
+  ...
+# Subtest: a branch his message names goes in the pass, for vc.mjs to check against the one checked out (SPB-245)
+ok 116 - a branch his message names goes in the pass, for vc.mjs to check against the one checked out (SPB-245)
+  ---
+  duration_ms: 1197.8214
+  type: 'test'
+  ...
+# Subtest: seventh review: a branch counts only in the step's own clause; commit with a message; version control (SPB-245)
+ok 117 - seventh review: a branch counts only in the step's own clause; commit with a message; version control (SPB-245)
+  ---
+  duration_ms: 2337.3195
+  type: 'test'
+  ...
+# Subtest: git guard: read-only git passes, model repo changes are denied, other changes ask
+ok 118 - git guard: read-only git passes, model repo changes are denied, other changes ask
+  ---
+  duration_ms: 4688.8623
+  type: 'test'
+  ...
+# Subtest: git guard: destructive forms are denied in every repo
+ok 119 - git guard: destructive forms are denied in every repo
+  ---
+  duration_ms: 2900.567
+  type: 'test'
+  ...
+# Subtest: git guard: hidden or unparseable git is denied, mentions of git are not
+ok 120 - git guard: hidden or unparseable git is denied, mentions of git are not
+  ---
+  duration_ms: 3253.3588
+  type: 'test'
+  ...
+# Subtest: git guard: PowerShell paths and the call operator
+ok 121 - git guard: PowerShell paths and the call operator
+  ---
+  duration_ms: 2623.5385
+  type: 'test'
+  ...
+# Subtest: error gate: a write blocks the stop until a clean error check of that document
+ok 122 - error gate: a write blocks the stop until a clean error check of that document
+  ---
+  duration_ms: 3902.4043
+  type: 'test'
+  ...
+# Subtest: error gate: the block gives the error-check call in the project's version's shape
+ok 123 - error gate: the block gives the error-check call in the project's version's shape
+  ---
+  duration_ms: 4117.7376
+  type: 'test'
+  ...
+# Subtest: error gate on 11.15: a filtered check clears only what its filter covers
+ok 124 - error gate on 11.15: a filtered check clears only what its filter covers
+  ---
+  duration_ms: 3460.705
+  type: 'test'
+  ...
+# Subtest: error gate: a parked document does not block, is reported once, and a clean check clears it
+ok 125 - error gate: a parked document does not block, is reported once, and a clean check clears it
+  ---
+  duration_ms: 3760.1656
+  type: 'test'
+  ...
+# Subtest: after-tool: a repeated Check ID after a write is flagged as a stale checker
+ok 126 - after-tool: a repeated Check ID after a write is flagged as a stale checker
+  ---
+  duration_ms: 3355.3573
+  type: 'test'
+  ...
+# Subtest: handler guard: commit and push denied; run/stop follow allowRunApp; status passes
+ok 127 - handler guard: commit and push denied; run/stop follow allowRunApp; status passes
+  ---
+  duration_ms: 4209.6971
+  type: 'test'
+  ...
+# Subtest: reviewer guard: review agents write only to their memory folder
+ok 128 - reviewer guard: review agents write only to their memory folder
+  ---
+  duration_ms: 2939.8014
+  type: 'test'
+  ...
+# Subtest: session start mentions parked plans
+ok 129 - session start mentions parked plans
+  ---
+  duration_ms: 1985.6429
+  type: 'test'
+  ...
+# Subtest: a write the naming check refuses leaves no ledger entry and no restore point
+ok 130 - a write the naming check refuses leaves no ledger entry and no restore point
+  ---
+  duration_ms: 2180.2558
+  type: 'test'
+  ...
+# Subtest: error gate: a subagent is held only for its own writes
+ok 131 - error gate: a subagent is held only for its own writes
+  ---
+  duration_ms: 2139.9475
+  type: 'test'
+  ...
+# Subtest: after a failed write, Claude is told it may still have landed
+ok 132 - after a failed write, Claude is told it may still have landed
+  ---
+  duration_ms: 1628.1556
+  type: 'test'
+  ...
+# Subtest: session start re-states unchecked and unsaved documents
+ok 133 - session start re-states unchecked and unsaved documents
+  ---
+  duration_ms: 1874.5075
+  type: 'test'
+  ...
+# Subtest: a write is only called unsaved on a Studio Pro version whose writes don't save themselves (SPB-161)
+ok 134 - a write is only called unsaved on a Studio Pro version whose writes don't save themselves (SPB-161)
+  ---
+  duration_ms: 4068.4845
+  type: 'test'
+  ...
+# Subtest: which Studio Pro versions save a write by themselves (SPB-161)
+ok 135 - which Studio Pro versions save a write by themselves (SPB-161)
+  ---
+  duration_ms: 10.5945
+  type: 'test'
+  ...
+# Subtest: an 11.12 error check with an empty documents list clears nothing (it checked nothing)
+ok 136 - an 11.12 error check with an empty documents list clears nothing (it checked nothing)
+  ---
+  duration_ms: 1651.0954
+  type: 'test'
+  ...
+# Subtest: auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo
+ok 137 - auto-push: commits and pushes the workspace, skips secrets, never touches a Mendix repo
+  ---
+  duration_ms: 7662.2812
+  type: 'test'
+  ...
+# Subtest: auto-push: without a .gitignore it still never records the checkout, a nested repo or its state
+ok 138 - auto-push: without a .gitignore it still never records the checkout, a nested repo or its state
+  ---
+  duration_ms: 2622.8799
+  type: 'test'
+  ...
+# Subtest: hooks stay silent outside a starter workspace
+ok 139 - hooks stay silent outside a starter workspace
+  ---
+  duration_ms: 864.4142
+  type: 'test'
+  ...
+# Subtest: mirror manual: names steps by role and points at workflow.steps / workflow.rules
+ok 140 - mirror manual: names steps by role and points at workflow.steps / workflow.rules
+  ---
+  duration_ms: 6.6347
+  type: 'test'
+  ...
+# Subtest: mirror manual: the save clock is right for 11.12.2 as well as 11.12.6 and 11.15
+ok 141 - mirror manual: the save clock is right for 11.12.2 as well as 11.12.6 and 11.15
+  ---
+  duration_ms: 1.0887
+  type: 'test'
+  ...
+# Subtest: mirror manual: git.freeRepos, the dev port and standard Mendix mode are the project's
+ok 142 - mirror manual: git.freeRepos, the dev port and standard Mendix mode are the project's
+  ---
+  duration_ms: 0.8637
+  type: 'test'
+  ...
+# Subtest: port procedure: no hard-coded gate approval, save behaviour by version
+ok 143 - port procedure: no hard-coded gate approval, save behaviour by version
+  ---
+  duration_ms: 2.6929
+  type: 'test'
+  ...
+# Subtest: error-check instructions give both argument shapes, each right for its version
+ok 144 - error-check instructions give both argument shapes, each right for its version
+  ---
+  duration_ms: 16.872
+  type: 'test'
+  ...
+# Subtest: builder and build-step texts name events, editability and {1} among the page-check findings
+ok 145 - builder and build-step texts name events, editability and {1} among the page-check findings
+  ---
+  duration_ms: 4.046
+  type: 'test'
+  ...
+# Subtest: a complete register passes
+ok 146 - a complete register passes
+  ---
+  duration_ms: 405.1253
+  type: 'test'
+  ...
+# Subtest: a rule turned off with no row, or a row with no reason, fails
+ok 147 - a rule turned off with no row, or a row with no reason, fails
+  ---
+  duration_ms: 656.4452
+  type: 'test'
+  ...
+# Subtest: no register at the configured place fails; lint.register moves it
+ok 148 - no register at the configured place fails; lint.register moves it
+  ---
+  duration_ms: 965.5318
+  type: 'test'
+  ...
+# Subtest: a row for a rule that is on again is STALE
+ok 149 - a row for a rule that is on again is STALE
+  ---
+  duration_ms: 390.3232
+  type: 'test'
+  ...
+# Subtest: findings: accepted ones pass, others are listed, prefixes match
+ok 150 - findings: accepted ones pass, others are listed, prefixes match
+  ---
+  duration_ms: 355.6904
+  type: 'test'
+  ...
+# Subtest: a fast-mode run, or output with no result line, is not counted as clean
+ok 151 - a fast-mode run, or output with no result line, is not counted as clean
+  ---
+  duration_ms: 879.9138
+  type: 'test'
+  ...
+# Subtest: output with no catalog line saying full mode is NO MODE; a STALE row fails the check
+ok 152 - output with no catalog line saying full mode is NO MODE; a STALE row fails the check
+  ---
+  duration_ms: 600.498
+  type: 'test'
+  ...
+# Subtest: lint.exclude: findings in an excluded module are left out of the count; --command passes --exclude
+ok 153 - lint.exclude: findings in an excluded module are left out of the count; --command passes --exclude
+  ---
+  duration_ms: 1251.9454
+  type: 'test'
+  ...
+# Subtest: lint register: reads the rules beside the app, and says MISPLACED when they are only in the workspace
+ok 154 - lint register: reads the rules beside the app, and says MISPLACED when they are only in the workspace
+  ---
+  duration_ms: 789.9502
+  type: 'test'
+  ...
+# Subtest: --command: running exactly what it prints on an app with no catalog gives a full-mode run
+ok 155 - --command: running exactly what it prints on an app with no catalog gives a full-mode run
+  ---
+  duration_ms: 3427.1988
+  type: 'test'
+  ...
+# Subtest: the diff and port:report commands are engine files with npm scripts
+ok 156 - the diff and port:report commands are engine files with npm scripts
+  ---
+  duration_ms: 64.9991
+  type: 'test'
+  ...
+# Subtest: Gate 3 compares with the reference pictures and runs Titan Time's fast lane
+ok 157 - Gate 3 compares with the reference pictures and runs Titan Time's fast lane
+  ---
+  duration_ms: 7.3662
+  type: 'test'
+  ...
+# Subtest: port report: a dry run says nothing was sent, and ends on the departures line
+ok 158 - port report: a dry run says nothing was sent, and ends on the departures line
+  ---
+  duration_ms: 1.8798
+  type: 'test'
+  ...
+# Subtest: port report: an applied root replace with W6 and an inexact revert lists both
+ok 159 - port report: an applied root replace with W6 and an inexact revert lists both
+  ---
+  duration_ms: 0.8613
+  type: 'test'
+  ...
+# Subtest: port report: whether a page can be put back exactly is read from the page as it was before
+ok 160 - port report: whether a page can be put back exactly is read from the page as it was before
+  ---
+  duration_ms: 18.4209
+  type: 'test'
+  ...
+# Subtest: port report: a refusal names each pre-flight problem
+ok 161 - port report: a refusal names each pre-flight problem
+  ---
+  duration_ms: 0.9554
+  type: 'test'
+  ...
+# Subtest: port report command: latest run per page, and a clear refusal when there is none
+ok 162 - port report command: latest run per page, and a clear refusal when there is none
+  ---
+  duration_ms: 27.8258
+  type: 'test'
+  ...
+# Subtest: the real template: every file is engine, content or not installed, and the manifest matches something
+ok 163 - the real template: every file is engine, content or not installed, and the manifest matches something
+  ---
+  duration_ms: 107.0355
+  type: 'test'
+  ...
+# Subtest: first install on a fresh copy records every engine file and no content file
+ok 164 - first install on a fresh copy records every engine file and no content file
+  ---
+  duration_ms: 60.8688
+  type: 'test'
+  ...
+# Subtest: an upgrade replaces engine files, adds and removes them, and never touches the project's own files
+ok 165 - an upgrade replaces engine files, adds and removes them, and never touches the project's own files
+  ---
+  duration_ms: 106.731
+  type: 'test'
+  ...
+# Subtest: an edited engine file is caught by the check and refuses the upgrade, which writes nothing
+ok 166 - an edited engine file is caught by the check and refuses the upgrade, which writes nothing
+  ---
+  duration_ms: 81.1561
+  type: 'test'
+  ...
+# Subtest: an edit that already matches the suite's new file is not a conflict
+ok 167 - an edit that already matches the suite's new file is not a conflict
+  ---
+  duration_ms: 59.5109
+  type: 'test'
+  ...
+# Subtest: bringing an unmanaged mirror under the suite lists every differing engine file first
+ok 168 - bringing an unmanaged mirror under the suite lists every differing engine file first
+  ---
+  duration_ms: 104.5754
+  type: 'test'
+  ...
+# Subtest: a project file where a newer suite starts shipping an engine file is a conflict
+ok 169 - a project file where a newer suite starts shipping an engine file is a conflict
+  ---
+  duration_ms: 76.2388
+  type: 'test'
+  ...
+# Subtest: line endings are not edits
+ok 170 - line endings are not edits
+  ---
+  duration_ms: 63.62
+  type: 'test'
+  ...
+# Subtest: the in-mirror check and the CLI agree with the library
+ok 171 - the in-mirror check and the CLI agree with the library
+  ---
+  duration_ms: 5227.8084
+  type: 'test'
+  ...
+# Subtest: session start names an edited engine file, and says nothing when the engine is clean or unmanaged
+ok 172 - session start names an edited engine file, and says nothing when the engine is clean or unmanaged
+  ---
+  duration_ms: 113.156
+  type: 'test'
+  ...
+# Subtest: the session-start hook says so when the project's mirror engine was edited
+ok 173 - the session-start hook says so when the project's mirror engine was edited
+  ---
+  duration_ms: 738.4982
+  type: 'test'
+  ...
+# Subtest: package.json is merged: suite scripts and missing dependencies come in, the project's versions and scripts stay
+ok 174 - package.json is merged: suite scripts and missing dependencies come in, the project's versions and scripts stay
+  ---
+  duration_ms: 2.0313
+  type: 'test'
+  ...
+# Subtest: the real engine: a project on another Studio Pro version keeps its mendix package and passes the check
+ok 175 - the real engine: a project on another Studio Pro version keeps its mendix package and passes the check
+  ---
+  duration_ms: 3490.6999
+  type: 'test'
+  ...
+# Subtest: a file the suite stops calling engine is left in place, untracked, never deleted
+ok 176 - a file the suite stops calling engine is left in place, untracked, never deleted
+  ---
+  duration_ms: 200.5167
+  type: 'test'
+  ...
+# Subtest: an older suite can't overwrite a newer engine, and a damaged record stops everything
+ok 177 - an older suite can't overwrite a newer engine, and a damaged record stops everything
+  ---
+  duration_ms: 734.9147
+  type: 'test'
+  ...
+# Subtest: the CLI says CANNOT RUN, not REFUSED, for a missing mirror or a missing option value
+ok 178 - the CLI says CANNOT RUN, not REFUSED, for a missing mirror or a missing option value
+  ---
+  duration_ms: 742.9923
+  type: 'test'
+  ...
+# Subtest: second review: engines kept, pinned versions reported, sync guard checked, prereleases ordered, damaged record reported
+ok 179 - second review: engines kept, pinned versions reported, sync guard checked, prereleases ordered, damaged record reported
+  ---
+  duration_ms: 5535.2325
+  type: 'test'
+  ...
+# Subtest: a starting file the engine imports is added when the mirror has none, and an existing one is never touched
+ok 180 - a starting file the engine imports is added when the mirror has none, and an existing one is never touched
+  ---
+  duration_ms: 202.9269
+  type: 'test'
+  ...
+# Subtest: a project test the suite now ships elsewhere is listed, left alone, and deleted only when taken (SPB-164)
+ok 181 - a project test the suite now ships elsewhere is listed, left alone, and deleted only when taken (SPB-164)
+  ---
+  duration_ms: 153.5184
+  type: 'test'
+  ...
+# Subtest: the real template ships the three sizes of check (SPB-164)
+ok 182 - the real template ships the three sizes of check (SPB-164)
+  ---
+  duration_ms: 35.6529
+  type: 'test'
+  ...
+# Subtest: a mirror whose mendix package is not the project's studioProVersion is named (warn, never refuse)
+ok 183 - a mirror whose mendix package is not the project's studioProVersion is named (warn, never refuse)
+  ---
+  duration_ms: 1402.3196
+  type: 'test'
+  ...
+# Subtest: the session-start hook names a mirror on another mendix version than studioProVersion
+ok 184 - the session-start hook names a mirror on another mendix version than studioProVersion
+  ---
+  duration_ms: 668.6494
+  type: 'test'
+  ...
+# Subtest: the workspace doctor warns on a mirror whose mendix package is not studioProVersion
+ok 185 - the workspace doctor warns on a mirror whose mendix package is not studioProVersion
+  ---
+  duration_ms: 447.2619
+  type: 'test'
+  ...
+# Subtest: SPB-133: the mirror page shows each page's mirror path as text, with no dead 'Open it in the mirror' link
+ok 186 - SPB-133: the mirror page shows each page's mirror path as text, with no dead 'Open it in the mirror' link
+  ---
+  duration_ms: 363.1983
+  type: 'test'
+  ...
+# Subtest: naming: well-named flows, enumerations and constants pass
+ok 187 - naming: well-named flows, enumerations and constants pass
+  ---
+  duration_ms: 4917.4278
+  type: 'test'
+  ...
+# Subtest: naming: a flow without a purpose prefix is denied and the rule is named
+ok 188 - naming: a flow without a purpose prefix is denied and the rule is named
+  ---
+  duration_ms: 352.0919
+  type: 'test'
+  ...
+# Subtest: naming: event-handler and calculation prefixes are denied
+ok 189 - naming: event-handler and calculation prefixes are denied
+  ---
+  duration_ms: 938.5152
+  type: 'test'
+  ...
+# Subtest: naming: enumeration and constant prefixes
+ok 190 - naming: enumeration and constant prefixes
+  ---
+  duration_ms: 697.2762
+  type: 'test'
+  ...
+# Subtest: naming: one bad document in a batch denies the batch and names only it
+ok 191 - naming: one bad document in a batch denies the batch and names only it
+  ---
+  duration_ms: 264.7214
+  type: 'test'
+  ...
+# Subtest: naming: boolean attributes on a new entity and on an attribute add
+ok 192 - naming: boolean attributes on a new entity and on an attribute add
+  ---
+  duration_ms: 2358.4091
+  type: 'test'
+  ...
+# Subtest: naming: renaming a document is checked, other updates are not
+ok 193 - naming: renaming a document is checked, other updates are not
+  ---
+  duration_ms: 1086.7895
+  type: 'test'
+  ...
+# Subtest: naming: modules outside the scope are exempt
+ok 194 - naming: modules outside the scope are exempt
+  ---
+  duration_ms: 624.4582
+  type: 'test'
+  ...
+# Subtest: naming: page suffixes are reviewer-only, so pages pass
+ok 195 - naming: page suffixes are reviewer-only, so pages pass
+  ---
+  duration_ms: 432.0468
+  type: 'test'
+  ...
+# Subtest: naming: fails open on anything it cannot read
+ok 196 - naming: fails open on anything it cannot read
+  ---
+  duration_ms: 2838.4761
+  type: 'test'
+  ...
+# Subtest: naming: silent outside a starter workspace
+ok 197 - naming: silent outside a starter workspace
+  ---
+  duration_ms: 321.0935
+  type: 'test'
+  ...
+# Subtest: naming.json: the decided rules are present and the hook can apply every hook rule
+ok 198 - naming.json: the decided rules are present and the hook can apply every hook rule
+  ---
+  duration_ms: 2.8624
+  type: 'test'
+  ...
+# Subtest: naming.json: exemptions name Module.Document, so a same-named page elsewhere is not exempt
+ok 199 - naming.json: exemptions name Module.Document, so a same-named page elsewhere is not exempt
+  ---
+  duration_ms: 0.6788
+  type: 'test'
+  ...
+# Subtest: settings: nextTask has a default list path and takes from the list unless set to jira
+ok 200 - settings: nextTask has a default list path and takes from the list unless set to jira
+  ---
+  duration_ms: 10.2563
+  type: 'test'
+  ...
+# Subtest: the top item is the first as written: no re-sorting by id, priority or anything else
+ok 201 - the top item is the first as written: no re-sorting by id, priority or anything else
+  ---
+  duration_ms: 385.8532
+  type: 'test'
+  ...
+# Subtest: a parked or on-hold top item stops it: the second one is never taken
+ok 202 - a parked or on-hold top item stops it: the second one is never taken
+  ---
+  duration_ms: 1611.6785
+  type: 'test'
+  ...
+# Subtest: a missing or empty list says so in one line
+ok 203 - a missing or empty list says so in one line
+  ---
+  duration_ms: 1014.3141
+  type: 'test'
+  ...
+# Subtest: a project whose list is its Jira board hands over to next-ticket
+ok 204 - a project whose list is its Jira board hands over to next-ticket
+  ---
+  duration_ms: 735.3924
+  type: 'test'
+  ...
+# Subtest: the fill rules come from the project's rule files, not the suite
+ok 205 - the fill rules come from the project's rule files, not the suite
+  ---
+  duration_ms: 563.9567
+  type: 'test'
+  ...
+# Subtest: the template parses: its Queue has one item, and its examples are not items
+ok 206 - the template parses: its Queue has one item, and its examples are not items
+  ---
+  duration_ms: 3.8594
+  type: 'test'
+  ...
+# Subtest: parked said in the note column or an indented detail line also stops it
+ok 207 - parked said in the note column or an indented detail line also stops it
+  ---
+  duration_ms: 1056.1186
+  type: 'test'
+  ...
+# Subtest: fill rules: only a heading named Next-task list starts them, and fenced code is skipped
+ok 208 - fill rules: only a heading named Next-task list starts them, and fenced code is skipped
+  ---
+  duration_ms: 272.6103
+  type: 'test'
+  ...
+# Subtest: the skill starts at Gate 1 and never edits an outside board
+ok 209 - the skill starts at Gate 1 and never edits an outside board
+  ---
+  duration_ms: 2.7698
+  type: 'test'
+  ...
+# Subtest: the task name and launcher are per project and mirror folder, outside every repository
+ok 210 - the task name and launcher are per project and mirror folder, outside every repository
+  ---
+  duration_ms: 5.2909
+  type: 'test'
+  ...
+# Subtest: a task made with Windows' battery defaults is made again
+ok 211 - a task made with Windows' battery defaults is made again
+  ---
+  duration_ms: 59.6678
+  type: 'test'
+  ...
+# Subtest: a run still going after three hours is named as probably stuck
+ok 212 - a run still going after three hours is named as probably stuck
+  ---
+  duration_ms: 6.7726
+  type: 'test'
+  ...
+# Subtest: off by default: nothing is scheduled, and a leftover task is removed with its launcher
+ok 213 - off by default: nothing is scheduled, and a leftover task is removed with its launcher
+  ---
+  duration_ms: 14.8158
+  type: 'test'
+  ...
+# Subtest: turned on: the launcher and its record are written and the task created; a second sync changes nothing; a new time updates it
+ok 214 - turned on: the launcher and its record are written and the task created; a second sync changes nothing; a new time updates it
+  ---
+  duration_ms: 35.6319
+  type: 'test'
+  ...
+# Subtest: a missing mirror keeps the job; switching off removes this workspace's jobs, and only its own
+ok 215 - a missing mirror keeps the job; switching off removes this workspace's jobs, and only its own
+  ---
+  duration_ms: 19.9132
+  type: 'test'
+  ...
+# Subtest: a project renamed, or its mirror moved, has its old job replaced, never two jobs at once
+ok 216 - a project renamed, or its mirror moved, has its old job replaced, never two jobs at once
+  ---
+  duration_ms: 31.8943
+  type: 'test'
+  ...
+# Subtest: a mirror another workspace already runs nightly is not scheduled twice, and that workspace's job is left alone
+ok 217 - a mirror another workspace already runs nightly is not scheduled twice, and that workspace's job is left alone
+  ---
+  duration_ms: 11.0341
+  type: 'test'
+  ...
+# Subtest: a task whose query fails for another reason is not taken for gone: its record stays
+ok 218 - a task whose query fails for another reason is not taken for gone: its record stays
+  ---
+  duration_ms: 11.9732
+  type: 'test'
+  ...
+# Subtest: on but not schedulable: a missing mirror folder, a % in its path, another platform, a schtasks failure are said
+ok 219 - on but not schedulable: a missing mirror folder, a % in its path, another platform, a schtasks failure are said
+  ---
+  duration_ms: 23.1839
+  type: 'test'
+  ...
+# Subtest: the session start names a red nightly run, one that died, one overdue, and a job that never wrote a result
+ok 220 - the session start names a red nightly run, one that died, one overdue, and a job that never wrote a result
+  ---
+  duration_ms: 22.4256
+  type: 'test'
+  ...
+# Subtest: the hook is registered for new sessions only, with its wake-up in the background
+ok 221 - the hook is registered for new sessions only, with its wake-up in the background
+  ---
+  duration_ms: 3.5716
+  type: 'test'
+  ...
+# Subtest: who is skipped: no suite workspace, the switch off, no port
+ok 222 - who is skipped: no suite workspace, the switch off, no port
+  ---
+  duration_ms: 18.2778
+  type: 'test'
+  ...
+# Subtest: the switch is a known setting, on by default
+ok 223 - the switch is a known setting, on by default
+  ---
+  duration_ms: 13.0592
+  type: 'test'
+  ...
+# Subtest: refusals are read from the dry run's REFUSE lines
+ok 224 - refusals are read from the dry run's REFUSE lines
+  ---
+  duration_ms: 2.6465
+  type: 'test'
+  ...
+# Subtest: a launch lock: a running launch while its process runs, a wanted one for a few minutes, nothing past the limit
+ok 225 - a launch lock: a running launch while its process runs, a wanted one for a few minutes, nothing past the limit
+  ---
+  duration_ms: 5.8298
+  type: 'test'
+  ...
+# Subtest: only one session takes the lock; a dead one is replaced; the session's launch takes over its wanted lock
+ok 226 - only one session takes the lock; a dead one is replaced; the session's launch takes over its wanted lock
+  ---
+  duration_ms: 16.4434
+  type: 'test'
+  ...
+# Subtest: the app counts as answering only when it is open, not when the server merely answers
+ok 227 - the app counts as answering only when it is open, not when the server merely answers
+  ---
+  duration_ms: 2474.3182
+  type: 'test'
+  ...
+# Subtest: the hook says nothing and starts nothing outside a suite workspace, on resume, or with the switch off
+ok 228 - the hook says nothing and starts nothing outside a suite workspace, on resume, or with the switch off
+  ---
+  duration_ms: 1522.5934
+  type: 'test'
+  ...
+# Subtest: a workspace the launcher refuses is told why, and nothing is started
+ok 229 - a workspace the launcher refuses is told why, and nothing is started
+  ---
+  duration_ms: 2945.707
+  type: 'test'
+  ...
+# Subtest: a launch asked for wakes its own session only
+ok 230 - a launch asked for wakes its own session only
+  ---
+  duration_ms: 550.4588
+  type: 'test'
+  ...
+# Subtest: a second launch is refused while one runs
+ok 231 - a second launch is refused while one runs
+  ---
+  duration_ms: 390.6184
+  type: 'test'
+  ...
+# Subtest: the messages name the app, the port, the command and /mcp
+ok 232 - the messages name the app, the port, the command and /mcp
+  ---
+  duration_ms: 3.5653
+  type: 'test'
+  ...
+# (node:54752) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: versions compare by number, part by part
+ok 233 - versions compare by number, part by part
+  ---
+  duration_ms: 17.3802
+  type: 'test'
+  ...
+# Subtest: a model saved by another Studio Pro version is refused, in either direction
+ok 234 - a model saved by another Studio Pro version is refused, in either direction
+  ---
+  duration_ms: 23.0659
+  type: 'test'
+  ...
+# Subtest: the branch warning: only on another branch, and a detached checkout counts
+ok 235 - the branch warning: only on another branch, and a detached checkout counts
+  ---
+  duration_ms: 4.1739
+  type: 'test'
+  ...
+# Subtest: the machine checks: a listening port and too little free memory each refuse
+ok 236 - the machine checks: a listening port and too little free memory each refuse
+  ---
+  duration_ms: 2.3808
+  type: 'test'
+  ...
+# Subtest: the launch settings need no autonomous block, and Josh's launch takes launch.args, not a run's
+ok 237 - the launch settings need no autonomous block, and Josh's launch takes launch.args, not a run's
+  ---
+  duration_ms: 955.129
+  type: 'test'
+  ...
+# Subtest: the plan: a clean workspace has nothing to refuse; the wrong version and branch are caught
+ok 238 - the plan: a clean workspace has nothing to refuse; the wrong version and branch are caught
+  ---
+  duration_ms: 2510.4178
+  type: 'test'
+  ...
+# Subtest: SPB-132: on a Node whose node:sqlite needs --experimental-sqlite, the version is read with the flag, and a Node without it is named
+ok 239 - SPB-132: on a Node whose node:sqlite needs --experimental-sqlite, the version is read with the flag, and a Node without it is named
+  ---
+  duration_ms: 2749.7674
+  type: 'test'
+  ...
+# Subtest: SPB-132 review: a child that can't start, times out, is killed or fails otherwise is named as that, not as an old Node
+ok 240 - SPB-132 review: a child that can't start, times out, is killed or fails otherwise is named as that, not as an old Node
+  ---
+  duration_ms: 2.1011
+  type: 'test'
+  ...
+# Subtest: SPB-132 review: the read never writes, on any Node: a missing .mpr is not created, and an existing one is unchanged
+ok 241 - SPB-132 review: the read never writes, on any Node: a missing .mpr is not created, and an existing one is unchanged
+  ---
+  duration_ms: 1175.3747
+  type: 'test'
+  ...
+# Subtest: the launcher's command line: settings without an autonomous block print a plan, not a refusal to read them
+ok 242 - the launcher's command line: settings without an autonomous block print a plan, not a refusal to read them
+  ---
+  duration_ms: 1107.4117
+  type: 'test'
+  ...
+# Subtest: checkout check: the branch it should be on comes from the workspace, and unsaved edits are named on older versions
+ok 243 - checkout check: the branch it should be on comes from the workspace, and unsaved edits are named on older versions
+  ---
+  duration_ms: 1905.0773
+  type: 'test'
+  ...
+# Subtest: left-running lines parse into the run record's shape
+ok 244 - left-running lines parse into the run record's shape
+  ---
+  duration_ms: 4.4029
+  type: 'test'
+  ...
+# Subtest: the runner moves on when the process exits, though a child it left still holds its output
+ok 245 - the runner moves on when the process exits, though a child it left still holds its output
+  ---
+  duration_ms: 959.6734
+  type: 'test'
+  ...
+# Subtest: a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named
+ok 246 - a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named
+  ---
+  duration_ms: 12101.6236
+  type: 'test'
+  ...
+# Subtest: session.ps1 passes the session's exit code through and stops nothing when nothing is left
+ok 247 - session.ps1 passes the session's exit code through and stops nothing when nothing is left
+  ---
+  duration_ms: 4039.8223
+  type: 'test'
+  ...
+# Subtest: a review page server the session left running is kept, and named as kept
+ok 248 - a review page server the session left running is kept, and named as kept
+  ---
+  duration_ms: 10381.9384
+  type: 'test'
+  ...
+# Subtest: the suite's own hook still running as the session exits (the backup push) is kept
+ok 249 - the suite's own hook still running as the session exits (the backup push) is kept
+  ---
+  duration_ms: 10731.1469
+  type: 'test'
+  ...
+# Subtest: a child that ends by itself within the grace period is neither stopped nor listed
+ok 250 - a child that ends by itself within the grace period is neither stopped nor listed
+  ---
+  duration_ms: 8559.1492
+  type: 'test'
+  ...
+# Subtest: a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not
+ok 251 - a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not
+  ---
+  duration_ms: 17539.2011
+  type: 'test'
+  ...
+# Subtest: a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named
+ok 252 - a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named
+  ---
+  duration_ms: 12173.6767
+  type: 'test'
+  ...
+# Subtest: an ended session whose result is an error exits 1
+ok 253 - an ended session whose result is an error exits 1
+  ---
+  duration_ms: 9653.2172
+  type: 'test'
+  ...
+# Subtest: a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended
+ok 254 - a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended
+  ---
+  duration_ms: 13431.6743
+  type: 'test'
+  ...
+# Subtest: ended-by-the-run lines parse
+ok 255 - ended-by-the-run lines parse
+  ---
+  duration_ms: 0.738
+  type: 'test'
+  ...
+# Subtest: what the session keeps outlives the run that started the phase (the session's job isn't nested in node's)
+ok 256 - what the session keeps outlives the run that started the phase (the session's job isn't nested in node's)
+  ---
+  duration_ms: 9176.9419
+  type: 'test'
+  ...
+# Subtest: a background task's news after the result, with no new turn, doesn't clear the wait
+ok 257 - a background task's news after the result, with no new turn, doesn't clear the wait
+  ---
+  duration_ms: 10837.0527
+  type: 'test'
+  ...
+# Subtest: portWrites: only an applying port is a write, and its page and port are read from the command
+ok 258 - portWrites: only an applying port is a write, and its page and port are read from the command
+  ---
+  duration_ms: 37.7749
+  type: 'test'
+  ...
+# Subtest: portWrites: loops, branches, prefixes, eval, pipes into a shell, xargs, Start-Process, npm exec, the background
+ok 259 - portWrites: loops, branches, prefixes, eval, pipes into a shell, xargs, Start-Process, npm exec, the background
+  ---
+  duration_ms: 15.5622
+  type: 'test'
+  ...
+# Subtest: shell gate: only Bash, PowerShell and the mendix tools get past it, and only a command that may be a port
+ok 260 - shell gate: only Bash, PowerShell and the mendix tools get past it, and only a command that may be a port
+  ---
+  duration_ms: 1509.5192
+  type: 'test'
+  ...
+# Subtest: portPageName: a qualified name stands, a bare one is found among the mirror's pulled pages
+ok 261 - portPageName: a qualified name stands, a bare one is found among the mirror's pulled pages
+  ---
+  duration_ms: 1861.4304
+  type: 'test'
+  ...
+# Subtest: a port write gets a restore point and a ledger entry, and the error gate holds the turn until a clean check
+ok 262 - a port write gets a restore point and a ledger entry, and the error gate holds the turn until a clean check
+  ---
+  duration_ms: 11353.3395
+  type: 'test'
+  ...
+# Subtest: a page the suite can't qualify is never recorded (it could never be cleared): Claude is told instead
+ok 263 - a page the suite can't qualify is never recorded (it could never be cleared): Claude is told instead
+  ---
+  duration_ms: 3246.7869
+  type: 'test'
+  ...
+# Subtest: the preflight refuses a port it can't place: an unknown page, or another port than mcpPort
+ok 264 - the preflight refuses a port it can't place: an unknown page, or another port than mcpPort
+  ---
+  duration_ms: 10382.571
+  type: 'test'
+  ...
+# Subtest: port-pre: one hook for a shell call runs the restore point and the preflight for a port, and nothing else
+ok 265 - port-pre: one hook for a shell call runs the restore point and the preflight for a port, and nothing else
+  ---
+  duration_ms: 5797.8977
+  type: 'test'
+  ...
+# Subtest: port-pre refuses what the error gate can't hold, whatever the preflight setting
+ok 266 - port-pre refuses what the error gate can't hold, whatever the preflight setting
+  ---
+  duration_ms: 4866.5303
+  type: 'test'
+  ...
+# Subtest: port-pre fails closed for a port only
+ok 267 - port-pre fails closed for a port only
+  ---
+  duration_ms: 3283.5044
+  type: 'test'
+  ...
+# Subtest: hooks.json sends shell commands to the write hooks, so the port is seen
+ok 268 - hooks.json sends shell commands to the write hooks, so the port is seen
+  ---
+  duration_ms: 2.6866
+  type: 'test'
+  ...
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'javasource/Thing.java', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of '.claude/mendix-project.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'main/.gitignore', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'main/javasource/Thing.java', LF will be replaced by CRLF the next time Git touches it
+# Subtest: settings: unit tests on, no test folder, new end-to-end specs allowed and no project checks by default
+ok 269 - settings: unit tests on, no test folder, new end-to-end specs allowed and no project checks by default
+  ---
+  duration_ms: 10.2705
+  type: 'test'
+  ...
+# Subtest: settings: the test folder comes from tests.unitFolder, else the starter's layout for a starter-style project
+ok 270 - settings: the test folder comes from tests.unitFolder, else the starter's layout for a starter-style project
+  ---
+  duration_ms: 6.1701
+  type: 'test'
+  ...
+# Subtest: settings: tests.unit and tests.newEndToEnd false each put one plain line in the session's notes
+ok 271 - settings: tests.unit and tests.newEndToEnd false each put one plain line in the session's notes
+  ---
+  duration_ms: 1.6387
+  type: 'test'
+  ...
+# Subtest: settings: preCommit.checks needs a name and a command for each check
+ok 272 - settings: preCommit.checks needs a name and a command for each check
+  ---
+  duration_ms: 5.0561
+  type: 'test'
+  ...
+# Subtest: change set: every model document changed since the commit, by name, module and folder, and the other files
+ok 273 - change set: every model document changed since the commit, by name, module and folder, and the other files
+  ---
+  duration_ms: 2121.9774
+  type: 'test'
+  ...
+# Subtest: change set: nothing changed is an empty list, not an error; a non-MPR v2 folder is refused
+ok 274 - change set: nothing changed is an empty list, not an error; a non-MPR v2 folder is refused
+  ---
+  duration_ms: 3238.3184
+  type: 'test'
+  ...
+# Subtest: touches: a lint finding's element belongs to the change when it names a touched document or entity
+ok 275 - touches: a lint finding's element belongs to the change when it names a touched document or entity
+  ---
+  duration_ms: 3.5454
+  type: 'test'
+  ...
+# Subtest: project checks: every check runs, in order; one that fails stops the commit and shows its output
+ok 276 - project checks: every check runs, in order; one that fails stops the commit and shows its output
+  ---
+  duration_ms: 2536.53
+  type: 'test'
+  ...
+# Subtest: project checks: all passing, or none set, lets the commit go ahead
+ok 277 - project checks: all passing, or none set, lets the commit go ahead
+  ---
+  duration_ms: 4075.0755
+  type: 'test'
+  ...
+# Subtest: lint: only a new finding on something the change touched, not accepted, stops the commit
+ok 278 - lint: only a new finding on something the change touched, not accepted, stops the commit
+  ---
+  duration_ms: 3033.1052
+  type: 'test'
+  ...
+# Subtest: lint: findings that were all there before the change don't stop the commit
+ok 279 - lint: findings that were all there before the change don't stop the commit
+  ---
+  duration_ms: 2931.959
+  type: 'test'
+  ...
+# Subtest: lint: a run that couldn't see (fast-mode catalog) stops the commit, whatever it found
+ok 280 - lint: a run that couldn't see (fast-mode catalog) stops the commit, whatever it found
+  ---
+  duration_ms: 3299.4038
+  type: 'test'
+  ...
+# Subtest: lint: on, with no saved run and no mxcli to make one, stops the commit as not run
+ok 281 - lint: on, with no saved run and no mxcli to make one, stops the commit as not run
+  ---
+  duration_ms: 2957.1024
+  type: 'test'
+  ...
+# Subtest: lint: a new finding with no element can't be placed, so it counts as on the change
+ok 282 - lint: a new finding with no element can't be placed, so it counts as on the change
+  ---
+  duration_ms: 3977.0378
+  type: 'test'
+  ...
+# Subtest: project checks: a lint or preCommit setting written wrongly stops the commit instead of switching the checks off
+ok 283 - project checks: a lint or preCommit setting written wrongly stops the commit instead of switching the checks off
+  ---
+  duration_ms: 4154.9119
+  type: 'test'
+  ...
+# Subtest: change set: a checkout in a subfolder of its repo, and the saved time from the newest changed unit
+ok 284 - change set: a checkout in a subfolder of its repo, and the saved time from the newest changed unit
+  ---
+  duration_ms: 2651.4497
+  type: 'test'
+  ...
+# Subtest: which app: the listener table and netstat name the process on the connection port
+ok 285 - which app: the listener table and netstat name the process on the connection port
+  ---
+  duration_ms: 7.9274
+  type: 'test'
+  ...
+# Subtest: which app: proven, another app, not open, and the optional module and marker checks
+ok 286 - which app: proven, another app, not open, and the optional module and marker checks
+  ---
+  duration_ms: 2173.1626
+  type: 'test'
+  ...
+# Subtest: checkout current: current, ahead, behind, unreachable; read-only
+ok 287 - checkout current: current, ahead, behind, unreachable; read-only
+  ---
+  duration_ms: 6924.6139
+  type: 'test'
+  ...
+# Subtest: preflight hook: behind stops (or warns), unreachable asks until an allowed write runs, a refused write leaves the error gate alone
+ok 288 - preflight hook: behind stops (or warns), unreachable asks until an allowed write runs, a refused write leaves the error gate alone
+  ---
+  duration_ms: 23000.8088
+  type: 'test'
+  ...
+# Subtest: builder brief: a builder may write only its brief's documents; others are untouched
+ok 289 - builder brief: a builder may write only its brief's documents; others are untouched
+  ---
+  duration_ms: 6313.0818
+  type: 'test'
+  ...
+# Subtest: page facts: each kind of loss is reported, additions and an identical page are quiet
+ok 290 - page facts: each kind of loss is reported, additions and an identical page are quiet
+  ---
+  duration_ms: 87.2329
+  type: 'test'
+  ...
+# Subtest: page facts: a text's {1}, a field's events and its editability are seen (SPB-130)
+ok 291 - page facts: a text's {1}, a field's events and its editability are seen (SPB-130)
+  ---
+  duration_ms: 25.3128
+  type: 'test'
+  ...
+# Subtest: page revert: only the changed parts, each at its own path; the page comes back exactly (SPB-130)
+ok 292 - page revert: only the changed parts, each at its own path; the page comes back exactly (SPB-130)
+  ---
+  duration_ms: 96.3561
+  type: 'test'
+  ...
+# Subtest: page guard self-test passes
+ok 293 - page guard self-test passes
+  ---
+  duration_ms: 289.5806
+  type: 'test'
+  ...
+# Subtest: who sees what: compiled gates are read, compared and can go red
+ok 294 - who sees what: compiled gates are read, compared and can go red
+  ---
+  duration_ms: 22.0251
+  type: 'test'
+  ...
+# Subtest: workspace doctor: strays inside the checkout, a connection on the wrong port, clashing ports
+ok 295 - workspace doctor: strays inside the checkout, a connection on the wrong port, clashing ports
+  ---
+  duration_ms: 2397.6911
+  type: 'test'
+  ...
+# Subtest: workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (SPB-143)
+ok 296 - workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (SPB-143)
+  ---
+  duration_ms: 5167.6161
+  type: 'test'
+  ...
+# Subtest: workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns
+ok 297 - workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns
+  ---
+  duration_ms: 3724.2144
+  type: 'test'
+  ...
+# Subtest: an unchecked write from before 1.3.0 is not erased by a later refused call
+ok 298 - an unchecked write from before 1.3.0 is not erased by a later refused call
+  ---
+  duration_ms: 1732.2571
+  type: 'test'
+  ...
+# Subtest: who sees what: a written page with no build before is NOT COMPARED, never a pass
+ok 299 - who sees what: a written page with no build before is NOT COMPARED, never a pass
+  ---
+  duration_ms: 1644.7462
+  type: 'test'
+  ...
+# Subtest: git guard lets the up-to-date check ask the server, but not run a program
+ok 300 - git guard lets the up-to-date check ask the server, but not run a program
+  ---
+  duration_ms: 2215.9543
+  type: 'test'
+  ...
+# Subtest: the connection port follows Claude Code's scopes: local, then .mcp.json, then user
+ok 301 - the connection port follows Claude Code's scopes: local, then .mcp.json, then user
+  ---
+  duration_ms: 1326.6306
+  type: 'test'
+  ...
+# Subtest: a write Josh is asked about keeps its ledger entry, whoever saves the ledger meanwhile
+ok 302 - a write Josh is asked about keeps its ledger entry, whoever saves the ledger meanwhile
+  ---
+  duration_ms: 3740.7605
+  type: 'test'
+  ...
+# Subtest: an asked page write still gets its before-record
+ok 303 - an asked page write still gets its before-record
+  ---
+  duration_ms: 2894.0238
+  type: 'test'
+  ...
+# Subtest: git guard: a program named through --upload-pack's prefixes or a command-line config asks
+ok 304 - git guard: a program named through --upload-pack's prefixes or a command-line config asks
+  ---
+  duration_ms: 2422.0272
+  type: 'test'
+  ...
+# Subtest: builder shell guard: ordinary routes refused, reads allowed
+ok 305 - builder shell guard: ordinary routes refused, reads allowed
+  ---
+  duration_ms: 2608.2611
+  type: 'test'
+  ...
+# Subtest: who sees what: a page new in the change shows its gates as ADDED
+ok 306 - who sees what: a page new in the change shows its gates as ADDED
+  ---
+  duration_ms: 1779.2854
+  type: 'test'
+  ...
+# Subtest: email list: docs.emailCatalog when set, the starter's place for a starter project, otherwise none
+ok 307 - email list: docs.emailCatalog when set, the starter's place for a starter project, otherwise none
+  ---
+  duration_ms: 15.5639
+  type: 'test'
+  ...
+# Subtest: review facts: a project's own rule files, resolved in the workspace, and no starter house style
+ok 308 - review facts: a project's own rule files, resolved in the workspace, and no starter house style
+  ---
+  duration_ms: 305.1736
+  type: 'test'
+  ...
+# Subtest: review facts: a starter project gets the house style, the starter's naming rules and the default email list
+ok 309 - review facts: a starter project gets the house style, the starter's naming rules and the default email list
+  ---
+  duration_ms: 362.0052
+  type: 'test'
+  ...
+# Subtest: review facts: no email list named means the reviewer skips that row
+ok 310 - review facts: no email list named means the reviewer skips that row
+  ---
+  duration_ms: 306.6825
+  type: 'test'
+  ...
+# Subtest: the reviewer reads the project's rules first and lets them win
+ok 311 - the reviewer reads the project's rules first and lets them win
+  ---
+  duration_ms: 0.6366
+  type: 'test'
+  ...
+# Subtest: the starter's house style binds only a starter project; nothing fixed to the starter's places
+ok 312 - the starter's house style binds only a starter project; nothing fixed to the starter's places
+  ---
+  duration_ms: 1.0922
+  type: 'test'
+  ...
+# Subtest: every reviewer launch carries the project facts
+ok 313 - every reviewer launch carries the project facts
+  ---
+  duration_ms: 0.4076
+  type: 'test'
+  ...
+# Subtest: the reviewer and the brief name only facts the settings reader prints
+ok 314 - the reviewer and the brief name only facts the settings reader prints
+  ---
+  duration_ms: 341.978
+  type: 'test'
+  ...
+# Subtest: a setting written wrongly reaches the brief, so the reviewer knows the facts fell back
+ok 315 - a setting written wrongly reaches the brief, so the reviewer knows the facts fell back
+  ---
+  duration_ms: 265.4022
+  type: 'test'
+  ...
+# Subtest: the default rule file not being there is not reported as MISSING; a named one is
+ok 316 - the default rule file not being there is not reported as MISSING; a named one is
+  ---
+  duration_ms: 1138.3254
+  type: 'test'
+  ...
+# Subtest: a project's own naming file is resolved and marked when missing
+ok 317 - a project's own naming file is resolved and marked when missing
+  ---
+  duration_ms: 710.6884
+  type: 'test'
+  ...
+# Subtest: unit tests: the brief names the project's folder, the starter's, or none
+ok 318 - unit tests: the brief names the project's folder, the starter's, or none
+  ---
+  duration_ms: 1182.3789
+  type: 'test'
+  ...
+# Subtest: agent files kept in the checkout reach the reviewer's brief, and the reviewer treats them as not strays (SPB-143)
+ok 319 - agent files kept in the checkout reach the reviewer's brief, and the reviewer treats them as not strays (SPB-143)
+  ---
+  duration_ms: 807.2155
+  type: 'test'
+  ...
+# Subtest: an absolute email list path is kept as given
+ok 320 - an absolute email list path is kept as given
+  ---
+  duration_ms: 2.849
+  type: 'test'
+  ...
+# Subtest: the adjudicator gets the project facts and can reject a finding a project rule allows by name
+ok 321 - the adjudicator gets the project facts and can reject a finding a project rule allows by name
+  ---
+  duration_ms: 1.1756
+  type: 'test'
+  ...
+# Subtest: the workflow puts the project facts into each reviewer's and adjudicator's prompt
+ok 322 - the workflow puts the project facts into each reviewer's and adjudicator's prompt
+  ---
+  duration_ms: 5.9091
+  type: 'test'
+  ...
+# Subtest: a Studio Pro that answers: 'answering', exit 0, nothing else happens
+ok 323 - a Studio Pro that answers: 'answering', exit 0, nothing else happens
+  ---
+  duration_ms: 776.4853
+  type: 'test'
+  ...
+# Subtest: nothing on the port and the app not open: a dry run says it would open it, exit 1
+ok 324 - nothing on the port and the app not open: a dry run says it would open it, exit 1
+  ---
+  duration_ms: 1645.9418
+  type: 'test'
+  ...
+# Subtest: a server that accepts and never answers counts as not answering, and the holder is named (dry run)
+ok 325 - a server that accepts and never answers counts as not answering, and the holder is named (dry run)
+  ---
+  duration_ms: 46024.3416
+  type: 'test'
+  ...
+# Subtest: a launch check that would stop the reopen: nothing is closed, exit 1
+ok 326 - a launch check that would stop the reopen: nothing is closed, exit 1
+  ---
+  duration_ms: 870.6212
+  type: 'test'
+  ...
+# Subtest: no settings: exit 2
+ok 327 - no settings: exit 2
+  ---
+  duration_ms: 4.5884
+  type: 'test'
+  ...
+# Subtest: the lock's pid is read (a BOM too)
+ok 328 - the lock's pid is read (a BOM too)
+  ---
+  duration_ms: 33.9923
+  type: 'test'
+  ...
+# Subtest: only a studiopro whose command line names this .mpr is the holder; other Studio Pros of the version refuse
+ok 329 - only a studiopro whose command line names this .mpr is the holder; other Studio Pros of the version refuse
+  ---
+  duration_ms: 5.0339
+  type: 'test'
+  ...
+# Subtest: the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure)
+ok 330 - the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure)
+  ---
+  duration_ms: 5.0091
+  type: 'test'
+  ...
+# Subtest: --expect-red: a test that fails against the broken flow is SHOWN RED; collateral failures don't count
+ok 331 - --expect-red: a test that fails against the broken flow is SHOWN RED; collateral failures don't count
+  ---
+  duration_ms: 3505.1125
+  type: 'test'
+  ...
+# Subtest: --expect-red: a test that still passes against the broken flow is NOT RED (blind)
+ok 332 - --expect-red: a test that still passes against the broken flow is NOT RED (blind)
+  ---
+  duration_ms: 3473.2615
+  type: 'test'
+  ...
+# Subtest: --expect-red: a named test the module doesn't know is NOT DISCOVERED
+ok 333 - --expect-red: a named test the module doesn't know is NOT DISCOVERED
+  ---
+  duration_ms: 3566.416
+  type: 'test'
+  ...
+# Subtest: without --expect-red a failure still fails the run
+ok 334 - without --expect-red a failure still fails the run
+  ---
+  duration_ms: 3536.9833
+  type: 'test'
+  ...
+# Subtest: --expect-red with no proof endpoint: a failed named test is SHOWN RED, a passing one NOT RED
+ok 335 - --expect-red with no proof endpoint: a failed named test is SHOWN RED, a passing one NOT RED
+  ---
+  duration_ms: 7570.7482
+  type: 'test'
+  ...
+# Subtest: app URL: explicit, then MX_APP_URL, then localAppUrl, then :8080
+ok 336 - app URL: explicit, then MX_APP_URL, then localAppUrl, then :8080
+  ---
+  duration_ms: 4.1115
+  type: 'test'
+  ...
+# Subtest: app URL: anything that is not this machine is refused
+ok 337 - app URL: anything that is not this machine is refused
+  ---
+  duration_ms: 1.5112
+  type: 'test'
+  ...
+# Subtest: names must be kebab-case
+ok 338 - names must be kebab-case
+  ---
+  duration_ms: 2.8243
+  type: 'test'
+  ...
+# Subtest: recordings go under Desktop\\artifacts\\recordings\\<project>\\<ticket>
+ok 339 - recordings go under Desktop\\artifacts\\recordings\\<project>\\<ticket>
+  ---
+  duration_ms: 1.4641
+  type: 'test'
+  ...
+# Subtest: no mirror Playwright: a clear stop, not a stack trace
+ok 340 - no mirror Playwright: a clear stop, not a stack trace
+  ---
+  duration_ms: 9.7732
+  type: 'test'
+  ...
+# Subtest: popup scope falls back to the page; grid selectors quote captions
+ok 341 - popup scope falls back to the page; grid selectors quote captions
+  ---
+  duration_ms: 0.6793
+  type: 'test'
+  ...
+# Subtest: target: the project's setting, app by default; the real app on a mirror project needs asking first
+ok 342 - target: the project's setting, app by default; the real app on a mirror project needs asking first
+  ---
+  duration_ms: 1.1117
+  type: 'test'
+  ...
+# Subtest: settings: a bad target falls back to app and says so
+ok 343 - settings: a bad target falls back to app and says so
+  ---
+  duration_ms: 1.9248
+  type: 'test'
+  ...
+# Subtest: mirror URL: explicit, then MIRROR_URL, then 127.0.0.1:<mirrorPort>; this machine only
+ok 344 - mirror URL: explicit, then MIRROR_URL, then 127.0.0.1:<mirrorPort>; this machine only
+  ---
+  duration_ms: 4.7015
+  type: 'test'
+  ...
+# Subtest: mirror: it must be this project's mirror, not the app or another project's
+ok 345 - mirror: it must be this project's mirror, not the app or another project's
+  ---
+  duration_ms: 4.5443
+  type: 'test'
+  ...
+# Subtest: mirror: something else on the port is refused, not started over
+ok 346 - mirror: something else on the port is refused, not started over
+  ---
+  duration_ms: 4.4121
+  type: 'test'
+  ...
+# Subtest: mirror: only its own control bar is hidden, never the page (<html> carries the same attribute)
+ok 347 - mirror: only its own control bar is hidden, never the page (<html> carries the same attribute)
+  ---
+  duration_ms: 1.1723
+  type: 'test'
+  ...
+# Subtest: dev URL: the configured https address only, never production or this machine
+ok 348 - dev URL: the configured https address only, never production or this machine
+  ---
+  duration_ms: 3.6153
+  type: 'test'
+  ...
+# Subtest: dev: look only, except for the listed change accounts
+ok 349 - dev: look only, except for the listed change accounts
+  ---
+  duration_ms: 3.882
+  type: 'test'
+  ...
+# Subtest: settings: an empty file gets every approved default
+ok 350 - settings: an empty file gets every approved default
+  ---
+  duration_ms: 12.2768
+  type: 'test'
+  ...
+# Subtest: settings: an existing project's file with nothing new set keeps its values and gets the defaults
+ok 351 - settings: an existing project's file with nothing new set keeps its values and gets the defaults
+  ---
+  duration_ms: 4.4983
+  type: 'test'
+  ...
+# Subtest: settings: a value of the wrong kind is reported and falls back to its default
+ok 352 - settings: a value of the wrong kind is reported and falls back to its default
+  ---
+  duration_ms: 3.1865
+  type: 'test'
+  ...
+# Subtest: settings: a block given as something else is reported, not silently replaced
+ok 353 - settings: a block given as something else is reported, not silently replaced
+  ---
+  duration_ms: 1582.2937
+  type: 'test'
+  ...
+# Subtest: naming: with no rule set named, a badly named write still gets its ledger entry and restore point
+ok 354 - naming: with no rule set named, a badly named write still gets its ledger entry and restore point
+  ---
+  duration_ms: 1435.991
+  type: 'test'
+  ...
+# Subtest: settings: the hooks and the hands-off runner agree the checkout is main by default
+ok 355 - settings: the hooks and the hands-off runner agree the checkout is main by default
+  ---
+  duration_ms: 1953.0608
+  type: 'test'
+  ...
+# Subtest: settings: nothing else in the suite parses the settings file itself
+ok 356 - settings: nothing else in the suite parses the settings file itself
+  ---
+  duration_ms: 195.3371
+  type: 'test'
+  ...
+# Subtest: backup: the workspace is pushed only when backup.autoPush is on
+ok 357 - backup: the workspace is pushed only when backup.autoPush is on
+  ---
+  duration_ms: 5215.7292
+  type: 'test'
+  ...
+# Subtest: naming: the check applies only the rule set naming.rules names
+ok 358 - naming: the check applies only the rule set naming.rules names
+  ---
+  duration_ms: 2859.7402
+  type: 'test'
+  ...
+# Subtest: workflow: a project that skips the written plan is told so at session start, in its own step names
+ok 359 - workflow: a project that skips the written plan is told so at session start, in its own step names
+  ---
+  duration_ms: 1848.6184
+  type: 'test'
+  ...
+# Subtest: SPB-154: a skipped step is named by its key or the project's own name, never the suite's gate number
+ok 360 - SPB-154: a skipped step is named by its key or the project's own name, never the suite's gate number
+  ---
+  duration_ms: 2829.8325
+  type: 'test'
+  ...
+# Subtest: safety floor: no project setting turns a floor check off, except the named ones
+ok 361 - safety floor: no project setting turns a floor check off, except the named ones
+  ---
+  duration_ms: 5717.9271
+  type: 'test'
+  ...
+# Subtest: core: the rules order and the safety floor are in the suite's core instructions, under 5,000 characters
+ok 362 - core: the rules order and the safety floor are in the suite's core instructions, under 5,000 characters
+  ---
+  duration_ms: 1.1364
+  type: 'test'
+  ...
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'merged.txt', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'new.test.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'old.test.sh', LF will be replaced by CRLF the next time Git touches it
+# Subtest: start --branch puts the checkout, the mirror and a working copy of the tests repo on the ticket's branch
+ok 363 - start --branch puts the checkout, the mirror and a working copy of the tests repo on the ticket's branch
+  ---
+  duration_ms: 11496.8154
+  type: 'test'
+  ...
+# Subtest: start refuses a mirror with uncommitted changes and leaves everything as it was
+ok 364 - start refuses a mirror with uncommitted changes and leaves everything as it was
+  ---
+  duration_ms: 7249.0587
+  type: 'test'
+  ...
+# Subtest: commitSide commits and pushes each side repo to the ticket's branch; leaveSide puts them back
+ok 365 - commitSide commits and pushes each side repo to the ticket's branch; leaveSide puts them back
+  ---
+  duration_ms: 13015.6512
+  type: 'test'
+  ...
+# Subtest: the next ticket's start takes the checkout back to main, brought up to date with the remote
+ok 366 - the next ticket's start takes the checkout back to main, brought up to date with the remote
+  ---
+  duration_ms: 12713.2186
+  type: 'test'
+  ...
+# Subtest: the next ticket's start refuses a checkout left with uncommitted changes on the last ticket's branch
+ok 367 - the next ticket's start refuses a checkout left with uncommitted changes on the last ticket's branch
+  ---
+  duration_ms: 4542.898
+  type: 'test'
+  ...
+# Subtest: undoSide (a park) discards the run's mirror changes and removes the tests' working copy and both branches
+ok 368 - undoSide (a park) discards the run's mirror changes and removes the tests' working copy and both branches
+  ---
+  duration_ms: 5516.7563
+  type: 'test'
+  ...
+# Subtest: a mirror whose remote can't be reached still gets its branch, and its push is reported, not fatal
+ok 369 - a mirror whose remote can't be reached still gets its branch, and its push is reported, not fatal
+  ---
+  duration_ms: 2309.8246
+  type: 'test'
+  ...
+# Subtest: leaveSide keeps a ticket branch whose commit wasn't pushed, and drops one the run left empty
+ok 370 - leaveSide keeps a ticket branch whose commit wasn't pushed, and drops one the run left empty
+  ---
+  duration_ms: 4745.465
+  type: 'test'
+  ...
+# Subtest: a rerun of a ticket whose branch exists is refused before any repo moves
+ok 371 - a rerun of a ticket whose branch exists is refused before any repo moves
+  ---
+  duration_ms: 4659.7875
+  type: 'test'
+  ...
+# Subtest: commitSide never throws: a side repo that fails is a line for the summary
+ok 372 - commitSide never throws: a side repo that fails is a line for the summary
+  ---
+  duration_ms: 3297.6747
+  type: 'test'
+  ...
+# Subtest: a mirror with no remote at all keeps its ticket branch on this computer, and isn't reported as a failed push
+ok 373 - a mirror with no remote at all keeps its ticket branch on this computer, and isn't reported as a failed push
+  ---
+  duration_ms: 3730.4783
+  type: 'test'
+  ...
+# Subtest: addedTestFiles lists the files a run added to its tests copy, committed or not, and not the specs it only changed
+ok 374 - addedTestFiles lists the files a run added to its tests copy, committed or not, and not the specs it only changed
+  ---
+  duration_ms: 5141.9228
+  type: 'test'
+  ...
+# Subtest: addedTestFiles: a spec moved to another folder isn't a new one, staged or not
+ok 375 - addedTestFiles: a spec moved to another folder isn't a new one, staged or not
+  ---
+  duration_ms: 6244.4394
+  type: 'test'
+  ...
+# Subtest: the setting: off by default, true or false only, and the reader's command line prints it
+ok 376 - the setting: off by default, true or false only, and the reader's command line prints it
+  ---
+  duration_ms: 401.4959
+  type: 'test'
+  ...
+# Subtest: session start: one line when the mode is on, nothing when it is off
+ok 377 - session start: one line when the mode is on, nothing when it is off
+  ---
+  duration_ms: 5.2067
+  type: 'test'
+  ...
+# Subtest: the reviewer's facts: a Widgets line only when the mode is on; off, the brief is what it was
+ok 378 - the reviewer's facts: a Widgets line only when the mode is on; off, the brief is what it was
+  ---
+  duration_ms: 5.2401
+  type: 'test'
+  ...
+# Subtest: the workspace doctor says which mode the project is in, and warns on a wrong value
+ok 379 - the workspace doctor says which mode the project is in, and warns on a wrong value
+  ---
+  duration_ms: 330.0817
+  type: 'test'
+  ...
+# Subtest: the authoring guide has the standard-mode recipes, and the default chapters point at them
+ok 380 - the authoring guide has the standard-mode recipes, and the default chapters point at them
+  ---
+  duration_ms: 2.2037
+  type: 'test'
+  ...
+# Subtest: the builder, the plan gate and design options follow the mode
+ok 381 - the builder, the plan gate and design options follow the mode
+  ---
+  duration_ms: 1.2691
+  type: 'test'
+  ...
+# Subtest: mode off: the builder and Gate 2 say nothing new about tables (the project's own rules decide, as before)
+ok 382 - mode off: the builder and Gate 2 say nothing new about tables (the project's own rules decide, as before)
+  ---
+  duration_ms: 1.9743
+  type: 'test'
+  ...
+# Subtest: the Data grid 2 styling checks don't read the mode, so they run the same in both
+ok 383 - the Data grid 2 styling checks don't read the mode, so they run the same in both
+  ---
+  duration_ms: 48.852
+  type: 'test'
+  ...
+# Subtest: the README's settings table lists the mode
+ok 384 - the README's settings table lists the mode
+  ---
+  duration_ms: 1.5275
+  type: 'test'
+  ...
+# Subtest: the starter doesn't offer the mode: a new app is always on the default
+ok 385 - the starter doesn't offer the mode: a new app is always on the default
+  ---
+  duration_ms: 40.8773
+  type: 'test'
+  ...
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# Subtest: a project behind the newest release is told so, with what the newer release brings
+ok 386 - a project behind the newest release is told so, with what the newer release brings
+  ---
+  duration_ms: 4343.9515
+  type: 'test'
+  ...
+# Subtest: SPB-116: the news names each version once, drops a bold lead's colon, and never puts a version before 'and N more'
+ok 387 - SPB-116: the news names each version once, drops a bold lead's colon, and never puts a version before 'and N more'
+  ---
+  duration_ms: 10.0261
+  type: 'test'
+  ...
+# Subtest: a project on the newest release hears nothing
+ok 388 - a project on the newest release hears nothing
+  ---
+  duration_ms: 3598.4374
+  type: 'test'
+  ...
+# Subtest: a test copy running the repository's files hears nothing
+ok 389 - a test copy running the repository's files hears nothing
+  ---
+  duration_ms: 3668.064
+  type: 'test'
+  ...
+# Subtest: an unreachable repository is silent, not an error
+ok 390 - an unreachable repository is silent, not an error
+  ---
+  duration_ms: 1676.0106
+  type: 'test'
+  ...
+# Subtest: the newest release is remembered between session starts
+ok 391 - the newest release is remembered between session starts
+  ---
+  duration_ms: 4566.1541
+  type: 'test'
+  ...
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'plugins/mendix-agentic/CHANGELOG.md', LF will be replaced by CRLF the next time Git touches it
+# Subtest: with nothing remembered, a session start says nothing and refreshes in the background
+ok 392 - with nothing remembered, a session start says nothing and refreshes in the background
+  ---
+  duration_ms: 3161.1175
+  type: 'test'
+  ...
+# Subtest: a recorded version that isn't the loaded one is pointed out
+ok 393 - a recorded version that isn't the loaded one is pointed out
+  ---
+  duration_ms: 3294.3362
+  type: 'test'
+  ...
+# Subtest: --check says what an upgrade would do and changes nothing
+ok 394 - --check says what an upgrade would do and changes nothing
+  ---
+  duration_ms: 3032.5968
+  type: 'test'
+  ...
+# Subtest: upgrade updates the install, records the version and shows what it brings
+ok 395 - upgrade updates the install, records the version and shows what it brings
+  ---
+  duration_ms: 3036.3342
+  type: 'test'
+  ...
+# Subtest: upgrade refuses when the install didn't move, and records nothing
+ok 396 - upgrade refuses when the install didn't move, and records nothing
+  ---
+  duration_ms: 2590.5227
+  type: 'test'
+  ...
+# Subtest: upgrade refuses a test copy that loads the suite from a folder
+ok 397 - upgrade refuses a test copy that loads the suite from a folder
+  ---
+  duration_ms: 1119.4537
+  type: 'test'
+  ...
+# Subtest: a project still declaring a laptop-folder marketplace is told to switch, not to upgrade
+ok 398 - a project still declaring a laptop-folder marketplace is told to switch, not to upgrade
+  ---
+  duration_ms: 2999.264
+  type: 'test'
+  ...
+# Subtest: a project that doesn't declare the marketplace hears nothing
+ok 399 - a project that doesn't declare the marketplace hears nothing
+  ---
+  duration_ms: 3003.9051
+  type: 'test'
+  ...
+# Subtest: an unreachable repository is remembered, so the next start doesn't wait on it
+ok 400 - an unreachable repository is remembered, so the next start doesn't wait on it
+  ---
+  duration_ms: 1704.1643
+  type: 'test'
+  ...
+# Subtest: the version is recorded in a one-line project file too, at the top level
+ok 401 - the version is recorded in a one-line project file too, at the top level
+  ---
+  duration_ms: 3086.6016
+  type: 'test'
+  ...
+# Subtest: only the project-scope install counts
+ok 402 - only the project-scope install counts
+  ---
+  duration_ms: 1622.7758
+  type: 'test'
+  ...
+# Subtest: a project already on the newest release just gets it recorded
+ok 403 - a project already on the newest release just gets it recorded
+  ---
+  duration_ms: 908.1167
+  type: 'test'
+  ...
+# warning: in the working copy of 'f2.txt', LF will be replaced by CRLF the next time Git touches it
+# Subtest: outward rules: defaults, and an empty or missing list limits nothing
+ok 404 - outward rules: defaults, and an empty or missing list limits nothing
+  ---
+  duration_ms: 4.1021
+  type: 'test'
+  ...
+# Subtest: outward words: whole words with plurals and possessives; a trailing * opens the ending
+ok 405 - outward words: whole words with plurals and possessives; a trailing * opens the ending
+  ---
+  duration_ms: 1.7487
+  type: 'test'
+  ...
+# Subtest: outward words: whole-word start, any ending, any case; the label line is exempt
+ok 406 - outward words: whole-word start, any ending, any case; the label line is exempt
+  ---
+  duration_ms: 1.2461
+  type: 'test'
+  ...
+# Subtest: inputText gathers every string in a tool call's input
+ok 407 - inputText gathers every string in a tool call's input
+  ---
+  duration_ms: 0.5733
+  type: 'test'
+  ...
+# Subtest: outward-wording hook: refuses a ticket comment with a forbidden word, on any server name
+ok 408 - outward-wording hook: refuses a ticket comment with a forbidden word, on any server name
+  ---
+  duration_ms: 620.0856
+  type: 'test'
+  ...
+# Subtest: outward-wording hook: clean text, reads, other tools and workspaces with no list all pass
+ok 409 - outward-wording hook: clean text, reads, other tools and workspaces with no list all pass
+  ---
+  duration_ms: 1520.7187
+  type: 'test'
+  ...
+# Subtest: outward-wording hook: a project file that doesn't parse refuses the write
+ok 410 - outward-wording hook: a project file that doesn't parse refuses the write
+  ---
+  duration_ms: 188.3121
+  type: 'test'
+  ...
+# Subtest: hooks.json sends the Atlassian write tools to outward-wording.mjs
+ok 411 - hooks.json sends the Atlassian write tools to outward-wording.mjs
+  ---
+  duration_ms: 1.9809
+  type: 'test'
+  ...
+# Subtest: commit-keys: every commit on the ticket branch carries the key
+ok 412 - commit-keys: every commit on the ticket branch carries the key
+  ---
+  duration_ms: 2075.2438
+  type: 'test'
+  ...
+# Subtest: commit-keys: a commit missing the key is listed and exits 1; TT-6710 doesn't count as TT-671
+ok 413 - commit-keys: a commit missing the key is listed and exits 1; TT-6710 doesn't count as TT-671
+  ---
+  duration_ms: 2691.7319
+  type: 'test'
+  ...
+# Subtest: commit-keys: no commits yet passes; on the base branch or outside git it can't tell
+ok 414 - commit-keys: no commits yet passes; on the base branch or outside git it can't tell
+  ---
+  duration_ms: 2832.5244
+  type: 'test'
+  ...
+1..414
+# tests 414
+# suites 0
+# pass 414
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 180315.7795
