@@ -10,7 +10,7 @@ param([string]$App, [Parameter(Mandatory)][ValidateSet('start', 'stop')][string]
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'run-app-ui.ps1')
-try {   # the whole script holds the input lock; the finally at the end releases it (SPB-250)
+try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
 if (-not $a) { throw "This workspace's app is '$($cfg.app)', not '$App'" }
@@ -102,4 +102,4 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
 }
 if ($Action -eq 'start') { Fail "the app didn't answer on $where within $TimeoutSec s (listening: $(& $listening)). It may still be starting: run -Action stop" }
 Fail "the app was still running after $TimeoutSec s (listening: $(& $listening))"
-} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-250)
+} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)

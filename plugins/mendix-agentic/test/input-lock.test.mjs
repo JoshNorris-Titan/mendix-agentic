@@ -1,4 +1,4 @@
-// SPB-250: the Studio Pro UI scripts take the machine-wide input lock (the named mutex Global\agentic-input, shared
+// SPB-255: the Studio Pro UI scripts take the machine-wide input lock (the named mutex Global\agentic-input, shared
 // with studio-agentic SAG-041) before they drive Studio Pro in any way (UI Automation, keys, clicks, launch, close),
 // refuse while another agent holds it, and release it however they end.
 // Nothing here opens Studio Pro, runs a UI script or sends input: the behaviour is probed on input-lock.ps1 alone with

@@ -10,8 +10,8 @@
 param([string]$App, [string]$ExtraArgs = '')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'input-lock.ps1')
-Assert-UiInputLock   # before launching or closing Studio Pro: refuses while another agent holds the input lock (SPB-250)
-try {   # the whole script holds the input lock; the finally at the end releases it (SPB-250)
+Assert-UiInputLock   # before launching or closing Studio Pro: refuses while another agent holds the input lock (SPB-255)
+try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
@@ -61,4 +61,4 @@ $owner = Start-AppInStudioPro $cfg.studioPro (@($a.args) + $extra) $a.mpr $App
 $mcp = Wait-AppMcp $a.port
 $mcp.line
 if (-not $mcp.ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $cfg.version $a.port) -join ' ')" }
-} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-250)
+} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)

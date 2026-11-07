@@ -18,7 +18,7 @@
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
 //   3. Asks the holder to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't
-//      close when asked. This step holds the machine-wide input lock (SPB-250): while another agent holds it, it
+//      close when asked. This step holds the machine-wide input lock (SPB-255): while another agent holds it, it
 //      says "input lock held by another agent", closes nothing and exits 1.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run
 //      (MENDIX_AUTONOMOUS_RUN, with an "autonomous" block) with autonomous/scripts/open-app.ps1 and the run's own
@@ -98,7 +98,7 @@ export function sortOut(procs, { pid, mpr, version }) {
   return { holder, problems };
 }
 
-// The close and force-stop run in one PowerShell process that holds the machine-wide input lock (SPB-250; the mutex
+// The close and force-stop run in one PowerShell process that holds the machine-wide input lock (SPB-255; the mutex
 // Global\agentic-input shared with studio-agentic) for the whole step: closing a window changes what is in front, so it
 // must not happen while another agent is using the mouse and keyboard. Held by another agent: nothing is closed.
 // lockName and waitSeconds are for the tests only (a test mutex, a short wait).
