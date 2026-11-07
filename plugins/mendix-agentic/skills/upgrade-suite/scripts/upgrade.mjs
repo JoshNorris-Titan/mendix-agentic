@@ -10,12 +10,34 @@
 // the newest release, and write that version to .claude/mendix-project.json ("suite"). Committing
 // that file is left to Josh. Only a project that loads the suite from GitHub can be upgraded; a
 // test copy that runs the repository's files is refused, since it already follows the repository.
+// The project file is checked before anything runs: one that isn't a JSON object is refused.
 //
-// MENDIX_AGENTIC_CLAUDE overrides the command used to run `claude` (tests use a stand-in).
+// `claude` is found on PATH by this script, skipping relative PATH entries and any inside the
+// project, and run by its full path, with those PATH entries removed and
+// NoDefaultCurrentDirectoryInExePath=1, so cmd.exe doesn't look in the project folder for the
+// programs a claude.cmd shim runs (`node`). "Inside the project" is checked on real paths too, so a
+// junction or 8.3 short name into it counts. It must run in the project folder (that is what
+// --scope project means). Every claude step runs without the inherited GIT_* variables that would
+// point git at another repository. A step's outcome is its exit code; output still in the pipes is
+// read for one more second, and anything the step left running is left alone. A step still running
+// at the timeout is killed with its whole process tree (taskkill /T on Windows). "suite" is changed
+// by replacing only its value's characters; an edit that can't be made exactly is refused.
+// Known limits: a program a shim names by a relative path, or that finds its own helpers through
+// the current folder, can still pick up a file in the project; on a timeout, a process the step
+// started outside its own tree keeps running.
+// (SPB-254: the fixes studio-agentic's review rounds made to its copy, its SAG-055 and SAG-174.)
+//
+// Exit codes: 0 done (or nothing to do), 2 refused (a REFUSED: line on stderr says what did and
+// didn't change).
+// MENDIX_AGENTIC_CLAUDE overrides the command used to run `claude` (tests use a stand-in);
+// MENDIX_AGENTIC_CLAUDE_TIMEOUT_MS overrides the five-minute limit on each claude step.
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { SUITE, pluginsDir, declaredSource, newestRelease, releasedChangelog, sectionsBetween, compareVersions } from "../../../hooks/suite-release.mjs";
+import { spawn, spawnSync } from "node:child_process";
+import {
+  SUITE, TAG_PREFIX, PROJECT_FILE, pluginsDir, declaredSource, describeSource, newestRelease, releasedChangelog,
+  sectionsBetween, compareVersions, parseVersion, readJson, stripBom, cleanGitEnv,
+} from "../../../hooks/suite-release.mjs";
 
 const STARTER = "mendix-starter";
 const argv = process.argv.slice(2);
@@ -32,15 +54,29 @@ function refuse(msg) {
   process.exit(2);
 }
 
-function readJson(file) {
-  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; }
+const source = declaredSource(project);
+if (!source) refuse(`${project} doesn't declare the ${SUITE} marketplace in .claude/settings.json or .claude/settings.local.json. Nothing changed.`);
+if (source.source !== "github") {
+  refuse(`${project} loads the suite from ${describeSource(source)}, not a GitHub release. A test copy follows the repository's files, so there is nothing to upgrade. Nothing changed.`);
 }
 
-const source = declaredSource(project);
-if (!source) refuse(`${project} doesn't declare the ${SUITE} marketplace in .claude/settings.json or .claude/settings.local.json.`);
-if (source.source !== "github") {
-  refuse(`${project} loads the suite from ${source.path || source.url || source.source}, not a GitHub release. A test copy follows the repository's files, so there is nothing to upgrade.`);
+// The project file, read and checked before anything runs, so a broken one can't stop the upgrade
+// half done. Missing is fine: the upgrade writes it.
+const projectFile = path.join(project, PROJECT_FILE);
+const fileProblem = (text) => {
+  let doc;
+  try { doc = JSON.parse(stripBom(text)); } catch (e) { return `isn't valid JSON (${e.message})`; }
+  return doc && typeof doc === "object" && !Array.isArray(doc) ? null : "isn't a JSON object";
+};
+let projectDoc = null;
+if (fs.existsSync(projectFile)) {
+  let text;
+  try { text = fs.readFileSync(projectFile, "utf8"); } catch (e) { refuse(`.claude/mendix-project.json can't be read (${e.code || e.message}). Nothing changed.`); }
+  const problem = fileProblem(text);
+  if (problem) refuse(`.claude/mendix-project.json ${problem}. Fix it first. Nothing changed.`);
+  projectDoc = JSON.parse(stripBom(text));
 }
+const recorded = projectDoc && typeof projectDoc.suite === "string" ? projectDoc.suite : null;
 
 function installed(plugin) {
   const all = (readJson(path.join(pluginsDir(), "installed_plugins.json")) || {}).plugins || {};
@@ -51,40 +87,108 @@ function installed(plugin) {
 }
 
 const suiteNow = installed(SUITE);
-if (!suiteNow) refuse(`${SUITE} isn't installed for ${project}. Run: claude plugin install ${SUITE}@${SUITE} --scope project`);
+if (!suiteNow) refuse(`${SUITE} isn't installed for ${project}. Run: claude plugin install ${SUITE}@${SUITE} --scope project. Nothing changed.`);
 const hasStarter = !!installed(STARTER);
+const from = suiteNow.version;
+if (!parseVersion(from)) refuse(`the installed ${SUITE} has no readable version (${JSON.stringify(from)}) in installed_plugins.json. Nothing changed.`);
 
 let newest;
-try { newest = newestRelease(); } catch (e) { refuse(`the newest release couldn't be read from GitHub: ${e.message}`); }
-
-const projectFile = path.join(project, ".claude", "mendix-project.json");
-const recorded = (readJson(projectFile) || {}).suite || null;
-const from = suiteNow.version;
+try { newest = newestRelease(); } catch (e) { refuse(`the newest release couldn't be read from GitHub: ${e.message}. Nothing changed.`); }
 
 function whatsNew(to) {
-  if (compareVersions(to, from) <= 0) return "";
-  const log = releasedChangelog(`${SUITE}--v${to}`);
+  if (!(compareVersions(to, from) > 0)) return "";
+  const log = releasedChangelog(`${TAG_PREFIX}${to}`);
   if (!log) return "(the release's changelog couldn't be read)";
   return sectionsBetween(log, from, to).map((s) => `## ${s.heading}\n${s.body}`).join("\n\n");
 }
 
-// Writes the top-level "suite": "<version>" into the project file, keeping the rest of the file as
-// it is where it can (a top-level key sits at two spaces), else rewriting it as standard JSON.
-function record(version) {
-  if (!fs.existsSync(projectFile)) {
-    fs.mkdirSync(path.dirname(projectFile), { recursive: true });
-    fs.writeFileSync(projectFile, `{\n  "suite": "${version}"\n}\n`);
+// Key order doesn't matter when checking the edited file says what it should.
+const canonical = (v) => Array.isArray(v) ? v.map(canonical)
+  : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])])) : v;
+const sameJson = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+// Writes the top-level "suite": "<version>" into the project file by replacing only that value's
+// characters (or inserting the member before the first one), so the file's indent, line endings,
+// byte-order mark, numbers and everything else stay as written. Throws when the version isn't one,
+// the file is no longer a JSON object, or the edit can't be made exactly; nothing is written then.
+function recordIn(file, version) {
+  if (!parseVersion(version)) throw new Error(`${JSON.stringify(version)} isn't a version`);
+  if (!fs.existsSync(file)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ suite: version }, null, 2) + "\n");
     return;
   }
-  const text = fs.readFileSync(projectFile, "utf8");
-  const top = /^  "suite"\s*:\s*"[^"]*"/m;
-  let next = top.test(text)
-    ? text.replace(top, `  "suite": "${version}"`)
-    : text.replace(/^\{(\r?\n)/, (m, nl) => `{${nl}  "suite": "${version}",${nl}`);
+  const raw = fs.readFileSync(file, "utf8");
+  const bom = raw.charCodeAt(0) === 0xfeff ? "﻿" : "";
+  const text = stripBom(raw);
+  const problem = fileProblem(text);
+  if (problem) throw new Error(`.claude/mendix-project.json ${problem}`);
+  const want = { ...JSON.parse(text), suite: version };
+  const value = JSON.stringify(version);
+  const { open, close, members } = topLevelMembers(text);
+  // the last top-level "suite" is the one JSON.parse keeps
+  const suite = members.filter((m) => m.key === "suite").pop();
+  let next;
+  if (suite) next = text.slice(0, suite.valueStart) + value + text.slice(suite.valueEnd);
+  else if (members.length) {
+    // before the first member, with the same whitespace that already leads into it
+    const lead = text.slice(open + 1, members[0].keyStart);
+    next = text.slice(0, open + 1) + lead + `"suite": ${value},` + lead + text.slice(members[0].keyStart);
+  } else next = text.slice(0, open + 1) + `"suite": ${value}` + text.slice(close);
   let ok = false;
-  try { ok = JSON.parse(next).suite === version; } catch {}
-  if (!ok) next = JSON.stringify({ ...JSON.parse(text), suite: version }, null, 2) + "\n";
-  fs.writeFileSync(projectFile, next);
+  try { ok = sameJson(JSON.parse(next), want); } catch {}
+  if (!ok) throw new Error(`.claude/mendix-project.json couldn't be edited in place; set "suite": ${value} in it by hand`);
+  fs.writeFileSync(file, bom + next);
+}
+
+// The top-level members of a JSON object text that has already parsed: where each key and value
+// start and end, so "suite" is changed by replacing only its value's characters and nothing else in
+// the file moves (no rewrite, so big numbers, 1.50, spacing and key order all stay exactly as
+// written).
+function topLevelMembers(text) {
+  let i = 0;
+  const ws = () => { while (/\s/.test(text[i] || "")) i++; };
+  const str = () => { i++; while (text[i] !== '"') { if (i >= text.length) throw new Error("unterminated string"); i += text[i] === "\\" ? 2 : 1; } i++; };
+  const val = () => {
+    if (text[i] === '"') return str();
+    if (text[i] === "{" || text[i] === "[") {
+      let depth = 0;
+      do {
+        if (text[i] === '"') { str(); continue; }
+        if (text[i] === "{" || text[i] === "[") depth++;
+        else if (text[i] === "}" || text[i] === "]") depth--;
+        i++;
+        if (i > text.length) throw new Error("unbalanced");
+      } while (depth > 0);
+      return;
+    }
+    while (i < text.length && !/[\s,\]}]/.test(text[i])) i++;
+  };
+  ws();
+  if (text[i] !== "{") throw new Error("not an object");
+  const open = i++;
+  const members = [];
+  for (;;) {
+    ws();
+    if (text[i] === "}") return { open, close: i, members };
+    const keyStart = i; str();
+    const key = JSON.parse(text.slice(keyStart, i));
+    ws(); if (text[i] !== ":") throw new Error("expected a colon"); i++; ws();
+    const valueStart = i; val();
+    members.push({ key, keyStart, valueStart, valueEnd: i });
+    ws();
+    if (text[i] === ",") { i++; continue; }
+    if (text[i] === "}") return { open, close: i, members };
+    throw new Error("expected , or }");
+  }
+}
+
+// Once claude has moved the install, a failure to record is reported as such, never as a stack trace.
+function record(version) {
+  try { recordIn(projectFile, version); } catch (e) {
+    console.error(`REFUSED: ${SUITE} is installed at ${installed(SUITE)?.version ?? "nothing"}, but "suite": ${JSON.stringify(version)} couldn't be written to .claude/mendix-project.json: ${e.message}. Fix the file and run the upgrade again (it only records when already on the newest release).`);
+    process.exit(2);
+  }
 }
 
 const behind = compareVersions(newest.version, from) > 0;
@@ -101,33 +205,129 @@ if (!behind) {
   process.exit(0);
 }
 
-function claude(args) {
-  const cmd = `${process.env.MENDIX_AGENTIC_CLAUDE || "claude"} ${args.join(" ")}`;
-  const r = spawnSync(cmd, { cwd: project, encoding: "utf8", shell: true, windowsHide: true, timeout: 300000 });
-  return { ok: r.status === 0, out: `${r.stdout || ""}${r.stderr || ""}`.trim() || r.error?.message || "" };
+// PATH without relative entries (they would resolve against the project folder) and without
+// entries inside the project; used both to find claude and as the PATH claude runs with.
+const pathKey = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH") || "PATH";
+// Compared both as written and as real paths (fs.realpathSync.native), so an 8.3 short name or a
+// junction or symlink into the project counts as the project. A path that can't be resolved is
+// compared as written.
+const real = (p) => { try { return fs.realpathSync.native(p); } catch { return null; } };
+const projectReal = real(project);
+const norm = (p) => (process.platform === "win32" ? path.resolve(p).toLowerCase() : path.resolve(p));
+const within = (root, dir) => {
+  const rel = path.relative(norm(root), norm(dir));
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+};
+function inProject(dir) {
+  if (within(project, dir)) return true;
+  const r = real(dir);
+  return !!r && (within(project, r) || (!!projectReal && within(projectReal, r)));
 }
+function safePath() {
+  return (process.env[pathKey] || "").split(path.delimiter)
+    .map((raw) => raw.trim().replace(/^"(.*)"$/, "$1"))
+    .filter((dir) => dir && path.isAbsolute(dir) && !inProject(path.resolve(dir)));
+}
+
+// The claude command: the override, else the first claude program on PATH outside the project, by full path.
+function claudeCommand() {
+  if (process.env.MENDIX_AGENTIC_CLAUDE) return process.env.MENDIX_AGENTIC_CLAUDE;
+  const win = process.platform === "win32";
+  const exts = win
+    ? (process.env.PATHEXT || ".COM;.EXE;.BAT;.CMD").split(";").map((e) => e.toLowerCase()).filter((e) => [".com", ".exe", ".bat", ".cmd"].includes(e))
+    : [""];
+  for (const dir of safePath()) {
+    for (const ext of exts) {
+      const f = path.join(dir, `claude${ext}`);
+      try { if (fs.statSync(f).isFile()) return `"${f}"`; } catch {}
+    }
+  }
+  return null;
+}
+
+function killTree(pid) {
+  try {
+    if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" });
+    else process.kill(-pid, "SIGKILL");
+  } catch {}
+}
+
+const timeoutMs = Number(process.env.MENDIX_AGENTIC_CLAUDE_TIMEOUT_MS) > 0 ? Number(process.env.MENDIX_AGENTIC_CLAUDE_TIMEOUT_MS) : 300000;
+// How long to keep reading output after the step has exited, for what is still in the pipes. A
+// process the step started and left running (holding the pipes) doesn't hold the upgrade past this.
+const PIPE_GRACE_MS = 1000;
+// One claude step. The outcome is decided when the step's process exits, not when its pipes close.
+// The tree is killed only on a timeout before that exit, so a pid that has already exited (and
+// could be reused) is never targeted.
+function claude(command, args) {
+  return new Promise((resolve) => {
+    let out = "";
+    let timedOut = false;
+    let exited = false;
+    let done = false;
+    const child = spawn(`${command} ${args.join(" ")}`, {
+      cwd: project, shell: true, windowsHide: true, detached: process.platform !== "win32",
+      env: { ...cleanGitEnv(), [pathKey]: safePath().join(path.delimiter), NoDefaultCurrentDirectoryInExePath: "1" },
+    });
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      try { child.unref(); } catch {}
+      for (const s of [child.stdout, child.stderr]) { try { s.removeAllListeners("data"); s.destroy(); } catch {} }
+      const note = timedOut ? `timed out after ${timeoutMs / 1000} s; stopped it and everything it started\n` : "";
+      resolve({ ok, out: note + out.trim() });
+    };
+    child.stdout.on("data", (d) => { out += d; });
+    child.stderr.on("data", (d) => { out += d; });
+    const timer = setTimeout(() => {
+      if (exited) return;
+      timedOut = true;
+      killTree(child.pid);
+      // if even the kill doesn't produce an exit, give up waiting rather than hang
+      setTimeout(() => finish(false), 10000).unref();
+    }, timeoutMs);
+    child.on("error", (e) => { out += e.message; if (!exited) { exited = true; finish(false); } });
+    child.on("exit", (code) => {
+      exited = true;
+      clearTimeout(timer);
+      const ok = code === 0 && !timedOut;
+      // the pipes usually close at once; if something the step left behind keeps them open, stop reading
+      const grace = setTimeout(() => finish(ok), PIPE_GRACE_MS);
+      child.on("close", () => { clearTimeout(grace); finish(ok); });
+    });
+  });
+}
+
+const command = claudeCommand();
+if (!command) refuse(`no claude program found on PATH (outside the project folder). Nothing changed.`);
 
 const steps = [["plugin", "marketplace", "update", SUITE], ["plugin", "update", `${SUITE}@${SUITE}`, "--scope", "project"]];
 for (const args of steps) {
-  const r = claude(args);
+  const r = await claude(command, args);
   if (!r.ok) {
-    const now = installed(SUITE);
-    if (now && now.version !== from) record(now.version);
-    refuse(`\`claude ${args.join(" ")}\` failed:\n${r.out}\n${SUITE} is installed at ${now ? now.version : "nothing"}${now && now.version !== from ? ", recorded" : ", unchanged"}.`);
+    const at = installed(SUITE);
+    const moved = at && at.version !== from && parseVersion(at.version);
+    if (moved) record(at.version);
+    refuse(`\`claude ${args.join(" ")}\` failed:\n${r.out}\n${SUITE} is installed at ${at ? at.version : "nothing"}${moved ? ", recorded" : at && at.version !== from ? ", not recorded (not a version)" : ", unchanged"}.`);
   }
 }
 
+// Only a real version is ever written to the project file.
 const after = installed(SUITE);
 if (!after || after.version !== newest.version) {
-  refuse(`after the update, ${SUITE} is installed at ${after ? after.version : "nothing"}, not ${newest.version}. Is the release branch on GitHub at ${SUITE}--v${newest.version}?`);
+  const moved = after && after.version !== from && parseVersion(after.version);
+  if (moved) record(after.version);
+  refuse(`after the update, ${SUITE} is installed at ${after ? after.version : "nothing"}${moved ? " (recorded)" : ""}, not ${newest.version}. Is the release branch on GitHub at ${TAG_PREFIX}${newest.version}?`);
 }
 record(newest.version);
 
 let starterNote = "";
 if (hasStarter) {
-  const r = claude(["plugin", "update", `${STARTER}@${SUITE}`, "--scope", "project"]);
+  const args = ["plugin", "update", `${STARTER}@${SUITE}`, "--scope", "project"];
+  const r = await claude(command, args);
   if (!r.ok) {
-    console.error(`REFUSED: ${SUITE} moved to ${newest.version} and is recorded, but \`claude plugin update ${STARTER}@${SUITE} --scope project\` failed:\n${r.out}\nRun that command again.`);
+    console.error(`REFUSED: ${SUITE} moved to ${newest.version} and is recorded, but \`claude ${args.join(" ")}\` failed:\n${r.out}\nRun that command again.`);
     process.exit(2);
   }
   starterNote = ` (and ${STARTER})`;

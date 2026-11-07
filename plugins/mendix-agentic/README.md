@@ -276,7 +276,11 @@ declares a laptop-folder marketplace is told to switch instead. Nothing moves un
 **Upgrade** is one step: ask for it (the `upgrade-suite` skill), or run
 `node <suite>/skills/upgrade-suite/scripts/upgrade.mjs` in the project (`--check` to preview). It
 updates the project's install to the newest release, records the version, and prints the changelog
-in between. Then `/reload-plugins` and commit `.claude/mendix-project.json`.
+in between. Then `/reload-plugins` and commit `.claude/mendix-project.json`. It refuses, changing nothing, when
+`.claude/mendix-project.json` isn't a JSON object; it changes only the `"suite"` value there, leaving the rest of the
+file exactly as written. It runs `claude` by its full path from `PATH`, never from the project folder, and without
+any inherited `GIT_DIR`-style variables (SPB-254). A recorded `"suite"` that isn't a version is pointed at the
+upgrade, not a reload.
 
 **Test copies** (the throwaway app, proof copies, starter rehearsals) don't declare the marketplace.
 They load the repository's files directly, so they always run the current, unreleased work:

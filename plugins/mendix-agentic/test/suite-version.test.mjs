@@ -1,106 +1,14 @@
 // The session-start version check (hooks/suite-version.mjs) and the upgrade (skills/upgrade-suite).
 // A local git repo stands in for GitHub (MENDIX_AGENTIC_REPO), a temp folder for ~/.claude
 // (CLAUDE_CONFIG_DIR), and a small script for the `claude` command (MENDIX_AGENTIC_CLAUDE).
+// The shared set-up is in suite-version-helpers.mjs; SPB-254's review fixes are tested in suite-version-review.test.mjs.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { headlines, newsLine, sectionsBetween } from "../hooks/suite-release.mjs";
-
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const HOOK = path.join(ROOT, "hooks", "suite-version.mjs");
-const RELEASE = path.join(ROOT, "hooks", "suite-release.mjs");
-const UPGRADE = path.join(ROOT, "skills", "upgrade-suite", "scripts", "upgrade.mjs");
-const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8" }).trim();
-
-const CHANGELOG_100 = "# Changelog\n\n## 1.0.0 (2026-11-03)\n\n- **The split.** Old news.\n";
-const CHANGELOG_110 =
-  "# Changelog\n\n## 1.1.0 (2026-11-04)\n\n- **Projects hear when they are behind.** A session start says so.\n" +
-  "- The upgrade is one step: a long tail that is not a bold lead. Second sentence.\n\n" +
-  "## 1.0.0 (2026-11-03)\n\n- **The split.** Old news.\n";
-
-function setup({ installed = "1.0.0", inCache = true, recorded, source = { source: "github", repo: "JoshNorris-Titan/mendix-agentic", ref: "release" }, starter = false } = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-"));
-  const remote = path.join(tmp, "remote");
-  fs.mkdirSync(path.join(remote, "plugins", "mendix-agentic"), { recursive: true });
-  git(remote, "init", "-q", "-b", "main");
-  git(remote, "config", "user.email", "t@example.com");
-  git(remote, "config", "user.name", "Test");
-  const log = path.join(remote, "plugins", "mendix-agentic", "CHANGELOG.md");
-  fs.writeFileSync(log, CHANGELOG_100);
-  git(remote, "add", "-A"); git(remote, "commit", "-qm", "1.0.0"); git(remote, "tag", "mendix-agentic--v1.0.0");
-  fs.writeFileSync(log, CHANGELOG_110);
-  git(remote, "commit", "-qam", "1.1.0"); git(remote, "tag", "mendix-agentic--v1.1.0");
-  git(remote, "tag", "mendix-starter--v9.0.0");
-
-  const config = path.join(tmp, "config");
-  const plugin = inCache ? path.join(config, "plugins", "cache", "mendix-agentic", "mendix-agentic", installed) : path.join(tmp, "repo", "plugins", "mendix-agentic");
-  fs.mkdirSync(path.join(plugin, ".claude-plugin"), { recursive: true });
-  fs.writeFileSync(path.join(plugin, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "mendix-agentic", version: installed }));
-
-  const proj = path.join(tmp, "proj");
-  fs.mkdirSync(path.join(proj, ".claude"), { recursive: true });
-  const pj = { _comment: "keep me", name: "Demo" };
-  if (recorded) pj.suite = recorded;
-  fs.writeFileSync(path.join(proj, ".claude", "mendix-project.json"), JSON.stringify(pj, null, 2) + "\n");
-  fs.writeFileSync(path.join(proj, ".claude", "settings.json"), JSON.stringify({ extraKnownMarketplaces: { "mendix-agentic": { source } } }, null, 2));
-  const entry = (v) => ({ scope: "project", projectPath: proj, installPath: plugin, version: v });
-  const plugins = { "mendix-agentic@mendix-agentic": [entry(installed)] };
-  if (starter) plugins["mendix-starter@mendix-agentic"] = [entry("1.0.0")];
-  fs.mkdirSync(path.join(config, "plugins"), { recursive: true });
-  fs.writeFileSync(path.join(config, "plugins", "installed_plugins.json"), JSON.stringify({ version: 2, plugins }, null, 2));
-
-  // Stand-in for `claude`: logs its arguments; `plugin update mendix-agentic@...` moves the install to FAKE_TO.
-  const fake = path.join(tmp, "fake-claude.mjs");
-  fs.writeFileSync(fake, `
-import fs from "node:fs"; import path from "node:path";
-const args = process.argv.slice(2);
-fs.appendFileSync(${JSON.stringify(path.join(tmp, "claude-calls.txt"))}, args.join(" ") + "\\n");
-if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-agentic@mendix-agentic" && process.env.FAKE_TO) {
-  const f = path.join(process.env.CLAUDE_CONFIG_DIR, "plugins", "installed_plugins.json");
-  const j = JSON.parse(fs.readFileSync(f, "utf8"));
-  j.plugins["mendix-agentic@mendix-agentic"][0].version = process.env.FAKE_TO;
-  fs.writeFileSync(f, JSON.stringify(j));
-}
-`);
-  const env = {
-    ...process.env,
-    CLAUDE_CONFIG_DIR: config,
-    CLAUDE_PLUGIN_ROOT: plugin,
-    CLAUDE_PLUGIN_DATA: path.join(tmp, "data"),
-    CLAUDE_PROJECT_DIR: proj,
-    MENDIX_AGENTIC_REPO: remote,
-    MENDIX_AGENTIC_CLAUDE: `node "${fake}"`,
-    FAKE_TO: "1.1.0",
-  };
-  return {
-    tmp, proj, env, remote,
-    calls: () => { try { return fs.readFileSync(path.join(tmp, "claude-calls.txt"), "utf8"); } catch { return ""; } },
-    projectFile: () => JSON.parse(fs.readFileSync(path.join(proj, ".claude", "mendix-project.json"), "utf8")),
-    done: () => fs.rmSync(tmp, { recursive: true, force: true }),
-  };
-}
-
-// What the background refresh does, run in the foreground so the hook run after it sees the result.
-function refresh(w) {
-  const r = spawnSync("node", [RELEASE, "--refresh"], { encoding: "utf8", env: w.env });
-  assert.equal(r.status, 0, r.stderr);
-}
-
-function hook(w, { refreshFirst = true, source = "startup" } = {}) {
-  if (refreshFirst) refresh(w);
-  const r = spawnSync("node", [HOOK], { input: JSON.stringify({ source }), encoding: "utf8", env: w.env });
-  assert.equal(r.status, 0, r.stderr);
-  return r.stdout ? JSON.parse(r.stdout) : null;
-}
-
-function upgrade(w, ...args) {
-  return spawnSync("node", [UPGRADE, ...args], { encoding: "utf8", env: w.env });
-}
+import { git, setup, hook, upgrade } from "./suite-version-helpers.mjs";
 
 test("a project behind the newest release is told so, with what the newer release brings", () => {
   const w = setup();
@@ -171,9 +79,9 @@ test("with nothing remembered, a session start says nothing and refreshes in the
   const w = setup();
   try {
     assert.equal(hook(w, { refreshFirst: false }), null);
-    const log = path.join(w.tmp, "data", "changelog-mendix-agentic--v1.1.0.md");
+    const log = path.join(w.tmp, "data", "mendix-agentic--v1.1.0-changelog.md");
     for (let i = 0; i < 100 && !fs.existsSync(log); i++) await new Promise((r) => setTimeout(r, 200));
-    const cache = JSON.parse(fs.readFileSync(path.join(w.tmp, "data", "newest-release.json"), "utf8"));
+    const cache = JSON.parse(fs.readFileSync(path.join(w.tmp, "data", "mendix-agentic-newest-release.json"), "utf8"));
     assert.equal(cache.release.version, "1.1.0");
     assert.match(hook(w, { refreshFirst: false }).systemMessage, /1\.1\.0 is out\. New in 1\.1\.0: Projects hear/);
   } finally { w.done(); }
@@ -263,7 +171,7 @@ test("an unreachable repository is remembered, so the next start doesn't wait on
   try {
     w.env.MENDIX_AGENTIC_REPO = path.join(w.tmp, "no-such-repo");
     assert.equal(hook(w), null);
-    const cache = JSON.parse(fs.readFileSync(path.join(w.tmp, "data", "newest-release.json"), "utf8"));
+    const cache = JSON.parse(fs.readFileSync(path.join(w.tmp, "data", "mendix-agentic-newest-release.json"), "utf8"));
     assert.equal(cache.release, null);
   } finally { w.done(); }
 });
