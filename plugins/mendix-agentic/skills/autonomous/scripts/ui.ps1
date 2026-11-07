@@ -92,9 +92,14 @@ public static class BoxInput {
 }
 '@
 [BoxInput]::SetProcessDPIAware() | Out-Null  # physical pixels
+# The machine-wide input lock shared with studio-agentic (SPB-250): one agent at a time on the mouse and keyboard.
+. (Join-Path $PSScriptRoot 'input-lock.ps1')
 # Brings Studio Pro to the front (an Alt tap lets a background process take focus, then Esc disarms the menu bar),
 # and refuses to go on unless one of its windows is in front. Menus only show their items then (SPB-040, SPB-070).
+# First of all it takes the input lock, or refuses while another agent holds it (SPB-250); every click and key in
+# these scripts comes after an Assert-Front.
 function Assert-Front($p) {
+  Assert-UiInputLock
   # a minimized window keeps its UI Automation tree, but nothing is drawn where it says, so clicks and hit tests land
   # elsewhere (SPB-073); bringing it forward doesn't un-minimize it, so restore it first
   if ([BoxInput]::IsIconic($p.MainWindowHandle)) { [BoxInput]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep -Milliseconds 800 }

@@ -57,9 +57,13 @@ public static class M {
 }
 '@
 [M]::SetProcessDPIAware() | Out-Null  # physical pixels; the screen is scaled 150%
+# The machine-wide input lock shared with studio-agentic (SPB-250): one agent at a time on the mouse and keyboard.
+. (Join-Path $PSScriptRoot 'input-lock.ps1')
 # Bring the app's Studio Pro forward (Alt tap only when another process is in front, then Esc to disarm the
-# menu bar, per SPB-014) and refuse to go on unless one of its windows is in front.
+# menu bar, per SPB-014) and refuse to go on unless one of its windows is in front. First of all it takes the input
+# lock, or refuses while another agent holds it (SPB-250).
 function Assert-Front($p) {
+  Assert-UiInputLock
   # a minimized window keeps its UI Automation tree but draws nothing, and its Run menu lists no items (SPB-070/073)
   if ([W]::IsIconic($p.MainWindowHandle)) { [W]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep -Milliseconds 800 }
   $fgPid = 0; try { $fgPid = $AE::FromHandle([W]::GetForegroundWindow()).Current.ProcessId } catch {}
