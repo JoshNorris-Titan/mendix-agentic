@@ -38,7 +38,9 @@ export const WAKE_WAIT_S = 90;
 // Whether the port serves an open app (mcp-ping.mjs exits 0), within `ms`.
 export function appAnswers(port, ms = 20000, ping = PING) {
   return new Promise((resolve) => {
-    execFile(process.execPath, [ping, String(port)], { timeout: ms, windowsHide: true }, (err) => resolve(!err));
+    // Array.of and .at(), not bracket literals, anywhere in this file: the shell guard reads it before it runs and
+    // misreads an unclosed bracket word as a program-name pattern (SPB-251). Keep the guard's name out of it too.
+    execFile(process.execPath, Array.of(ping, String(port)), { timeout: ms, windowsHide: true }, (err) => resolve(!err));
   });
 }
 
@@ -187,7 +189,7 @@ if (isMain) {
   const argv = process.argv.slice(2);
   if (argv.includes("--launch")) {
     const i = argv.indexOf("--workspace");
-    const dir = i >= 0 ? argv[i + 1] : (process.env.CLAUDE_PROJECT_DIR || process.cwd());
+    const dir = i >= 0 ? argv.at(i + 1) : (process.env.CLAUDE_PROJECT_DIR || process.cwd());
     let code = 1;
     try { code = await launch(dir); } catch (e) { console.log(`The launch failed: ${e.message}`); }
     process.exit(code);

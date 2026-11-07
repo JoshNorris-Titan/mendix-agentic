@@ -3,14 +3,14 @@
 
 # Backlog
 
-_154 tickets, 65 open._
+_155 tickets, 66 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 58 |
-| ready | 3 |
+| ready | 4 |
 | in-progress | 2 |
 | in-review | 2 |
 | done | 88 |
@@ -32,12 +32,13 @@ _154 tickets, 65 open._
 | [SPB-242](SPB-242-first-real-use-of-version-control-in-webcoquote.md) | First real use of version-control, in WebCoQuote | task | ready | P2 | S |
 | [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
 | [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
+| [SPB-251](SPB-251-guard-git-refuses-any-node-script-holding-an-unc.md) | guard-git refuses any node script holding an unclosed bracket word with a g in it | bug | ready | P2 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 88/153 done_
+_in-progress · 88/154 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -194,6 +195,7 @@ _in-progress · 88/153 done_
 | [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | done | P1 | S |
 | [SPB-249](SPB-249-take-suite-1-23-0-on-titan-time-brookfield-ameri.md) | Take suite 1.23.0 on Titan Time, Brookfield, Ameristar Orion X and DataConnect | task | done | P1 | S |
 | [SPB-250](SPB-250-open-studio-pro-and-set-its-mcp-port-automatical.md) | Open Studio Pro and set its MCP port automatically when a session starts | story | in-progress | P2 | M |
+| [SPB-251](SPB-251-guard-git-refuses-any-node-script-holding-an-unc.md) | guard-git refuses any node script holding an unclosed bracket word with a g in it | bug | ready | P2 | S |
 
 ## Closed
 
