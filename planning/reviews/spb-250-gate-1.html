@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-250 Gate 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-250 · Gate 1 · waiting for your approval</span>
+    <h1>The app opens itself when you start working</h1>
+    <span class="kind">Feature</span>
+  </header>
+
+  <section class="summary">
+    <p>Today, when you start Claude in one of your Mendix projects and Studio Pro isn't already open on that app, nothing happens on its own. You have to ask for the app to be opened, wait for it, and then reconnect Claude to it by hand, or Claude simply can't see or change the app for the whole session.</p>
+    <p>After this, starting a session is enough. If the app isn't open, Claude opens it in the right version of Studio Pro, points the connection at that project's own number, and waits until the app answers. You see one short line saying it's opening and then one saying it's ready. If the app is already open, nothing happens. Claude never closes anything of yours to make room: if something is in the way (another app open in the same Studio Pro version, not enough free memory, the app saved by a different version), it tells you what is in the way and carries on without the app, exactly like today.</p>
+    <p class="moved"><b>Where my reading has moved:</b> opening Studio Pro is the easy half; the opener already exists and does all the safety checks. The hard half is that Claude only connects to Studio Pro once, at the very start, so a session that starts before the app is ready stays blind. Question 2 is about how I get round that. I'll test first whether Claude can hold its startup until the app answers; if it can't, you'd get one prompt to reconnect when the app is ready.</p>
+  </section>
+
+  <section>
+    <h2>Steps, with your stops</h2>
+    <ol class="steps">
+      <li class="now">This page: you approve the reading and answer the questions. <span class="tag">your stop</span></li>
+      <li>A quick test on the throwaway app: does a session that holds its startup until Studio Pro answers come up connected?</li>
+      <li>Session start learns to check whether the app answers, and if not, to open it with the existing safety checks.</li>
+      <li>Proved on the throwaway app: closed app opens and connects; already-open app is left alone; something in the way is reported and nothing is closed.</li>
+      <li>A new suite release, a fresh reviewer with no context checks it, then an evidence page for your approval. <span class="tag">your stop</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. Which sessions open the app?</legend>
+        <p class="why">Claude can't tell at the start whether a session will need the app (some only read tickets or files). Opening it costs a few minutes and a lot of memory.</p>
+        <label class="opt"><input type="radio" name="q1" value="Every new session in a Mendix project, with a per-project switch to turn it off" checked><span>Every new session in a Mendix project, with a per-project switch to turn it off <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Only projects that switch it on"><span>Only projects that switch it on</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Also resumed sessions, not just new ones"><span>New and resumed sessions both</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. How does Claude get connected?</legend>
+        <p class="why">Claude connects to the app only at the start. Holding startup until the app answers could take a few minutes before you can type.</p>
+        <label class="opt"><input type="radio" name="q2" value="Hold startup until the app answers if the test shows it works, otherwise open in the background and ask me to reconnect once" checked><span>Hold startup until the app answers, if the test shows that works; otherwise open in the background and tell you when to reconnect <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Always open in the background so I can type straight away, and tell me when to reconnect"><span>Always open in the background so you can type straight away, and tell you when to reconnect</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. When something is in the way</legend>
+        <p class="why">For example another app open in the same Studio Pro version, which shares the connection setting.</p>
+        <label class="opt"><input type="radio" name="q3" value="Tell me what is in the way and carry on without the app" checked><span>Tell you what is in the way and carry on without the app <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" value="Tell me and refuse any work until it is sorted"><span>Tell you and refuse any app work until it's sorted</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else</legend>
+        <textarea id="notes" aria-label="Anything else"></textarea>
+      </fieldset>
+      <div class="actions"><button type="submit">Copy answers</button><span id="status" role="status"></span></div>
+      <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
+    </form>
+  </section>
+</main>
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = [
+    'SPB-250 Gate 1 answers',
+    '1. Which sessions: ' + pick('q1'),
+    '2. Getting connected: ' + pick('q2'),
+    '3. Something in the way: ' + pick('q3'),
+    'Notes: ' + (notes || '(none)')
+  ].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 7; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>
