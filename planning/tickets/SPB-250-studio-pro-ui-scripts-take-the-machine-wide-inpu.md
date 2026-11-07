@@ -52,7 +52,7 @@ an unpushed branch). Reworked the same day after studio-agentic's no-context rev
 
 Evidence:
 
-- `node --test plugins/mendix-agentic/test/input-lock.test.mjs`: 8 of 8 pass.
+- `node --test plugins/mendix-agentic/test/input-lock.test.mjs`: 12 of 12 pass (round 3).
   - Static checks: the mutex name; the copied region's hash; `ui.ps1` / `run-app-ui.ps1` call `Assert-UiInputLock`
     at the top level after loading `input-lock.ps1`, and first in `Assert-Front`; every `.ps1` in
     `skills/autonomous/scripts` that drives Studio Pro (UI Automation patterns, `Invoke-Menu` / `Press` / `Set-Text` /
@@ -78,10 +78,20 @@ Not covered (out of scope):
 - Josh's own interactive launcher, `skills/open-studio-pro/scripts/open-studio-pro.ps1` (and `launch-core.ps1`'s
   `Start-AppInStudioPro` when it calls it): Josh runs it himself, at the keyboard. The hands-off launch,
   `open-app.ps1`, is gated.
-- `skills/open-studio-pro/scripts/revive.mjs` asks a hung Studio Pro to close (`CloseMainWindow`) and force-stops it
-  before reopening it through the gated `open-app.ps1` (hands-off) or Josh's launcher. Its close step doesn't take
-  the lock. Candidate follow-up.
 - The research tools in `planning/tools/`.
+
+`skills/open-studio-pro/scripts/revive.mjs` (round 3): its close step (`CloseMainWindow`, then `taskkill /T /F`) now
+runs in one PowerShell process that loads `input-lock.ps1`, calls `Assert-UiInputLock` first and `Exit-UiInputLock` in
+a `finally`. While another agent holds the lock it says "input lock held by another agent", closes nothing and exits 1.
+Tests 10-12 in `test/input-lock.test.mjs` (the target is a windowless node process the test starts).
+
+Round 3 also recopied `input-lock.ps1` from studio-agentic (hash re-pinned): Enter takes over a stale-looking hold
+only after `WaitOne(0)` succeeds, so a wrong "dead thread" verdict can't wreck a live hold; Test and Exit accept only
+the very lock object Enter returned and read the time limit Enter stored; an abandoned take names the dead job
+(`AbandonedBy`: suite, pid, ticket, purpose from its record), so a dead mendix-agentic script isn't taken for a dead AI
+Studio job.
+
+Known limits of the static check are listed at the top of `test/input-lock.test.mjs`.
 
 The lock object's job limit is 2 hours here, so a slow Studio Pro step isn't cut off by it.
 

@@ -18,7 +18,8 @@
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
 //   3. Asks the holder to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't
-//      close when asked.
+//      close when asked. This step holds the machine-wide input lock (SPB-250): while another agent holds it, it
+//      says "input lock held by another agent", closes nothing and exits 1.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run
 //      (MENDIX_AUTONOMOUS_RUN, with an "autonomous" block) with autonomous/scripts/open-app.ps1 and the run's own
 //      arguments, for this workspace; then pings once more.
@@ -97,18 +98,47 @@ export function sortOut(procs, { pid, mpr, version }) {
   return { holder, problems };
 }
 
-const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+// The close and force-stop run in one PowerShell process that holds the machine-wide input lock (SPB-250; the mutex
+// Global\agentic-input shared with studio-agentic) for the whole step: closing a window changes what is in front, so it
+// must not happen while another agent is using the mouse and keyboard. Held by another agent: nothing is closed.
+// lockName and waitSeconds are for the tests only (a test mutex, a short wait).
+const INPUT_LOCK = path.join(HERE, "..", "..", "autonomous", "scripts", "input-lock.ps1");
+export function closeScript(pid, { lockName = null, waitSeconds = 20 } = {}) {
+  const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+  const n = Math.max(1, Math.round(waitSeconds / 2));
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    `. ${q(INPUT_LOCK)}`,
+    lockName ? `$script:InputLockName = ${q(lockName)}` : "",
+    "try { Assert-UiInputLock } catch { if ($_.Exception.Message -like 'refused: another agent*') { 'LOCK-HELD'; exit 3 }; \"LOCK-ERROR $($_.Exception.Message)\"; exit 4 }",
+    "try {",
+    `  $id = ${Number(pid)}`,
+    "  $alive = { [bool](Get-Process -Id $id -ErrorAction SilentlyContinue) }",
+    "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }",
+    `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,
+    "  if (-not (& $alive)) { 'CLOSED'; exit 0 }",
+    "  'FORCING'",
+    "  $null = & taskkill.exe /PID $id /T /F 2>&1",
+    `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,
+    "  if (-not (& $alive)) { 'FORCED'; exit 0 }",
+    "  'STILL-RUNNING'; exit 1",
+    "} finally { Exit-UiInputLock }",
+  ].filter(Boolean).join("\n");
+}
 
-async function closeStudioPro(pid, say) {
-  spawnSync("powershell", ["-NoProfile", "-Command", `$p = Get-Process -Id ${pid} -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }`], { stdio: "ignore", timeout: 20000 });
-  for (let i = 0; i < 10 && alive(pid); i++) await sleep(2000);
-  if (!alive(pid)) { say(`closed: studiopro pid ${pid}`); return true; }
-  say(`studiopro pid ${pid} didn't close when asked; force-stopping it and its children`);
-  spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore", timeout: 20000 });
-  for (let i = 0; i < 10 && alive(pid); i++) await sleep(2000);
-  if (alive(pid)) { say(`studiopro pid ${pid} is still running after the force-stop`); return false; }
-  say(`force-stopped: studiopro pid ${pid}`);
-  return true;
+export async function closeStudioPro(pid, say, opts = {}) {
+  const enc = Buffer.from(closeScript(pid, opts), "utf16le").toString("base64");
+  const out = await new Promise((resolve) => execFile("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc],
+    { windowsHide: true, timeout: 120000 }, (err, stdout) => resolve(String(stdout || ""))));
+  const lines = out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.includes("LOCK-HELD")) { say(`not closing studiopro pid ${pid}: input lock held by another agent (another agent is using the mouse and keyboard)`); return false; }
+  const err = lines.find((l) => l.startsWith("LOCK-ERROR"));
+  if (err) { say(`not closing studiopro pid ${pid}: ${err.replace(/^LOCK-ERROR /, "")}`); return false; }
+  if (lines.includes("CLOSED")) { say(`closed: studiopro pid ${pid}`); return true; }
+  if (lines.includes("FORCING")) say(`studiopro pid ${pid} didn't close when asked; force-stopped it and its children`);
+  if (lines.includes("FORCED")) { say(`force-stopped: studiopro pid ${pid}`); return true; }
+  say(`studiopro pid ${pid} is still running after the force-stop${lines.length ? "" : " (the close step printed nothing)"}`);
+  return false;
 }
 
 // Launch refusals that would stop the reopen. The port may be held by the hung Studio Pro itself: by its pid, or by

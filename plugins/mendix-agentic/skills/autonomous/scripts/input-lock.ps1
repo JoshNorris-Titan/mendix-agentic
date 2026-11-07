@@ -30,14 +30,16 @@ function Get-InputLockOtherThreadView([System.Threading.Mutex]$Mutex) {
   } finally { $ps.Dispose() }
 }
 
-# What Enter-InputLock recorded for this name in this process: { Mutex; ManagedThreadId; NativeThreadId; Lock }.
+# What Enter-InputLock recorded for this name in this process: { Mutex; ManagedThreadId; NativeThreadId; ExpiresUtc; Lock }.
 function Get-InputLockSlot([string]$Name) { [AppDomain]::CurrentDomain.GetData("agentic-input-held:$Name") }
 
 # $null when $Lock is the object Enter-InputLock made in this process and this is the thread that took it; else why not.
 function Get-InputLockSlotProblem($Lock) {
   $slot = Get-InputLockSlot "$($Lock.Name)"
   if ($null -eq $slot) { return 'this process holds no input lock by that name (never taken, or released)' }
-  if (-not [object]::ReferenceEquals($slot.Mutex, $Lock.Mutex)) { return 'this lock object was not made by Enter-InputLock' }
+  # the very object Enter-InputLock returned: a hand-built one that reuses the slot's mutex is refused too
+  if (-not [object]::ReferenceEquals($slot.Lock, $Lock) -or -not [object]::ReferenceEquals($slot.Mutex, $Lock.Mutex)) {
+    return 'this lock object was not made by Enter-InputLock' }
   if ($slot.ManagedThreadId -ne [System.Threading.Thread]::CurrentThread.ManagedThreadId) {
     return 'the input lock was taken on another thread; every lock call must run on the thread that took it' }
   $null
@@ -61,7 +63,9 @@ function Test-InputLock {
         if (-not $own) { $why.Add('the input lock is held by another process or thread') }
         elseif ($abandoned) { $why.Add('the input lock was abandoned, so this lock object did not hold it') }
         elseif ($other -ne 'taken') { $why.Add("this lock object does not hold the mutex (another thread found it $other)") }
-        if ($Lock.ExpiresUtc -isnot [DateTime] -or $Lock.ExpiresUtc -le [DateTime]::UtcNow) {
+        # the limit Enter-InputLock stored in the slot, not the object's own (editable) ExpiresUtc
+        $limit = (Get-InputLockSlot "$($Lock.Name)").ExpiresUtc
+        if ($limit -isnot [DateTime] -or $limit -le [DateTime]::UtcNow) {
           $why.Add('the job time limit on the input lock has passed') }
       }
     }
@@ -85,26 +89,36 @@ function Enter-InputLock {
   $stale = $null
   $slot = Get-InputLockSlot $Name
   if ($null -ne $slot) {
-    $alive = @([System.Diagnostics.Process]::GetCurrentProcess().Threads | ForEach-Object { $_.Id }) -contains $slot.NativeThreadId
-    if ($alive -and $slot.ManagedThreadId -eq [System.Threading.Thread]::CurrentThread.ManagedThreadId) {
+    # this thread is alive by definition, so a hold it took is never stale, whatever the slot's other fields say
+    if ($slot.ManagedThreadId -eq [System.Threading.Thread]::CurrentThread.ManagedThreadId) {
       throw "input lock is already held by this process: $Name" }
+    $alive = @([System.Diagnostics.Process]::GetCurrentProcess().Threads | ForEach-Object { $_.Id }) -contains $slot.NativeThreadId
     if ($alive) { throw "input lock is already held by this process, on another thread: $Name" }
-    $stale = $slot   # the thread that took it has ended, so Windows has abandoned the mutex: drop that hold below
+    $stale = $slot   # its thread looks ended; dropped below, but only once the mutex is really ours
   }
   $m = New-Object System.Threading.Mutex($false, $Name)
-  if ($stale) {   # after opening ours, so the abandoned mutex stays alive and the take below reports it
-    $stale.Lock.Held = $false; [AppDomain]::CurrentDomain.SetData($key, $null)
-    try { $stale.Mutex.Dispose() } catch { }
-  }
   $abandoned = $false
   try { $got = $m.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $got = $true; $abandoned = $true }
+  # Not ours: leave a stale-looking slot exactly as it is (if its thread is in fact alive, it still holds the lock).
   if (-not $got) { $m.Dispose(); throw "input lock is held: $Name" }
+  if ($stale) {   # the mutex is ours now (free or abandoned), so the old hold really was dead: forget it
+    $stale.Lock.Held = $false
+    try { $stale.Mutex.Dispose() } catch { }
+  }
+  # Abandoned: say whose job died, from the record it left (information only; $null when there is none)
+  $previous = $null
+  if ($abandoned -and $RecordPath) {
+    $r = Get-InputLockRecord $RecordPath
+    if ($r) { $previous = [pscustomobject]@{ suite = "$($r.suite)"; pid = $r.pid; ticket = "$($r.ticket)"
+                                             purpose = "$($r.purpose)"; startUtc = "$($r.startUtc)" } }
+  }
   $now = [DateTime]::UtcNow
-  $lock = [pscustomobject][ordered]@{ Name = $Name; Mutex = $m; Held = $true; Abandoned = $abandoned; Pid = $PID
+  $lock = [pscustomobject][ordered]@{ Name = $Name; Mutex = $m; Held = $true; Abandoned = $abandoned
+                                      AbandonedBy = $previous; Pid = $PID
                                       ThreadId = [System.Threading.Thread]::CurrentThread.ManagedThreadId
                                       StartUtc = $now; ExpiresUtc = $now.AddSeconds($MaxSeconds); RecordPath = $RecordPath
                                       RecordError = $null }
-  [AppDomain]::CurrentDomain.SetData($key, @{ Mutex = $m; ManagedThreadId = $lock.ThreadId
+  [AppDomain]::CurrentDomain.SetData($key, @{ Mutex = $m; ManagedThreadId = $lock.ThreadId; ExpiresUtc = $lock.ExpiresUtc
                                                NativeThreadId = [AppDomain]::GetCurrentThreadId(); Lock = $lock })
   if ($RecordPath) {
     try {
@@ -112,7 +126,7 @@ function Enter-InputLock {
       $info = [ordered]@{ note = 'information only; the lock is the mutex'; mutex = $Name; pid = $PID
                           processStartUtc = (Get-Process -Id $PID).StartTime.ToUniversalTime().ToString('o')
                           suite = $Suite; ticket = $Ticket; purpose = $Purpose; startUtc = $now.ToString('o')
-                          expiresUtc = $lock.ExpiresUtc.ToString('o'); tookAbandoned = $abandoned }
+                          expiresUtc = $lock.ExpiresUtc.ToString('o'); tookAbandoned = $abandoned; abandonedBy = $previous }
       [IO.File]::WriteAllText($RecordPath, ($info | ConvertTo-Json))
     } catch { $lock.RecordError = $_.Exception.Message }
   }
