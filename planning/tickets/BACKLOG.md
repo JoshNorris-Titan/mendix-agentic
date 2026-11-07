@@ -10,8 +10,8 @@ _157 tickets, 67 open._
 | Status | Count |
 | --- | --- |
 | backlog | 59 |
-| ready | 5 |
-| in-progress | 1 |
+| ready | 4 |
+| in-progress | 2 |
 | in-review | 2 |
 | done | 89 |
 | cancelled | 1 |
@@ -23,6 +23,7 @@ _157 tickets, 67 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
+| [SPB-252](SPB-252-take-suite-1-24-0-on-every-project.md) | Take suite 1.24.0 on every project | task | in-progress | P1 | S |
 
 ## Ready to pick up
 
@@ -32,7 +33,6 @@ _157 tickets, 67 open._
 | [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
 | [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
 | [SPB-251](SPB-251-guard-git-refuses-any-node-script-holding-an-unc.md) | guard-git refuses any node script holding an unclosed bracket word with a g in it | bug | ready | P2 | S |
-| [SPB-252](SPB-252-take-suite-1-24-0-on-every-project.md) | Take suite 1.24.0 on every project | task | ready | P1 | S |
 
 ## By epic
 
@@ -196,7 +196,7 @@ _in-progress · 89/156 done_
 | [SPB-249](SPB-249-take-suite-1-23-0-on-titan-time-brookfield-ameri.md) | Take suite 1.23.0 on Titan Time, Brookfield, Ameristar Orion X and DataConnect | task | done | P1 | S |
 | [SPB-250](SPB-250-open-studio-pro-and-set-its-mcp-port-automatical.md) | Open Studio Pro and set its MCP port automatically when a session starts | story | done | P2 | M |
 | [SPB-251](SPB-251-guard-git-refuses-any-node-script-holding-an-unc.md) | guard-git refuses any node script holding an unclosed bracket word with a g in it | bug | ready | P2 | S |
-| [SPB-252](SPB-252-take-suite-1-24-0-on-every-project.md) | Take suite 1.24.0 on every project | task | ready | P1 | S |
+| [SPB-252](SPB-252-take-suite-1-24-0-on-every-project.md) | Take suite 1.24.0 on every project | task | in-progress | P1 | S |
 | [SPB-253](SPB-253-phase-exit-test-s-within-seconds-check-fails-und.md) | phase-exit test's within-seconds check fails under machine load | bug | backlog | P3 | S |
 
 ## Closed

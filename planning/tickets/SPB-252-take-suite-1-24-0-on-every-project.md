@@ -2,7 +2,7 @@
 id: SPB-252
 title: Take suite 1.24.0 on every project
 type: task
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: S
