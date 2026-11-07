@@ -78,17 +78,27 @@ export function dataDir() {
 export const CACHE_NAME = `${SUITE}-newest-release.json`;
 export const REFRESH_STAMP = `${SUITE}-refresh-started`;
 export const RELEASES_REPO = `${SUITE}-releases.git`;
-// Written into the releases repository before `git init`, so a folder of that name that this code
-// didn't make is never initialised over, fetched into or deleted.
-const OWNER_MARK = `${SUITE}-owned`;
+// Beside the releases repository, not inside it (SPB-254 review): written before `git init`, so a
+// folder of that name that this code didn't make is never initialised over, fetched into or
+// deleted, and a delete that stops halfway can't take the mark with it.
+export const RELEASES_OWNER = `${SUITE}-releases.owner`;
+// Held (created exclusively) while a reader uses the releases repository, so two refreshes never
+// fetch into it or delete it at the same time.
+export const RELEASES_LOCK = `${SUITE}-releases.lock`;
+// A lock older than this, or whose process has gone, was left by a reader that died. Longer than a
+// read can take (its git steps are capped at 30 s and 120 s each).
+const LOCK_STALE_MS = 10 * 60 * 1000;
 
-// "X", "X.Y" or "X.Y.Z", optionally followed by "-pre" or "+build" (ignored), as three numbers;
-// null when it isn't a version at all ("1.0" is 1.0.0, and "abc" is unknown, never equal to
-// anything).
+// "X.Y" or "X.Y.Z", optionally followed by "-pre" or "+build" (ignored), as three numbers; null
+// when it isn't a version at all ("1.0" is 1.0.0; "abc", "1", "1-2" and "2026-11-07" are unknown,
+// never equal to anything).
 export function parseVersion(v) {
-  const m = String(v ?? "").trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-+][0-9A-Za-z.+-]*)?$/);
-  return m ? [m[1], m[2] ?? "0", m[3] ?? "0"].map(Number) : null;
+  const m = String(v ?? "").trim().match(/^v?(\d+)\.(\d+)(?:\.(\d+))?(?:[-+][0-9A-Za-z.+-]*)?$/);
+  return m ? [m[1], m[2], m[3] ?? "0"].map(Number) : null;
 }
+
+// Exactly "X.Y.Z": the only form a project records as its "suite" (SPB-254 review).
+export const isStrictVersion = (v) => typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v);
 
 // < 0, 0 or > 0 as a is older, the same as, or newer than b; NaN when either isn't a version, so
 // every comparison with it (> 0, <= 0, === 0) is false.
@@ -226,34 +236,103 @@ export function refreshInBackground() {
 // that one file's contents are downloaded (a partial fetch), not the release's other files. A
 // failed read deletes the small bare repository and tries once more from scratch, so a stale lock
 // file (shallow.lock, a ref's .lock, config.lock) or a damaged repository left by a killed refresh
-// can't block every later read. Only a repository this code made (it carries OWNER_MARK) is ever
-// used or deleted; a folder of that name that isn't empty and isn't ours is left alone, and the
-// read gives null.
+// can't block every later read. Only a repository this code made (RELEASES_OWNER sits beside it) is
+// ever used or deleted; a folder of that name that isn't empty and isn't ours is left alone, and
+// the read gives null. The whole read holds RELEASES_LOCK: a reader that finds it held by a live
+// reader gives null at once, never fetching into or deleting the repository under it. A delete
+// first renames the repository out of the way, so one that can't finish (a file held open) never
+// leaves a half-deleted repository behind under the real name (SPB-254 review).
 export function releasedChangelog(tag, { url = repoUrl(), timeout = 120000 } = {}) {
   const cached = cachedChangelog(tag);
   if (cached) return cached;
-  let bare;
-  try { bare = path.join(dataDir(), RELEASES_REPO); } catch { return null; }
+  let dir;
+  try { dir = dataDir(); } catch { return null; }
+  const bare = path.join(dir, RELEASES_REPO);
+  const lock = takeLock(dir);
+  if (!lock) return null;
+  try {
+    // another reader may have finished while this one was starting
+    const done = cachedChangelog(tag);
+    if (done) return done;
+    sweepDeleted(dir);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (!claimRepo(bare)) return null;
+      try { return readChangelog(bare, tag, url, timeout); } catch {
+        if (!removeRepo(bare)) return null;
+      }
+    }
+    return null;
+  } finally {
+    releaseLock(dir, lock);
+  }
+}
+
+// True when `bare` is ours to use: our owner file is beside it, or it is missing or empty and we
+// write that file now.
+function claimRepo(bare) {
+  const owner = path.join(path.dirname(bare), RELEASES_OWNER);
+  try {
+    if (fs.existsSync(owner)) return true;
+    if (fs.existsSync(bare) && fs.readdirSync(bare).length) return false;
+    fs.writeFileSync(owner, `${RELEASES_REPO} beside this file is the ${SUITE} plugin's release changelog cache (suite-release.mjs)\n`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
+
+// The lock file's token when this process now holds it, else null. A lock whose process has gone,
+// or older than LOCK_STALE_MS, is cleared (renamed away first, so two readers can't both clear it
+// and then both take it) and taken once more.
+function takeLock(dir) {
+  const file = path.join(dir, RELEASES_LOCK);
+  const token = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   for (let attempt = 0; attempt < 2; attempt++) {
-    if (!claimRepo(bare)) return null;
-    try { return readChangelog(bare, tag, url, timeout); } catch {
-      try { fs.rmSync(bare, { recursive: true, force: true, maxRetries: 3 }); } catch { return null; }
+    try {
+      fs.writeFileSync(file, JSON.stringify({ pid: process.pid, at: Date.now(), token }), { flag: "wx" });
+      return token;
+    } catch (e) {
+      if (e.code !== "EEXIST" || attempt > 0 || !lockIsStale(file)) return null;
+      const gone = `${file}.stale-${token}`;
+      try { fs.renameSync(file, gone); fs.rmSync(gone, { force: true }); } catch { /* another reader cleared it; try once */ }
     }
   }
   return null;
 }
 
-// True when `bare` is ours to use: it carries our mark, or it is missing or empty and we mark it now.
-function claimRepo(bare) {
+function lockIsStale(file) {
+  let info = {};
+  let mtime;
+  try { mtime = fs.statSync(file).mtimeMs; } catch { return true; }
+  try { info = JSON.parse(fs.readFileSync(file, "utf8")); } catch { /* being written: judged by its age */ }
+  if (Date.now() - (Number(info.at) || mtime) > LOCK_STALE_MS) return true;
+  return Number.isInteger(info.pid) && info.pid > 0 && !pidAlive(info.pid);
+}
+
+// Removes the lock only while it is still this reader's.
+function releaseLock(dir, token) {
+  const file = path.join(dir, RELEASES_LOCK);
+  try { if (JSON.parse(fs.readFileSync(file, "utf8")).token === token) fs.rmSync(file, { force: true }); } catch {}
+}
+
+// Moves the repository to a new name, then deletes that. True when the real name is free. A
+// repository that can't be moved (a file in it held open) stays where it is, still ours, and the
+// read gives null; a moved one that can't be fully deleted is swept by a later read.
+function removeRepo(bare) {
+  const moved = `${bare}.deleted-${process.pid}-${Date.now()}`;
+  try { fs.renameSync(bare, moved); } catch (e) { return e.code === "ENOENT"; }
+  try { fs.rmSync(moved, { recursive: true, force: true, maxRetries: 3 }); } catch {}
+  return true;
+}
+
+function sweepDeleted(dir) {
   try {
-    if (fs.existsSync(path.join(bare, OWNER_MARK))) return true;
-    if (fs.existsSync(bare) && fs.readdirSync(bare).length) return false;
-    fs.mkdirSync(bare, { recursive: true });
-    fs.writeFileSync(path.join(bare, OWNER_MARK), `the ${SUITE} plugin's release changelog cache (suite-release.mjs)\n`);
-    return true;
-  } catch {
-    return false;
-  }
+    for (const name of fs.readdirSync(dir)) {
+      if (name.startsWith(`${RELEASES_REPO}.deleted-`)) { try { fs.rmSync(path.join(dir, name), { recursive: true, force: true }); } catch {} }
+    }
+  } catch {}
 }
 
 function readChangelog(bare, tag, url, timeout) {

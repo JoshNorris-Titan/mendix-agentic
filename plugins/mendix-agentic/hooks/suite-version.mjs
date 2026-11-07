@@ -17,7 +17,7 @@
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import {
   SUITE, isInstalledCopy, runningVersion, declaredSource, describeSource, cachedRelease, cachedChangelog,
-  refreshInBackground, sectionsBetween, newsLine, compareVersions, parseVersion,
+  refreshInBackground, sectionsBetween, newsLine, compareVersions, isStrictVersion,
 } from "./suite-release.mjs";
 
 function say(notes, context) {
@@ -45,8 +45,8 @@ function main() {
   const notes = [];
   const context = [];
 
-  if (recorded && !parseVersion(recorded)) {
-    // a reload can't fix a value that isn't a version; the upgrade records the right one
+  if (recorded && !isStrictVersion(recorded)) {
+    // a reload can't fix a value that isn't an X.Y.Z version; the upgrade records the right one
     const line = `${SUITE}: this project records suite ${JSON.stringify(recorded)} in .claude/mendix-project.json, which isn't a version (${running} is loaded). Run the ${SUITE}:upgrade-suite skill to record the right one.`;
     notes.push(line);
     context.push(line);

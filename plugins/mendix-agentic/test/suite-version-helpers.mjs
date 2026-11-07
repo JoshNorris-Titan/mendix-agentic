@@ -66,7 +66,7 @@ export function setup({ installed = "1.0.0", inCache = true, recorded, source = 
 import fs from "node:fs"; import path from "node:path";
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(path.join(tmp, "claude-calls.txt"))}, args.join(" ") + "\\n");
-fs.appendFileSync(${JSON.stringify(path.join(tmp, "claude-env.txt"))}, JSON.stringify({ cwd: process.cwd(), GIT_DIR: process.env.GIT_DIR ?? null, GIT_WORK_TREE: process.env.GIT_WORK_TREE ?? null, NoDefaultCurrentDirectoryInExePath: process.env.NoDefaultCurrentDirectoryInExePath ?? null }) + "\\n");
+fs.appendFileSync(${JSON.stringify(path.join(tmp, "claude-env.txt"))}, JSON.stringify({ cwd: process.cwd(), GIT_DIR: process.env.GIT_DIR ?? null, GIT_WORK_TREE: process.env.GIT_WORK_TREE ?? null, NoDefaultCurrentDirectoryInExePath: process.env.NoDefaultCurrentDirectoryInExePath ?? null, GIT_TERMINAL_PROMPT: process.env.GIT_TERMINAL_PROMPT ?? null, GCM_INTERACTIVE: process.env.GCM_INTERACTIVE ?? null }) + "\\n");
 if (process.env.FAKE_FAIL && args[1] === process.env.FAKE_FAIL) { console.error("stand-in failure"); process.exit(1); }
 if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-agentic@mendix-agentic" && process.env.FAKE_TO) {
   const f = path.join(process.env.CLAUDE_CONFIG_DIR, "plugins", "installed_plugins.json");

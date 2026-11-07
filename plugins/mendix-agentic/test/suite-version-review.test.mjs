@@ -77,11 +77,11 @@ test("review 1.3: an invalid, empty or non-object project file is refused before
 
 test("review 1.4: versions with fewer than three parts compare padded; a non-numeric one is unknown, never equal", () => {
   assert.equal(compareVersions("1.0", "1.0.0"), 0);
-  assert.equal(compareVersions("1", "1.0.0"), 0);
+  assert.equal(compareVersions("v1.0", "1.0.0"), 0);
   assert.ok(compareVersions("1.0", "1.0.1") < 0);
   assert.ok(compareVersions("1.1", "1.0.9") > 0);
   assert.equal(compareVersions("1.2.3-beta", "1.2.3"), 0);
-  for (const bad of ["abc", "", null, undefined, "1.x", "1..2"]) {
+  for (const bad of ["abc", "", null, undefined, "1.x", "1..2", "1", "1-2", "2026-11-07"]) {
     assert.ok(Number.isNaN(compareVersions(bad, "1.0.0")), String(bad));
     assert.ok(Number.isNaN(compareVersions("1.0.0", bad)), String(bad));
     assert.equal(parseVersion(bad), null);
@@ -278,7 +278,9 @@ test("review 2.3: another plugin's files in the data folder, a foreign releases 
     assert.ok(!fs.existsSync(path.join(w.proj, "rel-data")), "a relative data folder was made in the project");
     const def = path.join(w.env.CLAUDE_CONFIG_DIR, "plugins", "data", "mendix-agentic-mendix-agentic");
     assert.ok(fs.existsSync(path.join(def, "mendix-agentic-newest-release.json")));
-    assert.ok(fs.existsSync(path.join(def, "mendix-agentic-releases.git", "mendix-agentic-owned")));
+    assert.ok(fs.existsSync(path.join(def, "mendix-agentic-releases.owner")));
+    assert.ok(fs.existsSync(path.join(def, "mendix-agentic-releases.git", "HEAD")));
+    assert.ok(!fs.existsSync(path.join(def, "mendix-agentic-releases.lock")), "the lock was left behind");
     assert.ok(fs.existsSync(path.join(def, "mendix-agentic--v1.1.0-changelog.md")));
   } finally { w.done(); }
 });
@@ -379,5 +381,98 @@ await import(pathToFileURL(${JSON.stringify(w.fake)}).href);
     const envs = w.claudeEnv();
     assert.equal(envs.length, 3);
     assert.equal(envs[2].NoDefaultCurrentDirectoryInExePath, "1");
+  } finally { w.done(); }
+});
+
+// ---- SPB-254 review, round 1 --------------------------------------------------------------------------------------
+
+test("SPB-254 r1.1: a delete that can't finish (a file held open) leaves the repository ours, and a later read recovers", () => {
+  const w = setup();
+  try {
+    refresh(w);
+    const bare = path.join(w.data, "mendix-agentic-releases.git");
+    const owner = path.join(w.data, "mendix-agentic-releases.owner");
+    assert.ok(fs.existsSync(owner));
+    fs.writeFileSync(path.join(bare, "config.lock"), ""); // the next read fails, so it tries to delete the repository
+    const held = path.join(bare, "held.txt");
+    fs.writeFileSync(held, "x");
+    const fd = fs.openSync(held, "r");
+    try {
+      w.release120();
+      refresh(w);
+      // whatever the delete managed, the mark is still there and nothing half-deleted sits under the real name
+      assert.ok(fs.existsSync(owner), "the ownership mark went with a delete that couldn't finish");
+      if (fs.existsSync(bare)) assert.ok(fs.existsSync(path.join(bare, "HEAD")), "a half-deleted repository was left under the real name");
+    } finally { fs.closeSync(fd); }
+    fs.rmSync(path.join(bare, "config.lock"), { force: true });
+    refresh(w);
+    assert.ok(fs.existsSync(path.join(w.data, "mendix-agentic--v1.2.0-changelog.md")), "the repository was refused for good after the failed delete");
+    assert.match(hook(w, { refreshFirst: false }).systemMessage, /1\.2\.0 is out\. New in 1\.2\.0: Even newer/);
+    assert.deepEqual(fs.readdirSync(w.data).filter((n) => n.includes(".deleted-") || n.endsWith(".lock")), []);
+  } finally { w.done(); }
+});
+
+test("SPB-254 r1.1: a reader that finds the lock held by a live reader neither fetches nor deletes; a dead or old lock is cleared", () => {
+  const w = setup();
+  try {
+    refresh(w);
+    const bare = path.join(w.data, "mendix-agentic-releases.git");
+    const lock = path.join(w.data, "mendix-agentic-releases.lock");
+    const log120 = path.join(w.data, "mendix-agentic--v1.2.0-changelog.md");
+    fs.writeFileSync(path.join(bare, "shallow.lock"), ""); // a live fetch's lock, as far as this reader can tell
+    const live = JSON.stringify({ pid: process.pid, at: Date.now(), token: "someone-else" });
+    fs.writeFileSync(lock, live);
+    w.release120();
+    refresh(w);
+    assert.ok(!fs.existsSync(log120), "read while another reader held the lock");
+    assert.ok(fs.existsSync(path.join(bare, "shallow.lock")), "the repository was deleted under a live reader");
+    assert.equal(fs.readFileSync(lock, "utf8"), live, "another reader's lock was taken or removed");
+    // the holder has exited
+    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+    fs.writeFileSync(lock, JSON.stringify({ pid: dead, at: Date.now(), token: "dead" }));
+    refresh(w);
+    assert.ok(fs.existsSync(log120), "a dead reader's lock wasn't cleared");
+    assert.ok(!fs.existsSync(lock));
+    // the holder is alive but the lock is older than any read takes
+    fs.rmSync(log120);
+    fs.writeFileSync(lock, JSON.stringify({ pid: process.pid, at: Date.now() - 11 * 60 * 1000, token: "old" }));
+    refresh(w);
+    assert.ok(fs.existsSync(log120), "an old lock wasn't cleared");
+    assert.ok(!fs.existsSync(lock));
+  } finally { w.done(); }
+});
+
+test("SPB-254 r1.2: a recorded \"suite\" that isn't exactly X.Y.Z (a date, \"1.1\") is pointed at the upgrade", () => {
+  for (const bad of ["2026-11-07", "1.1", "1-2"]) {
+    const w = setup({ installed: "1.1.0", recorded: bad });
+    try {
+      const out = hook(w);
+      assert.ok(out.systemMessage.includes(`records suite ${JSON.stringify(bad)} in .claude/mendix-project.json, which isn't a version (1.1.0 is loaded). Run the mendix-agentic:upgrade-suite skill`), out.systemMessage);
+      assert.doesNotMatch(out.systemMessage, /reload-plugins/);
+    } finally { w.done(); }
+  }
+  // what the upgrade records is always X.Y.Z: an install that moved to "1.2" is not recorded
+  const w = setup({ recorded: "1.0.0" });
+  try {
+    w.env.FAKE_TO = "1.2";
+    const r = upgrade(w);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /installed at 1\.2, not 1\.1\.0/);
+    assert.equal(w.projectFile().suite, "1.0.0");
+  } finally { w.done(); }
+});
+
+test("SPB-254 r1.3 and r1.4: claude steps never prompt for credentials, and the project file is written whole, nothing left beside it", () => {
+  const w = setup({ starter: true, projectJson: "\ufeff{\r\n  \"suite\": \"1.0.0\"\r\n}\r\n" });
+  try {
+    w.env.GIT_TERMINAL_PROMPT = "1";
+    w.env.GCM_INTERACTIVE = "always";
+    const r = upgrade(w);
+    assert.equal(r.status, 0, r.stderr);
+    const envs = w.claudeEnv();
+    assert.equal(envs.length, 3);
+    for (const e of envs) { assert.equal(e.GIT_TERMINAL_PROMPT, "0"); assert.equal(e.GCM_INTERACTIVE, "never"); }
+    assert.equal(w.projectText(), "\ufeff{\r\n  \"suite\": \"1.1.0\"\r\n}\r\n");
+    assert.deepEqual(fs.readdirSync(path.dirname(w.pjFile)).sort(), ["mendix-project.json", "settings.json"]);
   } finally { w.done(); }
 });

@@ -21,7 +21,8 @@
 // point git at another repository. A step's outcome is its exit code; output still in the pipes is
 // read for one more second, and anything the step left running is left alone. A step still running
 // at the timeout is killed with its whole process tree (taskkill /T on Windows). "suite" is changed
-// by replacing only its value's characters; an edit that can't be made exactly is refused.
+// by replacing only its value's characters, and the file is written whole and renamed into place; an
+// edit that can't be made exactly is refused. Only an X.Y.Z version is ever recorded.
 // Known limits: a program a shim names by a relative path, or that finds its own helpers through
 // the current folder, can still pick up a file in the project; on a timeout, a process the step
 // started outside its own tree keeps running.
@@ -36,7 +37,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import {
   SUITE, TAG_PREFIX, PROJECT_FILE, pluginsDir, declaredSource, describeSource, newestRelease, releasedChangelog,
-  sectionsBetween, compareVersions, parseVersion, readJson, stripBom, cleanGitEnv,
+  sectionsBetween, compareVersions, parseVersion, isStrictVersion, readJson, stripBom, cleanGitEnv,
 } from "../../../hooks/suite-release.mjs";
 
 const STARTER = "mendix-starter";
@@ -111,11 +112,22 @@ const sameJson = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canon
 // characters (or inserting the member before the first one), so the file's indent, line endings,
 // byte-order mark, numbers and everything else stay as written. Throws when the version isn't one,
 // the file is no longer a JSON object, or the edit can't be made exactly; nothing is written then.
+// The file is written whole beside itself, then renamed over, so it is never left half written.
+function writeWhole(file, text) {
+  const part = `${file}.${process.pid}.part`;
+  try {
+    fs.writeFileSync(part, text);
+    fs.renameSync(part, file);
+  } catch (e) {
+    try { fs.rmSync(part, { force: true }); } catch {}
+    throw e;
+  }
+}
 function recordIn(file, version) {
-  if (!parseVersion(version)) throw new Error(`${JSON.stringify(version)} isn't a version`);
+  if (!isStrictVersion(version)) throw new Error(`${JSON.stringify(version)} isn't an X.Y.Z version`);
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ suite: version }, null, 2) + "\n");
+    writeWhole(file, JSON.stringify({ suite: version }, null, 2) + "\n");
     return;
   }
   const raw = fs.readFileSync(file, "utf8");
@@ -138,7 +150,7 @@ function recordIn(file, version) {
   let ok = false;
   try { ok = sameJson(JSON.parse(next), want); } catch {}
   if (!ok) throw new Error(`.claude/mendix-project.json couldn't be edited in place; set "suite": ${value} in it by hand`);
-  fs.writeFileSync(file, bom + next);
+  writeWhole(file, bom + next);
 }
 
 // The top-level members of a JSON object text that has already parsed: where each key and value
@@ -267,7 +279,11 @@ function claude(command, args) {
     let done = false;
     const child = spawn(`${command} ${args.join(" ")}`, {
       cwd: project, shell: true, windowsHide: true, detached: process.platform !== "win32",
-      env: { ...cleanGitEnv(), [pathKey]: safePath().join(path.delimiter), NoDefaultCurrentDirectoryInExePath: "1" },
+      env: {
+        ...cleanGitEnv(), [pathKey]: safePath().join(path.delimiter), NoDefaultCurrentDirectoryInExePath: "1",
+        // as git() has: the marketplace refresh runs git, which must never wait on a credential prompt
+        GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never",
+      },
     });
     const finish = (ok) => {
       if (done) return;
@@ -307,7 +323,7 @@ for (const args of steps) {
   const r = await claude(command, args);
   if (!r.ok) {
     const at = installed(SUITE);
-    const moved = at && at.version !== from && parseVersion(at.version);
+    const moved = at && at.version !== from && isStrictVersion(at.version);
     if (moved) record(at.version);
     refuse(`\`claude ${args.join(" ")}\` failed:\n${r.out}\n${SUITE} is installed at ${at ? at.version : "nothing"}${moved ? ", recorded" : at && at.version !== from ? ", not recorded (not a version)" : ", unchanged"}.`);
   }
@@ -316,7 +332,7 @@ for (const args of steps) {
 // Only a real version is ever written to the project file.
 const after = installed(SUITE);
 if (!after || after.version !== newest.version) {
-  const moved = after && after.version !== from && parseVersion(after.version);
+  const moved = after && after.version !== from && isStrictVersion(after.version);
   if (moved) record(after.version);
   refuse(`after the update, ${SUITE} is installed at ${after ? after.version : "nothing"}${moved ? " (recorded)" : ""}, not ${newest.version}. Is the release branch on GitHub at ${TAG_PREFIX}${newest.version}?`);
 }
