@@ -7,6 +7,7 @@
 param([string]$App, [Parameter(Mandatory)][string]$Module, [Parameter(Mandatory)][string]$Name,
       [Parameter(Mandatory)][ValidateSet('microflow', 'nanoflow')][string]$To, [Parameter(Mandatory)][string]$Modules)
 . (Join-Path $PSScriptRoot 'ui.ps1')
+try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
 Add-Type -AssemblyName System.Windows.Forms
 $gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 4
 if ($LASTEXITCODE -ne 0) { throw "Gate 4: $gate" }
@@ -87,3 +88,4 @@ foreach ($d in Get-Dialogs $p) {
   throw "Studio Pro showed '$($d.Current.Name)': $msg (not answered)"
 }
 'done'
+} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)
