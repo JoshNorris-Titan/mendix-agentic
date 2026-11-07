@@ -2,7 +2,7 @@
 id: SPB-255
 title: Studio Pro UI scripts take the machine-wide input lock shared with studio-agentic
 type: task
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: S
@@ -43,7 +43,7 @@ round.
 - [x] Each of those scripts releases the lock in a `finally` however it ends, so a normal end isn't seen as an
   abandoned mutex ("the last job died")
 - [x] A test shows the check refusing while another process holds the mutex and taking it once free
-- [ ] Shipped as a suite release (version bump and CHANGELOG entry) when this branch is merged
+- [x] Shipped as a suite release (version bump and CHANGELOG entry) when this branch is merged
 
 ## Notes
 
@@ -107,3 +107,5 @@ to this one and changes every SPB-250 reference that meant the input lock to SPB
 `local/sag041-input-lock` is left as it was. Not merged, not pushed, no release: Josh reviews
 `studio-agentic/planning/reviews/SAG-152-merge-review.md`, then merges with `git merge --no-ff review/input-lock` from
 the main checkout, and the release (version bump, CHANGELOG entry) follows as a separate step.
+
+2026-11-07, merged and released: `git merge --no-ff review/input-lock` on main = d7f8d12 (after SPB-254's merge 495e1e9). Full suite on main after the merge: 448 of 448 pass (input-lock.test.mjs included). Released in mendix-agentic 1.25.0: release commit 9e2a7e3, tag mendix-agentic--v1.25.0; `git ls-remote origin` shows main, release and the tag at 9e2a7e3. The CHANGELOG names the known limit (1.24.0's open-on-start --launch does not take the lock), filed as SPB-256. Cross-suite probe against the released files: see studio-agentic planning/reviews/SAG-152-evidence/.

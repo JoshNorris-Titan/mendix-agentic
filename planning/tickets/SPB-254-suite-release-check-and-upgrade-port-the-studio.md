@@ -2,7 +2,7 @@
 id: SPB-254
 title: Suite release check and upgrade — port the studio-agentic SAG-055 review fixes
 type: bug
-status: in-progress
+status: done
 priority: P2
 epic: SPB-097
 estimate: M
@@ -43,3 +43,5 @@ studio-agentic's tests/suite-version-review1/2.test.mjs, plus the mendix-starter
 test/suite-version-helpers.mjs. `node --test plugins/mendix-agentic/test/*.test.mjs` on the branch: 432 tests, 432
 pass, 0 fail (2 min 34 s). Still to do: the no-context review, the release (version bump and CHANGELOG entry), and
 the merge.
+
+2026-11-07, merged and released: `git merge --no-ff port/sag174-suite-release` on main = 495e1e9 (the branch carries review round 1, 0c6c511, after the first no-context review). Full suite on main after the merge: 436 of 436 pass. Released in mendix-agentic 1.25.0: release commit 9e2a7e3 (plugin.json 1.25.0, CHANGELOG entry), tag mendix-agentic--v1.25.0; `git ls-remote origin` shows main, release and the tag all at 9e2a7e3. Full suite on the release commit (after SPB-255 merged too): 448 of 448 pass.
