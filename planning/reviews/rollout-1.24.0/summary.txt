@@ -1,0 +1,15 @@
+Rollout of mendix-agentic 1.24.0 to every project (SPB-252, 2026-11-07), on Josh's "go ahead and do the roll out".
+Raw output in raw/.
+Release: tag mendix-agentic--v1.24.0 = 430f91b = origin/release = origin/main (git ls-remote). Starter unchanged since 1.23.0.
+1.24.0 has no mirror engine change, so each project took the suite upgrade and the workspace doctor only.
+
+Project        upgrade --check   upgrade                     doctor (installed 1.24.0)   commit
+WebCoQuote     exit 0            exit 0, 1.23.0 -> 1.24.0    exit 0 All clear            none (tooling never committed; no repo)
+Titan Time     exit 0            exit 0, 1.23.0 -> 1.24.0    exit 0 All clear            none (workspace has no repo)
+Brookfield     exit 0            exit 0, 1.23.0 -> 1.24.0    exit 0 All clear            50a1664 pushed (mendix-project.json only)
+Ameristar      exit 0            exit 0, 1.23.0 -> 1.24.0    exit 0 All clear            1c17179 pushed (mendix-project.json only)
+DataConnect    exit 0            exit 0, 1.23.0 -> 1.24.0    exit 0 All clear            none (no repo)
+
+Every project on the suite is now on 1.24.0. No Mendix checkout was touched.
+An open session in any project takes it on /reload-plugins or a new session; from then a new session opens the app
+in Studio Pro by itself when it isn't answering ("launch": { "onSessionStart": false } turns it off).

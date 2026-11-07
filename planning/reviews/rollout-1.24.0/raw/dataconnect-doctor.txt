@@ -1,0 +1,19 @@
+# DataConnect
+== ports ==
+  ok    ports mcpPort 7788, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7788/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: DataConnect.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: CLAUDE.md
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7788 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+All clear.
+exit 0

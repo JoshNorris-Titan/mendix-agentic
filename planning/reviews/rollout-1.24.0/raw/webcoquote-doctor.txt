@@ -1,0 +1,20 @@
+# WebCoQuote
+== ports ==
+  ok    ports mcpPort 7787, autonomous.reviewPort 8813, autonomous.modelPort 8787, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7787/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Sales.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== mirror ==
+  ok    mirror's mendix package 11.12.2 = studioProVersion 11.12.2
+== app ==
+  ok    Sales-main is open in Studio Pro, pid 56720
+  ok    port 7787 is served by that same Studio Pro
+  --    module or marker check skipped: no connection
+All clear.
+exit 0
