@@ -15,7 +15,8 @@ Studio Pro opens itself when a session starts (SPB-250):
   also in `.claude/state/open-on-start.log`. The session runs it, not the hook, because Claude Code ends every
   process a hook starts when the hook exits (tested, `Start-Process` included).
 - **Resumed, cleared and compacted sessions don't; an app already answering is left alone; only one launch at a
-  time** (a lock taken exclusively, so two sessions starting together don't both launch).
+  time per Studio Pro version** (a lock under `%LOCALAPPDATA%\Mendix`, taken exclusively: two sessions starting
+  together, or two projects on one version, which share its port setting, don't both launch).
 - **Something in the way is reported, never cleared.** When the dry run refuses (another Studio Pro of the version
   open, too little free memory, the model saved by another version, the port taken), the session is told why and
   carries on without the app. Nothing is closed or started.

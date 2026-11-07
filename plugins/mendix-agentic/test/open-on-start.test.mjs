@@ -19,11 +19,14 @@ const PROJECT = { name: "Demo", studioProVersion: "11.12.6", mcpPort: 7, checkou
 function workspace(project) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-"));
   fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
+  fs.mkdirSync(path.join(ws, "locks"));
   if (project) fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(project));
-  return { ws, lock: path.join(ws, ".claude", "state", "open-on-start.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  return { ws, lock: path.join(ws, "locks", "open-on-start-11.12.6.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 const clean = () => { const e = { ...process.env }; delete e.MENDIX_AUTONOMOUS_RUN; delete e.OPEN_ON_START_LAUNCHER; return e; };
-const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify(event), encoding: "utf8", env: { ...clean(), CLAUDE_PROJECT_DIR: ws, ...env }, timeout: 120000 });
+// each test workspace keeps its version locks in its own folder, and a wake-up waits 5 s, not 90
+const testEnv = (ws) => ({ ...clean(), OPEN_ON_START_LOCK_DIR: path.join(ws, "locks"), OPEN_ON_START_WAKE_WAIT_S: "5" });
+const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify(event), encoding: "utf8", env: { ...testEnv(ws), CLAUDE_PROJECT_DIR: ws, ...env }, timeout: 120000 });
 
 // A stand-in launcher: the dry run passes, the launch prints the real one's last line.
 function fakeLauncher(dir) {
@@ -42,6 +45,7 @@ test("the hook is registered for new sessions only, with its wake-up in the back
   assert.match(waker.command, /--wake$/);
   assert.equal(waker.async, true);
   assert.equal(waker.asyncRewake, true);
+  assert.equal(WAKE_WAIT_S, 90);
   assert.ok(waker.timeout >= WAKE_WAIT_S + 5, "the wake-up outlives its wait for the hook's note");
   assert.ok(open.timeout * 1000 >= 20000 + 60000, "the open outlives its ping and its dry run");
 });
@@ -149,7 +153,7 @@ test("the hook says nothing and starts nothing outside a suite workspace, on res
       const r = run(ws, { source, session_id: "s" }, [], env);
       assert.equal(r.status, 0);
       assert.equal(r.stdout, "", `${source} in ${ws}`);
-      assert.ok(!fs.existsSync(path.join(ws, ".claude", "state", "open-on-start.lock")));
+      assert.ok(!fs.existsSync(path.join(ws, "locks", "open-on-start-11.12.6.lock")));
     }
     assert.equal(run(off.ws, { source: "startup", session_id: "s" }, ["--wake"]).status, 0, "the wake-up stays quiet too");
   } finally { plain.done(); off.done(); on.done(); }
@@ -182,7 +186,7 @@ test("checks pass: the session is told to launch, woken with the command, and th
     assert.match(woke.stderr, /open Studio Pro.*--launch --workspace/s);
     assert.equal(run(w.ws, { source: "startup", session_id: "s1" }, ["--wake"], env).status, 0, "the note is used once");
 
-    const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: { ...clean(), ...env }, timeout: 60000 });
+    const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: { ...testEnv(w.ws), ...env }, timeout: 60000 });
     assert.equal(l.status, 0);
     assert.match(l.stdout, /^Open\./m);
     assert.match(fs.readFileSync(path.join(w.ws, ".claude", "state", "open-on-start.log"), "utf8"), /^Open\./m);
@@ -196,11 +200,27 @@ test("while a launch runs: a new session is told it is opening, and a second lau
     fs.writeFileSync(w.lock, JSON.stringify({ pid: process.pid, at: Date.now(), token: "x" }));
     const r = run(w.ws, { source: "startup", session_id: "s3" });
     assert.match(r.stdout, /Another session is already opening Demo/);
-    const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: clean(), timeout: 60000 });
+    const l = spawnSync(process.execPath, [HOOK, "--launch", "--workspace", w.ws], { encoding: "utf8", env: testEnv(w.ws), timeout: 60000 });
     assert.equal(l.status, 1);
     assert.match(l.stdout, /already running/);
+    assert.match(l.stdout, /same version/);
     assert.ok(fs.existsSync(w.lock), "the running launch's lock is left alone");
   } finally { w.done(); }
+});
+
+test("the lock is per Studio Pro version: two workspaces on one version share it, another version doesn't", async () => {
+  const { lockPath } = await load();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-locks-"));
+  const before = process.env.OPEN_ON_START_LOCK_DIR;
+  process.env.OPEN_ON_START_LOCK_DIR = dir;
+  try {
+    assert.equal(lockPath("11.12.6"), lockPath("11.12.6"));
+    assert.notEqual(lockPath("11.12.6"), lockPath("11.12.2"));
+    assert.equal(path.dirname(lockPath("11.12.6")), dir);
+  } finally {
+    if (before === undefined) delete process.env.OPEN_ON_START_LOCK_DIR; else process.env.OPEN_ON_START_LOCK_DIR = before;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("the launch command the session is told to run passes every shell guard, in Bash and PowerShell", async () => {

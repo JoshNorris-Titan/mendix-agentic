@@ -11,8 +11,8 @@ _155 tickets, 66 open._
 | --- | --- |
 | backlog | 58 |
 | ready | 4 |
-| in-progress | 2 |
-| in-review | 2 |
+| in-progress | 1 |
+| in-review | 3 |
 | done | 88 |
 | cancelled | 1 |
 
@@ -23,7 +23,7 @@ _155 tickets, 66 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
-| [SPB-250](SPB-250-open-studio-pro-and-set-its-mcp-port-automatical.md) | Open Studio Pro and set its MCP port automatically when a session starts | story | in-progress | P2 | M |
+| [SPB-250](SPB-250-open-studio-pro-and-set-its-mcp-port-automatical.md) | Open Studio Pro and set its MCP port automatically when a session starts | story | in-review | P2 | M |
 
 ## Ready to pick up
 
@@ -194,7 +194,7 @@ _in-progress · 88/154 done_
 | [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
 | [SPB-248](SPB-248-take-suite-1-23-0-on-webcoquote.md) | Take suite 1.23.0 on WebCoQuote | task | done | P1 | S |
 | [SPB-249](SPB-249-take-suite-1-23-0-on-titan-time-brookfield-ameri.md) | Take suite 1.23.0 on Titan Time, Brookfield, Ameristar Orion X and DataConnect | task | done | P1 | S |
-| [SPB-250](SPB-250-open-studio-pro-and-set-its-mcp-port-automatical.md) | Open Studio Pro and set its MCP port automatically when a session starts | story | in-progress | P2 | M |
+| [SPB-250](SPB-250-open-studio-pro-and-set-its-mcp-port-automatical.md) | Open Studio Pro and set its MCP port automatically when a session starts | story | in-review | P2 | M |
 | [SPB-251](SPB-251-guard-git-refuses-any-node-script-holding-an-unc.md) | guard-git refuses any node script holding an unclosed bracket word with a g in it | bug | ready | P2 | S |
 
 ## Closed

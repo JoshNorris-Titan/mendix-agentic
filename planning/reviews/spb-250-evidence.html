@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-250 Evidence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+</style>
+<style>
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.ok { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.wrap { overflow-x: auto; }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+code { font: 13px var(--mono); }
+</style>
+<main>
+  <header>
+    <span class="eyebrow">SPB-250 · Evidence · waiting for your approval</span>
+    <h1>Start a session, and the app opens itself</h1>
+    <span class="kind">Suite 1.24.0</span>
+  </header>
+
+  <section class="summary">
+    <p>When you start a new session in one of your Mendix projects and the app isn't open, Claude now opens it straight away, before you type anything. It uses the right Studio Pro version and that project's connection number, and runs all the usual safety checks first. It tells you in one line that Studio Pro is opening. When the app is ready, it tells you to reconnect with <code>/mcp</code>. That one reconnect is the only thing left for you to do.</p>
+    <p>If the app is already open, nothing happens. Claude never closes anything to make room. If something is in the way (another app open in the same Studio Pro version, too little free memory, the app saved by a different version), Claude says what it is and carries on without the app. A project can turn this off.</p>
+    <p class="moved"><b>What moved from the plan:</b> holding the session's start until the app answers doesn't work. I tested it, and the session still came up without the connection. So it went the background route you chose as the fallback. One more surprise: anything a start-up step launches is shut down when that step ends, so the session runs the launch itself, as its own background job. That is why Claude acts first, before you type.</p>
+  </section>
+
+  <section>
+    <h2>Proved on the throwaway app</h2>
+    <p>Real sessions with the finished suite loaded, Studio Pro closed at the start, and WebCoQuote left open beside it (your go-ahead).</p>
+    <div class="wrap"><table>
+      <tr><th>Situation</th><th>What happened</th><th></th></tr>
+      <tr><td>New session, app closed, no message from anyone</td><td>Claude woke at start and launched in the background. It said "Studio Pro is opening SPB Throwaway". The port setting was backed up and set to 7796, the app opened, and the connection answered with the app loaded. Then Claude said to reconnect with <code>/mcp</code>.</td><td class="ok">as wanted</td></tr>
+      <tr><td>That session ended</td><td>Studio Pro stayed open.</td><td class="ok">as wanted</td></tr>
+      <tr><td>Next new session, app already open</td><td>Had the app's tools at once (listed its 19 modules). Said nothing about opening.</td><td class="ok">as wanted</td></tr>
+      <tr><td>New session, only 1.1 GB of memory free</td><td>Said it wasn't opened because memory was low, and to close something first. Nothing was started.</td><td class="ok">as wanted</td></tr>
+      <tr><td>Memory dropped between the check and the launch</td><td>The launcher refused, and Claude corrected itself: "Studio Pro did not open."</td><td class="ok">as wanted</td></tr>
+      <tr><td>Resumed session, or the project switched off</td><td>Nothing.</td><td class="ok">as wanted</td></tr>
+    </table></div>
+    <p>Afterwards I closed the throwaway's Studio Pro the polite way. WebCoQuote wasn't touched. What the session said: <code>spb-250-evidence/live-session-readable.txt</code>. The launcher's output: <code>launcher-log.txt</code>. Plugin tests: <code>suite-tests.txt</code> (416 of 416 pass).</p>
+  </section>
+
+  <section>
+    <h2>Checked by three fresh reviewers</h2>
+    <p>Each round found real problems, and all of them are fixed:</p>
+    <ul class="plain">
+      <li><b>"Ready" too early.</b> The connection answers before the app has loaded, so Claude now waits until the app itself answers.</li>
+      <li><b>Two sessions opening the same app.</b> Only one launch now runs at a time.</li>
+      <li><b>Two projects on one Studio Pro version.</b> Brookfield and the throwaway share one connection setting, so the one-at-a-time rule now covers the whole version, not just one project.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What it still can't do</h2>
+    <ul class="plain">
+      <li>You still reconnect once with <code>/mcp</code>. Nothing Claude can do reconnects a session that started before the app was ready.</li>
+      <li>Resumed sessions don't open the app; <code>/open-studio-pro</code> still does that by hand.</li>
+      <li>If another app is already open on this project's connection number, it counts as ready. That was true before too; Claude checks which app it's talking to before changing anything.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Found along the way</h2>
+    <p><b>SPB-251</b>: the suite's git safety check wrongly blocked Claude from starting the launch. It mistakes some ordinary code for a hidden git command. I reworded two lines so it passes, and added a test that keeps it passing, but other scripts could trip the same false alarm. Ticketed, not fixed here: it's a safety check, so it deserves its own change.</p>
+  </section>
+
+  <section>
+    <h2>Your call</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>Approve this release?</legend>
+        <label class="opt"><input type="radio" name="q1" value="Approved" checked><span>Approved: release 1.24.0, then roll it out to the projects <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Changes needed (see notes)"><span>Changes needed (say what below)</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else</legend>
+        <textarea id="notes" aria-label="Anything else"></textarea>
+      </fieldset>
+      <div class="actions"><button type="submit">Copy answers</button><span id="status" role="status"></span></div>
+      <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
+    </form>
+  </section>
+</main>
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = ['SPB-250 evidence answer', 'Decision: ' + pick('q1'), 'Notes: ' + (notes || '(none)')].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 4; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>

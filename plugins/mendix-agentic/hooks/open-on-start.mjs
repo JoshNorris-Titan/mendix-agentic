@@ -10,7 +10,7 @@
 //              Either way it leaves a note for this session's --wake: whether a launch was asked for.
 //   --wake     the async twin (asyncRewake). Waits for this session's note; when a launch was asked for, wakes the
 //              session at once (exit 2, the command on stderr) so it starts before Josh types anything. Else exit 0.
-//   --launch   run by the session as a background command. Takes the workspace's launch lock (created exclusively;
+//   --launch   run by the session as a background command. Takes the Studio Pro version's launch lock (lockPath; created exclusively;
 //              only a lock whose launcher has exited, or older than LOCK_MS, is cleared), runs the launcher with its
 //              output to the console and .claude/state/open-on-start.log, and drops the lock if it is still its own.
 //              A second launch while one runs is refused, so two sessions told to launch together open it once.
@@ -33,7 +33,16 @@ export const LAUNCHER = process.env.OPEN_ON_START_LAUNCHER || path.join(HERE, ".
 export const PING = path.join(HERE, "..", "skills", "autonomous", "scripts", "mcp-ping.mjs");
 // The launcher waits up to 5 min for the app's lock and 4 min for MCP; nothing holds the lock past this.
 export const LOCK_MS = 15 * 60 * 1000;
-export const WAKE_WAIT_S = 90;
+export const WAKE_WAIT_S = Number(process.env.OPEN_ON_START_WAKE_WAIT_S) || 90; // the override is for the tests only
+
+// The launch lock is per Studio Pro version, not per workspace: every Studio Pro of a version shares one MCP port
+// setting, so two workspaces on one version (Brookfield and the throwaway on 11.12.6) must not launch at once.
+// OPEN_ON_START_LOCK_DIR: another folder, for the suite's tests only.
+export function lockPath(version) {
+  const dir = process.env.OPEN_ON_START_LOCK_DIR || path.join(process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || ".", "AppData", "Local"), "Mendix");
+  fs.mkdirSync(dir, { recursive: true });
+  return path.join(dir, `open-on-start-${String(version || "unknown").replace(/[^\w.-]/g, "_")}.lock`);
+}
 
 // Whether the port serves an open app (mcp-ping.mjs exits 0), within `ms`.
 export function appAnswers(port, ms = 20000, ping = PING) {
@@ -123,11 +132,20 @@ async function main(event) {
   const dir = projectDir(event);
   const project = loadProject(dir);
   if (skipReason(project)) return;
-  const note = (launch) => { try { stateDir(dir); fs.writeFileSync(noteFile(dir, event.session_id), JSON.stringify({ launch, at: Date.now() })); } catch {} };
+  let noted = false;
+  const note = (launch) => { noted = true; try { stateDir(dir); fs.writeFileSync(noteFile(dir, event.session_id), JSON.stringify({ launch, at: Date.now() })); } catch {} };
+  // notes a wake-up never read (it gave up, or the session ended first): cleared after a day
+  try {
+    const state = path.join(dir, ".claude", "state");
+    for (const f of fs.readdirSync(state).filter((n) => /^open-on-start\..+\.json$/.test(n))) {
+      const p = path.join(state, f);
+      if (Date.now() - fs.statSync(p).mtimeMs > 24 * 3600 * 1000) fs.rmSync(p, { force: true });
+    }
+  } catch {}
   try {
     if (await appAnswers(project.mcpPort)) return;
     const name = project.name || path.basename(dir);
-    if (liveLock(path.join(stateDir(dir), "open-on-start.lock"))) { process.stdout.write(say.already(name)); return; }
+    if (liveLock(lockPath(project.studioProVersion))) { process.stdout.write(say.already(name)); return; }
     const dry = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", LAUNCHER, "-Workspace", dir, "-WhatIf"], { encoding: "utf8", timeout: 60000, windowsHide: true });
     const out = `${dry.stdout || ""}${dry.stderr || ""}`;
     if (dry.status !== 0) {
@@ -138,7 +156,7 @@ async function main(event) {
     note(true);
     process.stdout.write(say.launch(name, project.mcpPort, project.studioProVersion, launchCommand(dir)));
   } finally {
-    if (!fs.existsSync(noteFile(dir, event.session_id))) note(false);
+    if (!noted) note(false);
   }
 }
 
@@ -166,10 +184,10 @@ async function launch(dir) {
   if (!project) { console.log(`Not a suite workspace: ${dir}`); return 2; }
   const name = project.name || path.basename(dir);
   const state = stateDir(dir);
-  const lockFile = path.join(state, "open-on-start.lock");
+  const lockFile = lockPath(project.studioProVersion);
   const log = path.join(state, "open-on-start.log");
   const token = await takeLock(lockFile, process.pid);
-  if (!token) { console.log(`Another launch of ${name} is already running; not starting a second one.`); return 1; }
+  if (!token) { console.log(`Another launch on Studio Pro ${project.studioProVersion} is already running (this app's or another on the same version, which shares its port setting); not starting a second one.`); return 1; }
   try {
     fs.writeFileSync(log, `# open-on-start ${new Date().toISOString()}\n`);
     const child = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", LAUNCHER, "-Workspace", dir], { windowsHide: true });
