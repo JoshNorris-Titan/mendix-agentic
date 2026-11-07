@@ -10,67 +10,78 @@
 // is on the newest release, and when GitHub couldn't be read. A project that still declares a
 // laptop-folder marketplace is told to switch, not to upgrade. Also says so when the project's
 // recorded version (.claude/mendix-project.json "suite") isn't the one loaded, which is what a
-// project looks like between an upgrade and its next reload.
+// project looks like between an upgrade and its next reload, and when the recorded value isn't a
+// version at all, which only the upgrade can fix (SPB-254).
+//
+// Any failure is silent: a version notice must never get in the way of a session start.
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import {
-  isInstalledCopy, runningVersion, declaredSource, cachedRelease, cachedChangelog, refreshInBackground,
-  sectionsBetween, newsLine, compareVersions,
+  SUITE, isInstalledCopy, runningVersion, declaredSource, describeSource, cachedRelease, cachedChangelog,
+  refreshInBackground, sectionsBetween, newsLine, compareVersions, isStrictVersion,
 } from "./suite-release.mjs";
-
-const event = readEvent();
-if (!event) process.exit(0);
-const dir = projectDir(event);
-const source = declaredSource(dir);
-if (!source) process.exit(0);
 
 function say(notes, context) {
   reply({ systemMessage: notes.join("\n"), hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context.join("\n\n") } });
   process.exit(0);
 }
 
-if (source.source !== "github") {
-  const line = `mendix-agentic: this project declares the suite's marketplace as ${source.path || source.url || source.source}, not the GitHub release branch, so it can't be upgraded. Switch it as the suite's README says (Versions and upgrades).`;
-  say([line], [line]);
+function main() {
+  const event = readEvent();
+  if (!event) return;
+  const dir = projectDir(event);
+  const source = declaredSource(dir);
+  if (!source) return;
+
+  if (source.source !== "github") {
+    const line = `${SUITE}: this project declares the suite's marketplace as ${describeSource(source)}, not the GitHub release branch, so it can't be upgraded. Switch it as the suite's README says (Versions and upgrades).`;
+    say([line], [line]);
+  }
+
+  if (!isInstalledCopy()) return;
+  const running = runningVersion();
+
+  const project = loadProject(dir);
+  const recorded = project && typeof project.suite === "string" ? project.suite : null;
+  const notes = [];
+  const context = [];
+
+  if (recorded && !isStrictVersion(recorded)) {
+    // a reload can't fix a value that isn't an X.Y.Z version; the upgrade records the right one
+    const line = `${SUITE}: this project records suite ${JSON.stringify(recorded)} in .claude/mendix-project.json, which isn't a version (${running} is loaded). Run the ${SUITE}:upgrade-suite skill to record the right one.`;
+    notes.push(line);
+    context.push(line);
+  } else if (recorded && compareVersions(recorded, running) !== 0) {
+    const line = `${SUITE}: this project records suite ${recorded} in .claude/mendix-project.json, but ${running} is loaded. Run /reload-plugins; if it persists, run the ${SUITE}:upgrade-suite skill.`;
+    notes.push(line);
+    context.push(line);
+  }
+
+  // The release part can't take the reload notice down with it (an unusable data folder, SPB-254).
+  try { releaseNotice(running, notes, context); } catch { /* the notices so far still print */ }
+  if (notes.length) say(notes, context);
 }
 
-let running;
-try {
-  if (!isInstalledCopy()) process.exit(0);
-  running = runningVersion();
-} catch {
-  process.exit(0);
+function releaseNotice(running, notes, context) {
+  const { release: newest, stale } = cachedRelease();
+  if (stale) refreshInBackground();
+  if (newest && compareVersions(newest.version, running) > 0) {
+    const changelog = cachedChangelog(newest.tag);
+    const sections = changelog ? sectionsBetween(changelog, running, newest.version) : [];
+    const brings = newsLine(sections);
+    notes.push(
+      `${SUITE}: this project is on ${running}; ${newest.version} is out.` +
+      (brings ? ` ${brings}` : "") +
+      " To move up, ask Claude to upgrade the suite.",
+    );
+    let full = sections.map((s) => `## ${s.heading}\n${s.body}`).join("\n\n");
+    if (full.length > 4000) full = full.slice(0, 4000) + "\n[...cut; the full changelog is in the release]";
+    context.push(
+      `This project runs ${SUITE} ${running}; the newest release is ${newest.version}. ` +
+      `Mention it to Josh at a natural point. Don't upgrade unless he asks; when he does, run the ${SUITE}:upgrade-suite skill.` +
+      (full ? `\n\nWhat the newer releases bring:\n\n${full}` : ""),
+    );
+  }
 }
 
-const project = loadProject(dir);
-const recorded = project && typeof project.suite === "string" ? project.suite : null;
-const notes = [];
-const context = [];
-
-if (recorded && compareVersions(recorded, running) !== 0) {
-  const line = `mendix-agentic: this project records suite ${recorded} in .claude/mendix-project.json, but ${running} is loaded. Run /reload-plugins; if it persists, run the mendix-agentic:upgrade-suite skill.`;
-  notes.push(line);
-  context.push(line);
-}
-
-const { release: newest, stale } = cachedRelease();
-if (stale) refreshInBackground();
-if (newest && compareVersions(newest.version, running) > 0) {
-  const changelog = cachedChangelog(newest.tag);
-  const sections = changelog ? sectionsBetween(changelog, running, newest.version) : [];
-  const brings = newsLine(sections);
-  notes.push(
-    `mendix-agentic: this project is on ${running}; ${newest.version} is out.` +
-    (brings ? ` ${brings}` : "") +
-    " To move up, ask Claude to upgrade the suite.",
-  );
-  let full = sections.map((s) => `## ${s.heading}\n${s.body}`).join("\n\n");
-  if (full.length > 4000) full = full.slice(0, 4000) + "\n[...cut; the full changelog is in the release]";
-  context.push(
-    `This project runs mendix-agentic ${running}; the newest release is ${newest.version}. ` +
-    "Mention it to Josh at a natural point. Don't upgrade unless he asks; when he does, run the mendix-agentic:upgrade-suite skill." +
-    (full ? `\n\nWhat the newer releases bring:\n\n${full}` : ""),
-  );
-}
-
-if (notes.length) say(notes, context);
+try { main(); } catch { /* silent: see the header */ }
 process.exit(0);

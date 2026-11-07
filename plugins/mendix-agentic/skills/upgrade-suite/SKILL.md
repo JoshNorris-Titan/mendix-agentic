@@ -53,5 +53,5 @@ says when a newer release is out; this is the one step that moves the project to
 A `REFUSED:` line says what did and didn't change. Before any update has run, it means nothing
 changed. The usual ones: the project loads the suite from a folder (a test copy, which follows the
 repository and has nothing to upgrade), the suite isn't installed for this project, or GitHub
-couldn't be reached. Reading GitHub is slow from here: a run usually takes one to two minutes and
+couldn't be reached, or `.claude/mendix-project.json` isn't valid JSON (fix the file; nothing ran). Reading GitHub is slow from here: a run usually takes one to two minutes and
 can take several, so give it a long timeout and don't stop it early.
