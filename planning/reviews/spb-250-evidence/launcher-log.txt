@@ -1,0 +1,12 @@
+# open-on-start 2026-11-07T17:48:36.753Z
+== SPB Throwaway
+  checkout:   C:\Users\Josh\Mendix\spb-throwaway (branch main; the project's is main)
+  model:      C:\Users\Josh\Mendix\spb-throwaway\SPB Throwaway.mpr (last saved by Studio Pro 11.12.6)
+  studio pro: C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe
+  mcp port:   7796
+  arguments:  (none)
+  free RAM:   1.8 GB (needs 1.5 GB)
+port: {"version":"11.12.6","before":7796,"after":7796,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-11-07T17-48-38-153Z.bak"}
+lock: SPB Throwaway is held by studiopro pid 2852
+mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+Open. A session started before this has no Studio Pro connection yet: reconnect it with /mcp (if that doesn't take, restart the session).
