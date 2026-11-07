@@ -2,7 +2,7 @@
 id: SPB-250
 title: Open Studio Pro and set its MCP port automatically when a session starts
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: M
@@ -28,12 +28,12 @@ Josh asked (2026-11-07) that a new session in a Mendix workspace, when it needs 
 - [x] Only one launch at a time per Studio Pro version.
 - [x] Suite release 1.24.0: version, CHANGELOG, README setting row, open-studio-pro skill, research notes; plugin tests green.
 - [x] Reviewed by a fresh reviewer with no context; findings handled.
-- [ ] Evidence page approved by Josh.
+- [x] Evidence page approved by Josh.
 
 ## Notes
 
 - Gate 1: planning/reviews/spb-250-gate-1.html. Answers 2026-11-07: all recommended. Live launch alongside WebCoQuote approved by Josh 2026-11-07.
-- Evidence: planning/reviews/spb-250-evidence.html, files in planning/reviews/spb-250-evidence/.
+- Evidence: planning/reviews/spb-250-evidence.html, files in planning/reviews/spb-250-evidence/. Approved by Josh 2026-11-07 ("approved": release 1.24.0, then roll it out).
 - Holding startup: a SessionStart hook that waited 30 s until a stand-in HTTP MCP server answered still left a `-p` session with NO-TOOL; the same server already up answered `pong` (control).
 - A hook can't do the launch: Claude Code ended a detached child and a Start-Process child of a hook when the hook exited (20 s sleepers never wrote their files); live run 1's launcher left only its log header. A scheduled-task route was refused by the auto-mode classifier as persistence and not pursued. So the session runs the launch as its own background command, woken by an asyncRewake twin.
 - Live run 2 and 3: refused at 1.1 / 1.2 GB free (correct). Run 3 also showed guard-git refusing `node open-on-start.mjs --launch` (false positive on `[ping,` and `argv[i`): worked round in the file, a test runs the command through every shell guard, and the guard bug is SPB-251.
