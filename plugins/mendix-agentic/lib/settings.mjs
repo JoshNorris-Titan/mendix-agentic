@@ -165,6 +165,8 @@ function defaults(home) {
     // A hands-off run keeps its own autonomous.studioProArgs.
     "launch.args": { value: [], kind: "strings" },
     "launch.minFreeRamGB": { value: 1.5, kind: "number" },
+    // Open the app in Studio Pro when a new session starts and it isn't answering (SPB-250, hooks/open-on-start.mjs).
+    "launch.onSessionStart": { value: true, kind: "boolean" },
     // Read before SPB-109 and kept: where Gate 1's summary goes (SPB-106), the Studio Pro install a run uses
     // (default C:/Program Files/Mendix/<studioProVersion>, config.mjs), the log environment (check-logs) and
     // the suite version the project records (upgrade-suite).

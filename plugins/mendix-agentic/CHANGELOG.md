@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.24.0 (2026-11-07)
+
+**What a project must do on taking this release:** nothing. To keep a project from opening Studio Pro by itself, set
+`"launch": { "onSessionStart": false }` in its `.claude/mendix-project.json`.
+
+Studio Pro opens itself when a session starts (SPB-250):
+
+- **A new session in a suite workspace opens the app** when nothing answers on its `mcpPort`: `hooks/open-on-start.mjs`
+  runs `open-studio-pro`'s dry run first (about 2 s), and when it is clean starts the launcher in the background
+  (backing up and setting the version's MCP port, then opening the app), its output in
+  `.claude/state/open-on-start.log`. Resumed, cleared and compacted sessions don't; an app already answering is left
+  alone; a second session starting while a launch runs doesn't start another.
+- **Something in the way is reported, never cleared.** When the dry run refuses (another Studio Pro of the version
+  open, too little free memory, the model saved by another version, the port taken), the session is told why and
+  carries on without the app. Nothing is closed or started.
+- **The session says when to reconnect.** A session connects to Studio Pro once, alongside its start hooks, so one
+  that started before Studio Pro answered has no mendix tools, and holding the start doesn't help (tested: a hook
+  that held startup 30 s until a server answered still left the session without it). A background waiter
+  (`open-on-start.mjs --wait`, `asyncRewake`) wakes the session when Studio Pro answers, or when the launch ends
+  without it, so Claude tells Josh to reconnect with `/mcp` without waiting for his next message.
+- **New setting** `launch.onSessionStart` (default `true`).
+
 ## 1.23.0 (2026-11-06)
 
 **What a project must do on taking this release:** nothing.

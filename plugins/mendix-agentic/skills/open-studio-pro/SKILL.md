@@ -65,6 +65,13 @@ that shows those lines. The fix: in that Studio Pro, Preferences > AI > MCP Serv
 and on again and watch for a fresh `MCP server started` line; or close Studio Pro and launch
 again. The log is one file per version, shared by every Studio Pro of it.
 
+**A new session opens it by itself (SPB-250).** When a new session starts in a suite workspace and nothing
+answers on `mcpPort`, `hooks/open-on-start.mjs` runs this launcher's dry run and, when it is clean, the launch in
+the background (output in `.claude/state/open-on-start.log`); a refusal is told to the session and nothing is
+closed or started. The session still started without the connection, so a background waiter wakes it when
+Studio Pro answers, and Claude tells Josh to reconnect with `/mcp`. `"launch": { "onSessionStart": false }` turns
+it off for a project. Resumed sessions don't open it: run this skill.
+
 A hands-off run opens Studio Pro through `autonomous/scripts/open-app.ps1`, which takes the same
 steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own arguments.
 

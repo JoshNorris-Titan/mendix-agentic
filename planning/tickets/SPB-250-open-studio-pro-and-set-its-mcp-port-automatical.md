@@ -20,6 +20,19 @@ Josh asked (2026-11-07) that a new session in a Mendix workspace, when it needs 
 
 ## Acceptance criteria
 
-- [ ] 
+- [x] Gate 1 approved with Josh's answers: every new session in a Mendix project, a per-project switch to turn it off; hold startup if a test shows it works, otherwise open in the background and ask once to reconnect; something in the way is told, and the session carries on without the app.
+- [x] Tested whether holding startup gets the session connected: it doesn't (stand-in server, `-p`), so the background route is used.
+- [ ] A new session on the throwaway with Studio Pro closed opens the app on its port, and the session is woken to tell Josh to reconnect.
+- [x] An app already answering, a resumed session, or a project with `launch.onSessionStart: false` gets nothing.
+- [x] Something in the way (the throwaway at 1.1 GB free memory) is reported, and nothing is closed or started.
+- [x] Suite release 1.24.0: version, CHANGELOG, README setting row, open-studio-pro skill, research notes; plugin tests green.
+- [ ] Reviewed by a fresh reviewer with no context; findings handled.
+- [ ] Evidence page approved by Josh.
 
 ## Notes
+
+- Gate 1: planning/reviews/spb-250-gate-1.html. Answers 2026-11-07: all recommended.
+- Holding startup: a SessionStart hook that waited 30 s until a stand-in HTTP MCP server answered still left a `-p` session with NO-TOOL; the same server already up answered `pong` (control). Docs: a refused HTTP server is retried up to 3 times at startup then marked failed; only /mcp reconnects.
+- asyncRewake on SessionStart works: a stream-json session kept open answered a rewake marker 25 s in with no user message.
+- Refusal case: hook on the throwaway printed "only 1.1 GB of memory is free and a launch needs 1.5 GB"; no lock, nothing started. Resume: silent. Waiter with no launch: exit 0 after 20 s.
+- Plugin tests: 411/411 pass (9 new in test/open-on-start.test.mjs).
