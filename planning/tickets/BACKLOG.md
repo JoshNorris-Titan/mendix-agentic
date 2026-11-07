@@ -3,14 +3,14 @@
 
 # Backlog
 
-_162 tickets, 69 open._
+_165 tickets, 72 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 62 |
-| ready | 4 |
+| ready | 7 |
 | in-progress | 1 |
 | in-review | 2 |
 | done | 92 |
@@ -32,12 +32,15 @@ _162 tickets, 69 open._
 | [SPB-246](SPB-246-auto-push-checks-everything-staged-and-adds-file.md) | Auto-push checks everything staged and adds files in batches | bug | ready | P2 | S |
 | [SPB-247](SPB-247-version-control-pull-hangs-and-leaves-studio-pro.md) | version-control pull hangs and leaves Studio Pro's Warning open when there are uncommitted changes | bug | ready | P2 | S |
 | [SPB-251](SPB-251-guard-git-refuses-any-node-script-holding-an-unc.md) | guard-git refuses any node script holding an unclosed bracket word with a g in it | bug | ready | P2 | S |
+| [SPB-259](SPB-259-multi-step-flows-treat-a-refused-input-lock-as-a.md) | Multi-step flows treat a refused input lock as a clear failure, and revive holds the lock across close and reopen | bug | ready | P2 | M |
+| [SPB-260](SPB-260-exit-uiinputlock-releases-a-lock-a-nested-script.md) | Exit-UiInputLock releases a lock a nested script did not take | bug | ready | P3 | S |
+| [SPB-261](SPB-261-input-lock-after-its-2-hour-limit-re-take-it-or.md) | Input lock after its 2-hour limit — re-take it or say the limit passed | bug | ready | P3 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 92/161 done_
+_in-progress · 92/164 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -202,6 +205,9 @@ _in-progress · 92/161 done_
 | [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | backlog | P3 | S |
 | [SPB-257](SPB-257-take-suite-1-25-0-on-every-project.md) | Take suite 1.25.0 on every project | task | backlog | P2 | S |
 | [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | backlog | P3 | S |
+| [SPB-259](SPB-259-multi-step-flows-treat-a-refused-input-lock-as-a.md) | Multi-step flows treat a refused input lock as a clear failure, and revive holds the lock across close and reopen | bug | ready | P2 | M |
+| [SPB-260](SPB-260-exit-uiinputlock-releases-a-lock-a-nested-script.md) | Exit-UiInputLock releases a lock a nested script did not take | bug | ready | P3 | S |
+| [SPB-261](SPB-261-input-lock-after-its-2-hour-limit-re-take-it-or.md) | Input lock after its 2-hour limit — re-take it or say the limit passed | bug | ready | P3 | S |
 
 ## Closed
 

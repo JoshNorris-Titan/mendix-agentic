@@ -5,20 +5,31 @@
 **What a project must do on taking this release:** nothing. The release check and upgrade protections apply to
 upgrades made from this release on: the move to this release still runs the upgrade script of the version the project
 has now. The first session start after it says nothing about releases until the background check has run again (the
-check's files in the plugin's data folder have new names). From this release, a hands-off Studio Pro step refuses,
-instead of clicking, while another agent (studio-agentic's AI Studio driver included) is using the mouse and keyboard;
-run it again once that agent has finished. Known limit: the session-start open from 1.24.0 (`open-on-start.mjs
+check's files in the plugin's data folder have new names). The old unprefixed data files there (`newest-release.json`,
+`refresh-started`, `releases.git`, `changelog-<tag>.md`) are no longer used and can be deleted. From this release the
+suite's Studio Pro UI steps refuse, instead of acting, while another agent (studio-agentic's AI Studio driver included)
+holds the input lock: hands-off runs, version-control's Studio Pro pull/merge (`vc.mjs` → `sp-merge.ps1`), run-app,
+convert (`convert-ui`, used by the nanoflows route), and `open-studio-pro`'s revive, including the one mendix-starter's
+`scaffold-model-structure` runs after each module. Run them again once that agent has finished. Half-done cases a
+project can hit until SPB-259 ships: a hands-off run whose end-of-run close-app is refused still finishes "done" with
+Studio Pro left open (close it by hand before the next ticket's branch step); `commit.mjs`'s route without Studio Pro
+and `park.mjs` stop with a raw error if close-app is refused; revive in the hands-off route can close Studio Pro and
+then have its reopen refused, leaving it closed. Known limit: the session-start open from 1.24.0 (`open-on-start.mjs
 --launch`, through `open-studio-pro.ps1`) does not take the input lock yet.
 
 The release check and the upgrade, hardened (SPB-254; ported from studio-agentic's SAG-055/SAG-174 fixes and this
 ticket's review):
 
-- **No inherited `GIT_*` variables** in any git call or claude step, and no credential prompts.
-- **The releases cache is locked** and moved aside before it is deleted, with its ownership mark beside it.
+- **No inherited repository-locating or config-injecting `GIT_*` variables** (`GIT_DIR`, `GIT_WORK_TREE`,
+  `GIT_CONFIG_*` and similar) in any git call or claude step; git's terminal and credential-manager prompts are turned
+  off.
+- **The releases repository (the changelog cache) is locked** while in use and moved aside before it is deleted; an
+  ownership mark beside it keeps a folder this code didn't make from being touched.
 - **Refused before anything runs:** a broken `.claude/mendix-project.json`, or an installed version that is not a
   version.
 - **Recording changes only `"suite"`**, written whole and renamed into place, and only an X.Y.Z version is recorded.
-- **claude is run by full path from PATH**, never from the project folder, with `NoDefaultCurrentDirectoryInExePath=1`;
+- **claude is found on PATH outside the project folder and run by its full path** (in the project folder, as
+  `--scope project` needs), with `NoDefaultCurrentDirectoryInExePath=1`;
   its outcome is decided on exit, and its process tree is stopped only on a real timeout
   (`MENDIX_AGENTIC_CLAUDE_TIMEOUT_MS`). The mendix-starter step runs the same way.
 - **Strict version comparison**; a recorded suite that is not X.Y.Z is pointed at the upgrade.
@@ -38,6 +49,8 @@ One agent at a time on the mouse and keyboard (SPB-255; twin of studio-agentic S
   it, revive says "input lock held by another agent", closes nothing and exits 1.
 - **Not covered:** Josh's own interactive `open-studio-pro.ps1` launcher (and the 1.24.0 session-start open that runs
   it, above), and the research tools in `planning/tools/`.
+
+Notes corrected after release, 2026-11-07.
 
 ## 1.24.0 (2026-11-07)
 
