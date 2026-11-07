@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.25.0 (2026-11-07)
+
+**What a project must do on taking this release:** nothing. The release check and upgrade protections apply to
+upgrades made from this release on: the move to this release still runs the upgrade script of the version the project
+has now. The first session start after it says nothing about releases until the background check has run again (the
+check's files in the plugin's data folder have new names). From this release, a hands-off Studio Pro step refuses,
+instead of clicking, while another agent (studio-agentic's AI Studio driver included) is using the mouse and keyboard;
+run it again once that agent has finished. Known limit: the session-start open from 1.24.0 (`open-on-start.mjs
+--launch`, through `open-studio-pro.ps1`) does not take the input lock yet.
+
+The release check and the upgrade, hardened (SPB-254; ported from studio-agentic's SAG-055/SAG-174 fixes and this
+ticket's review):
+
+- **No inherited `GIT_*` variables** in any git call or claude step, and no credential prompts.
+- **The releases cache is locked** and moved aside before it is deleted, with its ownership mark beside it.
+- **Refused before anything runs:** a broken `.claude/mendix-project.json`, or an installed version that is not a
+  version.
+- **Recording changes only `"suite"`**, written whole and renamed into place, and only an X.Y.Z version is recorded.
+- **claude is run by full path from PATH**, never from the project folder, with `NoDefaultCurrentDirectoryInExePath=1`;
+  its outcome is decided on exit, and its process tree is stopped only on a real timeout
+  (`MENDIX_AGENTIC_CLAUDE_TIMEOUT_MS`). The mendix-starter step runs the same way.
+- **Strict version comparison**; a recorded suite that is not X.Y.Z is pointed at the upgrade.
+- **Data files are prefixed `mendix-agentic`**, and a relative `CLAUDE_PLUGIN_DATA` is ignored.
+
+One agent at a time on the mouse and keyboard (SPB-255; twin of studio-agentic SAG-041):
+
+- **The Studio Pro UI scripts take the machine-wide input lock**, the named mutex `Global\agentic-input` that
+  studio-agentic's AI Studio driver also takes (`skills/autonomous/scripts/input-lock.ps1`, a copy of studio-agentic's,
+  pinned by hash in the tests). It is taken at once or refused, never waited for; a dead owner frees it.
+  `%ProgramData%\agentic-input\input.lock` is an information record only.
+- **Which scripts:** `ui.ps1` and `run-app-ui.ps1` take it as they load (so `convert-ui`, `private-value`, `sp-commit`,
+  `sp-merge` and `run-app` hold it from their first line), `open-app.ps1` and `close-app.ps1` at their top, and both
+  `Assert-Front`s check it first. While another agent holds it they stop with "refused: another agent is using the
+  mouse and keyboard on this machine ..." before touching Studio Pro. Each releases it in a `finally` however it ends.
+- **`open-studio-pro`'s revive close step** (close the window, then force-stop) holds it too: while another agent holds
+  it, revive says "input lock held by another agent", closes nothing and exits 1.
+- **Not covered:** Josh's own interactive `open-studio-pro.ps1` launcher (and the 1.24.0 session-start open that runs
+  it, above), and the research tools in `planning/tools/`.
+
 ## 1.24.0 (2026-11-07)
 
 **What a project must do on taking this release:** nothing. To keep a project from opening Studio Pro by itself, set
