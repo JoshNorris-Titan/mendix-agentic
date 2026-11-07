@@ -3,13 +3,13 @@
 
 # Backlog
 
-_161 tickets, 68 open._
+_162 tickets, 69 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 61 |
+| backlog | 62 |
 | ready | 4 |
 | in-progress | 1 |
 | in-review | 2 |
@@ -37,7 +37,7 @@ _161 tickets, 68 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 92/160 done_
+_in-progress · 92/161 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -201,6 +201,7 @@ _in-progress · 92/160 done_
 | [SPB-255](SPB-255-studio-pro-ui-scripts-take-the-machine-wide-inpu.md) | Studio Pro UI scripts take the machine-wide input lock shared with studio-agentic | task | done | P2 | S |
 | [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | backlog | P3 | S |
 | [SPB-257](SPB-257-take-suite-1-25-0-on-every-project.md) | Take suite 1.25.0 on every project | task | backlog | P2 | S |
+| [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | backlog | P3 | S |
 
 ## Closed
 
