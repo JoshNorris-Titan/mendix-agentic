@@ -52,3 +52,16 @@ last criterion stays open.
   throwaway folder. Full suite `node --test plugins/mendix-agentic/test/*.test.mjs`: 470 tests, 470 pass.
 - This is the second "fix in both" for studio-agentic's planning/decisions/2026-11-06-shared-package.md (fix 1 was
   SPB-246), which is that decision's trigger to reopen studio-agentic SAG-016.
+
+2026-11-08, security review round 1 fixes (no-context reviewer):
+- The version check compared against the upstream's tip, so a release fetched but not pulled, or a branch started
+  from an older main, read as a local bump and held plugins/ with a false message. It now compares the working tree
+  and HEAD against the merge base of HEAD and the upstream (origin/HEAD or origin/main with no upstream).
+- A move out of (or into) plugins/ that wasn't staged committed one half: the new copy went up while the deletion was
+  held. Deleted paths and new files on opposite sides of plugins/ are now matched by content (HEAD blob vs
+  `git hash-object`) and held as a pair. An edited move (different bytes) isn't matched: a known limit.
+- Correction to the note above: "every hook and script reads the BOM file" was not true. upgrade.mjs and
+  autonomous/scripts/setup.mjs read .claude/mendix-project.json themselves; both now go through decodeText (upgrade
+  writes a UTF-16 file back as UTF-8 with a byte-order mark).
+- Tests: 4 new cases in auto-push-release.test.mjs (upstream ahead; new branch from older main; an unstaged move out of
+  and into plugins/ during a lock). All 4 fail on the previous hook and pass now. Full suite: 478 tests, 476 passed in the full run; the 2 that failed were timing checks under load (phase-exit within-seconds, SPB-253's known flake, and suite-version-review 2.1's pipe-gap timing) and both files pass 34/34 when run alone.

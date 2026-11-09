@@ -9,14 +9,15 @@
 //
 // Held during a release (SPB-262, the twin of studio-agentic SAG-087 and its two review rounds): while
 // .claude/state/release.lock exists, or while a plugins/*/.claude-plugin/plugin.json carries a different version in the
-// working tree, at HEAD or at the upstream (a bump not yet pushed), nothing under plugins/ is staged (a path staged by
-// hand is unstaged; a staged rename into or out of plugins/ is held whole), and unpushed commits that touch plugins/
+// working tree, at HEAD or at the merge base of HEAD and the upstream (a bump not yet pushed), nothing under plugins/ is
+// staged (a path staged by hand is unstaged; a rename into or out of plugins/, staged or a move matched by content, is
+// held whole), and unpushed commits that touch plugins/
 // are not pushed, so a half-finished release is never committed as an "Auto-update" or pushed early. Everything else
 // is still backed up. On a detached HEAD nothing is committed or pushed.
 // The lock is JSON written by the release (.claude/lib/release-lock.mjs in the mendix-agentic repository):
 //   { "version": "X.Y.Z", "pid": <the releasing session's process id, optional>, "started": "<ISO time>",
 //     "expires": "<ISO time, optional; default started + 2 h, capped at started + 24 h>" }
-// With no upstream, versions are compared against origin/HEAD (or origin/main).
+// With no upstream, the merge base with origin/HEAD (or origin/main) stands in.
 // An expired lock, one whose pid is no longer running, or one that can't be read is reported, and plugins/ stays held
 // until the lock is removed: only a person (or the release) decides the release is over.
 // Tags are never pushed: the push names the branch only, with --no-follow-tags.
@@ -131,12 +132,15 @@ try { work: {
   };
 
   // Release hold: why plugins/ is held this turn, or null. Each plugin.json's version in the working tree, at HEAD
-  // and at the upstream: a bump left in the working tree, or committed by hand but not yet pushed, holds plugins/.
-  // Read as raw JSON values, so a version that is turned into a number (or removed) counts as a change too.
+  // and where this branch last met the remote (the merge base of HEAD and the upstream): a bump left in the working
+  // tree, or committed by hand but not yet pushed, holds plugins/. The merge base, not the upstream's tip: a release
+  // fetched from elsewhere but not pulled, or a branch started from an older main, is not a local change (review
+  // round 1). Read as raw JSON values, so a version that is turned into a number (or removed) counts as a change too.
   const versionIn = (bytes) => { try { const v = JSON.parse(decodeText(bytes))?.version; return v === undefined ? null : JSON.stringify(v); } catch { return "(unreadable)"; } };
   const versionAt = (ref, rel) => { try { return versionIn(gitBuf("show", `${ref}:${rel}`)); } catch { return null; } };
   // With no upstream (a new branch), the remote's default branch stands in: origin/HEAD, else origin/main.
-  const compareRef = upstream || ["refs/remotes/origin/HEAD", "refs/remotes/origin/main"].find(verifies) || null;
+  const remoteRef = upstream || ["refs/remotes/origin/HEAD", "refs/remotes/origin/main"].find(verifies) || null;
+  const compareRef = remoteRef && hasHead ? (() => { try { return git("merge-base", "HEAD", remoteRef); } catch { return remoteRef; } })() : remoteRef;
   const manifests = new Set(changed.filter((r) => PLUGIN_MANIFEST.test(r)));
   if (compareRef && hasHead) { try { for (const r of names("diff", "--name-only", "-z", "--no-renames", compareRef, "HEAD")) if (PLUGIN_MANIFEST.test(r)) manifests.add(r); } catch {} }
   const versionMoves = [];
@@ -161,8 +165,35 @@ try { work: {
       + `touching plugins/ are not pushed, until the version change is released and pushed`);
     pluginHold = "plugin version changed";
   }
-  // A staged rename into or out of plugins/ is held whole: its other half isn't committed either.
+  // A rename into or out of plugins/ is held whole: its other half isn't committed either. Staged renames are read from
+  // the index; a move not staged (a file deleted on one side and the same bytes new on the other) is matched by
+  // content (review round 1).
   const renamePartners = new Set();
+  if (pluginHold && hasHead) {
+    try {
+      const gone = [], added = [];
+      for (const e of entries) {
+        const rel = e.slice(3);
+        if ((e[0] === "D" || e[1] === "D") && !fs.existsSync(path.join(root, rel))) gone.push(rel);
+        else if (e.startsWith("??") || e[0] === "A") added.push(rel);
+      }
+      const goneIn = gone.filter(isPluginPath), goneOut = gone.filter((r) => !isPluginPath(r));
+      // only new files on the other side of plugins/ from a deletion can be its partner
+      const cands = added.filter((r) => (isPluginPath(r) ? goneOut.length : goneIn.length) && fs.statSync(path.join(root, r)).isFile());
+      if (gone.length && cands.length) {
+        const headBlob = new Map();
+        const goneSet = new Set(gone);
+        for (const x of names("ls-tree", "-r", "-z", "HEAD")) { const tab = x.indexOf("\t"); if (goneSet.has(x.slice(tab + 1))) headBlob.set(x.slice(tab + 1), x.slice(0, tab).split(" ")[2]); }
+        const hashes = execFileSync("git", ["-C", root, "hash-object", "--stdin-paths"], { ...gitOpts, stdio: ["pipe", "pipe", "pipe"], input: cands.join("\n") + "\n", encoding: "utf8" }).trim().split(/\r?\n/);
+        for (const g of gone) {
+          for (let i = 0; i < cands.length; i++) {
+            if (isPluginPath(g) === isPluginPath(cands[i]) || hashes[i] !== headBlob.get(g)) continue;
+            renamePartners.add(g); renamePartners.add(cands[i]);
+          }
+        }
+      }
+    } catch {}
+  }
   if (pluginHold && hasHead) {
     try {
       const st = names("diff", "--cached", "--name-status", "-z", "-M");

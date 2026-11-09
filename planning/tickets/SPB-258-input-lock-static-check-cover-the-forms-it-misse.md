@@ -67,3 +67,18 @@ Found by the new check and fixed here: revive.mjs's reopen ran open-studio-pro.p
 (see SPB-256's notes).
 
 Evidence: test/input-lock.test.mjs 15/15 pass; full suite 470/470.
+
+2026-11-08, security review round 1 fixes (no-context reviewer):
+- Listed files are still scanned: keyboard and not-studio-pro listings now name the lines allowed to drive, and any
+  other driving line in the file fails (e.g. `Stop-Process -Name studiopro -Force` added to session.ps1).
+- node-entry listings parse calls instead of lines: every call whose first argument is a "powershell"/"pwsh" literal is
+  read whole (across lines, comments blanked) and must match one of the listed call patterns, and the launcher's
+  variable may appear only in its definition, inside those calls, or as lockedLaunch's first argument. Tests show a
+  call split across lines, an alias variable, -Command, and "-WhatIf" only in a comment each fail.
+- Order check: a script's own functions that drive (to a fixed point) count as drives when called before the lock;
+  new forms: spps / kill / start / saps / ii aliases, Invoke-Item, `& '...studiopro.exe'`, `return <helper>`, and
+  launch-core's Set-VersionPort. Each has a before-and-after case (from the reviewer's probe-check.mjs).
+- guard-git.mjs is now listed (its program-name list holds "invoke-item").
+- Known limits header updated: functions of other files (except launch-core's two and the UI helpers), a new drive on
+  an allowed line, PowerShell calls whose program name comes from a variable, plus the earlier ones.
+- Full suite: 478 tests, 476 passed in the full run; the 2 that failed were timing checks under load (phase-exit within-seconds, SPB-253's known flake, and suite-version-review 2.1's pipe-gap timing) and both files pass 34/34 when run alone.

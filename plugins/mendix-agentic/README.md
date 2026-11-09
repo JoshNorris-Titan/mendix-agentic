@@ -333,7 +333,7 @@ remove uninstalls the suite everywhere, so each real project then ran
    - **A stale lock still holds `plugins/`.** Once it has expired, or the process that took it has ended,
      auto-push reports it as stale at the end of each turn but keeps holding `plugins/` until `end` removes it.
    - **Without a lock, a version bump holds `plugins/` too.** A `plugin.json` version that differs between the
-     working tree, `HEAD` and `origin` (a bump not yet pushed) holds `plugins/`, and unpushed commits touching
+     working tree, `HEAD` and where the branch last met `origin` (a bump not yet pushed) holds `plugins/`, and unpushed commits touching
      `plugins/` are not pushed, until the release is pushed. Auto-push never pushes a tag (`--no-follow-tags`,
      the branch named in full) and does nothing on a detached `HEAD`.
 

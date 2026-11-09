@@ -49,3 +49,20 @@ Found closing SPB-255 (1.25.0, 2026-11-07). SPB-255 made the hands-off Studio Pr
   `held=True` from Test-InputLock, and the mutex reads `free`, not held or abandoned, afterwards); "Josh's own
   /open-studio-pro is unchanged"; the script-order test. Every existing launch test now uses a test mutex, never the
   real Global\agentic-input.
+
+2026-11-08, security review round 1 fixes (no-context reviewer):
+- Injection: locked-launch.mjs quoted paths into the PowerShell text with '...', but PowerShell also ends a quoted
+  string at U+2018-U+201B, so a workspace like "C:/x/Josh’; Write-Output 'INJECTED'; ’" ran code (and revive's reopen
+  had used plain -File arguments before). The script text is now fixed: the input-lock script, launcher, workspace and
+  a test lock name reach it as environment variables (MENDIX_LOCKED_LAUNCH_*). API: `lockedLaunch(launcher, ws)` returns
+  `{ args, env }`. revive's closeScript quoting doubles curly single quotes too.
+- OPEN_ON_START_INPUT_LOCK_NAME is honoured only with NODE_TEST_CONTEXT set and only for a
+  Global\agentic-input-test-... name; lockedLaunch throws on any other lockName.
+- revive's reopen timeout went from 210 s to 12 min (REOPEN_TIMEOUT_MS), beyond the launcher's own waits (5 + 4 min), so
+  it isn't killed while holding the lock. open-studio-pro's SKILL now says to run revive in the background (up to about
+  15 minutes). mendix-starter's scaffold-model-structure still says "a 10-minute command timeout": left for a starter
+  release (a timeout there kills at worst the node process; a killed PowerShell leaves the mutex abandoned, which the
+  next taker takes over).
+- Tests: curly-quote workspaces ("Josh’s App", the injection string, all four curly quotes) reach a stand-in launcher
+  byte for byte with nothing else run; the script holds no path; lockName validation; the env gate; closeScript's
+  quoting read back by PowerShell. Full suite: 478 tests, 476 passed in the full run; the 2 that failed were timing checks under load (phase-exit within-seconds, SPB-253's known flake, and suite-version-review 2.1's pipe-gap timing) and both files pass 34/34 when run alone.

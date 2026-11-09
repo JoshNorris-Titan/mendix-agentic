@@ -41,13 +41,14 @@ import { spawnSync, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
 import { plan } from "./launch.mjs";
-import { lockedLaunchArgs, LOCK_HELD_EXIT } from "./locked-launch.mjs";
+import { lockedLaunch, LOCK_HELD_EXIT } from "./locked-launch.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PING = path.join(HERE, "..", "..", "autonomous", "scripts", "mcp-ping.mjs");
 const OPEN = path.join(HERE, "open-studio-pro.ps1");
 const OPEN_RUN = path.join(HERE, "..", "..", "autonomous", "scripts", "open-app.ps1");
 const PINGS = 3;
+export const REOPEN_TIMEOUT_MS = 12 * 60 * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (p) => String(p || "").replace(/\//g, "\\").toLowerCase();
 
@@ -107,7 +108,8 @@ export function sortOut(procs, { pid, mpr, version }) {
 // lockName and waitSeconds are for the tests only (a test mutex, a short wait).
 const INPUT_LOCK = path.join(HERE, "..", "..", "autonomous", "scripts", "input-lock.ps1");
 export function closeScript(pid, { lockName = null, waitSeconds = 20 } = {}) {
-  const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+  // PowerShell also ends a single-quoted string at U+2018-U+201B, so those are doubled too (review round 1)
+  const q = (s) => `'${String(s).replace(/['\u2018-\u201B]/g, "$&$&")}'`;
   const n = Math.max(1, Math.round(waitSeconds / 2));
   return [
     "$ErrorActionPreference = 'Stop'",
@@ -193,9 +195,12 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   }
   if (holder && !(await closeStudioPro(holder.pid, say))) return 1;
   if (!holder) say(`${mprName} isn't open in Studio Pro; opening it`);
+  // REOPEN_TIMEOUT_MS outlasts the launcher's own waits (up to 5 min for the app's lock, 4 min for MCP), so the reopen
+  // is never killed while it holds the input lock (review round 1: killed, the mutex would be left abandoned).
+  const locked = handsOff ? null : lockedLaunch(OPEN, ws);
   const open = handsOff
-    ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: 210000 })
-    : spawnSync("powershell", lockedLaunchArgs(OPEN, ws), { encoding: "utf8", timeout: 210000, windowsHide: true });
+    ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: REOPEN_TIMEOUT_MS })
+    : spawnSync("powershell", locked.args, { env: { ...process.env, ...locked.env }, encoding: "utf8", timeout: REOPEN_TIMEOUT_MS, windowsHide: true });
   for (const line of String(open.stdout || "").split(/\r?\n/)) if (line.trim() && !/reconnect it with \/mcp/.test(line)) say(`  ${line}`);
   if (!handsOff && open.status === LOCK_HELD_EXIT) { say(`not reopening ${mprName}: input lock held by another agent (another agent is using the mouse and keyboard); run /open-studio-pro once it has finished`); return 1; }
   if (open.status !== 0) { say(`reopening failed: ${String(open.stderr || "").trim().split("\n")[0] || (open.error ? open.error.message : `exit ${open.status}`)}`); return 1; }

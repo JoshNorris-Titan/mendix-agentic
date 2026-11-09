@@ -29,7 +29,7 @@ import path from "node:path";
 import { execFile, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, stateDir } from "./lib.mjs";
-import { lockedLaunchArgs, LOCK_HELD_EXIT } from "../skills/open-studio-pro/scripts/locked-launch.mjs";
+import { lockedLaunch, LOCK_HELD_EXIT, TEST_LOCK_NAME } from "../skills/open-studio-pro/scripts/locked-launch.mjs";
 
 const SELF = fileURLToPath(import.meta.url);
 const HERE = path.dirname(SELF);
@@ -39,8 +39,13 @@ export const PING = path.join(HERE, "..", "skills", "autonomous", "scripts", "mc
 // The launcher waits up to 5 min for the app's lock and 4 min for MCP; nothing holds the lock past this.
 export const LOCK_MS = 15 * 60 * 1000;
 export const WAKE_WAIT_S = Number(process.env.OPEN_ON_START_WAKE_WAIT_S) || 90; // the override is for the tests only
-// OPEN_ON_START_INPUT_LOCK_NAME: a test mutex in place of Global\agentic-input, for the suite's tests only.
-export const inputLockName = (env = process.env) => env.OPEN_ON_START_INPUT_LOCK_NAME || null;
+// OPEN_ON_START_INPUT_LOCK_NAME: a test mutex in place of Global\agentic-input, for the suite's tests only. Honoured
+// only under node's test runner (NODE_TEST_CONTEXT) and only for a test mutex name (Global\agentic-input-test-...),
+// so it can't switch the real lock off in a session (review round 1).
+export const inputLockName = (env = process.env) => {
+  const n = env.OPEN_ON_START_INPUT_LOCK_NAME;
+  return n && env.NODE_TEST_CONTEXT && TEST_LOCK_NAME.test(n) ? n : null;
+};
 
 // The launch lock is per Studio Pro version, not per workspace: every Studio Pro of a version shares one MCP port
 // setting, so two workspaces on one version (Brookfield and the throwaway on 11.12.6) must not launch at once.
@@ -197,7 +202,8 @@ async function launch(dir) {
   if (!token) { console.log(`Another launch on Studio Pro ${project.studioProVersion} is already running (this app's or another on the same version, which shares its port setting); not starting a second one.`); return 1; }
   try {
     fs.writeFileSync(log, `# open-on-start ${new Date().toISOString()}\n`);
-    const child = spawn("powershell", lockedLaunchArgs(LAUNCHER, dir, { lockName: inputLockName() }), { windowsHide: true });
+    const run = lockedLaunch(LAUNCHER, dir, { lockName: inputLockName() });
+    const child = spawn("powershell", run.args, { windowsHide: true, env: { ...process.env, ...run.env } });
     const both = (chunk) => { process.stdout.write(chunk); try { fs.appendFileSync(log, chunk); } catch {} };
     child.stdout.on("data", both);
     child.stderr.on("data", both);

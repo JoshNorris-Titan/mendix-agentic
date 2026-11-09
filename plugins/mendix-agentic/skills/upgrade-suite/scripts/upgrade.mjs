@@ -39,6 +39,7 @@ import {
   SUITE, TAG_PREFIX, PROJECT_FILE, pluginsDir, declaredSource, describeSource, newestRelease, releasedChangelog,
   sectionsBetween, compareVersions, parseVersion, isStrictVersion, readJson, stripBom, cleanGitEnv,
 } from "../../../hooks/suite-release.mjs";
+import { decodeText } from "../../../lib/settings.mjs";
 
 const STARTER = "mendix-starter";
 const argv = process.argv.slice(2);
@@ -72,7 +73,7 @@ const fileProblem = (text) => {
 let projectDoc = null;
 if (fs.existsSync(projectFile)) {
   let text;
-  try { text = fs.readFileSync(projectFile, "utf8"); } catch (e) { refuse(`.claude/mendix-project.json can't be read (${e.code || e.message}). Nothing changed.`); }
+  try { text = decodeText(fs.readFileSync(projectFile)); } catch (e) { refuse(`.claude/mendix-project.json can't be read (${e.code || e.message}). Nothing changed.`); }
   const problem = fileProblem(text);
   if (problem) refuse(`.claude/mendix-project.json ${problem}. Fix it first. Nothing changed.`);
   projectDoc = JSON.parse(stripBom(text));
@@ -130,9 +131,10 @@ function recordIn(file, version) {
     writeWhole(file, JSON.stringify({ suite: version }, null, 2) + "\n");
     return;
   }
-  const raw = fs.readFileSync(file, "utf8");
-  const bom = raw.charCodeAt(0) === 0xfeff ? "﻿" : "";
-  const text = stripBom(raw);
+  // UTF-8 or UTF-16 with a byte-order mark is read (SPB-262); it is written back as UTF-8, keeping a mark if it had one.
+  const buf = fs.readFileSync(file);
+  const bom = (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) || (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff) ? "\uFEFF" : "";
+  const text = stripBom(decodeText(buf));
   const problem = fileProblem(text);
   if (problem) throw new Error(`.claude/mendix-project.json ${problem}`);
   const want = { ...JSON.parse(text), suite: version };

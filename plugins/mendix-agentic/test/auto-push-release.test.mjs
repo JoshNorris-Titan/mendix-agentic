@@ -310,6 +310,68 @@ test("auto-push (SPB-262, SAG-087 review 2): a lock that starts in the future, o
   }
 });
 
+// ---- Review round 1 (probe-autopush.mjs) ------------------------------------------------------------------------
+test("auto-push (SPB-262 review 1): a release fetched from elsewhere but not pulled is not a local version change", () => {
+  const w = pluginWorkspace();
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), "mx-autopush-other-"));
+  try {
+    execFileSync("git", ["clone", "-q", w.remote, other], { env: CLEAN_ENV, stdio: "ignore" });
+    git(other, "config", "user.email", "t@example.com"); git(other, "config", "user.name", "Test");
+    fs.writeFileSync(path.join(other, MANIFEST), manifest("0.7.0"));
+    git(other, "commit", "-qam", "release 0.7.0"); git(other, "push", "-q", "origin", "main");
+    git(w.ws, "fetch", "-q");
+    w.file("plugins/demo/b.md", "local edit\n");
+    const out = w.run();
+    assert.doesNotMatch(out?.systemMessage || "", /plugin version changed|held/, JSON.stringify(out));
+    assert.deepEqual(w.lastCommitFiles(), ["plugins/demo/b.md"], "the local plugins/ edit is committed as usual");
+  } finally { w.done(); fs.rmSync(other, { recursive: true, force: true }); }
+});
+
+test("auto-push (SPB-262 review 1): a new branch from an older main is not a local version change", () => {
+  const w = pluginWorkspace();
+  try {
+    const old = git(w.ws, "rev-parse", "HEAD");
+    w.file(MANIFEST, manifest("0.7.0"));
+    git(w.ws, "commit", "-qam", "release 0.7.0"); git(w.ws, "push", "-q", "origin", "main");
+    git(w.ws, "checkout", "-q", "-b", "feat", old);
+    w.file("plugins/demo/c.md", "c\n");
+    const out = w.run();
+    assert.doesNotMatch(out?.systemMessage || "", /plugin version changed|held/, JSON.stringify(out));
+    assert.deepEqual(w.lastCommitFiles(), ["plugins/demo/c.md"]);
+  } finally { w.done(); }
+});
+
+test("auto-push (SPB-262 review 1): during a lock, a move out of plugins/ that isn't staged is held whole", () => {
+  const w = pluginWorkspace();
+  try {
+    const body = "a long enough file body for rename detection\n".repeat(5);
+    w.file("plugins/demo/a.md", body);
+    git(w.ws, "add", "-A"); git(w.ws, "commit", "-q", "-m", "a"); git(w.ws, "push", "-q", "origin", "main");
+    lockFile(w, { version: "0.6.2", pid: process.pid, started: new Date().toISOString() });
+    fs.mkdirSync(path.join(w.ws, "docs"));
+    fs.renameSync(path.join(w.ws, "plugins/demo/a.md"), path.join(w.ws, "docs/a.md"));
+    w.file("planning/other.md", "other\n");
+    const out = w.run();
+    assert.deepEqual(w.lastCommitFiles(), ["planning/other.md"], "neither half of the move is committed");
+    assert.ok(remoteFiles(w).includes("plugins/demo/a.md") && !remoteFiles(w).includes("docs/a.md"));
+    assert.match(out.systemMessage, /plugins\/ held \(release in progress\), not committed: .*docs\/a\.md/);
+  } finally { w.done(); }
+});
+
+test("auto-push (SPB-262 review 1): during a lock, a move into plugins/ that isn't staged keeps its source", () => {
+  const w = pluginWorkspace();
+  try {
+    w.file("planning/x.md", "moved into the plugin\n");
+    git(w.ws, "add", "-A"); git(w.ws, "commit", "-q", "-m", "x"); git(w.ws, "push", "-q", "origin", "main");
+    lockFile(w, { version: "0.6.2", pid: process.pid, started: new Date().toISOString() });
+    fs.renameSync(path.join(w.ws, "planning/x.md"), path.join(w.ws, "plugins/demo/x.md"));
+    w.file("README.md", "# Demo\nchanged\n");
+    w.run();
+    assert.deepEqual(w.lastCommitFiles(), ["README.md"]);
+    assert.ok(remoteFiles(w).includes("planning/x.md"), "the remote keeps the source of the move");
+  } finally { w.done(); }
+});
+
 // ---- SAG-039's BOM case: the settings file with a byte-order mark --------------------------------------------------
 test("auto-push (SPB-262, SAG-039): backup.autoPush is read from a settings file with a UTF-8, UTF-16 LE or UTF-16 BE byte-order mark", () => {
   const json = JSON.stringify({ backup: { autoPush: true } });

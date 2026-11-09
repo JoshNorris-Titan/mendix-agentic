@@ -92,8 +92,8 @@ does. After 20 s it
 force-stops it, because a hung one won't close, and opens the app again on the same port: through
 `open-studio-pro.ps1` (holding the input lock, SPB-258; while another agent holds it, nothing is reopened and it
 exits 1), or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
-A running session's connection picks it up by itself, so no `/mcp` is needed. Run it with a 10-minute command
-timeout; a timeout counts as exit 1.
+A running session's connection picks it up by itself, so no `/mcp` is needed. It can take up to about 15 minutes
+(the reopen alone may wait 12), so run it as a background command and wait for it to finish; don't cut it short.
 
 **It force-stops Studio Pro, and anything unsaved in it is lost.** Only the starter's setup of a new app runs it
 on its own: its model-structure step runs it after every module creation (SPB-114). In any other project, or

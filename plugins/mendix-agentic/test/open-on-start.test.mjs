@@ -28,7 +28,7 @@ const clean = () => { const e = { ...process.env }; delete e.MENDIX_AUTONOMOUS_R
 // each test workspace keeps its version locks in its own folder, a wake-up waits 5 s, not 90, and a launch takes a
 // test mutex of its own in place of the machine-wide input lock Global\agentic-input (SPB-256)
 const testMutex = () => `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`;
-const testEnv = (ws) => ({ ...clean(), OPEN_ON_START_LOCK_DIR: path.join(ws, "locks"), OPEN_ON_START_WAKE_WAIT_S: "5", OPEN_ON_START_INPUT_LOCK_NAME: testMutex() });
+const testEnv = (ws) => ({ ...clean(), OPEN_ON_START_LOCK_DIR: path.join(ws, "locks"), OPEN_ON_START_WAKE_WAIT_S: "5", OPEN_ON_START_INPUT_LOCK_NAME: testMutex(), NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT || "child-v8" });
 const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify(event), encoding: "utf8", env: { ...testEnv(ws), CLAUDE_PROJECT_DIR: ws, ...env }, timeout: 120000 });
 
 // A stand-in launcher: the dry run passes, the launch prints the real one's last line.
@@ -272,13 +272,50 @@ function recordingLauncher(dir, behaviour = "open") {
 }
 const launchWith = (ws, env) => spawnSync(process.execPath, Array.of(HOOK, "--launch", "--workspace", ws), { encoding: "utf8", env: { ...testEnv(ws), ...env }, timeout: 120000 });
 
-test("the launch script takes the input lock before the launcher and releases it in a finally (SPB-256)", async () => {
-  const { lockedLaunchScript, INPUT_LOCK } = await import(pathToFileURL(path.join(ROOT, "skills", "open-studio-pro", "scripts", "locked-launch.mjs")).href);
-  const s = lockedLaunchScript("C:\\x\\open-studio-pro.ps1", "C:\\ws", { lockName: "Global\\agentic-input-test-x" });
-  const load = s.indexOf(`. '${INPUT_LOCK}'`), take = s.indexOf("Assert-UiInputLock"), run = s.indexOf("& 'C:\\x\\open-studio-pro.ps1'");
-  assert.ok(load >= 0 && load < take && take < run, s);
-  assert.match(s, /\} finally \{ Exit-UiInputLock \}$/);
-  assert.doesNotMatch(lockedLaunchScript("a", "b"), /InputLockName/, "with no test name, the real lock is used");
+const LL = path.join(ROOT, "skills", "open-studio-pro", "scripts", "locked-launch.mjs");
+test("the launch script takes the input lock before the launcher, releases it in a finally, and holds no path (SPB-256)", async () => {
+  const { lockedLaunchScript, lockedLaunch, INPUT_LOCK } = await import(pathToFileURL(LL).href);
+  for (const s of Array.of(lockedLaunchScript(), lockedLaunchScript({ withTestLock: true }))) {
+    const load = s.indexOf(". $env:"), take = s.indexOf("Assert-UiInputLock"), run = s.indexOf("& $env:");
+    assert.ok(load >= 0 && load < take && take < run, s);
+    assert.match(s, /\} finally \{ Exit-UiInputLock \}$/);
+  }
+  assert.doesNotMatch(lockedLaunchScript(), /InputLockName/, "with no test name, the real lock is used");
+  const r = lockedLaunch("C:\\x\\open-studio-pro.ps1", "C:\\Josh\u2019s App", { lockName: "Global\\agentic-input-test-abc" });
+  const text = Buffer.from(r.args.at(-1), "base64").toString("utf16le");
+  assert.ok(!text.includes("Josh") && !text.includes("open-studio-pro.ps1") && !text.includes(INPUT_LOCK), "no path is written into the script");
+  assert.equal(r.env.MENDIX_LOCKED_LAUNCH_WORKSPACE, "C:\\Josh\u2019s App");
+  for (const bad of Array.of("Global\\agentic-input", "Global\\other", "Global\\agentic-input-test-x'; whoami")) {
+    assert.throws(() => lockedLaunch("a", "b", { lockName: bad }), /not a test lock name/, bad);
+  }
+});
+
+test("a workspace with curly quotes reaches the launcher as itself and can't inject code (review round 1)", { skip: !win, timeout: 120000 }, async () => {
+  const { lockedLaunch } = await import(pathToFileURL(LL).href);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-quote-"));
+  try {
+    const launcher = path.join(dir, "echo-launcher.ps1");
+    const got = path.join(dir, "got.txt");
+    // the workspace is written to a file as UTF-8 (the console's code page would turn a curly quote into a straight one)
+    fs.writeFileSync(launcher, `param($Workspace)\n[IO.File]::WriteAllText('${got}', $Workspace)\n'launcher ran'\n`);
+    for (const ws of Array.of("C:/x/Josh\u2019s App", "C:/x/Josh\u2019; Write-Output 'INJECTED'; \u2019", "C:/x/a\u2018b\u201Ac\u201Bd'e\"f$(whoami)")) {
+      fs.rmSync(got, { force: true });
+      const run = lockedLaunch(launcher, ws, { lockName: testMutex() });
+      const r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 60000, env: { ...process.env, ...run.env } });
+      assert.equal(r.status, 0, r.stdout + r.stderr);
+      assert.deepEqual(r.stdout.split(/\r?\n/).filter(Boolean), Array.of("launcher ran"), `${ws}: nothing else ran`);
+      assert.equal(fs.readFileSync(got, "utf8"), ws, "the launcher got the workspace exactly");
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("OPEN_ON_START_INPUT_LOCK_NAME is honoured only under the test runner and only for a test mutex name (review round 1)", async () => {
+  const { inputLockName } = await load();
+  const name = "Global\\agentic-input-test-abc123";
+  assert.equal(inputLockName({ OPEN_ON_START_INPUT_LOCK_NAME: name }), null, "no test runner: ignored");
+  assert.equal(inputLockName({ OPEN_ON_START_INPUT_LOCK_NAME: name, NODE_TEST_CONTEXT: "child-v8" }), name);
+  assert.equal(inputLockName({ OPEN_ON_START_INPUT_LOCK_NAME: "Global\\elsewhere", NODE_TEST_CONTEXT: "child-v8" }), null, "not a test mutex: ignored");
+  assert.equal(inputLockName({}), null);
 });
 
 test("--launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why (SPB-256)", { skip: !win, timeout: 180000 }, async () => {

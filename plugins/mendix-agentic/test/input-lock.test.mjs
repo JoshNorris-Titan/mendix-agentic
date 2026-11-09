@@ -17,13 +17,16 @@
 //   - a drive spelled at run time: Invoke-Expression, or & $cmd on a name built from parts; a user32 or UI Automation
 //     call the forms don't list, or one reached through reflection or COM; Python (the plugin's .py files read models
 //     and drive no UI);
+//   - a function of another file (other than launch-core.ps1's Start-AppInStudioPro and Set-VersionPort, and the UI
+//     helpers) that drives Studio Pro, called before the lock: only a script's own functions are followed;
 //   - a block whose body isn't indented (`if ($false) {` with Assert-UiInputLock at the start of the next line), or an
 //     Assert-UiInputLock after an unconditional exit, still counts as taking the lock;
-//   - Start-Process of Studio Pro through a variable with no "studio" on that line (Stop-Process, taskkill and
-//     .Kill() always count);
+//   - Start-Process / start / saps of Studio Pro through a variable with no "studio" on that line (kills always count);
+//   - in a listed not-studio-pro or keyboard file, a new drive on a line that also holds an allowed text passes;
 //   - in JavaScript, only whole-line comments are left out (a file whose trailing comment mentions a form has to be
 //     listed), order inside a Node script isn't judged, and its PowerShell text is checked only where REGISTRY names
-//     the function that builds it.
+//     the function that builds it; a PowerShell call is found by a "powershell" / "pwsh" string literal as the first
+//     argument, so one whose program name comes from a variable isn't seen.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -146,11 +149,18 @@ const DRIVE_FORMS = [
   /\b(?:PostMessage|SendMessage|SendNotifyMessage)[AW]?\s*\(|\bWM_CLOSE\b/,
   /\bSetForegroundWindow\s*\(|\bShowWindow(?:Async)?\s*\(|\bSetFocus\s*\(|\bSetActiveWindow\s*\(/,
   /\bCloseMainWindow\s*\(/,
-  /\bStart-Process\b[^\n]*studio/, // starting Studio Pro (another program started isn't driving Studio Pro)
-  /\bStop-Process\b|\btaskkill\b|\.Kill\s*\(/, // any kill: one aimed at something else is listed as such below
-  /\bStart-AppInStudioPro\b/,
-  // the suite's UI helpers, wherever a command can start: a line, after ; { ( | or =
-  /(?:^|[;{(|=])[ \t]*(?:Invoke-Menu|Press|Set-Text|Click-At|Click-El|Assert-Front)\b/,
+  // starting Studio Pro (another program started isn't driving Studio Pro): Start-Process and its aliases start /
+  // saps, the call operator on studiopro.exe, and Invoke-Item / ii (opening an .mpr starts Studio Pro)
+  /\bStart-Process\b[^\n]*studio/,
+  /(?:^|[;{(|=]|\breturn\b)[ \t]*(?:start|saps)[ \t][^\n]*studio/,
+  /&[ \t]*['"]?[^\n'"]*studiopro\.exe/,
+  /\bInvoke-Item\b|(?:^|[;{(|=]|\breturn\b)[ \t]*ii[ \t]/,
+  // any kill, and its aliases spps / kill as a command: one aimed at something else is listed as such below
+  /\bStop-Process\b|\btaskkill\b|\.Kill\s*\(|(?:^|[;{(|=]|\breturn\b)[ \t]*(?:spps|kill)[ \t]/,
+  // launch-core.ps1's steps that act on Studio Pro: starting it, and setting its version's MCP port
+  /\bStart-AppInStudioPro\b|\bSet-VersionPort\b/,
+  // the suite's UI helpers, wherever a command can start: a line, after ; { ( | = or return
+  /(?:^|[;{(|=]|\breturn\b)[ \t]*(?:Invoke-Menu|Press|Set-Text|Click-At|Click-El|Assert-Front)\b/,
   // open-studio-pro.ps1 doesn't take the lock (Josh runs it at the keyboard), so running it unattended is driving
   /\bopen-studio-pro\.ps1\b/,
 ];
@@ -181,11 +191,36 @@ const TRY = /^try \{[ \t]*$/m;
 // The order check over a PowerShell script: in its main body (helper functions blanked: they run when called), the
 // lock (its own Assert-UiInputLock, or loading ui.ps1 / run-app-ui.ps1, which take it as they load) comes before the
 // first drive, a try block opens after it, and the script ends with a finally that releases it. Returns the problems.
+// The script's own functions that drive Studio Pro (their body matches DRIVES, or calls another such function, to a
+// fixed point): a call to one of them in the main body is a drive too (review round 1).
+function drivingFunctions(sc) {
+  const defs = [];
+  const re = /\bfunction\s+([\w:-]+)[^{\n]*\{/gi;
+  for (let m; (m = re.exec(sc.code));) {
+    if (sc.inStr[m.index]) continue;
+    let depth = 0, k = m.index + m[0].length - 1;
+    for (; k < sc.code.length; k++) { if (sc.inStr[k]) continue; if (sc.code[k] === "{") depth++; else if (sc.code[k] === "}" && --depth === 0) break; }
+    defs.push({ name: m[1].replace(/^(?:global|script|local):/i, ""), body: sc.code.slice(m.index + m[0].length, k) });
+  }
+  const driving = new Set();
+  for (let changed = true; changed;) {
+    changed = false;
+    const calls = callOf(driving);
+    for (const d of defs) if (!driving.has(d.name) && (d.body.search(DRIVES) >= 0 || (calls && d.body.search(calls) >= 0))) { driving.add(d.name); changed = true; }
+  }
+  return driving;
+}
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const callOf = (names) => (names.size ? new RegExp(`(?:^|[;{(|=]|\\breturn\\b)[ \\t]*(?:${Array.from(names, escRe).join("|")})(?![\\w-])`, "im") : null);
 function lockOrderProblems(src) {
   const full = scan(src);
   const body = blankFunctions(full);
   const sc = { code: body, inStr: full.inStr };
-  const drives = body.search(DRIVES), lib = firstOutside(LOADS_LIB, sc), own = firstOutside(TAKES, sc);
+  const localCall = callOf(drivingFunctions(full));
+  const drivesAt = (re) => { const i = re ? body.search(re) : -1; return i; };
+  const firsts = [drivesAt(DRIVES), drivesAt(localCall)].filter((x) => x >= 0);
+  const drives = firsts.length ? Math.min(...firsts) : -1;
+  const lib = firstOutside(LOADS_LIB, sc), own = firstOutside(TAKES, sc);
   const taken = Math.min(...[lib, own].filter((x) => x >= 0));
   const problems = [];
   if (!Number.isFinite(taken) || (drives >= 0 && taken > drives)) problems.push("drives Studio Pro before taking the input lock");
@@ -218,13 +253,13 @@ test("ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fron
 //   entry      a PowerShell script that takes the lock itself: lockOrderProblems() finds nothing
 //   locks-on-load  ui.ps1 / run-app-ui.ps1: take the lock as they load (their own test above)
 //   library    defines functions only: its main body drives nothing; whoever calls its functions takes the lock
-//   node-entry a Node script that runs open-studio-pro.ps1 (or PowerShell text that drives Studio Pro): it runs the
-//              launcher only through locked-launch.mjs (lockedLaunchArgs(<the launcher's variable>); "-File" only
-//              for its -WhatIf dry run, which writes and starts nothing),
-//              and every PowerShell text it builds passes lockOrderProblems()
-//   keyboard   run by Josh at the keyboard, so it takes no lock by design (SPB-255): nothing unattended may run it
-//              except through locked-launch.mjs (the node-entry rule)
-//   not-studio-pro  matches only because it stops a process that isn't Studio Pro; `proof` must be in its text
+//   node-entry a Node script that runs PowerShell: every PowerShell call in it (found by its "powershell" / "pwsh"
+//              first argument, read whole across lines, comments out) must be one of `calls` (patterns over the call's
+//              text with spaces removed); the launcher's variable may appear only in its own definition, inside those
+//              calls, and as lockedLaunch's first argument; and the PowerShell text it builds passes lockOrderProblems()
+//   keyboard   run by Josh at the keyboard, so it takes no lock by design (SPB-255); only the `allow`ed lines drive
+//   not-studio-pro  matches only because it stops a process that isn't Studio Pro: `proof` is in its text, and every
+//              line that drives holds one of the `allow` texts (any other drive in the file fails)
 // A listed file that no longer matches fails too, so the list can't go stale.
 const AUTO = "skills/autonomous/scripts/";
 const OSP = "skills/open-studio-pro/scripts/";
@@ -239,55 +274,151 @@ const REGISTRY = {
   [`${AUTO}ui.ps1`]: { kind: "locks-on-load" },
   [`${AUTO}run-app-ui.ps1`]: { kind: "locks-on-load" },
   [`${OSP}launch-core.ps1`]: { kind: "library" },
-  [`${OSP}open-studio-pro.ps1`]: { kind: "keyboard" },
+  [`${OSP}open-studio-pro.ps1`]: { kind: "keyboard", allow: Array.of("Set-VersionPort $p.version $p.port", "$owner = Start-AppInStudioPro $p.studioPro @($p.args) $p.mpr $name") },
   "hooks/open-on-start.mjs": {
     kind: "node-entry", launcher: "LAUNCHER",
-    scripts: async () => { const m = await import(pathToFileURL(path.join(ROOT, OSP, "locked-launch.mjs")).href); return Array.of(m.lockedLaunchScript(path.join(ROOT, OSP, "open-studio-pro.ps1"), "C:\\ws")); },
+    calls: Array.of(
+      // the dry run: -WhatIf runs every check read-only and writes and starts nothing
+      /^spawnSync\("powershell",\["-NoProfile","-ExecutionPolicy","Bypass","-File",LAUNCHER,"-Workspace",dir,"-WhatIf"\],\{encoding:"utf8",timeout:60000,windowsHide:true\}\)$/,
+      /^spawn\("powershell",run\.args,\{windowsHide:true,env:\{\.\.\.process\.env,\.\.\.run\.env\}\}\)$/,
+    ),
+    uses: /const run = lockedLaunch\(LAUNCHER, dir,/,
   },
   [`${OSP}revive.mjs`]: {
     kind: "node-entry", launcher: "OPEN",
-    scripts: async () => {
-      const m = await import(pathToFileURL(path.join(ROOT, OSP, "locked-launch.mjs")).href);
-      const r = await import(pathToFileURL(path.join(ROOT, OSP, "revive.mjs")).href);
-      return Array.of(r.closeScript(4242), m.lockedLaunchScript(path.join(ROOT, OSP, "open-studio-pro.ps1"), "C:\\ws"));
-    },
+    calls: Array.of(
+      /^run\("powershell",\["-NoProfile","-Command",ps\],\{encoding:"utf8",timeout:30000\}\)$/, // studioPros(): a read-only process list
+      /^execFile\("powershell",\["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",enc\],/, // closeScript, checked below
+      /^spawnSync\("powershell",\["-NoProfile","-File",OPEN_RUN\],/, // open-app.ps1, an entry that takes the lock itself
+      /^spawnSync\("powershell",locked\.args,\{env:\{\.\.\.process\.env,\.\.\.locked\.env\},/,
+    ),
+    uses: /const locked = handsOff \? null : lockedLaunch\(OPEN, ws\);/,
+    scripts: async () => { const r = await import(pathToFileURL(path.join(ROOT, OSP, "revive.mjs")).href); return Array.of(r.closeScript(4242)); },
   },
   // stops the hands-off session's own leftover processes; Studio Pro is kept (Leftovers marks it 'Studio Pro')
-  [`${AUTO}session.ps1`]: { kind: "not-studio-pro", proof: "if ($p.Name -eq 'studiopro.exe') { return 'Studio Pro' }" },
+  [`${AUTO}session.ps1`]: {
+    kind: "not-studio-pro", proof: "if ($p.Name -eq 'studiopro.exe') { return 'Studio Pro' }",
+    allow: Array.of("try { Stop-Process -Id $proc.Id -Force -ErrorAction Stop } catch {}", "if ($p.Name -eq 'conhost.exe') { try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch {}; continue }", "try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; \"left running, stopped: "),
+  },
+  // the git guard's list of program names it treats as running other code ("invoke-item"): a name, not a call
+  "hooks/guard-git.mjs": { kind: "not-studio-pro", proof: "const INTERPRETERS = new Set([", allow: Array.of('"invoke-command", "start-job", "start-threadjob", "invoke-item",') },
   // taskkill on the screen demo's own child process tree
-  "skills/screen-demo/scripts/lib/env.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]' },
+  "skills/screen-demo/scripts/lib/env.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]') },
   // taskkill on the upgrade's own `claude plugin` child at its timeout
-  "skills/upgrade-suite/scripts/upgrade.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]' },
+  "skills/upgrade-suite/scripts/upgrade.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]') },
 };
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
   e.name === "node_modules" || (d === ROOT && e.name === "test") ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : Array.of(path.join(d, e.name)));
 const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
+
+// The lines of a file that drive Studio Pro (comments out), for the allow lists.
+function drivingLines(rel, text) {
+  const lines = (rel.endsWith(".ps1") ? code(text) : text).split("\n");
+  const orig = text.split("\n");
+  return lines.map((l, i) => ({ l, o: orig[i] })).filter(({ l }) => (rel.endsWith(".ps1") ? l : l.replace(/\.kill\s*\(/g, "")).search(DRIVES) >= 0
+    && !(!rel.endsWith(".ps1") && /^\s*(?:\/\/|\/\*|\*)/.test(l))).map(({ o }) => o);
+}
+// JavaScript with // and /* */ comments blanked, strings and template literals kept (a small scanner; a regex literal
+// holding a quote can throw it off, so it is used only on the listed node-entry files, which have none).
+function jsCode(s) {
+  let out = "", i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "/" && s[i + 1] === "/") { const e = s.indexOf("\n", i); const end = e < 0 ? s.length : e; out += " ".repeat(end - i); i = end; continue; }
+    if (c === "/" && s[i + 1] === "*") { const e = s.indexOf("*/", i + 2); const end = e < 0 ? s.length : e + 2; out += s.slice(i, end).replace(/[^\n]/g, " "); i = end; continue; }
+    if (c === '"' || c === "'" || c === "`") { let k = i + 1; while (k < s.length && s[k] !== c) { if (s[k] === "\\") k++; k++; } out += s.slice(i, k + 1); i = k + 1; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+// Every call whose first argument is a "powershell" / "pwsh" string literal: { text (spaces removed), start, end }.
+function powershellCalls(js) {
+  const found = [];
+  const re = /([\w.]+)\s*\(\s*["'`](?:powershell|pwsh)(?:\.exe)?["'`]/gi;
+  for (let m; (m = re.exec(js));) {
+    let depth = 0, k = js.indexOf("(", m.index);
+    for (; k < js.length; k++) {
+      const c = js[k];
+      if (c === '"' || c === "'" || c === "`") { let j = k + 1; while (j < js.length && js[j] !== c) { if (js[j] === "\\") j++; j++; } k = j; continue; }
+      if (c === "(") depth++; else if (c === ")" && --depth === 0) break;
+    }
+    found.push({ text: js.slice(m.index, k + 1).replace(/\s+/g, ""), start: m.index, end: k + 1 });
+  }
+  return found;
+}
+function nodeEntryProblems(text, entry) {
+  const js = jsCode(text);
+  const problems = [];
+  const calls = powershellCalls(js);
+  for (const c of calls) if (!entry.calls.some((re) => re.test(c.text))) problems.push(`a PowerShell call not in its list: ${c.text}`);
+  if (!entry.uses.test(js)) problems.push(`it doesn't run ${entry.launcher} through lockedLaunch`);
+  // every use of the launcher's variable: its definition, inside a listed call, or lockedLaunch's first argument
+  const use = new RegExp(`\\b${entry.launcher}\\b`, "g");
+  for (let m; (m = use.exec(js));) {
+    const at = m.index;
+    const line = js.slice(js.lastIndexOf("\n", at) + 1, js.indexOf("\n", at) < 0 ? js.length : js.indexOf("\n", at));
+    if (new RegExp(`^(?:export )?const ${entry.launcher} = `).test(line.trim())) continue;
+    if (js.slice(Math.max(0, at - 13), at) === "lockedLaunch(") continue;
+    if (calls.some((c) => at > c.start && at < c.end)) continue;
+    problems.push(`${entry.launcher} used outside a listed call: ${line.trim()}`);
+  }
+  return problems;
+}
 
 test("every file in the plugin that drives Studio Pro is listed, and each listing holds (SPB-258)", async () => {
   const found = walk(ROOT).map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((rel) => /\.(ps1|mjs|js|cjs)$/.test(rel))
     .filter((rel) => drivesAnywhere(rel, readRel(rel)));
   const unlisted = found.filter((rel) => !REGISTRY[rel]);
   assert.deepEqual(unlisted, [], `these drive Studio Pro and aren't listed in REGISTRY (take the input lock, then list them): ${unlisted.join(", ")}`);
-  const stale = Object.keys(REGISTRY).filter((rel) => !found.includes(rel));
+  // a node-entry file is listed for running PowerShell, whether or not it still names a form itself
+  const stale = Object.keys(REGISTRY).filter((rel) => !found.includes(rel) && REGISTRY[rel].kind !== "node-entry");
   assert.deepEqual(stale, [], `listed in REGISTRY but no longer drive Studio Pro (or were renamed): ${stale.join(", ")}`);
   for (const [rel, entry] of Object.entries(REGISTRY)) {
     const text = readRel(rel);
     if (entry.kind === "entry") assert.deepEqual(lockOrderProblems(text), [], rel);
     else if (entry.kind === "library") assert.equal(blankFunctions(scan(text)).search(DRIVES), -1, `${rel}: a library's main body drives nothing`);
     else if (entry.kind === "locks-on-load") assert.ok(LIBS.includes(path.basename(rel)), rel);
-    else if (entry.kind === "keyboard") assert.doesNotMatch(text, /Assert-UiInputLock|Enter-InputLock/, `${rel}: Josh's own run is unchanged`);
-    else if (entry.kind === "not-studio-pro") assert.ok(text.includes(entry.proof), `${rel}: ${entry.proof}`);
-    else if (entry.kind === "node-entry") {
-      assert.match(text, new RegExp(`lockedLaunchArgs\\(${entry.launcher}\\b`), `${rel} runs ${entry.launcher} through lockedLaunchArgs`);
-      // -File runs it without the lock: only its dry run (-WhatIf: every check read-only, nothing written or started)
-      const unlocked = text.split("\n").filter((l) => new RegExp(`"-File",\\s*${entry.launcher}\\b`).test(l) && !/"-WhatIf"/.test(l));
-      assert.deepEqual(unlocked, [], `${rel} runs ${entry.launcher} with -File (no lock) other than as a -WhatIf dry run`);
-      for (const s of await entry.scripts()) assert.deepEqual(lockOrderProblems(s), [], `${rel}: ${s}`);
+    else if (entry.kind === "keyboard" || entry.kind === "not-studio-pro") {
+      if (entry.kind === "keyboard") assert.doesNotMatch(text, /Assert-UiInputLock|Enter-InputLock/, `${rel}: Josh's own run is unchanged`);
+      else assert.ok(text.includes(entry.proof), `${rel}: ${entry.proof}`);
+      const other = drivingLines(rel, text).filter((l) => !entry.allow.some((a) => l.includes(a)));
+      assert.deepEqual(other, [], `${rel}: drives Studio Pro on a line its listing doesn't allow`);
+    } else if (entry.kind === "node-entry") {
+      assert.deepEqual(nodeEntryProblems(text, entry), [], rel);
+      for (const s of entry.scripts ? await entry.scripts() : []) assert.deepEqual(lockOrderProblems(s), [], `${rel}: ${s}`);
     } else assert.fail(`${rel}: unknown kind ${entry.kind}`);
   }
   for (const f of ["convert-ui.ps1", "private-value.ps1", "sp-commit.ps1", "sp-merge.ps1", "run-app.ps1", "open-app.ps1", "close-app.ps1"]) {
     assert.ok(found.includes(`${AUTO}${f}`), `${f} was found and checked`);
   }
+  // locked-launch.mjs's own PowerShell takes the lock before the launcher runs and releases it in a finally
+  const ll = await import(pathToFileURL(path.join(ROOT, OSP, "locked-launch.mjs")).href);
+  for (const s of Array.of(ll.lockedLaunchScript(), ll.lockedLaunchScript({ withTestLock: true }))) {
+    const take = s.indexOf("Assert-UiInputLock"), launch = s.indexOf("& $env:");
+    assert.ok(take > 0 && take < launch && /\n\} finally \{ Exit-UiInputLock \}$/.test(s), s);
+  }
+});
+
+test("the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (SPB-258)", () => {
+  // not-studio-pro / keyboard: a drive on a line the listing doesn't allow
+  const session = REGISTRY[`${AUTO}session.ps1`];
+  const sText = readRel(`${AUTO}session.ps1`) + "\nStop-Process -Name studiopro -Force\n";
+  assert.ok(drivingLines(`${AUTO}session.ps1`, sText).some((l) => !session.allow.some((a) => l.includes(a))));
+  const osp = REGISTRY[`${OSP}open-studio-pro.ps1`];
+  const oText = readRel(`${OSP}open-studio-pro.ps1`) + "\n[W]::SetForegroundWindow($h)\n";
+  assert.ok(drivingLines(`${OSP}open-studio-pro.ps1`, oText).some((l) => !osp.allow.some((a) => l.includes(a))));
+  // node-entry: the real file passes; each mutation fails
+  const entry = REGISTRY[`${OSP}revive.mjs`];
+  const real = readRel(`${OSP}revive.mjs`);
+  assert.deepEqual(nodeEntryProblems(real, entry), []);
+  const locked = "spawnSync(\"powershell\", locked.args,";
+  assert.ok(real.includes(locked));
+  for (const [name, bad] of Object.entries({
+    "split across lines": real.replace(locked, "spawnSync(\"powershell\", [\"-NoProfile\", \"-File\",\n      OPEN, \"-Workspace\", ws],"),
+    "an alias of the launcher": real.replace(locked, "spawnSync(\"powershell\", [\"-File\", L2],").replace("const PINGS = 3;", "const L2 = OPEN;\nconst PINGS = 3;"),
+    "-Command": real.replace(locked, "spawnSync(\"powershell\", [\"-NoProfile\", \"-Command\", `& '${OPEN}'`],"),
+    "-WhatIf only in a comment": real.replace(locked, "spawnSync(\"powershell\", [\"-NoProfile\", \"-File\", OPEN /* \"-WhatIf\" */],"),
+  })) assert.ok(nodeEntryProblems(bad, entry).length, name);
 });
 
 // The rule's own check, one case per form the old check missed (its "Known limits" list before SPB-258): each sample
@@ -311,10 +442,26 @@ const FORMS = {
   "a helper after =": "$r = Invoke-Menu $p 'File' 'Save'",
   "a helper after ;": "Start-Sleep 1; Click-At $p $el",
   "open-studio-pro.ps1 run unattended": "& (Join-Path $PSScriptRoot 'open-studio-pro.ps1') -Workspace $ws",
+  // review round 1 (probe-check.mjs)
+  "spps alias": "spps -Name studiopro",
+  "kill alias": "kill -Name studiopro",
+  "start alias": "start 'C:/PF/Mendix/11/modeler/studiopro.exe'",
+  "saps alias": "saps $StudioPro",
+  "Invoke-Item": "Invoke-Item $mpr",
+  "ii alias": "ii $mpr",
+  "studiopro.exe run directly": "& 'C:/PF/Mendix/11/modeler/studiopro.exe' $mpr",
+  "return helper": "$ok = $true\nif ($ok) { return Press $b }",
+  "helper after % {": "Get-X | % { Press $b 'Enter' }",
+  "helper in an else": "if ($x) { $null } else { Press $b }",
+  "helper in @( )": "$r = @(Invoke-Menu $p 'File')",
+  "helper after -and (": "Test-X -and (Press $b)",
+  "Set-VersionPort": ". (Join-Path $PSScriptRoot 'launch-core.ps1')\nSet-VersionPort '11' 7000",
+  "the script's own driving function": "function Kill-It { Stop-Process -Name studiopro -Force }\nKill-It",
+  "an own function calling a driving one": "function A { [W]::SetForegroundWindow($h) }\nfunction B { A }\n$x = B",
+  "a backtick-escaped quote before a #": "$t = \"a`\"#\"; $p.CloseMainWindow()",
 };
 test("the rule's own check catches every form the old check missed, before the lock, and passes it after (SPB-258)", () => {
   for (const [name, body] of Object.entries(FORMS)) {
-    assert.ok(code(body).search(DRIVES) >= 0, `${name}: recognised as driving Studio Pro`);
     assert.ok(lockOrderProblems(UNLOCKED(body)).includes("drives Studio Pro before taking the input lock"), `${name}: caught before the lock`);
     assert.deepEqual(lockOrderProblems(LOCKED(body)), [], `${name}: passes once the lock comes first`);
   }
@@ -461,6 +608,18 @@ test("revive's close step takes the lock before it closes or kills anything and 
   assert.ok(take > 0 && take < close && close < kill, "lock, then close, then force-stop");
   assert.match(s, /\} finally \{ Exit-UiInputLock \}$/);
   assert.match(s, /\. '[^']*autonomous\\scripts\\input-lock\.ps1'/);
+});
+
+test("revive's close step doubles every quote PowerShell ends a '...' string at, curly ones included (review round 1)", { skip: !win, timeout: 60000 }, async () => {
+  const { closeScript } = await loadRevive();
+  const s = closeScript(4242, { lockName: "x'y‘z’w‚v‛u" });
+  const line = s.split("\n").find((l) => l.startsWith("$script:InputLockName"));
+  assert.equal(line, "$script:InputLockName = 'x''y‘‘z’’w‚‚v‛‛u'");
+  // and PowerShell reads it back as the one string it was
+  const r = ps(`${line.replace("$script:InputLockName", "$v")}\n[IO.File]::WriteAllText('${path.join(os.tmpdir(), "mx-q-probe.txt")}', $v)`);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(fs.readFileSync(path.join(os.tmpdir(), "mx-q-probe.txt"), "utf8"), "x'y‘z’w‚v‛u");
+  fs.rmSync(path.join(os.tmpdir(), "mx-q-probe.txt"), { force: true });
 });
 
 test("revive's close step: input lock held by another agent -> nothing is closed", { skip: !win, timeout: 120000 }, async () => {
