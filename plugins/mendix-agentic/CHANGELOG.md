@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.26.0 (2026-11-08)
+
+**What a project must do on taking this release:** nothing. A project whose `.claude/mendix-project.json` was saved
+with a byte-order mark (UTF-8, or UTF-16 from PowerShell's `-Encoding Unicode`) now has it read everywhere; before, a
+UTF-16 file was treated as broken. While another agent (studio-agentic's AI Studio driver included) holds the input
+lock, the session-start open of Studio Pro now opens nothing and says so, and revive closes and reopens nothing: run
+`/open-studio-pro` (or revive again) once that agent has finished. Run revive as a background command and let it
+finish: it can take up to about 15 minutes. mendix-starter 1.4.2 says so in its model-structure step. Half-done case
+still open: in a hands-off run, revive lets the lock go between its close and `open-app.ps1`'s reopen, so another agent
+taking it then leaves Studio Pro closed (as in 1.25.0).
+
+The session-start open and revive take the input lock (SPB-256; twin of studio-agentic SAG-201):
+
+- **`open-on-start.mjs --launch`** runs `open-studio-pro.ps1` holding `Global\agentic-input`
+  (`skills/open-studio-pro/scripts/locked-launch.mjs`), released however the launch ends. While another agent holds it,
+  nothing is opened or focused (exit 3) and the session tells Josh why. A launcher's own exit 3, 4 or 5 is reported
+  as 1, so 3 always means the lock.
+- **revive** (outside hands-off runs) closes and reopens Studio Pro in one step under one hold of the lock, so another
+  agent can't take it in between. Refused, it says so, closes nothing and exits 1. Its reopen waits up to 12 minutes
+  (it was 3.5), longer than the launcher's own waits, so it is never cut off while holding the lock.
+- **No path is written into the PowerShell the locked launch runs**: the launcher, the workspace and the input-lock
+  script reach it as environment variables, so a folder named with a curly quote (`Josh’s App`) can't end a string
+  and run code. The launch command the session is told to run single-quotes its paths for Bash, so a folder name with
+  `$( )`, backticks or `$` is passed as written.
+- **Josh's own `/open-studio-pro`** is unchanged and takes no lock.
+
+The input-lock check covers every form and the whole plugin (SPB-258; twin of studio-agentic SAG-139):
+
+- Every `.ps1`, `.psm1`, `.mjs`, `.js`, `.cjs`, `.ts`, `.cmd`, `.bat` and `.vbs` file in the plugin that drives Studio
+  Pro must be listed in `test/input-lock.test.mjs` with how it is kept safe, and each listing is checked, the rest of
+  the listed file included. The check now sees SendKeys `Send`, SendInput, window messages, ShowWindow/SetFocus,
+  starting Studio Pro (Start-Process and its aliases, `& studiopro.exe`, Invoke-Item, Process.Start, Node spawns,
+  `cmd /c start`), kills (Stop-Process and aliases, taskkill, `.Kill()`, CIM Terminate, Node's `process.kill`), helpers
+  mid-line, a script's own driving functions, and running `open-studio-pro.ps1`; it isn't fooled by `#` in strings or
+  lock calls in strings or blocks. Its remaining limits are listed at the top of that test file.
+
+Auto-push holds a release (SPB-262; twin of studio-agentic SAG-087 and SAG-039):
+
+- **`plugins/` is held during a release** in the suite repository: while `.claude/state/release.lock` exists (taken with
+  `node .claude/lib/release-lock.mjs start <version>`, removed with `end`; stale after its expiry, 24 h at most, or once
+  its process ends, and still holding until removed), or while a `plugin.json` version differs between the working
+  tree, HEAD and where the branch last met `origin`. Hand-staged `plugins/` paths are unstaged; renames into or out of
+  `plugins/`, staged or not, are held whole; unpushed commits touching `plugins/` are not pushed, measured against the
+  branch being pushed to (merging a pushed feature branch during a release doesn't push its bump).
+- **Never pushes a tag** (`--no-follow-tags`, the branch named in full), and does nothing on a detached HEAD.
+- **The settings file is read with a UTF-8 or UTF-16 byte-order mark** by every hook and script, the upgrade and the
+  hands-off setup included (the upgrade writes a UTF-16 file back as UTF-8).
+- The README's release steps take the lock first and remove it last.
+
 ## 1.25.0 (2026-11-07)
 
 **What a project must do on taking this release:** nothing. The release check and upgrade protections apply to

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.2 (2026-11-08)
+
+- scaffold-model-structure runs open-studio-pro's revive as a background command and waits for it, instead of with a
+  10-minute command timeout: from mendix-agentic 1.26.0 a restart can take up to about 15 minutes, and cutting it
+  short can leave Studio Pro closed. Exit 1 now also covers another agent holding the input lock. Text only;
+  nothing for a project to do.
+
 ## 1.4.1 (2026-11-05)
 
 - scaffold-mirror expects 13 generate steps (suite 1.18.0 added "widgets" first). Text only.
