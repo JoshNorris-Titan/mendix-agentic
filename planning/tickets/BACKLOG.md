@@ -3,16 +3,16 @@
 
 # Backlog
 
-_165 tickets, 72 open._
+_166 tickets, 73 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 62 |
+| backlog | 60 |
 | ready | 7 |
 | in-progress | 1 |
-| in-review | 2 |
+| in-review | 5 |
 | done | 92 |
 | cancelled | 1 |
 
@@ -23,6 +23,9 @@ _165 tickets, 72 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-142](SPB-142-retire-titan-time-s-last-three-tool-copies-once.md) | Retire Titan Time's last three tool copies once the suite covers them | task | in-review | P2 | S |
 | [SPB-148](SPB-148-tidy-titan-time-s-remaining-references-to-retire.md) | Tidy Titan Time's remaining references to retired tools | chore | in-review | P3 | S |
+| [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | in-review | P3 | S |
+| [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | in-review | P3 | S |
+| [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | in-review | P2 | M |
 
 ## Ready to pick up
 
@@ -40,7 +43,7 @@ _165 tickets, 72 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 92/164 done_
+_in-progress · 92/165 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -202,12 +205,13 @@ _in-progress · 92/164 done_
 | [SPB-253](SPB-253-phase-exit-test-s-within-seconds-check-fails-und.md) | phase-exit test's within-seconds check fails under machine load | bug | backlog | P3 | S |
 | [SPB-254](SPB-254-suite-release-check-and-upgrade-port-the-studio.md) | Suite release check and upgrade — port the studio-agentic SAG-055 review fixes | bug | done | P2 | M |
 | [SPB-255](SPB-255-studio-pro-ui-scripts-take-the-machine-wide-inpu.md) | Studio Pro UI scripts take the machine-wide input lock shared with studio-agentic | task | done | P2 | S |
-| [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | backlog | P3 | S |
+| [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | in-review | P3 | S |
 | [SPB-257](SPB-257-take-suite-1-25-0-on-every-project.md) | Take suite 1.25.0 on every project | task | backlog | P2 | S |
-| [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | backlog | P3 | S |
+| [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | in-review | P3 | S |
 | [SPB-259](SPB-259-multi-step-flows-treat-a-refused-input-lock-as-a.md) | Multi-step flows treat a refused input lock as a clear failure, and revive holds the lock across close and reopen | bug | ready | P2 | M |
 | [SPB-260](SPB-260-exit-uiinputlock-releases-a-lock-a-nested-script.md) | Exit-UiInputLock releases a lock a nested script did not take | bug | ready | P3 | S |
 | [SPB-261](SPB-261-input-lock-after-its-2-hour-limit-re-take-it-or.md) | Input lock after its 2-hour limit — re-take it or say the limit passed | bug | ready | P3 | S |
+| [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | in-review | P2 | M |
 
 ## Closed
 

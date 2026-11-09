@@ -310,18 +310,33 @@ remove uninstalls the suite everywhere, so each real project then ran
 
 **Releasing** a new suite version, from the repository on `main`, in Git Bash:
 
-1. Bump `version` in `plugins/mendix-agentic/.claude-plugin/plugin.json`, add its `CHANGELOG.md`
+1. Take the release lock first: `node .claude/lib/release-lock.mjs start <version>`. While it is there,
+   this repository's auto-push (the Stop hook, run with `--enabled`) commits and pushes nothing under
+   `plugins/`, so a release half done is never pushed as an "Auto-update" (SPB-262).
+2. Bump `version` in `plugins/mendix-agentic/.claude-plugin/plugin.json`, add its `CHANGELOG.md`
    section (what a project gets, and anything it must do), and run the tests.
-2. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a
-   release from its tag, so the tag goes up only once `release` carries it:
+3. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a
+   release from its tag, so the tag goes up only once `release` carries it. Remove the lock last:
 
    ```bash
    git tag -a mendix-agentic--v<version> -m "mendix-agentic <version>"
    git push origin main
    git push origin 'mendix-agentic--v<version>^{commit}:refs/heads/release'
    git push origin mendix-agentic--v<version>
+   node .claude/lib/release-lock.mjs end
    ```
 
-3. The starter releases the same way with its own `mendix-starter--v<version>` tag. `release` carries
+   - **`release-lock.mjs start <version>`** writes `.claude/state/release.lock` (the version, the Claude Code
+     process it belongs to when it can find one or `--pid <n>`, and an expiry, 2 hours by default;
+     `--minutes <n>` sets it, up to 24 hours). It refuses if a lock already exists; run `end` first if that
+     release is over. `show` prints the lock.
+   - **A stale lock still holds `plugins/`.** Once it has expired, or the process that took it has ended,
+     auto-push reports it as stale at the end of each turn but keeps holding `plugins/` until `end` removes it.
+   - **Without a lock, a version bump holds `plugins/` too.** A `plugin.json` version that differs between the
+     working tree, `HEAD` and where the branch last met `origin` (a bump not yet pushed) holds `plugins/`, and unpushed commits touching
+     `plugins/` are not pushed, until the release is pushed. Auto-push never pushes a tag (`--no-follow-tags`,
+     the branch named in full) and does nothing on a detached `HEAD`.
+
+4. The starter releases the same way with its own `mendix-starter--v<version>` tag. `release` carries
    both plugins, so only move it to a commit where every plugin changed since the last release has
    had its version bumped. Otherwise a fresh install gets unreleased files under an old number.

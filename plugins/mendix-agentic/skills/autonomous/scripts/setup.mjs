@@ -12,6 +12,7 @@
 // Changes nothing else; prints what it did and anything left for a person.
 import fs from "node:fs";
 import path from "node:path";
+import { decodeText } from "../../../lib/settings.mjs";
 
 const ws = process.cwd();
 const projectFile = path.join(ws, ".claude", "mendix-project.json");
@@ -31,7 +32,7 @@ const opt = (n) => {
   return args[i + 1];
 };
 const readJson = (file) => {
-  try { return JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, "")); }
+  try { return JSON.parse(decodeText(fs.readFileSync(file)).replace(/^\uFEFF/, "")); } // UTF-8 or UTF-16, BOM or not (SPB-262)
   catch (e) { console.error(`REFUSED: ${file} isn't valid JSON (${e.message}); nothing was changed`); process.exit(1); }
 };
 const project = readJson(projectFile);
