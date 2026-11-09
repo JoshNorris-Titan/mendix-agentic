@@ -2,7 +2,7 @@
 id: SPB-258
 title: Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

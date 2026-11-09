@@ -2,7 +2,7 @@
 id: SPB-256
 title: "open-on-start's session-start launch takes the machine-wide input lock"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-097
 estimate: S

@@ -22,7 +22,9 @@
 //      says "input lock held by another agent", closes nothing and exits 1.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run
 //      (MENDIX_AUTONOMOUS_RUN, with an "autonomous" block) with autonomous/scripts/open-app.ps1 and the run's own
-//      arguments, for this workspace; then pings once more.
+//      arguments, for this workspace; then pings once more. The reopen holds the input lock too (SPB-258): nobody is
+//      at the keyboard for it, so open-studio-pro.ps1 runs through locked-launch.mjs (open-app.ps1 takes the lock
+//      itself); while another agent holds it, nothing is opened and it exits 1.
 // A session's connection picks the reopened Studio Pro up by itself: same port, no /mcp needed (proven
 // 2026-11-04 on 11.12.6 with a headless Claude Code session).
 //
@@ -39,6 +41,7 @@ import { spawnSync, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
 import { plan } from "./launch.mjs";
+import { lockedLaunchArgs, LOCK_HELD_EXIT } from "./locked-launch.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PING = path.join(HERE, "..", "..", "autonomous", "scripts", "mcp-ping.mjs");
@@ -192,8 +195,9 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   if (!holder) say(`${mprName} isn't open in Studio Pro; opening it`);
   const open = handsOff
     ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: 210000 })
-    : spawnSync("powershell", ["-NoProfile", "-File", OPEN, "-Workspace", ws], { encoding: "utf8", timeout: 210000 });
+    : spawnSync("powershell", lockedLaunchArgs(OPEN, ws), { encoding: "utf8", timeout: 210000, windowsHide: true });
   for (const line of String(open.stdout || "").split(/\r?\n/)) if (line.trim() && !/reconnect it with \/mcp/.test(line)) say(`  ${line}`);
+  if (!handsOff && open.status === LOCK_HELD_EXIT) { say(`not reopening ${mprName}: input lock held by another agent (another agent is using the mouse and keyboard); run /open-studio-pro once it has finished`); return 1; }
   if (open.status !== 0) { say(`reopening failed: ${String(open.stderr || "").trim().split("\n")[0] || (open.error ? open.error.message : `exit ${open.status}`)}`); return 1; }
   p = await ping(port);
   if (!p.ok) { say(`still not answering after the restart: port ${port} (${p.line})`); return 1; }

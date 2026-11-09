@@ -71,7 +71,10 @@ session, and nothing is closed or started. When it is clean, the session is woke
 `open-on-start.mjs --launch` (this launcher, with a lock so only one runs) as a background command, at once, and
 tells Josh. The session started before Studio Pro answered, so when the launch ends with `Open.` it tells Josh
 to reconnect with `/mcp`. `"launch": { "onSessionStart": false }` turns it off for a project. Resumed sessions
-don't open it: run this skill.
+don't open it: run this skill. Nobody is at the keyboard for that background launch, so it holds the machine-wide
+input lock shared with studio-agentic (SPB-256, `scripts/locked-launch.mjs`): while another agent is using the
+mouse and keyboard, it opens nothing and says so, and this skill opens the app once that agent has finished.
+Running this skill yourself doesn't take the lock: you are the one at the keyboard.
 
 A hands-off run opens Studio Pro through `autonomous/scripts/open-app.ps1`, which takes the same
 steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own arguments.
@@ -87,7 +90,8 @@ asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's v
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never
 does. After 20 s it
 force-stops it, because a hung one won't close, and opens the app again on the same port: through
-`open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
+`open-studio-pro.ps1` (holding the input lock, SPB-258; while another agent holds it, nothing is reopened and it
+exits 1), or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
 A running session's connection picks it up by itself, so no `/mcp` is needed. Run it with a 10-minute command
 timeout; a timeout counts as exit 1.
 

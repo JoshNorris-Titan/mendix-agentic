@@ -273,12 +273,22 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
   return s;
 }
 
+// A settings or state file's text: UTF-8 with or without a byte-order mark, or UTF-16 LE/BE with one (Windows
+// PowerShell 5.1's Set-Content/Out-File -Encoding utf8 write a UTF-8 BOM; -Encoding Unicode, UTF-16 LE with a BOM).
+// Same reading as studio-agentic's auto-push (SAG-039, SAG-045), for mendix-agentic SPB-262.
+export function decodeText(b) {
+  if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return b.subarray(3).toString("utf8");
+  if (b[0] === 0xff && b[1] === 0xfe) return b.subarray(2, 2 + ((b.length - 2) & ~1)).toString("utf16le");
+  if (b[0] === 0xfe && b[1] === 0xff) return Buffer.from(b.subarray(2, 2 + ((b.length - 2) & ~1))).swap16().toString("utf16le");
+  return b.toString("utf8");
+}
+
 // The settings for a workspace folder, or null (no file), or { error } (a file that doesn't parse).
 export function readSettings(dir, opts) {
   if (!dir) return null;
   const file = path.join(dir, SETTINGS_FILE);
   let text;
-  try { text = fs.readFileSync(file, "utf8"); } catch { return null; }
+  try { text = decodeText(fs.readFileSync(file)); } catch { return null; }
   let raw;
   try { raw = JSON.parse(text.replace(/^﻿/, "")); } catch (e) { return { error: `${file} doesn't parse: ${e.message}`, workspace: dir }; }
   return normalize(raw, path.resolve(dir), opts);
