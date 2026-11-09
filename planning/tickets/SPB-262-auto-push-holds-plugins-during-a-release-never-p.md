@@ -65,3 +65,15 @@ last criterion stays open.
   writes a UTF-16 file back as UTF-8 with a byte-order mark).
 - Tests: 4 new cases in auto-push-release.test.mjs (upstream ahead; new branch from older main; an unstaged move out of
   and into plugins/ during a lock). All 4 fail on the previous hook and pass now. Full suite: 478 tests, 476 passed in the full run; the 2 that failed were timing checks under load (phase-exit within-seconds, SPB-253's known flake, and suite-version-review 2.1's pipe-gap timing) and both files pass 34/34 when run alone.
+
+2026-11-08, security review round 2 fixes:
+- HIGH: the plugins/ check of unpushed commits used `HEAD --not --remotes`, so a bump already pushed to another branch
+  (origin/feat) counted as pushed, and merging that branch into main during a lock or version hold pushed the bump to
+  main. It now measures against the push's destination (`HEAD --not origin/<branch>`, else the merge base with
+  origin/HEAD or origin/main). Tests A (fast-forward, lock), B (no lock, version hold), C (--no-ff merge, lock) fail on
+  the previous hook and pass now; D (no hold) still pushes.
+- A file that can't be stat'ed (a dangling link) no longer cancels the move check for the whole turn: it, and the
+  deletions on the other side of plugins/, are held; a git failure while matching holds every candidate both sides.
+- Known limits (in the hook's header): only plugins/ is held (a top-level .claude-plugin/marketplace.json is not);
+  the lock is per checkout; an edited move across plugins/ isn't paired.
+- Full suite: 488 tests, 488 pass.

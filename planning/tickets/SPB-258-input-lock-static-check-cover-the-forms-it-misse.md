@@ -82,3 +82,19 @@ Evidence: test/input-lock.test.mjs 15/15 pass; full suite 470/470.
 - Known limits header updated: functions of other files (except launch-core's two and the UI helpers), a new drive on
   an allowed line, PowerShell calls whose program name comes from a variable, plus the earlier ones.
 - Full suite: 478 tests, 476 passed in the full run; the 2 that failed were timing checks under load (phase-exit within-seconds, SPB-253's known flake, and suite-version-review 2.1's pipe-gap timing) and both files pass 34/34 when run alone.
+
+2026-11-08, security review round 2 fixes:
+- node-entry listings: the normal drive scan runs over the whole file outside the exact allowed spans (the listed
+  calls, lockedLaunch calls, named functions whose PowerShell is order-checked, the launcher's definition line and a
+  named message line), so text handed to an allowed PowerShell call (a `ps` string with Stop-Process) and an appended
+  cmd.exe call running the launcher both fail; call patterns are pinned to the whole call; every lockedLaunch call
+  must match a listed shape (no extra lockName). Mutations from the reviewer's m1 and m10, a lockName and an extra
+  option each fail.
+- New forms: importing LAUNCHER, Node spawning a studiopro path or a variable named like it, `cmd /c start`,
+  process.kill other than signal 0, [Diagnostics.Process]::Start of Studio Pro, Invoke-CimMethod / Invoke-WmiMethod /
+  Terminate. Scanned types now include .psm1, .ts, .cmd, .bat and .vbs. The reviewer's m2 files are tests.
+- locked-launch.mjs is listed as a builder (runs nothing; its PowerShell, close step included, is order-checked).
+- The Known limits header lists what is still missed (run-time names, other files' functions, unindented blocks,
+  Start-Process through an unnamed variable, drives on an allowed line, JavaScript trailing comments, NODE_TEST_CONTEXT
+  being settable, the hands-off revive gap).
+- Full suite: 488 tests, 488 pass.

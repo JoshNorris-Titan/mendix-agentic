@@ -66,3 +66,15 @@ Found closing SPB-255 (1.25.0, 2026-11-07). SPB-255 made the hands-off Studio Pr
 - Tests: curly-quote workspaces ("Josh’s App", the injection string, all four curly quotes) reach a stand-in launcher
   byte for byte with nothing else run; the script holds no path; lockName validation; the env gate; closeScript's
   quoting read back by PowerShell. Full suite: 478 tests, 476 passed in the full run; the 2 that failed were timing checks under load (phase-exit within-seconds, SPB-253's known flake, and suite-version-review 2.1's pipe-gap timing) and both files pass 34/34 when run alone.
+
+2026-11-08, security review round 2 fixes:
+- revive (outside hands-off runs) now closes and reopens in one PowerShell process under one hold of the lock
+  (locked-launch.mjs closePid), so another agent can't take it in between; the hands-off route still lets go between
+  closeStudioPro and open-app.ps1 (known limit, in the SKILL, revive's header and the test header).
+- Exit 3 is reserved for "another agent holds the lock": a launcher's own 3, 4 or 5 becomes 1.
+- OPEN_ON_START_LAUNCHER is honoured only under the test runner and only for a .ps1 in the OS temp folder; LAUNCHER is
+  no longer exported. NODE_TEST_CONTEXT can be set by any process: known limit.
+- launchCommand single-quotes the paths for Bash (' as '\''), so $( ), backticks and $NAME in a folder name stay as
+  written (test runs it through bash with printf).
+- mendix-starter's scaffold-model-structure now runs revive in the background and waits for it (no 10-minute timeout).
+- Full suite: 488 tests, 488 pass.

@@ -90,8 +90,10 @@ asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's v
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never
 does. After 20 s it
 force-stops it, because a hung one won't close, and opens the app again on the same port: through
-`open-studio-pro.ps1` (holding the input lock, SPB-258; while another agent holds it, nothing is reopened and it
-exits 1), or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
+`open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
+Both steps hold the machine-wide input lock (SPB-258): while another agent holds it, nothing is closed or opened and it
+exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
+the lock is let go between them, so another agent taking it then leaves Studio Pro closed (a known limit).
 A running session's connection picks it up by itself, so no `/mcp` is needed. It can take up to about 15 minutes
 (the reopen alone may wait 12), so run it as a background command and wait for it to finish; don't cut it short.
 

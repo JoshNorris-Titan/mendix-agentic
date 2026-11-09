@@ -21,6 +21,12 @@
 // An expired lock, one whose pid is no longer running, or one that can't be read is reported, and plugins/ stays held
 // until the lock is removed: only a person (or the release) decides the release is over.
 // Tags are never pushed: the push names the branch only, with --no-follow-tags.
+// The plugins/ check of unpushed commits measures against the push's destination (origin/<branch>, else the merge base
+// with origin/HEAD or origin/main), not every remote ref: a bump already pushed to another branch is still held from
+// this one. A move across plugins/ that can't be checked (a file that can't be read) is held on both sides.
+// Known limits: only plugins/ is held (a release's .claude-plugin/marketplace.json at the top level is not); the lock
+// is per checkout (.claude/state in each worktree), so a release from one worktree doesn't hold another's backup; an
+// edited move across plugins/ (different bytes) isn't paired.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -169,30 +175,39 @@ try { work: {
   // the index; a move not staged (a file deleted on one side and the same bytes new on the other) is matched by
   // content (review round 1).
   const renamePartners = new Set();
+  // A move that can't be checked (a file that can't be read, a git failure) is held on both sides (review round 2).
   if (pluginHold && hasHead) {
-    try {
-      const gone = [], added = [];
-      for (const e of entries) {
-        const rel = e.slice(3);
-        if ((e[0] === "D" || e[1] === "D") && !fs.existsSync(path.join(root, rel))) gone.push(rel);
-        else if (e.startsWith("??") || e[0] === "A") added.push(rel);
-      }
-      const goneIn = gone.filter(isPluginPath), goneOut = gone.filter((r) => !isPluginPath(r));
-      // only new files on the other side of plugins/ from a deletion can be its partner
-      const cands = added.filter((r) => (isPluginPath(r) ? goneOut.length : goneIn.length) && fs.statSync(path.join(root, r)).isFile());
-      if (gone.length && cands.length) {
+    const gone = [], added = [];
+    for (const e of entries) {
+      const rel = e.slice(3);
+      if ((e[0] === "D" || e[1] === "D") && !fs.existsSync(path.join(root, rel))) gone.push(rel);
+      else if (e.startsWith("??") || e[0] === "A") added.push(rel);
+    }
+    const goneIn = gone.filter(isPluginPath), goneOut = gone.filter((r) => !isPluginPath(r));
+    const holdAcross = (rel) => { renamePartners.add(rel); for (const g of isPluginPath(rel) ? goneOut : goneIn) renamePartners.add(g); };
+    // only new files on the other side of plugins/ from a deletion can be its partner
+    const cands = [];
+    for (const r of added) {
+      if (!(isPluginPath(r) ? goneOut.length : goneIn.length)) continue;
+      let st = null;
+      try { st = fs.statSync(path.join(root, r)); } catch { holdAcross(r); continue; } // e.g. a dangling link
+      if (st.isFile()) cands.push(r);
+    }
+    if (gone.length && cands.length) {
+      try {
         const headBlob = new Map();
         const goneSet = new Set(gone);
         for (const x of names("ls-tree", "-r", "-z", "HEAD")) { const tab = x.indexOf("\t"); if (goneSet.has(x.slice(tab + 1))) headBlob.set(x.slice(tab + 1), x.slice(0, tab).split(" ")[2]); }
         const hashes = execFileSync("git", ["-C", root, "hash-object", "--stdin-paths"], { ...gitOpts, stdio: ["pipe", "pipe", "pipe"], input: cands.join("\n") + "\n", encoding: "utf8" }).trim().split(/\r?\n/);
+        if (hashes.length !== cands.length) throw new Error("hash-object answered for a different number of files");
         for (const g of gone) {
           for (let i = 0; i < cands.length; i++) {
             if (isPluginPath(g) === isPluginPath(cands[i]) || hashes[i] !== headBlob.get(g)) continue;
             renamePartners.add(g); renamePartners.add(cands[i]);
           }
         }
-      }
-    } catch {}
+      } catch { for (const r of cands) holdAcross(r); }
+    }
   }
   if (pluginHold && hasHead) {
     try {
@@ -267,9 +282,13 @@ try { work: {
     // is held. -c: a merge only shows a file that differs from every parent; --root: the first commit's files too.
     // Output: "\x01<hash>\0" then "\n<path>\0<path>\0..." for each commit.
     const pluginTouched = [];
+    // Measured against where this push goes, not every remote ref (review round 2): a plugins/ commit already on
+    // origin/feat is still new to origin/<branch>, so merging a pushed branch during a hold doesn't push the bump.
+    // With no upstream, against the merge base with origin/HEAD or origin/main; with no remote branch at all, all of HEAD.
+    const toDestination = upstream ? ["HEAD", "--not", `refs/remotes/origin/${branch}`] : compareRef ? ["HEAD", "--not", compareRef] : ["HEAD"];
     if (pluginHold) {
       try {
-        for (const chunk of gitRaw("log", "-z", "--name-only", "--root", "--no-renames", "-c", "--format=%x01%H", ...unpushed).split("\x01")) {
+        for (const chunk of gitRaw("log", "-z", "--name-only", "--root", "--no-renames", "-c", "--format=%x01%H", ...toDestination).split("\x01")) {
           const cut = chunk.indexOf("\0");
           if (cut < 0) continue;
           const c = chunk.slice(0, cut).trim();

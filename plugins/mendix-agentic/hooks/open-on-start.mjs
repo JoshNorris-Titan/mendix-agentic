@@ -25,6 +25,7 @@
 // them (tested: a hook that held startup 30 s until the server answered still left the session without the tool).
 // Plain stdout on SessionStart is added to Claude's context.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { execFile, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -33,8 +34,18 @@ import { lockedLaunch, LOCK_HELD_EXIT, TEST_LOCK_NAME } from "../skills/open-stu
 
 const SELF = fileURLToPath(import.meta.url);
 const HERE = path.dirname(SELF);
-// OPEN_ON_START_LAUNCHER: a stand-in launcher, for the suite's tests only.
-export const LAUNCHER = process.env.OPEN_ON_START_LAUNCHER || path.join(HERE, "..", "skills", "open-studio-pro", "scripts", "open-studio-pro.ps1");
+// OPEN_ON_START_LAUNCHER: a stand-in launcher, for the suite's tests only. Honoured only under node's test runner
+// (NODE_TEST_CONTEXT) and only for a .ps1 inside the OS temp folder, where the tests write their stand-ins (review
+// round 2); otherwise the real launcher. Not exported: nothing else may run it unlocked (input-lock.test.mjs).
+export function launcherFor(env = process.env) {
+  const given = env.OPEN_ON_START_LAUNCHER;
+  if (given && env.NODE_TEST_CONTEXT) {
+    const abs = path.resolve(given), tmp = path.resolve(os.tmpdir());
+    if (abs.toLowerCase().startsWith(tmp.toLowerCase() + path.sep) && abs.toLowerCase().endsWith(".ps1")) return abs;
+  }
+  return path.join(HERE, "..", "skills", "open-studio-pro", "scripts", "open-studio-pro.ps1");
+}
+const LAUNCHER = launcherFor();
 export const PING = path.join(HERE, "..", "skills", "autonomous", "scripts", "mcp-ping.mjs");
 // The launcher waits up to 5 min for the app's lock and 4 min for MCP; nothing holds the lock past this.
 export const LOCK_MS = 15 * 60 * 1000;
@@ -128,7 +139,10 @@ export function dropLock(file, token) {
   try { if (JSON.parse(readRaw(file)).token === token) fs.unlinkSync(file); } catch {}
 }
 
-export const launchCommand = (dir) => `node "${SELF}" --launch --workspace "${dir}"`;
+// For Bash, single-quoted, a ' written as '\'' (review round 2: in double quotes $( ), backticks and $NAME in a
+// folder name would expand).
+const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
+export const launchCommand = (dir) => `node ${shq(SELF)} --launch --workspace ${shq(dir)}`;
 export const noteFile = (dir, session) => path.join(dir, ".claude", "state", `open-on-start.${String(session || "session").replace(/[^\w.-]/g, "_")}.json`);
 
 // What the session is told.

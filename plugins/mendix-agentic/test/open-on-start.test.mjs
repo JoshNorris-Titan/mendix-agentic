@@ -244,7 +244,7 @@ test("the launch command the session is told to run passes every shell guard, in
 test("the messages name the app, the port, the command and /mcp", async () => {
   const { say, launchCommand } = await load();
   const cmd = launchCommand("C:/ws");
-  assert.match(cmd, /open-on-start\.mjs" --launch --workspace "C:\/ws"$/);
+  assert.match(cmd, /open-on-start\.mjs' --launch --workspace 'C:\/ws'$/);
   assert.match(say.launch("Demo", 7796, "11.12.6", cmd), /Demo.*run_in_background.*--launch.*11\.12\.6.*7796.*Open\..*\/mcp/s);
   assert.match(say.wake(cmd), /--launch/);
   assert.match(say.refused("Demo", ["a", "b"]), /- a\n- b/);
@@ -359,4 +359,82 @@ test("Josh's own /open-studio-pro is unchanged: the launcher itself takes no inp
   assert.doesNotMatch(src, /input-lock\.ps1|Assert-UiInputLock|Enter-InputLock/);
   const skill = fs.readFileSync(path.join(ROOT, "skills", "open-studio-pro", "SKILL.md"), "utf8");
   assert.match(skill, /powershell -NoProfile -File "<this skill>\/scripts\/open-studio-pro\.ps1"/, "the skill runs the launcher directly, not through locked-launch.mjs");
+});
+
+// ---- Review round 2 ------------------------------------------------------------------------------------------------
+test("the launch command quotes the workspace for Bash: $( ), backticks, $NAME and ' stay as written (review round 2)", { timeout: 60000 }, async (t) => {
+  const { launchCommand } = await load();
+  const probe = spawnSync("bash", Array.of("-c", "printf ok"), { encoding: "utf8", windowsHide: true });
+  if (probe.status !== 0 || probe.stdout !== "ok") return t.skip("no bash on PATH");
+  for (const ws of Array.of("C:/x/$(echo INJECTED)", "C:/x/`echo INJECTED`", "C:/x/$HOME/a", "C:/x/Josh's App", "C:/x/a\"b\\c")) {
+    const cmd = launchCommand(ws);
+    assert.ok(cmd.startsWith("node "), cmd);
+    // the same words, printed one per line instead of run by node
+    const r = spawnSync("bash", Array.of("-c", `printf '%s\\n' ${cmd.slice(5)}`), { encoding: "utf8", windowsHide: true });
+    assert.equal(r.status, 0, r.stderr);
+    const words = r.stdout.replace(/\n$/, "").split("\n");
+    assert.deepEqual(words.slice(1), Array.of("--launch", "--workspace", ws), ws);
+    assert.match(words.at(0), /open-on-start\.mjs$/);
+  }
+});
+
+test("OPEN_ON_START_LAUNCHER is honoured only under the test runner and only for a .ps1 in the temp folder (review round 2)", async () => {
+  const { launcherFor } = await load();
+  const real = launcherFor({});
+  assert.match(real, /open-studio-pro\.ps1$/);
+  const fake = path.join(os.tmpdir(), "mx-oos-x", "fake-launcher.ps1");
+  assert.equal(launcherFor({ OPEN_ON_START_LAUNCHER: fake }), real, "no test runner: the real launcher");
+  assert.equal(launcherFor({ OPEN_ON_START_LAUNCHER: fake, NODE_TEST_CONTEXT: "child-v8" }), path.resolve(fake));
+  assert.equal(launcherFor({ OPEN_ON_START_LAUNCHER: "C:\\Windows\\evil.ps1", NODE_TEST_CONTEXT: "child-v8" }), real, "outside the temp folder: ignored");
+  assert.equal(launcherFor({ OPEN_ON_START_LAUNCHER: path.join(os.tmpdir(), "x.exe"), NODE_TEST_CONTEXT: "child-v8" }), real, "not a .ps1: ignored");
+  const mod = await load();
+  assert.equal(mod.LAUNCHER, undefined, "the launcher path isn't exported");
+});
+
+const LL2 = path.join(ROOT, "skills", "open-studio-pro", "scripts", "locked-launch.mjs");
+test("a launcher's own exit 3, 4 or 5 doesn't read as the lock's codes (review round 2)", { skip: !win, timeout: 120000 }, async () => {
+  const { lockedLaunch } = await import(pathToFileURL(LL2).href);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-exit-"));
+  try {
+    for (const [code, want] of Array.of(Array.of(3, 1), Array.of(4, 1), Array.of(5, 1), Array.of(7, 7), Array.of(0, 0))) {
+      const f = path.join(dir, `exit${code}.ps1`);
+      fs.writeFileSync(f, `param([string]$Workspace)\n'ran'\nexit ${code}\n`);
+      const run = lockedLaunch(f, "w", { lockName: testMutex() });
+      const r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 60000, env: { ...process.env, ...run.env } });
+      assert.equal(r.status, want, `launcher exit ${code}: ${r.stdout}`);
+      assert.doesNotMatch(r.stdout, /another agent/);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// revive's close and reopen as one locked step: the "Studio Pro" is a windowless node process this test starts.
+const dummyProc = () => spawn(process.execPath, Array.of("-e", "setTimeout(() => {}, 120000)"), { windowsHide: true, stdio: "ignore" });
+const aliveP = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+test("close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2)", { skip: !win, timeout: 180000 }, async () => {
+  const { lockedLaunch, LOCK_HELD_EXIT } = await import(pathToFileURL(LL2).href);
+  const w = workspace(PROJECT);
+  const target = dummyProc();
+  const name = testMutex();
+  const ready = path.join(w.ws, "holder-ready");
+  const holder = spawn("powershell.exe", Array.of("-NoProfile", "-NonInteractive", "-Command",
+    `$m = New-Object System.Threading.Mutex($false, '${name}'); $g = $m.WaitOne(0); [IO.File]::WriteAllText('${ready}', [string]$g); Start-Sleep -Seconds 90`), { windowsHide: true, stdio: "ignore" });
+  try {
+    for (let i = 0; i < 600 && !fs.existsSync(ready); i++) await new Promise((r) => setTimeout(r, 100));
+    const l = recordingLauncher(w.ws);
+    let run = lockedLaunch(l.file, w.ws, { lockName: name, closePid: target.pid, waitSeconds: 2 });
+    let r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 60000, env: { ...process.env, ...run.env } });
+    assert.equal(r.status, LOCK_HELD_EXIT, r.stdout);
+    assert.ok(aliveP(target.pid), "nothing closed while another agent holds the lock");
+    assert.equal(fs.existsSync(l.marker), false, "nothing launched");
+    holder.kill();
+    await new Promise((res) => setTimeout(res, 1500));
+    const name2 = testMutex();
+    run = lockedLaunch(l.file, w.ws, { lockName: name2, closePid: target.pid, waitSeconds: 2 });
+    r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 90000, env: { ...process.env, ...run.env } });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /^FORCED$/m);
+    assert.equal(aliveP(target.pid), false, "the stand-in Studio Pro was stopped");
+    assert.match(fs.readFileSync(l.marker, "utf8"), /^ran held=True/, "the reopen ran under the same hold");
+    assert.equal(mutexState(name2), "free");
+  } finally { holder.kill(); target.kill(); w.done(); }
 });

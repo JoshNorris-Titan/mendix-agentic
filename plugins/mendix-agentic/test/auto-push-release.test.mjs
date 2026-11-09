@@ -372,6 +372,86 @@ test("auto-push (SPB-262 review 1): during a lock, a move into plugins/ that isn
   } finally { w.done(); }
 });
 
+// ---- Review round 2 (review-twins2/ap) ---------------------------------------------------------------------------
+// A plugins/ commit already pushed to another branch (origin/feat) is still new to origin/main.
+function featWithBump(w) {
+  git(w.ws, "checkout", "-q", "-b", "feat");
+  w.file(MANIFEST, manifest("0.7.0"));
+  w.file("plugins/demo/CHANGELOG.md", "# Changelog\n\n## 0.7.0\n");
+  git(w.ws, "add", "-A"); git(w.ws, "commit", "-q", "-m", "bump 0.7.0"); git(w.ws, "push", "-q", "-u", "origin", "feat");
+  git(w.ws, "checkout", "-q", "main");
+}
+const remoteMainVersion = (w) => JSON.parse(git(w.remote, "show", `main:${MANIFEST}`)).version;
+
+test("auto-push (SPB-262 review 2): during a lock, merging a pushed branch that bumps the plugin doesn't push it to main (A: fast-forward)", () => {
+  const w = pluginWorkspace();
+  try {
+    featWithBump(w);
+    lockFile(w, { version: "0.7.0", pid: process.pid, started: new Date().toISOString() });
+    git(w.ws, "merge", "-q", "--ff-only", "feat");
+    const out = w.run();
+    assert.equal(remoteMainVersion(w), "0.6.1", "origin/main still has the old version");
+    assert.match(out.systemMessage, /not pushed: plugins\/ is held \(release in progress\) and unpushed commits touch it: \w{7} plugins\/demo\/\.claude-plugin\/plugin\.json/);
+  } finally { w.done(); }
+});
+
+test("auto-push (SPB-262 review 2): with no lock, a bump merged from a pushed branch is held from main (B: version hold)", () => {
+  const w = pluginWorkspace();
+  try {
+    featWithBump(w);
+    git(w.ws, "merge", "-q", "--ff-only", "feat");
+    const out = w.run();
+    assert.equal(remoteMainVersion(w), "0.6.1");
+    assert.match(out.systemMessage, /plugin version changed with no release lock/);
+    assert.match(out.systemMessage, /not pushed: plugins\/ is held \(plugin version changed\)/);
+  } finally { w.done(); }
+});
+
+test("auto-push (SPB-262 review 2): during a lock, a merge commit of a pushed bump isn't pushed either (C: --no-ff)", () => {
+  const w = pluginWorkspace();
+  try {
+    featWithBump(w);
+    w.file("planning/m.md", "main moved on\n");
+    git(w.ws, "add", "-A"); git(w.ws, "commit", "-q", "-m", "main"); git(w.ws, "push", "-q", "origin", "main");
+    lockFile(w, { version: "0.7.0", pid: process.pid, started: new Date().toISOString() });
+    git(w.ws, "merge", "-q", "--no-ff", "-m", "merge feat", "feat");
+    const out = w.run();
+    assert.equal(remoteMainVersion(w), "0.6.1");
+    assert.match(out.systemMessage, /not pushed: plugins\/ is held/);
+  } finally { w.done(); }
+});
+
+test("auto-push (SPB-262 review 2): with no hold, a merged branch goes up as usual (D: control)", () => {
+  const w = pluginWorkspace();
+  try {
+    git(w.ws, "checkout", "-q", "-b", "feat");
+    w.file("plugins/demo/x.md", "x\n");
+    git(w.ws, "add", "-A"); git(w.ws, "commit", "-q", "-m", "x"); git(w.ws, "push", "-q", "-u", "origin", "feat");
+    git(w.ws, "checkout", "-q", "main");
+    git(w.ws, "merge", "-q", "--ff-only", "feat");
+    const out = w.run();
+    assert.equal(out, null, JSON.stringify(out));
+    assert.ok(w.pushed());
+  } finally { w.done(); }
+});
+
+test("auto-push (SPB-262 review 2): during a lock, a new file that can't be read doesn't cancel the move check; it is held with the other side", (t) => {
+  const w = pluginWorkspace();
+  try {
+    const body = "a long enough file body for rename detection\n".repeat(5);
+    w.file("plugins/demo/a.md", body);
+    git(w.ws, "add", "-A"); git(w.ws, "commit", "-q", "-m", "a"); git(w.ws, "push", "-q", "origin", "main");
+    try { fs.symlinkSync(path.join(w.ws, "nowhere"), path.join(w.ws, "dangling.md"), "file"); } catch (e) { return t.skip(`no symlinks here (${e.code})`); }
+    lockFile(w, { version: "0.6.2", pid: process.pid, started: new Date().toISOString() });
+    fs.mkdirSync(path.join(w.ws, "docs"));
+    fs.renameSync(path.join(w.ws, "plugins/demo/a.md"), path.join(w.ws, "docs/a.md"));
+    w.file("planning/other.md", "other\n");
+    w.run();
+    assert.ok(!remoteFiles(w).includes("docs/a.md"), "the moved copy isn't pushed while its deletion is held");
+    assert.ok(remoteFiles(w).includes("plugins/demo/a.md"));
+  } finally { w.done(); }
+});
+
 // ---- SAG-039's BOM case: the settings file with a byte-order mark --------------------------------------------------
 test("auto-push (SPB-262, SAG-039): backup.autoPush is read from a settings file with a UTF-8, UTF-16 LE or UTF-16 BE byte-order mark", () => {
   const json = JSON.stringify({ backup: { autoPush: true } });
