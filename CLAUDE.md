@@ -59,6 +59,8 @@ Before starting work, find or create the ticket it belongs to. Move it to `in-pr
 when starting and tick acceptance criteria as they become true. `ticket.js` refuses to
 mark a ticket `done` with unticked boxes.
 
+**`planning/inbox.md` is Josh's parking list.** He jots changes there to batch later. Don't act on, ticket or edit it unless he asks; when he does, turn the whole list into tickets at once.
+
 **When Josh isn't sure, file a ticket.** A "not sure" or "ticket it" becomes a decision
 ticket (usually a `spike`) with its trigger named in Context, and work carries on.
 
