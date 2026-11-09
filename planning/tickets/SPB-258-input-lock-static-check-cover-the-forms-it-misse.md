@@ -2,7 +2,7 @@
 id: SPB-258
 title: Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry
 type: task
-status: in-progress
+status: in-review
 priority: P3
 epic: SPB-097
 estimate: S
@@ -24,12 +24,46 @@ The open question (as in SAG-139) is whether to widen the regex or to replace it
 
 ## Acceptance criteria
 
-- [ ] The choice (widen the static check, or a UI entry-point registry) is made and the reason recorded in Notes
-- [ ] Each form in the test file's "Known limits" list is either caught (a test case that fails on a sample script driving Studio Pro that way before the lock, and passes once the lock comes first) or explicitly listed as out of scope in Notes with the reason
-- [ ] .mjs scripts that drive Studio Pro (at least skills/open-studio-pro/scripts/revive.mjs and hooks/open-on-start.mjs) are covered by the check or registry, not only by their own one-off tests
-- [ ] The "Known limits" header in input-lock.test.mjs is updated to match what the check still misses
+- [x] The choice (widen the static check, or a UI entry-point registry) is made and the reason recorded in Notes
+- [x] Each form in the test file's "Known limits" list is either caught (a test case that fails on a sample script driving Studio Pro that way before the lock, and passes once the lock comes first) or explicitly listed as out of scope in Notes with the reason
+- [x] .mjs scripts that drive Studio Pro (at least skills/open-studio-pro/scripts/revive.mjs and hooks/open-on-start.mjs) are covered by the check or registry, not only by their own one-off tests
+- [x] The "Known limits" header in input-lock.test.mjs is updated to match what the check still misses
 - [ ] The suite's tests pass, and the change ships in a mendix-agentic release; studio-agentic SAG-139 is told the id and release
 
 ## Notes
 
 2026-11-07, filed from studio-agentic's board close-out of SAG-152 (Josh's pre-approval). Related: SPB-256 (open-on-start's --launch path not taking the lock), which an .mjs-aware check would have caught.
+
+2026-11-08, implemented on branch twins/2026-11-08 (commit ef55cd7), autonomous session under Josh's pre-approval
+(twin of studio-agentic SAG-139). Merge and release wait for the orchestrator's no-context review.
+
+**Decision: both, a wider check plus a registry, not one or the other.** A registry alone can't notice a new script that
+drives Studio Pro but isn't listed, which is the failure the ticket worries about, so detection is still needed. A
+wider regex alone leaves every unusual call form to chance. So the check now (1) reads every .ps1/.mjs/.js/.cjs file in
+the plugin (not only skills/autonomous/scripts/*.ps1) for a widened set of drive forms, and (2) requires every file that
+matches to be listed in REGISTRY with how it stays safe (entry: takes the lock itself, order-checked; locks-on-load;
+library: main body drives nothing; node-entry: runs open-studio-pro.ps1 only through locked-launch.mjs and its built
+PowerShell passes the order check; keyboard: Josh's own launcher, takes no lock by design; not-studio-pro: a kill aimed
+at another process, with a proof string). A listed file that stops matching fails as stale. Two-way door: easy to
+change later.
+
+Known-limit forms, each now caught by a test case that fails before the lock and passes after it ("the rule's own
+check ..." tests): `[Windows.Forms.SendKeys]::Send`, SendInput, PostMessage, SendMessage/WM_CLOSE, ShowWindow, SetFocus,
+Start-Process of studiopro (literal path or a `$StudioPro`-style variable), Stop-Process (any case), taskkill, `.Kill()`,
+helpers after `{`, `=` or `;`, and running open-studio-pro.ps1. A '#' or '<#' inside '...', "...", "$( )" or a
+here-string is no longer read as a comment (string-aware scanner). Lock calls inside a string, a here-string, an
+indented if or a scriptblock no longer count. .mjs files are scanned: revive.mjs and open-on-start.mjs are node-entry
+listings, checked through their exported builders (closeScript, lockedLaunchScript). A mutation check (revive's reopen
+put back to `-File OPEN`) failed the registry test as expected.
+
+Out of scope, with reasons (listed in the test's header): a drive spelled at run time (Invoke-Expression, `& $cmd`,
+reflection, COM, user32 calls the forms don't list), because no text check sees those; an unindented block body or
+code after an unconditional exit, because judging that needs a parser; Start-Process of Studio Pro through a variable
+with no "studio" on the line (kills always count); JavaScript trailing comments counting as code (a file then just
+has to be listed); Python (the plugin's .py files read models and drive no UI); planning/tools/ (research tools, not
+the plugin, as in 1.25.0).
+
+Found by the new check and fixed here: revive.mjs's reopen ran open-studio-pro.ps1 unattended without the lock
+(see SPB-256's notes).
+
+Evidence: test/input-lock.test.mjs 15/15 pass; full suite 470/470.

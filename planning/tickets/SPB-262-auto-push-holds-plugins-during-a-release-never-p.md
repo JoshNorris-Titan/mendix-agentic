@@ -2,7 +2,7 @@
 id: SPB-262
 title: Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039)
 type: task
-status: in-progress
+status: in-review
 priority: P2
 epic: SPB-097
 estimate: M
@@ -20,12 +20,35 @@ Twin of studio-agentic SAG-168 (C:\Users\Josh\code\JoshNorris-Titan\studio-agent
 
 ## Acceptance criteria
 
-- [ ] auto-push.mjs holds plugins/ while .claude/state/release.lock is valid or stale (24 h cap, pid alive, readable started time not in the future), or while a plugins/*/.claude-plugin/plugin.json version differs between the working tree, HEAD and the upstream (origin/HEAD or origin/main with no upstream); a path under plugins/ staged by hand is unstaged, and a staged rename into or out of plugins/ is held whole
-- [ ] Unpushed commits that touch plugins/ are not pushed while plugins/ is held, and the message names them
-- [ ] The push names the branch only (refs/heads/<b>:refs/heads/<b>) with --no-follow-tags; a detached HEAD commits and pushes nothing; status and diffs read with --no-renames
-- [ ] The settings file (.claude/mendix-project.json) is read with a UTF-8 or UTF-16 LE/BE byte-order mark, through the suite's one settings reader
-- [ ] A release-lock helper (.claude/lib/release-lock.mjs start/end/show) is in this repository and the README's release steps take the lock first and remove it last
-- [ ] Tests ported from studio-agentic's auto-push-release.test.mjs (SAG-087 and both review rounds) and its SAG-039 BOM case pass here
+- [x] auto-push.mjs holds plugins/ while .claude/state/release.lock is valid or stale (24 h cap, pid alive, readable started time not in the future), or while a plugins/*/.claude-plugin/plugin.json version differs between the working tree, HEAD and the upstream (origin/HEAD or origin/main with no upstream); a path under plugins/ staged by hand is unstaged, and a staged rename into or out of plugins/ is held whole
+- [x] Unpushed commits that touch plugins/ are not pushed while plugins/ is held, and the message names them
+- [x] The push names the branch only (refs/heads/<b>:refs/heads/<b>) with --no-follow-tags; a detached HEAD commits and pushes nothing; status and diffs read with --no-renames
+- [x] The settings file (.claude/mendix-project.json) is read with a UTF-8 or UTF-16 LE/BE byte-order mark, through the suite's one settings reader
+- [x] A release-lock helper (.claude/lib/release-lock.mjs start/end/show) is in this repository and the README's release steps take the lock first and remove it last
+- [x] Tests ported from studio-agentic's auto-push-release.test.mjs (SAG-087 and both review rounds) and its SAG-039 BOM case pass here
 - [ ] Shipped in a mendix-agentic release with a CHANGELOG entry; studio-agentic SAG-168 is told the id and release
 
 ## Notes
+
+2026-11-08, implemented on branch twins/2026-11-08 (commit ef55cd7; worktree .claude/worktrees/sag-twins-2026-11-08),
+autonomous session under Josh's pre-approval. Merge and release wait for the orchestrator's no-context review, so the
+last criterion stays open.
+
+- auto-push.mjs: the release hold, the version-difference hold (working tree / HEAD / upstream, else origin/HEAD or
+  origin/main), stale-lock reporting (expired, 24 h cap, dead pid, unreadable, no started time, started in the future),
+  hand-staged plugins/ paths unstaged, staged renames into or out of plugins/ held whole, unpushed commits touching
+  plugins/ held from the push, `--no-renames` on status and diffs, `symbolic-ref` (detached HEAD: nothing committed or
+  pushed), and the push as `--no-follow-tags -u origin refs/heads/<b>:refs/heads/<b>`. Only the SAG-087 parts of
+  studio-agentic's auto-push.mjs (at 22d7cc8) were ported: its privacy holds, run folder and subfolder projects are not
+  part of this ticket, and neither is the full staged-area secret check (SPB-246, still open). Paths go to git as
+  :(literal) pathspecs and `git add` is batched by 100.
+- lib/settings.mjs: `decodeText` (UTF-8 BOM, UTF-16 LE/BE BOM), used by `readSettings`, so every hook and script that
+  reads `.claude/mendix-project.json` takes a BOM file. Auto-push reads the lock and plugin.json through it too.
+- .claude/lib/release-lock.mjs: copied from studio-agentic's (start/end/show; only the header comment differs).
+- README "Releasing": take the lock first, remove it last, and what holds plugins/.
+- Evidence: `node --test plugins/mendix-agentic/test/auto-push-release.test.mjs` passed 15/15: 12 cases ported from
+  studio-agentic's auto-push-release.test.mjs with the hook's messages unchanged, the SAG-039 BOM case widened to UTF-16
+  LE/BE, a readSettings BOM unit test, and a release-lock.mjs test (start, refusals, show, end) run on a copy in a
+  throwaway folder. Full suite `node --test plugins/mendix-agentic/test/*.test.mjs`: 470 tests, 470 pass.
+- This is the second "fix in both" for studio-agentic's planning/decisions/2026-11-06-shared-package.md (fix 1 was
+  SPB-246), which is that decision's trigger to reopen studio-agentic SAG-016.
