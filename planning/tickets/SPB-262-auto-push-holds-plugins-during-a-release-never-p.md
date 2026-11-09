@@ -2,7 +2,7 @@
 id: SPB-262
 title: Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039)
 type: task
-status: in-review
+status: done
 priority: P2
 epic: SPB-097
 estimate: M
@@ -26,7 +26,7 @@ Twin of studio-agentic SAG-168 (C:\Users\Josh\code\JoshNorris-Titan\studio-agent
 - [x] The settings file (.claude/mendix-project.json) is read with a UTF-8 or UTF-16 LE/BE byte-order mark, through the suite's one settings reader
 - [x] A release-lock helper (.claude/lib/release-lock.mjs start/end/show) is in this repository and the README's release steps take the lock first and remove it last
 - [x] Tests ported from studio-agentic's auto-push-release.test.mjs (SAG-087 and both review rounds) and its SAG-039 BOM case pass here
-- [ ] Shipped in a mendix-agentic release with a CHANGELOG entry; studio-agentic SAG-168 is told the id and release
+- [x] Shipped in a mendix-agentic release with a CHANGELOG entry; studio-agentic SAG-168 is told the id and release
 
 ## Notes
 
@@ -77,3 +77,11 @@ last criterion stays open.
 - Known limits (in the hook's header): only plugins/ is held (a top-level .claude-plugin/marketplace.json is not);
   the lock is per checkout; an edited move across plugins/ isn't paired.
 - Full suite: 488 tests, 488 pass.
+
+2026-11-08, released: merged as f3a3c56 (twins/2026-11-08, after two no-context security review rounds), bumped in
+5b4e855 "Release mendix-agentic 1.26.0 and mendix-starter 1.4.2" with CHANGELOG entries; tags mendix-agentic--v1.26.0 and
+mendix-starter--v1.4.2; `release` moved to 5b4e855; full suite on main 488/488. The release took the new release lock
+(.claude/state/release.lock) before the merge and removed it after the tags were pushed. `git ls-remote origin`:
+main, release, and both tags (peeled) at 5b4e855b8cb3d03c7e55f586fbd759daefc561f9. studio-agentic SAG-168 is told the id and
+release through this session's report to the orchestrator (this session may not edit studio-agentic).
+Follow-up filed: SPB-263 (take 1.26.0 on every project).

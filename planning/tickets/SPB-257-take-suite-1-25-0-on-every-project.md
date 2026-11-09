@@ -24,3 +24,6 @@ Found closing SPB-254 and SPB-255 (suite 1.25.0, 2026-11-07). Each project moves
 - [ ] The workspace doctor is clean on each after the move
 
 ## Notes
+
+2026-11-08: suite 1.26.0 is out (SPB-263 covers it); a project still on 1.24.0 can go straight to 1.26.0, which closes
+this ticket's criteria too if recorded as 1.26.0.

@@ -49,3 +49,8 @@ The 1.25.0 CHANGELOG entry (corrected after release) points projects at this tic
 
 Source: no-context review of the 1.25.0 release, 2026-11-07. Related: SPB-255 (the lock), SPB-260 and SPB-261 (other
 input-lock findings from the same review).
+
+2026-11-08, from closing SPB-256 (suite 1.26.0): revive outside hands-off runs now closes and reopens in one
+PowerShell process under one hold of the input lock (locked-launch.mjs closePid), so that route can no longer close
+Studio Pro and then be refused. The hands-off route (closeStudioPro, then open-app.ps1 taking the lock again) still
+can, and is the part of this ticket that remains for revive.

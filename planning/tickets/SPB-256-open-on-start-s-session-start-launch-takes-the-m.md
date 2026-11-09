@@ -2,7 +2,7 @@
 id: SPB-256
 title: "open-on-start's session-start launch takes the machine-wide input lock"
 type: bug
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,7 +23,7 @@ Found closing SPB-255 (1.25.0, 2026-11-07). SPB-255 made the hands-off Studio Pr
 - [x] open-on-start.mjs --launch takes Global\agentic-input (input-lock.ps1) before the launcher opens or focuses Studio Pro, and releases it in a finally however the launch ends
 - [x] While another agent holds the lock, the launch opens nothing and the session is told why (a test with a test mutex name)
 - [x] Josh's own /open-studio-pro run at the keyboard is unchanged
-- [ ] Shipped as a suite release with a CHANGELOG entry
+- [x] Shipped as a suite release with a CHANGELOG entry
 
 ## Notes
 
@@ -78,3 +78,11 @@ Found closing SPB-255 (1.25.0, 2026-11-07). SPB-255 made the hands-off Studio Pr
   written (test runs it through bash with printf).
 - mendix-starter's scaffold-model-structure now runs revive in the background and waits for it (no 10-minute timeout).
 - Full suite: 488 tests, 488 pass.
+
+2026-11-08, released: merged as f3a3c56 (twins/2026-11-08, after two no-context security review rounds), bumped in
+5b4e855 "Release mendix-agentic 1.26.0 and mendix-starter 1.4.2" with CHANGELOG entries; tags mendix-agentic--v1.26.0 and
+mendix-starter--v1.4.2; `release` moved to 5b4e855; full suite on main 488/488. The release took the new release lock
+(.claude/state/release.lock) before the merge and removed it after the tags were pushed. `git ls-remote origin`:
+main, release, and both tags (peeled) at 5b4e855b8cb3d03c7e55f586fbd759daefc561f9. studio-agentic SAG-201 is told the id and
+release through this session's report to the orchestrator (this session may not edit studio-agentic).
+Follow-up filed: SPB-263. The hands-off revive gap stays under SPB-259 (note added there).

@@ -2,7 +2,7 @@
 id: SPB-258
 title: Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry
 type: task
-status: in-review
+status: done
 priority: P3
 epic: SPB-097
 estimate: S
@@ -28,7 +28,7 @@ The open question (as in SAG-139) is whether to widen the regex or to replace it
 - [x] Each form in the test file's "Known limits" list is either caught (a test case that fails on a sample script driving Studio Pro that way before the lock, and passes once the lock comes first) or explicitly listed as out of scope in Notes with the reason
 - [x] .mjs scripts that drive Studio Pro (at least skills/open-studio-pro/scripts/revive.mjs and hooks/open-on-start.mjs) are covered by the check or registry, not only by their own one-off tests
 - [x] The "Known limits" header in input-lock.test.mjs is updated to match what the check still misses
-- [ ] The suite's tests pass, and the change ships in a mendix-agentic release; studio-agentic SAG-139 is told the id and release
+- [x] The suite's tests pass, and the change ships in a mendix-agentic release; studio-agentic SAG-139 is told the id and release
 
 ## Notes
 
@@ -98,3 +98,10 @@ Evidence: test/input-lock.test.mjs 15/15 pass; full suite 470/470.
   Start-Process through an unnamed variable, drives on an allowed line, JavaScript trailing comments, NODE_TEST_CONTEXT
   being settable, the hands-off revive gap).
 - Full suite: 488 tests, 488 pass.
+
+2026-11-08, released: merged as f3a3c56 (twins/2026-11-08, after two no-context security review rounds), bumped in
+5b4e855 "Release mendix-agentic 1.26.0 and mendix-starter 1.4.2" with CHANGELOG entries; tags mendix-agentic--v1.26.0 and
+mendix-starter--v1.4.2; `release` moved to 5b4e855; full suite on main 488/488. The release took the new release lock
+(.claude/state/release.lock) before the merge and removed it after the tags were pushed. `git ls-remote origin`:
+main, release, and both tags (peeled) at 5b4e855b8cb3d03c7e55f586fbd759daefc561f9. studio-agentic SAG-139 is told the id and
+release through this session's report to the orchestrator (this session may not edit studio-agentic).
