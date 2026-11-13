@@ -1,0 +1,4 @@
+D: changed=[".alert-success",".pageheader-subtitle",".alert-warning"] everywhere=[] pages=["Administration.Account_Edit","Administration.Account_Overview"] runtime=["alert-success"] noClass=1
+G: changed=[".pageheader-title"] everywhere=[] pages=["Administration.Account_Overview","Administration.ActiveSessions","Administration.RuntimeInstances","Administration.ScheduledEvents"] runtime=[] noClass=0
+H: changed=[".alert-warning",".pageheader-title"] everywhere=[] pages=["Administration.Account_Edit","Administration.Account_Overview","Administration.ActiveSessions","Administration.RuntimeInstances","Administration.ScheduledEvents"] runtime=[] noClass=0
+CRLF: changed=[".alert-warning"] everywhere=[] pages=["Administration.Account_Edit"] runtime=[] noClass=0

@@ -49,3 +49,4 @@ Review levels: A high, B high, C medium.
   Release lines (reviewer): Playwright one-time install (absent on this machine); clean doctor-listed settings (hands-off runs refuse until then); TT screen demos read target "app" so need allowRunApp.
   Doctor on real settings: TT 8 warnings, WQ 8, Ameristar 1 (mirror.plannedRoles), DataConnect 1 ("mirror" in workflow.skip), Brookfield 0.
   SPB-269 extra: clean %LOCALAPPDATA%\mendix-agentic\nightly\.
+- B fix round 1: commit 7eab811, 445/445. Starter on main clean (B checked). Fresh medium re-review of 7eab811 launched.
