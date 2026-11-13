@@ -26,3 +26,17 @@ Supersedes SPB-264 (the keep/cut/retire spike) and the open mirror tickets. Gate
 - [ ] Child tickets filed for the split he picks (new Gate 1, new Gate 2 + auto-approve, mirror out of suite and starter, projects take the release and lose their mirrors).
 
 ## Notes
+
+Gate 1 round 1 answers (2026-11-13), from planning/reviews/spb-265-gate-1.html:
+1. Gates: six, numbered the same in every project (1 understand + design + questions, 2 plan, 3 build, 4 review, 5 prove, 6 summary); per-project renames go.
+2. Design fidelity: built from the app's compiled styles and the exact markup Mendix produces per widget, realistic data, working clicks; at prove, the real app's screenshot beside the approved design, differences named.
+3. Design scope: just the part that changes.
+4. Design level: if the request names none, one line in chat asking, with a recommendation, before starting.
+5. Level 2: three or four designs.
+6. Gate 1 output: always the page, every project.
+7. Auto-approve: plan and review level go through unless the plan finds something Gate 1 never mentioned (who can see or change what, data deleted, a design that can't be built as approved); then it stops.
+8. Style spill: list the screens a style change can reach; before/after pictures at prove where running the app is allowed.
+9. Screen demos: project-level setting, either recorded in the local app after the work or in a deployed environment (development / sandbox / testing) once deployed. Titan Time and WebCoQuote: turn on running the app, record in the local app.
+10. Mirror folders: archive the three GitHub repos read-only; local folders to a 30-day holding folder, then delete.
+11. Cancel all 18 open mirror tickets incl. SPB-264, citing SPB-265.
+12. Split: epic, four pieces, one major suite release.
