@@ -30,3 +30,4 @@ Review levels: A high, B high, C medium.
   Mine at release: docs/starter-decisions.md has 27 mirror lines (fix after B merges); starter dependency on suite may need ^2.0.0; changelog fragment in agent report (starter: nothing for projects to do).
 - C review in: sent back test tie (role->gate number) + screenDemo.target "app" in template. Mine: starter bump + dependency to ^2.0.0 + CHANGELOG; docs/starter-decisions.md; tell B: screen-demo/scripts/lib/env.mjs:147,154 point at scaffold-mirror step 3 (NO-PLAYWRIGHT message). Test cmd: node --test <dir>/*.test.mjs (folder form fails on Node 22).
 - C merged to main (a1bbee4+c1e6c21), starter tests 7/7. SPB-268 changelog fragments: see agent reports (screenDemo.target app in template; gate-number test).
+- SPB-268 criteria written and ticked (release criterion open).

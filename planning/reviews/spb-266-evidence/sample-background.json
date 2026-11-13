@@ -1,0 +1,16 @@
+{
+  "ticket": "SAMPLE-2",
+  "title": "Old draft orders clean themselves up every night",
+  "kind": "Feature · works in the background",
+  "round": 2,
+  "summary": [
+    "Today draft orders that nobody finishes stay in the app forever, and the order list slowly fills with them. After this, every night the app removes drafts that nobody has touched for 90 days.",
+    "Nothing changes on any screen. People notice only that the old, forgotten drafts are gone from their lists. A draft someone has opened or changed in the last 90 days is never touched."
+  ],
+  "outside": ["The nightly clean-up runs on the app's server; it needs no new setting in the cloud portal."],
+  "settled": [
+    { "topic": "Age", "answer": "90 days since anyone last changed the draft." },
+    { "topic": "Who sees it", "answer": "Nobody is told; it is a quiet clean-up." }
+  ],
+  "questions": []
+}
