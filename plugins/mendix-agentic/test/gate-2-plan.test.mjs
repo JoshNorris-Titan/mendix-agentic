@@ -53,7 +53,10 @@ test("gate 2 reads Auto-approve from the plan and goes on without a stop", () =>
   // Gate 1's answers are read from its file, and the plan records the page and the answer
   assert.match(auto, /`work\/gate-1\/<TICKET>\.json`/);
   assert.match(auto, /`Gate 1 page: work\/gate-1\/<TICKET>\.html`/);
-  assert.match(auto, /`Auto-approve: no` \(no file, or no answer on it: `no`\)/);
+  // the contract with Gate 1: a top-level approval field, its two answers, and the fallback to Josh's words
+  assert.match(auto, /`"approval": \{ "answer": "approved" \| "approved-auto-approve", "round": N, "at": "<ISO date>" \}`/);
+  assert.match(auto, /`approval\.answer` is `"approved-auto-approve"`: `Auto-approve: yes`\. `"approved"`: `Auto-approve: no`\./);
+  assert.match(auto, /No file, or no `approval` field: take it from Josh's approval words in the session\. "auto-approve"\s+in them: `Auto-approve: yes`; otherwise `Auto-approve: no`\./);
   // designs are settled at Gate 1, not as a Gate 2 comparison page
   const screens = section(skill, "## Screen decisions");
   assert.match(screens, /settled at Gate 1/);

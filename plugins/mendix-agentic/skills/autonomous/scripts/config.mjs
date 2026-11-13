@@ -59,7 +59,7 @@ function load() {
     workspace, checkout, mpr, version, app: auto.app, settings: project,
     skip: project.workflow.skip,
     // a project's own end-to-end test repo (workflow.tests), which a run writes new tests in on its own branch
-    // (side-repos.mjs); and whether its verify step signs in to the local app as each role (role-screens.mjs)
+    // (side-repos.mjs); and whether Gate 5 (prove) signs in to the local app as each role (role-screens.mjs)
     testsDir: project.workflow.tests ? path.resolve(workspace, project.workflow.tests) : null,
     roleScreens: project.workflow.roleScreens,
     // the run configuration Studio Pro is set to before a run opens it (set-run-config.mjs), for a project with several

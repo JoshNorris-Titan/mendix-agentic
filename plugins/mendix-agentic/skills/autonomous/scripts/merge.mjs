@@ -15,6 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, validTicket } from "./approvals.mjs";
+import { notGreen } from "./gates-file.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MX = cfg.mx;
@@ -89,7 +90,8 @@ async function mergeTicket(ticket) {
   const gatesFile = path.join(state, "tickets", `${ticket}-gates.json`);
   const gates = fs.existsSync(gatesFile) ? JSON.parse(fs.readFileSync(gatesFile, "utf8")) : {};
   const record = (result) => { gates.merge = result; fs.writeFileSync(gatesFile, JSON.stringify(gates, null, 2) + "\n"); };
-  for (const g of ["4", "5"]) if (gates[g] !== "green") throw new Error(`Gate ${g} isn't green (${gates[g] ?? "no result"}); only a green ticket merges`);
+  const red = notGreen(gates);
+  if (red.length) throw new Error(`${red.join("; ")}; only a green ticket merges`);
   const branch = `ticket/${ticket}`;
   if (!git("ls-remote", "origin", `refs/heads/${branch}`)) throw new Error(`${branch} isn't on the remote`);
   onMainAndClean();

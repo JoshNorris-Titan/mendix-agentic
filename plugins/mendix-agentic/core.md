@@ -58,13 +58,13 @@ another workspace).
 
 ## How work runs
 
-Every request that changes something enters at Gate 1. The six gates are numbered the same in
+Work that changes something enters at Gate 1. The six gates are numbered the same in
 every project, each run by its skill (`mendix-agentic:gate-1-understand` to `gate-6-summary`):
-1 Understand (one local page: summary, design, questions), 2 Plan,
-then 3 Build, 4 Review and 5 Prove without stopping, then 6 Summary. Understand, Plan and Summary
-stop for Josh's approval. "Auto-approve" with Gate 1's approval lets the plan and review level go
-through, unless the plan finds something Gate 1 never mentioned (`gate-2-plan`). A project can
-leave out only the plan stop (`workflow.skip`); session start says so.
+1 Understand (one page: summary, design, questions), 2 Plan, 3 Build, 4 Review, 5 Prove,
+6 Summary. Understand, Plan and Summary stop for Josh's approval; Build stops only for his
+review-level pick, then Review and Prove run on. "Auto-approve" with Gate 1's approval lets the
+plan and review level through, unless the plan finds something Gate 1 never mentioned
+(`gate-2-plan`). A project can leave out only the plan stop (`workflow.skip`); session start says so.
 
 - Don't skip a step or start the next one while waiting. Josh can opt out ("skip
   gates", "just do it", or naming a step) and work starts there. Questions stop at Gate 1: if

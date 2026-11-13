@@ -4,8 +4,9 @@
 // The plan page carries the hash of what it shows (data-hash); an approval is recorded only when that matches what is
 // there now, so Josh can't approve a version he didn't see.
 // Gate 3 (build in the app) needs a valid plan approval. Until SPB-265 a run also had a mirror approval between the
-// plan and the build; the mirror was retired on 2026-11-13. An old "**mirror**" line in a plan is still left out of
-// the plan's hash (so the plan's approval stands) and is never counted as an approval.
+// plan and the build; the mirror was retired on 2026-11-13. Only "**plan**" lines are left out of the plan's hash: any
+// other line, an old "**mirror**" one included, is part of what Josh approved, so adding one voids the approval (a plan
+// approved with a mirror line before the change is asked for again; the approval hook only refuses plan lines).
 // The approval hook (the plugin's hooks/require-approval.mjs) refuses any tool call that writes an approval line itself.
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -16,7 +17,7 @@ import { cfg, cfgPath } from "./config.mjs";
 export { cfg, cfgPath };
 export const validTicket = (t) => typeof t === "string" && /^[A-Za-z0-9._-]+$/.test(t);
 export const planPath = (ticket) => path.join(cfg.workspace, "work", "plans", `${ticket}.md`);
-export const APPROVAL_LINE = /^- \*\*(plan|mirror)\*\* approved \S+ on the review page · sha256 `[0-9a-f]{16}`/;
+export const APPROVAL_LINE = /^- \*\*plan\*\* approved \S+ on the review page · sha256 `[0-9a-f]{16}`/;
 const sha = (data) => crypto.createHash("sha256").update(data).digest("hex").slice(0, 16);
 
 // the plan without the approval lines and their heading, so recording an approval doesn't change what was approved.

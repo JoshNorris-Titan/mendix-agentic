@@ -17,11 +17,17 @@ the plan step was left out. Copy the approved Gate 1 wording in unchanged as usu
 
 ## Auto-approve
 
-Gate 1 leaves its page at `work/gate-1/<TICKET>.html` and Josh's answers, including whether he
-approved it with "auto-approve", at `work/gate-1/<TICKET>.json`. Read that file first, and write
-under **What Josh approved at Gate 1** a line `Gate 1 page: work/gate-1/<TICKET>.html` and a line
-`Auto-approve: yes` or `Auto-approve: no` (no file, or no answer on it: `no`). With
-`Auto-approve: yes`:
+Gate 1 leaves its page at `work/gate-1/<TICKET>.html` and its record at `work/gate-1/<TICKET>.json`.
+When Josh approves, Gate 1 writes a top-level field there:
+`"approval": { "answer": "approved" | "approved-auto-approve", "round": N, "at": "<ISO date>" }`.
+Read it first, and write under **What Josh approved at Gate 1** a line
+`Gate 1 page: work/gate-1/<TICKET>.html` and a line `Auto-approve: yes` or `Auto-approve: no`:
+
+- `approval.answer` is `"approved-auto-approve"`: `Auto-approve: yes`. `"approved"`: `Auto-approve: no`.
+- No file, or no `approval` field: take it from Josh's approval words in the session. "auto-approve"
+  in them: `Auto-approve: yes`; otherwise `Auto-approve: no`.
+
+With `Auto-approve: yes`:
 
 - **Gate 2 doesn't stop.** Write the plan as below (the critic still runs on a risk-surface plan),
   set **Status** to "Gate 2 auto-approved", say in one line that the plan is written and where,

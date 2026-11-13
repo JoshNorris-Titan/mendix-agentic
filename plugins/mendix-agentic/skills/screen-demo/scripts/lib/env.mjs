@@ -56,12 +56,15 @@ export function resolveDeployedBase(explicit, project = {}) {
   const base = String(set).replace(/\/+$/, "");
   const u = parse(base);
   if (u.protocol !== "https:") throw new Error(`REFUSED: ${base} is not https.`);
+  // a user name or password in the address (https://evil.com@app-dev.mendixcloud.com) hides where it really goes
+  if (u.username || u.password || /@/.test(base.replace(/^https:\/\//, "").split("/")[0])) throw new Error(`REFUSED: ${base} carries a user name or password; give the plain address.`);
   const host = hostOf(u);
   if (LOCAL.includes(host)) throw new Error(`REFUSED: ${base} is this machine; that is target "app".`);
   const cloud = host.endsWith(".mendixcloud.com") ? host.slice(0, -".mendixcloud.com".length) : null;
   const sandbox = host.endsWith(".mxapps.io") ? host.slice(0, -".mxapps.io".length) : null;
   const label = cloud ?? sandbox;
-  const ok = cloud ? !cloud.includes(".") && cloud.includes("-") : sandbox ? !sandbox.includes(".") && /-sandbox$/.test(sandbox) : false;
+  // <app>-<environment>: an app name and an environment name, each at least one letter or digit
+  const ok = cloud ? /^[a-z0-9][a-z0-9-]*-[a-z0-9]+$/.test(cloud) && !/^-|--/.test(cloud) : sandbox ? /^[a-z0-9][a-z0-9-]*-sandbox$/.test(sandbox) : false;
   if (!label || !ok) {
     throw new Error(`REFUSED: ${base} is not a non-production Mendix Cloud address (<app>-<environment>.mendixcloud.com, or <app>-sandbox.mxapps.io); it may be production.`);
   }

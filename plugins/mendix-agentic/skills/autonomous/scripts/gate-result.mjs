@@ -1,7 +1,8 @@
 // Records how Gate 4 (review) or Gate 5 (prove) ended for the current ticket, in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json,
 // which box-commit and box-merge read (SPB-071). Run it as the last step of each gate.
-// (Gate numbers since SPB-265, 2026-11-13: review was Gate 5 and verify Gate 6 before, recorded as "5" and "6"; a
-// record from then never counts as both, so an old run's result is asked for again rather than misread.)
+// (Gate numbers since SPB-265, 2026-11-13: review was Gate 5 and verify Gate 6 before, recorded as "5" and "6". The
+// file now carries a version marker (gates-file.mjs); one without it is started afresh here and never passes
+// commit.mjs or merge.mjs, so an old run's results are asked for again rather than misread.)
 //   node gate-result.mjs 4 green | red "<reason>"   Gate 4's verdict: every finding fixed or dismissed with evidence
 //   node gate-result.mjs 5 green | red "<reason>"   Gate 5: "green" also runs the checks that stop a commit
 //                                                       (pre-commit-check/scripts/project-checks.mjs: lint, the
@@ -16,6 +17,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, currentTicket } from "./approvals.mjs";
+import { GATES_VERSION } from "./gates-file.mjs";
 
 const MX = cfg.mx;
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -65,7 +67,10 @@ if (cli) {
     }
     const file = gatesFile(ticket);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    const gates = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    // a file from before the six gates (no version marker) is started afresh, so an old "5" (the old review) can never
+    // stand in for the new Gate 5 beside a new "4"
+    const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+    const gates = old && old.version === GATES_VERSION ? old : { version: GATES_VERSION };
     Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree });
     fs.writeFileSync(file, JSON.stringify(gates, null, 2) + "\n");
     console.log(`${ticket} Gate ${gate}: ${result} (files ${gates[`${gate}_tree`].slice(0, 10)})`);

@@ -24,6 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { fingerprint } from "./gate-result.mjs";
+import { notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
 
@@ -67,7 +68,7 @@ const approvals = checkGate(ticket, 3);
 if (!approvals.ok) red.push(`approvals: ${approvals.reason}`);
 const gatesFile = path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-gates.json`);
 const gates = fs.existsSync(gatesFile) ? JSON.parse(fs.readFileSync(gatesFile, "utf8")) : {};
-for (const g of ["4", "5"]) if (gates[g] !== "green") red.push(`Gate ${g}: ${gates[g] ?? "no result recorded"}`);
+red.push(...notGreen(gates));
 if (red.length) refuse(`a gate is red:\n  ${red.join("\n  ")}`);
 if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) refuse("the remote has no refs/notes/mx_metadata; Studio Pro couldn't merge or commit this later");
 // the commit message goes to the app's server: hold it to the project's outward-wording limits (SPB-106)

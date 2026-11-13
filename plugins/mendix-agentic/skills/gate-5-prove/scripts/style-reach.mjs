@@ -62,17 +62,22 @@ export function stripComments(text) {
   return out;
 }
 
-// For each line (0-based): the chains of block headers a change on it touches ([".a", "&-b"]), and the declarations
-// ending on it. A line's chains are the blocks it opens and the blocks its declarations sit in; a line with neither
-// (a closing brace, a blank) gets the blocks open where it starts, so a change there is never dropped.
+// For each line (0-based): the chains of block headers a change on it touches ([".a", "&-b"]), the declarations
+// ending on it, and the blocks whose header text it holds (`opens`, ids into at.blocks). A header or a declaration
+// that runs over several lines (`.a,\n.b {`) belongs to every line it spans. A line with no header and no declaration
+// (a closing brace) gets the blocks open where it starts. at.blocks lists every block: { chain, open, close } (lines),
+// so a change to a header can reach the blocks nested inside it (an @media's rules, a parent's nested rules).
+// A line that is blank once comments are stripped is `blank`: changing it changes no rule.
 export function parseScss(text) {
-  const src = stripComments(text);
-  const lines = src.split("\n").length;
-  const at = Array.from({ length: lines }, () => ({ chains: [], decls: [], start: [] }));
-  const stack = [];
-  let buf = "", line = 0;
-  const live = () => stack.filter((h) => h !== null);
-  at[0].start = [];
+  const src = stripComments(text.replace(/\r\n/g, "\n"));
+  const srcLines = src.split("\n");
+  const lines = srcLines.length;
+  const at = Array.from({ length: lines }, (_, i) => ({ chains: [], decls: [], opens: [], start: [], blank: !srcLines[i].trim() }));
+  const blocks = [];
+  const stack = []; // { header, id } or null for #{…}
+  let buf = "", bufStart = 0, line = 0;
+  const live = () => stack.filter((h) => h !== null).map((h) => h.header);
+  const span = () => { const out = []; for (let l = Math.min(bufStart, line); l <= line; l++) out.push(l); return out; };
   for (const c of src) {
     if (c === "\n") {
       line++;
@@ -83,28 +88,43 @@ export function parseScss(text) {
     if (c === "{") {
       // `#{…}` interpolation is not a block
       if (buf.endsWith("#")) { buf += c; stack.push(null); continue; }
-      stack.push(buf.trim().replace(/\s+/g, " "));
+      const id = blocks.length;
+      stack.push({ header: buf.trim().replace(/\s+/g, " "), id });
+      blocks.push({ chain: live(), open: line, close: null });
+      for (const l of span()) { at[l].chains.push(live()); at[l].opens.push(id); }
       buf = "";
-      at[line].chains.push(live());
     } else if (c === "}") {
       const top = stack.at(-1);
       if (top === null) { stack.pop(); buf += c; continue; }
-      if (buf.trim()) { at[line].decls.push(buf.trim()); at[line].chains.push(live()); }
+      if (buf.trim()) { at[line].decls.push(buf.trim()); for (const l of span()) at[l].chains.push(live()); }
+      if (top) blocks[top.id].close = line;
       stack.pop();
       buf = "";
     } else if (c === ";") {
       if (stack.at(-1) === null) { buf += c; continue; }
-      if (buf.trim()) { at[line].decls.push(buf.trim()); at[line].chains.push(live()); }
+      if (buf.trim()) { at[line].decls.push(buf.trim()); for (const l of span()) at[l].chains.push(live()); }
       buf = "";
-    } else buf += c;
+    } else {
+      if (!buf.trim() && c.trim()) bufStart = line;
+      buf += c;
+    }
   }
+  for (const b of blocks) if (b.close === null) b.close = lines - 1;
   for (const a of at) {
     if (!a.chains.length) a.chains.push(a.start);
     const seen = new Set();
     a.chains = a.chains.filter((ch) => { const k = ch.join("\u0000"); return seen.has(k) ? false : seen.add(k); });
     delete a.start;
   }
+  at.blocks = blocks;
   return at;
+}
+
+// The blocks nested inside block `id` (its rules, an @media's rules), deepest included.
+export function nestedBlocks(blocks, id) {
+  const b = blocks[id];
+  const deeper = (x) => x.chain.length > b.chain.length && b.chain.every((h, i) => x.chain[i] === h) && x.open >= b.open && x.close <= b.close;
+  return blocks.filter((x, i) => i !== id && deeper(x));
 }
 
 // A chain of headers as full selectors, nesting resolved: [".a, .b", "&-c .d"] → [".a-c .d", ".b-c .d"].
@@ -199,11 +219,23 @@ function git(checkout, ...args) {
   return execFileSync("git", ["-C", checkout, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 * 1024 * 1024 });
 }
 
-// The theme SCSS files git says changed (modified, added or untracked; a deleted one counts too).
+// The theme SCSS files git says changed (modified, added or untracked; a deleted one counts too; a renamed one by
+// both its names). Read NUL-separated (-z), so a rename's two paths and unusual file names arrive as they are.
+export function parsePorcelainZ(out) {
+  const entries = out.split("\0").filter(Boolean);
+  const files = [];
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    files.push(e.slice(3));
+    // in -z form a rename or copy is followed by its old path as its own entry
+    if (e[0] === "R" || e[0] === "C") files.push(entries[++i]);
+  }
+  return files.filter(Boolean);
+}
 export function changedThemeFiles(checkout) {
   let out = "";
-  try { out = git(checkout, "-c", "core.quotepath=off", "status", "--porcelain", "--untracked-files=all", "--", "theme", "themesource"); } catch { return []; }
-  return out.split("\n").map((l) => l.slice(3).trim().replace(/^"|"$/g, "")).filter((f) => f.toLowerCase().endsWith(".scss")).map((f) => resolve(checkout, f));
+  try { out = git(checkout, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", "theme", "themesource"); } catch { return []; }
+  return [...new Set(parsePorcelainZ(out))].filter((f) => f.toLowerCase().endsWith(".scss")).map((f) => resolve(checkout, f));
 }
 
 function baselineOf(checkout, file) {
@@ -213,35 +245,54 @@ function baselineOf(checkout, file) {
 // What a set of changes reaches, before the pages: { rules: [{ selector, file, line }], tokens, mixins, everywhere: [why] }.
 export function changedRules({ files = [], against = null, selectors = [], checkout = null, allFiles = [] }) {
   const rules = [], tokens = new Set(), mixins = new Set(), everywhere = [];
+  // A chain's rules. Returns whether it could be tied to anything (a rule, a token, a mixin, an import).
   const addChain = (chain, file, line, declText) => {
     const r = resolveChain(chain);
-    if (r.mixin) { mixins.add(r.mixin); return; }
-    if (r.fn) { everywhere.push(`${file}:${line + 1} changes an @function, which any rule can call`); return; }
-    if (r.keyframes) return; // an animation reaches the rules that name it; those are found by their own class
+    if (r.mixin) { mixins.add(r.mixin); return true; }
+    if (r.fn) { everywhere.push(`${file}:${line + 1} changes an @function, which any rule can call`); return true; }
+    if (r.keyframes) return true; // an animation reaches the rules that name it; those are found by their own class
     if (!r.selectors.length) {
       const d = (declText || "").trim();
-      if (TOKEN_DECL.test(d)) return; // a token at the top level: followed below
-      if (/^@(import|use|forward)\b/.test(d)) everywhere.push(`${file}:${line + 1} changes what the theme imports (${d})`);
-      return;
+      if (TOKEN_DECL.test(d)) return true; // a token: followed below
+      if (/^@(import|use|forward)\b/.test(d)) { everywhere.push(`${file}:${line + 1} changes what the theme imports (${d})`); return true; }
+      return false;
     }
     for (const sel of r.selectors) rules.push({ selector: sel, file, line: line + 1 });
+    return true;
   };
   const fromText = (text, lineSet, file) => {
     const parsed = parseScss(text);
+    const rawLines = text.replace(/\r\n/g, "\n").split("\n");
+    const blocks = parsed.blocks;
     for (const ln of lineSet) {
       const at = parsed[ln];
-      if (!at) continue;
+      if (!at || at.blank) continue; // a blank or comment-only line changes no rule
       for (const d of at.decls) { const m = d.match(TOKEN_DECL); if (m) tokens.add(m[1]); }
-      const raw = text.split("\n")[ln] || "";
+      const raw = rawLines[ln] || "";
       if (/^\s*@(import|use|forward)\b/.test(raw)) everywhere.push(`${file}:${ln + 1} changes what the theme imports (${raw.trim()})`);
       const tokenLine = TOKEN_DECL.exec(raw.trim());
       if (tokenLine) tokens.add(tokenLine[1]);
-      for (const ch of at.chains) addChain(ch, file, ln, at.decls.join("; "));
+      // the blocks this line's text opens (its header, or part of a header that runs over several lines), and
+      // otherwise the innermost block it sits in: a change there reaches every rule nested inside
+      let tied = !!tokenLine || /^\s*@(import|use|forward)\b/.test(raw);
+      const owners = at.opens.length ? at.opens : [];
+      for (const ch of at.chains) {
+        if (addChain(ch, file, ln, at.decls.join("; "))) tied = true;
+        else if (!at.opens.length && ch.length) {
+          const key = ch.join("\u0000");
+          const inner = blocks.map((b, i) => [b, i]).filter(([b]) => b.chain.join("\u0000") === key && b.open <= ln && ln <= b.close).pop();
+          if (inner) owners.push(inner[1]);
+        }
+      }
+      for (const id of new Set(owners)) {
+        for (const b of nestedBlocks(blocks, id)) if (addChain(b.chain, file, b.open, "")) tied = true;
+      }
+      if (!tied) everywhere.push(`${file}:${ln + 1} changes "${raw.trim()}", which can't be tied to one rule: it can reach every page`);
     }
   };
   for (const f of files) {
-    const now = existsSync(f) ? readFileSync(f, "utf8") : "";
-    const before = against != null ? against : checkout ? baselineOf(checkout, f) : "";
+    const now = existsSync(f) ? readFileSync(f, "utf8").replace(/\r\n/g, "\n") : "";
+    const before = (against != null ? against : checkout ? baselineOf(checkout, f) : "").replace(/\r\n/g, "\n");
     const { removed, added } = diffLines(before, now);
     const name = checkout ? relative(checkout, f).replace(/\\/g, "/") : f;
     fromText(now, added, name);

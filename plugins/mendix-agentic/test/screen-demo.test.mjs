@@ -112,6 +112,15 @@ test("deployed URL: the configured https address only, never production or this 
   assert.equal(resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://myapp-test.mendixcloud.com" } } }), "https://myapp-test.mendixcloud.com");
   assert.equal(resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://myapp-sandbox.mxapps.io" } } }), "https://myapp-sandbox.mxapps.io");
   assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://myapp.mxapps.io" } } }), /may be production/);
+  // production named by cloud.subdomain, even when its name has a dash like an environment's
+  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://my-app.mendixcloud.com" } }, cloud: { subdomain: "my-app" } }), /is production/);
+  assert.equal(resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://my-app-test.mendixcloud.com" } }, cloud: { subdomain: "my-app" } }), "https://my-app-test.mendixcloud.com");
+  // a user name in the address, and hosts with no app or no environment name
+  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://evil.com@a-dev.mendixcloud.com" } } }), /user name or password/);
+  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://u:p@a-dev.mendixcloud.com" } } }), /user name or password/);
+  for (const host of ["-.mendixcloud.com", "-dev.mendixcloud.com", "app-.mendixcloud.com", "a--dev.mendixcloud.com", "-sandbox.mxapps.io"]) {
+    assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: `https://${host}` } } }), /may be production|not a URL/, host);
+  }
   // an unnormalised project with the old screenDemo.dev block still works
   assert.equal(resolveDeployedBase(undefined, { screenDemo: { dev: { url: "https://myapp-dev.mendixcloud.com" } } }), "https://myapp-dev.mendixcloud.com");
   assert.deepEqual(deployedSettings({ screenDemo: { dev: { url: "a", passwordEnv: "X" }, deployed: { url: "b" } } }), { url: "b", passwordEnv: "X" });
