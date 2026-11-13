@@ -3,14 +3,14 @@
 
 # Backlog
 
-_167 tickets, 71 open._
+_168 tickets, 72 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 61 |
-| ready | 7 |
+| ready | 8 |
 | in-progress | 1 |
 | in-review | 2 |
 | done | 95 |
@@ -35,12 +35,13 @@ _167 tickets, 71 open._
 | [SPB-259](SPB-259-multi-step-flows-treat-a-refused-input-lock-as-a.md) | Multi-step flows treat a refused input lock as a clear failure, and revive holds the lock across close and reopen | bug | ready | P2 | M |
 | [SPB-260](SPB-260-exit-uiinputlock-releases-a-lock-a-nested-script.md) | Exit-UiInputLock releases a lock a nested script did not take | bug | ready | P3 | S |
 | [SPB-261](SPB-261-input-lock-after-its-2-hour-limit-re-take-it-or.md) | Input lock after its 2-hour limit — re-take it or say the limit passed | bug | ready | P3 | S |
+| [SPB-264](SPB-264-is-the-mirror-still-worth-it-now-that-claude-can.md) | Is the mirror still worth it now that Claude can run the app and look | spike | ready | P2 | M |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 95/166 done_
+_in-progress · 95/167 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -210,6 +211,7 @@ _in-progress · 95/166 done_
 | [SPB-261](SPB-261-input-lock-after-its-2-hour-limit-re-take-it-or.md) | Input lock after its 2-hour limit — re-take it or say the limit passed | bug | ready | P3 | S |
 | [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | done | P2 | M |
 | [SPB-263](SPB-263-take-suite-1-26-0-and-starter-1-4-2-on-every-pro.md) | Take suite 1.26.0 and starter 1.4.2 on every project | task | backlog | P3 | S |
+| [SPB-264](SPB-264-is-the-mirror-still-worth-it-now-that-claude-can.md) | Is the mirror still worth it now that Claude can run the app and look | spike | ready | P2 | M |
 
 ## Closed
 
