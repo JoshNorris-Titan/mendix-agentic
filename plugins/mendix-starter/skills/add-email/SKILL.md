@@ -33,7 +33,7 @@ and the tests) and send through the Send Email activity instead; mark the steps 
    that is single-use, expires, and is stored only as a hash. No email ever carries a password.
 
 Gates apply: this is a risk-surface change (Marketplace modules, security, constants, a scheduled
-event). Run it as a ticket: Gate 1, then a Gate 2 plan at review level 4 or 5 with the plan
+event). Run it as a ticket: Gate 1 (understand), then a Gate 2 plan at review level 4 or 5 with the plan
 critique, built from this skill.
 
 ## Before starting
@@ -104,7 +104,7 @@ Report each as passed, failed or not run, with the call and what it showed:
    entities, each with default None.
 3. **No password in any email**: the welcome and reset flows put only `LinkURL` and names into
    `Core.EmailData`; the account-creation flow no longer takes a typed password.
-4. **Unit tests pass** through the Unit Testing remote API (`gate-6-verify`).
+4. **Unit tests pass** through the Unit Testing remote API (`gate-5-prove`).
 5. **Local run** (allowRunApp): the app starts; opening `/p/set-password?token=wrong` as an
    anonymous visitor shows the invalid-link page.
 6. **Real email** (Josh, on the first Cloud environment with a mailbox): the welcome email arrives,

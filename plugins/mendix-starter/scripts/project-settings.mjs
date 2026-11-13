@@ -1,6 +1,6 @@
 // A workspace's settings (.claude/mendix-project.json) for the starter's own scripts, read through the suite's one
 // reader (the mendix-agentic plugin's lib/settings.mjs, SPB-109/SPB-124), so they get the same defaults as every
-// hook and skill: checkout "main" when unset, checkoutDir resolved, mirror.* filled in, wrongly-typed fields in
+// hook and skill: checkout "main" when unset, checkoutDir resolved, wrongly-typed fields in
 // `problems`. The starter is its own plugin and can't import the suite by a relative path, so this runs the
 // suite's `node lib/settings.mjs --workspace <ws>` command through scripts/suite.mjs, which finds the suite.
 //
@@ -43,7 +43,7 @@ export function setProjectSetting(workspace, dotted, value) {
   let o = raw;
   for (const [i, k] of keys.slice(0, -1).entries()) {
     if (o[k] === undefined) o[k] = {};
-    // A parent set to something that isn't a block ("mirror": true) is the project's mistake to fix, never overwritten.
+    // A parent set to something that isn't a block ("backup": true) is the project's mistake to fix, never overwritten.
     else if (o[k] === null || typeof o[k] !== "object" || Array.isArray(o[k])) throw new Error(`${keys.slice(0, i + 1).join(".")} in ${file} is not a block ({ ... }); nothing written`);
     o = o[k];
   }

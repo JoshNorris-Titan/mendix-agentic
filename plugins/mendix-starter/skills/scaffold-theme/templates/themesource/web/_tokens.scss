@@ -1,7 +1,7 @@
 // =============================================================================
 // _tokens.scss: every design token, as CSS custom properties on :root.
 //
-// Tier 1 (--{{PREFIX}}-raw-*) mirrors _palette.scss and is read ONLY by tier 2.
+// Tier 1 (--{{PREFIX}}-raw-*) repeats _palette.scss and is read ONLY by tier 2.
 // Tier 2 (purpose names) is what every rule in every file uses. A rule that
 // reads a --{{PREFIX}}-raw-* token, or a literal colour, is a bug.
 //

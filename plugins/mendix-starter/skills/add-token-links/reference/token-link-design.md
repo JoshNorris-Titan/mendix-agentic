@@ -96,7 +96,7 @@ Each creates its own record and rolls back:
   `UT_<Rec>Link_StateChangeRejects` (the record left the actionable state; the action is rejected),
   `UT_<Rec>Link_ReissueRevokesOld`.
 
-## Reviewer checklist (Gate 5)
+## Reviewer checklist (Gate 4)
 
 - No access rule on any stored entity for the anonymous module role (any rule, constrained or not,
   is a finding).

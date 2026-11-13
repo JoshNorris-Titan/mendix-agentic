@@ -150,7 +150,7 @@ through `SUB_Account_Create` with `ShouldChangePassword` **false**, so it skips 
 change. It runs only when its guard (`Core.SUB_TestData_IsAllowed`) allows: `CONST_IsTestEnv`
 true, not on the production URL, administrator only; and it refuses when
 `CONST_TestAccountPassword` is blank. Names follow that skill (`<role>.<n>@example.invalid`; the
-`.invalid` domain can never receive mail). The accounts exist for the after-F5 look in Gate 6,
+`.invalid` domain can never receive mail). The accounts exist for the after-F5 look in Gate 5,
 where Claude signs in as each role a change touches. Unit tests never rely on them.
 
 ## Forced change on first login

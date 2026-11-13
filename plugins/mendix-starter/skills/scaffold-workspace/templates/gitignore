@@ -3,8 +3,6 @@
 
 # The Mendix checkout is its own repo; Josh commits it from Studio Pro.
 /{{CHECKOUT}}/
-# The UI mirror is its own repo, nested here.
-/mirror/
 
 # Claude Code local state: hook ledger and checkpoints, personal settings.
 .claude/state/

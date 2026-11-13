@@ -46,7 +46,7 @@ for any role, so no client request can read them; flows reach them with entity a
 
 A non-persistent object keeps only the members its role can read on the client, so the form's
 `Token` is ReadOnly (the visitor already has it in the link) and the submit flow re-checks it.
-*(unverified on 11.15: confirm in Gate 6 that the submit flow receives `Token`.)*
+*(unverified on 11.15: confirm in Gate 5 that the submit flow receives `Token`.)*
 
 ## Flows
 

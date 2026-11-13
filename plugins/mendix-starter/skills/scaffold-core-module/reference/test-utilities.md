@@ -3,7 +3,7 @@
 Read this when setting up test utilities, adding a seed scenario, or when a seed or reset flow
 refuses to run.
 
-Test utilities create **named, repeatable data for people**: Josh's manual testing and Gate 6's
+Test utilities create **named, repeatable data for people**: Josh's manual testing and Gate 5's
 look at each changed screen as each affected role. Unit tests never use them; a unit test makes
 its own data and the Unit Testing module rolls it back.
 
@@ -53,7 +53,7 @@ the local configuration; the seed refuses when it is blank. Its value is generat
 `<workspace>/.claude/state/test-account-password` (gitignored, 32 characters) by
 `scaffold-workspace`, the same way as the unit-test password, and Josh pastes it in Sitting B1.
 Claude reads the same value from `MX_TEST_PASSWORD` when that is set, otherwise from the file
-(`screen-demo` and Gate 6 sign in with it); it is never echoed, quoted or written anywhere else.
+(`screen-demo` and Gate 5 sign in with it); it is never echoed, quoted or written anywhere else.
 Data scenarios for the business
 (orders in each status, and so on) are added by the tickets that need them, in the same change.
 

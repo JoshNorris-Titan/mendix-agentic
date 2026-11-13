@@ -9,7 +9,7 @@ description: Set up how a mendix-starter app proves its changes work, without en
 
 Runs after `scaffold-core-module` (Core's start-up flow, constants and the test switch exist).
 End-to-end tests are left out of the starter on purpose. What proves a change instead:
-the error check after every write, unit tests Claude runs itself, and Gate 6's look at each
+the error check after every write, unit tests Claude runs itself, and Gate 5's look at each
 changed screen as each affected role. The sweep before a commit is the separate
 `mendix-agentic:pre-commit-check` skill; cloud log health is `mendix-agentic:check-logs`.
 
