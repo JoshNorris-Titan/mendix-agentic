@@ -32,7 +32,7 @@ Core
   905. Navigation        entry and not-found pages, the skip-link nanoflow (scaffold-theme)
   993. Change Log        the general status-change log (scaffold-core-module)
   994. Migrations        self-running data migrations (scaffold-core-module)
-  995. Unit Tests        every UT_ flow, subfolders mirror the folder of the flow under test
+  995. Unit Tests        every UT_ flow, subfolders match the folder of the flow under test
   996. Test Utilities   seeding, reset, test accounts; gated by CONST_IsTestEnv
   997. Scheduled Events  SCE_ flows and their _Guarded wrappers (scaffold-core-module)
   998. Configuration     every CONST_

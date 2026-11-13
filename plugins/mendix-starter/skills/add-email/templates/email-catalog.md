@@ -1,7 +1,7 @@
 # {{NAME}}: email catalog
 
 Every email the app sends: who gets it, what triggers it, which template it uses and which merge
-fields it can use. Update this file in the same change as any new or changed email; the Gate 5
+fields it can use. Update this file in the same change as any new or changed email; the Gate 4
 reviewer flags an email that is not here.
 
 ## Where the wording lives

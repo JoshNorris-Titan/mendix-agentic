@@ -8,7 +8,7 @@ description: Set up the workspace folder for a new Mendix app, the first step of
 > **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository, or `<cache>/<marketplace>/mendix-starter/<version>` when installed from Claude Code's plugin cache; the folder that holds this skill's `skills/` folder), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
 
 One folder per app. The Mendix checkout sits inside it as its own repo; everything else (the
-manual, settings, docs, the mirror's repo, project facts) lives in the workspace, which is a
+manual, settings, docs, project facts) lives in the workspace, which is a
 private git repo that backs itself up at the end of every turn. Sessions always start in the
 workspace root.
 
@@ -22,7 +22,6 @@ workspace root.
   work\setup.md                  the run's ledger, resolved defaults at the top
   docs\
   <checkout>\                    the Mendix app, its own repo, gitignored here
-  mirror\                        the UI mirror, its own repo, gitignored here (later step)
 ```
 
 The templates are in `templates/` next to this file. Replace every `{{PLACEHOLDER}}`.

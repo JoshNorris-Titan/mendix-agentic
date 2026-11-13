@@ -82,5 +82,5 @@ messages, nothing from the app's own data.
 ## If it cannot be used
 
 `run-unit-tests.mjs --no-proof` still runs the tests and reports failures, and says which tests
-ran is **unproven**. Gate 6 then reports the run as "N failures; which tests ran unproven", never
+ran is **unproven**. Gate 5 then reports the run as "N failures; which tests ran unproven", never
 as "all passed".

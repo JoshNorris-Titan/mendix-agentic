@@ -4,7 +4,7 @@ Read this when setting up the log, when a flow changes a status (it must write a
 history needs to be shown somewhere.
 
 One general log any record type writes to: who moved which record, from what, to what, when.
-Every flow that changes a status writes a row; the Gate 5 reviewer checks for it.
+Every flow that changes a status writes a row; the Gate 4 reviewer checks for it.
 
 ## The entity
 

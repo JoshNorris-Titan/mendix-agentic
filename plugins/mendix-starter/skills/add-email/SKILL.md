@@ -104,7 +104,7 @@ Report each as passed, failed or not run, with the call and what it showed:
    entities, each with default None.
 3. **No password in any email**: the welcome and reset flows put only `LinkURL` and names into
    `Core.EmailData`; the account-creation flow no longer takes a typed password.
-4. **Unit tests pass** through the Unit Testing remote API (`gate-6-verify`).
+4. **Unit tests pass** through the Unit Testing remote API (`gate-5-prove`).
 5. **Local run** (allowRunApp): the app starts; opening `/p/set-password?token=wrong` as an
    anonymous visitor shows the invalid-link page.
 6. **Real email** (Josh, on the first Cloud environment with a mailbox): the welcome email arrives,

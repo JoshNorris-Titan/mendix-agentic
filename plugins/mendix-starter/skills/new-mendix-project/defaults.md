@@ -1,7 +1,7 @@
 # Setup defaults
 
 Every setup step reads its rows here instead of asking Josh. The kickoff line overrides a row
-in plain words (`roles Dispatcher, Driver`, `tz America/Denver`, `no remote`); anything else
+in plain words (`roles Dispatcher, Driver`, `tz America/Denver`, `dark mode`); anything else
 stays as below and can be changed after the run. The resolved table (defaults plus overrides)
 is written to the top of `work/setup.md` before step 1, and that is the run's record.
 
@@ -62,14 +62,6 @@ Placeholder roles and objects are listed under "Rename later" in `work/setup.md`
 | Navigation | Responsive profile only | `navigation …` |
 | "User name" label on sign-in | kept (the runtime's own label), noted in `docs/theme.md` | none |
 
-## Mirror (step 7)
-
-| Key | Default | Override words |
-|---|---|---|
-| `git init` and first commit in `mirror/` | yes: starting the skill approves both | `no mirror git` (also recorded as `mirror.remote: false`) |
-| Private GitHub remote | Claude creates `JoshNorris-Titan/<app-kebab>-mirror` (private) and pushes | `no remote` (recorded as `mirror.remote: false` in `.claude/mendix-project.json`) |
-| Later commits in `mirror/` | ask, as the mirror's manual says | none |
-
 ## Verification (step 8)
 
 | Key | Default | Override words |
@@ -89,4 +81,4 @@ Placeholder roles and objects are listed under "Rename later" in `work/setup.md`
 |---|---|---|
 | Confirmation before starting | none: the resolved table is printed and the run starts. It asks only when a kickoff phrase could not be mapped to a row | `confirm first` |
 | Who runs the app | Claude, through `mendix_app` (`allowRunApp` true) | none |
-| Background helpers | theme, docs and mirror helpers (no connection) | `no helpers` |
+| Background helpers | theme and docs helpers (no connection) | `no helpers` |

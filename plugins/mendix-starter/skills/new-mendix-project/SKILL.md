@@ -1,6 +1,6 @@
 ---
 name: new-mendix-project
-description: Start a new Mendix app the mendix-starter way, unattended — from one kickoff line it resolves every setting from the defaults table, hands Josh one Studio Pro checklist near the start and one handoff at the end, and otherwise runs the setup skills (workspace, authoring check, model structure, security, Core module, theme, mirror, verification, gates) on its own, parking anything blocked instead of stopping, and ends with one report. Use when Josh says "start a new Mendix project", "set up a new app", "new-mendix-project", or "/new-mendix-project <App> — <purpose> [overrides]".
+description: Start a new Mendix app the mendix-starter way, unattended — from one kickoff line it resolves every setting from the defaults table, hands Josh one Studio Pro checklist near the start and one handoff at the end, and otherwise runs the setup skills (workspace, authoring check, model structure, security, Core module, theme, verification, gates) on its own, parking anything blocked instead of stopping, and ends with one report. Use when Josh says "start a new Mendix project", "set up a new app", "new-mendix-project", or "/new-mendix-project <App> — <purpose> [overrides]".
 ---
 
 # New Mendix project
@@ -15,7 +15,7 @@ says otherwise; nothing is asked mid-run. His Studio Pro work comes in two sitti
 ## Kickoff
 
 `/new-mendix-project <App name> — <purpose>[; overrides in plain words]`, for example
-`/new-mendix-project Orion X — dispatch POC; roles Dispatcher, Driver; tz America/Denver; no remote`.
+`/new-mendix-project Orion X — dispatch POC; roles Dispatcher, Driver; tz America/Denver; no helpers`.
 
 1. Map each override phrase to a row of `defaults.md`. If a phrase maps to nothing, say once how
    it was read ("I read X as Y") and wait for Josh; that is the only question the run asks.
@@ -42,17 +42,16 @@ subagents, so the main session launches every helper.
 | 4 | main | Security: project settings, module and user roles, Core.Account and its access rules | `scaffold-security` (model part) |
 | → | main | **Hand out Sitting A**: write `work/studio-pro-checklist.md`, open it in VS Code, one message to Josh. Do not wait | `reference/manual-steps.md` |
 | 5 | main | Core module: settings, change log, migrations, start-up, test-data guard and seed, error handling | `scaffold-core-module` |
-| 5 | helpers | Theme helper: theme files, compile and theme checks, `docs/theme.md`. Docs helper: the `docs/` registers. Mirror helper: `create-mirror.mjs --before-build`, `npm ci`, Playwright | `scaffold-theme` (files part), `scaffold-mirror` steps 1–3 |
+| 5 | helpers | Theme helper: theme files, compile and theme checks, `docs/theme.md`. Docs helper: the `docs/` registers | `scaffold-theme` (files part) |
 | 6 | main | Unit Testing module, its settings, the first tests (model only) | `scaffold-verification` steps 1–5 |
 | 7 | main | **Once Sitting A is detected** (each item checked as manual-steps.md says): Java user code, `JS_FocusMain` body, entry and error pages, navigation, account and password pages (6b), test-utilities page, start-up wiring. Items still missing are parked; everything else goes on | `scaffold-theme` (model part), `scaffold-security` (pages), `scaffold-core-module` (test utilities) |
-| 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `gate-6-verify` habits |
-| 8 | helper | Mirror, after the first build: generate, `seed:ds`, `add-layouts.mjs`, checks, first commit, private remote | `scaffold-mirror` steps 4–8 |
+| 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `gate-5-prove` habits |
 | 9 | none | Environments: skipped unless the kickoff said `with environments` | `scaffold-environments` |
 | 10 | main | The workspace's `CLAUDE.md` holds only project sections, and `.claude/mendix-project.json` has `conventions: "starter"`: the suite's core and house style carry the rest | step 1's template |
 | → | main | **Hand out Sitting B** (`work/handoff.md`) and the final report | below |
 
 Helpers get a brief naming the files they own, the skill section they run, and "never call the
-mendix connection, never run git outside `mirror/`". The main session reviews each helper's
+mendix connection, never run git". The main session reviews each helper's
 report and records it in `work/setup.md`; a helper's failed check is the main session's to fix.
 
 ## Rules for the whole run
@@ -88,7 +87,8 @@ report and records it in `work/setup.md`; a helper's failed check is the main se
        add-email.
      - `mendix-starter:add-sso`: single sign-on through the client's identity provider.
      - `mendix-agentic:release-runbook`: at the first release, then every release.
-     - `mendix-agentic:design-options`: during any Gate 2 that involves a screen.
+     - `mendix-agentic:design-options`: when a screen change needs several designs compared side
+       by side (Gate 1).
 3. When Josh says Sitting B is done: the final pass in `reference/manual-steps.md` (whole-app
    error check, every parked document, app run, unit tests, browser sign-in), and its result in
    `work/setup.md`.

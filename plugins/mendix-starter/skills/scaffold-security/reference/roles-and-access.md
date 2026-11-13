@@ -97,7 +97,7 @@ that writes them runs with entity access off.
   read-only paging values (`TotalCount`). Each of these is gated by its allowed roles and checks
   the current user where it matters before doing anything.
 
-## Reviewer checklist (Gate 5, security block)
+## Reviewer checklist (Gate 4, security block)
 
 Unconstrained rule not in the accepted list; create or delete right; default member right not
 None; status or system-set attribute writable; change log writable; personal field readable by

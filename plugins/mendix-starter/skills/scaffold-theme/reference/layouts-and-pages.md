@@ -53,8 +53,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scrip
   --expect "${CLAUDE_PLUGIN_ROOT}/skills/scaffold-theme/reference/layout-specs/<Layout>.json"
 ```
 
-A change to a tree here is made in the matching `layout-specs` file in the same change, and in
-the mirror's layout templates (`scaffold-mirror/layout-templates/`).
+A change to a tree here is made in the matching `layout-specs` file in the same change.
 
 **1. `Layout_Main`** (every normal page)
 

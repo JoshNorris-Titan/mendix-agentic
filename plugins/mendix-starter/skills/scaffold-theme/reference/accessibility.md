@@ -1,7 +1,7 @@
 # Screen baseline: WCAG 2.2 AA and states
 
 Read this when building or reviewing any page, layout or theme change. These are the rules the
-Gate 5 reviewer checks on every change that touches a page. The theme carries the parts CSS can
+Gate 4 reviewer checks on every change that touches a page. The theme carries the parts CSS can
 carry; the rest is how pages are built.
 
 ## Carried by the theme (do not undo)
@@ -48,9 +48,9 @@ Each has a class in `_states.scss`; pages never leave these to browser defaults.
 | Error | Every error names the field and how to fix it. | Field: validation feedback. Page: `cntError` with `app-state app-state-error`, bound to the holder's error text, with an `app-state-title` line. Never a silent failure. |
 | Success | A save that keeps the page open confirms it. | `app-state app-state-success`, or close the page. |
 
-## What the mirror and Gate 6 check
+## What Gate 5 checks
 
-The look in the running app (Gate 6) opens each changed screen per affected role: tab through
+The look in the running app (Gate 5) opens each changed screen per affected role: tab through
 it (ring visible, nothing hidden under the header, skip link first), check the title, and zoom
 to 200 %.
 Automated scanning is not adopted yet (see the undecided review items).

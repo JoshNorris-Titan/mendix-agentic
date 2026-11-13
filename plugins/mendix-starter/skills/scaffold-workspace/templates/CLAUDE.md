@@ -12,7 +12,6 @@ nothing step-by-step.
 
 - `{{CHECKOUT}}/`: the Mendix app ({{MPR}}), always on main. Its own git repo; Josh commits it
   from Studio Pro.
-- `mirror/`: the UI mirror (its own repo), once set up.
 - `docs/`: decisions and reference that outlive a ticket.
 - `.claude/mendix-project.json`: project facts and settings the suite reads.
 

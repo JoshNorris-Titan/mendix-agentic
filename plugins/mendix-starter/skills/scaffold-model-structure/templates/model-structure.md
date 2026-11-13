@@ -39,7 +39,7 @@ before creating the first document of a new role or object.
 | 905. Navigation | entry and not-found pages, skip-link nanoflow (the theme module has no roles) | scaffold-theme |
 | 993. Change Log | the status-change log | scaffold-core-module |
 | 994. Migrations | self-running data migrations | scaffold-core-module |
-| 995. Unit Tests | every UT_ flow, mirrored subfolders | scaffold-verification |
+| 995. Unit Tests | every UT_ flow, subfolders matching the flow under test | scaffold-verification |
 | 996. Test Utilities | seeding, reset, test accounts (CONST_IsTestEnv) | scaffold-core-module (test accounts use scaffold-security's account flow) |
 | 997. Scheduled Events | SCE_ flows and _Guarded wrappers | scaffold-core-module |
 | 998. Configuration | every CONST_ | scaffold-model-structure (CONST_IsTestEnv), then any step |
