@@ -36,3 +36,5 @@ Review levels: A high, B high, C medium.
   Mine at release: starter new-mendix-project SKILL.md:91 "design-options during any Gate 2" -> Gate 1 levels 3-4.
   Follow-ups to file: input-lock scan's PostMessage pattern too broad (case-insensitive); project setting for default design level; verify gallery/filter markup on a real build; prove Gate 1 loop on a real ticket.
   SPB-266 changelog fragment: in A's report (Gate 1 always a page; design levels; designs match the app; Auto-approve: yes; old design-options page removed; projects: nothing, deployment/web must exist for fonts).
+- A review (high) in: 10 findings. Sent back to A: duplicate question ids lose comments; behaviour tests (10/16 mutations survived); variable fonts dropped; design id unescaped in frame script; rerun mode vs agents check; agent id overrides assigned id; class-order contradiction; popup wrapper padding + better phone shot; small robustness items.
+  Finding 5 (gate1.output, gate-2/summary text, seven-gate leftovers, version/changelog) belongs to B / release. SPB-266 AC blank: write at close.
