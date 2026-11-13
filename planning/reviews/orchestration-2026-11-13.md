@@ -44,3 +44,8 @@ Review levels: A high, B high, C medium.
   Merge order: B then A (A's tests may reference gate names). Expect conflicts in README/tests.
   Follow-ups to file (B): style-reach over MCP + design properties; prove style-reach on real theme; Playwright install script; before/after screenshot script; live proof of auto-approve + Gate 5 comparison.
   Rollout notes (B): projects delete workflow.mirror/steps, mirror block (mendixInstall->studioProInstall), screenDemo.mirrorPort, gate1.output, "mirror" in workflow.skip; target mirror->app, dev->deployed; git.freeRepos/preCommit mirror entries; project CLAUDE.md six gates; Playwright per machine in %LOCALAPPDATA%\mendix-agentic\playwright; hands-off run refuses while retired keys remain.
+- B review (high) in: sent back style-reach silent drops (multi-line selectors, @media header, brace-next-line), CRLF, renames; approval-guard hole (mirror lines excluded from plan hash but not blocked); test gaps; gate-result version marker; env nits.
+  Contract set for both branches: work/gate-1/<TICKET>.json top-level "approval": {"answer": "approved"|"approved-auto-approve", "round", "at"}; Gate 2 reads it, falls back to chat words.
+  Release lines (reviewer): Playwright one-time install (absent on this machine); clean doctor-listed settings (hands-off runs refuse until then); TT screen demos read target "app" so need allowRunApp.
+  Doctor on real settings: TT 8 warnings, WQ 8, Ameristar 1 (mirror.plannedRoles), DataConnect 1 ("mirror" in workflow.skip), Brookfield 0.
+  SPB-269 extra: clean %LOCALAPPDATA%\mendix-agentic\nightly\.
