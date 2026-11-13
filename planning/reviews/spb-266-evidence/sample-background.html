@@ -83,6 +83,7 @@ textarea.note { min-height: 64px; }
 button#copy { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; min-height: 44px; }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
 #status { color: var(--muted); font-size: 14px; }
+.approved { border-left: 3px solid var(--accent); padding-left: 14px; }
 #out { font: 13px/1.5 var(--mono); min-height: 160px; }
 @media (max-width: 560px) {
   .settled li { grid-template-columns: 1fr; gap: 2px; }
@@ -195,7 +196,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
       var c = document.querySelector('input[name="q-' + i + '"]:checked');
       lines.push(q.id + ". " + q.text);
       lines.push("  Answer: " + (c ? c.value : "(none)"));
-      var n = val('[data-q-note="' + CSS.escape(q.id) + '"]');
+      var n = val('[data-qi="' + i + '"]');
       if (n) lines.push("  Comment: " + n);
     });
     if (data.approval) {

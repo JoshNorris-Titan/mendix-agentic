@@ -7,4 +7,4 @@ note    design A: 8 class(es) the theme doesn't style (expected for some of Mend
 note    design A: uses style attributes; fine where Mendix writes them (a widget's Style, the client's inline sizes), not as a shortcut
 note    design B: 2 class(es) the theme doesn't style (expected for some of Mendix's own structural classes; anything made up needs the design's css): table-content, mx-textarea-input
 note    design B: uses style attributes; fine where Mendix writes them (a widget's Style, the client's inline sizes), not as a shortcut
-passed  page written: C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\a3a99729-e376-49fa-9697-0a2a01018fd3\scratchpad\spb266\sample-visible.html (1987 KB)
+passed  page written: C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\a3a99729-e376-49fa-9697-0a2a01018fd3\scratchpad\spb266\sample-visible.html (1989 KB)

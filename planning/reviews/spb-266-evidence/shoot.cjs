@@ -62,7 +62,7 @@ const dir = process.argv[2];
   await pp.waitForTimeout(1200);
   out.phoneScrollWidth = await pp.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   out.darkBg = await pp.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await pp.screenshot({ path: path.join(dir, "sample-visible-phone-dark.png"), fullPage: false });
+  await pp.screenshot({ path: path.join(dir, "sample-visible-phone-dark.png"), fullPage: true });
 
   // background change
   await page.goto("file:///" + path.join(dir, "sample-background.html").replace(/\\/g, "/"));
