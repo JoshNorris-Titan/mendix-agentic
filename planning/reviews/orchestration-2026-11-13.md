@@ -50,3 +50,4 @@ Review levels: A high, B high, C medium.
   Doctor on real settings: TT 8 warnings, WQ 8, Ameristar 1 (mirror.plannedRoles), DataConnect 1 ("mirror" in workflow.skip), Brookfield 0.
   SPB-269 extra: clean %LOCALAPPDATA%\mendix-agentic\nightly\.
 - B fix round 1: commit 7eab811, 445/445. Starter on main clean (B checked). Fresh medium re-review of 7eab811 launched.
+- B re-review: approval-hash tail hole (HIGH, sent), keyframes, wt renames, env prod labels, gate-2 contract edges, gates test runs scripts. Known limits (comment-out rules, brace moves, string braces, @extend) -> doc + ticket. Round 2 = last; after it I re-run probes ap.mjs/sr*.mjs myself and merge.
