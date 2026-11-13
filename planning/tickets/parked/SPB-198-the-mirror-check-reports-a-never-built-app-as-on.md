@@ -2,7 +2,7 @@
 id: SPB-198
 title: The mirror check reports a never-built app as one PENDING, not failures
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-175 (2026-11-05): the engine needs a build; on Brookfield (never built)
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

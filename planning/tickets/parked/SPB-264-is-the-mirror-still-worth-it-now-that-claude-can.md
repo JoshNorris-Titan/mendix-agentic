@@ -2,7 +2,7 @@
 id: SPB-264
 title: Is the mirror still worth it now that Claude can run the app and look
 type: spike
-status: ready
+status: cancelled
 priority: P2
 epic: SPB-097
 estimate: M
@@ -33,3 +33,5 @@ Starting picture (2026-11-13, from the repo):
 - `allowRunApp` is on only for Ameristar. `app-run.mjs` covers 11.15; the 11.12.x projects use `autonomous/scripts/run-app.ps1`.
 - No restart time for a real app is recorded anywhere in `planning/`; measure it.
 - What only the mirror gives today: design rounds that never touch the model (a rejected idea costs nothing), every role shown from sample data without using one of the local run's 5 sign-in seats, and the reference pictures of every page that catch a style change spilling onto pages nobody meant to touch.
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

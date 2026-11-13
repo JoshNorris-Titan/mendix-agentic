@@ -2,7 +2,7 @@
 id: SPB-231
 title: "The mirror's Image widget renders on 11.15"
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-172 (2026-11-06): on 11.15 the Image widget renders nothing in the mirr
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

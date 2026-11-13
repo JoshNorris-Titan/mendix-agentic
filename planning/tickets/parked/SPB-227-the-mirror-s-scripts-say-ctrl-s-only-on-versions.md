@@ -2,7 +2,7 @@
 id: SPB-227
 title: "The mirror's scripts say Ctrl+S only on versions that need it"
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-145 (2026-11-05): mirror sync.mjs, verify.mjs, patch.ts and stale.ts pr
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

@@ -2,7 +2,7 @@
 id: SPB-207
 title: "builder-scope limits a builder's mirror port to the pages in its brief"
 type: bug
-status: backlog
+status: cancelled
 priority: P2
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-151 (2026-11-05): builder-scope scopes MCP writes to a model-builder's 
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

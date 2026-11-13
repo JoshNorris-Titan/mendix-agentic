@@ -3,14 +3,14 @@
 
 # Backlog
 
-_98 tickets, 2 open._
+_102 tickets, 6 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 1 |
-| in-progress | 1 |
+| in-progress | 5 |
 | done | 95 |
 | cancelled | 1 |
 
@@ -19,6 +19,10 @@ _98 tickets, 2 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
+| [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
+| [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | in-progress | P1 | L |
+| [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | in-progress | P1 | XL |
+| [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -131,9 +135,14 @@ _in-progress · 95/96 done_
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
-_backlog · 0/0 done_
+_in-progress · 0/4 done_
 
-_No tickets yet._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | in-progress | P1 | L |
+| [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | in-progress | P1 | XL |
+| [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | in-progress | P1 | M |
+| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | backlog | P1 | M |
 
 ## Closed
 

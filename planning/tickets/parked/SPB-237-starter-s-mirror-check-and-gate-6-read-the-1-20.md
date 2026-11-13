@@ -2,7 +2,7 @@
 id: SPB-237
 title: "Starter's mirror check and Gate 6 read the 1.20.0 reference and test results"
 type: chore
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From the 1.20.0 release review (2026-11-06): mendix-starter scaffold-mirror/SKIL
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

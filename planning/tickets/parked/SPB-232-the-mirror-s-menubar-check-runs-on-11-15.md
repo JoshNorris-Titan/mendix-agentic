@@ -2,7 +2,7 @@
 id: SPB-232
 title: "The mirror's MenuBar check runs on 11.15"
 type: chore
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-172 (2026-11-06): the menu bar test borrows two 11.12.2 client files by
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

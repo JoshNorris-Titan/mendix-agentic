@@ -2,7 +2,7 @@
 id: SPB-216
 title: "Titan Time mirror: Report_OnProject rows below the first screen use a narrower grid"
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-178 (2026-11-05): on Main.Report_OnProject the rows below the first scr
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

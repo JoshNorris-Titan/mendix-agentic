@@ -2,7 +2,7 @@
 id: SPB-265
 title: "Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans"
 type: epic
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: XL

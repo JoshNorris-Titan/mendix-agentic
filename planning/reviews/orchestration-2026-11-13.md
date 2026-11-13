@@ -1,0 +1,28 @@
+# SPB-265 orchestration (2026-11-13)
+
+Scope: epic SPB-265 only (retire the mirror). Josh approved Gate 1 round 2 and asked for a hands-off run:
+agents do the work, I pick review levels, need Josh as little as possible.
+
+Rules carried over from 2026-11-05 (not re-asked): non-WQ projects may commit+push; WebCoQuote never gets
+tooling commits; one suite release per wave; I own ticket status, versions, changelogs, releases; reviews by
+fresh no-context agents (never fork); push from PowerShell. Archiving the three GitHub mirror backups was
+approved at Gate 1 (answer 10). No Studio Pro lane needed for wave 1.
+
+## Board
+- SPB-265 epic in-progress. Children: 266 (new Gate 1), 267 (six gates, mirror out of suite), 268 (starter),
+  269 (projects take the release; depends on 266-268).
+- Cancelled 17 parked mirror tickets: 152 156 198 207 208 210 211 212 216 226 227 229 230 231 232 237 264.
+  Kept SPB-188 (flaky timing tests, not mirror-only).
+
+## Wave 1 (worktree agents, parallel)
+- A: SPB-266, owns skills/gate-1-understand/, skills/design-options/, workflows/design-options.js,
+  test/gate-1-core.test.mjs, test/design-options.test.mjs (+ new tests of its own).
+- B: SPB-267, the rest of plugins/mendix-agentic (not A's files), plus planning/research-notes.md/.html.
+- C: SPB-268, plugins/mendix-starter only.
+Review levels: A high, B high, C medium.
+
+## Wave 2
+- Release suite 2.0.0 + starter next major. Then SPB-269 rollout agents.
+
+## Status log
+- Wave 1 launched: A (SPB-266), B (SPB-267), C (SPB-268) as worktree agents. 266-268 in-progress; 269 depends on them.

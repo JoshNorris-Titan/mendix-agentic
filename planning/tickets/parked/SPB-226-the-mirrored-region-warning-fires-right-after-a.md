@@ -2,7 +2,7 @@
 id: SPB-226
 title: The mirrored-region warning fires right after a page edit again
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-142 (2026-11-05): Titan Time's own post-write-remind.sh warned right af
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

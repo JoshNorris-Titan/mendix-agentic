@@ -2,7 +2,7 @@
 id: SPB-230
 title: "The mirror places a container's on-click action where 11.15 stores it"
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-172 (2026-11-06): Ameristar (11.15) stores a container's onClickAction 
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

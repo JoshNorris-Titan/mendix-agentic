@@ -2,7 +2,7 @@
 id: SPB-229
 title: Titan Time drops its Gate numbers correction now the mirror manual follows the project
 type: chore
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ Split from SPB-145 (2026-11-06): Titan Time's main/CLAUDE.md lines 213-215 ('Gat
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

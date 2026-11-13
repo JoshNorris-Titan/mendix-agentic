@@ -2,7 +2,7 @@
 id: SPB-156
 title: "Build Brookfield once and run its mirror's screen tests and flows check"
 type: task
-status: backlog
+status: cancelled
 priority: P2
 epic: SPB-097
 estimate: S
@@ -28,3 +28,5 @@ Split from SPB-139 (2026-11-04, Josh: move now, build later). Brookfield's app h
 SPB-164 (2026-11-05): until Brookfield is built, its mirror's `npm run check` is red: the suite's older `test/S2` goldens can't load and `flows:check` fails with no build (`reviews/spb-164-evidence/bf-check.txt`); most `test/suite/` tests report NOT RUN for the same reason. SPB-175 item 3 asks whether the engine should load without a build.
 
 Blocked 2026-11-05: Brookfield's navigation is not set. mx check (11.12.6, on a scratch copy) still reports 2 CE1613 errors for MyFirstModule.Home_Web in the Responsive profile and menu; the model is unchanged since 2026-10-27. Navigation is Brookfield's BT-108, which waits on BT-105/107/117 and BT-101 (closing Sitting A items A3, A5, A8, L1, A11, A13, A14 - Josh in Studio Pro). Evidence: planning/reviews/spb-156-evidence/readiness-check.txt. Ready again when BT-108 is done.
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

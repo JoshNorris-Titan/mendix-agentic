@@ -2,7 +2,7 @@
 id: SPB-152
 title: "WebCoQuote's 54 mirror tests that already failed before the suite move"
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: SPB-097
 estimate: M
@@ -30,3 +30,5 @@ SPB-177 (2026-11-05): on the real WebCoQuote mirror under 1.17.0 the same 27 own
 The background check's reference sweep stops on the same cause: `diff --reference: SalesQuotation.AllQuotes has no reference` (`reviews/spb-177-evidence/wq-gate.txt`).
 
 2026-11-05: when this is fixed, consider re-adding WebCoQuote's preCommit mirror check (removed from its settings while these failures stand - SPB-153's Notes).
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).

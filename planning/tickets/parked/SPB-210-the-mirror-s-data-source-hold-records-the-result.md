@@ -2,7 +2,7 @@
 id: SPB-210
 title: "The mirror's data-source hold records the result's identity after the run"
 type: bug
-status: backlog
+status: cancelled
 priority: P2
 epic: SPB-097
 estimate: S
@@ -23,3 +23,5 @@ From SPB-141 review (2026-11-05), Titan Time DIVERGENCES M13: src/data/world.ts 
 - [ ] 
 
 ## Notes
+
+Cancelled 2026-11-13: the mirror is retired (SPB-265, Josh approved Gate 1 that day).
