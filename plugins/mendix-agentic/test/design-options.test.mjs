@@ -1,5 +1,6 @@
-// The design-options workflow checks designs against the right screen rules (SPB-170): the starter's only for a
-// project marked conventions: "starter", otherwise the project's own rule files from the project facts.
+// The design-options workflow (Gate 1 design levels 3 and 4) checks designs against the right screen rules (SPB-170):
+// the starter's only for a project marked conventions: "starter", otherwise the project's own rule files from the
+// project facts. Its agent count and designs per agent follow the level (SPB-266).
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -20,8 +21,11 @@ async function run(args) {
   const prompts = { Directions: [], Design: [], Check: [] };
   const agent = async (p, opts) => {
     prompts[opts.phase].push(p);
-    if (opts.phase === "Directions") return { directions: [1, 2, 3, 4].map((i) => ({ name: `d${i}`, idea: `idea ${i}` })) };
-    if (opts.phase === "Design") return { title: "t", summary: "s", markup: "", css: "", script: "", good: [], watchOut: [], size: "Small", buildNotes: [], newClasses: [], a11y: [] };
+    if (opts.phase === "Directions") return { directions: [1, 2, 3, 4, 5, 6, 7].map((i) => ({ name: `d${i}`, idea: `idea ${i}` })) };
+    if (opts.phase === "Design") {
+      const n = Number((p.match(/Draw exactly ([0-9]+) design/) || [])[1]);
+      return { designs: Array.from({ length: n }, () => ({ title: "t", summary: "s", markup: "<div data-g1-changed></div>", css: "", script: "", frame: {}, good: [], watchOut: [], buildNotes: [] })) };
+    }
     return { verdict: "ok", issues: [] };
   };
   const pipeline = (items, first, then) => Promise.all(items.map(async (x) => then(await first(x), x)));
@@ -48,7 +52,7 @@ const all = (p) => [...p.Directions, ...p.Design, ...p.Check];
 
 test("a starter-style project's designs are checked against the starter's screen rules", async () => {
   const { prompts, out } = await run({ ...base, projectFacts: facts({ conventions: "starter" }) });
-  assert.equal(out.options.length, 4);
+  assert.equal(out.designs.length, 6);
   for (const p of all(prompts)) {
     assert.match(p, /the starter's house style/);
     assert.match(p, /No Atlas: no Atlas classes/);
@@ -119,4 +123,72 @@ test("standard Mendix mode off: the starter's designs keep hand-built tables, wo
     assert.doesNotMatch(p, /Standard Mendix mode/);
   }
   for (const p of prompts.Check) assert.match(p, /Report only real breaks: Atlas use, inline styles, raw colours, a layout grid or table widget/);
+});
+
+// Gate 1 design levels (SPB-266): level 3 = 2-4 agents and 6-8 designs, level 4 = 5-7 agents and 10-15 designs.
+test("level 3 by default: three design agents, two designs each, six designs A-F", async () => {
+  const { prompts, out } = await run(base);
+  assert.equal(out.level, 3);
+  assert.equal(prompts.Directions.length, 1);
+  assert.equal(prompts.Design.length, 3);
+  assert.equal(prompts.Check.length, 3);
+  assert.deepEqual(out.designs.map((d) => d.id), ["A", "B", "C", "D", "E", "F"]);
+  assert.deepEqual(out.designs.map((d) => d.agent), [1, 1, 2, 2, 3, 3]);
+  for (const p of prompts.Design) assert.match(p, /Draw exactly 2 designs within your direction/);
+});
+
+test("level 4 by default: six design agents, twelve designs", async () => {
+  const { prompts, out } = await run({ ...base, level: 4 });
+  assert.equal(prompts.Design.length, 6);
+  assert.equal(out.designs.length, 12);
+  assert.equal(out.designs.at(-1).id, "L");
+});
+
+test("agent count and designs per agent are parameters, held to the level's ranges", async () => {
+  assert.equal((await run({ ...base, level: 3, agents: 4, designsPerAgent: 2 })).out.designs.length, 8);
+  assert.equal((await run({ ...base, level: 3, agents: 2, designsPerAgent: 3 })).out.designs.length, 6);
+  assert.equal((await run({ ...base, level: 4, agents: 5, designsPerAgent: 3 })).out.designs.length, 15);
+  assert.equal((await run({ ...base, level: 4, agents: 7, designsPerAgent: 2 })).out.designs.length, 14);
+  await assert.rejects(run({ ...base, level: 3, agents: 5 }), /level 3 uses 2-4 design agents/);
+  await assert.rejects(run({ ...base, level: 3, agents: 4, designsPerAgent: 3 }), /level 3 makes 6-8 designs/);
+  await assert.rejects(run({ ...base, level: 4, agents: 4 }), /level 4 uses 5-7 design agents/);
+  await assert.rejects(run({ ...base, level: 4, agents: 7, designsPerAgent: 3 }), /level 4 makes 10-15 designs/);
+  await assert.rejects(run({ ...base, level: 4, agents: 5, designsPerAgent: 1 }), /level 4 makes 10-15 designs/);
+  await assert.rejects(run({ ...base, level: 2 }), /levels 1 and 2 are drawn by the main session/);
+  await assert.rejects(run({ ...base, designsPerAgent: 4 }), /designsPerAgent must be 1-3/);
+});
+
+test("given directions set the agent count and skip the directions agent", async () => {
+  const { prompts, out } = await run({ ...base, directions: ["Inline", "Drawer", "Tabs"] });
+  assert.equal(prompts.Directions.length, 0);
+  assert.equal(out.agents, 3);
+  assert.deepEqual(out.directions.map((d) => d.name), ["Inline", "Drawer", "Tabs"]);
+  await assert.rejects(run({ ...base, level: 4, directions: ["a", "b", "c"] }), /level 4 uses 5-7 design agents/);
+});
+
+test("designs are drawn in Mendix's own markup for the Gate 1 page, against the app's compiled theme", async () => {
+  const { prompts } = await run({ ...base, themeCss: "work/gate-1/theme.css" });
+  for (const p of prompts.Design) {
+    assert.match(p, /gate-1-understand\/reference\/widget-markup\.md/);
+    assert.match(p, /data-g1-changed/);
+    assert.match(p, /Show ONLY the part that changes, in place, with a slim edge/);
+    assert.match(p, /work\/gate-1\/theme\.css/);
+    assert.match(p, /data-g1-popup/);
+    assert.doesNotMatch(p, /tokens/i);
+  }
+  for (const p of prompts.Check) assert.match(p, /markup Mendix would not render for the widget it claims to be/);
+});
+
+test("a design agent that returns nothing is reported as dropped", async () => {
+  const src = workflow.replace(/^export const meta/m, "const meta");
+  let n = 0;
+  const agent = async (p, opts) => {
+    if (opts.phase === "Directions") return { directions: [1, 2, 3].map((i) => ({ name: `d${i}`, idea: "x" })) };
+    if (opts.phase === "Design") return n++ === 1 ? null : { designs: [{ title: "t" }, { title: "u" }] };
+    return { verdict: "ok", issues: [] };
+  };
+  const pipeline = (items, first, then) => Promise.all(items.map(async (x) => then(await first(x), x)));
+  const out = await new Function("args", "phase", "agent", "pipeline", "log", `return (async () => {${src}})()`)(base, () => {}, agent, pipeline, () => {});
+  assert.deepEqual(out.dropped, ["CD d2"]);
+  assert.deepEqual(out.designs.map((d) => d.id), ["A", "B", "E", "F"]);
 });

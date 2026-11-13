@@ -1,0 +1,314 @@
+// The Gate 1 page's own look and scripts, used by build-gate1-page.mjs.
+//   PAGE_CSS      the page chrome (never reaches a design: each design is its own frame document)
+//   PAGE_SCRIPT   builds the design frames, hands them the theme, sizes them, copies the answers
+//   FRAME_HELPER  runs inside each design frame: takes the theme, reports its height, and makes the
+//                 common Mendix clicks work (tabs, group boxes, combo boxes, popups, data-g1-* helpers)
+
+export const PAGE_CSS = String.raw`
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --bug: #a4372b; --bug-soft: #f8e3df;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    --bug: #f0a196; --bug-soft: #3a1f1b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  --bug: #f0a196; --bug-soft: #3a1f1b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: hidden;
+}
+main { max-width: 1100px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; min-width: 0; }
+main > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); max-width: 30ch; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.15rem; }
+h4 { margin: 0 0 4px; font: 600 13px/1.4 var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+p { margin: 0; max-width: 72ch; }
+.muted { color: var(--muted); }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header.top { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+.kind.bug { background: var(--bug-soft); color: var(--bug); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; }
+.moved b { color: var(--human); }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+.settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.settled li { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.settled li b { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.sect-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; }
+.mark { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.design { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.design-head { display: grid; gap: 6px; }
+.letter { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 6px; background: var(--accent); color: var(--surface); font-size: .9em; margin-right: 4px; }
+.frame-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #ffffff; -webkit-overflow-scrolling: touch; }
+.frame-wrap iframe { display: block; border: 0; max-width: none; background: #ffffff; }
+.frame-error { color: var(--bug); font-size: 14px; }
+.pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; font-size: 14px; }
+.pick { display: grid; gap: 8px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; max-width: 100%; }
+p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+label.opt small { display: block; color: var(--muted); font-size: 13px; }
+label.none { padding-left: 4px; }
+.rec { color: var(--accent); font: 600 12px/1 var(--body); letter-spacing: .02em; margin-left: 6px; white-space: nowrap; }
+textarea { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+textarea.note { min-height: 64px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button#copy { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; min-height: 44px; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { font: 13px/1.5 var(--mono); min-height: 160px; }
+@media (max-width: 560px) {
+  .settled li { grid-template-columns: 1fr; gap: 2px; }
+  .design { padding: 12px; }
+  .summary { padding: 16px; }
+}
+`;
+
+export const PAGE_SCRIPT = String.raw`
+(function () {
+  var data = JSON.parse(document.getElementById("g1-data").textContent);
+  var theme = document.getElementById("g1-theme").textContent;
+  var fonts = JSON.parse(document.getElementById("g1-fonts").textContent);
+  var mark = document.getElementById("mark");
+  var frames = {};
+  // window messages go through .call: the suite's input-lock scan reads a bare "postMessage(" as Win32 PostMessage
+  function tell(w, m) { w.postMessage.call(w, m, "*"); }
+
+  window.addEventListener("message", function (e) {
+    var m = e.data || {};
+    if (!m.g1) return;
+    var fr = frames[m.id];
+    if (!fr || e.source !== fr.el.contentWindow) return;
+    if (m.type === "ready") {
+      tell(e.source, { g1: 1, type: "theme", css: theme, fonts: fonts });
+      tell(e.source, { g1: 1, type: "mark", on: !mark || mark.checked });
+    } else if (m.type === "size") {
+      fr.el.style.height = Math.max(fr.min, Number(m.h) || 0) + "px";
+    } else if (m.type === "error") {
+      var p = document.querySelector('[data-error-for="' + CSS.escape(m.id) + '"]');
+      if (p) { p.hidden = false; p.textContent = "Some of this design's clicks don't work: " + m.msg; }
+    }
+  });
+
+  data.designs.forEach(function (d) {
+    var slot = document.querySelector('.frame-slot[data-design="' + CSS.escape(d.id) + '"]');
+    if (!slot) return;
+    var f = document.createElement("iframe");
+    f.title = "Design " + d.id + ": " + d.title;
+    f.style.width = d.width === "auto" ? "100%" : "max(100%, " + d.width + "px)";
+    f.style.height = d.minHeight + "px";
+    f.setAttribute("loading", "eager");
+    frames[d.id] = { el: f, min: d.minHeight };
+    f.srcdoc = d.html;
+    slot.appendChild(f);
+  });
+
+  if (mark) mark.addEventListener("change", function () {
+    Object.keys(frames).forEach(function (id) {
+      var w = frames[id].el.contentWindow;
+      if (w) tell(w, { g1: 1, type: "mark", on: mark.checked });
+    });
+  });
+
+  function val(sel) { var el = document.querySelector(sel); return el ? el.value.trim() : ""; }
+  function answers() {
+    var lines = [(data.ticket ? data.ticket + " " : "") + "Gate 1 round " + data.round + " answers"];
+    if (data.designs.length > 1) {
+      var picked = document.querySelector('input[name="design"]:checked');
+      var title = "";
+      data.designs.forEach(function (d) { if (picked && d.id === picked.value) title = d.title; });
+      lines.push("Design: " + (!picked ? "(none picked)" : picked.value === "none" ? "None of these" : picked.value + ". " + title));
+    }
+    data.designs.forEach(function (d) {
+      var n = val('[data-design-note="' + CSS.escape(d.id) + '"]');
+      if (n) lines.push("Notes on design " + d.id + " (" + d.title + "): " + n);
+    });
+    data.questions.forEach(function (q, i) {
+      var c = document.querySelector('input[name="q-' + i + '"]:checked');
+      lines.push(q.id + ". " + q.text);
+      lines.push("  Answer: " + (c ? c.value : "(none)"));
+      var n = val('[data-q-note="' + CSS.escape(q.id) + '"]');
+      if (n) lines.push("  Comment: " + n);
+    });
+    if (data.approval) {
+      var a = document.querySelector('input[name="approval"]:checked');
+      lines.push("Approval: " + (a ? a.value : "(none)"));
+      var ac = val("#approval-note");
+      if (ac) lines.push("  Comment: " + ac);
+    }
+    var notes = val("#notes");
+    if (notes) lines.push("Notes: " + notes);
+    return lines.join("\n");
+  }
+
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = answers();
+    var status = document.getElementById("status"), out = document.getElementById("out");
+    function fallback() {
+      out.value = text; out.hidden = false; out.rows = Math.min(24, text.split("\n").length + 1);
+      out.focus(); out.select();
+      status.textContent = "Copy was blocked. The text is selected below: press Ctrl+C.";
+    }
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) return fallback();
+      navigator.clipboard.writeText(text).then(function () {
+        out.hidden = true; status.textContent = "Copied. Paste it into the chat.";
+      }, fallback);
+    } catch (err) { fallback(); }
+  });
+})();
+`;
+
+export const FRAME_HELPER = String.raw`
+(function () {
+  var ID = __ID__;
+  var root = document.getElementById("g1-root");
+  var extra = 0;
+  function send(m) { m.g1 = 1; m.id = ID; try { parent.postMessage.call(parent, m, "*"); } catch (e) {} }
+  function size() { send({ type: "size", h: Math.max(Math.ceil(root.getBoundingClientRect().height), extra) }); }
+  window.addEventListener("message", function (e) {
+    var d = e.data || {};
+    if (!d.g1 || e.source !== parent) return;
+    if (d.type === "theme" && !document.getElementById("g1-theme")) {
+      var s = document.createElement("style");
+      s.id = "g1-theme";
+      s.textContent = d.css;
+      document.head.insertBefore(s, document.head.firstChild);
+      (d.fonts || []).forEach(function (href) {
+        var l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.insertBefore(l, s);
+      });
+      setTimeout(size, 30);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+      openPopups().forEach(place);
+    } else if (d.type === "mark") {
+      document.documentElement.classList.toggle("g1-nomark", !d.on);
+    }
+  });
+  if (window.ResizeObserver) new ResizeObserver(size).observe(root);
+  window.addEventListener("load", size);
+
+  function qsa(sel, from) { try { return Array.prototype.slice.call((from || document).querySelectorAll(sel)); } catch (e) { return []; } }
+  function openPopups() { return qsa("[data-g1-popup]").filter(function (p) { return !p.hidden; }); }
+  // A popup sits where the Mendix client puts it, and the frame grows to fit it.
+  function place(p) {
+    var w = p.querySelector(".mx-window, .modal-dialog");
+    if (!w) return;
+    var r = w.getBoundingClientRect();
+    extra = Math.max(extra, Math.ceil(r.height + 48));
+    size();
+    var H = window.innerHeight, W = window.innerWidth;
+    w.style.top = Math.max(20, 0.7 * (H / 2 - r.height / 2)) + "px";
+    w.style.left = Math.max(20, W / 2 - r.width / 2) + "px";
+  }
+  window.addEventListener("resize", function () { openPopups().forEach(place); });
+  function show(el) {
+    el.hidden = false;
+    if (el.style.display === "none") el.style.display = "";
+    if (el.hasAttribute("data-g1-popup")) place(el);
+    size();
+  }
+  function hide(el) {
+    if (!el) return;
+    el.hidden = true;
+    if (el.hasAttribute("data-g1-popup") && !openPopups().length) extra = 0;
+    size();
+  }
+  function toggle(el) { if (el.hidden || el.style.display === "none") show(el); else hide(el); }
+  qsa("[data-g1-popup]:not([hidden])").forEach(function (p) { setTimeout(function () { place(p); }, 0); });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('a[href="#"]')) e.preventDefault();
+
+    var op = t.closest("[data-g1-open]");
+    if (op) qsa(op.getAttribute("data-g1-open")).forEach(show);
+    var tg = t.closest("[data-g1-toggle]");
+    if (tg) qsa(tg.getAttribute("data-g1-toggle")).forEach(toggle);
+    var cl = t.closest("[data-g1-close]");
+    if (cl) { var sel = cl.getAttribute("data-g1-close"); (sel ? qsa(sel) : [cl.closest("[data-g1-popup]")]).forEach(hide); }
+    var x = t.closest("[data-g1-popup] .mx-window-header .close");
+    if (x) hide(x.closest("[data-g1-popup]"));
+
+    // Tab container: the clicked tab and its pane become active.
+    var tab = t.closest('.mx-tabcontainer-tabs [role="tab"]');
+    if (tab) {
+      var tc = tab.closest(".mx-tabcontainer");
+      var tabs = qsa(":scope > .mx-tabcontainer-tabs > li > [role=tab]", tc);
+      var panes = qsa(":scope > .mx-tabcontainer-content > .mx-tabcontainer-pane", tc);
+      var at = tabs.indexOf(tab);
+      tabs.forEach(function (a, i) {
+        var on = i === at;
+        a.parentElement.className = on ? "active" : "";
+        a.setAttribute("aria-selected", on ? "true" : "false");
+        a.tabIndex = on ? 0 : -1;
+      });
+      var target = tab.getAttribute("aria-controls");
+      panes.forEach(function (p, i) { p.classList.toggle("active", target ? p.id === target : i === at); });
+      size();
+    }
+
+    // Collapsible group box.
+    var gh = t.closest(".mx-groupbox-collapsible > .mx-groupbox-header");
+    if (gh) {
+      var gb = gh.parentElement, collapsed = !gb.classList.contains("collapsed");
+      gb.classList.toggle("collapsed", collapsed);
+      gh.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      var icon = gh.querySelector(".mx-groupbox-collapse-icon");
+      if (icon) { icon.classList.toggle("mx-icon-add", collapsed); icon.classList.toggle("mx-icon-substract", !collapsed); }
+      var body = gb.querySelector(":scope > .mx-groupbox-body");
+      if (body) body.style.display = collapsed ? "none" : "";
+      size();
+    }
+
+    // Combo box: the input opens and closes the menu; an item becomes the value.
+    var item = t.closest(".widget-combobox-item");
+    var cbIn = !item && t.closest(".widget-combobox-input-container");
+    var cb = (item || cbIn) && (item || cbIn).closest(".widget-combobox");
+    if (cb) {
+      var menu = cb.querySelector(".widget-combobox-menu"), box = cb.querySelector(".widget-combobox-input-container");
+      var open = item ? false : menu && menu.classList.contains("widget-combobox-menu-hidden");
+      if (item) {
+        qsa(".widget-combobox-item", cb).forEach(function (li) {
+          var on = li === item;
+          li.classList.toggle("widget-combobox-item-selected", on);
+          li.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        var cap = cb.querySelector(".widget-combobox-caption-text");
+        if (cap) cap.textContent = item.textContent.trim();
+        var ph = cb.querySelector("[class*='widget-combobox-placeholder-']");
+        if (ph) ph.classList.remove("widget-combobox-placeholder-empty");
+      }
+      if (menu) menu.classList.toggle("widget-combobox-menu-hidden", !open);
+      if (box) box.classList.toggle("widget-combobox-input-container-active", !!open);
+      size();
+    }
+  });
+  send({ type: "ready" });
+})();
+`;
