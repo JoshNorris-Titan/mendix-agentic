@@ -1,0 +1,38 @@
+$ git status --short   (before commit)
+ M plugins/mendix-starter/README.md
+ M plugins/mendix-starter/scripts/project-settings.mjs
+ M plugins/mendix-starter/skills/add-email/SKILL.md
+ M plugins/mendix-starter/skills/add-email/reference/email-design.md
+ M plugins/mendix-starter/skills/add-email/templates/email-catalog.md
+ M plugins/mendix-starter/skills/add-token-links/SKILL.md
+ M plugins/mendix-starter/skills/add-token-links/reference/token-link-design.md
+ M plugins/mendix-starter/skills/new-mendix-project/SKILL.md
+ M plugins/mendix-starter/skills/new-mendix-project/defaults.md
+ M plugins/mendix-starter/skills/scaffold-core-module/reference/change-log.md
+ M plugins/mendix-starter/skills/scaffold-core-module/reference/scheduled-jobs.md
+ M plugins/mendix-starter/skills/scaffold-core-module/reference/test-utilities.md
+ M plugins/mendix-starter/skills/scaffold-environments/templates/environment-register.md
+D  plugins/mendix-starter/skills/scaffold-mirror/SKILL.md
+D  plugins/mendix-starter/skills/scaffold-mirror/layout-templates/AppMainLayout.tsx
+D  plugins/mendix-starter/skills/scaffold-mirror/layout-templates/AppPlainLayout.tsx
+D  plugins/mendix-starter/skills/scaffold-mirror/layout-templates/AppPopupLayouts.tsx
+D  plugins/mendix-starter/skills/scaffold-mirror/reference/layouts.md
+D  plugins/mendix-starter/skills/scaffold-mirror/reference/manual-text.md
+D  plugins/mendix-starter/skills/scaffold-mirror/reference/troubleshooting.md
+D  plugins/mendix-starter/skills/scaffold-mirror/scripts/add-layouts.mjs
+D  plugins/mendix-starter/skills/scaffold-mirror/scripts/create-mirror.mjs
+ M plugins/mendix-starter/skills/scaffold-model-structure/reference/folders.md
+ M plugins/mendix-starter/skills/scaffold-model-structure/templates/model-structure.md
+ M plugins/mendix-starter/skills/scaffold-security/reference/accounts.md
+ M plugins/mendix-starter/skills/scaffold-security/reference/roles-and-access.md
+ M plugins/mendix-starter/skills/scaffold-theme/reference/accessibility.md
+ M plugins/mendix-starter/skills/scaffold-theme/reference/layouts-and-pages.md
+ M plugins/mendix-starter/skills/scaffold-theme/templates/theme/web/exclusion-variables.scss
+ M plugins/mendix-starter/skills/scaffold-theme/templates/themesource/web/_tokens.scss
+ M plugins/mendix-starter/skills/scaffold-verification/SKILL.md
+ M plugins/mendix-starter/skills/scaffold-verification/reference/test-proof-endpoint.md
+ M plugins/mendix-starter/skills/scaffold-workspace/SKILL.md
+ M plugins/mendix-starter/skills/scaffold-workspace/templates/CLAUDE.md
+ M plugins/mendix-starter/skills/scaffold-workspace/templates/gitignore
+D  plugins/mendix-starter/test/mirror-scripts.test.mjs
+?? plugins/mendix-starter/test/

@@ -1,0 +1,9 @@
+Mutation check that the new tests catch regressions (run, then reverted):
+  appended "/mirror/" to skills/scaffold-workspace/templates/gitignore
+  appended "see gate-6-verify" to README.md
+$ node --test plugins/mendix-starter/test/*.test.mjs
+not ok 2 - the workspace templates and every shipped file say nothing about the retired design copy
+not ok 3 - every gate the starter names is one of the six
+# pass 5
+# fail 2
+After reverting both lines: # pass 7, # fail 0.
