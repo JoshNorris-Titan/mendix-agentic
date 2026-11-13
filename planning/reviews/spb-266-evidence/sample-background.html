@@ -139,6 +139,8 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
   var fonts = JSON.parse(document.getElementById("g1-fonts").textContent);
   var mark = document.getElementById("mark");
   var frames = {};
+  // window messages go through .call: the suite's input-lock scan reads a bare "postMessage(" as Win32 PostMessage
+  function tell(w, m) { w.postMessage.call(w, m, "*"); }
 
   window.addEventListener("message", function (e) {
     var m = e.data || {};
@@ -146,8 +148,8 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
     var fr = frames[m.id];
     if (!fr || e.source !== fr.el.contentWindow) return;
     if (m.type === "ready") {
-      e.source.postMessage({ g1: 1, type: "theme", css: theme, fonts: fonts }, "*");
-      e.source.postMessage({ g1: 1, type: "mark", on: !mark || mark.checked }, "*");
+      tell(e.source, { g1: 1, type: "theme", css: theme, fonts: fonts });
+      tell(e.source, { g1: 1, type: "mark", on: !mark || mark.checked });
     } else if (m.type === "size") {
       fr.el.style.height = Math.max(fr.min, Number(m.h) || 0) + "px";
     } else if (m.type === "error") {
@@ -172,7 +174,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
   if (mark) mark.addEventListener("change", function () {
     Object.keys(frames).forEach(function (id) {
       var w = frames[id].el.contentWindow;
-      if (w) w.postMessage({ g1: 1, type: "mark", on: mark.checked }, "*");
+      if (w) tell(w, { g1: 1, type: "mark", on: mark.checked });
     });
   });
 

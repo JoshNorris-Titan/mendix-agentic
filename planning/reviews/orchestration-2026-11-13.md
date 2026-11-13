@@ -31,3 +31,8 @@ Review levels: A high, B high, C medium.
 - C review in: sent back test tie (role->gate number) + screenDemo.target "app" in template. Mine: starter bump + dependency to ^2.0.0 + CHANGELOG; docs/starter-decisions.md; tell B: screen-demo/scripts/lib/env.mjs:147,154 point at scaffold-mirror step 3 (NO-PLAYWRIGHT message). Test cmd: node --test <dir>/*.test.mjs (folder form fails on Node 22).
 - C merged to main (a1bbee4+c1e6c21), starter tests 7/7. SPB-268 changelog fragments: see agent reports (screenDemo.target app in template; gate-number test).
 - SPB-268 criteria written and ticked (release criterion open).
+- A (SPB-266) reported: commit 83238b7, branch worktree-agent-a495927d06aabc190, 509/509 tests. High reviewer launched.
+  Sent to B (its lane): gate1.output retired (settings/README/test), gate-2-plan design-options text + Auto-approve line, summary gate work/gate-1 path, core.md six gates, README design-options row.
+  Mine at release: starter new-mendix-project SKILL.md:91 "design-options during any Gate 2" -> Gate 1 levels 3-4.
+  Follow-ups to file: input-lock scan's PostMessage pattern too broad (case-insensitive); project setting for default design level; verify gallery/filter markup on a real build; prove Gate 1 loop on a real ticket.
+  SPB-266 changelog fragment: in A's report (Gate 1 always a page; design levels; designs match the app; Auto-approve: yes; old design-options page removed; projects: nothing, deployment/web must exist for fonts).
