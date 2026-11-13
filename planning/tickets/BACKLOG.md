@@ -3,12 +3,13 @@
 
 # Backlog
 
-_97 tickets, 1 open._
+_98 tickets, 2 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
+| backlog | 1 |
 | in-progress | 1 |
 | done | 95 |
 | cancelled | 1 |
@@ -127,6 +128,12 @@ _in-progress · 95/96 done_
 | [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | done | P3 | S |
 | [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | done | P3 | S |
 | [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | done | P2 | M |
+
+### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
+
+_backlog · 0/0 done_
+
+_No tickets yet._
 
 ## Closed
 

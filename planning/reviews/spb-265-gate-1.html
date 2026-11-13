@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-265 Gate 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+.qnote { min-height: 56px; margin-top: 6px; }
+.lose { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+</style>
+<main>
+  <header>
+    <span class="eyebrow">SPB-265 · Gate 1 · waiting for your approval</span>
+    <h1>The mirror goes, and Gate 1 shows you the real screen instead</h1>
+    <span class="kind">Feature · change to how every project works</span>
+  </header>
+  <section class="summary">
+    <p>Today a change you can see goes through the mirror: a separate copy of the app that has to be kept in step with the real one, where you look at the new screen before anything is built. After this, the mirror is gone from the suite and from every project. Instead, when a piece of work starts, the first page you get (this kind of page) holds three things: what the work will change in plain words, a design of the screen as it will really look and behave, and the questions I need answered. You pick a design and comment on it, answer the questions, and copy everything back in one go. I then rebuild the same page with only the design you described and only the questions still open, until you approve it. All the back-and-forth stays on that one page.</p>
+    <p>The design only appears when the work changes what someone sees. Work behind the scenes (a background job, a calculation) gets the summary and the questions only. Before the first page, if the work is visible, I look for a design level in your request or ask you for one: 1 is "design what I describe", 2 is a few options from me, 3 is two to four helpers making six to eight designs, 4 is five to seven helpers making ten to fifteen.</p>
+    <p>After Gate 1, Gate 2 is the detailed plan. If you say "auto-approve" when you approve Gate 1, the plan goes through without stopping and the review uses the level I recommend.</p>
+    <p class="moved"><b>Where my reading has moved:</b> "combine gate 1 and 2" I read as Titan Time's and WebCoQuote's numbering, where Gate 2 is the mirror: the design moves into Gate 1 and the old mirror gate disappears (question 1). "SCE change" I read as a background job change. The hard part is the promise of a one-to-one design without the mirror; question 2 is how I'd keep it honest. This is too big for one ticket, so it becomes an epic with four pieces (question 12). Two things are lost with the mirror and need a replacement or a "fine, drop it": the check that a style change didn't spill onto other screens (question 8), and the screen demos Titan Time and WebCoQuote record in the mirror (question 9). The open spike asking whether the mirror is still worth it (SPB-264) is answered by this.</p>
+  </section>
+  <section>
+    <h2>What goes</h2>
+    <ul class="lose">
+      <li>From the suite: the mirror itself, its gate, its checks and nightly run, the shortcut for style-only changes, its settings, and every mention of it in the other gates and the screen demo tool.</li>
+      <li>From the starter: setting up a mirror for a new app.</li>
+      <li>From the projects: Titan Time's and WebCoQuote's mirror folders and their renamed gate numbers, Ameristar's and Brookfield's mirror folders, and three backup repositories on GitHub (Titan Time, Ameristar, Brookfield). DataConnect already skips it. WebCoQuote gets no tooling commits, as before; only its local folder and settings change.</li>
+      <li>From the board: 18 open mirror tickets.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Steps, with your stops</h2>
+    <ol class="steps">
+      <li class="now">This page: you approve the reading and answer the questions. <span class="tag">your stop</span></li>
+      <li>The new Gate 1: the summary, the design levels, the design on the page, the questions with a comment box each, and the rebuild-until-approved loop. Proved on the throwaway app with one visible change and one background change.</li>
+      <li>The new Gate 2 and auto-approve.</li>
+      <li>The mirror comes out of the suite and the starter. One new suite release; a fresh reviewer with no context checks it; an evidence page for you. <span class="tag">your stop</span></li>
+      <li>Each project takes the release and its mirror is removed, as you choose in question 10. <span class="tag">your stop</span></li>
+    </ol>
+  </section>
+  <section>
+    <h2>Questions</h2>
+    <form id="answers"></form>
+  </section>
+</main>
+<script>
+const Q = [
+  ["Which gates there will be", "Today Titan Time and WebCoQuote fold the plan into their Gate 1 and call the mirror Gate 2.", [
+    ["Six gates, numbered the same in every project: 1 understand + design + questions, 2 plan, 3 build, 4 review, 5 prove, 6 summary. The per-project renames go", 1],
+    ["Five gates: the plan folds into Gate 1 too, as Titan Time and WebCoQuote do now"]]],
+  ["How the design stays true to the real screen", "Without the mirror, the design is the only thing you see before the build.", [
+    ["Built from the app's own compiled styles and the exact markup Mendix produces for each widget, with realistic data and working clicks (popups, tabs, buttons). At the prove step the real app's screenshot sits beside the design you approved, and any difference is named", 1],
+    ["Built straight in the app on a proof copy, with screenshots and a recording on the page. Exact, but each round is a model change and needs the app running"],
+    ["The first for the options, then the second for the one you pick, before Gate 2"]]],
+  ["How much of the screen the design shows", "", [
+    ["The whole page the change sits on, as each affected role sees it, with a switch between roles", 1],
+    ["The whole page, as one role sees it"],
+    ["Just the part that changes"]]],
+  ["When I ask for the design level", "", [
+    ["If your request doesn't name a level, one line in the chat asking for it, with my recommendation, before I start", 1],
+    ["I pick a level myself and say which on the page"],
+    ["Level 1 unless you name another"]]],
+  ["How many designs at level 2", "Levels 3 and 4 have counts; level 2 is \"a few\".", [
+    ["Two or three, made by me without helpers", 1],
+    ["Three or four"]]],
+  ["The Gate 1 summary in the chat", "Projects can choose chat or a page today.", [
+    ["Always the page, for every project, even with no design and no questions", 1],
+    ["The page when there's a design or a question, the chat otherwise"]]],
+  ["What auto-approve covers", "The summary stop and your word before a commit stay either way.", [
+    ["The plan and the review level go through, unless the plan finds something Gate 1 never mentioned (who can see or change what, data deleted, a design that can't be built as approved); then it stops", 1],
+    ["The plan and the review level go through, no exceptions"]]],
+  ["The check that a style change didn't spill onto other screens", "The mirror kept a picture of every screen and compared them after each change. That goes with it.", [
+    ["List the screens a style change can reach, and where running the app is allowed, take before and after pictures of them at the prove step", 1],
+    ["Just list them, and you look"],
+    ["Drop it"]]],
+  ["Screen demos for Titan Time and WebCoQuote", "Both record their demos in the mirror today, and neither allows Claude to run the app.", [
+    ["Turn on running the app for both, and record in the local app like the other projects", 1],
+    ["Record on the cloud development environment after a deploy"],
+    ["No demos on those two"]]],
+  ["The mirror folders and the three GitHub backups", "", [
+    ["Archive the GitHub repositories (read-only, still there) and move the local folders to a holding folder for 30 days, then delete", 1],
+    ["Delete it all outright"],
+    ["Unhook everything but leave the folders and repositories as they are"]]],
+  ["The 18 open mirror tickets, including SPB-264", "", [
+    ["Cancel them all, with this ticket as the reason", 1],
+    ["Let me look at the list first"]]],
+  ["How the work is split", "", [
+    ["An epic with four pieces (new Gate 1, new Gate 2 and auto-approve, mirror out of the suite and starter, projects take it), shipped as one new major suite release", 1],
+    ["The same pieces, each its own release"]]]
+];
+const form = document.getElementById('answers');
+const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+form.innerHTML = Q.map(([title, why, opts], i) => {
+  const n = 'q' + (i + 1);
+  const all = opts.concat([["Not sure, ticket it"]]);
+  return '<fieldset><legend>' + (i + 1) + '. ' + esc(title) + '</legend>' +
+    (why ? '<p class="why">' + esc(why) + '</p>' : '') +
+    all.map(([label, rec]) => '<label class="opt"><input type="radio" name="' + n + '" value="' + esc(label) + '"' + (rec ? ' checked' : '') + '><span>' + esc(label) + (rec ? ' <span class="rec">Recommended</span>' : '') + '</span></label>').join('') +
+    '<textarea class="qnote" id="' + n + 'c" aria-label="Comment on question ' + (i + 1) + '" placeholder="Comment (optional)"></textarea></fieldset>';
+}).join('') +
+  '<fieldset><legend>Anything else</legend><textarea id="notes" aria-label="Anything else"></textarea></fieldset>' +
+  '<div class="actions"><button type="submit">Copy answers</button><span id="status" role="status"></span></div>' +
+  '<textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>';
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const lines = ['SPB-265 Gate 1 answers'];
+  Q.forEach(([title], i) => {
+    const n = 'q' + (i + 1);
+    const v = (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+    const c = document.getElementById(n + 'c').value.trim();
+    lines.push((i + 1) + '. ' + title + ': ' + v + (c ? '\n   Comment: ' + c : ''));
+  });
+  lines.push('Notes: ' + (document.getElementById('notes').value.trim() || '(none)'));
+  const text = lines.join('\n');
+  const status = document.getElementById('status'), out = document.getElementById('out');
+  try { await navigator.clipboard.writeText(text); out.hidden = true; status.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.value = text; out.hidden = false; out.rows = 16; out.select(); status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.'; }
+});
+</script>
