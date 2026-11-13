@@ -28,3 +28,4 @@ Review levels: A high, B high, C medium.
 - Wave 1 launched: A (SPB-266), B (SPB-267), C (SPB-268) as worktree agents. 266-268 in-progress; 269 depends on them.
 - C (SPB-268) reported: commit a1bbee4, branch worktree-agent-ab34a3456a12b5789, 7/7 tests. Reviewer (medium) launched.
   Mine at release: docs/starter-decisions.md has 27 mirror lines (fix after B merges); starter dependency on suite may need ^2.0.0; changelog fragment in agent report (starter: nothing for projects to do).
+- C review in: sent back test tie (role->gate number) + screenDemo.target "app" in template. Mine: starter bump + dependency to ^2.0.0 + CHANGELOG; docs/starter-decisions.md; tell B: screen-demo/scripts/lib/env.mjs:147,154 point at scaffold-mirror step 3 (NO-PLAYWRIGHT message). Test cmd: node --test <dir>/*.test.mjs (folder form fails on Node 22).
