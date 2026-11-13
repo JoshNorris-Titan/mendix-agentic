@@ -33,7 +33,7 @@ and the tests) and send through the Send Email activity instead; mark the steps 
    that is single-use, expires, and is stored only as a hash. No email ever carries a password.
 
 Gates apply: this is a risk-surface change (Marketplace modules, security, constants, a scheduled
-event). Run it as a ticket: Gate 1, then a Gate 2 plan at review level 4 or 5 with the plan
+event). Run it as a ticket: Gate 1 (understand), then a Gate 2 plan at review level 4 or 5 with the plan
 critique, built from this skill.
 
 ## Before starting

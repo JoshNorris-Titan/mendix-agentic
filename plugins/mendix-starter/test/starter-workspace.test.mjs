@@ -47,7 +47,9 @@ test("a new app's settings hold none of the retired settings", () => {
   assert.ok(!(s.workflow?.skip || []).includes(M), `workflow.skip ${M}`);
   assert.equal(s.screenDemo?.[`${M}Port`], undefined, `screenDemo.${M}Port`);
   assert.equal(s.screenDemo?.dev, undefined, "screenDemo.dev (now screenDemo.deployed)");
-  if (s.screenDemo?.target !== undefined) assert.ok(["app", "deployed"].includes(s.screenDemo.target), s.screenDemo.target);
+  // Where screen demos are recorded is the project's own setting, written out: a new app runs locally, so "app".
+  assert.equal(s.allowRunApp, true);
+  assert.equal(s.screenDemo?.target, "app", "screenDemo.target");
   // Nothing anywhere in the file names the design copy, the step renames or the old Gate 1 output switch.
   assert.doesNotMatch(JSON.stringify(s), NAMES_M);
   assert.doesNotMatch(JSON.stringify(s), /"steps"|gate1/i);
@@ -62,11 +64,45 @@ test("the workspace templates and every shipped file say nothing about the retir
   assert.deepEqual(named.map(rel), []);
 });
 
+// What each gate does, in the words the starter's texts use beside its number. A "Gate N" mention takes the role
+// of the nearest of these words within ROLE_REACH characters either side, and must carry that role's number.
+const ROLES = {
+  1: /understand|design/gi,
+  2: /plan|settle/gi,
+  3: /\bbuild/gi,
+  4: /review/gi,
+  5: /\blook\b|prove|proof|unproven|confirm|sign in|running app/gi,
+  6: /summary/gi,
+};
+const ROLE_REACH = 100;
+
+function nearestRole(text, start, end) {
+  const from = Math.max(0, start - ROLE_REACH);
+  const window = text.slice(from, end + ROLE_REACH);
+  let best;
+  for (const [gate, re] of Object.entries(ROLES)) {
+    for (const w of window.matchAll(re)) {
+      const at = from + w.index;
+      if (at >= start && at < end) continue; // inside "Gate N" itself
+      const distance = at < start ? start - (at + w[0].length) : at - end;
+      if (!best || distance < best.distance) best = { gate: Number(gate), word: w[0], distance };
+    }
+  }
+  return best;
+}
+
 test("every gate the starter names is one of the six", () => {
   for (const f of shipped()) {
     const text = fs.readFileSync(f, "utf8");
     for (const [skill] of text.matchAll(/\bgate-\d[a-z0-9-]*/g)) assert.ok(GATE_SKILLS.includes(skill), `${rel(f)}: ${skill}`);
-    for (const [, n] of text.matchAll(/\bGate (\d+)/g)) assert.ok(Number(n) >= 1 && Number(n) <= 6, `${rel(f)}: Gate ${n}`);
+    for (const m of text.matchAll(/\bGate (\d+)/g)) {
+      const n = Number(m[1]);
+      assert.ok(n >= 1 && n <= 6, `${rel(f)}: Gate ${n}`);
+      // The number must be the one for the role named next to it.
+      const role = nearestRole(text, m.index, m.index + m[0].length);
+      assert.ok(role, `${rel(f)}: "Gate ${n}" has no role word near it (${Object.values(ROLES).map(String).join(", ")})`);
+      assert.equal(n, role.gate, `${rel(f)}: "Gate ${n}" sits next to "${role.word}", which is Gate ${role.gate}`);
+    }
     for (const old of [`gate-3-${M}`, "gate-4-build", "gate-5-review", "gate-6-verify", "gate-7-summary", "Gate 7"]) {
       assert.ok(!text.includes(old), `${rel(f)} still names ${old}`);
     }

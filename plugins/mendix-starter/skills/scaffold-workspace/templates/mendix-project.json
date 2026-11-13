@@ -6,6 +6,7 @@
   "mcpPort": {{PORT}},
   "studioProVersion": "{{STUDIO_PRO_VERSION}}",
   "allowRunApp": true,
+  "screenDemo": { "target": "app" },
   "backup": { "autoPush": true },
   "naming": { "rules": "starter" },
   "conventions": "starter",
