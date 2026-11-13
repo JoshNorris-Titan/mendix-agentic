@@ -12,14 +12,17 @@
 //   mprPath       the app file (`mpr`, else the only .mpr in the checkout), or null
 //   raw           the file exactly as written
 //   problems      fields set to a value of the wrong kind; each falls back to its default
+//   retired       settings the suite no longer reads (the mirror and per-project step names, retired with SPB-265 on
+//                 2026-11-13; gate1.output), and old spellings still read under their new name: [{ key, action, to, line }].
+//                 Never a failure: the setting is dropped (or read under its new name) and the workspace doctor warns
 // It returns null when there is no settings file, and { error } (no settings) when the file doesn't parse.
 //
 // On the command line (for skills and PowerShell scripts):
 //   node lib/settings.mjs [--workspace <dir>]            every setting, as JSON
 //   node lib/settings.mjs [--workspace <dir>] <a.b.c>    one field, as JSON
-//   node lib/settings.mjs [--workspace <dir>] steps      the workflow's steps in order: key, name, skipped
+//   node lib/settings.mjs [--workspace <dir>] steps      the six gates in order: key, name, skill, skipped
 //   node lib/settings.mjs [--workspace <dir>] floor      the safety floor and which named exceptions are in effect
-//   node lib/settings.mjs [--workspace <dir>] review     the project facts every Gate 5 reviewer is handed, as text
+//   node lib/settings.mjs [--workspace <dir>] review     the project facts every Gate 4 reviewer is handed, as text
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -27,19 +30,90 @@ import { fileURLToPath } from "node:url";
 
 export const SETTINGS_FILE = path.join(".claude", "mendix-project.json");
 
-// The suite's seven gates, in order, and the skill that runs each.
+// The suite's six gates, in order, and the skill that runs each. Numbered the same in every project (SPB-265): a
+// project no longer renames them (workflow.steps is retired, below).
 export const STEPS = [
   { key: "understand", name: "Gate 1", skill: "gate-1-understand" },
   { key: "plan", name: "Gate 2", skill: "gate-2-plan" },
-  { key: "mirror", name: "Gate 3", skill: "gate-3-mirror" },
-  { key: "build", name: "Gate 4", skill: "gate-4-build" },
-  { key: "review", name: "Gate 5", skill: "gate-5-review" },
-  { key: "verify", name: "Gate 6", skill: "gate-6-verify" },
-  { key: "summary", name: "Gate 7", skill: "gate-7-summary" },
+  { key: "build", name: "Gate 3", skill: "gate-3-build" },
+  { key: "review", name: "Gate 4", skill: "gate-4-review" },
+  { key: "prove", name: "Gate 5", skill: "gate-5-prove" },
+  { key: "summary", name: "Gate 6", skill: "gate-6-summary" },
 ];
-// The steps a project may leave out. Gate 1 is where Josh approves the work, and the build, review, verify
-// and summary steps are where the safety floor and his last look sit, so those always run.
-export const SKIPPABLE = ["plan", "mirror"];
+// The steps a project may leave out. Gate 1 is where Josh approves the work, and the build, review, prove and
+// summary steps are where the safety floor and his last look sit, so those always run. The plan step stays
+// skippable (SPB-267): a project that leaves it out every time, rather than Josh saying "auto-approve" per ticket,
+// still gets the plan file written as the build's notes and no stop; it changes no gate's number.
+export const SKIPPABLE = ["plan"];
+
+// Settings the suite no longer reads (SPB-265, 2026-11-13: the mirror retired, the six gates numbered the same in
+// every project, Gate 1 always a page). A project file that still has them reads without failing: each is dropped,
+// and retiredSettings() names it for the workspace doctor and session start to say "delete this".
+const RETIRED_WHY = {
+  "workflow.mirror": "the mirror was retired (SPB-265)",
+  "workflow.steps": "the six gates are numbered the same in every project; a project no longer renames them (SPB-265)",
+  mirror: "the mirror was retired (SPB-265)",
+  "screenDemo.mirrorPort": "the mirror was retired (SPB-265)",
+  "gate1.output": "Gate 1 is always a local page now (SPB-265)",
+};
+// Old spellings still read under their new name, until the project renames them.
+const RENAMED = {
+  "screenDemo.dev": "screenDemo.deployed",
+  "mirror.mendixInstall": "studioProInstall",
+};
+
+// What a project's file holds that the suite retired or renamed: [{ key, action: "delete" | "rename" | "change", to,
+// line }], one per thing to do, each line saying exactly what to do in .claude/mendix-project.json.
+export function retiredSettings(raw) {
+  const out = [];
+  if (!isObj(raw)) return out;
+  const add = (key, action, to, line) => out.push({ key, action, to: to ?? null, line });
+  for (const key of ["workflow.mirror", "workflow.steps", "screenDemo.mirrorPort", "gate1.output"]) {
+    if (getPath(raw, key) !== undefined) add(key, "delete", null, `delete "${key}": ${RETIRED_WHY[key]}`);
+  }
+  if (raw.mirror !== undefined) {
+    const keys = isObj(raw.mirror) ? Object.keys(raw.mirror) : [];
+    for (const k of keys) {
+      const key = `mirror.${k}`;
+      if (RENAMED[key]) add(key, "rename", RENAMED[key], `move "${key}" to "${RENAMED[key]}" (read there until then)`);
+      else add(key, "delete", null, `delete "${key}": ${RETIRED_WHY.mirror}`);
+    }
+    if (!keys.length) add("mirror", "delete", null, `delete "mirror": ${RETIRED_WHY.mirror}`);
+  }
+  const skip = getPath(raw, "workflow.skip");
+  if (Array.isArray(skip) && skip.includes("mirror")) add("workflow.skip", "change", null, `remove "mirror" from "workflow.skip": the mirror step was retired (SPB-265)`);
+  const target = getPath(raw, "screenDemo.target");
+  if (target === "mirror") add("screenDemo.target", "change", "app", `change "screenDemo.target" from "mirror" to "app" (read as "app" until then): the mirror was retired (SPB-265)`);
+  if (target === "dev") add("screenDemo.target", "change", "deployed", `change "screenDemo.target" from "dev" to "deployed" (read as "deployed" until then)`);
+  if (getPath(raw, "screenDemo.dev") !== undefined) add("screenDemo.dev", "rename", "screenDemo.deployed", `rename "screenDemo.dev" to "screenDemo.deployed" (read there until then)`);
+  return out;
+}
+
+// The file as the suite reads it: retired settings dropped, old spellings moved to their new names (a new name the
+// file also sets wins). The original stays in `raw`.
+function current(raw) {
+  const r = structuredClone(isObj(raw) ? raw : {});
+  const drop = (dotted) => {
+    const keys = dotted.split(".");
+    const parent = keys.length > 1 ? getPath(r, keys.slice(0, -1).join(".")) : r;
+    if (isObj(parent)) delete parent[keys.at(-1)];
+  };
+  const install = getPath(r, "mirror.mendixInstall");
+  if (install !== undefined && r.studioProInstall === undefined) r.studioProInstall = install;
+  for (const key of ["workflow.mirror", "workflow.steps", "mirror", "screenDemo.mirrorPort", "gate1.output"]) drop(key);
+  if (isObj(r.gate1) && !Object.keys(r.gate1).length) delete r.gate1;
+  if (isObj(r.workflow) && Array.isArray(r.workflow.skip)) r.workflow.skip = r.workflow.skip.filter((k) => k !== "mirror");
+  if (isObj(r.screenDemo)) {
+    if (r.screenDemo.dev !== undefined) {
+      if (isObj(r.screenDemo.dev)) r.screenDemo.deployed = { ...r.screenDemo.dev, ...(isObj(r.screenDemo.deployed) ? r.screenDemo.deployed : {}) };
+      else if (r.screenDemo.deployed === undefined) r.screenDemo.deployed = r.screenDemo.dev;
+      delete r.screenDemo.dev;
+    }
+    if (r.screenDemo.target === "mirror") r.screenDemo.target = "app";
+    if (r.screenDemo.target === "dev") r.screenDemo.target = "deployed";
+  }
+  return r;
+}
 
 // The safety floor (SPB-099 section 3, core.md). A project's settings can't turn any of these off; the only
 // loosenings are the named settings below, or Josh's word for one session.
@@ -74,13 +148,14 @@ function defaults(home) {
     mpr: { value: null, kind: "string" },
     mcpPort: { value: null, kind: "port" },
     studioProVersion: { value: null, kind: "string" },
+    // Where that Studio Pro is installed (open-studio-pro, a hands-off run, lint): default C:/Program Files/Mendix/<studioProVersion>.
+    // Was mirror.mendixInstall, still read from there until a project moves it (SPB-267).
+    studioProInstall: { value: null, kind: "string" },
     localAppUrl: { value: "http://localhost:8080", kind: "string" },
     "identity.modules": { value: [], kind: "strings" },
     "identity.marker": { value: null, kind: "marker" },
     "workflow.rules": { value: ["CLAUDE.md"], kind: "strings" },
-    "workflow.steps": { value: {}, kind: "steps" },
     "workflow.skip": { value: [], kind: "skip" },
-    "workflow.mirror": { value: undefined, kind: "string" }, // filled in below: "mirror" when that folder exists
     "workflow.tests": { value: null, kind: "string" },
     "workflow.roleScreens": { value: false, kind: "boolean" },
     "review.pickLevel": { value: "after the build", kind: ["after the build", "plan"] },
@@ -108,7 +183,7 @@ function defaults(home) {
     allowRunApp: { value: false, kind: "boolean" },
     "backup.autoPush": { value: false, kind: "boolean" },
     // Repositories, relative to the workspace, where the git guard lets a change through without asking
-    // (SPB-137: Titan Time's test and mirror repos, where its unattended e2e loop commits). Never a Mendix repo.
+    // (SPB-137: Titan Time's test repo, where its unattended e2e loop commits). Never a Mendix repo.
     "git.freeRepos": { value: [], kind: "strings" },
     // Folders inside the checkout, relative to it, that a Bash or PowerShell command may write (SPB-131: Titan Time
     // edits its theme there). Everywhere else in a checkout the shell's writes are refused (hooks/guard-exec.mjs).
@@ -144,18 +219,18 @@ function defaults(home) {
     "cloud.environments.production": { value: null, kind: "string" },
     "cloud.proofOnDev": { value: false, kind: "boolean" },
     "screenDemo.dir": { value: path.join(home, "Desktop", "artifacts", "recordings"), kind: "string" },
-    // What screen-demo records (SPB-128): the local run, the design mirror (recorded at Gate 3's hand-off; the
-    // project's mirror dev server on mirrorPort), or cloud dev (dev.url, signed in through dev's own sign-in page).
-    "screenDemo.target": { value: "app", kind: ["app", "mirror", "dev"] },
-    "screenDemo.mirrorPort": { value: 5173, kind: "port" },
-    "screenDemo.dev.url": { value: null, kind: "string" },
-    "screenDemo.dev.signInPath": { value: "/login.html", kind: "string" },
-    "screenDemo.dev.usernameField": { value: "#usernameInput", kind: "string" },
-    "screenDemo.dev.passwordField": { value: "#passwordInput", kind: "string" },
-    "screenDemo.dev.signInButton": { value: "#loginButton", kind: "string" },
-    "screenDemo.dev.passwordEnv": { value: "MX_DEV_PASSWORD", kind: "string" },
-    // Test accounts that may press buttons that change data on dev; for everyone else a demo there only looks.
-    "screenDemo.dev.changeAccounts": { value: [], kind: "strings" },
+    // What screen-demo records (SPB-128, SPB-267): "app" the local run after the work (the default), or "deployed" a
+    // deployed environment (development, sandbox or test) at deployed.url, signed in through its own sign-in page.
+    // Old values: "dev" is read as "deployed", "mirror" as "app"; the old screenDemo.dev block as screenDemo.deployed.
+    "screenDemo.target": { value: "app", kind: ["app", "deployed"] },
+    "screenDemo.deployed.url": { value: null, kind: "string" },
+    "screenDemo.deployed.signInPath": { value: "/login.html", kind: "string" },
+    "screenDemo.deployed.usernameField": { value: "#usernameInput", kind: "string" },
+    "screenDemo.deployed.passwordField": { value: "#passwordInput", kind: "string" },
+    "screenDemo.deployed.signInButton": { value: "#loginButton", kind: "string" },
+    "screenDemo.deployed.passwordEnv": { value: "MX_DEV_PASSWORD", kind: "string" },
+    // Test accounts that may press buttons that change data there; for everyone else a demo there only looks.
+    "screenDemo.deployed.changeAccounts": { value: [], kind: "strings" },
     "preflight.enabled": { value: true, kind: "boolean" },
     "preflight.whenBehind": { value: "stop", kind: ["stop", "warn"] },
     reservedPorts: { value: [], kind: "ports" },
@@ -167,24 +242,8 @@ function defaults(home) {
     "launch.minFreeRamGB": { value: 1.5, kind: "number" },
     // Open the app in Studio Pro when a new session starts and it isn't answering (SPB-250, hooks/open-on-start.mjs).
     "launch.onSessionStart": { value: true, kind: "boolean" },
-    // Read before SPB-109 and kept: where Gate 1's summary goes (SPB-106), the Studio Pro install a run uses
-    // (default C:/Program Files/Mendix/<studioProVersion>, config.mjs), the log environment (check-logs) and
-    // the suite version the project records (upgrade-suite).
-    "gate1.output": { value: "chat", kind: ["chat", "page"] },
-    "mirror.mendixInstall": { value: null, kind: "string" },
-    // Read by the mirror's engine (mirror/template/src/config.ts, SPB-126); listed here so they are checked and documented.
-    "mirror.modules": { value: [], kind: "strings" },
-    "mirror.extraPages": { value: [], kind: "strings" },
-    "mirror.defaultRole": { value: null, kind: "string" },
-    "mirror.plannedRoles": { value: [], kind: "strings" },
-    "mirror.corpusFolders": { value: [], kind: "strings" },
-    "mirror.stylingFastLane": { value: true, kind: "boolean" },
-    "mirror.remote": { value: true, kind: "boolean" },
-    // The mirror's three sizes of check (SPB-164): the milestone scripts/verify.mjs enforces through, and the
-    // nightly run, a scheduled job on this machine (mirror/nightly.mjs) that is off until a project turns it on.
-    "mirror.verifyThrough": { value: "M5", kind: ["M1", "M2", "M3", "M4", "M5"] },
-    "mirror.nightly": { value: false, kind: "boolean" },
-    "mirror.nightlyTime": { value: "02:00", kind: "time" },
+    // Read before SPB-109 and kept: the log environment (check-logs) and the suite version the project records
+    // (upgrade-suite).
     "cloud.logEnvironment": { value: null, kind: "string" },
     suite: { value: null, kind: "string" },
   };
@@ -197,21 +256,19 @@ const KINDS = {
   string: nonEmpty,
   text: (v) => typeof v === "string",
   boolean: (v) => typeof v === "boolean",
-  time: (v) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v),
   port: isPort,
   number: (v) => typeof v === "number" && Number.isFinite(v) && v >= 0,
   ports: (v) => Array.isArray(v) && v.every(isPort),
   strings: (v) => Array.isArray(v) && v.every(nonEmpty),
   marker: (v) => isObj(v) && nonEmpty(v.path) && (v.contains === undefined || typeof v.contains === "string"),
-  steps: (v) => isObj(v) && Object.entries(v).every(([k, n]) => STEPS.some((s) => s.key === k) && nonEmpty(n)),
   skip: (v) => Array.isArray(v) && v.every((k) => SKIPPABLE.includes(k)),
   unitFolder: (v) => nonEmpty(v) && /^[^/\\]+[/\\]\S/.test(v.trim()),
   checks: (v) => Array.isArray(v) && v.every((c) => isObj(c) && nonEmpty(c.name) && nonEmpty(c.run) && (c.cwd === undefined || nonEmpty(c.cwd))),
 };
 const valid = (kind, v) => (Array.isArray(kind) ? kind.includes(v) : KINDS[kind](v));
 const describeKind = (kind) => (Array.isArray(kind) ? kind.map((k) => JSON.stringify(k)).join(" or ") : {
-  string: "a non-empty text", text: "a text", number: "a number", boolean: "true or false", time: "a time, \"HH:MM\"", port: "a port number", ports: "a list of port numbers",
-  strings: "a list of non-empty texts", marker: '{ "path", "contains" }', steps: `names for ${STEPS.map((s) => s.key).join(", ")}`,
+  string: "a non-empty text", text: "a text", number: "a number", boolean: "true or false", port: "a port number", ports: "a list of port numbers",
+  strings: "a list of non-empty texts", marker: '{ "path", "contains" }',
   skip: `a list of ${SKIPPABLE.join(", ")}`,
   unitFolder: '"<Module>/<folder path>", for example "Core/995. Unit Tests"', checks: 'a list of { "name", "run", "cwd" }',
 }[kind]);
@@ -236,15 +293,16 @@ export function findWorkspace(start = process.env.CLAUDE_PROJECT_DIR || process.
 
 // The settings for one parsed file. Exported for tests and for code that already holds the parsed file.
 export function normalize(raw, workspace, { home = os.homedir() } = {}) {
-  const s = structuredClone(isObj(raw) ? raw : {});
+  const eff = current(raw);
+  const s = structuredClone(eff);
   const problems = [];
   for (const [field, { value, kind }] of Object.entries(defaults(home))) {
-    const given = getPath(raw, field);
+    const given = getPath(eff, field);
     // a parent set to something that isn't a block ("backup": true) hides the field: say so, once per parent
     const parts = field.split(".");
     for (let i = 1; i < parts.length; i++) {
       const parent = parts.slice(0, i).join(".");
-      const v = getPath(raw, parent);
+      const v = getPath(eff, parent);
       const msg = `${parent} in ${SETTINGS_FILE.replace(/\\/g, "/")} must be a block ({ ... }); using the defaults for its fields`;
       if (v !== undefined && v !== null && !isObj(v) && !problems.includes(msg)) problems.push(msg);
     }
@@ -255,12 +313,8 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
       setPath(s, field, structuredClone(value ?? null));
     }
   }
-  if (getPath(raw, "workflow.mirror") == null) {
-    s.workflow.mirror = workspace && fs.existsSync(path.join(workspace, "mirror")) ? "mirror" : null;
-  }
   s.workspace = workspace;
   s.checkoutDir = workspace ? path.resolve(workspace, s.checkout) : null;
-  s.mirrorDir = workspace && s.workflow.mirror ? path.resolve(workspace, s.workflow.mirror) : null;
   s.mprPath = null;
   if (s.checkoutDir) {
     try {
@@ -270,6 +324,7 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
   }
   s.raw = raw;
   s.problems = problems;
+  s.retired = retiredSettings(raw);
   return s;
 }
 
@@ -333,7 +388,7 @@ export function nextTaskList(s) {
   return { path: abs, rel, from: nt.from || "list", exists: s && s.workspace ? fs.existsSync(abs) : null };
 }
 
-// What every Gate 5 reviewer is handed about the project (SPB-144): its house style, its own rule files (which
+// What every Gate 4 reviewer is handed about the project (SPB-144): its house style, its own rule files (which
 // win over the reviewer's defaults, core.md "Which rules win"), its naming rules, its unit tests, where its email
 // list is, the agent files it keeps in its checkout (SPB-143), and any setting written wrongly (it fell back to its default, so the facts may not be what was meant).
 export function reviewFacts(s) {
@@ -390,11 +445,10 @@ export function reviewBrief(s) {
   return lines;
 }
 
-// The workflow's steps in order, each with the project's name for it and whether the project skips it.
+// The six gates in order, each with whether the project leaves it out (only the plan step can be).
 export function steps(s) {
-  const names = (s && s.workflow && s.workflow.steps) || {};
   const skip = new Set((s && s.workflow && s.workflow.skip) || []);
-  return STEPS.map((st) => ({ ...st, name: names[st.key] || st.name, skipped: skip.has(st.key) }));
+  return STEPS.map((st) => ({ ...st, skipped: skip.has(st.key) }));
 }
 
 // The named exceptions to the safety floor this project has in effect.
@@ -406,29 +460,14 @@ export function floorExceptions(s) {
   return out;
 }
 
-// One plain line per thing a session should hear about this project's settings: renamed or skipped steps,
-// floor exceptions in effect, and fields set to a value of the wrong kind. Empty when there is nothing to say.
+// One plain line per thing a session should hear about this project's settings: a skipped plan stop, floor
+// exceptions in effect, fields set to a value of the wrong kind, and retired settings still in the file. Empty when
+// there is nothing to say.
 export function sessionNotes(s) {
   if (!s || s.error) return s && s.error ? [`mendix-agentic: ${s.error}. Hooks that need it treat this as no project.`] : [];
   const lines = [];
-  const st = steps(s);
-  const renamed = st.filter((x) => s.raw && s.raw.workflow && s.raw.workflow.steps && s.raw.workflow.steps[x.key]);
-  const skipped = st.filter((x) => x.skipped);
-  if (renamed.length || skipped.length) {
-    // steps the project gives one name (Titan Time's "Gate 1" is both understand and plan) read as one
-    const groups = [];
-    for (const x of st.filter((y) => !y.skipped)) {
-      const last = groups.at(-1);
-      if (last && last.name === x.name) last.keys.push(x.key);
-      else groups.push({ name: x.name, keys: [x.key] });
-    }
-    const order = groups.map((g) => `${g.name} (${g.keys.join(", ")})`).join(" → ");
-    // A skipped step is named by its key, never the suite's default gate number: in a project that renumbers
-    // its gates that number can be a step that runs (SPB-154: "the plan step (Gate 2)" where Gate 2 is the
-    // mirror). The project's own name for it is added only when no step that runs shares it.
-    const running = new Set(groups.map((g) => g.name));
-    const skipName = (x) => `the ${x.key} step${x.name !== STEPS.find((y) => y.key === x.key).name && !running.has(x.name) ? ` ("${x.name}")` : ""}`;
-    lines.push(`This project's workflow: ${order}.${skipped.length ? ` It leaves out ${skipped.map(skipName).join(" and ")}: go straight on to the next step, and don't write or wait for what the skipped step produces.` : ""} Call each step by the project's name for it.`);
+  if (steps(s).some((x) => x.key === "plan" && x.skipped)) {
+    lines.push("This project leaves out the plan stop (\"plan\" in workflow.skip): Gate 1's approval is the go-ahead. Gate 2 still writes the plan file as the build's notes, then goes straight on to Gate 3 without stopping.");
   }
   if (s.conventions === "starter") {
     lines.push("This project follows the starter's house style (conventions: \"starter\"): before changing its model, security, start-up work or screens, read studio-pro-authoring/reference/starter-house-style.md in the mendix-agentic plugin.");
@@ -446,6 +485,9 @@ export function sessionNotes(s) {
     lines.push("Safety floor: this project switches off the first-write checks (preflight.enabled: false), so nothing proves the Studio Pro connection is this checkout's app or that the checkout is current before a write. Check by hand before writing.");
   }
   for (const p of s.problems) lines.push(`mendix-agentic settings: ${p}.`);
+  if (s.retired && s.retired.length) {
+    lines.push(`mendix-agentic settings: .claude/mendix-project.json still has settings the suite retired or renamed, which it reads past: ${s.retired.map((r) => r.line).join("; ")}. The workspace doctor (studio-pro-authoring/scripts/workspace-doctor.mjs) lists them too.`);
+  }
   return lines;
 }
 

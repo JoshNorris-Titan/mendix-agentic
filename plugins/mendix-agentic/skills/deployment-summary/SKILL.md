@@ -48,15 +48,15 @@ With a ticket system (`jira.site` and `jira.project` in `.claude/mendix-project.
 connector available): one search, on the site `jira.cloudId` names (else `jira.site`), for every
 ticket in the project updated since the old build's date, asking for `summary`, `status` and `resolutiondate`, then a second search on the candidates
 for `comment`. A large reply is saved to a file; read it with Python and
-`sys.stdout.reconfigure(encoding="utf-8")`, because the Windows console is cp1252 and Gate 7
-summaries contain arrows. Without one: the `work/plans/` history and the Gate 7 summaries in
+`sys.stdout.reconfigure(encoding="utf-8")`, because the Windows console is cp1252 and Gate 6
+summaries contain arrows. Without one: the `work/plans/` history and the Gate 6 summaries in
 `git log` are the sources.
 
 Match on, strongest first:
 
 1. **a ticket ID in the commit message**, or in a doc the commit changed;
 2. **what the commit touched** against the ticket's own record of what it changed (its named
-   microflows, pages, actions and theme files): the posted Gate 7 summary (*AI Generated Summary*),
+   microflows, pages, actions and theme files): the posted Gate 6 summary (*AI Generated Summary*),
    or, when none was posted, the ticket's `EVIDENCE.md` under `<screenDemo.dir>\<project>\<ticket>\`
    (where `cloud-dev-proof` writes it) and the ticket's own description;
 3. **dates**: a summary or `EVIDENCE.md` written the day before a commit, with nothing else to
@@ -80,7 +80,7 @@ choose for him.
 
 ## 5. The videos
 
-Each ticket's Gate 5 `screen-demo` recording is the first choice:
+Each ticket's Gate 4 `screen-demo` recording is the first choice:
 `Desktop\artifacts\recordings\<project>\<ticket>\`. Watch its contact sheet before using it; a
 recording from before a later fix is out of date.
 
@@ -122,7 +122,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/deployment-summary/scripts/check-page.mjs" <p
 
 `build-page` embeds each video **once** (its `<video>` src; the download link copies it at load,
 which halves the file), fills in each video's length from the file, and zips the page beside it.
-`check-page` (run from the workspace root; it uses the mirror's Playwright) confirms every video
+`check-page` (run from the workspace root; it uses the suite's Playwright, as `screen-demo` does) confirms every video
 loads, every download link is wired, no script error, and no sideways scroll at 400 px. Fix and
 rebuild once if it fails.
 

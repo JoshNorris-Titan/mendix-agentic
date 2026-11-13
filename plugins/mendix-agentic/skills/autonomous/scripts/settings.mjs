@@ -12,7 +12,7 @@
 //   show                                               after-startup flow, configurations and their constants
 // The Java action's .java file appears when the app is next built (SPB-068).
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
-// Usage: node settings.mjs [--app <app>] <command> ...   Writes need Gate 4 open. Check with `mx check` after.
+// Usage: node settings.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
 import crypto from "node:crypto";
 import { expect, freshIds, model } from "./model.mjs";
 

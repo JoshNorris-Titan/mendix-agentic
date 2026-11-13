@@ -1,11 +1,11 @@
-// Runs one ticket through the gates with no person but Josh's two approvals (studio-pro-box SPB-028, SPB-086). Each
-// phase is an unattended session started by kickoff.ps1 -Print; between phases this waits for Josh's approval on the
+// Runs one ticket through the gates with no person but Josh's approval of the plan (studio-pro-box SPB-028, SPB-086).
+// Each phase is an unattended session started by kickoff.ps1 -Print; between them this waits for Josh's approval on the
 // review page (serve.mjs must be running) and then continues the same session, so nobody has to tell the agent to go on.
 //   Phase A  Gates 1-2: the plan and its review page, then the session ends
 //   wait     the plan approved (approvals.mjs, as Gate 3 checks it)
-//   Phase B  Gate 3: the mirror and its review page; skipped when the approved plan says "**Mirror:** skipped"
-//   wait     the mirror approved (as Gate 4 checks it)
-//   Phase C  Gates 4-7: build, review, verify, box-commit to ticket/<id>, the summary page
+//   Phase C  Gates 3-6: build, review, prove, box-commit to ticket/<id>, the summary page
+// There is no Phase B since the mirror was retired (SPB-265, 2026-11-13); the phase letters are kept so --from C and
+// the run records stay as they were.
 // A phase ends when its session's process exits; anything the session left running is stopped then and listed in the
 // phase's record (session.ps1, SPB-113).
 // What each phase does is in the autonomous skill's reference/run.md; the prompts only name the phase. A phase that parks
@@ -14,7 +14,7 @@
 // The ticket's text is <workspace>/work/tickets/<ticket>.md. Run from the workspace.
 // A done run closes Studio Pro and puts the side repos back (side-repos.mjs leaveSide), so the next ticket in a batch
 // can start; the checkout stays on ticket/<id> until then (start.mjs takes it back to main).
-// Usage: node run.mjs <ticket> [--branch] [--from B|C] [--poll <seconds>] [--unproven]
+// Usage: node run.mjs <ticket> [--branch] [--from C] [--poll <seconds>] [--unproven]
 //   --branch  start the ticket on its own branch (start.mjs --branch); the box's normal start
 //   --from    pick up a run that stopped, continuing its recorded session from that phase
 //   --unproven  allow a Studio Pro version the routes aren't proven on (an onboarding's own proof runs)
@@ -22,7 +22,7 @@ import { spawnSync, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cfg, checkGate, planPath, validTicket } from "./approvals.mjs";
+import { cfg, checkGate, validTicket } from "./approvals.mjs";
 import { leaveSide } from "./side-repos.mjs";
 import { endedByRun, leftRunning, runToExit } from "./exit-wait.mjs";
 
@@ -32,8 +32,8 @@ const ticket = args[0];
 const opt = (name) => { const i = args.indexOf(name); return i > 0 ? args[i + 1] : undefined; };
 const from = opt("--from");
 const pollMs = Number(opt("--poll") ?? 15) * 1000;
-if (!validTicket(ticket) || ticket.startsWith("-") || (from && !["B", "C"].includes(from)) || !(pollMs > 0)) {
-  console.error("Usage: node run.mjs <ticket> [--branch] [--from B|C] [--poll <seconds>] [--unproven]"); process.exit(1);
+if (!validTicket(ticket) || ticket.startsWith("-") || (from && !["C"].includes(from)) || !(pollMs > 0)) {
+  console.error("Usage: node run.mjs <ticket> [--branch] [--from C] [--poll <seconds>] [--unproven]"); process.exit(1);
 }
 if (!cfg.proven && !args.includes("--unproven")) {
   console.error(`REFUSED: Studio Pro ${cfg.version} isn't one the routes are proven on (config.mjs PROVEN_VERSIONS); --unproven for an onboarding's proof runs`); process.exit(1);
@@ -47,7 +47,7 @@ const now = () => new Date().toISOString();
 const say = (msg) => console.log(`${now().slice(11, 19)} ${msg}`);
 let state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, "utf8")) : null;
 if (from && !state?.sessionId) { console.error(`REFUSED: --from needs a recorded run with a session (${stateFile})`); process.exit(1); }
-if (!from && state) { console.error(`REFUSED: ${ticket} already has a run (${stateFile}); --from B|C to pick it up`); process.exit(1); }
+if (!from && state) { console.error(`REFUSED: ${ticket} already has a run (${stateFile}); --from C to pick it up`); process.exit(1); }
 // a parked page left from an earlier attempt would read as this run parking
 if (!from && fs.existsSync(path.join(served, "parked.html"))) {
   console.error(`REFUSED: ${path.join(served, "parked.html")} is from an earlier attempt; move it away first`); process.exit(1);
@@ -113,21 +113,12 @@ async function waitFor(gate, page) {
   say(`the ${page} is approved`);
 }
 
-// the plan skips the mirror, or the project leaves the mirror step out altogether (workflow.skip, lib/settings.mjs)
-const mirrorSkipped = () => cfg.skip.includes("mirror") || (fs.existsSync(planPath(ticket)) && /^\*\*Mirror:\*\* skipped/m.test(fs.readFileSync(planPath(ticket), "utf8")));
 if (!from) {
   await phase("A", `Ticket ${ticket}: run Phase A of the mendix-agentic:autonomous skill, Gates 1 and 2. The ticket is work/tickets/${ticket}.md.`, true);
   if (!fs.existsSync(path.join(served, "plan.html"))) finish("stopped: phase A ended without writing the plan page", 1);
 }
-if (from !== "C") {
-  await waitFor(3, "plan");
-  if (!mirrorSkipped()) {
-    await phase("B", `Josh approved the plan for ${ticket} on the review page. Run Phase B of the mendix-agentic:autonomous skill, Gate 3.`, false);
-    if (!fs.existsSync(path.join(served, "mirror.html"))) finish("stopped: phase B ended without writing the mirror page", 1);
-  }
-}
-await waitFor(4, mirrorSkipped() ? "plan" : "mirror");
-await phase("C", `${mirrorSkipped() ? "The plan says the mirror is skipped and it is approved" : "Josh approved the mirror"} for ${ticket}. Run Phase C of the mendix-agentic:autonomous skill, Gates 4 to 7.`, false);
+await waitFor(3, "plan");
+await phase("C", `Josh approved the plan for ${ticket} on the review page. Run Phase C of the mendix-agentic:autonomous skill, Gates 3 to 6.`, false);
 
 // done means pushed: the remote's ticket branch is the checkout's commit, and the summary page is there
 const git = (...a) => { try { return execFileSync("git", ["-C", cfg.checkout, ...a], { encoding: "utf8" }).trim(); } catch { return ""; } };

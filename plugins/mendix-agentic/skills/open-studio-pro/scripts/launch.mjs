@@ -19,9 +19,9 @@ import { parseNetstat } from "../../studio-pro-authoring/scripts/lib/app-identit
 
 export { compareVersions, branchWarning };
 
-// Where Studio Pro <version> is installed: `mirror.mendixInstall`, else Mendix's default folder.
+// Where Studio Pro <version> is installed: `studioProInstall` (the old `mirror.mendixInstall` is read as it, lib/settings.mjs), else Mendix's default folder.
 export function installDir(project) {
-  return (project.mirror?.mendixInstall ?? `C:/Program Files/Mendix/${project.studioProVersion}`).replace(/\\/g, "/");
+  return (project.studioProInstall ?? `C:/Program Files/Mendix/${project.studioProVersion}`).replace(/\\/g, "/");
 }
 
 // The launch settings for one read project (readSettings's result). `handsOff` picks the hands-off run's arguments.
@@ -137,7 +137,7 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
   const warn = project.problems.map((p) => `settings: ${p}`);
   const out = { ...settings, savedBy: null, actualBranch: null, freeRamGB: null, portHolder: null, refuse, warn };
   if (problems.length) return out;
-  if (!fs.existsSync(settings.studioPro)) refuse.push(`Studio Pro ${settings.version} isn't installed at ${settings.studioPro} (set "mirror.mendixInstall" if it's elsewhere)`);
+  if (!fs.existsSync(settings.studioPro)) refuse.push(`Studio Pro ${settings.version} isn't installed at ${settings.studioPro} (set "studioProInstall" if it's elsewhere)`);
   const read = facts.savedBy !== undefined ? { savedBy: facts.savedBy, cause: facts.savedByCause ?? null } : await readSavedBy(settings.mpr, facts.readSavedBy);
   out.savedBy = read.savedBy;
   const v = versionProblem(out.savedBy, settings.version);

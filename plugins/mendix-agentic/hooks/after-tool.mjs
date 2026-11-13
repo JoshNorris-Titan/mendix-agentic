@@ -3,23 +3,12 @@
 // After a write: a one-line ledger (what is still unchecked, what is unsaved) replaces
 // Titan Time's four-line reminder, which repeated itself on every write.
 // After an error check that came back clean: clears exactly the documents it checked.
-// Also after the mirror's port write (`npm run port -- <Page> --apply`, a shell command, SPB-151): the command
-// ran (successfully or not), so each page it names is recorded here as written and owing an error check, the
-// same ledger line follows, and Claude is told the port's own error check does not clear the gate. A page the
-// suite can't qualify as Module.Page is not recorded (it could never be cleared): Claude is told instead.
-// Recording only once the command has run means a call another hook or Josh refused owes nothing.
-import { hookEvent, isShell } from "./shell-gate.mjs";
+import { hookEvent } from "./shell-gate.mjs";
 
 const event = hookEvent();
 const { default: fs } = await import("node:fs");
 const { default: path } = await import("node:path");
-const { projectDir, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, recordWrites, portPageName, MCP_PREFIX } = await import("./lib.mjs");
-let ports = [];
-if (isShell(event.tool_name)) {
-  ports = (await import("./port-command.mjs")).portWrites(event.tool_name, event.tool_input);
-  if (!ports.length) process.exit(0);
-}
-const port = ports.length > 0;
+const { projectDir, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -92,19 +81,7 @@ if (event.tool_use_id) {
 }
 if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
 const parts = [];
-if (port) {
-  const project = loadProject(dir);
-  const named = ports.filter((p) => p.page).map((p) => ({ typed: p.page, name: portPageName(p.page, project) }));
-  const unknown = named.filter((p) => !p.name).map((p) => p.typed);
-  try {
-    recordWrites(dir, event, [...new Set(named.filter((p) => p.name).map((p) => p.name))].map((name) => ({ name, type: "Pages$Page" })));
-  } catch (e) {
-    process.stderr.write(`after-tool: ledger not updated (${e.message})
-`);
-  }
-  parts.push("The port wrote around the mendix tools, so its own error check doesn't count: run ped_check_errors on the page now, even if the port said it was clean or reverted.");
-  if (unknown.length) parts.push(`The suite can't tell which page ${unknown.map((u) => `"${u}"`).join(", ")} is (not Module.Page, and not one of the mirror's pulled pages), so the error gate can't hold the turn for it: run ped_check_errors on that page by its Module.Page name yourself, and say so in the report.`);
-} else if (eventName === "PostToolUseFailure") {
+if (eventName === "PostToolUseFailure") {
   parts.push("This write reported a failure, but a timed-out write can still land: re-read the document before retrying, never re-send blindly.");
 }
 const { pending, unsavedNames } = summary(dir, loadProject(dir));

@@ -125,7 +125,7 @@ The starter has no anonymous screens. The token-link add-on is the one exception
 
 Any rule on a stored entity for an anonymous role is a finding, constrained or not.
 
-## Review checklist (Gate 5)
+## Review checklist (Gate 4)
 
 Unconstrained rule; create or delete right; default member right not None; sensitive attribute
 readable; anonymous rule on stored data; page or flow called from the client without roles;

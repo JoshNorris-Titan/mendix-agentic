@@ -1,26 +1,23 @@
 // Writes one of a ticket's review pages into the workspace's served folder (config.mjs), where serve.mjs serves
-// it to Josh's browser over the ssh forward. Pages: plan (Gates 1–2), mirror (Gate 3), summary (Gate 7), and
+// it to Josh's browser over the ssh forward. Pages: plan (Gates 1–2), summary (Gate 6), and
 // parked (written by park.mjs).
-// Usage: node page.mjs plan|mirror|summary|parked <manifest.json>
+// Usage: node page.mjs plan|summary|parked <manifest.json>
 // Manifests (paths are absolute, or relative to the manifest):
 //   plan    { ticket, title }   shows the workspace plan file (<workspace>/work/plans/<ticket>.md) as written
-//   mirror  { ticket, title, changed, pages: [{ page, role, path, before, after }], cannotShow: [..] }
-//           `path` is the page's path in the mirror's dev server, shown as text, not a link: nothing serves the
-//           mirror during the approval wait (SPB-133); `before`/`after` are screenshot files
 //   summary { ticket, title, summaryFile, recording, commit: { repo, sha } }   recording may be null
 //   parked  { ticket, step, why, evidence, restore, discarded, parkedAt }
 // Writes <servedDir>/<ticket>/<kind>.html, copies images and video next to it, and rewrites <servedDir>/index.html.
-// The plan and mirror pages carry the hash of what they show (approvals.mjs), which the Approve button sends.
+// The plan page carries the hash of what it shows (approvals.mjs), which the Approve button sends.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
-import { cfg, mirrorHash, planPath, planTextHash } from "./approvals.mjs";
+import { cfg, planPath, planTextHash } from "./approvals.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [kind, manifestPath] = process.argv.slice(2);
-if (!["plan", "mirror", "summary", "parked"].includes(kind) || !manifestPath) {
-  console.error("Usage: node page.mjs plan|mirror|summary|parked <manifest.json>");
+if (!["plan", "summary", "parked"].includes(kind) || !manifestPath) {
+  console.error("Usage: node page.mjs plan|summary|parked <manifest.json>");
   process.exit(1);
 }
 const mdir = path.dirname(path.resolve(manifestPath));
@@ -56,7 +53,7 @@ function shell(title, eyebrow, body) {
 </head>
 <body>
 <main>
-  <nav class="crumbs"><a href="../index.html">All tickets</a> · <a href="plan.html">Plan</a> · <a href="mirror.html">Mirror</a> · <a href="summary.html">Summary</a></nav>
+  <nav class="crumbs"><a href="../index.html">All tickets</a> · <a href="plan.html">Plan</a> · <a href="summary.html">Summary</a></nav>
   <header class="stack"><span class="eyebrow">${esc(eyebrow)}</span><h1>${esc(title)}</h1></header>
 ${body}
   <section class="card" id="approval" data-ticket="${esc(m.ticket)}" data-gate="${esc(kind)}" data-hash="" hidden></section>
@@ -78,26 +75,6 @@ if (kind === "plan") {
     <p class="muted">The plan file as the box wrote it (<code>${esc(path.basename(planPath(m.ticket)))}</code>). Nothing has been built yet.</p>
     ${md(plan)}
   </section>`;
-} else if (kind === "mirror") {
-  // pictures left from an earlier version of this page would count in its hash without being shown
-  for (const f of fs.readdirSync(outDir).filter((f) => /^(before|after)-\d+\.\w+$/.test(f))) fs.rmSync(path.join(outDir, f));
-  const rows = m.pages.map((p, i) => {
-    const before = publish(p.before, `before-${i + 1}`), after = publish(p.after, `after-${i + 1}`);
-    // No live link (SPB-133): nothing serves the mirror while the page waits for approval (the run stops the
-    // dev server it started when Phase B ends), so the screenshots are the evidence. The path is shown as text.
-    return `  <section class="card"><span class="kind">${esc(p.page)} · as ${esc(p.role)}</span>
-    ${p.path ? `<p class="muted">In the mirror at <code>${esc(p.path)}</code> (not served while this page waits).</p>` : ""}
-    <div class="pair">
-      <figure><figcaption>Before</figcaption><a href="${before}"><img src="${before}" alt="${esc(p.page)} as ${esc(p.role)}, before" loading="lazy"></a></figure>
-      <figure><figcaption>After</figcaption><a href="${after}"><img src="${after}" alt="${esc(p.page)} as ${esc(p.role)}, after" loading="lazy"></a></figure>
-    </div>
-  </section>`;
-  }).join("\n");
-  body = `  <section class="card"><span class="kind">Gate 3 · built in the mirror, not the app</span>
-    <p>${esc(m.changed)}</p>
-    <div class="needs"><strong>What the mirror can't show for this change</strong><ul>${m.cannotShow.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></div>
-  </section>
-${rows}`;
 } else if (kind === "parked") {
   body = `  <section class="card"><span class="kind">Parked · a setup gap</span>
     <p>The box stopped at <strong>${esc(m.step)}</strong>, because it has no reliable way to do that step yet.</p>
@@ -117,7 +94,7 @@ ${rows}`;
   const video = m.recording
     ? `<video controls preload="metadata" src="${publish(m.recording, "demo")}"></video>`
     : `<p class="muted">No recording yet.</p>`;
-  // Gate 6's screens as each role, when role-screens.mjs has written them beside the page
+  // Gate 5's screens as each role, when role-screens.mjs has written them beside the page
   const shotsFile = path.join(outDir, "screens.json");
   const shots = fs.existsSync(shotsFile) ? JSON.parse(fs.readFileSync(shotsFile, "utf8")) : [];
   const screensCard = shots.length ? `  <section class="card"><span class="kind">The changed screens, as each role</span>
@@ -125,7 +102,7 @@ ${rows}`;
       ? `<figure><figcaption>${esc(s.role)} · ${esc(s.screen)}</figcaption><p class="err">Not reached: ${esc(s.missing)}</p></figure>`
       : `<figure><figcaption>${esc(s.role)} · ${esc(s.screen)}</figcaption><a href="${esc(s.file)}"><img src="${esc(s.file)}" alt="${esc(s.screen)} as ${esc(s.role)}" loading="lazy"></a></figure>`).join("")}</div>
   </section>\n` : "";
-  body = `  <section class="card"><span class="kind">Gate 7 · what changed</span>${md(summary)}</section>
+  body = `  <section class="card"><span class="kind">Gate 6 · what changed</span>${md(summary)}</section>
   <section class="card"><span class="kind">The demo recording</span>${video}</section>
 ${screensCard}
   <section class="card"><span class="kind">The commit</span>
@@ -135,9 +112,8 @@ ${screensCard}
   </section>`;
 }
 
-const titles = { plan: "Plan", mirror: "Mirror", summary: "Summary", parked: "Parked" };
+const titles = { plan: "Plan", summary: "Summary", parked: "Parked" };
 let html = shell(`${m.ticket} ${titles[kind]}`, `${m.ticket} · ${titles[kind]}`, body);
-if (kind === "mirror") hash = mirrorHash(m.ticket, html);
 if (hash) html = html.replace('data-hash=""', `data-hash="${hash}"`);
 fs.writeFileSync(path.join(outDir, `${kind}.html`), html);
 fs.copyFileSync(path.join(here, "box.css"), path.join(cfg.servedDir, "box.css"));
@@ -146,7 +122,7 @@ for (const f of ["approve.js", "render.js"]) fs.copyFileSync(path.join(here, f),
 // the index: one row per ticket folder, with the pages it has
 const tickets = fs.readdirSync(cfg.servedDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 const row = (t) => {
-  const have = ["plan", "mirror", "summary", "parked"].filter((k) => fs.existsSync(path.join(cfg.servedDir, t, `${k}.html`)));
+  const have = ["plan", "summary", "parked"].filter((k) => fs.existsSync(path.join(cfg.servedDir, t, `${k}.html`)));
   const parked = have.includes("parked") ? ` <span class="kind">Parked: a setup gap</span>` : "";
   return `<li><strong>${esc(t)}</strong>${parked} ${have.map((k) => `<a href="${esc(t)}/${k}.html">${titles[k]}</a>`).join(" · ")}</li>`;
 };

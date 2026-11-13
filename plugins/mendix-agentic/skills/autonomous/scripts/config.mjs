@@ -43,28 +43,21 @@ function load() {
   const mpr = project.mprPath;
   const state = path.join(workspace, ".claude", "state", "autonomous");
   const install = installDir(project);
-  // a project with its own way of working names it in a "workflow" block: its rules files, its mirror folder and the
-  // names of its own steps for plan, mirror, build, review, verify and summary (reference/run.md); without one, the
-  // starter's gates and its mirror at <workspace>/mirror
-  // A project that names its own steps for a run (`workflow.steps`) works its own way, and then needs its rules
-  // files, its mirror and a step for each part of the run. A workflow block that only sets other fields
-  // (skip, tests, roleScreens) keeps the suite's gates.
   // a run can't go on with a setting it can't read: the hooks fall back to the default, a run refuses
   if (project.problems.length) throw new Error(project.problems.join("; "));
-  const STEPS = ["plan", "mirror", "build", "review", "verify", "summary"];
-  const own = project.raw.workflow?.steps ? project.workflow : null;
-  if (own && !(project.raw.workflow.rules?.length && project.raw.workflow.mirror && STEPS.every((s) => own.steps[s]))) {
-    throw new Error(`the "workflow" block in .claude/mendix-project.json needs rules, mirror and steps for ${STEPS.join(", ")} (reference/run.md)`);
+  // Every run follows the suite's six gates (SPB-265): a project no longer names its own steps or mirror. A settings
+  // file that still has them reads without failing in a hand session, but an unattended run refuses until the project
+  // has taken them out (SPB-267), so a run never goes ahead on a project whose own rules may still expect them.
+  if (project.retired.length) {
+    throw new Error(`.claude/mendix-project.json still has settings the suite retired or renamed; take them out before a hands-off run (the workspace doctor lists them): ${project.retired.map((r) => r.line).join("; ")}`);
   }
-  const workflow = own;
   if (auto.runConfiguration !== undefined && !(typeof auto.runConfiguration === "string" && auto.runConfiguration)) throw new Error("autonomous.runConfiguration in .claude/mendix-project.json must be a run configuration's name");
   if (auto.commitVia && !["git", "studio-pro"].includes(auto.commitVia)) {
     throw new Error(`autonomous.commitVia is "${auto.commitVia}"; it can be "git" or "studio-pro"`);
   }
   return {
-    workspace, checkout, mpr, version, app: auto.app, workflow, settings: project,
+    workspace, checkout, mpr, version, app: auto.app, settings: project,
     skip: project.workflow.skip,
-    mirrorDir: project.mirrorDir ?? path.resolve(workspace, "mirror"),
     // a project's own end-to-end test repo (workflow.tests), which a run writes new tests in on its own branch
     // (side-repos.mjs); and whether its verify step signs in to the local app as each role (role-screens.mjs)
     testsDir: project.workflow.tests ? path.resolve(workspace, project.workflow.tests) : null,

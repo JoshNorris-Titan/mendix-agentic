@@ -2,19 +2,18 @@
 
 ## The helpers (`startDemo` returns these)
 
-`startDemo({ ticket, name, target?, askedFirst?, chrome?, base? })`: `target` defaults to the
-project's `screenDemo.target`; `askedFirst: true` is needed to record the app on a mirror project;
-`chrome: true` keeps the mirror's own bar; `base` overrides the URL (dev: must equal the setting).
+`startDemo({ ticket, name, target?, base? })`: `target` (`"app"` or `"deployed"`) defaults to the
+project's `screenDemo.target`; `base` overrides the URL (deployed: must equal the setting).
 
 | Helper | What it does |
 |---|---|
 | `signIn(role, caption?, { email }?)` | **App.** Signs out first if needed, signs in as `<role>.1@example.invalid` on the app's sign-in page, settles, captions. Throws `SIGN-IN FAILED` rather than carry on signed out. |
-| `signIn(username, caption?, { password }?)` | **Dev.** Signs in on dev's own sign-in page (fields from `screenDemo.dev`), typing the username visibly. Password from the caller or the env variable `screenDemo.dev.passwordEnv` names. |
-| `signOut()` | App and dev: `mx.logout()`, back to the sign-in page. Gives the session back. |
-| `go(path, caption?, { user, role, case }?)` | Full page load of a path; the caption is put back after the load. **Mirror:** `{ user }` signs in as that account, `{ role }` views as a role, `{ case }` picks a data case; throws on a sign-in, URL or render error. |
+| `signIn(username, caption?, { password }?)` | **Deployed.** Signs in on the environment's own sign-in page (fields from `screenDemo.deployed`), typing the username visibly. Password from the caller or the env variable `screenDemo.deployed.passwordEnv` names. |
+| `signOut()` | App and deployed: `mx.logout()`, back to the sign-in page. Gives the session back. |
+| `go(path, caption?)` | Full page load of a path; the caption is put back after the load. Sign in first with `signIn`. |
 | `caption(text)` | Shows or replaces the caption bar; `""` hides it. Survives page loads. |
 | `tab(on = true)` | Draws the browser tab (the page's icon and title) over the page and keeps it current; `tab(false)` removes it. For favicon and tab-title changes. |
-| `click(name, { inModal })` | Clicks the widget named `name` (`.mx-name-<name>`), in the top popup when `inModal`. With no popup open, `inModal` falls back to the page. **Dev:** refuses (`LOOK-ONLY`) a control that reads like a change unless a `changeAccounts` account is signed in. |
+| `click(name, { inModal })` | Clicks the widget named `name` (`.mx-name-<name>`), in the top popup when `inModal`. With no popup open, `inModal` falls back to the page. **Deployed:** refuses (`LOOK-ONLY`) a control that reads like a change unless a `changeAccounts` account is signed in. |
 | `type(name, text, { inModal })` | Types visibly into a text box or text area. |
 | `pick(name, text?, { inModal = true })` | Picks a Combo box option by text (first option when omitted). |
 | `pickNth(name, indexes, { inModal = true })` | Picks the nth options (0-based) of a multi-select Combo box. |
@@ -28,7 +27,7 @@ project's `screenDemo.target`; `askedFirst: true` is needed to record the app on
 | `run(body)` | Runs the steps, then always signs out and saves; throws `STEP FAILED` with the partial video's path. |
 | `page`, `modal()`, `base`, `outDir` | Raw Playwright page, the top popup (the page itself when none is open), the app URL, the folder the video goes to. |
 
-Widget names come from the page in the live model (`pg_read_page`) or the mirror's generated page;
+Widget names come from the page in the live model (`pg_read_page`);
 or dump them: `await d.page.locator("[class*=mx-name-]").evaluateAll(...)`.
 
 ## Worked example
@@ -56,26 +55,10 @@ console.log(await d.run(async () => {
 }));
 ```
 
-### On the design mirror
+### In a deployed environment, with the browser tab drawn
 
 ```js
-const d = await startDemo({ ticket: "tt-812", name: "consultant-submit-week", target: "mirror" });
-console.log(await d.run(async () => {
-  await d.go("/Main/ConsultantDashboard", "Signed in as a consultant", { user: "demo_consultant" });
-  await d.wait(3000);
-  await d.type("txtHours", "8");
-  await d.caption("Submit the week. In the real app this also emails the project manager; the design copy sends no mail.");
-  await d.click("btnSubmit");
-  await d.wait(5000);
-}));
-```
-
-Account names for `{ user }` are the mirror's; a wrong one throws and the error lists them.
-
-### On cloud dev, with the browser tab drawn
-
-```js
-const d = await startDemo({ ticket: "tt-730", name: "browser-tab-icon-and-title-dev", target: "dev" });
+const d = await startDemo({ ticket: "tt-730", name: "browser-tab-icon-and-title-dev", target: "deployed" });
 console.log(await d.run(async () => {
   await d.caption("The browser tab now shows the app's icon and the page's name (tab drawn on top: the recording has no browser frame)");
   await d.tab();

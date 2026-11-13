@@ -58,12 +58,13 @@ another workspace).
 
 ## How work runs
 
-Every request that changes something enters at the first step. The steps are the suite's seven
-gates, each run by its skill (`mendix-agentic:gate-1-understand` to `gate-7-summary`): 1 Understand,
-2 Plan, 3 Mirror, then 4 Build, 5 Review and 6 Prove without stopping, then 7 Summary. Understand,
-Plan, Mirror and Summary stop for Josh's approval; Build, Review and Prove don't. A project can
-rename or leave out steps: session start then lists them, and the project's names are the ones to
-use (its numbers can differ from these; which steps stop goes by what each step is).
+Every request that changes something enters at Gate 1. The six gates are numbered the same in
+every project, each run by its skill (`mendix-agentic:gate-1-understand` to `gate-6-summary`):
+1 Understand (one local page: summary, design, questions), 2 Plan,
+then 3 Build, 4 Review and 5 Prove without stopping, then 6 Summary. Understand, Plan and Summary
+stop for Josh's approval. "Auto-approve" with Gate 1's approval lets the plan and review level go
+through, unless the plan finds something Gate 1 never mentioned (`gate-2-plan`). A project can
+leave out only the plan stop (`workflow.skip`); session start says so.
 
 - Don't skip a step or start the next one while waiting. Josh can opt out ("skip
   gates", "just do it", or naming a step) and work starts there. Questions stop at Gate 1: if

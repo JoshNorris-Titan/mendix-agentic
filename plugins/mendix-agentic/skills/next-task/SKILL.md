@@ -58,5 +58,5 @@ One line: id, title, source (a link for a Jira key: `https://<jira.site>/browse/
 - Move, reorder or remove an item when taking it, unless the project's fill rules say to. The list
   is the project's.
 - Edit an outside board: no status change, assignment, comment or edit on a Jira ticket or any
-  other tracker. Gate 7 is the only place the suite posts to a ticket.
+  other tracker. Gate 6 is the only place the suite posts to a ticket.
 - Start building. Taking a task enters it at Gate 1, like any other request.

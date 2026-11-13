@@ -63,5 +63,5 @@ One line: key, summary, link (`https://<jira.site>/browse/<KEY>`). Then run
 ## Never
 
 - Move the ticket to another status, assign it, comment on it or edit it. Those are outward-facing;
-  Josh moves his own board. Gate 7 is the only place the suite posts to a ticket.
+  Josh moves his own board. Gate 6 is the only place the suite posts to a ticket.
 - Start building. Taking a ticket enters it at Gate 1, like any other request.

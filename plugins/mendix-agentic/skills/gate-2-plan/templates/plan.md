@@ -6,6 +6,9 @@
 
 {{GATE_1_WORDING}}
 
+Gate 1 page: {{GATE_1_PAGE_PATH}}
+Auto-approve: {{yes | no}}
+
 ## Requirements
 
 What has to be true when this is done, one line each, numbered so review and the summary can
@@ -42,10 +45,13 @@ One entry per call that was genuinely open. A decision with no alternative is no
 ## How we'll know it worked
 
 - **Claude checks:** error check clean on every document above; …
-- **Claude runs:** unit tests …; the changed screens as …
+- **Claude runs:** unit tests …; the changed screens as …, beside the design approved at Gate 1;
+  for a theme change, the screens the style can reach (before and after pictures where the
+  project allows running the app)
 - **Needs Josh:** …
-- **Demo** (recorded in the real app when Gate 5 closes): the roles; the path through the
-  feature; the one edge case worth seeing | none: nothing a user sees changes
+- **Demo** (recorded in the local app when Gate 4 closes, or in the deployed environment once
+  deployed, as `screenDemo.target` says): the roles; the path through the feature; the one edge
+  case worth seeing | none: nothing a user sees changes
 
 ## Review
 

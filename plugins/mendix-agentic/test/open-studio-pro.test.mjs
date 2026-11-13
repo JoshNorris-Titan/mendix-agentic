@@ -105,7 +105,7 @@ test("the plan: a clean workspace has nothing to refuse; the wrong version and b
     assert.deepEqual(await readSavedBy(path.join(ok.app, "Demo.mpr")), { savedBy: "11.12.6", cause: null });
     // no Studio Pro where the settings say it's installed: refused
     const install = path.join(ok.ws, "sp");
-    fs.writeFileSync(path.join(ok.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, mirror: { mendixInstall: install } }));
+    fs.writeFileSync(path.join(ok.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, studioProInstall: install }));
     let r = await plan(ok.ws, { facts: calm });
     assert.equal(r.refuse.length, 1);
     assert.match(r.refuse[0], /isn't installed at/);

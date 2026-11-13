@@ -1,4 +1,4 @@
-/* The box's review pages: the plan, the mirror and the summary. Tokens match the studio-pro-box research pages.
+/* The box's review pages: the plan and the summary. Tokens match the studio-pro-box research pages.
    Layout: one reading column; screenshot pairs side by side on wide screens, stacked on a phone. */
 :root {
   --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;

@@ -1,6 +1,0 @@
-<div class="mx-dataview mx-name-dataView2">
-  <div class="mx-dataview-content">
-  <div class="mx-dataview-message">
-    <div>
-      <p>
-        #text "No object"

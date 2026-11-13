@@ -2,8 +2,8 @@
 // agents) this does nothing.
 //
 // - A Studio Pro write to a document that is not in the build brief is refused. The brief is
-//   .claude/state/build-brief.json, which Gate 4 writes with
-//   skills/gate-4-build/scripts/build-brief.mjs before it launches builders. No brief, or one
+//   .claude/state/build-brief.json, which Gate 3 writes with
+//   skills/gate-3-build/scripts/build-brief.mjs before it launches builders. No brief, or one
 //   older than BRIEF_MAX_HOURS (left behind by a build that ended early), is refused too.
 // - A shell command that would change the brief or reach Studio Pro around the hooks is refused
 //   in its ordinary forms: build-brief.mjs set/add/clear, writing build-brief.json, mcp-call.mjs,

@@ -1,8 +1,0 @@
-{
-  "$comment": "Static images of the last build, written by src/data/images-build.ts (npm run generate). Empty until the first generate.",
-  "source": {
-    "dir": "",
-    "mtime": ""
-  },
-  "images": {}
-}

@@ -1,2 +1,0 @@
-<span class="badge mx-name-badge1 status-badge widget-badge">
-  #text "Draft"

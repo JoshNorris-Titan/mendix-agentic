@@ -394,17 +394,17 @@ test("auto-push: without a .gitignore it still never records the checkout, a nes
   const w = workspace();
   try {
     fs.rmSync(path.join(w.ws, ".gitignore"));
-    const mirror = path.join(w.ws, "mirror");
-    fs.mkdirSync(mirror);
-    git(mirror, "init", "-q");
+    const side = path.join(w.ws, "tests");
+    fs.mkdirSync(side);
+    git(side, "init", "-q");
     fs.mkdirSync(path.join(w.ws, ".claude", "state"), { recursive: true });
     fs.writeFileSync(path.join(w.ws, ".claude", "state", "ledger.json"), "{}");
     fs.writeFileSync(path.join(w.ws, "CLAUDE.md"), "# Demo\n");
     const out = run("auto-push.mjs", { hook_event_name: "Stop" }, w.env);
     const tracked = git(w.ws, "ls-files").split("\n");
     assert.ok(tracked.includes("CLAUDE.md"));
-    assert.ok(!tracked.some((t) => t === "app" || t.startsWith("app/") || t === "mirror" || t.startsWith(".claude/state")), tracked.join(","));
-    assert.match(out.systemMessage, /mirror.*separate git repo/);
+    assert.ok(!tracked.some((t) => t === "app" || t.startsWith("app/") || t === "tests" || t.startsWith(".claude/state")), tracked.join(","));
+    assert.match(out.systemMessage, /tests.*separate git repo/);
   } finally { w.done(); }
 });
 

@@ -1,10 +1,9 @@
-// The repos beside the app checkout that a run also changes, each kept on the ticket's own branch, so tickets in a batch
-// never mix and nothing reaches their main (studio-pro-box SPB-092):
-//   mirror  a project's own mirror when it is its own git repo (Titan Time's ui): branched where it is, so it must be
-//           clean; Josh puts his own work there away before a run. One with no remote (WebCoQuote's, private) keeps
-//           its ticket branch on this computer, never pushed
+// The repo beside the app checkout that a run also changes, kept on the ticket's own branch, so tickets in a batch
+// never mix and nothing reaches its main (studio-pro-box SPB-092):
 //   tests   a project's own end-to-end test repo (workflow.tests): a separate working copy (git worktree) on the
 //           ticket's branch, cut from origin/main, so Josh's own edits in that repo are never touched
+// A project's own mirror repo was the other side repo until the mirror was retired (SPB-265, 2026-11-13). A ticket
+// record from before then that still names one is left alone: the run says so and never touches that repo.
 // start.mjs --branch branches them, commit.mjs commits and pushes them after the app (no pull request), park.mjs
 // undoes them, run.mjs puts them back after a done run. A ticket started without --branch has none.
 // Also toMain, which brings a repo back from a finished ticket's branch to main, up to date with the remote.
@@ -19,14 +18,12 @@ const gitIn = (dir) => (...a) => execFileSync("git", ["-C", dir, ...a], { encodi
 const tryGit = (dir, ...a) => { try { return gitIn(dir)(...a); } catch { return null; } };
 const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 const isRepoRoot = (dir) => { const top = fs.existsSync(dir) && tryGit(dir, "rev-parse", "--show-toplevel"); return !!top && same(top, dir); };
-// a repo with no origin is kept on this computer on purpose (WebCoQuote's private mirror, SPB-089): never pushed
+// a repo with no origin is kept on this computer on purpose (SPB-089): never pushed
 const hasRemote = (dir) => tryGit(dir, "remote", "get-url", "origin") !== null;
-const inside = (dir, parent) => !path.relative(parent, dir).startsWith("..") && !path.isAbsolute(path.relative(parent, dir));
+// a side-repo record from before the mirror was retired (SPB-265): never touched again
+const retired = (s) => s.kind !== "tests";
+const retiredLine = (s) => `${s.kind}: ${s.dir} left as it is (the mirror was retired, SPB-265; that repo is no longer part of a run)`;
 
-/** The project's own mirror, when it is a git repo of its own (not the starter's mirror, not inside the checkout). */
-export function mirrorRepo() {
-  return cfg.workflow && isRepoRoot(cfg.mirrorDir) && !inside(cfg.mirrorDir, cfg.checkout) ? cfg.mirrorDir : null;
-}
 /** Where a ticket's working copy of the tests repo goes: in the run state, which no backup commits. */
 export const testsWorktree = (ticket) => path.join(cfg.stateDir, "side", `${ticket}-tests`);
 
@@ -56,25 +53,11 @@ export function toMain(dir, label, { offline = false } = {}) {
   return `${label}: on main at ${git("rev-parse", "--short=10", "HEAD")}${back}`;
 }
 
-/** Puts each side repo on ticket/<ticket>; returns their records for the ticket's state. Throws, undoing its own steps. */
+/** Puts the side repo on ticket/<ticket>; returns its records for the ticket's state. Throws, undoing its own steps. */
 export function startSide(ticket, restart) {
   const branch = `ticket/${ticket}`, done = [];
   const onRemote = (g) => { try { return !!g("ls-remote", "origin", `refs/heads/${branch}`); } catch { return false; } };
   try {
-    const mirror = mirrorRepo();
-    if (mirror) {
-      const g = gitIn(mirror);
-      const dirty = g("status", "--porcelain");
-      if (dirty) throw new Error(`the mirror ${mirror} has uncommitted changes; put them away before a run (they'd mix with the run's):\n${dirty}`);
-      toMain(mirror, "the mirror", { offline: true });
-      if (tryGit(mirror, "rev-parse", "--verify", "-q", `refs/heads/${branch}`)) {
-        if (!restart || onRemote(g)) throw new Error(`the mirror already has a ${branch} branch${onRemote(g) ? " on its remote" : ""}`);
-        g("branch", "-q", "-D", branch);
-      }
-      const restore = g("rev-parse", "HEAD");
-      g("switch", "-q", "-c", branch);
-      done.push({ kind: "mirror", dir: mirror, restore });
-    }
     if (cfg.testsDir) {
       const repo = cfg.testsDir;
       if (!isRepoRoot(repo)) throw new Error(`workflow.tests is ${repo}, which isn't a git repo`);
@@ -130,6 +113,7 @@ export function addedTestFiles(side) {
  */
 export function commitSide(ticket, side, message) {
   return (side ?? []).map((s) => {
+    if (retired(s)) return retiredLine(s);
     try { return commitOne(ticket, s, message); }
     catch (e) { return `${s.kind}: FAILED in ${s.kind === "tests" ? s.repo : s.dir}, NOT PUSHED: ${e.message.split("\n").find((l) => /fatal|error/i.test(l)) ?? e.message.split("\n")[0]}`; }
   });
@@ -154,21 +138,11 @@ function commitOne(ticket, s, message) {
   return `${s.kind}: committed and pushed ${head.slice(0, 10)} to ${branch}`;
 }
 
-/** Undoes a ticket's side repos (park): the mirror back to its restore point on main, the tests' working copy removed. */
+/** Undoes a ticket's side repo (park): the tests' working copy removed. */
 export function undoSide(ticket, side) {
   const branch = `ticket/${ticket}`;
   return (side ?? []).map((s) => {
-    if (s.kind === "mirror") {
-      const g = gitIn(s.dir);
-      const discarded = g("status", "--porcelain");
-      g("reset", "-q", "--hard", s.restore);
-      g("clean", "-fdq");
-      // a second park finds these already done
-      if (g("rev-parse", "--abbrev-ref", "HEAD") !== "main") g("switch", "-q", "main");
-      if (g("branch", "--list", branch)) g("branch", "-q", "-D", branch);
-      if (g("status", "--porcelain") || g("rev-parse", "HEAD") !== s.restore) throw new Error(`the mirror isn't back at ${s.restore} on main`);
-      return `mirror: back on main at ${s.restore.slice(0, 10)}; discarded:\n${discarded || "(nothing)"}`;
-    }
+    if (retired(s)) return retiredLine(s);
     const g = gitIn(s.repo);
     if (fs.existsSync(s.dir)) g("worktree", "remove", "--force", s.dir);
     if (tryGit(s.repo, "rev-parse", "--verify", "-q", `refs/heads/${branch}`)) g("branch", "-q", "-D", branch);
@@ -177,8 +151,7 @@ export function undoSide(ticket, side) {
 }
 
 /**
- * After a done run: the mirror back on main and the tests' working copy removed, each only when nothing is left
- * uncommitted. A ticket branch the run left empty (still at its restore point) goes too; one with commits stays, pushed
+ * After a done run: the tests' working copy removed, only when nothing is left uncommitted. A ticket branch the run left empty (still at its restore point) goes too; one with commits stays, pushed
  * or not, for Josh.
  */
 export function leaveSide(ticket, side) {
@@ -188,7 +161,7 @@ export function leaveSide(ticket, side) {
   };
   return (side ?? []).map((s) => {
     try {
-      if (s.kind === "mirror") { const line = toMain(s.dir, "the mirror", { offline: true }); dropIfEmpty(s.dir, s.restore); return line; }
+      if (retired(s)) return retiredLine(s);
       if (tryGit(s.dir, "status", "--porcelain")) return `tests: ${s.dir} has uncommitted changes, left in place`;
       if (fs.existsSync(s.dir)) gitIn(s.repo)("worktree", "remove", s.dir);
       dropIfEmpty(s.repo, s.restore);

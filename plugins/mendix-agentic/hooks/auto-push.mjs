@@ -128,7 +128,7 @@ try { work: {
   }
 
   // Never part of the backup, even if the .gitignore is missing or wrong: the Mendix
-  // checkout, any other nested repo (the mirror), and the hooks' own state.
+  // checkout, any other nested repo (a test repo), and the hooks' own state.
   const project = loadProject(dir);
   const neverStage = [".claude/state"];
   if (project) neverStage.push(path.relative(root, project.checkoutDir).replace(/\\/g, "/"));

@@ -1,6 +1,0 @@
-{
-  "$comment": "The app's enumerations, written by fixtures/data/extract-enumerations.mjs (npm run generate). Empty until the first generate.",
-  "source": {},
-  "missing": [],
-  "enumerations": {}
-}

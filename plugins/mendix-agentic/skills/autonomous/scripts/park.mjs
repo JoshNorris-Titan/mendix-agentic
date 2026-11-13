@@ -1,7 +1,7 @@
 // Parks the current ticket when a step has no route: nothing is pushed, the checkout goes back to the ticket's
 // restore point (start.mjs), the plan's Status says which step stopped it and why, and the review pages show
-// the park as a setup gap. Run it instead of guessing or leaving half-done work. The ticket's side repos (the
-// project's own mirror and tests repos, side-repos.mjs) are put back too: the mirror to its restore point on main, the
+// the park as a setup gap. Run it instead of guessing or leaving half-done work. The ticket's side repo (the
+// project's own tests repo, side-repos.mjs) is put back too: the
 // tests' working copy removed. A ticket started on its own branch ends back on main, its empty branch deleted from the remote.
 // Usage: node park.mjs --step "<step>" --why "<reason>" [--evidence "<what was tried, what it said>"]
 // Exit 0 when parked and verified; exit 1 with the reason when any part didn't happen.

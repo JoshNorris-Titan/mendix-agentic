@@ -1,5 +1,5 @@
 # Studio Pro's own right-click "Convert to nanoflow" / "Convert to microflow" in the App Explorer, for convert.mjs
-# (from SPB-068's convert.ps1). convert.mjs reads the model back afterwards; this checks Gate 4 itself too, so running
+# (from SPB-068's convert.ps1). convert.mjs reads the model back afterwards; this checks Gate 3 itself too, so running
 # it directly can't skip the approval. Prints what it did; fails on an error box or a missing or disabled menu item.
 # Usage: powershell -File convert-ui.ps1 [-App <app>] -Module MyFirstModule -Name MF_X -To nanoflow -Modules A,B,...
 #   -Modules: every module name in the app, so the row is taken only from under -Module, never a same-named flow
@@ -9,8 +9,8 @@ param([string]$App, [Parameter(Mandatory)][string]$Module, [Parameter(Mandatory)
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
 Add-Type -AssemblyName System.Windows.Forms
-$gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 4
-if ($LASTEXITCODE -ne 0) { throw "Gate 4: $gate" }
+$gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 3
+if ($LASTEXITCODE -ne 0) { throw "Gate 3: $gate" }
 $p = Get-AppStudioPro $App
 $main = $AE::FromHandle($p.MainWindowHandle)
 $allModules = $Modules -split ','

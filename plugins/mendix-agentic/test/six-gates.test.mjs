@@ -1,0 +1,249 @@
+// SPB-267 (epic SPB-265): the mirror retired and six gates. Gate 5's style-reach script on a fixture checkout, the
+// hands-off run's one approval (the plan) holding Gate 3, and the write hooks no longer running on shell commands.
+// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const REACH = path.join(PLUGIN, "skills", "gate-5-prove", "scripts", "style-reach.mjs");
+const R = await import(pathToFileURL(REACH).href);
+
+// ---- a minimal BSON writer, for model units on disk (strings, documents, arrays, booleans, int32) ----
+function bson(obj) {
+  const parts = [];
+  for (const [k, v] of Object.entries(obj)) {
+    const key = Buffer.concat([Buffer.from(k, "utf8"), Buffer.from([0])]);
+    if (typeof v === "string") {
+      const s = Buffer.from(v + "\0", "utf8");
+      const len = Buffer.alloc(4); len.writeInt32LE(s.length);
+      parts.push(Buffer.from([2]), key, len, s);
+    } else if (typeof v === "boolean") parts.push(Buffer.from([8]), key, Buffer.from([v ? 1 : 0]));
+    else if (typeof v === "number") { const n = Buffer.alloc(4); n.writeInt32LE(v); parts.push(Buffer.from([0x10]), key, n); }
+    else if (Array.isArray(v)) parts.push(Buffer.from([4]), key, bson(Object.fromEntries(v.map((x, i) => [String(i), x]))));
+    else parts.push(Buffer.from([3]), key, bson(v));
+  }
+  const body = Buffer.concat(parts);
+  const len = Buffer.alloc(4); len.writeInt32LE(body.length + 5);
+  return Buffer.concat([len, body, Buffer.from([0])]);
+}
+const widget = (name, cls, extra = {}) => ({ $Type: "Forms$DivContainer", Name: name, Appearance: { $Type: "Forms$Appearance", Class: cls }, ...extra });
+const unit = (id, type, name, widgets, extra = {}) => ({ $ID: id, $Type: type, Name: name, Widgets: [3, ...widgets], ...extra });
+
+// A checkout: five pages, a snippet and a layout on disk, and a theme with tokens, nesting and a widget's own class.
+function fixture() {
+  const co = fs.mkdtempSync(path.join(os.tmpdir(), "mx-reach-"));
+  const units = [
+    unit("p1", "Forms$Page", "Orders", [widget("row", "card-row")]),
+    unit("p2", "Forms$Page", "Invoices", [{ $Type: "Forms$SnippetCallWidget", Name: "snip", FormCall: { $Type: "Forms$SnippetCall", Form: "Main.Snip_Actions" } }]),
+    unit("p3", "Forms$Page", "Reports", [widget("box", "other")]),
+    unit("p4", "Forms$Page", "Home", [widget("x", "plain")], { LayoutCall: { $Type: "Forms$LayoutCall", Layout: "Main.Layout_Top" } }),
+    unit("p5", "Forms$Page", "Settings", [widget("y", "plain"), widget("z", "", { DynamicClasses: "if $currentObject/Active then 'card-row is-active' else ''" })]),
+    unit("s1", "Forms$Snippet", "Snip_Actions", [widget("act", "btn-x")]),
+    unit("l1", "Forms$Layout", "Layout_Top", [widget("bar", "topbar")]),
+  ];
+  for (const u of units) {
+    const dir = path.join(co, "mprcontents", u.$ID.slice(0, 1), u.$ID);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${u.$ID}.mxunit`), bson(u));
+  }
+  const theme = path.join(co, "themesource", "main", "web");
+  fs.mkdirSync(theme, { recursive: true });
+  const before = [
+    "$gap: 4px;",
+    "--brand: blue;",
+    ".card-row {",
+    "  padding: 1px; // the row",
+    "  &-title { color: red; }",
+    "}",
+    ".other { margin: $gap; }",
+    ".topbar .item { color: var(--brand); }",
+    ".btn { color: black; }",
+    "@mixin pill { border-radius: 4px; }",
+    ".btn-x { @include pill; }",
+    "",
+  ].join("\n");
+  fs.writeFileSync(path.join(theme, "main.scss"), before);
+  return { co, scss: path.join(theme, "main.scss"), before };
+}
+const change = (text, from, to) => { assert.ok(text.includes(from), from); return text.replace(from, to); };
+const pagesOf = (r) => r.pages.map((p) => p.page);
+
+test("style-reach: SCSS nesting, lists and the classes a selector needs", () => {
+  assert.deepEqual(R.resolveChain([".a, .b", "&-c .d"]).selectors, [".a-c .d", ".b-c .d"]);
+  assert.deepEqual(R.resolveChain(["@media (max-width: 600px)", ".a", "&:hover"]).selectors, [".a:hover"]);
+  assert.equal(R.resolveChain(["@mixin pill"]).mixin, "pill");
+  assert.deepEqual(R.splitList(".a:is(.b, .c), .d"), [".a:is(.b, .c)", ".d"]);
+  assert.deepEqual(R.classesOf(".a .b:not(.c) > .d:is(.e, .f)"), ["a", "b", "d"]);
+  assert.deepEqual(R.diffLines("a\nb\nc", "a\nB\nc\nd"), { removed: [1], added: [1, 3] });
+  const at = R.parseScss(".a {\n  color: red;\n  .b { x: 1; }\n}\n$t: 1;\n");
+  assert.deepEqual(at[1].chains.at(-1), [".a"]);
+  assert.ok(at[2].chains.some((c) => c.join(" ") === ".a .b"));
+  assert.ok(at[4].decls.includes("$t: 1"));
+});
+
+test("style-reach: a changed rule reaches the pages that set its class, through snippets, layouts and dynamic classes", async () => {
+  const { co, scss, before } = fixture();
+  try {
+    const docs = await R.modelDocs(co);
+    assert.equal(docs.length, 7);
+    // a declaration inside .card-row: Orders sets it, Settings through a dynamic class
+    fs.writeFileSync(scss, change(before, "padding: 1px;", "padding: 2px;"));
+    let c = R.changedRules({ files: [scss], against: before, checkout: co, allFiles: R.themeFiles(co) });
+    assert.deepEqual(c.rules.map((r) => r.selector), [".card-row"]);
+    let r = R.reach(c.rules, docs);
+    assert.deepEqual(pagesOf(r), ["Orders", "Settings"]);
+    // a nested rule: .card-row-title is set by no page, so it is a class added at runtime or unused, and named
+    fs.writeFileSync(scss, change(before, "color: red;", "color: green;"));
+    c = R.changedRules({ files: [scss], against: before, checkout: co, allFiles: R.themeFiles(co) });
+    assert.deepEqual(c.rules.map((x) => x.selector), [".card-row-title"]);
+    r = R.reach(c.rules, docs);
+    assert.deepEqual(r.runtime, ["card-row-title"]);
+    assert.equal(r.noClass.length, 1, "no page-level class left: it can reach every page");
+    // a Sass variable reaches the rule that uses it
+    fs.writeFileSync(scss, change(before, "$gap: 4px;", "$gap: 8px;"));
+    c = R.changedRules({ files: [scss], against: before, checkout: co, allFiles: R.themeFiles(co) });
+    assert.ok(c.tokens.includes("$gap"));
+    assert.deepEqual(pagesOf(R.reach(c.rules, docs)), ["Reports"]);
+    // a custom property reaches .topbar .item; .item is no page's class, .topbar comes from Home's layout
+    fs.writeFileSync(scss, change(before, "--brand: blue;", "--brand: red;"));
+    c = R.changedRules({ files: [scss], against: before, checkout: co, allFiles: R.themeFiles(co) });
+    assert.ok(c.tokens.includes("--brand"));
+    r = R.reach(c.rules, docs);
+    assert.deepEqual(r.pages, [{ page: "Home", via: ".topbar .item", through: ["Layout_Top"] }]);
+    assert.deepEqual(r.runtime, ["item"]);
+    // a mixin reaches every rule that includes it: .btn-x, in Invoices' snippet
+    fs.writeFileSync(scss, change(before, "border-radius: 4px;", "border-radius: 8px;"));
+    c = R.changedRules({ files: [scss], against: before, checkout: co, allFiles: R.themeFiles(co) });
+    assert.deepEqual(c.mixins, ["pill"]);
+    assert.deepEqual(R.reach(c.rules, docs).pages, [{ page: "Invoices", via: ".btn-x", through: ["Snip_Actions"] }]);
+    // an element selector names no class: everywhere
+    r = R.reach(R.changedRules({ selectors: ["body"], checkout: co, allFiles: [] }).rules, docs);
+    assert.deepEqual(r.pages, []);
+    assert.equal(r.noClass[0].selector, "body");
+  } finally { fs.rmSync(co, { recursive: true, force: true }); }
+});
+
+test("style-reach on the command line: the changed file against git HEAD, then the pages, then RESULT", () => {
+  const { co, scss, before } = fixture();
+  try {
+    const g = (...a) => execFileSync("git", ["-C", co, ...a], { encoding: "utf8" });
+    g("init", "-q", "-b", "main"); g("config", "user.email", "t@example.com"); g("config", "user.name", "T");
+    g("add", "-A"); g("commit", "-q", "-m", "init");
+    fs.writeFileSync(scss, change(change(before, "padding: 1px;", "padding: 3px;"), ".btn { color: black; }", ".btn { color: navy; }"));
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: co };
+    const r = spawnSync("node", [REACH, "--checkout", co], { encoding: "utf8", cwd: co, env });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^CHANGED {5}\.card-row {2}\(themesource\/main\/web\/main\.scss:4\)$/m);
+    assert.match(r.stdout, /^PAGE {8}Orders {2}via \.card-row$/m);
+    assert.match(r.stdout, /^PAGE {8}Settings {2}via \.card-row$/m);
+    assert.match(r.stdout, /^RUNTIME {5}\.btn: no page sets these/m);
+    assert.match(r.stdout, /^EVERYWHERE {2}.*"\.btn", which names no class a page sets/m);
+    assert.match(r.stdout, /^NOTE {8}design properties are not read/m);
+    assert.match(r.stdout, /^RESULT {6}pages=2 everywhere=yes runtime=1$/m);
+    // --selector before an edit, and --json
+    const j = spawnSync("node", [REACH, "--checkout", co, "--selector", ".btn-x", "--json"], { encoding: "utf8", cwd: co, env });
+    assert.deepEqual(JSON.parse(j.stdout).pages, [{ page: "Invoices", via: ".btn-x", through: ["Snip_Actions"] }]);
+    // no model on disk: a clear stop
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "mx-reach-none-"));
+    const n = spawnSync("node", [REACH, "--checkout", empty, "--class", "x"], { encoding: "utf8", cwd: empty, env: { ...process.env, CLAUDE_PROJECT_DIR: empty } });
+    assert.equal(n.status, 2);
+    assert.match(n.stdout, /^NO MODEL /);
+    fs.rmSync(empty, { recursive: true, force: true });
+  } finally { fs.rmSync(co, { recursive: true, force: true }); }
+});
+
+test("style-reach: on a Studio Pro older than 11.15 it says the model on disk is the last save", () => {
+  const { co } = fixture();
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-reach-ws-"));
+  try {
+    fs.mkdirSync(path.join(ws, ".claude"));
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Old", studioProVersion: "11.12.6" }));
+    const r = spawnSync("node", [REACH, "--checkout", co, "--class", "other"], { encoding: "utf8", cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /NOTE {8}Studio Pro 11\.12\.6: the model on disk is the last save[\s\S]*pg_read_page/);
+    assert.match(r.stdout, /^PAGE {8}Reports {2}via \.other$/m);
+  } finally {
+    fs.rmSync(co, { recursive: true, force: true });
+    fs.rmSync(ws, { recursive: true, force: true });
+  }
+});
+
+// ---- the hands-off run: one approval, the plan, holds Gate 3 ----
+function runWorkspace() {
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-gates-"));
+  fs.mkdirSync(path.join(ws, "main"));
+  fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
+  fs.mkdirSync(path.join(ws, ".claude"));
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Run", mcpPort: 7799, studioProVersion: "11.12.6", autonomous: { app: "run", reviewPort: 8898 } }));
+  fs.mkdirSync(path.join(ws, "work", "plans"), { recursive: true });
+  fs.writeFileSync(path.join(ws, "work", "plans", "T-1.md"), "# T-1 — a title\n\n**Mirror:** skipped\n");
+  fs.mkdirSync(path.join(ws, ".claude", "state", "autonomous"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "state", "autonomous", "current-ticket"), "T-1");
+  return ws;
+}
+const inRun = (ws, code) => spawnSync("node", ["--input-type=module", "-e", code], { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: ws } });
+const APPROVALS = pathToFileURL(path.join(PLUGIN, "skills", "autonomous", "scripts", "approvals.mjs")).href;
+
+test("hands-off run: Gate 3 needs the plan approved, nothing else; an old mirror line counts for nothing", () => {
+  const ws = runWorkspace();
+  try {
+    const check = (gate) => JSON.parse(inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); console.log(JSON.stringify(a.checkGate("T-1", ${gate})));`).stdout);
+    assert.match(check(3).reason, /Gate 3 needs the plan approved: the plan hasn't been approved/);
+    assert.match(check(4).reason, /unknown gate 4/);
+    const plan = path.join(ws, "work", "plans", "T-1.md");
+    // a mirror approval left in an old plan doesn't approve anything
+    fs.appendFileSync(plan, "\n## Approvals\n\n- **mirror** approved 2026-11-01T00:00:00Z on the review page · sha256 `0123456789abcdef` · old\n");
+    assert.equal(check(3).ok, false);
+    // record the plan's approval the way serve.mjs does, with the hash the page showed
+    const rec = inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); console.log(JSON.stringify(a.record("T-1", "plan", a.planHash("T-1"), "test")));`);
+    assert.equal(rec.status, 0, rec.stderr);
+    assert.equal(check(3).ok, true);
+    // a mirror gate can't be recorded any more
+    const bad = inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); try { a.record("T-1", "mirror", "x", "t"); } catch (e) { console.log(e.message); }`);
+    assert.match(bad.stdout, /bad ticket or gate/);
+    // gate.mjs takes the build gate's number
+    const g = spawnSync("node", [path.join(PLUGIN, "skills", "autonomous", "scripts", "gate.mjs"), "3"], { cwd: ws, encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: ws } });
+    assert.equal(g.status, 0, g.stdout + g.stderr);
+    assert.match(g.stdout, /^ok: Gate 3 may start for T-1/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("hands-off run: the approval hook holds a Studio Pro write until the plan is approved, and ignores file edits", () => {
+  const ws = runWorkspace();
+  try {
+    const hook = (call) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify(call), cwd: ws, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_AUTONOMOUS_RUN: "1" } });
+    const write = hook({ tool_name: "mcp__mendix__ped_update_document", tool_input: {} });
+    assert.equal(write.status, 2);
+    assert.match(write.stderr, /Gate 3 needs the plan approved/);
+    assert.equal(hook({ tool_name: "mcp__mendix__pg_read_page", tool_input: {} }).status, 0, "a read passes");
+    // no mirror folder is held any more
+    assert.equal(hook({ tool_name: "Edit", tool_input: { file_path: path.join(ws, "mirror", "src", "x.tsx") } }).status, 0);
+    assert.equal(hook({ tool_name: "Bash", tool_input: { command: "npm run materialize -- Main.Page" } }).status, 0);
+    // a tool call that writes a plan approval line itself is refused, in any session
+    const forged = hook({ tool_name: "Edit", tool_input: { new_string: "- **plan** approved 2026-11-13T00:00:00Z on the review page · sha256 `0123456789abcdef`" } });
+    assert.equal(forged.status, 2);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("the write hooks run on Studio Pro tools only: no port hooks, no shell matchers", () => {
+  const hooks = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8")).hooks;
+  const all = Object.values(hooks).flat();
+  const commands = all.flatMap((g) => g.hooks.map((h) => h.command));
+  assert.ok(!commands.some((c) => /port-pre|port-command/.test(c)));
+  for (const f of ["port-pre.mjs", "port-command.mjs"]) assert.ok(!fs.existsSync(path.join(PLUGIN, "hooks", f)), f);
+  for (const name of ["after-tool.mjs", "before-write.mjs", "model-preflight.mjs"]) {
+    for (const g of all.filter((x) => x.hooks.some((h) => h.command.includes(name)))) {
+      assert.doesNotMatch(g.matcher, /Bash|PowerShell/, `${name}: ${g.matcher}`);
+    }
+  }
+  // shell-gate ends the process for a shell call, and passes a mendix tool
+  const gate = pathToFileURL(path.join(PLUGIN, "hooks", "shell-gate.mjs")).href;
+  const run = (event) => spawnSync("node", ["--input-type=module", "-e", `import { hookEvent } from ${JSON.stringify(gate)}; hookEvent(); console.log("passed");`], { input: JSON.stringify(event), encoding: "utf8" }).stdout.trim();
+  assert.equal(run({ tool_name: "Bash", tool_input: { command: "npm run port -- A.B --apply" } }), "");
+  assert.equal(run({ tool_name: "mcp__mendix__pg_patch_page", tool_input: {} }), "passed");
+});

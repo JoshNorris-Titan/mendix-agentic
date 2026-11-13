@@ -8,7 +8,7 @@ description: Open this workspace's checkout in Studio Pro on its own MCP port, f
 One launcher for every project. Everything it needs is in the workspace's
 `.claude/mendix-project.json`: `checkout` (and `mpr`), `studioProVersion`, `mcpPort`, `branch`
 (default `main`), `launch.args` (default none), `launch.minFreeRamGB` (default 1.5) and, when
-Studio Pro isn't in Mendix's default folder, `mirror.mendixInstall`. It needs no `autonomous`
+Studio Pro isn't in Mendix's default folder, `studioProInstall`. It needs no `autonomous`
 block, and it never takes a hands-off run's `autonomous.studioProArgs`: those are for runs.
 
 **Never hand-roll the launch** (`Start-Process studiopro.exe <app>.mpr`). It skips the checks below,

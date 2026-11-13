@@ -4,15 +4,15 @@
 # The value is read from a file and never printed, logged or passed on a command line.
 #   App Settings > Configurations > <Config> > Edit > Constants > New (or Edit if the constant has a value already)
 #   > Select Constant (search) > Select > Private > Value > OK, OK, OK
-# Checks Gate 4 first, like every model write. Studio Pro must be open on the app (open-app.ps1).
+# Checks Gate 3 first, like every model write. Studio Pro must be open on the app (open-app.ps1).
 # Usage: powershell -File private-value.ps1 [-App <app>] -Constant UnitTesting.RemoteApiPassword -ValueFile <path> [-Config Default]
 param([string]$App, [Parameter(Mandatory)][string]$Constant, [Parameter(Mandatory)][string]$ValueFile,
       [string]$Config = 'Default')
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
 . (Join-Path $PSScriptRoot 'config.ps1'); if (-not $App) { $App = (Get-AutoConfig).app }
-$gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 4 --app $App
-if ($LASTEXITCODE -ne 0) { throw "Gate 4: $gate" }
+$gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 3 --app $App
+if ($LASTEXITCODE -ne 0) { throw "Gate 3: $gate" }
 if (-not (Test-Path -LiteralPath $ValueFile)) { throw "No value file $ValueFile" }
 $value = (Get-Content -LiteralPath $ValueFile -Raw -Encoding UTF8).Trim()
 if (-not $value) { throw "The value file is empty" }

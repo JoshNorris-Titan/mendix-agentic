@@ -1,5 +1,5 @@
 // Checks that a gate may start for a ticket, from the approvals in its plan file (approvals.mjs).
-// Usage: node gate.mjs <3|4> [ticket] [--app <app>]   ticket defaults to the current one (config.mjs currentTicketFile)
+// Usage: node gate.mjs 3 [ticket] [--app <app>]   Gate 3, the build (the only gate held for an approval); ticket defaults to the current one (config.mjs currentTicketFile)
 // --app: the app about to be written; refused unless it's the config's own app (as model.mjs does)
 // Exit 0 and "ok" when the gate may start; exit 1 and the reason when it may not.
 import { cfg, checkGate, currentTicket } from "./approvals.mjs";

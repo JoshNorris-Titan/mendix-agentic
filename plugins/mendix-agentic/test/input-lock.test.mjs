@@ -330,8 +330,6 @@ const REGISTRY = {
     kind: "not-studio-pro", proof: "const INTERPRETERS = new Set([",
     allow: Array.of('"invoke-command", "start-job", "start-threadjob", "invoke-item",', "? /ProcessStartInfo|WScript\\.Shell|Shell\\.Application|-ComObject|Win32_Process|Invoke-CimMethod|", "if (powershell && /ProcessStartInfo|Diagnostics\\.Process\\]\\s*::\\s*Start|WScript\\.Shell|"),
   },
-  // taskkill on the screen demo's own child process tree
-  "skills/screen-demo/scripts/lib/env.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"]') },
   // taskkill on the upgrade's own `claude plugin` child at its timeout
   "skills/upgrade-suite/scripts/upgrade.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', 'else process.kill(-pid, "SIGKILL");') },
 };

@@ -1,7 +1,7 @@
 // Serves the box's review pages (config.mjs servedDir) on 127.0.0.1 only. Josh reaches them through the ssh
 // forward; nothing on the network can. GET and HEAD for files inside the served folder, plus two calls for the
 // Approve button on each page (approve.js):
-//   GET  /status?ticket=X              the plan and mirror approvals and whether each still matches
+//   GET  /status?ticket=X              the plan approval and whether it still matches
 //   POST /approve {ticket, gate, hash}  records Josh's approval in the plan file (approvals.mjs), only when
 //                                      hash (what the page showed) is still what's there
 // Every request must name this machine as its Host (127.0.0.1 or localhost), so a web page elsewhere that points its
@@ -30,7 +30,7 @@ http.createServer((req, res) => {
   if (req.method === "GET" && url.pathname === "/status") {
     const ticket = url.searchParams.get("ticket");
     if (!validTicket(ticket)) return json(res, 400, { error: "bad ticket" });
-    return json(res, 200, { plan: status(ticket, "plan"), mirror: status(ticket, "mirror") });
+    return json(res, 200, { plan: status(ticket, "plan") });
   }
   if (req.method === "POST" && url.pathname === "/approve") {
     const origin = req.headers.origin, site = req.headers["sec-fetch-site"];

@@ -129,7 +129,7 @@ test("settings: tests.unit and tests.newEndToEnd false each put one plain line i
 });
 
 test("settings: preCommit.checks needs a name and a command for each check", () => {
-  const ok = S.normalize({ preCommit: { checks: [{ name: "Mirror", run: "npm run gate", cwd: "ui" }] } }, null);
+  const ok = S.normalize({ preCommit: { checks: [{ name: "E2E", run: "npm test", cwd: "tests" }] } }, null);
   assert.deepEqual(ok.problems, []);
   for (const checks of [[{ run: "x" }], [{ name: "x" }], [{ name: "x", run: "y", cwd: "" }], "npm test"]) {
     const s = S.normalize({ preCommit: { checks } }, null);
