@@ -59,14 +59,24 @@ const summary = arr(page.summary).map(str).filter(Boolean);
 if (!summary.length) fail('page has no "summary" paragraphs');
 const round = Number.isInteger(page.round) && page.round > 0 ? page.round : 1;
 
+// One line of text: newlines would let a label forge a line in the copied answers.
+const oneLine = (x, what) => { if (/[\r\n\u2028\u2029]/.test(x)) fail(`${what} must be one line (no line breaks)`); };
+const idOf = (x, fallback, what) => {
+  if (x === undefined || x === null || x === "") return fallback;
+  if (typeof x !== "string") fail(`${what} id must be a string, not ${JSON.stringify(x)}`);
+  return x.trim() || fallback;
+};
+if (page.designs !== undefined && !Array.isArray(page.designs)) fail('"designs" must be a list');
+if (page.questions !== undefined && !Array.isArray(page.questions)) fail('"questions" must be a list');
 arr(page.designs).forEach((d, i) => { if (!isObj(d)) fail(`design ${i + 1} is not an object`); });
-const designs = arr(page.designs).map((d, i) => ({ ...d, id: str(d.id) || String.fromCharCode(65 + i) }));
+const designs = arr(page.designs).map((d, i) => ({ ...d, id: idOf(d.id, String.fromCharCode(65 + i), `design ${i + 1}'s`) }));
 const ids = new Set();
 for (const d of designs) {
   if (!ID_RE.test(d.id)) fail(`design id "${d.id}" may hold only letters, digits, _ and -`);
   if (ids.has(d.id)) fail(`two designs have the id "${d.id}"`);
   ids.add(d.id);
   if (!str(d.title)) fail(`design ${d.id} has no "title"`);
+  oneLine(d.title, `design ${d.id}'s title`);
   if (!str(d.markup)) fail(`design ${d.id} has no "markup"`);
   if (/<script\b/i.test(d.markup)) {
     d.markup = d.markup.replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
@@ -78,18 +88,26 @@ if (recommendedDesigns.length > 1) fail("more than one design is marked recommen
 if (designs.length > 1 && !recommendedDesigns.length) note("several designs and none marked recommended: nothing is preselected; mark the one you'd pick");
 
 arr(page.questions).forEach((q, i) => { if (!isObj(q)) fail(`question ${i + 1} is not an object`); });
-const questions = arr(page.questions).map((q, i) => ({ ...q, id: str(q.id) || `Q${i + 1}` }));
+const questions = arr(page.questions).map((q, i) => ({ ...q, id: idOf(q.id, `Q${i + 1}`, `question ${i + 1}'s`) }));
 const qids = new Set();
 for (const q of questions) {
   if (!ID_RE.test(q.id)) fail(`question id "${q.id}" may hold only letters, digits, _ and -`);
   if (qids.has(q.id)) fail(`two questions have the id "${q.id}" (an unnamed question is Q<its position>)`);
   qids.add(q.id);
   if (!str(q.text)) fail(`question ${q.id} has no "text"`);
+  oneLine(q.text, `question ${q.id}'s text`);
   const options = arr(q.options);
   if (!options.length) fail(`question ${q.id} has no options`);
   const rec = options.filter((o) => o && o.recommended === true);
   if (rec.length !== 1) fail(`question ${q.id} must mark exactly one option "recommended": true (it has ${rec.length})`);
-  for (const o of options) if (!str(o && o.label)) fail(`question ${q.id} has an option with no "label"`);
+  const labels = new Set();
+  for (const o of options) {
+    if (!str(o && o.label)) fail(`question ${q.id} has an option with no "label"`);
+    oneLine(o.label, `question ${q.id}'s option "${str(o.label)}"`);
+    if (str(o.label).toLowerCase() === "not sure, ticket it") fail(`question ${q.id}: "Not sure, ticket it" is added by the page; don't list it as an option`);
+    if (labels.has(str(o.label))) fail(`question ${q.id} has two options labelled "${str(o.label)}"`);
+    labels.add(str(o.label));
+  }
 }
 const designOpen = designs.length > 1;
 const nothingOpen = !designOpen && questions.length === 0;
@@ -99,9 +117,10 @@ const APPROVALS = { approved: "Approved", "approved-auto-approve": "Approved, au
 let approvedAs = null;
 if (page.approval !== undefined) {
   const ap = page.approval;
-  if (!isObj(ap) || !(ap.answer in APPROVALS)) fail(`"approval" must be { "answer": "approved" | "approved-auto-approve", "round": N, "at": "<ISO date>" }, not ${JSON.stringify(ap)}`);
-  if (!Number.isInteger(ap.round) || ap.round < 1) fail('"approval.round" must be the round Josh approved in (a whole number from 1)');
-  if (typeof ap.at !== "string" || Number.isNaN(Date.parse(ap.at))) fail('"approval.at" must be an ISO date, e.g. "2026-11-13T17:40:00Z"');
+  if (!isObj(ap) || typeof ap.answer !== "string" || !Object.hasOwn(APPROVALS, ap.answer)) fail(`"approval" must be { "answer": "approved" | "approved-auto-approve", "round": N, "at": "<ISO date>" }, not ${JSON.stringify(ap)}`);
+  if (!Number.isInteger(ap.round) || ap.round < 1 || ap.round > round) fail(`"approval.round" must be the round Josh approved in: a whole number from 1 to this page's round (${round})`);
+  const ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
+  if (typeof ap.at !== "string" || !ISO.test(ap.at) || Number.isNaN(Date.parse(ap.at))) fail('"approval.at" must be an ISO date, e.g. "2026-11-13T17:40:00Z"');
   approvedAs = APPROVALS[ap.answer];
 }
 if (approvedAs && !nothingOpen) fail('"approval" is recorded but there are still open questions or more than one design');
@@ -209,7 +228,9 @@ if (designs.length) {
 
 // ---- assemble ---------------------------------------------------------------------------------------
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const jsonForScript = (v) => JSON.stringify(v).replace(/</g, String.fromCharCode(92) + "u003c"); // JSON.parse reads it back; a closing script tag in the data cannot end the block
+const jsonForScript = (v) => JSON.stringify(v).replace(/</g, String.fromCharCode(92) + "u003c"); // JSON.parse reads it back; no "<" survives to end the block
+// Raw text going into a script element: neither a closing tag nor "<!--" may appear as written.
+const scriptSafe = (t) => String(t).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
 const ticket = str(page.ticket);
 const eyebrow = [ticket, "Gate 1", `round ${round}`, approvedAs ? approvedAs.toLowerCase() : approval ? "waiting for your approval" : "waiting for your answers"].filter(Boolean).join(" · ");
 const kind = str(page.kind);
@@ -285,7 +306,7 @@ function frameDoc(d) {
   const markup = pageClass ? `<div class="mx-page ${esc(pageClass)}">${d.markup}</div>` : d.markup;
   const script = str(d.script);
   const userScript = script
-    ? `<script>try{(function(root){\n${script.replace(/<\/script/gi, "<\\/script")}\n})(document.getElementById("g1-root"))}catch(e){window.__g1err=String(e&&e.message||e)}</script>`
+    ? `<script>try{(function(root){\n${scriptSafe(script)}\n})(document.getElementById("g1-root"))}catch(e){window.__g1err=String(e&&e.message||e)}</script>`
     : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${[...fontLinks].map((u) => `<link rel="stylesheet" href="${esc(u)}">`).join("")}
@@ -331,7 +352,7 @@ ${PAGE_CSS}
   </section>
 </main>
 <script type="application/json" id="g1-data">${jsonForScript({ ticket, round, designs: designData, questions: questions.map((q) => ({ id: q.id, text: str(q.text) })), offerApproval: approval })}</script>
-<script type="text/plain" id="g1-theme">${themeCss.replace(/<\/script/gi, "<\\/script")}</script>
+<script type="text/plain" id="g1-theme">${scriptSafe(themeCss)}</script>
 <script type="application/json" id="g1-fonts">${jsonForScript([...fontLinks])}</script>
 <script>
 ${PAGE_SCRIPT}

@@ -56,9 +56,12 @@ returned nothing.
 
 If designs are missing, say which, and rerun those directions once: the same args with
 `"rerun": true`, `directions` set to just the missing ones, the same `level` and `designsPerAgent`,
-and `firstId` set to the number of designs already in hand (so the new ids follow on). A rerun may
-use one agent; it never goes over the level's top counts. If the rerun comes back empty too, carry
-on with what came back and say so on the page.
+and `firstId` set to the first run's `agents` × `designsPerAgent` (the highest id index in hand + 1:
+a dropped agent's letters stay unused, so 3 agents × 2 with the middle one dropped leaves A, B, E, F
+and the rerun takes `firstId: 6`, giving G and H). A rerun may use one agent, and `firstId` plus its
+designs may not pass the level's top count (8 at level 3, 15 at level 4); if it would, rerun with
+`designsPerAgent: 1` or draw the missing ones yourself. If the rerun comes back empty too, carry on
+with what came back and say so on the page.
 
 ## 3. Put them on the Gate 1 page
 

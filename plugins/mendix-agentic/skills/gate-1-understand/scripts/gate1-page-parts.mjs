@@ -108,6 +108,8 @@ export const PAGE_SCRIPT = String.raw`
     if (m.type === "ready") {
       tell(e.source, { g1: 1, type: "theme", css: theme, fonts: fonts });
       tell(e.source, { g1: 1, type: "mark", on: !mark || mark.checked });
+    } else if (m.type === "themed") {
+      fr.el.setAttribute("data-themed", "1");
     } else if (m.type === "size") {
       fr.el.style.height = Math.max(fr.min, Number(m.h) || 0) + "px";
     } else if (m.type === "error") {
@@ -124,6 +126,8 @@ export const PAGE_SCRIPT = String.raw`
     f.style.width = d.width === "auto" ? "100%" : "max(100%, " + d.width + "px)";
     f.style.height = d.minHeight + "px";
     f.setAttribute("loading", "eager");
+    // scripts run, but in an origin of their own: a design can't reach this page (no allow-same-origin)
+    f.setAttribute("sandbox", "allow-scripts");
     frames[d.id] = { el: f, min: d.minHeight };
     f.srcdoc = d.html;
     slot.appendChild(f);
@@ -203,6 +207,7 @@ export const FRAME_HELPER = String.raw`
       (d.fonts || []).forEach(function (href) {
         var l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.insertBefore(l, s);
       });
+      send({ type: "themed" });
       setTimeout(size, 30);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
       openPopups().forEach(place);

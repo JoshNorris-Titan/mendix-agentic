@@ -193,19 +193,46 @@ test("a design agent that returns nothing is reported as dropped", async () => {
   assert.deepEqual(out.designs.map((d) => d.id), ["A", "B", "E", "F"]);
 });
 
-test("a rerun redraws just the missing directions, with ids that follow on (SPB-266 review)", async () => {
-  const { prompts, out } = await run({ ...base, level: 3, rerun: true, directions: ["Drawer"], firstId: 4 });
+test("a rerun redraws just the missing directions, with ids past every slot the first run used (SPB-266 review)", async () => {
+  // first run: 3 agents x 2; the middle agent (C, D) came back empty, so A, B, E, F are in hand
+  const first = await (async () => {
+    const src = workflow.replace(/^export const meta/m, "const meta");
+    let n = 0;
+    const agent = async (p, opts) => {
+      if (opts.phase === "Directions") return { directions: [1, 2, 3].map((i) => ({ name: `d${i}`, idea: "x" })) };
+      if (opts.phase === "Design") return n++ === 1 ? null : { designs: [{ title: "t" }, { title: "u" }] };
+      return { verdict: "ok", issues: [] };
+    };
+    const pipeline = (items, f1, then) => Promise.all(items.map(async (x) => then(await f1(x), x)));
+    return new Function("args", "phase", "agent", "pipeline", "log", `return (async () => {${src}})()`)(base, () => {}, agent, pipeline, () => {});
+  })();
+  const inHand = first.designs.map((d) => d.id);
+  assert.deepEqual(inHand, ["A", "B", "E", "F"]);
+  // the rerun's firstId is the first run's agents x designsPerAgent, as the skill says
+  const { prompts, out } = await run({ ...base, level: 3, rerun: true, directions: ["d2"], firstId: first.agents * first.designsPerAgent });
   assert.equal(prompts.Directions.length, 0);
   assert.equal(out.rerun, true);
   assert.equal(out.agents, 1);
-  assert.deepEqual(out.designs.map((d) => d.id), ["E", "F"]);
+  assert.deepEqual(out.designs.map((d) => d.id), ["G", "H"]);
+  assert.equal(new Set([...inHand, ...out.designs.map((d) => d.id)]).size, 6, "no id is reused");
   assert.equal((await run({ ...base, level: 4, rerun: true, directions: ["a", "b"], designsPerAgent: 3 })).out.designs.length, 6);
   await assert.rejects(run({ ...base, rerun: true }), /a rerun names the directions to redraw/);
   await assert.rejects(run({ ...base, level: 3, rerun: true, directions: ["a", "b", "c", "d", "e"] }), /level 3 uses 1-4 design agents on a rerun/);
   await assert.rejects(run({ ...base, level: 3, rerun: true, directions: ["a", "b", "c"], designsPerAgent: 3 }), /level 3 makes 6-8 designs/);
+  await assert.rejects(run({ ...base, level: 3, rerun: true, directions: ["a", "b"], firstId: 6 }), /a level 3 rerun can't go past design 8: firstId 6 \+ 4 = 10/);
+  assert.equal((await run({ ...base, level: 3, rerun: true, directions: ["a", "b"], designsPerAgent: 1, firstId: 6 })).out.designs.length, 2);
   // the skill's rerun advice is what the workflow accepts
   assert.match(skill, /`"rerun": true`, `directions` set to just the missing ones/);
-  assert.match(skill, /`firstId` set to the number of designs already in hand/);
+  assert.match(skill, /`firstId` set to the first run's `agents` × `designsPerAgent`/);
+  assert.match(skill, /the rerun takes `firstId: 6`, giving G and H/);
+  assert.doesNotMatch(skill, /number of designs already in hand/);
+});
+
+test("the workflow refuses rerun and firstId values it can't use", async () => {
+  for (const bad of ["yes", 1, null]) await assert.rejects(run({ ...base, rerun: bad, directions: ["a"] }), /rerun must be true or false/);
+  for (const bad of [-1, 1.5, "4", null]) await assert.rejects(run({ ...base, firstId: bad }), /firstId must be a whole number from 0/);
+  assert.equal((await run({ ...base, firstId: 0 })).out.designs[0].id, "A");
+  assert.equal((await run({ ...base, rerun: false })).out.rerun, false);
 });
 
 test("the workflow's ids win over any id a design agent sets", async () => {

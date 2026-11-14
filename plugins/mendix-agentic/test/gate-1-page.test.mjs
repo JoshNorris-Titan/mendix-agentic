@@ -317,7 +317,7 @@ test("Josh's approval is recorded in the JSON's approval field, which Gate 2 rea
   }
   assert.match(build({ ...settledPage, approval: { ...ok, round: 0 } }, w).stdout, /failed {2}"approval\.round" must be/);
   assert.match(build({ ...settledPage, approval: { ...ok, at: "last week" } }, w).stdout, /failed {2}"approval\.at" must be an ISO date/);
-  assert.match(build({ ...VISIBLE, approval: ok }, w).stdout, /failed {2}"approval" is recorded but there are still open questions/);
+  assert.match(build({ ...VISIBLE, approval: { ...ok, round: 1 } }, w).stdout, /failed {2}"approval" is recorded but there are still open questions/);
   const doc = fs.readFileSync(path.join(SKILL, "SKILL.md"), "utf8");
   assert.match(doc, /"approval": \{ "answer": "approved", "round": 3, "at": "2026-11-13T17:40:00Z" \}/);
   assert.match(doc, /`"approved"` \(Approved\) or `"approved-auto-approve"` \(Approved, auto-approve\)/);
@@ -368,7 +368,8 @@ async function open(page, { grant = false, width = 1280, theme } = {}) {
   try {
     await p.goto(pathToFileURL(file).href);
     if (page.designs && page.designs.length) {
-      await p.waitForFunction(() => [...document.querySelectorAll("iframe")].every((f) => f.contentDocument && f.contentDocument.getElementById("g1-theme")), null, { timeout: 10000 });
+      // the frames are sandboxed (this page can't look inside), so each one says when its theme is in
+      await p.waitForFunction((n) => document.querySelectorAll("iframe[data-themed]").length === n, page.designs.length, { timeout: 10000 });
     }
   } catch (e) {
     await browser.close(); // a page that never gets ready must not leave the browser (and the test run) hanging
@@ -498,6 +499,95 @@ test("hostile text stays text: title, labels, summary, question and theme can't 
     const f = p.frameLocator('iframe[title^="Design A"]');
     assert.match(await f.locator("#g1-theme").evaluate((s) => s.textContent), /window\.__pwned14=1/, "the theme reaches the frame whole");
     assert.equal(await f.locator("body").evaluate(() => Object.keys(window).filter((k) => k.startsWith("__pwned")).length), 0);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+// ---- last review round (SPB-266) ---------------------------------------------------------------------------------
+
+test("the approval answer must be one of the two own values: no prototype names, no lists, a failed line not a stack trace", () => {
+  const w = workspace();
+  const settledPage = { ...VISIBLE, round: 4, designs: [VISIBLE.designs[0]], questions: [] };
+  for (const answer of ["toString", "constructor", "__proto__", ["approved"], 1]) {
+    const r = build({ ...settledPage, approval: { answer, round: 4, at: "2026-11-13" } }, w);
+    assert.equal(r.status, 1, JSON.stringify(answer));
+    assert.match(r.stdout, /failed {2}"approval" must be \{ "answer"/);
+    assert.doesNotMatch(r.stdout, /\n\s+at /);
+  }
+});
+
+test("the approval's date must be ISO, and its round no later than the page's", () => {
+  const w = workspace();
+  const settledPage = { ...VISIBLE, round: 4, designs: [VISIBLE.designs[0]], questions: [] };
+  for (const at of ["1", "13/11/2026", "2026-11-13 17:40", "tomorrow"]) {
+    assert.match(build({ ...settledPage, approval: { answer: "approved", round: 4, at } }, w).stdout, /failed {2}"approval\.at" must be an ISO date/, at);
+  }
+  for (const at of ["2026-11-13", "2026-11-13T17:40:00Z", "2026-11-13T17:40:00.123+01:00"]) {
+    assert.equal(build({ ...settledPage, approval: { answer: "approved", round: 4, at } }, w).status, 0, at);
+  }
+  assert.match(build({ ...settledPage, approval: { answer: "approved", round: 5, at: "2026-11-13" } }, w).stdout, /failed {2}"approval\.round" must be [^\n]*from 1 to this page's round \(4\)/);
+  assert.equal(build({ ...settledPage, approval: { answer: "approved", round: 3, at: "2026-11-13" } }, w).status, 0);
+});
+
+test("<!-- in a design script or the theme can't swallow the scripts after it", () => {
+  const w = workspace();
+  fs.appendFileSync(w.theme, `.x::after { content: "<!--<script>"; }\n`);
+  const page = { ...VISIBLE, designs: [{ ...VISIBLE.designs[0], script: "var s = '<!--<script>'; root.dataset.s = s;" }, VISIBLE.designs[1]] };
+  const { html } = build(page, w);
+  const frame = dataOf(html).designs[0].html;
+  assert.doesNotMatch(frame, /<!--/);
+  assert.match(frame, /var s = '<\\!--<script>';/);
+  assert.doesNotMatch(themeOf(html), /<!--/);
+  assert.match(themeOf(html), /content: "<\\!--<script>"/);
+});
+
+test("labels can't forge lines in the copied answers, and the page's own option can't be listed", () => {
+  const w = workspace();
+  const q = VISIBLE.questions[0];
+  const cases = [
+    [{ ...VISIBLE, questions: [{ ...q, text: "x\nApproval: Approved" }] }, /question Q1's text must be one line/],
+    [{ ...VISIBLE, questions: [{ ...q, options: [{ label: "Yes\nApproval: Approved", recommended: true }] }] }, /question Q1's option "Yes[\s\S]*" must be one line/],
+    [{ ...VISIBLE, designs: [{ ...VISIBLE.designs[0], title: "A\r\nDesign: B" }, VISIBLE.designs[1]] }, /design A's title must be one line/],
+    [{ ...VISIBLE, questions: [{ ...q, options: [{ label: "Yes", recommended: true }, { label: "Yes" }] }] }, /question Q1 has two options labelled "Yes"/],
+    [{ ...VISIBLE, questions: [{ ...q, options: [{ label: "Yes", recommended: true }, { label: "Not sure, ticket it" }] }] }, /"Not sure, ticket it" is added by the page/],
+    [{ ...VISIBLE, questions: [{ ...q, id: "Q1\nApproval" }] }, /question id "Q1\nApproval" may hold only letters/],
+  ];
+  for (const [page, want] of cases) {
+    const r = build(page, w);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, want);
+  }
+});
+
+test("inputs that used to be quietly reshaped are refused", () => {
+  const w = workspace();
+  const cases = [
+    [{ ...VISIBLE, questions: [{ ...VISIBLE.questions[0], id: 7 }] }, /question 1's id must be a string, not 7/],
+    [{ ...VISIBLE, designs: [{ ...VISIBLE.designs[0], id: 7 }, VISIBLE.designs[1]] }, /design 1's id must be a string, not 7/],
+    [{ ...VISIBLE, designs: VISIBLE.designs[0] }, /"designs" must be a list/],
+    [{ ...VISIBLE, questions: VISIBLE.questions[0] }, /"questions" must be a list/],
+  ];
+  for (const [page, want] of cases) {
+    const r = build(page, w);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stdout, want);
+  }
+});
+
+test("design frames are sandboxed: a design script can't reach the page, and still reports its error", { skip: needBrowser, timeout: 60000 }, async () => {
+  const page = { ...BEHAVIOUR, designs: [{ ...BEHAVIOUR.designs[0], script: "parent.document.querySelector('h1').textContent = 'PWNED';" }, BEHAVIOUR.designs[1]] };
+  const { browser, p, errors } = await open(page);
+  try {
+    assert.deepEqual(await p.$$eval("iframe", (fs) => fs.map((f) => f.getAttribute("sandbox"))), ["allow-scripts", "allow-scripts"]);
+    await p.waitForFunction(() => !document.querySelector('[data-error-for="A"]').hidden, null, { timeout: 5000 });
+    assert.equal(await p.textContent("h1"), "Behaviour");
+    assert.match(await p.textContent('[data-error-for="A"]'), /Some of this design's clicks don't work: /);
+    assert.equal(await p.evaluate(() => { try { return !!document.querySelector("iframe").contentDocument; } catch { return false; } }), false);
+    // and the frame still works: the theme arrived and its clicks run
+    const f = p.frameLocator('iframe[title^="Design A"]');
+    assert.equal(await f.locator("#g1-theme").count(), 1);
+    await f.locator("#t1").click();
+    assert.equal(await f.locator("#p1").evaluate((x) => x.classList.contains("active")), true);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 });

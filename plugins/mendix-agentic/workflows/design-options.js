@@ -20,8 +20,9 @@ export const meta = {
 //   designsPerAgent?: number,   // 1-3 (defaults: level 3 = 2, level 4 = 2)
 //   directions?: string[],      // one per agent; their count sets agents and skips the directions agent
 //   rerun?: boolean,            // redraw only the given directions (some came back empty): needs directions; 1 to the
-//                               // level's top agent count, total at most the level's top; the lower bounds don't apply
-//   firstId?: number,           // ids start this many letters in (a rerun passes how many designs are already in hand)
+//                               // level's top agent count; the lower bounds don't apply; firstId + designs <= the level's top
+//   firstId?: integer >= 0,     // ids start this many letters in. A rerun passes the first run's agents x designsPerAgent
+//                               // (the highest id index in hand + 1), so new ids never reuse a dropped agent's slots
 // }
 // Totals: level 3 = 6-8 designs, level 4 = 10-15 designs; a combination outside its level's range is refused.
 // Returns { ticket, element, level, agents, designsPerAgent, directions, designs: [{ id, agent, direction, ...design }], checks, dropped }.
@@ -37,6 +38,7 @@ const level = a.level === undefined ? 3 : Number(a.level)
 const L = LEVELS[level]
 if (!L) throw new Error('design-options: level must be 3 or 4 (levels 1 and 2 are drawn by the main session, with no helper agents)')
 const given = list(a.directions)
+if (a.rerun !== undefined && typeof a.rerun !== 'boolean') throw new Error(`design-options: rerun must be true or false; got ${JSON.stringify(a.rerun)}`)
 const rerun = a.rerun === true
 if (rerun && !given.length) throw new Error('design-options: a rerun names the directions to redraw (directions)')
 const agents = given.length || (a.agents === undefined ? L.defaultAgents : Number(a.agents))
@@ -52,7 +54,11 @@ const total = agents * designsPerAgent
 if ((!rerun && total < L.total[0]) || total > L.total[1]) {
   throw new Error(`design-options: level ${level} makes ${L.total[0]}-${L.total[1]} designs; ${agents} agents x ${designsPerAgent} = ${total}`)
 }
-const firstId = Number.isInteger(Number(a.firstId)) && Number(a.firstId) > 0 ? Number(a.firstId) : 0
+if (a.firstId !== undefined && !(Number.isInteger(a.firstId) && a.firstId >= 0)) throw new Error(`design-options: firstId must be a whole number from 0; got ${JSON.stringify(a.firstId)}`)
+const firstId = a.firstId === undefined ? 0 : a.firstId
+if (rerun && firstId + total > L.total[1]) {
+  throw new Error(`design-options: a level ${level} rerun can't go past design ${L.total[1]}: firstId ${firstId} + ${total} = ${firstId + total} (draw fewer per agent, or draw the rest yourself)`)
+}
 const ids = Array.from({ length: total }, (_, k) => firstId + k).map(i => (i < 26 ? String.fromCharCode(65 + i) : `Z${i - 25}`))
 const idsFor = i => ids.slice(i * designsPerAgent, (i + 1) * designsPerAgent)
 
