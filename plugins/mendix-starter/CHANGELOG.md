@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 (2026-11-13)
+
+**Needs mendix-agentic 2.1.0** (the dependency is now `^2.1.0`). Nothing for an existing project to do (SPB-283).
+
+- The git guard is gone from the suite: a new app's settings comment and the scaffold no longer mention it, and the
+  scaffold's check 2 now confirms the twelve git deny rules are in `.claude/settings.json` (the upgrade adds them).
+
 ## 2.0.0 (2026-11-13)
 
 **Needs mendix-agentic 2.0.0** (the dependency is now `^2.0.0`). Nothing for an existing project to do: the starter
