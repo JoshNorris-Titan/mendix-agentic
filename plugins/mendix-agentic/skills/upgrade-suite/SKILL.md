@@ -27,25 +27,28 @@ says when a newer release is out; this is the one step that moves the project to
    It refreshes the `mendix-agentic` marketplace, updates this project's install of
    `mendix-agentic` (and `mendix-starter`, if the project has it), checks the install is now the
    newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. Before
-   that, whatever the install's source (a test copy loading the suite from a folder included), it adds
-   any of the suite's git deny rules missing from `.claude/settings.json` (`permissions.deny`):
-   `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch`, each as `Bash(git <cmd>:*)` and
-   `PowerShell(git <cmd>:*)`. Everything the project already denies stays. Running it again is how a
-   project picks up rules a newly loaded release brought; session start names any still missing.
+   that, whatever the install's source (a test copy loading the suite from a folder included), it moves
+   `.claude/settings.json` onto the suite's git ask rules: `git reset`, `checkout`, `restore`, `clean`,
+   `stash` and `switch`, each as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`. It takes exactly those
+   twelve out of `permissions.deny` (where 2.1.0 put them; no other deny entry is touched) and adds any
+   missing to `permissions.ask`; everything else stays, and a second run changes nothing. Running it again
+   is how a project picks up rules a newly loaded release brought (2.1.0's script, which upgrades a project
+   to 2.2.0, doesn't move them); session start names any still missing or still denied.
 
 3. **Finish:** tell Josh to run `/reload-plugins` (or start a new session) so the new version
    loads, and do anything the changelog says a project must do. Commit
-   `.claude/mendix-project.json` (and `.claude/settings.json`, if the deny rules were added) as part
+   `.claude/mendix-project.json` (and `.claude/settings.json`, if the git ask rules were changed) as part
    of the workspace's normal commits.
 
 4. **Check the settings file:** run the workspace doctor
    (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/workspace-doctor.mjs"`). Its
    *settings* section names every setting a release retired or renamed that the project still has,
-   with exactly what to delete or rename; make those edits on Josh's yes. Its *git deny rules*
-   section warns when any of the twelve rules is missing; run the upgrade again to add them.
+   with exactly what to delete or rename; make those edits on Josh's yes. Its *git ask rules*
+   section warns when any of the twelve is missing from `permissions.ask` or still in `permissions.deny`;
+   run the upgrade again to fix it.
 
 A `REFUSED:` line says what did and didn't change. Before any update has run, it means nothing
-changed, except the git deny rules when the line says they were added (a test copy's refusal is then
+changed, except the git ask rules when the line says they were changed (a test copy's refusal is then
 the expected outcome). The usual ones: the project loads the suite from a folder (a test copy, which follows the
 repository and has nothing to upgrade), the suite isn't installed for this project, or GitHub
 couldn't be reached, or `.claude/mendix-project.json` isn't valid JSON (fix the file; nothing ran). Reading GitHub is slow from here: a run usually takes one to two minutes and

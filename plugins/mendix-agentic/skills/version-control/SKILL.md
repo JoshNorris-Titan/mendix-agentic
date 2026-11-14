@@ -63,5 +63,7 @@ the workspace the command runs in, and a session in a workspace may run version 
   with "Keep me signed in". The step fails and says so. If the commit was made, only the push is missing:
   ask again with `push`, never commit twice.
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
-- Destructive git stays off whatever Josh says: `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch`
-  are refused by the project's permission deny rules (the upgrade adds them), and a force push is never made.
+- Destructive git is never this skill's: `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch` wait
+  for Josh's approval at Claude Code's prompt (the project's permission ask rules, which the upgrade adds), and are
+  refused where nobody can approve; a force push is never made. A branch change in the checkout goes through
+  `switch` / `new branch` here, not raw git.

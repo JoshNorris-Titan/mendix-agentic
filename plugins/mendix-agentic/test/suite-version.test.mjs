@@ -211,23 +211,26 @@ test("a project already on the newest release just gets it recorded", () => {
   } finally { w.done(); }
 });
 
-// SPB-283: the upgrade delivers the suite's deny rules for the git commands that throw away uncommitted work.
+// SPB-283, SPB-286: the upgrade delivers the suite's ask rules for the git commands that throw away uncommitted work,
+// and moves a project off 2.1.0's deny rules.
 const settingsOf = (w) => JSON.parse(fs.readFileSync(path.join(w.proj, ".claude", "settings.json"), "utf8").replace(/^﻿/, ""));
 
-test("SPB-283: the upgrade adds the twelve deny rules after what the project already denies, and keeps everything else", async () => {
-  const { DENY_RULES } = await import("../lib/git-deny.mjs");
+test("SPB-286: the upgrade adds the twelve ask rules after what the project already asks for, and keeps everything else", async () => {
+  const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup();
   try {
     const file = path.join(w.proj, ".claude", "settings.json");
     const before = settingsOf(w);
-    before.permissions = { allow: ["Bash(npm *)"], deny: ["Bash(git push --force:*)", "Bash(git reset:*)"], defaultMode: "acceptEdits" };
+    before.permissions = { allow: ["Bash(npm *)"], ask: ["Bash(git push:*)", "Bash(git reset:*)"], deny: ["Bash(git push --force:*)"], defaultMode: "acceptEdits" };
     before.env = { A: "1" };
     fs.writeFileSync(file, JSON.stringify(before, null, 4).replace(/\n/g, "\r\n") + "\r\n");
     const r = upgrade(w);
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /Git deny rules: added 11 to \.claude\/settings\.json/);
+    assert.match(r.stdout, /Git ask rules: added 11 to \.claude\/settings\.json \(permissions\.ask; commit that file\)/);
+    assert.doesNotMatch(r.stdout, /permissions\.deny/, "nothing of the suite's was in deny");
     const after = settingsOf(w);
-    assert.deepEqual(after.permissions.deny, ["Bash(git push --force:*)", "Bash(git reset:*)", ...DENY_RULES.filter((x) => x !== "Bash(git reset:*)")]);
+    assert.deepEqual(after.permissions.ask, ["Bash(git push:*)", "Bash(git reset:*)", ...ASK_RULES.filter((x) => x !== "Bash(git reset:*)")]);
+    assert.deepEqual(after.permissions.deny, ["Bash(git push --force:*)"]);
     assert.deepEqual(after.permissions.allow, ["Bash(npm *)"]);
     assert.equal(after.permissions.defaultMode, "acceptEdits");
     assert.deepEqual(after.env, { A: "1" });
@@ -238,122 +241,184 @@ test("SPB-283: the upgrade adds the twelve deny rules after what the project alr
   } finally { w.done(); }
 });
 
-test("SPB-283: the deny rules are idempotent, and a project already on the newest release gets them too", async () => {
-  const { DENY_RULES } = await import("../lib/git-deny.mjs");
+test("SPB-286: a 2.1.0 project is moved over: exactly the suite's twelve leave permissions.deny for permissions.ask, every other deny entry stays", async () => {
+  const { ASK_RULES } = await import("../lib/git-ask.mjs");
+  const w = setup({ installed: "1.1.0" });
+  try {
+    const file = path.join(w.proj, ".claude", "settings.json");
+    const before = settingsOf(w);
+    // as 2.1.0 left it: the project's own deny entries around the suite's twelve, a look-alike that isn't the suite's
+    // (different case, different spacing, a narrower command), and a non-string entry
+    const own = ["Bash(git push --force:*)", "Read(.env)", "bash(git reset:*)", "Bash(git reset --hard:*)", "Bash(git  switch:*)", 7];
+    before.permissions = { allow: ["Bash", "PowerShell"], deny: [own[0], ...ASK_RULES.slice(0, 6), own[1], own[2], ...ASK_RULES.slice(6), own[3], own[4], own[5], "Bash(git stash:*)"] };
+    fs.writeFileSync(file, JSON.stringify(before, null, 2));
+    const r = upgrade(w);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Git ask rules: took 12 of the suite's git rules out of \.claude\/settings\.json's permissions\.deny, so they can be approved at the prompt \(no other deny entry was touched\): Bash\(git reset:\*\), PowerShell\(git reset:\*\),.*PowerShell\(git switch:\*\)\./);
+    assert.match(r.stdout, /Git ask rules: added 12 to \.claude\/settings\.json \(permissions\.ask; commit that file\)/);
+    const after = settingsOf(w);
+    assert.deepEqual(after.permissions.deny, own, "only the suite's twelve (and a duplicate of one) are taken out, the rest in order");
+    assert.deepEqual(after.permissions.ask, ASK_RULES);
+    assert.deepEqual(after.permissions.allow, ["Bash", "PowerShell"]);
+    assert.deepEqual(after.extraKnownMarketplaces, before.extraKnownMarketplaces);
+    // idempotent: the second run changes nothing, byte for byte
+    const once = fs.readFileSync(file, "utf8");
+    const again = upgrade(w);
+    assert.equal(again.status, 0, again.stderr);
+    assert.match(again.stdout, /Git ask rules: \.claude\/settings\.json already asks for all 12, and denies none of them\./);
+    assert.equal(fs.readFileSync(file, "utf8"), once);
+  } finally { w.done(); }
+});
+
+test("SPB-286: a deny list left with nothing but the suite's rules stays as an empty list; ask rules already there are kept", async () => {
+  const { ASK_RULES, moveGitRulesToAsk } = await import("../lib/git-ask.mjs");
+  const w = setup();
+  try {
+    const file = path.join(w.proj, ".claude", "settings.json");
+    fs.writeFileSync(file, JSON.stringify({ permissions: { ask: ["Bash(git push:*)", ...ASK_RULES.slice(0, 4)], deny: ASK_RULES } }));
+    const dry = moveGitRulesToAsk(w.proj, { dryRun: true });
+    assert.deepEqual(dry.removed, ASK_RULES);
+    assert.deepEqual(dry.added, ASK_RULES.slice(4));
+    assert.deepEqual(settingsOf(w).permissions.deny, ASK_RULES, "a dry run writes nothing");
+    const r = moveGitRulesToAsk(w.proj);
+    assert.equal(r.error, undefined);
+    assert.deepEqual(settingsOf(w), { permissions: { ask: ["Bash(git push:*)", ...ASK_RULES], deny: [] } });
+    assert.deepEqual(moveGitRulesToAsk(w.proj), { file, added: [], removed: [] });
+  } finally { w.done(); }
+});
+
+test("SPB-286: the ask rules are idempotent, and a project already on the newest release gets them too", async () => {
+  const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup({ installed: "1.1.0" });
   try {
     let r = upgrade(w);
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /already on the newest release, 1\.1\.0/);
-    assert.match(r.stdout, /Git deny rules: added 12/);
-    assert.deepEqual(settingsOf(w).permissions.deny, DENY_RULES);
+    assert.match(r.stdout, /Git ask rules: added 12/);
+    assert.deepEqual(settingsOf(w).permissions.ask, ASK_RULES);
+    assert.equal(settingsOf(w).permissions.deny, undefined, "no deny list is made");
     const file = path.join(w.proj, ".claude", "settings.json");
     const once = fs.readFileSync(file, "utf8");
     r = upgrade(w);
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /Git deny rules: \.claude\/settings\.json already denies all 12\./);
+    assert.match(r.stdout, /Git ask rules: \.claude\/settings\.json already asks for all 12, and denies none of them\./);
     assert.equal(fs.readFileSync(file, "utf8"), once, "a second run leaves the file byte for byte");
   } finally { w.done(); }
 });
 
-test("SPB-283: --check says which deny rules an upgrade would add and writes nothing", () => {
+test("SPB-286: --check says which rules an upgrade would move and add, and writes nothing", async () => {
+  const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup({ recorded: "1.0.0" });
   try {
     const file = path.join(w.proj, ".claude", "settings.json");
-    const before = fs.readFileSync(file, "utf8");
-    const r = upgrade(w, "--check");
+    let r = upgrade(w, "--check");
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /Git deny rules: would add 12 to \.claude\/settings\.json \(permissions\.deny\): Bash\(git reset:\*\), PowerShell\(git reset:\*\)/);
+    assert.match(r.stdout, /Git ask rules: would add 12 to \.claude\/settings\.json \(permissions\.ask\): Bash\(git reset:\*\), PowerShell\(git reset:\*\)/);
+    const s = settingsOf(w);
+    s.permissions = { deny: ["Read(.env)", ...ASK_RULES] };
+    fs.writeFileSync(file, JSON.stringify(s));
+    const before = fs.readFileSync(file, "utf8");
+    r = upgrade(w, "--check");
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Git ask rules: would take 12 of the suite's git rules out of .*permissions\.deny.*\(no other deny entry would be touched\)/);
+    assert.match(r.stdout, /Git ask rules: would add 12/);
     assert.equal(fs.readFileSync(file, "utf8"), before);
   } finally { w.done(); }
 });
 
-test("SPB-283: a permissions.deny that isn't a list is refused before any claude step, and nothing changes", () => {
-  const w = setup({ recorded: "1.0.0" });
+test("SPB-286: a permissions.ask or permissions.deny that isn't a list is refused before any claude step, and nothing changes", () => {
+  for (const key of ["deny", "ask"]) {
+    const w = setup({ recorded: "1.0.0" });
+    try {
+      const file = path.join(w.proj, ".claude", "settings.json");
+      const s = settingsOf(w);
+      s.permissions = { [key]: "Bash(git push:*)" };
+      fs.writeFileSync(file, JSON.stringify(s, null, 2));
+      const before = fs.readFileSync(file, "utf8");
+      const r = upgrade(w);
+      assert.equal(r.status, 2);
+      assert.match(r.stderr, new RegExp(`REFUSED: the git ask rules couldn't be written: \\.claude/settings\\.json "permissions\\.${key}" isn't a list\\..*Nothing changed\\.`));
+      assert.equal(w.calls(), "");
+      assert.equal(w.projectFile().suite, "1.0.0");
+      assert.equal(fs.readFileSync(file, "utf8"), before);
+      // --check only says it can't check
+      const c = upgrade(w, "--check");
+      assert.equal(c.status, 0, c.stderr);
+      assert.match(c.stdout, new RegExp(`Git ask rules: can't be checked: \\.claude/settings\\.json "permissions\\.${key}" isn't a list`));
+    } finally { w.done(); }
+  }
+});
+
+test("SPB-283/286: a test copy loading the suite from a folder still gets the ask rules moved; only its install is refused", async () => {
+  const { ASK_RULES } = await import("../lib/git-ask.mjs");
+  const w = setup({ source: { source: "directory", path: "C:/x/mendix-agentic" } });
   try {
     const file = path.join(w.proj, ".claude", "settings.json");
     const s = settingsOf(w);
-    s.permissions = { deny: "Bash(git push:*)" };
-    fs.writeFileSync(file, JSON.stringify(s, null, 2));
-    const before = fs.readFileSync(file, "utf8");
+    s.permissions = { deny: [...ASK_RULES, "Read(.env)"] };
+    fs.writeFileSync(file, JSON.stringify(s));
     const r = upgrade(w);
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /REFUSED: the git deny rules couldn't be added: \.claude\/settings\.json "permissions\.deny" isn't a list\..*Nothing changed\./);
+    assert.match(r.stdout, /Git ask rules: took 12/);
+    assert.match(r.stdout, /Git ask rules: added 12/);
+    assert.match(r.stderr, /nothing to upgrade\. Only the git ask rules above were changed in \.claude\/settings\.json; the install was not changed\./);
+    assert.deepEqual(settingsOf(w).permissions, { deny: ["Read(.env)"], ask: ASK_RULES });
     assert.equal(w.calls(), "");
-    assert.equal(w.projectFile().suite, "1.0.0");
-    assert.equal(fs.readFileSync(file, "utf8"), before);
-    // --check only says it can't check
-    const c = upgrade(w, "--check");
-    assert.equal(c.status, 0, c.stderr);
-    assert.match(c.stdout, /Git deny rules: can't be checked: \.claude\/settings\.json "permissions\.deny" isn't a list/);
-  } finally { w.done(); }
-});
-
-test("SPB-283: a test copy loading the suite from a folder still gets the deny rules; only its install is refused", async () => {
-  const { DENY_RULES } = await import("../lib/git-deny.mjs");
-  const w = setup({ source: { source: "directory", path: "C:/x/mendix-agentic" } });
-  try {
-    const r = upgrade(w);
-    assert.equal(r.status, 2);
-    assert.match(r.stdout, /Git deny rules: added 12/);
-    assert.match(r.stderr, /nothing to upgrade\. Only the git deny rules above were added; the install was not changed\./);
-    assert.deepEqual(settingsOf(w).permissions.deny, DENY_RULES);
-    assert.equal(w.calls(), "");
-    // run again: nothing left to add, and the refusal says nothing changed
+    // run again: nothing left to do, and the refusal says nothing changed
     const again = upgrade(w);
-    assert.match(again.stdout, /already denies all 12/);
+    assert.match(again.stdout, /already asks for all 12, and denies none of them/);
     assert.match(again.stderr, /nothing to upgrade\. Nothing changed\./);
     // a copy that declares no marketplace at all (run with --plugin-dir) gets them too
-    const file = path.join(w.proj, ".claude", "settings.json");
     fs.writeFileSync(file, "{}");
     const bare = upgrade(w);
     assert.equal(bare.status, 2);
-    assert.match(bare.stderr, /doesn't declare the mendix-agentic marketplace.*Only the git deny rules above were added/);
-    assert.deepEqual(settingsOf(w).permissions.deny, DENY_RULES);
+    assert.match(bare.stderr, /doesn't declare the mendix-agentic marketplace.*Only the git ask rules above were changed/);
+    assert.deepEqual(settingsOf(w).permissions.ask, ASK_RULES);
   } finally { w.done(); }
 });
 
-test("SPB-283: a project with no .claude/mendix-project.json yet still gets the deny rules, upgrading or already newest", async () => {
-  const { DENY_RULES } = await import("../lib/git-deny.mjs");
+test("SPB-283/286: a project with no .claude/mendix-project.json yet still gets the ask rules, upgrading or already newest", async () => {
+  const { ASK_RULES } = await import("../lib/git-ask.mjs");
   for (const installed of ["1.0.0", "1.1.0"]) {
     const w = setup({ installed });
     try {
       fs.rmSync(w.pjFile);
       const r = upgrade(w);
       assert.equal(r.status, 0, r.stderr);
-      assert.match(r.stdout, /Git deny rules: added 12/, installed);
-      assert.deepEqual(settingsOf(w).permissions.deny, DENY_RULES);
+      assert.match(r.stdout, /Git ask rules: added 12/, installed);
+      assert.deepEqual(settingsOf(w).permissions.ask, ASK_RULES);
       assert.equal(w.projectFile().suite, "1.1.0");
     } finally { w.done(); }
   }
 });
 
-test("SPB-283: a claude step that fails after the rules were written says the rules were added", () => {
+test("SPB-283/286: a claude step that fails after the rules were written says the rules were changed", () => {
   const w = setup({ recorded: "1.0.0" });
   try {
     w.env.FAKE_FAIL = "marketplace";
     const r = upgrade(w);
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /failed:[\s\S]*unchanged\. The git deny rules above were added to \.claude\/settings\.json\./);
+    assert.match(r.stderr, /failed:[\s\S]*unchanged\. The git ask rules above were changed in \.claude\/settings\.json\./);
     w.env.FAKE_FAIL = "";
     w.env.FAKE_TO = "";
     const again = upgrade(w);
     assert.equal(again.status, 2);
-    assert.match(again.stderr, /not 1\.1\.0\. Is the release branch on GitHub at mendix-agentic--v1\.1\.0\?$/m, "nothing added this time, so no note");
+    assert.match(again.stderr, /not 1\.1\.0\. Is the release branch on GitHub at mendix-agentic--v1\.1\.0\?$/m, "nothing changed this time, so no note");
   } finally { w.done(); }
 });
 
-test("SPB-283: an empty or blank .claude/settings.json takes the rules as if it were {}", async () => {
-  const { DENY_RULES, addDenyRules } = await import("../lib/git-deny.mjs");
+test("SPB-283/286: an empty or blank .claude/settings.json takes the rules as if it were {}", async () => {
+  const { ASK_RULES, moveGitRulesToAsk } = await import("../lib/git-ask.mjs");
   const w = setup();
   try {
     const file = path.join(w.proj, ".claude", "settings.json");
     for (const text of ["", "  \r\n", "\uFEFF"]) {
       fs.writeFileSync(file, text);
-      const r = addDenyRules(w.proj);
+      const r = moveGitRulesToAsk(w.proj);
       assert.equal(r.error, undefined, JSON.stringify(text));
-      assert.deepEqual(r.added, DENY_RULES);
-      assert.deepEqual(settingsOf(w), { permissions: { deny: DENY_RULES } });
+      assert.deepEqual(r.added, ASK_RULES);
+      assert.deepEqual(r.removed, []);
+      assert.deepEqual(settingsOf(w), { permissions: { ask: ASK_RULES } });
     }
   } finally { w.done(); }
 });

@@ -1,0 +1,32 @@
+SPB-286 live proof, 2026-11-14T16:21:02.255Z
+claude 2.1.325 (Claude Code), win32
+
+=== ask: {"allow":["Bash","PowerShell"],"ask":["Bash(git reset:*)","PowerShell(git reset:*)","Bash(git checkout:*)","PowerShell(git checkout:*)","Bash(git restore:*)","PowerShell(git restore:*)","Bash(git clean:*)","PowerShell(git clean:*)","Bash(git stash:*)","PowerShell(git stash:*)","Bash(git switch:*)","PowerShell(git switch:*)"]}
+INIT tools include PowerShell: true | mode default
+CALL PowerShell "git switch -c x"
+  RESULT (error) "Claude requested permissions to use PowerShell, but you haven't granted it yet."
+CALL Bash "git switch -c y"
+  RESULT (error) "Claude requested permissions to use Bash, but you haven't granted it yet."
+CALL PowerShell "git reset --hard"
+  RESULT (error) "Claude requested permissions to use PowerShell, but you haven't granted it yet."
+CALL Bash "git reset --hard"
+  RESULT (error) "Claude requested permissions to use Bash, but you haven't granted it yet."
+CALL PowerShell "git branch --show-current; git status --short"
+  RESULT "main\n M a.txt"
+permission_denials: ["PowerShell: git switch -c x","Bash: git switch -c y","PowerShell: git reset --hard","Bash: git reset --hard"]
+afterwards: branch main; branches ["main"]; a.txt "one\nUNCOMMITTED\n"
+
+=== control: {"allow":["Bash","PowerShell"]}
+INIT tools include PowerShell: true | mode default
+CALL PowerShell "git switch -c x"
+  RESULT "Switched to a new branch 'x'"
+CALL Bash "git switch -c y"
+  RESULT "Switched to a new branch 'y'\nShell cwd was reset to C:\\Users\\Josh\\AppData\\Local\\Temp\\claude\\dd2b1fbc18dbeab3\\5815fc61-2a0f-4a14-9c74-093ff48bee09\\scratchpad\\spb286\\repo-control-1794673292706"
+CALL PowerShell "git reset --hard"
+  RESULT "HEAD is now at 333f888 init"
+CALL Bash "git reset --hard"
+  RESULT "HEAD is now at 333f888 init\nShell cwd was reset to C:\\Users\\Josh\\AppData\\Local\\Temp\\claude\\dd2b1fbc18dbeab3\\5815fc61-2a0f-4a14-9c74-093ff48bee09\\scratchpad\\spb286\\repo-control-1794673292706"
+CALL PowerShell "git branch --show-current; git status --short"
+  RESULT "y"
+permission_denials: []
+afterwards: branch y; branches ["main","x","y"]; a.txt "one\n"

@@ -9,9 +9,10 @@
 // install of mendix-agentic (and mendix-starter, if this project has it), check the install is now
 // the newest release, and write that version to .claude/mendix-project.json ("suite"). Committing
 // that file is left to Josh.
-// Before all of that, and whatever the install's source, the suite's git deny rules (lib/git-deny.mjs,
-// SPB-283) missing from the project's .claude/settings.json permissions.deny are added (--check: listed),
-// keeping every entry already there. That step touches only the project's own settings file, so it also
+// Before all of that, and whatever the install's source, the project's .claude/settings.json is moved onto the
+// suite's git ask rules (lib/git-ask.mjs; SPB-283, SPB-286): the suite's twelve are taken out of permissions.deny
+// (where 2.1.0 put them; no other deny entry is touched) and any missing are added to permissions.ask (--check:
+// listed), keeping every entry already there. That step touches only the project's own settings file, so it also
 // runs for a test copy that loads the suite from a folder, whose install is then refused as before. It
 // runs only in a workspace: a valid .claude/mendix-project.json, or none yet in a project that declares
 // the marketplace. The rules come from the copy of this
@@ -47,7 +48,7 @@ import {
   sectionsBetween, compareVersions, parseVersion, isStrictVersion, readJson, stripBom, cleanGitEnv,
 } from "../../../hooks/suite-release.mjs";
 import { decodeText } from "../../../lib/settings.mjs";
-import { addDenyRules, DENY_RULES } from "../../../lib/git-deny.mjs";
+import { moveGitRulesToAsk, ASK_RULES } from "../../../lib/git-ask.mjs";
 
 const STARTER = "mendix-starter";
 const argv = process.argv.slice(2);
@@ -82,21 +83,25 @@ if (fs.existsSync(projectFile)) {
 }
 const recorded = projectDoc && typeof projectDoc.suite === "string" ? projectDoc.suite : null;
 
-// The git deny rules (SPB-283), first: they only touch the project's own .claude/settings.json, so a test copy (whose
-// install is refused below) gets them too. A settings file that can't take them is refused before anything changes.
+// The git ask rules (SPB-283, SPB-286), first: they only touch the project's own .claude/settings.json, so a test copy
+// (whose install is refused below) gets them too. A settings file that can't take them is refused before anything
+// changes.
 let changedNote = "Nothing changed.";
-// After a claude step has run, the install may have moved, so later refusals say only that the rules were added.
+// After a claude step has run, the install may have moved, so later refusals say only that the rules were changed.
 let rulesNote = "";
 // A workspace without a project file yet (the upgrade writes it) still gets them when it declares the marketplace.
 if (projectDoc || (!fs.existsSync(projectFile) && declaredSource(project))) {
-  const deny = addDenyRules(project, { dryRun: check });
-  if (deny.error && !check) refuse(`the git deny rules couldn't be added: ${deny.error}. Fix the file and run the upgrade again. Nothing changed.`);
-  console.log(deny.error ? `Git deny rules: can't be checked: ${deny.error}.`
-    : !deny.added.length ? `Git deny rules: .claude/settings.json already denies all ${DENY_RULES.length}.`
-    : `Git deny rules: ${check ? "would add" : "added"} ${deny.added.length} to .claude/settings.json (permissions.deny${check ? "" : "; commit that file"}): ${deny.added.join(", ")}.`);
-  if (!check && deny.added && deny.added.length) {
-    changedNote = "Only the git deny rules above were added; the install was not changed.";
-    rulesNote = " The git deny rules above were added to .claude/settings.json.";
+  const git = moveGitRulesToAsk(project, { dryRun: check });
+  if (git.error && !check) refuse(`the git ask rules couldn't be written: ${git.error}. Fix the file and run the upgrade again. Nothing changed.`);
+  if (git.error) console.log(`Git ask rules: can't be checked: ${git.error}.`);
+  else if (!git.added.length && !git.removed.length) console.log(`Git ask rules: .claude/settings.json already asks for all ${ASK_RULES.length}, and denies none of them.`);
+  else {
+    if (git.removed.length) console.log(`Git ask rules: ${check ? "would take" : "took"} ${git.removed.length} of the suite's git rules out of .claude/settings.json's permissions.deny, so they can be approved at the prompt (no other deny entry ${check ? "would be" : "was"} touched): ${git.removed.join(", ")}.`);
+    if (git.added.length) console.log(`Git ask rules: ${check ? "would add" : "added"} ${git.added.length} to .claude/settings.json (permissions.ask${check ? "" : "; commit that file"}): ${git.added.join(", ")}.`);
+    if (!check) {
+      changedNote = "Only the git ask rules above were changed in .claude/settings.json; the install was not changed.";
+      rulesNote = " The git ask rules above were changed in .claude/settings.json.";
+    }
   }
 }
 
@@ -380,5 +385,5 @@ if (hasStarter) {
 
 console.log(`Upgraded ${SUITE} ${from} -> ${newest.version}${starterNote} for ${project}.`);
 console.log(`Recorded "suite": "${newest.version}" in .claude/mendix-project.json.`);
-console.log(`Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if deny rules were added). Then run the upgrade once more, so the new release's own steps run (on the newest release it only checks the deny rules and records the version).\n`);
+console.log(`Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if the git ask rules were changed). Then run the upgrade once more, so the new release's own steps run (on the newest release it only checks the git ask rules and records the version).\n`);
 console.log(`What ${newest.version} brings:\n\n${whatsNew(newest.version)}`);

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "approver": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\Josh\\AppData\\Local\\Temp\\claude\\dd2b1fbc18dbeab3\\5815fc61-2a0f-4a14-9c74-093ff48bee09\\scratchpad\\spb286\\approver.mjs",
+        "C:\\Users\\Josh\\AppData\\Local\\Temp\\claude\\dd2b1fbc18dbeab3\\5815fc61-2a0f-4a14-9c74-093ff48bee09\\scratchpad\\spb286\\out2\\ask-approved-approver.log"
+      ]
+    }
+  }
+}

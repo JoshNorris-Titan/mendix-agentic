@@ -164,3 +164,18 @@ test("a settings field set to something other than a block is never overwritten"
     assert.deepEqual(fs.readdirSync(path.dirname(w.file)), ["mendix-project.json"]);
   } finally { w.done(); }
 });
+
+// SPB-286: the suite's git rules are ask rules, written by the upgrade; the template holds none itself, and the
+// scaffold's check 2 and the template's comment describe ask, not deny.
+test("SPB-286: the settings template carries no git rules, and it and scaffold check 2 describe ask rules", () => {
+  const settings = JSON.parse(fs.readFileSync(path.join(TEMPLATES, "settings.json"), "utf8"));
+  const perms = settings.permissions || {};
+  for (const key of ["ask", "deny"]) assert.ok(!(perms[key] || []).some((r) => /\bgit\b/.test(r)), `no git rule in permissions.${key}`);
+  assert.match(settings._comment, /permissions\.ask/);
+  assert.doesNotMatch(settings._comment, /permissions\.deny/);
+  const skill = fs.readFileSync(path.join(STARTER, "skills", "scaffold-workspace", "SKILL.md"), "utf8");
+  const check2 = skill.match(/^2\. \*\*Git ask rules:\*\*[\s\S]*?(?=^3\. )/m);
+  assert.ok(check2, "check 2 is the git ask rules check");
+  assert.match(check2[0], /`permissions\.ask`, and none of them in `permissions\.deny`/);
+  assert.match(check2[0], /\*git ask rules\* section/);
+});

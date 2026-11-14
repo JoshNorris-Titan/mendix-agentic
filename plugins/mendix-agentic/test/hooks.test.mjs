@@ -47,9 +47,10 @@ function workspace() {
 
 const decision = (out) => out && out.hookSpecificOutput && out.hookSpecificOutput.permissionDecision;
 
-// SPB-283: the git guard hook is gone. The git commands that throw away uncommitted work are refused by Claude Code's
-// own permission rules, which the upgrade writes into the project's .claude/settings.json (lib/git-deny.mjs).
-test("SPB-283: no git guard hook; the deny list is exactly the six commands, for Bash and PowerShell", async () => {
+// SPB-283: the git guard hook is gone. The git commands that throw away uncommitted work wait for approval by Claude
+// Code's own permission rules (ask rules since SPB-286), which the upgrade writes into the project's
+// .claude/settings.json (lib/git-ask.mjs).
+test("SPB-283/286: no git guard hook; the ask list is exactly the six commands, for Bash and PowerShell", async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
   const commands = Object.values(cfg.hooks).flat().flatMap((g) => g.hooks.map((h) => h.command)).join(" ");
   assert.doesNotMatch(commands, /guard-git/);
@@ -58,9 +59,10 @@ test("SPB-283: no git guard hook; the deny list is exactly the six commands, for
   const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "Bash|PowerShell").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
   assert.match(shell, /guard-exec\.mjs/);
   assert.match(shell, /guard-vc\.mjs/);
-  const D = await import("../lib/git-deny.mjs");
-  assert.deepEqual(D.DENIED_GIT, ["reset", "checkout", "restore", "clean", "stash", "switch"]);
-  assert.deepEqual(D.DENY_RULES, D.DENIED_GIT.flatMap((c) => [`Bash(git ${c}:*)`, `PowerShell(git ${c}:*)`]));
+  assert.equal(fs.existsSync(path.join(PLUGIN, "lib", "git-deny.mjs")), false);
+  const D = await import("../lib/git-ask.mjs");
+  assert.deepEqual(D.ASKED_GIT, ["reset", "checkout", "restore", "clean", "stash", "switch"]);
+  assert.deepEqual(D.ASK_RULES, D.ASKED_GIT.flatMap((c) => [`Bash(git ${c}:*)`, `PowerShell(git ${c}:*)`]));
 });
 
 const write = (tool, input, extra = {}) => ({ hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: input, ...extra });

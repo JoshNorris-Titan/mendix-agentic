@@ -1,0 +1,4 @@
+PROMPTED PowerShell: "git switch -c x" -> approved
+PROMPTED Bash: "git switch -c y" -> approved
+PROMPTED PowerShell: "git reset --hard" -> approved
+PROMPTED Bash: "git reset --hard" -> approved

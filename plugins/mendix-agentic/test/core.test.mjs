@@ -52,24 +52,44 @@ test("core: under 5,000 characters, with every general section", () => {
   assert.doesNotMatch(core, /\b7 [A-Z]|gate-7|[Mm]irror|rename/);
 });
 
-test("SPB-283: session start names the git deny rules the project's settings.json is missing, until they are all there", async () => {
-  const { DENY_RULES } = await import(pathToFileURL(path.join(PLUGIN, "lib", "git-deny.mjs")).href);
+test("SPB-286: session start names the git ask rules the project's settings.json is missing, and any still denied", async () => {
+  const { ASK_RULES } = await import(pathToFileURL(path.join(PLUGIN, "lib", "git-ask.mjs")).href);
   const ws = workspace({ name: "Demo" });
   try {
     const settings = path.join(ws, ".claude", "settings.json");
-    // none at all (the old upgrade script ran, or a copy that never upgraded)
+    // none at all (a copy that never upgraded)
     let out = start(ws);
-    assert.match(out, /is missing 12 of the suite's git deny rules.*Bash\(git reset:\*\).*PowerShell\(git switch:\*\).*run the upgrade \(upgrade-suite\) to add them/);
+    assert.match(out, /is missing 12 of the suite's git ask rules.*Bash\(git reset:\*\).*PowerShell\(git switch:\*\).*run the upgrade \(upgrade-suite\) to add them/);
+    assert.doesNotMatch(out, /still denies/);
     // one missing: named exactly
-    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: DENY_RULES.filter((r) => r !== "Bash(git clean:*)") } }));
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES.filter((r) => r !== "Bash(git clean:*)") } }));
     out = start(ws);
-    assert.match(out, /is missing 1 of the suite's git deny rules, .*: Bash\(git clean:\*\)\. .*run the upgrade \(upgrade-suite\)/);
+    assert.match(out, /is missing 1 of the suite's git ask rules \(in neither permissions\.ask nor permissions\.deny\), so those git commands could run without asking.*: Bash\(git clean:\*\)\. .*run the upgrade \(upgrade-suite\)/);
     // all there: quiet
-    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: DENY_RULES } }));
-    assert.doesNotMatch(start(ws), /git deny rules/);
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["Bash(git push --force:*)"] } }));
+    assert.doesNotMatch(start(ws), /git ask rules|git rules/);
+    // 2.1.0's deny rules, not moved yet (2.2.0 is upgraded to by 2.1.0's script, which doesn't move them): refused
+    // outright until moved, never "could run without asking"
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: ["Bash(git push --force:*)", ...ASK_RULES] } }));
+    out = start(ws);
+    assert.doesNotMatch(out, /is missing|could run without asking/);
+    assert.match(out, /still denies 12 of the suite's git rules, so they are refused outright, and Josh can't approve one at the prompt until the upgrade moves them: Bash\(git reset:\*\).*PowerShell\(git switch:\*\)\. Run the upgrade \(upgrade-suite\) to move them to permissions\.ask\./);
+    assert.doesNotMatch(out, /git push --force/, "a project's own deny entry is not named");
+    // half moved by hand: six still denied, the other six in neither list: each half said as what it is
+    const denied = ASK_RULES.filter((r) => /reset|checkout|restore/.test(r));
+    const neither = ASK_RULES.filter((r) => !denied.includes(r));
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: denied } }));
+    out = start(ws);
+    assert.match(out, new RegExp(`is missing 6 of the suite's git ask rules \\(in neither permissions\\.ask nor permissions\\.deny\\), so those git commands could run without asking and throw away uncommitted model work: ${neither.join(", ").replace(/[()*]/g, "\\$&")}\\.`));
+    assert.match(out, new RegExp(`still denies 6 of the suite's git rules, .*: ${denied.join(", ").replace(/[()*]/g, "\\$&")}\\.`));
+    // asked for, but one also left in deny: only the leftover is said
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["PowerShell(git stash:*)"] } }));
+    out = start(ws);
+    assert.doesNotMatch(out, /is missing/);
+    assert.match(out, /still denies 1 of the suite's git rules, .*: PowerShell\(git stash:\*\)\./);
     // a file that isn't JSON: said, not crashed on
     fs.writeFileSync(settings, "{ nope");
-    assert.match(start(ws), /\.claude\/settings\.json isn't valid JSON .*git deny rules can't be checked/);
+    assert.match(start(ws), /\.claude\/settings\.json isn't valid JSON .*git ask rules can't be checked/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 

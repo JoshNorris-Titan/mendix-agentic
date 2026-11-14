@@ -11,9 +11,11 @@
 //   settings    retired or renamed settings still in .claude/mendix-project.json (SPB-267): the mirror's, the
 //               per-project step names, gate1.output, git.freeRepos, and the old spellings the suite still reads; one WARN
 //               each, naming exactly what to delete or rename
-//   git deny    the suite's git deny rules (lib/git-deny.mjs, SPB-283) are all in .claude/settings.json's
-//               permissions.deny: git reset, checkout, restore, clean, stash and switch, for Bash and PowerShell;
-//               one WARN naming the missing ones (the upgrade adds them). Only the shared .claude/settings.json
+//   git ask     the suite's git ask rules (lib/git-ask.mjs; SPB-283, SPB-286) are all in .claude/settings.json's
+//               permissions.ask: git reset, checkout, restore, clean, stash and switch, for Bash and PowerShell;
+//               one WARN naming the missing ones, and one naming any of them still in permissions.deny, where they
+//               can't be approved at the prompt (the upgrade moves them); an info line names the project's own deny
+//               rules for a form of the six (they still refuse it outright). Only the shared .claude/settings.json
 //               counts; settings.local.json and user settings are not read for this
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
@@ -21,7 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { normalize, keptInCheckout, retiredSettings } from "../../../lib/settings.mjs";
-import { readClaudeSettings, missingDenyRules, DENY_RULES } from "../../../lib/git-deny.mjs";
+import { readClaudeSettings, missingAskRules, leftoverDenyRules, ASK_RULES, ASKED_GIT } from "../../../lib/git-ask.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
 import { branchWarning } from "./lib/checkout.mjs";
@@ -135,14 +137,22 @@ export function doctor(root, project) {
   for (const r of retired) warn(`.claude/mendix-project.json: ${r.line}`);
   if (!retired.length) ok("no retired or renamed settings in .claude/mendix-project.json");
 
-  // The git commands that throw away uncommitted model work are refused by permission rules, not a hook (SPB-283).
-  lines.push("== git deny rules ==");
+  // The git commands that throw away uncommitted model work wait for approval by permission rules, not a hook
+  // (SPB-283; ask rather than deny since SPB-286, so Josh can approve one at the prompt).
+  lines.push("== git ask rules ==");
   const cs = readClaudeSettings(root);
-  if (cs.error) warn(`.claude/settings.json ${cs.error}, so the git deny rules can't be checked`);
+  if (cs.error) warn(`.claude/settings.json ${cs.error}, so the git ask rules can't be checked`);
   else {
-    const missing = missingDenyRules(cs.doc);
-    if (missing.length) warn(`.claude/settings.json is missing ${missing.length} of the suite's ${DENY_RULES.length} git deny rules (permissions.deny): ${missing.join(", ")}. Only this shared file counts, because it is what everyone working in the project gets: rules in .claude/settings.local.json or user settings don't. Run the upgrade (upgrade-suite) to add them; it keeps what the project already denies`);
-    else ok(`.claude/settings.json denies git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)`);
+    const missing = missingAskRules(cs.doc);
+    const leftover = leftoverDenyRules(cs.doc);
+    if (missing.length) warn(`.claude/settings.json is missing ${missing.length} of the suite's ${ASK_RULES.length} git ask rules (permissions.ask): ${missing.join(", ")}. Only this shared file counts, because it is what everyone working in the project gets: rules in .claude/settings.local.json or user settings don't. Run the upgrade (upgrade-suite) to add them; it keeps what the project already has`);
+    if (leftover.length) warn(`.claude/settings.json still denies ${leftover.length} of the suite's git rules (permissions.deny): ${leftover.join(", ")}. A deny can't be approved at the prompt, so those commands are refused outright. Run the upgrade (upgrade-suite) to move them to permissions.ask; it takes out only these and keeps every other deny entry`);
+    if (!missing.length && !leftover.length) ok(`.claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)`);
+    // The project's own deny rules for a form of the six (say `Bash(git reset --hard:*)`): a project rule, kept by
+    // the upgrade, that still refuses that form outright with no prompt. Shown, not warned.
+    const own = (Array.isArray(cs.doc.permissions && cs.doc.permissions.deny) ? cs.doc.permissions.deny : [])
+      .filter((x) => typeof x === "string" && !ASK_RULES.includes(x) && new RegExp(`^(Bash|PowerShell)\\(git (${ASKED_GIT.join("|")})\\b`, "i").test(x.trim()));
+    if (own.length) info(`.claude/settings.json's own deny rules still refuse these outright, with no prompt (the project's rule, kept by the upgrade): ${own.join(", ")}`);
   }
   return { lines, bad, checkoutDir };
 }
