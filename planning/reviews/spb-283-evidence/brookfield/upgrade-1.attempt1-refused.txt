@@ -1,0 +1,15 @@
+REFUSED: `claude plugin marketplace update mendix-agentic` failed:
+Updating marketplace: mendix-agentic...✘ Failed to update marketplace(s): Failed to refresh marketplace 'mendix-agentic': Fetching the marketplace from GitHub failed on both attempts. HTTPS (https://github.com/JoshNorris-Titan/mendix-agentic.git): Failed to clone marketplace repository: Cloning into 'C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic..clone'...
+fatal: --stdin requires a git repository
+fatal: fetch-pack: invalid index-pack output
+
+SSH (git@github.com:JoshNorris-Titan/mendix-agentic.git): Failed to clone marketplace repository: SSH authentication failed. Please ensure your SSH keys are configured for GitHub, or use an HTTPS URL instead.
+
+Original error: Cloning into 'C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic..clone'...
+git@github.com: Permission denied (publickey). 
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+mendix-agentic is installed at 2.0.0, unchanged.
+exit=2

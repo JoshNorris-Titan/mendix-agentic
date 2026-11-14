@@ -1,0 +1,56 @@
+{
+  "suite": "2.1.0",
+  "_comment": "Titan Time on the mendix-agentic suite (SPB-137, 2026-11-04). Every field is listed in the suite's README; node <suite>/lib/settings.mjs shows what the suite reads. Titan Time's own rules are in main/CLAUDE.md.",
+  "name": "Titan Time",
+  "checkout": "main",
+  "mpr": "Titan Timee.mpr",
+  "mcpPort": 7782,
+  "studioProVersion": "11.12.2",
+  "localAppUrl": "http://localhost:8081",
+  "allowRunApp": true,
+  "reservedPorts": [5173, 5174, 7785, 7786, 7787],
+  "identity": {
+    "modules": ["Main", "Core", "Titan_Theme"],
+    "marker": { "path": "/theme/web/_instance-id.scss", "contains": "instance: main" }
+  },
+  "workflow": {
+    "rules": ["main/CLAUDE.md"],
+    "tests": "tests",
+    "skip": ["plan"],
+    "roleScreens": false
+  },
+  "jira": {
+    "site": "rapidappwerks.atlassian.net",
+    "project": "TT",
+    "cloudId": "d57690da-0203-4420-9d34-7c45277bd305",
+    "server": "atlassian"
+  },
+  "cloud": { "subdomain": "titantime100", "appId": "c7cbf0b1-db95-4c5f-9134-7de738c1c609", "proofOnDev": true },
+  "lint": { "enabled": true, "register": "docs/lint-register.md" },
+  "checkoutWrites": { "allowedPaths": ["theme/web", "themesource/titan_theme/web", ".claude/lint-rules", ".claude/agent-memory", "docs", "tools"] },
+  "keepInCheckout": ["CLAUDE.md", ".claude"],
+  "nextTask": { "from": "jira" },
+  "tests": { "unitFolder": "Core/995. Unit Tests", "newEndToEnd": false },
+  "preCommit": { "checks": [{ "name": "Mirrored regions agree", "run": "python tools/check_mirrors.py --self-test", "cwd": "main" }] },
+  "docs": { "emailCatalog": "main/docs/reference/EMAIL-CATALOG.md" },
+  "screenDemo": {
+    "target": "app",
+    "deployed": {
+      "url": "https://titantime100-development.mendixcloud.com",
+      "signInPath": "/",
+      "usernameField": ".mx-name-txtLoginUsername input",
+      "passwordField": ".mx-name-textBox2 input",
+      "signInButton": ".mx-name-btnSignIn",
+      "passwordEnv": "TT_PASS",
+      "changeAccounts": ["manual_consultant", "manual_consultant2", "manual_consultant3", "manual_pm", "manual_pm2", "manual_hr", "manual_tm"]
+    }
+  },
+  "autonomous": {
+    "app": "titan-time",
+    "reviewPort": 8811,
+    "modelPort": 8782,
+    "studioProArgs": ["--enable-automation-mode"],
+    "commitVia": "studio-pro",
+    "runConfiguration": "Configuration"
+  }
+}

@@ -23,3 +23,4 @@ SPB-269 rollout (2026-11-13) updated the Titan Time workspace (settings, root CL
 - [ ] 
 
 ## Notes
+- 2026-11-13 (SPB-283): main/.claude/settings.json comments `_comment`, `_comment_e2e_loop`, `_comment_removed_2026_09_08` still describe the removed git guard and git.freeRepos; update them in the same sync.
