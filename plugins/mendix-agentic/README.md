@@ -224,11 +224,13 @@ What the rules do and don't catch (Claude Code 2.1.325, proven live in
 `planning/reviews/spb-283-evidence/powershell-rule.txt`):
 
 - Both forms work: the PowerShell tool's `git reset --hard` and the Bash tool's are refused, even
-  over an allow rule such as the starter's `"Bash"` / `"PowerShell"`. A deny rule matches every part
+  over allow rules for all git (`Bash(git *)`, `PowerShell(git *)`); Claude Code's docs say a deny also beats a bare
+  `"Bash"` / `"PowerShell"` allow such as the starter's. A deny rule matches every part
   of a compound command (`cd x && git checkout -- .` is refused).
-- Every form of the six is refused, read-only ones included (`git stash list`, `git checkout` with no
-  arguments). Branch changes go through `version-control`, which runs git from its own script.
-- A rule matches the start of each command, so `git -C <path> reset`, git run by full path, inside
+- Every form of the six is refused, read-only ones included (`git stash list` was tried; a bare `git checkout`
+  matches the same rule), in every repo of the workspace, and a deny can't be approved at the prompt. Branch changes go through `version-control`, which runs git from its own script.
+- A rule matches the start of each command, so git with any option before the command (`git -C <path> reset`,
+  `git -c x=y reset`), git run by full path or as `git.exe`, inside
   `bash -c`, or from a script are not caught. That was accepted with the list: the rules stop an honest
   mistake, not a determined one. The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
   run git themselves and are not affected.

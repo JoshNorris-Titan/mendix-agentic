@@ -6,32 +6,50 @@
 
 **What a project must do on taking this release:**
 
-- **Run the upgrade, `/reload-plugins`, then run the upgrade a second time, and commit `.claude/settings.json`**
-  (with `.claude/mendix-project.json`). The first run is the old release's script and doesn't know the rules; the
-  second adds the suite's twelve git deny rules to `permissions.deny`, keeping everything the project already denies.
-  Until they are there, session start names the missing rules and the workspace doctor warns. Only the shared
-  `.claude/settings.json` counts, not `settings.local.json`. Test copies that load the suite from a folder get the
-  rules from the upgrade too (it then refuses the install part, as before).
-- **Titan Time: delete `"git": { "freeRepos": [...] }`** from `.claude/mendix-project.json`. `git.freeRepos` is
-  retired (only the guard read it), and hands-off runs refuse while it is in the file.
-- If the upgrade refuses because `.claude/settings.json` isn't valid JSON or its `permissions.deny` isn't a list, fix
-  the file and run it again; nothing was changed.
+- **Run the upgrade yourself the first time** (in a terminal, or with `!` in Claude Code): the 2.0.0 git guard
+  refuses the upgrade script when Claude runs it. Then `/reload-plugins` and **run the upgrade again straight away**:
+  the first run is the old release's script and doesn't know the rules, and between the two runs nothing stops these
+  git commands. The second run adds the suite's twelve git deny rules to `.claude/settings.json` (it needs GitHub, but
+  the rules are written before that read). If it refuses because `.claude/settings.json` can't be read or written,
+  isn't a JSON object, or its `permissions`/`permissions.deny` has the wrong shape, fix the file and run it again;
+  nothing was changed.
+- **Commit `.claude/settings.json`** (with `.claude/mendix-project.json`). The upgrade rewrites it in full (same indent,
+  line endings and byte-order mark, but layout re-flowed, duplicate keys collapsed, numbers in standard form), so
+  expect a whole-file diff the first time. Where the project has no `.claude/settings.json`, the upgrade creates one.
+- **Titan Time: delete `"git": { "freeRepos": [...] }`** from `.claude/mendix-project.json`, then run the workspace
+  doctor until it is clean. `git.freeRepos` is retired (only the guard read it), and hands-off runs refuse while any
+  retired setting is in the file.
 
 **What changes:**
 
-- **The git guard hook is removed.** It read every shell command and every script an interpreter ran, and it refused
-  79 of the suite's own scripts (any script mentioning git and containing words like "exec" or "system"), which
-  skipped checks and stalled upgrades.
-- **Permission rules refuse the six git commands that throw away uncommitted model work:** `git reset`, `checkout`,
-  `restore`, `clean`, `stash` and `switch`, as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`. Proven on Claude
-  Code 2.1.325, including where a project allows all of Bash or PowerShell. Every form of them is refused, read-only
-  ones too (`git stash list`, a bare `git checkout`).
-- **Commit, push and other git are not refused by the suite.** A command the project's own allow rules cover (a bare
-  `Bash`/`PowerShell` allow, which Titan Time, WebCoQuote, DataConnect and the starter have, or e.g.
-  `Bash(git commit:*)`) runs without a prompt; anything else gets Claude Code's usual prompt. The project's own rules
-  say when Claude commits. `version-control` (guard-vc) and the command-write guard (guard-exec) are unchanged.
-- Not caught by the rules: `git -C <path> …`, git run by its full path, git inside `bash -c`, and git run from a
-  script.
+- **Removed:** the git guard hook (`hooks/guard-git.mjs`, its `hooks.json` entry) and `hooks/look-only.mjs`, which only
+  it used. It read every shell command and every script an interpreter ran, and refused 79 script commands in the
+  suite's own folder (any script mentioning git and containing words like "exec" or "system"), which skipped checks
+  and stalled upgrades.
+- **Permission rules deny six git commands that throw away uncommitted model work:** `git reset`, `checkout`,
+  `restore`, `clean`, `stash` and `switch`, as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`. Proven live on
+  Claude Code 2.1.325 over allow rules for all git (`Bash(git *)`, `PowerShell(git *)`); per Claude Code's docs a deny
+  also beats a bare `Bash`/`PowerShell` allow. Every form of the six is denied, in every repo of the workspace
+  (test and side repos too), read-only ones included (`git stash list` was tried), and a deny can't be approved at the
+  prompt: do a branch change elsewhere by hand outside Claude, or in the checkout through `version-control`.
+- **Not in the list:** other git that discards work (`git rm -f`, `git checkout-index -f`, `git read-tree -u`), which the
+  old guard refused, is no longer stopped.
+- **Commit, push and other git are not refused by the suite.** In the Mendix checkout, raw `git commit`, `push`
+  (force included), `merge`, `rebase` and `branch -D` are no longer stopped by a hook. A command the project's own
+  allow rules cover runs without a prompt: Titan Time, WebCoQuote and DataConnect allow bare `PowerShell` (so git
+  through PowerShell runs unprompted; through Bash it prompts), Brookfield, Ameristar and the starter allow bare `Bash`
+  and `PowerShell`. The project's own rules say when Claude commits; add a project deny rule if you want more stopped.
+  `version-control` (guard-vc) and the command-write guard (guard-exec) are unchanged.
+- **Not caught by the rules:** git with any option before the command (`git -C <path> …`, `git -c x=y …`,
+  `git --git-dir=… …`), git by its full path or as `git.exe`, git inside `bash -c`, and git run from a script.
+- **A rule counts only when written exactly** as the suite writes it (`Bash(git reset:*)`); a project's other spellings
+  (`Bash(git:*)`, `Bash(git reset *)`) are kept and the suite's are added alongside.
+- **Upgrade:** the project file is checked and the deny rules are written before anything else, whatever the install's
+  source, so test copies that load the suite from a folder get them too. A later `REFUSED:` line then says the deny
+  rules were added rather than "Nothing changed".
+- **Session start** names missing rules (or says they can't be checked when `.claude/settings.json` is unreadable) in a
+  workspace with a project file. The **workspace doctor** has a new *git deny rules* section; it warns, and the doctor
+  exits 1, until all twelve are in the shared `.claude/settings.json` (rules in `settings.local.json` don't count).
 
 ## 2.0.0 (2026-11-13)
 

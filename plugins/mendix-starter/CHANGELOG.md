@@ -6,6 +6,8 @@
 
 - The git guard is gone from the suite: a new app's settings comment and the scaffold no longer mention it, and the
   scaffold's check 2 now confirms the twelve git deny rules are in `.claude/settings.json` (the upgrade adds them).
+- New apps no longer refuse or ask about git commit, push or other git changes; only the six destructive git commands
+  are denied. The settings template holds no deny rules itself: step 5's upgrade writes them, and check 2 confirms it.
 
 ## 2.0.0 (2026-11-13)
 
