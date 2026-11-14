@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.2 (2026-11-14)
+
+**Needs mendix-agentic 2.2.0** (the dependency is now `^2.2.0`). Nothing for an existing project to do (SPB-286).
+
+- Scaffold check 2 confirms the twelve git **ask** rules are in `permissions.ask` and none in `permissions.deny`. The
+  settings template's comment says those commands wait for Josh's approval (refused in hands-off runs). The template
+  still holds no git rules; the upgrade writes them.
+
 ## 2.0.1 (2026-11-13)
 
 **Needs mendix-agentic 2.1.0** (the dependency is now `^2.1.0`). Nothing for an existing project to do (SPB-283).
