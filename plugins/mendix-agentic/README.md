@@ -136,7 +136,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
 | `screenDemo.dir` | `Desktop\artifacts\recordings` | where demo videos are saved |
 | `screenDemo.target` | `"app"` | what `screen-demo` records: `"app"` the local run after the work, `"deployed"` a deployed development, sandbox or test environment once the change is deployed (`"dev"` is still read as `"deployed"`) |
-| `screenDemo.deployed.url` | none | the deployed environment's address (https, `<app>-<env>.mendixcloud.com` or `<app>-sandbox.mxapps.io`); without it nothing is recorded there. The old `screenDemo.dev` block is read as `screenDemo.deployed` |
+| `screenDemo.deployed.url` | none | the deployed environment's address (https; `<cloud.subdomain>-<env>.mendixcloud.com`, which needs `cloud.subdomain` and an environment not named production or prod, or `<app>-sandbox.mxapps.io`); without it nothing is recorded there. The old `screenDemo.dev` block is read as `screenDemo.deployed` |
 | `screenDemo.deployed.signInPath` | `"/login.html"` | the environment's sign-in page |
 | `screenDemo.deployed.usernameField` / `passwordField` / `signInButton` | `#usernameInput` / `#passwordInput` / `#loginButton` | CSS selectors of its sign-in fields, for an app with its own sign-in page |
 | `screenDemo.deployed.passwordEnv` | `"MX_DEV_PASSWORD"` | the env variable holding the test account's password there |

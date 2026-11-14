@@ -92,6 +92,10 @@ the last save: for a page written over the connection since then, read it with `
 - `EVERYWHERE` means a changed rule names no class a page sets (`body`, `a`, an `@import`): it can
   reach every screen. Say so plainly, and look at the most used screens (home, a list, a form, a
   pop-up) as well as the listed ones.
+- **What it may miss; check these by eye** when the change has them: a whole rule commented out or
+  back in with the comment markers on lines of their own; a closing brace moved (rules re-parented);
+  braces inside strings or `url(...)`; `@extend` (the extended rule's pages aren't followed). An
+  `@use` or `@forward` change can be named twice.
 - `RUNTIME` names classes a widget adds as it runs (such as `btn`): every screen showing that
   widget can be reached; name the widget and look at the screens the plan touches that show it.
 

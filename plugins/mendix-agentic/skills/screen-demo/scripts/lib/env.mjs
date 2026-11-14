@@ -45,32 +45,42 @@ export function deployedSettings(project = {}) {
 
 /**
  * A deployed environment: screenDemo.deployed.url and nothing else. An explicit base must be that same address.
- * Refused: no address set, plain http, this machine, and anything that may be production. A Mendix Cloud environment
- * other than production is <app>-<environment>.mendixcloud.com (development, test, acceptance); a free sandbox is
- * <app>-sandbox.mxapps.io. Production is <app>.mendixcloud.com or a custom domain, so only those shapes are accepted:
- * a custom domain can't be told apart from production.
+ * Refused: no address set, plain http, this machine, a user name or password in it, and anything that may be
+ * production. A Mendix Cloud environment other than production is <subdomain>-<environment>.mendixcloud.com, where
+ * <subdomain> is the project's cloud.subdomain (required for a mendixcloud.com address: without it production, which
+ * is <subdomain>.mendixcloud.com, can't be told apart, since an app name may itself hold a dash) and <environment> is
+ * not production or prod. A free sandbox is <app>-sandbox.mxapps.io. A custom domain can't be told apart from
+ * production, so it is refused. The address is used as its origin: any path, query or fragment is dropped.
  */
+const PRODUCTION_ENV = /^(production|prod|prd|live)$/;
 export function resolveDeployedBase(explicit, project = {}) {
   const set = deployedSettings(project).url;
   if (!set) throw new Error('NO-DEPLOYED-URL: set "screenDemo": { "deployed": { "url": "https://<app>-<env>.mendixcloud.com" } } in .claude/mendix-project.json.');
-  const base = String(set).replace(/\/+$/, "");
-  const u = parse(base);
-  if (u.protocol !== "https:") throw new Error(`REFUSED: ${base} is not https.`);
+  const u = parse(String(set).trim());
+  const shown = String(set).trim();
+  if (u.protocol !== "https:") throw new Error(`REFUSED: ${shown} is not https.`);
   // a user name or password in the address (https://evil.com@app-dev.mendixcloud.com) hides where it really goes
-  if (u.username || u.password || /@/.test(base.replace(/^https:\/\//, "").split("/")[0])) throw new Error(`REFUSED: ${base} carries a user name or password; give the plain address.`);
+  if (u.username || u.password) throw new Error(`REFUSED: ${shown} carries a user name or password; give the plain address.`);
+  const base = u.origin;
   const host = hostOf(u);
   if (LOCAL.includes(host)) throw new Error(`REFUSED: ${base} is this machine; that is target "app".`);
   const cloud = host.endsWith(".mendixcloud.com") ? host.slice(0, -".mendixcloud.com".length) : null;
   const sandbox = host.endsWith(".mxapps.io") ? host.slice(0, -".mxapps.io".length) : null;
-  const label = cloud ?? sandbox;
-  // <app>-<environment>: an app name and an environment name, each at least one letter or digit
-  const ok = cloud ? /^[a-z0-9][a-z0-9-]*-[a-z0-9]+$/.test(cloud) && !/^-|--/.test(cloud) : sandbox ? /^[a-z0-9][a-z0-9-]*-sandbox$/.test(sandbox) : false;
-  if (!label || !ok) {
+  if (cloud !== null) {
+    const sub = String(project.cloud?.subdomain ?? "").toLowerCase();
+    if (!sub) throw new Error(`REFUSED: ${base} may be production: set "cloud": { "subdomain": "<app>" } in .claude/mendix-project.json, so a deployed environment (<app>-<environment>.mendixcloud.com) can be told from production (<app>.mendixcloud.com).`);
+    if (cloud === sub) throw new Error(`REFUSED: ${base} is production. screen-demo records a deployed development, sandbox or test environment only.`);
+    const env = cloud.startsWith(`${sub}-`) ? cloud.slice(sub.length + 1) : null;
+    if (!env || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(env)) throw new Error(`REFUSED: ${base} is not one of this app's environments (${sub}-<environment>.mendixcloud.com); it may be production.`);
+    if (PRODUCTION_ENV.test(env)) throw new Error(`REFUSED: ${base} names a production environment ("${env}").`);
+  } else if (sandbox === null || !/^[a-z0-9][a-z0-9-]*-sandbox$/.test(sandbox) || /--/.test(sandbox)) {
     throw new Error(`REFUSED: ${base} is not a non-production Mendix Cloud address (<app>-<environment>.mendixcloud.com, or <app>-sandbox.mxapps.io); it may be production.`);
   }
-  const sub = project.cloud?.subdomain;
-  if (sub && label === String(sub).toLowerCase()) throw new Error(`REFUSED: ${base} is production. screen-demo records a deployed development, sandbox or test environment only.`);
-  if (explicit && String(explicit).replace(/\/+$/, "") !== base) throw new Error(`REFUSED: target "deployed" records ${base} only, not ${explicit}.`);
+  if (explicit) {
+    let other = null;
+    try { other = new URL(String(explicit)).origin; } catch {}
+    if (other !== base) throw new Error(`REFUSED: target "deployed" records ${base} only, not ${explicit}.`);
+  }
   return base;
 }
 

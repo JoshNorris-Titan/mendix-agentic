@@ -56,7 +56,10 @@ test("gate 2 reads Auto-approve from the plan and goes on without a stop", () =>
   // the contract with Gate 1: a top-level approval field, its two answers, and the fallback to Josh's words
   assert.match(auto, /`"approval": \{ "answer": "approved" \| "approved-auto-approve", "round": N, "at": "<ISO date>" \}`/);
   assert.match(auto, /`approval\.answer` is `"approved-auto-approve"`: `Auto-approve: yes`\. `"approved"`: `Auto-approve: no`\./);
-  assert.match(auto, /No file, or no `approval` field: take it from Josh's approval words in the session\. "auto-approve"\s+in them: `Auto-approve: yes`; otherwise `Auto-approve: no`\./);
+  assert.match(auto, /Any other value: `Auto-approve: no`\./);
+  assert.match(auto, /its `round` must equal the file's latest round\s+\(Gate 1 reopened after an approval voids it/);
+  assert.match(auto, /\*\*The file wins over the session's words\.\*\* Only when there is no file, or no `approval` field in\s+it, take it from Josh's approval words in the session: "auto-approve" in them gives\s+`Auto-approve: yes`; otherwise `Auto-approve: no`\./);
+  assert.doesNotMatch(auto, /gate1\.output|"chat"/);
   // designs are settled at Gate 1, not as a Gate 2 comparison page
   const screens = section(skill, "## Screen decisions");
   assert.match(screens, /settled at Gate 1/);

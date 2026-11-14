@@ -16,6 +16,11 @@
 //      sets; a class no page sets (one a widget adds at runtime, such as btn or form-group, or one unused) is not
 //      required, and is named on a RUNTIME line.
 //
+// Known limits: it may miss these, so check them by eye. A whole rule commented out or back in where the comment
+// markers sit on lines of their own (only the marker lines change); a closing brace moved, which re-parents rules
+// without changing their lines; braces inside strings or url(...) (they are read as blocks); @extend (the extending
+// rule's selectors are not followed to the extended one's pages). An @use or @forward line can be named twice.
+//
 // What it can't attribute is said, never dropped: a changed rule with no class at all (body, a, :root, an @import, an
 // @function) reaches every page, and prints EVERYWHERE with why. Design properties (classes Studio Pro adds from a
 // widget's design property settings) are not read: a change to a design property's class is named on a NOTE line.
@@ -137,7 +142,8 @@ export function resolveChain(chain) {
       const m = h.match(/^@mixin\s+([\w-]+)/);
       if (m) ctx.mixin = m[1];
       if (/^@function\b/.test(h)) ctx.fn = true;
-      if (/^@(-\w+-)?keyframes\b/.test(h)) ctx.keyframes = true;
+      const kf = h.match(/^@(-\w+-)?keyframes\b\s*([\w-]*)/);
+      if (kf) ctx.keyframes = kf[2] || true;
       const root = h.match(/^@at-root\s+(.+)$/);
       if (root) parts = splitList(root[1]);
       continue;
@@ -227,8 +233,8 @@ export function parsePorcelainZ(out) {
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     files.push(e.slice(3));
-    // in -z form a rename or copy is followed by its old path as its own entry
-    if (e[0] === "R" || e[0] === "C") files.push(entries[++i]);
+    // in -z form a rename or copy, staged (X) or in the working tree (Y), is followed by its old path as its own entry
+    if ("RC".includes(e[0]) || "RC".includes(e[1])) files.push(entries[++i]);
   }
   return files.filter(Boolean);
 }
@@ -244,13 +250,18 @@ function baselineOf(checkout, file) {
 
 // What a set of changes reaches, before the pages: { rules: [{ selector, file, line }], tokens, mixins, everywhere: [why] }.
 export function changedRules({ files = [], against = null, selectors = [], checkout = null, allFiles = [] }) {
-  const rules = [], tokens = new Set(), mixins = new Set(), everywhere = [];
+  const rules = [], tokens = new Set(), mixins = new Set(), everywhere = [], animations = new Map();
   // A chain's rules. Returns whether it could be tied to anything (a rule, a token, a mixin, an import).
   const addChain = (chain, file, line, declText) => {
     const r = resolveChain(chain);
     if (r.mixin) { mixins.add(r.mixin); return true; }
     if (r.fn) { everywhere.push(`${file}:${line + 1} changes an @function, which any rule can call`); return true; }
-    if (r.keyframes) return true; // an animation reaches the rules that name it; those are found by their own class
+    // an animation reaches the rules that name it in `animation` / `animation-name`: followed below
+    if (r.keyframes) {
+      if (typeof r.keyframes === "string") animations.set(r.keyframes, `${file}:${line + 1}`);
+      else everywhere.push(`${file}:${line + 1} changes an @keyframes with no name that can be followed: it can reach every page`);
+      return true;
+    }
     if (!r.selectors.length) {
       const d = (declText || "").trim();
       if (TOKEN_DECL.test(d)) return true; // a token: followed below
@@ -339,10 +350,28 @@ export function changedRules({ files = [], against = null, selectors = [], check
       });
     }
   }
+  // a changed @keyframes reaches every rule whose `animation` or `animation-name` names it
+  for (const [anim, where] of animations) {
+    const uses = new RegExp(`(^|[;{\\s])animation(-name)?\\s*:[^;{}]*(?<![\\w-])${anim.replace(/-/g, "\\-")}(?![\\w-])`);
+    let found = 0;
+    for (const { f, text } of texts) {
+      const parsed = parseScss(text);
+      stripComments(text).split("\n").forEach((l, i) => {
+        if (!uses.test(l)) return;
+        const name = checkout ? relative(checkout, f).replace(/\\/g, "/") : f;
+        for (const ch of parsed[i].chains) {
+          const r = resolveChain(ch);
+          if (r.mixin || r.keyframes) continue;
+          for (const sel of r.selectors) { rules.push({ selector: sel, file: name, line: i + 1 }); found++; }
+        }
+      });
+    }
+    if (!found) everywhere.push(`${where} changes @keyframes ${anim}, and no rule in the theme names it in animation or animation-name: a widget's own styles may, so it can reach every page`);
+  }
   // the same rule found twice (a line and its token) counts once
   const seen = new Set();
   const unique = rules.filter((r) => (seen.has(r.selector) ? false : seen.add(r.selector)));
-  return { rules: unique, tokens: [...tokens], mixins: [...mixins], everywhere };
+  return { rules: unique, tokens: [...tokens], mixins: [...mixins], animations: [...animations.keys()], everywhere };
 }
 
 // ---- The model on disk: which classes each page carries ------------------------------------------------------------

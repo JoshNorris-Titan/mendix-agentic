@@ -5,11 +5,14 @@
 // hook's JSON on stdin; exit 2 with the reason on stderr blocks the tool call.
 //   Gate 3 work: any tool on an MCP server whose name contains "mendix", except the read-only ones below. An unknown
 //                tool on it counts as a write.
-//   Always:      any tool call whose input carries an approval line (only the review page writes those), in a hand
+//   Always:      any tool call whose input carries an approval line (only the review page writes those), and any
+//                Edit/Write of a plan file (work/plans/*.md) that touches its "## Approvals" section, or a shell
+//                command naming work/plans that does more than read while a plan there has one, in a hand
 //                session too
 // Everything else passes. A command can still reach the app in ways this can't see (a script that writes there); it
 // catches the ordinary route, so a slip is stopped. Registered in hooks.json for every tool. Before SPB-265 it also
 // held edits to the mirror for a mirror approval; the mirror was retired on 2026-11-13.
+import fs from "node:fs";
 import path from "node:path";
 import { readSettings } from "../lib/settings.mjs";
 
@@ -30,6 +33,44 @@ if (run) {
 const READS = new Set(["glob", "list_modules", "ped_check_errors", "ped_find_document", "ped_get_schema", "ped_list_folder",
   "ped_read_document", "pg_read_page", "read_file", "read_skill", "search_mendix_knowledge_base"]);
 const APPROVAL = /\*\*plan\*\* approved \S+ on the review page/;
+const HEADING = "## Approvals";
+const FILE_EDITS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
+const SHELLS = new Set(["Bash", "PowerShell"]);
+// a command that only reads: its first word is one of these, and nothing is chained or redirected
+const READ_ONLY_CMD = /^\s*(cat|ls|dir|head|tail|grep|rg|find|wc|stat|diff|type|less|Get-Content|Get-ChildItem|Select-String|Test-Path|git\s+(-C\s+("[^"]*"|'[^']*'|\S+)\s+)?(status|diff|log|show|ls-files))\b/i;
+const plansDir = path.join(here, "work", "plans");
+const isPlanFile = (p) => {
+  const abs = path.resolve(here, String(p || ""));
+  return path.dirname(abs).toLowerCase() === plansDir.toLowerCase() && abs.toLowerCase().endsWith(".md");
+};
+const read = (p) => { try { return fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n"); } catch { return null; } };
+
+// The Approvals section of a plan file is the review page's (serve.mjs) alone: a session never writes, edits or
+// rewrites it, so what Josh approved can't be changed behind his approval (approvals.mjs keeps it out of the hash).
+function touchesApprovals(tool, args) {
+  if (FILE_EDITS.has(tool)) {
+    const file = args.file_path ?? args.notebook_path;
+    if (!isPlanFile(file)) return false;
+    const text = read(path.resolve(here, file)) ?? "";
+    const at = text.lastIndexOf(`\n${HEADING}\n`);
+    if (tool === "Write") return at >= 0 || String(args.content ?? "").includes(HEADING);
+    const edits = tool === "MultiEdit" ? args.edits ?? [] : [args];
+    return edits.some((e) => {
+      const from = String(e.old_string ?? ""), to = String(e.new_string ?? "");
+      if (from.includes(HEADING) || to.includes(HEADING) || /on the review page · sha256/.test(from + to)) return true;
+      // an edit whose text sits in (or after) the Approvals section
+      return at >= 0 && from !== "" && text.indexOf(from, at) >= 0;
+    });
+  }
+  if (SHELLS.has(tool)) {
+    const cmd = String(args.command ?? "");
+    if (!/work[\\/]+plans/i.test(cmd) || (READ_ONLY_CMD.test(cmd) && !/[;&|>`]|\$\(/.test(cmd))) return false;
+    let files = [];
+    try { files = fs.readdirSync(plansDir).filter((f) => f.endsWith(".md")); } catch {}
+    return files.some((f) => (read(path.join(plansDir, f)) ?? "").includes(`\n${HEADING}\n`));
+  }
+  return false;
+}
 
 let input = "";
 process.stdin.on("data", (c) => { input += c; });
@@ -37,6 +78,9 @@ process.stdin.on("end", () => {
   let call;
   try { call = JSON.parse(input); } catch { block("the approval hook couldn't read the tool call"); }
   if (APPROVAL.test(JSON.stringify(call.tool_input ?? {}))) block("approval lines are written only by the review page when Josh presses Approve");
+  if (touchesApprovals(call.tool_name ?? "", call.tool_input ?? {})) {
+    block("a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan that has one");
+  }
   if (!run) process.exit(0);
   const gate = gateFor(call.tool_name ?? "");
   if (!gate) process.exit(0);

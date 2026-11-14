@@ -32,8 +32,9 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run 
 ## Rules
 
 - **Never production.** `app` only accepts this machine; `deployed` only the configured address
-  (https, `<app>-<environment>.mendixcloud.com` or `<app>-sandbox.mxapps.io`, not the production
-  address of `cloud.subdomain`, and never a custom domain).
+  (https, no user name or password in it; `<cloud.subdomain>-<environment>.mendixcloud.com`, which
+  needs `cloud.subdomain` set and an environment not named production or prod, or
+  `<app>-sandbox.mxapps.io`; never a custom domain). Only the address's origin is used.
 - **Private.** Recordings live only under `<screenDemo.dir>\<project>\<ticket>\` (default
   `Desktop\artifacts\recordings`). Never attach, upload or post them; Gate 6 cites the local path only.
 - **Captions tell the truth** in plain language (Gate 1 vocabulary: what the person sees and does, no

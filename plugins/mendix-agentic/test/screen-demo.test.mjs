@@ -83,7 +83,7 @@ test("target: app by default or deployed; dev reads as deployed, and the retired
   // through the settings reader: an old file's values arrive already under the new names
   const old = normalize({ screenDemo: { target: "mirror", mirrorPort: 5174 } }, null, { home: "H" });
   assert.equal(chooseTarget(undefined, old), "app");
-  const dev = normalize({ screenDemo: { target: "dev", dev: { url: "https://demo-development.mendixcloud.com" } } }, null, { home: "H" });
+  const dev = normalize({ screenDemo: { target: "dev", dev: { url: "https://demo-development.mendixcloud.com" } }, cloud: { subdomain: "demo" } }, null, { home: "H" });
   assert.equal(chooseTarget(undefined, dev), "deployed");
   assert.equal(resolveDeployedBase(undefined, dev), "https://demo-development.mendixcloud.com");
 });
@@ -95,34 +95,43 @@ test("settings: a bad target falls back to app and says so", () => {
 });
 
 test("deployed URL: the configured https address only, never production or this machine", () => {
-  const p = { screenDemo: { deployed: { url: "https://titantime100-development.mendixcloud.com/" } }, cloud: { subdomain: "titantime100" } };
+  const at = (url, sub) => ({ screenDemo: { deployed: { url } }, ...(sub ? { cloud: { subdomain: sub } } : {}) });
+  const p = at("https://titantime100-development.mendixcloud.com/", "titantime100");
   assert.equal(resolveDeployedBase(undefined, p), "https://titantime100-development.mendixcloud.com");
   assert.equal(resolveDeployedBase("https://titantime100-development.mendixcloud.com", p), "https://titantime100-development.mendixcloud.com");
   assert.throws(() => resolveDeployedBase("https://titantime100.mendixcloud.com", p), /REFUSED/);
   assert.throws(() => resolveDeployedBase(undefined, {}), /NO-DEPLOYED-URL/);
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://titantime100.mendixcloud.com" } }, cloud: { subdomain: "titantime100" } }), /production/);
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "http://x-dev.mendixcloud.com" } } }), /https/);
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://localhost:8080" } } }), /this machine/);
-  // no cloud.subdomain set, or a custom domain: production can't be ruled out, so refused
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://titantime100.mendixcloud.com" } } }), /may be production/);
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://time.titanconsulting.net" } } }), /may be production/);
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://a.b-dev.mendixcloud.com" } } }), /may be production/);
-  // test / acceptance environments and a free sandbox are deployed environments too
-  assert.equal(resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://myapp-accp.mendixcloud.com" } } }), "https://myapp-accp.mendixcloud.com");
-  assert.equal(resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://myapp-test.mendixcloud.com" } } }), "https://myapp-test.mendixcloud.com");
-  assert.equal(resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://myapp-sandbox.mxapps.io" } } }), "https://myapp-sandbox.mxapps.io");
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://myapp.mxapps.io" } } }), /may be production/);
-  // production named by cloud.subdomain, even when its name has a dash like an environment's
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://my-app.mendixcloud.com" } }, cloud: { subdomain: "my-app" } }), /is production/);
-  assert.equal(resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://my-app-test.mendixcloud.com" } }, cloud: { subdomain: "my-app" } }), "https://my-app-test.mendixcloud.com");
-  // a user name in the address, and hosts with no app or no environment name
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://evil.com@a-dev.mendixcloud.com" } } }), /user name or password/);
-  assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: "https://u:p@a-dev.mendixcloud.com" } } }), /user name or password/);
-  for (const host of ["-.mendixcloud.com", "-dev.mendixcloud.com", "app-.mendixcloud.com", "a--dev.mendixcloud.com", "-sandbox.mxapps.io"]) {
-    assert.throws(() => resolveDeployedBase(undefined, { screenDemo: { deployed: { url: `https://${host}` } } }), /may be production|not a URL/, host);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://titantime100.mendixcloud.com", "titantime100")), /is production/);
+  assert.throws(() => resolveDeployedBase(undefined, at("http://x-dev.mendixcloud.com", "x")), /https/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://localhost:8080")), /this machine/);
+  // a mendixcloud.com address needs cloud.subdomain: without it production can't be told apart (an app name may hold a dash)
+  for (const url of ["https://titantime100.mendixcloud.com", "https://my-app.mendixcloud.com", "https://myapp-accp.mendixcloud.com", "https://myapp-production.mendixcloud.com"]) {
+    assert.throws(() => resolveDeployedBase(undefined, at(url)), /may be production: set "cloud": \{ "subdomain"/, url);
   }
+  // with it: only <subdomain>-<environment>, and never a production environment's name
+  assert.throws(() => resolveDeployedBase(undefined, at("https://my-app.mendixcloud.com", "my-app")), /is production/);
+  assert.equal(resolveDeployedBase(undefined, at("https://my-app-test.mendixcloud.com", "my-app")), "https://my-app-test.mendixcloud.com");
+  assert.equal(resolveDeployedBase(undefined, at("https://myapp-accp.mendixcloud.com", "myapp")), "https://myapp-accp.mendixcloud.com");
+  for (const env of ["production", "prod", "prd", "live"]) {
+    assert.throws(() => resolveDeployedBase(undefined, at(`https://my-app-${env}.mendixcloud.com`, "my-app")), /production environment/, env);
+  }
+  assert.throws(() => resolveDeployedBase(undefined, at("https://other-dev.mendixcloud.com", "my-app")), /not one of this app's environments/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://a.b-dev.mendixcloud.com", "b")), /not one of this app's environments/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://my-app-.mendixcloud.com", "my-app")), /not one of this app's environments/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://time.titanconsulting.net", "time")), /may be production/);
+  // a free sandbox
+  assert.equal(resolveDeployedBase(undefined, at("https://myapp-sandbox.mxapps.io")), "https://myapp-sandbox.mxapps.io");
+  for (const host of ["myapp.mxapps.io", "-sandbox.mxapps.io", "a--sandbox.mxapps.io"]) {
+    assert.throws(() => resolveDeployedBase(undefined, at(`https://${host}`)), /may be production/, host);
+  }
+  // a user name or password is refused; an @ in the query or fragment is not one, and path, query and fragment are dropped
+  assert.throws(() => resolveDeployedBase(undefined, at("https://evil.com@my-app-dev.mendixcloud.com", "my-app")), /user name or password/);
+  assert.throws(() => resolveDeployedBase(undefined, at("https://u:p@my-app-dev.mendixcloud.com", "my-app")), /user name or password/);
+  assert.equal(resolveDeployedBase(undefined, at("https://my-app-dev.mendixcloud.com/p/home?x=@y#@evil", "my-app")), "https://my-app-dev.mendixcloud.com");
+  assert.equal(resolveDeployedBase("https://my-app-dev.mendixcloud.com/other/path", at("https://my-app-dev.mendixcloud.com", "my-app")), "https://my-app-dev.mendixcloud.com");
+  assert.throws(() => resolveDeployedBase("https://my-app-test.mendixcloud.com", at("https://my-app-dev.mendixcloud.com", "my-app")), /records https:\/\/my-app-dev/);
   // an unnormalised project with the old screenDemo.dev block still works
-  assert.equal(resolveDeployedBase(undefined, { screenDemo: { dev: { url: "https://myapp-dev.mendixcloud.com" } } }), "https://myapp-dev.mendixcloud.com");
+  assert.equal(resolveDeployedBase(undefined, { screenDemo: { dev: { url: "https://myapp-dev.mendixcloud.com" } }, cloud: { subdomain: "myapp" } }), "https://myapp-dev.mendixcloud.com");
   assert.deepEqual(deployedSettings({ screenDemo: { dev: { url: "a", passwordEnv: "X" }, deployed: { url: "b" } } }), { url: "b", passwordEnv: "X" });
 });
 

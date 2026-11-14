@@ -24,8 +24,13 @@ Read it first, and write under **What Josh approved at Gate 1** a line
 `Gate 1 page: work/gate-1/<TICKET>.html` and a line `Auto-approve: yes` or `Auto-approve: no`:
 
 - `approval.answer` is `"approved-auto-approve"`: `Auto-approve: yes`. `"approved"`: `Auto-approve: no`.
-- No file, or no `approval` field: take it from Josh's approval words in the session. "auto-approve"
-  in them: `Auto-approve: yes`; otherwise `Auto-approve: no`.
+  Any other value: `Auto-approve: no`.
+- The approval counts only for the page Josh last saw: its `round` must equal the file's latest round
+  (Gate 1 reopened after an approval voids it; then Gate 1 is not approved, so go back to it).
+- **The file wins over the session's words.** Only when there is no file, or no `approval` field in
+  it, take it from Josh's approval words in the session: "auto-approve" in them gives
+  `Auto-approve: yes`; otherwise `Auto-approve: no`.
+- Gate 1 is always that page; there is no other form of its output to read.
 
 With `Auto-approve: yes`:
 

@@ -17,20 +17,37 @@ import { cfg, cfgPath } from "./config.mjs";
 export { cfg, cfgPath };
 export const validTicket = (t) => typeof t === "string" && /^[A-Za-z0-9._-]+$/.test(t);
 export const planPath = (ticket) => path.join(cfg.workspace, "work", "plans", `${ticket}.md`);
-export const APPROVAL_LINE = /^- \*\*plan\*\* approved \S+ on the review page · sha256 `[0-9a-f]{16}`/;
+// Exactly the line record() writes, and nothing more: the whole line is matched, so text added after the hash or the
+// browser name is not an approval line and counts in the plan's hash. (`from` is "browser: <user agent>", which
+// serve.mjs strips of backticks, line breaks and "·" and cuts to 120 characters.)
+export const APPROVAL_LINE = /^- \*\*plan\*\* approved (\d{4}-\d\d-\d\dT[\d:.]+Z) on the review page · sha256 `([0-9a-f]{16})` · browser: [^`\n·]{0,120}$/;
+export const APPROVALS_HEADING = "## Approvals";
 const sha = (data) => crypto.createHash("sha256").update(data).digest("hex").slice(0, 16);
 
-// the plan without the approval lines and their heading, so recording an approval doesn't change what was approved.
-// Only those lines are left out: anything else, even text added under the Approvals heading, is part of the hash.
-function planBody(text) {
-  return text.replace(/\r\n/g, "\n").split("\n")
-    .filter((l) => l !== "## Approvals" && !APPROVAL_LINE.test(l))
-    .join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+// The final "## Approvals" section: [heading index, end index) in the lines, or null. Only that section's approval
+// lines are left out of the hash: an approval-shaped line, an extra heading or a blank line anywhere else counts.
+function approvalsSection(lines) {
+  const at = lines.lastIndexOf(APPROVALS_HEADING);
+  if (at < 0) return null;
+  let end = at + 1;
+  while (end < lines.length && !/^## /.test(lines[end])) end++;
+  return [at, end];
+}
+
+// The plan without its final Approvals section's heading, approval lines and blank lines, so recording an approval
+// doesn't change what was approved. Anything else in that section, and everything outside it, is part of the hash.
+export function planBody(text) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const sec = approvalsSection(lines);
+  const kept = sec ? lines.filter((l, i) => i < sec[0] || i >= sec[1] || (i !== sec[0] && l !== "" && !APPROVAL_LINE.test(l))) : lines;
+  return kept.join("\n").trimEnd() + "\n";
 }
 function approvals(text) {
-  const sec = text.replace(/\r\n/g, "\n").match(/\n## Approvals\n([\s\S]*?)(?=\n## |$)/);
-  return [...(sec?.[1] ?? "").matchAll(/^- \*\*(plan)\*\* approved (\S+) .*?sha256 `([0-9a-f]{16})`/gm)]
-    .map(([, gate, at, hash]) => ({ gate, at, hash }));
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const sec = approvalsSection(lines);
+  if (!sec) return [];
+  return lines.slice(sec[0] + 1, sec[1]).map((l) => APPROVAL_LINE.exec(l)).filter(Boolean)
+    .map(([, at, hash]) => ({ gate: "plan", at, hash }));
 }
 export const planTextHash = (text) => sha(planBody(text));
 export const planHash = (ticket) => planTextHash(fs.readFileSync(planPath(ticket), "utf8"));
@@ -42,10 +59,19 @@ export function record(ticket, gate, seen, from) {
   const now = planHash(ticket);
   if (seen !== now) { const e = new Error(`the ${gate} has changed since this page was made; reload it and look again`); e.code = 409; throw e; }
   const at = new Date().toISOString();
-  const line = `- **${gate}** approved ${at} on the review page · sha256 \`${now}\` · ${from}`;
-  let text = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-  if (/\n## Approvals\n/.test(text)) text = text.replace(/(\n## Approvals\n[\s\S]*?)(?=\n## |$)/, (s) => s.trimEnd() + "\n" + line + "\n");
-  else text = text.trimEnd() + "\n\n## Approvals\n\n" + line + "\n";
+  const browser = String(from ?? "").replace(/^browser:\s*/, "").replace(/[`\n\r·]/g, "").slice(0, 120);
+  const line = `- **${gate}** approved ${at} on the review page · sha256 \`${now}\` · browser: ${browser}`;
+  if (!APPROVAL_LINE.test(line)) throw new Error("the approval line didn't come out in its own shape");
+  const lines = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n");
+  const sec = approvalsSection(lines);
+  let text;
+  if (sec) {
+    // into the final Approvals section, after its last non-blank line
+    let end = sec[1];
+    while (end > sec[0] + 1 && lines[end - 1] === "") end--;
+    lines.splice(end, 0, line);
+    text = lines.join("\n").trimEnd() + "\n";
+  } else text = lines.join("\n").trimEnd() + "\n\n" + APPROVALS_HEADING + "\n\n" + line + "\n";
   fs.writeFileSync(file, text);
   return { gate, at };
 }

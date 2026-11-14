@@ -43,7 +43,7 @@ http.createServer((req, res) => {
     req.on("end", () => {
       try {
         const { ticket, gate, hash } = JSON.parse(body);
-        const ua = String(req.headers["user-agent"] ?? "").replace(/[`\n\r]/g, "").slice(0, 120);
+        const ua = String(req.headers["user-agent"] ?? "").replace(/[`\n\r·]/g, "").slice(0, 120);
         const r = record(ticket, gate, hash, `browser: ${ua}`);
         log(`APPROVED ${ticket} ${gate} ua=${ua}`);
         json(res, 200, r);
