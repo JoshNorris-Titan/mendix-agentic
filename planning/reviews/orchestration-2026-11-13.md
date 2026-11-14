@@ -51,3 +51,6 @@ Review levels: A high, B high, C medium.
   SPB-269 extra: clean %LOCALAPPDATA%\mendix-agentic\nightly\.
 - B fix round 1: commit 7eab811, 445/445. Starter on main clean (B checked). Fresh medium re-review of 7eab811 launched.
 - B re-review: approval-hash tail hole (HIGH, sent), keyframes, wt renames, env prod labels, gate-2 contract edges, gates test runs scripts. Known limits (comment-out rules, brace moves, string braces, @extend) -> doc + ticket. Round 2 = last; after it I re-run probes ap.mjs/sr*.mjs myself and merge.
+- B fix round 2: cef0b4d, 449/449. I re-ran reviewer probes: ap.mjs (tail/heading/mid-plan/mirror all change hash; extra blank lines in body don't — harmless), rn.mjs ok, env2.mjs all bad refused. MERGED B to main (--no-ff). Main: suite 449/449 (after deleting empty leftover mirror dirs on disk), starter 7/7.
+  Ticket to file: "style-reach: close its known misses (comment markers, moved braces, strings, @extend)".
+  Next: A's fix round -> merge A (expect conflicts with B in README/tests/gate-2 text).
