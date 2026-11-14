@@ -25,3 +25,7 @@ fresh no-context agents; push from PowerShell. SPB-265 run is idle (SPB-269 in-r
 - BF/AM/DC done: all 2.1.0, 12 rules, doctor ok (AM's pre-existing 'agent settings inside the checkout' warning). BF b939997 pushed, AM efa6e08 pushed, DC tree only. Parallel upgrades collided on the shared marketplace clone (SPB-280) — agents retried serially. Lesson: run upgrades one at a time.
 - WQ done: 2.1.0, 12 rules, doctor clear, tree only, tooling untracked. Only commit protection left = CLAUDE.md wording (:76-79, version-control on Josh's ask) + tooling-never-tracked (:64-68); no deny/ask/hook. Kept as is (Josh: no extra protection needed; wording is behavioural). I fixed stale guard comment at WQ settings.json:89.
 - CLOSED SPB-283 (finish run: nothing invalidated; follow-ups SPB-284/285 filed; SPB-279/280 notes). Notes fixed after changelog review (8f7d6bd). Session complete.
+
+## SPB-286 (2026-11-14): deny -> ask
+Josh: move the six git rules from deny to ask (approvable prompt). Same rules as above. Implementer (worktree) launched.
+Rollout this time: ONE project at a time (SPB-280 clone collision).
