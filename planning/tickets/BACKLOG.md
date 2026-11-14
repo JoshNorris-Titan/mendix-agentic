@@ -9,8 +9,8 @@ _111 tickets, 15 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 10 |
-| in-progress | 5 |
+| backlog | 9 |
+| in-progress | 6 |
 | done | 95 |
 | cancelled | 1 |
 
@@ -23,6 +23,7 @@ _111 tickets, 15 open._
 | [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | in-progress | P1 | L |
 | [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | in-progress | P1 | XL |
 | [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | in-progress | P1 | M |
+| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -142,7 +143,7 @@ _in-progress · 0/13 done_
 | [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | in-progress | P1 | L |
 | [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | in-progress | P1 | XL |
 | [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | in-progress | P1 | M |
-| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | backlog | P1 | M |
+| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-progress | P1 | M |
 | [SPB-270](SPB-270-style-reach-close-its-known-misses-comment-marke.md) | style-reach: close its known misses (comment markers, moved braces, strings, @extend) | story | backlog | P3 | M |
 | [SPB-271](SPB-271-style-reach-read-pages-over-the-studio-pro-conne.md) | style-reach: read pages over the Studio Pro connection and include design-property classes | story | backlog | P3 | M |
 | [SPB-272](SPB-272-prove-style-reach-on-a-real-theme.md) | Prove style-reach on a real theme | task | backlog | P2 | S |

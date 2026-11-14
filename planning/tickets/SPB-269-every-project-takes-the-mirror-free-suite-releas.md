@@ -2,7 +2,7 @@
 id: SPB-269
 title: Every project takes the mirror-free suite release and loses its mirror
 type: task
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-265
 estimate: M
