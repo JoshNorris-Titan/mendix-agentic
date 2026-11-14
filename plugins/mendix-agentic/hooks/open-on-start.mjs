@@ -70,8 +70,6 @@ export function lockPath(version) {
 // Whether the port serves an open app (mcp-ping.mjs exits 0), within `ms`.
 export function appAnswers(port, ms = 20000, ping = PING) {
   return new Promise((resolve) => {
-    // Array.of and .at(), not bracket literals, anywhere in this file: the shell guard reads it before it runs and
-    // misreads an unclosed bracket word as a program-name pattern (SPB-251). Keep the guard's name out of it too.
     execFile(process.execPath, Array.of(ping, String(port)), { timeout: ms, windowsHide: true }, (err) => resolve(!err));
   });
 }

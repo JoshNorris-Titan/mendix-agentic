@@ -2,7 +2,7 @@
 //
 // 11.15 exposes extra handlers behind execute_handler, among them vc_commit and vc_push
 // (commit and push the Mendix app through Studio Pro) and mendix_app (run, stop, status).
-// The shell git guard never sees these, so this hook applies the same rules:
+// No shell hook sees these, so this hook applies the suite's rules to them:
 //   * vc_commit / vc_push: denied. Josh commits the Mendix app himself.
 //   * mendix_app run / stop: allowed when the workspace says so (allowRunApp: true in
 //     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise asks. status passes.

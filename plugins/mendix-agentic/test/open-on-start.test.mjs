@@ -232,7 +232,7 @@ test("the launch command the session is told to run passes every shell guard, in
   try {
     for (const tool_name of ["Bash", "PowerShell"]) {
       const event = { hook_event_name: "PreToolUse", tool_name, cwd: w.ws, tool_input: { command: launchCommand(w.ws) } };
-      for (const guard of ["guard-git.mjs", "guard-exec.mjs", "guard-vc.mjs", "builder-scope.mjs"]) {
+      for (const guard of ["guard-exec.mjs", "guard-vc.mjs", "builder-scope.mjs"]) {
         const r = spawnSync(process.execPath, [path.join(ROOT, "hooks", guard)], { input: JSON.stringify(event), encoding: "utf8", env: { ...clean(), CLAUDE_PROJECT_DIR: w.ws }, timeout: 60000 });
         assert.doesNotMatch(r.stdout, /"deny"|"ask"/, `${tool_name} ${guard}: ${r.stdout}`);
         assert.equal(r.status, 0, `${tool_name} ${guard}: ${r.stderr}`);

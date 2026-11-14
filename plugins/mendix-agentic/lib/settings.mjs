@@ -13,7 +13,8 @@
 //   raw           the file exactly as written
 //   problems      fields set to a value of the wrong kind; each falls back to its default
 //   retired       settings the suite no longer reads (the mirror and per-project step names, retired with SPB-265 on
-//                 2026-11-13; gate1.output), and old spellings still read under their new name: [{ key, action, to, line }].
+//                 2026-11-13; gate1.output; git.freeRepos, SPB-283), and old spellings still read under their new name:
+//                 [{ key, action, to, line }].
 //                 Never a failure: the setting is dropped (or read under its new name) and the workspace doctor warns
 // It returns null when there is no settings file, and { error } (no settings) when the file doesn't parse.
 //
@@ -55,6 +56,8 @@ const RETIRED_WHY = {
   mirror: "the mirror was retired (SPB-265)",
   "screenDemo.mirrorPort": "the mirror was retired (SPB-265)",
   "gate1.output": "Gate 1 is always a local page now (SPB-265)",
+  // SPB-283, 2026-11-13: only the git guard read it, and the guard was removed; no repo needs freeing any more.
+  "git.freeRepos": "the git guard was removed, so no repo needs listing (SPB-283)",
 };
 // Old spellings still read under their new name, until the project renames them.
 const RENAMED = {
@@ -68,7 +71,7 @@ export function retiredSettings(raw) {
   const out = [];
   if (!isObj(raw)) return out;
   const add = (key, action, to, line) => out.push({ key, action, to: to ?? null, line });
-  for (const key of ["workflow.mirror", "workflow.steps", "screenDemo.mirrorPort", "gate1.output"]) {
+  for (const key of ["workflow.mirror", "workflow.steps", "screenDemo.mirrorPort", "gate1.output", "git.freeRepos"]) {
     if (getPath(raw, key) !== undefined) add(key, "delete", null, `delete "${key}": ${RETIRED_WHY[key]}`);
   }
   if (raw.mirror !== undefined) {
@@ -100,8 +103,9 @@ function current(raw) {
   };
   const install = getPath(r, "mirror.mendixInstall");
   if (install !== undefined && r.studioProInstall === undefined) r.studioProInstall = install;
-  for (const key of ["workflow.mirror", "workflow.steps", "mirror", "screenDemo.mirrorPort", "gate1.output"]) drop(key);
+  for (const key of ["workflow.mirror", "workflow.steps", "mirror", "screenDemo.mirrorPort", "gate1.output", "git.freeRepos"]) drop(key);
   if (isObj(r.gate1) && !Object.keys(r.gate1).length) delete r.gate1;
+  if (isObj(r.git) && !Object.keys(r.git).length) delete r.git;
   if (isObj(r.workflow) && Array.isArray(r.workflow.skip)) r.workflow.skip = r.workflow.skip.filter((k) => k !== "mirror");
   if (isObj(r.screenDemo)) {
     if (r.screenDemo.dev !== undefined) {
@@ -118,7 +122,9 @@ function current(raw) {
 // The safety floor (SPB-099 section 3, core.md). A project's settings can't turn any of these off; the only
 // loosenings are the named settings below, or Josh's word for one session.
 export const FLOOR = [
-  { id: "git", rule: "Destructive git commands are refused.", hooks: ["guard-git.mjs"], exceptions: [] },
+  // SPB-283: Claude Code's own permission rules, not a hook. The upgrade writes them into the project's
+  // .claude/settings.json and the workspace doctor warns when one is missing (lib/git-deny.mjs).
+  { id: "git", rule: "git reset, checkout, restore, clean, stash and switch are refused (deny rules in .claude/settings.json), so uncommitted model work can't be thrown away.", hooks: [], rules: "lib/git-deny.mjs", exceptions: [] },
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
@@ -126,10 +132,12 @@ export const FLOOR = [
   { id: "command-writes", rule: "The command line never writes the model (mxcli, mx), and the shell never writes into the checkout outside checkoutWrites.allowedPaths.", hooks: ["guard-exec.mjs"], exceptions: [] },
   {
     id: "studio-pro-commit", rule: "No commit or push through the Studio Pro connection, except a hands-off run set to commit that way.",
-    hooks: ["guard-handlers.mjs", "guard-git.mjs"],
+    hooks: ["guard-handlers.mjs"],
     exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
   },
-  // SPB-240. Raw git in the checkout stays read-only (guard-git); this is the one way in, and nothing loosens it.
+  // SPB-240. vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout, only on Josh's word;
+  // guard-vc refuses it otherwise, and nothing loosens it. Raw git commit/push is left to the permission prompt and
+  // the project's own rules since the git guard was removed (SPB-283).
   { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only when Josh asks in his latest message, through version-control (vc.mjs); that message is the go-ahead.", hooks: ["guard-vc.mjs"], exceptions: [] },
   {
     id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current.",
@@ -182,9 +190,6 @@ function defaults(home) {
     "lint.exclude": { value: ["System"], kind: "strings" },
     allowRunApp: { value: false, kind: "boolean" },
     "backup.autoPush": { value: false, kind: "boolean" },
-    // Repositories, relative to the workspace, where the git guard lets a change through without asking
-    // (SPB-137: Titan Time's test repo, where its unattended e2e loop commits). Never a Mendix repo.
-    "git.freeRepos": { value: [], kind: "strings" },
     // Folders inside the checkout, relative to it, that a Bash or PowerShell command may write (SPB-131: Titan Time
     // edits its theme there). Everywhere else in a checkout the shell's writes are refused (hooks/guard-exec.mjs).
     "checkoutWrites.allowedPaths": { value: [], kind: "strings" },

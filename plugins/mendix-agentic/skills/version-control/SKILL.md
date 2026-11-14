@@ -5,8 +5,8 @@ description: Commit, push, pull, switch branch or create a branch in the project
 
 # Version control in the Mendix checkout
 
-Git in the checkout only looks (the git guard refuses every git change there). This skill is the one way
-in, and only for the step Josh just asked for:
+Git in the checkout only looks: Claude never commits, pushes, pulls or changes branch there with plain git. This
+skill is the one way in, and only for the step Josh just asked for:
 
 ```
 cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
@@ -61,4 +61,5 @@ the workspace the command runs in, and a session in a workspace may run version 
   with "Keep me signed in". The step fails and says so. If the commit was made, only the push is missing:
   ask again with `push`, never commit twice.
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
-- Destructive git (reset, force push, discarding changes) stays refused whatever Josh says.
+- Destructive git stays off whatever Josh says: `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch`
+  are refused by the project's permission deny rules (the upgrade adds them), and a force push is never made.

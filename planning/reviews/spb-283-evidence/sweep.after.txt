@@ -1,0 +1,14 @@
+SPB-283 after-sweep, 2026-11-13: node sweep-after.mjs <worktree>/plugins/mendix-agentic (cwd = that folder).
+sweep.mjs needs hooks/guard-git.mjs, which is gone; sweep-after.mjs checks that, then runs the same 161 script commands through
+every PreToolUse hook a Bash call still reaches and through the Bash deny rules. Result: nothing is refused for git.
+The 4 refusals below are guard-vc doing its job (SPB-240): vc.mjs run with no step, and Studio Pro's version-control
+scripts run outside vc.mjs. sweep.before.txt had 79 git refusals from guard-git.
+
+guard-git.mjs exists: false
+hooks.json names guard-git: false
+PreToolUse hooks a Bash call reaches: require-approval.mjs, guard-exec.mjs, guard-vc.mjs, builder-scope.mjs
+hooks\guard-vc.mjs => guard-vc.mjs deny: BLOCKED: the guard can't tell which version-control step this runs; call vc.mjs <commit|push|pull|switch|branc 
+skills\autonomous\scripts\sp-commit.ps1 => guard-vc.mjs deny: BLOCKED: Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). When Josh asks for  
+skills\autonomous\scripts\sp-merge.ps1 => guard-vc.mjs deny: BLOCKED: Studio Pro's version-control scripts run only inside vc.mjs (or a hands-off run). When Josh asks for  
+skills\version-control\scripts\vc.mjs => guard-vc.mjs deny: BLOCKED: the guard can't tell which version-control step this runs; call vc.mjs <commit|push|pull|switch|branc 
+161 scripts swept; 4 refusal(s).

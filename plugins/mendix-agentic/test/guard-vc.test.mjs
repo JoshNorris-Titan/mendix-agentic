@@ -129,18 +129,6 @@ test("a hands-off run or a subagent can't use it, and Studio Pro's scripts can't
   assert.equal(ev(sp, {}, { MENDIX_AUTONOMOUS_RUN: "1" }), null);
 });
 
-test("the git guard lets the suite's own vc.mjs through, not a copy of it", () => {
-  const gitGuard = (command, cwd) => {
-    const r = spawnSync("node", [path.join(PLUGIN, "hooks", "guard-git.mjs")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd }), encoding: "utf8" });
-    return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : null;
-  };
-  assert.equal(gitGuard(`node "${VC}" commit -m "TT-1 fix"`, os.tmpdir()), null);
-  assert.equal(gitGuard(`node "${VC}" pull`, os.tmpdir()), null);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vc-copy-"));
-  fs.copyFileSync(VC, path.join(dir, "vc.mjs"));
-  assert.equal(gitGuard(`node "${path.join(dir, "vc.mjs")}" commit`, dir), "deny");
-});
-
 test("hooks.json sends shell commands to guard-vc, and the floor lists it", async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8")).hooks.PreToolUse;
   const shell = cfg.filter((h) => h.matcher === "Bash|PowerShell").flatMap((h) => h.hooks.map((x) => x.command)).join("\n");

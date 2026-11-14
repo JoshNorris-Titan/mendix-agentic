@@ -36,8 +36,7 @@ git -C <checkout> diff <old> <new> -- '*.md' '*.js' '*.scss' '*.html' | grep -oE
 git -C <checkout> log --stat <old>..<new>
 ```
 
-`<KEY>` is `jira.project`. Keep each git command simple and on its own: `guard-git` refuses a loop or
-a `$(git …)` substitution it cannot parse.
+`<KEY>` is `jira.project`. These commands only read; keep each one simple and on its own.
 
 **Commit messages are not evidence.** Studio Pro commits are often "fix" or "Changes". In the first
 run of this skill, two of ten commits named a ticket.

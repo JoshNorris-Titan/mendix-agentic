@@ -1,4 +1,5 @@
-// Reading a Bash (Git Bash) or Windows PowerShell 5.1 command the way the shell does, for the git guard (SPB-147).
+// Reading a Bash (Git Bash) or Windows PowerShell 5.1 command the way the shell does (SPB-147; written for the git
+// guard, removed in SPB-283, and used by guard-exec.mjs and the port hooks).
 // One scanner finds where statements end and what is quoted, so the guard never disagrees with the shell about
 // which text is a command: quotes (also across lines), $( ) and backticks inside double quotes, ${ }, bash $'…',
 // $(( )) arithmetic, here-documents (any delimiter spelling, also inside $( )), PowerShell here-strings, comments
