@@ -29,3 +29,4 @@ fresh no-context agents; push from PowerShell. SPB-265 run is idle (SPB-269 in-r
 ## SPB-286 (2026-11-14): deny -> ask
 Josh: move the six git rules from deny to ask (approvable prompt). Same rules as above. Implementer (worktree) launched.
 Rollout this time: ONE project at a time (SPB-280 clone collision).
+- Implementer done: 51ac108 (worktree-agent-a20b02361bba3b15e), 475/475 + 8/8. Live proof: ask prompts over bare allow, refused headless, approved via prompt tool runs; bypassPermissions still asks. lib/git-deny.mjs -> git-ask.mjs. core.md 4,999 chars. Mine at release: plugin.json description 'git ask rules'. Reviewer launched.
