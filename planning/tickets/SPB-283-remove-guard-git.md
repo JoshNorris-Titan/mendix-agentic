@@ -1,8 +1,8 @@
 ---
 id: SPB-283
-title: "Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work"
+title: Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work
 type: task
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M

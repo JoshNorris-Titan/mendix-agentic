@@ -10,8 +10,7 @@ _116 tickets, 17 open._
 | Status | Count |
 | --- | --- |
 | backlog | 13 |
-| ready | 1 |
-| in-progress | 2 |
+| in-progress | 3 |
 | in-review | 1 |
 | done | 98 |
 | cancelled | 1 |
@@ -23,12 +22,11 @@ _116 tickets, 17 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
 | [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
+| [SPB-283](SPB-283-remove-guard-git.md) | Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work | task | in-progress | P1 | M |
 
 ## Ready to pick up
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-283](SPB-283-remove-guard-git.md) | Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work | task | ready | P1 | M |
+_Nothing marked ready._
 
 ## By epic
 
@@ -134,7 +132,7 @@ _in-progress · 95/97 done_
 | [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | done | P3 | S |
 | [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | done | P3 | S |
 | [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | done | P2 | M |
-| [SPB-283](SPB-283-remove-guard-git.md) | Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work | task | ready | P1 | M |
+| [SPB-283](SPB-283-remove-guard-git.md) | Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work | task | in-progress | P1 | M |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 

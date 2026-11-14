@@ -13,3 +13,4 @@ fresh no-context agents; push from PowerShell. SPB-265 run is idle (SPB-269 in-r
 ## Status log
 - Implementer launched (worktree agent) on SPB-283; SPB-283 in-progress; sweep.before.txt saved (79).
 - Josh asked to stop: implementer stopped before editing anything (no worktree changes left). SPB-283 back to backlog pending Josh's call on removing guard-git. Session ended; no merge/release.
+- Josh chose removal + Tier 1 deny rules only (reset, checkout, restore, clean, stash, switch). SPB-283 rewritten, in-progress. Session restarted: removal implementer launched (worktree).
