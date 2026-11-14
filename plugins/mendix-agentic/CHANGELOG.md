@@ -4,27 +4,44 @@
 
 **The six git rules ask instead of refusing** (SPB-286).
 
-**What a project must do on taking this release:**
+**What a project must do on taking this release** (a project still on 2.0.x does 2.1.0's steps first, running the first
+upgrade itself):
 
-- **Run the upgrade, `/reload-plugins`, then run the upgrade again, and commit `.claude/settings.json`.** The first run
-  is 2.1.0's script: it installs 2.2.0 but doesn't move the rules. The second takes exactly the suite's twelve git rules
-  out of `permissions.deny` and adds them to `permissions.ask`; no other deny entry is touched, and a second run changes
-  nothing. Until then session start says the rules are still refused outright, and the workspace doctor warns.
-- A project that wants one of the six refused outright keeps (or adds) a narrower deny rule of its own, such as
-  `Bash(git reset --hard:*)`; the upgrade never removes those, and the doctor lists them as information.
+- **Run the upgrade, `/reload-plugins`, then run the upgrade again; commit `.claude/settings.json` and
+  `.claude/mendix-project.json`; then run the workspace doctor** until its *git ask rules* section says ok. The first
+  run is 2.1.0's script: it installs 2.2.0 and records `"suite": "2.2.0"` but doesn't move the rules. The second takes
+  exactly the suite's twelve git rules out of `permissions.deny` and adds them to `permissions.ask`; no other deny entry
+  is touched, a `deny` list left empty stays as `[]`, and a further run changes nothing. If the second run refuses
+  because `.claude/settings.json` can't be read or written, isn't a JSON object, or its `permissions`,
+  `permissions.ask` or `permissions.deny` has the wrong shape, fix the file and run it again; nothing was changed.
+  After `/reload-plugins` and until the second run, session start says the rules are still refused outright and the
+  doctor warns.
+- A project that wants one of the six refused outright keeps (or adds) a deny rule of its own spelled differently from
+  the suite's, such as `Bash(git reset --hard:*)` or `Bash(git stash *)`: the upgrade removes only the suite's exact
+  spellings (so `Bash(git stash:*)` in deny is always taken out), and the doctor lists the others as information.
 
 **What changes:**
 
 - **`git reset`, `checkout`, `restore`, `clean`, `stash` and `switch` (Bash and PowerShell) now wait for Josh's
   approval at the prompt** instead of being refused, so a plain `git switch <branch>` or `git checkout -b` can be
-  approved. Proven live on Claude Code 2.1.325 with a bare `Bash`/`PowerShell` allow: the calls weren't run without
-  approval, ran once a stand-in prompt approved them, and stayed blocked in `bypassPermissions` mode. In a headless run
-  (`claude -p`, hands-off runs) nobody can approve, so they are refused there. Per Claude Code's docs (not tried live)
-  an ask rule also holds in auto mode and over a hook's "allow".
+  approved. Proven live on Claude Code 2.1.325 with a bare `Bash`/`PowerShell` allow (headless `claude -p`): the calls
+  weren't run without approval, ran once a stand-in prompt approved them, and weren't run without approval in
+  `bypassPermissions` mode either. Per Claude Code's docs (not tried live) an ask rule also holds in auto mode and over
+  a hook's "allow", and in `dontAsk` mode the call is refused rather than prompted.
+- **Hands-off runs:** a run started with `-Print` (headless) can't approve, so these calls are refused there. A run
+  kicked off in an ordinary `claude` window shows the approval prompt and **waits** for an answer, so an unwatched
+  window run stops at that point instead of being refused.
+- Sessions are told destructive git needs Josh's OK at the prompt (core instructions); in the Mendix checkout a branch
+  change still goes through `version-control`.
+- The upgrade reports *Git ask rules* (what it took out of deny and what it added to ask; `--check` previews both), and a
+  later `REFUSED:` says the rules were changed. It also refuses a `permissions.ask` that isn't a list.
 - The workspace doctor's section is now *git ask rules*: it warns on any of the twelve missing from `permissions.ask`
-  and any still in `permissions.deny`. Session start says the same, naming which.
-- `lib/git-deny.mjs` is now `lib/git-ask.mjs` (`ASK_RULES`, `missingAskRules`, `leftoverDenyRules`,
-  `moveGitRulesToAsk`); the upgrade also refuses a `permissions.ask` that isn't a list, changing nothing.
+  and, separately, any still in `permissions.deny`. Session start names the rules still denied, and those in neither
+  list.
+- Renamed: `lib/git-deny.mjs` is now `lib/git-ask.mjs` (`ASKED_GIT`, `ASK_RULES`, `missingAskRules`,
+  `leftoverDenyRules`, `moveGitRulesToAsk`; `readClaudeSettings` and `CLAUDE_SETTINGS` unchanged), and session start's
+  `denyNote` is `gitRulesNote`. The old names (`DENIED_GIT`, `DENY_RULES`, `missingDenyRules`, `addDenyRules`) are
+  removed.
 
 ## 2.1.0 (2026-11-13)
 
