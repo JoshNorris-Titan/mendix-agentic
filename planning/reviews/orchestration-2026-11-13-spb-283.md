@@ -14,3 +14,5 @@ fresh no-context agents; push from PowerShell. SPB-265 run is idle (SPB-269 in-r
 - Implementer launched (worktree agent) on SPB-283; SPB-283 in-progress; sweep.before.txt saved (79).
 - Josh asked to stop: implementer stopped before editing anything (no worktree changes left). SPB-283 back to backlog pending Josh's call on removing guard-git. Session ended; no merge/release.
 - Josh chose removal + Tier 1 deny rules only (reset, checkout, restore, clean, stash, switch). SPB-283 rewritten, in-progress. Session restarted: removal implementer launched (worktree).
+- Implementer done: 6880d79 on worktree-agent-adbafdc8d89374505, 468/468 + 7/7. PowerShell deny form proven live. git.freeRepos retired (TT must delete). Upgrade must run twice. Reviewer next.
+- Reviewer (no context, probing) launched on 6880d79.
