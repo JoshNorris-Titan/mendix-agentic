@@ -22,8 +22,8 @@ Supersedes SPB-264 (the keep/cut/retire spike) and the open mirror tickets. Gate
 
 ## Acceptance criteria
 
-- [ ] Josh has approved the Gate 1 page and his answers are in Notes.
-- [ ] Child tickets filed for the split he picks (new Gate 1, new Gate 2 + auto-approve, mirror out of suite and starter, projects take the release and lose their mirrors).
+- [x] Josh has approved the Gate 1 page and his answers are in Notes. (Round 2 approved 2026-11-13; answers in Notes.)
+- [x] Child tickets filed for the split he picks (SPB-266, 267, 268, 269) (new Gate 1, new Gate 2 + auto-approve, mirror out of suite and starter, projects take the release and lose their mirrors).
 
 ## Notes
 

@@ -2,7 +2,7 @@
 id: SPB-268
 title: The starter stops setting up a mirror for new apps
 type: story
-status: in-progress
+status: done
 priority: P1
 epic: SPB-265
 estimate: M
@@ -25,7 +25,7 @@ Child of SPB-265. Remove scaffold-mirror and every mirror step, setting and test
 - [x] Every gate the starter names is one of the six, tied to its job (understand, plan, build, review, prove, summary).
 - [x] Starter tests pass (7/7), with a mutation check showing the gate test fails when a number drifts.
 - [x] A fresh no-context reviewer checked the diff; its findings were fixed.
-- [ ] Ships in the starter's next major release, depending on suite ^2.0.0.
+- [x] Ships in the starter's next major release, depending on suite ^2.0.0 (starter 2.0.0, tag mendix-starter--v2.0.0, commit 91d34e5; plugin.json dependency `^2.0.0`).
 
 ## Notes
 

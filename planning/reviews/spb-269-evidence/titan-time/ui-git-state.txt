@@ -1,0 +1,32 @@
+# ui/ git state, recorded 2026-11-13T19:35:47-06:00 before the move
+## remote -v
+origin	https://github.com/JoshNorris-Titan/titan-time-ui.git (fetch)
+origin	https://github.com/JoshNorris-Titan/titan-time-ui.git (push)
+## status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+## status --short (count)
+0
+## branches -vv
+* main                                     53c77f1 [origin/main] TT-840: attachment notes up to 500 characters; new upload description
++ spb-172-split-mixed-tests                a490bb2 (C:/Users/Josh/Mendix/spb-172-proof/tt-ui-branch) [origin/spb-172-split-mixed-tests] SPB-172: review fixes — keep the pins the suite does not hold
+  remotes/origin/HEAD                      -> origin/main
+  remotes/origin/main                      53c77f1 TT-840: attachment notes up to 500 characters; new upload description
+  remotes/origin/spb-172-split-mixed-tests a490bb2 SPB-172: review fixes — keep the pins the suite does not hold
+## stash
+## ahead/behind per local branch (vs upstream, no fetch)
+main vs origin/main: 0	0 (ahead behind)
+spb-172-split-mixed-tests vs origin/spb-172-split-mixed-tests: 0	0 (ahead behind)
+## last commit
+53c77f1 2026-11-12 13:58:02 -0600 TT-840: attachment notes up to 500 characters; new upload description
+## size
+812M	.
+## after git fetch origin (read-only)
+main vs origin/main: 0	0 (ahead behind)
+spb-172-split-mixed-tests vs origin/spb-172-split-mixed-tests: 0	0 (ahead behind)
+## worktree list
+C:/Users/Josh/Mendix/Titan Time/ui              53c77f1 [main]
+C:/Users/Josh/Mendix/spb-172-proof/tt-ui-branch a490bb2 [spb-172-split-mixed-tests]
+## worktree status (spb-172-proof/tt-ui-branch)

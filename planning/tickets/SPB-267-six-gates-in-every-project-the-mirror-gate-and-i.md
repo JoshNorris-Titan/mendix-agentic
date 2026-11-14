@@ -2,7 +2,7 @@
 id: SPB-267
 title: "Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design"
 type: story
-status: in-progress
+status: done
 priority: P1
 epic: SPB-265
 estimate: XL
@@ -28,7 +28,7 @@ Child of SPB-265; Josh's decisions in SPB-265 Notes. Suite only (plugins/mendix-
 - [x] Gate 5 compares the real app's screenshot with the Gate 1 design. `style-reach.mjs` lists the pages a styling change can reach, with its known misses documented.
 - [x] `screenDemo.target` is `app` or `deployed`. The old values are read as aliases. A deployed address must be a non-production mendixcloud or sandbox host.
 - [x] The README, `core.md`, research notes and `docs/starter-decisions.md` are updated. Tests on main after the merge: suite 449/449, starter 7/7.
-- [ ] Ships in suite 2.0.0.
+- [x] Ships in suite 2.0.0 (released 2026-11-13, commit 91d34e5, tag mendix-agentic--v2.0.0; release notes reviewed by a fresh agent, corrections in 7c494b2).
 
 ## Notes
 

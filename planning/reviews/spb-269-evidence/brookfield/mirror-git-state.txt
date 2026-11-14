@@ -1,0 +1,25 @@
+﻿# mirror folder: C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror  (2026-11-13T19:35:44)
+## own repo? (.git present: True)
+## tracked by workspace repo:
+files tracked under mirror/: 0
+.gitignore:7:/mirror/	mirror/
+## remote
+origin	https://JoshNorris-Titan@github.com/JoshNorris-Titan/brookfield-timesheet-isv-mirror.git (fetch)
+origin	https://JoshNorris-Titan@github.com/JoshNorris-Titan/brookfield-timesheet-isv-mirror.git (push)
+## fetch
+## status
+## main...origin/main
+## branches (-vv)
+* main c7045de [origin/main] Take suite 1.20.0 mirror engine: the suite's general mirror tests, partial reference sets (SPB-165, SPB-172)
+## ahead/behind per branch
+main upstream=origin/main 
+## stashes
+## last commits
+c7045de Take suite 1.20.0 mirror engine: the suite's general mirror tests, partial reference sets (SPB-165, SPB-172)
+5a9507e Take suite 1.19.0 mirror engine: the mirror manual and port procedure follow the project (SPB-145)
+0e9839a Take suite 1.18.0 mirror engine: captions with a fallback, lists over an association follow the object in scope, widget definitions in generate
+ba3ab46 Take the mendix-agentic suite 1.17.0 engine: the three sizes of check (SPB-177)
+ed136a1 Pin the mendix package to 11.12.6, the app's Studio Pro version
+## size
+224.4 MB, 16780 files
+

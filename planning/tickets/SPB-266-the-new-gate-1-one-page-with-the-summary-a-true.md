@@ -2,7 +2,7 @@
 id: SPB-266
 title: "The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved"
 type: story
-status: in-progress
+status: done
 priority: P1
 epic: SPB-265
 estimate: L
@@ -27,7 +27,7 @@ Child of SPB-265; Josh's decisions are in SPB-265 Notes. Gate 1 always a local p
 - [x] Approval is recorded in the JSON as `"approval": {"answer": "approved"|"approved-auto-approve", "round", "at"}`, the shape Gate 2 (SPB-267) reads. Any other shape is refused.
 - [x] Every user-supplied string is escaped in the page and the frame scripts. Ids are plain and unique; text is one line. Bad input gives a `failed` line, not a stack trace.
 - [x] Tests pass on main after the merge: suite 492/492, none skipped (531 on the branch, which still held the mirror tests that SPB-267 removed); starter 7/7.
-- [ ] Ships in suite 2.0.0.
+- [x] Ships in suite 2.0.0 (released 2026-11-13, commit 91d34e5, tag mendix-agentic--v2.0.0; release notes reviewed by a fresh agent, corrections in 7c494b2).
 
 ## Notes
 

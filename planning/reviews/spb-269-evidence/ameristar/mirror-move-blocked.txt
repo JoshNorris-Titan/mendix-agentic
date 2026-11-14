@@ -1,0 +1,30 @@
+﻿
+
+ProcessId       : 2180
+ParentProcessId : 32540
+CreationDate    : 11/12/2026 5:38:21 PM
+CommandLine     : "node"   "C:\Users\Josh\Mendix\Ameristar Orion X\mirror\node_modules\.bin\\..\vite\bin\vite.js" 
+                  --port 5291 --strictPort
+
+ProcessId       : 18592
+ParentProcessId : 45396
+CreationDate    : 11/13/2026 12:25:24 AM
+CommandLine     : "node"   "C:\Users\Josh\Mendix\Ameristar Orion X\mirror\node_modules\.bin\\..\vite\bin\vite.js" 
+                  --port 5173 --strictPort
+
+
+
+
+
+
+ProcessId   : 32540
+Name        : cmd.exe
+CommandLine : C:\WINDOWS\system32\cmd.exe /d /s /c vite --port 5291 --strictPort
+
+ProcessId   : 45396
+Name        : cmd.exe
+CommandLine : C:\WINDOWS\system32\cmd.exe /d /s /c vite --port 5173 --strictPort
+
+
+
+

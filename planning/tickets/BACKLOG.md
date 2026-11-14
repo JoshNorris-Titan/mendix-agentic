@@ -3,15 +3,16 @@
 
 # Backlog
 
-_111 tickets, 15 open._
+_115 tickets, 16 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 9 |
-| in-progress | 6 |
-| done | 95 |
+| backlog | 13 |
+| in-progress | 2 |
+| in-review | 1 |
+| done | 98 |
 | cancelled | 1 |
 
 ## Now
@@ -20,10 +21,7 @@ _111 tickets, 15 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
-| [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | in-progress | P1 | L |
-| [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | in-progress | P1 | XL |
-| [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | in-progress | P1 | M |
-| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-progress | P1 | M |
+| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -136,14 +134,14 @@ _in-progress · 95/96 done_
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
-_in-progress · 0/13 done_
+_in-progress · 3/17 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | in-progress | P1 | L |
-| [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | in-progress | P1 | XL |
-| [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | in-progress | P1 | M |
-| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-progress | P1 | M |
+| [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | done | P1 | L |
+| [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | done | P1 | XL |
+| [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | done | P1 | M |
+| [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
 | [SPB-270](SPB-270-style-reach-close-its-known-misses-comment-marke.md) | style-reach: close its known misses (comment markers, moved braces, strings, @extend) | story | backlog | P3 | M |
 | [SPB-271](SPB-271-style-reach-read-pages-over-the-studio-pro-conne.md) | style-reach: read pages over the Studio Pro connection and include design-property classes | story | backlog | P3 | M |
 | [SPB-272](SPB-272-prove-style-reach-on-a-real-theme.md) | Prove style-reach on a real theme | task | backlog | P2 | S |
@@ -153,6 +151,10 @@ _in-progress · 0/13 done_
 | [SPB-276](SPB-276-input-lock-test-narrow-the-postmessage-scan.md) | Input-lock test: narrow the PostMessage scan | chore | backlog | P3 | S |
 | [SPB-277](SPB-277-project-setting-for-a-default-design-level.md) | Project setting for a default design level | story | backlog | P3 | S |
 | [SPB-278](SPB-278-verify-gallery-and-filter-dropdown-markup-agains.md) | Verify gallery and filter-dropdown markup against a real app build | task | backlog | P3 | S |
+| [SPB-279](SPB-279-titan-time-retire-the-mirror-era-rules-and-skill.md) | Titan Time — retire the mirror-era rules and skills inside the checkout | task | backlog | P1 | M |
+| [SPB-280](SPB-280-upgrade-suite-two-upgrades-at-once-collide-on-th.md) | upgrade-suite — two upgrades at once collide on the shared marketplace clone | bug | backlog | P3 | S |
+| [SPB-281](SPB-281-brookfield-retire-bt-110-and-the-old-gate-text-i.md) | Brookfield — retire BT-110 and the old gate text in docs/tickets.md | chore | backlog | P3 | S |
+| [SPB-282](SPB-282-ameristar-reviewer-memories-that-point-into-the.md) | Ameristar — reviewer memories that point into the retired mirror | chore | backlog | P3 | S |
 
 ## Closed
 
@@ -254,3 +256,6 @@ _in-progress · 0/13 done_
 | [SPB-256](SPB-256-open-on-start-s-session-start-launch-takes-the-m.md) | open-on-start's session-start launch takes the machine-wide input lock | bug | done | P3 | S |
 | [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | done | P3 | S |
 | [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | done | P2 | M |
+| [SPB-266](SPB-266-the-new-gate-1-one-page-with-the-summary-a-true.md) | The new Gate 1: one page with the summary, a true-to-life design of the changed part, and the questions, rebuilt until approved | story | done | P1 | L |
+| [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | done | P1 | XL |
+| [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | done | P1 | M |
