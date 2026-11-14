@@ -313,6 +313,36 @@ test("SPB-283: a test copy loading the suite from a folder still gets the deny r
   } finally { w.done(); }
 });
 
+test("SPB-283: a project with no .claude/mendix-project.json yet still gets the deny rules, upgrading or already newest", async () => {
+  const { DENY_RULES } = await import("../lib/git-deny.mjs");
+  for (const installed of ["1.0.0", "1.1.0"]) {
+    const w = setup({ installed });
+    try {
+      fs.rmSync(w.pjFile);
+      const r = upgrade(w);
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /Git deny rules: added 12/, installed);
+      assert.deepEqual(settingsOf(w).permissions.deny, DENY_RULES);
+      assert.equal(w.projectFile().suite, "1.1.0");
+    } finally { w.done(); }
+  }
+});
+
+test("SPB-283: a claude step that fails after the rules were written says the rules were added", () => {
+  const w = setup({ recorded: "1.0.0" });
+  try {
+    w.env.FAKE_FAIL = "marketplace";
+    const r = upgrade(w);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /failed:[\s\S]*unchanged\. The git deny rules above were added to \.claude\/settings\.json\./);
+    w.env.FAKE_FAIL = "";
+    w.env.FAKE_TO = "";
+    const again = upgrade(w);
+    assert.equal(again.status, 2);
+    assert.match(again.stderr, /not 1\.1\.0\. Is the release branch on GitHub at mendix-agentic--v1\.1\.0\?$/m, "nothing added this time, so no note");
+  } finally { w.done(); }
+});
+
 test("SPB-283: an empty or blank .claude/settings.json takes the rules as if it were {}", async () => {
   const { DENY_RULES, addDenyRules } = await import("../lib/git-deny.mjs");
   const w = setup();

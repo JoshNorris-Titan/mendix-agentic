@@ -213,9 +213,10 @@ copy that loads the suite from a folder gets them too (its install is still refu
 `.claude/settings.json` counts, because it is what everyone working in the project gets. While any is
 missing, session start names them and the workspace doctor warns. A project can deny more, never fewer.
 
-**Commit, push and the rest are not refused by the suite.** Where a project allows the shell tools
-outright (`"Bash"` or `"PowerShell"` in its allow list, as the starter's template and several projects do,
-or a rule such as `Bash(git add:*)`), they run without a prompt. When Claude commits is the project's own
+**Commit, push and the rest are not refused by the suite.** A command the project's own allow rules
+cover runs without a prompt: everything, where the allow list has a bare `"Bash"` or `"PowerShell"` (as
+the starter's template and several projects do), or just that command under a rule such as
+`Bash(git commit:*)`; anything else gets Claude Code's usual prompt. When Claude commits is the project's own
 rules (its `CLAUDE.md`); in the Mendix checkout the suite's way in is `version-control`, which runs only on
 Josh's word. An unwanted commit is reverted by hand.
 
