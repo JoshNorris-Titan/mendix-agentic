@@ -1,0 +1,2 @@
+Working tree only, no commit (DataConnect workspace root is not a git repository; per the rollout brief nothing is committed).
+Changed: .claude/settings.json (12 git deny rules added), .claude/mendix-project.json ("suite": "2.0.0" -> "2.1.0").

@@ -23,3 +23,4 @@ SPB-269 rollout ran three upgrade.mjs at once; claude plugin marketplace update 
 - [ ] 
 
 ## Notes
+- 2026-11-13 (SPB-283 rollout): hit again — four parallel upgrade runs (TT, BF, AM, DC) all refused on the shared marketplace clone (config lock, shallow.lock, EBUSY); each succeeded when re-run one at a time.

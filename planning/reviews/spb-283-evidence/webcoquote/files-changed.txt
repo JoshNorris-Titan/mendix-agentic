@@ -1,0 +1,16 @@
+# WebCoQuote rollout of mendix-agentic 2.1.0 (SPB-283), 2026-11-13 - files changed
+# Working tree only. No commits, no pushes, in any repo. Found with `find -newer <marker>` over
+# C:\Users\Josh\Mendix\WebCoQuote taken just before the first upgrade run.
+
+Workspace (C:\Users\Josh\Mendix\WebCoQuote, not a git repository):
+  .claude\mendix-project.json   "suite": "2.0.0" -> "2.1.0"  (upgrade run 1)
+  .claude\settings.json         added permissions.deny with the 12 git deny rules (upgrade run 2)
+
+Sales-main checkout (git): nothing changed by the rollout.
+  `git status --porcelain` before and after: " M Sales.mpr" (pre-existing, untouched).
+  .claude/ and .mxcli/ still ignored by .git/info/exclude:8 (`!!` in --ignored status).
+
+Outside the workspace, written by Claude Code's own plugin commands (user level, not WebCoQuote files):
+  C:\Users\Josh\.claude\plugins\installed_plugins.json  (WebCoQuote entry 2.0.0 -> 2.1.0)
+  C:\Users\Josh\.claude\plugins\cache\mendix-agentic\mendix-agentic\2.1.0\  (already created by the concurrent Titan Time upgrade)
+  C:\Users\Josh\.claude\plugins\marketplaces\mendix-agentic\  (refreshed to be22cc7)
