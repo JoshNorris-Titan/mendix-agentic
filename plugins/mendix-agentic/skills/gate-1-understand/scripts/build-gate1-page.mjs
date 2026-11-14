@@ -45,19 +45,25 @@ const pass = (msg) => console.log(`passed  ${msg}`);
 
 let page;
 try { page = JSON.parse(fs.readFileSync(inPath, "utf8")); } catch (e) { fail(`read ${inPath}: ${e.message}`); }
+if (!page || typeof page !== "object" || Array.isArray(page)) fail(`${inPath} is not a JSON object`);
 
 // ---- the page's content ----------------------------------------------------------------------------
 const arr = (x) => (Array.isArray(x) ? x : x === undefined || x === null || x === "" ? [] : [x]);
 const str = (x) => (typeof x === "string" ? x.trim() : "");
+const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+// Ids go into attributes, selectors and the frame's script: letters, digits, _ and - only.
+const ID_RE = /^[A-Za-z0-9_-]+$/;
 if (!str(page.title)) fail('page has no "title" (the plain-language headline)');
 if (!str(page.kind)) fail('page has no "kind" ("Bug" or "Feature", optionally with a few words after)');
 const summary = arr(page.summary).map(str).filter(Boolean);
 if (!summary.length) fail('page has no "summary" paragraphs');
 const round = Number.isInteger(page.round) && page.round > 0 ? page.round : 1;
 
+arr(page.designs).forEach((d, i) => { if (!isObj(d)) fail(`design ${i + 1} is not an object`); });
 const designs = arr(page.designs).map((d, i) => ({ ...d, id: str(d.id) || String.fromCharCode(65 + i) }));
 const ids = new Set();
 for (const d of designs) {
+  if (!ID_RE.test(d.id)) fail(`design id "${d.id}" may hold only letters, digits, _ and -`);
   if (ids.has(d.id)) fail(`two designs have the id "${d.id}"`);
   ids.add(d.id);
   if (!str(d.title)) fail(`design ${d.id} has no "title"`);
@@ -69,9 +75,15 @@ for (const d of designs) {
 }
 const recommendedDesigns = designs.filter((d) => d.recommended === true);
 if (recommendedDesigns.length > 1) fail("more than one design is marked recommended");
+if (designs.length > 1 && !recommendedDesigns.length) note("several designs and none marked recommended: nothing is preselected; mark the one you'd pick");
 
+arr(page.questions).forEach((q, i) => { if (!isObj(q)) fail(`question ${i + 1} is not an object`); });
 const questions = arr(page.questions).map((q, i) => ({ ...q, id: str(q.id) || `Q${i + 1}` }));
+const qids = new Set();
 for (const q of questions) {
+  if (!ID_RE.test(q.id)) fail(`question id "${q.id}" may hold only letters, digits, _ and -`);
+  if (qids.has(q.id)) fail(`two questions have the id "${q.id}" (an unnamed question is Q<its position>)`);
+  qids.add(q.id);
   if (!str(q.text)) fail(`question ${q.id} has no "text"`);
   const options = arr(q.options);
   if (!options.length) fail(`question ${q.id} has no options`);
@@ -81,9 +93,22 @@ for (const q of questions) {
 }
 const designOpen = designs.length > 1;
 const nothingOpen = !designOpen && questions.length === 0;
-const approval = page.approval === undefined ? nothingOpen : page.approval === true;
-if (approval && !nothingOpen) fail('"approval" is on but there are still open questions or more than one design');
-pass(`${designs.length} design(s), ${questions.length} open question(s), round ${round}${approval ? ", approval offered" : ""}`);
+// "approval" is Josh's recorded answer, the field Gate 2 reads:
+//   { "answer": "approved" | "approved-auto-approve", "round": N, "at": "<ISO date>" }. Absent = not approved yet.
+const APPROVALS = { approved: "Approved", "approved-auto-approve": "Approved, auto-approve" };
+let approvedAs = null;
+if (page.approval !== undefined) {
+  const ap = page.approval;
+  if (!isObj(ap) || !(ap.answer in APPROVALS)) fail(`"approval" must be { "answer": "approved" | "approved-auto-approve", "round": N, "at": "<ISO date>" }, not ${JSON.stringify(ap)}`);
+  if (!Number.isInteger(ap.round) || ap.round < 1) fail('"approval.round" must be the round Josh approved in (a whole number from 1)');
+  if (typeof ap.at !== "string" || Number.isNaN(Date.parse(ap.at))) fail('"approval.at" must be an ISO date, e.g. "2026-11-13T17:40:00Z"');
+  approvedAs = APPROVALS[ap.answer];
+}
+if (approvedAs && !nothingOpen) fail('"approval" is recorded but there are still open questions or more than one design');
+// "offerApproval" overrides when the approval choice shows; by default exactly when nothing is open.
+const approval = !approvedAs && (page.offerApproval === undefined ? nothingOpen : page.offerApproval === true);
+if (approval && !nothingOpen) fail('"offerApproval" is on but there are still open questions or more than one design');
+pass(`${designs.length} design(s), ${questions.length} open question(s), round ${round}${approval ? ", approval offered" : ""}${approvedAs ? `, ${approvedAs.toLowerCase()}` : ""}`);
 
 // ---- the theme -------------------------------------------------------------------------------------
 let themeCss = "";
@@ -102,13 +127,14 @@ if (designs.length) {
 }
 
 function prepareCss(css) {
-  const stats = { fonts: 0, facesDropped: 0, images: 0, unresolved: new Set(), remote: 0, big: 0 };
+  const stats = { fonts: 0, facesDropped: 0, images: 0, unresolved: new Set(), remote: 0, big: 0, localImports: 0 };
   css = css.replace(/\/\*[\s\S]*?\*\//g, "");
   if (css.charCodeAt(0) === 0xfeff) css = css.slice(1);
   // @import: Google Fonts become <link>s in each frame; anything else would load from elsewhere, so it goes.
   css = css.replace(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?[^;]*;/g, (m, url) => {
     if (/^https:\/\/fonts\.googleapis\.com\//.test(url)) fontLinks.add(url);
-    else stats.remote++;
+    else if (/^(https?:)?\/\//i.test(url)) stats.remote++;
+    else stats.localImports++; // a compiled theme has its own imports resolved already; one left over can't load off disk
     return "";
   });
   const resolve = (ref) => {
@@ -128,8 +154,10 @@ function prepareCss(css) {
   css = css.replace(/@font-face\s*\{([^}]*)\}/g, (m, body) => {
     const weight = (body.match(/font-weight\s*:\s*([^;]+)/) || [])[1];
     const style = (body.match(/font-style\s*:\s*([^;]+)/) || [])[1];
-    const w = weight ? Number(String(weight).trim().split(/\s+/)[0]) || (/bold/i.test(weight) ? 700 : 400) : 400;
-    if (!opt.allFonts && ((style && /italic|oblique/i.test(style)) || w < 300 || w > 700)) { stats.facesDropped++; return ""; }
+    // A weight or a variable font's range ("100 900"); kept when it reaches into 300-700.
+    const ws = String(weight || "400").trim().split(/\s+/).map((x) => (/^bold(er)?$/i.test(x) ? 700 : /^(normal|lighter)$/i.test(x) ? 400 : Number(x))).filter((n) => n > 0);
+    const lo = ws.length ? Math.min(...ws) : 400, hi = ws.length ? Math.max(...ws) : 400;
+    if (!opt.allFonts && ((style && /italic|oblique/i.test(style)) || hi < 300 || lo > 700)) { stats.facesDropped++; return ""; }
     const urls = [...body.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map((x) => x[1]);
     const rank = { woff2: 0, woff: 1, ttf: 2, otf: 3 };
     const found = urls.filter((u) => !/^data:/.test(u))
@@ -137,7 +165,7 @@ function prepareCss(css) {
       .filter((x) => x.ext in rank).sort((a, b) => rank[a.ext] - rank[b.ext])
       .map((x) => ({ ...x, file: resolve(x.u) })).find((x) => x.file);
     if (urls.some((u) => /^data:/.test(u))) return m;
-    if (!found) { urls.forEach((u) => stats.unresolved.add(u)); return m.replace(/src\s*:[^;]*;?/g, ""); }
+    if (!found) { urls.forEach((u) => stats.unresolved.add(u)); return m; }
     stats.fonts++;
     const fmt = { woff2: "woff2", woff: "woff", ttf: "truetype", otf: "opentype" }[found.ext];
     return `@font-face{${body.replace(/src\s*:[^;]*;?/g, "")};src:url("${dataUri(found.file)}") format("${fmt}");}`;
@@ -161,6 +189,7 @@ function prepareCss(css) {
   if (stats.unresolved.size) note(`${stats.unresolved.size} theme file(s) not found under --web, left as they were: ${[...stats.unresolved].slice(0, 4).join(", ")}${stats.unresolved.size > 4 ? " …" : ""}`);
   if (stats.remote) note(`${stats.remote} reference(s) to another site removed (the page loads nothing but Google Fonts)`);
   if (stats.big) note(`${stats.big} image(s) over 200 KB not inlined`);
+  if (stats.localImports) note(`${stats.localImports} local @import(s) removed (pass that file with --css instead)`);
   return css;
 }
 
@@ -182,7 +211,7 @@ if (designs.length) {
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const jsonForScript = (v) => JSON.stringify(v).replace(/</g, String.fromCharCode(92) + "u003c"); // JSON.parse reads it back; a closing script tag in the data cannot end the block
 const ticket = str(page.ticket);
-const eyebrow = [ticket, "Gate 1", `round ${round}`, approval ? "waiting for your approval" : "waiting for your answers"].filter(Boolean).join(" · ");
+const eyebrow = [ticket, "Gate 1", `round ${round}`, approvedAs ? approvedAs.toLowerCase() : approval ? "waiting for your approval" : "waiting for your answers"].filter(Boolean).join(" · ");
 const kind = str(page.kind);
 const kindClass = /^bug\b/i.test(kind) ? "kind bug" : "kind";
 
@@ -218,20 +247,20 @@ const designSection = designs.length ? `
         <textarea class="note" data-design-note="${esc(d.id)}" aria-label="Your notes on design ${esc(d.id)}" placeholder="Notes on design ${esc(d.id)}: what to change, keep or drop (optional)"></textarea>
       </div>
     </article>`).join("")}
-    ${designs.length > 1 ? `<label class="opt none"><input type="radio" name="design" value="none"${recommendedDesigns.length ? "" : ""}><span>None of these, see my notes</span></label>` : ""}
+    ${designs.length > 1 ? `<label class="opt none"><input type="radio" name="design" value="none"><span>None of these, see my notes</span></label>` : ""}
   </section>` : "";
 
 const questionSection = `
   <section aria-labelledby="h-q">
-    <h2 id="h-q">${approval ? "Your call" : "Questions"}</h2>
-    ${questions.length ? "" : `<p class="muted">${esc(str(page.noQuestionsNote) || (approval ? "Nothing is open. Approve, or say what still needs to change." : "None open."))}</p>`}
+    <h2 id="h-q">${approval || approvedAs ? "Your call" : "Questions"}</h2>
+    ${approvedAs ? `<p class="approved"><b>${esc(approvedAs)}</b> in round ${page.approval.round}, ${esc(page.approval.at.slice(0, 10))}.</p>` : questions.length ? "" : `<p class="muted">${esc(str(page.noQuestionsNote) || (approval ? "Nothing is open. Approve, or say what still needs to change." : "None open."))}</p>`}
     ${questions.map((q, qi) => `
     <fieldset class="q" data-q="${esc(q.id)}">
       <legend>${esc(q.id)}. ${esc(q.text)}</legend>
       ${str(q.why) ? `<p class="why">${esc(q.why)}</p>` : ""}
       ${arr(q.options).map((o, oi) => `<label class="opt"><input type="radio" name="q-${qi}" value="${esc(o.label)}"${o.recommended === true ? " checked" : ""}><span>${esc(o.label)}${o.recommended === true ? ' <span class="rec">Recommended</span>' : ""}${str(o.detail) ? `<small>${esc(o.detail)}</small>` : ""}</span></label>`).join("")}
       <label class="opt"><input type="radio" name="q-${qi}" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
-      <textarea class="note" data-q-note="${esc(q.id)}" aria-label="Comment on ${esc(q.id)}" placeholder="Comment (optional)"></textarea>
+      <textarea class="note" data-q-note="${esc(q.id)}" data-qi="${qi}" aria-label="Comment on ${esc(q.id)}" placeholder="Comment (optional)"></textarea>
     </fieldset>`).join("")}
     ${approval ? `
     <fieldset class="q" id="approval">
@@ -247,12 +276,12 @@ const designData = designs.map((d) => ({
   id: d.id,
   title: str(d.title),
   html: frameDoc(d),
-  width: d.frame && d.frame.width === "auto" ? "auto" : Number(d.frame && d.frame.width) > 0 ? Number(d.frame.width) : 1024,
+  width: isObj(d.frame) && d.frame.width === "auto" ? "auto" : Number(d.frame && d.frame.width) > 0 ? Number(d.frame.width) : 1024,
   minHeight: Number(d.frame && d.frame.minHeight) > 0 ? Number(d.frame.minHeight) : 120,
 }));
 
 function frameDoc(d) {
-  const pageClass = str(d.frame && d.frame.pageClass);
+  const pageClass = str(isObj(d.frame) ? d.frame.pageClass : "");
   const markup = pageClass ? `<div class="mx-page ${esc(pageClass)}">${d.markup}</div>` : d.markup;
   const script = str(d.script);
   const userScript = script
@@ -263,8 +292,8 @@ ${[...fontLinks].map((u) => `<link rel="stylesheet" href="${esc(u)}">`).join("")
 <style id="g1-frame">#g1-root{display:flow-root;padding:16px}[data-g1-changed]{outline:2px dashed #c2185b;outline-offset:4px}html.g1-nomark [data-g1-changed]{outline:none}[data-g1-popup][hidden]{display:none!important}[data-g1-popup] .mx-underlay{left:0}</style>
 ${str(d.css) ? `<style id="g1-design">${d.css.replace(/<\/style/gi, "<\\/style")}</style>` : ""}
 </head><body><div id="g1-root">${markup}</div>
-<script>${FRAME_HELPER.replace("__ID__", () => JSON.stringify(d.id))}</script>${userScript}
-<script>if(window.__g1err)parent.postMessage.call(parent,{g1:1,id:${JSON.stringify(d.id)},type:"error",msg:window.__g1err},"*")</script>
+<script>${FRAME_HELPER.replace("__ID__", () => jsonForScript(d.id))}</script>${userScript}
+<script>if(window.__g1err)parent.postMessage.call(parent,{g1:1,id:${jsonForScript(d.id)},type:"error",msg:window.__g1err},"*")</script>
 </body></html>`;
 }
 
@@ -301,7 +330,7 @@ ${PAGE_CSS}
     <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
   </section>
 </main>
-<script type="application/json" id="g1-data">${jsonForScript({ ticket, round, designs: designData, questions: questions.map((q) => ({ id: q.id, text: str(q.text) })), approval })}</script>
+<script type="application/json" id="g1-data">${jsonForScript({ ticket, round, designs: designData, questions: questions.map((q) => ({ id: q.id, text: str(q.text) })), offerApproval: approval })}</script>
 <script type="text/plain" id="g1-theme">${themeCss.replace(/<\/script/gi, "<\\/script")}</script>
 <script type="application/json" id="g1-fonts">${jsonForScript([...fontLinks])}</script>
 <script>
@@ -311,8 +340,10 @@ ${PAGE_SCRIPT}
 </html>
 `;
 
-fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
-fs.writeFileSync(outPath, html);
+try {
+  fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
+  fs.writeFileSync(outPath, html);
+} catch (e) { fail(`write ${outPath}: ${e.message}`); }
 const kb = Math.round(Buffer.byteLength(html) / 1024);
 if (kb > 15 * 1024) note(`the page is ${kb} KB; a browser opens it, but think about fewer designs or --web without --all-fonts`);
 pass(`page written: ${path.resolve(outPath)} (${kb} KB)`);

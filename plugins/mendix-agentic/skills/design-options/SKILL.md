@@ -54,8 +54,11 @@ takes he wants. The run is in the background; wait for its result, do not poll. 
 designs (ids A, B, C… in agent order), one rules-and-markup check per agent, and any agent that
 returned nothing.
 
-If designs are missing, say which, and rerun those directions once (`directions` set to them, at the
-same level, adjusting `agents` to fit the range or drawing the missing ones yourself).
+If designs are missing, say which, and rerun those directions once: the same args with
+`"rerun": true`, `directions` set to just the missing ones, the same `level` and `designsPerAgent`,
+and `firstId` set to the number of designs already in hand (so the new ids follow on). A rerun may
+use one agent; it never goes over the level's top counts. If the rerun comes back empty too, carry
+on with what came back and say so on the page.
 
 ## 3. Put them on the Gate 1 page
 

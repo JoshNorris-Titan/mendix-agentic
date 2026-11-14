@@ -15,6 +15,8 @@ by plugin name). It cannot read or write files itself; its agents read, the main
 | `agents` | no | Design agents. Level 3: 2–4 (default 3). Level 4: 5–7 (default 6). |
 | `designsPerAgent` | no | Designs each agent draws within its direction, 1–3 (default 2). |
 | `directions` | no | One short string per agent naming the takes to compare; their count sets `agents` and skips the directions agent. |
+| `rerun` | no | `true` redraws only the given `directions` (ones that came back empty): needs `directions`; 1 agent up to the level's top count, total at most the level's top; the lower bounds don't apply. |
+| `firstId` | no | Ids start this many letters in (a rerun passes how many designs are already in hand, so ids don't repeat). Default 0. |
 | `mustDo` | no | What any good design must do, one line each. |
 | `constraints` | no | What Josh has already settled, which the designs must not reopen. |
 | `readFirst` | no | Paths the agents may read: a saved read-out of the live page, a screenshot. |
@@ -53,7 +55,7 @@ when the session has it; a design agent may read the live page for the surroundi
 ## Result
 
 ```json
-{ "ticket": "TT-812", "element": "…", "level": 3, "agents": 3, "designsPerAgent": 2,
+{ "ticket": "TT-812", "element": "…", "level": 3, "rerun": false, "agents": 3, "designsPerAgent": 2,
   "directions": [{ "name": "…", "idea": "…" }],
   "designs": [{ "id": "A", "agent": 1, "direction": "…", "title": "…", "summary": "…",
                 "markup": "…", "script": "…", "css": "…", "frame": { "width": 1024, "pageClass": "…", "minHeight": 420 },

@@ -81,6 +81,7 @@ textarea.note { min-height: 64px; }
 button#copy { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; min-height: 44px; }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
 #status { color: var(--muted); font-size: 14px; }
+.approved { border-left: 3px solid var(--accent); padding-left: 14px; }
 #out { font: 13px/1.5 var(--mono); min-height: 160px; }
 @media (max-width: 560px) {
   .settled li { grid-template-columns: 1fr; gap: 2px; }
@@ -152,10 +153,10 @@ export const PAGE_SCRIPT = String.raw`
       var c = document.querySelector('input[name="q-' + i + '"]:checked');
       lines.push(q.id + ". " + q.text);
       lines.push("  Answer: " + (c ? c.value : "(none)"));
-      var n = val('[data-q-note="' + CSS.escape(q.id) + '"]');
+      var n = val('[data-qi="' + i + '"]');
       if (n) lines.push("  Comment: " + n);
     });
-    if (data.approval) {
+    if (data.offerApproval) {
       var a = document.querySelector('input[name="approval"]:checked');
       lines.push("Approval: " + (a ? a.value : "(none)"));
       var ac = val("#approval-note");
@@ -290,6 +291,16 @@ export const FRAME_HELPER = String.raw`
     var item = t.closest(".widget-combobox-item");
     var cbIn = !item && t.closest(".widget-combobox-input-container");
     var cb = (item || cbIn) && (item || cbIn).closest(".widget-combobox");
+    // a click anywhere else closes every open combo box menu, as the widget does
+    qsa(".widget-combobox").forEach(function (other) {
+      if (other === cb || other.contains(t)) return;
+      var m = other.querySelector(".widget-combobox-menu"), b = other.querySelector(".widget-combobox-input-container");
+      if (m && !m.classList.contains("widget-combobox-menu-hidden")) {
+        m.classList.add("widget-combobox-menu-hidden");
+        if (b) b.classList.remove("widget-combobox-input-container-active");
+        size();
+      }
+    });
     if (cb) {
       var menu = cb.querySelector(".widget-combobox-menu"), box = cb.querySelector(".widget-combobox-input-container");
       var open = item ? false : menu && menu.classList.contains("widget-combobox-menu-hidden");

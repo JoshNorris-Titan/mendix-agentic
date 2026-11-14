@@ -11,10 +11,15 @@ doesn't have, add nothing Mendix wouldn't.
 
 ## Rules every widget follows
 
-- **Class list.** A widget's element carries `mx-name-{Name}` first, then its *Class* property,
-  then the classes of its *Design* tab, in the order the properties were set, then any dynamic
-  classes. Example: a Text named `txtTotal` with Class `order-total` and the design properties
-  Alignment Center + Weight Bold → `class="mx-text mx-name-txtTotal order-total text-center d-block text-bold"`.
+- **Class list.** Two parts. The page compiler hands every widget one string:
+  `mx-name-{Name} {Class} {design-property classes}`, in that order (the design-property classes in
+  the order the properties were set; e.g. `"mx-name-actionButton4 btn-lg spacing-outer-left-medium"`
+  in a compiled page). The widget then adds its **own** classes around that string, before and/or
+  after, exactly where each section below shows them: a Text puts `mx-text` before it, a button puts
+  `btn mx-button` before and `btn-{style}` after, an input's form group puts its type class and
+  `form-group` after. Dynamic classes come last. Example: a Text named `txtTotal` with Class
+  `order-total` and the design properties Alignment Center + Weight Bold →
+  `class="mx-text mx-name-txtTotal order-total text-center d-block text-bold"`.
   The design-property classes come from every module's `themesource/<module>/web/design-properties.json`
   (Atlas's spacing is `spacing-outer-bottom-medium`, `spacing-inner-left` and so on); read the
   file rather than guessing a class.
@@ -471,6 +476,26 @@ The client wraps a popup page in a window and adds the grey underlay behind it, 
 </div>
 <div class="mx-underlay" style="z-index: 101;"></div>      ← modal popups only
 ```
+
+Inside `.mx-window-body` comes the popup **layout**. Atlas Core's `PopupLayout` (the one most popup
+pages use) is one scroll container whose center region holds the page:
+
+```html
+<div class="mx-scrollcontainer mx-scrollcontainer-horizontal mx-scrollcontainer-fixed mx-name-scrollContainer1"
+     style="--toggleable-sidebar-width: 0px">
+  <div class="mx-scrollcontainer-center region-content">
+    <div class="mx-scrollcontainer-wrapper">
+      <div class="mx-placeholder">…the popup page's own widgets…</div>
+    </div>
+  </div>
+</div>
+```
+
+The page's widgets themselves usually start with a full-width layout grid
+(`mx-layoutgrid mx-layoutgrid-fluid container-fluid`) or a data view, which give the content its
+inner spacing; the body itself adds little, so content put straight into `.mx-window-body` sits
+against the window's edge. A project's own popup layout: read its compiled file in
+`deployment/web/layouts/` for its classes.
 
 There is no `.mx-page` in a popup: the page's classes go on `.modal-dialog`. The theme makes
 `.mx-window` 600px wide unless the page sets a size (then `style` carries `width`/`height`). The

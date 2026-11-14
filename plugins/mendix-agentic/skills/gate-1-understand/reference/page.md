@@ -45,15 +45,26 @@ node "<suite>/skills/gate-1-understand/scripts/build-gate1-page.mjs" work/gate-1
     "id": "Q1", "text": "Who may switch a customer off?", "why": "…",
     "options": [{ "label": "Administrators and sales managers", "recommended": true, "detail": "…" }, { "label": "…" }]
   }],
-  "approval": false                        // optional; by default offered exactly when nothing is open
+  "offerApproval": false,                  // optional; by default the approval choice shows exactly when nothing is open
+  "approval": { "answer": "approved", "round": 3, "at": "2026-11-13T17:40:00Z" }   // Josh's recorded answer, set once he approves
 }
 ```
+
+- **Ids** (designs and questions) hold only letters, digits, `_` and `-`, and must be unique. An
+  unnamed design is A, B, C… by position; an unnamed question is Q1, Q2… by position. A clash is
+  refused, not renamed.
+- **`approval`** is the record Gate 2 reads: `{ "answer", "round", "at" }`, where `answer` is
+  `"approved"` or `"approved-auto-approve"` (auto-approve), `round` the round Josh approved in, and
+  `at` an ISO date. It is written whether he approved on the page or in chat; no field means not
+  approved yet. Any other shape is refused, and so is an approval while something is still open.
+  With it set, the page shows the approval in place of the choice. `offerApproval` (a boolean) only
+  overrides whether the choice is offered.
 
 - **Designs** appear only when the work changes what a user sees. A background-only change (a
   scheduled event, a data clean-up, an integration) has no `designs` key.
 - More than one design: each gets a "Pick design X" radio (the recommended one preselected and
   labelled) and its own notes box, plus a "None of these" option. One design: no radio, just its
-  notes box.
+  notes box. Several designs with none recommended: nothing is preselected and the builder warns.
 - Every question needs exactly one `"recommended": true` option; the page preselects and labels it,
   and adds "Not sure, ticket it" and a comment box.
 - **Nothing open** (no questions, at most one design) → the page offers the approval choice:

@@ -7,7 +7,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { PAGE_SCRIPT, FRAME_HELPER } from "../skills/gate-1-understand/scripts/gate1-page-parts.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -188,7 +189,7 @@ test("nothing open: the approval choice appears, Approved preselected, with auto
   // a single remaining design keeps its notes box but has nothing to pick
   assert.doesNotMatch(bodyOf(html), /name="design"/);
   assert.match(html, /data-design-note="A"/);
-  assert.equal(dataOf(html).approval, true);
+  assert.equal(dataOf(html).offerApproval, true);
 });
 
 test("the builder refuses what the page can't show honestly", () => {
@@ -197,7 +198,7 @@ test("the builder refuses what the page can't show honestly", () => {
   const noRec = { ...VISIBLE, questions: [{ id: "Q1", text: "x", options: [{ label: "a" }, { label: "b" }] }] };
   assert.match(build(noRec, w).stdout, /question Q1 must mark exactly one option "recommended": true \(it has 0\)/);
   assert.match(build({ ...VISIBLE, summary: [] }, w).stdout, /no "summary"/);
-  assert.match(build({ ...VISIBLE, approval: true }, w).stdout, /"approval" is on but there are still open questions/);
+  assert.match(build({ ...VISIBLE, offerApproval: true }, w).stdout, /"offerApproval" is on but there are still open questions/);
   const twoRec = { ...VISIBLE, designs: VISIBLE.designs.map((d) => ({ ...d, recommended: true })) };
   assert.match(build(twoRec, w).stdout, /more than one design is marked recommended/);
   for (const bad of [noRec, { ...VISIBLE, summary: [] }]) assert.equal(build(bad, w).status, 1);
@@ -225,4 +226,273 @@ test("the markup reference covers the widgets a design is built from", () => {
     assert.ok(ref.includes(s), s);
   }
   assert.doesNotMatch(ref, /mirror/i);
+});
+
+// ---- review round (SPB-266): ids, input checks, fonts, the recorded approval ------------------------------------
+
+test("question and design ids must be unique and plain; an unnamed one never silently collides", () => {
+  const w = workspace();
+  const clash = { ...VISIBLE, questions: [{ ...VISIBLE.questions[0], id: "Q2" }, { ...VISIBLE.questions[1], id: undefined }] };
+  const r = build(clash, w);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /failed {2}two questions have the id "Q2"/);
+  assert.match(build({ ...VISIBLE, questions: [{ ...VISIBLE.questions[0], id: "a b" }] }, w).stdout, /question id "a b" may hold only letters/);
+  const evil = "A</script><img src=x onerror=alert(4)>";
+  const bad = build({ ...VISIBLE, designs: [{ ...VISIBLE.designs[0], id: evil }, VISIBLE.designs[1]] }, w);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /design id "A<\/script><img src=x onerror=alert\(4\)>" may hold only letters/);
+  assert.match(build({ ...VISIBLE, designs: [VISIBLE.designs[0], { ...VISIBLE.designs[1], id: "A" }] }, w).stdout, /two designs have the id "A"/);
+});
+
+test("a malformed page or an unwritable output is a failed line, not a stack trace", () => {
+  const w = workspace();
+  for (const [page, want] of [
+    [{ ...VISIBLE, designs: [null] }, /failed {2}design 1 is not an object/],
+    [{ ...VISIBLE, questions: [VISIBLE.questions[0], null] }, /failed {2}question 2 is not an object/],
+  ]) {
+    const r = build(page, w);
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, want);
+    assert.doesNotMatch(r.stdout, /\n\s+at /);
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "g1-bad-"));
+  const json = path.join(dir, "p.json");
+  fs.writeFileSync(json, JSON.stringify({ ...VISIBLE, designs: undefined }));
+  fs.writeFileSync(path.join(dir, "file"), "x");
+  const r = spawnSync(process.execPath, [BUILD, json, path.join(dir, "file", "out.html")], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /failed {2}write /);
+  assert.doesNotMatch(r.stdout + r.stderr, /\n\s+at /);
+  fs.writeFileSync(json, "null");
+  assert.match(spawnSync(process.execPath, [BUILD, json, path.join(dir, "o.html")], { encoding: "utf8" }).stdout, /is not a JSON object/);
+});
+
+test("fonts: a variable font's range reaching 300-700 is kept; a missing file leaves the face as it was; a local @import is named as local", () => {
+  const w = workspace();
+  fs.writeFileSync(path.join(w.web, "fonts", "Var.woff2"), Buffer.from("variable"));
+  fs.appendFileSync(w.theme, `@font-face { font-family: "Var"; font-weight: 100 900; src: url("./fonts/Var.woff2") format("woff2"); }
+@font-face { font-family: "Thin"; font-weight: 100 200; src: url("./fonts/Var.woff2"); }
+@font-face { font-family: "Gone"; src: url("./fonts/Gone.ttf") format("truetype"); }
+@import "local-extra.css";
+`);
+  const { html, stdout } = build(VISIBLE, w);
+  const theme = themeOf(html);
+  assert.match(theme, /font-family: "Var"; font-weight: 100 900; *;src:url\("data:font\/woff2;base64,/);
+  assert.doesNotMatch(theme, /"Thin"/);
+  assert.match(theme, /@font-face \{ font-family: "Gone"; src: url\("\.\/fonts\/Gone\.ttf"\) format\("truetype"\); \}/);
+  assert.match(stdout, /theme file\(s\) not found under --web, left as they were: \.\/fonts\/Gone\.ttf/);
+  assert.match(stdout, /1 local @import\(s\) removed/);
+  assert.match(stdout, /2 reference\(s\) to another site removed/);
+});
+
+test("several designs with none recommended: nothing preselected, and a warning", () => {
+  const w = workspace();
+  const { stdout, html } = build({ ...VISIBLE, designs: VISIBLE.designs.map((d) => ({ ...d, recommended: false })) }, w);
+  assert.match(stdout, /note {4}several designs and none marked recommended/);
+  assert.doesNotMatch(bodyOf(html), /name="design" value="[^"]*" checked/);
+});
+
+test("two designs and no questions: the design pick is still open, so no approval choice", () => {
+  const { html, stdout } = build({ ...VISIBLE, questions: [] }, workspace());
+  assert.doesNotMatch(stdout, /approval offered/);
+  assert.doesNotMatch(bodyOf(html), /name="approval"/);
+  assert.match(bodyOf(html), /name="design" value="A" checked/);
+  assert.equal(dataOf(html).offerApproval, false);
+});
+
+test("Josh's approval is recorded in the JSON's approval field, which Gate 2 reads", () => {
+  const w = workspace();
+  const settledPage = { ...VISIBLE, round: 4, designs: [VISIBLE.designs[0]], questions: [] };
+  for (const [answer, label] of [["approved", "Approved"], ["approved-auto-approve", "Approved, auto-approve"]]) {
+    const { status, html, stdout } = build({ ...settledPage, approval: { answer, round: 4, at: "2026-11-13T17:40:00Z" } }, w);
+    assert.equal(status, 0, stdout);
+    assert.match(stdout, new RegExp(`round 4, ${label.toLowerCase()}`));
+    assert.match(bodyOf(html), new RegExp(`<p class="approved"><b>${label}</b> in round 4, 2026-11-13\\.</p>`));
+    assert.doesNotMatch(bodyOf(html), /name="approval"/);
+    assert.equal(dataOf(html).offerApproval, false);
+  }
+  const ok = { answer: "approved", round: 4, at: "2026-11-13T17:40:00Z" };
+  for (const bad of ["approved", { ...ok, answer: "approved-auto" }, { ...ok, answer: "yes" }, null]) {
+    assert.match(build({ ...settledPage, approval: bad }, w).stdout, /failed {2}"approval" must be \{ "answer": "approved" \| "approved-auto-approve", "round": N, "at": "<ISO date>" \}/);
+  }
+  assert.match(build({ ...settledPage, approval: { ...ok, round: 0 } }, w).stdout, /failed {2}"approval\.round" must be/);
+  assert.match(build({ ...settledPage, approval: { ...ok, at: "last week" } }, w).stdout, /failed {2}"approval\.at" must be an ISO date/);
+  assert.match(build({ ...VISIBLE, approval: ok }, w).stdout, /failed {2}"approval" is recorded but there are still open questions/);
+  const doc = fs.readFileSync(path.join(SKILL, "SKILL.md"), "utf8");
+  assert.match(doc, /"approval": \{ "answer": "approved", "round": 3, "at": "2026-11-13T17:40:00Z" \}/);
+  assert.match(doc, /`"approved"` \(Approved\) or `"approved-auto-approve"` \(Approved, auto-approve\)/);
+  assert.match(doc, /whether by the page's copied answers or\s+typed in chat/);
+  assert.match(fs.readFileSync(path.join(SKILL, "reference", "page.md"), "utf8"), /"approval": \{ "answer": "approved", "round": 3, "at": "2026-11-13T17:40:00Z" \}\s+\/\/ Josh's recorded answer/);
+});
+
+// ---- the page and frame scripts in a real browser ------------------------------------------------------------
+let chromium = null;
+try { chromium = createRequire(import.meta.url)("playwright").chromium; } catch {}
+const needBrowser = chromium ? false : "Playwright isn't installed where Node can find it";
+
+const BEHAVIOUR = {
+  ticket: "TT-901", title: "Behaviour", kind: "Feature", round: 2, summary: ["s"],
+  designs: [
+    { id: "A", title: "Widgets", recommended: true, frame: { width: "auto" }, markup: `
+<div class="mx-tabcontainer mx-name-tabs" data-g1-changed><ul class="nav nav-tabs mx-tabcontainer-tabs" role="tablist">
+<li class="active" role="presentation"><a href="#" id="t0" aria-controls="p0" role="tab" aria-selected="true" tabindex="0">One</a></li>
+<li class="" role="presentation"><a href="#" id="t1" aria-controls="p1" role="tab" aria-selected="false" tabindex="-1">Two</a></li></ul>
+<div class="tab-content mx-tabcontainer-content"><div class="tab-pane mx-tabcontainer-pane active" id="p0" role="tabpanel">one</div><div class="tab-pane mx-tabcontainer-pane" id="p1" role="tabpanel">two</div></div></div>
+<div class="mx-groupbox mx-groupbox-collapsible mx-name-gb"><h4 class="mx-groupbox-header" role="button" tabindex="0" aria-expanded="true"><i class="mx-icon-filled mx-groupbox-collapse-icon mx-icon-substract"></i>Group</h4><div class="mx-groupbox-body" role="region">body</div></div>
+<div class="widget-combobox"><div class="widget-combobox-input-container form-control" id="cb"><span class="widget-combobox-caption-text">All</span></div>
+<div class="widget-combobox-menu widget-combobox-menu-hidden"><ul class="widget-combobox-menu-list"><li class="widget-combobox-item" role="option">All</li><li class="widget-combobox-item" role="option">Open</li></ul></div></div>
+<p id="elsewhere">elsewhere</p>
+<button type="button" class="btn mx-button" id="opener" data-g1-open="#pop">Open</button>
+<div data-g1-popup id="pop" hidden><div class="modal-dialog mx-window mx-window-active" role="dialog" style="z-index: 102; width: 300px;"><div class="modal-content mx-window-content"><div class="modal-header mx-window-header"><button type="button" class="close" aria-label="close">x</button><h4>Pop</h4></div><div class="modal-body mx-window-body"><button type="button" id="closer" data-g1-close>Done</button></div></div></div><div class="mx-underlay"></div></div>` },
+    { id: "B", title: "Plain", markup: `<p data-g1-changed>b</p>` },
+  ],
+  questions: [
+    { id: "Q1", text: "First", options: [{ label: "Yes", recommended: true }, { label: "No" }] },
+    { text: "Second", options: [{ label: "Left", recommended: true }, { label: "Right" }] },
+  ],
+};
+
+async function open(page, { grant = false, width = 1280, theme } = {}) {
+  const w = workspace();
+  if (theme) fs.appendFileSync(w.theme, theme);
+  const { html, stdout, status } = build(page, w);
+  assert.equal(status, 0, stdout);
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "g1-b-")), "page.html");
+  fs.writeFileSync(file, html);
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, permissions: grant ? ["clipboard-read", "clipboard-write"] : [] });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(String(e)));
+  p.on("dialog", (d) => { errors.push("dialog: " + d.message()); d.dismiss(); });
+  await p.goto(pathToFileURL(file).href);
+  if (page.designs && page.designs.length) {
+    await p.waitForFunction(() => [...document.querySelectorAll("iframe")].every((f) => f.contentDocument && f.contentDocument.getElementById("g1-theme")), null, { timeout: 10000 });
+  }
+  return { browser, p, errors };
+}
+
+async function fillAndCopy(p) {
+  await p.check('input[name="design"][value="B"]');
+  await p.fill('[data-design-note="A"]', "note on A");
+  await p.fill('[data-design-note="B"]', "note on B");
+  await p.check('input[name="q-1"][value="Right"]');
+  const notes = await p.$$("[data-q-note]");
+  await notes[0].fill("comment 0");
+  await notes[1].fill("comment 1");
+  await p.fill("#notes", "general");
+  await p.click("#copy");
+  await p.waitForFunction(() => document.getElementById("status").textContent.length > 0);
+}
+
+const COPIED = [
+  "TT-901 Gate 1 round 2 answers",
+  "Design: B. Plain",
+  "Notes on design A (Widgets): note on A",
+  "Notes on design B (Plain): note on B",
+  "Q1. First",
+  "  Answer: Yes",
+  "  Comment: comment 0",
+  "Q2. Second",
+  "  Answer: Right",
+  "  Comment: comment 1",
+  "Notes: general",
+].join("\n");
+
+test("copy answers, clipboard allowed: every pick and comment, each under its own question", { skip: needBrowser }, async () => {
+  const { browser, p, errors } = await open(BEHAVIOUR, { grant: true });
+  try {
+    await fillAndCopy(p);
+    assert.equal(await p.textContent("#status"), "Copied. Paste it into the chat.");
+    assert.equal((await p.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n"), COPIED);
+    assert.equal(await p.$eval("#out", (o) => o.hidden), true);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test("copy answers, clipboard blocked: the same text, shown and selected for Ctrl+C", { skip: needBrowser }, async () => {
+  const { browser, p, errors } = await open(BEHAVIOUR);
+  try {
+    await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("blocked")); });
+    await fillAndCopy(p);
+    assert.match(await p.textContent("#status"), /Copy was blocked/);
+    assert.equal((await p.$eval("#out", (o) => o.value)).replace(/\r\n/g, "\n"), COPIED);
+    assert.deepEqual(await p.evaluate(() => { const o = document.getElementById("out"); return [o.hidden, document.activeElement === o, o.selectionStart, o.selectionEnd === o.value.length]; }), [false, true, 0, true]);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test("approval round: the copied text carries the approval and its comment", { skip: needBrowser }, async () => {
+  const { browser, p } = await open({ ...BEHAVIOUR, designs: [BEHAVIOUR.designs[1]], questions: [] }, { grant: true });
+  try {
+    await p.check('input[name="approval"][value="Approved, auto-approve"]');
+    await p.fill("#approval-note", "ship it");
+    await p.click("#copy");
+    await p.waitForFunction(() => document.getElementById("status").textContent.length > 0);
+    const text = (await p.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n");
+    assert.equal(text, "TT-901 Gate 1 round 2 answers\nApproval: Approved, auto-approve\n  Comment: ship it");
+  } finally { await browser.close(); }
+});
+
+test("in the frame: the theme arrives, tabs switch, group boxes collapse, popups open and close, combo boxes pick and close", { skip: needBrowser }, async () => {
+  const { browser, p, errors } = await open(BEHAVIOUR);
+  try {
+    const f = p.frameLocator('iframe[title^="Design A"]');
+    assert.equal(await f.locator("#g1-theme").count(), 1);
+    assert.match(await f.locator("#g1-theme").evaluate((s) => s.textContent), /--brand-primary/);
+    await f.locator("#t1").click();
+    assert.deepEqual(await f.locator("body").evaluate(() => [document.getElementById("p1").classList.contains("active"), document.getElementById("p0").classList.contains("active"),
+      document.getElementById("t1").getAttribute("aria-selected"), document.getElementById("t1").parentElement.className]), [true, false, "true", "active"]);
+    await f.locator(".mx-groupbox-header").click();
+    assert.deepEqual(await f.locator(".mx-groupbox").evaluate((g) => [g.classList.contains("collapsed"), g.querySelector(".mx-groupbox-body").style.display, g.querySelector("i").classList.contains("mx-icon-add")]), [true, "none", true]);
+    await f.locator(".mx-groupbox-header").click();
+    assert.equal(await f.locator(".mx-groupbox").evaluate((g) => g.classList.contains("collapsed")), false);
+    await f.locator("#opener").click();
+    assert.equal(await f.locator("#pop").evaluate((x) => x.hidden), false);
+    assert.ok(Number.parseFloat(await f.locator(".mx-window").evaluate((w) => w.style.top)) >= 20, "the popup is placed");
+    await f.locator("#closer").click();
+    assert.equal(await f.locator("#pop").evaluate((x) => x.hidden), true);
+    await f.locator("#opener").click();
+    await f.locator(".mx-window-header .close").click();
+    assert.equal(await f.locator("#pop").evaluate((x) => x.hidden), true);
+    const menuHidden = () => f.locator(".widget-combobox-menu").evaluate((m) => m.classList.contains("widget-combobox-menu-hidden"));
+    await f.locator("#cb").click();
+    assert.equal(await menuHidden(), false);
+    await f.locator(".widget-combobox-item", { hasText: "Open" }).click();
+    assert.equal(await f.locator(".widget-combobox-caption-text").textContent(), "Open");
+    assert.equal(await menuHidden(), true);
+    await f.locator("#cb").click();
+    await f.locator("#elsewhere").click();
+    assert.equal(await menuHidden(), true, "a click elsewhere closes the menu");
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
+test("hostile text stays text: title, labels, summary, question and theme can't run script or break the page", { skip: needBrowser }, async () => {
+  const X = (n) => `</script><script>window.__pwned${n}=1</script><img src=x onerror="window.__pwned${n}=2">"'`;
+  const page = {
+    ...BEHAVIOUR,
+    ticket: "TT-902",
+    title: "Title " + X(1),
+    kind: "Feature " + X(2),
+    summary: ["Summary " + X(3)],
+    moved: "Moved " + X(4),
+    settled: [{ topic: "T " + X(5), answer: "A " + X(6) }],
+    designs: [{ ...BEHAVIOUR.designs[0], title: "D " + X(7), summary: X(8), good: [X(9)] }, BEHAVIOUR.designs[1]],
+    questions: [{ id: "Q1", text: "Q " + X(10), why: X(11), options: [{ label: "L " + X(12), recommended: true, detail: X(13) }] }],
+  };
+  const theme = `.hostile::after { content: "</script><script>window.__pwned14=1</script>"; }\n`;
+  const { browser, p, errors } = await open(page, { theme });
+  try {
+    await p.waitForTimeout(300);
+    const pwned = await p.evaluate(() => Object.keys(window).filter((k) => k.startsWith("__pwned")));
+    assert.deepEqual(pwned, []);
+    assert.equal(await p.textContent("h1"), "Title " + X(1));
+    assert.equal(await p.locator("legend").first().textContent(), "Q1. Q " + X(10));
+    assert.equal(await p.locator('input[name="q-0"]').first().getAttribute("value"), "L " + X(12));
+    const f = p.frameLocator('iframe[title^="Design A"]');
+    assert.match(await f.locator("#g1-theme").evaluate((s) => s.textContent), /window\.__pwned14=1/, "the theme reaches the frame whole");
+    assert.equal(await f.locator("body").evaluate(() => Object.keys(window).filter((k) => k.startsWith("__pwned")).length), 0);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
 });

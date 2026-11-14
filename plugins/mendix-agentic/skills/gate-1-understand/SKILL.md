@@ -135,8 +135,9 @@ from the running app, not a mockup:
    the page in one plain line and use the last build's `deployment/web/theme.compiled.css` read-only
    instead, or draw without the design and ask Josh.
 2. **Write the markup Mendix renders** for each widget the build will use, from
-   `reference/widget-markup.md`: the same elements, classes (`mx-name-{Name}` first, then Class, then
-   design-property classes) and attributes, so the compiled theme styles it exactly as in the app.
+   `reference/widget-markup.md`: the same elements, classes (the widget's own classes where the
+   reference puts them, around the compiled part `mx-name-{Name} {Class} {design-property classes}`)
+   and attributes, so the compiled theme styles it exactly as in the app.
    Read the live page for the widget names, classes and layout around the change. A widget the
    reference doesn't cover: read its `.mjs` under `deployment/web/widgets/`.
 3. **Realistic data**: names, numbers, dates and lengths the app's users really see, including the
@@ -152,7 +153,8 @@ form.
 ## The Gate 1 page — always, in every project
 
 Gate 1's output is always one local page: `work/gate-1/<TICKET>.html` in the workspace (no ticket: a
-short kebab-case name), built from `work/gate-1/<TICKET>.json`:
+short kebab-case name), built from `work/gate-1/<TICKET>.json`, which is written first and kept
+beside it (it is Gate 1's record: Gate 2 reads the approval from it):
 
 `node "<suite>/skills/gate-1-understand/scripts/build-gate1-page.mjs" work/gate-1/<TICKET>.json work/gate-1/<TICKET>.html --theme work/gate-1/theme.css --web "<checkout>/deployment/web"`
 
@@ -196,11 +198,27 @@ there are no questions and at most one design): **Approved**, **Approved, auto-a
 yet** with a comment. "Not yet" is another round. Approval given in chat ("approved", "go") counts
 the same as on the page.
 
+**Record the approval in the JSON.** When Josh approves, whether by the page's copied answers or
+typed in chat, write the top-level field `"approval"` into `work/gate-1/<TICKET>.json` and rebuild
+the page once more (it then shows the approval instead of the choice):
+
+```json
+"approval": { "answer": "approved", "round": 3, "at": "2026-11-13T17:40:00Z" }
+```
+
+- `answer`: `"approved"` (Approved) or `"approved-auto-approve"` (Approved, auto-approve).
+- `round`: the round he approved in. `at`: when, as an ISO date.
+
+No `approval` field means not approved. The builder refuses any other shape, and refuses a recorded
+approval while a question or a design choice is still open. This field is what Gate 2 reads (it
+falls back to Josh's words in chat if the field is missing).
+
 ## Auto-approve
 
 If Josh's approval says **auto-approve** (the page's "Approved, auto-approve", or the word in his
-approval message), record it: Gate 2 writes the line `Auto-approve: yes` under **What Josh approved
-at Gate 1** in the plan file (otherwise `Auto-approve: no`). With it, Gate 2's plan goes through
+approval message), record `"answer": "approved-auto-approve"` in the JSON's `approval`; Gate 2 reads that and
+writes the line `Auto-approve: yes` under **What Josh approved at Gate 1** in the plan file
+(otherwise `Auto-approve: no`). With it, Gate 2's plan goes through
 without a stop and the review level takes Claude's recommendation, unless the plan finds something
 Gate 1 never mentioned (who can see or change what, data being deleted, a design that can't be built
 as approved); then Gate 2 stops for Josh as usual. Auto-approve is given only at Gate 1 approval,

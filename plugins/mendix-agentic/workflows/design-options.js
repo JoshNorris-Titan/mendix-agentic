@@ -19,6 +19,9 @@ export const meta = {
 //   agents?: number,            // design agents: level 3 = 2-4 (default 3), level 4 = 5-7 (default 6)
 //   designsPerAgent?: number,   // 1-3 (defaults: level 3 = 2, level 4 = 2)
 //   directions?: string[],      // one per agent; their count sets agents and skips the directions agent
+//   rerun?: boolean,            // redraw only the given directions (some came back empty): needs directions; 1 to the
+//                               // level's top agent count, total at most the level's top; the lower bounds don't apply
+//   firstId?: number,           // ids start this many letters in (a rerun passes how many designs are already in hand)
 // }
 // Totals: level 3 = 6-8 designs, level 4 = 10-15 designs; a combination outside its level's range is refused.
 // Returns { ticket, element, level, agents, designsPerAgent, directions, designs: [{ id, agent, direction, ...design }], checks, dropped }.
@@ -34,19 +37,23 @@ const level = a.level === undefined ? 3 : Number(a.level)
 const L = LEVELS[level]
 if (!L) throw new Error('design-options: level must be 3 or 4 (levels 1 and 2 are drawn by the main session, with no helper agents)')
 const given = list(a.directions)
+const rerun = a.rerun === true
+if (rerun && !given.length) throw new Error('design-options: a rerun names the directions to redraw (directions)')
 const agents = given.length || (a.agents === undefined ? L.defaultAgents : Number(a.agents))
 const designsPerAgent = a.designsPerAgent === undefined ? L.defaultPer : Number(a.designsPerAgent)
-if (!Number.isInteger(agents) || agents < L.agents[0] || agents > L.agents[1]) {
-  throw new Error(`design-options: level ${level} uses ${L.agents[0]}-${L.agents[1]} design agents; got ${agents}`)
+const minAgents = rerun ? 1 : L.agents[0]
+if (!Number.isInteger(agents) || agents < minAgents || agents > L.agents[1]) {
+  throw new Error(`design-options: level ${level} uses ${minAgents}-${L.agents[1]} design agents${rerun ? ' on a rerun' : ''}; got ${agents}`)
 }
 if (!Number.isInteger(designsPerAgent) || designsPerAgent < 1 || designsPerAgent > 3) {
   throw new Error(`design-options: designsPerAgent must be 1-3; got ${designsPerAgent}`)
 }
 const total = agents * designsPerAgent
-if (total < L.total[0] || total > L.total[1]) {
+if ((!rerun && total < L.total[0]) || total > L.total[1]) {
   throw new Error(`design-options: level ${level} makes ${L.total[0]}-${L.total[1]} designs; ${agents} agents x ${designsPerAgent} = ${total}`)
 }
-const ids = Array.from({ length: total }, (_, i) => (i < 26 ? String.fromCharCode(65 + i) : `Z${i - 25}`))
+const firstId = Number.isInteger(Number(a.firstId)) && Number(a.firstId) > 0 ? Number(a.firstId) : 0
+const ids = Array.from({ length: total }, (_, k) => firstId + k).map(i => (i < 26 ? String.fromCharCode(65 + i) : `Z${i - 25}`))
 const idsFor = i => ids.slice(i * designsPerAgent, (i + 1) * designsPerAgent)
 
 const guide = (a.markupGuide && String(a.markupGuide).trim()) || '${CLAUDE_PLUGIN_ROOT}/skills/gate-1-understand/reference/widget-markup.md'
@@ -110,7 +117,7 @@ const CHECK_BREAKS = starter === true
       : starter === null ? `. If the project facts have a "Widgets: standard Mendix mode" line, a Data grid 2, layout grid, table widget or another stock or Marketplace widget is never a break` : '')
 
 const OUTPUT_RULES = `Output contract, per design (it goes straight onto Josh's Gate 1 page, where the app's own compiled theme styles it):
-- markup: the HTML the Mendix client would render for this part of the screen, built exactly from the markup reference (${guide}): the same elements, classes (mx-name-{WidgetName} first, then Class, then design-property classes) and attributes Mendix writes, for the widgets the real build will use. Show ONLY the part that changes, in place, with a slim edge of what surrounds it (the heading above, the neighbouring widgets). Put data-g1-changed on the outermost element(s) of what changes. Realistic names, numbers and dates, never "Lorem" or "Item 1". No script tags, no inline style except where Mendix itself writes one. Use single or double quotes consistently.
+- markup: the HTML the Mendix client would render for this part of the screen, built exactly from the markup reference (${guide}): the same elements, classes (the widget's own classes where the reference puts them, around the compiled part "mx-name-{WidgetName} {Class} {design-property classes}") and attributes Mendix writes, for the widgets the real build will use. Show ONLY the part that changes, in place, with a slim edge of what surrounds it (the heading above, the neighbouring widgets). Put data-g1-changed on the outermost element(s) of what changes. Realistic names, numbers and dates, never "Lorem" or "Item 1". No script tags, no inline style except where Mendix itself writes one. Use single or double quotes consistently.
 - Working clicks: tabs, collapsible group boxes and combo boxes work by themselves. For a popup, put the window and underlay markup from the reference inside <div data-g1-popup id="…" hidden>, and give the button data-g1-open="#…"; data-g1-close closes it, data-g1-toggle="selector" shows or hides something.
 - script: plain browser JavaScript, the body of function(root), for any other behaviour (filtering the sample rows, a button changing a status). Touch only elements inside root; no network, no storage, no endless timers. "" if none.
 - css: only classes the build would add to the app's theme module, if any. Every selector must name one of those new classes. "" if none.
@@ -199,7 +206,7 @@ const results = await pipeline(
   i => agent(designPrompt(i), { phase: 'Design', label: `${idsFor(i).join('')} ${directions[i].name}`, schema: DESIGNS_SCHEMA }),
   (res, i) => {
     if (!res || !Array.isArray(res.designs) || !res.designs.length) return null
-    const named = res.designs.slice(0, designsPerAgent).map((x, k) => ({ id: idsFor(i)[k], ...x }))
+    const named = res.designs.slice(0, designsPerAgent).map((x, k) => ({ ...x, id: idsFor(i)[k] })) // our id wins over any the agent set
     return agent(
       `${RULES}\n\n${themeLine}\nThe Mendix markup reference: ${guide}\n\n` +
         `Check these proposed designs for "${a.element}" against the screen rules above and the markup reference. ` +
@@ -221,4 +228,4 @@ directions.forEach((d, i) => {
 })
 if (dropped.length) log(`No designs came back for: ${dropped.join('; ')}`)
 
-return { ticket: a.ticket || null, element: a.element, level, agents, designsPerAgent, directions, designs, checks, dropped }
+return { ticket: a.ticket || null, element: a.element, level, rerun, agents, designsPerAgent, directions, designs, checks, dropped }
