@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 (2026-11-13)
+
+**Needs mendix-agentic 2.0.0** (the dependency is now `^2.0.0`). Nothing for an existing project to do: the starter
+only sets up new apps (epic SPB-265, SPB-268).
+
+- New apps no longer get a mirror: `scaffold-mirror` and its scripts are gone, and nothing in the kickoff waits on a
+  mirror step.
+- The settings file a new app starts with holds none of the retired settings (no `workflow.mirror`, `workflow.steps`
+  or `mirror` block) and sets `screenDemo.target` to `"app"`.
+- Every step's text uses the suite's six gates (1 understand, 2 plan, 3 build, 4 review, 5 prove, 6 summary); design
+  options run in Gate 1 at design level 3 or 4.
+- A new test (`starter-workspace.test.mjs`) checks the starter names no retired gate, setting or mirror step.
+
 ## 1.4.2 (2026-11-08)
 
 - scaffold-model-structure runs open-studio-pro's revive as a background command and waits for it, instead of with a
