@@ -2,7 +2,7 @@
 id: SPB-284
 title: Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test
 type: bug
-status: in-progress
+status: ready
 priority: P3
 epic: SPB-097
 estimate: S

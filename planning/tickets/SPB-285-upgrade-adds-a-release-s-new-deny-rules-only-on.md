@@ -2,7 +2,7 @@
 id: SPB-285
 title: "Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy"
 type: task
-status: in-progress
+status: backlog
 priority: P3
 epic: SPB-097
 estimate: S

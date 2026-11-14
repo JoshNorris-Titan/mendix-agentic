@@ -9,9 +9,9 @@ _120 tickets, 19 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 13 |
-| ready | 1 |
-| in-progress | 4 |
+| backlog | 14 |
+| ready | 2 |
+| in-progress | 2 |
 | in-review | 1 |
 | done | 100 |
 | cancelled | 1 |
@@ -23,13 +23,12 @@ _120 tickets, 19 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
 | [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
-| [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | in-progress | P3 | S |
-| [SPB-285](SPB-285-upgrade-adds-a-release-s-new-deny-rules-only-on.md) | Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy | task | in-progress | P3 | S |
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
+| [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | ready | P3 | S |
 | [SPB-287](SPB-287-window-launched-hands-off-runs-stop-at-the-git-a.md) | Window-launched hands-off runs stop at the git ask prompt — and unattended-run docs say they are refused | bug | ready | P2 | S |
 
 ## By epic
@@ -137,8 +136,8 @@ _in-progress · 97/101 done_
 | [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | done | P3 | S |
 | [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | done | P2 | M |
 | [SPB-283](SPB-283-remove-guard-git.md) | Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work | task | done | P1 | M |
-| [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | in-progress | P3 | S |
-| [SPB-285](SPB-285-upgrade-adds-a-release-s-new-deny-rules-only-on.md) | Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy | task | in-progress | P3 | S |
+| [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | ready | P3 | S |
+| [SPB-285](SPB-285-upgrade-adds-a-release-s-new-deny-rules-only-on.md) | Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy | task | backlog | P3 | S |
 | [SPB-286](SPB-286-move-the-suite-s-six-git-rules-from-deny-to-ask.md) | Move the suite's six git rules from deny to ask so Josh can approve one at the prompt | task | done | P1 | S |
 | [SPB-287](SPB-287-window-launched-hands-off-runs-stop-at-the-git-a.md) | Window-launched hands-off runs stop at the git ask prompt — and unattended-run docs say they are refused | bug | ready | P2 | S |
 
