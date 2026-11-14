@@ -30,3 +30,4 @@ fresh no-context agents; push from PowerShell. SPB-265 run is idle (SPB-269 in-r
 Josh: move the six git rules from deny to ask (approvable prompt). Same rules as above. Implementer (worktree) launched.
 Rollout this time: ONE project at a time (SPB-280 clone collision).
 - Implementer done: 51ac108 (worktree-agent-a20b02361bba3b15e), 475/475 + 8/8. Live proof: ask prompts over bare allow, refused headless, approved via prompt tool runs; bypassPermissions still asks. lib/git-deny.mjs -> git-ask.mjs. core.md 4,999 chars. Mine at release: plugin.json description 'git ask rules'. Reviewer launched.
+- Review in: nothing blocking, 475/8 green, all criteria met. Sent: session-start note wrong for 2.1.0 state, live.mjs nests repos, docs-vs-proven labels, optional doctor info line. Mine: plugin.json description. After fix: re-run review-286/probe.mjs myself, merge, release 2.2.0, roll out serially.
