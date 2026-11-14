@@ -70,15 +70,11 @@ Pro moves to 8081 when 8080 is taken) and writes it to `.claude/state/app-url`, 
 `run-unit-tests.mjs` reads. `/app-logs/app.log` is empty over the connection on 11.15.0, so do
 not wait on it.
 
-## Files and the git guard
+## Files and git
 
-Write scripts, payloads and test files with the Write tool, not a shell heredoc. The git guard
-fails closed: a heredoc that mentions git with an unbalanced quote on a line is refused as
-"could not parse", which stops an unattended run for nothing.
-
-Change another repo with `git -C <full path> …`, never `cd <repo>` then git, when the session starts in the
-Mendix checkout: since 1.16.0 the guard can't be sure a `cd` takes effect, so the checkout stays in play and the
-change is refused.
+Write scripts, payloads and test files with the Write tool, not a shell heredoc. The git commands that throw
+away uncommitted work (`git reset`, `checkout`, `restore`, `clean`, `stash`, `switch`) are refused by the
+project's permission deny rules; an unattended run never needs them, and a refusal there stops the run.
 
 ## Timeouts
 

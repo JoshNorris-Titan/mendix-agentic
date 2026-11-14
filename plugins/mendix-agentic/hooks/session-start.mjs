@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, loadLedger, summary } from "./lib.mjs";
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
+import { readClaudeSettings, missingDenyRules } from "../lib/git-deny.mjs";
 
 export const LIMIT = 9500;
 export const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "core.md");
@@ -33,12 +34,25 @@ export function compose(core, lines) {
   return head + sep + kept.join("\n");
 }
 
+// The git deny rules (SPB-283) the project's shared .claude/settings.json is missing, as one line, or null. Said at
+// every session start until the upgrade adds them: the release that removed the git guard is upgraded to by the old
+// upgrade script, which doesn't add them, so this is what closes that gap.
+export function denyNote(dir) {
+  const s = readClaudeSettings(dir);
+  if (s.error) return `mendix-agentic: .claude/settings.json ${s.error}, so the suite's git deny rules can't be checked. Fix it, then run the upgrade (upgrade-suite) to add them.`;
+  const missing = missingDenyRules(s.doc);
+  if (!missing.length) return null;
+  return `mendix-agentic: .claude/settings.json is missing ${missing.length} of the suite's git deny rules, so nothing stops those git commands throwing away uncommitted model work: ${missing.join(", ")}. Until they are there, don't run them; run the upgrade (upgrade-suite) to add them.`;
+}
+
 async function projectLines(dir, settings, project) {
   const { pending, unsavedNames } = summary(dir, project);
   const lines = [];
   if (project.name) lines.push(`Mendix workspace: ${project.name} (checkout: ${project.checkout}).`);
   // The project's own workflow, house style and any safety-floor exception, once per session (lib/settings.mjs).
   lines.push(...sessionNotes(project));
+  const deny = denyNote(dir);
+  if (deny) lines.push(deny);
   if (pending.length) lines.push(`Model documents written but not yet through a clean ped_check_errors: ${pending.join(", ")}.`);
   const parked = Object.values(loadLedger(dir).parked || {});
   if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);

@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
+const PLUGIN = path.join(HOOKS, "..");
 
 function run(hook, event, env = {}, args = []) {
   const r = spawnSync("node", [path.join(HOOKS, hook), ...args], {
@@ -45,52 +46,21 @@ function workspace() {
 }
 
 const decision = (out) => out && out.hookSpecificOutput && out.hookSpecificOutput.permissionDecision;
-const bash = (command, cwd) => ({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, cwd });
-const ps = (command, cwd) => ({ hook_event_name: "PreToolUse", tool_name: "PowerShell", tool_input: { command }, cwd });
 
-test("git guard: read-only git passes, model repo changes are denied, other changes ask", () => {
-  const w = workspace();
-  try {
-    assert.equal(run("guard-git.mjs", bash("git status", w.app), w.env), null);
-    assert.equal(run("guard-git.mjs", bash("git merge-base HEAD main", w.app), w.env), null); // Gate 5 works out the ticket's base
-    assert.equal(run("guard-git.mjs", bash("git log --oneline -5", w.ws), w.env), null);
-    assert.equal(decision(run("guard-git.mjs", bash("git commit -m x", w.app), w.env)), "deny");
-    assert.equal(decision(run("guard-git.mjs", bash("git -C app commit -m x", w.ws), w.env)), "deny");
-    assert.equal(decision(run("guard-git.mjs", bash("cd app && git push", w.ws), w.env)), "deny");
-    assert.equal(decision(run("guard-git.mjs", bash("git add -A", w.app), w.env)), "deny");
-    assert.equal(decision(run("guard-git.mjs", bash("git commit -m 'workspace notes'", w.ws), w.env)), "ask");
-    assert.equal(decision(run("guard-git.mjs", bash("git branch -D old", w.ws), w.env)), "ask");
-    assert.equal(run("guard-git.mjs", bash("git branch", w.ws), w.env), null);
-  } finally { w.done(); }
-});
-
-test("git guard: destructive forms are denied in every repo", () => {
-  const w = workspace();
-  try {
-    for (const c of ["git reset --hard", "git clean -fd", "git checkout -- .", "git restore .", "git stash drop"]) {
-      assert.equal(decision(run("guard-git.mjs", bash(c, w.ws), w.env)), "deny", c);
-    }
-  } finally { w.done(); }
-});
-
-test("git guard: hidden or unparseable git is denied, mentions of git are not", () => {
-  const w = workspace();
-  try {
-    assert.equal(decision(run("guard-git.mjs", bash('bash -c "git commit -m x"', w.ws), w.env)), "deny");
-    assert.equal(decision(run("guard-git.mjs", bash('git commit -m "unbalanced', w.ws), w.env)), "deny");
-    assert.equal(decision(run("guard-git.mjs", bash("git -C $REPO commit -m x", w.ws), w.env)), "deny");
-    assert.equal(run("guard-git.mjs", bash('echo "remember to git commit later"', w.ws), w.env), null);
-    assert.equal(run("guard-git.mjs", bash("grep -r gitignore docs", w.ws), w.env), null);
-  } finally { w.done(); }
-});
-
-test("git guard: PowerShell paths and the call operator", () => {
-  const w = workspace();
-  try {
-    assert.equal(decision(run("guard-git.mjs", ps(`& "C:\\Program Files\\Git\\cmd\\git.exe" commit -m x`, w.app), w.env)), "deny");
-    assert.equal(decision(run("guard-git.mjs", ps(`git -C "${w.app}" commit -m x`, w.ws), w.env)), "deny");
-    assert.equal(run("guard-git.mjs", ps(`git -C "${w.app}" status`, w.ws), w.env), null);
-  } finally { w.done(); }
+// SPB-283: the git guard hook is gone. The git commands that throw away uncommitted work are refused by Claude Code's
+// own permission rules, which the upgrade writes into the project's .claude/settings.json (lib/git-deny.mjs).
+test("SPB-283: no git guard hook; the deny list is exactly the six commands, for Bash and PowerShell", async () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
+  const commands = Object.values(cfg.hooks).flat().flatMap((g) => g.hooks.map((h) => h.command)).join(" ");
+  assert.doesNotMatch(commands, /guard-git/);
+  assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "guard-git.mjs")), false);
+  assert.equal(fs.existsSync(path.join(PLUGIN, "hooks", "look-only.mjs")), false);
+  const shell = cfg.hooks.PreToolUse.filter((h) => h.matcher === "Bash|PowerShell").flatMap((h) => h.hooks.map((x) => x.command)).join(" ");
+  assert.match(shell, /guard-exec\.mjs/);
+  assert.match(shell, /guard-vc\.mjs/);
+  const D = await import("../lib/git-deny.mjs");
+  assert.deepEqual(D.DENIED_GIT, ["reset", "checkout", "restore", "clean", "stash", "switch"]);
+  assert.deepEqual(D.DENY_RULES, D.DENIED_GIT.flatMap((c) => [`Bash(git ${c}:*)`, `PowerShell(git ${c}:*)`]));
 });
 
 const write = (tool, input, extra = {}) => ({ hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: input, ...extra });

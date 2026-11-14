@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: a new app's settings hold none of the retired settings
+ok 1 - a new app's settings hold none of the retired settings
+  ---
+  duration_ms: 1.6047
+  type: 'test'
+  ...
+# Subtest: the workspace templates and every shipped file say nothing about the retired design copy
+ok 2 - the workspace templates and every shipped file say nothing about the retired design copy
+  ---
+  duration_ms: 18.8754
+  type: 'test'
+  ...
+# Subtest: every gate the starter names is one of the six
+ok 3 - every gate the starter names is one of the six
+  ---
+  duration_ms: 18.7115
+  type: 'test'
+  ...
+# Subtest: settings come from the suite's reader: the checkout defaults to main
+ok 4 - settings come from the suite's reader: the checkout defaults to main
+  ---
+  duration_ms: 165.9938
+  type: 'test'
+  ...
+# Subtest: no settings file, or one that doesn't parse, fails; a parent folder's file is never used
+ok 5 - no settings file, or one that doesn't parse, fails; a parent folder's file is never used
+  ---
+  duration_ms: 280.8221
+  type: 'test'
+  ...
+# Subtest: setProjectSetting writes one field, keeping every other field, the BOM, line endings and indent
+ok 6 - setProjectSetting writes one field, keeping every other field, the BOM, line endings and indent
+  ---
+  duration_ms: 4.7694
+  type: 'test'
+  ...
+# Subtest: a settings field set to something other than a block is never overwritten
+ok 7 - a settings field set to something other than a block is never overwritten
+  ---
+  duration_ms: 2.3157
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 600.4591

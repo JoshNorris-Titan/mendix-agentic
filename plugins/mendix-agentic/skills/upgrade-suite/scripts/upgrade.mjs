@@ -8,7 +8,14 @@
 // Steps: refresh the mendix-agentic marketplace (its `release` branch), update the project-scope
 // install of mendix-agentic (and mendix-starter, if this project has it), check the install is now
 // the newest release, and write that version to .claude/mendix-project.json ("suite"). Committing
-// that file is left to Josh. Only a project that loads the suite from GitHub can be upgraded; a
+// that file is left to Josh.
+// Before all of that, and whatever the install's source, the suite's git deny rules (lib/git-deny.mjs,
+// SPB-283) missing from the project's .claude/settings.json permissions.deny are added (--check: listed),
+// keeping every entry already there. That step touches only the project's own settings file, so it also
+// runs for a test copy that loads the suite from a folder, whose install is then refused as before. It
+// runs only in a workspace: a valid .claude/mendix-project.json, or none yet in a project that declares
+// the marketplace. The rules come from the copy of this
+// script that runs, so the release that brought them adds them on the next run after it is loaded. Only a project that loads the suite from GitHub can be upgraded; a
 // test copy that runs the repository's files is refused, since it already follows the repository.
 // The project file is checked before anything runs: one that isn't a JSON object is refused.
 //
@@ -40,6 +47,7 @@ import {
   sectionsBetween, compareVersions, parseVersion, isStrictVersion, readJson, stripBom, cleanGitEnv,
 } from "../../../hooks/suite-release.mjs";
 import { decodeText } from "../../../lib/settings.mjs";
+import { addDenyRules, DENY_RULES } from "../../../lib/git-deny.mjs";
 
 const STARTER = "mendix-starter";
 const argv = process.argv.slice(2);
@@ -54,12 +62,6 @@ const project = path.resolve(pi >= 0 ? argv[pi + 1] : process.env.CLAUDE_PROJECT
 function refuse(msg) {
   console.error(`REFUSED: ${msg}`);
   process.exit(2);
-}
-
-const source = declaredSource(project);
-if (!source) refuse(`${project} doesn't declare the ${SUITE} marketplace in .claude/settings.json or .claude/settings.local.json. Nothing changed.`);
-if (source.source !== "github") {
-  refuse(`${project} loads the suite from ${describeSource(source)}, not a GitHub release. A test copy follows the repository's files, so there is nothing to upgrade. Nothing changed.`);
 }
 
 // The project file, read and checked before anything runs, so a broken one can't stop the upgrade
@@ -80,6 +82,31 @@ if (fs.existsSync(projectFile)) {
 }
 const recorded = projectDoc && typeof projectDoc.suite === "string" ? projectDoc.suite : null;
 
+// The git deny rules (SPB-283), first: they only touch the project's own .claude/settings.json, so a test copy (whose
+// install is refused below) gets them too. A settings file that can't take them is refused before anything changes.
+let changedNote = "Nothing changed.";
+// After a claude step has run, the install may have moved, so later refusals say only that the rules were added.
+let rulesNote = "";
+// A workspace without a project file yet (the upgrade writes it) still gets them when it declares the marketplace.
+if (projectDoc || (!fs.existsSync(projectFile) && declaredSource(project))) {
+  const deny = addDenyRules(project, { dryRun: check });
+  if (deny.error && !check) refuse(`the git deny rules couldn't be added: ${deny.error}. Fix the file and run the upgrade again. Nothing changed.`);
+  console.log(deny.error ? `Git deny rules: can't be checked: ${deny.error}.`
+    : !deny.added.length ? `Git deny rules: .claude/settings.json already denies all ${DENY_RULES.length}.`
+    : `Git deny rules: ${check ? "would add" : "added"} ${deny.added.length} to .claude/settings.json (permissions.deny${check ? "" : "; commit that file"}): ${deny.added.join(", ")}.`);
+  if (!check && deny.added && deny.added.length) {
+    changedNote = "Only the git deny rules above were added; the install was not changed.";
+    rulesNote = " The git deny rules above were added to .claude/settings.json.";
+  }
+}
+
+const source = declaredSource(project);
+if (!source) refuse(`${project} doesn't declare the ${SUITE} marketplace in .claude/settings.json or .claude/settings.local.json. ${changedNote}`);
+if (source.source !== "github") {
+  refuse(`${project} loads the suite from ${describeSource(source)}, not a GitHub release. A test copy follows the repository's files, so there is nothing to upgrade. ${changedNote}`);
+}
+
+
 function installed(plugin) {
   const all = (readJson(path.join(pluginsDir(), "installed_plugins.json")) || {}).plugins || {};
   const mine = (all[`${plugin}@${SUITE}`] || []).filter(
@@ -89,13 +116,13 @@ function installed(plugin) {
 }
 
 const suiteNow = installed(SUITE);
-if (!suiteNow) refuse(`${SUITE} isn't installed for ${project}. Run: claude plugin install ${SUITE}@${SUITE} --scope project. Nothing changed.`);
+if (!suiteNow) refuse(`${SUITE} isn't installed for ${project}. Run: claude plugin install ${SUITE}@${SUITE} --scope project. ${changedNote}`);
 const hasStarter = !!installed(STARTER);
 const from = suiteNow.version;
-if (!parseVersion(from)) refuse(`the installed ${SUITE} has no readable version (${JSON.stringify(from)}) in installed_plugins.json. Nothing changed.`);
+if (!parseVersion(from)) refuse(`the installed ${SUITE} has no readable version (${JSON.stringify(from)}) in installed_plugins.json. ${changedNote}`);
 
 let newest;
-try { newest = newestRelease(); } catch (e) { refuse(`the newest release couldn't be read from GitHub: ${e.message}. Nothing changed.`); }
+try { newest = newestRelease(); } catch (e) { refuse(`the newest release couldn't be read from GitHub: ${e.message}. ${changedNote}`); }
 
 function whatsNew(to) {
   if (!(compareVersions(to, from) > 0)) return "";
@@ -318,7 +345,7 @@ function claude(command, args) {
 }
 
 const command = claudeCommand();
-if (!command) refuse(`no claude program found on PATH (outside the project folder). Nothing changed.`);
+if (!command) refuse(`no claude program found on PATH (outside the project folder). ${changedNote}`);
 
 const steps = [["plugin", "marketplace", "update", SUITE], ["plugin", "update", `${SUITE}@${SUITE}`, "--scope", "project"]];
 for (const args of steps) {
@@ -327,7 +354,7 @@ for (const args of steps) {
     const at = installed(SUITE);
     const moved = at && at.version !== from && isStrictVersion(at.version);
     if (moved) record(at.version);
-    refuse(`\`claude ${args.join(" ")}\` failed:\n${r.out}\n${SUITE} is installed at ${at ? at.version : "nothing"}${moved ? ", recorded" : at && at.version !== from ? ", not recorded (not a version)" : ", unchanged"}.`);
+    refuse(`\`claude ${args.join(" ")}\` failed:\n${r.out}\n${SUITE} is installed at ${at ? at.version : "nothing"}${moved ? ", recorded" : at && at.version !== from ? ", not recorded (not a version)" : ", unchanged"}.${rulesNote}`);
   }
 }
 
@@ -336,7 +363,7 @@ const after = installed(SUITE);
 if (!after || after.version !== newest.version) {
   const moved = after && after.version !== from && isStrictVersion(after.version);
   if (moved) record(after.version);
-  refuse(`after the update, ${SUITE} is installed at ${after ? after.version : "nothing"}${moved ? " (recorded)" : ""}, not ${newest.version}. Is the release branch on GitHub at ${TAG_PREFIX}${newest.version}?`);
+  refuse(`after the update, ${SUITE} is installed at ${after ? after.version : "nothing"}${moved ? " (recorded)" : ""}, not ${newest.version}. Is the release branch on GitHub at ${TAG_PREFIX}${newest.version}?${rulesNote}`);
 }
 record(newest.version);
 
@@ -345,7 +372,7 @@ if (hasStarter) {
   const args = ["plugin", "update", `${STARTER}@${SUITE}`, "--scope", "project"];
   const r = await claude(command, args);
   if (!r.ok) {
-    console.error(`REFUSED: ${SUITE} moved to ${newest.version} and is recorded, but \`claude ${args.join(" ")}\` failed:\n${r.out}\nRun that command again.`);
+    console.error(`REFUSED: ${SUITE} moved to ${newest.version} and is recorded, but \`claude ${args.join(" ")}\` failed:\n${r.out}\nRun that command again.${rulesNote}`);
     process.exit(2);
   }
   starterNote = ` (and ${STARTER})`;
@@ -353,5 +380,5 @@ if (hasStarter) {
 
 console.log(`Upgraded ${SUITE} ${from} -> ${newest.version}${starterNote} for ${project}.`);
 console.log(`Recorded "suite": "${newest.version}" in .claude/mendix-project.json.`);
-console.log(`Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json.\n`);
+console.log(`Next: run /reload-plugins (or start a new session) to load it, then commit .claude/mendix-project.json (and .claude/settings.json if deny rules were added). Then run the upgrade once more, so the new release's own steps run (on the newest release it only checks the deny rules and records the version).\n`);
 console.log(`What ${newest.version} brings:\n\n${whatsNew(newest.version)}`);

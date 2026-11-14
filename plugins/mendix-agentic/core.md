@@ -1,8 +1,8 @@
 # mendix-agentic: the core
 
-The always-true rules of the suite in every project, given to every session as it starts. The
-detail is in the suite's skills, read when that kind of work comes up. Keep this under 5,000
-characters (a test holds it there).
+The always-true rules of the suite, given to every session as it starts. The
+detail is in the suite's skills, read when that work comes up. Keep this under 5,000
+characters (tested).
 
 ## Which rules win
 
@@ -20,7 +20,8 @@ When the suite and a project disagree, follow the project and say so once.
 These hold in every project. A project's rules can make them stricter, never looser. Only a named
 setting below loosens one, or Josh's word for that session only.
 
-- **Destructive git commands are refused.** No setting loosens this.
+- **Destructive git is refused** (reset, checkout, restore, clean, stash, switch). No setting
+  loosens this.
 - **A restore point is made before every model write.** No setting loosens this.
 - **A session can't finish while something it wrote hasn't passed the error check.** No setting
   loosens this.

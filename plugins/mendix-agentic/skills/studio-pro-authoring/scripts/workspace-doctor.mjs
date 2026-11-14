@@ -9,14 +9,19 @@
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
 //   settings    retired or renamed settings still in .claude/mendix-project.json (SPB-267): the mirror's, the
-//               per-project step names, gate1.output, and the old spellings the suite still reads; one WARN
+//               per-project step names, gate1.output, git.freeRepos, and the old spellings the suite still reads; one WARN
 //               each, naming exactly what to delete or rename
+//   git deny    the suite's git deny rules (lib/git-deny.mjs, SPB-283) are all in .claude/settings.json's
+//               permissions.deny: git reset, checkout, restore, clean, stash and switch, for Bash and PowerShell;
+//               one WARN naming the missing ones (the upgrade adds them). Only the shared .claude/settings.json
+//               counts; settings.local.json and user settings are not read for this
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
 import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { normalize, keptInCheckout, retiredSettings } from "../../../lib/settings.mjs";
+import { readClaudeSettings, missingDenyRules, DENY_RULES } from "../../../lib/git-deny.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
 import { branchWarning } from "./lib/checkout.mjs";
@@ -129,6 +134,16 @@ export function doctor(root, project) {
   const retired = project.retired || retiredSettings(project.raw || project);
   for (const r of retired) warn(`.claude/mendix-project.json: ${r.line}`);
   if (!retired.length) ok("no retired or renamed settings in .claude/mendix-project.json");
+
+  // The git commands that throw away uncommitted model work are refused by permission rules, not a hook (SPB-283).
+  lines.push("== git deny rules ==");
+  const cs = readClaudeSettings(root);
+  if (cs.error) warn(`.claude/settings.json ${cs.error}, so the git deny rules can't be checked`);
+  else {
+    const missing = missingDenyRules(cs.doc);
+    if (missing.length) warn(`.claude/settings.json is missing ${missing.length} of the suite's ${DENY_RULES.length} git deny rules (permissions.deny): ${missing.join(", ")}. Only this shared file counts, because it is what everyone working in the project gets: rules in .claude/settings.local.json or user settings don't. Run the upgrade (upgrade-suite) to add them; it keeps what the project already denies`);
+    else ok(`.claude/settings.json denies git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)`);
+  }
   return { lines, bad, checkoutDir };
 }
 

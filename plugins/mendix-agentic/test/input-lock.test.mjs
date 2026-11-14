@@ -324,12 +324,6 @@ const REGISTRY = {
     kind: "not-studio-pro", proof: "if ($p.Name -eq 'studiopro.exe') { return 'Studio Pro' }",
     allow: Array.of("try { Stop-Process -Id $proc.Id -Force -ErrorAction Stop } catch {}", "if ($p.Name -eq 'conhost.exe') { try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop } catch {}; continue }", "try { Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; \"left running, stopped: "),
   },
-  // the git guard's list of program names it treats as running other code ("invoke-item"): a name, not a call
-  // (and two of its patterns for commands that hide what they run: ProcessStartInfo, Invoke-CimMethod and the like)
-  "hooks/guard-git.mjs": {
-    kind: "not-studio-pro", proof: "const INTERPRETERS = new Set([",
-    allow: Array.of('"invoke-command", "start-job", "start-threadjob", "invoke-item",', "? /ProcessStartInfo|WScript\\.Shell|Shell\\.Application|-ComObject|Win32_Process|Invoke-CimMethod|", "if (powershell && /ProcessStartInfo|Diagnostics\\.Process\\]\\s*::\\s*Start|WScript\\.Shell|"),
-  },
   // taskkill on the upgrade's own `claude plugin` child at its timeout
   "skills/upgrade-suite/scripts/upgrade.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', 'else process.kill(-pid, "SIGKILL");') },
 };

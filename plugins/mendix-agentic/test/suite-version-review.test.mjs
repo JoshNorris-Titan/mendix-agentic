@@ -96,7 +96,8 @@ test("review 1.4: versions with fewer than three parts compare padded; a non-num
     fs.writeFileSync(f, JSON.stringify(j));
     const r = upgrade(w);
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /no readable version \("unknown"\)[\s\S]*Nothing changed/);
+    // SPB-283: the deny rules are added first, so the refusal says the install was not changed
+    assert.match(r.stderr, /no readable version \("unknown"\)[\s\S]*(Nothing changed|the install was not changed)/);
     assert.equal(w.calls(), "");
   } finally { w.done(); }
 });

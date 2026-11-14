@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = path.join(ROOT, "hooks");
 const SCRIPTS = path.join(ROOT, "skills", "studio-pro-authoring", "scripts");
+const { DENY_RULES } = await import(new URL("../lib/git-deny.mjs", import.meta.url));
 const lib = (f) => import(path.join(SCRIPTS, "lib", f).replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
 const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
@@ -45,6 +46,8 @@ function workspace(project = {}) {
   git(app, "config", "user.name", "Test");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 1, ...project }));
+  // the suite's git deny rules, as an upgraded project has them (SPB-283), so the doctor's other checks stand alone
+  fs.writeFileSync(path.join(ws, ".claude", "settings.json"), JSON.stringify({ permissions: { deny: DENY_RULES } }));
   const advanceServer = () => {
     fs.writeFileSync(path.join(seed, "b.txt"), "b");
     git(seed, "add", "-A");
@@ -436,6 +439,35 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
   }
 });
 
+test("workspace doctor: a missing git deny rule warns, naming it; a settings file it can't read warns (SPB-283)", async () => {
+  const w = workspace({ mcpPort: 7796 });
+  try {
+    const { doctor } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
+    const project = JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"));
+    fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7796/mcp" } } }));
+    const settings = path.join(w.ws, ".claude", "settings.json");
+    let r = doctor(w.ws, project);
+    assert.equal(r.bad, 0, r.lines.join("\n"));
+    assert.match(r.lines.join("\n"), /== git deny rules ==\n  ok    \.claude\/settings\.json denies git reset, checkout, restore, clean, stash and switch/);
+    // one rule taken out: one warning, naming exactly that rule
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { allow: ["Bash(npm *)"], deny: DENY_RULES.filter((x) => x !== "PowerShell(git stash:*)") } }));
+    r = doctor(w.ws, project);
+    let text = r.lines.join("\n");
+    assert.equal(r.bad, 1, text);
+    assert.match(text, /WARN  \.claude\/settings\.json is missing 1 of the suite's 12 git deny rules \(permissions\.deny\): PowerShell\(git stash:\*\)\. Only this shared file counts.*settings\.local\.json or user settings don.t\. Run the upgrade/);
+    // no settings file at all: all twelve missing
+    fs.rmSync(settings);
+    text = doctor(w.ws, project).lines.join("\n");
+    assert.match(text, /missing 12 of the suite's 12 git deny rules/);
+    // a file that isn't JSON can't be checked, and says so
+    fs.writeFileSync(settings, "{ not json");
+    text = doctor(w.ws, project).lines.join("\n");
+    assert.match(text, /WARN  \.claude\/settings\.json isn't valid JSON .*so the git deny rules can't be checked/);
+  } finally {
+    w.done();
+  }
+});
+
 test("workspace doctor: only the checkout's own git counts as ignoring, and a tracked file under an ignored folder still warns", async () => {
   const { doctor, gitIgnored } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
   // a checkout with no .git of its own, inside a workspace repo that ignores the whole checkout folder
@@ -506,18 +538,6 @@ test("who sees what: a written page with no build before is NOT COMPARED, never 
   }
 });
 
-test("git guard lets the up-to-date check ask the server, but not run a program", () => {
-  const w = workspace();
-  try {
-    const out = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git ls-remote origin refs/heads/main" }, cwd: w.app }, w.env);
-    assert.equal(out, null);
-    const up = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git ls-remote --upload-pack=evil origin" }, cwd: w.ws }, w.env);
-    assert.ok(up && ["ask", "deny"].includes(up.hookSpecificOutput.permissionDecision));
-  } finally {
-    w.done();
-  }
-});
-
 test("the connection port follows Claude Code's scopes: local, then .mcp.json, then user", async () => {
   const w = workspace();
   try {
@@ -560,19 +580,6 @@ test("an asked page write still gets its before-record", () => {
     assert.equal(out.hookSpecificOutput.permissionDecision, "ask");
     const recs = fs.readdirSync(path.join(w.ws, ".claude", "state", "pages", "Demo.P"));
     assert.equal(recs.length, 1, "a record is kept (here with the read error, as nothing serves port 1)");
-  } finally {
-    w.done();
-  }
-});
-
-test("git guard: a program named through --upload-pack's prefixes or a command-line config asks", () => {
-  const w = workspace();
-  try {
-    for (const command of ["git fetch --upload-p=evil origin", "git ls-remote --upload=evil origin", "git -c core.sshCommand=evil fetch origin", "git -c protocol.ext.allow=always ls-remote ext::evil", "git --config-env=core.sshCommand=X fetch"]) {
-      const out = hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, cwd: w.ws }, w.env);
-      assert.ok(out && ["ask", "deny"].includes(out.hookSpecificOutput.permissionDecision), command);
-    }
-    assert.equal(hook("guard-git.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "git -c color.ui=never log -1" }, cwd: w.ws }, w.env), null, "other read-only commands keep -c");
   } finally {
     w.done();
   }

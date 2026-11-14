@@ -80,8 +80,7 @@ Never echo, print or quote either value. `scaffold-verification` uses the first
 
 ## 5. The workspace repo
 
-1. `git init -b main` in the workspace. If the git guard asks, that prompt is part of the
-   kickoff.
+1. `git init -b main` in the workspace.
 2. Write `CLAUDE.md`, `.mcp.json`, `.claude/settings.json` and `.claude/mendix-project.json`
    from the templates. Leave `{{MPR}}` empty until step 6 fills it.
 3. Turn the plugin on for this workspace, at project scope, so the settings travel with the
@@ -155,7 +154,9 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
    `mendix-starter@mendix-agentic` enabled for this project. Until Josh starts `claude` in the workspace once and accepts the trust
    dialog, the workspace's permission settings are ignored. That click is his (kickoff); never
    edit the trust flag for him.
-2. **Git guard:** a `git commit` aimed at the checkout is denied (do not actually commit).
+2. **Git deny rules:** `.claude/settings.json` lists the suite's twelve git deny rules in
+   `permissions.deny` (the upgrade in step 5 adds them; the workspace doctor's *git deny rules* section
+   says ok). Do not try a denied command to prove it.
 3. **Connection:** runs in the app's own session, where the workspace's `.mcp.json` is loaded.
    With Studio Pro open on the app and its MCP server on, `list_modules` answers. The port
    preference is per Studio Pro version; if `list_modules` does not answer, read the port Studio

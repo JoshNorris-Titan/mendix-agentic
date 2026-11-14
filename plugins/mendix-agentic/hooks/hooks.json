@@ -10,7 +10,6 @@
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-git.mjs\"", "onFailure": "block", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-exec.mjs\"", "onFailure": "block", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-vc.mjs\"", "onFailure": "block", "timeout": 30 }
         ]
