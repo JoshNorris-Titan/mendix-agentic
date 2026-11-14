@@ -3,13 +3,13 @@
 
 # Backlog
 
-_102 tickets, 6 open._
+_111 tickets, 15 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 1 |
+| backlog | 10 |
 | in-progress | 5 |
 | done | 95 |
 | cancelled | 1 |
@@ -135,7 +135,7 @@ _in-progress · 95/96 done_
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
-_in-progress · 0/4 done_
+_in-progress · 0/13 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -143,6 +143,15 @@ _in-progress · 0/4 done_
 | [SPB-267](SPB-267-six-gates-in-every-project-the-mirror-gate-and-i.md) | Six gates in every project: the mirror gate and its machinery leave the suite, Gate 2 plans, auto-approve, prove compares with the approved design | story | in-progress | P1 | XL |
 | [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | in-progress | P1 | M |
 | [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | backlog | P1 | M |
+| [SPB-270](SPB-270-style-reach-close-its-known-misses-comment-marke.md) | style-reach: close its known misses (comment markers, moved braces, strings, @extend) | story | backlog | P3 | M |
+| [SPB-271](SPB-271-style-reach-read-pages-over-the-studio-pro-conne.md) | style-reach: read pages over the Studio Pro connection and include design-property classes | story | backlog | P3 | M |
+| [SPB-272](SPB-272-prove-style-reach-on-a-real-theme.md) | Prove style-reach on a real theme | task | backlog | P2 | S |
+| [SPB-273](SPB-273-a-suite-script-that-installs-playwright-once-per.md) | A suite script that installs Playwright once per machine | story | backlog | P3 | S |
+| [SPB-274](SPB-274-a-screenshot-script-for-gate-3-gate-5-before-and.md) | A screenshot script for Gate 3/Gate 5 before-and-after pictures | story | backlog | P3 | M |
+| [SPB-275](SPB-275-prove-the-new-gate-1-page-auto-approve-and-the-g.md) | Prove the new Gate 1 page, auto-approve and the Gate 5 design comparison on a real ticket | task | backlog | P1 | M |
+| [SPB-276](SPB-276-input-lock-test-narrow-the-postmessage-scan.md) | Input-lock test: narrow the PostMessage scan | chore | backlog | P3 | S |
+| [SPB-277](SPB-277-project-setting-for-a-default-design-level.md) | Project setting for a default design level | story | backlog | P3 | S |
+| [SPB-278](SPB-278-verify-gallery-and-filter-dropdown-markup-agains.md) | Verify gallery and filter-dropdown markup against a real app build | task | backlog | P3 | S |
 
 ## Closed
 

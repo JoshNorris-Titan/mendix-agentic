@@ -13,7 +13,7 @@
     {
       "name": "mendix-starter",
       "source": "./plugins/mendix-starter",
-      "description": "Creates a new Mendix app already set up on mendix-agentic: workspace, model structure, security, Core, theme, UI mirror, tests and environments, plus the email, SSO and record-link add-ons."
+      "description": "Creates a new Mendix app already set up on mendix-agentic: workspace, model structure, security, Core, theme, tests and environments, plus the email, SSO and record-link add-ons."
     }
   ]
 }

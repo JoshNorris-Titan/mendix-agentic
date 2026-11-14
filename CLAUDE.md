@@ -11,7 +11,7 @@ Studio Pro tools), and the plan for getting that suite into every Mendix project
 Two goals:
 
 1. **The suite works on every project.** A ticket can run from plan to a pushed ticket branch
-   with Josh's only stops being the plan approval and the mirror review.
+   with Josh's only stops being Gate 1 (the design and questions page) and, unless he says "auto-approve", the plan.
 2. **One versioned suite, with per-project rules on top.** Every project points at the suite
    and picks up its updates when it is updated. Each project can still add its own rules,
    and those win over the suite's defaults where they conflict.
@@ -29,7 +29,7 @@ Two goals:
   (SPB-108). That folder is now an archive of the cloud-box research: its box pages, `spikes/`
   and `box/` are there, and the old tickets SPB-001 to SPB-096 are in that folder's git history.
 - A project's own facts and rules are in its workspace: `.claude/mendix-project.json`
-  (checkout, Studio Pro version, ports, `workflow.rules`, gate names, mirror, tests) and the
+  (checkout, Studio Pro version, ports, `workflow.rules`, tests) and the
   project's own `CLAUDE.md` files.
 - Every turn here is committed and pushed to GitHub in the background (`.claude/settings.json`).
 
