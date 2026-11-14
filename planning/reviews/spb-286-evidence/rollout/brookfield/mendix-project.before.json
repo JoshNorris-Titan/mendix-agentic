@@ -1,0 +1,21 @@
+{
+  "suite": "2.1.0",
+  "_comment": "Project facts and settings the mendix-agentic suite reads. The checkout path is relative to the workspace root.",
+  "name": "Brookfield Timesheet ISV",
+  "checkout": "main",
+  "mpr": "App.mpr",
+  "mcpPort": 7795,
+  "studioProVersion": "11.12.6",
+  "allowRunApp": true,
+  "backup": {
+    "autoPush": true
+  },
+  "naming": {
+    "rules": "starter"
+  },
+  "jira": {
+    "site": "",
+    "project": ""
+  },
+  "conventions": "starter"
+}

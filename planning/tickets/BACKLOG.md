@@ -3,14 +3,14 @@
 
 # Backlog
 
-_119 tickets, 19 open._
+_120 tickets, 20 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 14 |
-| ready | 1 |
+| ready | 2 |
 | in-progress | 3 |
 | in-review | 1 |
 | done | 99 |
@@ -30,12 +30,13 @@ _119 tickets, 19 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | ready | P3 | S |
+| [SPB-287](SPB-287-window-launched-hands-off-runs-stop-at-the-git-a.md) | Window-launched hands-off runs stop at the git ask prompt — and unattended-run docs say they are refused | bug | ready | P2 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 96/100 done_
+_in-progress · 96/101 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -139,6 +140,7 @@ _in-progress · 96/100 done_
 | [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | ready | P3 | S |
 | [SPB-285](SPB-285-upgrade-adds-a-release-s-new-deny-rules-only-on.md) | Upgrade adds a release's new deny rules only on a second run — re-run from the newly installed copy | task | backlog | P3 | S |
 | [SPB-286](SPB-286-move-the-suite-s-six-git-rules-from-deny-to-ask.md) | Move the suite's six git rules from deny to ask so Josh can approve one at the prompt | task | in-progress | P1 | S |
+| [SPB-287](SPB-287-window-launched-hands-off-runs-stop-at-the-git-a.md) | Window-launched hands-off runs stop at the git ask prompt — and unattended-run docs say they are refused | bug | ready | P2 | S |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 

@@ -1,0 +1,4 @@
+Git ask rules: took 12 of the suite's git rules out of .claude/settings.json's permissions.deny, so they can be approved at the prompt (no other deny entry was touched): Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(git clean:*), Bash(git stash:*), PowerShell(git stash:*), Bash(git switch:*), PowerShell(git switch:*).
+Git ask rules: added 12 to .claude/settings.json (permissions.ask; commit that file): Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(git clean:*), Bash(git stash:*), PowerShell(git stash:*), Bash(git switch:*), PowerShell(git switch:*).
+mendix-agentic is already on the newest release, 2.2.0.
+exit=0

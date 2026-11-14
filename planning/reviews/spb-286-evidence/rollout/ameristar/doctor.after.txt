@@ -1,0 +1,20 @@
+# Ameristar Orion X
+== ports ==
+  ok    ports mcpPort 7790, autonomous.reviewPort 8810, autonomous.modelPort 8790, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7790/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: App.mpr
+  WARN  agent settings inside the checkout: .claude (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)
+  ok    on branch main
+== settings ==
+  ok    no retired or renamed settings in .claude/mendix-project.json
+== git ask rules ==
+  ok    .claude/settings.json asks before git reset, checkout, restore, clean, stash and switch (Bash and PowerShell)
+== app ==
+  --    main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7790 (or it can't be read on this system)
+1 warning(s).
+exit=1

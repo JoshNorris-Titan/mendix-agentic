@@ -1,0 +1,91 @@
+{
+  "env": {
+    "MXCLI_QUIET": "1"
+  },
+  "permissions": {
+    "allow": [
+      "mcp__mendix",
+      "mcp__atlassian-webco__getJiraIssue",
+      "mcp__atlassian-webco__searchJiraIssuesUsingJql",
+      "mcp__atlassian-webco__getAccessibleAtlassianResources",
+      "mcp__atlassian-webco__getVisibleJiraProjects",
+      "mcp__atlassian-webco__getJiraProjectIssueTypesMetadata",
+      "mcp__atlassian-webco__lookupJiraAccountId",
+      "Bash(mxcli:*)",
+      "Bash(./mxcli:*)",
+      "Bash(./mxcli *)",
+      "Bash(mx:*)",
+      "Bash(mx *)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git branch:*)",
+      "Bash(git add:*)",
+      "Bash(git fetch:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(find:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(sed:*)",
+      "Bash(echo:*)",
+      "Bash(file:*)",
+      "Bash(curl:*)",
+      "Bash(npm run:*)",
+      "Bash(npm ci)",
+      "Bash(node:*)",
+      "Bash(npx playwright install:*)",
+      "PowerShell"
+    ],
+    "deny": [],
+    "ask": [
+      "Bash(git reset:*)",
+      "PowerShell(git reset:*)",
+      "Bash(git checkout:*)",
+      "PowerShell(git checkout:*)",
+      "Bash(git restore:*)",
+      "PowerShell(git restore:*)",
+      "Bash(git clean:*)",
+      "PowerShell(git clean:*)",
+      "Bash(git stash:*)",
+      "PowerShell(git stash:*)",
+      "Bash(git switch:*)",
+      "PowerShell(git switch:*)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "mendix"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^mcp__mendix__(list_modules|ped_find_document|ped_list_folder|ped_read_document|pg_read_page|ped_get_schema|ped_check_errors|read_file|glob|read_skill|search_mendix_knowledge_base)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"permissionDecisionReason\":\"read-only Studio Pro MCP call\"}}'"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "mendix-agentic@mendix-agentic": true
+  },
+  "extraKnownMarketplaces": {
+    "mendix-agentic": {
+      "source": {
+        "source": "github",
+        "repo": "JoshNorris-Titan/mendix-agentic",
+        "ref": "release"
+      },
+      "autoUpdate": false
+    }
+  },
+  "_comment": "WebCoQuote on the mendix-agentic suite (SPB-138, 2026-11-04). The suite brings the git ask rules (reset, checkout, restore, clean, stash, switch ask for approval at the prompt; the git guard retired in suite 2.1.0, SPB-283; deny became ask in 2.2.0, SPB-286), the restore point before every model write, the error gate and the reviewer. Since suite 1.18.0 it also brings the shell guard (mxcli and docker writes, shell writes into the checkout; SPB-131), so WebCoQuote's guard-exec.sh retired (SPB-153, 2026-11-05). post-port-remind.sh retired too (SPB-153, 2026-11-06; the UI mirror it served retired with suite 2.0.0, SPB-269): WebCoQuote carries no hook scripts of its own. Sessions run at this workspace; nothing here goes into Sales-main."
+}
