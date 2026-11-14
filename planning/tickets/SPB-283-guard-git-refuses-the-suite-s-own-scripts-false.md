@@ -2,7 +2,7 @@
 id: SPB-283
 title: "guard-git refuses the suite's own scripts — false git matches and no trust for released suite code"
 type: bug
-status: in-progress
+status: backlog
 priority: P1
 epic: SPB-097
 estimate: M
@@ -78,3 +78,4 @@ Leaving it means every session that uses the suite's checks hits refusals or sil
   upgrade-suite upgrade (through a git() helper); version-control vc. Each one needs a read to place it as
   read-only / non-model repo (trusted) or model-writing (excepted).
 - Supersedes parked SPB-251.
+- 2026-11-13: implementer stopped before it changed anything (no commit, no files left in any worktree). Josh is weighing removing guard-git and replacing it with permission deny rules (reset/checkout/clean/stash/commit/push/merge/rebase in Mendix projects), an optional pre-commit/pre-push hook in each app checkout, and keeping vc.mjs behind guard-vc. Back to backlog until he decides.
