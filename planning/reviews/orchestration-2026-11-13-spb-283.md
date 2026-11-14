@@ -16,3 +16,4 @@ fresh no-context agents; push from PowerShell. SPB-265 run is idle (SPB-269 in-r
 - Josh chose removal + Tier 1 deny rules only (reset, checkout, restore, clean, stash, switch). SPB-283 rewritten, in-progress. Session restarted: removal implementer launched (worktree).
 - Implementer done: 6880d79 on worktree-agent-adbafdc8d89374505, 468/468 + 7/7. PowerShell deny form proven live. git.freeRepos retired (TT must delete). Upgrade must run twice. Reviewer next.
 - Reviewer (no context, probing) launched on 6880d79.
+- Review in: 1 HIGH (docs claim commit/push prompt; projects allow bare PowerShell -> no prompt; Josh's call stands, docs fixed, flag push-to-remote to Josh), 2 MED session-start note for missing rules, 3 MED TT git.freeRepos (rollout deletes), 4 README fence, 5 proof copies can't get rules, 6-9 low. Sent 1,2,4,5,6,7,8 + empty-file to implementer (round 1). Mine at release: CHANGELOG leads with 'run upgrade twice'; TT delete git.freeRepos.
