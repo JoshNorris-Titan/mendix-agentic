@@ -1,6 +1,6 @@
 ---
 id: SPB-285
-title: "Upgrade adds a release's new deny rules only on a second run — re-run from the newly installed copy"
+title: "Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy"
 type: task
 status: backlog
 priority: P3
@@ -12,7 +12,7 @@ depends_on: []
 requested_by: 
 ---
 
-# SPB-285 — Upgrade adds a release's new deny rules only on a second run — re-run from the newly installed copy
+# SPB-285 — Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy
 
 ## Context
 
@@ -24,3 +24,4 @@ Found in SPB-283 (2026-11-13). The upgrade adds missing git deny rules from the 
 - [ ] The upgrade docs no longer tell projects to run it twice.
 
 ## Notes
+- 2026-11-14: still applies after SPB-286 (rules are ask rules now; 2.2.0 also needed two runs).
