@@ -365,9 +365,14 @@ async function open(page, { grant = false, width = 1280, theme } = {}) {
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
   p.on("dialog", (d) => { errors.push("dialog: " + d.message()); d.dismiss(); });
-  await p.goto(pathToFileURL(file).href);
-  if (page.designs && page.designs.length) {
-    await p.waitForFunction(() => [...document.querySelectorAll("iframe")].every((f) => f.contentDocument && f.contentDocument.getElementById("g1-theme")), null, { timeout: 10000 });
+  try {
+    await p.goto(pathToFileURL(file).href);
+    if (page.designs && page.designs.length) {
+      await p.waitForFunction(() => [...document.querySelectorAll("iframe")].every((f) => f.contentDocument && f.contentDocument.getElementById("g1-theme")), null, { timeout: 10000 });
+    }
+  } catch (e) {
+    await browser.close(); // a page that never gets ready must not leave the browser (and the test run) hanging
+    throw e;
   }
   return { browser, p, errors };
 }
@@ -399,7 +404,7 @@ const COPIED = [
   "Notes: general",
 ].join("\n");
 
-test("copy answers, clipboard allowed: every pick and comment, each under its own question", { skip: needBrowser }, async () => {
+test("copy answers, clipboard allowed: every pick and comment, each under its own question", { skip: needBrowser, timeout: 60000 }, async () => {
   const { browser, p, errors } = await open(BEHAVIOUR, { grant: true });
   try {
     await fillAndCopy(p);
@@ -410,7 +415,7 @@ test("copy answers, clipboard allowed: every pick and comment, each under its ow
   } finally { await browser.close(); }
 });
 
-test("copy answers, clipboard blocked: the same text, shown and selected for Ctrl+C", { skip: needBrowser }, async () => {
+test("copy answers, clipboard blocked: the same text, shown and selected for Ctrl+C", { skip: needBrowser, timeout: 60000 }, async () => {
   const { browser, p, errors } = await open(BEHAVIOUR);
   try {
     await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("blocked")); });
@@ -422,7 +427,7 @@ test("copy answers, clipboard blocked: the same text, shown and selected for Ctr
   } finally { await browser.close(); }
 });
 
-test("approval round: the copied text carries the approval and its comment", { skip: needBrowser }, async () => {
+test("approval round: the copied text carries the approval and its comment", { skip: needBrowser, timeout: 60000 }, async () => {
   const { browser, p } = await open({ ...BEHAVIOUR, designs: [BEHAVIOUR.designs[1]], questions: [] }, { grant: true });
   try {
     await p.check('input[name="approval"][value="Approved, auto-approve"]');
@@ -434,7 +439,7 @@ test("approval round: the copied text carries the approval and its comment", { s
   } finally { await browser.close(); }
 });
 
-test("in the frame: the theme arrives, tabs switch, group boxes collapse, popups open and close, combo boxes pick and close", { skip: needBrowser }, async () => {
+test("in the frame: the theme arrives, tabs switch, group boxes collapse, popups open and close, combo boxes pick and close", { skip: needBrowser, timeout: 60000 }, async () => {
   const { browser, p, errors } = await open(BEHAVIOUR);
   try {
     const f = p.frameLocator('iframe[title^="Design A"]');
@@ -468,7 +473,7 @@ test("in the frame: the theme arrives, tabs switch, group boxes collapse, popups
   } finally { await browser.close(); }
 });
 
-test("hostile text stays text: title, labels, summary, question and theme can't run script or break the page", { skip: needBrowser }, async () => {
+test("hostile text stays text: title, labels, summary, question and theme can't run script or break the page", { skip: needBrowser, timeout: 60000 }, async () => {
   const X = (n) => `</script><script>window.__pwned${n}=1</script><img src=x onerror="window.__pwned${n}=2">"'`;
   const page = {
     ...BEHAVIOUR,
