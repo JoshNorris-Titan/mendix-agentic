@@ -1,0 +1,20 @@
+﻿refuse https://my-app.mendixcloud.com | REFUSED: https://my-app.mendixcloud.com is not one of this app's environments (t
+refuse https://titantime100-production.mendixcloud.com | REFUSED: https://titantime100-production.mendixcloud.com names a production envi
+refuse https://titantime100-prod.mendixcloud.com | REFUSED: https://titantime100-prod.mendixcloud.com names a production environmen
+refuse https://titantime100-live.mendixcloud.com | REFUSED: https://titantime100-live.mendixcloud.com names a production environmen
+refuse https://a-dev.mendixcloud.com?x=@y | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse https://a-dev.mendixcloud.com#@evil | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse https://a-dev.mendixcloud.com/@me | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse https:/a-dev.mendixcloud.com | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse https:a-dev.mendixcloud.com | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse HTTPS://a-dev.mendixcloud.com | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse https://a-dev.mendixcloud.com@evil.com | REFUSED: https://a-dev.mendixcloud.com@evil.com carries a user name or password;
+refuse https://a-dev%2emendixcloud.com | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse https://a-dev.mendixcloud.com:443 | REFUSED: https://a-dev.mendixcloud.com is not one of this app's environments (ti
+refuse https://xn--80ak6aa92e-dev.mendixcloud.com | REFUSED: https://xn--80ak6aa92e-dev.mendixcloud.com is not one of this app's env
+refuse https://a_b-dev.mendixcloud.com | REFUSED: https://a_b-dev.mendixcloud.com is not one of this app's environments (
+ACCEPT https://titantime100-development.mendixcloud.com -> https://titantime100-development.mendixcloud.com
+refuse sub TitanTime100 https://titantime100.mendixcloud.com | REFUSED: https://titantime100.mendixcloud.com is production.
+refuse sub my-app https://my-app.mendixcloud.com | REFUSED: https://my-app.mendixcloud.com is production. scree
+refuse sub undefined https://my-app.mendixcloud.com | REFUSED: https://my-app.mendixcloud.com may be production: s
+ACCEPT sub myapp https://myapp-sandbox.mxapps.io https://myapp-sandbox.mxapps.io
