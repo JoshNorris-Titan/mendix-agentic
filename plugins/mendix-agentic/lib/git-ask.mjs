@@ -6,7 +6,7 @@
 //
 // Each is an ask rule, `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)`, in the project's .claude/settings.json
 // (permissions.ask). Claude Code checks deny, then ask, then allow, so an ask rule still prompts where the project
-// allows bare "Bash" / "PowerShell", and in every permission mode, bypassPermissions and auto included; Josh can approve
+// allows bare "Bash" / "PowerShell", and in every permission mode (bypassPermissions proven, auto per the docs); Josh can approve
 // one at the prompt (2026-11-14: a plain `git switch <branch>` must be approvable, which a deny rule never is). Where
 // nobody can answer a prompt (a headless `claude -p` run, dontAsk mode) the call is refused, so unattended work stays
 // protected. Proven on Claude Code 2.1.325 (planning/reviews/spb-286-evidence/summary.txt).

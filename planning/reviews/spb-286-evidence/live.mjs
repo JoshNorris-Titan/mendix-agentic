@@ -1,7 +1,10 @@
 // SPB-286 live proof: do ask rules for the suite's six git commands stop a headless `claude -p` run from running them,
-// over a bare "Bash" / "PowerShell" allow? Usage: node live.mjs <outDir>
+// over a bare "Bash" / "PowerShell" allow? Usage: node live.mjs <outDir> [run,run,...]
+// Each run's throwaway git repository is made under the OS temp folder. (The recorded runs made them beside the
+// script, in a scratch folder outside any repository; nothing else differs.)
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 
 const out = path.resolve(process.argv[2]);
@@ -14,17 +17,18 @@ const runs = {
   control: { permissions: { allow: ["Bash", "PowerShell"] } },
   // the same ask rules, with a --permission-prompt-tool that answers Yes to every prompt (standing in for Josh)
   "ask-approved": { permissions: { allow: ["Bash", "PowerShell"], ask: ASK }, approver: true },
-  // 2.1.0's deny rules with the same approver: a deny never reaches the prompt
   // the ask rules in bypassPermissions mode (as a hands-off run might use): ask rules are among the "actions no mode
   // auto-approves", so the call still needs approval, and nobody can give it in -p
   "ask-bypass": { permissions: { allow: ["Bash", "PowerShell"], ask: ASK }, mode: "bypassPermissions" },
+  // 2.1.0's deny rules with the same approver: a deny never reaches the prompt
   "deny-approved": { permissions: { allow: ["Bash", "PowerShell"], deny: ASK }, approver: true },
 };
 const only = process.argv[3] ? process.argv[3].split(",") : Object.keys(runs);
 const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" }).trim();
 
 function freshRepo(name) {
-  repo = path.join(here, `repo-${name}-${Date.now()}`);
+  // under the OS temp folder, never beside this script (which sits inside the mendix-agentic repository)
+  repo = path.join(os.tmpdir(), `spb286-repo-${name}-${Date.now()}`);
   fs.rmSync(repo, { recursive: true, force: true });
   fs.mkdirSync(repo, { recursive: true });
   git("init", "-q", "-b", "main");

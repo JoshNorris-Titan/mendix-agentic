@@ -227,21 +227,30 @@ the starter's template and several projects do), or just that command under a ru
 rules (its `CLAUDE.md`); in the Mendix checkout the suite's way in is `version-control`, which runs only on
 Josh's word. An unwanted commit is reverted by hand.
 
-What the rules do and don't catch (Claude Code 2.1.325, proven live in
-`planning/reviews/spb-286-evidence/summary.txt`; the deny form in `planning/reviews/spb-283-evidence/`):
+What the rules do and don't catch, on Claude Code 2.1.325.
 
-- Claude Code checks deny, then ask, then allow, so an ask rule prompts even where the project allows bare
-  `"Bash"` and `"PowerShell"`, and in every permission mode (`bypassPermissions` and auto included); a
-  PreToolUse hook's `"allow"` doesn't skip it either. Josh answers the prompt; Claude doesn't ask him in chat
-  first and doesn't try another form of the command.
-- Where nobody can answer a prompt, the call is refused: a headless `claude -p` run (hands-off runs), and
-  `dontAsk` mode. Proven: with a bare allow, `git switch -c x` and `git reset --hard` from both tools were not
-  run, and the uncommitted change stayed; without the rules the same calls ran and threw it away; with a prompt
-  tool answering Yes, each was asked about and then ran.
-- Both forms work (the PowerShell tool's and the Bash tool's), and a rule matches every part of a compound
-  command (`cd x && git checkout -- .` is asked about). Every form of the six is covered, read-only ones included
-  (`git stash list`; a bare `git checkout` matches the same rule), in every repo of the workspace. Branch changes
-  in the Mendix checkout go through `version-control`, which runs git from its own script.
+Proven live (`planning/reviews/spb-286-evidence/summary.txt`; the deny form in `planning/reviews/spb-283-evidence/`):
+
+- With a bare `"Bash"` and `"PowerShell"` allow, the ask rules stopped `git switch -c x` and `git reset --hard`
+  from both tools in a headless `claude -p` run, in the default mode and in `bypassPermissions`: not run, and
+  the uncommitted change stayed. Without the rules the same calls ran and threw it away.
+- With a prompt tool answering Yes (standing in for Josh at the prompt), each of those calls was asked about and
+  then ran; under 2.1.0's deny rules the same prompt tool was never asked. Other git (`git branch`,
+  `git status`) was never prompted.
+- In the deny form (SPB-283), a rule matched a part of a compound command (`cd . && git checkout -- a.txt`) and
+  every form of the subcommand, read-only `git stash list` included.
+
+From Claude Code's docs (code.claude.com/docs/en/permissions and /permission-modes), not tried live:
+
+- Rules are checked deny, then ask, then allow, and a matching ask rule prompts even when an allow rule also
+  matches. Ask rules are among the actions no mode auto-approves, so they also prompt in auto mode; a
+  PreToolUse hook's `"allow"` doesn't skip them; ask and deny rules match any part of a compound command.
+- In `dontAsk` mode an ask-rule call is refused rather than prompted.
+
+Josh answers the prompt; Claude doesn't ask him in chat first and doesn't try another form of the command.
+Every form of the six is covered (a bare `git checkout` matches the same rule), in every repo of the workspace.
+Branch changes in the Mendix checkout go through `version-control`, which runs git from its own script.
+
 - A rule matches the start of each command, so git with any option before the command (`git -C <path> reset`,
   `git -c x=y reset`), git run by full path or as `git.exe`, inside
   `bash -c`, or from a script are not caught. That was accepted with the list: the rules stop an honest

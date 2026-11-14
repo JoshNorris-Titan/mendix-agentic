@@ -43,9 +43,11 @@ export function gitRulesNote(dir) {
   if (s.error) return `mendix-agentic: .claude/settings.json ${s.error}, so the suite's git ask rules can't be checked. Fix it, then run the upgrade (upgrade-suite) to add them.`;
   const missing = missingAskRules(s.doc);
   const leftover = leftoverDenyRules(s.doc);
+  // Only a rule in neither list leaves its command free to run without asking; one still denied is refused outright.
+  const unguarded = missing.filter((r) => !leftover.includes(r));
   const parts = [];
-  if (missing.length) parts.push(`mendix-agentic: .claude/settings.json is missing ${missing.length} of the suite's git ask rules, so those git commands could run without asking and throw away uncommitted model work: ${missing.join(", ")}. Until they are there, don't run them without Josh's say-so; run the upgrade (upgrade-suite) to add them.`);
-  if (leftover.length) parts.push(`mendix-agentic: .claude/settings.json still denies ${leftover.length} of the suite's git rules, so they are refused outright and Josh can't approve one at the prompt: ${leftover.join(", ")}. Run the upgrade (upgrade-suite) to move them to permissions.ask.`);
+  if (unguarded.length) parts.push(`mendix-agentic: .claude/settings.json is missing ${unguarded.length} of the suite's git ask rules (in neither permissions.ask nor permissions.deny), so those git commands could run without asking and throw away uncommitted model work: ${unguarded.join(", ")}. Until they are there, don't run them without Josh's say-so; run the upgrade (upgrade-suite) to add them.`);
+  if (leftover.length) parts.push(`mendix-agentic: .claude/settings.json still denies ${leftover.length} of the suite's git rules, so they are refused outright, and Josh can't approve one at the prompt until the upgrade moves them: ${leftover.join(", ")}. Run the upgrade (upgrade-suite) to move them to permissions.ask.`);
   return parts.length ? parts.join(" ") : null;
 }
 

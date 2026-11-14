@@ -64,16 +64,24 @@ test("SPB-286: session start names the git ask rules the project's settings.json
     // one missing: named exactly
     fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES.filter((r) => r !== "Bash(git clean:*)") } }));
     out = start(ws);
-    assert.match(out, /is missing 1 of the suite's git ask rules, .*: Bash\(git clean:\*\)\. .*run the upgrade \(upgrade-suite\)/);
+    assert.match(out, /is missing 1 of the suite's git ask rules \(in neither permissions\.ask nor permissions\.deny\), so those git commands could run without asking.*: Bash\(git clean:\*\)\. .*run the upgrade \(upgrade-suite\)/);
     // all there: quiet
     fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["Bash(git push --force:*)"] } }));
     assert.doesNotMatch(start(ws), /git ask rules|git rules/);
-    // 2.1.0's deny rules, not moved yet (2.2.0 is upgraded to by 2.1.0's script, which doesn't move them): both said
+    // 2.1.0's deny rules, not moved yet (2.2.0 is upgraded to by 2.1.0's script, which doesn't move them): refused
+    // outright until moved, never "could run without asking"
     fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: ["Bash(git push --force:*)", ...ASK_RULES] } }));
     out = start(ws);
-    assert.match(out, /is missing 12 of the suite's git ask rules/);
-    assert.match(out, /still denies 12 of the suite's git rules, so they are refused outright and Josh can't approve one at the prompt: Bash\(git reset:\*\).*PowerShell\(git switch:\*\)\. Run the upgrade \(upgrade-suite\) to move them to permissions\.ask\./);
+    assert.doesNotMatch(out, /is missing|could run without asking/);
+    assert.match(out, /still denies 12 of the suite's git rules, so they are refused outright, and Josh can't approve one at the prompt until the upgrade moves them: Bash\(git reset:\*\).*PowerShell\(git switch:\*\)\. Run the upgrade \(upgrade-suite\) to move them to permissions\.ask\./);
     assert.doesNotMatch(out, /git push --force/, "a project's own deny entry is not named");
+    // half moved by hand: six still denied, the other six in neither list: each half said as what it is
+    const denied = ASK_RULES.filter((r) => /reset|checkout|restore/.test(r));
+    const neither = ASK_RULES.filter((r) => !denied.includes(r));
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: denied } }));
+    out = start(ws);
+    assert.match(out, new RegExp(`is missing 6 of the suite's git ask rules \\(in neither permissions\\.ask nor permissions\\.deny\\), so those git commands could run without asking and throw away uncommitted model work: ${neither.join(", ").replace(/[()*]/g, "\\$&")}\\.`));
+    assert.match(out, new RegExp(`still denies 6 of the suite's git rules, .*: ${denied.join(", ").replace(/[()*]/g, "\\$&")}\\.`));
     // asked for, but one also left in deny: only the leftover is said
     fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["PowerShell(git stash:*)"] } }));
     out = start(ws);

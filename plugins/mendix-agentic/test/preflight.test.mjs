@@ -470,6 +470,14 @@ test("workspace doctor: a missing git ask rule warns, naming it; one still denie
     text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
     assert.match(text, /still denies 1 of the suite's git rules \(permissions\.deny\): Bash\(git switch:\*\)\./);
+    assert.doesNotMatch(text, /own deny rules/, "the suite's own rule is the leftover warning, not the info line");
+    // the project's own deny rules for a form of the six: shown as info, not warned; other git deny rules not shown
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["Bash(git reset --hard:*)", "PowerShell(git stash drop:*)", "Bash(git push --force:*)", "Bash(git resetx:*)", "Read(.env)"] } }));
+    r = doctor(w.ws, project);
+    text = r.lines.join("\n");
+    assert.equal(r.bad, 0, text);
+    assert.match(text, /ok    \.claude\/settings\.json asks before git reset/);
+    assert.match(text, /--    \.claude\/settings\.json's own deny rules still refuse these outright, with no prompt \(the project's rule, kept by the upgrade\): Bash\(git reset --hard:\*\), PowerShell\(git stash drop:\*\)$/m);
     // no settings file at all: all twelve missing
     fs.rmSync(settings);
     text = doctor(w.ws, project).lines.join("\n");
