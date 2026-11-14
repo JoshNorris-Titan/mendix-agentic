@@ -7,10 +7,11 @@ only sets up new apps (epic SPB-265, SPB-268).
 
 - New apps no longer get a mirror: `scaffold-mirror` and its scripts are gone, and nothing in the kickoff waits on a
   mirror step.
-- The settings file a new app starts with holds none of the retired settings (no `workflow.mirror`, `workflow.steps`
-  or `mirror` block) and sets `screenDemo.target` to `"app"`.
-- Every step's text uses the suite's six gates (1 understand, 2 plan, 3 build, 4 review, 5 prove, 6 summary); design
-  options run in Gate 1 at design level 3 or 4.
+- A new app's settings file now sets `screenDemo.target` to `"app"`; its `.gitignore` and `CLAUDE.md` no longer
+  mention `mirror/`.
+- The kickoff override words `no remote` and `no mirror git` are gone; an old kickoff line using them now stops to ask.
+- Every step's text uses the suite's six gates (1 understand, 2 plan, 3 build, 4 review, 5 prove, 6 summary);
+  design-options is offered for Gate 1 (it runs at the suite's design level 3 or 4).
 - A new test (`starter-workspace.test.mjs`) checks the starter names no retired gate, setting or mirror step.
 
 ## 1.4.2 (2026-11-08)

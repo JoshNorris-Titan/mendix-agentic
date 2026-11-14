@@ -7,12 +7,23 @@
 **What a project must do on taking this release:**
 
 - Run the workspace doctor (`workspace-doctor.mjs`). Its new `== settings ==` section names each retired setting
-  still in `.claude/mendix-project.json`. A session Josh drives reads past them; **a hands-off run refuses until they
-  are gone.** The retired settings: `workflow.mirror`, `workflow.steps` (gate renames), the whole `mirror` block
-  (move `mirror.mendixInstall`, if set, to the new top-level `studioProInstall`), `screenDemo.mirrorPort`,
-  `gate1.output`, and `"mirror"` in `workflow.skip`.
-- Screen demos: `screenDemo.target` is `"app"` or `"deployed"`. An old `"mirror"` reads as `"app"` and an old `"dev"`
-  (with its `screenDemo.dev` block) as `"deployed"` (`screenDemo.deployed`), and the doctor asks for the rename. A
+  still in `.claude/mendix-project.json`, and any setting makes it exit 1 (its `== mirror ==` check is gone). A
+  session Josh drives reads past them; **a hands-off run refuses until every retired setting and every old spelling
+  the doctor names is gone** (including `screenDemo.dev`, `screenDemo.target: "dev"`/`"mirror"` and
+  `mirror.mendixInstall`). The retired settings: `workflow.mirror`, `workflow.steps` (gate renames), the whole
+  `mirror` block (move `mirror.mendixInstall`, if set, to the new top-level `studioProInstall`),
+  `screenDemo.mirrorPort`, `gate1.output`, and `"mirror"` in `workflow.skip`.
+- Finish or park any hands-off ticket before upgrading: its recorded gate results (no version marker) and any
+  `**mirror** approved` line no longer count, and the mirror's `ticket/<id>` branch is left for you to delete.
+- If the mirror's nightly check was on, delete its scheduled task
+  (`schtasks /Delete /TN "mendix-agentic nightly - <name> <hash>" /F`) and `%LOCALAPPDATA%\mendix-agentic\nightly\`:
+  nothing removes them any more.
+- Screen demos: `screenDemo.target` is `"app"` or `"deployed"`. In a session Josh drives an old `"mirror"` reads as
+  `"app"` and an old `"dev"` (with its `screenDemo.dev` block) as `"deployed"` (`screenDemo.deployed`); a hands-off
+  run refuses until they are renamed. Saved demo scripts written for the mirror or `dev` sign in with `signIn()`
+  instead of `go(…, {user, role, case})` (which now throws) and use `resolveDeployedBase`/`deployedClickAllowed`
+  (`resolveMirrorBase`, `resolveDevBase`, `ensureMirror`, `stopMirror`, `devClickAllowed`, `MIRROR_CHROME_CSS` and
+  `startDemo`'s `askedFirst`/`chrome` are gone). A
   deployed address must be `<cloud.subdomain>-<environment>.mendixcloud.com` (never production, prod, prd or live; a
   `*.mendixcloud.com` address needs `cloud.subdomain`) or `<app>-sandbox.mxapps.io`.
 - Set `allowRunApp: true` where local screen demos, Gate 5's comparison with the approved design, and before/after
@@ -22,7 +33,8 @@
 - Move the project's mirror folder to the 30-day holding folder and archive its GitHub repo; remove any
   `git.freeRepos` or `preCommit.checks` entry that points at it, and any `workflow.rules` file inside it; rewrite the
   project's own `CLAUDE.md` rules for six gates and no mirror.
-- Fonts in Gate 1 designs are inlined from the checkout's `deployment/web`, which exists once the app has run.
+- Fonts in Gate 1 designs are inlined from the checkout's `deployment/web`, which exists once the app has run
+  (normal-style faces of weight 300–700; `--all-fonts` keeps the rest).
 
 **What a project gets:**
 
@@ -56,8 +68,12 @@
   (`gate-5-prove/scripts/style-reach.mjs`, from the theme diff and the model on disk), with before and after pictures
   where `allowRunApp` is on. Its known misses are listed in the script and the skill as "check by eye".
 - **Hands-off runs:** one approval (the plan), no mirror phase. An approved plan's approval section can only be
-  written by the review page: the hook refuses edits, writes and shell writes to it, and any other change to the plan
-  voids the approval. Gate results carry a version marker; results recorded before this release never count.
+  written by the review page. In a workspace with `autonomous` set, in any session, the hook refuses Edit/Write to a
+  plan's `## Approvals` section, and any shell command naming `work/plans` other than a plain read (no `;`, `&`, `|`,
+  `>`, backtick or `$(`) while a plan there has approvals; any other change to the plan voids the approval. Gate
+  results carry a version marker; results recorded before this release never count.
+- **Gate 6 cleans up:** it removes the ticket's `work/gate-1/` and `work/prove/` files; git history keeps them.
+- **Upgrading checks settings:** the upgrade-suite skill's mirror-engine step is replaced by a doctor run.
 - **Removed:** the mirror engine, its checks, nightly run and port hooks, the styling fast lane, and the write hooks
   running on every shell command.
 
