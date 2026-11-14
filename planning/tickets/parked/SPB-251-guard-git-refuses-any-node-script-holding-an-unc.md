@@ -2,7 +2,7 @@
 id: SPB-251
 title: guard-git refuses any node script holding an unclosed bracket word with a g in it
 type: bug
-status: ready
+status: cancelled
 priority: P2
 epic: SPB-097
 estimate: S
@@ -26,3 +26,4 @@ Found in SPB-250 (2026-11-07). guard-git reads a script before node runs it, and
 - [ ] SPB-250's workaround comment in hooks/open-on-start.mjs is kept or removed to match.
 
 ## Notes
+- 2026-11-13: cancelled. guard-git was removed in SPB-283 (suite 2.1.0), so this no longer applies.

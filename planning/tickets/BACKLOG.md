@@ -3,13 +3,14 @@
 
 # Backlog
 
-_116 tickets, 17 open._
+_118 tickets, 19 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 13 |
+| backlog | 14 |
+| ready | 1 |
 | in-progress | 3 |
 | in-review | 1 |
 | done | 98 |
@@ -26,13 +27,15 @@ _116 tickets, 17 open._
 
 ## Ready to pick up
 
-_Nothing marked ready._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | ready | P3 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 95/97 done_
+_in-progress · 95/99 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -133,6 +136,8 @@ _in-progress · 95/97 done_
 | [SPB-258](SPB-258-input-lock-static-check-cover-the-forms-it-misse.md) | Input-lock static check — cover the forms it misses, or replace it with a UI entry-point registry | task | done | P3 | S |
 | [SPB-262](SPB-262-auto-push-holds-plugins-during-a-release-never-p.md) | Auto-push holds plugins/ during a release, never pushes tags, and reads a BOM settings file (twin of studio-agentic SAG-087 and SAG-039) | task | done | P2 | M |
 | [SPB-283](SPB-283-remove-guard-git.md) | Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work | task | in-progress | P1 | M |
+| [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | ready | P3 | S |
+| [SPB-285](SPB-285-upgrade-adds-a-release-s-new-deny-rules-only-on.md) | Upgrade adds a release's new deny rules only on a second run — re-run from the newly installed copy | task | backlog | P3 | S |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
