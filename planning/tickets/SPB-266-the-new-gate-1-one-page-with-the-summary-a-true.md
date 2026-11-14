@@ -26,7 +26,7 @@ Child of SPB-265; Josh's decisions are in SPB-265 Notes. Gate 1 always a local p
 - [x] Each round's page carries only the chosen design and the questions still open. A recorded approval is refused while anything is still open.
 - [x] Approval is recorded in the JSON as `"approval": {"answer": "approved"|"approved-auto-approve", "round", "at"}`, the shape Gate 2 (SPB-267) reads. Any other shape is refused.
 - [x] Every user-supplied string is escaped in the page and the frame scripts. Ids are plain and unique; text is one line. Bad input gives a `failed` line, not a stack trace.
-- [x] Tests pass on main after the merge: suite 531/531.
+- [x] Tests pass on main after the merge: suite 492/492, none skipped (531 on the branch, which still held the mirror tests that SPB-267 removed); starter 7/7.
 - [ ] Ships in suite 2.0.0.
 
 ## Notes
