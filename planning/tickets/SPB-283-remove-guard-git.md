@@ -64,4 +64,4 @@ checkout).
 - Deny rules match the start of the command text, so `git -C <path> reset` is not caught. Josh accepted that.
 - WebCoQuote's "no model commit without Josh's word" rule (SPB-240) was enforced partly by guard-git. With commit and
   push no longer denied, it rests on Claude Code's normal permission prompt, the project's CLAUDE.md and guard-vc.
-  Josh was told on 2026-11-13; WebCoQuote may add its own `git commit`/`git push` deny rules as a project rule.
+  Josh, 2026-11-13: not needed there either — for every project the worst case is an unwanted commit he reverts. No commit/push deny rules anywhere.
