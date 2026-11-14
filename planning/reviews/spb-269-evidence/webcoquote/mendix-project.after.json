@@ -1,0 +1,41 @@
+{
+  "suite": "2.0.0",
+  "_comment": "WebCoQuote (the Sales app) on the mendix-agentic suite (SPB-138, 2026-11-04). Every field is listed in the suite's README; node <suite>/lib/settings.mjs shows what the suite reads. WebCoQuote's own rules are in CLAUDE.md. Private: nothing here goes into Sales-main.",
+  "name": "WebCoQuote",
+  "checkout": "Sales-main",
+  "mpr": "Sales.mpr",
+  "mcpPort": 7787,
+  "studioProVersion": "11.12.2",
+  "localAppUrl": "http://localhost:8080",
+  "reservedPorts": [7782, 7783, 7784, 7785, 7786],
+  "standardMendixMode": true,
+  "checkoutWrites": { "allowedPaths": [".claude/lint-rules"] },
+  "tests": { "unit": false },
+  "allowRunApp": true,
+  "screenDemo": { "target": "app" },
+  "identity": {
+    "modules": ["SalesQuotation"]
+  },
+  "workflow": {
+    "rules": ["CLAUDE.md"],
+    "skip": ["plan"],
+    "roleScreens": false
+  },
+  "jira": {
+    "site": "webcoindustries.atlassian.net",
+    "project": "JJ4784",
+    "server": "atlassian-webco"
+  },
+  "outward": {
+    "forbid": ["mirror*", "ui\\", "port", "ported", "porting", "Claude", "agent*"]
+  },
+  "lint": { "enabled": true, "register": "docs/lint-register.md" },
+  "autonomous": {
+    "app": "webcoquote",
+    "reviewPort": 8813,
+    "modelPort": 8787,
+    "studioProArgs": ["--enable-automation-mode"],
+    "commitVia": "studio-pro",
+    "runConfiguration": "Default"
+  }
+}

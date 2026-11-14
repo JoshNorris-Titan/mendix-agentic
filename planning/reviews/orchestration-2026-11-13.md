@@ -62,3 +62,4 @@ Review levels: A high, B high, C medium.
 - Main after A merge: suite 492/492 (0 skipped), starter 7/7. RELEASED suite 2.0.0 + starter 2.0.0 (91d34e5; main, release, tags pushed in order; lock ended). SPB-269 in-progress.
 - Rollout agents launched: TT (no commits), WQ (no commits), BF+AM+DC (BF/AM commit+push from PowerShell, DC none; also nightly folder + scheduled task). Mirror folders -> C:\Users\Josh\_to-delete\2026-11-13\ (delete on/after 2026-12-13). Changelog reviewer launched.
   Mine after rollout: gh repo archive titan-time-ui, ameristar-orion-x-mirror, brookfield-timesheet-isv-mirror (after agents confirm nothing unpushed); close 266/267/268 release boxes, 269, 265 via finish.
+- Changelog review in: 5 inexact + 7 omissions (hands-off refuses on old spellings too; approvals hook scope; nightly task cleanup; in-flight hands-off tickets; demo script API; Gate 6 cleanup; starter override words). Fixed notes on main.

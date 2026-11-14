@@ -1,0 +1,29 @@
+# WebCoQuote
+== ports ==
+  ok    ports mcpPort 7787, autonomous.reviewPort 8813, autonomous.modelPort 8787, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7787/mcp
+== widgets ==
+  --    widgets: standard Mendix mode (standardMendixMode: true): Data grid 2 for tables and Mendix's stock widgets; the Data grid 2 styling checks still run
+== checkout ==
+  ok    mpr: Sales.mpr
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .claude
+  ok    no stray agent settings inside the checkout
+  ok    on branch main
+== settings ==
+  WARN  .claude/mendix-project.json: delete "workflow.mirror": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "workflow.steps": the six gates are numbered the same in every project; a project no longer renames them (SPB-265)
+  WARN  .claude/mendix-project.json: delete "screenDemo.mirrorPort": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.modules": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.defaultRole": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.plannedRoles": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.corpusFolders": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.stylingFastLane": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.remote": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: change "screenDemo.target" from "mirror" to "app" (read as "app" until then): the mirror was retired (SPB-265)
+== app ==
+  --    Sales-main is not open in Studio Pro (no .mpr lock)
+  --    nothing is listening on port 7787 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+10 warning(s).
+exit 1

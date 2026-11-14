@@ -1,0 +1,32 @@
+# Titan Time
+== ports ==
+  ok    ports mcpPort 7782, autonomous.reviewPort 8811, autonomous.modelPort 8782, localAppUrl 8081 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7782/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Titan Timee.mpr
+  --    kept inside the checkout on purpose: CLAUDE.md (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: AGENTS.md
+  --    kept inside the checkout on purpose: .claude (keepInCheckout)
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .mcp.json
+  --    agent settings inside the checkout, ignored by its git so they don't ship: .ai-context
+  ok    no stray agent settings inside the checkout
+  --    declared marker inside the app: /theme/web/_instance-id.scss (allowed)
+  ok    on branch main
+== settings ==
+  WARN  .claude/mendix-project.json: delete "workflow.mirror": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "workflow.steps": the six gates are numbered the same in every project; a project no longer renames them (SPB-265)
+  WARN  .claude/mendix-project.json: delete "screenDemo.mirrorPort": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.defaultRole": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.modules": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: delete "mirror.extraPages": the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: change "screenDemo.target" from "mirror" to "app" (read as "app" until then): the mirror was retired (SPB-265)
+  WARN  .claude/mendix-project.json: rename "screenDemo.dev" to "screenDemo.deployed" (read there until then)
+== app ==
+  --    the .mpr lock names pid 4304, which is not running (a stale lock)
+  --    nothing is listening on port 7782 (or it can't be read on this system)
+  --    module or marker check skipped: no connection
+8 warning(s).
+exit 1
