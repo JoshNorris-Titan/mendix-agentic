@@ -154,9 +154,10 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
    `mendix-starter@mendix-agentic` enabled for this project. Until Josh starts `claude` in the workspace once and accepts the trust
    dialog, the workspace's permission settings are ignored. That click is his (kickoff); never
    edit the trust flag for him.
-2. **Git deny rules:** `.claude/settings.json` lists the suite's twelve git deny rules in
-   `permissions.deny` (the upgrade in step 5 adds them; the workspace doctor's *git deny rules* section
-   says ok). Do not try a denied command to prove it.
+2. **Git ask rules:** `.claude/settings.json` lists the suite's twelve git ask rules in
+   `permissions.ask`, and none of them in `permissions.deny` (the upgrade in step 5 writes them; the
+   workspace doctor's *git ask rules* section says ok). Do not try one of the commands to prove it: it
+   would stop at Josh's approval prompt.
 3. **Connection:** runs in the app's own session, where the workspace's `.mcp.json` is loaded.
    With Studio Pro open on the app and its MCP server on, `list_modules` answers. The port
    preference is per Studio Pro version; if `list_modules` does not answer, read the port Studio

@@ -362,11 +362,11 @@ test("safety floor: no project setting turns a floor check off, except the named
   const w = workspace(loosest);
   try {
     assert.deepEqual(S.floorExceptions(loadProject(w.ws)), []);
-    // destructive git: Claude Code's own deny rules (SPB-283), which no mendix-project.json setting reaches; the
-    // floor names the list and has no exception
-    const D = await import("../lib/git-deny.mjs");
+    // destructive git: Claude Code's own ask rules (SPB-283, SPB-286), which no mendix-project.json setting reaches;
+    // the floor names the list and has no exception
+    const D = await import("../lib/git-ask.mjs");
     const git = S.FLOOR.find((f) => f.id === "git");
-    assert.ok(git && git.rules === "lib/git-deny.mjs" && git.exceptions.length === 0 && D.DENY_RULES.length === 12);
+    assert.ok(git && git.rules === "lib/git-ask.mjs" && git.exceptions.length === 0 && D.ASK_RULES.length === 12);
     // commit or push over the Studio Pro connection
     const h = (name) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload: {} } });
     assert.equal(decision(run("guard-handlers.mjs", h("vc_commit"), w.env)), "deny");

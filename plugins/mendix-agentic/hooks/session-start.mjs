@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, loadLedger, summary } from "./lib.mjs";
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
-import { readClaudeSettings, missingDenyRules } from "../lib/git-deny.mjs";
+import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
 
 export const LIMIT = 9500;
 export const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "core.md");
@@ -34,15 +34,19 @@ export function compose(core, lines) {
   return head + sep + kept.join("\n");
 }
 
-// The git deny rules (SPB-283) the project's shared .claude/settings.json is missing, as one line, or null. Said at
-// every session start until the upgrade adds them: the release that removed the git guard is upgraded to by the old
-// upgrade script, which doesn't add them, so this is what closes that gap.
-export function denyNote(dir) {
+// What is wrong with the suite's git ask rules (SPB-283, SPB-286) in the project's shared .claude/settings.json, as
+// one line, or null: any missing from permissions.ask, and any still in permissions.deny. Said at every session start
+// until the upgrade fixes it: a release is upgraded to by the previous release's upgrade script, which doesn't move
+// them, so this is what closes that gap.
+export function gitRulesNote(dir) {
   const s = readClaudeSettings(dir);
-  if (s.error) return `mendix-agentic: .claude/settings.json ${s.error}, so the suite's git deny rules can't be checked. Fix it, then run the upgrade (upgrade-suite) to add them.`;
-  const missing = missingDenyRules(s.doc);
-  if (!missing.length) return null;
-  return `mendix-agentic: .claude/settings.json is missing ${missing.length} of the suite's git deny rules, so nothing stops those git commands throwing away uncommitted model work: ${missing.join(", ")}. Until they are there, don't run them; run the upgrade (upgrade-suite) to add them.`;
+  if (s.error) return `mendix-agentic: .claude/settings.json ${s.error}, so the suite's git ask rules can't be checked. Fix it, then run the upgrade (upgrade-suite) to add them.`;
+  const missing = missingAskRules(s.doc);
+  const leftover = leftoverDenyRules(s.doc);
+  const parts = [];
+  if (missing.length) parts.push(`mendix-agentic: .claude/settings.json is missing ${missing.length} of the suite's git ask rules, so those git commands could run without asking and throw away uncommitted model work: ${missing.join(", ")}. Until they are there, don't run them without Josh's say-so; run the upgrade (upgrade-suite) to add them.`);
+  if (leftover.length) parts.push(`mendix-agentic: .claude/settings.json still denies ${leftover.length} of the suite's git rules, so they are refused outright and Josh can't approve one at the prompt: ${leftover.join(", ")}. Run the upgrade (upgrade-suite) to move them to permissions.ask.`);
+  return parts.length ? parts.join(" ") : null;
 }
 
 async function projectLines(dir, settings, project) {
@@ -51,8 +55,8 @@ async function projectLines(dir, settings, project) {
   if (project.name) lines.push(`Mendix workspace: ${project.name} (checkout: ${project.checkout}).`);
   // The project's own workflow, house style and any safety-floor exception, once per session (lib/settings.mjs).
   lines.push(...sessionNotes(project));
-  const deny = denyNote(dir);
-  if (deny) lines.push(deny);
+  const git = gitRulesNote(dir);
+  if (git) lines.push(git);
   if (pending.length) lines.push(`Model documents written but not yet through a clean ped_check_errors: ${pending.join(", ")}.`);
   const parked = Object.values(loadLedger(dir).parked || {});
   if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);

@@ -73,8 +73,9 @@ not wait on it.
 ## Files and git
 
 Write scripts, payloads and test files with the Write tool, not a shell heredoc. The git commands that throw
-away uncommitted work (`git reset`, `checkout`, `restore`, `clean`, `stash`, `switch`) are refused by the
-project's permission deny rules; an unattended run never needs them, and a refusal there stops the run.
+away uncommitted work (`git reset`, `checkout`, `restore`, `clean`, `stash`, `switch`) are the project's
+permission ask rules: interactively they wait for Josh's approval, and in a hands-off run, where nobody can
+approve, they are refused. An unattended run never needs them, and a refusal there stops the run.
 
 ## Timeouts
 

@@ -8,10 +8,11 @@ mendix-starter; its history is in `CHANGELOG.md`.
 ## What it does
 
 - **Safety checks (hooks):**
-  - git deny rules, not a hook (SPB-283): `git reset`, `checkout`, `restore`, `clean`, `stash` and
-    `switch`, the commands that throw away uncommitted model work, are denied in the project's
-    `.claude/settings.json` (see *Git deny rules* below). Other git (commit, push, merge, branch -D and
-    the rest) is not refused by the suite: where a project allows the shell tools outright it runs
+  - git ask rules, not a hook (SPB-283, SPB-286): `git reset`, `checkout`, `restore`, `clean`, `stash`
+    and `switch`, the commands that throw away uncommitted model work, wait for Josh's approval at the prompt
+    (ask rules in the project's `.claude/settings.json`; refused where nobody can approve, as in a hands-off
+    run; see *Git ask rules* below). Other git (commit, push, merge, branch -D and
+    the rest) is not asked about by the suite: where a project allows the shell tools outright it runs
     without a prompt, and the project's own rules (`CLAUDE.md`) say when Claude commits;
   - a version-control guard (`hooks/guard-vc.mjs`): `version-control` runs only for the step Josh's
     latest message asks for (commit, push, pull, switch, new branch), and that message is the go-ahead (no confirm box since 1.23.0);
@@ -190,13 +191,15 @@ skills, so a project's `CLAUDE.md` holds only its own rules.
 project's rules, then its settings, then the suite's defaults. No setting switches off a floor check
 except the two named there (`autonomous.commitVia: "studio-pro"`, `preflight.enabled: false`).
 
-## Git deny rules
+## Git ask rules
 
 The git guard hook was removed in SPB-283. What it was mostly for, keeping git from throwing away a
-ticket's uncommitted model work, is now twelve permission rules in each project's `.claude/settings.json`:
+ticket's uncommitted model work, is now twelve permission rules in each project's `.claude/settings.json`.
+Since SPB-286 (2.2.0) they are ask rules, not deny rules, so Josh can approve one at the prompt (a plain
+`git switch <branch>` in a side repo, say):
 
 ```json
-"permissions": { "deny": [
+"permissions": { "ask": [
   "Bash(git reset:*)",   "PowerShell(git reset:*)",
   "Bash(git checkout:*)", "PowerShell(git checkout:*)",
   "Bash(git restore:*)", "PowerShell(git restore:*)",
@@ -206,14 +209,18 @@ ticket's uncommitted model work, is now twelve permission rules in each project'
 ] }
 ```
 
-The list lives in `lib/git-deny.mjs`. The upgrade (`upgrade-suite`) adds any that are missing after
-what the project already denies; it parses and rewrites the file, so every setting keeps its meaning but
-the layout is re-indented. It does this before anything else and whatever the install's source, so a test
-copy that loads the suite from a folder gets them too (its install is still refused). Only the shared
-`.claude/settings.json` counts, because it is what everyone working in the project gets. While any is
-missing, session start names them and the workspace doctor warns. A project can deny more, never fewer.
+The list lives in `lib/git-ask.mjs`. The upgrade (`upgrade-suite`) takes exactly these twelve out of
+`permissions.deny` (where 2.1.0 put them; every other deny entry stays) and adds any missing to
+`permissions.ask`, after what the project already asks for; it parses and rewrites the file, so every setting
+keeps its meaning but the layout is re-indented, and a second run changes nothing. It does this before anything
+else and whatever the install's source, so a test copy that loads the suite from a folder gets them too (its
+install is still refused). Only the shared `.claude/settings.json` counts, because it is what everyone working
+in the project gets. While any is missing from `permissions.ask`, or still in `permissions.deny`, session start
+says so and the workspace doctor warns. A project can ask for more, never fewer. To refuse one outright, a
+project denies a narrower form (say `Bash(git reset --hard:*)`): the upgrade takes the suite's own twelve,
+written exactly, out of deny.
 
-**Commit, push and the rest are not refused by the suite.** A command the project's own allow rules
+**Commit, push and the rest are not asked about by the suite.** A command the project's own allow rules
 cover runs without a prompt: everything, where the allow list has a bare `"Bash"` or `"PowerShell"` (as
 the starter's template and several projects do), or just that command under a rule such as
 `Bash(git commit:*)`; anything else gets Claude Code's usual prompt. When Claude commits is the project's own
@@ -221,14 +228,20 @@ rules (its `CLAUDE.md`); in the Mendix checkout the suite's way in is `version-c
 Josh's word. An unwanted commit is reverted by hand.
 
 What the rules do and don't catch (Claude Code 2.1.325, proven live in
-`planning/reviews/spb-283-evidence/powershell-rule.txt`):
+`planning/reviews/spb-286-evidence/summary.txt`; the deny form in `planning/reviews/spb-283-evidence/`):
 
-- Both forms work: the PowerShell tool's `git reset --hard` and the Bash tool's are refused, even
-  over allow rules for all git (`Bash(git *)`, `PowerShell(git *)`); Claude Code's docs say a deny also beats a bare
-  `"Bash"` / `"PowerShell"` allow such as the starter's. A deny rule matches every part
-  of a compound command (`cd x && git checkout -- .` is refused).
-- Every form of the six is refused, read-only ones included (`git stash list` was tried; a bare `git checkout`
-  matches the same rule), in every repo of the workspace, and a deny can't be approved at the prompt. Branch changes go through `version-control`, which runs git from its own script.
+- Claude Code checks deny, then ask, then allow, so an ask rule prompts even where the project allows bare
+  `"Bash"` and `"PowerShell"`, and in every permission mode (`bypassPermissions` and auto included); a
+  PreToolUse hook's `"allow"` doesn't skip it either. Josh answers the prompt; Claude doesn't ask him in chat
+  first and doesn't try another form of the command.
+- Where nobody can answer a prompt, the call is refused: a headless `claude -p` run (hands-off runs), and
+  `dontAsk` mode. Proven: with a bare allow, `git switch -c x` and `git reset --hard` from both tools were not
+  run, and the uncommitted change stayed; without the rules the same calls ran and threw it away; with a prompt
+  tool answering Yes, each was asked about and then ran.
+- Both forms work (the PowerShell tool's and the Bash tool's), and a rule matches every part of a compound
+  command (`cd x && git checkout -- .` is asked about). Every form of the six is covered, read-only ones included
+  (`git stash list`; a bare `git checkout` matches the same rule), in every repo of the workspace. Branch changes
+  in the Mendix checkout go through `version-control`, which runs git from its own script.
 - A rule matches the start of each command, so git with any option before the command (`git -C <path> reset`,
   `git -c x=y reset`), git run by full path or as `git.exe`, inside
   `bash -c`, or from a script are not caught. That was accepted with the list: the rules stop an honest
@@ -289,7 +302,8 @@ declares a laptop-folder marketplace is told to switch instead. Nothing moves un
 **Upgrade** is one step: ask for it (the `upgrade-suite` skill), or run
 `node <suite>/skills/upgrade-suite/scripts/upgrade.mjs` in the project (`--check` to preview). It
 updates the project's install to the newest release, records the version, and prints the changelog
-in between. First, whatever the install's source, it adds any missing git deny rules to `.claude/settings.json`;
+in between. First, whatever the install's source, it moves the suite's git rules in `.claude/settings.json` from
+`permissions.deny` to `permissions.ask` and adds any missing;
 the rules come from the copy of the script that runs, so a project picks up a release's new rules by running the
 upgrade again once that release is loaded (session start says so until they are there). Then
 `/reload-plugins` and commit `.claude/mendix-project.json` (and `.claude/settings.json`). It refuses, changing nothing, when

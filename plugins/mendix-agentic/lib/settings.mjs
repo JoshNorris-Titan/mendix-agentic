@@ -122,9 +122,9 @@ function current(raw) {
 // The safety floor (SPB-099 section 3, core.md). A project's settings can't turn any of these off; the only
 // loosenings are the named settings below, or Josh's word for one session.
 export const FLOOR = [
-  // SPB-283: Claude Code's own permission rules, not a hook. The upgrade writes them into the project's
-  // .claude/settings.json and the workspace doctor warns when one is missing (lib/git-deny.mjs).
-  { id: "git", rule: "git reset, checkout, restore, clean, stash and switch are refused (deny rules in .claude/settings.json), so uncommitted model work can't be thrown away.", hooks: [], rules: "lib/git-deny.mjs", exceptions: [] },
+  // SPB-283, SPB-286: Claude Code's own ask rules, not a hook. The upgrade writes them into the project's
+  // .claude/settings.json and the workspace doctor warns when one is missing or still denied (lib/git-ask.mjs).
+  { id: "git", rule: "git reset, checkout, restore, clean, stash and switch wait for Josh's approval (ask rules in .claude/settings.json; refused where nobody can approve), so uncommitted model work can't be thrown away.", hooks: [], rules: "lib/git-ask.mjs", exceptions: [] },
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },

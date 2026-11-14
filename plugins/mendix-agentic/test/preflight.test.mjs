@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = path.join(ROOT, "hooks");
 const SCRIPTS = path.join(ROOT, "skills", "studio-pro-authoring", "scripts");
-const { DENY_RULES } = await import(new URL("../lib/git-deny.mjs", import.meta.url));
+const { ASK_RULES } = await import(new URL("../lib/git-ask.mjs", import.meta.url));
 const lib = (f) => import(path.join(SCRIPTS, "lib", f).replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
 const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const tmp = (p) => fs.mkdtempSync(path.join(os.tmpdir(), p));
@@ -46,8 +46,8 @@ function workspace(project = {}) {
   git(app, "config", "user.name", "Test");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 1, ...project }));
-  // the suite's git deny rules, as an upgraded project has them (SPB-283), so the doctor's other checks stand alone
-  fs.writeFileSync(path.join(ws, ".claude", "settings.json"), JSON.stringify({ permissions: { deny: DENY_RULES } }));
+  // the suite's git ask rules, as an upgraded project has them (SPB-283, SPB-286), so the doctor's other checks stand alone
+  fs.writeFileSync(path.join(ws, ".claude", "settings.json"), JSON.stringify({ permissions: { ask: ASK_RULES } }));
   const advanceServer = () => {
     fs.writeFileSync(path.join(seed, "b.txt"), "b");
     git(seed, "add", "-A");
@@ -439,7 +439,7 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
   }
 });
 
-test("workspace doctor: a missing git deny rule warns, naming it; a settings file it can't read warns (SPB-283)", async () => {
+test("workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (SPB-283, SPB-286)", async () => {
   const w = workspace({ mcpPort: 7796 });
   try {
     const { doctor } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
@@ -448,21 +448,40 @@ test("workspace doctor: a missing git deny rule warns, naming it; a settings fil
     const settings = path.join(w.ws, ".claude", "settings.json");
     let r = doctor(w.ws, project);
     assert.equal(r.bad, 0, r.lines.join("\n"));
-    assert.match(r.lines.join("\n"), /== git deny rules ==\n  ok    \.claude\/settings\.json denies git reset, checkout, restore, clean, stash and switch/);
+    assert.match(r.lines.join("\n"), /== git ask rules ==\n  ok    \.claude\/settings\.json asks before git reset, checkout, restore, clean, stash and switch/);
     // one rule taken out: one warning, naming exactly that rule
-    fs.writeFileSync(settings, JSON.stringify({ permissions: { allow: ["Bash(npm *)"], deny: DENY_RULES.filter((x) => x !== "PowerShell(git stash:*)") } }));
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { allow: ["Bash(npm *)"], ask: ASK_RULES.filter((x) => x !== "PowerShell(git stash:*)") } }));
     r = doctor(w.ws, project);
     let text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
-    assert.match(text, /WARN  \.claude\/settings\.json is missing 1 of the suite's 12 git deny rules \(permissions\.deny\): PowerShell\(git stash:\*\)\. Only this shared file counts.*settings\.local\.json or user settings don.t\. Run the upgrade/);
+    assert.match(text, /WARN  \.claude\/settings\.json is missing 1 of the suite's 12 git ask rules \(permissions\.ask\): PowerShell\(git stash:\*\)\. Only this shared file counts.*settings\.local\.json or user settings don.t\. Run the upgrade/);
+    assert.doesNotMatch(text, /still denies/);
+    // 2.1.0's form: all twelve in deny, none in ask: two warnings, the leftover one naming only the suite's rules
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: ["Bash(git push --force:*)", ...ASK_RULES] } }));
+    r = doctor(w.ws, project);
+    text = r.lines.join("\n");
+    assert.equal(r.bad, 2, text);
+    assert.match(text, /missing 12 of the suite's 12 git ask rules/);
+    assert.match(text, /WARN  \.claude\/settings\.json still denies 12 of the suite's git rules \(permissions\.deny\): Bash\(git reset:\*\), PowerShell\(git reset:\*\).*PowerShell\(git switch:\*\)\. A deny can't be approved at the prompt.*Run the upgrade \(upgrade-suite\) to move them to permissions\.ask; it takes out only these and keeps every other deny entry/);
+    assert.doesNotMatch(text, /git push --force/);
+    // asked for and one also still denied: only the leftover warns
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: ASK_RULES, deny: ["Bash(git switch:*)"] } }));
+    r = doctor(w.ws, project);
+    text = r.lines.join("\n");
+    assert.equal(r.bad, 1, text);
+    assert.match(text, /still denies 1 of the suite's git rules \(permissions\.deny\): Bash\(git switch:\*\)\./);
     // no settings file at all: all twelve missing
     fs.rmSync(settings);
     text = doctor(w.ws, project).lines.join("\n");
-    assert.match(text, /missing 12 of the suite's 12 git deny rules/);
+    assert.match(text, /missing 12 of the suite's 12 git ask rules/);
     // a file that isn't JSON can't be checked, and says so
     fs.writeFileSync(settings, "{ not json");
     text = doctor(w.ws, project).lines.join("\n");
-    assert.match(text, /WARN  \.claude\/settings\.json isn't valid JSON .*so the git deny rules can't be checked/);
+    assert.match(text, /WARN  \.claude\/settings\.json isn't valid JSON .*so the git ask rules can't be checked/);
+    // a permissions.ask that isn't a list can't be checked either
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { ask: "Bash(git reset:*)" } }));
+    text = doctor(w.ws, project).lines.join("\n");
+    assert.match(text, /WARN  \.claude\/settings\.json "permissions\.ask" isn't a list, so the git ask rules can't be checked/);
   } finally {
     w.done();
   }
