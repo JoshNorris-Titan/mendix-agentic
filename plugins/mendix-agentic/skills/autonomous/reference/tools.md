@@ -3,7 +3,7 @@
 The connection (the `mendix` MCP server) can't reach everything. These scripts in `<scripts>` do
 the rest through Studio Pro's internal model service, which `open-app.ps1` starts with a fresh
 token each launch, or through Studio Pro's own UI. Every command reads its change back and refuses
-on a mismatch. Every model write checks Gate 4 first (`gate.mjs`), because the approval hook only
+on a mismatch. Every model write checks Gate 3 first (`gate.mjs`), because the approval hook only
 sees connection tools. Run them from the workspace root. Proven on Studio Pro 11.12.6 (studio-pro-box
 SPB-016 to SPB-073) and 11.12.2 (SPB-087, on a copy of Titan Time); on another version, prove each
 before relying on it.

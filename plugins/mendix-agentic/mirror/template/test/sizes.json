@@ -1,6 +1,0 @@
-{
-  "$comment": "Which of this app's own tests run at which size (SPB-164): quick on every mirror change (npm run check, must be green), background when Josh approves the mirror (npm run gate), nightly (npm run nightly). Entries are test files, or folders ending in /. A browser test (*.browser.test.*) can't be quick. Every test file under test/ must be listed here or in the suite's test/suite/sizes.json, or the check fails naming it. A suite upgrade never touches this file.",
-  "quick": [],
-  "background": [],
-  "nightly": []
-}

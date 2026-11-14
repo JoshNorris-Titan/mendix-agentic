@@ -5,7 +5,7 @@
 //   add-placeholder <Module.Layout> <Name>           a placeholder added at the end of the layout's top level
 //   show <Module.Layout>                             the widget tree, one line per widget
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
-// Usage: node layout.mjs [--app <app>] <command> ...   Writes need Gate 4 open (model.mjs).
+// Usage: node layout.mjs [--app <app>] <command> ...   Writes need Gate 3 open (model.mjs).
 // Check with `mx check` afterwards; Studio Pro's Errors pane isn't enough (SPB-056).
 import crypto from "node:crypto";
 import { expect, model } from "./model.mjs";

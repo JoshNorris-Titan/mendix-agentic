@@ -8,7 +8,7 @@
 //   delete event|queue <Module.Name>
 //   show event|queue <Module.Name>
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
-// Usage: node jobs.mjs [--app <app>] <command> ...   Writes need Gate 4 open. Check with `mx check` after.
+// Usage: node jobs.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
 import crypto from "node:crypto";
 import { expect, model } from "./model.mjs";
 

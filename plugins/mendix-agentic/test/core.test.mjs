@@ -44,7 +44,12 @@ test("core: under 5,000 characters, with every general section", () => {
     "Undo doesn't undo", "Read the live model", "# Questions", "Subagents never launch subagents", "handoff", "Quiet mode is the default"]) {
     assert.ok(core.includes(phrase), phrase);
   }
-  for (let g = 1; g <= 7; g++) assert.match(core, new RegExp(`\\b${g} [A-Z]`), `gate ${g}`);
+  for (let g = 1; g <= 6; g++) assert.match(core, new RegExp(`\\b${g} [A-Z]`), `gate ${g}`);
+  // SPB-265/267: six gates, the same in every project, and no mirror
+  assert.match(core, /six gates are numbered the same in\s+every project/);
+  assert.match(core, /gate-6-summary/);
+  assert.match(core, /Auto-approve/);
+  assert.doesNotMatch(core, /\b7 [A-Z]|gate-7|[Mm]irror|rename/);
 });
 
 test("SPB-155: the main session is told to read the Studio Pro server's system prompt before its first connection call", () => {
@@ -122,9 +127,10 @@ test("each longer section the starter used to copy has a home in the suite", () 
   for (const h of ["## Model", "## Security", "## Runtime patterns (Core)", "## Screens and styling"]) assert.ok(style.includes(h), h);
   for (const phrase of ["995 Unit Tests", "defaultMemberAccessRights", "SUB_Migration_HasRun", "_tokens.scss", "check-theme.mjs"]) assert.ok(style.includes(phrase), phrase);
   assert.match(read(PLUGIN, "skills", "studio-pro-authoring", "SKILL.md"), /starter-house-style\.md/);
-  const gate3 = read(PLUGIN, "skills", "gate-3-mirror", "SKILL.md");
-  assert.match(gate3, /## The styling fast lane/);
-  assert.match(gate3, /its own git repo/);
+  // the mirror and its styling fast lane were retired (SPB-265); the styling check is Gate 5's now
+  assert.ok(!fs.existsSync(path.join(PLUGIN, "skills", "gate-3-mirror")));
+  assert.ok(!fs.existsSync(path.join(PLUGIN, "mirror")));
+  assert.match(read(PLUGIN, "skills", "gate-5-prove", "SKILL.md"), /## 3a\. Styling reach/);
   const release = read(PLUGIN, "skills", "release-runbook", "SKILL.md");
   assert.match(release, /Never restore a production backup into a non-production environment/);
   assert.match(release, /environment-register\.md/);

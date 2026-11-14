@@ -17,8 +17,8 @@ The Studio Pro MCP server cannot touch layouts (11.15.0):
 | `ped_check_errors` | **works** by name |
 
 On 11.15 a layout is on disk the moment Josh saves it, so it CAN be read from disk:
-in the workspace's `mirror\`, `node --import tsx fixtures/pull-model.mjs layouts <Module.Layout> --out <scratch dir>`
-(the out dir keeps it away from the mirror's own fixtures). Use that to review Josh's work.
+`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/read-unit.mjs" --layout <Module.Layout>`
+(`--expect <spec.json>` compares it with a spec). Use that to review Josh's work.
 
 Hand-building a layout from a written spec takes several review rounds (first used on Ameristar
 Orion X, 2026-10-23: two rounds and a restart). The protocol below turns it into one paste.
@@ -26,11 +26,11 @@ Orion X, 2026-10-23: two rounds and a restart). The protocol below turns it into
 ## The protocol
 
 ### 1. Spec first
-The layout's widget tree, names, classes and render modes come from one place: the mirror's
-layout component (`mirror\src\layouts\app\App<Name>Layout.tsx`) or the plan. Placeholder names
+The layout's widget tree, names, classes and render modes come from one place: the plan, built
+from the design Josh approved at Gate 1. Placeholder names
 must not be Mendix reserved words: **`Context` is reserved** (use e.g. `TopbarEnd`); check any
-other generic word before it reaches Josh. If the mirror uses a name Studio Pro will refuse,
-rename it in the mirror (layout component, `layouts.ts` slots, every page that fills it) first.
+other generic word before it reaches Josh. If the plan uses a name Studio Pro will refuse,
+rename it in the plan (and for every page that fills it) first.
 
 ### 2. Navigation buttons call NAV_ microflows, never pages
 A layout can't be edited over the connection afterwards, so anything in it that points at a

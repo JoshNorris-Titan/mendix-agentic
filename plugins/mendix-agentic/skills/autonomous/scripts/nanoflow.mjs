@@ -4,7 +4,7 @@
 //   show <Module.Nanoflow> [--json]        its objects and flows, one per line (or the whole unit as JSON)
 //   new <Module.Nanoflow> [--roles M.R,…]  a nanoflow with a start event, an end event and the flow between them, the
 //                                          shape Studio Pro's NanoflowApi made on SPB-068
-// Usage: node nanoflow.mjs [--app <app>] <command> ...   Writes need Gate 4 open. Check with `mx check` and
+// Usage: node nanoflow.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` and
 // ped_check_errors after.
 import crypto from "node:crypto";
 import { expect, model } from "./model.mjs";

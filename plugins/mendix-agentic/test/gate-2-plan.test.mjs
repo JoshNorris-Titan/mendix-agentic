@@ -42,3 +42,81 @@ test("what gate 2 points at exists: the Traps table, tested-limits, and the grid
   assert.match(traps, /Data grid 2 styling[^\n]*lost its bold/, "the grid styling trap names what a user reports");
   assert.match(read("studio-pro-authoring", "reference", "tested-limits.md"), /Data grid 2 styling/);
 });
+
+// SPB-267: "auto-approve" given with Gate 1's approval lets the plan and the review level through, unless the plan
+// finds something Gate 1 never mentioned; the summary's stop and Josh's word before a commit never change.
+test("gate 2 reads Auto-approve from the plan and goes on without a stop", () => {
+  const skill = read("gate-2-plan", "SKILL.md");
+  const auto = section(skill, "## Auto-approve");
+  assert.ok(auto, "gate-2-plan/SKILL.md has an Auto-approve section");
+  assert.match(auto, /`Auto-approve: yes`/);
+  // Gate 1's answers are read from its file, and the plan records the page and the answer
+  assert.match(auto, /`work\/gate-1\/<TICKET>\.json`/);
+  assert.match(auto, /`Gate 1 page: work\/gate-1\/<TICKET>\.html`/);
+  // the contract with Gate 1: a top-level approval field, its two answers, and the fallback to Josh's words
+  assert.match(auto, /`"approval": \{ "answer": "approved" \| "approved-auto-approve", "round": N, "at": "<ISO date>" \}`/);
+  assert.match(auto, /`approval\.answer` is `"approved-auto-approve"`: `Auto-approve: yes`\. `"approved"`: `Auto-approve: no`\./);
+  assert.match(auto, /Any other value: `Auto-approve: no`\./);
+  assert.match(auto, /its `round` must equal the file's latest round\s+\(Gate 1 reopened after an approval voids it/);
+  assert.match(auto, /\*\*The file wins over the session's words\.\*\* Only when there is no file, or no `approval` field in\s+it, take it from Josh's approval words in the session: "auto-approve" in them gives\s+`Auto-approve: yes`; otherwise `Auto-approve: no`\./);
+  assert.doesNotMatch(auto, /gate1\.output|"chat"/);
+  // designs are settled at Gate 1, not as a Gate 2 comparison page
+  const screens = section(skill, "## Screen decisions");
+  assert.match(screens, /settled at Gate 1/);
+  assert.doesNotMatch(screens, /work\/design-options\/|\/design-options/);
+  assert.match(auto, /\*\*What Josh approved at Gate 1\*\*/);
+  assert.match(auto, /\*\*Gate 2 doesn't stop\.\*\*/);
+  assert.match(auto, /Gate 2 auto-approved/);
+  assert.match(auto, /straight on to Gate 3/);
+  // the review level goes through too, with no stop
+  assert.match(auto, /\*\*The review level doesn't stop either\.\*\*[\s\S]*recommended level with no stop/);
+  // the plan template carries the two lines Gate 1 writes
+  const tpl = section(read("gate-2-plan", "templates", "plan.md"), "## What Josh approved at Gate 1");
+  assert.match(tpl, /^Gate 1 page: /m);
+  assert.match(tpl, /^Auto-approve: /m);
+});
+
+test("gate 2 still stops, saying why, when the plan finds something Gate 1 never mentioned", () => {
+  const auto = section(read("gate-2-plan", "SKILL.md"), "## Auto-approve");
+  const unless = auto.slice(auto.indexOf("**Unless the plan found something Gate 1 never mentioned.**"));
+  assert.ok(unless.length > 60, "the exceptions are listed");
+  assert.match(unless, /Stop for Josh as without\s+auto-approve, and say which/);
+  // the three exceptions, each in plain words
+  assert.match(unless, /1\. changes \*\*who can see or change what\*\*: security, access rules, module or user roles/);
+  assert.match(unless, /2\. \*\*deletes data\*\*/);
+  assert.match(unless, /3\. \*\*can't build the design as Josh approved it\*\* at Gate 1/);
+  assert.match(unless, /When in doubt,\s+stop\./);
+  // the critic still runs on a risk-surface plan, and an accepted finding of those kinds is a reason to stop
+  const critic = section(read("gate-2-plan", "SKILL.md"), "## Critique risky plans");
+  assert.match(critic, /or, with auto-approve, before going on/);
+  assert.match(critic, /With auto-approve, a critique finding you accept that changes who can see or\s+change what, deletes data or departs from the approved design is a reason to stop/);
+});
+
+test("auto-approve never touches the summary's stop, the commit, or review.pickLevel plan", () => {
+  const auto = section(read("gate-2-plan", "SKILL.md"), "## Auto-approve");
+  assert.match(auto, /\*\*What auto-approve never changes:\*\* Gate 6's stop/);
+  assert.match(auto, /his\s+word before any commit or push \(`version-control`\)/);
+  assert.match(auto, /`"review": \{ "pickLevel": "plan" \}` keeps the plan's level/);
+  // the build gate takes its own recommendation under auto-approve, and pickLevel "plan" still holds there
+  const build = read("gate-3-build", "SKILL.md");
+  assert.match(build, /\*\*With auto-approve\*\* \(`Auto-approve: yes` in the plan, `gate-2-plan`\): don't wait\. Take your\s+recommendation/);
+  assert.match(build, /`"review": \{ "pickLevel": "plan" \}`\*\* in `\.claude\/mendix-project\.json`\s+keeps the plan's level with no stop[\s\S]{0,120}This holds with\s+auto-approve too\./);
+  // the summary still stops for Josh's approval of the exact text
+  assert.match(read("gate-6-summary", "SKILL.md"), /Post only after he approves this exact text/);
+  // the review gate takes the level recorded under auto-approve
+  assert.match(read("gate-4-review", "SKILL.md"), /Josh's pick; with auto-approve, in a hands-off run, or with/);
+});
+
+test("gate 5 proves a visible change against the Gate 1 design and lists a styling change's reach", () => {
+  const prove = read("gate-5-prove", "SKILL.md");
+  assert.match(prove, /^name: gate-5-prove$/m);
+  assert.match(section(prove, "## 3. The changed screens"), /beside that part of the approved design/);
+  assert.match(section(prove, "## 3. The changed screens"), /\*\*name every difference\*\*/);
+  const reach = section(prove, "## 3a. Styling reach");
+  assert.match(reach, /style-reach\.mjs/);
+  assert.match(reach, /\*\*where the project allows running the app\*\* \(`allowRunApp: true`\)/);
+  assert.match(reach, /\*\*Where running the app isn't allowed\*\*, list the screens for Josh/);
+  assert.doesNotMatch(prove, /mirror|VERIFY-STATUS|npm run gate/i);
+  assert.match(prove, /^DESIGN {7}/m);
+  assert.match(prove, /^STYLE REACH /m);
+});

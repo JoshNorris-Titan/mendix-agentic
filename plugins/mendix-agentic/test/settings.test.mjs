@@ -50,7 +50,7 @@ test("settings: an empty file gets every approved default", () => {
   const s = S.normalize({}, null, { home: "H" });
   const want = {
     checkout: "main", localAppUrl: "http://localhost:8080", allowRunApp: false, reservedPorts: [],
-    "workflow.rules": ["CLAUDE.md"], "workflow.skip": [], "workflow.tests": null, "workflow.roleScreens": false, "workflow.mirror": null,
+    "workflow.rules": ["CLAUDE.md"], "workflow.skip": [], "workflow.tests": null, "workflow.roleScreens": false,
     "review.pickLevel": "after the build", "review.planCritic": true,
     "naming.rules": null, "lint.enabled": false, "lint.register": "docs/lint-register.md",
     "backup.autoPush": false, "tests.unitFolder": null,
@@ -58,20 +58,116 @@ test("settings: an empty file gets every approved default", () => {
     "commits.ticketKey": true, "outward.forbid": [], "outward.label": "AI Generated Summary",
     "cloud.environments.dev": "Development", "cloud.environments.production": null, "cloud.proofOnDev": false,
     "screenDemo.dir": path.join("H", "Desktop", "artifacts", "recordings"),
-    "screenDemo.target": "app", "screenDemo.mirrorPort": 5173, "screenDemo.dev.url": null,
-    "screenDemo.dev.signInPath": "/login.html", "screenDemo.dev.usernameField": "#usernameInput",
-    "screenDemo.dev.passwordField": "#passwordInput", "screenDemo.dev.signInButton": "#loginButton",
-    "screenDemo.dev.passwordEnv": "MX_DEV_PASSWORD", "screenDemo.dev.changeAccounts": [],
+    "screenDemo.target": "app", "screenDemo.deployed.url": null,
+    "screenDemo.deployed.signInPath": "/login.html", "screenDemo.deployed.usernameField": "#usernameInput",
+    "screenDemo.deployed.passwordField": "#passwordInput", "screenDemo.deployed.signInButton": "#loginButton",
+    "screenDemo.deployed.passwordEnv": "MX_DEV_PASSWORD", "screenDemo.deployed.changeAccounts": [],
     "preflight.enabled": true, "preflight.whenBehind": "stop", "identity.modules": [], "identity.marker": null,
-    "gate1.output": "chat",
+    studioProInstall: null,
   };
   for (const [field, value] of Object.entries(want)) assert.deepEqual(S.getPath(s, field), value, field);
+  // retired with the mirror (SPB-265): no default is filled in for any of them
+  for (const gone of ["workflow.mirror", "workflow.steps", "mirror", "screenDemo.mirrorPort", "screenDemo.dev", "gate1"]) assert.equal(S.getPath(s, gone), undefined, gone);
+  assert.equal(s.mirrorDir, undefined);
+  assert.deepEqual(s.retired, []);
   // jira.board left the list (SPB-125): no default is filled in, and a file that still sets it is no problem
   assert.equal(S.getPath(s, "jira.board"), undefined);
   assert.deepEqual(S.normalize({ jira: { board: "42" } }, null).problems, []);
   assert.deepEqual(s.problems, []);
-  assert.deepEqual(S.steps(s).map((x) => `${x.key}=${x.name}`), ["understand=Gate 1", "plan=Gate 2", "mirror=Gate 3", "build=Gate 4", "review=Gate 5", "verify=Gate 6", "summary=Gate 7"]);
+  assert.deepEqual(S.steps(s).map((x) => `${x.key}=${x.name}=${x.skill}`), [
+    "understand=Gate 1=gate-1-understand", "plan=Gate 2=gate-2-plan", "build=Gate 3=gate-3-build",
+    "review=Gate 4=gate-4-review", "prove=Gate 5=gate-5-prove", "summary=Gate 6=gate-6-summary",
+  ]);
   assert.deepEqual(S.sessionNotes(s), []);
+});
+
+test("SPB-267: six gates, every gate's skill exists, and only the plan stop can be left out", () => {
+  assert.equal(S.STEPS.length, 6);
+  for (const st of S.STEPS) assert.ok(fs.existsSync(path.join(PLUGIN, "skills", st.skill, "SKILL.md")), st.skill);
+  for (const gone of ["gate-3-mirror", "gate-4-build", "gate-5-review", "gate-6-verify", "gate-7-summary"]) {
+    assert.ok(!fs.existsSync(path.join(PLUGIN, "skills", gone)), `${gone} is gone`);
+  }
+  assert.deepEqual(S.SKIPPABLE, ["plan"]);
+  // the skill's own name matches its folder
+  for (const st of S.STEPS) assert.match(fs.readFileSync(path.join(PLUGIN, "skills", st.skill, "SKILL.md"), "utf8"), new RegExp(`^---\\r?\\nname: ${st.skill}\\r?\\n`));
+});
+
+test("SPB-267: the steps command prints the six gates, the same in every project", () => {
+  const w = workspace({ name: "Demo", workflow: { skip: ["plan"], steps: { build: "Build it", plan: "Gate 1" } } });
+  try {
+    const steps = JSON.parse(execFileSync("node", [path.join(PLUGIN, "lib", "settings.mjs"), "--workspace", w.ws, "steps"], { encoding: "utf8" }));
+    assert.deepEqual(steps.map((x) => `${x.name} ${x.key}${x.skipped ? " (skipped)" : ""}`), [
+      "Gate 1 understand", "Gate 2 plan (skipped)", "Gate 3 build", "Gate 4 review", "Gate 5 prove", "Gate 6 summary",
+    ]);
+  } finally { w.done(); }
+});
+
+test("SPB-267: retired settings never fail a file; each is named with what to do", () => {
+  // Titan Time's and WebCoQuote's files as they stood before the mirror was retired (2026-11-13)
+  const old = {
+    name: "Old", checkout: "main",
+    workflow: { rules: ["main/CLAUDE.md"], mirror: "ui", skip: ["plan", "mirror"], steps: { plan: "Gate 1", mirror: "Gate 2", build: "Gate 3", review: "Gate 4", verify: "Gate 5", summary: "Gate 6" } },
+    mirror: { nightly: true, nightlyTime: "03:00", stylingFastLane: false, mendixInstall: "D:/Mendix/11.12.2", modules: ["Main"] },
+    gate1: { output: "page" },
+    screenDemo: { target: "mirror", mirrorPort: 5174 },
+  };
+  const s = S.normalize(old, null);
+  assert.deepEqual(s.problems, [], s.problems.join("\n"));
+  assert.deepEqual(s.workflow.skip, ["plan"]); // "mirror" read past
+  assert.equal(s.workflow.mirror, undefined);
+  assert.equal(s.workflow.steps, undefined);
+  assert.equal(s.mirror, undefined);
+  assert.equal(s.gate1, undefined);
+  assert.equal(s.screenDemo.target, "app"); // the retired "mirror" is read as the local app
+  assert.equal(s.screenDemo.mirrorPort, undefined);
+  assert.equal(s.studioProInstall, "D:/Mendix/11.12.2"); // moved, still read
+  assert.deepEqual(S.steps(s).map((x) => x.name), ["Gate 1", "Gate 2", "Gate 3", "Gate 4", "Gate 5", "Gate 6"]);
+  const keys = s.retired.map((r) => `${r.action} ${r.key}`);
+  for (const k of ["delete workflow.mirror", "delete workflow.steps", "delete gate1.output", "delete screenDemo.mirrorPort",
+    "delete mirror.nightly", "delete mirror.nightlyTime", "delete mirror.stylingFastLane", "delete mirror.modules",
+    "rename mirror.mendixInstall", "change workflow.skip", "change screenDemo.target"]) assert.ok(keys.includes(k), `${k} in ${keys.join(", ")}`);
+  assert.equal(s.retired.find((r) => r.key === "mirror.mendixInstall").to, "studioProInstall");
+  assert.ok(S.sessionNotes(s).some((l) => /retired or renamed/.test(l) && /delete "workflow\.steps"/.test(l)), S.sessionNotes(s).join("\n"));
+  // the raw file is kept as written
+  assert.deepEqual(s.raw, old);
+});
+
+test("SPB-267: the workspace doctor warns with the exact retired keys, and is quiet on a clean file", async () => {
+  const { doctor } = await import(pathToFileURL(path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "workspace-doctor.mjs")).href);
+  const w = workspace({ name: "Demo", mcpPort: 7796, workflow: { mirror: "ui", steps: { plan: "Gate 1" } }, mirror: { nightly: true, mendixInstall: "D:/x" }, gate1: { output: "page" }, screenDemo: { target: "dev", dev: { url: "https://demo-dev.mendixcloud.com" } } });
+  try {
+    const r = doctor(w.ws, readProject(w.ws));
+    const warns = r.lines.filter((l) => l.includes("WARN") && l.includes("mendix-project.json:"));
+    for (const want of ['delete "workflow.mirror"', 'delete "workflow.steps"', 'delete "mirror.nightly"', 'move "mirror.mendixInstall" to "studioProInstall"',
+      'delete "gate1.output"', 'change "screenDemo.target" from "dev" to "deployed"', 'rename "screenDemo.dev" to "screenDemo.deployed"']) {
+      assert.ok(warns.some((l) => l.includes(want)), `${want} in:\n${r.lines.join("\n")}`);
+    }
+    assert.ok(r.bad >= warns.length);
+    assert.ok(!r.lines.some((l) => /== mirror ==/.test(l)));
+  } finally { w.done(); }
+  const c = workspace({ name: "Demo", mcpPort: 7796 });
+  try {
+    const r = doctor(c.ws, readProject(c.ws));
+    assert.ok(r.lines.some((l) => /ok\s+no retired or renamed settings/.test(l)), r.lines.join("\n"));
+    assert.ok(!r.lines.some((l) => /WARN .*mendix-project\.json:/.test(l)));
+  } finally { c.done(); }
+});
+
+test("SPB-267: screenDemo.dev is read as screenDemo.deployed, and target dev as deployed", () => {
+  const s = S.normalize({ screenDemo: { target: "dev", dev: { url: "https://demo-dev.mendixcloud.com", changeAccounts: ["tester"] } } }, null);
+  assert.deepEqual(s.problems, []);
+  assert.equal(s.screenDemo.target, "deployed");
+  assert.equal(s.screenDemo.deployed.url, "https://demo-dev.mendixcloud.com");
+  assert.deepEqual(s.screenDemo.deployed.changeAccounts, ["tester"]);
+  assert.equal(s.screenDemo.deployed.signInPath, "/login.html");
+  assert.equal(s.screenDemo.dev, undefined);
+  // the new name wins when a file has both
+  const both = S.normalize({ screenDemo: { dev: { url: "https://old-dev.mendixcloud.com" }, deployed: { url: "https://new-test.mendixcloud.com" } } }, null);
+  assert.equal(both.screenDemo.deployed.url, "https://new-test.mendixcloud.com");
+  // a value of neither kind still falls back with a problem
+  const bad = S.normalize({ screenDemo: { target: "production" } }, null);
+  assert.equal(bad.screenDemo.target, "app");
+  assert.ok(bad.problems.some((p) => /screenDemo\.target .* must be "app" or "deployed"/.test(p)), bad.problems.join("\n"));
 });
 
 test("settings: an existing project's file with nothing new set keeps its values and gets the defaults", () => {
@@ -89,16 +185,16 @@ test("settings: an existing project's file with nothing new set keeps its values
   assert.deepEqual(b.raw, brookfield);
 
   const titan = { name: "Titan Time", checkout: "main", mpr: "Titan Timee.mpr", mcpPort: 7782, studioProVersion: "11.12.2",
-    workflow: { rules: ["main/CLAUDE.md", "ui/CLAUDE.md"], mirror: "ui", steps: { plan: "Gate 1", mirror: "Gate 2", build: "Gate 3", review: "Gate 4", verify: "Gate 5", summary: "Gate 6" }, tests: "tests", roleScreens: false },
+    workflow: { rules: ["main/CLAUDE.md"], tests: "tests", roleScreens: false },
     autonomous: { app: "titan-time", reviewPort: 8811, modelPort: 8782, commitVia: "studio-pro", loadPlugin: true, runConfiguration: "Configuration" }, localAppUrl: "http://localhost:8081" };
   const t = S.normalize(titan, null);
-  assert.deepEqual(t.workflow.rules, ["main/CLAUDE.md", "ui/CLAUDE.md"]);
-  assert.equal(t.workflow.mirror, "ui");
+  assert.deepEqual(t.workflow.rules, ["main/CLAUDE.md"]);
   assert.deepEqual(t.workflow.skip, []);
   assert.equal(t.localAppUrl, "http://localhost:8081");
   assert.deepEqual(t.problems, []);
+  assert.deepEqual(t.retired, []);
   assert.deepEqual(S.floorExceptions(t).map((x) => x.field), ["autonomous.commitVia"]);
-  assert.match(S.sessionNotes(t)[0], /Gate 1 \(understand, plan\) → Gate 2 \(mirror\) → Gate 3 \(build\)/);
+  assert.deepEqual(S.sessionNotes(t), []);
 });
 
 test("settings: a value of the wrong kind is reported and falls back to its default", () => {
@@ -108,7 +204,7 @@ test("settings: a value of the wrong kind is reported and falls back to its defa
   assert.equal(s.preflight.whenBehind, "stop");
   assert.equal(s.mcpPort, null);
   assert.equal(s.problems.length, 4);
-  assert.ok(s.problems.some((p) => /workflow\.skip .* must be a list of plan, mirror/.test(p)), s.problems.join("\n"));
+  assert.ok(s.problems.some((p) => /workflow\.skip .* must be a list of plan;/.test(p)), s.problems.join("\n"));
   assert.ok(S.sessionNotes(s).some((l) => /backup\.autoPush/.test(l)));
 });
 
@@ -151,6 +247,15 @@ test("settings: the hooks and the hands-off runner agree the checkout is main by
     assert.equal(readProject(w.ws).checkoutDir, path.join(w.ws, "main"));
   } finally { w.done(); }
 });
+test("SPB-267: a hands-off run refuses while retired settings are left in the file", () => {
+  const w = workspace({ name: "Demo", mcpPort: 7796, studioProVersion: "11.12.6", workflow: { mirror: "ui", steps: { plan: "Gate 1" } }, autonomous: { app: "demo", reviewPort: 8810, modelPort: 8798 } });
+  try {
+    const r = spawnSync("node", [path.join(PLUGIN, "skills", "autonomous", "scripts", "config.mjs")], { encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: w.ws } });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /REFUSED: .*retired or renamed.*delete "workflow\.mirror".*delete "workflow\.steps"/);
+  } finally { w.done(); }
+});
+
 test("settings: nothing else in the suite parses the settings file itself", () => {
   // The two scripts that rewrite the file (switching hands-off runs on, recording the suite version) read it
   // as written so they can keep it as written; everything else goes through lib/settings.mjs.
@@ -218,34 +323,20 @@ test("naming: the check applies only the rule set naming.rules names", () => {
   } finally { w.done(); }
 });
 
-test("workflow: a project that skips the written plan is told so at session start, in its own step names", () => {
-  const w = workspace({ name: "Demo", workflow: { skip: ["plan"], steps: { build: "Build it" } } });
+test("workflow: a project that skips the plan stop is told so at session start, in the suite's gate numbers", () => {
+  const w = workspace({ name: "Demo", workflow: { skip: ["plan"] } });
   try {
     const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, w.env);
-    assert.match(out, /This project's workflow: Gate 1 \(understand\) → Gate 3 \(mirror\) → Build it \(build\)/);
-    assert.match(out, /leaves out the plan step: go straight on/);
-    assert.doesNotMatch(out, /Gate 2/);
-    const steps = JSON.parse(execFileSync("node", [path.join(PLUGIN, "lib", "settings.mjs"), "--workspace", w.ws, "steps"], { encoding: "utf8" }));
-    assert.deepEqual(steps.filter((x) => x.skipped).map((x) => x.key), ["plan"]);
-    assert.equal(steps.find((x) => x.key === "build").name, "Build it");
+    assert.match(out, /leaves out the plan stop .*Gate 1's approval is the go-ahead.*straight on to Gate 3/);
+    assert.doesNotMatch(out, /mirror/i);
   } finally { w.done(); }
-});
-
-test("SPB-154: a skipped step is named by its key or the project's own name, never the suite's gate number", () => {
-  // WebCoQuote and Titan Time: the plan is folded into Gate 1 and skipped, so their Gate 2 is the mirror
-  const w = workspace({ name: "Demo", workflow: { skip: ["plan"], steps: { plan: "Gate 1", mirror: "Gate 2", build: "Gate 3" } } });
-  try {
-    const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, w.env);
-    assert.match(out, /Gate 1 \(understand\) → Gate 2 \(mirror\) → Gate 3 \(build\)/);
-    assert.match(out, /It leaves out the plan step: go straight on/);
-    assert.doesNotMatch(out, /plan step \(/);
-  } finally { w.done(); }
-  // a name of the project's own that no running step uses is given
-  const v = workspace({ name: "Demo", workflow: { skip: ["mirror"], steps: { mirror: "Mock-up" } } });
+  // a project that still renames steps (retired): session start uses the suite's numbers and names what to delete
+  const v = workspace({ name: "Demo", workflow: { skip: ["mirror"], steps: { mirror: "Mock-up", build: "Build it" } } });
   try {
     const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, v.env);
-    assert.match(out, /It leaves out the mirror step \("Mock-up"\): go straight on/);
-    assert.doesNotMatch(out, /mirror step \(Gate 3\)/);
+    assert.doesNotMatch(out, /Build it|Mock-up \(|This project's workflow/);
+    assert.match(out, /delete "workflow\.steps"/);
+    assert.match(out, /remove "mirror" from "workflow\.skip"/);
   } finally { v.done(); }
 });
 
@@ -253,7 +344,7 @@ test("safety floor: no project setting turns a floor check off, except the named
   // Every approved setting at its loosest, plus settings a project might invent to switch the floor off.
   const loosest = {
     name: "Demo", allowRunApp: true, backup: { autoPush: true }, naming: { rules: null }, lint: { enabled: false },
-    workflow: { rules: ["CLAUDE.md"], skip: ["plan", "mirror"], roleScreens: false },
+    workflow: { rules: ["CLAUDE.md"], skip: ["plan"], roleScreens: false },
     review: { pickLevel: "plan", planCritic: false }, preflight: { enabled: true, whenBehind: "warn" },
     commits: { ticketKey: false }, outward: { forbid: [] },
     safety: { off: true }, floor: false, guard: { git: false }, errorGate: false, restorePoint: false, reviewers: { canWrite: true },

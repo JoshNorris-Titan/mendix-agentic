@@ -1,6 +1,6 @@
 // deployment-summary: one check of the built page -- every video loads, every download link is
 // wired, nothing throws, and the page does not scroll sideways at phone width.
-//   node check-page.mjs <page.html>      (from the workspace root; uses the mirror's Playwright)
+//   node check-page.mjs <page.html>      (from the workspace root; uses the suite's Playwright, screen-demo/scripts/lib/env.mjs)
 import { pathToFileURL } from "node:url";
 import { findWorkspace, loadChromium } from "../../screen-demo/scripts/lib/env.mjs";
 

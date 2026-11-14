@@ -37,7 +37,7 @@ the workspace the command runs in, and a session in a workspace may run version 
   checkout is on; switching is its own step.
 - **The commit message:** his words if he gave them; otherwise the ticket key first, then a plain line
   about what changed in the app. The project's `outward.forbid` words are refused; a project's own
-  rules on outward wording (no mention of mirrors, tooling or Claude) apply too.
+  rules on outward wording (no mention of tooling or Claude) apply too.
 - **No agent files ship.** Studio Pro's Commit takes every change on disk, so a commit is refused while an
   agent file (CLAUDE.md, .claude, .mcp.json, .ai-context …) is among the checkout's changes, unless the
   project keeps it there (`keepInCheckout`).

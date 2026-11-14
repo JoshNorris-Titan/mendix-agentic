@@ -1,5 +1,17 @@
 # Mendix starter: decisions
 
+**The mirror is retired; six gates (Josh, 2026-11-13, SPB-265).** Everything below that describes
+the UI mirror, a Gate 3 built in it, its port, reference pictures, nightly check or styling fast
+lane, `screenDemo.target: "mirror"`, or the gates numbered 1 to 7, is history. Now: six gates,
+numbered the same in every project (1 understand: one local page with the summary, a true-to-life
+design of the part that changes and the open questions; 2 plan; 3 build; 4 review; 5 prove; 6
+summary). "Auto-approve" with Gate 1's approval lets the plan and the review level through unless the
+plan finds something Gate 1 never mentioned (who can see or change what, data deleted, a design that
+can't be built as approved). Gate 5 puts the running app beside the approved design and lists every
+screen a styling change can reach (`style-reach.mjs`), with before and after pictures where running
+the app is allowed. Screen demos record the local app after the work, or a deployed environment.
+Projects no longer rename or renumber gates; only the plan stop can be left out (SPB-267).
+
 **Build status (2026-10-22): unparked.** Step 1 (workspace and guardrails) is built as plugin
 version 0.1.0 in `plugin/` (see `plugins/mendix-agentic/CHANGELOG.md`; tests: `node --test
 plugins/mendix-agentic/test/hooks.test.mjs`). Not yet tried on a real Mendix app or installed in any workspace;

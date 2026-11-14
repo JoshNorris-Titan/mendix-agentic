@@ -1,4 +1,4 @@
-// The Gate 5 reviewer judges a project by its own rules (SPB-144): every reviewer is handed the project facts
+// The Gate 4 reviewer judges a project by its own rules (SPB-144): every reviewer is handed the project facts
 // (house style, rule files, naming rules, email list), the starter's house style binds only a starter-style
 // project, and the email list comes from the project.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -14,7 +14,7 @@ const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (...p) => fs.readFileSync(path.join(...p), "utf8");
 const S = await import(pathToFileURL(path.join(PLUGIN, "lib", "settings.mjs")).href);
 const reviewer = read(PLUGIN, "agents", "model-reviewer.md");
-const gate5 = read(PLUGIN, "skills", "gate-5-review", "SKILL.md");
+const gate4 = read(PLUGIN, "skills", "gate-4-review", "SKILL.md");
 const workflow = read(PLUGIN, "workflows", "model-review.js");
 
 function workspace(settings, files = {}) {
@@ -99,9 +99,9 @@ test("the starter's house style binds only a starter project; nothing fixed to t
 });
 
 test("every reviewer launch carries the project facts", () => {
-  assert.match(gate5, /\*\*the project facts\*\*/);
-  assert.match(gate5, /lib\/settings\.mjs" review/);
-  assert.match(gate5, /"projectFacts":…/);
+  assert.match(gate4, /\*\*the project facts\*\*/);
+  assert.match(gate4, /lib\/settings\.mjs" review/);
+  assert.match(gate4, /"projectFacts":…/);
   assert.match(workflow, /a\.projectFacts/);
   assert.match(workflow, /settings\.mjs" review in the workspace/);
 });
@@ -160,7 +160,7 @@ test("the adjudicator gets the project facts and can reject a finding a project 
   const adj = read(PLUGIN, "agents", "adjudicator.md");
   assert.match(adj, /When the dispute turns on a project rule/);
   assert.match(workflow, /mode: 'adjudicate', ticket, projectFacts\?/);
-  assert.match(gate5, /"mode":"adjudicate","ticket":…,"projectFacts":…/);
+  assert.match(gate4, /"mode":"adjudicate","ticket":…,"projectFacts":…/);
 });
 
 test("the workflow puts the project facts into each reviewer's and adjudicator's prompt", async () => {

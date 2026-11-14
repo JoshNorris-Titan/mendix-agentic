@@ -3,8 +3,8 @@
 // park.mjs resets to it. With --branch it also creates ticket/<ticket> there and pushes it, so a Studio Pro opened
 // afterwards is on that branch and sees it (an unpushed branch shows as "(, , Git)", SPB-027). Studio Pro must be
 // closed for that. A checkout still on an earlier ticket's branch goes back to main first, brought up to date with the
-// remote (side-repos.mjs toMain), so tickets in a batch each start from the latest main. The project's own mirror and
-// tests repos get the ticket's branch too (side-repos.mjs startSide).
+// remote (side-repos.mjs toMain), so tickets in a batch each start from the latest main. The project's own
+// tests repo gets the ticket's branch too (side-repos.mjs startSide).
 // Refuses a ticket already started, unless --restart.
 // Usage: node start.mjs <ticket> [--branch] [--restart]
 import { execFileSync } from "node:child_process";

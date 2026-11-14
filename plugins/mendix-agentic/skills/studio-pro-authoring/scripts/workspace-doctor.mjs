@@ -8,18 +8,19 @@
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
-//   mirror      the mirror's mendix package is the project's studioProVersion (SPB-159)
+//   settings    retired or renamed settings still in .claude/mendix-project.json (SPB-267): the mirror's, the
+//               per-project step names, gate1.output, and the old spellings the suite still reads; one WARN
+//               each, naming exactly what to delete or rename
 //   app         which app the connection serves (which-app.mjs)
 // Exit 0 all clear, 1 any warning.
 import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
-import { normalize, keptInCheckout } from "../../../lib/settings.mjs";
+import { normalize, keptInCheckout, retiredSettings } from "../../../lib/settings.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
 import { branchWarning } from "./lib/checkout.mjs";
 import { execFileSync } from "node:child_process";
-import { mendixPackageOf, mendixVersionWarning } from "../../../mirror/engine.mjs";
 
 // The ports a locally run Mendix app takes by default (app 8080, admin 8090); a connection or
 // review port on one of these collides the first time the app runs.
@@ -122,17 +123,12 @@ export function doctor(root, project) {
     else if (branch) ok(`on branch ${branch}`);
   }
 
-  // The mirror's client must be the app's: engine.mjs upgrade never changes the project's mendix version (SPB-159).
-  const mirror = project.mirrorDir;
-  if (mirror && fs.existsSync(mirror)) {
-    lines.push("== mirror ==");
-    const w = mendixVersionWarning(mirror, project.studioProVersion);
-    const pkg = mendixPackageOf(mirror);
-    if (w) warn(w); // a mismatch, a range, or a studioProVersion that can't be compared
-    else if (!project.studioProVersion) info("no studioProVersion in .claude/mendix-project.json: the mirror's mendix package is not checked");
-    else if (pkg) ok(`mirror's mendix package ${pkg.installed ?? pkg.spec} = studioProVersion ${project.studioProVersion}`);
-    else info("the mirror's package.json names no mendix package");
-  }
+  // Settings the suite retired or renamed (SPB-267): the suite reads past them, so nothing fails, but each is named
+  // here with exactly what to do, so the project's file says what the suite does.
+  lines.push("== settings ==");
+  const retired = project.retired || retiredSettings(project.raw || project);
+  for (const r of retired) warn(`.claude/mendix-project.json: ${r.line}`);
+  if (!retired.length) ok("no retired or renamed settings in .claude/mendix-project.json");
   return { lines, bad, checkoutDir };
 }
 

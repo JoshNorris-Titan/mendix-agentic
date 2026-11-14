@@ -1,7 +1,7 @@
 // Converts a microflow to a nanoflow or back with Studio Pro's own command (convert-ui.ps1), the one step here
 // with no model route, then reads the model back: a flow of the new kind that wasn't there before must exist with
 // the expected name (Studio Pro swaps an MF_/NF_ prefix), and the old one must be gone. Refuses to report success
-// otherwise. Gate 4 must be open (SPB-024); convert-ui.ps1 checks it too.
+// otherwise. Gate 3 must be open (SPB-024); convert-ui.ps1 checks it too.
 // Usage: node convert.mjs [--app <app>] <Module.Flow> microflow|nanoflow
 import { execFileSync } from "node:child_process";
 import path from "node:path";
@@ -18,7 +18,7 @@ const [qname, to] = args;
 const TYPE = { microflow: "Microflows$Microflow", nanoflow: "Microflows$Nanoflow" };
 try {
   if (!qname || !TYPE[to]) throw new Error("Usage: node convert.mjs <Module.Flow> microflow|nanoflow");
-  const gate = checkGate(currentTicket(), 4);
+  const gate = checkGate(currentTicket(), 3);
   if (!gate.ok) throw new Error(`REFUSED: ${gate.reason}`);
   const [mod, name] = qname.split(".");
   const from = to === "nanoflow" ? "microflow" : "nanoflow";

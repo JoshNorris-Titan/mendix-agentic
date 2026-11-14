@@ -1,12 +1,12 @@
-// The approval section on the plan and mirror pages: shows whether this gate is approved, and an Approve button
+// The approval section on the plan page: shows whether the plan is approved, and an Approve button
 // when it isn't, which sends the hash of what this page shows (data-hash) so a newer version can't be approved
 // unseen. The summary page has no approval here. Talks only to the server that served the page.
 (function () {
   var box = document.getElementById('approval');
   if (!box) return;
   var ticket = box.dataset.ticket, gate = box.dataset.gate, hash = box.dataset.hash;
-  if (gate !== 'plan' && gate !== 'mirror') return;
-  var label = gate === 'plan' ? 'the plan' : 'the mirror';
+  if (gate !== 'plan') return;
+  var label = 'the plan';
   function render(st) {
     box.hidden = false;
     box.innerHTML = '';

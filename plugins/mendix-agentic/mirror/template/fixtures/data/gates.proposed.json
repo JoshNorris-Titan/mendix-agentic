@@ -1,6 +1,0 @@
-{
-  "$comment": "PROPOSED role access: roles a design adds to gated widgets and actions before the model has them. Written by hand, never by npm run generate. Merged over fixtures/data/gates.json by src/data/gates.ts (APP_GATES): each role listed is ADDED to that widget's gate roles or that action's allowedRoles. namedRoles: planned roles that pass every signed-in-only (guest) check. gates: widget id -> roles. actions: widget id -> { compiled property -> roles }. Delete an entry once the model has it and gates.json is rebuilt.",
-  "namedRoles": [],
-  "gates": {},
-  "actions": {}
-}

@@ -1,2 +1,0 @@
-<span class="label mx-name-badge2 widget-badge widget-badge-clickable" role="button" tabindex="0">
-  #text "3"

@@ -1,6 +1,6 @@
 ---
 name: pre-commit-check
-description: The sweep before Josh commits a change from Studio Pro in a mendix-agentic app — establishes the change set from the live model or the saved model on disk (Studio Pro 11.12 too), runs lint and the project's own checks that stop a commit, finds which unit tests the change broke, left stale or never covered (and which tests are blind), which docs and model Documentation it made wrong, and whether a secret slipped into the model; then writes the missing and broken tests without asking, and the doc fixes Josh picks. Use at Gate 6 after the review's fixes, or when Josh says "pre-commit", "I'm about to commit", "ready to commit", "check before I commit", "is this ready", or asks which tests or docs a change needs.
+description: The sweep before Josh commits a change from Studio Pro in a mendix-agentic app — establishes the change set from the live model or the saved model on disk (Studio Pro 11.12 too), runs lint and the project's own checks that stop a commit, finds which unit tests the change broke, left stale or never covered (and which tests are blind), which docs and model Documentation it made wrong, and whether a secret slipped into the model; then writes the missing and broken tests without asking, and the doc fixes Josh picks. Use at Gate 5 after the review's fixes, or when Josh says "pre-commit", "I'm about to commit", "ready to commit", "check before I commit", "is this ready", or asks which tests or docs a change needs.
 ---
 
 # Pre-commit check
@@ -11,7 +11,7 @@ then close the gaps:
 1. **Which unit tests does this change invalidate, and which does it lack?**
 2. **Which documents does it make wrong?**
 
-Whether the change is *correct* is Gate 5's question; the reviewer has already answered it.
+Whether the change is *correct* is Gate 4's question; the reviewer has already answered it.
 Every model fact comes from the live model over the Studio Pro connection, or from the saved model
 on disk (`scripts/change-set.mjs`); mxcli only where the project turns lint on.
 
@@ -41,7 +41,7 @@ on disk (`scripts/change-set.mjs`); mxcli only where the project turns lint on.
 | **D** | Write the missing and broken tests | **yes, without asking** | `reference/closing-gaps.md` |
 | **E** | Write the doc fixes | **yes, only what Josh picks** | `reference/closing-gaps.md` |
 
-**Find everything (0, L, A, B, S, K) before building anything (D, E).** Run D and E after Gate 5's
+**Find everything (0, L, A, B, S, K) before building anything (D, E).** Run D and E after Gate 4's
 fixes are in; a test written for logic the review is about to change is wasted.
 
 ## Rules
@@ -58,7 +58,7 @@ fixes are in; a test written for logic the review is about to change is wasted.
   finding, not a failure.
 - **Evidence, not claims.** Every check says which channel it used (live model, git, a script)
   and shows what came back. "No tests affected" is a finding only if the sweep ran.
-- **No changelog.** Summarising the change is Gate 7's job.
+- **No changelog.** Summarising the change is Gate 6's job.
 - **No test that cannot fail, no doc that states nothing.** Declining a gap with a reason is a
   valid outcome; a green shell or a paragraph restating names is not.
 - **No loosening an assertion to make a test pass.** A test that broke because the change is
@@ -89,7 +89,7 @@ its `FINDING`, `FAIL` and `RESULT` lines.
   rather than quietly switching the checks off.
 - **Each project check** that fails (`FAIL`, with the end of its output) is a blocker. Every check
   runs even after one fails, so Josh sees all of them at once.
-- Exit 0: nothing here stops the commit. Exit 1: something does. A hands-off run's Gate 6 green runs
+- Exit 0: nothing here stops the commit. Exit 1: something does. A hands-off run's Gate 5 green runs
   the same script and records red (so the run parks) when it exits 1.
 
 ## K. Ticket key in commit messages
@@ -107,8 +107,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/commit-keys.mjs" --c
 Quote its `COMMIT KEYS` line. Exit 1 lists each commit missing the key: a **warning** to Josh
 (name the commits; rewording pushed history is his call, never Claude's), not a blocker. Exit 2
 (on the base branch itself, no base found) is reported as "can't tell", with the reason. Then hand
-him the message for the commit he is about to make, key first, in Gate 7's shape (one message:
-if Gate 7 has already given it, point at that one).
+him the message for the commit he is about to make, key first, in Gate 6's shape (one message:
+if Gate 6 has already given it, point at that one).
 
 ## Running the tests
 

@@ -1,12 +1,12 @@
 ---
 name: autonomous
-description: The autonomous mode of the mendix-agentic workflow — a ticket runs from plan to its own pushed ticket branch with no person in the loop except Josh pressing Approve on a review page, for the plan and then the mirror. Anything with no route is parked and shown, never handed over half done. Use when Josh says "run SPB-123 hands-off", "run this ticket autonomously", "switch the autonomous mode on", "onboard this project", or when a prompt names a ticket and Phase A, B or C of this skill (that prompt comes from run.mjs).
+description: The autonomous mode of the mendix-agentic workflow — a ticket runs from plan to its own pushed ticket branch with no person in the loop except Josh pressing Approve on a review page for the plan. Anything with no route is parked and shown, never handed over half done. Use when Josh says "run SPB-123 hands-off", "run this ticket autonomously", "switch the autonomous mode on", "onboard this project", or when a prompt names a ticket and Phase A or C of this skill (that prompt comes from run.mjs).
 ---
 
 # Autonomous mode
 
-The starter's gates (`gate-2-plan` to `gate-7-summary`) normally stop and ask Josh in chat. In this
-mode they don't: Josh approves twice, on a review page served on this machine, and every other
+The suite's gates (`gate-2-plan` to `gate-6-summary`) normally stop and ask Josh in chat. In this
+mode they don't: Josh approves the plan once, on a review page served on this machine, and every other
 decision is made and recorded by the agent, or the ticket is parked. Nothing merges to `main` by
 itself; a finished ticket is pushed to `ticket/<id>` for Josh.
 
@@ -27,13 +27,14 @@ it off again; with it off the approval hook and the scripts leave the workspace 
 gates behave as before.
 
 **The approval check binds only a hands-off run.** In a run's sessions (the kickoff marks them),
-the approval hook refuses every Studio Pro write and every mirror edit unless the current ticket's
-plan (and mirror) are approved on the review page. A session Josh drives by hand in the same
+the approval hook refuses every Studio Pro write unless the current ticket's
+plan is approved on the review page. A session Josh drives by hand in the same
 workspace isn't held by it and keeps the project's own gates.
 
-**A project with its own way of working** (its own rules, mirror and gates, like Titan Time) names
-them in a `workflow` block in `.claude/mendix-project.json`, and the run follows its steps in
-place of the starter's gate skills (`reference/run.md`). Two more setup switches fit such a
+**A project with its own rules** (like Titan Time) names its rules files in `workflow.rules`, and a
+run reads them before anything else; the gates are the suite's six in every project
+(`reference/run.md`). A run refuses while `.claude/mendix-project.json` still has settings the
+suite retired with the mirror (SPB-265); the workspace doctor lists them. Two more setup switches fit such a
 project: `--commit-via studio-pro` when a command-line commit would break its deploys, and
 `--load-plugin` when the workspace doesn't enable the starter itself, so only the run's sessions
 load it and Josh's own sessions there never do.
@@ -49,20 +50,20 @@ its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
 2. Start the review page server once, in the background: `node <scripts>/serve.mjs`.
 3. Start the run in the background: `node <scripts>/run.mjs <TICKET> --branch`. It starts Studio
    Pro if needed, runs Phase A, prints the plan page's address and waits for Josh's approval, then
-   carries on by itself through Phase B (unless the plan skips the mirror) and Phase C.
+   carries on by itself through Phase C.
 4. Give Josh the address when it prints one, then stay out of the way. The run ends with
    `run done`, `run parked` or `run stopped` and a reason; its record is in
    `.claude/state/autonomous/tickets/<TICKET>-run.json`. A phase ends when its session does: whatever
-   the session left running (such as the mirror's dev server) is stopped then, and listed in that
+   the session left running (such as a dev server) is stopped then, and listed in that
    phase's `leftRunning`. Studio Pro, the review page server and hooks are kept. A session still
    waiting on a background command 10 s after its result is ended there (`endedByRun`) and counts
    by that result.
 
-A stopped run picks up with `--from B|C`. A parked ticket's page says what was missing; the
+A stopped run picks up with `--from C`. A parked ticket's page says what was missing; the
 checkout is back at its restore point and nothing was pushed.
 
 **A batch** is one ticket after another: start the next when the last one ends. A done run closes
-Studio Pro and puts the project's own mirror and tests repos back on main; the next `--branch`
+Studio Pro and puts the project's own tests repo back on main; the next `--branch`
 start takes the checkout from the last ticket's branch back to main, brought up to date with the
 remote, and refuses if anything there is left uncommitted.
 
@@ -72,4 +73,4 @@ remote, and refuses if anything there is left uncommitted.
 - `reference/tools.md`: the Studio Pro steps the connection can't do, and the scripts that do them.
 - `.claude/state/autonomous/`: the current ticket, restore points, gate results, run records,
   session logs and the served review pages (kept out of the workspace backup).
-- `work/plans/<TICKET>.md`: the plan; Josh's approvals are recorded in it, pinned to its text.
+- `work/plans/<TICKET>.md`: the plan; Josh's approval is recorded in it, pinned to its text.

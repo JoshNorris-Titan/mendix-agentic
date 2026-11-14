@@ -1,7 +1,7 @@
 // Limits on outward-facing wording (SPB-106). A project lists words and phrases that must never appear
 // in anything posted or committed outside the workspace, in .claude/mendix-project.json:
-//   "outward": { "forbid": ["mirror", "Claude", "ported"], "label": "AI Generated Summary" }
-// The one required label line (default "AI Generated Summary", as Gate 7 posts it) is allowed even when
+//   "outward": { "forbid": ["Claude", "agent*"], "label": "AI Generated Summary" }
+// The one required label line (default "AI Generated Summary", as Gate 6 posts it) is allowed even when
 // it contains a forbidden word. No list, or an empty one: nothing is limited.
 // Used by hooks/outward-wording.mjs (ticket-system writes) and skills/autonomous/scripts/commit.mjs.
 
@@ -17,7 +17,7 @@ export function outwardRules(project) {
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Case-insensitive, whole words: "ported" is not found in "supported", nor "AI" in "Air". A plural or
-// possessive still counts ("mirrors", "Claude's", "agents"). A term ending in "*" matches any ending
+// possessive still counts ("Claudes", "Claude's", "agents"). A term ending in "*" matches any ending
 // ("port*" finds "ported", "porting" and "portal"). A term that starts or ends with a non-word character
 // ("ui\") is matched at that edge as written.
 function pattern(term) {

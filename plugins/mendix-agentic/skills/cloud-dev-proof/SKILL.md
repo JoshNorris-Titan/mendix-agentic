@@ -1,6 +1,6 @@
 ---
 name: cloud-dev-proof
-description: After a mendix-agentic change is committed, pushed and deployed, prove it on the Mendix Cloud dev environment — wait (read-only, in the background) until dev runs a build of that commit or a later one, gather the evidence there in a set order (a recording, log lines, the startup unit-test results, a screenshot, a received email) and write it into one EVIDENCE.md a reviewer can be pointed at. Off unless the project sets cloud.proofOnDev. Use at the end of Gate 7 when that setting is on, or when Josh says "prove it on dev", "dev evidence", "check it on dev once it's deployed".
+description: After a mendix-agentic change is committed, pushed and deployed, prove it on the Mendix Cloud dev environment — wait (read-only, in the background) until dev runs a build of that commit or a later one, gather the evidence there in a set order (a recording, log lines, the startup unit-test results, a screenshot, a received email) and write it into one EVIDENCE.md a reviewer can be pointed at. Off unless the project sets cloud.proofOnDev. Use at the end of Gate 6 when that setting is on, or when Josh says "prove it on dev", "dev evidence", "check it on dev once it's deployed".
 ---
 
 # Proof on cloud dev
@@ -10,7 +10,7 @@ description: After a mendix-agentic change is committed, pushed and deployed, pr
 token every cloud skill uses (`MENDIX_PAT`, only the `mx:deployment:read` scope; see
 `check-logs`) and the app's `cloud.appId`.
 
-The local checks (Gates 5 and 6) prove the change on this machine. This proves it where people
+The local checks (Gates 4 and 5) prove the change on this machine. This proves it where people
 will use it, after the build that carries it is deployed, with evidence a reviewer can check
 without taking anyone's word for it. Some changes have nothing to film locally at all (a startup
 repair, a background job, an email); for them this is the only proof.
@@ -36,9 +36,9 @@ session may end first, leave a note naming the ticket, the commit and "dev proof
 Gather every kind that applies; the first ones are the strongest.
 
 1. **A recording of the thing itself on dev**, when a person would see the change:
-   `screen-demo` with `target: "dev"` (its *Cloud dev* rules: the address and sign-in from
-   `screenDemo.dev`, look-only except the project's `changeAccounts`). Show the outcome, not just
-   the button; where it needs data, make it with a change account. No `screenDemo.dev.url` set:
+   `screen-demo` with `target: "deployed"` (its *A deployed environment* rules: the address and sign-in from
+   `screenDemo.deployed`, look-only except the project's `changeAccounts`). Show the outcome, not just
+   the button; where it needs data, make it with a change account. No `screenDemo.deployed.url` set:
    say so and go on.
 2. **Dev's log.** `check-logs` (`fetch-logs.mjs --env <dev> --days 1 --out <scratchpad dir>`).
    Quote the exact line with its UTC timestamp: a migration's count, a startup step, an error

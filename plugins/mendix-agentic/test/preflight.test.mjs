@@ -191,7 +191,7 @@ test("builder brief: a builder may write only its brief's documents; others are 
     const ev = (name, agentType = "mendix-agentic:model-builder") => ({ hook_event_name: "PreToolUse", agent_type: agentType, agent_id: "a1", tool_use_id: `t-${name}`, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: name }, cwd: w.ws });
     let out = hook("builder-scope.mjs", ev("Demo.ACT_A"), w.env);
     assert.equal(out.hookSpecificOutput.permissionDecision, "deny", "no brief: refused");
-    execFileSync("node", [path.join(ROOT, "skills", "gate-4-build", "scripts", "build-brief.mjs"), "set", "Demo.ACT_A", "Demo"], { cwd: w.ws, env: { ...process.env, ...w.env } });
+    execFileSync("node", [path.join(ROOT, "skills", "gate-3-build", "scripts", "build-brief.mjs"), "set", "Demo.ACT_A", "Demo"], { cwd: w.ws, env: { ...process.env, ...w.env } });
     assert.equal(hook("builder-scope.mjs", ev("Demo.act_a"), w.env), null, "names compare without case");
     hook("before-write.mjs", ev("Demo.ACT_B"), w.env);
     out = hook("builder-scope.mjs", ev("Demo.ACT_B"), w.env);
@@ -206,7 +206,7 @@ test("builder brief: a builder may write only its brief's documents; others are 
     assert.equal(gate.decision, "block");
     // the builder can't widen its brief or reach Studio Pro from the shell
     const sh = (command) => ({ hook_event_name: "PreToolUse", agent_type: "mendix-agentic:model-builder", tool_name: "Bash", tool_input: { command }, cwd: w.ws });
-    assert.equal(hook("builder-scope.mjs", sh("node ../gate-4-build/scripts/build-brief.mjs add Demo.ACT_B"), w.env).hookSpecificOutput.permissionDecision, "deny");
+    assert.equal(hook("builder-scope.mjs", sh("node ../gate-3-build/scripts/build-brief.mjs add Demo.ACT_B"), w.env).hookSpecificOutput.permissionDecision, "deny");
     assert.equal(hook("builder-scope.mjs", sh("node scripts/mcp-call.mjs 7796 ped_update_document x"), w.env).hookSpecificOutput.permissionDecision, "deny");
     assert.equal(hook("builder-scope.mjs", sh("curl -s http://localhost:7796/mcp"), w.env).hookSpecificOutput.permissionDecision, "deny");
     assert.equal(hook("builder-scope.mjs", sh("node scripts/read-unit.mjs --summary Demo.ACT_A"), w.env), null);

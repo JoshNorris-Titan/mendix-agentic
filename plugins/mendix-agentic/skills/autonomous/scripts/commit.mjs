@@ -2,12 +2,12 @@
 // Refuses, committing and pushing nothing, when the following hold. Only "nothing to commit" and a failed `mx check`
 // are found after Studio Pro has been closed (the default path), so those two refusals leave it closed:
 //   - the target branch isn't ticket/<id> (main included), or the checkout is on any branch but main or ticket/<id>
-//   - any gate is red: the approvals (gate.mjs 4), Gates 5 and 6 as recorded in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json
-//     ({"5": "green", "6": "green"}, written when each gate passes), or `mx check` on the checkout
+//   - any gate is red: the approval (gate.mjs 3), Gates 4 and 5 as recorded in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json
+//     ({"4": "green", "5": "green"}, written when each gate passes), or `mx check` on the checkout
 //   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a spec file (*.test.* or
 //     *.spec.*; not a fixture, and not a moved spec) to its tests repo
 //   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it, SPB-027)
-//   - there is nothing to commit, or Gate 5 or 6 was recorded (gate-result.mjs) on files other than these
+//   - there is nothing to commit, or Gate 4 or 5 was recorded (gate-result.mjs) on files other than these
 //     (Studio Pro closed or settled first; SPB-071)
 // Two ways to commit, after the same checks:
 //   default            Studio Pro is closed first (a model write reaches the .mpr ~5 s after the call returns,
@@ -15,8 +15,8 @@
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      sp-commit.ps1 presses Studio Pro's own Commit and Push, which adds Studio Pro's note
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
-// Once the app is pushed, the ticket's side repos (the project's own mirror and tests repos, side-repos.mjs) are
-// committed and pushed to their ticket/<id> too; a side push that fails is reported, not fatal, since the app is in.
+// Once the app is pushed, the ticket's side repo (the project's own tests repo, side-repos.mjs) is
+// committed and pushed to its ticket/<id> too; a side push that fails is reported, not fatal, since the app is in.
 // Usage: node commit.mjs [--to <branch>] [--via git|studio-pro]
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -24,6 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { fingerprint } from "./gate-result.mjs";
+import { notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
 
@@ -63,11 +64,11 @@ if (head !== "main" && head !== want) refuse(`the checkout is on ${head}; expect
 
 // every gate green
 const red = [];
-const approvals = checkGate(ticket, 4);
+const approvals = checkGate(ticket, 3);
 if (!approvals.ok) red.push(`approvals: ${approvals.reason}`);
 const gatesFile = path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-gates.json`);
 const gates = fs.existsSync(gatesFile) ? JSON.parse(fs.readFileSync(gatesFile, "utf8")) : {};
-for (const g of ["5", "6"]) if (gates[g] !== "green") red.push(`Gate ${g}: ${gates[g] ?? "no result recorded"}`);
+red.push(...notGreen(gates));
 if (red.length) refuse(`a gate is red:\n  ${red.join("\n  ")}`);
 if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) refuse("the remote has no refs/notes/mx_metadata; Studio Pro couldn't merge or commit this later");
 // the commit message goes to the app's server: hold it to the project's outward-wording limits (SPB-106)
@@ -93,9 +94,9 @@ if (viaStudioPro) {
   console.log(ps(path.join(here, "close-app.ps1"), "-App", cfg.app));
 }
 if (!git("status", "--porcelain")) refuse("nothing to commit");
-// Gates 5 and 6 must have passed on exactly these files: a result recorded before a later change doesn't count (SPB-071)
+// Gates 4 and 5 must have passed on exactly these files: a result recorded before a later change doesn't count (SPB-071)
 const now = fingerprint();
-const stale = ["5", "6"].filter((g) => gates[`${g}_tree`] !== now);
+const stale = ["4", "5"].filter((g) => gates[`${g}_tree`] !== now);
 if (stale.length) refuse(`Gate ${stale.join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
 const check = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
 if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${(check.stdout + check.stderr).trim().split("\n").slice(-8).join("\n")}`);

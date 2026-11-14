@@ -32,23 +32,10 @@ says when a newer release is out; this is the one step that moves the project to
    loads, and do anything the changelog says a project must do. Commit
    `.claude/mendix-project.json` as part of the workspace's normal commits.
 
-4. **The mirror's engine**, once the new version has loaded, if the project's mirror is managed by
-   the suite (it has `.mendix-agentic/engine.json`). See first, then upgrade on Josh's yes:
-
-   ```
-   node "${CLAUDE_PLUGIN_ROOT}/mirror/engine.mjs" status --workspace "${CLAUDE_PROJECT_DIR}"
-   node "${CLAUDE_PLUGIN_ROOT}/mirror/engine.mjs" upgrade --workspace "${CLAUDE_PROJECT_DIR}"
-   ```
-
-   It replaces only the suite's engine files and never the project's screens, data, look, overrides
-   or baselines. A `REFUSED:` lists engine files the project changed; nothing was written. Each
-   change goes to the suite or into the project's own files, as Josh decides; only then
-   `--take-suite <path>` for it. After the upgrade, in the mirror: `npm install` if it says
-   `package.json changed` (else `npm ci`), then `npm run sync`,
-   `npm test`, `npm run typecheck`. The mirror is its own repo: committing it asks Josh.
-
-   A mirror the suite has never managed (`not managed yet`) is brought under it the same way. The
-   first run lists every engine file that differs from the suite's, for Josh to decide one by one.
+4. **Check the settings file:** run the workspace doctor
+   (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/workspace-doctor.mjs"`). Its
+   *settings* section names every setting a release retired or renamed that the project still has,
+   with exactly what to delete or rename; make those edits on Josh's yes.
 
 A `REFUSED:` line says what did and didn't change. Before any update has run, it means nothing
 changed. The usual ones: the project loads the suite from a folder (a test copy, which follows the

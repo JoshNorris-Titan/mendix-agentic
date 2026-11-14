@@ -1,4 +1,0 @@
-{
-  "$comment": "PROPOSED enumerations: pick lists (or new values of existing ones) a design adds before the model has them. Written by hand, never by npm run generate. Merged over fixtures/data/enumerations.json by src/data/enumerations.ts (a proposed entry replaces the model's of the same name, so list every value). Delete an entry once the model has it and enumerations.json is re-extracted. Shape: { \"Shop.Enum_OrderStatus\": [ { \"value\": \"Draft\", \"caption\": \"Draft\" } ] }.",
-  "enumerations": {}
-}

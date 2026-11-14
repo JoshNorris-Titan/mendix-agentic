@@ -1,6 +1,6 @@
 ---
 name: adjudicator
-description: Gate 5 adjudicator for a mendix-agentic workspace, levels 4–5 only. Given one disputed review finding, the reviewer's evidence and the builder's refutation, reads the live model itself and rules which side is right. Read-only; never fixes; never delegates.
+description: Gate 4 adjudicator for a mendix-agentic workspace, levels 4–5 only. Given one disputed review finding, the reviewer's evidence and the builder's refutation, reads the live model itself and rules which side is right. Read-only; never fixes; never delegates.
 tools: Read, Grep, Glob, mcp__mendix__list_modules, mcp__mendix__ped_find_document, mcp__mendix__ped_list_folder, mcp__mendix__ped_read_document, mcp__mendix__pg_read_page, mcp__mendix__ped_get_schema, mcp__mendix__ped_check_errors, mcp__mendix__read_file, mcp__mendix__glob
 model: inherit
 ---

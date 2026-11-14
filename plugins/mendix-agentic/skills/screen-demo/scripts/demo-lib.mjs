@@ -1,6 +1,7 @@
 // screen-demo helpers: record the app in a headless browser to a captioned .webm. What is recorded is the
-// project's screenDemo.target (SPB-128): "app" the local run (the default), "mirror" the design mirror's dev
-// server, "dev" cloud dev. startDemo({ target }) overrides it for one recording.
+// project's screenDemo.target (SPB-128, SPB-267): "app" the local run after the work (the default), or "deployed"
+// a deployed development, sandbox or test environment. startDemo({ target }) overrides it for one recording ("dev"
+// is still read as "deployed", and the retired "mirror" as "app").
 // Import from a per-demo script in $CLAUDE_JOB_DIR/tmp, as a file:/// URL:
 //   import { startDemo } from "file:///<plugin root>/skills/screen-demo/scripts/demo-lib.mjs";
 //   const d = await startDemo({ ticket: "orx-12", name: "rolea-approve-order" });
@@ -15,17 +16,14 @@
 // Password: MX_TEST_PASSWORD when set, otherwise <workspace>/.claude/state/test-account-password
 // (generated at setup, gitignored; the same value as the private Core.CONST_TestAccountPassword).
 // Never printed, logged or captioned.
-// Mirror: who is signed in comes from the URL (go(path, caption, { user }) / { role }); no password, no
-// session. The mirror's own bar is hidden (chrome: true keeps it). It must be this project's mirror; one
-// started here is stopped by finish().
-// Dev: signIn(username, caption, { password }) on dev's own sign-in page (the fields are settings), the
-// password from the caller or the env variable screenDemo.dev.passwordEnv names. Look, don't change: click()
-// refuses a control that reads like a change (Approve, Submit, Save, ...) unless the account signed in is one
-// of screenDemo.dev.changeAccounts. Never click through d.page on dev; it bypasses that check.
+// Deployed: signIn(username, caption, { password }) on the environment's own sign-in page (the fields are
+// settings), the password from the caller or the env variable screenDemo.deployed.passwordEnv names. Look, don't
+// change: click() refuses a control that reads like a change (Approve, Submit, Save, ...) unless the account signed
+// in is one of screenDemo.deployed.changeAccounts. Never click through d.page there; it bypasses that check.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import {
-  findWorkspace, readProject, resolveBase, resolveMirrorBase, resolveDevBase, chooseTarget, ensureMirror, stopMirror,
-  checkName, recordingsDir, loadChromium, devClickAllowed,
+  findWorkspace, readProject, resolveBase, resolveDeployedBase, deployedSettings, chooseTarget,
+  checkName, recordingsDir, loadChromium, deployedClickAllowed,
 } from "./lib/env.mjs";
 
 /** The Core 996 OneAccountPerRole account for a user role. */
@@ -47,27 +45,16 @@ export const selectors = {
   listOption: "[role=option]",
 };
 
-/** The mirror's own control bar, hidden while recording so the video looks like the app. The bar renders in a
- *  shadow root inside <div id="mirror-chrome"> (Chrome.tsx), which page CSS reaches only by that host. Never a
- *  bare [data-mirror-chrome]: <html> carries data-mirror-chrome="ready", so that would hide the whole page. */
-export const MIRROR_CHROME_CSS = '#mirror-chrome,[data-mirror-chrome="bar"]{display:none!important}';
-
-export async function startDemo({ ticket, name, base, target, askedFirst = false, chrome = false, width = 1440, height = 900, slowMo = 150 }) {
+export async function startDemo({ ticket, name, base, target, width = 1440, height = 900, slowMo = 150 }) {
   checkName("name", name);
   const root = findWorkspace();
   const project = readProject(root);
-  target = chooseTarget(target, project, { askedFirst });
-  const mirror = target === "mirror";
-  const dev = target === "dev";
-  const devSet = project.screenDemo?.dev || {};
-  base = mirror ? resolveMirrorBase(base, project) : dev ? resolveDevBase(base, project) : resolveBase(base, project);
+  target = chooseTarget(target, project);
+  const dev = target === "deployed";
+  const devSet = deployedSettings(project);
+  base = dev ? resolveDeployedBase(base, project) : resolveBase(base, project);
   const outDir = recordingsDir(project, ticket);
   const chromium = loadChromium(root);
-  // Last of the checks, so a mirror server started here is never left running by a refusal above.
-  let server = mirror ? (await ensureMirror(base, project)).started : null;
-  // A server started here goes when this process does, however the script ends (a throw before run(), Ctrl+C).
-  const stopOnExit = () => stopMirror(server);
-  if (server) { process.once("exit", stopOnExit); process.once("SIGINT", () => { stopOnExit(); process.exit(130); }); }
   const raw = `${outDir}raw-${name}\\`;
 
   let browser, ctx, p;
@@ -75,22 +62,9 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
     mkdirSync(raw, { recursive: true });
     browser = await chromium.launch({ slowMo });
     ctx = await browser.newContext({ viewport: { width, height }, recordVideo: { dir: raw, size: { width, height } } });
-    if (mirror && !chrome) {
-      await ctx.addInitScript((css) => {
-        const hide = () => {
-          if (document.getElementById("__demo_hide_chrome")) return;
-          const s = document.createElement("style");
-          s.id = "__demo_hide_chrome";
-          s.textContent = css;
-          document.documentElement.appendChild(s);
-        };
-        if (document.documentElement) hide(); else document.addEventListener("DOMContentLoaded", hide);
-      }, MIRROR_CHROME_CSS);
-    }
     p = await ctx.newPage();
   } catch (e) {
     await browser?.close().catch(() => {});
-    stopMirror(server);
     throw e;
   }
   const errors = [];
@@ -103,13 +77,9 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
   const wait = (ms) => p.waitForTimeout(ms);
   const modal = () => p.locator(MODAL_OR_PAGE).last();
 
-  /** Wait for the page: the mirror says ready (or failed); the app or dev clears its progress bar and underlay. Then a short pause. */
+  /** Wait for the page: the app clears its progress bar and underlay. Then a short pause. */
   async function settle(pause = 600) {
-    if (mirror) {
-      await p.waitForFunction(() => ["ready", "error"].includes(document.documentElement.dataset.mirrorPage), null, { timeout: 15000 }).catch(() => {});
-    } else {
-      await p.waitForFunction(() => !document.querySelector(".mx-progress, .mx-underlay"), null, { timeout: dev ? 20000 : 15000 }).catch(() => {});
-    }
+    await p.waitForFunction(() => !document.querySelector(".mx-progress, .mx-underlay"), null, { timeout: dev ? 20000 : 15000 }).catch(() => {});
     await wait(pause);
   }
 
@@ -176,33 +146,15 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
   /** Show (or replace) the caption bar; "" hides it. */
   async function caption(text) { current = text; await paint(text); }
 
-  /**
-   * Navigate to a path, settle, optionally caption. On the mirror, { user } signs in as that account and
-   * { role } views as a role; a ?user= naming nobody, an unknown page or a page that failed to render throws.
-   */
-  async function go(path, text, { user, role, case: kase } = {}) {
-    const u = new URL(base + path);
-    if ((user || role || kase) && !mirror) throw new Error("go's { user, role, case } are for the mirror; on the app or dev, signIn.");
-    if (user) u.searchParams.set("user", user);
-    if (role) u.searchParams.set("role", role);
-    if (kase) u.searchParams.set("case", kase);
-    await p.goto(u.href);
+  /** Navigate to a path, settle, optionally caption. Sign in with signIn() first. */
+  async function go(path, text, opts = {}) {
+    if (opts.user || opts.role || opts.case) throw new Error("go's { user, role, case } were for the retired mirror; sign in with signIn().");
+    await p.goto(new URL(base + path).href);
     await settle(1200);
-    if (mirror) {
-      const problem = await p.evaluate(() => {
-        const ds = document.documentElement.dataset;
-        if (ds.mirrorSignInError) return `SIGN-IN FAILED: ${ds.mirrorSignInError}`;
-        if (ds.mirrorUrlError) return `BAD URL: ${ds.mirrorUrlError}`;
-        if (ds.mirrorPage === "error") return `PAGE FAILED TO RENDER ${ds.mirrorPageError ?? ""}`.trim();
-        if (ds.mirrorPage !== "ready") return "PAGE NOT READY after 15 s";
-        return null;
-      });
-      if (problem) throw new Error(`${problem} (${u.pathname}${u.search})`);
-    }
     if (text !== undefined) await caption(text);
   }
 
-  /** Dev: sign in on dev's own sign-in page (fields from screenDemo.dev), typing the username visibly. */
+  /** Deployed: sign in on the environment's own sign-in page (fields from screenDemo.deployed), typing the username visibly. */
   async function signInDev(username, text, { password } = {}) {
     const envName = devSet.passwordEnv || "MX_DEV_PASSWORD";
     password = password || process.env[envName];
@@ -223,7 +175,7 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
     await p.locator(button).first().click();
     await p.waitForFunction((b) => !document.querySelector(b), button, { timeout: 15000 }).catch(() => {});
     await settle(1500);
-    if ((await p.locator(button).count()) > 0) throw new Error(`SIGN-IN FAILED as ${username} on dev.`);
+    if ((await p.locator(button).count()) > 0) throw new Error(`SIGN-IN FAILED as ${username} on the deployed environment.`);
     signedIn = true;
     account = username;
     if (current) await paint(current);
@@ -232,11 +184,10 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
   }
 
   /**
-   * Sign in. App: as a role's test account (or { email }). Dev: as a username, with { password } or the env
-   * variable screenDemo.dev.passwordEnv names. Mirror: not here; go(path, caption, { user }).
+   * Sign in. App: as a role's test account (or { email }). Deployed: as a username, with { password } or the env
+   * variable screenDemo.deployed.passwordEnv names.
    */
   async function signIn(who, text, opts = {}) {
-    if (mirror) throw new Error("On the mirror, sign in through the address: go(path, caption, { user }).");
     if (dev) return signInDev(who, text, opts);
     const role = who;
     const { email = emailFor(role) } = opts;
@@ -267,7 +218,7 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
     if (text !== undefined) await caption(text);
   }
 
-  /** Sign out, which gives the session back (app and dev; nothing to do on the mirror). */
+  /** Sign out, which gives the session back. */
   async function signOut() {
     if (!signedIn) return;
     await p.evaluate(() => window.mx?.logout()).catch(() => {});
@@ -277,13 +228,13 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
     account = "";
   }
 
-  /** Click a widget by its Mendix name (`mx-name-<name>`), inside the top popup when inModal. On dev, look only (see the top). */
+  /** Click a widget by its Mendix name (`mx-name-<name>`), inside the top popup when inModal. Deployed: look only (see the top). */
   async function click(name, { inModal = false, pause = 900 } = {}) {
     const el = (inModal ? modal() : p).locator(`.mx-name-${name}`).first();
     if (dev) {
       const text = await el.evaluate((n) => [n.innerText, n.getAttribute("aria-label"), n.title, n.value].filter(Boolean).join(" ")).catch(() => "");
-      if (!devClickAllowed(text, account, devSet.changeAccounts, name)) {
-        throw new Error(`LOOK-ONLY: "${text.trim() || "(no caption)"}" (${name}) may change data on dev, and ${account || "nobody signed in"} is not in screenDemo.dev.changeAccounts. Navigate with go() instead, or leave the step out.`);
+      if (!deployedClickAllowed(text, account, devSet.changeAccounts, name)) {
+        throw new Error(`LOOK-ONLY: "${text.trim() || "(no caption)"}" (${name}) may change data on the deployed environment, and ${account || "nobody signed in"} is not in screenDemo.deployed.changeAccounts. Navigate with go() instead, or leave the step out.`);
       }
     }
     await el.click();
@@ -369,10 +320,10 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
 
   /** Dismiss a message box (Information / Warning) by its OK button, if one is open. */
   async function ok() {
-    // On dev, a box with more than one button is a question (a confirmation), not a message: look only.
+    // Deployed, a box with more than one button is a question (a confirmation), not a message: look only.
     if (dev && (await p.locator(".modal-dialog").last().locator(".modal-footer button").count().catch(() => 0)) > 1
-        && !devClickAllowed("", account, devSet.changeAccounts)) {
-      throw new Error("LOOK-ONLY: the open box asks a question on dev; answering it may change data.");
+        && !deployedClickAllowed("", account, devSet.changeAccounts)) {
+      throw new Error("LOOK-ONLY: the open box asks a question on the deployed environment; answering it may change data.");
     }
     await p.locator(".modal-dialog button", { hasText: "OK" }).last().click().catch(() => {});
     await settle(600);
@@ -386,8 +337,6 @@ export async function startDemo({ ticket, name, base, target, askedFirst = false
       await ctx.close();
     } finally {
       await browser.close().catch(() => {});
-      stopMirror(server);
-      server = null;
     }
     const dest = `${outDir}${name}.webm`;
     rmSync(dest, { force: true });

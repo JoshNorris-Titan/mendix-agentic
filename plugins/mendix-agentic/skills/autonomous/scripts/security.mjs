@@ -6,7 +6,7 @@
 //   page-access <Module.Page> <Module.Role,...>    the module roles allowed to open a page (replaces the list)
 //   show                                           level, user roles and their module roles
 // Role names are checked against the app's module roles before writing; every write is read back and compared.
-// Usage: node security.mjs [--app <app>] <command> ...   Writes need Gate 4 open. Check with `mx check` after.
+// Usage: node security.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
 import crypto from "node:crypto";
 import { expect, model } from "./model.mjs";
 

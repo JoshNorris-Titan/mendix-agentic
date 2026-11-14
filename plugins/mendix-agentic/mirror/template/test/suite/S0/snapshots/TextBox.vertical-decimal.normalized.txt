@@ -1,4 +1,0 @@
-<div class="form-group mx-name-txtHours mx-textbox no-columns">
-  <label class="control-label" for="tb1" id="tb1-label">
-    #text "Hours"
-  <input class="form-control" autocomplete="on" id="tb1" mask="" maxlength="10" type="text" value="12.50">

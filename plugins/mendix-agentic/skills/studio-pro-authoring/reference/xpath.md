@@ -63,7 +63,7 @@ In a JSON payload the constraint is an ordinary string. Single quotes inside it 
   role everywhere. Prefer a tighter rule or a server-side flow.
 - Anonymous roles get no rules on stored entities at all (see `security.md`, token links).
 - After writing, read the rule back: a typo in a path fails the error check, but a wrong-but-valid
-  path silently returns the wrong rows. Prove it at Gate 6 by signing in as each affected role.
+  path silently returns the wrong rows. Prove it at Gate 5 by signing in as each affected role.
 
 ## Empty result, no error
 

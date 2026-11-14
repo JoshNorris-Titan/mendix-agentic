@@ -132,7 +132,7 @@ undo: a targeted one as much as a root replace (SPB-130). `page-guard.mjs revert
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.
 
-**Who can see a button** is checked once Josh has saved and run the app (Gate 6):
+**Who can see a button** is checked once Josh has saved and run the app (Gate 5):
 `scripts/role-visibility.mjs check` compares each written page's gates in the build before the
 write with the build now.
 
