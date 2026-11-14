@@ -26,12 +26,12 @@ says when a newer release is out; this is the one step that moves the project to
 
    It refreshes the `mendix-agentic` marketplace, updates this project's install of
    `mendix-agentic` (and `mendix-starter`, if the project has it), checks the install is now the
-   newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. It then
-   adds any of the suite's git deny rules missing from `.claude/settings.json` (`permissions.deny`):
+   newest release, and writes that version to `.claude/mendix-project.json` as `"suite"`. Before
+   that, whatever the install's source (a test copy loading the suite from a folder included), it adds
+   any of the suite's git deny rules missing from `.claude/settings.json` (`permissions.deny`):
    `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch`, each as `Bash(git <cmd>:*)` and
-   `PowerShell(git <cmd>:*)`. Everything the project already denies stays. A project already on the
-   newest release still gets the missing rules, so running it again is how a project picks them up
-   after the release that brought them is loaded.
+   `PowerShell(git <cmd>:*)`. Everything the project already denies stays. Running it again is how a
+   project picks up rules a newly loaded release brought; session start names any still missing.
 
 3. **Finish:** tell Josh to run `/reload-plugins` (or start a new session) so the new version
    loads, and do anything the changelog says a project must do. Commit
@@ -45,7 +45,8 @@ says when a newer release is out; this is the one step that moves the project to
    section warns when any of the twelve rules is missing; run the upgrade again to add them.
 
 A `REFUSED:` line says what did and didn't change. Before any update has run, it means nothing
-changed. The usual ones: the project loads the suite from a folder (a test copy, which follows the
+changed, except the git deny rules when the line says they were added (a test copy's refusal is then
+the expected outcome). The usual ones: the project loads the suite from a folder (a test copy, which follows the
 repository and has nothing to upgrade), the suite isn't installed for this project, or GitHub
 couldn't be reached, or `.claude/mendix-project.json` isn't valid JSON (fix the file; nothing ran). Reading GitHub is slow from here: a run usually takes one to two minutes and
 can take several, so give it a long timeout and don't stop it early.

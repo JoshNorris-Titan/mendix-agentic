@@ -11,7 +11,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - git deny rules, not a hook (SPB-283): `git reset`, `checkout`, `restore`, `clean`, `stash` and
     `switch`, the commands that throw away uncommitted model work, are denied in the project's
     `.claude/settings.json` (see *Git deny rules* below). Other git (commit, push, merge, branch -D and
-    the rest) gets Claude Code's normal permission prompt and the project's own rules;
+    the rest) is not refused by the suite: where a project allows the shell tools outright it runs
+    without a prompt, and the project's own rules (`CLAUDE.md`) say when Claude commits;
   - a version-control guard (`hooks/guard-vc.mjs`): `version-control` runs only for the step Josh's
     latest message asks for (commit, push, pull, switch, new branch), and that message is the go-ahead (no confirm box since 1.23.0);
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
@@ -155,7 +156,8 @@ the workspace doctor and session start name each one to delete or rename.
 Gate 1 is always a page. A file that still has any of these reads without failing; the workspace
 doctor warns with the exact key: `workflow.mirror`, `workflow.steps`, `"mirror"` in `workflow.skip`,
 the whole `mirror` block (`mirror.mendixInstall` moves to `studioProInstall`), `screenDemo.mirrorPort`,
-`screenDemo.target: "mirror"` (read as `"app"`), and `gate1.output`. Renamed, still read under the old
+`screenDemo.target: "mirror"` (read as `"app"`), `gate1.output`, and `git.freeRepos` (SPB-283: only the removed git
+guard read it). Renamed, still read under the old
 name: `screenDemo.dev` → `screenDemo.deployed`, `screenDemo.target: "dev"` → `"deployed"`. A hands-off
 run refuses until they are gone.
 
@@ -169,39 +171,6 @@ the project's rule, not the suite's:** write it in one of the project's rule fil
 `Next-task list` (any level), for example:
 
 ```markdown
-## Git deny rules
-
-The git guard hook was removed in SPB-283. What it was mostly for, keeping git from throwing away a
-ticket's uncommitted model work, is now twelve permission rules in each project's `.claude/settings.json`:
-
-```json
-"permissions": { "deny": [
-  "Bash(git reset:*)",   "PowerShell(git reset:*)",
-  "Bash(git checkout:*)", "PowerShell(git checkout:*)",
-  "Bash(git restore:*)", "PowerShell(git restore:*)",
-  "Bash(git clean:*)",   "PowerShell(git clean:*)",
-  "Bash(git stash:*)",   "PowerShell(git stash:*)",
-  "Bash(git switch:*)",  "PowerShell(git switch:*)"
-] }
-```
-
-The list lives in `lib/git-deny.mjs`. The upgrade (`upgrade-suite`) adds any that are missing after
-what the project already denies and changes nothing else; the workspace doctor warns when one is
-missing. A project can deny more (WebCoQuote might add `git commit` and `git push`), never fewer.
-
-What the rules do and don't catch (Claude Code 2.1.325, proven live in
-`planning/reviews/spb-283-evidence/powershell-rule.txt`):
-
-- Both forms work: the PowerShell tool's `git reset --hard` and the Bash tool's are refused, even
-  over an allow rule such as the starter's `"Bash"` / `"PowerShell"`. A deny rule matches every part
-  of a compound command (`cd x && git checkout -- .` is refused).
-- Every form of the six is refused, read-only ones included (`git stash list`, `git checkout` with no
-  arguments). Branch changes go through `version-control`, which runs git from its own script.
-- A rule matches the start of each command, so `git -C <path> reset`, git run by full path, inside
-  `bash -c`, or from a script are not caught. That was accepted with the list: the rules stop an honest
-  mistake, not a determined one. The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
-  run git themselves and are not affected.
-
 ## Next-task list
 
 Josh adds items by hand. Before taking one, add every ticket assigned to Josh in the board's To Do
@@ -220,6 +189,48 @@ skills, so a project's `CLAUDE.md` holds only its own rules.
 **Which rules win, and the safety floor**, are in `core.md`: Josh in the session, then the
 project's rules, then its settings, then the suite's defaults. No setting switches off a floor check
 except the two named there (`autonomous.commitVia: "studio-pro"`, `preflight.enabled: false`).
+
+## Git deny rules
+
+The git guard hook was removed in SPB-283. What it was mostly for, keeping git from throwing away a
+ticket's uncommitted model work, is now twelve permission rules in each project's `.claude/settings.json`:
+
+```json
+"permissions": { "deny": [
+  "Bash(git reset:*)",   "PowerShell(git reset:*)",
+  "Bash(git checkout:*)", "PowerShell(git checkout:*)",
+  "Bash(git restore:*)", "PowerShell(git restore:*)",
+  "Bash(git clean:*)",   "PowerShell(git clean:*)",
+  "Bash(git stash:*)",   "PowerShell(git stash:*)",
+  "Bash(git switch:*)",  "PowerShell(git switch:*)"
+] }
+```
+
+The list lives in `lib/git-deny.mjs`. The upgrade (`upgrade-suite`) adds any that are missing after
+what the project already denies; it parses and rewrites the file, so every setting keeps its meaning but
+the layout is re-indented. It does this before anything else and whatever the install's source, so a test
+copy that loads the suite from a folder gets them too (its install is still refused). Only the shared
+`.claude/settings.json` counts, because it is what everyone working in the project gets. While any is
+missing, session start names them and the workspace doctor warns. A project can deny more, never fewer.
+
+**Commit, push and the rest are not refused by the suite.** Where a project allows the shell tools
+outright (`"Bash"` or `"PowerShell"` in its allow list, as the starter's template and several projects do,
+or a rule such as `Bash(git add:*)`), they run without a prompt. When Claude commits is the project's own
+rules (its `CLAUDE.md`); in the Mendix checkout the suite's way in is `version-control`, which runs only on
+Josh's word. An unwanted commit is reverted by hand.
+
+What the rules do and don't catch (Claude Code 2.1.325, proven live in
+`planning/reviews/spb-283-evidence/powershell-rule.txt`):
+
+- Both forms work: the PowerShell tool's `git reset --hard` and the Bash tool's are refused, even
+  over an allow rule such as the starter's `"Bash"` / `"PowerShell"`. A deny rule matches every part
+  of a compound command (`cd x && git checkout -- .` is refused).
+- Every form of the six is refused, read-only ones included (`git stash list`, `git checkout` with no
+  arguments). Branch changes go through `version-control`, which runs git from its own script.
+- A rule matches the start of each command, so `git -C <path> reset`, git run by full path, inside
+  `bash -c`, or from a script are not caught. That was accepted with the list: the rules stop an honest
+  mistake, not a determined one. The suite's own scripts (restore points, hands-off runs, `vc.mjs`)
+  run git themselves and are not affected.
 
 ## Using it
 
@@ -275,9 +286,9 @@ declares a laptop-folder marketplace is told to switch instead. Nothing moves un
 **Upgrade** is one step: ask for it (the `upgrade-suite` skill), or run
 `node <suite>/skills/upgrade-suite/scripts/upgrade.mjs` in the project (`--check` to preview). It
 updates the project's install to the newest release, records the version, and prints the changelog
-in between. On every run that gets that far, a project already on the newest release included, it adds any
-missing git deny rules to `.claude/settings.json`; the rules come from the copy of the script that runs, so a
-project picks up a release's new rules by running the upgrade again once that release is loaded. Then
+in between. First, whatever the install's source, it adds any missing git deny rules to `.claude/settings.json`;
+the rules come from the copy of the script that runs, so a project picks up a release's new rules by running the
+upgrade again once that release is loaded (session start says so until they are there). Then
 `/reload-plugins` and commit `.claude/mendix-project.json` (and `.claude/settings.json`). It refuses, changing nothing, when
 `.claude/mendix-project.json` isn't a JSON object; it changes only the `"suite"` value there, leaving the rest of the
 file exactly as written. It runs `claude` by its full path from `PATH`, never from the project folder, and without

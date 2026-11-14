@@ -52,6 +52,27 @@ test("core: under 5,000 characters, with every general section", () => {
   assert.doesNotMatch(core, /\b7 [A-Z]|gate-7|[Mm]irror|rename/);
 });
 
+test("SPB-283: session start names the git deny rules the project's settings.json is missing, until they are all there", async () => {
+  const { DENY_RULES } = await import(pathToFileURL(path.join(PLUGIN, "lib", "git-deny.mjs")).href);
+  const ws = workspace({ name: "Demo" });
+  try {
+    const settings = path.join(ws, ".claude", "settings.json");
+    // none at all (the old upgrade script ran, or a copy that never upgraded)
+    let out = start(ws);
+    assert.match(out, /is missing 12 of the suite's git deny rules.*Bash\(git reset:\*\).*PowerShell\(git switch:\*\).*run the upgrade \(upgrade-suite\) to add them/);
+    // one missing: named exactly
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: DENY_RULES.filter((r) => r !== "Bash(git clean:*)") } }));
+    out = start(ws);
+    assert.match(out, /is missing 1 of the suite's git deny rules, .*: Bash\(git clean:\*\)\. .*run the upgrade \(upgrade-suite\)/);
+    // all there: quiet
+    fs.writeFileSync(settings, JSON.stringify({ permissions: { deny: DENY_RULES } }));
+    assert.doesNotMatch(start(ws), /git deny rules/);
+    // a file that isn't JSON: said, not crashed on
+    fs.writeFileSync(settings, "{ nope");
+    assert.match(start(ws), /\.claude\/settings\.json isn't valid JSON .*git deny rules can't be checked/);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
 test("SPB-155: the main session is told to read the Studio Pro server's system prompt before its first connection call", () => {
   const rule = /first Studio Pro connection call of a session\*\*, a read included, read\s+`mendix:\/\/studio-pro\/system-prompt`/;
   assert.match(core, rule);

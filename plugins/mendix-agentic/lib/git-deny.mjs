@@ -1,7 +1,8 @@
 // The git commands that throw away uncommitted work, refused by Claude Code's own permission rules (SPB-283).
 // In a Mendix workspace the model's changes stay uncommitted for a whole ticket, so these are the real risk. The list
 // is Josh's (2026-11-13): exactly these six, nothing else. Commit, push, merge, rebase, branch -d and the rest are
-// deliberately left to Claude Code's normal permission prompt and the project's own rules.
+// deliberately not refused: where a project allows the shell tools outright they run without a prompt, and the
+// project's own rules (CLAUDE.md) govern when Claude commits.
 //
 // Each is denied as `Bash(git <cmd>:*)` and `PowerShell(git <cmd>:*)` in the project's .claude/settings.json
 // (permissions.deny). The upgrade (upgrade-suite/scripts/upgrade.mjs) adds any that are missing, keeping every entry
@@ -29,6 +30,8 @@ export function readClaudeSettings(project) {
   try { buf = fs.readFileSync(file); } catch (e) { return { file, exists: true, error: `can't be read (${e.code || e.message})` }; }
   const bom = (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) || (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff) ? "﻿" : "";
   const text = stripBom(decodeText(buf));
+  // an empty or blank file (Claude Code reads it as no settings) is taken as {}
+  if (!text.trim()) return { file, exists: true, doc: {}, text: "", bom };
   let doc;
   try { doc = JSON.parse(text); } catch (e) { return { file, exists: true, error: `isn't valid JSON (${e.message})` }; }
   if (!isObj(doc)) return { file, exists: true, error: "isn't a JSON object" };
@@ -44,10 +47,12 @@ export function missingDenyRules(doc) {
   return DENY_RULES.filter((r) => !have.has(r));
 }
 
-// Adds the missing deny rules to the project's .claude/settings.json, after whatever it already denies; nothing else in
-// the file changes value. Returns { added: [...], file } (added empty when it already had them all, and then the file
-// isn't touched), or { error } and writes nothing. `dryRun` says what it would add without writing.
-// The file is rewritten as JSON in its own indent, line endings and byte-order mark, beside itself and renamed into place.
+// Adds the missing deny rules to the project's .claude/settings.json, after whatever it already denies. Returns
+// { added: [...], file } (added empty when it already had them all, and then the file isn't touched), or { error } and
+// writes nothing. `dryRun` says what it would add without writing.
+// When it does write, the file is parsed and serialised again (in its own indent, line endings and byte-order mark,
+// written beside itself and renamed into place), not spliced: a duplicate key collapses to its last value, numbers are
+// written in JSON's normal form, and the layout is re-indented. Every setting keeps its meaning.
 export function addDenyRules(project, { dryRun = false } = {}) {
   const s = readClaudeSettings(project);
   if (s.error) return { file: s.file, error: `.claude/settings.json ${s.error}` };

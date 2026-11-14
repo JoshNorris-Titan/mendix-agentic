@@ -2,7 +2,7 @@
 
 The always-true rules of the suite, given to every session as it starts. The
 detail is in the suite's skills, read when that work comes up. Keep this under 5,000
-characters.
+characters (tested).
 
 ## Which rules win
 

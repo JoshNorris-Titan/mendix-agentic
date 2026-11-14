@@ -5,8 +5,10 @@ description: Commit, push, pull, switch branch or create a branch in the project
 
 # Version control in the Mendix checkout
 
-Git in the checkout only looks: Claude never commits, pushes, pulls or changes branch there with plain git. This
-skill is the one way in, and only for the step Josh just asked for:
+Git in the checkout only looks: Claude never commits, pushes, pulls or changes branch there with plain git. The
+suite doesn't refuse a plain `git commit` or `git push` (where the project allows the shell tools outright it runs
+without a prompt), so this rule and the project's own `CLAUDE.md` are what hold. This skill is the one way in, and
+only for the step Josh just asked for:
 
 ```
 cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]

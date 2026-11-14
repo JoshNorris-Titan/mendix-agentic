@@ -268,8 +268,8 @@ test("SPB-283: --check says which deny rules an upgrade would add and writes not
   } finally { w.done(); }
 });
 
-test("SPB-283: a permissions.deny that isn't a list is refused after the upgrade is recorded, and the file is left alone", () => {
-  const w = setup();
+test("SPB-283: a permissions.deny that isn't a list is refused before any claude step, and nothing changes", () => {
+  const w = setup({ recorded: "1.0.0" });
   try {
     const file = path.join(w.proj, ".claude", "settings.json");
     const s = settingsOf(w);
@@ -278,8 +278,52 @@ test("SPB-283: a permissions.deny that isn't a list is refused after the upgrade
     const before = fs.readFileSync(file, "utf8");
     const r = upgrade(w);
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /REFUSED: the git deny rules couldn't be added: \.claude\/settings\.json "permissions\.deny" isn't a list\..*upgraded and recorded/);
-    assert.equal(w.projectFile().suite, "1.1.0");
+    assert.match(r.stderr, /REFUSED: the git deny rules couldn't be added: \.claude\/settings\.json "permissions\.deny" isn't a list\..*Nothing changed\./);
+    assert.equal(w.calls(), "");
+    assert.equal(w.projectFile().suite, "1.0.0");
     assert.equal(fs.readFileSync(file, "utf8"), before);
+    // --check only says it can't check
+    const c = upgrade(w, "--check");
+    assert.equal(c.status, 0, c.stderr);
+    assert.match(c.stdout, /Git deny rules: can't be checked: \.claude\/settings\.json "permissions\.deny" isn't a list/);
+  } finally { w.done(); }
+});
+
+test("SPB-283: a test copy loading the suite from a folder still gets the deny rules; only its install is refused", async () => {
+  const { DENY_RULES } = await import("../lib/git-deny.mjs");
+  const w = setup({ source: { source: "directory", path: "C:/x/mendix-agentic" } });
+  try {
+    const r = upgrade(w);
+    assert.equal(r.status, 2);
+    assert.match(r.stdout, /Git deny rules: added 12/);
+    assert.match(r.stderr, /nothing to upgrade\. Only the git deny rules above were added; the install was not changed\./);
+    assert.deepEqual(settingsOf(w).permissions.deny, DENY_RULES);
+    assert.equal(w.calls(), "");
+    // run again: nothing left to add, and the refusal says nothing changed
+    const again = upgrade(w);
+    assert.match(again.stdout, /already denies all 12/);
+    assert.match(again.stderr, /nothing to upgrade\. Nothing changed\./);
+    // a copy that declares no marketplace at all (run with --plugin-dir) gets them too
+    const file = path.join(w.proj, ".claude", "settings.json");
+    fs.writeFileSync(file, "{}");
+    const bare = upgrade(w);
+    assert.equal(bare.status, 2);
+    assert.match(bare.stderr, /doesn't declare the mendix-agentic marketplace.*Only the git deny rules above were added/);
+    assert.deepEqual(settingsOf(w).permissions.deny, DENY_RULES);
+  } finally { w.done(); }
+});
+
+test("SPB-283: an empty or blank .claude/settings.json takes the rules as if it were {}", async () => {
+  const { DENY_RULES, addDenyRules } = await import("../lib/git-deny.mjs");
+  const w = setup();
+  try {
+    const file = path.join(w.proj, ".claude", "settings.json");
+    for (const text of ["", "  \r\n", "\uFEFF"]) {
+      fs.writeFileSync(file, text);
+      const r = addDenyRules(w.proj);
+      assert.equal(r.error, undefined, JSON.stringify(text));
+      assert.deepEqual(r.added, DENY_RULES);
+      assert.deepEqual(settingsOf(w), { permissions: { deny: DENY_RULES } });
+    }
   } finally { w.done(); }
 });

@@ -136,8 +136,9 @@ export const FLOOR = [
     exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
   },
   // SPB-240. vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout, only on Josh's word;
-  // guard-vc refuses it otherwise, and nothing loosens it. Raw git commit/push is left to the permission prompt and
-  // the project's own rules since the git guard was removed (SPB-283).
+  // guard-vc refuses it otherwise, and nothing loosens it. Since the git guard was removed (SPB-283) the suite doesn't
+  // refuse raw git commit or push: where a project allows the shell tools outright they run without a prompt, and the
+  // project's own rules (CLAUDE.md) govern when Claude commits.
   { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only when Josh asks in his latest message, through version-control (vc.mjs); that message is the go-ahead.", hooks: ["guard-vc.mjs"], exceptions: [] },
   {
     id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current.",

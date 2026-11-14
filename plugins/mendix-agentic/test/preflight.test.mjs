@@ -454,7 +454,7 @@ test("workspace doctor: a missing git deny rule warns, naming it; a settings fil
     r = doctor(w.ws, project);
     let text = r.lines.join("\n");
     assert.equal(r.bad, 1, text);
-    assert.match(text, /WARN  \.claude\/settings\.json is missing 1 of the suite's 12 git deny rules \(permissions\.deny\): PowerShell\(git stash:\*\)\. Run the upgrade/);
+    assert.match(text, /WARN  \.claude\/settings\.json is missing 1 of the suite's 12 git deny rules \(permissions\.deny\): PowerShell\(git stash:\*\)\. Only this shared file counts.*settings\.local\.json or user settings don.t\. Run the upgrade/);
     // no settings file at all: all twelve missing
     fs.rmSync(settings);
     text = doctor(w.ws, project).lines.join("\n");
