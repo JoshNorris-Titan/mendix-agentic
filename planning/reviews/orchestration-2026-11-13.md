@@ -55,3 +55,4 @@ Review levels: A high, B high, C medium.
   Ticket to file: "style-reach: close its known misses (comment markers, moved braces, strings, @extend)".
   Next: A's fix round -> merge A (expect conflicts with B in README/tests/gate-2 text).
 - Filed follow-ups SPB-270..278 (style-reach misses, style-reach MCP+design props, prove style-reach real theme, Playwright installer, screenshot script, live proof of Gate 1/auto-approve/Gate 5 (P1), input-lock scan, default design level, gallery/filter markup). Fixed marketplace.json 'UI mirror' and repo CLAUDE.md stops/mirror wording.
+- A stalled (no file change 17:36-18:49); stopped at Josh's request, work saved as c90bfe7 (WIP, 524/524), agent resumed via SendMessage to finish items and report.
