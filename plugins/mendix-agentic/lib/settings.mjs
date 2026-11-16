@@ -60,11 +60,11 @@ export const FLOOR = [
     hooks: ["guard-handlers.mjs"],
     exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
   },
-  // vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout, only on Josh's word;
-  // guard-vc refuses it otherwise, and nothing loosens it. Since the git guard was removed the suite doesn't
+  // vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout. A commit needs no ask (Josh
+  // undoes one he didn't want); push, pull and branch changes run only on Josh's word, and guard-vc refuses them otherwise. Since the git guard was removed the suite doesn't
   // refuse raw git commit or push: where a project allows the shell tools outright they run without a prompt, and the
   // project's own rules (CLAUDE.md) govern when Claude commits.
-  { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only when Josh asks in his latest message, through version-control (vc.mjs); that message is the go-ahead. Once he has said \"commit as you go\" in a session, commits (with their push) go ahead there without a fresh ask until he takes it back.", hooks: ["guard-vc.mjs"], exceptions: [] },
+  { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only through version-control (vc.mjs). A commit (with its push) needs no ask; a push, pull or branch change runs only when Josh asks in his latest message, and that message is the go-ahead.", hooks: ["guard-vc.mjs"], exceptions: [] },
   {
     id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current.",
     hooks: ["model-preflight.mjs", "after-page-write.mjs"],

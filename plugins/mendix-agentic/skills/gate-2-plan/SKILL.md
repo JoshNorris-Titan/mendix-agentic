@@ -52,7 +52,7 @@ With `Auto-approve: yes`:
   stop. Once Josh approves the plan, the rest goes on as auto-approve says (the review level
   included), unless he says otherwise.
 - **What auto-approve never changes:** Gate 6's stop for Josh's approval of the summary, and his
-  word before any commit or push (`version-control`). A project that sets
+  word before a push, pull or branch change (`version-control`). A project that sets
   `"review": { "pickLevel": "plan" }` keeps the plan's level, as without auto-approve.
 
 ## Write the plan file

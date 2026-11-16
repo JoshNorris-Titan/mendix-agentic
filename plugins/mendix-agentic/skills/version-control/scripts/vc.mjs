@@ -1,7 +1,7 @@
 // version-control: the one way Claude commits, pushes, pulls or changes branch in a project's Mendix
-// checkout, and only when Josh has asked for it in his latest message. The guard-vc hook enforces that: it refuses
-// this script unless Josh's last message asks for the step, and issues the one-use pass (lib/vc-pass.mjs) this script
-// requires before it does anything. His message is the confirmation. Raw git in the checkout stays read-only.
+// checkout. A commit needs no ask; a push, pull or branch change runs only when Josh has asked for it in his latest
+// message. The guard-vc hook enforces that and issues the one-use pass (lib/vc-pass.mjs) this script requires before
+// it does anything. For those steps his message is the confirmation. Raw git in the checkout stays read-only.
 //
 //   commit -m "<message>"   Studio Pro's own Commit, then Commit and Push (Studio Pro open on the checkout)
 //   push                    Studio Pro's own Push, for commits not yet pushed (Studio Pro open)
@@ -20,7 +20,7 @@
 // The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
 // Before every step it prints what it is about to do (project, checkout, branch, step, commit message). A later change took
 // out the Windows Yes/No box this used to show here: it often never reached Josh's screen, and his message asking for
-// the step is the confirmation.
+// the step is the confirmation (a commit needs none).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -52,7 +52,7 @@ if (!STEPS.includes(step)) refuse(`usage: vc.mjs ${STEPS.join("|")} …`);
 const pass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null, workspace);
 // the rebase or merge comes from the guard's pass (Josh's own words), never from the command line; the pass is spent
 if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from Josh's message, not from a flag; ask him");
-if (pass.error) refuse(`${pass.error} (for ${workspace}). vc.mjs runs only as its own command, right after Josh asks for this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
+if (pass.error) refuse(`${pass.error} (for ${workspace}). vc.mjs runs only as its own command, right after the guard allows this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
 spend(pass.message, step);
 spentFor = pass.message;
 
@@ -149,7 +149,7 @@ if (step === "commit") {
   // only when Josh's message covers the whole round
   if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and ask again");
   const behind = behindBy();
-  if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit (rebase or merge). Josh's message asked to commit but not to pull them in; ask him, e.g. "commit, pull and push" (add "merge" to merge instead of rebase)`);
+  if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit (rebase or merge). Josh's latest message doesn't ask to pull them in; ask him, e.g. "commit, pull and push" (add "merge" to merge instead of rebase)`);
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
   // settling for 8 s (60 s at most) is only a pause so Studio Pro has taken the last call before its Commit window opens
   let last = fs.statSync(mpr).mtimeMs, still = Date.now();
@@ -174,7 +174,7 @@ if (step === "commit") {
     // nothing committed AND nothing (say, older unpushed commits) reached the server
     if (untouched({ before, after: now, open: !!open, clash: !!clashed, failed: r.failed }) && untouched({ before: serverBefore, after: serverNow() })) {
       acting = false;
-      refuse(`${r.failed}. Nothing was committed, so Josh's ask still stands: put right what stopped it, then run the commit again`);
+      refuse(`${r.failed}. Nothing was committed: put right what stopped it, then run the commit again`);
     }
     refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
   }
