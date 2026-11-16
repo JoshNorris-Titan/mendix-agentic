@@ -1,0 +1,114 @@
+{
+  "takenAt": "2026-11-16T21:28:32.002Z",
+  "port": 7796,
+  "studioProVersion": "11.12.6",
+  "module": "MyFirstModule",
+  "entity": "ZZ_AccessItem2",
+  "entityIndex": 2,
+  "change": {
+    "roles": [
+      "MyFirstModule.User"
+    ],
+    "xpathHas": "Amount > 0",
+    "noXPath": false,
+    "type": "member-rights",
+    "members": [
+      "Amount"
+    ],
+    "rights": "ReadWrite"
+  },
+  "intent": {
+    "type": "member-rights",
+    "ruleKey": "MyFirstModule.User | [Amount>0]",
+    "members": [
+      "MyFirstModule.ZZ_AccessItem2.Amount"
+    ],
+    "rights": "ReadWrite"
+  },
+  "rules": [
+    {
+      "index": 0,
+      "moduleRoles": [
+        "MyFirstModule.User"
+      ],
+      "xPathConstraint": "[Amount > 0]",
+      "allowCreate": true,
+      "allowDelete": true,
+      "defaultMemberAccessRights": "None",
+      "documentation": "R0 baseline",
+      "members": [
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2.Label",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2.Amount",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2_ZZ_AccessItem2Group",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "moduleRoles": [
+        "MyFirstModule.User"
+      ],
+      "xPathConstraint": "[Amount > 5]",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "ReadOnly",
+      "documentation": "R1 baseline",
+      "members": [
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2.Label",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2.Amount",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2_ZZ_AccessItem2Group",
+          "kind": "association",
+          "accessRights": "None"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "moduleRoles": [
+        "MyFirstModule.User"
+      ],
+      "xPathConstraint": "[Amount < 1000]",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "None",
+      "documentation": "R2 baseline",
+      "members": [
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2.Label",
+          "kind": "attribute",
+          "accessRights": "None"
+        },
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2.Amount",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "MyFirstModule.ZZ_AccessItem2_ZZ_AccessItem2Group",
+          "kind": "association",
+          "accessRights": "None"
+        }
+      ]
+    }
+  ]
+}

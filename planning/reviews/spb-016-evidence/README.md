@@ -11,3 +11,7 @@ First attempt blocked at Studio Pro's sign-in window (`live-run-blocked.md`). On
    else moved, **exit 0**.
 
 Studio Pro closed afterwards (process stopped; the throwaway has no unsaved state on 11.12.6).
+
+## Live run 2 (be9f5ea code, error check in check)
+
+Sign In Later clicked; plan (Amount back to ReadWrite) `live-run-2-plan.log`, snapshot `live-run-2-snapshot.json`, write `live-run-2-write.log` (SUCCESS), check `live-run-2-check.log`: one CHANGED, "ERROR CHECK clean", exit 0. Studio Pro closed after.
