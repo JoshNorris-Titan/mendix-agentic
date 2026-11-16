@@ -94,6 +94,6 @@ context. When the result is something Josh needs to see, the evidence goes on a 
 for his approval.
 
 **Keep the pages true.** When a ticket's findings change what the suite can do, update
-`planning/research-notes.md` (then run `node planning/tools/build-research-notes.mjs` to regenerate `planning/research-notes.html`
-) and the plugin's own docs (`studio-pro-authoring`, `README.md`,
+`planning/research-notes.md` (then run `node planning/tools/build-research-notes.mjs` to
+regenerate `planning/research-notes.html`) and the plugin's own docs (`studio-pro-authoring`, `README.md`,
 `docs/starter-decisions.md`).
