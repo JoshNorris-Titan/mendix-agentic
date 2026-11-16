@@ -1,5 +1,5 @@
 // A workspace's settings (.claude/mendix-project.json) for the starter's own scripts, read through the suite's one
-// reader (the mendix-agentic plugin's lib/settings.mjs, SPB-109/SPB-124), so they get the same defaults as every
+// reader (the mendix-agentic plugin's lib/settings.mjs), so they get the same defaults as every
 // hook and skill: checkout "main" when unset, checkoutDir resolved, wrongly-typed fields in
 // `problems`. The starter is its own plugin and can't import the suite by a relative path, so this runs the
 // suite's `node lib/settings.mjs --workspace <ws>` command through scripts/suite.mjs, which finds the suite.

@@ -1,4 +1,4 @@
-// Shared by the suite-version test files (suite-version.test.mjs and, from SPB-254, suite-version-review.test.mjs).
+// Shared by the suite-version test files (suite-version.test.mjs and suite-version-review.test.mjs).
 // Not a test file itself. A local git repo stands in for GitHub (MENDIX_AGENTIC_REPO), a temp folder for ~/.claude
 // (CLAUDE_CONFIG_DIR), and a small script for the `claude` command (MENDIX_AGENTIC_CLAUDE). Nothing here reaches
 // GitHub.

@@ -1,6 +1,6 @@
 # UI Automation helpers for the box's Studio Pro scripts. Dot-source it. Everything targets the Studio Pro that holds
 # the app's .mpr.lock (config.ps1), never "the first studiopro", because another app may be open beside it.
-# Taken from the SPB-015/SPB-027 spike helpers; the lessons are in their comments.
+# Taken from the studio-pro-box spike helpers; the lessons are in their comments.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 $AE = [Windows.Automation.AutomationElement]
@@ -70,7 +70,7 @@ function Get-Message($dlg) {
   (@($dlg.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -and $_ -notin $buttons }) | Select-Object -Unique) -join ' '
 }
 
-# Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From SPB-015.
+# Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From the spike helpers.
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class BoxInput {
@@ -122,7 +122,7 @@ function Test-ClickPoint($p, $e) {
   $at = $AE::FromPoint((New-Object Windows.Point($x, $y))); $want = $e.GetRuntimeId() -join '.'
   $walk = [Windows.Automation.TreeWalker]::ControlViewWalker; $ok = $false
   for ($a = $at; $a; $a = $walk.GetParent($a)) { if (($a.GetRuntimeId() -join '.') -eq $want) { $ok = $true; break } }
-  # UI Automation's hit test can report an element that real input passes through (SPB-073: over the App Explorer it
+  # UI Automation's hit test can report an element that real input passes through (seen in testing: over the App Explorer it
   # returned one fixed element for every point, yet a plain click expanded the tree). Then ask Windows which top-level
   # window a click there would actually reach, and accept it when that's the target's own window. A dialog or popup
   # over the target is a different top-level window, so it still refuses. Inside that window it also refuses when the

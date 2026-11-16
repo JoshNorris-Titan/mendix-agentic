@@ -77,7 +77,7 @@ export function model(app = cfg.app) {
 }
 
 // Every command reads its write back and calls this: a write is only reported done when the model says what was
-// written. Studio Pro can accept an operation and change something else, or nothing (SPB-022, SPB-040 reviews).
+// written. Studio Pro can accept an operation and change something else, or nothing (seen in earlier reviews).
 export function expect(what, got, want) {
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`READ-BACK MISMATCH: ${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
 }

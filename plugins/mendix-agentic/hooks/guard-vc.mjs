@@ -7,7 +7,7 @@
 //     switch or new branch needs the branch named. A prompt he declined, or an interruption, since his message means
 //     he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
-//     never recognised gets no pass and does nothing. His message is the confirmation: SPB-245 took out the Yes/No
+//     never recognised gets no pass and does nothing. His message is the confirmation: a later change took out the Yes/No
 //     box vc.mjs used to show (it often never reached his screen). Reading his words can't be exact and is now the only
 //     check, so: "commit to option B" and the like isn't a commit; the pass belongs to the workspace the command runs
 //     in; and one message allows each step once (lib/vc-pass.mjs). Text he pastes into his message reads as his own

@@ -1,4 +1,4 @@
-// run-unit-tests.mjs --expect-red (studio-pro-box SPB-103, p2): a passing test counts only once it has been shown able
+// run-unit-tests.mjs --expect-red (studio-pro-box review, p2): a passing test counts only once it has been shown able
 // to fail. A fake Unit Testing remote API on localhost answers the runner; each test sets which tests pass.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";

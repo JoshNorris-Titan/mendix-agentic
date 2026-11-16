@@ -1,4 +1,4 @@
-// cloud-read.mjs wait (studio-pro-box SPB-103, p1): after a push, wait until the dev environment runs a build of that
+// cloud-read.mjs wait (studio-pro-box review, p1): after a push, wait until the dev environment runs a build of that
 // commit or a later one. A stand-in for the Deploy API on localhost answers; a temp git repo stands in for the checkout.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";

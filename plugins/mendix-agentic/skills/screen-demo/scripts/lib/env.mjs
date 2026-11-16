@@ -12,8 +12,8 @@ export { findWorkspace, readProject };
 // "app": the local run after the work (the default). "deployed": a deployed environment (development, sandbox or
 // test) at screenDemo.deployed.url, once the change is deployed.
 export const TARGETS = ["app", "deployed"];
-// Old names still read: "dev" was the deployed environment's old name; "mirror" was the design mirror, retired with
-// SPB-265 (2026-11-13), and is read as the local app (the workspace doctor says to change it).
+// Old names still read: "dev" was the deployed environment's old name; "mirror" was the design mirror, retired
+// (2026-11-13), and is read as the local app (the workspace doctor says to change it).
 export const TARGET_ALIASES = { dev: "deployed", mirror: "app" };
 
 const LOCAL = ["localhost", "127.0.0.1", "::1"];

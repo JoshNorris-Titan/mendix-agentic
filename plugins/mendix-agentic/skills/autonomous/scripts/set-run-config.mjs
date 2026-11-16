@@ -3,7 +3,7 @@
 // %LOCALAPPDATA%\Mendix\Settings.sqlite, after backing the file up, as set-mcp-port.mjs does. The configuration is named;
 // its id is read from the app's model with mx dump-mpr. Only that one id's text changes; every other byte stays.
 // For a project with several run configurations that need different things (Titan Time: only the 8081 ones switch on the
-// unit tests' remote API, studio-pro-box SPB-093).
+// unit tests' remote API, from the studio-pro-box research).
 // The caller must make sure no Studio Pro of that version is open (a running one writes its whole row back on exit).
 // Usage: node set-run-config.mjs <version> <mpr> <configuration name>   Prints the backup path and the before/after id.
 import { DatabaseSync } from "node:sqlite";

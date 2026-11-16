@@ -1,7 +1,7 @@
 // The session-start version check (hooks/suite-version.mjs) and the upgrade (skills/upgrade-suite).
 // A local git repo stands in for GitHub (MENDIX_AGENTIC_REPO), a temp folder for ~/.claude
 // (CLAUDE_CONFIG_DIR), and a small script for the `claude` command (MENDIX_AGENTIC_CLAUDE).
-// The shared set-up is in suite-version-helpers.mjs; SPB-254's review fixes are tested in suite-version-review.test.mjs.
+// The shared set-up is in suite-version-helpers.mjs; the ported review fixes are tested in suite-version-review.test.mjs.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";

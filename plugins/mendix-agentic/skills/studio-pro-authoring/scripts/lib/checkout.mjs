@@ -78,7 +78,7 @@ export function projectBranch(dir) {
 // One plain line when the checkout is on another branch than the project's, else null. A detached HEAD
 // ("HEAD") counts as another branch.
 // A ticket branch (`ticket/<KEY>-<n>`, `<KEY>-<n>`, `feature/<KEY>-<n>-...`) is where the workflow writes, so it
-// never warns; only another branch does (review of SPB-112).
+// never warns; only another branch does (found in review).
 export const TICKET_BRANCH = /(^|[/_-])[A-Za-z][A-Za-z0-9]*-\d+([/_-]|$)/;
 export function branchWarning(actual, expected) {
   if (!actual || !expected || actual === expected || TICKET_BRANCH.test(actual)) return null;

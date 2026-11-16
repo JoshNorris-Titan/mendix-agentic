@@ -1,7 +1,7 @@
 // The one reader of a project's settings, .claude/mendix-project.json. Every hook, skill script and
 // the hands-off runner reads a project's choices through here, so they all see the same defaults.
 //
-// The approved list and its defaults are SPB-099 section 2 (planning/reviews/spb-099-proposal.html), with the
+// The approved list and its defaults are the approved settings proposal (section 2), with the
 // shapes that shipped before it kept: `outward.forbid` / `outward.label` for the wording
 // limits, `identity.marker` for the checkout marker. A field a project doesn't set gets the default for an
 // existing project; anything new defaults to off. The starter writes a new app's own values.
@@ -12,8 +12,8 @@
 //   mprPath       the app file (`mpr`, else the only .mpr in the checkout), or null
 //   raw           the file exactly as written
 //   problems      fields set to a value of the wrong kind; each falls back to its default
-//   retired       settings the suite no longer reads (the mirror and per-project step names, retired with SPB-265 on
-//                 2026-11-13; gate1.output; git.freeRepos, SPB-283), and old spellings still read under their new name:
+//   retired       settings the suite no longer reads (the mirror and per-project step names, retired on
+//                 2026-11-13; gate1.output; git.freeRepos), and old spellings still read under their new name:
 //                 [{ key, action, to, line }].
 //                 Never a failure: the setting is dropped (or read under its new name) and the workspace doctor warns
 // It returns null when there is no settings file, and { error } (no settings) when the file doesn't parse.
@@ -47,7 +47,7 @@ export const STEPS = [
 // still gets the plan file written as the build's notes and no stop; it changes no gate's number.
 export const SKIPPABLE = ["plan"];
 
-// Settings the suite no longer reads (SPB-265, 2026-11-13: the mirror retired, the six gates numbered the same in
+// Settings the suite no longer reads (2026-11-13: the mirror retired, the six gates numbered the same in
 // every project, Gate 1 always a page). A project file that still has them reads without failing: each is dropped,
 // and retiredSettings() names it for the workspace doctor and session start to say "delete this".
 const RETIRED_WHY = {
@@ -56,7 +56,7 @@ const RETIRED_WHY = {
   mirror: "the mirror was retired",
   "screenDemo.mirrorPort": "the mirror was retired",
   "gate1.output": "Gate 1 is always a local page now",
-  // SPB-283, 2026-11-13: only the git guard read it, and the guard was removed; no repo needs freeing any more.
+  // 2026-11-13: only the git guard read it, and the guard was removed; no repo needs freeing any more.
   "git.freeRepos": "the git guard was removed, so no repo needs listing",
 };
 // Old spellings still read under their new name, until the project renames them.
@@ -128,14 +128,14 @@ export const FLOOR = [
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
   { id: "error-gate", rule: "A session can't finish while something it wrote hasn't passed the error check.", hooks: ["error-gate.mjs"], exceptions: [] },
   { id: "reviewers", rule: "Review agents can't write.", hooks: ["guard-reviewers.mjs"], exceptions: [] },
-  // SPB-131. checkoutWrites.allowedPaths narrows where the second half applies; nothing loosens the first.
+  // checkoutWrites.allowedPaths narrows where the second half applies; nothing loosens the first.
   { id: "command-writes", rule: "The command line never writes the model (mxcli, mx), and the shell never writes into the checkout outside checkoutWrites.allowedPaths.", hooks: ["guard-exec.mjs"], exceptions: [] },
   {
     id: "studio-pro-commit", rule: "No commit or push through the Studio Pro connection, except a hands-off run set to commit that way.",
     hooks: ["guard-handlers.mjs"],
     exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
   },
-  // SPB-240. vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout, only on Josh's word;
+  // vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout, only on Josh's word;
   // guard-vc refuses it otherwise, and nothing loosens it. Since the git guard was removed the suite doesn't
   // refuse raw git commit or push: where a project allows the shell tools outright they run without a prompt, and the
   // project's own rules (CLAUDE.md) govern when Claude commits.
@@ -181,7 +181,7 @@ function defaults(home) {
     // Where the project's list of emails lives, relative to the workspace. Unset: the starter's
     // docs/email-catalog.md for a starter-style project, otherwise none, and the reviewer skips its email-list row.
     "docs.emailCatalog": { value: null, kind: "string" },
-    // Agent files the project keeps inside its checkout on purpose, relative to the checkout (SPB-143: Titan Time
+    // Agent files the project keeps inside its checkout on purpose, relative to the checkout (Titan Time
     // tracks .claude and CLAUDE.md in its app repo). The workspace doctor shows them instead of warning, and the
     // reviewer is told; any other agent file in the checkout is still a stray.
     keepInCheckout: { value: [], kind: "strings" },
@@ -191,7 +191,7 @@ function defaults(home) {
     "lint.exclude": { value: ["System"], kind: "strings" },
     allowRunApp: { value: false, kind: "boolean" },
     "backup.autoPush": { value: false, kind: "boolean" },
-    // Folders inside the checkout, relative to it, that a Bash or PowerShell command may write (SPB-131: Titan Time
+    // Folders inside the checkout, relative to it, that a Bash or PowerShell command may write (Titan Time
     // edits its theme there). Everywhere else in a checkout the shell's writes are refused (hooks/guard-exec.mjs).
     "checkoutWrites.allowedPaths": { value: [], kind: "strings" },
     // Unit tests. tests.unit false: the project has none, and no step writes, proposes or runs them.
@@ -248,7 +248,7 @@ function defaults(home) {
     "launch.minFreeRamGB": { value: 1.5, kind: "number" },
     // Open the app in Studio Pro when a new session starts and it isn't answering (hooks/open-on-start.mjs).
     "launch.onSessionStart": { value: true, kind: "boolean" },
-    // Read before SPB-109 and kept: the log environment (check-logs) and the suite version the project records
+    // Read before the approved list and kept: the log environment (check-logs) and the suite version the project records
     // (upgrade-suite).
     "cloud.logEnvironment": { value: null, kind: "string" },
     suite: { value: null, kind: "string" },
@@ -336,7 +336,7 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
 
 // A settings or state file's text: UTF-8 with or without a byte-order mark, or UTF-16 LE/BE with one (Windows
 // PowerShell 5.1's Set-Content/Out-File -Encoding utf8 write a UTF-8 BOM; -Encoding Unicode, UTF-16 LE with a BOM).
-// Same reading as studio-agentic's auto-push (SAG-039, SAG-045), for mendix-agentic SPB-262.
+// Same reading as studio-agentic's auto-push (SAG-039, SAG-045), for mendix-agentic.
 export function decodeText(b) {
   if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return b.subarray(3).toString("utf8");
   if (b[0] === 0xff && b[1] === 0xfe) return b.subarray(2, 2 + ((b.length - 2) & ~1)).toString("utf16le");

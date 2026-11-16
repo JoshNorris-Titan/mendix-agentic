@@ -48,7 +48,7 @@ function workspace() {
 const decision = (out) => out && out.hookSpecificOutput && out.hookSpecificOutput.permissionDecision;
 
 // the git guard hook is gone. The git commands that throw away uncommitted work wait for approval by Claude
-// Code's own permission rules (ask rules since SPB-286), which the upgrade writes into the project's
+// Code's own permission rules (ask rules, no longer deny), which the upgrade writes into the project's
 // .claude/settings.json (lib/git-ask.mjs).
 test("no git guard hook; the ask list is exactly the six commands, for Bash and PowerShell", async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));

@@ -48,11 +48,11 @@ $listening = { [bool](Get-AppPorts) }
 $where = if ($ports.Count -eq 1) { "http://localhost:$($ports[0])/" } else { "any of ports $($ports -join ', ')" }
 $expected = @('Run Project', 'Notification Stack', 'Progress')  # the run progress windows and toasts
 # Studio Pro's own windows, top-level and inside its main window (where 11.12.2 puts "The app cannot be deployed ...
-# contains errors", SPB-087); unnamed ones are menus and popups, not dialogs
+# contains errors"); unnamed ones are menus and popups, not dialogs
 $others = { @(@($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $sp.Id))) + @($AE::FromHandle($sp.MainWindowHandle).FindAll($Kids, (Cond $AE::ControlTypeProperty $CT::Window))) | Where-Object {
       $_.Current.ControlType -eq $CT::Window -and $_.Current.NativeWindowHandle -ne $sp.MainWindowHandle -and $_.Current.Name -and $_.Current.Name -notin $expected }) }
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
-# The Run menu only lists its items while Studio Pro is in front (SPB-070: "Run > Stop not found" and "Run > Run Locally
+# The Run menu only lists its items while Studio Pro is in front (seen in testing: "Run > Stop not found" and "Run > Run Locally
 # not found" both went away once it was brought forward), so every look at the menu brings it to the front first.
 function Front { try { Assert-Front $sp } catch { Fail "couldn't bring Studio Pro to the front: $($_.Exception.Message)" } }
 function Test-StopEnabled {

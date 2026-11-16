@@ -20,7 +20,7 @@ if (-not $p.HasExited) {
   # usually a message box left open, which blocks closing (Pull's "already up to date"); name it
   Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
   $AE = [Windows.Automation.AutomationElement]
-  # message boxes are either top-level windows of the process or windows inside the main one (SPB-040's was the latter)
+  # message boxes are either top-level windows of the process or windows inside the main one (one seen in testing was the latter)
   $p.Refresh()
   $kids = [Windows.Automation.TreeScope]::Children
   $top = @($AE::RootElement.FindAll($kids, (New-Object Windows.Automation.PropertyCondition($AE::ProcessIdProperty, $p.Id))) | Where-Object { $_.Current.NativeWindowHandle -ne $p.MainWindowHandle })

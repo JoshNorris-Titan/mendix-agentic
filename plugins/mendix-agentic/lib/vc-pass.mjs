@@ -1,9 +1,9 @@
 // The pass guard-vc.mjs issues when Josh's latest message asks for a version-control step. vc.mjs takes it
 // before doing anything and refuses without one, so a command the guard never saw (a wildcard path, a renamed copy,
 // a path built at run time) gets no pass and does nothing. A pass names its step (and branch), lasts 90 seconds and is
-// used once; a refusal by the guard clears the pass waiting for that command's workspace. SPB-243: it also carries `combine` ("rebase" or
+// used once; a refusal by the guard clears the pass waiting for that command's workspace. It also carries `combine` ("rebase" or
 // "merge", else null): whether Josh's message covers putting his work together with newer server work, and how.
-// SPB-245 (no confirm box any more, so his message is the only go-ahead):
+// Since the confirm box was taken out (his message is the only go-ahead):
 //   * a pass belongs to one workspace: it is kept in that workspace's own file, and vc.mjs reads only the file for the
 //     workspace it runs in, so a pass given for one project can't be spent by a run for another, and two projects'
 //     sessions don't overwrite each other's pass;

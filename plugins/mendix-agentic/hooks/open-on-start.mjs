@@ -4,7 +4,7 @@
 //   (no flag)  the synchronous hook. Quiet unless this is a suite workspace with an mcpPort, `launch.onSessionStart`
 //              isn't false, this isn't a hands-off run (MENDIX_AUTONOMOUS_RUN: kickoff opens Studio Pro with the run's
 //              own arguments), and the port doesn't serve the app (mcp-ping.mjs: initialize, tools/list, list_modules;
-//              the server answers before the app has finished opening, SPB-017). If a launch is already running, says
+//              the server answers before the app has finished opening). If a launch is already running, says
 //              so. Otherwise runs the launcher's dry run (open-studio-pro.ps1 -WhatIf, about 2 s) and tells the session
 //              either what is in the way (nothing closed or started) or to start `--launch` in the background now.
 //              Either way it leaves a note for this session's --wake: whether a launch was asked for.
@@ -14,7 +14,7 @@
 //              only a lock whose launcher has exited, or older than LOCK_MS, is cleared), runs the launcher with its
 //              output to the console and .claude/state/open-on-start.log, and drops the lock if it is still its own.
 //              A second launch while one runs is refused, so two sessions told to launch together open it once.
-//              The launcher runs holding the machine-wide input lock Global\agentic-input (SPB-256, through
+//              The launcher runs holding the machine-wide input lock Global\agentic-input (through
 //              open-studio-pro/scripts/locked-launch.mjs), released however the launch ends: while another agent
 //              (studio-agentic's AI Studio driver, a hands-off run) holds it, nothing is opened or focused, exit 3,
 //              and the output says why. Josh's own /open-studio-pro at the keyboard doesn't take it.

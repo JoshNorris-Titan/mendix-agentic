@@ -11,7 +11,7 @@
 //     (Studio Pro closed or settled first)
 // Two ways to commit, after the same checks:
 //   default            Studio Pro is closed first (a model write reaches the .mpr ~5 s after the call returns,
-//                      SPB-026), then git commits and pushes from the command line (no Studio Pro note)
+//                      proven in testing), then git commits and pushes from the command line (no Studio Pro note)
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      sp-commit.ps1 presses Studio Pro's own Commit and Push, which adds Studio Pro's note
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.

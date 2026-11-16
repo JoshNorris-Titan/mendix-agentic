@@ -3,8 +3,8 @@
 //   plan    approves the plan file's text, pinned by its hash: editing the plan afterwards voids the approval
 // The plan page carries the hash of what it shows (data-hash); an approval is recorded only when that matches what is
 // there now, so Josh can't approve a version he didn't see.
-// Gate 3 (build in the app) needs a valid plan approval. Until SPB-265 a run also had a mirror approval between the
-// plan and the build; the mirror was retired on 2026-11-13. Only "**plan**" lines are left out of the plan's hash: any
+// Gate 3 (build in the app) needs a valid plan approval. Until 2026-11-13 a run also had a mirror approval between the
+// plan and the build; the mirror was retired then. Only "**plan**" lines are left out of the plan's hash: any
 // other line, an old "**mirror**" one included, is part of what Josh approved, so adding one voids the approval (a plan
 // approved with a mirror line before the change is asked for again; the approval hook only refuses plan lines).
 // The approval hook (the plugin's hooks/require-approval.mjs) refuses any tool call that writes an approval line itself.

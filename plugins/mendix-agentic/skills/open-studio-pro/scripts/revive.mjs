@@ -105,7 +105,7 @@ export function sortOut(procs, { pid, mpr, version }) {
   return { holder, problems };
 }
 
-// The close and force-stop run in one PowerShell process that holds the machine-wide input lock (SPB-255; the mutex
+// The close and force-stop run in one PowerShell process that holds the machine-wide input lock (the mutex
 // Global\agentic-input shared with studio-agentic) for the whole step: closing a window changes what is in front, so it
 // must not happen while another agent is using the mouse and keyboard. Held by another agent: nothing is closed.
 // lockName and waitSeconds are for the tests only (a test mutex, a short wait).

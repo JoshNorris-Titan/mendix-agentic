@@ -484,7 +484,7 @@ test("the registry's own checks: a new drive in a listed file, and node-entry ca
   assert.ok(real.includes("const ps = \"@(Get-CimInstance") && real.includes("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null })"), "the mutations above change something");
 });
 
-// The rule's own check, one case per form the old check missed (its "Known limits" list before SPB-258): each sample
+// The rule's own check, one case per form the old check missed (its earlier "Known limits" list): each sample
 // drives Studio Pro that way before the lock and must fail, and passes once the lock comes first.
 const LOCKED = (body) => `. (Join-Path $PSScriptRoot 'input-lock.ps1')\nAssert-UiInputLock\ntry {\n${body}\n} finally { Exit-UiInputLock }\n`;
 const UNLOCKED = (body) => `${body}\n. (Join-Path $PSScriptRoot 'input-lock.ps1')\nAssert-UiInputLock\ntry {\n'x'\n} finally { Exit-UiInputLock }\n`;

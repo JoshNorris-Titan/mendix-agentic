@@ -14,8 +14,8 @@ import { readSettings } from "../../../lib/settings.mjs";
 // launch checks are shared from there, and only a hands-off run's own fields are read here
 import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
 
-// Studio Pro versions every no-person route here has been proven on (studio-pro-box SPB-011 to SPB-073 on 11.12.6;
-// SPB-087 on 11.12.2, a copy of Titan Time). kickoff.ps1 and run.mjs refuse a hands-off run on any other until a
+// Studio Pro versions every no-person route here has been proven on (studio-pro-box research on 11.12.6;
+// on 11.12.2, a copy of Titan Time). kickoff.ps1 and run.mjs refuse a hands-off run on any other until a
 // project's onboarding proves it and adds it.
 export const PROVEN_VERSIONS = ["11.12.6", "11.12.2"];
 

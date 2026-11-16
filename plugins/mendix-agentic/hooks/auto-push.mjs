@@ -2,7 +2,7 @@
 // and push it to its private remote, so the workspace is its own backup.
 //
 // Runs only where the project turns it on (`backup.autoPush: true` in .claude/mendix-project.json;
-// off by default since suite 1.5.0, SPB-109) or when called with --enabled. Refuses outright in a repo whose root holds a .mpr, so it can never
+// off by default since suite 1.5.0) or when called with --enabled. Refuses outright in a repo whose root holds a .mpr, so it can never
 // commit a Mendix checkout. Refuses to commit files that look like secrets or are too
 // big; those are reported and left unstaged. Never blocks the session. The settings file may carry a UTF-8 or
 // UTF-16 byte-order mark (lib/settings.mjs).

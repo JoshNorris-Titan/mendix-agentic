@@ -1,6 +1,6 @@
 // Records how Gate 4 (review) or Gate 5 (prove) ended for the current ticket, in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json,
 // which box-commit and box-merge read. Run it as the last step of each gate.
-// (Gate numbers since SPB-265, 2026-11-13: review was Gate 5 and verify Gate 6 before, recorded as "5" and "6". The
+// (Gate numbers since 2026-11-13: review was Gate 5 and verify Gate 6 before, recorded as "5" and "6". The
 // file now carries a version marker (gates-file.mjs); one without it is started afresh here and never passes
 // commit.mjs or merge.mjs, so an old run's results are asked for again rather than misread.)
 //   node gate-result.mjs 4 green | red "<reason>"   Gate 4's verdict: every finding fixed or dismissed with evidence

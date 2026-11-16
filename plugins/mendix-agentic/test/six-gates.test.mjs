@@ -1,4 +1,4 @@
-// SPB-267 (epic SPB-265): the mirror retired and six gates. Gate 5's style-reach script on a fixture checkout, the
+// The mirror retired and six gates. Gate 5's style-reach script on a fixture checkout, the
 // hands-off run's one approval (the plan) holding Gate 3, and the write hooks no longer running on shell commands.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";

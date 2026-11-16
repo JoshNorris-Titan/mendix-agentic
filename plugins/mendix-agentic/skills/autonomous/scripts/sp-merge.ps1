@@ -14,7 +14,7 @@
 #   the step fails with "CLASH: <files>". Without -Combine those windows are cancelled and the step fails, as before.
 # -Mpr <path> finds the Studio Pro by the app file's lock instead of the autonomous block's app (vc.mjs).
 # A Sign In box (no saved sign-in for the server) fails the step: only a person can answer it.
-# The steps and window names were mapped on SPB-027 and SPB-045 (spikes/spb-027/dump-*.txt).
+# The steps and window names were mapped in the studio-pro-box spikes (spikes/spb-027/dump-*.txt).
 param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push')][string]$Step,
       [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision,
       [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '')
@@ -41,7 +41,7 @@ function Bar-Button([string]$name) {
 }
 function Commit-Window([string]$msg, [string]$combine = '') {
   $d = Expect @('Commit') 90
-  # the ids SPB-027 mapped can be missing (11.12.6): then the window's one message box, and the button by its name
+  # the ids the spike mapped can be missing (11.12.6): then the window's one message box, and the button by its name
   $e = Find-In $d 'Message' $CT::Edit
   if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
   # an empty message keeps the one Studio Pro filled in (a merge's own "Merge commit")
@@ -132,7 +132,7 @@ function Finish-Combine([string]$how) {
     if ($err) {
       $m = Get-Message $err; try { Close-Message $err } catch {}
       # a clash Studio Pro can't parse (both sides added the same file) comes as an Error first, then the usual clash
-      # bar or window: with the combine open, keep going so it's backed out like any clash (SPB-243 review re-proof)
+      # bar or window: with the combine open, keep going so it's backed out like any clash (review re-proof)
       if (-not (Combine-Open)) { Fail "Studio Pro: $m" }
       $soon = (Get-Date).AddSeconds(60); if ($soon -lt $until) { $until = $soon }
       $errSeen = $m
@@ -155,7 +155,7 @@ function Finish-Combine([string]$how) {
         # pushed: closing the box is tidying only, so a missing OK doesn't turn a push into a failure
         if ($m -like '*pushed to the server successfully*') { try { Press (Find-Button $done 'OK') } catch {}; return 'combined by rebase and pushed' }
         # every local commit was already on the server (the rebase dropped it as empty): nothing to push, and Push
-        # without testing would just close the window with no message (SPB-243 re-proof R7/R8)
+        # without testing would just close the window with no message (re-proof R7/R8)
         if (-not $pushed -and (Level)) { try { Press (Find-Button $done 'Finish') } catch {}; return 'combined by rebase; nothing left to push' }
         if (-not $pushed) {
           $b = Find-Button $done 'Push without testing'

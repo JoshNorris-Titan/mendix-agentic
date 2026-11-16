@@ -1,4 +1,4 @@
-// lint-register.mjs (studio-pro-box SPB-103, p3): every turned-off lint rule and every accepted finding is written down
+// lint-register.mjs (studio-pro-box review, p3): every turned-off lint rule and every accepted finding is written down
 // with its reason, and a lint run that can't see is not counted as clean. Each test builds a workspace under the OS temp
 // folder. Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
@@ -222,7 +222,7 @@ test("--command: running exactly what it prints on an app with no catalog gives 
     assert.doesNotMatch(r.stdout, /BLIND RUN|NO MODE/);
     assert.equal(r.status, 0, r.stdout);
 
-    // the lint half alone (what --command printed before SPB-182) on an app with no catalog is the blind run
+    // the lint half alone (what --command printed before the catalog check was added) on an app with no catalog is the blind run
     fs.rmSync(path.join(ws, "main", ".mxcli"), { recursive: true, force: true });
     sh(printed.slice(printed.indexOf("mxcli lint")));
     r = run(ws, "--output", saved);

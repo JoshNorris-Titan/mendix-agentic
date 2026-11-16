@@ -12,14 +12,14 @@
 //
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
 // command line leaves it out. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
-// lacks a note, and Studio Pro's branch manager is unreliable to drive (SPB-240 evidence).
+// lacks a note, and Studio Pro's branch manager is unreliable to drive (found when this was built).
 // When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
 // sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries, and push the result, but only
 // when Josh's message covers the round (the pass's `combine`). A clash is backed out in Studio Pro (Abort), nothing is
 // pushed, and the clashing files are named; a commit the step made stays as a local commit.
 // The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
-// Before every step it prints what it is about to do (project, checkout, branch, step, commit message). SPB-245 took
-// out the Windows Yes/No box that SPB-240 showed here: it often never reached Josh's screen, and his message asking for
+// Before every step it prints what it is about to do (project, checkout, branch, step, commit message). A later change took
+// out the Windows Yes/No box this used to show here: it often never reached Josh's screen, and his message asking for
 // the step is the confirmation.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

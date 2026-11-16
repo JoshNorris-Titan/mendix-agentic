@@ -1,4 +1,4 @@
-// anon-access.mjs (studio-pro-box SPB-103, r6): after a security change, every anonymous grant that existed at the
+// anon-access.mjs (studio-pro-box review, r6): after a security change, every anonymous grant that existed at the
 // last commit must still be there. Each test builds a tiny MPR v2 checkout (BSON .mxunit files, no .mpr) in a git repo
 // under the OS temp folder, changes it, runs the check, and removes the folder.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs

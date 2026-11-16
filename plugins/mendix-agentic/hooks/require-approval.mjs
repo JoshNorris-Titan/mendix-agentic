@@ -10,7 +10,7 @@
 //                command naming work/plans that does more than read while a plan there has one, in a hand
 //                session too
 // Everything else passes. A command can still reach the app in ways this can't see (a script that writes there); it
-// catches the ordinary route, so a slip is stopped. Registered in hooks.json for every tool. Before SPB-265 it also
+// catches the ordinary route, so a slip is stopped. Registered in hooks.json for every tool. Until 2026-11-13 it also
 // held edits to the mirror for a mirror approval; the mirror was retired on 2026-11-13.
 import fs from "node:fs";
 import path from "node:path";

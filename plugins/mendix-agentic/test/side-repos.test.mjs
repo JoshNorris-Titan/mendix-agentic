@@ -1,4 +1,4 @@
-// The autonomous mode's batch steps (studio-pro-box SPB-092, SPB-095): start.mjs --branch taking the checkout back to an
+// The autonomous mode's batch steps (from the studio-pro-box research): start.mjs --branch taking the checkout back to an
 // up-to-date main and putting a working copy of the project's own tests repo on the ticket's branch, then side-repos.mjs
 // committing, undoing and leaving it. The project's own mirror was the other side repo until the mirror was retired
 //; a ticket record that still names one is left alone. Every test builds a throwaway workspace with bare
@@ -177,7 +177,7 @@ test("a ticket record from before the mirror was retired leaves its mirror repo 
   const old = [{ kind: "mirror", dir: ui, restore: git(ui, "rev-parse", "HEAD") }];
   for (const fn of ["commitSide", "undoSide", "leaveSide"]) {
     const [line] = fn === "commitSide" ? side(ws, fn, "T-0", old, "x") : side(ws, fn, "T-0", old);
-    assert.match(line, /^mirror: .* left as it is \(the mirror was retired, SPB-265/, `${fn}: ${line}`);
+    assert.match(line, /^mirror: .* left as it is \(the mirror was retired, that repo is no longer part of a run\)/, `${fn}: ${line}`);
   }
   assert.equal(branch(ui), "ticket/T-0");
   assert.equal(fs.readFileSync(path.join(ui, "page.tsx"), "utf8"), "an old run's change\n", "nothing discarded");

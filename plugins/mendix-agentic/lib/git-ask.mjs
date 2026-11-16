@@ -1,5 +1,5 @@
 // The git commands that throw away uncommitted work, which Claude Code's own permission rules make wait for Josh's
-// approval (SPB-283, moved from deny to ask by SPB-286). In a Mendix workspace the model's changes stay uncommitted for
+// approval (first deny rules, since moved to ask). In a Mendix workspace the model's changes stay uncommitted for
 // a whole ticket, so these are the real risk. The list is Josh's (2026-11-13): exactly these six, nothing else.
 // Commit, push, merge, rebase, branch -d and the rest are deliberately not listed: where a project allows the shell
 // tools outright they run without a prompt, and the project's own rules (CLAUDE.md) govern when Claude commits.
@@ -9,7 +9,7 @@
 // allows bare "Bash" / "PowerShell", and in every permission mode (bypassPermissions proven, auto per the docs); Josh can approve
 // one at the prompt (2026-11-14: a plain `git switch <branch>` must be approvable, which a deny rule never is). Where
 // nobody can answer a prompt (a headless `claude -p` run, dontAsk mode) the call is refused, so unattended work stays
-// protected. Proven on Claude Code 2.1.325 (planning/reviews/spb-286-evidence/summary.txt).
+// protected. Proven on Claude Code 2.1.325.
 //
 // The upgrade (upgrade-suite/scripts/upgrade.mjs) moves a project over: it takes exactly these twelve out of
 // permissions.deny (2.1.0 put them there; any other deny entry stays) and adds any missing to permissions.ask, keeping

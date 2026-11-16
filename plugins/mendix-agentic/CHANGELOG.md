@@ -2,8 +2,7 @@
 
 ## 2.3.0 (2026-11-16)
 
-**"Commit as you go" for a session, and a failed commit that changed nothing doesn't use up Josh's ask** (SPB-291,
-SPB-292).
+**"Commit as you go" for a session, and a failed commit that changed nothing doesn't use up Josh's ask**.
 
 **What a project must do on taking this release:** run the upgrade, then `/reload-plugins`. There is no setting: it works
 in every project. A project whose own `CLAUDE.md` says Claude commits only when Josh asks each time should drop or
@@ -127,7 +126,7 @@ upgrade itself):
 
 ## 2.0.0 (2026-11-13)
 
-**The mirror is retired, and every project runs the same six gates** (epic SPB-265: SPB-266, SPB-267).
+**The mirror is retired, and every project runs the same six gates**.
 
 **What a project must do on taking this release:**
 
@@ -262,14 +261,14 @@ suite's Studio Pro UI steps refuse, instead of acting, while another agent (stud
 holds the input lock: hands-off runs, version-control's Studio Pro pull/merge (`vc.mjs` → `sp-merge.ps1`), run-app,
 convert (`convert-ui`, used by the nanoflows route), and `open-studio-pro`'s revive, including the one mendix-starter's
 `scaffold-model-structure` runs after each module. Run them again once that agent has finished. Half-done cases a
-project can hit until SPB-259 ships: a hands-off run whose end-of-run close-app is refused still finishes "done" with
+project can hit until a later fix ships: a hands-off run whose end-of-run close-app is refused still finishes "done" with
 Studio Pro left open (close it by hand before the next ticket's branch step); `commit.mjs`'s route without Studio Pro
 and `park.mjs` stop with a raw error if close-app is refused; revive in the hands-off route can close Studio Pro and
 then have its reopen refused, leaving it closed. Known limit: the session-start open from 1.24.0 (`open-on-start.mjs
 --launch`, through `open-studio-pro.ps1`) does not take the input lock yet.
 
-The release check and the upgrade, hardened (SPB-254; ported from studio-agentic's SAG-055/SAG-174 fixes and this
-ticket's review):
+The release check and the upgrade, hardened (ported from studio-agentic's SAG-055/SAG-174 fixes and its own
+review):
 
 - **No inherited repository-locating or config-injecting `GIT_*` variables** (`GIT_DIR`, `GIT_WORK_TREE`,
   `GIT_CONFIG_*` and similar) in any git call or claude step; git's terminal and credential-manager prompts are turned
@@ -489,7 +488,7 @@ Mirror tests:
 - **Nothing is required.** Optional clean-ups once taken: WebCoQuote can drop its own `post-port-remind.sh` hook and
   its `.claude/settings.json` entry; after the mirror engine upgrade, Titan Time can drop its *Gate numbers*
   correction in `main/CLAUDE.md` and WebCoQuote the "`ui\CLAUDE.md` is the suite's engine manual" override bullet in its
-  `CLAUDE.md` (lines listed in the repository's `planning/reviews/spb-145-evidence/project-lines-to-drop.txt`).
+  `CLAUDE.md`.
 - **Recommended on 11.12.x:** set `studioProVersion` (every onboarded project already does), so the error gate and
   `check-all.mjs` send the right call shape first time; without it they give or try both shapes.
 
@@ -684,7 +683,7 @@ The mirror's three sizes of check come into the suite, merged from Titan Time's 
    files the suite's `unit` group also includes, remove it or narrow it: the check now runs every group, and a file
    two groups run fails as "ran in more than one test group".
 7. Expect the new tests to find things the old copies didn't: the orphan-classes check now covers every module of the
-   app's own (SPB-173 lists what it found), and `test/suite/S8/definitions` fails until the app's widget definitions are
+   app's own, and `test/suite/S8/definitions` fails until the app's widget definitions are
    regenerated (`S8_WRITE_DEFINITIONS=1 npx vitest run test/suite/S8/definitions.test.ts`).
 
 ## 1.16.0 (2026-11-05)
@@ -841,7 +840,7 @@ is look-only, rather than refusing only the forms it knows are harmful:
   (`app/{.git,z}/config`, `.{g,}it`), a glob on the file name (`~/.gitconfi?`) or the Windows short name `GIT~1` is
   caught like the plain name.
 
-Still open, and filed as SPB-171: git whose name is built while the command runs in a way that leaves no
+Still open, and filed as a ticket: git whose name is built while the command runs in a way that leaves no
 trace of "git" in the text (PowerShell `-f` formatting and the like). Reading the command text can't close it.
 
 **What a project must do:** nothing. A read in the checkout with an option the list doesn't have is refused
@@ -917,8 +916,8 @@ tests and new end-to-end specs:
 - **What a project does:** with lint on, copy `lint/rules/example_microflow.star` into the checkout's
   `.claude/lint-rules/` again, and make sure the rules are there, not only in the workspace
   (WebCoQuote's are only in its workspace: lint has been running Mendix's built-in rules alone). Set
-  `tests.unit`, `tests.unitFolder`, `tests.newEndToEnd` and `preCommit.checks` where they apply (Titan
-  Time and WebCoQuote: SPB-142 and SPB-153).
+  `tests.unit`, `tests.unitFolder`, `tests.newEndToEnd` and `preCommit.checks` where they apply (filed
+  for Titan Time and WebCoQuote).
 
 ## 1.13.0 (2026-11-04)
 
@@ -946,7 +945,7 @@ Screen demos can record the design mirror and cloud dev, chosen by a setting:
   Gate 5 skips its recording with one line on a mirror or dev project; Gate 6 then compares with
   Gate 3's screenshots.
 - **What a project does:** nothing, to keep recording the local app. To record the mirror or dev, set
-  `screenDemo` in `.claude/mendix-project.json` (Titan Time and WebCoQuote: SPB-102 moves them).
+  `screenDemo` in `.claude/mendix-project.json` (Titan Time and WebCoQuote: a ticket moves them).
 
 ## 1.12.2 (2026-11-04)
 
@@ -1001,7 +1000,7 @@ Titan Time's picture checks and WebCoQuote's port report, for every mirror:
   change wasn't meant to touch, and rewrites the whole set after approval, committed with the change.
   The set is all or nothing: a mirror with a page that can't be shot cleanly (an unresolved marker, a
   role the app doesn't have) gets no set, and Gate 3 names the page and carries on without the
-  comparison (SPB-165 is a set that leaves such pages out).
+  comparison (a set that leaves such pages out is filed as a ticket).
 - **The styling fast lane is Titan Time's.** After `blast` and the theme checks it runs
   `diff --reference --reached-by <scss file>`, Josh takes one look starting with the screens that moved,
   a moved screen `blast` never named stops the lane, and the set is rewritten after his next app run.
@@ -1013,7 +1012,7 @@ Titan Time's picture checks and WebCoQuote's port report, for every mirror:
 - **What a project does:** upgrade the mirror's engine and run `npm install`. Titan Time and WebCoQuote
   already have their own `scripts/diff.mjs`: the upgrade lists it, and `--take-suite scripts/diff.mjs`
   takes the suite's (same command). A mirror with no `baselines/` gets its set at its next Gate 3. The
-  three sizes of check (quick, background, nightly) are SPB-164, not in this release.
+  three sizes of check (quick, background, nightly) are filed separately, not in this release.
 
 ## 1.11.3 (2026-11-04)
 
@@ -1114,7 +1113,7 @@ and the git guard closes gaps every project had.
 - **Fixed:** git straight after bash `NAME=value` words or a bare prefix command (`env git`,
   `time git`, `command git`, `nice git`, `builtin git`, `sudo git`, `nohup git`, `exec git`) was never
   checked; it is now judged like a bare `git`. Prefix commands with options of their own (`nice -n 5
-  git`, `env -i git`) are not yet; they and the other older gaps the reviews found are SPB-147.
+  git`, `env -i git`) are not yet; they and the other older gaps the reviews found are filed as a ticket.
   A subcommand is matched in its exact case, as git matches built-ins (`git Commit` runs an alias).
   PowerShell's curly quotes (“ ” ‘ ’) are now read as quotes, as PowerShell reads them; before, text
   between them could hide a git command from the guard.
@@ -1124,8 +1123,7 @@ and the git guard closes gaps every project had.
 ## 1.9.0 (2026-11-04)
 
 The mirror's engine takes in what Titan Time, WebCoQuote and Ameristar changed in their own copies,
-and works for apps on Studio Pro 11.12 and 11.15 alike (SPB-126; the sort Josh approved is
-`planning/reviews/spb-126-sort.html`). Proven on copies of all four projects' mirrors.
+and works for apps on Studio Pro 11.12 and 11.15 alike (from a sort Josh approved). Proven on copies of all four projects' mirrors.
 
 - **No project's names in the engine.** Every engine file, comments and tests included, uses neutral
   examples; nothing names Titan Time, WebCoQuote, Ameristar or Brookfield, so a locked copy can go into
@@ -1133,7 +1131,7 @@ and works for apps on Studio Pro 11.12 and 11.15 alike (SPB-126; the sort Josh a
 - **One engine for 11.12 and 11.15.** Where the two versions differ (the error check's request shape, the
   container classes on outermost layout grids, three model key names, the file uploader's hidden box by
   widget version) both behaviours are kept behind a version switch (`src/model/mendix-version.ts`).
-  Abilities seen only on 11.12 are listed in SPB-135 to recheck on 11.15.
+  Abilities seen only on 11.12 are listed in a ticket to recheck on 11.15.
 - **New from WebCoQuote:** snippets drawn inside pages; sliding side menus; the stock Atlas layouts;
   group box, file manager, static image, navigation list and HTML element widgets; glyph icons;
   filters on a column that shows a linked item's value; conditional editability; planned roles and
@@ -1163,8 +1161,8 @@ and works for apps on Studio Pro 11.12 and 11.15 alike (SPB-126; the sort Josh a
 **What a project must do:** nothing until it moves its mirror onto the managed engine. At that
 move: run `engine.mjs upgrade`, decide each listed file (the sort page covers Titan Time, WebCoQuote,
 Ameristar and Brookfield as of 2026-11-04), then move the project's own layouts, widgets, page lists and
-test groups into the files above and set its `mirror.*` settings. The moves made on the proof copies are
-in SPB-126's Notes. A page whose widgets carry role gates may need its sample data to name the role it is
+test groups into the files above and set its `mirror.*` settings.
+A page whose widgets carry role gates may need its sample data to name the role it is
 seen as (`pages.<Page>.defaultRole`), now that the gates apply inside layouts.
 
 ## 1.8.1 (2026-11-03)
@@ -1192,7 +1190,7 @@ A hands-off run no longer hangs when a phase leaves something running.
 ## 1.8.0 (2026-11-03)
 
 The improvements Titan Time, WebCoQuote and Josh's own skills made separately are back in the suite
-(the sort is `planning/reviews/spb-112-sort.html`). Each project gets them on upgrade; nothing
+(after a sort). Each project gets them on upgrade; nothing
 in a project changes until it does.
 
 - **One launcher: `open-studio-pro`.** Opens the project's checkout in Studio Pro from its settings,
@@ -1279,7 +1277,7 @@ The mirror's engine is the suite's, installed and upgraded as a managed copy, an
 - **What a project gets:** nothing changes in a mirror until `engine.mjs upgrade` runs there. A mirror
   the suite has never managed passes every check with a "not managed" note. **Do this** (when a
   project moves onto the suite): run `engine.mjs status`; Josh decides each listed file; then
-  `upgrade`, `npm install` and the mirror's checks. Titan Time and WebCoQuote wait for SPB-126.
+  `upgrade`, `npm install` and the mirror's checks. Titan Time and WebCoQuote wait for later work.
 
 ## 1.5.0 (2026-11-03)
 
@@ -1320,7 +1318,7 @@ the safety floor is written down and tested.
   read by any step yet.
 - **`screenDemo.dir`** sets where demo videos go (default `Desktop\artifacts\recordings`).
   `cloud.environments.production` names production for `check-logs` (after `cloud.logEnvironment`).
-- **Which rules win, and the safety floor**, are in `core.md` (SPB-111 puts it in front of every
+- **Which rules win, and the safety floor**, are in `core.md` (suite 1.7.0 puts it in front of every
   session). A test runs the floor hooks against a project file with every setting at its loosest,
   and the only exceptions are the named two: `autonomous.commitVia: "studio-pro"` and
   `preflight.enabled: false`. With the second set, session start says once that the first-write
@@ -1489,7 +1487,7 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
 - **`lint-toolkit`** (optional): the mxcli lint rules and command guides that Titan Time and
   WebCoQuote shared word for word, off unless a project turns it on.
 - The naming rules (`rules/naming.json`) stay here for now so the naming check keeps working;
-  making them a rule set a project chooses is studio-pro-box SPB-109.
+  making them a rule set a project chooses is a studio-pro-box ticket.
 - Versions below are mendix-starter's, when it was one plugin.
 
 ## 0.9.3 (2026-10-30)
@@ -1506,7 +1504,7 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
 - `set-run-config.mjs` warns, rather than stops, the first time an app was never opened, and
   refuses settings saved under another spelling of the app's path. `setup.mjs` refuses an option
   it doesn't know or a missing value, instead of switching on with defaults.
-- Proven on a disconnected copy of WebCoQuote (studio-pro-box SPB-089): a practice ticket ran from
+- Proven on a disconnected copy of WebCoQuote: a practice ticket ran from
   plan to a pushed `ticket/<id>`, the mirror's branch kept local, in 13 minutes. Known gap: converting a
   flow inside a folder.
 
@@ -1531,14 +1529,14 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
   app as each role skips `role-screens.mjs`.
 - **Fixes from review:** `run-app.ps1` no longer counts a sibling checkout whose folder name starts
   the same; `convert-ui.ps1` scrolls the nearest scrolling ancestor of the module row.
-- Proven on a disconnected copy of Titan Time (studio-pro-box SPB-095): a practice ticket ran from
+- Proven on a disconnected copy of Titan Time: a practice ticket ran from
   plan to a pushed `ticket/<id>` in the app and the mirror, with Titan Time's own workspace rules
   and hooks, in 12 minutes.
 
 ## 0.9.1 (2026-10-29)
 
 - **Studio Pro 11.12.2 is proven** for the autonomous mode (`PROVEN_VERSIONS`), on a disconnected
-  copy of Titan Time (studio-pro-box SPB-087): open and close, the model service (layouts,
+  copy of Titan Time: open and close, the model service (layouts,
   security, settings, Java actions, nanoflows, convert, scheduled events, task queues, private
   values), run and stop the app, the gate results, Studio Pro's own Commit and Push to a
   `ticket/<id>` branch with its metadata note, and park's refusal.
@@ -1589,7 +1587,7 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
   security, settings, Java actions, nanoflows, scheduled events, private values, convert). Proven
   on Studio Pro 11.12.6 only; other versions, 11.15 included, are refused until proven
   (`config.mjs`). Moved here
-  from studio-pro-box (SPB-011 to SPB-086), where it was built and tested.
+  from studio-pro-box, where it was built and tested.
 - **New hook `require-approval`** (every tool): in a workspace with the autonomous mode on,
   refuses mirror and model writes until the plan (and the mirror) are approved on the review page,
   and any tool call that writes an approval line itself, hand-driven sessions included; it blocks

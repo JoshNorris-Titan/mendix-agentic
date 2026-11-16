@@ -8,7 +8,7 @@
 //
 // MENDIX_AGENTIC_REPO overrides the repository (tests point it at a local git repo).
 //
-// SPB-254 brought in the fixes studio-agentic's two review rounds made to its copy of this file (its SAG-055 and
+// This brought in the fixes studio-agentic's two review rounds made to its copy of this file (its SAG-055 and
 // SAG-174): git runs without inherited GIT_* variables, a stale lock in the releases repository is recovered,
 // versions are parsed strictly, and every file in the data folder is named for this plugin.
 import fs from "node:fs";
@@ -66,7 +66,7 @@ export function isInstalledCopy(root = pluginRoot()) {
 // default for this plugin. A relative value would land in the project, so it is ignored. Every
 // name this file keeps there starts with "mendix-agentic", so a data folder shared by mistake with
 // another plugin (studio-agentic keeps studio-agentic-releases.git and the like) is never read,
-// rewritten or deleted. Releases before SPB-254 used unprefixed names
+// rewritten or deleted. Earlier releases used unprefixed names
 // (newest-release.json, releases.git, changelog-<tag>.md); those are no longer read, and are left
 // where they are.
 export function dataDir() {

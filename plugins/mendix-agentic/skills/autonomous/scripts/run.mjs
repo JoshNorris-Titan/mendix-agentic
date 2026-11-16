@@ -1,4 +1,4 @@
-// Runs one ticket through the gates with no person but Josh's approval of the plan (studio-pro-box SPB-028, SPB-086).
+// Runs one ticket through the gates with no person but Josh's approval of the plan (from the studio-pro-box research).
 // Each phase is an unattended session started by kickoff.ps1 -Print; between them this waits for Josh's approval on the
 // review page (serve.mjs must be running) and then continues the same session, so nobody has to tell the agent to go on.
 //   Phase A  Gates 1-2: the plan and its review page, then the session ends

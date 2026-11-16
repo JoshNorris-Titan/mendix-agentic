@@ -41,7 +41,7 @@ $expected = @('Run Project', 'Notification Stack')  # the run progress window an
 $others = { @($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $sp.Id)) | Where-Object {
       $_.Current.ControlType -eq $CT::Window -and $_.Current.NativeWindowHandle -ne $sp.MainWindowHandle -and $_.Current.Name -and $_.Current.Name -notin $expected }) }
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
-# The Run menu only lists its items while Studio Pro is in front (SPB-070: "Run > Stop not found" and "Run > Run Locally
+# The Run menu only lists its items while Studio Pro is in front (seen in testing: "Run > Stop not found" and "Run > Run Locally
 # not found" both went away once it was brought forward), so every look at the menu brings it to the front first.
 function Front { try { Assert-Front $sp } catch { Fail "couldn't bring Studio Pro to the front: $($_.Exception.Message)" } }
 function Test-StopEnabled {

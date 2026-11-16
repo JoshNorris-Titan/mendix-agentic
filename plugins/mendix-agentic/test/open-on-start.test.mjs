@@ -251,7 +251,7 @@ test("the messages name the app, the port, the command and /mcp", async () => {
   assert.match(say.already("Demo"), /Another session/);
 });
 
-// ---- SPB-256: the session-start launch holds the machine-wide input lock ----------------------------------------
+// ---- the session-start launch holds the machine-wide input lock ----------------------------------------
 // The lock is probed with a test mutex (Global\agentic-input-test-<guid>) held by a windowless PowerShell standing in
 // for studio-agentic's AI Studio driver; the launcher is a stand-in that records that it ran and whether the lock was
 // held by its own process while it ran. Nothing here opens Studio Pro.

@@ -1,4 +1,4 @@
-# UI helpers for run-app.ps1 (from studio-pro-box SPB-015). Dot-source it. Everything targets the Studio Pro process
+# UI helpers for run-app.ps1 (from the studio-pro-box spikes). Dot-source it. Everything targets the Studio Pro process
 # run-app.ps1 found by the app's .mpr.lock, never "the first studiopro", because another app's may be open beside it.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -62,7 +62,7 @@ public static class M {
 Assert-UiInputLock   # taken as this file loads, so a script that loads it has the lock before its first UI
                      # Automation call or click, and refuses while another agent holds it
 # Bring the app's Studio Pro forward (Alt tap only when another process is in front, then Esc to disarm the
-# menu bar, per SPB-014) and refuse to go on unless one of its windows is in front. First of all it takes the input
+# menu bar) and refuse to go on unless one of its windows is in front. First of all it takes the input
 # lock, or refuses while another agent holds it.
 function Assert-Front($p) {
   Assert-UiInputLock

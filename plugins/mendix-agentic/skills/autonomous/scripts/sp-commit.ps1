@@ -9,7 +9,7 @@ $p = Get-AppStudioPro $App
 Invoke-Menu $p 'Version Control' 'Commit*'
 # Commit first shows "Prepare commit" while it fetches, which can end in an error box instead
 # or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for
-# the remote, SPB-087): only a person can answer that, once, with "Keep me signed in"; cancel it and say so
+# the remote, seen in testing): only a person can answer that, once, with "Keep me signed in"; cancel it and say so
 function Stop-OnSignIn {
   $s = Get-Dialogs $p | Where-Object { $_.Current.Name -eq 'Sign In' } | Select-Object -First 1
   if (-not $s) { return }

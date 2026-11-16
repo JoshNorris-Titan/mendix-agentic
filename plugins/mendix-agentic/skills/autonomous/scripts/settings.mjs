@@ -119,7 +119,7 @@ try {
       return { $ID: id(), $Type: "JavaActions$JavaActionParameter", name: pn, description: "", category: "", isRequired: true,
         actionParameterType: { $ID: id(), $Type: "CodeActions$BasicParameterType", type: codeType(pt) } };
     });
-    // the shape of a Java action read from the throwaway (FeedbackModule.ValidateEmail), SPB-040
+    // the shape of a Java action read from the throwaway (FeedbackModule.ValidateEmail)
     const unit = { $ID: id(), $Type: "JavaActions$JavaAction", name, documentation: "", excluded: false, exportLevel: "Hidden",
       actionTypeParameters: [], actionParameters: params, actionReturnType: codeType(opts("returns")[0] ?? "Boolean"),
       modelerActionInfo: null, actionDefaultReturnName: "ReturnValueName" };

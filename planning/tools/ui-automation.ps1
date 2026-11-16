@@ -1,4 +1,4 @@
-# shared helpers (copied from the archive's spikes/spb-015/common.ps1 by SPB-108). Dot-source it. Everything targets the Studio Pro showing the throwaway app,
+# shared helpers (copied from the archive's spikes/spb-015/common.ps1). Dot-source it. Everything targets the Studio Pro showing the throwaway app,
 # never "the first studiopro", because a real project's Studio Pro may be open beside it.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -63,7 +63,7 @@ public static class M {
 '@
 [M]::SetProcessDPIAware() | Out-Null  # physical pixels; the screen is scaled 150%
 # Bring the throwaway forward (Alt tap only when another process is in front, then Esc to disarm the
-# menu bar, per SPB-014) and refuse to go on unless one of the throwaway's windows is in front.
+# menu bar) and refuse to go on unless one of the throwaway's windows is in front.
 function Assert-Front($p) {
   # a minimized window keeps its UI Automation tree but draws nothing, and its Run menu lists no items
   if ([W]::IsIconic($p.MainWindowHandle)) { [W]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep -Milliseconds 800 }

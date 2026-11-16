@@ -1,5 +1,5 @@
 // The repo beside the app checkout that a run also changes, kept on the ticket's own branch, so tickets in a batch
-// never mix and nothing reaches its main (studio-pro-box SPB-092):
+// never mix and nothing reaches its main (from the studio-pro-box research):
 //   tests   a project's own end-to-end test repo (workflow.tests): a separate working copy (git worktree) on the
 //           ticket's branch, cut from origin/main, so Josh's own edits in that repo are never touched
 // A project's own mirror repo was the other side repo until the mirror was retired (2026-11-13). A ticket

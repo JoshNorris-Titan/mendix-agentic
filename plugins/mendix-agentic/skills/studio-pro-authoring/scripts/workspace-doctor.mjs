@@ -138,7 +138,7 @@ export function doctor(root, project) {
   if (!retired.length) ok("no retired or renamed settings in .claude/mendix-project.json");
 
   // The git commands that throw away uncommitted model work wait for approval by permission rules, not a hook
-  // (SPB-283; ask rather than deny since SPB-286, so Josh can approve one at the prompt).
+  // (ask rather than deny, so Josh can approve one at the prompt).
   lines.push("== git ask rules ==");
   const cs = readClaudeSettings(root);
   if (cs.error) warn(`.claude/settings.json ${cs.error}, so the git ask rules can't be checked`);
