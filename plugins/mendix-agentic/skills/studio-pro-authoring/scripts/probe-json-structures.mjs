@@ -7,7 +7,8 @@
 // with a modelPort); --dir is the app folder, searched for the new unit on disk.
 //
 // MCP attempts, each recorded with the call, the reply, the MCP read-back, the model-service read-back of the tree,
-// a per-document ped_check_errors and whether the unit is on disk:
+// ped_check_errors (11.15: by name prefix, so a later document named with that prefix is included too; 11.12.x:
+// returns "No errors found" for a type its read calls unknown, so it is not a real check there) and whether the unit is on disk:
 //   1 mcp-create-snippet     create with only jsonSnippet
 //   2 mcp-set-snippet        change jsonSnippet on that structure
 //   3 mcp-add-elements       create with jsonSnippet, then add a tree in Studio Pro's shape with ped_update_document
@@ -15,7 +16,7 @@
 //                            (so the read-back shows whether the constructor's tree or the snippet's wins)
 // Model-service attempt:
 //   5 ms-create              POST /model/units with jsonSnippet and the full tree in Studio Pro's shape
-// Outcomes: tree-built (tree read back equals the expected one), tree-other (a tree, but not that one), tree-empty
+// Attempt 3 is "refused" when its add is refused even though its create worked. Outcomes: tree-built (tree read back equals the expected one), tree-other (a tree, but not that one), tree-empty
 // (the model service shows no elements), refused, read-error. `mcpShowsTree` records whether the MCP read returned
 // an `elements` key at all, separately from whether a tree exists.
 import fs from "node:fs";
@@ -116,7 +117,9 @@ async function attempt(name, docName, steps, expectTree) {
 // ---------- run ----------
 if (argv.includes("--clean")) { await cleanup(); finish(); }
 const mods = await call("list_modules", {});
-if (!new RegExp(`"${mod}"`).test(mods.text)) {
+// the probe owns its module: refuse one that already exists, so --clean only ever deletes what a probe made
+if (new RegExp(`"${mod}"`).test(mods.text)) { log.blocked = `module ${mod} already exists; pick another --module or run --clean if a probe left it`; finish(); }
+{
   const r = await call("ped_create_module", { moduleName: mod });
   log.moduleCreate = r;
   if (!r.ok) { log.blocked = `module not created: ${r.text}`; finish(); }

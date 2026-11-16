@@ -2,7 +2,8 @@
 
 The authoritative run is the second one (after the no-context review). Each version was probed with
 `probe-json-structures.mjs <port> --app <name> --dir <folder> --keep`, then `mx check` ran on a full copy of the app
-folder while the structures were still in it, then `--clean` removed them.
+folder while the structures were still in it, then `--clean` removed them. The 11.12.6 and 11.15.0 runs came before the 10 s module lookup was added (their logs
+have no `moduleLookupTries`); the script is otherwise the same for all three.
 
 | File | What |
 |---|---|

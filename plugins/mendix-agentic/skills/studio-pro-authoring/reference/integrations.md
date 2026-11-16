@@ -19,6 +19,11 @@ Studio Pro derives the element tree.
     "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"}}]}
 ```
 
+**Version note (SPB-027, 2026-11-16).** This MCP route works on 11.15 only, and even there the read never shows the
+element tree. On 11.12.6 and 11.12.2 MCP refuses JSON structures entirely: create, read, change and error check.
+Until SPB-028 ships a route for every version, on 11.12.x hand Josh the sample to paste in Studio Pro; details in
+`tested-limits.md` "JSON structures on three versions".
+
 Use a real sample with every field present (nulls lose their type), arrays with one item, and no
 real customer data or secrets in the snippet.
 

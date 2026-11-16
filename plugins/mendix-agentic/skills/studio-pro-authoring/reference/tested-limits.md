@@ -30,11 +30,11 @@ date-time) and `"total":12.5` for the snippet change and the model-service creat
 | MCP change `jsonSnippet` (S1 → S2) | refused: "not supported" | refused (same) | works; tree rebuilt to S2 |
 | MCP `add` of a tree on `/elements` | refused (create refused first) | refused (same) | refused: "Property 'elements' is not an array" |
 | MCP create with a constructor tree whose names differ from what S1 gives | refused | refused | accepted, constructor tree dropped: the read-back is S1's derived tree, not the given names |
-| MCP read shows the tree | n/a | n/a | **no**: `ped_read_document` returns the name and snippet only |
+| MCP read of an existing structure | **refused**: "Unknown document type 'JsonStructures$JsonStructure'" (even one the model service made) | refused (same) | the name and snippet only, **never the tree** |
 | Model service create (S2, full tree in Studio Pro's shape, fresh `$ID` on every element) | works | works | works |
 | Model service read of the tree | works | works | works |
-| Tree read back equals the probe's generated tree | yes | yes | yes, for MCP-built trees too (S1 and S2), so the generator matches Studio Pro's own derivation |
-| `ped_check_errors` per structure | No errors found | No errors found | No errors found |
+| Tree read back equals the probe's generated tree | yes, but a round trip only (the probe wrote it) | yes, round trip only | yes, for MCP-built trees too (S1 and S2): the only proof the generator matches Studio Pro's own derivation. That 11.12 would derive the same shape is assumed |
+| `ped_check_errors` per structure | "No errors found", **not a real check**: the same server calls the type unknown; trust `mx check` | same | No errors found |
 | Unit file on disk straight after the write (no Ctrl+S) | yes | yes | yes |
 | `mx check` on a full copy holding the structure | 0 errors | 5: four CE0007 on SPB-015's `ZZ_AccessRules.ZZ_Item`, one CE0066 "entity access out of date" on `Main`'s domain model (likely the same leftovers); none about JSON | 0 errors |
 
@@ -43,6 +43,9 @@ field `Value` with path `(Object)|field`, PascalCase exposed name, min 0 max 1, 
 -1 otherwise, `originalValue` the JSON literal (strings quoted; date-times as `"2026-01-01T10:00:00.0000000Z"`); an array
 is `Array` (`Lines`) holding one `Object` item with max -1 and a singular exposed name (`Line`). Types seen: String,
 Integer, Decimal, DateTime. The probe's `el`/`val`/`lines` helpers build exactly this.
+
+So on 11.12.x MCP can neither create, read, change nor check a JSON structure: every JSON step goes through the
+model service, and `mx check` is the error check.
 
 On 11.12.2 a module MCP has just created can take a moment to appear in the model service; look it up again.
 

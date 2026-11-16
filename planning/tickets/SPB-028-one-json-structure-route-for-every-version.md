@@ -27,3 +27,5 @@ Build the one way the suite makes a JSON structure, picked from SPB-027's findin
 - [ ] `integrations.md` has a per-version route table that lists 11.15 explicitly
 
 ## Notes
+
+From SPB-027: on 11.12.x MCP can't create, read, change or error-check a JSON structure (read says "Unknown document type"), so every JSON step there, reads included, goes through the model service, and `mx check` is the error check. The route needs the app opened with a `modelPort`. After an MCP module create, look the module up again for up to 10 s (11.12.2). Studio Pro's tree rules and generator helpers: `tested-limits.md` and `probe-json-structures.mjs`. Open choice: generate the tree everywhere, or on 11.15 create over MCP and read back through the model service.

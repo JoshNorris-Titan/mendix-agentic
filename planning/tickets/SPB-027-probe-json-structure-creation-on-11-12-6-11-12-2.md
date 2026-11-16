@@ -40,3 +40,9 @@ Routes to weigh in SPB-028 if 11.12 fails: explicit element tree, page-editor-st
 - Cleanup: every `--clean` run deleted ZZ_Json (`moduleLeft: false`). The 11.12.2 port was restored to 7787, and Titan Time and WebCoQuote were reopened. Both were closed with no unsaved model work; Titan Time had one saved, uncommitted theme `.scss` change, untouched.
 - `planning/tools/apps.json`: tt-proof (8782) and ameristar-proof (8791) get a model service when opened.
 - Fresh no-context review: 8 findings, all addressed in this run (evidence recorded, probe bugs fixed, CE0066 attributed accurately, samples named S1/S2, the constructor-tree reasoning written down).
+- Second fresh no-context review: no probe bug changed a result. Fixed from it:
+  - On 11.12.x, `ped_read_document` refuses even an existing structure ("Unknown document type"), so its "No errors found" is not a real check there; `mx check` is.
+  - On 11.12.x, tree equality is a round trip only.
+  - `integrations.md` now carries a version note.
+  - The README says when the lookup retry was added.
+  - The probe refuses an existing module (so `--clean` only deletes what a probe made), and its comments name the prefix check and attempt 3's label.
