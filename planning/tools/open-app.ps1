@@ -3,7 +3,7 @@
 # Steps: refuse if a Studio Pro of the version is open (or one whose version can't be read); back up Settings.sqlite
 # and set the port (set-mcp-port.mjs); launch; wait until the app's .mpr.lock is rewritten after the launch and names a
 # live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
-# Usage: powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield [-ExtraArgs '--flag1 --flag2']
+# Usage: powershell -File planning\tools\open-app.ps1 -App <any key in apps.json: throwaway, brookfield, starter, starter-rehearsal, proof, brookfield-proof, tt-proof, ameristar-proof> [-ExtraArgs '--flag1 --flag2']
 param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '')
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -11,13 +11,16 @@ $cfg = Get-Content (Join-Path $here 'apps.json') -Raw | ConvertFrom-Json
 $a = $cfg.apps.$App
 if (-not $a) { throw "No app '$App' in apps.json (known: $(($cfg.apps.PSObject.Properties.Name) -join ', '))" }
 if (-not (Test-Path -LiteralPath $a.mpr)) { throw "$App's .mpr isn't at $($a.mpr); fix apps.json" }
+# an app may name its own Studio Pro version and exe (tt-proof is 11.12.2, ameristar-proof 11.15.0); otherwise the top-level ones
+$version = if ($a.version) { $a.version } else { $cfg.version }
+$studioPro = if ($a.studioPro) { $a.studioPro } else { $cfg.studioPro }
 
 $all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
 # an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess
 $unknown = @($all | Where-Object { -not $_.ExecutablePath })
 if ($unknown) { throw "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', '); elevated?). Close it first." }
-$open = @($all | Where-Object { $_.ExecutablePath -like "*\$($cfg.version)\*" })
-if ($open) { throw "A Studio Pro $($cfg.version) is already open (pid $($open.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
+$open = @($all | Where-Object { $_.ExecutablePath -like "*\$version\*" })
+if ($open) { throw "A Studio Pro $version is already open (pid $($open.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
 $lock = "$($a.mpr).lock"
 function Get-LockHolder {
   $id = try { (Get-Content -LiteralPath $lock -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
@@ -26,7 +29,7 @@ function Get-LockHolder {
 $held = Get-LockHolder
 if ($held) { throw "$App is already open (studiopro pid $($held.Id))" }
 
-$set = node --no-warnings (Join-Path $here 'set-mcp-port.mjs') $cfg.version $a.port
+$set = node --no-warnings (Join-Path $here 'set-mcp-port.mjs') $version $a.port
 if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 "port: $set"
 
@@ -48,7 +51,7 @@ if ($a.modelPort) {
   "model service: 127.0.0.1:$($a.modelPort), token in $tokenFile"
 }
 $launched = Get-Date
-Start-Process $cfg.studioPro -ArgumentList (@($a.args) + $extra + "`"$($a.mpr)`"") | Out-Null
+Start-Process $studioPro -ArgumentList (@($a.args) + $extra + "`"$($a.mpr)`"") | Out-Null
 # the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
 # a lock left from an earlier session doesn't count, only one written after this launch
 $deadline = (Get-Date).AddMinutes(5); $owner = $null

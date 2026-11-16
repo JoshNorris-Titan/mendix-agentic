@@ -97,6 +97,17 @@ On 11.15.0 access can be reduced over the connection: removing a module role and
 access rule both took effect and read back correctly (`tested-limits.md`). On 11.12.2 they did
 not; there, hand Josh the exact change to make in Studio Pro.
 
+**Changing a rule in place** (SPB-015, `tested-limits.md` *Access rule writes on three versions*):
+`set` on `/entities/N/accessRules/R/xPathConstraint`, `allowCreate` and `allowDelete` works on
+11.12.2, 11.12.6 and 11.15.0. `moduleRoles` is an array: never `set`, use `remove` (index) or
+`add` (a qualified role name). `set` on `defaultMemberAccessRights` and on one member's
+`memberAccesses/M/accessRights` works on 11.12.6 and 11.15.0 and is **refused on 11.12.2**, as
+is removing a rule or a member access; there these are Josh's Studio Pro steps (Access rules tab,
+edit the rule). Never try remove-and-re-add of a member on 11.12.2: the remove is refused but the
+add lands, leaving a duplicate entry. (The 11.12.2 rule removal was refused on an entity already
+holding that duplicate; not repeated on a clean one.) Find the rule by its roles and XPath, never by position;
+one operation per call; read every rule and member back afterwards.
+
 - Get access right the first time anyway: write the rule complete and minimal, then read it back.
 - To shrink access, remove or narrow the rule itself, then read it back.
 - Never "fix" a too-wide rule by adding a stricter one beside it; rules combine with OR.
