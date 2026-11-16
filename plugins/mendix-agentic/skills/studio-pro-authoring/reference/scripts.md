@@ -135,7 +135,8 @@ node ds-smoke.mjs --prefix ACT_
   (SPB-016). Change is one of `--member A,B --rights X`, `--default-rights X`, `--xpath "<new>"`,
   `--create true|false`, `--delete true|false`, `--add-role R`, `--remove-role R`, `--remove-rule`, or `--new-rule` (house style;
   on an entity with no rule yet the member list comes from its own attributes and owned associations; a specialization is refused).
-  `--default-rights` other than None is refused without `--exception "<reason>"`, which is echoed.
+  `--default-rights` above None, `--create true`, `--delete true` and an empty `--xpath` are refused without `--exception "<reason>"`, which is echoed.
+  On a first rule, `check` also reports members Studio Pro added that the plan did not send (UNEXPECTED); a generalization it cannot read is refused.
   `plan` matches the rule by roles plus XPath (never position) and members by name, exits 1 listing candidates on
   no or several matches, calls out other roles in the rule, saves a snapshot of every rule and member, and prints
   one `ped_update_document` call per operation. On 11.12.2 it prints Studio Pro steps for

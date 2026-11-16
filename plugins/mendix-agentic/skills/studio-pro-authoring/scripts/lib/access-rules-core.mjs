@@ -41,6 +41,36 @@ export function versionCaps(version) {
   };
 }
 
+// An entity read's generalization, interpreted conservatively. No generalization-ish field, or one that is empty or a
+// NoGeneralization, is none. A Generalization naming its parent is a specialization. Anything else is unknown, and
+// the first-rule path refuses it (the read shape is proven only for an entity without one: SPB-017 live run).
+export function generalizationOf(entity) {
+  const keys = Object.keys(entity ?? {}).filter((k) => /generali[sz]/i.test(k));
+  if (!keys.length) return { none: true };
+  let found = null;
+  for (const k of keys) {
+    const g = entity[k];
+    if (g == null || g === "") continue;
+    if (typeof g === "object" && /NoGeneralization/.test(String(g.$Type ?? ""))) continue;
+    if (typeof g === "string" && /NoGeneralization/.test(g)) continue;
+    if (typeof g === "object" && /\$Generalization$/.test(String(g.$Type ?? "")) && typeof g.generalization === "string" && g.generalization) { found = g.generalization; continue; }
+    return { unknown: `${k}: ${JSON.stringify(g).slice(0, 120)}` };
+  }
+  return found ? { parent: found } : { none: true };
+}
+
+// After a first rule (snapshot had no rules): the landed rule's members against the entity's own members now.
+// Returns UNEXPECTED texts for members Studio Pro added that the plan didn't send, or a count that differs.
+export function firstRuleMemberCheck(intentRule, liveRules, entityMembersNow) {
+  const out = [];
+  const live = liveRules.find((r) => ruleKey(r) === ruleKey(intentRule));
+  if (!live) return out;
+  const sent = new Set(intentRule.members.map((m) => m.member));
+  for (const m of live.members) if (!sent.has(m.member)) out.push(`${ruleKey(live)}: member ${m.member} landed but the plan didn't send it`);
+  if (live.members.length !== entityMembersNow.length) out.push(`${ruleKey(live)}: ${live.members.length} members landed; the entity has ${entityMembersNow.length} attributes and owned associations`);
+  return out;
+}
+
 // Every member an entity's first rule must list, from the entity itself (no rule to copy from): its attributes and
 // the associations it owns (parent), plus owner-Both associations where it is the child. Names as the rules hold
 // them (SPB-015 evidence): attribute "Mod.Entity.Attr", association "Mod.Assoc". An association's parent/child may
@@ -167,6 +197,7 @@ export function buildPlan(ctx) {
     if (change.xpath == null || change.xpath === true || !squash(change.xpath)) return out({ error: "--new-rule needs --xpath \"[...]\" (house style: every rule has a row constraint)" });
     let template = rules[0];
     if (!template) {
+      if (ctx.generalizationUnknown) return out({ error: `UNKNOWN GENERALIZATION: ${entityQ} has no rule yet and its generalization field can't be read (${ctx.generalizationUnknown}); write the first rule by hand (security.md, rule 4)` });
       if (ctx.generalization) return out({ error: `SPECIALIZATION: ${entityQ} has no rule yet and inherits from ${ctx.generalization}; its inherited members can't be listed from this entity. Write the first rule by hand (security.md, rule 4)` });
       if (!ctx.entityMembers?.length) return out({ error: `NO MEMBERS: ${entityQ} has no rule and no attributes or associations were read` });
       template = { members: ctx.entityMembers };
@@ -214,6 +245,13 @@ export function buildPlan(ctx) {
     const clash = rules.filter((x) => x.index !== r.index && ruleKey(x) === ruleKey(after));
     return clash.length ? out({ error: `DUPLICATE: after the change this rule would have roles + XPath ${ruleKey(after)}, the same as another rule`, candidates: clash }) : null;
   };
+  // a house-rule exception (create/delete true, no row constraint, default rights above None) needs a stated reason
+  const needException = (what) => {
+    const why = typeof change.exception === "string" ? change.exception.trim() : "";
+    if (!why) return out({ error: `HOUSE RULE: ${what} breaks the house rules; it needs --exception "<reason>" (named in the approved plan)` });
+    notes.push(`EXCEPTION: ${what}: ${why}`);
+    return null;
+  };
   switch (change.type) {
     case "member-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--rights must be None, ReadOnly or ReadWrite" });
@@ -230,11 +268,7 @@ export function buildPlan(ctx) {
     }
     case "default-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--default-rights must be None, ReadOnly or ReadWrite" });
-      if (change.rights !== "None") {
-        const why = typeof change.exception === "string" ? change.exception.trim() : "";
-        if (!why) return out({ error: `HOUSE RULE: default rights for new members stay None; --default-rights ${change.rights} needs --exception "<reason>" (named in the approved plan)` });
-        notes.push(`EXCEPTION: default rights ${change.rights}: ${why}`);
-      }
+      if (change.rights !== "None") { const e = needException(`default rights ${change.rights}`); if (e) return e; }
       const intent = { type: "default-rights", ruleKey: key, rights: change.rights };
       if (caps.setDefaultRights) { calls.push(call(`${rp}/defaultMemberAccessRights`, { type: "set", value: change.rights })); reAdd(intent); }
       else studioProSteps.push(...steps(`Set "Default rights for new members" to ${change.rights}`));
@@ -242,6 +276,7 @@ export function buildPlan(ctx) {
     }
     case "xpath": {
       if (change.xpath == null || change.xpath === true) return out({ error: "--xpath needs a value" });
+      if (!squash(change.xpath)) { const e = needException("an empty XPath (no row constraint)"); if (e) return e; }
       const intent = { type: "xpath", ruleKey: key, xpath: change.xpath };
       const dup = keyClash(intent); if (dup) return dup;
       if (caps.call.xpath) calls.push(call(`${rp}/xPathConstraint`, { type: "set", value: change.xpath }));
@@ -250,6 +285,7 @@ export function buildPlan(ctx) {
     }
     case "create": case "delete": {
       const field = change.type === "create" ? "allowCreate" : "allowDelete";
+      if (change.value === true) { const e = needException(`${field} true`); if (e) return e; }
       if (caps.call[change.type]) calls.push(call(`${rp}/${field}`, { type: "set", value: change.value }));
       else studioProSteps.push(...steps(`${change.type === "create" ? "Allow creating new objects" : "Allow deleting existing objects"}: ${change.value ? "on" : "off"}`));
       return out({ intent: { type: change.type, ruleKey: key, value: change.value } });

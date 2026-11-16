@@ -133,12 +133,18 @@ index at the time of the call, M = the member's index):
 - **New rule:** its own `add` on `/entities/N/accessRules` with the house-style value above
   (`--new-rule` prints it, copying the member list from the entity's first rule; for an entity
   with no rules yet it builds the list from the entity's own attributes and the associations it
-  owns, and refuses a specialization, whose inherited members you write by hand): row constraint, `allowCreate`/`allowDelete` false,
+  owns, and refuses a specialization, whose inherited members you write by hand). **Known limits
+  of that first-rule list:** an owner-`Both` association in *another* module where this entity is
+  the child is not found (add those members by hand before the write); a generalization is
+  recognised only on read shapes seen so far, and any generalization field it can't read is
+  refused (`UNKNOWN GENERALIZATION`), so write that rule by hand. After a first rule, `check` also
+  compares the landed members with the entity's own and reports any extra as `UNEXPECTED`. Row constraint, `allowCreate`/`allowDelete` false,
   `"defaultMemberAccessRights": "None"` sent explicitly, an entry for every member. Never inside a
   new entity's `add` (dropped). Only the entity's own module's roles.
 - **XPath / create / delete:** `set` on `.../accessRules/R/xPathConstraint`, `.../allowCreate`,
   `.../allowDelete`. The house rules still hold: setting `allowCreate` or `allowDelete` to true,
-  or an empty XPath on stored data, needs the exception named in the approved plan.
+  or an empty XPath on stored data, needs the exception named in the approved plan; the helper
+  refuses them without `--exception "<reason>"` and echoes the reason.
 - **Roles:** `moduleRoles` is an array. Never `set` it (refused on every version); `add` a
   qualified role name, or `remove` by index. Removing the last role leaves a rule that applies to
   no one; remove the rule instead where the version allows it.
@@ -147,6 +153,10 @@ index at the time of the call, M = the member's index):
   else without `--exception "<reason>"`, the exception named in the approved plan) or
   `.../accessRules/R/memberAccesses/M/accessRights`.
 - **Remove a rule** (11.12.6, 11.15.0 only; `--remove-rule`): `remove` on `/entities/N/accessRules` at R.
+- **FALLBACK block** (the helper prints it under the member-rights and default-rights calls on
+  11.12.6 and 11.15.0 only): remove the whole rule, then add it back with the change. Use it only
+  if the in-place `set` above was refused; make both calls in order, then run `check` (exit 0).
+  Never on 11.12.2, where removing a rule is refused.
 - **Never** remove and re-add a member: no effect on 11.12.6 and 11.15.0, and on 11.12.2 the remove
   is refused but the add lands, leaving a duplicate entry.
 

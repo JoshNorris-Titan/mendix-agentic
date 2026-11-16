@@ -12,7 +12,7 @@
 //       --create true|false   /   --delete true|false   allow create / delete
 //       --add-role R   /   --remove-role R              one module role (by array add / remove-by-index)
 //       --remove-rule                                   remove the matched rule
-//       --default-rights other than None also needs --exception "<reason>" (house rule: None)
+//       --default-rights above None, --create true, --delete true or an empty --xpath also needs --exception "<reason>"
 //       --new-rule  (with --role A[,B] --xpath "[...]" [--member A,B --rights X] [--doc text])
 //                   house style: a row constraint, no create/delete, default rights None sent explicitly,
 //                   an entry for every member (copied from rule 0's list; with no rule yet, built from the entity's own
@@ -36,7 +36,7 @@ import os from "node:os";
 import path from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { versionCaps, entityMembers, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
+import { versionCaps, entityMembers, generalizationOf, firstRuleMemberCheck, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
 import { errorCheckShape } from "../../../hooks/lib.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -74,8 +74,16 @@ async function readRules(mcp, module, entity) {
   const rules = [];
   for (let r = 0; r < raw.length; r++) rules.push(normalizeRule(raw[r], await readArray(mcp, module, `${base}/${r}/memberAccesses`), r));
   const e = ents[ei];
-  const gen = e.generalization && typeof e.generalization === "object" ? (e.generalization.generalization ?? e.generalization.name ?? "") : (e.generalization ?? "");
-  return { entityIndex: ei, rules, entity: e, generalization: gen && !/NoGeneralization/i.test(String(gen)) ? String(gen) : null };
+  const g = generalizationOf(e);
+  return { entityIndex: ei, rules, entity: e, generalization: g.parent ?? null, generalizationUnknown: g.unknown ?? null };
+}
+// the entity's own attributes and the associations it owns (this module's /associations and /crossAssociations;
+// an owner-Both association in another module where this entity is the child is not found: a known limit)
+async function ownMembers(mcp, module, entity, live) {
+  const attributes = await readArray(mcp, module, `/entities/${live.entityIndex}/attributes`);
+  const associations = await readArray(mcp, module, "/associations");
+  let cross = []; try { cross = await readArray(mcp, module, "/crossAssociations"); } catch { /* none */ }
+  return entityMembers({ module, entity, entityIndex: live.entityIndex, entityId: live.entity.$ID ?? live.entity.id, attributes, associations: [...associations, ...cross] });
 }
 async function open(port) {
   if (!port) stop(2, "NO PORT: pass --port or run from a workspace whose .claude/mendix-project.json has mcpPort");
@@ -93,7 +101,7 @@ if (cmd === "plan") {
   const changeKinds = isNew ? ["new-rule"] : kinds;
   if (changeKinds.length !== 1) stop(2, `exactly one change is needed (got ${kinds.join(", ") || "none"})`);
   const kind = changeKinds[0];
-  const change = { roles: list(opts.role), xpathHas: opts["xpath-has"], xpathIs: typeof opts["xpath-is"] === "string" ? opts["xpath-is"] : undefined, noXPath: !!opts["no-xpath"] };
+  const change = { exception: opts.exception, roles: list(opts.role), xpathHas: opts["xpath-has"], xpathIs: typeof opts["xpath-is"] === "string" ? opts["xpath-is"] : undefined, noXPath: !!opts["no-xpath"] };
   if (kind === "new-rule") Object.assign(change, { type: "new-rule", xpath: opts.xpath, members: list(opts.member), rights: opts.rights, documentation: typeof opts.doc === "string" ? opts.doc : "" });
   else if (kind === "member") Object.assign(change, { type: "member-rights", members: list(opts.member), rights: opts.rights });
   else if (kind === "default-rights") Object.assign(change, { type: "default-rights", rights: opts["default-rights"], exception: opts.exception });
@@ -111,15 +119,10 @@ if (cmd === "plan") {
 
   // first rule on an entity: its own attributes and associations give the member list
   let members = null;
-  if (kind === "new-rule" && !live.rules.length && !live.generalization) {
-    try {
-      const attributes = await readArray(mcp, module, `/entities/${live.entityIndex}/attributes`);
-      const associations = await readArray(mcp, module, "/associations");
-      let cross = []; try { cross = await readArray(mcp, module, "/crossAssociations"); } catch { /* none */ }
-      members = entityMembers({ module, entity, entityIndex: live.entityIndex, entityId: live.entity.$ID ?? live.entity.id, attributes, associations: [...associations, ...cross] });
-    } catch (e) { stop(2, `READ FAILED: ${e.message}`); }
+  if (kind === "new-rule" && !live.rules.length && !live.generalization && !live.generalizationUnknown) {
+    try { members = await ownMembers(mcp, module, entity, live); } catch (e) { stop(2, `READ FAILED: ${e.message}`); }
   }
-  const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change, entityMembers: members, generalization: live.generalization });
+  const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change, entityMembers: members, generalization: live.generalization, generalizationUnknown: live.generalizationUnknown });
   console.log(`== ${module}.${entity} (entity ${live.entityIndex}), ${live.rules.length} rules, Studio Pro ${caps.version}, port ${port}`);
   if (plan.error) {
     console.log(plan.error);
@@ -166,6 +169,13 @@ let res;
 try { res = checkRules(snap.rules, intent, live.rules); } catch (e) { stop(2, `CHECK FAILED: ${e.message}`); }
 console.log(`== ${snap.module}.${snap.entity}: snapshot ${snap.takenAt} (${snap.rules.length} rules) vs live (${live.rules.length} rules), intent ${intent.type}${intent.ruleKey ? ` on ${intent.ruleKey}` : ""}`);
 for (const d of res.changed) console.log(`CHANGED     ${d.text}`);
+// a first rule: did Studio Pro add members the plan didn't send, or does the count differ from the entity's own?
+if (intent.type === "new-rule" && !snap.rules.length) {
+  let extra = [];
+  try { extra = firstRuleMemberCheck(intent.rule, live.rules, await ownMembers(mcp, snap.module, snap.entity, live)); } catch (e) { extra = [`entity members not read: ${e.message}`]; }
+  for (const t of extra) res.unexpected.push({ text: t });
+  if (extra.length) res.ok = false;
+}
 for (const d of res.unexpected) console.log(`UNEXPECTED  ${d.text}`);
 for (const d of res.missing) console.log(`NOT LANDED  ${d.text}`);
 for (const d of res.moved) console.log(`MOVED       ${d.text} (information only)`);
