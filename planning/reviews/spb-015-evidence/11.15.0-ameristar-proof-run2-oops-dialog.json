@@ -1,0 +1,72 @@
+{
+  "port": "7790",
+  "studioPro": {
+    "name": "mendix-studio-pro",
+    "version": "11.15.0"
+  },
+  "module": "ZZ_AccessRules",
+  "entity": "ZZ_Item",
+  "started": "2026-11-16T20:43:58.358Z",
+  "setup": [
+    {
+      "label": "create module",
+      "tool": "ped_create_module",
+      "args": {
+        "moduleName": "ZZ_AccessRules"
+      },
+      "ok": false,
+      "text": "ERROR: Module cannot be created: Backend failed to handle the request. Response code: 400.",
+      "ms": 12
+    },
+    {
+      "label": "add module role ZZ_RoleA",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleA"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Updating document failed with the following message: Module with name 'ZZ_AccessRules' not found.",
+      "ms": 5
+    },
+    {
+      "label": "add module role ZZ_RoleB",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleB"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Updating document failed with the following message: Module with name 'ZZ_AccessRules' not found.",
+      "ms": 5
+    }
+  ],
+  "attempts": [],
+  "moduleRolesCreated": false,
+  "blocked": "module roles could not be created; rerun with --roles <Mod.RoleA>,<Mod.RoleB> (existing roles)",
+  "ended": "2026-11-16T20:43:58.392Z"
+}

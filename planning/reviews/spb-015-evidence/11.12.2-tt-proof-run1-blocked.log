@@ -1,0 +1,8 @@
+setup: create module: ok Module 'ZZ_AccessRules' created successfully.
+setup: add module role ZZ_RoleA: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add module role ZZ_RoleB: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add entity ZZ_Item: ok SUCCESS: Applying operations (1)
+setup: add entity ZZ_ItemGroup: ok SUCCESS: Applying operations (1)
+
+--- summary
+BLOCKED: entities not created

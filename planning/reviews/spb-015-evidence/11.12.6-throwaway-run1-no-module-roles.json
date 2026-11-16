@@ -1,0 +1,72 @@
+{
+  "port": "7796",
+  "studioPro": {
+    "name": "mendix-studio-pro",
+    "version": "1.0.0"
+  },
+  "module": "ZZ_AccessRules",
+  "entity": "ZZ_Item",
+  "started": "2026-11-16T20:46:27.915Z",
+  "setup": [
+    {
+      "label": "create module",
+      "tool": "ped_create_module",
+      "args": {
+        "moduleName": "ZZ_AccessRules"
+      },
+      "ok": true,
+      "text": "Module 'ZZ_AccessRules' created successfully.",
+      "ms": 5
+    },
+    {
+      "label": "add module role ZZ_RoleA",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleA"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Document type Security$ModuleSecurity is not supported.",
+      "ms": 6
+    },
+    {
+      "label": "add module role ZZ_RoleB",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleB"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Document type Security$ModuleSecurity is not supported.",
+      "ms": 6
+    }
+  ],
+  "attempts": [],
+  "moduleRolesCreated": false,
+  "blocked": "module roles could not be created; rerun with --roles <Mod.RoleA>,<Mod.RoleB> (existing roles)",
+  "ended": "2026-11-16T20:46:27.944Z"
+}

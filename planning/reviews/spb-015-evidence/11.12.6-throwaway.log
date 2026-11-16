@@ -1,0 +1,67 @@
+setup: add module role ZZ_RoleA: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add module role ZZ_RoleB: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add entity ZZ_AccessItem2: ok SUCCESS: All operations have been performed successfully.
+setup: add entity ZZ_AccessItem2Group: ok SUCCESS: All operations have been performed successfully.
+setup: add association ZZ_AccessItem2_ZZ_AccessItem2Group: ok SUCCESS: All operations have been performed successfully.
+setup: baseline rule R0: ok SUCCESS: All operations have been performed successfully.
+setup: baseline rule R1: ok SUCCESS: All operations have been performed successfully.
+setup: baseline rule R2: ok SUCCESS: All operations have been performed successfully.
+
+=== add rule: works (accepted: true, 330 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== set xPathConstraint: works (accepted: true, 424 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== set allowCreate: works (accepted: true, 467 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== set allowDelete: works (accepted: true, 447 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== set moduleRoles: refused (accepted: false, 7 ms)
+reply: ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/entities/2/accessRules/2/moduleRoles': Property 'moduleRoles' is an array. Use 'add' or 'remove' operation instead.
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whethe
+error check: No errors found.
+
+=== set defaultMemberAccessRights: works (accepted: true, 435 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== set one member's accessRights: works (accepted: true, 412 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== moduleRoles: remove one role (array op): works (accepted: true, 394 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== moduleRoles: add one role (array op): works (accepted: true, 411 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== member: remove + re-add entry: no-effect (accepted: true, 420 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+=== remove rule: works (accepted: true, 432 ms)
+reply: SUCCESS: All operations have been performed successfully.
+error check: No errors found.
+
+--- summary
+add rule                         works
+set xPathConstraint              works
+set allowCreate                  works
+set allowDelete                  works
+set moduleRoles                  refused
+set defaultMemberAccessRights    works
+set one member's accessRights    works
+moduleRoles: remove one role (array op) works
+moduleRoles: add one role (array op) works
+member: remove + re-add entry    no-effect
+remove rule                      works

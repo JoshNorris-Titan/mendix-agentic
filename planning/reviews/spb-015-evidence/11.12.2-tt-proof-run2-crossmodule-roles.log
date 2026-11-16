@@ -1,0 +1,88 @@
+setup: add module role ZZ_RoleA: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add module role ZZ_RoleB: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add association ZZ_Item_ZZ_ItemGroup: ok SUCCESS: Applying operations (1)
+setup: baseline rule R0: ok SUCCESS: Applying operations (1)
+setup: baseline rule R1: ok SUCCESS: Applying operations (1)
+setup: baseline rule R2: ok SUCCESS: Applying operations (1)
+
+=== add rule: works (accepted: true, 85 ms)
+reply: SUCCESS: Applying operations (1)
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+=== set xPathConstraint: works (accepted: true, 49 ms)
+reply: SUCCESS: Applying operations (1)
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+=== set allowCreate: works (accepted: true, 59 ms)
+reply: SUCCESS: Applying operations (1)
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+=== set allowDelete: works (accepted: true, 57 ms)
+reply: SUCCESS: Applying operations (1)
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+=== set moduleRoles: no-effect (accepted: true, 33 ms)
+reply: Applying operations failed (1 of 1):
+ERROR: '[0]/entities/0/accessRules/2/moduleRoles': Property 'moduleRoles' is an array. Use 'add' or operation instead.
+<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+=== set defaultMemberAccessRights: no-effect (accepted: true, 52 ms)
+reply: Applying operations failed (1 of 1):
+ERROR: '[0]/entities/0/accessRules/1/defaultMemberAccessRights': Cannot set element-valued property 'defaultMemberAccessRights': it already has a non-null value. Element properties can only be set when they are currently null or undefined.
+<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+=== set one member's accessRights: no-effect (accepted: true, 25 ms)
+reply: Applying operations failed (1 of 1):
+ERROR: '[0]/entities/0/accessRules/0/memberAccesses/1/accessRights': Cannot set element-valued property 'accessRights': it already has a non-null value. Element properties can only be set when they are currently null or undefined.
+<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+=== remove rule: no-effect (accepted: true, 39 ms)
+reply: Applying operations failed (1 of 1):
+ERROR: '[0]/entities/0/accessRules': Element of type 'DomainModels$AccessRule' cannot be removed. Do not try removing elements of this type again
+<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_AccessRules': - Please re-select module roles. (at locations: /entities/0/accessRules/0)
+- Please re-select module roles. (at locations: /entities/0/accessRules/1)
+- Please re-select module roles. (at locations: /entities/0/accessRules/2)
+- Please re-select module roles. (at locations: /entities/0/accessRules/3)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</sys
+
+--- summary
+add rule                         works
+set xPathConstraint              works
+set allowCreate                  works
+set allowDelete                  works
+set moduleRoles                  no-effect
+set defaultMemberAccessRights    no-effect
+set one member's accessRights    no-effect
+remove rule                      no-effect

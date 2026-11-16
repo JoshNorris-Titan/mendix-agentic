@@ -1,0 +1,15 @@
+setup: add module role ZZ_RoleA: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add module role ZZ_RoleB: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add entity ZZ_AccessItem: ok SUCCESS: All operations have been performed successfully.
+setup: add entity ZZ_AccessItemGroup: ok SUCCESS: All operations have been performed successfully.
+setup: add association ZZ_AccessItem_ZZ_AccessItemGroup: ok SUCCESS: All operations have been performed successfully.
+setup: baseline rule R0: FAILED ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/entities/0/accessRules': Validation errors in form {path: message}: {"/moduleRoles/0":"Reference with qualified name MyFirstModule.Administrator of type Security$ModuleRole not found."}
+<system-
+setup: baseline rule R1: ok SUCCESS: All operations have been performed successfully.
+setup: baseline rule R2: FAILED ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/entities/0/accessRules': Validation errors in form {path: message}: {"/moduleRoles/0":"Reference with qualified name MyFirstModule.Administrator of type Security$ModuleRole not found."}
+<system-
+
+--- summary
+BLOCKED: baseline rules read back as 1, expected 3

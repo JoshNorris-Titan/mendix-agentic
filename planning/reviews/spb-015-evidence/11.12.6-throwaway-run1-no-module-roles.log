@@ -1,0 +1,6 @@
+setup: create module: ok Module 'ZZ_AccessRules' created successfully.
+setup: add module role ZZ_RoleA: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+setup: add module role ZZ_RoleB: FAILED ERROR: Document type Security$ModuleSecurity is not supported.
+
+--- summary
+BLOCKED: module roles could not be created; rerun with --roles <Mod.RoleA>,<Mod.RoleB> (existing roles)

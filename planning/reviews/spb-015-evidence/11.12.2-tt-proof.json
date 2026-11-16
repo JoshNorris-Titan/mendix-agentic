@@ -1,0 +1,4031 @@
+{
+  "port": "7782",
+  "studioPro": {
+    "name": "mendix-studio-pro",
+    "version": "1.0.0"
+  },
+  "module": "Main",
+  "entity": "ZZ_AccessItem",
+  "started": "2026-11-16T20:43:13.903Z",
+  "setup": [
+    {
+      "label": "add module role ZZ_RoleA",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleA"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Document type Security$ModuleSecurity is not supported.",
+      "ms": 21
+    },
+    {
+      "label": "add module role ZZ_RoleB",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleB"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Document type Security$ModuleSecurity is not supported.",
+      "ms": 11
+    },
+    {
+      "label": "add entity ZZ_AccessItem",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/entities",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Entity",
+                "name": "ZZ_AccessItem",
+                "attributes": [
+                  {
+                    "name": "Label",
+                    "type": "String"
+                  },
+                  {
+                    "name": "Amount",
+                    "type": "Integer"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: Applying operations (1)",
+      "ms": 1383
+    },
+    {
+      "label": "add entity ZZ_AccessItemGroup",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/entities",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Entity",
+                "name": "ZZ_AccessItemGroup",
+                "attributes": [
+                  {
+                    "name": "Name",
+                    "type": "String"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: Applying operations (1)",
+      "ms": 403
+    },
+    {
+      "label": "add association ZZ_AccessItem_ZZ_AccessItemGroup",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/associations",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Association",
+                "name": "ZZ_AccessItem_ZZ_AccessItemGroup",
+                "parentEntity": "$id(/entities/48)",
+                "childEntity": "$id(/entities/49)"
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: Applying operations (1)",
+      "ms": 567
+    },
+    {
+      "label": "baseline rule R0",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/entities/48/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "Main.Consultant"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Amount > 0]",
+                "documentation": "R0 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "Main.ZZ_AccessItem.Label",
+                    "accessRights": "ReadWrite"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "Main.ZZ_AccessItem.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+                    "accessRights": "ReadOnly"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: Applying operations (1)",
+      "ms": 506
+    },
+    {
+      "label": "baseline rule R1",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/entities/48/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "Main.ProjectManager"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Label != empty]",
+                "documentation": "R1 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "Main.ZZ_AccessItem.Label",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "Main.ZZ_AccessItem.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+                    "accessRights": "None"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: Applying operations (1)",
+      "ms": 842
+    },
+    {
+      "label": "baseline rule R2",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "Main",
+        "operations": [
+          {
+            "path": "/entities/48/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "Main.Consultant",
+                  "Main.ProjectManager"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Amount < 1000]",
+                "documentation": "R2 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "Main.ZZ_AccessItem.Label",
+                    "accessRights": "None"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "Main.ZZ_AccessItem.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+                    "accessRights": "None"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: Applying operations (1)",
+      "ms": 654
+    }
+  ],
+  "attempts": [
+    {
+      "name": "add rule",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules",
+              "operation": {
+                "type": "add",
+                "value": {
+                  "$Type": "DomainModels$AccessRule",
+                  "moduleRoles": [
+                    "Main.ProjectManager"
+                  ],
+                  "allowCreate": false,
+                  "allowDelete": false,
+                  "defaultMemberAccessRights": "None",
+                  "xPathConstraint": "[Amount > 100]",
+                  "documentation": "R3 added by probe",
+                  "memberAccesses": [
+                    {
+                      "$Type": "DomainModels$MemberAccess",
+                      "attribute": "Main.ZZ_AccessItem.Label",
+                      "accessRights": "None"
+                    },
+                    {
+                      "$Type": "DomainModels$MemberAccess",
+                      "attribute": "Main.ZZ_AccessItem.Amount",
+                      "accessRights": "ReadOnly"
+                    },
+                    {
+                      "$Type": "DomainModels$MemberAccess",
+                      "association": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+                      "accessRights": "None"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: Applying operations (1)",
+      "ms": 415,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set xPathConstraint",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/1/xPathConstraint",
+              "operation": {
+                "type": "set",
+                "value": "[Amount > 5]"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: Applying operations (1)",
+      "ms": 378,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set allowCreate",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/0/allowCreate",
+              "operation": {
+                "type": "set",
+                "value": true
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: Applying operations (1)",
+      "ms": 369,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set allowDelete",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/0/allowDelete",
+              "operation": {
+                "type": "set",
+                "value": true
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: Applying operations (1)",
+      "ms": 395,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set moduleRoles",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/2/moduleRoles",
+              "operation": {
+                "type": "set",
+                "value": [
+                  "Main.Consultant"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "accepted": false,
+      "reply": "Applying operations failed (1 of 1):\nERROR: '[0]/entities/48/accessRules/2/moduleRoles': Property 'moduleRoles' is an array. Use 'add' or operation instead.\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "ms": 111,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "refused"
+    },
+    {
+      "name": "set defaultMemberAccessRights",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/1/defaultMemberAccessRights",
+              "operation": {
+                "type": "set",
+                "value": "ReadOnly"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": false,
+      "reply": "Applying operations failed (1 of 1):\nERROR: '[0]/entities/48/accessRules/1/defaultMemberAccessRights': Cannot set element-valued property 'defaultMemberAccessRights': it already has a non-null value. Element properties can only be set when they are currently null or undefined.\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "ms": 49,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "refused"
+    },
+    {
+      "name": "set one member's accessRights",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/0/memberAccesses/1/accessRights",
+              "operation": {
+                "type": "set",
+                "value": "ReadWrite"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": false,
+      "reply": "Applying operations failed (1 of 1):\nERROR: '[0]/entities/48/accessRules/0/memberAccesses/1/accessRights': Cannot set element-valued property 'accessRights': it already has a non-null value. Element properties can only be set when they are currently null or undefined.\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "ms": 40,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "refused"
+    },
+    {
+      "name": "moduleRoles: remove one role (array op)",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/2/moduleRoles",
+              "operation": {
+                "type": "remove",
+                "index": 1
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: Applying operations (1)",
+      "ms": 255,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant",
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "moduleRoles: add one role (array op)",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/1/moduleRoles",
+              "operation": {
+                "type": "add",
+                "value": "Main.Consultant"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: Applying operations (1)",
+      "ms": 286,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "member: remove + re-add entry",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules/1/memberAccesses",
+              "operation": {
+                "type": "remove",
+                "index": 1
+              }
+            },
+            {
+              "path": "/entities/48/accessRules/1/memberAccesses",
+              "operation": {
+                "type": "add",
+                "index": 1,
+                "value": {
+                  "$Type": "DomainModels$MemberAccess",
+                  "attribute": "Main.ZZ_AccessItem.Amount",
+                  "accessRights": "None"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "accepted": false,
+      "reply": "Applying operations partially succeeded (1 of 2). Failures:\nERROR: '[0]/entities/48/accessRules/1/memberAccesses': Element of type 'DomainModels$MemberAccess' cannot be removed. Do not try removing elements of this type again\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "ms": 214,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "'Main': - Entity access is out of date. Please update security by clicking the 'Update security' button in the domain model editor. (at locations: )\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "othersUnchanged": false,
+      "outcome": "refused-but-changed"
+    },
+    {
+      "name": "remove rule",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "Main",
+          "operations": [
+            {
+              "path": "/entities/48/accessRules",
+              "operation": {
+                "type": "remove",
+                "index": 3
+              }
+            }
+          ]
+        }
+      },
+      "accepted": false,
+      "reply": "Applying operations failed (1 of 1):\nERROR: '[0]/entities/48/accessRules': Element of type 'DomainModels$AccessRule' cannot be removed. Do not try removing elements of this type again\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "ms": 26,
+      "before": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.ProjectManager",
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "Main.Consultant"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "Main.ZZ_AccessItem.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "Main.ZZ_AccessItem.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "'Main': - Entity access is out of date. Please update security by clicking the 'Update security' button in the domain model editor. (at locations: )\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "othersUnchanged": true,
+      "outcome": "refused"
+    }
+  ],
+  "moduleRolesCreated": false,
+  "roles": [
+    "Main.Consultant",
+    "Main.ProjectManager"
+  ],
+  "associationCreated": true,
+  "baseline": {
+    "rules": [
+      {
+        "moduleRoles": [
+          "Main.Consultant"
+        ],
+        "xPathConstraint": "[Amount > 0]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R0 baseline",
+        "members": [
+          {
+            "member": "Main.ZZ_AccessItem.Label",
+            "accessRights": "ReadWrite"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "ReadOnly"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "Main.ProjectManager"
+        ],
+        "xPathConstraint": "[Label != empty]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R1 baseline",
+        "members": [
+          {
+            "member": "Main.ZZ_AccessItem.Label",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "Main.Consultant",
+          "Main.ProjectManager"
+        ],
+        "xPathConstraint": "[Amount < 1000]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R2 baseline",
+        "members": [
+          {
+            "member": "Main.ZZ_AccessItem.Label",
+            "accessRights": "None"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      }
+    ]
+  },
+  "baselineCheck": "No errors found.",
+  "ruleIndexes": {
+    "R0": 0,
+    "R1": 1,
+    "R2": 2
+  },
+  "final": {
+    "rules": [
+      {
+        "moduleRoles": [
+          "Main.Consultant"
+        ],
+        "xPathConstraint": "[Amount > 0]",
+        "allowCreate": true,
+        "allowDelete": true,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R0 baseline",
+        "members": [
+          {
+            "member": "Main.ZZ_AccessItem.Label",
+            "accessRights": "ReadWrite"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "ReadOnly"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "Main.ProjectManager",
+          "Main.Consultant"
+        ],
+        "xPathConstraint": "[Amount > 5]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R1 baseline",
+        "members": [
+          {
+            "member": "Main.ZZ_AccessItem.Label",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "None"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "Main.Consultant"
+        ],
+        "xPathConstraint": "[Amount < 1000]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R2 baseline",
+        "members": [
+          {
+            "member": "Main.ZZ_AccessItem.Label",
+            "accessRights": "None"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "Main.ProjectManager"
+        ],
+        "xPathConstraint": "[Amount > 100]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R3 added by probe",
+        "members": [
+          {
+            "member": "Main.ZZ_AccessItem.Label",
+            "accessRights": "None"
+          },
+          {
+            "member": "Main.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "Main.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      }
+    ]
+  },
+  "ended": "2026-11-16T20:43:35.447Z"
+}

@@ -1,0 +1,3973 @@
+{
+  "port": "7790",
+  "studioPro": {
+    "name": "mendix-studio-pro",
+    "version": "11.15.0"
+  },
+  "module": "ZZ_AccessRules",
+  "entity": "ZZ_Item",
+  "started": "2026-11-16T20:46:27.906Z",
+  "setup": [
+    {
+      "label": "create module",
+      "tool": "ped_create_module",
+      "args": {
+        "moduleName": "ZZ_AccessRules"
+      },
+      "ok": true,
+      "text": "Module 'ZZ_AccessRules' created successfully.",
+      "ms": 1742
+    },
+    {
+      "label": "add module role ZZ_RoleA",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleA"
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 209
+    },
+    {
+      "label": "add module role ZZ_RoleB",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleB"
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 154
+    },
+    {
+      "label": "add entity ZZ_Item",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/entities",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Entity",
+                "name": "ZZ_Item",
+                "attributes": [
+                  {
+                    "name": "Label",
+                    "type": "String"
+                  },
+                  {
+                    "name": "Amount",
+                    "type": "Integer"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 724
+    },
+    {
+      "label": "add entity ZZ_ItemGroup",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/entities",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Entity",
+                "name": "ZZ_ItemGroup",
+                "attributes": [
+                  {
+                    "name": "Name",
+                    "type": "String"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 289
+    },
+    {
+      "label": "add association ZZ_Item_ZZ_ItemGroup",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/associations",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Association",
+                "name": "ZZ_Item_ZZ_ItemGroup",
+                "parentEntity": "$id(/entities/0)",
+                "childEntity": "$id(/entities/1)"
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 453
+    },
+    {
+      "label": "baseline rule R0",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/entities/0/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "ZZ_AccessRules.ZZ_RoleA"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Amount > 0]",
+                "documentation": "R0 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "ZZ_AccessRules.ZZ_Item.Label",
+                    "accessRights": "ReadWrite"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "ZZ_AccessRules.ZZ_Item.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+                    "accessRights": "ReadOnly"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 264
+    },
+    {
+      "label": "baseline rule R1",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/entities/0/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "ZZ_AccessRules.ZZ_RoleB"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Label != empty]",
+                "documentation": "R1 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "ZZ_AccessRules.ZZ_Item.Label",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "ZZ_AccessRules.ZZ_Item.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+                    "accessRights": "None"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 441
+    },
+    {
+      "label": "baseline rule R2",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "ZZ_AccessRules",
+        "operations": [
+          {
+            "path": "/entities/0/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "ZZ_AccessRules.ZZ_RoleA",
+                  "ZZ_AccessRules.ZZ_RoleB"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Amount < 1000]",
+                "documentation": "R2 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "ZZ_AccessRules.ZZ_Item.Label",
+                    "accessRights": "None"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "ZZ_AccessRules.ZZ_Item.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+                    "accessRights": "None"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 310
+    }
+  ],
+  "attempts": [
+    {
+      "name": "add rule",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules",
+              "operation": {
+                "type": "add",
+                "value": {
+                  "$Type": "DomainModels$AccessRule",
+                  "moduleRoles": [
+                    "ZZ_AccessRules.ZZ_RoleB"
+                  ],
+                  "allowCreate": false,
+                  "allowDelete": false,
+                  "defaultMemberAccessRights": "None",
+                  "xPathConstraint": "[Amount > 100]",
+                  "documentation": "R3 added by probe",
+                  "memberAccesses": [
+                    {
+                      "$Type": "DomainModels$MemberAccess",
+                      "attribute": "ZZ_AccessRules.ZZ_Item.Label",
+                      "accessRights": "None"
+                    },
+                    {
+                      "$Type": "DomainModels$MemberAccess",
+                      "attribute": "ZZ_AccessRules.ZZ_Item.Amount",
+                      "accessRights": "ReadOnly"
+                    },
+                    {
+                      "$Type": "DomainModels$MemberAccess",
+                      "association": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+                      "accessRights": "None"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 256,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set xPathConstraint",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/1/xPathConstraint",
+              "operation": {
+                "type": "set",
+                "value": "[Amount > 5]"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 384,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Label != empty]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set allowCreate",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/0/allowCreate",
+              "operation": {
+                "type": "set",
+                "value": true
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 397,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set allowDelete",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/0/allowDelete",
+              "operation": {
+                "type": "set",
+                "value": true
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 403,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set moduleRoles",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/2/moduleRoles",
+              "operation": {
+                "type": "set",
+                "value": [
+                  "ZZ_AccessRules.ZZ_RoleA"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "accepted": false,
+      "reply": "ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):\n'[0]/entities/0/accessRules/2/moduleRoles': Property 'moduleRoles' is an array. Use 'add' or 'remove' operation instead.\n<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>",
+      "ms": 14,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "refused"
+    },
+    {
+      "name": "set defaultMemberAccessRights",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/1/defaultMemberAccessRights",
+              "operation": {
+                "type": "set",
+                "value": "ReadOnly"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 292,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "set one member's accessRights",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/0/memberAccesses/1/accessRights",
+              "operation": {
+                "type": "set",
+                "value": "ReadWrite"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 423,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "moduleRoles: remove one role (array op)",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/2/moduleRoles",
+              "operation": {
+                "type": "remove",
+                "index": 1
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 590,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA",
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "moduleRoles: add one role (array op)",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/1/moduleRoles",
+              "operation": {
+                "type": "add",
+                "value": "ZZ_AccessRules.ZZ_RoleA"
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 395,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    },
+    {
+      "name": "member: remove + re-add entry",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules/1/memberAccesses",
+              "operation": {
+                "type": "remove",
+                "index": 1
+              }
+            },
+            {
+              "path": "/entities/0/accessRules/1/memberAccesses",
+              "operation": {
+                "type": "add",
+                "index": 1,
+                "value": {
+                  "$Type": "DomainModels$MemberAccess",
+                  "attribute": "ZZ_AccessRules.ZZ_Item.Amount",
+                  "accessRights": "None"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 302,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "no-effect"
+    },
+    {
+      "name": "remove rule",
+      "call": {
+        "tool": "ped_update_document",
+        "args": {
+          "documentType": "DomainModels$DomainModel",
+          "documentName": "ZZ_AccessRules",
+          "operations": [
+            {
+              "path": "/entities/0/accessRules",
+              "operation": {
+                "type": "remove",
+                "index": 3
+              }
+            }
+          ]
+        }
+      },
+      "accepted": true,
+      "reply": "SUCCESS: All operations have been performed successfully.",
+      "ms": 290,
+      "before": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB"
+          ],
+          "xPathConstraint": "[Amount > 100]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R3 added by probe",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "after": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "expected": [
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 0]",
+          "allowCreate": true,
+          "allowDelete": true,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R0 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadWrite"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "ReadOnly"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleB",
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount > 5]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "ReadOnly",
+          "documentation": "R1 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        },
+        {
+          "moduleRoles": [
+            "ZZ_AccessRules.ZZ_RoleA"
+          ],
+          "xPathConstraint": "[Amount < 1000]",
+          "allowCreate": false,
+          "allowDelete": false,
+          "defaultMemberAccessRights": "None",
+          "documentation": "R2 baseline",
+          "members": [
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Label",
+              "accessRights": "None"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item.Amount",
+              "accessRights": "ReadOnly"
+            },
+            {
+              "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+              "accessRights": "None"
+            }
+          ]
+        }
+      ],
+      "errorCheck": "No errors found.",
+      "othersUnchanged": true,
+      "outcome": "works"
+    }
+  ],
+  "moduleRolesCreated": true,
+  "roles": [
+    "ZZ_AccessRules.ZZ_RoleA",
+    "ZZ_AccessRules.ZZ_RoleB"
+  ],
+  "associationCreated": true,
+  "baseline": {
+    "rules": [
+      {
+        "moduleRoles": [
+          "ZZ_AccessRules.ZZ_RoleA"
+        ],
+        "xPathConstraint": "[Amount > 0]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R0 baseline",
+        "members": [
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Label",
+            "accessRights": "ReadWrite"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+            "accessRights": "ReadOnly"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "ZZ_AccessRules.ZZ_RoleB"
+        ],
+        "xPathConstraint": "[Label != empty]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R1 baseline",
+        "members": [
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Label",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "ZZ_AccessRules.ZZ_RoleA",
+          "ZZ_AccessRules.ZZ_RoleB"
+        ],
+        "xPathConstraint": "[Amount < 1000]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R2 baseline",
+        "members": [
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Label",
+            "accessRights": "None"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      }
+    ]
+  },
+  "baselineCheck": "No errors found.",
+  "ruleIndexes": {
+    "R0": 0,
+    "R1": 1,
+    "R2": 2
+  },
+  "final": {
+    "rules": [
+      {
+        "moduleRoles": [
+          "ZZ_AccessRules.ZZ_RoleA"
+        ],
+        "xPathConstraint": "[Amount > 0]",
+        "allowCreate": true,
+        "allowDelete": true,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R0 baseline",
+        "members": [
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Label",
+            "accessRights": "ReadWrite"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Amount",
+            "accessRights": "ReadWrite"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+            "accessRights": "ReadOnly"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "ZZ_AccessRules.ZZ_RoleB",
+          "ZZ_AccessRules.ZZ_RoleA"
+        ],
+        "xPathConstraint": "[Amount > 5]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "ReadOnly",
+        "documentation": "R1 baseline",
+        "members": [
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Label",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      },
+      {
+        "moduleRoles": [
+          "ZZ_AccessRules.ZZ_RoleA"
+        ],
+        "xPathConstraint": "[Amount < 1000]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R2 baseline",
+        "members": [
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Label",
+            "accessRights": "None"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "ZZ_AccessRules.ZZ_Item_ZZ_ItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      }
+    ]
+  },
+  "ended": "2026-11-16T20:46:38.826Z"
+}

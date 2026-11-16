@@ -1,0 +1,6 @@
+setup: create module: FAILED ERROR: Module cannot be created: Backend failed to handle the request. Response code: 400.
+setup: add module role ZZ_RoleA: FAILED ERROR: Updating document failed with the following message: Module with name 'ZZ_AccessRules' not found.
+setup: add module role ZZ_RoleB: FAILED ERROR: Updating document failed with the following message: Module with name 'ZZ_AccessRules' not found.
+
+--- summary
+BLOCKED: module roles could not be created; rerun with --roles <Mod.RoleA>,<Mod.RoleB> (existing roles)

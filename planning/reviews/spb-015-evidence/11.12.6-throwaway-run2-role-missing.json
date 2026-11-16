@@ -1,0 +1,325 @@
+{
+  "port": "7796",
+  "studioPro": {
+    "name": "mendix-studio-pro",
+    "version": "1.0.0"
+  },
+  "module": "MyFirstModule",
+  "entity": "ZZ_AccessItem",
+  "started": "2026-11-16T20:47:29.782Z",
+  "setup": [
+    {
+      "label": "add module role ZZ_RoleA",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleA"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Document type Security$ModuleSecurity is not supported.",
+      "ms": 3
+    },
+    {
+      "label": "add module role ZZ_RoleB",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "Security$ModuleSecurity",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/moduleRoles",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "Security$ModuleRole",
+                "name": "ZZ_RoleB"
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Document type Security$ModuleSecurity is not supported.",
+      "ms": 3
+    },
+    {
+      "label": "add entity ZZ_AccessItem",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/entities",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Entity",
+                "name": "ZZ_AccessItem",
+                "attributes": [
+                  {
+                    "name": "Label",
+                    "type": "String"
+                  },
+                  {
+                    "name": "Amount",
+                    "type": "Integer"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 802
+    },
+    {
+      "label": "add entity ZZ_AccessItemGroup",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/entities",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Entity",
+                "name": "ZZ_AccessItemGroup",
+                "attributes": [
+                  {
+                    "name": "Name",
+                    "type": "String"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 346
+    },
+    {
+      "label": "add association ZZ_AccessItem_ZZ_AccessItemGroup",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/associations",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$Association",
+                "name": "ZZ_AccessItem_ZZ_AccessItemGroup",
+                "parentEntity": "$id(/entities/0)",
+                "childEntity": "$id(/entities/1)"
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 396
+    },
+    {
+      "label": "baseline rule R0",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/entities/0/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "MyFirstModule.Administrator"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Amount > 0]",
+                "documentation": "R0 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "MyFirstModule.ZZ_AccessItem.Label",
+                    "accessRights": "ReadWrite"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "MyFirstModule.ZZ_AccessItem.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "MyFirstModule.ZZ_AccessItem_ZZ_AccessItemGroup",
+                    "accessRights": "ReadOnly"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):\n'[0]/entities/0/accessRules': Validation errors in form {path: message}: {\"/moduleRoles/0\":\"Reference with qualified name MyFirstModule.Administrator of type Security$ModuleRole not found.\"}\n<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>",
+      "ms": 34
+    },
+    {
+      "label": "baseline rule R1",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/entities/0/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "MyFirstModule.User"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Label != empty]",
+                "documentation": "R1 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "MyFirstModule.ZZ_AccessItem.Label",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "MyFirstModule.ZZ_AccessItem.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "MyFirstModule.ZZ_AccessItem_ZZ_AccessItemGroup",
+                    "accessRights": "None"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": true,
+      "text": "SUCCESS: All operations have been performed successfully.",
+      "ms": 255
+    },
+    {
+      "label": "baseline rule R2",
+      "tool": "ped_update_document",
+      "args": {
+        "documentType": "DomainModels$DomainModel",
+        "documentName": "MyFirstModule",
+        "operations": [
+          {
+            "path": "/entities/0/accessRules",
+            "operation": {
+              "type": "add",
+              "value": {
+                "$Type": "DomainModels$AccessRule",
+                "moduleRoles": [
+                  "MyFirstModule.Administrator",
+                  "MyFirstModule.User"
+                ],
+                "allowCreate": false,
+                "allowDelete": false,
+                "defaultMemberAccessRights": "None",
+                "xPathConstraint": "[Amount < 1000]",
+                "documentation": "R2 baseline",
+                "memberAccesses": [
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "MyFirstModule.ZZ_AccessItem.Label",
+                    "accessRights": "None"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "attribute": "MyFirstModule.ZZ_AccessItem.Amount",
+                    "accessRights": "ReadOnly"
+                  },
+                  {
+                    "$Type": "DomainModels$MemberAccess",
+                    "association": "MyFirstModule.ZZ_AccessItem_ZZ_AccessItemGroup",
+                    "accessRights": "None"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "ok": false,
+      "text": "ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):\n'[0]/entities/0/accessRules': Validation errors in form {path: message}: {\"/moduleRoles/0\":\"Reference with qualified name MyFirstModule.Administrator of type Security$ModuleRole not found.\"}\n<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>",
+      "ms": 23
+    }
+  ],
+  "attempts": [],
+  "moduleRolesCreated": false,
+  "roles": [
+    "MyFirstModule.Administrator",
+    "MyFirstModule.User"
+  ],
+  "associationCreated": true,
+  "baseline": {
+    "rules": [
+      {
+        "moduleRoles": [
+          "MyFirstModule.User"
+        ],
+        "xPathConstraint": "[Label != empty]",
+        "allowCreate": false,
+        "allowDelete": false,
+        "defaultMemberAccessRights": "None",
+        "documentation": "R1 baseline",
+        "members": [
+          {
+            "member": "MyFirstModule.ZZ_AccessItem.Label",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "MyFirstModule.ZZ_AccessItem.Amount",
+            "accessRights": "ReadOnly"
+          },
+          {
+            "member": "MyFirstModule.ZZ_AccessItem_ZZ_AccessItemGroup",
+            "accessRights": "None"
+          }
+        ]
+      }
+    ]
+  },
+  "baselineCheck": "No errors found.",
+  "blocked": "baseline rules read back as 1, expected 3",
+  "ended": "2026-11-16T20:47:31.745Z"
+}
