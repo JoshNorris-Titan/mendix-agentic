@@ -6,10 +6,12 @@ Order (strict, one Studio Pro lane): SPB-015 spike -> SPB-016 helper -> SPB-017 
 
 | Ticket | State | Branch | Notes |
 |---|---|---|---|
-| SPB-015 | agent running | worktree | probe on throwaway 11.12.6, tt-proof 11.12.2, Ameristar proof 11.15 |
+| SPB-015 | in review (fresh reviewer) | worktree-agent-a9927a0ff6628a43e @ 3b4d85d | all 3 versions tested; 11.12.2 refuses rule remove, set default rights, set member rights; set moduleRoles refused everywhere (use remove/add by index) |
 | SPB-016 | waiting | | |
 | SPB-017 | waiting | | |
 | SPB-018 | waiting | | |
 
 Changelog fragments:
 Follow-ups to file:
+- SPB-015 fragment: probe-access-rules.mjs; tested-limits/security per-version table. Projects do nothing.
+- Follow-ups: (a) 11.15 proof copy without git remote -> "Oops: system property" + MCP 400; give a local bare remote — note in proof-copy instructions. (b) lint-register:194 / open-on-start:354 failed under full run, pass alone on main (33/33) -> likely load flake; file if it recurs. (c) Josh deletes ZZ_ test entities on throwaway + tt-proof, and C:\Users\Josh\Mendix\spb-015-proof.
