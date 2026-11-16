@@ -23,6 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
+import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { fingerprint } from "./gate-result.mjs";
 import { notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
@@ -86,9 +87,7 @@ const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
 const ps = (script, ...args) => execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args], { encoding: "utf8" }).trim();
 if (viaStudioPro) {
   // the last write is on disk once the .mpr has stopped changing
-  const mtime = () => fs.statSync(path.join(cfg.checkout, mpr)).mtimeMs;
-  let last = mtime(), still = Date.now();
-  while (Date.now() - still < 8000) { await new Promise((r) => setTimeout(r, 1000)); const m = mtime(); if (m !== last) { last = m; still = Date.now(); } }
+  await settleMpr(path.join(cfg.checkout, mpr));
 } else {
   // Studio Pro closed, so the last write is on disk and nothing changes under git
   console.log(ps(path.join(here, "close-app.ps1"), "-App", cfg.app));

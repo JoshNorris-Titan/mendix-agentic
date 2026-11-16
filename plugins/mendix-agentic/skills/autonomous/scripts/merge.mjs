@@ -16,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, validTicket } from "./approvals.mjs";
 import { notGreen } from "./gates-file.mjs";
+import { settleMpr } from "../../../lib/mpr-settle.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MX = cfg.mx;
@@ -32,11 +33,7 @@ function sp(step, ...args) {
   return r.stdout.trim().split("\n").pop();
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function settle() {
-  const mtime = () => fs.statSync(path.join(cfg.checkout, mpr)).mtimeMs;
-  let last = mtime(), still = Date.now();
-  while (Date.now() - still < 8000) { await sleep(1000); const m = mtime(); if (m !== last) { last = m; still = Date.now(); } }
-}
+const settle = () => settleMpr(path.join(cfg.checkout, mpr));
 function mxCheck() {
   const r = spawnSync(MX, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
   return { ok: r.status === 0, text: (r.stdout + r.stderr).trim().split("\n").slice(-4).join(" | ") };

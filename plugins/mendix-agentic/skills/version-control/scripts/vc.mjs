@@ -27,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { keptInCheckout, readSettings } from "../../../lib/settings.mjs";
 import { spend, takePass, unspend, untouched } from "../../../lib/vc-pass.mjs";
+import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 
@@ -152,9 +153,7 @@ if (step === "commit") {
   if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit (rebase or merge). Josh's latest message doesn't ask to pull them in; ask him, e.g. "commit, pull and push" (add "merge" to merge instead of rebase)`);
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
   // settling for 8 s (60 s at most) is only a pause so Studio Pro has taken the last call before its Commit window opens
-  let last = fs.statSync(mpr).mtimeMs, still = Date.now();
-  const settleBy = Date.now() + 60_000;
-  while (Date.now() - still < 8000 && Date.now() < settleBy) { await new Promise((r) => setTimeout(r, 1000)); const m = fs.statSync(mpr).mtimeMs; if (m !== last) { last = m; still = Date.now(); } }
+  await settleMpr(mpr, { maxMs: 60_000 });
   const files = changed.length;
   const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
   announce(behind > 0
