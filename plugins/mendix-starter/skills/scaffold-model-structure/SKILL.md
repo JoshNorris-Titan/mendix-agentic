@@ -89,11 +89,10 @@ production. Details in `reference/conventions.md` → Configuration.
 
 ## 5. Naming rules are live
 
-The plugin's `naming-check` hook refuses a write whose new or renamed microflow, enumeration,
-constant or boolean attribute breaks a rule marked `"hook": true`, and names the rule. Page
-suffixes, `shared_` containers, unit-test names and placement are reviewer rules for now. A
-rule is promoted to the hook (flip `hook` to true in `naming.json`) after the reviewer has
-caught it twice in real work.
+The Gate 4 reviewer checks every rule in the suite's `rules/naming.json` (flow and enumeration
+prefixes, constants, boolean attributes, page suffixes, `shared_` containers, unit-test names and
+placement) against what a change adds or renames. There is no write-time naming check (removed in
+mendix-agentic 2.4.0), so a bad name is caught at review, not when it is written.
 
 ## 6. Conventions every later change follows
 
@@ -130,10 +129,8 @@ on. Creating the empty folders by hand is optional and never asked for.
    `documents` (11.12.x), `documents: [{documentType: "Constants$Constant", documentName:
    "Core.CONST_IsTestEnv"}]`. On 11.12.x `filters` is refused as an input error.
 4. **Structure record.** `docs/model-structure.md` exists and has no `{{` placeholders left.
-5. **Naming hook answers.** Run the hook locally on a sample bad payload (no write to the app):
-   `echo '{"tool_name":"mcp__mendix__ped_create_document","tool_input":{"documents":[{"documentType":"Microflows$Microflow","moduleName":"Main","documentName":"SaveThing","documentContent":{}}]}}' | node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" hooks/naming-check.mjs`
-   from the workspace root; it must print a `deny` naming `NAME-FLOW-PREFIX`. Passed only if
-   the hook is also registered in the mendix-agentic plugin's `hooks/hooks.json`.
+5. **Naming rules set.** `.claude/mendix-project.json` has `"naming": { "rules": "starter" }`,
+   so the Gate 4 reviewer applies the starter naming rules.
 6. **Nothing at a module root.** `ped_list_folder` on Main and Core lists no documents other
    than the singletons (domain model, module settings, module security).
 7. **Leftovers gone (Sitting A1).** `list_modules` shows no `MyFirstModule` and no

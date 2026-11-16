@@ -22,7 +22,12 @@ try {
     answer(dir, event, refused);
     process.exit(0);
   }
-} catch (e) { fail("builder-scope", e); }
+} catch (e) {
+  // As its own hook this part blocked on failure; here a crash asks rather than letting the write through unchecked.
+  fail("builder-scope", e);
+  answer(dir, event, { decision: "ask", reason: `The suite's builder-scope check failed (${String(e && e.message || e).split("\n")[0]}), so this call is unchecked against the builder's brief. Go ahead anyway?` });
+  process.exit(0);
+}
 
 const tool = String(event.tool_name || "");
 if (tool === "Bash" || tool === "PowerShell") process.exit(0);
