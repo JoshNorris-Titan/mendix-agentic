@@ -7,7 +7,7 @@ Order (strict, one Studio Pro lane): SPB-015 spike -> SPB-016 helper -> SPB-017 
 | Ticket | State | Branch | Notes |
 |---|---|---|---|
 | SPB-015 | done, merged (62bb3fb) | | 464/464 tests on main |
-| SPB-016 | agent running | worktree | helper + tests + live throwaway run |
+| SPB-016 | in review | worktree-agent-a341775fc240ecb70 @ 944252e | live run passed |
 | SPB-017 | waiting | | |
 | SPB-018 | waiting | | |
 
@@ -15,3 +15,4 @@ Changelog fragments:
 Follow-ups to file:
 - SPB-015 fragment: probe-access-rules.mjs; tested-limits/security per-version table. Projects do nothing.
 - Follow-ups: (a) 11.15 proof copy without git remote -> "Oops: system property" + MCP 400; give a local bare remote — note in proof-copy instructions. (b) lint-register:194 / open-on-start:354 failed under full run, pass alone on main (33/33) -> likely load flake; file if it recurs. (c) Josh deletes ZZ_ test entities on throwaway + tt-proof, and C:\Users\Josh\Mendix\spb-015-proof.
+- Follow-up: open-app.ps1 should click Studio Pro 'Sign In Later' automatically (needed every throwaway launch); script in scratchpad signin-later.ps1. SPB-016 live run passed (944252e).
