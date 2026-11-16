@@ -7,8 +7,8 @@
 // never changes an environment and never calls Mendix's hosted deploy MCP server: the only HTTP
 // verb this file can send is GET.
 //
-// Token: MENDIX_PAT from the environment, or Josh's Windows user environment (HKCU\Environment),
-// so a shell started before it was set still finds it. The token is never printed.
+// Token and HTTP: the suite's shared Mendix Cloud client (lib/mendix-cloud.mjs): MENDIX_PAT, GET only,
+// Deploy API hosts only, token never printed.
 //
 // Usage (run from the workspace root, or pass --workspace):
 //   node cloud-read.mjs envs                       environments, state, URL, running package
@@ -27,15 +27,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { projectSettings } from "../../../lib/settings.mjs";
+import { createClient, findProjectId } from "../../../lib/mendix-cloud.mjs";
 
-// MENDIX_CLOUD_V4 points the reader at a local stand-in for tests; anything not on this machine is refused.
-const V4 = (() => {
-  const o = process.env.MENDIX_CLOUD_V4;
-  if (!o) return "https://cloud.home.mendix.com/api/v4";
-  if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(o)) { process.stderr.write("MENDIX_CLOUD_V4 may only name this machine (tests).\n"); process.exit(1); }
-  return o.replace(/\/+$/, "");
-})();
-const V1 = "https://deploy.mendix.com/api/1";
+// MENDIX_CLOUD_V4 / MENDIX_CLOUD_V1 point the client at a local stand-in for tests; anything not on
+// this machine is refused.
+let client;
+try { client = createClient(); } catch (e) { process.stderr.write(e.message + "\n"); process.exit(1); }
+const V4 = client.v4, V1 = client.v1;
 const SECRET_NAME = /key|secret|password|passwd|pwd|token|credential|clientsecret/i;
 const DOC_PATHS = ["/rest-doc/", "/odata-doc/", "/ws-doc/", "/api-doc/"];
 
@@ -55,35 +53,10 @@ function fail(msg, code = 1) {
   process.exit(code);
 }
 
-// ---------- token and HTTP (GET only) ----------
-function readToken() {
-  if (process.env.MENDIX_PAT) return process.env.MENDIX_PAT.trim();
-  if (process.platform === "win32") {
-    try {
-      const out = execFileSync("reg", ["query", "HKCU\\Environment", "/v", "MENDIX_PAT"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-      const m = out.match(/MENDIX_PAT\s+REG_\w+\s+(\S+)/);
-      if (m) return m[1].trim();
-    } catch { /* not set */ }
-  }
-  return null;
-}
-let TOKEN = null;
-function token() {
-  if (TOKEN) return TOKEN;
-  TOKEN = readToken();
-  if (!TOKEN) fail("NO-TOKEN: MENDIX_PAT is not set. Josh creates a personal access token with only the mx:deployment:read scope (Mendix Profile → Personal Access Tokens) and stores it with: setx MENDIX_PAT <token>", 2);
-  return TOKEN;
-}
-const redact = (s) => String(s).replace(TOKEN || "\u0000", "<token>");
-
+// ---------- HTTP (GET only, through the shared client) ----------
+const redact = (s) => client.redact(s);
 async function apiGet(url) {
-  const res = await fetch(url, { method: "GET", headers: { Authorization: `MxToken ${token()}`, Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
-  const text = await res.text();
-  if (!res.ok) {
-    const hint = res.status === 401 ? " (token missing, expired or wrong)" : res.status === 403 ? " (the token's account lacks access to this app or environment, or the token lacks mx:deployment:read)" : "";
-    throw new Error(redact(`GET ${url} -> ${res.status}${hint}: ${text.slice(0, 300)}`));
-  }
-  return text ? JSON.parse(text) : null;
+  try { return await client.get(url); } catch (e) { if (e.code === "NO-TOKEN") fail(e.message, 2); throw e; }
 }
 // Anonymous GET against the app itself: never sends the token.
 async function appGet(url) {
@@ -98,13 +71,8 @@ async function appGet(url) {
 // ---------- workspace facts ----------
 const project = projectSettings(workspace);
 function projectId() {
-  if (typeof opts.app === "string") return opts.app;
-  if (project.cloud && project.cloud.appId) return project.cloud.appId;
-  const envDoc = path.join(workspace, "docs", "environments.md");
-  if (fs.existsSync(envDoc)) {
-    const m = fs.readFileSync(envDoc, "utf8").match(/project ID\s*\|\s*`?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
-    if (m) return m[1];
-  }
+  const id = findProjectId(workspace, project, opts.app);
+  if (id) return id;
   fail("No Mendix Cloud project ID: pass --app <uuid>, or fill the 'Mendix Cloud project ID' row in docs/environments.md (Portal → app → General → App ID / Project ID).");
 }
 const checkoutDir = () => project.checkoutDir;

@@ -94,7 +94,7 @@ and the questions), **2** plan, **3** build, **4** review, **5** prove, **6** su
   project's own rules files (`workflow.rules` in `.claude/mendix-project.json`). Nothing is
   written to the model, the checkout or the workspace before approval, except what this skill
   writes under `work/gate-1/` (the page, its JSON and the compiled theme).
-- **A ticket from the board** (`next-ticket`), or a task from the project's list (`next-task`), is
+- **A ticket from the board** (`next-task`'s Jira path), or a task from the project's list (`next-task`), is
   read in full, comments included, before anything is said.
 - **Bug or feature, visible or not.** Decide from the reading whether the work changes **what a user
   sees** (a screen, a popup, a message, a menu, a document they open). Only then is there a design.
