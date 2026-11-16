@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-291 and SPB-292 Gate 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+.qnote { min-height: 56px; margin-top: 6px; }
+.lose { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.settled li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.settled li b { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 520px) { .settled li { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+<main>
+  <header>
+    <span class="eyebrow">SPB-291 + SPB-292 · Gate 1 · waiting for your approval</span>
+    <h1>Commits stop waiting on you for each ticket, and a failed try doesn't cost you a message</h1>
+    <span class="kind">Bug (SPB-291) · Feature (SPB-292)</span>
+  </header>
+  <section class="summary">
+    <p><b>SPB-291, a bug.</b> When you say "commit and push" and Studio Pro's part fails before anything happens, your request is still counted as used. The session can't try again until you type it a second time, even though nothing was committed. That happened on TT-834 last night. After the fix, a try that changed nothing gives your request back, so the session can fix what stopped it and try again on its own. If a try got partway, for example it committed but didn't push, your request stays used up as it does today. Then the session tells you what happened and waits.</p>
+    <p><b>SPB-292, a feature.</b> Today the session can commit and push only straight after you type a message asking for it, and only once per message. With a batch of tickets, that means you type "commit and push" for every one. After this, each project gets a setting it can turn on. With it on, the session commits and pushes a finished ticket by itself, once the ticket has passed its review and checks, with no message from you. It's off unless a project turns it on. Titan Time turns it on, and WebCoQuote never does.</p>
+    <p class="moved"><b>What stays the same even with the setting on:</b> it only covers commit and push on the branch already open. Pulling, switching branches and making a branch still need you to ask. If the server has newer work that would have to be combined with yours, the session stops and asks you. Helper agents and hands-off runs still can't commit this way. Both tickets ship together as suite release 2.3.0.</p>
+  </section>
+  <section>
+    <h2>Steps, with your stops</h2>
+    <ol class="steps">
+      <li class="now">This page: you approve. <span class="tag">your stop</span></li>
+      <li>Fix the used-up request, with checks that prove a failed try gives it back and a half-done one doesn't.</li>
+      <li>Add the project setting, with checks for each case above, and update the instructions and release notes.</li>
+      <li>All the suite's checks pass. A fresh reviewer with no context reviews the change, then I release 2.3.0 and move Titan Time onto it with the setting on (working tree only, as always there). Then an evidence page for you. <span class="tag">your stop</span></li>
+    </ol>
+  </section>
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. What has to be true before the session commits on its own?</legend>
+        <p class="why">The setting decides whether you're asked. This decides what the session must have done first.</p>
+        <label class="opt"><input type="radio" name="q1" value="Just the setting; the workflow already runs review and checks before a commit" checked><span>Just the setting. The workflow already runs the review and checks before it commits, and the session's instructions say so. <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="The setting AND the suite finds a passed review recorded for that ticket"><span>The setting, and the suite also checks that a passed review is on record for that ticket, refusing if there isn't one. Safer, but more to build, and it can block a commit when the record is missing.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="No setting; I say it once per session ('commit as you go') and it lasts for that session"><span>No setting. You say "commit as you go" once in a session, and it lasts until that session ends.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+        <textarea class="qnote" id="c1" aria-label="Comment on question 1" placeholder="Comment (optional)"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>2. Which projects turn it on now?</legend>
+        <label class="opt"><input type="radio" name="q2" value="Titan Time only; the others stay as they are until I say" checked><span>Titan Time only. The others stay as they are until you say. <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Every project except WebCoQuote"><span>Every project except WebCoQuote</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+        <textarea class="qnote" id="c2" aria-label="Comment on question 2" placeholder="Comment (optional)"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>3. If the server has newer work when the session commits on its own, what happens?</legend>
+        <label class="opt"><input type="radio" name="q3" value="Stop and ask me" checked><span>The session stops and asks you, as it does today. <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" value="Put my work on top of the server's and push, stopping only on a clash"><span>It puts your work on top of the server's and pushes, stopping only if the two clash.</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+        <textarea class="qnote" id="c3" aria-label="Comment on question 3" placeholder="Comment (optional)"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>Your call on this page</legend>
+        <label class="opt"><input type="radio" name="a" value="Approved" checked><span>Approved</span></label>
+        <label class="opt"><input type="radio" name="a" value="Approved, auto-approve"><span>Approved, auto-approve (the plan goes through without stopping)</span></label>
+        <label class="opt"><input type="radio" name="a" value="Not yet, see my comment"><span>Not yet, see my comment</span></label>
+        <textarea class="qnote" id="ac" aria-label="Comment" placeholder="Comment (optional)"></textarea>
+      </fieldset>
+      <div class="actions"><button type="submit">Copy answers</button><span id="status" role="status"></span></div>
+      <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
+    </form>
+  </section>
+</main>
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const note = (id) => { const v = document.getElementById(id).value.trim(); return v ? ' (' + v + ')' : ''; };
+  const c = document.getElementById('ac').value.trim();
+  const text = 'SPB-291/292 Gate 1: ' + pick('a') + (c ? '\nComment: ' + c : '')
+    + '\n1. Before committing on its own: ' + pick('q1') + note('c1')
+    + '\n2. Projects on now: ' + pick('q2') + note('c2')
+    + '\n3. Server has newer work: ' + pick('q3') + note('c3');
+  const status = document.getElementById('status'), out = document.getElementById('out');
+  try { await navigator.clipboard.writeText(text); out.hidden = true; status.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.value = text; out.hidden = false; out.rows = 5; out.select(); status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.'; }
+});
+</script>

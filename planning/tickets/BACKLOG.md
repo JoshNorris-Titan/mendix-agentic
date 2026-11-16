@@ -3,7 +3,7 @@
 
 # Backlog
 
-_123 tickets, 21 open._
+_125 tickets, 23 open._
 
 ## Status
 
@@ -11,7 +11,7 @@ _123 tickets, 21 open._
 | --- | --- |
 | backlog | 15 |
 | ready | 3 |
-| in-progress | 2 |
+| in-progress | 4 |
 | in-review | 1 |
 | done | 101 |
 | cancelled | 1 |
@@ -23,6 +23,8 @@ _123 tickets, 21 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
 | [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
+| [SPB-291](SPB-291-a-studio-pro-commit-push-or-pull-that-fails-befo.md) | A Studio Pro commit, push or pull that fails before doing anything uses up Josh's ask | bug | in-progress | P1 | S |
+| [SPB-292](SPB-292-a-project-switch-lets-the-session-commit-and-pus.md) | A project switch lets the session commit and push without Josh asking each time | task | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -36,7 +38,7 @@ _123 tickets, 21 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 98/104 done_
+_in-progress · 98/106 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -144,6 +146,8 @@ _in-progress · 98/104 done_
 | [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | done | P1 | L |
 | [SPB-289](SPB-289-back-up-the-suite-s-work-folder-in-dataconnect-s.md) | Back up the suite's work folder in DataConnect's external backup | task | ready | P3 | S |
 | [SPB-290](SPB-290-lint-register-a-whole-app-finding-accepted-once.md) | Lint register — a whole-app finding accepted once hides every new one of that rule | bug | backlog | P2 | M |
+| [SPB-291](SPB-291-a-studio-pro-commit-push-or-pull-that-fails-befo.md) | A Studio Pro commit, push or pull that fails before doing anything uses up Josh's ask | bug | in-progress | P1 | S |
+| [SPB-292](SPB-292-a-project-switch-lets-the-session-commit-and-pus.md) | A project switch lets the session commit and push without Josh asking each time | task | in-progress | P1 | M |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
