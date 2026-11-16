@@ -118,3 +118,27 @@ test("gate 5 proves a visible change against the Gate 1 design and lists a styli
   assert.match(prove, /^DESIGN {7}/m);
   assert.match(prove, /^STYLE REACH /m);
 });
+
+test("gate 2 makes access rule changes Claude's steps where they work and flags widening for Josh (SPB-017)", () => {
+  const skill = read("gate-2-plan", "SKILL.md");
+  const write = section(skill, "## Write the plan file");
+  assert.match(write, /6\. \*\*Access rule creates and changes\*\*/);
+  assert.match(write, /\*\*Claude step\*\* on the versions where the connection\s+makes it, and \*\*Josh's Studio Pro step\*\*/);
+  assert.match(write, /`access-rules\.mjs plan` says/);
+  assert.match(write, /\*\*Gives more access → a security change for Josh's approval\.\*\* A new rule, a wider or removed\s+XPath, more member or default rights, `allowCreate` or `allowDelete` true, a role added/);
+  assert.match(write, /\*\*Takes access away\*\*[\s\S]*listed\s+plainly/);
+  assert.match(section(skill, "## Auto-approve"), /security change for Josh's approval[\s\S]*stops too, mentioned at Gate 1 or not/);
+  const tpl = read("gate-2-plan", "templates", "plan.md");
+  assert.match(tpl, /^## Security changes for Josh's approval$/m);
+  // what it points at exists
+  const rules = section(read("studio-pro-authoring", "reference", "security.md"), "## Creating and changing access rules");
+  assert.ok(rules, "security.md has the section");
+  assert.match(rules, /access-rules\.mjs plan/);
+  assert.match(rules, /access-rules\.mjs check[\s\S]*Exit 0 is required/);
+  assert.match(rules, /never by its position/);
+  assert.match(rules, /ask Josh which one/);
+  assert.match(rules, /Never `set` it/);
+  assert.match(rules, /"defaultMemberAccessRights": "None"` sent explicitly/);
+  assert.match(rules, /tested-limits\.md`, \*Access rule writes on three versions/);
+  assert.match(read("studio-pro-authoring", "SKILL.md"), /\*\*Any access rule create or change\*\* follows `reference\/security\.md`/);
+});

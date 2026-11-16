@@ -38,6 +38,9 @@ current record is `reference/tested-limits.md`.
   default, which can differ from what a read reports. A new access rule omitted
   `defaultMemberAccessRights` grants **ReadWrite** (11.15.0 constructor); always send `"None"`
   and read it back.
+- **Any access rule create or change** follows `reference/security.md`, *Creating and changing
+  access rules*: `access-rules.mjs plan` before the write, `access-rules.mjs check` (exit 0) after,
+  and Josh's Studio Pro steps where the version refuses.
 - **After the last write to a document, check it:** `ped_check_errors` on that document. The
   argument depends on the version: on **11.15.x**, `filters.documentNamePrefix` set to the
   document's qualified name (the module name for a domain model); on **11.12.x**, which refuses
