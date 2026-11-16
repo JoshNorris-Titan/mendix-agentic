@@ -1,0 +1,29 @@
+---
+id: SPB-026
+title: JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike
+type: epic
+status: backlog
+priority: P1
+epic: 
+estimate: 
+assignee: josh
+labels: [studio-pro, integrations]
+depends_on: []
+requested_by: 
+---
+
+# SPB-026 — JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike
+
+## Context
+
+Sessions should create JSON structures, and the import/export mappings built on them, on every version the projects use: 11.12.6 (Brookfield), 11.12.2 (Titan Time, WebCoQuote, DataConnect, Purchasing) and 11.15 (Ameristar). Nothing in the repo records whether 11.12.x can; `integrations.md` documents sample-only creation with no version note. Without this, integration tickets on most projects stop for Studio Pro steps or break silently.
+
+**Parity rule (Josh, 2026-11-16):** anything the 11.12 work adds that 11.15 lacks also goes to 11.15. One route on every version, unless a step is proven unneeded on one.
+
+## Acceptance criteria
+
+- [ ] SPB-027, SPB-028, SPB-029 and SPB-030 are done
+
+## Notes
+
+Children: SPB-027 probe → SPB-028 route → SPB-029 mappings → SPB-030 release and proof.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-027 Gate 1</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--muted:#666;--card:#fff;--line:#ddd;--accent:#2a5bd7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem}.tag{color:var(--muted);font-size:.9rem}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:16px 0;padding:12px 16px}
+legend{font-weight:600;padding:0 4px}label{display:block;margin:6px 0}textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:1rem;cursor:pointer}
+</style></head><body><main>
+<p class="tag">SPB-027 · Gate 1 · spike</p>
+<h1>Find out where JSON structures break on the older Studio Pros</h1>
+<p><strong>Kind of work:</strong> investigation. Nothing changes for any project yet.</p>
+<p>Most of your projects run an older Studio Pro, and nobody has checked whether Claude can set up a JSON message shape in those versions the way it can in the newest one. I'll try the same small, made-up example on all three versions you use: the older two, plus the newest as the reference. I'll write down exactly what each one does, and also check whether the newest one is missing anything the older ones would need. You get a plain table of what works where, and that table decides how the next ticket builds the fix.</p>
+<p>The work is all on throwaway and copy apps, never a real project. That means opening three Studio Pros one at a time: the throwaway app, the Titan Time copy and the Ameristar copy. Each test leaves a clearly named practice item behind.</p>
+<p><strong>Where my reading moved from the ticket:</strong> none.</p>
+
+<fieldset><legend>1. The practice items left in the copy apps afterwards</legend>
+<label><input type="radio" name="q1" value="Delete them myself at the end" checked> Claude deletes them at the end (recommended)</label>
+<label><input type="radio" name="q1" value="Leave them for Josh"> Leave them, I'll delete them</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></fieldset>
+
+<fieldset><legend>2. Is it OK to close any Studio Pro already open on those versions?</legend>
+<label><input type="radio" name="q2" value="Yes, but ask first if one has unsaved work" checked> Yes, but ask first if one has unsaved work (recommended)</label>
+<label><input type="radio" name="q2" value="Always ask me first"> Always ask me first</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></fieldset>
+
+<fieldset><legend>Anything else</legend><textarea id="free"></textarea></fieldset>
+<button id="copy">Copy answers</button> <span id="ok" class="tag"></span>
+<script>
+document.getElementById('copy').onclick=async()=>{
+ const g=n=>document.querySelector('input[name='+n+']:checked').value;
+ const t='SPB-027 Gate 1: approved\n1. Practice items: '+g('q1')+'\n2. Closing Studio Pro: '+g('q2')+'\nNotes: '+(document.getElementById('free').value||'none');
+ try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied';}catch(e){prompt('Copy:',t);}
+};
+</script></main></body></html>
