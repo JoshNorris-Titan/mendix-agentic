@@ -66,7 +66,7 @@ export function isInstalledCopy(root = pluginRoot()) {
 // default for this plugin. A relative value would land in the project, so it is ignored. Every
 // name this file keeps there starts with "mendix-agentic", so a data folder shared by mistake with
 // another plugin (studio-agentic keeps studio-agentic-releases.git and the like) is never read,
-// rewritten or deleted (SPB-254). Releases before SPB-254 used unprefixed names
+// rewritten or deleted. Releases before SPB-254 used unprefixed names
 // (newest-release.json, releases.git, changelog-<tag>.md); those are no longer read, and are left
 // where they are.
 export function dataDir() {
@@ -78,7 +78,7 @@ export function dataDir() {
 export const CACHE_NAME = `${SUITE}-newest-release.json`;
 export const REFRESH_STAMP = `${SUITE}-refresh-started`;
 export const RELEASES_REPO = `${SUITE}-releases.git`;
-// Beside the releases repository, not inside it (SPB-254 review): written before `git init`, so a
+// Beside the releases repository, not inside it: written before `git init`, so a
 // folder of that name that this code didn't make is never initialised over, fetched into or
 // deleted, and a delete that stops halfway can't take the mark with it.
 export const RELEASES_OWNER = `${SUITE}-releases.owner`;
@@ -97,7 +97,7 @@ export function parseVersion(v) {
   return m ? [m[1], m[2], m[3] ?? "0"].map(Number) : null;
 }
 
-// Exactly "X.Y.Z": the only form a project records as its "suite" (SPB-254 review).
+// Exactly "X.Y.Z": the only form a project records as its "suite".
 export const isStrictVersion = (v) => typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v);
 
 // < 0, 0 or > 0 as a is older, the same as, or newer than b; NaN when either isn't a version, so
@@ -241,7 +241,7 @@ export function refreshInBackground() {
 // the read gives null. The whole read holds RELEASES_LOCK: a reader that finds it held by a live
 // reader gives null at once, never fetching into or deleting the repository under it. A delete
 // first renames the repository out of the way, so one that can't finish (a file held open) never
-// leaves a half-deleted repository behind under the real name (SPB-254 review).
+// leaves a half-deleted repository behind under the real name.
 export function releasedChangelog(tag, { url = repoUrl(), timeout = 120000 } = {}) {
   const cached = cachedChangelog(tag);
   if (cached) return cached;
@@ -381,7 +381,7 @@ export function headlines(body, max = 6) {
 // What the newer releases bring, as one sentence per version, each naming its version once:
 // "New in 1.1.0: A; B; and 2 more. In 1.0.1: C." ("" when there's nothing to say.) At most
 // `perVersion` headlines from each and `versions` versions (newest first); further versions become
-// one "And N earlier releases." (SPB-116)
+// one "And N earlier releases."
 export function newsLine(sections, { perVersion = 3, versions = 3 } = {}) {
   const parts = sections
     .map((s) => ({ version: s.version, lines: headlines(s.body, perVersion) }))

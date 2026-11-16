@@ -70,7 +70,7 @@ test("popup scope falls back to the page; grid selectors quote captions", () => 
   assert.equal(selectors.radioLabel("rbMethod"), ".mx-name-rbMethod label");
 });
 
-// SPB-128, SPB-267: what is recorded, and each target's checks.
+// what is recorded, and each target's checks.
 test("target: app by default or deployed; dev reads as deployed, and the retired mirror as app", () => {
   assert.deepEqual(TARGETS, ["app", "deployed"]);
   assert.equal(chooseTarget(undefined, {}), "app");

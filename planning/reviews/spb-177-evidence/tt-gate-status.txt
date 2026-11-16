@@ -1,5 +1,0 @@
-VERIFY-STATUS gate FAIL — finished 2026-11-06T00:38:41.602Z
-  FAIL    flows:check: exit 1 — a generated flow differs from the model — `npm run flows:generate`; a generated flow is never edited by hand (write an override in src/flows/overrides/)
-  FAIL    tests:quick: exit 1 — 41 failed, 1950 passed; 4 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
-  FAIL    reconcile: exit 2 — 1 error (the model moved on, or a widget one side removed and the other changed)
-  PENDING diff:reference: exit 2 — 63 page(s) THEME CHANGED and 2 SAME: the served stylesheets moved since the references, so those pages carry no verdict — 18 of them moved pixels (1253681 px in total). Look at the moved ones before re-shooting (clears: npm run diff -- --update-reference, committed with the change that moved it — after looking at the pages that moved)

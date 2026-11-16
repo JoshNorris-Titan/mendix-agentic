@@ -1,4 +1,4 @@
-// app-run.mjs against a Studio Pro whose connection has no execute_handler (11.12.x, SPB-120): one line naming
+// app-run.mjs against a Studio Pro whose connection has no execute_handler (11.12.x): one line naming
 // run-app.ps1 and exit 2, never a stack trace. A fake MCP server on localhost stands in for Studio Pro.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";

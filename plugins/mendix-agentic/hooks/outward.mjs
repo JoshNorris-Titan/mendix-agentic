@@ -1,4 +1,4 @@
-// Limits on outward-facing wording (SPB-106). A project lists words and phrases that must never appear
+// Limits on outward-facing wording. A project lists words and phrases that must never appear
 // in anything posted or committed outside the workspace, in .claude/mendix-project.json:
 //   "outward": { "forbid": ["Claude", "agent*"], "label": "AI Generated Summary" }
 // The one required label line (default "AI Generated Summary", as Gate 6 posts it) is allowed even when

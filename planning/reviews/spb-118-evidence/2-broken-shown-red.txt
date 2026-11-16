@@ -1,9 +1,0 @@
-﻿STARTED   http://localhost:8080/unittests/start -> HTTP 204
-COMPLETED in 7s (module runtime 5133 ms)
-API       tests=17 failures=3  (the tests count can be stale; not used to prove discovery)
-TESTS     17 known to the module; 17 ran this run; 14 passed; 3 failed
-ALSO FAILED Core.UT_SUB_Migration_HasRun_FalseForUnknownName -- _2_Failed (an effect of the deliberate break, or a real failure: check it once the flow is put back)
-ALSO FAILED Core.UT_SUB_Migration_MarkApplied_WritesOneRowOnRepeat -- _2_Failed (an effect of the deliberate break, or a real failure: check it once the flow is put back)
-SHOWN RED Core.UT_SUB_Migration_HasRun_TrueForAppliedRow -- _2_Failed -- One or more assertions failed
-MODEL     11 UT_/TEST_ microflows in Core -> 995. Unit Tests
-RESULT    every named test was shown red; put the flow back and run again without --expect-red

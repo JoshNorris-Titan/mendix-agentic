@@ -1,5 +1,5 @@
 // What a new app gets from the starter: the workspace templates and the settings file carry no UI design copy
-// (retired 2026-11-13) and none of the retired workflow settings, and every gate the starter names is one of the suite's six (SPB-265, SPB-268).
+// (retired 2026-11-13) and none of the retired workflow settings, and every gate the starter names is one of the suite's six.
 // Also the starter's settings helpers (scripts/project-settings.mjs), which read through the suite's one reader.
 // Each settings test builds a throwaway workspace under the OS temp folder and removes it afterwards. The suite is
 // found beside the starter in this repository (scripts/suite.mjs). Run with: node --test plugins/mendix-starter/test/*.test.mjs
@@ -165,9 +165,9 @@ test("a settings field set to something other than a block is never overwritten"
   } finally { w.done(); }
 });
 
-// SPB-286: the suite's git rules are ask rules, written by the upgrade; the template holds none itself, and the
+// the suite's git rules are ask rules, written by the upgrade; the template holds none itself, and the
 // scaffold's check 2 and the template's comment describe ask, not deny.
-test("SPB-286: the settings template carries no git rules, and it and scaffold check 2 describe ask rules", () => {
+test("the settings template carries no git rules, and it and scaffold check 2 describe ask rules", () => {
   const settings = JSON.parse(fs.readFileSync(path.join(TEMPLATES, "settings.json"), "utf8"));
   const perms = settings.permissions || {};
   for (const key of ["ask", "deny"]) assert.ok(!(perms[key] || []).some((r) => /\bgit\b/.test(r)), `no git rule in permissions.${key}`);

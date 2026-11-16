@@ -1,5 +1,0 @@
-STARTED   http://localhost:8080/unittests/start -> HTTP 204
-COMPLETED in 3s (module runtime 1056 ms)
-API       tests=23 failures=0  (the tests count can be stale; not used to prove discovery)
-TESTS     23 known to the module; 23 ran this run; 23 passed; 0 failed
-RESULT    all tests ran and passed

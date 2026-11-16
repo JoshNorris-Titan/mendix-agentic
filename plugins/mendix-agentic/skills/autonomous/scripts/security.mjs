@@ -1,4 +1,4 @@
-// Security and roles with no person, through the model service (model.mjs) (SPB-042).
+// Security and roles with no person, through the model service (model.mjs).
 //   level Off|Prototype|Production                 the app's security level (CheckNothing / CheckFormsAndMicroflows /
 //                                                  CheckEverything); byte-identical to the App Security window's switch
 //   module-role <Module.Role> [description]       a new module role

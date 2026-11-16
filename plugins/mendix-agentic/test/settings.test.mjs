@@ -1,4 +1,4 @@
-// The suite's one settings reader (lib/settings.mjs, SPB-109): its defaults, an existing project's file with
+// The suite's one settings reader (lib/settings.mjs): its defaults, an existing project's file with
 // nothing new set, the choices that became opt-in (backup, naming), the workflow's steps and skips, and the
 // safety floor, which no project setting can switch off except the named ones.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -66,11 +66,11 @@ test("settings: an empty file gets every approved default", () => {
     studioProInstall: null,
   };
   for (const [field, value] of Object.entries(want)) assert.deepEqual(S.getPath(s, field), value, field);
-  // retired with the mirror (SPB-265): no default is filled in for any of them
+  // retired with the mirror: no default is filled in for any of them
   for (const gone of ["workflow.mirror", "workflow.steps", "mirror", "screenDemo.mirrorPort", "screenDemo.dev", "gate1"]) assert.equal(S.getPath(s, gone), undefined, gone);
   assert.equal(s.mirrorDir, undefined);
   assert.deepEqual(s.retired, []);
-  // jira.board left the list (SPB-125): no default is filled in, and a file that still sets it is no problem
+  // jira.board left the list: no default is filled in, and a file that still sets it is no problem
   assert.equal(S.getPath(s, "jira.board"), undefined);
   assert.deepEqual(S.normalize({ jira: { board: "42" } }, null).problems, []);
   assert.deepEqual(s.problems, []);
@@ -81,7 +81,7 @@ test("settings: an empty file gets every approved default", () => {
   assert.deepEqual(S.sessionNotes(s), []);
 });
 
-test("SPB-267: six gates, every gate's skill exists, and only the plan stop can be left out", () => {
+test("six gates, every gate's skill exists, and only the plan stop can be left out", () => {
   assert.equal(S.STEPS.length, 6);
   for (const st of S.STEPS) assert.ok(fs.existsSync(path.join(PLUGIN, "skills", st.skill, "SKILL.md")), st.skill);
   for (const gone of ["gate-3-mirror", "gate-4-build", "gate-5-review", "gate-6-verify", "gate-7-summary"]) {
@@ -92,7 +92,7 @@ test("SPB-267: six gates, every gate's skill exists, and only the plan stop can 
   for (const st of S.STEPS) assert.match(fs.readFileSync(path.join(PLUGIN, "skills", st.skill, "SKILL.md"), "utf8"), new RegExp(`^---\\r?\\nname: ${st.skill}\\r?\\n`));
 });
 
-test("SPB-267: the steps command prints the six gates, the same in every project", () => {
+test("the steps command prints the six gates, the same in every project", () => {
   const w = workspace({ name: "Demo", workflow: { skip: ["plan"], steps: { build: "Build it", plan: "Gate 1" } } });
   try {
     const steps = JSON.parse(execFileSync("node", [path.join(PLUGIN, "lib", "settings.mjs"), "--workspace", w.ws, "steps"], { encoding: "utf8" }));
@@ -102,7 +102,7 @@ test("SPB-267: the steps command prints the six gates, the same in every project
   } finally { w.done(); }
 });
 
-test("SPB-267: retired settings never fail a file; each is named with what to do", () => {
+test("retired settings never fail a file; each is named with what to do", () => {
   // Titan Time's and WebCoQuote's files as they stood before the mirror was retired (2026-11-13)
   const old = {
     name: "Old", checkout: "main",
@@ -132,7 +132,7 @@ test("SPB-267: retired settings never fail a file; each is named with what to do
   assert.deepEqual(s.raw, old);
 });
 
-test("SPB-267: the workspace doctor warns with the exact retired keys, and is quiet on a clean file", async () => {
+test("the workspace doctor warns with the exact retired keys, and is quiet on a clean file", async () => {
   const { doctor } = await import(pathToFileURL(path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "workspace-doctor.mjs")).href);
   const w = workspace({ name: "Demo", mcpPort: 7796, workflow: { mirror: "ui", steps: { plan: "Gate 1" } }, mirror: { nightly: true, mendixInstall: "D:/x" }, gate1: { output: "page" }, screenDemo: { target: "dev", dev: { url: "https://demo-dev.mendixcloud.com" } } });
   try {
@@ -153,7 +153,7 @@ test("SPB-267: the workspace doctor warns with the exact retired keys, and is qu
   } finally { c.done(); }
 });
 
-test("SPB-283: git.freeRepos is retired with the git guard: dropped, named for deletion, never a problem", () => {
+test("git.freeRepos is retired with the git guard: dropped, named for deletion, never a problem", () => {
   const s = S.normalize({ name: "Demo", git: { freeRepos: ["tests"] } }, null);
   assert.deepEqual(s.problems, []);
   assert.equal(s.git, undefined);
@@ -162,7 +162,7 @@ test("SPB-283: git.freeRepos is retired with the git guard: dropped, named for d
   assert.deepEqual(s.raw.git, { freeRepos: ["tests"] });
 });
 
-test("SPB-267: screenDemo.dev is read as screenDemo.deployed, and target dev as deployed", () => {
+test("screenDemo.dev is read as screenDemo.deployed, and target dev as deployed", () => {
   const s = S.normalize({ screenDemo: { target: "dev", dev: { url: "https://demo-dev.mendixcloud.com", changeAccounts: ["tester"] } } }, null);
   assert.deepEqual(s.problems, []);
   assert.equal(s.screenDemo.target, "deployed");
@@ -256,7 +256,7 @@ test("settings: the hooks and the hands-off runner agree the checkout is main by
     assert.equal(readProject(w.ws).checkoutDir, path.join(w.ws, "main"));
   } finally { w.done(); }
 });
-test("SPB-267: a hands-off run refuses while retired settings are left in the file", () => {
+test("a hands-off run refuses while retired settings are left in the file", () => {
   const w = workspace({ name: "Demo", mcpPort: 7796, studioProVersion: "11.12.6", workflow: { mirror: "ui", steps: { plan: "Gate 1" } }, autonomous: { app: "demo", reviewPort: 8810, modelPort: 8798 } });
   try {
     const r = spawnSync("node", [path.join(PLUGIN, "skills", "autonomous", "scripts", "config.mjs")], { encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: w.ws } });
@@ -362,7 +362,7 @@ test("safety floor: no project setting turns a floor check off, except the named
   const w = workspace(loosest);
   try {
     assert.deepEqual(S.floorExceptions(loadProject(w.ws)), []);
-    // destructive git: Claude Code's own ask rules (SPB-283, SPB-286), which no mendix-project.json setting reaches;
+    // destructive git: Claude Code's own ask rules, which no mendix-project.json setting reaches;
     // the floor names the list and has no exception
     const D = await import("../lib/git-ask.mjs");
     const git = S.FLOOR.find((f) => f.id === "git");

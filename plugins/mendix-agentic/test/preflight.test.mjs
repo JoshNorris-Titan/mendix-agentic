@@ -1,4 +1,4 @@
-// SPB-105: which app, checkout current, workspace doctor, page checks, who-sees-what, the
+// which app, checkout current, workspace doctor, page checks, who-sees-what, the
 // builder's brief, and refused writes leaving the error gate alone.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
@@ -46,7 +46,7 @@ function workspace(project = {}) {
   git(app, "config", "user.name", "Test");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", mcpPort: 1, ...project }));
-  // the suite's git ask rules, as an upgraded project has them (SPB-283, SPB-286), so the doctor's other checks stand alone
+  // the suite's git ask rules, as an upgraded project has them, so the doctor's other checks stand alone
   fs.writeFileSync(path.join(ws, ".claude", "settings.json"), JSON.stringify({ permissions: { ask: ASK_RULES } }));
   const advanceServer = () => {
     fs.writeFileSync(path.join(seed, "b.txt"), "b");
@@ -261,7 +261,7 @@ test("page facts: each kind of loss is reported, additions and an identical page
   assert.deepEqual(gridStyling(base).map((g) => g.widget), ["txtBadge"], "the grid's own styling is not inside its columns");
 });
 
-// SPB-130: a form as the connection returns it (11.12.6, ZZ_SPB105.Item_SPB130 read 2026-11-05).
+// a form as the connection returns it (11.12.6, ZZ_SPB105.Item_SPB130 read 2026-11-05).
 const fi = { $Type: "Pages$FormattingInfo", decimalPrecision: 2, groupDigits: false, enumFormat: "Text", dateFormat: "Date" };
 const mfa = (mf) => ({ $Type: "Pages$MicroflowClientAction", microflowSettings: { $Type: "Pages$MicroflowSettings", parameterMappings: [], outputMappings: [], microflow: mf, progressBar: "None", asynchronous: false, formValidations: "None" }, disabledDuringExecution: true });
 function form() {
@@ -278,7 +278,7 @@ function form() {
   ] }] };
 }
 
-test("page facts: a text's {1}, a field's events and its editability are seen (SPB-130)", async () => {
+test("page facts: a text's {1}, a field's events and its editability are seen", async () => {
   const { extractFacts, compareFacts } = await lib("page-facts.mjs");
   const base = extractFacts(form());
   const found = (mutate) => { const p = form(); mutate(p.widgets[0].widgets[0].widgets); return compareFacts(base, extractFacts(p)); };
@@ -304,7 +304,7 @@ test("page facts: a text's {1}, a field's events and its editability are seen (S
   assert.deepEqual(compareFacts(base, extractFacts(dv)).map((f) => f.kind), ["EDITABLE"], "a data view's editability");
 });
 
-test("page revert: only the changed parts, each at its own path; the page comes back exactly (SPB-130)", async () => {
+test("page revert: only the changed parts, each at its own path; the page comes back exactly", async () => {
   const { revertPatches, applyPatches, stable, revertReport } = await lib("page-revert.mjs");
   // grid styling stripped and nothing else: no call to send, but the hand-set list is still printed
   const stripped = page(); stripped.widgets[0].widgets[1].widgets[0].object.columns[1].content[0].appearance.designProperties = {};
@@ -397,7 +397,7 @@ test("workspace doctor: strays inside the checkout, a connection on the wrong po
   }
 });
 
-test("workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns (SPB-143)", async () => {
+test("workspace doctor: agent files kept on purpose or ignored by the checkout's git are shown, a real stray still warns", async () => {
   const w = workspace({ mcpPort: 7796, keepInCheckout: ["CLAUDE.md", ".claude/"] });
   try {
     const { doctor } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));
@@ -439,7 +439,7 @@ test("workspace doctor: agent files kept on purpose or ignored by the checkout's
   }
 });
 
-test("workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns (SPB-283, SPB-286)", async () => {
+test("workspace doctor: a missing git ask rule warns, naming it; one still denied warns; a settings file it can't read warns", async () => {
   const w = workspace({ mcpPort: 7796 });
   try {
     const { doctor } = await import(path.join(SCRIPTS, "workspace-doctor.mjs").replace(/^([A-Za-z]):/, "file:///$1:").replace(/\\/g, "/"));

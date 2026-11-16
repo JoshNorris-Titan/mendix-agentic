@@ -10,7 +10,7 @@
 // the newest release, and write that version to .claude/mendix-project.json ("suite"). Committing
 // that file is left to Josh.
 // Before all of that, and whatever the install's source, the project's .claude/settings.json is moved onto the
-// suite's git ask rules (lib/git-ask.mjs; SPB-283, SPB-286): the suite's twelve are taken out of permissions.deny
+// suite's git ask rules (lib/git-ask.mjs): the suite's twelve are taken out of permissions.deny
 // (where 2.1.0 put them; no other deny entry is touched) and any missing are added to permissions.ask (--check:
 // listed), keeping every entry already there. That step touches only the project's own settings file, so it also
 // runs for a test copy that loads the suite from a folder, whose install is then refused as before. It
@@ -34,7 +34,7 @@
 // Known limits: a program a shim names by a relative path, or that finds its own helpers through
 // the current folder, can still pick up a file in the project; on a timeout, a process the step
 // started outside its own tree keeps running.
-// (SPB-254: the fixes studio-agentic's review rounds made to its copy, its SAG-055 and SAG-174.)
+// (the fixes studio-agentic's review rounds made to its copy, its SAG-055 and SAG-174.)
 //
 // Exit codes: 0 done (or nothing to do), 2 refused (a REFUSED: line on stderr says what did and
 // didn't change).
@@ -83,7 +83,7 @@ if (fs.existsSync(projectFile)) {
 }
 const recorded = projectDoc && typeof projectDoc.suite === "string" ? projectDoc.suite : null;
 
-// The git ask rules (SPB-283, SPB-286), first: they only touch the project's own .claude/settings.json, so a test copy
+// The git ask rules, first: they only touch the project's own .claude/settings.json, so a test copy
 // (whose install is refused below) gets them too. A settings file that can't take them is refused before anything
 // changes.
 let changedNote = "Nothing changed.";
@@ -163,7 +163,7 @@ function recordIn(file, version) {
     writeWhole(file, JSON.stringify({ suite: version }, null, 2) + "\n");
     return;
   }
-  // UTF-8 or UTF-16 with a byte-order mark is read (SPB-262); it is written back as UTF-8, keeping a mark if it had one.
+  // UTF-8 or UTF-16 with a byte-order mark is read; it is written back as UTF-8, keeping a mark if it had one.
   const buf = fs.readFileSync(file);
   const bom = (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) || (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff) ? "\uFEFF" : "";
   const text = stripBom(decodeText(buf));

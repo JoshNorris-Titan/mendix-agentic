@@ -6,12 +6,12 @@
 //     ({"4": "green", "5": "green"}, written when each gate passes), or `mx check` on the checkout
 //   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a spec file (*.test.* or
 //     *.spec.*; not a fixture, and not a moved spec) to its tests repo
-//   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it, SPB-027)
+//   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it)
 //   - there is nothing to commit, or Gate 4 or 5 was recorded (gate-result.mjs) on files other than these
-//     (Studio Pro closed or settled first; SPB-071)
+//     (Studio Pro closed or settled first)
 // Two ways to commit, after the same checks:
 //   default            Studio Pro is closed first (a model write reaches the .mpr ~5 s after the call returns,
-//                      SPB-026), then git commits and pushes from the command line (no Studio Pro note; SPB-027)
+//                      SPB-026), then git commits and pushes from the command line (no Studio Pro note)
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      sp-commit.ps1 presses Studio Pro's own Commit and Push, which adds Studio Pro's note
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
@@ -46,7 +46,7 @@ for (const s of side) {
   catch { refuse(`the ${s.kind} repo the ticket started with isn't at ${s.dir} any more`); }
   if (on !== want) refuse(`the ${s.kind} repo (${s.dir}) is on ${on}, not ${want}`);
 }
-// tests.newEndToEnd false (SPB-129): the run may fix an end-to-end spec but never add one. Any spec file the run added to
+// tests.newEndToEnd false: the run may fix an end-to-end spec but never add one. Any spec file the run added to
 // its copy of the tests repo, committed or not, refuses the commit before the app goes in.
 if (cfg.settings.tests.newEndToEnd === false) {
   const added = addedTestFiles(side);
@@ -71,7 +71,7 @@ const gates = fs.existsSync(gatesFile) ? JSON.parse(fs.readFileSync(gatesFile, "
 red.push(...notGreen(gates));
 if (red.length) refuse(`a gate is red:\n  ${red.join("\n  ")}`);
 if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) refuse("the remote has no refs/notes/mx_metadata; Studio Pro couldn't merge or commit this later");
-// the commit message goes to the app's server: hold it to the project's outward-wording limits (SPB-106)
+// the commit message goes to the app's server: hold it to the project's outward-wording limits
 const title = (fs.readFileSync(planPath(ticket), "utf8").match(/^# \S+ — (.+)$/m) ?? [])[1] ?? "box commit";
 const project = cfg.settings;
 // the git route adds a second line naming the suite; Studio Pro's commit carries the title only
@@ -94,7 +94,7 @@ if (viaStudioPro) {
   console.log(ps(path.join(here, "close-app.ps1"), "-App", cfg.app));
 }
 if (!git("status", "--porcelain")) refuse("nothing to commit");
-// Gates 4 and 5 must have passed on exactly these files: a result recorded before a later change doesn't count (SPB-071)
+// Gates 4 and 5 must have passed on exactly these files: a result recorded before a later change doesn't count
 const now = fingerprint();
 const stale = ["4", "5"].filter((g) => gates[`${g}_tree`] !== now);
 if (stale.length) refuse(`Gate ${stale.join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);

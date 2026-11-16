@@ -1,5 +1,5 @@
 // The suite's Gate 1 is the original of the core wording Josh's personal gate-1 skill carries
-// (SPB-106). These tests check the suite's markers are intact and, when a personal copy is on this
+//. These tests check the suite's markers are intact and, when a personal copy is on this
 // machine, that its core is word for word the same. With no personal copy the comparison is skipped.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
@@ -54,7 +54,7 @@ test("the core check notices a one-word drift", () => {
   assert.equal(core(base.replace(END, "")), null);
 });
 
-// SPB-266: the new Gate 1, outside the shared core.
+// the new Gate 1, outside the shared core.
 const skillText = () => fs.readFileSync(SUITE, "utf8").replace(/\r\n/g, "\n");
 const outsideCore = () => { const t = skillText(); return t.slice(0, t.indexOf(START)) + t.slice(t.indexOf(END)); };
 

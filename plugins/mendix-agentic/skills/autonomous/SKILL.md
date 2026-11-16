@@ -34,7 +34,7 @@ workspace isn't held by it and keeps the project's own gates.
 **A project with its own rules** (like Titan Time) names its rules files in `workflow.rules`, and a
 run reads them before anything else; the gates are the suite's six in every project
 (`reference/run.md`). A run refuses while `.claude/mendix-project.json` still has settings the
-suite retired with the mirror (SPB-265); the workspace doctor lists them. Two more setup switches fit such a
+suite retired with the mirror; the workspace doctor lists them. Two more setup switches fit such a
 project: `--commit-via studio-pro` when a command-line commit would break its deploys, and
 `--load-plugin` when the workspace doesn't enable the starter itself, so only the run's sessions
 load it and Josh's own sessions there never do.

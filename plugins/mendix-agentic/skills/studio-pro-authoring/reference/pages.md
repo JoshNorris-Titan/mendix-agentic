@@ -118,7 +118,7 @@ Additions are the edit itself and aren't reported. To put a page back exactly, r
 file and use `mcp-call.mjs <port> pg_patch_page @<file>`), then
 `page-guard.mjs check <Module.Page> <record>`. It reads the page now and puts back only the parts
 that changed, each at its own path, with at most one add or remove per array (more, and the
-object that owns the array is replaced) (SPB-130, proven exact on 11.12.6); `--root`, or a page it
+object that owns the array is replaced) (proven exact on 11.12.6); `--root`, or a page it
 can't read, gives a root replace from the record (proven byte-exact on 11.12.6 and 11.12.2).
 The page's own title, layout and parameters are checked too.
 
@@ -127,7 +127,7 @@ the connection: `pg_patch_page` says `patched successfully` and saves nothing (1
 11.12.6). And a write anywhere else on the page strips the ones in column content: WebCoQuote
 lost them on 11.12.2 (2026-10-15), and adding one widget outside the grid stripped a hand-set one
 on 11.12.6 (2026-11-03). On 11.12.6 every write strips them, even a no-op one, and so does an
-undo: a targeted one as much as a root replace (SPB-130). `page-guard.mjs revert` lists them. The toolbar's and empty message's survived the same kind of write
+undo: a targeted one as much as a root replace. `page-guard.mjs revert` lists them. The toolbar's and empty message's survived the same kind of write
 (11.12.2). Before writing such a page you're told which exist; after, which are gone. Put the
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.

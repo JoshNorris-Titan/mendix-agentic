@@ -1,3 +1,0 @@
-VERIFY-STATUS gate FAIL — finished 2026-11-06T00:40:58.541Z
-  FAIL    tests:quick: exit 1 — 35 failed, 1520 passed; 63 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
-  FAIL    diff:reference: exit 2 — no verdict line: the run did not finish, so nothing was proved (a page with no reference, a failed shot, truncated output, or a usage error — read its lines above)

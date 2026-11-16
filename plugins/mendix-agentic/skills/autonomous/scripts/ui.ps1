@@ -20,7 +20,7 @@ function Get-AppStudioPro([string]$App) {
   if (-not $p) { throw "$App isn't open in Studio Pro" }
   $p
 }
-# the Studio Pro that has this .mpr open, from its lock file, for a workspace with no autonomous block (SPB-240)
+# the Studio Pro that has this .mpr open, from its lock file, for a workspace with no autonomous block
 function Get-MprStudioPro([string]$Mpr) {
   $id = try { (Get-Content -LiteralPath "$Mpr.lock" -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
   $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
@@ -28,7 +28,7 @@ function Get-MprStudioPro([string]$Mpr) {
   $p
 }
 # the dialogs of that Studio Pro: its other top-level windows and the windows inside its main one. The toast window
-# ("Notification Stack") is left out: its own Close button once took a click meant for a dialog (SPB-027).
+# ("Notification Stack") is left out: its own Close button once took a click meant for a dialog.
 function Get-Dialogs($p) {
   $main = $AE::FromHandle($p.MainWindowHandle)
   @(@($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | Where-Object { $_.Current.NativeWindowHandle -ne $p.MainWindowHandle }) +
@@ -51,7 +51,7 @@ function Invoke-Menu($p, [string]$menu, [string]$itemLike) {
   if (-not $i.Current.IsEnabled) { $ec.Collapse(); throw "$menu > $itemLike is disabled" }
   $i.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
-# an element in a dialog by AutomationId or name, buttons first: a heading can share a button's name and id (SPB-027)
+# an element in a dialog by AutomationId or name, buttons first: a heading can share a button's name and id
 function Find-In($dlg, [string]$name, $type = $null) {
   @($dlg.FindAll($Desc, $Any) | Where-Object { ($_.Current.AutomationId -eq $name -or $_.Current.Name -eq $name) -and $_.Current.IsEnabled -and (-not $type -or $_.Current.ControlType -eq $type) }) |
     Sort-Object { if ($_.Current.ControlType -eq $CT::Button) { 0 } else { 1 } } | Select-Object -First 1
@@ -62,7 +62,7 @@ function Set-Text($el, [string]$text) {
   if ($v.Current.Value -ne $text) { throw "read-back was '$($v.Current.Value)'" }
 }
 # the text of every message in a dialog (error and information boxes put it in an element with id "message")
-# When the ids are missing (SPB-240, 11.12.6), the dialog's texts other than its buttons' own words.
+# When the ids are missing (11.12.6), the dialog's texts other than its buttons' own words.
 function Get-Message($dlg) {
   $m = ($dlg.FindAll($Desc, (Cond $AE::AutomationIdProperty 'message')) | Select-Object -First 1).Current.Name
   if ($m) { return $m }
@@ -92,18 +92,18 @@ public static class BoxInput {
 }
 '@
 [BoxInput]::SetProcessDPIAware() | Out-Null  # physical pixels
-# The machine-wide input lock shared with studio-agentic (SPB-255): one agent at a time on the mouse and keyboard.
+# The machine-wide input lock shared with studio-agentic: one agent at a time on the mouse and keyboard.
 . (Join-Path $PSScriptRoot 'input-lock.ps1')
 Assert-UiInputLock   # taken as this file loads, so a script that loads it has the lock before its first UI
-                     # Automation call or click, and refuses while another agent holds it (SPB-255)
+                     # Automation call or click, and refuses while another agent holds it
 # Brings Studio Pro to the front (an Alt tap lets a background process take focus, then Esc disarms the menu bar),
-# and refuses to go on unless one of its windows is in front. Menus only show their items then (SPB-040, SPB-070).
-# First of all it takes the input lock, or refuses while another agent holds it (SPB-255); every click and key in
+# and refuses to go on unless one of its windows is in front. Menus only show their items then.
+# First of all it takes the input lock, or refuses while another agent holds it; every click and key in
 # these scripts comes after an Assert-Front.
 function Assert-Front($p) {
   Assert-UiInputLock
   # a minimized window keeps its UI Automation tree, but nothing is drawn where it says, so clicks and hit tests land
-  # elsewhere (SPB-073); bringing it forward doesn't un-minimize it, so restore it first
+  # elsewhere; bringing it forward doesn't un-minimize it, so restore it first
   if ([BoxInput]::IsIconic($p.MainWindowHandle)) { [BoxInput]::ShowWindow($p.MainWindowHandle, 9) | Out-Null; Start-Sleep -Milliseconds 800 }
   $fg = 0; try { $fg = $AE::FromHandle([BoxInput]::GetForegroundWindow()).Current.ProcessId } catch {}
   if ($fg -ne $p.Id) {

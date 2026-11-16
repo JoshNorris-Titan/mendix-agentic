@@ -45,7 +45,7 @@ let sides;
 try { sides = undoSide(ticket, state.side); } catch (e) { fail(`the checkout is back, but a side repo isn't: ${e.message}`); }
 for (const line of sides) console.log(line);
 // a ticket started on its own branch (start.mjs --branch) pushed that branch at its restore point, main's commit; with
-// nothing of the ticket on it, it goes, so a park leaves nothing on a shared server (SPB-089), and the checkout goes back
+// nothing of the ticket on it, it goes, so a park leaves nothing on a shared server, and the checkout goes back
 // to main. Only a branch whose restore point is main's own commit: one started anywhere else may hold earlier work.
 const onMain = (() => { try { return git("rev-parse", "main") === state.restore; } catch { return false; } })();
 if (state.branch === `ticket/${ticket}` && onMain) {

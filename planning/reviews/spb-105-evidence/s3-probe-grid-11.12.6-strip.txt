@@ -1,7 +1,0 @@
-$ node probe-grid-styling.mjs 7796 ZZ_SPB105.Item_Overview   (11.12.6, after Josh set Weight: Bold by hand)
-== ZZ_SPB105.Item_Overview: 1 named widget(s) inside a grid, 7 outside
-WRITE  not run: needs an unstyled named widget both inside and outside a grid
-STRIP  txtBadge (inside the grid): before {"option:Weight":"Bold"}, after an unrelated add {} -> STRIPPED
-STRIP  the probe text was removed again
-RESULT done: record the WRITE and STRIP lines in reference/tested-limits.md under this Studio Pro version
-exit 0

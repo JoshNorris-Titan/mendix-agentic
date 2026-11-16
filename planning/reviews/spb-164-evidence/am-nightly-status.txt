@@ -1,3 +1,0 @@
-VERIFY-STATUS nightly FAIL — finished 2026-11-05T23:53:19.285Z
-  FAIL    tests:nightly: exit 1 — 1 failed, 724 passed; 103 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
-  PENDING oracle: exit 2 — no Studio Pro answering on the MCP port, so conformance was not proved either way (clears: open the model checkout in Studio Pro and re-run: npm run nightly)

@@ -1,4 +1,4 @@
-// Runs a command and returns when its process exits, not when its output closes (SPB-113). A process it started and
+// Runs a command and returns when its process exits, not when its output closes. A process it started and
 // left running can hold a copy of its output pipe, and waiting for the pipe to close (as spawnSync does) then waits for
 // that leftover too. Output is passed through as it comes and returned whole; after the exit, what is still in the pipe
 // gets `graceMs` to arrive before the pipe is let go.
@@ -29,7 +29,7 @@ export function leftRunning(out) {
 }
 
 // seconds after its result that session.ps1 ended a session still running (waiting on a background command it started),
-// or null when the session exited by itself (SPB-163)
+// or null when the session exited by itself
 export function endedByRun(out) {
   const m = /^session ended by the run: (\d+) s after its result$/m.exec(out ?? "");
   return m ? Number(m[1]) : null;

@@ -1,3 +1,0 @@
-System, WebActions, Atlas_Web_Content, Administration, FeedbackModule, NanoflowCommons, Atlas_Core, MyFirstModule, DataWidgets, SPCommitTest, ZZ_SPB105, ZZ_H2, ZZ_H1, ZZ_H3, ZZ_H4, ZZ_H5, Main, Core, SPBThrowaway_Theme
-
-No. Session start gave no instruction about opening Studio Pro. The connection was already up.

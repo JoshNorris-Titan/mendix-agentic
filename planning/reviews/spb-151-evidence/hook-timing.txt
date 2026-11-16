@@ -1,7 +1,0 @@
-median of 20 interleaved runs, ms (2026-11-06T03:43:56.919Z); bare node -e 0: 221
-git status                   first  3 processes,  724 ms summed  (before-write.mjs 235, model-preflight.mjs 250, after-tool.mjs 238)
-git status                   now    2 processes,  463 ms summed  (port-pre.mjs 234, after-tool.mjs 229)
-npm run port -- X (dry run)  first  3 processes,  753 ms summed  (before-write.mjs 259, model-preflight.mjs 256, after-tool.mjs 238)
-npm run port -- X (dry run)  now    2 processes,  433 ms summed  (port-pre.mjs 229, after-tool.mjs 204)
-
-Each hook now costs about one bare Node start: after shell-gate.mjs a non-port command loads nothing else. The saving is the third process (port-pre.mjs runs before-write and model-preflight as children, only for a port). Claude Code runs a call's hooks side by side, so the wait a shell call sees is about one Node start before it and one after; the machine was loaded (a bare node -e 0 took 221 ms).

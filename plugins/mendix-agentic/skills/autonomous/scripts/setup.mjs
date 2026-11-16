@@ -32,7 +32,7 @@ const opt = (n) => {
   return args[i + 1];
 };
 const readJson = (file) => {
-  try { return JSON.parse(decodeText(fs.readFileSync(file)).replace(/^\uFEFF/, "")); } // UTF-8 or UTF-16, BOM or not (SPB-262)
+  try { return JSON.parse(decodeText(fs.readFileSync(file)).replace(/^\uFEFF/, "")); } // UTF-8 or UTF-16, BOM or not
   catch (e) { console.error(`REFUSED: ${file} isn't valid JSON (${e.message}); nothing was changed`); process.exit(1); }
 };
 const project = readJson(projectFile);

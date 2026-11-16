@@ -1,4 +1,4 @@
-// guard-vc.mjs (SPB-240): vc.mjs runs only when Josh's latest message asks for that step; that message is the go-ahead.
+// guard-vc.mjs: vc.mjs runs only when Josh's latest message asks for that step; that message is the go-ahead.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -25,7 +25,7 @@ function transcript(entries) {
   fs.writeFileSync(f, entries.map((e) => JSON.stringify(e)).join("\n") + "\n");
   return f;
 }
-// every message gets its own id, as in a real transcript (one message allows each step once, SPB-245)
+// every message gets its own id, as in a real transcript (one message allows each step once)
 const said = (text) => ({ type: "user", uuid: crypto.randomUUID(), message: { role: "user", content: text } });
 const saidBlocks = (text) => ({ type: "user", uuid: crypto.randomUUID(), message: { role: "user", content: [{ type: "text", text }] } });
 const toolResult = (text) => ({ type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: "x", content: text }] } });
@@ -48,7 +48,7 @@ test("a command without vc.mjs is left alone", () => {
   assert.equal(decide("git status", [said("commit it")]), null);
 });
 
-test("Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box, SPB-245)", () => {
+test("Josh asked for the step: allowed, his message is the go-ahead (no Yes/No box)", () => {
   const r = decide(cmd('commit -m "JJ4784-12: totals on the quote page"'), [said("looks good, commit and push it")]);
   assert.equal(r.decision, "allowed");
   assert.match(r.reason, /commit and push[\s\S]*go-ahead/);
@@ -174,14 +174,14 @@ test("vc.mjs does nothing without the guard's pass, so a path the guard didn't r
   r = run("switch", "b"); assert.match(r.stderr, /pass is for branch a, not b/);
   fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, at: Date.now() - 120_000 }));
   r = run("pull"); assert.match(r.stderr, /expired/);
-  // SPB-245: a pass for another workspace, or one naming none, doesn't fit
+  // a pass for another workspace, or one naming none, doesn't fit
   fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, workspace: "c:\\mendix\\otherproject", at: Date.now() }));
   r = run("pull"); assert.match(r.stderr, /pass is for workspace c:\\mendix\\otherproject, not /); assert.equal(fs.existsSync(PASS), false);
   fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, at: Date.now() }));
   r = run("pull"); assert.match(r.stderr, /pass is for workspace \(none\)/);
 });
 
-test("one message allows each step once: spent when vc.mjs takes the pass, given back if it refuses first (SPB-245)", () => {
+test("one message allows each step once: spent when vc.mjs takes the pass, given back if it refuses first", () => {
   const msg = { ...said("pull, then push it"), uuid: "m-1" };
   assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
   assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).message, "m-1");
@@ -202,7 +202,7 @@ test("one message allows each step once: spent when vc.mjs takes the pass, given
   assert.equal(decide(cmd("pull"), [msg, claude("pushed")]).decision, "allowed");
 });
 
-test("\"commit to\" a choice isn't a commit; ordinary requests still are (SPB-245)", () => {
+test("\"commit to\" a choice isn't a commit; ordinary requests still are", () => {
   for (const [text, step] of [
     ["Commit to option B for the layout.", "commit -m x"],
     ["Let's commit to that approach.", "commit -m x"],
@@ -222,7 +222,7 @@ test("\"commit to\" a choice isn't a commit; ordinary requests still are (SPB-24
     assert.equal(decide(cmd(step), [{ ...said(text), uuid: text }]).decision, "allowed", `"${text}" should allow ${step}`);
 });
 
-test("the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too (SPB-245)", () => {
+test("the pass goes to the command's workspace: a leading cd counts, Git Bash spelling too", () => {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "vc-ws-"));
   fs.mkdirSync(path.join(ws, ".claude"));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{}");
@@ -237,7 +237,7 @@ test("the pass goes to the command's workspace: a leading cd counts, Git Bash sp
   }
 });
 
-test("the pass goes to the workspace above the shell's folder (SPB-245)", () => {
+test("the pass goes to the workspace above the shell's folder", () => {
   fs.rmSync(PASS, { force: true });
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "vc-ws-"));
   fs.mkdirSync(path.join(ws, ".claude"));
@@ -289,7 +289,7 @@ test("reports and other uses of the words, and every way of holding off the push
   assert.equal(decide(cmd("commit -m x"), [said("commit it with the message JJ-1 totals")]).decision, "allowed");
 });
 
-// SPB-243: combining with newer server work is in the pass only when Josh's message covers the whole round
+// combining with newer server work is in the pass only when Josh's message covers the whole round
 test("the pass allows combining only when his message covers the round, by rebase unless he says merge", () => {
   const combineOf = (step, text) => {
     fs.rmSync(PASS, { force: true });
@@ -330,7 +330,7 @@ test("vc.mjs takes the rebase or merge from the pass, never from a flag", () => 
   assert.equal(r.status, 1); assert.match(r.stderr, /comes from Josh's message, not from a flag/);
 });
 
-test("a session in a workspace runs version control only there (SPB-245)", () => {
+test("a session in a workspace runs version control only there", () => {
   const mk = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "vc-ws-")); fs.mkdirSync(path.join(d, ".claude")); fs.writeFileSync(path.join(d, ".claude", "mendix-project.json"), "{}"); return d; };
   const mine = mk(), other = mk();
   const run = (command) => {
@@ -345,7 +345,7 @@ test("a session in a workspace runs version control only there (SPB-245)", () =>
   assert.equal(run(`cd "${mine}" && ${cmd('commit -m "x"')}`).decision, "allowed");
 });
 
-test("sixth review: other uses of the words, and \"commit to\" a branch (SPB-245)", () => {
+test("sixth review: other uses of the words, and \"commit to\" a branch", () => {
   for (const [text, step] of [
     ["Please check in with Reed about the date.", "commit -m x"],
     ["just push the button in the UI to test", "push"],
@@ -355,7 +355,7 @@ test("sixth review: other uses of the words, and \"commit to\" a branch (SPB-245
     assert.equal(decide(cmd(step), [said(text)]).decision, "allowed", `"${text}" should allow ${step}`);
 });
 
-test("a branch his message names goes in the pass, for vc.mjs to check against the one checked out (SPB-245)", () => {
+test("a branch his message names goes in the pass, for vc.mjs to check against the one checked out", () => {
   const targetOf = (step, text) => { decide(cmd(step), [said(text)]); return JSON.parse(fs.readFileSync(PASS, "utf8")).target; };
   assert.equal(targetOf('commit -m "x"', "commit to main"), "main");
   assert.equal(targetOf("pull", "update from main"), "main");
@@ -364,7 +364,7 @@ test("a branch his message names goes in the pass, for vc.mjs to check against t
   assert.equal(targetOf('commit -m "x"', "commit and push"), null);
 });
 
-test("seventh review: a branch counts only in the step's own clause; commit with a message; version control (SPB-245)", () => {
+test("seventh review: a branch counts only in the step's own clause; commit with a message; version control", () => {
   const targetOf = (step, text) => { decide(cmd(step), [said(text)]); return JSON.parse(fs.readFileSync(PASS, "utf8")).target; };
   assert.equal(targetOf('commit -m "x"', "commit and push, then switch to develop"), null);
   assert.equal(targetOf('commit -m "x"', "commit and push, and then we'll merge it to main"), null);
@@ -376,8 +376,8 @@ test("seventh review: a branch counts only in the step's own clause; commit with
     assert.equal(decide(cmd('commit -m "x"'), [said(text)]).decision, "allowed", `"${text}" should allow commit`);
 });
 
-// SPB-292: "commit as you go", once in a session, covers later commits without a fresh ask
-test("\"commit as you go\" earlier in the session lets a later commit through, with no message spent (SPB-292)", () => {
+// "commit as you go", once in a session, covers later commits without a fresh ask
+test("\"commit as you go\" earlier in the session lets a later commit through, with no message spent", () => {
   const go = said("Build these three tickets and commit as you go.");
   const later = said("TT-834 looks fine, carry on with the next one");
   let r = decide(cmd('commit -m "TT-834: list refreshes"'), [go, claude("on it"), later, claude("built"), toolResult("review: no findings")]);
@@ -396,7 +396,7 @@ test("\"commit as you go\" earlier in the session lets a later commit through, w
   assert.equal(decide(cmd('commit -m "x"'), [ask, claude("committed")]).decision, "deny");
 });
 
-test("the grant covers commit only, and only words Josh typed count (SPB-292)", () => {
+test("the grant covers commit only, and only words Josh typed count", () => {
   const go = said("commit as you go");
   for (const step of ["push", "pull", "switch main", "branch ticket/X-9"]) {
     assert.equal(decide(cmd(step), [go, claude("ok"), said("next")]).decision, "deny", `${step} isn't covered`);
@@ -417,7 +417,7 @@ test("the grant covers commit only, and only words Josh typed count (SPB-292)", 
   assert.equal(ev({ agent_id: "a1", agent_type: "general-purpose" }), "deny");
 });
 
-test("taking the grant back, a question about it, or holding off this turn's commit refuses (SPB-292)", () => {
+test("taking the grant back, a question about it, or holding off this turn's commit refuses", () => {
   const go = said("commit as you go");
   for (const off of ["stop committing as you go", "Don't commit as you go any more.", "ask me before you commit from now on", "no more auto-commits", "you no longer need to commit as you go"]) {
     assert.equal(decide(cmd('commit -m "x"'), [go, claude("ok"), said(off), claude("ok"), said("next")]).decision, "deny", `"${off}" should take it back`);
@@ -435,8 +435,8 @@ test("taking the grant back, a question about it, or holding off this turn's com
   assert.equal(decide(cmd('commit -m "x"'), [go, { ...said("[Request interrupted by user]"), interruptedMessageId: "m" }]).decision, "deny");
 });
 
-// SPB-291: a Studio Pro step that failed having changed nothing gives Josh's ask back
-test("untouched: only a step that left everything where it was gives the ask back (SPB-291)", async () => {
+// a Studio Pro step that failed having changed nothing gives Josh's ask back
+test("untouched: only a step that left everything where it was gives the ask back", async () => {
   const { untouched } = await import("../lib/vc-pass.mjs");
   assert.equal(untouched({ before: "abc", after: "abc" }), true);
   assert.equal(untouched({ before: "abc", after: "def" }), false, "a commit or push was made");
@@ -455,7 +455,7 @@ test("untouched: only a step that left everything where it was gives the ask bac
   assert.equal(untouched({ before: "abc", after: "abc", failed: "FAILED: Version Control > Commit* not found" }), true);
 });
 
-test("vc.mjs gives the ask back on every Studio Pro failure that changed nothing (SPB-291)", () => {
+test("vc.mjs gives the ask back on every Studio Pro failure that changed nothing", () => {
   const src = fs.readFileSync(VC, "utf8");
   const has = (t, why) => assert.ok(src.includes(t), why);
   // commit: HEAD and the server's branch unchanged, nothing open, no clash, failure settled
@@ -470,7 +470,7 @@ test("vc.mjs gives the ask back on every Studio Pro failure that changed nothing
   has("open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;", "pull gives back");
 });
 
-test("review: a mention, a qualifier, a quote, a push stop or an unnamed hold doesn't grant or ends it (SPB-292)", () => {
+test("review: a mention, a qualifier, a quote, a push stop or an unnamed hold doesn't grant or ends it", () => {
   const go = said("commit as you go");
   const next = said("next ticket");
   // mentions, descriptions, questions without a question mark, quotes: not a grant
@@ -496,7 +496,7 @@ test("review: a mention, a qualifier, a quote, a push stop or an unnamed hold do
   assert.equal(decide(cmd('commit -m "x"'), [said("Commit as you go, no need to ask me."), claude("ok"), next]).decision, "allowed");
 });
 
-test("review: under the grant a branch his latest message names still goes in the pass, and no combine (SPB-292)", () => {
+test("review: under the grant a branch his latest message names still goes in the pass, and no combine", () => {
   const ask = { ...said("commit to main"), uuid: "m-g2" };
   spend("m-g2", "commit");
   assert.equal(decide(cmd('commit -m "x"'), [said("commit as you go"), claude("ok"), ask, claude("committed")]).decision, "allowed");
@@ -505,7 +505,7 @@ test("review: under the grant a branch his latest message names still goes in th
   assert.equal(p.combine, null, "a server ahead makes vc.mjs refuse, so the session asks him");
 });
 
-test("review: only this session's entries count for the grant when the transcript names sessions (SPB-292)", () => {
+test("review: only this session's entries count for the grant when the transcript names sessions", () => {
   const f = transcript([{ ...said("commit as you go"), sessionId: "old" }, { ...said("next ticket"), sessionId: "new" }]);
   const run = (sid) => JSON.parse(spawnSync("node", [HOOK], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd('commit -m x') }, cwd: WS, transcript_path: f, session_id: sid }), encoding: "utf8", env: ENV }).stdout).hookSpecificOutput.permissionDecision ?? "allowed";
   assert.equal(run("new"), "deny");
@@ -513,7 +513,7 @@ test("review: only this session's entries count for the grant when the transcrip
   assert.equal(JSON.parse(spawnSync("node", [HOOK], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd('commit -m x') }, cwd: WS, transcript_path: g, session_id: "s1" }), encoding: "utf8", env: ENV }).stdout).hookSpecificOutput.permissionDecision ?? "allowed", "allowed");
 });
 
-test("second review: push holds in the grant's sentence, plain asks with 'not' or 'leave', more turn holds, a colon report (SPB-292)", () => {
+test("second review: push holds in the grant's sentence, plain asks with 'not' or 'leave', more turn holds, a colon report", () => {
   const next = said("next ticket");
   for (const text of ["commit as you go, don't push", "commit as you go without pushing", "Commit as you go; never push to main", "Last time I said: commit as you go"]) {
     assert.equal(decide(cmd('commit -m "x"'), [said(text), claude("ok"), next]).decision, "deny", `"${text}" isn't a grant`);

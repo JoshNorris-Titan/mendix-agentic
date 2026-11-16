@@ -1,4 +1,4 @@
-// SPB-122: a bug plan at Gate 2 checks the authoring guide's known traps (the Traps table and
+// a bug plan at Gate 2 checks the authoring guide's known traps (the Traps table and
 // tested-limits.md) for the symptom before its first hypothesis. These tests keep the instruction
 // and the places it points at from drifting apart.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -43,7 +43,7 @@ test("what gate 2 points at exists: the Traps table, tested-limits, and the grid
   assert.match(read("studio-pro-authoring", "reference", "tested-limits.md"), /Data grid 2 styling/);
 });
 
-// SPB-267: "auto-approve" given with Gate 1's approval lets the plan and the review level through, unless the plan
+// "auto-approve" given with Gate 1's approval lets the plan and the review level through, unless the plan
 // finds something Gate 1 never mentioned; the summary's stop and Josh's word before a commit never change.
 test("gate 2 reads Auto-approve from the plan and goes on without a stop", () => {
   const skill = read("gate-2-plan", "SKILL.md");

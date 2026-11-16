@@ -1,11 +1,11 @@
-// SPB-255: the Studio Pro UI scripts take the machine-wide input lock (the named mutex Global\agentic-input, shared
+// the Studio Pro UI scripts take the machine-wide input lock (the named mutex Global\agentic-input, shared
 // with studio-agentic SAG-041) before they drive Studio Pro in any way (UI Automation, keys, clicks, launch, close),
 // refuse while another agent holds it, and release it however they end.
 // Nothing here opens Studio Pro, runs a UI script or sends input: the behaviour is probed on input-lock.ps1 alone with
 // test mutex names (Global\agentic-input-test-<guid>), and the scripts' wiring is checked by reading them.
 // Windows only (PowerShell 5.1).
 //
-// The static check (SPB-258, from studio-agentic SAG-139) reads every .ps1, .psm1, .mjs, .js, .cjs, .ts, .cmd, .bat and
+// The static check (from studio-agentic SAG-139) reads every .ps1, .psm1, .mjs, .js, .cjs, .ts, .cmd, .bat and
 // .vbs file in the plugin (test/ and node_modules/ aside) for the ways a script drives Studio Pro (DRIVE_FORMS below):
 // UI Automation, keys, clicks, focus, window messages, close and kill (CloseMainWindow, Stop-Process / spps / kill,
 // taskkill, .Kill(), WMI/CIM Terminate, Node's process.kill other than signal 0), starting Studio Pro (Start-Process /
@@ -84,7 +84,7 @@ test("the copied lock code is pinned to studio-agentic's input-lock.ps1 by hash"
   assert.match(copy, /\[string\]\$Suite = 'mendix-agentic'/);
 });
 
-// ---- The static check (SPB-258) ------------------------------------------------------------------------------------
+// ---- The static check ------------------------------------------------------------------------------------
 // PowerShell read as code: comments blanked (same length, line breaks kept) by a scanner that knows strings, so a '#'
 // or '<#' inside '...', "..." (with `-escapes and $( ) inside) or a here-string is not a comment; and a mask of which
 // characters are inside a string. DllImport declarations are blanked too: declaring keybd_event sends nothing.
@@ -266,7 +266,7 @@ test("ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fron
   }
 });
 
-// ---- Every file in the plugin that drives Studio Pro is listed here, with how it is kept safe (SPB-258) -------------
+// ---- Every file in the plugin that drives Studio Pro is listed here, with how it is kept safe -------------
 // The check scans every .ps1, .mjs, .js and .cjs file in the plugin (test/ and node_modules/ aside) for the forms in
 // DRIVE_FORMS. A file that matches must be listed here, and each listing is checked:
 //   entry      a PowerShell script that takes the lock itself: lockOrderProblems() finds nothing
@@ -276,7 +276,7 @@ test("ui.ps1 and run-app-ui.ps1 take the lock as they load, and both Assert-Fron
 //              first argument, read whole across lines, comments out) must be one of `calls` (patterns over the call's
 //              text with spaces removed); the launcher's variable may appear only in its own definition, inside those
 //              calls, and as lockedLaunch's first argument; and the PowerShell text it builds passes lockOrderProblems()
-//   keyboard   run by Josh at the keyboard, so it takes no lock by design (SPB-255); only the `allow`ed lines drive
+//   keyboard   run by Josh at the keyboard, so it takes no lock by design; only the `allow`ed lines drive
 //   not-studio-pro  matches only because it stops a process that isn't Studio Pro: `proof` is in its text, and every
 //              line that drives holds one of the `allow` texts (any other drive in the file fails)
 // A listed file that no longer matches fails too, so the list can't go stale.
@@ -418,7 +418,7 @@ function nodeEntryProblems(text, entry) {
   return problems;
 }
 
-test("every file in the plugin that drives Studio Pro is listed, and each listing holds (SPB-258)", async () => {
+test("every file in the plugin that drives Studio Pro is listed, and each listing holds", async () => {
   const found = walk(ROOT).map((f) => path.relative(ROOT, f).replace(/\\/g, "/")).filter((rel) => SCANNED.test(rel))
     .filter((rel) => drivesAnywhere(rel, readRel(rel)));
   const unlisted = found.filter((rel) => !REGISTRY[rel]);
@@ -456,7 +456,7 @@ test("every file in the plugin that drives Studio Pro is listed, and each listin
   }
 });
 
-test("the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail (SPB-258)", () => {
+test("the registry's own checks: a new drive in a listed file, and node-entry calls split, aliased or run with -Command, fail", () => {
   // not-studio-pro / keyboard: a drive on a line the listing doesn't allow
   const session = REGISTRY[`${AUTO}session.ps1`];
   const sText = readRel(`${AUTO}session.ps1`) + "\nStop-Process -Name studiopro -Force\n";
@@ -523,14 +523,14 @@ const FORMS = {
   "an own function calling a driving one": "function A { [W]::SetForegroundWindow($h) }\nfunction B { A }\n$x = B",
   "a backtick-escaped quote before a #": "$t = \"a`\"#\"; $p.CloseMainWindow()",
 };
-test("the rule's own check catches every form the old check missed, before the lock, and passes it after (SPB-258)", () => {
+test("the rule's own check catches every form the old check missed, before the lock, and passes it after", () => {
   for (const [name, body] of Object.entries(FORMS)) {
     assert.ok(lockOrderProblems(UNLOCKED(body)).includes("drives Studio Pro before taking the input lock"), `${name}: caught before the lock`);
     assert.deepEqual(lockOrderProblems(LOCKED(body)), [], `${name}: passes once the lock comes first`);
   }
 });
 
-test("the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen (SPB-258)", () => {
+test("the rule's own check: a '#' or '<#' inside a string is not a comment, so the drive after it on the line is seen", () => {
   for (const body of ["$t = 'a # b'; $p.CloseMainWindow()", "$t = \"<#\"; $p.CloseMainWindow()\n# end #>", "$t = @'\n# not a comment\n'@; $p.CloseMainWindow()", "$t = \"$(if ($a) { '#' })\"; $p.CloseMainWindow()"]) {
     assert.ok(code(body).search(DRIVES) >= 0, body);
     assert.ok(lockOrderProblems(UNLOCKED(body)).length, body);
@@ -544,7 +544,7 @@ test("the rule's own check: a '#' or '<#' inside a string is not a comment, so t
   assert.equal(code("[DllImport(\"user32.dll\")] public static extern void keybd_event(byte k);").search(DRIVES), -1, "a declaration sends nothing");
 });
 
-test("the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count (SPB-258)", () => {
+test("the rule's own check: a lock call inside a string, a here-string or a block that may not run doesn't count", () => {
   const drive = "$p.CloseMainWindow()";
   for (const fake of ["'Assert-UiInputLock'", "$s = @'\nAssert-UiInputLock\n'@", "$s = @\"\nAssert-UiInputLock\n\"@", "if ($false) {\n  Assert-UiInputLock\n}", "$sb = {\n  Assert-UiInputLock\n}"]) {
     const src = `. (Join-Path $PSScriptRoot 'input-lock.ps1')\n${fake}\ntry {\n${drive}\n} finally { Exit-UiInputLock }\n`;
@@ -581,7 +581,7 @@ test("the scan sees an unlisted file's other ways to start or stop Studio Pro, i
   assert.equal(drivesAnywhere("x.mjs", "process.kill(pid, 0);\nchild.kill();\n"), false);
 });
 
-test("the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed (SPB-258)", () => {
+test("the rule's own check: a Node script that runs open-studio-pro.ps1 or hands PowerShell a drive must be listed", () => {
   assert.ok(drivesAnywhere("x.mjs", 'spawn("powershell", ["-NoProfile", "-File", path.join(HERE, "open-studio-pro.ps1"), "-Workspace", ws]);'));
   assert.ok(drivesAnywhere("x.mjs", 'const s = "$p = Get-Process -Id $id; $null = $p.CloseMainWindow()";'));
   assert.ok(drivesAnywhere("x.mjs", 'execFile("taskkill", ["/PID", String(pid), "/F"]);'));

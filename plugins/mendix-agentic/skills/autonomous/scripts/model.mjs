@@ -1,11 +1,11 @@
-// The box's route into the app model with no add-on: Studio Pro's internal model service (SPB-062), which
+// The box's route into the app model with no add-on: Studio Pro's internal model service, which
 // open-app.ps1 starts on 127.0.0.1 with a fresh token for an app that has a modelPort in its autonomous settings.
-// The same endpoints Studio Pro's own ModelAccessApi uses (SPB-016): /model/units, /model/unit/by-id/, /model/query,
+// The same endpoints Studio Pro's own ModelAccessApi uses: /model/units, /model/unit/by-id/, /model/query,
 // /model/operations. Every write first checks that Gate 3 may start (gate.mjs), because the approval hook only
 // sees MCP tools and a few commands, not this. Writes go only to the workspace's own app (config.mjs).
 // Each command reads its write back and refuses on a mismatch (expect()).
 // Raw writes skip what Studio Pro's editors add, and Studio Pro's Errors pane can miss problems, so check with
-// `mx check` (SPB-056) after writing. A unit open in an editor tab is written but not saved (SPB-016).
+// `mx check` after writing. A unit open in an editor tab is written but not saved.
 // Library: import { model } from "./model.mjs"; const m = model(); await m.list("Pages$Layout") ...
 // CLI:     node model.mjs [--app <app>] list <type> | get <unit id> | by-name <type> <Module.Name>
 //                              | create <unit.json> <Module> | ops <unit id> <ops.json> | delete <unit id>

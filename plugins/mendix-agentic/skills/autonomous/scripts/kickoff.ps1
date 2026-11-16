@@ -1,7 +1,7 @@
 # Kicks off a ticket on the box, in the order that keeps the session's mendix MCP tools: start the ticket (start.mjs),
 # get its app open in Studio Pro with MCP answering, and only then start the Claude session in the app's workspace.
 # A session started before Studio Pro answers never gets its mcp__mendix__ tools, and opening Studio Pro afterwards
-# doesn't bring them back (SPB-076).
+# doesn't bring them back.
 # Steps: refuse unless the workspace has switched the autonomous mode on (config.mjs), its Studio Pro version is proven
 # (or -Unproven, for an onboarding's own proof runs), its .mcp.json has a server named mendix on the app's port and,
 # for an interactive session, its settings pre-approve that server; start.mjs (skipped with -Resume, which instead
@@ -128,7 +128,7 @@ if ($Print) {
   # only; the workspace's own settings stay as Josh set them. The plugin's hooks still guard every call.
   $allowed = 'mcp__mendix,Bash,PowerShell,Read,Edit,Write,Glob,Grep'
   # claude writes its stream-json (UTF-8, no BOM) straight into the log. session.ps1 returns when the session exits,
-  # even if something it started is still running, stops what it left running and prints a line for each (SPB-113)
+  # even if something it started is still running, stops what it left running and prints a line for each
   $claudeArgs = @('-p', $Prompt) + $cont + $plugin + @('--allowedTools', $allowed, '--output-format', 'stream-json', '--verbose', '--include-hook-events')
   & (Join-Path $here 'session.ps1') -Exe $exe -Arguments $claudeArgs -Log $log -WorkDir $cfg.workspace
   if ($LASTEXITCODE -ne 0) { Refuse "the session ended with exit $LASTEXITCODE; see $log" }

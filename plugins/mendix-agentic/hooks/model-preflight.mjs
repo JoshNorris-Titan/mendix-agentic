@@ -103,7 +103,7 @@ async function main() {
         pendingAsk = `The checkout is not proven current: ${cur.detail || "the server couldn't be asked"}. Write anyway?`;
       } else notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
     }
-    // A checkout on another branch than the project's only warns (SPB-112): the write may be meant.
+    // A checkout on another branch than the project's only warns: the write may be meant.
     if (cur.wrongBranch && cur.status !== "behind") notes.push(`Warning: ${branchWarning(cur.branch, cur.expected)} Say so in the build report.`);
     if (!pendingAsk) {
       state = { ...state, session, lockPid, proven: proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };

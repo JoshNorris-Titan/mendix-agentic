@@ -1,4 +1,4 @@
-// SPB-114: open-studio-pro/scripts/revive.mjs, the check that restarts a Studio Pro gone silent. Nothing here
+// open-studio-pro/scripts/revive.mjs, the check that restarts a Studio Pro gone silent. Nothing here
 // opens, closes or stops a Studio Pro: a fake MCP server stands in for one, and only dry runs reach the
 // "would restart" branch.
 // Run with: node --test plugins/mendix-agentic/test/revive.test.mjs

@@ -1,5 +1,5 @@
 // SessionStart (new sessions only): when this workspace's app isn't open and answering in Studio Pro, get it opened on
-// the project's MCP port through open-studio-pro's launcher and its checks (SPB-250). Three modes of one file:
+// the project's MCP port through open-studio-pro's launcher and its checks. Three modes of one file:
 //
 //   (no flag)  the synchronous hook. Quiet unless this is a suite workspace with an mcpPort, `launch.onSessionStart`
 //              isn't false, this isn't a hands-off run (MENDIX_AUTONOMOUS_RUN: kickoff opens Studio Pro with the run's

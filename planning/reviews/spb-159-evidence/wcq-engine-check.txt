@@ -1,3 +1,0 @@
-WARN: The mirror's mendix package is not the project's Studio Pro version: package.json asks for mendix 11.12.0 and node_modules has mendix 11.12.0, but studioProVersion is 11.12.2, so the mirror's golden tests and typecheck run against another client. Set "mendix": "11.12.2" in C:\Users\Josh\Mendix\WebCoQuote\ui\package.json and run npm install there (an engine upgrade never changes the project's version).
-engine OK: suite 1.17.0, no engine file changed in C:\Users\Josh\Mendix\WebCoQuote\ui
-exit 0

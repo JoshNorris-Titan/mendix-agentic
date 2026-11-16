@@ -1,5 +1,0 @@
-OFF       CONV010 (conv010_act_microflow_content.star.off) -- House rule ("ACT_ contains only UI actions") the codebase has never followed; a convention decision, not a correctness signal.
-OFF       QUAL004 (orphaned_elements.star.off) -- Cannot see page-to-page or page-to-data-source links, so it calls live DS_ flows and reachable pages orphaned; nearly all false.
-BLIND RUN the catalog was built in fast mode, which leaves access rules out: the security rules report nothing. Rebuild it in full mode and lint again.
-RUN       1143 finding(s): 26 accepted in the register, 1117 not
-RESULT    the register or the run needs attention (lines above)

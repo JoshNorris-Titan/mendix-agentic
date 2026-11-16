@@ -1,4 +1,4 @@
-// Nanoflows with no person and no converting, through the model service (model.mjs) (SPB-069). The MCP
+// Nanoflows with no person and no converting, through the model service (model.mjs). The MCP
 // connection can't read or find a nanoflow ("Unknown document type 'Microflows$Nanoflow'"); ped_check_errors can
 // check one.
 //   show <Module.Nanoflow> [--json]        its objects and flows, one per line (or the whole unit as JSON)

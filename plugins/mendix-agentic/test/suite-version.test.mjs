@@ -15,7 +15,7 @@ test("a project behind the newest release is told so, with what the newer releas
   try {
     const out = hook(w);
     assert.match(out.systemMessage, /this project is on 1\.0\.0; 1\.1\.0 is out/);
-    // SPB-116: the version is named once, and a headline drops the colon that ended it
+    // the version is named once, and a headline drops the colon that ended it
     assert.match(out.systemMessage, /New in 1\.1\.0: Projects hear when they are behind; The upgrade is one step\. To move up/);
     assert.equal(out.systemMessage.match(/1\.1\.0/g).length, 2, out.systemMessage);
     assert.equal(out.hookSpecificOutput.hookEventName, "SessionStart");
@@ -25,7 +25,7 @@ test("a project behind the newest release is told so, with what the newer releas
   } finally { w.done(); }
 });
 
-test("SPB-116: the news names each version once, drops a bold lead's colon, and never puts a version before 'and N more'", () => {
+test("the news names each version once, drops a bold lead's colon, and never puts a version before 'and N more'", () => {
   const log =
     "## 1.2.0 (x)\n\n- **Projects stay on their version.** a\n- **Upgrading is one step:** b\n" +
     "- **What a project must do:** c\n- **A fourth.** d\n- **A fifth.** e\n\n" +
@@ -211,11 +211,11 @@ test("a project already on the newest release just gets it recorded", () => {
   } finally { w.done(); }
 });
 
-// SPB-283, SPB-286: the upgrade delivers the suite's ask rules for the git commands that throw away uncommitted work,
+// the upgrade delivers the suite's ask rules for the git commands that throw away uncommitted work,
 // and moves a project off 2.1.0's deny rules.
 const settingsOf = (w) => JSON.parse(fs.readFileSync(path.join(w.proj, ".claude", "settings.json"), "utf8").replace(/^﻿/, ""));
 
-test("SPB-286: the upgrade adds the twelve ask rules after what the project already asks for, and keeps everything else", async () => {
+test("the upgrade adds the twelve ask rules after what the project already asks for, and keeps everything else", async () => {
   const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup();
   try {
@@ -241,7 +241,7 @@ test("SPB-286: the upgrade adds the twelve ask rules after what the project alre
   } finally { w.done(); }
 });
 
-test("SPB-286: a 2.1.0 project is moved over: exactly the suite's twelve leave permissions.deny for permissions.ask, every other deny entry stays", async () => {
+test("a 2.1.0 project is moved over: exactly the suite's twelve leave permissions.deny for permissions.ask, every other deny entry stays", async () => {
   const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup({ installed: "1.1.0" });
   try {
@@ -270,7 +270,7 @@ test("SPB-286: a 2.1.0 project is moved over: exactly the suite's twelve leave p
   } finally { w.done(); }
 });
 
-test("SPB-286: a deny list left with nothing but the suite's rules stays as an empty list; ask rules already there are kept", async () => {
+test("a deny list left with nothing but the suite's rules stays as an empty list; ask rules already there are kept", async () => {
   const { ASK_RULES, moveGitRulesToAsk } = await import("../lib/git-ask.mjs");
   const w = setup();
   try {
@@ -287,7 +287,7 @@ test("SPB-286: a deny list left with nothing but the suite's rules stays as an e
   } finally { w.done(); }
 });
 
-test("SPB-286: the ask rules are idempotent, and a project already on the newest release gets them too", async () => {
+test("the ask rules are idempotent, and a project already on the newest release gets them too", async () => {
   const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup({ installed: "1.1.0" });
   try {
@@ -306,7 +306,7 @@ test("SPB-286: the ask rules are idempotent, and a project already on the newest
   } finally { w.done(); }
 });
 
-test("SPB-286: --check says which rules an upgrade would move and add, and writes nothing", async () => {
+test("--check says which rules an upgrade would move and add, and writes nothing", async () => {
   const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup({ recorded: "1.0.0" });
   try {
@@ -326,7 +326,7 @@ test("SPB-286: --check says which rules an upgrade would move and add, and write
   } finally { w.done(); }
 });
 
-test("SPB-286: a permissions.ask or permissions.deny that isn't a list is refused before any claude step, and nothing changes", () => {
+test("a permissions.ask or permissions.deny that isn't a list is refused before any claude step, and nothing changes", () => {
   for (const key of ["deny", "ask"]) {
     const w = setup({ recorded: "1.0.0" });
     try {
@@ -349,7 +349,7 @@ test("SPB-286: a permissions.ask or permissions.deny that isn't a list is refuse
   }
 });
 
-test("SPB-283/286: a test copy loading the suite from a folder still gets the ask rules moved; only its install is refused", async () => {
+test("a test copy loading the suite from a folder still gets the ask rules moved; only its install is refused", async () => {
   const { ASK_RULES } = await import("../lib/git-ask.mjs");
   const w = setup({ source: { source: "directory", path: "C:/x/mendix-agentic" } });
   try {
@@ -377,7 +377,7 @@ test("SPB-283/286: a test copy loading the suite from a folder still gets the as
   } finally { w.done(); }
 });
 
-test("SPB-283/286: a project with no .claude/mendix-project.json yet still gets the ask rules, upgrading or already newest", async () => {
+test("a project with no .claude/mendix-project.json yet still gets the ask rules, upgrading or already newest", async () => {
   const { ASK_RULES } = await import("../lib/git-ask.mjs");
   for (const installed of ["1.0.0", "1.1.0"]) {
     const w = setup({ installed });
@@ -392,7 +392,7 @@ test("SPB-283/286: a project with no .claude/mendix-project.json yet still gets 
   }
 });
 
-test("SPB-283/286: a claude step that fails after the rules were written says the rules were changed", () => {
+test("a claude step that fails after the rules were written says the rules were changed", () => {
   const w = setup({ recorded: "1.0.0" });
   try {
     w.env.FAKE_FAIL = "marketplace";
@@ -407,7 +407,7 @@ test("SPB-283/286: a claude step that fails after the rules were written says th
   } finally { w.done(); }
 });
 
-test("SPB-283/286: an empty or blank .claude/settings.json takes the rules as if it were {}", async () => {
+test("an empty or blank .claude/settings.json takes the rules as if it were {}", async () => {
   const { ASK_RULES, moveGitRulesToAsk } = await import("../lib/git-ask.mjs");
   const w = setup();
   try {

@@ -1,8 +1,0 @@
-Review 1 (fresh context, medium, read-only) of the four upgrade commits: TT 835923b, WQ 1050513, BF ba3ab46, AM 91a15f8.
-No correctness bugs. Verified: engine files byte-identical to the suite template; no superseded path left; nothing left imports a deleted file; test/sizes.json matches the old test:check/gate/nightly/nightly-browser sizes with no file unlisted or doubled; step 6 satisfied; allow lists well-formed.
-Findings (all low):
-1. TT, WQ test/S0/config-and-verify.test.ts header still describes the removed runner. TAKEN.
-2. TT, WQ test/app-projects.ts still declare browser/browser-serial groups naming a moved file (silently dropped by the suite's config; a trap if renamed). TAKEN: the list is empty, comment says the suite owns them.
-3. Allow-list reasons are placeholders ("Known, not yet decided (SPB-177)"); _about names the old test path; Ameristar's allow file is beyond its listed steps 1/5/6 (step 7 justifies it). Path TAKEN. Placeholder reasons KEPT: Josh's Gate 1 decision, real reasons are SPB-173's job.
-4. WQ mirror.config.json verifyThrough no longer read. TAKEN: removed.
-After the fixes: TT and WQ npm run check unchanged (spb-177-evidence/*-check-after-review.txt). Commits: TT and WQ tidy commits on top.

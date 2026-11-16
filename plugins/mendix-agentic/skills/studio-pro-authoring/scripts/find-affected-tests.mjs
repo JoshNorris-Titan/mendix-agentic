@@ -25,7 +25,7 @@ const project = readProject(findWorkspace());
 const port = Number(opts.port || project.mcpPort);
 if (!port) { console.log("usage: find-affected-tests.mjs --port <mcp port> <QualifiedName>..."); process.exit(2); }
 // where the tests sit: --module/--folder, else tests.unitFolder (the starter's Core/995. Unit Tests for a
-// starter-style project), else the starter's layout as a guess, said so (SPB-129)
+// starter-style project), else the starter's layout as a guess, said so
 const where = unitTestFolder(project);
 if (project.tests && project.tests.unit === false) { console.log("NO UNIT TESTS this project has none (tests.unit: false); nothing to search"); process.exit(0); }
 const moduleName = opts.module || (where ? where.module : "Core");

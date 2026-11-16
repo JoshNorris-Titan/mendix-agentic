@@ -8,10 +8,10 @@
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
-//   settings    retired or renamed settings still in .claude/mendix-project.json (SPB-267): the mirror's, the
+//   settings    retired or renamed settings still in .claude/mendix-project.json: the mirror's, the
 //               per-project step names, gate1.output, git.freeRepos, and the old spellings the suite still reads; one WARN
 //               each, naming exactly what to delete or rename
-//   git ask     the suite's git ask rules (lib/git-ask.mjs; SPB-283, SPB-286) are all in .claude/settings.json's
+//   git ask     the suite's git ask rules (lib/git-ask.mjs) are all in .claude/settings.json's
 //               permissions.ask: git reset, checkout, restore, clean, stash and switch, for Bash and PowerShell;
 //               one WARN naming the missing ones, and one naming any of them still in permissions.deny, where they
 //               can't be approved at the prompt (the upgrade moves them); an info line names the project's own deny
@@ -95,7 +95,7 @@ export function doctor(root, project) {
     }
   }
 
-  // Which widgets the suite builds with (SPB-149). A wrong value fell back to off; say so.
+  // Which widgets the suite builds with. A wrong value fell back to off; say so.
   lines.push("== widgets ==");
   const modeProblem = (project.problems || []).find((p) => /^standardMendixMode /.test(p));
   if (modeProblem) warn(modeProblem);
@@ -110,7 +110,7 @@ export function doctor(root, project) {
     if (mpr && fs.existsSync(mpr)) ok(`mpr: ${path.basename(mpr)}`);
     else warn(`no .mpr in ${checkoutDir}${project.mpr ? ` (mpr says ${project.mpr})` : ""}`);
     const marker = project.identity && project.identity.marker && project.identity.marker.path;
-    // A file the project keeps there on purpose (keepInCheckout, SPB-143) is shown, not warned; so is one the
+    // A file the project keeps there on purpose (keepInCheckout) is shown, not warned; so is one the
     // checkout's git ignores, which no commit can carry. Any other is a stray.
     const found = STRAYS.filter((s) => fs.existsSync(path.join(checkoutDir, s)));
     const strays = [];
@@ -122,7 +122,7 @@ export function doctor(root, project) {
     if (strays.length) for (const s of strays) warn(`agent settings inside the checkout: ${s} (they would ship with the app; move them to the workspace, or list them in keepInCheckout if the project keeps them there on purpose)`);
     else ok(found.length ? "no stray agent settings inside the checkout" : "no agent settings inside the checkout");
     if (marker) info(`declared marker inside the app: ${marker} (allowed)`);
-    // The branch only (SPB-112); whether it is current with the server is checkout-current's job.
+    // The branch only; whether it is current with the server is checkout-current's job.
     let branch = null;
     try { branch = execFileSync("git", ["-C", checkoutDir, "rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
     const wrong = branchWarning(branch, project.branch || "main");
@@ -130,7 +130,7 @@ export function doctor(root, project) {
     else if (branch) ok(`on branch ${branch}`);
   }
 
-  // Settings the suite retired or renamed (SPB-267): the suite reads past them, so nothing fails, but each is named
+  // Settings the suite retired or renamed: the suite reads past them, so nothing fails, but each is named
   // here with exactly what to do, so the project's file says what the suite does.
   lines.push("== settings ==");
   const retired = project.retired || retiredSettings(project.raw || project);

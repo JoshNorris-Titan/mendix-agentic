@@ -1,7 +1,0 @@
-The mirror's nightly check is on: scheduled job "mendix-agentic nightly - Ameristar Orion X 76c40213" updated, daily at 03:15 (a night missed while the computer slept runs when it wakes; on battery too), while Josh is signed in to Windows. Its result is C:\Users\Josh\Mendix\spb-126-proof\ameristar\mirror\out\verify\nightly.json.
-    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
-    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
-    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>
-    <StartWhenAvailable>true</StartWhenAvailable>
-      <StartBoundary>2026-01-01T03:15:00</StartBoundary>
-      <Command>"C:\Users\Josh\AppData\Local\mendix-agentic\nightly\Ameristar Orion X 76c40213.cmd"</Command>

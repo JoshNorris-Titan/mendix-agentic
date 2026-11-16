@@ -10,7 +10,7 @@ param([string]$App, [Parameter(Mandatory)][ValidateSet('start', 'stop')][string]
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'run-app-ui.ps1')
-try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
+try {   # the whole script holds the input lock; the finally at the end releases it
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
 if (-not $a) { throw "This workspace's app is '$($cfg.app)', not '$App'" }
@@ -34,7 +34,7 @@ if (-not $Port) {
   Remove-Item -LiteralPath $dump -ErrorAction SilentlyContinue
   if (-not $ports.Count) { Fail "the run configuration names no port; pass -Port" }
 } else { $ports = @($Port) }
-# an app with several run configurations on different ports (Titan Time: 8080 and 8081, SPB-087) runs on whichever is
+# an app with several run configurations on different ports (Titan Time: 8080 and 8081) runs on whichever is
 # active, which the model doesn't say: watch them all. Another app may hold one of them, so a port counts as this app's
 # only when the process listening on it runs from this checkout (the runtime's command line names its deployment folder).
 # with its trailing slash, so a sibling checkout whose folder name starts the same (main, main-2) doesn't count
@@ -102,4 +102,4 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
 }
 if ($Action -eq 'start') { Fail "the app didn't answer on $where within $TimeoutSec s (listening: $(& $listening)). It may still be starting: run -Action stop" }
 Fail "the app was still running after $TimeoutSec s (listening: $(& $listening))"
-} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)
+} finally { Exit-UiInputLock }   # release the input lock however the script ends

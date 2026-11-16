@@ -1,9 +1,0 @@
-
- RUN  v5.0.0 C:/Users/Josh/Mendix/WebCoQuote/ui
-
-
- Test Files  3 passed (3)
-      Tests  23 passed (23)
-   Start at  11:57:28
-   Duration  51.66s (tests 97%, import 2%, transform 1%)
-

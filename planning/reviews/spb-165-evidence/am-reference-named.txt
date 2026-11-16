@@ -1,8 +1,0 @@
-diff: dev server http://127.0.0.1:61203/ (checkout C:\Users\Josh\Mendix\spb-165-proof\ameristar\main)
-
-diff --reference: Core.Entry                   SAME           pixels 0
-diff --reference: LEFT OUT Main.Pending_Overview        not compared — the reference set leaves it out (unresolved: @1280 as RoleA: the page shows 1 unresolved marker(s): (role) · role · ?role=RoleA is not a user role (one of Administrator, ConfigurationAdmin, Operations, Anonymous); showing RoleA)
-diff --reference: VERDICT-LEFT-OUT pages=1
-diff --reference: VERDICT-THEME moved=0 pixels=0
-diff --reference: VERDICT same=1 differs=0 theme-changed=0
-EXIT 0

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The checks that stop a commit (SPB-129): lint, when the project turns it on, and the project's own checks
+// The checks that stop a commit: lint, when the project turns it on, and the project's own checks
 // (preCommit.checks in .claude/mendix-project.json), in that order. Josh's pre-commit sweep runs it, and a
 // hands-off run's Gate 5 green runs it before the commit (gate-result.mjs), so a failure there parks the run.
 //

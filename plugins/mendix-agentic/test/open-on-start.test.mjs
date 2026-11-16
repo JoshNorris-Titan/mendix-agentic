@@ -1,4 +1,4 @@
-// SPB-250: a new session opens the app in Studio Pro when it isn't answering (hooks/open-on-start.mjs).
+// a new session opens the app in Studio Pro when it isn't answering (hooks/open-on-start.mjs).
 // Nothing here opens Studio Pro: the real launcher is open-studio-pro's (open-studio-pro.test.mjs); the success path
 // runs a stand-in launcher through OPEN_ON_START_LAUNCHER.
 // Run with: node --test plugins/mendix-agentic/test/open-on-start.test.mjs
@@ -26,7 +26,7 @@ function workspace(project) {
 }
 const clean = () => { const e = { ...process.env }; delete e.MENDIX_AUTONOMOUS_RUN; delete e.OPEN_ON_START_LAUNCHER; delete e.OPEN_ON_START_INPUT_LOCK_NAME; return e; };
 // each test workspace keeps its version locks in its own folder, a wake-up waits 5 s, not 90, and a launch takes a
-// test mutex of its own in place of the machine-wide input lock Global\agentic-input (SPB-256)
+// test mutex of its own in place of the machine-wide input lock Global\agentic-input
 const testMutex = () => `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`;
 const testEnv = (ws) => ({ ...clean(), OPEN_ON_START_LOCK_DIR: path.join(ws, "locks"), OPEN_ON_START_WAKE_WAIT_S: "5", OPEN_ON_START_INPUT_LOCK_NAME: testMutex(), NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT || "child-v8" });
 const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOOK, ...args], { input: JSON.stringify(event), encoding: "utf8", env: { ...testEnv(ws), CLAUDE_PROJECT_DIR: ws, ...env }, timeout: 120000 });
@@ -273,7 +273,7 @@ function recordingLauncher(dir, behaviour = "open") {
 const launchWith = (ws, env) => spawnSync(process.execPath, Array.of(HOOK, "--launch", "--workspace", ws), { encoding: "utf8", env: { ...testEnv(ws), ...env }, timeout: 120000 });
 
 const LL = path.join(ROOT, "skills", "open-studio-pro", "scripts", "locked-launch.mjs");
-test("the launch script takes the input lock before the launcher, releases it in a finally, and holds no path (SPB-256)", async () => {
+test("the launch script takes the input lock before the launcher, releases it in a finally, and holds no path", async () => {
   const { lockedLaunchScript, lockedLaunch, INPUT_LOCK } = await import(pathToFileURL(LL).href);
   for (const s of Array.of(lockedLaunchScript(), lockedLaunchScript({ withTestLock: true }))) {
     const load = s.indexOf(". $env:"), take = s.indexOf("Assert-UiInputLock"), run = s.indexOf("& $env:");
@@ -318,7 +318,7 @@ test("OPEN_ON_START_INPUT_LOCK_NAME is honoured only under the test runner and o
   assert.equal(inputLockName({}), null);
 });
 
-test("--launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why (SPB-256)", { skip: !win, timeout: 180000 }, async () => {
+test("--launch while another agent holds the input lock: the launcher never runs, exit 3, and it says why", { skip: !win, timeout: 180000 }, async () => {
   const w = workspace(PROJECT);
   const name = testMutex();
   const ready = path.join(w.ws, "holder-ready");
@@ -338,7 +338,7 @@ test("--launch while another agent holds the input lock: the launcher never runs
   } finally { holder.kill(); w.done(); }
 });
 
-test("--launch with the input lock free: the launcher runs holding it, and it is released however the launch ends (SPB-256)", { skip: !win, timeout: 300000 }, () => {
+test("--launch with the input lock free: the launcher runs holding it, and it is released however the launch ends", { skip: !win, timeout: 300000 }, () => {
   const w = workspace(PROJECT);
   try {
     for (const [behaviour, code, out] of [["open", 0, /^Open\./m], ["refuse", 1, /REFUSE {2}stand-in refusal/], ["throw", 1, /stand-in failure/]]) {
@@ -354,7 +354,7 @@ test("--launch with the input lock free: the launcher runs holding it, and it is
   } finally { w.done(); }
 });
 
-test("Josh's own /open-studio-pro is unchanged: the launcher itself takes no input lock (SPB-256)", () => {
+test("Josh's own /open-studio-pro is unchanged: the launcher itself takes no input lock", () => {
   const src = fs.readFileSync(path.join(ROOT, "skills", "open-studio-pro", "scripts", "open-studio-pro.ps1"), "utf8");
   assert.doesNotMatch(src, /input-lock\.ps1|Assert-UiInputLock|Enter-InputLock/);
   const skill = fs.readFileSync(path.join(ROOT, "skills", "open-studio-pro", "SKILL.md"), "utf8");

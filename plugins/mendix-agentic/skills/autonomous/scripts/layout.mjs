@@ -1,19 +1,19 @@
 // Layouts with no person, through the model service (model.mjs). The MCP connection can't create, read or edit
-// layouts at all; this can (SPB-041).
+// layouts at all; this can.
 //   new <Module.Name> [--placeholders Main,Header]   a responsive layout holding those placeholders (default: Main)
 //   copy <From.Layout> <Module.Name>                 a copy of an existing layout, its whole widget tree included
 //   add-placeholder <Module.Layout> <Name>           a placeholder added at the end of the layout's top level
 //   show <Module.Layout>                             the widget tree, one line per widget
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
 // Usage: node layout.mjs [--app <app>] <command> ...   Writes need Gate 3 open (model.mjs).
-// Check with `mx check` afterwards; Studio Pro's Errors pane isn't enough (SPB-056).
+// Check with `mx check` afterwards; Studio Pro's Errors pane isn't enough.
 import crypto from "node:crypto";
 import { expect, model } from "./model.mjs";
 
 const id = () => crypto.randomUUID();
 const appearance = () => ({ $ID: id(), $Type: "Pages$Appearance", class: "", style: "", designProperties: [], dynamicClasses: "" });
 const placeholder = (name) => ({ $ID: id(), $Type: "Pages$Placeholder", name, appearance: appearance(), tabIndex: 0 });
-// the shape Studio Pro itself gave a new layout (SPB-016, evidence/write-6), with placeholders in it
+// the shape Studio Pro itself gave a new layout (evidence/write-6), with placeholders in it
 const newLayout = (name, placeholders) => ({
   $ID: id(), $Type: "Pages$Layout", name, documentation: "", excluded: false, exportLevel: "Hidden", canvasWidth: 800, canvasHeight: 600,
   appearance: appearance(),

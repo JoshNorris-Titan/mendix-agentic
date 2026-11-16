@@ -1,4 +1,4 @@
-// Undo a page write by touching only what changed (SPB-130). Compares the before-value record with
+// Undo a page write by touching only what changed. Compares the before-value record with
 // the page as it is now (both as pg_read_page returns them) and returns the pg_patch_page operations
 // that put back each part that differs, at the narrowest path that can be patched:
 //   - a value that changed: replace at its own path;
@@ -9,7 +9,7 @@
 //     call: several land reversed or take out the wrong elements (tested-limits.md).
 // Design properties inside a Data grid 2 are left out: the connection can't write them (the write
 // says it succeeded and saves nothing). On 11.12.6 any write to the page strips the ones in column
-// content, a narrow one as much as a whole-page replace (SPB-130), so no undo over the connection
+// content, a narrow one as much as a whole-page replace, so no undo over the connection
 // brings them back: compareFacts lists them (GRID-STYLE) for Josh to set by hand in Studio Pro.
 // When the differences can't be narrowed below the page itself, or would take more than `max`
 // operations, `root` is true and the one operation is the whole-page replace.

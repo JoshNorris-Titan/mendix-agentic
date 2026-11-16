@@ -1,6 +1,6 @@
-// Scheduled events and task queues with no person, through the model service (model.mjs) (SPB-067).
+// Scheduled events and task queues with no person, through the model service (model.mjs).
 // Shapes from Studio Pro 11.12.6's own schema (ped_get_schema): an event needs a `schedule` element, or it is the
-// removed Legacy kind (CE0190, SPB-056); a queue needs a `config` with a parallelism expression, or `mx check` crashes.
+// removed Legacy kind (CE0190); a queue needs a `config` with a parallelism expression, or `mx check` crashes.
 //   event-new <Module.Name> <Module.Microflow> --daily HH:MM | --hourly N   (disabled until switched on; start: now)
 //   event-set <Module.Name> --daily HH:MM | --hourly N | --enabled true|false
 //   queue-new <Module.Name> [--parallel N]

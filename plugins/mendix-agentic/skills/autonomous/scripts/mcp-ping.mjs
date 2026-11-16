@@ -23,7 +23,7 @@ try {
   const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "mendix-agentic-mcp-ping", version: "1.0.0" } });
   await rpc("notifications/initialized", undefined, true);
   const tools = (await rpc("tools/list", {})).tools.map((t) => t.name);
-  // the MCP server answers before Studio Pro has finished opening the app, so also ask for the app's modules (SPB-017)
+  // the MCP server answers before Studio Pro has finished opening the app, so also ask for the app's modules
   const res = await rpc("tools/call", { name: "list_modules", arguments: {} });
   const modules = res.content?.[0]?.text ?? "";
   if (/NO_PROJECT_OPEN/.test(modules)) throw new Error("NO_PROJECT_OPEN: the MCP server is up but the app isn't open yet");

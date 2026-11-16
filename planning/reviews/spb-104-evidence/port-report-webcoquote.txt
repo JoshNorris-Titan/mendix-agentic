@@ -1,6 +1,0 @@
-Port report: SalesQuotation.RFQ_Worklist (run 20261027T045622282Z-6022)
-How it ran: nothing to send: the edit changes nothing in the model.
-Warnings: none
-Can't be reverted exactly: nothing; nothing was written.
-Departures from the approved mirror: (one line each, or "none")
-  (SalesQuotation.RFQ_Worklist-20261027T045622282Z-6022)

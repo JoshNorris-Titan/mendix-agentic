@@ -77,4 +77,4 @@ it again (`reference/refresh-catalog.md`: the guard refuses `mxcli exec`, and th
 Each `FINDING` is fixed, or accepted in the register with its reason, before the
 commit. Shape and rules: `reference/lint-register.md`.
 
-Not here yet: the install and upgrade of a project's rule copy by the suite (SPB-110).
+Not here yet: the install and upgrade of a project's rule copy by the suite.

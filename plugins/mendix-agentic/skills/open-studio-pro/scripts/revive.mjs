@@ -1,5 +1,5 @@
 // Checks that this workspace's Studio Pro still answers on its MCP port and, when it doesn't, restarts it on the
-// same app and port, so a new app's setup carries on without Josh (SPB-114). Studio Pro 11.12.6 has twice gone
+// same app and port, so a new app's setup carries on without Josh. Studio Pro 11.12.6 has twice gone
 // silent on a brand-new app's first session, right after its third module was created: every connection call timed
 // out, the window couldn't be read, and only closing it helped. It could not be made to happen again on purpose, so
 // the defence is this check after each module creation in the starter's setup.
@@ -18,11 +18,11 @@
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
 //   3. Asks the holder to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't
-//      close when asked. This step holds the machine-wide input lock (SPB-255): while another agent holds it, it
+//      close when asked. This step holds the machine-wide input lock: while another agent holds it, it
 //      says "input lock held by another agent", closes nothing and exits 1.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run
 //      (MENDIX_AUTONOMOUS_RUN, with an "autonomous" block) with autonomous/scripts/open-app.ps1 and the run's own
-//      arguments, for this workspace; then pings once more. The reopen holds the input lock too (SPB-258): nobody is
+//      arguments, for this workspace; then pings once more. The reopen holds the input lock too: nobody is
 //      at the keyboard for it. Outside hands-off runs steps 3 and 4 are one PowerShell process holding the lock
 //      throughout (locked-launch.mjs with closePid), so another agent can't take it between the close and the reopen.
 //      In a hands-off run the close holds it, then open-app.ps1 takes it again itself: another agent taking it in
@@ -153,7 +153,7 @@ export async function closeStudioPro(pid, say, opts = {}) {
 // pid 4, Windows' HTTP listener, which serves every Studio Pro's connection (another Studio Pro of the version
 // on it is caught by sortOut). Any other holder is a program the reopen would trip over: refused. Free memory counts
 // the hung Studio Pro's own as free (it goes with the close): a reopen that wouldn't fit even then is refused here,
-// before anything is closed, rather than by the launcher after (SPB-114: 1.5 GB free, nothing reopened).
+// before anything is closed, rather than by the launcher after (1.5 GB free, nothing reopened).
 async function reopenProblems(ws, handsOff, holder) {
   const freeRamGB = (os.freemem() + (holder?.ws || 0)) / 1024 ** 3;
   const p = await plan(ws, { handsOff, facts: { freeRamGB } });

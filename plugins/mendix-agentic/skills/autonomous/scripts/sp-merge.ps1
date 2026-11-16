@@ -6,20 +6,20 @@
 #   -Step conclude -Message <m>   the merge bar's Commit, then Commit and Push with <m>
 #   -Step revert -Revision <sha>  Revert a Commit with that revision; leaves the reverse changes uncommitted
 #   -Step commit -Message <m>     Version Control > Commit, Commit and Push
-#   -Step push                    Version Control > Push (n commit(s)), for commits not yet pushed. "pushed" (SPB-240)
-# -Combine Rebase|Merge (with -Mpr; SPB-243) on commit or pull: when the server has moved on, Studio Pro combines its work
+#   -Step push                    Version Control > Push (n commit(s)), for commits not yet pushed. "pushed"
+# -Combine Rebase|Merge (with -Mpr) on commit or pull: when the server has moved on, Studio Pro combines its work
 #   with this branch's that way and the result is pushed: the Commit window's Commit and combine, or the Pull window's
 #   Pull. Rebase ends in "Rebase complete" (Push without testing); Merge in the "Merge complete" bar (its Commit, then
 #   Commit and Push, keeping Studio Pro's own merge message). A clash is backed out (Abort, then the discard / Yes) and
 #   the step fails with "CLASH: <files>". Without -Combine those windows are cancelled and the step fails, as before.
-# -Mpr <path> finds the Studio Pro by the app file's lock instead of the autonomous block's app (vc.mjs, SPB-240).
+# -Mpr <path> finds the Studio Pro by the app file's lock instead of the autonomous block's app (vc.mjs).
 # A Sign In box (no saved sign-in for the server) fails the step: only a person can answer it.
 # The steps and window names were mapped on SPB-027 and SPB-045 (spikes/spb-027/dump-*.txt).
 param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push')][string]$Step,
       [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision,
       [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '')
 . (Join-Path $PSScriptRoot 'ui.ps1')
-try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
+try {   # the whole script holds the input lock; the finally at the end releases it
 function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg"); exit 1 }
 # -Mpr is vc.mjs's route, which runs only after the guard-vc hook's check; vc.mjs marks its calls with MENDIX_VC_RUN
 if ($Mpr -and $env:MENDIX_VC_RUN -ne '1') { Fail '-Mpr is only for vc.mjs (mendix-agentic:version-control), which runs when Josh asks' }
@@ -41,13 +41,13 @@ function Bar-Button([string]$name) {
 }
 function Commit-Window([string]$msg, [string]$combine = '') {
   $d = Expect @('Commit') 90
-  # the ids SPB-027 mapped can be missing (SPB-240, 11.12.6): then the window's one message box, and the button by its name
+  # the ids SPB-027 mapped can be missing (11.12.6): then the window's one message box, and the button by its name
   $e = Find-In $d 'Message' $CT::Edit
   if (-not $e) { $es = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Edit)) | Where-Object { $_.Current.IsEnabled }); if ($es.Count -ne 1) { Fail "the Commit window has $($es.Count) text boxes, not one message box" }; $e = $es[0] }
   # an empty message keeps the one Studio Pro filled in (a merge's own "Merge commit")
   if ($msg) { Set-Text $e $msg }
   $b = Find-In $d 'CommitandPush' $CT::Button; if (-not $b) { $b = Find-In $d 'Commit and Push' $CT::Button }
-  # the server has commits this branch lacks: the window offers only "Commit and combine" (rebase or merge, SPB-240)
+  # the server has commits this branch lacks: the window offers only "Commit and combine" (rebase or merge)
   $cc = if (-not $b) { Find-In $d 'Commit and combine' $CT::Button }
   if ($cc -and -not $combine) { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'the server has commits this branch lacks, so Studio Pro would commit and combine them (rebase or merge); pull first' }
   if ($cc) {
@@ -164,7 +164,7 @@ function Finish-Combine([string]$how) {
         }
       }
     } else {
-      # a merge clash can also come as the window the merge step knows (SPB-027): its Abort, then Warning Yes
+      # a merge clash can also come as the window the merge step knows: its Abort, then Warning Yes
       $c = $all | Where-Object { $_.Current.Name -eq 'Detected conflicts while merging' } | Select-Object -First 1
       if ($c) {
         $files = Clashing
@@ -197,11 +197,11 @@ function Finish-Combine([string]$how) {
 
 switch ($Step) {
   'pull' {
-    # Pull is disabled for a moment while Studio Pro finishes a commit or push (SPB-240): try for a minute
+    # Pull is disabled for a moment while Studio Pro finishes a commit or push: try for a minute
     $until = (Get-Date).AddSeconds(60)
     $head0 = if ($checkout) { G rev-parse HEAD 2>$null }
     while ($true) { try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5 } }
-    # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull (SPB-240). That's Josh's
+    # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull. That's Josh's
     # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
     # Every open window is looked at on each pass, so a lingering Pull window can't hide the Information box.
     $until = (Get-Date).AddSeconds(180); $d = $null; $settled = 0
@@ -216,7 +216,7 @@ switch ($Step) {
       if ($q) { $c = Find-In $q 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
       $d = $all | Where-Object { $_.Current.Name -eq 'Information' } | Select-Object -First 1
       if ($d) { break }
-      # 11.12.6 sometimes reports a pull only as a notification, with no Information box (SPB-243): on the vc.mjs route,
+      # 11.12.6 sometimes reports a pull only as a notification, with no Information box: on the vc.mjs route,
       # the branch having moved to the server's latest, with Studio Pro's Pull and Update windows gone, is the result
       if ($head0 -and -not ($all | Where-Object { $_.Current.Name -in 'Pull', 'Update' })) {
         $h = G rev-parse HEAD 2>$null; $u = G rev-parse '@{u}' 2>$null
@@ -233,7 +233,7 @@ switch ($Step) {
   'merge' {
     if (-not $Branch) { Fail '-Branch is required' }
     Invoke-Menu $p 'Version Control' 'Merge Changes Here*'
-    # Merge first checks the working copy; uncommitted changes (untracked files included) end in an Error (SPB-027)
+    # Merge first checks the working copy; uncommitted changes (untracked files included) end in an Error
     $d = Expect @('Merge') 60
     $r = Find-In $d 'Merge feature branch' $CT::RadioButton
     $r.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
@@ -268,7 +268,7 @@ switch ($Step) {
   'revert' {
     Invoke-Menu $p 'Version Control' 'Revert a Commit*'
     $d = Expect @('Revert Committed Changes') 60
-    # the Revision box is read-only: pick the commit with Select…, whose grid lists commits by short hash (SPB-045)
+    # the Revision box is read-only: pick the commit with Select…, whose grid lists commits by short hash
     Press (Find-In $d 'Select' $CT::Button)
     $short = $Revision.Substring(0, 7)
     $until = (Get-Date).AddSeconds(30)
@@ -290,7 +290,7 @@ switch ($Step) {
     if ($m) { "after revert: $($m.Current.Name): $(Get-Message $m)"; Close-Message $m } else { 'reverted (uncommitted)' }
   }
   'push' {
-    # Studio Pro counts the commits to push a little after they're made (SPB-240): try for a minute
+    # Studio Pro counts the commits to push a little after they're made: try for a minute
     $until = (Get-Date).AddSeconds(60)
     while ($true) { try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds 10 } }
     $d = Expect @('Information') 180
@@ -303,4 +303,4 @@ switch ($Step) {
     if ($r) { $r } else { 'committed' }
   }
 }
-} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)
+} finally { Exit-UiInputLock }   # release the input lock however the script ends

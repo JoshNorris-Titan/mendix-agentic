@@ -1,4 +1,4 @@
-// Reads a project's next-task list and says what /next-task does with it (SPB-146). Read-only.
+// Reads a project's next-task list and says what /next-task does with it. Read-only.
 //   node next-task.mjs [--workspace <dir>]
 // Prints JSON: { from, list: { path, rel, exists }, fillRules: [{ file, heading, text }], items, top, stop, message }
 //   stop  null     take `top`

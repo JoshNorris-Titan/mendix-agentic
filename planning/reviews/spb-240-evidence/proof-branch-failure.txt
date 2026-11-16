@@ -1,8 +1,0 @@
-(a temporary repo whose server does not exist)
-$ vc.mjs branch b1
-REFUSED: couldn't publish b1 (fatal: 'C:/Users/Josh/AppData/Local/Temp/tmp.yydP7rpH6n/nowhere.git' does not appear to be a git repository); nothing changed, still on main
-exit 1
-now on: main; local b1 left behind: 0
-$ vc.mjs switch b1
-REFUSED: couldn't reach the server (git fetch failed); check the connection and ask again
-exit 1

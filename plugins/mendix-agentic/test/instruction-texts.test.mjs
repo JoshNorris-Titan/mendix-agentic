@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(PLUGIN, rel), "utf8");
 
-// SPB-190: every place that tells a session how to call ped_check_errors gives the 11.12.x shape (documents) beside
+// every place that tells a session how to call ped_check_errors gives the 11.12.x shape (documents) beside
 // 11.15.x's (filters), each call shaped right and labelled with its own version, and no whole-app check is given as
 // `{}` alone. (The hook's and check-all's calls are checked by running them: hooks.test.mjs, check-all.test.mjs.)
 const DOCS_CALL = /\bdocuments"?\s*:\s*\[/;
@@ -69,7 +69,7 @@ test("error-check instructions give both argument shapes, each right for its ver
   assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
 });
 
-// SPB-200: the builder and the build step name the screen check's newer findings: field events under ACTION,
+// the builder and the build step name the screen check's newer findings: field events under ACTION,
 // EDITABLE, and the `{1}` a text shows under BINDING / CAPTION. Every finding they name is one pages.md's table has.
 test("builder and build-step texts name events, editability and {1} among the page-check findings", () => {
   const table = read("skills/studio-pro-authoring/reference/pages.md");

@@ -1,4 +1,4 @@
-// Gate 5's look at each changed screen as each affected role, by script (SPB-052): signs in as each role's test
+// Gate 5's look at each changed screen as each affected role, by script: signs in as each role's test
 // account (the starter's Core 996 OneAccountPerRole accounts), reaches each screen by clicking named controls from the
 // role's home page, takes a screenshot, and signs out. Uses the mendix-agentic screen-demo library, so it runs from the
 // app's workspace (it finds .claude/mendix-project.json and the test-account password there; never printed).

@@ -1,1 +1,0 @@
-Add a constant to the Main module called MaxOpenItems, an integer with the value 50, so we have one place to change the open-items limit. Start the work.

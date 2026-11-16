@@ -1,4 +1,4 @@
-// next-task takes the top of the list a project keeps, filled by the project's own rules (SPB-146): the first
+// next-task takes the top of the list a project keeps, filled by the project's own rules: the first
 // item as written, a parked top stops it, a missing or empty list says so, and a project whose list is its Jira
 // board hands over to next-ticket. Read-only on everything.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs

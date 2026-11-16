@@ -5,7 +5,7 @@
 //   node check-all.mjs --docs Core.ACT_A,Core.SUB_B,Main [--mcp-port 7790] [--type <$Type>]
 //                      [--retries 1] [--wait 5] [--shape filters|documents]
 //
-// The call's shape follows `studioProVersion` (SPB-190; --shape overrides):
+// The call's shape follows `studioProVersion` (--shape overrides):
 //   11.15.x          `filters.documentNamePrefix`: a module name checks the module's singletons and documents,
 //                    and the name is a prefix: Core.ACT_Save also covers Core.ACT_Save_All.
 //   11.12.x          `documents: [{documentType, documentName}]`: exactly that document, nothing wider. Its type is
@@ -60,7 +60,7 @@ function saveId(id) {
 }
 
 export function parseCheck(text) {
-  // 11.12.x names a document that doesn't exist; that is not a pass (SPB-162)
+  // 11.12.x names a document that doesn't exist; that is not a pass
   const missing = String(text).match(/Could not find '([^']*)'/);
   if (missing) return { status: "UNKNOWN", errors: 0, checkId: null, first: `NOT FOUND: Could not find '${missing[1]}'` };
   if (/No errors found\./.test(text)) return { status: "CLEAN", errors: 0, checkId: null };
@@ -75,7 +75,7 @@ export function parseCheck(text) {
 let client;
 try { client = await connect(port); } catch (e) { stop(2, `NO CONNECTION on port ${port}: ${e.message}. Is Studio Pro open with this app?`); }
 
-// The argument shape by Studio Pro version (SPB-190): `filters` on 11.15.x, `documents` on 11.12.x (which
+// The argument shape by Studio Pro version: `filters` on 11.15.x, `documents` on 11.12.x (which
 // refuses `filters` and `{}`). --shape overrides; on any other version or with none set, filters first, and documents if the answer is an
 // input error about them.
 let shape = opts.shape === "documents" || opts.shape === "filters" ? opts.shape : errorCheckShape(project.studioProVersion);

@@ -2,7 +2,7 @@
 
 ## 2.0.2 (2026-11-14)
 
-**Needs mendix-agentic 2.2.0** (the dependency is now `^2.2.0`). Nothing for an existing project to do (SPB-286).
+**Needs mendix-agentic 2.2.0** (the dependency is now `^2.2.0`). Nothing for an existing project to do.
 
 - Scaffold check 2 confirms the twelve git **ask** rules are in `permissions.ask` and none in `permissions.deny`. The
   settings template's comment says those commands wait for Josh's approval (refused in hands-off runs). The template
@@ -10,7 +10,7 @@
 
 ## 2.0.1 (2026-11-13)
 
-**Needs mendix-agentic 2.1.0** (the dependency is now `^2.1.0`). Nothing for an existing project to do (SPB-283).
+**Needs mendix-agentic 2.1.0** (the dependency is now `^2.1.0`). Nothing for an existing project to do.
 
 - The git guard is gone from the suite: a new app's settings comment and the scaffold no longer mention it, and the
   scaffold's check 2 now confirms the twelve git deny rules are in `.claude/settings.json` (the upgrade adds them).
@@ -46,23 +46,23 @@ only sets up new apps (epic SPB-265, SPB-268).
 
 Needs mendix-agentic 1.18.0.
 
-- **Error checks on 11.12.x (SPB-162):** model-structure check 3 and core-module check 1 give both argument shapes
+- **Error checks on 11.12.x:** model-structure check 3 and core-module check 1 give both argument shapes
   (`filters.documentNamePrefix` on 11.15, `documents: [{documentType, documentName}]` on 11.12.x). Every whole-app
   check (model-structure 7, verification 2 and B4, Unit Testing step 6, security B3, the Sitting B final pass) names
   each document on 11.12.x, which has no whole-app check: `new-mendix-project/reference/manual-steps.md`, "The
   whole-app error check".
-- **The first migration test can fail (SPB-118):** `UT_SUB_Migration_HasRun_TrueForAppliedRow` commits its own row.
+- **The first migration test can fail:** `UT_SUB_Migration_HasRun_TrueForAppliedRow` commits its own row.
   The old `..._TrueAfterMarkApplied` set up through MarkApplied, which calls HasRun, so it stayed green with HasRun
   inverted. Existing starter apps: replace the old test the same way.
-- **The scaffold-mirror scripts read the project settings through the suite's reader (SPB-124);** an unset
+- **The scaffold-mirror scripts read the project settings through the suite's reader;** an unset
   `checkout` is `main`, and a setting of the wrong kind fails the project-file check.
-- **`create-mirror.mjs --no-remote` records `mirror.remote: false` (SPB-136)** when the kickoff says `no remote` or
+- **`create-mirror.mjs --no-remote` records `mirror.remote: false`** when the kickoff says `no remote` or
   `no mirror git`. It writes nothing into a settings file that fails its check and never replaces a non-block setting.
 
 ## 1.3.2 (2026-11-04)
 
 - The mirror's workspace notes no longer list the fast lane's screenshot comparison as dropped: suite 1.12.0
-  brings it back (SPB-104). Text only; nothing for a project to do.
+  brings it back. Text only; nothing for a project to do.
 
 ## 1.3.1 (2026-11-04)
 
@@ -74,7 +74,7 @@ Needs mendix-agentic 1.18.0.
 
 - **The model-structure step creates modules one at a time and checks Studio Pro after each one**
   with the suite's `revive.mjs`. If Studio Pro has gone silent (11.12.6 did, twice, after a new app's
-  third module), it is restarted by itself and the setup carries on with nobody stepping in (SPB-114).
+  third module), it is restarted by itself and the setup carries on with nobody stepping in.
   Needs mendix-agentic 1.11.0.
 
 ## 1.2.0 (2026-11-03)

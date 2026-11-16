@@ -1,9 +1,0 @@
-
- RUN  v5.0.0 C:/Users/Josh/Mendix/Titan Time/ui
-
-
- Test Files  2 passed (2)
-      Tests  83 passed (83)
-   Start at  00:41:27
-   Duration  21.23s (tests 45%, transform 30%, environment 15%, import 9%)
-

@@ -78,12 +78,12 @@ const CONTEXT = [
   list(a.readFirst).length ? `\nYou may read these for context (read only): ${list(a.readFirst).join(', ')}` : '',
 ].join('\n')
 
-// Which screen rules apply (SPB-170): the starter's only for a project marked conventions: "starter"; any other
+// Which screen rules apply: the starter's only for a project marked conventions: "starter"; any other
 // project designs to its own rule files. projectFacts is what `node lib/settings.mjs review` prints in the
 // workspace, passed through word for word; its "House style:" line says which. Not given: each agent works it out.
 const facts = typeof a.projectFacts === 'string' && a.projectFacts.trim() ? a.projectFacts.trim() : null
 const starter = facts ? /^House style: starter\b/m.test(facts) : null
-// Standard Mendix mode (SPB-149): the facts carry a Widgets line only when the project turns it on. Then Mendix's own
+// Standard Mendix mode: the facts carry a Widgets line only when the project turns it on. Then Mendix's own
 // widgets are the designs' building blocks, whatever the house style says about widgets.
 const standard = facts ? /^Widgets: standard Mendix mode\b/m.test(facts) : false
 const STANDARD_RULES = `- Standard Mendix mode is on for this project: design with Mendix's own widgets. A table is a Data grid 2 (its own column headers, sorting, filters and paging); layout grid, group box, tab container, combo box and the app's Marketplace widgets are fine where they fit. Don't design a hand-built replacement for a stock widget.`

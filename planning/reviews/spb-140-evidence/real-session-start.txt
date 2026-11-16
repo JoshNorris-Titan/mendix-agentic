@@ -1,8 +1,0 @@
-Warning: this sign-in ends between 2026-11-09 and 2026-11-12 (in 5 days at the earliest). Renewing it does not move those dates. Run claude auth login before then, or use claude setup-token for unattended jobs.
-1. **26.** That counts only the skills in the skill list. Four agent types also start with `mendix-agentic:` (adjudicator, model-builder, model-reviewer, plan-critic), but they aren't skills.
-
-2. `# mendix-agentic: the core`
-
-3. "**No Core 905 Navigation folder.** Core's folders are the house style's list without 905."
-
-4. The **starter's** house style (`conventions: "starter"` in `.claude/mendix-project.json`). Before changing the model, security, start-up work or screens, the chapter to read is `studio-pro-authoring/reference/starter-house-style.md`.

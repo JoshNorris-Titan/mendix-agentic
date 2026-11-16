@@ -1,6 +1,0 @@
-﻿834c0b72aa2b05abb66db0b7306f7558455485b1 Take mendix-agentic suite 2.0.0
-
- .claude/mendix-project.json | 9 ++-------
- .gitignore                  | 2 --
- CLAUDE.md                   | 7 -------
- 3 files changed, 2 insertions(+), 16 deletions(-)

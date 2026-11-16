@@ -1,6 +1,0 @@
-House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.
-Project rule files (read each in full; they win over your checklist): C:\Users\Josh\Mendix\tt-proof\main\CLAUDE.md; C:\Users\Josh\Mendix\tt-proof\ui\CLAUDE.md
-Naming rules: none named
-Unit tests: in Core/995. Unit Tests (tests.unitFolder)
-Email list: none named (skip the email-list row)
-Kept in the checkout: none named (keepInCheckout)

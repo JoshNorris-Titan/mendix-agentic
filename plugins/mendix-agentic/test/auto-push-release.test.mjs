@@ -1,6 +1,6 @@
 // auto-push.mjs (the Stop hook that commits and pushes a workspace as its own backup), run as Claude Code runs it:
 // one JSON event on stdin, the answer on stdout. This file: plugins/ held during a release, tags never pushed, a
-// detached HEAD left alone, and a settings file with a byte-order mark (SPB-262). The cases are ported from
+// detached HEAD left alone, and a settings file with a byte-order mark. The cases are ported from
 // studio-agentic's tests/auto-push-release.test.mjs (SAG-087 and its two review rounds) and the BOM case of its
 // auto-push.test.mjs (SAG-039), with the hook's messages unchanged.
 // Every test builds a throwaway repo and a bare "remote" under the OS temp folder and removes both afterwards.
@@ -92,7 +92,7 @@ const lockFile = (w, lock) => w.file(".claude/state/release.lock", typeof lock =
 const deadPid = () => spawnSync(process.execPath, ["-e", "0"], { windowsHide: true }).pid;
 const status = (w) => git(w.ws, "status", "--porcelain", "--untracked-files=all");
 
-test("auto-push (SPB-262, SAG-087): a valid release lock holds every plugins/ path, commits planning/, and says the release is in progress", () => {
+test("auto-push (SAG-087): a valid release lock holds every plugins/ path, commits planning/, and says the release is in progress", () => {
   const w = pluginWorkspace();
   try {
     lockFile(w, { version: "0.6.2", pid: process.pid, started: new Date().toISOString() });
@@ -114,7 +114,7 @@ test("auto-push (SPB-262, SAG-087): a valid release lock holds every plugins/ pa
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087): with no lock, a plugin.json version that differs from HEAD's holds plugins/", () => {
+test("auto-push (SAG-087): with no lock, a plugin.json version that differs from HEAD's holds plugins/", () => {
   const w = pluginWorkspace();
   try {
     w.file(MANIFEST, manifest("0.7.0"));
@@ -132,7 +132,7 @@ test("auto-push (SPB-262, SAG-087): with no lock, a plugin.json version that dif
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087): an expired, dead-pid or unreadable lock is reported and plugins/ stays held until it is removed", () => {
+test("auto-push (SAG-087): an expired, dead-pid or unreadable lock is reported and plugins/ stays held until it is removed", () => {
   const cases = [
     [{ version: "0.6.2", started: "2026-01-01T00:00:00Z" }, /is stale: it expired at 2026-01-01T02:00:00\.000Z/],
     [{ version: "0.6.2", started: new Date().toISOString(), expires: "2026-01-01T00:00:00Z" }, /is stale: it expired at/],
@@ -157,7 +157,7 @@ test("auto-push (SPB-262, SAG-087): an expired, dead-pid or unreadable lock is r
   }
 });
 
-test("auto-push (SPB-262, SAG-087): the hook never creates or pushes tags, even with push.followTags on", () => {
+test("auto-push (SAG-087): the hook never creates or pushes tags, even with push.followTags on", () => {
   const w = pluginWorkspace();
   try {
     git(w.ws, "config", "push.followTags", "true");
@@ -181,7 +181,7 @@ test("auto-push (SPB-262, SAG-087): the hook never creates or pushes tags, even 
 const remoteLog = (w) => git(w.remote, "log", "--format=%s", "main");
 const remoteFiles = (w) => git(w.remote, "ls-tree", "-r", "--name-only", "main").split("\n");
 
-test("auto-push (SPB-262, SAG-087 review): during a lock, a plugins/ commit made by hand is not pushed, and it says why", () => {
+test("auto-push (SAG-087 review): during a lock, a plugins/ commit made by hand is not pushed, and it says why", () => {
   const w = pluginWorkspace();
   try {
     lockFile(w, { version: "0.6.2", pid: process.pid, started: new Date().toISOString() });
@@ -195,7 +195,7 @@ test("auto-push (SPB-262, SAG-087 review): during a lock, a plugins/ commit made
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087 review): a version bump committed by hand with no lock holds plugins/ and isn't pushed", () => {
+test("auto-push (SAG-087 review): a version bump committed by hand with no lock holds plugins/ and isn't pushed", () => {
   const w = pluginWorkspace();
   try {
     w.file(MANIFEST, manifest("0.7.0"));
@@ -219,7 +219,7 @@ test("auto-push (SPB-262, SAG-087 review): a version bump committed by hand with
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087 review): during a lock, a staged rename out of plugins/ leaves the plugins/ deletion unstaged", () => {
+test("auto-push (SAG-087 review): during a lock, a staged rename out of plugins/ leaves the plugins/ deletion unstaged", () => {
   const w = pluginWorkspace();
   try {
     lockFile(w, { version: "0.6.2", pid: process.pid, started: new Date().toISOString() });
@@ -235,7 +235,7 @@ test("auto-push (SPB-262, SAG-087 review): during a lock, a staged rename out of
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087 review 2): during a lock, a staged rename into plugins/ doesn't commit the deletion of its source", () => {
+test("auto-push (SAG-087 review 2): during a lock, a staged rename into plugins/ doesn't commit the deletion of its source", () => {
   const w = pluginWorkspace();
   try {
     w.file("planning/x.md", "x\n");
@@ -248,7 +248,7 @@ test("auto-push (SPB-262, SAG-087 review 2): during a lock, a staged rename into
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087 review): on a detached HEAD nothing is committed or pushed", () => {
+test("auto-push (SAG-087 review): on a detached HEAD nothing is committed or pushed", () => {
   const w = pluginWorkspace();
   try {
     git(w.ws, "checkout", "-q", "--detach");
@@ -262,7 +262,7 @@ test("auto-push (SPB-262, SAG-087 review): on a detached HEAD nothing is committ
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087 review): a branch named like a tag, with tag push refspecs configured, pushes only the branch", () => {
+test("auto-push (SAG-087 review): a branch named like a tag, with tag push refspecs configured, pushes only the branch", () => {
   const w = pluginWorkspace();
   try {
     git(w.ws, "config", "push.followTags", "true");
@@ -279,7 +279,7 @@ test("auto-push (SPB-262, SAG-087 review): a branch named like a tag, with tag p
 });
 
 // ---- SAG-087 review round 2 (probe-ap2.mjs) -----------------------------------------------------------------------
-test("auto-push (SPB-262, SAG-087 review 2): on a new branch with no upstream, a committed bump is held against origin/main", () => {
+test("auto-push (SAG-087 review 2): on a new branch with no upstream, a committed bump is held against origin/main", () => {
   const w = pluginWorkspace();
   try {
     git(w.ws, "checkout", "-q", "-b", "feat");
@@ -294,7 +294,7 @@ test("auto-push (SPB-262, SAG-087 review 2): on a new branch with no upstream, a
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262, SAG-087 review 2): a lock that starts in the future, or ran past 24 h, is stale", () => {
+test("auto-push (SAG-087 review 2): a lock that starts in the future, or ran past 24 h, is stale", () => {
   const day = 24 * 60 * 60 * 1000;
   for (const [lock, why] of [
     [{ version: "0.6.2", started: "2099-01-01T00:00:00Z" }, /is stale: it starts in the future/],
@@ -311,7 +311,7 @@ test("auto-push (SPB-262, SAG-087 review 2): a lock that starts in the future, o
 });
 
 // ---- Review round 1 (probe-autopush.mjs) ------------------------------------------------------------------------
-test("auto-push (SPB-262 review 1): a release fetched from elsewhere but not pulled is not a local version change", () => {
+test("auto-push: a release fetched from elsewhere but not pulled is not a local version change", () => {
   const w = pluginWorkspace();
   const other = fs.mkdtempSync(path.join(os.tmpdir(), "mx-autopush-other-"));
   try {
@@ -327,7 +327,7 @@ test("auto-push (SPB-262 review 1): a release fetched from elsewhere but not pul
   } finally { w.done(); fs.rmSync(other, { recursive: true, force: true }); }
 });
 
-test("auto-push (SPB-262 review 1): a new branch from an older main is not a local version change", () => {
+test("auto-push: a new branch from an older main is not a local version change", () => {
   const w = pluginWorkspace();
   try {
     const old = git(w.ws, "rev-parse", "HEAD");
@@ -341,7 +341,7 @@ test("auto-push (SPB-262 review 1): a new branch from an older main is not a loc
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262 review 1): during a lock, a move out of plugins/ that isn't staged is held whole", () => {
+test("auto-push: during a lock, a move out of plugins/ that isn't staged is held whole", () => {
   const w = pluginWorkspace();
   try {
     const body = "a long enough file body for rename detection\n".repeat(5);
@@ -358,7 +358,7 @@ test("auto-push (SPB-262 review 1): during a lock, a move out of plugins/ that i
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262 review 1): during a lock, a move into plugins/ that isn't staged keeps its source", () => {
+test("auto-push: during a lock, a move into plugins/ that isn't staged keeps its source", () => {
   const w = pluginWorkspace();
   try {
     w.file("planning/x.md", "moved into the plugin\n");
@@ -383,7 +383,7 @@ function featWithBump(w) {
 }
 const remoteMainVersion = (w) => JSON.parse(git(w.remote, "show", `main:${MANIFEST}`)).version;
 
-test("auto-push (SPB-262 review 2): during a lock, merging a pushed branch that bumps the plugin doesn't push it to main (A: fast-forward)", () => {
+test("auto-push: during a lock, merging a pushed branch that bumps the plugin doesn't push it to main (A: fast-forward)", () => {
   const w = pluginWorkspace();
   try {
     featWithBump(w);
@@ -395,7 +395,7 @@ test("auto-push (SPB-262 review 2): during a lock, merging a pushed branch that 
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262 review 2): with no lock, a bump merged from a pushed branch is held from main (B: version hold)", () => {
+test("auto-push: with no lock, a bump merged from a pushed branch is held from main (B: version hold)", () => {
   const w = pluginWorkspace();
   try {
     featWithBump(w);
@@ -407,7 +407,7 @@ test("auto-push (SPB-262 review 2): with no lock, a bump merged from a pushed br
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262 review 2): during a lock, a merge commit of a pushed bump isn't pushed either (C: --no-ff)", () => {
+test("auto-push: during a lock, a merge commit of a pushed bump isn't pushed either (C: --no-ff)", () => {
   const w = pluginWorkspace();
   try {
     featWithBump(w);
@@ -421,7 +421,7 @@ test("auto-push (SPB-262 review 2): during a lock, a merge commit of a pushed bu
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262 review 2): with no hold, a merged branch goes up as usual (D: control)", () => {
+test("auto-push: with no hold, a merged branch goes up as usual (D: control)", () => {
   const w = pluginWorkspace();
   try {
     git(w.ws, "checkout", "-q", "-b", "feat");
@@ -435,7 +435,7 @@ test("auto-push (SPB-262 review 2): with no hold, a merged branch goes up as usu
   } finally { w.done(); }
 });
 
-test("auto-push (SPB-262 review 2): during a lock, a new file that can't be read doesn't cancel the move check; it is held with the other side", (t) => {
+test("auto-push: during a lock, a new file that can't be read doesn't cancel the move check; it is held with the other side", (t) => {
   const w = pluginWorkspace();
   try {
     const body = "a long enough file body for rename detection\n".repeat(5);
@@ -453,7 +453,7 @@ test("auto-push (SPB-262 review 2): during a lock, a new file that can't be read
 });
 
 // ---- SAG-039's BOM case: the settings file with a byte-order mark --------------------------------------------------
-test("auto-push (SPB-262, SAG-039): backup.autoPush is read from a settings file with a UTF-8, UTF-16 LE or UTF-16 BE byte-order mark", () => {
+test("auto-push (SAG-039): backup.autoPush is read from a settings file with a UTF-8, UTF-16 LE or UTF-16 BE byte-order mark", () => {
   const json = JSON.stringify({ backup: { autoPush: true } });
   const le = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(json, "utf16le")]);
   const be = Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from(json, "utf16le").swap16()]);
@@ -482,7 +482,7 @@ test("auto-push (SPB-262, SAG-039): backup.autoPush is read from a settings file
   }
 });
 
-test("readSettings reads UTF-8, UTF-16 LE and UTF-16 BE with a byte-order mark the same as plain UTF-8 (SPB-262)", async () => {
+test("readSettings reads UTF-8, UTF-16 LE and UTF-16 BE with a byte-order mark the same as plain UTF-8", async () => {
   const { readSettings, decodeText } = await import(pathToFileURL(path.join(HERE, "..", "lib", "settings.mjs")).href);
   const json = JSON.stringify({ name: "Bom", mcpPort: 7796 });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-bom-"));

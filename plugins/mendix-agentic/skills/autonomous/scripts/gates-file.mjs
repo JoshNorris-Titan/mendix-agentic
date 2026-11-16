@@ -1,5 +1,5 @@
 // The ticket's gate results file (<state>/tickets/<id>-gates.json): what gate-result.mjs writes and commit.mjs and
-// merge.mjs read. Since the six gates (SPB-265/267, 2026-11-13) Gate 4 is the review and Gate 5 the proof; before,
+// merge.mjs read. Since the six gates (2026-11-13) Gate 4 is the review and Gate 5 the proof; before,
 // they were "5" and "6". A file carries `version` so one from before can never pass: its "5" (the old review) would
 // otherwise stand in for the new Gate 5.
 export const GATES_VERSION = 2;

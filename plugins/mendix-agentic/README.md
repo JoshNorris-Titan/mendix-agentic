@@ -8,7 +8,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
 ## What it does
 
 - **Safety checks (hooks):**
-  - git ask rules, not a hook (SPB-283, SPB-286): `git reset`, `checkout`, `restore`, `clean`, `stash`
+  - git ask rules, not a hook: `git reset`, `checkout`, `restore`, `clean`, `stash`
     and `switch`, the commands that throw away uncommitted model work, wait for Josh's approval at the prompt
     (ask rules in the project's `.claude/settings.json`; refused where nobody can approve, as in a hands-off
     run; see *Git ask rules* below). Other git (commit, push, merge, branch -D and
@@ -154,7 +154,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `launch.onSessionStart` | `true` | a new session opens the app in Studio Pro (through `open-studio-pro`, with all its checks, as a background command it starts at once) when it isn't answering on `mcpPort`, and says when to reconnect with `/mcp`; `false` turns it off |
 | `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
 
-**Retired settings (SPB-265, 2026-11-13).** The mirror and per-project gate names were retired, and
+**Retired settings (2026-11-13).** The mirror and per-project gate names were retired, and
 Gate 1 is always a page. A file that still has any of these reads without failing; the workspace
 doctor warns with the exact key: `workflow.mirror`, `workflow.steps`, `"mirror"` in `workflow.skip`,
 the whole `mirror` block (`mirror.mendixInstall` moves to `studioProInstall`), `screenDemo.mirrorPort`,
@@ -163,7 +163,7 @@ guard read it). Renamed, still read under the old
 name: `screenDemo.dev` → `screenDemo.deployed`, `screenDemo.target: "dev"` → `"deployed"`. A hands-off
 run refuses until they are gone.
 
-**The next-task list** (`next-task`, SPB-146). A project keeps its own list of what to do next, and
+**The next-task list** (`next-task`). A project keeps its own list of what to do next, and
 `/next-task` takes the top of it: the first item as written (never re-sorted or skipped), read in
 full and started at Gate 1. A parked item at the top (a `[parked]` or `[on hold]` tag, or "parked"
 or "on hold" in its note or a detail line under it) makes it stop and ask; a missing or empty list
@@ -184,7 +184,7 @@ list file only. A project whose list *is* its Jira board's To Do column sets `ne
 and `next-task` hands over to `next-ticket` (board order, `jira.todo`).
 
 **The core.** `core.md` holds the rules that are true in every session, and session start gives it to
-every session in a project on the suite (SPB-111): which rules win, the safety floor, working in the
+every session in a project on the suite: which rules win, the safety floor, working in the
 app, how work runs, the working style. A test keeps it under 5,000 characters. The detail is in the
 skills, so a project's `CLAUDE.md` holds only its own rules.
 
@@ -238,7 +238,7 @@ Proven live (`planning/reviews/spb-286-evidence/summary.txt`; the deny form in `
 - With a prompt tool answering Yes (standing in for Josh at the prompt), each of those calls was asked about and
   then ran; under 2.1.0's deny rules the same prompt tool was never asked. Other git (`git branch`,
   `git status`) was never prompted.
-- In the deny form (SPB-283), a rule matched a part of a compound command (`cd . && git checkout -- a.txt`) and
+- In the deny form, a rule matched a part of a compound command (`cd . && git checkout -- a.txt`) and
   every form of the subcommand, read-only `git stash list` included.
 
 From Claude Code's docs (code.claude.com/docs/en/permissions and /permission-modes), not tried live:
@@ -319,7 +319,7 @@ upgrade again once that release is loaded (session start says so until they are 
 `/reload-plugins` and commit `.claude/mendix-project.json` (and `.claude/settings.json`). It refuses, changing nothing, when
 `.claude/mendix-project.json` isn't a JSON object; it changes only the `"suite"` value there, leaving the rest of the
 file exactly as written. It runs `claude` by its full path from `PATH`, never from the project folder, and without
-any inherited `GIT_DIR`-style variables (SPB-254). A recorded `"suite"` that isn't a version is pointed at the
+any inherited `GIT_DIR`-style variables. A recorded `"suite"` that isn't a version is pointed at the
 upgrade, not a reload.
 
 **Test copies** (the throwaway app, proof copies, starter rehearsals) don't declare the marketplace.
@@ -352,7 +352,7 @@ remove uninstalls the suite everywhere, so each real project then ran
 
 1. Take the release lock first: `node .claude/lib/release-lock.mjs start <version>`. While it is there,
    this repository's auto-push (the Stop hook, run with `--enabled`) commits and pushes nothing under
-   `plugins/`, so a release half done is never pushed as an "Auto-update" (SPB-262).
+   `plugins/`, so a release half done is never pushed as an "Auto-update".
 2. Bump `version` in `plugins/mendix-agentic/.claude-plugin/plugin.json`, add its `CHANGELOG.md`
    section (what a project gets, and anything it must do), and run the tests.
 3. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a

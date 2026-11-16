@@ -1,8 +1,0 @@
-PASS    sizes          44 quick, 2 background, 44 nightly test file(s)
-PASS    typecheck      exit 0
-PASS    css:verify     exit 0 — the compile reproduces Studio Pro's stylesheet byte for byte
-PASS    flows:check    exit 0
-PASS    tests:quick    961 passed in 44 file(s); 82 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)
-PENDING diff:touched   this mirror has no reference set (baselines/ is missing or empty), so no page was compared with a reference picture
-PENDING — 1 step(s) are in the expected in-progress state, and nothing is broken:
-CHECK PENDING (through M5) — 5 pass · 1 pending · 0 fail

@@ -1,7 +1,0 @@
-STARTED   http://localhost:8080/unittests/start -> HTTP 204
-COMPLETED in 3s (module runtime 874 ms)
-API       tests=23 failures=2  (the tests count can be stale; not used to prove discovery)
-TESTS     23 known to the module; 23 ran this run; 21 passed; 2 failed
-ALSO FAILED Core.UT_SUB_Migration_MarkApplied_WritesOneRowOnRepeat -- _2_Failed (an effect of the deliberate break, or a real failure: check it once the flow is put back)
-SHOWN RED Core.UT_SUB_Migration_HasRun_FalseForUnknownName -- _2_Failed -- One or more assertions failed
-RESULT    every named test was shown red; put the flow back and run again without --expect-red

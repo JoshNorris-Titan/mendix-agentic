@@ -1,4 +1,0 @@
-diff --reference: Main.Project_Details         DIFFERS        pixels 20
-diff --reference: Main.TitanManager_ConsultantAssignment_Popup DIFFERS        pixels 52
-diff --reference: VERDICT-THEME moved=0 pixels=0
-diff --reference: VERDICT same=0 differs=2 theme-changed=0

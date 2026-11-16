@@ -1,4 +1,0 @@
-$ addedTestFiles on a working copy of tt-proof/tests (one spec edited: suites/00-setup/verify-000-testdata-clear-before.test.sh; one spec added)
-tests.newEndToEnd = false
-added = ["suites/spb129/verify-new.test.sh"]
-commit.mjs refuses when added is not empty and tests.newEndToEnd is false

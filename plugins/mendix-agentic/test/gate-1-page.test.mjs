@@ -1,4 +1,4 @@
-// The Gate 1 page builder (SPB-266): summary, designs styled by the app's compiled theme in frames of their own,
+// The Gate 1 page builder: summary, designs styled by the app's compiled theme in frames of their own,
 // questions with comment boxes, one Copy answers button, rebuilt round by round until approval.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
@@ -228,7 +228,7 @@ test("the markup reference covers the widgets a design is built from", () => {
   assert.doesNotMatch(ref, /mirror/i);
 });
 
-// ---- review round (SPB-266): ids, input checks, fonts, the recorded approval ------------------------------------
+// ---- review round: ids, input checks, fonts, the recorded approval ------------------------------------
 
 test("question and design ids must be unique and plain; an unnamed one never silently collides", () => {
   const w = workspace();
@@ -503,7 +503,7 @@ test("hostile text stays text: title, labels, summary, question and theme can't 
   } finally { await browser.close(); }
 });
 
-// ---- last review round (SPB-266) ---------------------------------------------------------------------------------
+// ---- last review round ---------------------------------------------------------------------------------
 
 test("the approval answer must be one of the two own values: no prototype names, no lists, a failed line not a stack trace", () => {
   const w = workspace();

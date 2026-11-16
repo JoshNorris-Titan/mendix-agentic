@@ -5,9 +5,9 @@
 // off by default since suite 1.5.0, SPB-109) or when called with --enabled. Refuses outright in a repo whose root holds a .mpr, so it can never
 // commit a Mendix checkout. Refuses to commit files that look like secrets or are too
 // big; those are reported and left unstaged. Never blocks the session. The settings file may carry a UTF-8 or
-// UTF-16 byte-order mark (lib/settings.mjs, SPB-262).
+// UTF-16 byte-order mark (lib/settings.mjs).
 //
-// Held during a release (SPB-262, the twin of studio-agentic SAG-087 and its two review rounds): while
+// Held during a release (the twin of studio-agentic SAG-087 and its two review rounds): while
 // .claude/state/release.lock exists, or while a plugins/*/.claude-plugin/plugin.json carries a different version in the
 // working tree, at HEAD or at the merge base of HEAD and the upstream (a bump not yet pushed), nothing under plugins/ is
 // staged (a path staged by hand is unstaged; a rename into or out of plugins/, staged or a move matched by content, is
@@ -46,7 +46,7 @@ const SECRET_CONTENT = [
   /\b(api[_-]?key|secret|password|passwd|token)\b["']?\s*[:=]\s*["'][^"'\s]{12,}["']/i,
 ];
 
-// ---- Held during a release (SPB-262, see the top of this file) ----------------------------------------------------
+// ---- Held during a release (see the top of this file) ----------------------------------------------------
 const RELEASE_LOCK = ".claude/state/release.lock";
 const LOCK_TTL_MS = 2 * 60 * 60 * 1000;
 const LOCK_MAX_MS = 24 * 60 * 60 * 1000;

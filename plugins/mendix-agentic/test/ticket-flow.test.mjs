@@ -1,4 +1,4 @@
-// SPB-106: the outward-wording limits (hooks/outward.mjs, hooks/outward-wording.mjs) and the ticket-key
+// the outward-wording limits (hooks/outward.mjs, hooks/outward-wording.mjs) and the ticket-key
 // check (skills/pre-commit-check/scripts/commit-keys.mjs). Each test builds its own temp folders.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";

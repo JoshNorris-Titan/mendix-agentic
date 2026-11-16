@@ -1,4 +1,4 @@
-// The command-write guard (hooks/guard-exec.mjs, SPB-131): mxcli and mx only read, and no Bash or PowerShell command
+// The command-write guard (hooks/guard-exec.mjs): mxcli and mx only read, and no Bash or PowerShell command
 // writes into a Mendix checkout outside checkoutWrites.allowedPaths. Each test runs the hook as Claude Code would (one
 // JSON event on stdin) in a throwaway workspace under the OS temp folder.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -99,7 +99,7 @@ test("mxcli: reads, help and mere mentions go through", () => {
       "mxcli -p app/Demo.mpr -c \"SELECT Name FROM CATALOG.ENTITIES WHERE Name LIKE '%Delete%'\"",
       "mxcli search \"anything\" -q --format names -p app/Demo.mpr >/dev/null",
       "mxcli lint -p app/Demo.mpr --exclude System > lint.txt 2>&1",
-      // what lint-register.mjs --command prints (SPB-182), with the redirect added
+      // what lint-register.mjs --command prints, with the redirect added
       "mxcli search \"anything\" -q --format names -p \"app/Demo.mpr\"; mxcli lint -p \"app/Demo.mpr\" --exclude System > lint.txt 2>&1",
       "mxcli refs Main.Thing -p app/Demo.mpr",
       "mxcli describe microflow Main.ACT_Save -p app/Demo.mpr",

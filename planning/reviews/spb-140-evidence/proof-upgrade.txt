@@ -1,1 +1,0 @@
-mendix-agentic is already on the newest release, 1.10.0. Recorded it in .claude/mendix-project.json (was 1.1.0); commit that file.

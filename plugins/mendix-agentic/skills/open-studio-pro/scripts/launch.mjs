@@ -58,7 +58,7 @@ function readVersion(DatabaseSync, file, existsSync) {
 }
 
 // Read in a child Node with --experimental-sqlite, for Node 22.5 to 22.12, where node:sqlite exists only behind that
-// flag (SPB-132). Exit 3: no node:sqlite even with the flag; exit 9: the flag unknown (before 22.5); exit 4: the file.
+// flag. Exit 3: no node:sqlite even with the flag; exit 9: the flag unknown (before 22.5); exit 4: the file.
 const CHILD_TIMEOUT_MS = 15000;
 const CHILD_READ = `process.removeAllListeners("warning");
 ${readVersion.toString()}

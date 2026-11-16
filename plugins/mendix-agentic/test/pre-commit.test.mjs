@@ -1,4 +1,4 @@
-// The pre-commit check on projects that aren't the starter (SPB-129): the settings that turn unit tests and new
+// The pre-commit check on projects that aren't the starter: the settings that turn unit tests and new
 // end-to-end specs off and name the test folder, the change set read from the saved model on disk (Studio Pro
 // 11.12 has no changes.json), and the checks that stop a commit (lint on what the change brought, the
 // project's own checks). Every test builds a throwaway MPR v2 checkout under the OS temp folder: BSON units

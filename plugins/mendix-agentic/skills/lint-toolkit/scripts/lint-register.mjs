@@ -44,7 +44,7 @@ if (opts.command) {
   // Its catalog cache is keyed on that path string, so the search and the lint use the same one.
   const mpr = settings.mprPath.replace(/\\/g, "/");
   // `mxcli lint` builds a FAST catalog when the cache is stale or missing, and fast mode leaves access rules out:
-  // a BLIND RUN (SPB-182). A search needs a full catalog, so it builds one first, and the lint then loads it.
+  // a BLIND RUN. A search needs a full catalog, so it builds one first, and the lint then loads it.
   // One line joined with `;`, which Bash and PowerShell both run in order; a redirect added at the end
   // (`> lint.txt 2>&1`) catches the lint's output, its catalog line included.
   console.log(`mxcli search "anything" -q --format names -p "${mpr}"; mxcli lint -p "${mpr}"${exclude.map((m) => ` --exclude ${m}`).join("")}`);
@@ -52,7 +52,7 @@ if (opts.command) {
 }
 const regPath = resolve(ws, regRel);
 // mxcli loads a project's own rules only from .claude/lint-rules beside the app file (the checkout), never the
-// workspace's (SPB-129: WebCoQuote's sat in its workspace, so only Mendix's built-in rules ran). The register
+// workspace's (WebCoQuote's sat in its workspace, so only Mendix's built-in rules ran). The register
 // reads the folder mxcli reads; rules found only in the workspace are a problem, since lint then can't see them.
 const wsRules = join(ws, ".claude", "lint-rules");
 const appRules = settings.mprPath ? join(dirname(settings.mprPath), ".claude", "lint-rules") : null;

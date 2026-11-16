@@ -1,4 +1,0 @@
-target: mirror base: http://127.0.0.1:5180
-bar visible: false page visible: true
-C:\Users\Josh\Desktop\artifacts\recordings\webcoquote-proof\spb-128\salesassociate-rfq-worklist-mirror.webm
-mirror server after the run (5180): 000 (000 = stopped)

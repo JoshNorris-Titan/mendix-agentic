@@ -10,8 +10,8 @@
 param([string]$App, [string]$ExtraArgs = '')
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'input-lock.ps1')
-Assert-UiInputLock   # before launching or closing Studio Pro: refuses while another agent holds the input lock (SPB-255)
-try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
+Assert-UiInputLock   # before launching or closing Studio Pro: refuses while another agent holds the input lock
+try {   # the whole script holds the input lock; the finally at the end releases it
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
@@ -40,7 +40,7 @@ if ($cfg.runConfiguration) {
 
 $extra = @($ExtraArgs -split '\s+' | Where-Object { $_ })
 # An app with a modelPort in its autonomous settings gets Studio Pro's internal model service on 127.0.0.1 at that port, with a new
-# token for every launch (SPB-062). model.mjs reads the token from %LOCALAPPDATA%\mendix-agentic\<app>.model-token,
+# token for every launch. model.mjs reads the token from %LOCALAPPDATA%\mendix-agentic\<app>.model-token,
 # a file only this Windows user can read. The token is also on Studio Pro's command line, which any process of this
 # user can see, so it keeps out other users and the network, not this user's own programs.
 if ($a.modelPort) {
@@ -61,4 +61,4 @@ $owner = Start-AppInStudioPro $cfg.studioPro (@($a.args) + $extra) $a.mpr $App
 $mcp = Wait-AppMcp $a.port
 $mcp.line
 if (-not $mcp.ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $cfg.version $a.port) -join ' ')" }
-} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)
+} finally { Exit-UiInputLock }   # release the input lock however the script ends

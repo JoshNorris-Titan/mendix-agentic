@@ -1,4 +1,4 @@
-// The pass guard-vc.mjs issues when Josh's latest message asks for a version-control step (SPB-240). vc.mjs takes it
+// The pass guard-vc.mjs issues when Josh's latest message asks for a version-control step. vc.mjs takes it
 // before doing anything and refuses without one, so a command the guard never saw (a wildcard path, a renamed copy,
 // a path built at run time) gets no pass and does nothing. A pass names its step (and branch), lasts 90 seconds and is
 // used once; a refusal by the guard clears the pass waiting for that command's workspace. SPB-243: it also carries `combine` ("rebase" or
@@ -79,7 +79,7 @@ export function spend(message, step) {
     return [mine, ...all.filter((e) => e.message !== message)];
   });
 }
-// SPB-291: a Studio Pro step that failed but changed nothing (the branch, or the server's branch for a push, is where it
+// a Studio Pro step that failed but changed nothing (the branch, or the server's branch for a push, is where it
 // was, no rebase or merge is left open, and it wasn't a clash Studio Pro backed out) gives Josh's ask back, so the
 // session can put right what stopped it and try again without him asking twice. Unknown positions count as changed.
 // A failure that may not be over (a window still open, a wait that ran out) isn't settled: Studio Pro could still

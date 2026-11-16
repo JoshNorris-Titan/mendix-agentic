@@ -1,4 +1,4 @@
-// Which commits on the ticket's branch are missing the ticket key (SPB-106). A later summary finds a
+// Which commits on the ticket's branch are missing the ticket key. A later summary finds a
 // ticket's changes with `git log --grep <KEY>`, so a commit without the key is lost to it. Read-only.
 //
 // Usage: node commit-keys.mjs --checkout <app folder> --key <TICKET KEY> [--base <ref>]

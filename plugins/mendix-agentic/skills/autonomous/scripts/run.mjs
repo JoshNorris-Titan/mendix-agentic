@@ -4,10 +4,10 @@
 //   Phase A  Gates 1-2: the plan and its review page, then the session ends
 //   wait     the plan approved (approvals.mjs, as Gate 3 checks it)
 //   Phase C  Gates 3-6: build, review, prove, box-commit to ticket/<id>, the summary page
-// There is no Phase B since the mirror was retired (SPB-265, 2026-11-13); the phase letters are kept so --from C and
+// There is no Phase B since the mirror was retired (2026-11-13); the phase letters are kept so --from C and
 // the run records stay as they were.
 // A phase ends when its session's process exits; anything the session left running is stopped then and listed in the
-// phase's record (session.ps1, SPB-113).
+// phase's record (session.ps1).
 // What each phase does is in the autonomous skill's reference/run.md; the prompts only name the phase. A phase that parks
 // (park.mjs writes <servedDir>/<ticket>/parked.html) ends the run. Times, sessions and logs are recorded in
 // <workspace>/.claude/state/autonomous/tickets/<ticket>-run.json; time spent waiting for Josh is kept apart from the agent's time.
@@ -72,12 +72,12 @@ async function phase(name, prompt, first) {
   const rec = { phase: name, start: now() };
   state.phases.push(rec); save();
   say(`phase ${name}: started`);
-  // moves on when the phase's process exits, even if something the session started still holds its output (SPB-113)
+  // moves on when the phase's process exits, even if something the session started still holds its output
   const r = await runToExit("powershell", ps);
   rec.end = now(); rec.exit = r.status;
   // what the session left running, stopped as it ended (session.ps1)
   rec.leftRunning = leftRunning(r.stdout);
-  // a session that wrote its result but stayed alive, ended by session.ps1 (SPB-163); it counts by that result
+  // a session that wrote its result but stayed alive, ended by session.ps1; it counts by that result
   rec.endedByRun = endedByRun(r.stdout);
   rec.log = /log (\S+\.jsonl)/.exec(r.stdout ?? "")?.[1] ?? null;
   // the session to continue is the one the log's init line names (claude -p --resume can hand back a new id, and

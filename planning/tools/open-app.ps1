@@ -32,7 +32,7 @@ if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 
 $extra = @($ExtraArgs -split '\s+' | Where-Object { $_ })
 # An app with a modelPort in apps.json gets Studio Pro's internal model service on 127.0.0.1 at that port, with a new
-# token for every launch (SPB-062). box/model.mjs reads the token from %LOCALAPPDATA%\spb-box\<app>.model-token,
+# token for every launch. box/model.mjs reads the token from %LOCALAPPDATA%\spb-box\<app>.model-token,
 # a file only this Windows user can read. The token is also on Studio Pro's command line, which any process of this
 # user can see, so it keeps out other users and the network, not this user's own programs.
 if ($a.modelPort) {

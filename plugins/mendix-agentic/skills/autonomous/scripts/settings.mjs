@@ -1,4 +1,4 @@
-// App-level settings and Java actions with no person, through the model service (model.mjs) (SPB-040).
+// App-level settings and Java actions with no person, through the model service (model.mjs).
 //   after-startup <Module.Microflow> | none            the flow that runs when the app starts (Runtime settings);
 //                                                      it must return a Boolean
 //   timezone <Area/City> [--scheduled]                 the default time zone (or the scheduled events' one)
@@ -10,7 +10,7 @@
 //                                                      a Java action; Type is String, Integer, Long, Decimal,
 //                                                      Boolean or DateTime (default return: Boolean, like Studio Pro)
 //   show                                               after-startup flow, configurations and their constants
-// The Java action's .java file appears when the app is next built (SPB-068).
+// The Java action's .java file appears when the app is next built.
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
 // Usage: node settings.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
 import crypto from "node:crypto";
@@ -46,7 +46,7 @@ try {
     expect("the after-startup flow", got, value);
     console.log(`after-startup flow: ${got || "(none)"}`);
   } else if (cmd === "timezone") {
-    // an IANA name such as Europe/Amsterdam; --scheduled sets the scheduled events' time zone instead (SPB-022)
+    // an IANA name such as Europe/Amsterdam; --scheduled sets the scheduled events' time zone instead
     if (!/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$|^Etc\/UTC$/.test(a ?? "")) throw new Error("give an IANA time zone, e.g. Europe/Amsterdam");
     try { new Intl.DateTimeFormat("en", { timeZone: a }); } catch { throw new Error(`unknown time zone ${a}`); }
     const s = await settings(), rt = part(s, "Settings$RuntimeSettings");
@@ -56,7 +56,7 @@ try {
     expect(prop, got, a);
     console.log(`${prop}: ${got}`);
   } else if (cmd === "theme-order") {
-    // the order of theme modules (App Settings > Theme), a comma-separated list of module names (SPB-022)
+    // the order of theme modules (App Settings > Theme), a comma-separated list of module names
     const order = (a ?? "").split(",").map((x) => x.trim()).filter(Boolean);
     const mods = new Set((await m.list("Projects$Module")).map((u) => u.name));
     const unknown = order.filter((x) => !mods.has(x));

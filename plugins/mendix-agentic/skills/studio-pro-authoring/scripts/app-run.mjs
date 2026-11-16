@@ -32,7 +32,7 @@ const { opts } = parseArgs(process.argv.slice(2), ["status", "restart"]);
 const root = findWorkspace();
 const project = readProject(root);
 function stop(code, msg) { console.log(msg); process.exit(code); }
-// On 11.12.x the app is run through Studio Pro's Run menu instead (SPB-120).
+// On 11.12.x the app is run through Studio Pro's Run menu instead.
 const RUN_APP_PS1 = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "autonomous", "scripts", "run-app.ps1");
 // What runs the app instead, from settings already read: run-app.ps1 needs the hands-off mode's settings
 // (an "autonomous" block) and does no allowRunApp check of its own, so it is named only where both allow it.

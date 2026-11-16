@@ -47,10 +47,10 @@ function workspace() {
 
 const decision = (out) => out && out.hookSpecificOutput && out.hookSpecificOutput.permissionDecision;
 
-// SPB-283: the git guard hook is gone. The git commands that throw away uncommitted work wait for approval by Claude
+// the git guard hook is gone. The git commands that throw away uncommitted work wait for approval by Claude
 // Code's own permission rules (ask rules since SPB-286), which the upgrade writes into the project's
 // .claude/settings.json (lib/git-ask.mjs).
-test("SPB-283/286: no git guard hook; the ask list is exactly the six commands, for Bash and PowerShell", async () => {
+test("no git guard hook; the ask list is exactly the six commands, for Bash and PowerShell", async () => {
   const cfg = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
   const commands = Object.values(cfg.hooks).flat().flatMap((g) => g.hooks.map((h) => h.command)).join(" ");
   assert.doesNotMatch(commands, /guard-git/);
@@ -101,7 +101,7 @@ test("error gate: a write blocks the stop until a clean error check of that docu
   } finally { w.done(); }
 });
 
-// SPB-190: the block names the call in the shape this project's Studio Pro takes; 11.12.x refuses `filters`.
+// the block names the call in the shape this project's Studio Pro takes; 11.12.x refuses `filters`.
 test("error gate: the block gives the error-check call in the project's version's shape", () => {
   const w = workspace();
   try {
@@ -284,7 +284,7 @@ test("session start re-states unchecked and unsaved documents", () => {
   } finally { w.done(); }
 });
 
-test("a write is only called unsaved on a Studio Pro version whose writes don't save themselves (SPB-161)", () => {
+test("a write is only called unsaved on a Studio Pro version whose writes don't save themselves", () => {
   const w = workspace();
   const settings = path.join(w.ws, ".claude", "mendix-project.json");
   const base = JSON.parse(fs.readFileSync(settings, "utf8"));
@@ -304,7 +304,7 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
   } finally { w.done(); }
 });
 
-test("which Studio Pro versions save a write by themselves (SPB-161)", async () => {
+test("which Studio Pro versions save a write by themselves", async () => {
   const { writesSaveThemselves } = await import("../hooks/lib.mjs");
   // true only where tested-limits.md says so (11.12.6, 11.15.x); untested versions keep the save note (null).
   const cases = { "11.12.2": false, "11.12.5": false, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": true, "11.16.0": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };

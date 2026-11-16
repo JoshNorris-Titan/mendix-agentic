@@ -1,4 +1,0 @@
-tests: 2588, failed: 54, files failed: 29
-baseline (SPB-126 after) failing: 54; now failing: 54; new 0; gone 0
-NEW:
-GONE:

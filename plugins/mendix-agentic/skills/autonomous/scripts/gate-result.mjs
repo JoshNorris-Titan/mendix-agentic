@@ -1,5 +1,5 @@
 // Records how Gate 4 (review) or Gate 5 (prove) ended for the current ticket, in <workspace>/.claude/state/autonomous/tickets/<id>-gates.json,
-// which box-commit and box-merge read (SPB-071). Run it as the last step of each gate.
+// which box-commit and box-merge read. Run it as the last step of each gate.
 // (Gate numbers since SPB-265, 2026-11-13: review was Gate 5 and verify Gate 6 before, recorded as "5" and "6". The
 // file now carries a version marker (gates-file.mjs); one without it is started afresh here and never passes
 // commit.mjs or merge.mjs, so an old run's results are asked for again rather than misread.)
@@ -45,7 +45,7 @@ if (cli) {
     if (!["4", "5"].includes(gate) || !["green", "red"].includes(verdict)) throw new Error('Usage: node gate-result.mjs 4|5 green | red "<reason>"');
     if (verdict === "red" && !reason) throw new Error("a red result needs its reason");
     let result = verdict === "green" ? "green" : `red: ${reason}`;
-    // Gate 5 green also runs the checks that stop a commit (SPB-129): lint when the project turns it on, and its
+    // Gate 5 green also runs the checks that stop a commit: lint when the project turns it on, and its
     // own preCommit.checks. First, so anything they leave behind is in the fingerprint below.
     if (gate === "5" && verdict === "green") {
       const pc = spawnSync(process.execPath, [path.join(here, "../../pre-commit-check/scripts/project-checks.mjs"), "--workspace", cfg.workspace], { encoding: "utf8" });

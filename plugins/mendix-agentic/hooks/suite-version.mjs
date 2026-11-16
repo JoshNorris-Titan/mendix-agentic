@@ -11,7 +11,7 @@
 // laptop-folder marketplace is told to switch, not to upgrade. Also says so when the project's
 // recorded version (.claude/mendix-project.json "suite") isn't the one loaded, which is what a
 // project looks like between an upgrade and its next reload, and when the recorded value isn't a
-// version at all, which only the upgrade can fix (SPB-254).
+// version at all, which only the upgrade can fix.
 //
 // Any failure is silent: a version notice must never get in the way of a session start.
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
@@ -56,7 +56,7 @@ function main() {
     context.push(line);
   }
 
-  // The release part can't take the reload notice down with it (an unusable data folder, SPB-254).
+  // The release part can't take the reload notice down with it (an unusable data folder).
   try { releaseNotice(running, notes, context); } catch { /* the notices so far still print */ }
   if (notes.length) say(notes, context);
 }

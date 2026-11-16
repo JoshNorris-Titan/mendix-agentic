@@ -1,4 +1,4 @@
-// check-all.mjs (SPB-190): the error-check call's argument shape follows the Studio Pro version. A fake Studio Pro
+// check-all.mjs: the error-check call's argument shape follows the Studio Pro version. A fake Studio Pro
 // connection answers like 11.12.6 (documents required, filters and {} refused, an unknown name "Could not find") or
 // like 11.15 (filters, prefix). Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";

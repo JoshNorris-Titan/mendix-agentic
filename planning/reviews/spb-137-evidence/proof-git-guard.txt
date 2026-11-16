@@ -1,6 +1,0 @@
-﻿allow  git -C C:\Users\Josh\Mendix\spb-137-proof\titan-time\ui commit -m x
-allow  git -C C:\Users\Josh\Mendix\spb-137-proof\titan-time\ui push origin main
-deny   git -C C:\Users\Josh\Mendix\spb-137-proof\titan-time\ui reset --hard
-deny   git -C C:\Users\Josh\Mendix\spb-137-proof\titan-time\main commit -m x
-deny   git -C C:\Users\Josh\Mendix\spb-137-proof\titan-time\main checkout -b x
-allow  git -C C:\Users\Josh\Mendix\spb-137-proof\titan-time\main status

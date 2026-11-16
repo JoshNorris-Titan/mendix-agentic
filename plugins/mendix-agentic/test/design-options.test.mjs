@@ -1,6 +1,6 @@
-// The design-options workflow (Gate 1 design levels 3 and 4) checks designs against the right screen rules (SPB-170):
+// The design-options workflow (Gate 1 design levels 3 and 4) checks designs against the right screen rules:
 // the starter's only for a project marked conventions: "starter", otherwise the project's own rule files from the
-// project facts. Its agent count and designs per agent follow the level (SPB-266).
+// project facts. Its agent count and designs per agent follow the level.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -61,7 +61,7 @@ test("a starter-style project's designs are checked against the starter's screen
   for (const p of prompts.Check) assert.match(p, /Report only real breaks: Atlas use, inline styles/);
 });
 
-test("any other project designs to its own rule files, and the starter's rules are not checked (SPB-170)", async () => {
+test("any other project designs to its own rule files, and the starter's rules are not checked", async () => {
   const f = facts({ workflow: { rules: ["main/CLAUDE.md"] } });
   assert.match(f, /^House style: the project's own/m);
   const { prompts } = await run({ ...base, projectFacts: f });
@@ -88,7 +88,7 @@ test("no project facts given: each agent is told to get them, and the starter's 
     assert.match(p, /If its House style line says starter, these starter rules apply/);
   }
   for (const p of prompts.Check) assert.match(p, /starter-only rules count only when the House style line says starter/);
-  // standard Mendix mode is decided the same way: from the review output the agent fetches (SPB-149)
+  // standard Mendix mode is decided the same way: from the review output the agent fetches
   for (const p of all(prompts)) assert.match(p, /If its output has a "Widgets: standard Mendix mode" line, this replaces every rule above about which widgets to use[\s\S]*A table is a Data grid 2/);
   for (const p of prompts.Check) assert.match(p, /If the project facts have a "Widgets: standard Mendix mode" line, a Data grid 2, layout grid, table widget or another stock or Marketplace widget is never a break/);
 });
@@ -99,7 +99,7 @@ test("the skill hands the workflow the project facts", () => {
   assert.match(workflow, /a\.projectFacts/);
 });
 
-test("standard Mendix mode: designs use Data grid 2 and stock widgets, which are never a break (SPB-149)", async () => {
+test("standard Mendix mode: designs use Data grid 2 and stock widgets, which are never a break", async () => {
   for (const settings of [{ conventions: "starter", standardMendixMode: true }, { workflow: { rules: ["main/CLAUDE.md"] }, standardMendixMode: true }]) {
     const f = facts(settings);
     assert.match(f, /^Widgets: standard Mendix mode/m);
@@ -125,7 +125,7 @@ test("standard Mendix mode off: the starter's designs keep hand-built tables, wo
   for (const p of prompts.Check) assert.match(p, /Report only real breaks: Atlas use, inline styles, raw colours, a layout grid or table widget/);
 });
 
-// Gate 1 design levels (SPB-266): level 3 = 2-4 agents and 6-8 designs, level 4 = 5-7 agents and 10-15 designs.
+// Gate 1 design levels: level 3 = 2-4 agents and 6-8 designs, level 4 = 5-7 agents and 10-15 designs.
 test("level 3 by default: three design agents, two designs each, six designs A-F", async () => {
   const { prompts, out } = await run(base);
   assert.equal(out.level, 3);
@@ -193,7 +193,7 @@ test("a design agent that returns nothing is reported as dropped", async () => {
   assert.deepEqual(out.designs.map((d) => d.id), ["A", "B", "E", "F"]);
 });
 
-test("a rerun redraws just the missing directions, with ids past every slot the first run used (SPB-266 review)", async () => {
+test("a rerun redraws just the missing directions, with ids past every slot the first run used", async () => {
   // first run: 3 agents x 2; the middle agent (C, D) came back empty, so A, B, E, F are in hand
   const first = await (async () => {
     const src = workflow.replace(/^export const meta/m, "const meta");

@@ -216,7 +216,7 @@ export function writesSaveThemselves(version) {
   return null;
 }
 
-// The argument shape ped_check_errors takes on this Studio Pro (SPB-162, SPB-190): "filters" on 11.15.x
+// The argument shape ped_check_errors takes on this Studio Pro: "filters" on 11.15.x
 // (`filters.documentNamePrefix`, `{}` checks the whole app), "documents" on 11.12.x (`documents: [{documentType,
 // documentName}]` required; no whole-module or whole-app check). null when the version isn't set or is one neither
 // shape was tested on (11.13, 11.14, 11.16 and later, 12.x, 10.x): read the tool's own input schema then. Like
@@ -248,7 +248,7 @@ export function errorCheckCalls(docs) {
 export function summary(dir, project) {
   const ledger = loadLedger(dir);
   const pending = Object.values(livePending(dir, ledger)).map((p) => p.name);
-  // On a version whose writes save themselves nothing is ever "live but not on disk" (SPB-161): the .mpr's own
+  // On a version whose writes save themselves nothing is ever "live but not on disk": the .mpr's own
   // time need not move on a write (a module or document lands under mprcontents/), so the save-time test misfires.
   if (writesSaveThemselves(project && project.studioProVersion) === true) return { pending, unsavedNames: null };
   const saved = lastSaveTime(project);

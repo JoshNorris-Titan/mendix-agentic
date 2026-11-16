@@ -33,7 +33,7 @@ reword that line, or it contradicts the grant.
 
 ## 2.2.0 (2026-11-14)
 
-**The six git rules ask instead of refusing** (SPB-286).
+**The six git rules ask instead of refusing**.
 
 **What a project must do on taking this release** (a project still on 2.0.x does 2.1.0's steps first, running the first
 upgrade itself):
@@ -76,7 +76,7 @@ upgrade itself):
 
 ## 2.1.0 (2026-11-13)
 
-**The git guard is gone; six permission rules take its place** (SPB-283).
+**The git guard is gone; six permission rules take its place**.
 
 **What a project must do on taking this release:**
 
@@ -213,7 +213,7 @@ finish: it can take up to about 15 minutes. mendix-starter 1.4.2 says so in its 
 still open: in a hands-off run, revive lets the lock go between its close and `open-app.ps1`'s reopen, so another agent
 taking it then leaves Studio Pro closed (as in 1.25.0).
 
-The session-start open and revive take the input lock (SPB-256; twin of studio-agentic SAG-201):
+The session-start open and revive take the input lock (twin of studio-agentic SAG-201):
 
 - **`open-on-start.mjs --launch`** runs `open-studio-pro.ps1` holding `Global\agentic-input`
   (`skills/open-studio-pro/scripts/locked-launch.mjs`), released however the launch ends. While another agent holds it,
@@ -228,7 +228,7 @@ The session-start open and revive take the input lock (SPB-256; twin of studio-a
   `$( )`, backticks or `$` is passed as written.
 - **Josh's own `/open-studio-pro`** is unchanged and takes no lock.
 
-The input-lock check covers every form and the whole plugin (SPB-258; twin of studio-agentic SAG-139):
+The input-lock check covers every form and the whole plugin (twin of studio-agentic SAG-139):
 
 - Every `.ps1`, `.psm1`, `.mjs`, `.js`, `.cjs`, `.ts`, `.cmd`, `.bat` and `.vbs` file in the plugin that drives Studio
   Pro must be listed in `test/input-lock.test.mjs` with how it is kept safe, and each listing is checked, the rest of
@@ -238,7 +238,7 @@ The input-lock check covers every form and the whole plugin (SPB-258; twin of st
   mid-line, a script's own driving functions, and running `open-studio-pro.ps1`; it isn't fooled by `#` in strings or
   lock calls in strings or blocks. Its remaining limits are listed at the top of that test file.
 
-Auto-push holds a release (SPB-262; twin of studio-agentic SAG-087 and SAG-039):
+Auto-push holds a release (twin of studio-agentic SAG-087 and SAG-039):
 
 - **`plugins/` is held during a release** in the suite repository: while `.claude/state/release.lock` exists (taken with
   `node .claude/lib/release-lock.mjs start <version>`, removed with `end`; stale after its expiry, 24 h at most, or once
@@ -286,7 +286,7 @@ ticket's review):
 - **Strict version comparison**; a recorded suite that is not X.Y.Z is pointed at the upgrade.
 - **Data files are prefixed `mendix-agentic`**, and a relative `CLAUDE_PLUGIN_DATA` is ignored.
 
-One agent at a time on the mouse and keyboard (SPB-255; twin of studio-agentic SAG-041):
+One agent at a time on the mouse and keyboard (twin of studio-agentic SAG-041):
 
 - **The Studio Pro UI scripts take the machine-wide input lock**, the named mutex `Global\agentic-input` that
   studio-agentic's AI Studio driver also takes (`skills/autonomous/scripts/input-lock.ps1`, a copy of studio-agentic's,
@@ -308,7 +308,7 @@ Notes corrected after release, 2026-11-07.
 **What a project must do on taking this release:** nothing. To keep a project from opening Studio Pro by itself, set
 `"launch": { "onSessionStart": false }` in its `.claude/mendix-project.json`.
 
-Studio Pro opens itself when a session starts (SPB-250):
+Studio Pro opens itself when a session starts:
 
 - **A new session in a suite workspace opens the app** when its `mcpPort` doesn't serve it (`mcp-ping.mjs`: the app
   open, not just the server up). `hooks/open-on-start.mjs` runs `open-studio-pro`'s dry run (about 2 s); when it is
@@ -333,7 +333,7 @@ Studio Pro opens itself when a session starts (SPB-250):
 
 **What a project must do on taking this release:** nothing.
 
-Version control without the confirm box (SPB-245):
+Version control without the confirm box:
 
 - **No more Windows Yes/No box.** `vc.mjs` showed one before every commit, push, pull or branch change, and it often
   never reached Josh's screen (in WebCoQuote it timed out unseen twice). Now Josh's message asking for the step is the
@@ -369,7 +369,7 @@ Version control without the confirm box (SPB-245):
 
 **What a project must do on taking this release:** nothing.
 
-Version control when the server has moved on (SPB-243):
+Version control when the server has moved on:
 
 - **"Commit, pull and push" now works when a teammate has pushed first.** Before, `version-control` refused a commit
   while the server had newer commits, and a pull with commits on both sides, so Josh had to do the round in Studio Pro.
@@ -407,7 +407,7 @@ Version control when the server has moved on (SPB-243):
 **What a project must do on taking this release:** nothing. To use it, Studio Pro needs a saved sign-in for the
 project's version control server ("Keep me signed in"), as for any commit Josh makes himself.
 
-Version control when Josh asks (SPB-240):
+Version control when Josh asks:
 
 - **Claude can commit, push, pull, switch branch and create a branch in the Mendix checkout, when Josh asks for it
   in his message.** The new `version-control` skill (`vc.mjs`) is the only way. Commit (always Commit and Push), push
@@ -454,7 +454,7 @@ Version control when Josh asks (SPB-240):
 - **Anything that reads `npm run diff -- --reference`'s exit code:** 3 now means every compared page was SAME but some
   selected pages are left out of the reference set (see below). The suite's own checks already read it.
 
-Mirror reference pictures (SPB-165):
+Mirror reference pictures:
 
 - **A mirror whose pages can't all be shot cleanly keeps reference pictures for the rest.** `npm run diff --
   --update-reference` leaves out a page whose shot fails for a reason of its own (an unresolved marker, a page error, an
@@ -471,7 +471,7 @@ Mirror reference pictures (SPB-165):
   and exits 3 when everything compared was SAME but pages were left out; `npm run check` and `gate` read that as
   PENDING. Gate 3 names the left-out pages for Josh's look.
 
-Mirror tests (SPB-172):
+Mirror tests:
 
 - **The general halves of Titan Time's and WebCoQuote's mixed mirror tests are now the suite's** (`test/suite/` P1,
   P3, P4, P6, S0, S3, S4, S5, S6, S7, S8, S9). Each picks from its app by property and is NOT RUN where the app has
@@ -480,22 +480,22 @@ Mirror tests (SPB-172):
   files; `npm run gate` adds the P1/interactive, S5/app and S5/profile browser tests; P4 and S9 run nightly. Expect
   longer runs and new NOT RUN lines where an app has nothing suitable.
 - **Known gap, measured:** on 11.15 a container's `onClickAction` is stored last while the engine emits it after
-  `widgets`; that one case reads NOT RUN (SPB-230), any other placement mismatch fails.
+  `widgets`; that one case reads NOT RUN, any other placement mismatch fails.
 
 ## 1.19.0 (2026-11-05)
 
 **What a project must do on taking this release:**
 
 - **Nothing is required.** Optional clean-ups once taken: WebCoQuote can drop its own `post-port-remind.sh` hook and
-  its `.claude/settings.json` entry (SPB-151); after the mirror engine upgrade, Titan Time can drop its *Gate numbers*
+  its `.claude/settings.json` entry; after the mirror engine upgrade, Titan Time can drop its *Gate numbers*
   correction in `main/CLAUDE.md` and WebCoQuote the "`ui\CLAUDE.md` is the suite's engine manual" override bullet in its
-  `CLAUDE.md` (SPB-145; lines listed in the repository's `planning/reviews/spb-145-evidence/project-lines-to-drop.txt`).
+  `CLAUDE.md` (lines listed in the repository's `planning/reviews/spb-145-evidence/project-lines-to-drop.txt`).
 - **Recommended on 11.12.x:** set `studioProVersion` (every onboarded project already does), so the error gate and
   `check-all.mjs` send the right call shape first time; without it they give or try both shapes.
 
 Safety:
 
-- **The mirror's port write is covered by the safety checks (SPB-151).** `npm run port -- <Page> --apply` writes a page
+- **The mirror's port write is covered by the safety checks.** `npm run port -- <Page> --apply` writes a page
   from a script, so until now it got no restore point, no first-write checks and no error gate. Before every Bash and
   PowerShell call the suite reads the command the way the shell does and finds each port, including ones behind `if`,
   loops, `timeout`, `eval`, `bash -c`, `powershell -Command`, `cmd /c`, `Start-Process` or `npm exec`.
@@ -508,7 +508,7 @@ Safety:
     port's own check doesn't count.
   - Other shell commands pay one Node start before the call and one after.
 
-Error checks by version (SPB-190):
+Error checks by version:
 
 - **Both argument shapes, by version:** `filters.documentNamePrefix` on 11.15.x, `documents: [{documentType,
   documentName}]` on 11.12.x; other versions read the tool's own schema. The 11.12.x whole-app check names every
@@ -519,31 +519,31 @@ Error checks by version (SPB-190):
 
 Instructions:
 
-- **The mirror manual and port procedure follow the project (SPB-145):** steps are named by what they do, with
+- **The mirror manual and port procedure follow the project:** steps are named by what they do, with
   `workflow.steps` and the project's `workflow.rules` (which win); the save and build clocks follow `studioProVersion`
   (on 11.12.2 or an untested version, treat a write as unsaved until Ctrl+S without counting on it); `git.freeRepos`, a
   dev port named in the project's rules, and `standardMendixMode` are honoured. Projects get it with the next mirror
   engine upgrade.
-- **The builder and the build step name the page check's findings (SPB-200):** field events (`ACTION`), editability
+- **The builder and the build step name the page check's findings:** field events (`ACTION`), editability
   (`EDITABLE`) and what a text's `{1}` shows (`BINDING`/`CAPTION`).
-- **`lint-register.mjs --command` prints a full-catalog build ahead of the lint (SPB-182),** on one line, so running
+- **`lint-register.mjs --command` prints a full-catalog build ahead of the lint,** on one line, so running
   what it prints gives a full-mode run the register counts.
 
 ## 1.18.0 (2026-11-05)
 
 **What a project must do on taking this release:**
 
-- **Shell writes into the checkout are now refused (SPB-131).** If Claude writes files in the checkout from the shell
+- **Shell writes into the checkout are now refused.** If Claude writes files in the checkout from the shell
   on purpose, list those folders in `checkoutWrites.allowedPaths` (relative to the checkout, `*` for one folder name),
   or those writes are refused. Titan Time: `["theme/web", "themesource/titan_theme/web", ".claude/lint-rules",
   ".claude/agent-memory", "docs", "tools"]`. WebCoQuote: `[".claude/lint-rules"]`. A project whose checkout is `"."`
   must list every folder it writes from the shell. Write and Edit are not affected. A project's own `guard-exec.sh`
   can then be removed, with its hook entries in `.claude/settings.json` (inside the checkout, remove the file with the
   Write/Edit tools or by hand: the new guard refuses a shell `rm` there unless the folder is listed).
-- **Titan Time:** add `"keepInCheckout": ["CLAUDE.md", ".claude"]` (SPB-143) and `"nextTask": { "from": "jira" }`
-  (SPB-146) to keep `/next-task`.
-- **WebCoQuote:** set `"mendix": "11.12.2"` in `ui/package.json` and run `npm install` (SPB-159). Its own copy of the
-  read-the-system-prompt rule can go (SPB-155), as can Titan Time's in its workspace `CLAUDE.md`.
+- **Titan Time:** add `"keepInCheckout": ["CLAUDE.md", ".claude"]` and `"nextTask": { "from": "jira" }`
+  to keep `/next-task`.
+- **WebCoQuote:** set `"mendix": "11.12.2"` in `ui/package.json` and run `npm install`. Its own copy of the
+  read-the-system-prompt rule can go, as can Titan Time's in its workspace `CLAUDE.md`.
 - **Mirrors:** run `npm install` after the engine upgrade (`@babel/traverse` ^8 is now in the template).
 - **A mirror that took 1.17.0 before its entry was finished** also gets that entry's later items with this release:
   a step where every test is NOT RUN is PENDING, a listed file no test group runs is a FAIL, `--take-suite all` never
@@ -553,7 +553,7 @@ Instructions:
 
 Safety:
 
-- **New guard on Bash and PowerShell (`hooks/guard-exec.mjs`, on the safety floor) (SPB-131).** mxcli only reads:
+- **New guard on Bash and PowerShell (`hooks/guard-exec.mjs`, on the safety floor).** mxcli only reads:
   `exec`, `rename`, `init`, `new`, `add-tool`, `test`, `widget init/docs/extract`, `fmt -w`, `diag --fix`, `tui`,
   `docker`, the REPL and `-c` with any statement that isn't a read are refused, also through the `mxcli.cmd`, `.bat`
   and `.ps1` wrappers.
@@ -564,65 +564,64 @@ Safety:
   remove, also when the shell's folder holds it). It stops the ordinary forms of an honest mistake and is not a
   sandbox: a link made earlier in the same command, a script file's own writes and the Write/Edit tools are not
   covered.
-- **The Studio Pro launch check reads the model's version on Node 22.5 and later (SPB-132)**, through a child Node
+- **The Studio Pro launch check reads the model's version on Node 22.5 and later**, through a child Node
   with `--experimental-sqlite` on 22.5-22.12; on older Node, or when it can't, it names why. It never writes the model
   file.
 - **On 11.12.x an error check with an empty `documents` list no longer clears the error gate** (Studio Pro answers
-  "No errors found." to it without checking anything) (SPB-162).
+  "No errors found." to it without checking anything).
 
 Messages and instructions:
 
-- **Every session reads the Studio Pro server's own instructions first (SPB-155):** the core and the
+- **Every session reads the Studio Pro server's own instructions first:** the core and the
   studio-pro-authoring front page say to read `mendix://studio-pro/system-prompt` before the first connection call.
-- **"You're behind" names each release once (SPB-116):** "New in 1.18.0: A; B; and N more. In 1.17.0: ...", at most
+- **"You're behind" names each release once:** "New in 1.18.0: A; B; and N more. In 1.17.0: ...", at most
   three releases; headlines keep ?, ! and abbreviation periods.
-- **A skipped step is named by what it is, not a gate number (SPB-154),** in session start and the mirror engine.
-- **Only tested versions (11.12.6, 11.15.x) skip the after-write "unsaved" note (SPB-161).**
+- **A skipped step is named by what it is, not a gate number,** in session start and the mirror engine.
+- **Only tested versions (11.12.6, 11.15.x) skip the after-write "unsaved" note.**
 - **`app-run.mjs` on 11.12.x exits 2 with one line** saying what runs the app instead (`run-app.ps1`, or Josh with
-  F5); any other failure is one `FAILED:` line, never a stack trace (SPB-120).
-- **The hands-off run's mirror page drops its dead "Open it in the mirror" link** and shows the path as text
-  (SPB-133).
+  F5); any other failure is one `FAILED:` line, never a stack trace.
+- **The hands-off run's mirror page drops its dead "Open it in the mirror" link** and shows the path as text.
 
 Planning, building and reviewing:
 
-- **Gate 2's bug plan checks the authoring guide's known traps first (SPB-122);** a matching trap is the first
+- **Gate 2's bug plan checks the authoring guide's known traps first;** a matching trap is the first
   hypothesis, otherwise the plan says "known traps checked: none match".
-- **New setting `standardMendixMode` (default false) (SPB-149):** on, the builder, Gate 2, design options and the
+- **New setting `standardMendixMode` (default false):** on, the builder, Gate 2, design options and the
   reviewer use Mendix's own widgets (tables become Data grid 2; `studio-pro-authoring/reference/pages.md`, "Standard
   Mendix mode"), and session start and the doctor say when it is on. Off, nothing changes.
-- **`design-options` checks designs against the project's own screen rules (SPB-170):** the starter's rules apply
+- **`design-options` checks designs against the project's own screen rules:** the starter's rules apply
   only to `conventions: "starter"`. The workflow takes `projectFacts` (the output of `settings.mjs review`).
-- **`page-guard.mjs revert` puts back only what changed (SPB-130),** at most one add or remove per list (more, or a
+- **`page-guard.mjs revert` puts back only what changed,** at most one add or remove per list (more, or a
   changed type, replaces the owning object; `--root` for the whole page), and always lists the Data grid 2 column
   styling Josh must set back by hand (on 11.12.6 every page write strips it). The screen check also reports a text's
   `{1}` losing its attribute or source (BINDING, CAPTION), a changed or lost on-change/enter/leave action (ACTION) and
   an editability change (EDITABLE).
-- **New skill `next-task` (SPB-146)** takes the top of the list a project keeps (`nextTask.list`, default
+- **New skill `next-task`** takes the top of the list a project keeps (`nextTask.list`, default
   `docs/next-tasks.md`; template in `skills/next-task/templates/`), following the project's "Next-task list" rules;
   it stops on a parked top item, starts at Gate 1 and never edits an outside board. `nextTask.from: "jira"` hands over
   to `next-ticket`.
-- **New setting `keepInCheckout` (SPB-143):** agent files a project keeps in its checkout on purpose. The doctor shows
+- **New setting `keepInCheckout`:** agent files a project keeps in its checkout on purpose. The doctor shows
   them (and files the checkout's own git ignores, when nothing under them is tracked) instead of warning, and the
   reviewer's brief carries them.
-- **`jira.board` is no longer a setting (SPB-125);** a file that still sets it is ignored.
+- **`jira.board` is no longer a setting;** a file that still sets it is ignored.
 
 Mirror engine:
 
-- **On 11.15 (SPB-174, SPB-135):** a caption with a fallback text renders (the client's behaviour) instead of refusing
+- **On 11.15:** a caption with a fallback text renders (the client's behaviour) instead of refusing
   the page; popup titles carry 11.15's heading role; a temporary checkout copy keeps the build's Mendix version; stock
   Atlas layouts (Atlas Core 4.5.0) render with their toggleable sidebar; outermost full-width grids get
   `container-fluid`; snippet calls are read with `pg_read_page`'s names. Fixed-width `container` and group box
   captions stay as before until measured.
 - **A list over an association with no start variable follows the object in scope** instead of being unresolved.
 - **The engine, session start and doctor warn when the mirror's `mendix` package isn't the project's
-  `studioProVersion`** (a different version, a range, or one that can't be compared) (SPB-159). A warning, never a
+  `studioProVersion`** (a different version, a range, or one that can't be compared). A warning, never a
   refusal.
 - **`npm run generate` regenerates the composite widget definitions** from the checkout's widget packages (new step
-  "widgets") (SPB-175).
+  "widgets").
 
 ## 1.17.0 (2026-11-05)
 
-The mirror's three sizes of check come into the suite (SPB-164), merged from Titan Time's and WebCoQuote's own
+The mirror's three sizes of check come into the suite, merged from Titan Time's and WebCoQuote's own
 `scripts/verify.mjs`, and every project with a mirror gets them:
 
 - **Quick, after every mirror change:** `npm run check -- <pages>` — types, the stylesheet pipeline, the generated
@@ -690,7 +689,7 @@ The mirror's three sizes of check come into the suite (SPB-164), merged from Tit
 
 ## 1.16.0 (2026-11-05)
 
-The git guard closes its older bypasses (SPB-147). In the Mendix checkout it now allows only what it knows
+The git guard closes its older bypasses. In the Mendix checkout it now allows only what it knows
 is look-only, rather than refusing only the forms it knows are harmful:
 
 - **Look-only, by allow-list** (`hooks/look-only.mjs`): each read-only command (status, log, diff, show,
@@ -850,7 +849,7 @@ with a note on the plain form; if one is needed, it is added to `look-only.mjs` 
 
 ## 1.15.0 (2026-11-04)
 
-The Gate 5 reviewer judges each project by its own rules (SPB-144):
+The Gate 5 reviewer judges each project by its own rules:
 
 - **Every reviewer is handed the project facts**: `node lib/settings.mjs review` prints whether the
   starter's house style applies, the project's rule files (`workflow.rules`, resolved in the workspace,
@@ -885,7 +884,7 @@ its rule sections into every reviewer brief by hand can stop: the rule files rea
 
 The pre-commit check works on Studio Pro 11.12 projects and projects that aren't the starter: a change
 list without `changes.json`, lint and the project's own checks that stop a commit, and switches for unit
-tests and new end-to-end specs (SPB-129):
+tests and new end-to-end specs:
 
 - **The change list from disk** (`pre-commit-check/scripts/change-set.mjs`): every model document changed
   since a commit (default `HEAD`), by name, module and folder, added / modified / deleted, with a domain
@@ -923,7 +922,7 @@ tests and new end-to-end specs (SPB-129):
 
 ## 1.13.0 (2026-11-04)
 
-Screen demos can record the design mirror and cloud dev, chosen by a setting (SPB-128):
+Screen demos can record the design mirror and cloud dev, chosen by a setting:
 
 - **`screenDemo.target`**: `"app"` (the default; the local run, as before), `"mirror"` or `"dev"`.
   New settings, all optional and listed in the README: `screenDemo.mirrorPort` (5173),
@@ -951,7 +950,7 @@ Screen demos can record the design mirror and cloud dev, chosen by a setting (SP
 
 ## 1.12.2 (2026-11-04)
 
-Third review of the 1.12 picture checks and port report (SPB-104):
+Third review of the 1.12 picture checks and port report:
 
 - **Port report, unsorted maps:** the line now says it is the port's own revert (a whole-page write)
   that can't put the page back exactly, and, for an op-by-op port, that its own revert ops in
@@ -969,7 +968,7 @@ Third review of the 1.12 picture checks and port report (SPB-104):
 
 ## 1.12.1 (2026-11-04)
 
-Fixes to 1.12.0's picture checks and port report, from two fresh reviews (SPB-104):
+Fixes to 1.12.0's picture checks and port report, from two fresh reviews:
 
 - **The port report reads the right page for "can't be reverted exactly".** Putting a page back over the
   connection is a whole-page write of the page as it was before the edit, so the report now counts the
@@ -992,7 +991,7 @@ Fixes to 1.12.0's picture checks and port report, from two fresh reviews (SPB-10
 
 ## 1.12.0 (2026-11-04)
 
-Titan Time's picture checks and WebCoQuote's port report, for every mirror (SPB-104):
+Titan Time's picture checks and WebCoQuote's port report, for every mirror:
 
 - **Reference pictures.** The mirror keeps one committed picture of every page in `baselines/` (the
   project's own; an upgrade never touches it). New engine command `npm run diff` (`scripts/diff.mjs`) and
@@ -1018,7 +1017,7 @@ Titan Time's picture checks and WebCoQuote's port report, for every mirror (SPB-
 
 ## 1.11.3 (2026-11-04)
 
-A hands-off phase no longer waits on a background command its session left running (SPB-163):
+A hands-off phase no longer waits on a background command its session left running:
 
 - A session that has written its result but stays alive (`claude -p` waits on a command started with the Bash
   tool's `run_in_background`, such as the mirror's shot daemon, until its 10-minute background limit) is ended
@@ -1035,7 +1034,7 @@ A hands-off phase no longer waits on a background command its session left runni
 
 ## 1.11.2 (2026-11-04)
 
-`revive.mjs`, after a second review and a live run on a machine short of memory (SPB-114):
+`revive.mjs`, after a second review and a live run on a machine short of memory:
 
 - It no longer refuses a Studio Pro that Josh opened from the Start menu. The one it stops is the lock file's
   pid, of the project's version, with this app's `.mpr` or no `.mpr` at all on its command line. 1.11.1
@@ -1050,7 +1049,7 @@ A hands-off phase no longer waits on a background command its session left runni
 
 ## 1.11.1 (2026-11-04)
 
-`revive.mjs` is safer, and only the new-app setup runs it on its own (SPB-114 review):
+`revive.mjs` is safer, and only the new-app setup runs it on its own:
 
 - It tries 3 times, 30 s apart, before it treats Studio Pro as hung, so a busy or still-loading one is left
   alone.
@@ -1065,7 +1064,7 @@ A hands-off phase no longer waits on a background command its session left runni
 
 ## 1.11.0 (2026-11-04)
 
-A Studio Pro that has stopped answering is restarted by itself (SPB-114).
+A Studio Pro that has stopped answering is restarted by itself.
 
 - **New `open-studio-pro/scripts/revive.mjs`** (`node revive.mjs [--workspace <dir>] [--dry-run]`): checks
   that the workspace's Studio Pro still answers on its port and prints `answering` at once when it does.
@@ -1079,8 +1078,8 @@ A Studio Pro that has stopped answering is restarted by itself (SPB-114).
 
 ## 1.10.0 (2026-11-04)
 
-A project can name the side repositories where Claude commits and pushes without being asked
-(SPB-137), and the git guard closes gaps every project had.
+A project can name the side repositories where Claude commits and pushes without being asked,
+and the git guard closes gaps every project had.
 
 - **New setting `git.freeRepos`:** folders inside the workspace, each the top of its own git
   repository. There a change goes through instead of asking only when the whole command is plain
@@ -1161,7 +1160,7 @@ and works for apps on Studio Pro 11.12 and 11.15 alike (SPB-126; the sort Josh a
   client's system-texts or localization chunk only warns (the widget tests that import them fail), while
   the attribute-id and sorting chunks still stop the dev server; `pull-model --out` with no folder exits 2.
 
-**What a project must do:** nothing until it moves its mirror onto the managed engine (SPB-102). At that
+**What a project must do:** nothing until it moves its mirror onto the managed engine. At that
 move: run `engine.mjs upgrade`, decide each listed file (the sort page covers Titan Time, WebCoQuote,
 Ameristar and Brookfield as of 2026-11-04), then move the project's own layouts, widgets, page lists and
 test groups into the files above and set its `mirror.*` settings. The moves made on the proof copies are
@@ -1170,7 +1169,7 @@ seen as (`pages.<Page>.defaultRole`), now that the gates apply inside layouts.
 
 ## 1.8.1 (2026-11-03)
 
-A hands-off run no longer hangs when a phase leaves something running (SPB-113).
+A hands-off run no longer hangs when a phase leaves something running.
 
 - **A phase ends when its session ends.** `run.mjs` moved on only once the session's output closed,
   so a process the session started and left running, such as the mirror's dev server, held the run
@@ -1193,7 +1192,7 @@ A hands-off run no longer hangs when a phase leaves something running (SPB-113).
 ## 1.8.0 (2026-11-03)
 
 The improvements Titan Time, WebCoQuote and Josh's own skills made separately are back in the suite
-(SPB-112; the sort is `planning/reviews/spb-112-sort.html`). Each project gets them on upgrade; nothing
+(the sort is `planning/reviews/spb-112-sort.html`). Each project gets them on upgrade; nothing
 in a project changes until it does.
 
 - **One launcher: `open-studio-pro`.** Opens the project's checkout in Studio Pro from its settings,
@@ -1227,7 +1226,7 @@ in a project changes until it does.
 
 **What a project must do:** nothing to upgrade. To use the launcher, set `studioProVersion` and `mcpPort`.
 A project that lints sets `lint.enabled`. The project settings the sort found missing (ticket board,
-Cloud app, identity) are each project's move onto the suite (SPB-102).
+Cloud app, identity) are each project's move onto the suite.
 
 ## 1.7.0 (2026-11-03)
 
@@ -1509,7 +1508,7 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
   it doesn't know or a missing value, instead of switching on with defaults.
 - Proven on a disconnected copy of WebCoQuote (studio-pro-box SPB-089): a practice ticket ran from
   plan to a pushed `ticket/<id>`, the mirror's branch kept local, in 13 minutes. Known gap: converting a
-  flow inside a folder (SPB-096).
+  flow inside a folder.
 
 ## 0.9.2 (2026-10-30)
 
@@ -1563,7 +1562,7 @@ Review and proof habits from Titan Time and WebCoQuote, now in every project.
   own steps does the plan, mirror, build, review, verify and summary; a run then follows those steps
   in place of the starter's gate skills, and the approval hook guards that mirror folder
   (`reference/run.md`). The starter's naming check stands aside in such a project. Without the
-  block, nothing changes. For Titan Time (SPB-087).
+  block, nothing changes. For Titan Time.
 - **The approval check binds only a hands-off run.** `kickoff.ps1` marks a run's sessions
   (`MENDIX_AUTONOMOUS_RUN`); the `require-approval` hook holds only those, so a session Josh drives
   by hand in a workspace with the mode on keeps the project's own gates, and never loads the run's

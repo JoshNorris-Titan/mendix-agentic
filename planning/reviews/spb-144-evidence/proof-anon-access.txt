@@ -1,4 +1,0 @@
-ANONYMOUS ROLES at c48d0441: System.User, Main.Anonymous, Core.Anonymous (guest user role Anonymous)
-CHECKED   1 changed document(s) from c48d0441 to the files on disk; 1 name an anonymous role
-ADDED     Main.Anonymous  DomainModel Main (module)  Entities[StatusOption].AccessRules[].AllowedModuleRoles[]
-RESULT    every anonymous grant in the changed documents is still there (14 kept); 1 added, review each as new

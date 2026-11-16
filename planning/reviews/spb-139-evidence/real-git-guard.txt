@@ -1,4 +1,0 @@
-allow  |  git -C mirror commit -m "x"
-deny  |  git -C main commit -m "x"
-deny  |  git -C main push
-deny  |  git -C mirror reset --hard

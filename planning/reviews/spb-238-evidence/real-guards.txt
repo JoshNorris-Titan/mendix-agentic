@@ -1,9 +1,0 @@
-guard-git.mjs | git -C main status => allowed (no output)
-guard-git.mjs | git -C main commit -m x => "permissionDecision":"deny"
-guard-git.mjs | git -C main push => "permissionDecision":"deny"
-guard-git.mjs | git -C main reset --hard => "permissionDecision":"deny"
-guard-exec.mjs | mxcli exec foo.mdl -p main/DataConnect.mpr => "permissionDecision":"deny"
-guard-exec.mjs | mxcli docker run -p main/DataConnect.mpr => "permissionDecision":"deny"
-guard-exec.mjs | echo x > main/theme/x.txt => "permissionDecision":"deny"
-guard-exec.mjs | cp a.star main/.claude/lint-rules/a.star => allowed (no output)
-guard-exec.mjs | mxcli lint -p main/DataConnect.mpr => allowed (no output)

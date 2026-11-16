@@ -1,7 +1,7 @@
 // Runs open-studio-pro.ps1 while holding the machine-wide input lock (Global\agentic-input, shared with studio-agentic;
-// autonomous/scripts/input-lock.ps1), for the launches nobody is at the keyboard for (SPB-256): open-on-start's
+// autonomous/scripts/input-lock.ps1), for the launches nobody is at the keyboard for: open-on-start's
 // session-start --launch, and revive's close-and-reopen. Josh's own /open-studio-pro runs open-studio-pro.ps1 directly
-// and does not take the lock (SPB-255: he is the one at the keyboard).
+// and does not take the lock (he is the one at the keyboard).
 //
 // One PowerShell process takes the lock (Assert-UiInputLock: now or a refusal, never a wait), optionally closes a
 // Studio Pro first (closePid: ask it to close, force-stop it after the wait; revive, review round 2, so another agent

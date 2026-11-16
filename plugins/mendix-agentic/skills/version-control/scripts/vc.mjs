@@ -1,7 +1,7 @@
-// version-control (SPB-240): the one way Claude commits, pushes, pulls or changes branch in a project's Mendix
+// version-control: the one way Claude commits, pushes, pulls or changes branch in a project's Mendix
 // checkout, and only when Josh has asked for it in his latest message. The guard-vc hook enforces that: it refuses
 // this script unless Josh's last message asks for the step, and issues the one-use pass (lib/vc-pass.mjs) this script
-// requires before it does anything. His message is the confirmation (SPB-245). Raw git in the checkout stays read-only.
+// requires before it does anything. His message is the confirmation. Raw git in the checkout stays read-only.
 //
 //   commit -m "<message>"   Studio Pro's own Commit, then Commit and Push (Studio Pro open on the checkout)
 //   push                    Studio Pro's own Push, for commits not yet pushed (Studio Pro open)
@@ -13,7 +13,7 @@
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
 // command line leaves it out. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (SPB-240 evidence).
-// When the server has moved on (SPB-243): a commit while the server has newer work, or a pull with new commits on both
+// When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
 // sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries, and push the result, but only
 // when Josh's message covers the round (the pass's `combine`). A clash is backed out in Studio Pro (Abort), nothing is
 // pushed, and the clashing files are named; a commit the step made stays as a local commit.
@@ -32,10 +32,10 @@ import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
-// Josh's message is spent for this step as soon as the pass is taken (SPB-245), so a second run started while this one
+// Josh's message is spent for this step as soon as the pass is taken, so a second run started while this one
 // is still getting ready finds it spent. Ending without success before announce() (nothing done yet: a refusal, or a
 // git call that throws) gives it back; after announce() it stays, unless Studio Pro's step failed having changed
-// nothing (SPB-291, lib/vc-pass.mjs untouched), which gives it back too.
+// nothing (lib/vc-pass.mjs untouched), which gives it back too.
 let spentFor = null, acting = false;
 process.on("exit", (code) => { if (code !== 0 && spentFor && !acting) unspend(spentFor, step); });
 const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
@@ -146,7 +146,7 @@ if (step === "commit") {
   if (agent.length) refuse(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so Studio Pro can't push it; create branches with vc.mjs branch`);
   // the server has commits this branch lacks: Studio Pro only offers "commit and combine" (rebase or merge), which runs
-  // only when Josh's message covers the whole round (SPB-243)
+  // only when Josh's message covers the whole round
   if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and ask again");
   const behind = behindBy();
   if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit (rebase or merge). Josh's message asked to commit but not to pull them in; ask him, e.g. "commit, pull and push" (add "merge" to merge instead of rebase)`);
@@ -195,7 +195,7 @@ if (step === "commit") {
   const remoteBefore = serverAt();
   announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro`);
   const r = sp("-Step", "push");
-  // nothing reached the server: his ask still stands (SPB-291)
+  // nothing reached the server: his ask still stands
   const giveBack = (open = false, failed = "") => { if (untouched({ before: remoteBefore, after: serverAt(), open, failed })) acting = false; };
   if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? r.failed); }
   console.log(r);
@@ -216,7 +216,7 @@ if (step === "commit") {
     : `PULL the latest from the server into ${branchNow()} through Studio Pro`);
   const headBefore = tryGit("rev-parse", "HEAD");
   const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
-  // nothing pulled, nothing left open, not a clash Studio Pro backed out: his ask still stands (SPB-291)
+  // nothing pulled, nothing left open, not a clash Studio Pro backed out: his ask still stands
   if (r.failed && untouched({ before: headBefore, after: tryGit("rev-parse", "HEAD"), open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;
   if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
   console.log(r);

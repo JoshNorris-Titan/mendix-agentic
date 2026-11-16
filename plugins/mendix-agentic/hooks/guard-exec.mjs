@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell (SPB-131): command-line model writes, and shell writes into the checkout.
+// PreToolUse guard for Bash and PowerShell: command-line model writes, and shell writes into the checkout.
 // It replaces the projects' own guard-exec.sh (Titan Time's and WebCoQuote's), which knew only the mxcli forms.
 //
 //   * mxcli only reads. Refused: exec, rename, init, new, add-tool, test, widget init, diag --fix, tui, docker, the REPL (mxcli with no
@@ -19,7 +19,7 @@
 //   * It stops the ordinary forms of an honest mistake; it is NOT a sandbox. Known gaps: a link or junction made earlier
 //     in the same command (mklink /J, New-Item -ItemType Junction, ln -s) and then written through; a script file's
 //     own writes (node x.mjs, python x.py, powershell -File, bash x.sh); the Write and Edit tools, which this hook doesn't
-//     see. Git commands are not this hook's: the ones that throw away work are permission ask rules (SPB-283, SPB-286).
+//     see. Git commands are not this hook's: the ones that throw away work are permission ask rules.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

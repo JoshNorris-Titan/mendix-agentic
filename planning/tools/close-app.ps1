@@ -17,7 +17,7 @@ do {
   Start-Sleep -Seconds 2
 } until ($p.HasExited -or (Get-Date) -gt $deadline)
 if (-not $p.HasExited) {
-  # usually a message box left open, which blocks closing (SPB-045: Pull's "already up to date"); name it
+  # usually a message box left open, which blocks closing (Pull's "already up to date"); name it
   Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
   $AE = [Windows.Automation.AutomationElement]
   # message boxes are either top-level windows of the process or windows inside the main one (SPB-040's was the latter)

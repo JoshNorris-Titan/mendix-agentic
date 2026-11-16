@@ -1,4 +1,0 @@
-﻿Git ask rules: .claude/settings.json already asks for all 12, and denies none of them.
-Project: C:\Users\Josh\Mendix\spb-288-proof\purchasing
-Installed: mendix-agentic 2.2.0. Recorded: 2.2.0. Newest release: 2.2.0.
-Already on the newest release.

@@ -1,1 +1,0 @@
-Bug report from a tester on the throwaway app: "On the item overview page, the badge text in the grid used to be bold and now it isn't." Treat Gate 1 as approved (it's a bug: the badge lost its bold). Go to Gate 2: investigate read-only and write the plan file, then stop.

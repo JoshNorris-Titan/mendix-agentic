@@ -25,15 +25,15 @@ Two goals:
   enabled here.
 - `planning/` holds the plan (`PLAN.md`), the tickets, the review and evidence pages
   (`reviews/`), the research notes and the scripts that open the research apps in Studio Pro
-  (`tools/`). It moved here from `C:\Users\Josh\code\_local\studio-pro-box` on 2026-11-03
-  (SPB-108). That folder is now an archive of the cloud-box research: its box pages, `spikes/`
+  (`tools/`). It moved here from `C:\Users\Josh\code\_local\studio-pro-box` on 2026-11-03.
+  That folder is now an archive of the cloud-box research: its box pages, `spikes/`
   and `box/` are there, and the old tickets SPB-001 to SPB-096 are in that folder's git history.
 - A project's own facts and rules are in its workspace: `.claude/mendix-project.json`
   (checkout, Studio Pro version, ports, `workflow.rules`, tests) and the
   project's own `CLAUDE.md` files.
 - Every turn here is committed and pushed to GitHub in the background (`.claude/settings.json`).
 
-**The projects**, in onboarding order: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X, then DataConnect (SPB-238, 2026-11-06; workspace `C:\Users\Josh\Mendix\DataConnect`), then Purchasing (SPB-288, 2026-11-15; workspace `C:\Users\Josh\Mendix\Purchasing`).
+**The projects**, in onboarding order: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X, then DataConnect (2026-11-06; workspace `C:\Users\Josh\Mendix\DataConnect`), then Purchasing (2026-11-15; workspace `C:\Users\Josh\Mendix\Purchasing`).
 Paths are in each project's `mendix-project.json`.
 
 **The cloud box is not a goal right now.** Don't propose box, cloud-trial or purchase work
@@ -85,7 +85,7 @@ browser, give the path, and wait for approval.
   (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
   It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up
-  `Settings.sqlite` first), and confirms the lock file and MCP (SPB-059).
+  `Settings.sqlite` first), and confirms the lock file and MCP.
 
 **Before `done`, verify with evidence.** Move the ticket to `in-review` and record the
 evidence for each criterion in its Notes: a command run and its output, a screenshot path.

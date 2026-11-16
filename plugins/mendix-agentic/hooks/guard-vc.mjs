@@ -1,4 +1,4 @@
-// PreToolUse guard for Bash and PowerShell (SPB-240): Claude commits, pushes, pulls or changes branch in a Mendix
+// PreToolUse guard for Bash and PowerShell: Claude commits, pushes, pulls or changes branch in a Mendix
 // checkout only through skills/version-control/scripts/vc.mjs, and only when Josh asked for it.
 //   * A command that runs vc.mjs is refused unless Josh's latest message (his own typed words: not a tool result, a
 //     reminder, a skill's text, a notice or a shell command's output) asks for that step: a request ("commit it",
@@ -12,13 +12,13 @@
 //     check, so: "commit to option B" and the like isn't a commit; the pass belongs to the workspace the command runs
 //     in; and one message allows each step once (lib/vc-pass.mjs). Text he pastes into his message reads as his own
 //     words: the transcript doesn't mark it.
-//   * Combining (SPB-243): when the server has work the branch lacks and the branch has work the server lacks, Studio
+//   * Combining: when the server has work the branch lacks and the branch has work the server lacks, Studio
 //     Pro has to put them together. The pass allows that only when his message covers the whole round: a commit
 //     when it also asks to pull ("commit, pull and push"), a pull when it also asks to push. It's a rebase (his work
 //     on top of the server's) unless his message asks for "merge" and doesn't ask for "rebase" (a "don't", "not",
 //     "rather than" … before the word turns it down). vc.mjs prints the
 //     round and the choice before it starts.
-//   * "Commit as you go" (SPB-292): once Josh has typed it in the session, a commit (with its push) goes ahead without
+//   * "Commit as you go": once Josh has typed it in the session, a commit (with its push) goes ahead without
 //     a fresh ask. Only a plain request grants it (not a question, a mention, a quote or one with a catch), and any
 //     later message of his holding off a commit or push ends it; "hold this one", "wait" … in his latest message hold
 //     that turn. Commit only, never combining (the pass carries no combine), and its pass names no message, so it
@@ -27,7 +27,7 @@
 //   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
 //     outside a hands-off run. A script file that runs them isn't seen here: that is a session set on getting round the
 //     suite, which these checks don't claim to stop.
-//   * The pass belongs to the workspace the command runs in (SPB-245), which must be the session's own workspace when
+//   * The pass belongs to the workspace the command runs in, which must be the session's own workspace when
 //     the session is in one, so Josh's ask in one project can't commit in another. A workspace holds one pass at a
 //     time (a second call's replaces it), and once vc.mjs takes it the message has had that step (lib/vc-pass.mjs).
 //     Any refusal here clears the workspace's waiting pass: that fails safe (a run then finds none and does nothing).
@@ -126,7 +126,7 @@ function lastUserText(transcriptPath) {
   return null;
 }
 
-// SPB-292: "commit as you go", said once in a session, lets Claude commit (and push) for the rest of that session
+// "commit as you go", said once in a session, lets Claude commit (and push) for the rest of that session
 // without his asking each time. Any later message of his holding off a commit or push ("stop committing", "ask before
 // you commit", "don't push") takes it back. Every message he typed in this session's transcript counts (a compaction
 // keeps them in the file; its summary, a reminder or another agent's message doesn't). It covers commit only: push,
@@ -197,7 +197,7 @@ const event = readEvent();
 if (!event) process.exit(0);
 const cmd = String(event.tool_input?.command ?? "");
 const handsOff = !!process.env.MENDIX_AUTONOMOUS_RUN;
-// the pass belongs to the workspace the command runs in (SPB-245): from a leading cd / Set-Location / Push-Location
+// the pass belongs to the workspace the command runs in: from a leading cd / Set-Location / Push-Location
 // (Git Bash /c/… and ~ spelt out; one with a variable in it isn't followed), else the shell's folder; then up to the
 // nearest .claude/mendix-project.json, as vc.mjs finds it. A refusal clears that workspace's waiting pass.
 {
@@ -248,7 +248,7 @@ function branchNamedFor(text, step) {
   return null;
 }
 // a branch his message names as where a commit, push or pull goes ("commit to main", "update from ticket/X-1"):
-// vc.mjs acts only on the branch checked out, so it refuses when that isn't the one he named (SPB-245)
+// vc.mjs acts only on the branch checked out, so it refuses when that isn't the one he named
 const target = (step === "commit" || step === "push" || step === "pull")
   ? branchNamedFor(said, step)
   : null;

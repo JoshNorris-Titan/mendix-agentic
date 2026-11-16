@@ -1,10 +1,10 @@
-# Runs one unattended session (kickoff.ps1 -Print) and returns when its process exits, not when its output closes (SPB-113).
+# Runs one unattended session (kickoff.ps1 -Print) and returns when its process exits, not when its output closes.
 # The session's output goes straight into the log file, so nothing it leaves running can hold a pipe this script waits
 # on. A session that has written its result but stays alive (claude -p waits on a background command the session
 # started, up to its 10-minute background limit) is ended -ResultGraceSeconds after its result, unless a new turn has
 # started in the log since; it then counts by that result (exit 0 unless the result is an error), and this prints
 #   session ended by the run: <seconds> s after its result
-# (SPB-163). Stopping it skips its SessionEnd hooks (the suite has none). What the session starts is found two ways: the session is put in a job object of its own as it starts, so
+#. Stopping it skips its SessionEnd hooks (the suite has none). What the session starts is found two ways: the session is put in a job object of its own as it starts, so
 # every process started under it is in that job however briefly its starter lived (the Bash tool's background shell
 # comes and goes in under a second); and every -PollSeconds the processes it starts are tracked by parent, which still
 # works if the job can't be made. When the session exits, what it started gets -GraceSeconds to end

@@ -1,9 +1,0 @@
-
- RUN  v5.0.5 C:/Users/Josh/Mendix/spb-165-proof/ameristar/mirror
-
-
- Test Files  2 passed (2)
-      Tests  101 passed (101)
-   Start at  21:55:39
-   Duration  54.06s (tests 80%, environment 13%, import 4%, transform 2%)
-

@@ -1,8 +1,0 @@
-  .tt-report-head
-
-reach — classes searched in all 194 compiled pages (deployment/web/pages/*.js) and 30 layouts:
-  matched rules: 0 selector(s) reach pages, 1 not attributable
-    not attributable from page sources (element / unknown runtime classes only — every page that renders them):
-      .tt-report-head
-
-pages reached: 0

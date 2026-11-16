@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Which pages a change to the theme's styling can reach (SPB-267). Read-only. Gate 5 lists them, and where the
+// Which pages a change to the theme's styling can reach. Read-only. Gate 5 lists them, and where the
 // project allows running the app (allowRunApp), Josh gets a before and an after picture of each. It took over from
-// the mirror's `npm run blast` when the mirror was retired (SPB-265); the ideas are the same, without compiling Sass:
+// the mirror's `npm run blast` when the mirror was retired; the ideas are the same, without compiling Sass:
 //
 //   1. The changed rules. For each changed SCSS file, its lines are compared with a baseline (the file at git HEAD in
 //      the checkout, or --against <file>), and each changed line is placed in the rule it sits in, nesting resolved

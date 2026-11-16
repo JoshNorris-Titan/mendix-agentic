@@ -1,4 +1,4 @@
-// The Gate 4 reviewer judges a project by its own rules (SPB-144): every reviewer is handed the project facts
+// The Gate 4 reviewer judges a project by its own rules: every reviewer is handed the project facts
 // (house style, rule files, naming rules, email list), the starter's house style binds only a starter-style
 // project, and the email list comes from the project.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
@@ -142,7 +142,7 @@ test("unit tests: the brief names the project's folder, the starter's, or none",
   assert.doesNotMatch(reviewer, /Core 995/, "the reviewer takes the folder from the Unit tests fact");
 });
 
-test("agent files kept in the checkout reach the reviewer's brief, and the reviewer treats them as not strays (SPB-143)", () => {
+test("agent files kept in the checkout reach the reviewer's brief, and the reviewer treats them as not strays", () => {
   assert.match(brief(workspace({ keepInCheckout: ["CLAUDE.md", ".claude"] })).stdout, /^Kept in the checkout \(keepInCheckout; not strays\): CLAUDE\.md, \.claude$/m);
   assert.match(brief(workspace({})).stdout, /^Kept in the checkout: none named \(keepInCheckout\)$/m);
   assert.match(brief(workspace({ keepInCheckout: "CLAUDE.md" })).stdout, /^Settings problem: keepInCheckout /m);

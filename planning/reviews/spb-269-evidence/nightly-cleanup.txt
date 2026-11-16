@@ -1,7 +1,0 @@
-﻿# Nightly cleanup 2026-11-13T19:37:01
-## C:\Users\Josh\AppData\Local\mendix-agentic\nightly before deletion: exists=True, items=0 (empty folder)
-deleted; exists now=False
-## schtasks /query /fo LIST /v lines matching nightly|mirror|mendix-agentic:
-
-(none means no nightly task)
-

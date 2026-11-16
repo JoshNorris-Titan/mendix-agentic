@@ -7,7 +7,7 @@
 param([string]$App, [Parameter(Mandatory)][string]$Module, [Parameter(Mandatory)][string]$Name,
       [Parameter(Mandatory)][ValidateSet('microflow', 'nanoflow')][string]$To, [Parameter(Mandatory)][string]$Modules)
 . (Join-Path $PSScriptRoot 'ui.ps1')
-try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
+try {   # the whole script holds the input lock; the finally at the end releases it
 Add-Type -AssemblyName System.Windows.Forms
 $gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 3
 if ($LASTEXITCODE -ne 0) { throw "Gate 3: $gate" }
@@ -55,7 +55,7 @@ if (-not $mod) { throw "Module row '$Module' not found; is the App Explorer show
 $ec = $null; try { $ec = $mod.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
 if ($ec -and $ec.Current.ExpandCollapseState -ne 'Expanded') { $ec.Expand(); Start-Sleep -Seconds 2 }
 if (-not $ec) {
-  # 11.12.2's rows offer no expand pattern at all (SPB-087), and what follows a closed module's row varies (the next
+  # 11.12.2's rows offer no expand pattern at all, and what follows a closed module's row varies (the next
   # module, the Marketplace group, nothing): select it and press Right, which opens a closed module and only moves the
   # selection into an open one
   Click-At $p $mod; Start-Sleep -Milliseconds 500; [Windows.Forms.SendKeys]::SendWait('{RIGHT}'); Start-Sleep -Seconds 2
@@ -77,7 +77,7 @@ if (-not $want) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "No 'Conver
 if (-not $want.Current.IsEnabled) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "'$($want.Current.Name)' is disabled" }
 Press $want
 "invoked '$($want.Current.Name)' on $Module.$Name"
-# 11.12.6 asks nothing (SPB-068). Only windows that appeared since the click are looked at: one about converting with a
+# 11.12.6 asks nothing. Only windows that appeared since the click are looked at: one about converting with a
 # Yes/Convert button is answered; anything else is reported, and the script fails without pressing Yes.
 Start-Sleep -Seconds 3
 foreach ($d in Get-Dialogs $p) {
@@ -88,4 +88,4 @@ foreach ($d in Get-Dialogs $p) {
   throw "Studio Pro showed '$($d.Current.Name)': $msg (not answered)"
 }
 'done'
-} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)
+} finally { Exit-UiInputLock }   # release the input lock however the script ends

@@ -1,5 +1,0 @@
-$ grep -rli mirror plugins/mendix-starter
-plugins/mendix-starter/CHANGELOG.md
-
-$ grep -ri mirror plugins/mendix-starter | grep -v "^plugins/mendix-starter/CHANGELOG.md:"   (expected empty)
-(end)

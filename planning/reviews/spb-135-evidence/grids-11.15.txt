@@ -1,8 +1,0 @@
-FeedbackModule.PopupFailure	layoutGrid1	width=FullWidth	OUTERMOST	LayoutGrid:layoutGrid1
-FeedbackModule.PopupSuccess	layoutGrid1	width=FullWidth	OUTERMOST	LayoutGrid:layoutGrid1
-FeedbackModule.ShareFeedback	layoutGrid1	width=FullWidth	OUTERMOST	LayoutGrid:layoutGrid1
-UnitTesting.ExceptionActivity_StackTrace_View	layoutGrid1	width=FullWidth	OUTERMOST	LayoutGrid:layoutGrid1
-../main/deployment/web/pages/FeedbackModule.PopupFailure.js:class={"mx-name-layoutGrid1 mx-layoutgrid mx-layoutgrid-fluid container-fluid"}
-../main/deployment/web/pages/FeedbackModule.PopupSuccess.js:class={"mx-name-layoutGrid1 mx-layoutgrid mx-layoutgrid-fluid container-fluid"}
-../main/deployment/web/pages/FeedbackModule.ShareFeedback.js:class={"mx-name-layoutGrid1 mx-layoutgrid mx-layoutgrid-fluid container-fluid"}
-../main/deployment/web/pages/UnitTesting.ExceptionActivity_StackTrace_View.js:class={"mx-name-layoutGrid1 mx-layoutgrid mx-layoutgrid-fluid container-fluid mx-unit-test-stacktrace-layoutgrid"}

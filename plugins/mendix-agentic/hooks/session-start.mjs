@@ -1,4 +1,4 @@
-// SessionStart: gives the session the suite's core rules (core.md, SPB-111), then re-states this project's
+// SessionStart: gives the session the suite's core rules (core.md), then re-states this project's
 // workflow and what is unchecked and unsaved, so a resumed or compacted session does not forget model writes
 // that are live in Studio Pro but not on disk.
 // Plain stdout on SessionStart is added to Claude's context. Over 10,000 characters Claude Code silently swaps
@@ -34,7 +34,7 @@ export function compose(core, lines) {
   return head + sep + kept.join("\n");
 }
 
-// What is wrong with the suite's git ask rules (SPB-283, SPB-286) in the project's shared .claude/settings.json, as
+// What is wrong with the suite's git ask rules in the project's shared .claude/settings.json, as
 // one line, or null: any missing from permissions.ask, and any still in permissions.deny. Said at every session start
 // until the upgrade fixes it: a release is upgraded to by the previous release's upgrade script, which doesn't move
 // them, so this is what closes that gap.

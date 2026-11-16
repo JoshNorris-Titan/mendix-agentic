@@ -103,7 +103,7 @@ function selfTest() {
   const grid = gridStyling(base);
   if (grid.length === 1 && grid[0].widget === "txtBadge") console.log("  SELF-TEST OK   grid styling lists the badge inside the data grid only");
   else { console.log(`  SELF-TEST FAIL grid styling listed ${JSON.stringify(grid)}`); fails.push("grid"); }
-  // A targeted undo puts the page back exactly, touching only what changed (SPB-130).
+  // A targeted undo puts the page back exactly, touching only what changed.
   const after = structuredClone(SAMPLE);
   after.title = "Other";
   after.widgets[0].widgets[0].widgets.push({ $Type: "Pages$DynamicText", name: "txtNew", appearance: { class: "", designProperties: {} } });
@@ -157,7 +157,7 @@ try {
   if (cmd === "revert" && a1) {
     const rec = JSON.parse(fs.readFileSync(path.resolve(a1), "utf8"));
     if (!rec.before) { console.log("This record has no before-value: the page was new, or could not be read. Use git with Studio Pro closed."); process.exit(2); }
-    // Undo only what changed (SPB-130): diff the record against the page now and put back each
+    // Undo only what changed: diff the record against the page now and put back each
     // changed part at its own path. --root, or a page that can't be read, gives the whole-page replace.
     let now = null, why = "";
     if (a2 === "--root") why = "asked for with --root";

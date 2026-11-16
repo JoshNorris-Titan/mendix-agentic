@@ -198,7 +198,7 @@ let expected = expect.concat(expectRed);
 if (opts["mcp-port"]) {
   try {
     const client = await connect(Number(opts["mcp-port"]));
-    // tests.unitFolder (SPB-129); the starter's layout when it isn't set
+    // tests.unitFolder; the starter's layout when it isn't set
     const where = unitTestFolder(project) || { module: "Core", folder: "995. Unit Tests" };
     const flows = await listMicroflows(client, where.module, where.folder);
     const inModel = flows.map((f) => f.name).filter((n) => /^(ut_|test_)/i.test(n));

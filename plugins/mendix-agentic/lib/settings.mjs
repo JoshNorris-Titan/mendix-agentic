@@ -1,8 +1,8 @@
-// The one reader of a project's settings, .claude/mendix-project.json (SPB-109). Every hook, skill script and
+// The one reader of a project's settings, .claude/mendix-project.json. Every hook, skill script and
 // the hands-off runner reads a project's choices through here, so they all see the same defaults.
 //
 // The approved list and its defaults are SPB-099 section 2 (planning/reviews/spb-099-proposal.html), with the
-// shapes that shipped before it kept (SPB-109 Gate 1): `outward.forbid` / `outward.label` for the wording
+// shapes that shipped before it kept: `outward.forbid` / `outward.label` for the wording
 // limits, `identity.marker` for the checkout marker. A field a project doesn't set gets the default for an
 // existing project; anything new defaults to off. The starter writes a new app's own values.
 //
@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 
 export const SETTINGS_FILE = path.join(".claude", "mendix-project.json");
 
-// The suite's six gates, in order, and the skill that runs each. Numbered the same in every project (SPB-265): a
+// The suite's six gates, in order, and the skill that runs each. Numbered the same in every project: a
 // project no longer renames them (workflow.steps is retired, below).
 export const STEPS = [
   { key: "understand", name: "Gate 1", skill: "gate-1-understand" },
@@ -43,7 +43,7 @@ export const STEPS = [
 ];
 // The steps a project may leave out. Gate 1 is where Josh approves the work, and the build, review, prove and
 // summary steps are where the safety floor and his last look sit, so those always run. The plan step stays
-// skippable (SPB-267): a project that leaves it out every time, rather than Josh saying "auto-approve" per ticket,
+// skippable: a project that leaves it out every time, rather than Josh saying "auto-approve" per ticket,
 // still gets the plan file written as the build's notes and no stop; it changes no gate's number.
 export const SKIPPABLE = ["plan"];
 
@@ -51,13 +51,13 @@ export const SKIPPABLE = ["plan"];
 // every project, Gate 1 always a page). A project file that still has them reads without failing: each is dropped,
 // and retiredSettings() names it for the workspace doctor and session start to say "delete this".
 const RETIRED_WHY = {
-  "workflow.mirror": "the mirror was retired (SPB-265)",
-  "workflow.steps": "the six gates are numbered the same in every project; a project no longer renames them (SPB-265)",
-  mirror: "the mirror was retired (SPB-265)",
-  "screenDemo.mirrorPort": "the mirror was retired (SPB-265)",
-  "gate1.output": "Gate 1 is always a local page now (SPB-265)",
+  "workflow.mirror": "the mirror was retired",
+  "workflow.steps": "the six gates are numbered the same in every project; a project no longer renames them",
+  mirror: "the mirror was retired",
+  "screenDemo.mirrorPort": "the mirror was retired",
+  "gate1.output": "Gate 1 is always a local page now",
   // SPB-283, 2026-11-13: only the git guard read it, and the guard was removed; no repo needs freeing any more.
-  "git.freeRepos": "the git guard was removed, so no repo needs listing (SPB-283)",
+  "git.freeRepos": "the git guard was removed, so no repo needs listing",
 };
 // Old spellings still read under their new name, until the project renames them.
 const RENAMED = {
@@ -84,9 +84,9 @@ export function retiredSettings(raw) {
     if (!keys.length) add("mirror", "delete", null, `delete "mirror": ${RETIRED_WHY.mirror}`);
   }
   const skip = getPath(raw, "workflow.skip");
-  if (Array.isArray(skip) && skip.includes("mirror")) add("workflow.skip", "change", null, `remove "mirror" from "workflow.skip": the mirror step was retired (SPB-265)`);
+  if (Array.isArray(skip) && skip.includes("mirror")) add("workflow.skip", "change", null, `remove "mirror" from "workflow.skip": the mirror step was retired`);
   const target = getPath(raw, "screenDemo.target");
-  if (target === "mirror") add("screenDemo.target", "change", "app", `change "screenDemo.target" from "mirror" to "app" (read as "app" until then): the mirror was retired (SPB-265)`);
+  if (target === "mirror") add("screenDemo.target", "change", "app", `change "screenDemo.target" from "mirror" to "app" (read as "app" until then): the mirror was retired`);
   if (target === "dev") add("screenDemo.target", "change", "deployed", `change "screenDemo.target" from "dev" to "deployed" (read as "deployed" until then)`);
   if (getPath(raw, "screenDemo.dev") !== undefined) add("screenDemo.dev", "rename", "screenDemo.deployed", `rename "screenDemo.dev" to "screenDemo.deployed" (read there until then)`);
   return out;
@@ -119,10 +119,10 @@ function current(raw) {
   return r;
 }
 
-// The safety floor (SPB-099 section 3, core.md). A project's settings can't turn any of these off; the only
+// The safety floor (core.md). A project's settings can't turn any of these off; the only
 // loosenings are the named settings below, or Josh's word for one session.
 export const FLOOR = [
-  // SPB-283, SPB-286: Claude Code's own ask rules, not a hook. The upgrade writes them into the project's
+  // Claude Code's own ask rules, not a hook. The upgrade writes them into the project's
   // .claude/settings.json and the workspace doctor warns when one is missing or still denied (lib/git-ask.mjs).
   { id: "git", rule: "git reset, checkout, restore, clean, stash and switch wait for Josh's approval (ask rules in .claude/settings.json; refused where nobody can approve), so uncommitted model work can't be thrown away.", hooks: [], rules: "lib/git-ask.mjs", exceptions: [] },
   { id: "restore-point", rule: "A restore point is made before every model write.", hooks: ["before-write.mjs"], exceptions: [] },
@@ -136,7 +136,7 @@ export const FLOOR = [
     exceptions: [{ field: "autonomous.commitVia", value: "studio-pro", effect: "a hands-off run commits and pushes the app through Studio Pro's own Version Control (commit.mjs), never Claude over the connection" }],
   },
   // SPB-240. vc.mjs is how Claude commits, pushes, pulls or changes branch in the checkout, only on Josh's word;
-  // guard-vc refuses it otherwise, and nothing loosens it. Since the git guard was removed (SPB-283) the suite doesn't
+  // guard-vc refuses it otherwise, and nothing loosens it. Since the git guard was removed the suite doesn't
   // refuse raw git commit or push: where a project allows the shell tools outright they run without a prompt, and the
   // project's own rules (CLAUDE.md) govern when Claude commits.
   { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only when Josh asks in his latest message, through version-control (vc.mjs); that message is the go-ahead. Once he has said \"commit as you go\" in a session, commits (with their push) go ahead there without a fresh ask until he takes it back.", hooks: ["guard-vc.mjs"], exceptions: [] },
@@ -158,7 +158,7 @@ function defaults(home) {
     mcpPort: { value: null, kind: "port" },
     studioProVersion: { value: null, kind: "string" },
     // Where that Studio Pro is installed (open-studio-pro, a hands-off run, lint): default C:/Program Files/Mendix/<studioProVersion>.
-    // Was mirror.mendixInstall, still read from there until a project moves it (SPB-267).
+    // Was mirror.mendixInstall, still read from there until a project moves it.
     studioProInstall: { value: null, kind: "string" },
     localAppUrl: { value: "http://localhost:8080", kind: "string" },
     "identity.modules": { value: [], kind: "strings" },
@@ -170,15 +170,15 @@ function defaults(home) {
     "review.pickLevel": { value: "after the build", kind: ["after the build", "plan"] },
     "review.planCritic": { value: true, kind: "boolean" },
     "naming.rules": { value: null, kind: "string" },
-    // The house style a project follows (SPB-111): "starter" for an app the starter made, whose model, security,
+    // The house style a project follows: "starter" for an app the starter made, whose model, security,
     // runtime and styling rules are studio-pro-authoring/reference/starter-house-style.md. Unset: none.
     conventions: { value: null, kind: ["starter"] },
-    // Standard Mendix mode (SPB-149): true has the suite build with Mendix's own widgets, Data grid 2 for tables and
+    // Standard Mendix mode: true has the suite build with Mendix's own widgets, Data grid 2 for tables and
     // the stock and Marketplace widgets for the rest (studio-pro-authoring/reference/pages.md, "Standard Mendix
     // mode"), and stops treating their use as a deviation. Off: hand-built tables (grid-tables.md), as before.
     // The Data grid 2 styling checks run the same either way.
     standardMendixMode: { value: false, kind: "boolean" },
-    // Where the project's list of emails lives, relative to the workspace (SPB-144). Unset: the starter's
+    // Where the project's list of emails lives, relative to the workspace. Unset: the starter's
     // docs/email-catalog.md for a starter-style project, otherwise none, and the reviewer skips its email-list row.
     "docs.emailCatalog": { value: null, kind: "string" },
     // Agent files the project keeps inside its checkout on purpose, relative to the checkout (SPB-143: Titan Time
@@ -187,31 +187,31 @@ function defaults(home) {
     keepInCheckout: { value: [], kind: "strings" },
     "lint.enabled": { value: false, kind: "boolean" },
     "lint.register": { value: "docs/lint-register.md", kind: "string" },
-    // Modules every lint run leaves out (SPB-112): System is Mendix's own, never the project's.
+    // Modules every lint run leaves out: System is Mendix's own, never the project's.
     "lint.exclude": { value: ["System"], kind: "strings" },
     allowRunApp: { value: false, kind: "boolean" },
     "backup.autoPush": { value: false, kind: "boolean" },
     // Folders inside the checkout, relative to it, that a Bash or PowerShell command may write (SPB-131: Titan Time
     // edits its theme there). Everywhere else in a checkout the shell's writes are refused (hooks/guard-exec.mjs).
     "checkoutWrites.allowedPaths": { value: [], kind: "strings" },
-    // Unit tests (SPB-129). tests.unit false: the project has none, and no step writes, proposes or runs them.
+    // Unit tests. tests.unit false: the project has none, and no step writes, proposes or runs them.
     // tests.unitFolder: "<Module>/<folder path>" where they sit in the model (the starter's is Core/995. Unit Tests).
     "tests.unit": { value: true, kind: "boolean" },
     "tests.unitFolder": { value: null, kind: "unitFolder" },
     // false: a hands-off run never adds a new end-to-end spec (it may still fix one it broke). Titan Time's rule.
     "tests.newEndToEnd": { value: true, kind: "boolean" },
-    // The project's own checks before a commit (SPB-129), run in order after lint by
+    // The project's own checks before a commit, run in order after lint by
     // pre-commit-check/scripts/project-checks.mjs: { "name", "run" (a shell command), "cwd" (relative to the
     // workspace; default the workspace) }. Any check that exits non-zero stops the commit.
     "preCommit.checks": { value: [], kind: "checks" },
     // The board's To Do column is picked by jira.project and jira.todo (next-ticket). jira.board was on the
-    // approved list, but no step needs a board id, so it was taken off (SPB-125).
+    // approved list, but no step needs a board id, so it was taken off.
     "jira.site": { value: "", kind: "text" },
     "jira.project": { value: "", kind: "text" },
     "jira.server": { value: "atlassian", kind: "string" },
     "jira.cloudId": { value: null, kind: "string" },
     "jira.todo": { value: null, kind: "string" },
-    // The project's own list of what to do next (SPB-146), read by next-task: a file in the workspace, filled by the
+    // The project's own list of what to do next, read by next-task: a file in the workspace, filled by the
     // project's own rules ("Next-task list" in its rule files). from "jira": the list is the board's To Do
     // column, and next-task hands over to next-ticket.
     "nextTask.from": { value: "list", kind: ["list", "jira"] },
@@ -225,7 +225,7 @@ function defaults(home) {
     "cloud.environments.production": { value: null, kind: "string" },
     "cloud.proofOnDev": { value: false, kind: "boolean" },
     "screenDemo.dir": { value: path.join(home, "Desktop", "artifacts", "recordings"), kind: "string" },
-    // What screen-demo records (SPB-128, SPB-267): "app" the local run after the work (the default), or "deployed" a
+    // What screen-demo records: "app" the local run after the work (the default), or "deployed" a
     // deployed environment (development, sandbox or test) at deployed.url, signed in through its own sign-in page.
     // Old values: "dev" is read as "deployed", "mirror" as "app"; the old screenDemo.dev block as screenDemo.deployed.
     "screenDemo.target": { value: "app", kind: ["app", "deployed"] },
@@ -240,13 +240,13 @@ function defaults(home) {
     "preflight.enabled": { value: true, kind: "boolean" },
     "preflight.whenBehind": { value: "stop", kind: ["stop", "warn"] },
     reservedPorts: { value: [], kind: "ports" },
-    // The branch the checkout should be on (SPB-112): checkout-current and the launcher warn on another.
+    // The branch the checkout should be on: checkout-current and the launcher warn on another.
     branch: { value: "main", kind: "string" },
-    // Josh's own Studio Pro launch (open-studio-pro, SPB-112): extra arguments, and the free memory it needs.
+    // Josh's own Studio Pro launch (open-studio-pro): extra arguments, and the free memory it needs.
     // A hands-off run keeps its own autonomous.studioProArgs.
     "launch.args": { value: [], kind: "strings" },
     "launch.minFreeRamGB": { value: 1.5, kind: "number" },
-    // Open the app in Studio Pro when a new session starts and it isn't answering (SPB-250, hooks/open-on-start.mjs).
+    // Open the app in Studio Pro when a new session starts and it isn't answering (hooks/open-on-start.mjs).
     "launch.onSessionStart": { value: true, kind: "boolean" },
     // Read before SPB-109 and kept: the log environment (check-logs) and the suite version the project records
     // (upgrade-suite).
@@ -386,7 +386,7 @@ export function emailCatalog(s) {
   return { path: abs, rel, from: set ? "docs.emailCatalog" : "the starter's layout", exists: s.workspace ? fs.existsSync(abs) : null };
 }
 
-// Where the project's next-task list lives: { path (absolute), rel, from, exists } (SPB-146).
+// Where the project's next-task list lives: { path (absolute), rel, from, exists }.
 export function nextTaskList(s) {
   const nt = (s && s.nextTask) || {};
   const rel = nt.list || "docs/next-tasks.md";
@@ -394,9 +394,9 @@ export function nextTaskList(s) {
   return { path: abs, rel, from: nt.from || "list", exists: s && s.workspace ? fs.existsSync(abs) : null };
 }
 
-// What every Gate 4 reviewer is handed about the project (SPB-144): its house style, its own rule files (which
+// What every Gate 4 reviewer is handed about the project: its house style, its own rule files (which
 // win over the reviewer's defaults, core.md "Which rules win"), its naming rules, its unit tests, where its email
-// list is, the agent files it keeps in its checkout (SPB-143), and any setting written wrongly (it fell back to its default, so the facts may not be what was meant).
+// list is, the agent files it keeps in its checkout, and any setting written wrongly (it fell back to its default, so the facts may not be what was meant).
 export function reviewFacts(s) {
   const at = (p) => (s && s.workspace ? path.resolve(s.workspace, p) : p);
   const exists = (abs) => (s && s.workspace ? fs.existsSync(abs) : null);
@@ -431,7 +431,7 @@ export function reviewBrief(s) {
   lines.push(f.conventions === "starter"
     ? `House style: starter (conventions: "starter"): the starter's house-style rows apply.`
     : `House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.`);
-  // Only when on (SPB-149), so a project that doesn't set it gets the brief it always had.
+  // Only when on, so a project that doesn't set it gets the brief it always had.
   if (f.standardMendixMode) lines.push(`Widgets: standard Mendix mode (standardMendixMode: true): tables are Data grid 2, and Mendix's stock and Marketplace widgets (layout grid, group box, combo box and the rest) are the project's choice. Using them is not a finding, including where a house-style row would otherwise steer away from them; styling rows still apply.`);
   const missing = f.rulesNamed ? " (MISSING)" : " (not there; the default, the project names no rule files)";
   lines.push(f.rules.length

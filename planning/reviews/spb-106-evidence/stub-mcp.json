@@ -1,1 +1,0 @@
-{ "mcpServers": { "atlassian-stub": { "type": "stdio", "command": "node", "args": ["C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-106-evidence/stub-atlassian.mjs"] } } }

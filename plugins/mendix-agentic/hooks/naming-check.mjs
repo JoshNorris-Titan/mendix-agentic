@@ -21,7 +21,7 @@ import { MCP_PREFIX, readEvent, projectDir, loadProject, reply } from "./lib.mjs
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const RULES_FILE = path.join(HERE, "..", "rules", "naming.json");
 
-// The rule set a project names in `naming.rules` (SPB-109): "starter" is the suite's own file above;
+// The rule set a project names in `naming.rules`: "starter" is the suite's own file above;
 // anything else is a rules file in the same shape, relative to the workspace. None named: null, no check.
 export function projectRules(project) {
   const name = project && project.naming && project.naming.rules;

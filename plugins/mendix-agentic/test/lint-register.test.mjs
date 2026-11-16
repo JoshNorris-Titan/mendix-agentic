@@ -152,11 +152,11 @@ Main
     assert.match(r.stdout, /1 finding\(s\): 1 accepted in the register, 0 not/);
     fs.mkdirSync(path.join(ws, "main"));
     fs.writeFileSync(path.join(ws, "main", "App.mpr"), "");
-    // the rules go beside the app, where mxcli reads them (SPB-129)
+    // the rules go beside the app, where mxcli reads them
     fs.cpSync(path.join(ws, ".claude", "lint-rules"), path.join(ws, "main", ".claude", "lint-rules"), { recursive: true });
     r = run(ws, "--command");
     assert.equal(r.status, 0, r.stdout);
-    // one line: a full-catalog build on the same path, then the lint (SPB-182)
+    // one line: a full-catalog build on the same path, then the lint
     assert.match(r.stdout, /^mxcli search "anything" -q --format names -p "(.*App\.mpr)"; mxcli lint -p "\1" --exclude System\s*$/);
     // a project that sets its own list replaces the default, and System then counts like any module
     fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Lint test", lint: { exclude: ["Administration"] } }));
@@ -169,7 +169,7 @@ Main
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
-// SPB-129: mxcli loads a project's rules only from beside the app file. The register reads that folder, and rules
+// mxcli loads a project's rules only from beside the app file. The register reads that folder, and rules
 // kept only in the workspace (where mxcli never looks) are MISPLACED: lint would see only the built-in rules.
 test("lint register: reads the rules beside the app, and says MISPLACED when they are only in the workspace", (t) => {
   const ws = workspace({ settings: { checkout: "app", mpr: "App.mpr" } });
@@ -186,7 +186,7 @@ test("lint register: reads the rules beside the app, and says MISPLACED when the
   assert.match(r.stdout, /OFF\s+CONV010/);
 });
 
-// SPB-182: what --command prints, run as printed on an app with no catalog, gives a run the register counts. A fake
+// what --command prints, run as printed on an app with no catalog, gives a run the register counts. A fake
 // mxcli stands in: like mxcli 0.12, its lint builds a FAST catalog when there is none cached, and a search builds
 // and caches a FULL one that a later lint loads. Run in Bash (the line is also valid PowerShell: `;` runs in order).
 const posix = (p) => p.replace(/\\/g, "/");

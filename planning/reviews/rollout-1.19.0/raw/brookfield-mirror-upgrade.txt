@@ -1,9 +1,0 @@
-mirror: C:\Users\Josh\code\JoshNorris-Titan\Brookfield\mirror
-engine: suite 1.18.0 -> suite 1.19.0
-update (2):
-  CLAUDE.md
-  docs/port-procedure.md
-versions the project keeps (check they still work with this engine) (1):
-  package.json: mendix: the project keeps 11.12.6; the suite's engine is built against 11.15.0 (follows the project's Studio Pro version)
-unchanged: 396
-installed: suite 1.19.0 engine, 398 files recorded in .mendix-agentic/engine.json

@@ -34,7 +34,7 @@ the workspace the command runs in, and a session in a workspace may run version 
   `cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
   lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
   (or its last part) has to be in his message. One message allows each step once: to do a step again, ask him.
-- **"Commit as you go"** (SPB-292). Once Josh says it in a session ("commit as you go", "commit and push as
+- **"Commit as you go"**. Once Josh says it in a session ("commit as you go", "commit and push as
   you go", "commit each ticket as you go"), commit and push each finished piece of work there, after its
   review and checks, without asking again; the guard reads it from any message he typed earlier in the
   session, and a commit under it spends none of his asks. It covers `commit` only: push, pull, switch and new
@@ -47,7 +47,7 @@ the workspace the command runs in, and a session in a workspace may run version 
   before you commit") ends it; he says it again to carry on. In his latest message, "hold this one", "leave it
   for now", "wait", "stop", "hang on" or "not yet" hold that turn too. It lasts for the session only. Helper agents and hands-off
   runs never get it.
-- **A failed step that changed nothing doesn't use up his ask** (SPB-291). When Studio Pro's part fails and
+- **A failed step that changed nothing doesn't use up his ask**. When Studio Pro's part fails and
   nothing moved (no commit, nothing reached the server, no rebase or merge left open, no clash backed out),
   his ask still stands: put right what stopped it (say, stop the local app) and run the step again. When it
   got part way, when Studio Pro's Commit window closed with no commit (which is what his Cancel looks like),
@@ -63,7 +63,7 @@ the workspace the command runs in, and a session in a workspace may run version 
   agent file (CLAUDE.md, .claude, .mcp.json, .ai-context …) is among the checkout's changes, unless the
   project keeps it there (`keepInCheckout`).
 - **Commit pushes too.** Studio Pro's Commit and Push is one button. Say so when you tell him what it did.
-- **When the server has moved on** (SPB-243), Studio Pro has to combine its work with Josh's. That runs only
+- **When the server has moved on**, Studio Pro has to combine its work with Josh's. That runs only
   when his message covers the whole round: `commit` when it also asks to pull ("commit, pull and push"),
   `pull` with commits on both sides when it also asks to push. It's a rebase unless his message says
   "merge" (and not "rebase"); the guard puts the choice in its pass, never a flag. `vc.mjs` prints the

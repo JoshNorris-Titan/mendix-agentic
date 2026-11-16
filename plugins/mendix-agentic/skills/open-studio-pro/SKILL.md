@@ -65,14 +65,14 @@ that shows those lines. The fix: in that Studio Pro, Preferences > AI > MCP Serv
 and on again and watch for a fresh `MCP server started` line; or close Studio Pro and launch
 again. The log is one file per version, shared by every Studio Pro of it.
 
-**A new session opens it by itself (SPB-250).** When a new session starts in a suite workspace and the app
+**A new session opens it by itself.** When a new session starts in a suite workspace and the app
 doesn't answer on `mcpPort`, `hooks/open-on-start.mjs` runs this launcher's dry run. A refusal is told to the
 session, and nothing is closed or started. When it is clean, the session is woken to run
 `open-on-start.mjs --launch` (this launcher, with a lock so only one runs) as a background command, at once, and
 tells Josh. The session started before Studio Pro answered, so when the launch ends with `Open.` it tells Josh
 to reconnect with `/mcp`. `"launch": { "onSessionStart": false }` turns it off for a project. Resumed sessions
 don't open it: run this skill. Nobody is at the keyboard for that background launch, so it holds the machine-wide
-input lock shared with studio-agentic (SPB-256, `scripts/locked-launch.mjs`): while another agent is using the
+input lock shared with studio-agentic (`scripts/locked-launch.mjs`): while another agent is using the
 mouse and keyboard, it opens nothing and says so, and this skill opens the app once that agent has finished.
 Running this skill yourself doesn't take the lock: you are the one at the keyboard.
 
@@ -91,12 +91,12 @@ asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's v
 does. After 20 s it
 force-stops it, because a hung one won't close, and opens the app again on the same port: through
 `open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
-Both steps hold the machine-wide input lock (SPB-258): while another agent holds it, nothing is closed or opened and it
+Both steps hold the machine-wide input lock: while another agent holds it, nothing is closed or opened and it
 exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
 the lock is let go between them, so another agent taking it then leaves Studio Pro closed (a known limit).
 A running session's connection picks it up by itself, so no `/mcp` is needed. It can take up to about 15 minutes
 (the reopen alone may wait 12), so run it as a background command and wait for it to finish; don't cut it short.
 
 **It force-stops Studio Pro, and anything unsaved in it is lost.** Only the starter's setup of a new app runs it
-on its own: its model-structure step runs it after every module creation (SPB-114). In any other project, or
+on its own: its model-structure step runs it after every module creation. In any other project, or
 any other step, run it only when Josh asks; otherwise tell him Studio Pro isn't answering and stop.

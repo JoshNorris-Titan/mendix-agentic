@@ -1,6 +1,6 @@
 # Mendix starter: decisions
 
-**The mirror is retired; six gates (Josh, 2026-11-13, SPB-265).** Everything below that describes
+**The mirror is retired; six gates (Josh, 2026-11-13).** Everything below that describes
 the UI mirror, a Gate 3 built in it, its port, reference pictures, nightly check or styling fast
 lane, `screenDemo.target: "mirror"`, or the gates numbered 1 to 7, is history. Now: six gates,
 numbered the same in every project (1 understand: one local page with the summary, a true-to-life
@@ -10,7 +10,7 @@ plan finds something Gate 1 never mentioned (who can see or change what, data de
 can't be built as approved). Gate 5 puts the running app beside the approved design and lists every
 screen a styling change can reach (`style-reach.mjs`), with before and after pictures where running
 the app is allowed. Screen demos record the local app after the work, or a deployed environment.
-Projects no longer rename or renumber gates; only the plan stop can be left out (SPB-267).
+Projects no longer rename or renumber gates; only the plan stop can be left out.
 
 **Build status (2026-10-22): unparked.** Step 1 (workspace and guardrails) is built as plugin
 version 0.1.0 in `plugin/` (see `plugins/mendix-agentic/CHANGELOG.md`; tests: `node --test
@@ -40,7 +40,7 @@ decided** (Josh, 2026-10-22): built-in Send Email activity vs Email Connector te
 per app when email is first needed; `add-email` presents both.
 
 **Mirror finished (plugin 0.5.0):** `scaffold-mirror` with its template in
-`plugins/mendix-starter/skills/scaffold-mirror/template/` (since mendix-agentic 1.6.0 the suite's `mirror/template`, a managed copy, SPB-110; inventory in its `EXTRACTION.md`); read path proven on
+`plugins/mendix-starter/skills/scaffold-mirror/template/` (since mendix-agentic 1.6.0 the suite's `mirror/template`, a managed copy, inventory in its `EXTRACTION.md`); read path proven on
 11.15 against the POC. Still open: the port's write step (untested), the starter's layout
 components (written on the first app), generating the navigation menu, and the undecided items
 in the mirror report (axe scan, mirror backup, a `gate-3-mirror` skill, the Gate 3 turn cap).
@@ -256,7 +256,7 @@ can fail with no message (runtime not ready). So the library pairs every sign-in
 `mx.logout()`, signs out even when a step fails, switches roles in one browser, and retries once
 only on the no-message failure.
 
-**Amended 2026-11-04 (SPB-128, suite 1.13.0): the "real app only" pick is now the default, not the
+**Amended 2026-11-04 (suite 1.13.0): the "real app only" pick is now the default, not the
 only choice.** Titan Time and WebCoQuote can't record their local runs (different accounts; sign-in
 seats), so `screenDemo.target` picks `app` (default, unchanged), `mirror` (recorded at Gate 3's
 hand-off; this project's mirror proven by its provenance, signed in through the address, its bar
@@ -292,7 +292,7 @@ now suite behaviour in 1.2.0:
 - **Lint keeps a register** of turned-off rules and accepted findings with reasons, and a run
   counts only with a catalog line saying full mode: on Titan Time's proof copy fast mode reported
   1143 issues and hid 163 access-rule findings that full mode found.
-- **Lint stops a commit only on what the change brought** (SPB-129, Josh's pick, 2026-11-04): a
+- **Lint stops a commit only on what the change brought** (Josh's pick, 2026-11-04): a
   finding on an element the change touched, not accepted in the register, and not there before the
   change (the base is linted too). Stopping on every finding would block every commit on Titan Time
   (975 unaccepted) and WebCoQuote (453). A project's own checks run after lint, and any failure
@@ -353,10 +353,10 @@ SPB-099 section 5, built in SPB-111 (mendix-agentic 1.7.0, mendix-starter 1.2.0)
   characters in Ameristar's file, over what Claude Code passes on whole at session start, and a fix
   never reached a project that had it. The core stays under 5,000 characters (a test).
 - **The starter's house style is a suite chapter**, for projects marked `conventions: "starter"`
-  (Josh, SPB-111 Gate 1): Titan Time and WebCoQuote don't follow it, and Ameristar runs with the
+  (Josh): Titan Time and WebCoQuote don't follow it, and Ameristar runs with the
   starter turned off, so it can't live in the starter.
 - **A new app's `CLAUDE.md` is its own sections only.** Brookfield's and Ameristar's are cut back in
-  their move onto the suite (SPB-102), once they load 1.7.0.
+  their move onto the suite, once they load 1.7.0.
 
 ## Skills to build (when unparked)
 

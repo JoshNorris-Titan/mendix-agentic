@@ -1,7 +1,0 @@
-C:/Users/Josh/Mendix/Titan Time: studioProVersion 11.12.2; mirror C:\Users\Josh\Mendix\Titan Time\ui; package 11.12.2 (installed 11.12.2)
-  -> OK (same version)
-C:/Users/Josh/Mendix/Brookfield: no settings
-C:/Users/Josh/Mendix/WebCoQuote: studioProVersion 11.12.2; mirror C:\Users\Josh\Mendix\WebCoQuote\ui; package 11.12.0 (installed 11.12.0)
-  -> The mirror's mendix package is not the project's Studio Pro version: package.json asks for mendix 11.12.0 and node_modules has mendix 11.12.0, but studioProVersion is 11.12.2, so the mirror's golden tests and typecheck run against another client. Set "mendix": "11.12.2" in C:\Users\Josh\Mendix\WebCoQuote\ui\package.json and run npm install there (an engine upgrade never changes the project's version).
-C:/Users/Josh/Mendix/Ameristar Orion X: studioProVersion 11.15.0; mirror C:\Users\Josh\Mendix\Ameristar Orion X\mirror; package 11.15.0 (installed 11.15.0)
-  -> OK (same version)

@@ -28,7 +28,7 @@ copy is a ticket here like any other.
 
 Being rebuilt. The old roadmap (cloud box research, rehearsal, purchase) and its tickets,
 SPB-001 to SPB-096, were cleared on 2026-11-03 and are in the git history of the archive this
-plan moved from (`C:\Users\Josh\code\_local\studio-pro-box`, SPB-108). The new plan is
+plan moved from (`C:\Users\Josh\code\_local\studio-pro-box`). The new plan is
 organised around two goals:
 
 1. **The suite works on every project**: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X.

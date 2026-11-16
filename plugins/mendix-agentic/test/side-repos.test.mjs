@@ -1,7 +1,7 @@
 // The autonomous mode's batch steps (studio-pro-box SPB-092, SPB-095): start.mjs --branch taking the checkout back to an
 // up-to-date main and putting a working copy of the project's own tests repo on the ticket's branch, then side-repos.mjs
 // committing, undoing and leaving it. The project's own mirror was the other side repo until the mirror was retired
-// (SPB-265); a ticket record that still names one is left alone. Every test builds a throwaway workspace with bare
+//; a ticket record that still names one is left alone. Every test builds a throwaway workspace with bare
 // remotes under the OS temp folder and removes it afterwards. Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -169,7 +169,7 @@ test("commitSide never throws: a side repo that fails is a line for the summary"
   assert.match(line, /^tests: FAILED .*NOT PUSHED: the tests repo .* is on HEAD/);
 });
 
-test("SPB-267: a ticket record from before the mirror was retired leaves its mirror repo alone", (t) => {
+test("a ticket record from before the mirror was retired leaves its mirror repo alone", (t) => {
   const { ws, ui } = workspace({ tests: false });
   t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
   git(ui, "switch", "-q", "-c", "ticket/T-0");
@@ -183,7 +183,7 @@ test("SPB-267: a ticket record from before the mirror was retired leaves its mir
   assert.equal(fs.readFileSync(path.join(ui, "page.tsx"), "utf8"), "an old run's change\n", "nothing discarded");
 });
 
-// SPB-129: tests.newEndToEnd false. commit.mjs refuses when addedTestFiles lists anything; a fixed spec isn't listed.
+// tests.newEndToEnd false. commit.mjs refuses when addedTestFiles lists anything; a fixed spec isn't listed.
 test("addedTestFiles lists the files a run added to its tests copy, committed or not, and not the specs it only changed", (t) => {
   const { ws } = workspace();
   t.after(() => fs.rmSync(ws, { recursive: true, force: true }));

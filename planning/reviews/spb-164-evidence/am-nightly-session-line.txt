@@ -1,1 +1,0 @@
-The mirror's last nightly check is RED (2026-11-05T23:53:19.285Z): tests:nightly (exit 1 — 1 failed, 724 passed; 103 NOT RUN (a test that found nothing to check in this app skips itself — its reason is in the lines above)). Tell Josh before other mirror work; the full output is C:\Users\Josh\Mendix\spb-126-proof\ameristar\mirror\out\verify\nightly.log.

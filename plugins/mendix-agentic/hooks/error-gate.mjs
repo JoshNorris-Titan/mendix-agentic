@@ -52,7 +52,7 @@ if (event.stop_hook_active && ledger.lastBlock === signature) {
 
 ledger.lastBlock = signature;
 saveLedger(dir, ledger);
-// The call's argument shape depends on the Studio Pro version (SPB-190): 11.12.x refuses `filters`.
+// The call's argument shape depends on the Studio Pro version: 11.12.x refuses `filters`.
 const shape = errorCheckShape(loadProject(dir)?.studioProVersion);
 const calls = errorCheckCalls([...pending].sort((a, b) => a.name.localeCompare(b.name)));
 const how =

@@ -4,10 +4,10 @@
 # Usage: powershell -File sp-commit.ps1 [-App <app>] -Message "<message>"
 param([string]$App, [Parameter(Mandatory)][string]$Message)
 . (Join-Path $PSScriptRoot 'ui.ps1')
-try {   # the whole script holds the input lock; the finally at the end releases it (SPB-255)
+try {   # the whole script holds the input lock; the finally at the end releases it
 $p = Get-AppStudioPro $App
 Invoke-Menu $p 'Version Control' 'Commit*'
-# Commit first shows "Prepare commit" while it fetches (SPB-064), which can end in an error box instead
+# Commit first shows "Prepare commit" while it fetches, which can end in an error box instead
 # or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for
 # the remote, SPB-087): only a person can answer that, once, with "Keep me signed in"; cancel it and say so
 function Stop-OnSignIn {
@@ -44,4 +44,4 @@ do {
 } until (-not $open -or (Get-Date) -gt $until)
 if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($($open.Current.Name -join ', ') still open)" }
 'committed and pushed through Studio Pro'
-} finally { Exit-UiInputLock }   # release the input lock however the script ends (SPB-255)
+} finally { Exit-UiInputLock }   # release the input lock however the script ends

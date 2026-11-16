@@ -1,3 +1,0 @@
-Git deny rules: added 12 to .claude/settings.json (permissions.deny; commit that file): Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(git clean:*), Bash(git stash:*), PowerShell(git stash:*), Bash(git switch:*), PowerShell(git switch:*).
-mendix-agentic is already on the newest release, 2.1.0.
-exit 0

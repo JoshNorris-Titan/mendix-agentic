@@ -1,5 +1,0 @@
-House style: the project's own (conventions not "starter"): the starter's house-style rows do not apply.
-Project rule files (read each in full; they win over your checklist): C:\Users\Josh\Mendix\spb-144-proof\titan-time\main\CLAUDE.md
-Naming rules: none named
-Unit tests: no folder named
-Email list: C:\Users\Josh\Mendix\spb-144-proof\titan-time\main\docs\reference\EMAIL-CATALOG.md

@@ -1,3 +1,0 @@
-﻿OFF       QUAL004 (orphaned_elements.star.off) -- Off as the suite ships it: it can't see page-to-page or page-to-data-source edges, so it calls live `DS_*` microflows and reachable pages orphaned (SPB-288, 2026-11-15).
-RUN       1934 finding(s): 1934 accepted in the register, 0 not
-RESULT    the register is complete and every finding is accepted

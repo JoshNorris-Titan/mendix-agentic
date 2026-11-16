@@ -1,5 +1,0 @@
-engine OK: suite 1.10.0, no engine file changed in C:\Users\Josh\Mendix\Ameristar Orion X\mirror
-tsc exit 0
-eslint exit 0
-tests 593/594 passed
-failed /test/poc/poc.test.ts POC page actions an open-page action with a parameter mapping carries the row's order to the page

@@ -1,4 +1,4 @@
-// SPB-149: standard Mendix mode. A project sets "standardMendixMode": true in .claude/mendix-project.json to have
+// standard Mendix mode. A project sets "standardMendixMode": true in .claude/mendix-project.json to have
 // the suite build with Mendix's own widgets (Data grid 2 for tables, the stock and Marketplace widgets for the
 // rest). Off by default: every other project keeps the hand-built tables and gets exactly what it got before.
 // The Data grid 2 styling checks don't read the setting, so they run the same in both modes.

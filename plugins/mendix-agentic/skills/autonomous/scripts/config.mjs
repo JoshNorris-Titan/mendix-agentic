@@ -45,9 +45,9 @@ function load() {
   const install = installDir(project);
   // a run can't go on with a setting it can't read: the hooks fall back to the default, a run refuses
   if (project.problems.length) throw new Error(project.problems.join("; "));
-  // Every run follows the suite's six gates (SPB-265): a project no longer names its own steps or mirror. A settings
+  // Every run follows the suite's six gates: a project no longer names its own steps or mirror. A settings
   // file that still has them reads without failing in a hand session, but an unattended run refuses until the project
-  // has taken them out (SPB-267), so a run never goes ahead on a project whose own rules may still expect them.
+  // has taken them out, so a run never goes ahead on a project whose own rules may still expect them.
   if (project.retired.length) {
     throw new Error(`.claude/mendix-project.json still has settings the suite retired or renamed; take them out before a hands-off run (the workspace doctor lists them): ${project.retired.map((r) => r.line).join("; ")}`);
   }

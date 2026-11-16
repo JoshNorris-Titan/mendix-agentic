@@ -1,4 +1,4 @@
-// SPB-112: the one launcher Josh runs himself (skills/open-studio-pro), and the checkout check's branch and
+// the one launcher Josh runs himself (skills/open-studio-pro), and the checkout check's branch and
 // unsaved-edits warnings. Pure parts only: nothing here opens Studio Pro or touches its settings.
 // Run with: node --test plugins/mendix-agentic/test/open-studio-pro.test.mjs
 import { test } from "node:test";
@@ -135,7 +135,7 @@ test("the plan: a clean workspace has nothing to refuse; the wrong version and b
   } finally { none.done(); }
 });
 
-test("SPB-132: on a Node whose node:sqlite needs --experimental-sqlite, the version is read with the flag, and a Node without it is named", async () => {
+test("on a Node whose node:sqlite needs --experimental-sqlite, the version is read with the flag, and a Node without it is named", async () => {
   const { plan, readSavedBy, readSavedByInChild } = await load(LAUNCH);
   const noSqlite = () => Promise.reject(Object.assign(new Error("No such built-in module: node:sqlite"), { code: "ERR_UNKNOWN_BUILTIN_MODULE" }));
   const w = await workspace({}, { savedBy: "11.12.2" });
@@ -163,7 +163,7 @@ test("SPB-132: on a Node whose node:sqlite needs --experimental-sqlite, the vers
   } finally { w.done(); }
 });
 
-test("SPB-132 review: a child that can't start, times out, is killed or fails otherwise is named as that, not as an old Node", async () => {
+test("a child that can't start, times out, is killed or fails otherwise is named as that, not as an old Node", async () => {
   const { readSavedByInChild } = await load(LAUNCH);
   const child = (r) => readSavedByInChild("x.mpr", () => ({ stdout: "", stderr: "", ...r })).cause;
   const notNode = (cause) => assert.doesNotMatch(cause, /no node:sqlite/, cause);
@@ -183,7 +183,7 @@ test("SPB-132 review: a child that can't start, times out, is killed or fails ot
   assert.match(child({ status: 9 }), /no node:sqlite/);
 });
 
-test("SPB-132 review: the read never writes, on any Node: a missing .mpr is not created, and an existing one is unchanged", async () => {
+test("the read never writes, on any Node: a missing .mpr is not created, and an existing one is unchanged", async () => {
   const { readSavedBy, readSavedByInChild } = await load(LAUNCH);
   const w = await workspace({});
   try {

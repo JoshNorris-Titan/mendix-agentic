@@ -1,4 +1,4 @@
-// SPB-113: a hands-off run moves on when a phase's session exits, even if something the session started still holds
+// a hands-off run moves on when a phase's session exits, even if something the session started still holds
 // its output, and what the session left running is stopped and named (skills/autonomous/scripts/exit-wait.mjs,
 // session.ps1). The stand-in session is a node script that starts a long-lived child with its own output and exits.
 // Windows-only: session.ps1 is PowerShell. Run with: node --test plugins/mendix-agentic/test/phase-exit.test.mjs
@@ -158,7 +158,7 @@ test("a personal or project hook in a .claude hooks folder is kept; a command ru
   }
 });
 
-// SPB-163: a stand-in for claude -p with a background command still running. It starts a long-lived command through a
+// a stand-in for claude -p with a background command still running. It starts a long-lived command through a
 // shell that exits at once (as the Bash tool's run_in_background does), writes its result and then stays alive, as
 // claude -p does until its background limit. `after` lists [ms, line] the stand-in writes after its result.
 function backgrounding({ after = [], liveMs = 60000, exitCode = 0, result = { type: "result", subtype: "success", is_error: false } } = {}) {
