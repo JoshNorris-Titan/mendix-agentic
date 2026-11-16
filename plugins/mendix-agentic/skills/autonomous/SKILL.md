@@ -1,6 +1,6 @@
 ---
 name: autonomous
-description: The autonomous mode of the mendix-agentic workflow — a ticket runs from plan to its own pushed ticket branch with no person in the loop except Josh pressing Approve on a review page for the plan. Anything with no route is parked and shown, never handed over half done. Use when Josh says "run SPB-123 hands-off", "run this ticket autonomously", "switch the autonomous mode on", "onboard this project", or when a prompt names a ticket and Phase A or C of this skill (that prompt comes from run.mjs).
+description: The autonomous mode of the mendix-agentic workflow — a ticket runs from plan to its own pushed ticket branch with no person in the loop except Josh pressing Approve on a review page for the plan. Anything with no route is parked and shown, never handed over half done. Use when Josh says "run this ticket hands-off", "run this ticket autonomously", "switch the autonomous mode on", "onboard this project", or when a prompt names a ticket and Phase A or C of this skill (that prompt comes from run.mjs).
 ---
 
 # Autonomous mode

@@ -20,7 +20,7 @@
 ## 2.0.0 (2026-11-13)
 
 **Needs mendix-agentic 2.0.0** (the dependency is now `^2.0.0`). Nothing for an existing project to do: the starter
-only sets up new apps (epic SPB-265, SPB-268).
+only sets up new apps.
 
 - New apps no longer get a mirror: `scaffold-mirror` and its scripts are gone, and nothing in the kickoff waits on a
   mirror step.

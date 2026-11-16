@@ -6,7 +6,7 @@ A project that isn't marked follows its own instruction files instead, and this 
 The project's own rules still win where they differ (core.md, "Which rules win"); a project's file
 names its exceptions, such as a folder it doesn't have or an accepted security exception.
 
-Until SPB-111 (suite 1.7.0) this text was copied into each new app's `CLAUDE.md`, in the sections
+Until suite 1.7.0 this text was copied into each new app's `CLAUDE.md`, in the sections
 `model`, `theme` and the unit-test lines of `gates`.
 
 ## Model

@@ -4,7 +4,7 @@ A ticket runs through the suite's six gates with **no person in the loop** excep
 approval, which he gives by pressing Approve on a review page: the plan (Gates 1–2). `run.mjs`
 starts you for each phase and continues your session after the approval; it, not you, waits for
 Josh. Each prompt names one phase. Do that phase, then end your turn. (There is no Phase B: it was
-the mirror, retired on 2026-11-13, SPB-265.)
+the mirror, retired on 2026-11-13.)
 
 `<scripts>` below is this skill's `scripts/` folder (the skill's base directory plus `/scripts`).
 Run every script from the workspace root: they find the workspace's settings from there
@@ -58,7 +58,7 @@ and notes for the ticket.
 
 Some projects came to the suite with their own rules (Titan Time, WebCoQuote). A run follows the
 suite's six gates in every project: a project no longer names its own steps or a mirror
-(`workflow.steps`, `workflow.mirror` and the `mirror` block were retired with SPB-265, and
+(`workflow.steps`, `workflow.mirror` and the `mirror` block were retired, and
 `config.mjs` refuses a run while the settings file still has them; the workspace doctor lists
 them). What a project still sets in its `workflow` block:
 

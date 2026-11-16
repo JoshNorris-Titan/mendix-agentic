@@ -32,7 +32,7 @@ Synthetic `ut-migration-*` names can never match a real migration.
 Arrange a flow's input directly, never through another flow that calls the flow under test.
 `MarkApplied` calls `HasRun` itself, so a test that sets up with `MarkApplied` can't go red when
 `HasRun` is inverted: the inverted check skips the row and then still answers true (shown on
-SPB Starter, SPB-118). That pairing (the marker writes what the guard reads) is covered by
+SPB Starter). That pairing (the marker writes what the guard reads) is covered by
 `WritesOneRowOnRepeat`, which retrieves the rows by name itself.
 
 ## Change log (`995. Unit Tests/Change Log`)

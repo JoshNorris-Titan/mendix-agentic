@@ -158,7 +158,7 @@ the workspace doctor and session start name each one to delete or rename.
 Gate 1 is always a page. A file that still has any of these reads without failing; the workspace
 doctor warns with the exact key: `workflow.mirror`, `workflow.steps`, `"mirror"` in `workflow.skip`,
 the whole `mirror` block (`mirror.mendixInstall` moves to `studioProInstall`), `screenDemo.mirrorPort`,
-`screenDemo.target: "mirror"` (read as `"app"`), `gate1.output`, and `git.freeRepos` (SPB-283: only the removed git
+`screenDemo.target: "mirror"` (read as `"app"`), `gate1.output`, and `git.freeRepos` (only the removed git
 guard read it). Renamed, still read under the old
 name: `screenDemo.dev` → `screenDemo.deployed`, `screenDemo.target: "dev"` → `"deployed"`. A hands-off
 run refuses until they are gone.
@@ -194,9 +194,9 @@ except the two named there (`autonomous.commitVia: "studio-pro"`, `preflight.ena
 
 ## Git ask rules
 
-The git guard hook was removed in SPB-283. What it was mostly for, keeping git from throwing away a
+The git guard hook was removed. What it was mostly for, keeping git from throwing away a
 ticket's uncommitted model work, is now twelve permission rules in each project's `.claude/settings.json`.
-Since SPB-286 (2.2.0) they are ask rules, not deny rules, so Josh can approve one at the prompt (a plain
+Since 2.2.0 they are ask rules, not deny rules, so Josh can approve one at the prompt (a plain
 `git switch <branch>` in a side repo, say):
 
 ```json
@@ -230,7 +230,7 @@ Josh's word. An unwanted commit is reverted by hand.
 
 What the rules do and don't catch, on Claude Code 2.1.325.
 
-Proven live (`planning/reviews/spb-286-evidence/summary.txt`; the deny form in `planning/reviews/spb-283-evidence/`):
+Proven live (the ask form, and earlier the deny form):
 
 - With a bare `"Bash"` and `"PowerShell"` allow, the ask rules stopped `git switch -c x` and `git reset --hard`
   from both tools in a headless `claude -p` run, in the default mode and in `bypassPermissions`: not run, and
@@ -268,7 +268,7 @@ repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`.
 ## The mirror (retired)
 
 Until 2026-11-13 the suite carried a UI mirror: a generated React copy of each app, shown at a
-Gate 3 of its own before the build. It was retired with SPB-265. Its job, seeing a change before
+Gate 3 of its own before the build. It was retired. Its job, seeing a change before
 it is built, moved to Gate 1's page (a true-to-life design of the part that changes); its checks
 moved to Gate 5 (the running app beside that design, and the screens a styling change can reach).
 The engine, its tests, the port hooks and the nightly check are gone; the history is in
@@ -340,7 +340,7 @@ hand and run `claude plugin uninstall <plugin>@mendix-agentic --scope project` t
 can see, it removes the marketplace for the whole machine, uninstalling the suite from every
 project and deleting its data.
 
-**Moving off the laptop folder** (done on Josh's laptop on 2026-11-03, studio-pro-box SPB-101): with
+**Moving off the laptop folder** (done on Josh's laptop on 2026-11-03): with
 the projects' and user settings switched to the block above, the machine's record still named the
 folder. `claude plugin marketplace update` keeps the recorded source, so the record was replaced
 with `claude plugin marketplace remove mendix-agentic`, then

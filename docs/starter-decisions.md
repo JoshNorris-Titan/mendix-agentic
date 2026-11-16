@@ -26,7 +26,7 @@ the POC (Josh approved tests 1–5, declined the Undo test); results are in
 `plugins/mendix-agentic/skills/studio-pro-authoring/reference/tested-limits.md`.
 
 Step 3 (gates) is built as plugin 0.3.0: gate skills 2, 4, 5, 6, 7 and handoff, the
-model-reviewer, plan-critic and adjudicator agents, and the manual's gates section (since SPB-111 the suite's core). Not yet run on
+model-reviewer, plan-critic and adjudicator agents, and the manual's gates section (since suite 1.7.0 the suite's core). Not yet run on
 a real ticket. Still to build from L8: `/design-options` and the saved workflows for it and for
 level 4–5 review. Next steps after that: model setup (L3–L6, including the Unit Testing module and
 its remote API so Gate 6 can run tests), then the mirror, then the entry skill.
@@ -81,7 +81,7 @@ add more items first; don't start building skills until he says so.
 The full item text lives in `starter-layers-review.html` (open it in a browser). This file holds the
 decisions made while reviewing, so a new session can pick up without rereading the conversation.
 
-**Versions come from GitHub, one way for every project (studio-pro-box SPB-101, 2026-11-03).**
+**Versions come from GitHub, one way for every project (2026-11-03).**
 Claude Code keeps one record per marketplace name for the whole machine, so per-project tag pins
 would overwrite each other, and one laptop-folder declaration would move every project onto the
 folder. Every real project declares `JoshNorris-Titan/mendix-agentic` on the `release` branch (moved
@@ -131,7 +131,7 @@ End-to-end tests are left out of the starter on purpose.
   `C:\Users\Josh\Desktop\artifacts\line-items-discoverability-options.html` (TT-788).
 - **L9 mirror:** the fast lane keeps only the "which screens it reaches" check; the screenshot diff
   is dropped. The add-on is **built now**, alongside the day-one skills, and tested against Titan
-  Time. *Superseded in part (2026-11-03, SPB-098 m1 and m3, shipped in suite 1.12.0 by SPB-104): Josh
+  Time. *Superseded in part (2026-11-03, shipped in suite 1.12.0): Josh
   chose Titan Time's full lane, so the screenshot comparison is back: committed reference pictures
   per mirror page, compared on the screens a style change reaches, with one look from Josh.*
 
@@ -155,7 +155,7 @@ Three research agents compared the workflow with late-2026 top practice; the fin
 are in `workflow-upgrades-review.html`. Josh adopted all 19 suggestions. They are folded into the
 layers page (marked "Workflow upgrades review" in each item's source column):
 
-- **Rulebook:** every manual under 200 lines, rules only (since SPB-111 a project's `CLAUDE.md` holds only its own rules; see below); each gate's procedure is its own skill; no
+- **Rulebook:** every manual under 200 lines, rules only (since suite 1.7.0 a project's `CLAUDE.md` holds only its own rules; see below); each gate's procedure is its own skill; no
   dated history. The root router does not import the mirror's manual (mirror rules are path-scoped).
   One authoring skill acts as a router over ~15 reference chapters, replacing the 46 flat files; no
   skill file over 500 lines.
@@ -267,7 +267,7 @@ written; a mirror or dev project skips the Gate 5 recording with one line.
 
 ## Review and proof habits from Titan Time and WebCoQuote (adopted 2026-11-03)
 
-studio-pro-box SPB-103 (sorted in SPB-098, approved by Josh). Ten habits the two projects grew,
+Approved by Josh. Ten habits the two projects grew,
 now suite behaviour in 1.2.0:
 
 - **The review level is picked after the build**, from what was actually built. Josh picks when
@@ -288,7 +288,7 @@ now suite behaviour in 1.2.0:
 - **A test counts only once shown red** (`run-unit-tests.mjs --expect-red`, with the app restarted
   after breaking and after restoring). Hands-off runs do it while building, because breaking and
   restoring a flow rewrites its file and would make the recorded review stale. On SPB Starter it
-  found a starter test that cannot fail (studio-pro-box SPB-118).
+  found a starter test that cannot fail.
 - **Lint keeps a register** of turned-off rules and accepted findings with reasons, and a run
   counts only with a catalog line saying full mode: on Titan Time's proof copy fast mode reported
   1143 issues and hid 163 access-rule findings that full mode found.
@@ -298,11 +298,11 @@ now suite behaviour in 1.2.0:
   (975 unaccepted) and WebCoQuote (453). A project's own checks run after lint, and any failure
   stops the commit, hands-off runs included (Gate 6 green runs them).
 - **Proof on cloud dev** (`cloud-dev-proof`) is off unless a project turns it on; the wait is
-  GET-only and tested against a local stand-in. Its first live use is studio-pro-box SPB-117.
+  GET-only and tested against a local stand-in.
 
 ## Model-safety and workspace habits from Titan Time and WebCoQuote (adopted 2026-11-03)
 
-studio-pro-box SPB-105 (sorted in SPB-098, approved by Josh). Six habits, suite behaviour in 1.3.0:
+Approved by Josh. Six habits, suite behaviour in 1.3.0:
 
 - **Which app is proven from outside the app** (Josh's pick): the `.mpr.lock` pid must be the
   process Windows' HTTP listener names for the connection port. netstat can't say, because the
@@ -328,9 +328,9 @@ studio-pro-box SPB-105 (sorted in SPB-098, approved by Josh). Six habits, suite 
 
 ## Gate 1 and the ticket habits (adopted 2026-11-03)
 
-studio-pro-box SPB-106 (sorted in SPB-098, approved by Josh). Suite behaviour in 1.4.0:
+Approved by Josh. Suite behaviour in 1.4.0:
 
-- **The suite carries its own Gate 1** (Josh's pick at SPB-098, against the recommendation to leave
+- **The suite carries its own Gate 1** (Josh's pick, against the recommendation to leave
   it personal), so a project gets the whole workflow from the suite. **The suite's copy is the
   original** of the shared core; the personal `gate-1` keeps a marked copy and a suite test fails
   on drift while it is on the machine. Two copies stay because the personal one serves non-Mendix
@@ -347,7 +347,7 @@ studio-pro-box SPB-106 (sorted in SPB-098, approved by Josh). Suite behaviour in
 
 ## General rules come from the suite (adopted 2026-11-03)
 
-SPB-099 section 5, built in SPB-111 (mendix-agentic 1.7.0, mendix-starter 1.2.0):
+Built in mendix-agentic 1.7.0 and mendix-starter 1.2.0:
 
 - **A short core at session start**, not a copy in each project's `CLAUDE.md`: the copy was 10,297
   characters in Ameristar's file, over what Claude Code passes on whole at session start, and a fix

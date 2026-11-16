@@ -27,7 +27,7 @@ Two goals:
   (`reviews/`), the research notes and the scripts that open the research apps in Studio Pro
   (`tools/`). It moved here from `C:\Users\Josh\code\_local\studio-pro-box` on 2026-11-03.
   That folder is now an archive of the cloud-box research: its box pages, `spikes/`
-  and `box/` are there, and the old tickets SPB-001 to SPB-096 are in that folder's git history.
+  and `box/` are there, and the old tickets are in that folder's git history.
 - A project's own facts and rules are in its workspace: `.claude/mendix-project.json`
   (checkout, Studio Pro version, ports, `workflow.rules`, tests) and the
   project's own `CLAUDE.md` files.
@@ -80,7 +80,7 @@ browser, give the path, and wait for approval.
 - **Project rules stay in the project.** Don't write one project's rules into the suite.
   If two projects need the same rule, that's the signal to move it into the suite.
 - **Proving a change on a project uses a copy, never the real checkout's branch history.**
-  Tests and spikes use the throwaway app from SPB-011, or a proof copy of the project
+  Tests and spikes use the throwaway app, or a proof copy of the project
   (as with `tt-proof` and `wq-proof`). The throwaway is `C:\Users\Josh\Mendix\spb-throwaway`
   (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.

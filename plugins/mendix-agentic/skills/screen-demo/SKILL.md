@@ -20,7 +20,7 @@ caption bar. Nothing appears on Josh's screen until the finished file opens.
 Whatever the setting, the deployed environment is recorded when Josh asks for "dev" (or
 `cloud-dev-proof` runs) and `screenDemo.deployed.url` is set. Old values still read: `"dev"` is
 `"deployed"`, the `screenDemo.dev` block is `screenDemo.deployed`, and `"mirror"` (the design mirror,
-retired with SPB-265 on 2026-11-13) is `"app"`; the workspace doctor says to change them.
+retired on 2026-11-13) is `"app"`; the workspace doctor says to change them.
 
 **Skipped**, with one line saying so, when nothing a user sees changed. A styling-only change that a
 user sees is recorded. If a later gate fixes anything on a recorded screen, record that part again.
