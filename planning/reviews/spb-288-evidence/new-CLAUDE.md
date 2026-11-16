@@ -29,7 +29,7 @@ Mendix\Purchasing\         <- sessions run HERE. All agentic config lives here.
   .ai-context\skills\      Purchasing's integration notes, read on demand
   docs\lint-register.md
   plans\                   approved plans (PUR-###), and investigations that outlive a session
-  mdlsource\               archive: the mxcli-era change scripts
+  work\                    the suite's working files (plans in progress, Gate 1 pages, hand-off notes)
   main\                    <- the Purchasing model repo (Team Server). Nothing agentic is committed there.
 ```
 
@@ -74,8 +74,9 @@ them:
   hypothesis.
 - **The plan** names what's out of scope and writes acceptance criteria as concrete assertions:
   "reading `PurchaseApprovals.Y` over the connection shows `X:Type`", "OQL `Z` returns N rows",
-  "the approver's overview lists the request after submit". Once Josh approves it, save a copy to
-  `plans\PUR-<ticket>-<short-desc>.md`: this project keeps a record of every approved plan.
+  "the approver's overview lists the request after submit". The suite writes it to
+  `work\plans\<TICKET>.md`; once Josh approves it, also copy it to `plans\PUR-<ticket>-<short-desc>.md`:
+  this project keeps a record of every approved plan.
 - **The hand-off** (Gate 6, the summary) names every element touched, restates the criteria against
   the evidence, says plainly that it is live but unsaved, and calls out every deviation from the
   approved plan.
@@ -116,7 +117,7 @@ working: their Mendix guidance holds, their mxcli write commands don't (the suit
 ## Project map
 
 - **PurchaseApprovals**: the app: 34 entities, 390 microflows, 90 pages, 2 workflows
-  (`PurchaseRequestItem`, `PurchaseRequestItem_Budgetary`). Microflows are named `ACT_` (UI action),
+  (`PurchaseRequestItem_V2`, `PurchaseRequestItem_Budgetary`). Microflows are named `ACT_` (UI action),
   `DS_` (data source), `SUB_` (helper) and `VAL_` (validation). Core flow: `Request` →
   `RequestItem` → multi-level approval (amount and cost-centre thresholds via `ApprovalLimit`,
   `Plant`, `PurchasingGroup`, `Employee`) → `PurchaseOrderHeader` / `PurchaseOrderItem` → SAP.
@@ -127,5 +128,6 @@ working: their Mendix guidance holds, their mxcli write commands don't (the suit
   assistant). Other custom-wired Marketplace modules: **Email_Connector**, **DocumentGeneration**
   (PO documents), **ExcelImporter** / **DataImporter** (bulk request import), **AuditTrail**,
   **XLSReport**. Everything else is standard Mendix Marketplace or system. 32 modules in all.
-- Roles: **Requester**, **Approver**, **CorporatePurchaser**, **PlantPurchaser**,
-  **Administrator**. Sign-in is **OIDC** / **MendixSSO**.
+- User roles (8): **Requestor** (spelled so in the model), **Approver**, **ApprovalManager**,
+  **CorporatePurchaser**, **PlantPurchaser**, **Administrator**, **Impersonator**, and the guest
+  role **Anonymous** (guest access is on). Sign-in is **OIDC** / **MendixSSO**.

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-288 Evidence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+pre.diff { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 12px/1.45 var(--mono); max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; }
+pre.diff .a { color: var(--accent); } pre.diff .d { color: var(--muted); text-decoration: line-through; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td, th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+ul.facts { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-288 · Evidence · waiting for your approval to close</span>
+    <h1>Purchasing is on the suite</h1>
+    <span class="kind">Evidence</span>
+  </header>
+
+  <section class="summary">
+    <p>Purchasing now lives in <code>Mendix\Purchasing</code>, with the app inside it as <code>main</code>. The app itself is untouched: same branch, same last commit, nothing modified. A session started there runs the suite and Purchasing's own rules, its health check is all clear, the style checks pass with today's problems accepted, and the backup folder follows the new layout.</p>
+    <p class="moved"><b>From the review:</b> a reviewer with none of this session's context found 12 things. Seven were real and are fixed. The worst was the suite's working folder missing from the backup; two others were wrong facts about the app carried over from the old instruction file. One is the suite's design: Claude can commit without a prompt, but only through the suite's own commit step and only when you ask in your own words. Your column below is my verdict, not the reviewer's.</p>
+  </section>
+
+  <section>
+    <h2>Each requirement and its proof</h2>
+    <ul class="facts">
+      <li><b>Tried on a copy first, approved by you:</b> <code>spb-288-proof-review.html</code>, your answers on the ticket.</li>
+      <li><b>App moved, history unchanged:</b> last commit <code>7a9befd5</code> and a clean tree before and after (<code>real-before\git-*.txt</code>).</li>
+      <li><b>Suite declared from GitHub, installed, version recorded:</b> 2.2.0 installed, recorded and newest (<code>real-upgrade-check.txt</code>).</li>
+      <li><b>Settings:</b> port 7783, 11.12.2, identity modules, style checks on, no tests; no problems (<code>real-settings-problems.txt</code>).</li>
+      <li><b>Purchasing's own rules:</b> in the workspace instruction file, with the review's fixes (<code>new-CLAUDE.md</code>).</li>
+      <li><b>Old hooks and commands retired, integration notes kept:</b> 9 notes kept, everything else in the backup's history.</li>
+      <li><b>No private copies of suite files:</b> only the 29 style rules, which must sit beside the app file (<code>real-private-copies.txt</code>).</li>
+      <li><b>Health check, session start, backup:</b> all clear (<code>real-doctor.txt</code>); 27 skills and <code># Purchasing: project rules</code> (<code>real-session-start.txt</code>); backup commits <code>80308f6</code> and <code>390d561</code>.</li>
+      <li><b>Style checks:</b> 1,934 of 1,934 accepted, full mode (<code>real-lint-register.txt</code>).</li>
+    </ul>
+    <p>Evidence files are in <code>planning\reviews\spb-288-evidence\</code>.</p>
+  </section>
+
+  <section>
+    <h2>The review's findings</h2>
+    <table><thead><tr><th>#</th><th>Finding</th><th>What happened</th><th>My verdict</th></tr></thead><tbody>
+<tr><td>1</td><td>The suite's working folder (plans in progress, hand-off notes) wasn't backed up or named in the layout</td><td>Fixed: added to the backup and the instruction file</td><td>Real</td></tr>
+<tr><td>2</td><td>The instruction file named an approval workflow that no longer exists (it's now the V2 one)</td><td>Fixed</td><td>Real, carried over from the old file</td></tr>
+<tr><td>3</td><td>The role list misspelled Requestor and left out three roles</td><td>Fixed: all 8 roles listed</td><td>Real, carried over</td></tr>
+<tr><td>4</td><td>Two accepted lint findings are reported for the whole app, so accepting them also hides any new one of the same kind</td><td>Reasons now say so plainly</td><td>Real, and a limit of the suite</td></tr>
+<tr><td>5</td><td>The plans folder note said plans stay in chat; the suite writes them to a file</td><td>Fixed</td><td>Real</td></tr>
+<tr><td>6</td><td>Claude can commit from the workspace without a prompt; the old setup refused it</td><td>Left: the suite's design since last week</td><td>True, intended</td></tr>
+<tr><td>7</td><td>The workspace wasn't trusted yet</td><td>Resolved: you trusted it</td><td>True at review time</td></tr>
+<tr><td>8</td><td>The evidence copy of the instruction file was from before your proof answers</td><td>Fixed</td><td>Real, low impact</td></tr>
+<tr><td>9</td><td>One small settings file is skipped by your global git ignore in the backup</td><td>Left: its one setting is also in the main settings file</td><td>Harmless</td></tr>
+<tr><td>10</td><td>The mock SAP service was never in any backup</td><td>Fixed: backed up (its downloaded packages excluded)</td><td>Real, older than this move</td></tr>
+<tr><td>11</td><td>Two build files still name the old folder</td><td>Left: Studio Pro rewrites them on the next run</td><td>Harmless</td></tr>
+<tr><td>12</td><td>A few old convenience permissions were dropped; spare port list covers only same-version apps</td><td>Left, as for DataConnect</td><td>Minor</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. Close the ticket?</legend>
+        <label class="opt"><input type="radio" name="q1" value="Approved, close it" checked><span>Approved, close it <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not yet (say what in the notes)"><span>Not yet (say what in the notes)</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. DataConnect has the same backup gap (finding 1)</legend>
+        <p class="why">Its backup also leaves out the suite's working folder.</p>
+        <label class="opt"><input type="radio" name="q2" value="File a ticket to add it to DataConnect's backup" checked><span>File a ticket to add it to DataConnect's backup <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Leave it"><span>Leave it</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. Lint findings reported for the whole app (finding 4)</legend>
+        <p class="why">Accepting one today hides every new one of that kind, in every project. The suite could count them instead, so a new one still stops a commit.</p>
+        <label class="opt"><input type="radio" name="q3" value="File a suite ticket to count whole-app findings instead of accepting them blindly" checked><span>File a suite ticket to fix it <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" value="Leave it"><span>Leave it</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Corrections, or just 'approved'."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = [
+    'SPB-288 evidence answers',
+    '1. Close: ' + pick('q1'),
+    '2. DataConnect backup gap: ' + pick('q2'),
+    '3. Whole-app lint findings: ' + pick('q3'),
+    'Notes: ' + (notes || '(none)')
+  ].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 7; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>
