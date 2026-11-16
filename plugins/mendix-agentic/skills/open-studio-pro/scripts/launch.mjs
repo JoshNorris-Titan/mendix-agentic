@@ -19,7 +19,7 @@ import { parseNetstat } from "../../studio-pro-authoring/scripts/lib/app-identit
 
 export { compareVersions, branchWarning };
 
-// Where Studio Pro <version> is installed: `studioProInstall` (the old `mirror.mendixInstall` is read as it, lib/settings.mjs), else Mendix's default folder.
+// Where Studio Pro <version> is installed: `studioProInstall`, else Mendix's default folder.
 export function installDir(project) {
   return (project.studioProInstall ?? `C:/Program Files/Mendix/${project.studioProVersion}`).replace(/\\/g, "/");
 }

@@ -150,8 +150,7 @@ path that answers the question.
 
 **Naming and house style**
 - **Naming**: the **Naming rules** fact. The starter's: every rule in the plugin's
-  `rules/naming.json` (read it); the write-time hook already enforces the rules marked
-  `hook: true`, so check the rest yourself. A project's own file: its rules the same way. None
+  `rules/naming.json` (read it); check every rule, as no hook checks names at write time. A project's own file: its rules the same way. None
   named: the naming the project's rule files set, else the module's existing names.
 - **Only when the House style fact is `starter`**, also check the starter's house style
   (`skills/studio-pro-authoring/reference/starter-house-style.md` in the plugin): page suffixes,

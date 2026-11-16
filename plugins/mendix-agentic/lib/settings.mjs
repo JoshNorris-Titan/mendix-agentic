@@ -12,10 +12,7 @@
 //   mprPath       the app file (`mpr`, else the only .mpr in the checkout), or null
 //   raw           the file exactly as written
 //   problems      fields set to a value of the wrong kind; each falls back to its default
-//   retired       settings the suite no longer reads (the mirror and per-project step names, retired on
-//                 2026-11-13; gate1.output; git.freeRepos), and old spellings still read under their new name:
-//                 [{ key, action, to, line }].
-//                 Never a failure: the setting is dropped (or read under its new name) and the workspace doctor warns
+// A key the reader doesn't know is kept as written and otherwise ignored, never a failure.
 // It returns null when there is no settings file, and { error } (no settings) when the file doesn't parse.
 //
 // On the command line (for skills and PowerShell scripts):
@@ -32,7 +29,7 @@ import { fileURLToPath } from "node:url";
 export const SETTINGS_FILE = path.join(".claude", "mendix-project.json");
 
 // The suite's six gates, in order, and the skill that runs each. Numbered the same in every project: a
-// project no longer renames them (workflow.steps is retired, below).
+// project doesn't rename them.
 export const STEPS = [
   { key: "understand", name: "Gate 1", skill: "gate-1-understand" },
   { key: "plan", name: "Gate 2", skill: "gate-2-plan" },
@@ -46,78 +43,6 @@ export const STEPS = [
 // skippable: a project that leaves it out every time, rather than Josh saying "auto-approve" per ticket,
 // still gets the plan file written as the build's notes and no stop; it changes no gate's number.
 export const SKIPPABLE = ["plan"];
-
-// Settings the suite no longer reads (2026-11-13: the mirror retired, the six gates numbered the same in
-// every project, Gate 1 always a page). A project file that still has them reads without failing: each is dropped,
-// and retiredSettings() names it for the workspace doctor and session start to say "delete this".
-const RETIRED_WHY = {
-  "workflow.mirror": "the mirror was retired",
-  "workflow.steps": "the six gates are numbered the same in every project; a project no longer renames them",
-  mirror: "the mirror was retired",
-  "screenDemo.mirrorPort": "the mirror was retired",
-  "gate1.output": "Gate 1 is always a local page now",
-  // 2026-11-13: only the git guard read it, and the guard was removed; no repo needs freeing any more.
-  "git.freeRepos": "the git guard was removed, so no repo needs listing",
-};
-// Old spellings still read under their new name, until the project renames them.
-const RENAMED = {
-  "screenDemo.dev": "screenDemo.deployed",
-  "mirror.mendixInstall": "studioProInstall",
-};
-
-// What a project's file holds that the suite retired or renamed: [{ key, action: "delete" | "rename" | "change", to,
-// line }], one per thing to do, each line saying exactly what to do in .claude/mendix-project.json.
-export function retiredSettings(raw) {
-  const out = [];
-  if (!isObj(raw)) return out;
-  const add = (key, action, to, line) => out.push({ key, action, to: to ?? null, line });
-  for (const key of ["workflow.mirror", "workflow.steps", "screenDemo.mirrorPort", "gate1.output", "git.freeRepos"]) {
-    if (getPath(raw, key) !== undefined) add(key, "delete", null, `delete "${key}": ${RETIRED_WHY[key]}`);
-  }
-  if (raw.mirror !== undefined) {
-    const keys = isObj(raw.mirror) ? Object.keys(raw.mirror) : [];
-    for (const k of keys) {
-      const key = `mirror.${k}`;
-      if (RENAMED[key]) add(key, "rename", RENAMED[key], `move "${key}" to "${RENAMED[key]}" (read there until then)`);
-      else add(key, "delete", null, `delete "${key}": ${RETIRED_WHY.mirror}`);
-    }
-    if (!keys.length) add("mirror", "delete", null, `delete "mirror": ${RETIRED_WHY.mirror}`);
-  }
-  const skip = getPath(raw, "workflow.skip");
-  if (Array.isArray(skip) && skip.includes("mirror")) add("workflow.skip", "change", null, `remove "mirror" from "workflow.skip": the mirror step was retired`);
-  const target = getPath(raw, "screenDemo.target");
-  if (target === "mirror") add("screenDemo.target", "change", "app", `change "screenDemo.target" from "mirror" to "app" (read as "app" until then): the mirror was retired`);
-  if (target === "dev") add("screenDemo.target", "change", "deployed", `change "screenDemo.target" from "dev" to "deployed" (read as "deployed" until then)`);
-  if (getPath(raw, "screenDemo.dev") !== undefined) add("screenDemo.dev", "rename", "screenDemo.deployed", `rename "screenDemo.dev" to "screenDemo.deployed" (read there until then)`);
-  return out;
-}
-
-// The file as the suite reads it: retired settings dropped, old spellings moved to their new names (a new name the
-// file also sets wins). The original stays in `raw`.
-function current(raw) {
-  const r = structuredClone(isObj(raw) ? raw : {});
-  const drop = (dotted) => {
-    const keys = dotted.split(".");
-    const parent = keys.length > 1 ? getPath(r, keys.slice(0, -1).join(".")) : r;
-    if (isObj(parent)) delete parent[keys.at(-1)];
-  };
-  const install = getPath(r, "mirror.mendixInstall");
-  if (install !== undefined && r.studioProInstall === undefined) r.studioProInstall = install;
-  for (const key of ["workflow.mirror", "workflow.steps", "mirror", "screenDemo.mirrorPort", "gate1.output", "git.freeRepos"]) drop(key);
-  if (isObj(r.gate1) && !Object.keys(r.gate1).length) delete r.gate1;
-  if (isObj(r.git) && !Object.keys(r.git).length) delete r.git;
-  if (isObj(r.workflow) && Array.isArray(r.workflow.skip)) r.workflow.skip = r.workflow.skip.filter((k) => k !== "mirror");
-  if (isObj(r.screenDemo)) {
-    if (r.screenDemo.dev !== undefined) {
-      if (isObj(r.screenDemo.dev)) r.screenDemo.deployed = { ...r.screenDemo.dev, ...(isObj(r.screenDemo.deployed) ? r.screenDemo.deployed : {}) };
-      else if (r.screenDemo.deployed === undefined) r.screenDemo.deployed = r.screenDemo.dev;
-      delete r.screenDemo.dev;
-    }
-    if (r.screenDemo.target === "mirror") r.screenDemo.target = "app";
-    if (r.screenDemo.target === "dev") r.screenDemo.target = "deployed";
-  }
-  return r;
-}
 
 // The safety floor (core.md). A project's settings can't turn any of these off; the only
 // loosenings are the named settings below, or Josh's word for one session.
@@ -158,7 +83,6 @@ function defaults(home) {
     mcpPort: { value: null, kind: "port" },
     studioProVersion: { value: null, kind: "string" },
     // Where that Studio Pro is installed (open-studio-pro, a hands-off run, lint): default C:/Program Files/Mendix/<studioProVersion>.
-    // Was mirror.mendixInstall, still read from there until a project moves it.
     studioProInstall: { value: null, kind: "string" },
     localAppUrl: { value: "http://localhost:8080", kind: "string" },
     "identity.modules": { value: [], kind: "strings" },
@@ -227,7 +151,6 @@ function defaults(home) {
     "screenDemo.dir": { value: path.join(home, "Desktop", "artifacts", "recordings"), kind: "string" },
     // What screen-demo records: "app" the local run after the work (the default), or "deployed" a
     // deployed environment (development, sandbox or test) at deployed.url, signed in through its own sign-in page.
-    // Old values: "dev" is read as "deployed", "mirror" as "app"; the old screenDemo.dev block as screenDemo.deployed.
     "screenDemo.target": { value: "app", kind: ["app", "deployed"] },
     "screenDemo.deployed.url": { value: null, kind: "string" },
     "screenDemo.deployed.signInPath": { value: "/login.html", kind: "string" },
@@ -299,7 +222,7 @@ export function findWorkspace(start = process.env.CLAUDE_PROJECT_DIR || process.
 
 // The settings for one parsed file. Exported for tests and for code that already holds the parsed file.
 export function normalize(raw, workspace, { home = os.homedir() } = {}) {
-  const eff = current(raw);
+  const eff = isObj(raw) ? raw : {};
   const s = structuredClone(eff);
   const problems = [];
   for (const [field, { value, kind }] of Object.entries(defaults(home))) {
@@ -330,7 +253,6 @@ export function normalize(raw, workspace, { home = os.homedir() } = {}) {
   }
   s.raw = raw;
   s.problems = problems;
-  s.retired = retiredSettings(raw);
   return s;
 }
 
@@ -467,7 +389,7 @@ export function floorExceptions(s) {
 }
 
 // One plain line per thing a session should hear about this project's settings: a skipped plan stop, floor
-// exceptions in effect, fields set to a value of the wrong kind, and retired settings still in the file. Empty when
+// exceptions in effect, and fields set to a value of the wrong kind. Empty when
 // there is nothing to say.
 export function sessionNotes(s) {
   if (!s || s.error) return s && s.error ? [`mendix-agentic: ${s.error}. Hooks that need it treat this as no project.`] : [];
@@ -491,9 +413,6 @@ export function sessionNotes(s) {
     lines.push("Safety floor: this project switches off the first-write checks (preflight.enabled: false), so nothing proves the Studio Pro connection is this checkout's app or that the checkout is current before a write. Check by hand before writing.");
   }
   for (const p of s.problems) lines.push(`mendix-agentic settings: ${p}.`);
-  if (s.retired && s.retired.length) {
-    lines.push(`mendix-agentic settings: .claude/mendix-project.json still has settings the suite retired or renamed, which it reads past: ${s.retired.map((r) => r.line).join("; ")}. The workspace doctor (studio-pro-authoring/scripts/workspace-doctor.mjs) lists them too.`);
-  }
   return lines;
 }
 

@@ -1,7 +1,6 @@
 // screen-demo helpers: record the app in a headless browser to a captioned .webm. What is recorded is the
 // project's screenDemo.target: "app" the local run after the work (the default), or "deployed"
-// a deployed development, sandbox or test environment. startDemo({ target }) overrides it for one recording ("dev"
-// is still read as "deployed", and the retired "mirror" as "app").
+// a deployed development, sandbox or test environment. startDemo({ target }) overrides it for one recording.
 // Import from a per-demo script in $CLAUDE_JOB_DIR/tmp, as a file:/// URL:
 //   import { startDemo } from "file:///<plugin root>/skills/screen-demo/scripts/demo-lib.mjs";
 //   const d = await startDemo({ ticket: "orx-12", name: "rolea-approve-order" });

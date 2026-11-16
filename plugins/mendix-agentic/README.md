@@ -21,18 +21,19 @@ mendix-starter; its history is in `CHANGELOG.md`.
     mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
     checkout (redirections, file commands, cmdlets), except in the folders listed in
     `checkoutWrites.allowedPaths`. It stops the ordinary forms of an honest mistake and is not a
-    sandbox: a link made earlier in the same command and then written through, a script file's own
-    writes, and the Write and Edit tools are not covered. A project whose `checkout` is the workspace
+    sandbox: it reads the plain forms only (since 2026-11-16 not .NET file calls, `-EncodedCommand`,
+    writes through links or junctions, PowerShell parameter prefixes, xargs, awk or the rarer file tools),
+    and a script file's own writes and the Write and Edit tools are not covered. A project whose `checkout` is the workspace
     itself (`"."`, like the throwaway) has every shell write in the workspace refused, on purpose: the
     whole workspace is the app, so it lists the folders it writes;
   - Studio Pro commit and push refused, and running the app allowed per workspace;
-  - a restore point before every model write;
+  - a restore point before every model write (`hooks/pre-write.mjs`, one hook that also runs the
+    builder's brief check and the first-write proof below, each part isolated from the others);
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
-  - a write-time naming check;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
-    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
-    settings and settings the suite retired or renamed in one go;
+    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, and stray agent
+    settings in one go;
   - before every page write a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at Gate 5 once the app has run (`role-visibility.mjs`);
@@ -101,7 +102,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
 | `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested) and whether a write saves itself (11.12.6, 11.15.x) |
-| `studioProInstall` | `C:/Program Files/Mendix/<studioProVersion>` | where that Studio Pro is installed (`open-studio-pro`, hands-off runs, lint); was `mirror.mendixInstall`, still read there until moved |
+| `studioProInstall` | `C:/Program Files/Mendix/<studioProVersion>` | where that Studio Pro is installed (`open-studio-pro`, hands-off runs, lint) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
@@ -111,7 +112,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `workflow.roleScreens` | `false` | a hands-off run's prove step signs in to the local app as each role |
 | `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build (with or without auto-approve) |
 | `review.planCritic` | `true` | a critic reads risky plans before Josh does |
-| `naming.rules` | none, no check | the rule set the write-time naming check applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
+| `naming.rules` | none, no check | the rule set the Gate 4 reviewer applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
 | `standardMendixMode` | `false` | `true`: standard Mendix mode. The suite builds with Mendix's own widgets: a table is a Data grid 2, and layout grids, group boxes, combo boxes and the app's other stock and Marketplace widgets are used where they fit (`studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*). The builder, the plan, design options and the reviewer follow it, session start and the workspace doctor say it is on, and the Data grid 2 styling checks run as before. `false`: tables are hand-built (`grid-tables.md`), as always |
 | `docs.emailCatalog` | none (the starter's `"docs/email-catalog.md"` for a starter-style project) | where the project's list of emails lives, relative to the workspace; the Gate 4 reviewer checks every new email has an entry there. Unset elsewhere: no email-list check |
 | `keepInCheckout` | none | agent files the project keeps inside its checkout on purpose, relative to the checkout (e.g. `["CLAUDE.md", ".claude"]`): the workspace doctor shows them instead of warning, and the reviewer's brief names them so it doesn't flag them as strays. Any other agent file in the checkout still warns, unless the checkout's git ignores it (then no commit carries it, and the doctor shows it) |
@@ -141,7 +142,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
 | `screenDemo.dir` | `Desktop\artifacts\recordings` | where demo videos are saved |
 | `screenDemo.target` | `"app"` | what `screen-demo` records: `"app"` the local run after the work, `"deployed"` a deployed development, sandbox or test environment once the change is deployed (`"dev"` is still read as `"deployed"`) |
-| `screenDemo.deployed.url` | none | the deployed environment's address (https; `<cloud.subdomain>-<env>.mendixcloud.com`, which needs `cloud.subdomain` and an environment not named production or prod, or `<app>-sandbox.mxapps.io`); without it nothing is recorded there. The old `screenDemo.dev` block is read as `screenDemo.deployed` |
+| `screenDemo.deployed.url` | none | the deployed environment's address (https; `<cloud.subdomain>-<env>.mendixcloud.com`, which needs `cloud.subdomain` and an environment not named production or prod, or `<app>-sandbox.mxapps.io`); without it nothing is recorded there |
 | `screenDemo.deployed.signInPath` | `"/login.html"` | the environment's sign-in page |
 | `screenDemo.deployed.usernameField` / `passwordField` / `signInButton` | `#usernameInput` / `#passwordInput` / `#loginButton` | CSS selectors of its sign-in fields, for an app with its own sign-in page |
 | `screenDemo.deployed.passwordEnv` | `"MX_DEV_PASSWORD"` | the env variable holding the test account's password there |
@@ -155,15 +156,6 @@ the workspace doctor and session start name each one to delete or rename.
 | `launch.minFreeRamGB` | `1.5` | the free memory `open-studio-pro` needs before it launches |
 | `launch.onSessionStart` | `true` | a new session opens the app in Studio Pro (through `open-studio-pro`, with all its checks, as a background command it starts at once) when it isn't answering on `mcpPort`, and says when to reconnect with `/mcp`; `false` turns it off |
 | `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
-
-**Retired settings (2026-11-13).** The mirror and per-project gate names were retired, and
-Gate 1 is always a page. A file that still has any of these reads without failing; the workspace
-doctor warns with the exact key: `workflow.mirror`, `workflow.steps`, `"mirror"` in `workflow.skip`,
-the whole `mirror` block (`mirror.mendixInstall` moves to `studioProInstall`), `screenDemo.mirrorPort`,
-`screenDemo.target: "mirror"` (read as `"app"`), `gate1.output`, and `git.freeRepos` (only the removed git
-guard read it). Renamed, still read under the old
-name: `screenDemo.dev` → `screenDemo.deployed`, `screenDemo.target: "dev"` → `"deployed"`. A hands-off
-run refuses until they are gone.
 
 **The next-task list** (`next-task`). A project keeps its own list of what to do next, and
 `/next-task` takes the top of it: the first item as written (never re-sorted or skipped), read in

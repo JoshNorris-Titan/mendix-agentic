@@ -66,10 +66,6 @@ test("settings: an empty file gets every approved default", () => {
     studioProInstall: null,
   };
   for (const [field, value] of Object.entries(want)) assert.deepEqual(S.getPath(s, field), value, field);
-  // retired with the mirror: no default is filled in for any of them
-  for (const gone of ["workflow.mirror", "workflow.steps", "mirror", "screenDemo.mirrorPort", "screenDemo.dev", "gate1"]) assert.equal(S.getPath(s, gone), undefined, gone);
-  assert.equal(s.mirrorDir, undefined);
-  assert.deepEqual(s.retired, []);
   // jira.board left the list: no default is filled in, and a file that still sets it is no problem
   assert.equal(S.getPath(s, "jira.board"), undefined);
   assert.deepEqual(S.normalize({ jira: { board: "42" } }, null).problems, []);
@@ -102,81 +98,12 @@ test("the steps command prints the six gates, the same in every project", () => 
   } finally { w.done(); }
 });
 
-test("retired settings never fail a file; each is named with what to do", () => {
-  // Titan Time's and WebCoQuote's files as they stood before the mirror was retired (2026-11-13)
-  const old = {
-    name: "Old", checkout: "main",
-    workflow: { rules: ["main/CLAUDE.md"], mirror: "ui", skip: ["plan", "mirror"], steps: { plan: "Gate 1", mirror: "Gate 2", build: "Gate 3", review: "Gate 4", verify: "Gate 5", summary: "Gate 6" } },
-    mirror: { nightly: true, nightlyTime: "03:00", stylingFastLane: false, mendixInstall: "D:/Mendix/11.12.2", modules: ["Main"] },
-    gate1: { output: "page" },
-    screenDemo: { target: "mirror", mirrorPort: 5174 },
-  };
-  const s = S.normalize(old, null);
-  assert.deepEqual(s.problems, [], s.problems.join("\n"));
-  assert.deepEqual(s.workflow.skip, ["plan"]); // "mirror" read past
-  assert.equal(s.workflow.mirror, undefined);
-  assert.equal(s.workflow.steps, undefined);
-  assert.equal(s.mirror, undefined);
-  assert.equal(s.gate1, undefined);
-  assert.equal(s.screenDemo.target, "app"); // the retired "mirror" is read as the local app
-  assert.equal(s.screenDemo.mirrorPort, undefined);
-  assert.equal(s.studioProInstall, "D:/Mendix/11.12.2"); // moved, still read
-  assert.deepEqual(S.steps(s).map((x) => x.name), ["Gate 1", "Gate 2", "Gate 3", "Gate 4", "Gate 5", "Gate 6"]);
-  const keys = s.retired.map((r) => `${r.action} ${r.key}`);
-  for (const k of ["delete workflow.mirror", "delete workflow.steps", "delete gate1.output", "delete screenDemo.mirrorPort",
-    "delete mirror.nightly", "delete mirror.nightlyTime", "delete mirror.stylingFastLane", "delete mirror.modules",
-    "rename mirror.mendixInstall", "change workflow.skip", "change screenDemo.target"]) assert.ok(keys.includes(k), `${k} in ${keys.join(", ")}`);
-  assert.equal(s.retired.find((r) => r.key === "mirror.mendixInstall").to, "studioProInstall");
-  assert.ok(S.sessionNotes(s).some((l) => /retired or renamed/.test(l) && /delete "workflow\.steps"/.test(l)), S.sessionNotes(s).join("\n"));
-  // the raw file is kept as written
-  assert.deepEqual(s.raw, old);
-});
-
-test("the workspace doctor warns with the exact retired keys, and is quiet on a clean file", async () => {
-  const { doctor } = await import(pathToFileURL(path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "workspace-doctor.mjs")).href);
-  const w = workspace({ name: "Demo", mcpPort: 7796, workflow: { mirror: "ui", steps: { plan: "Gate 1" } }, mirror: { nightly: true, mendixInstall: "D:/x" }, gate1: { output: "page" }, screenDemo: { target: "dev", dev: { url: "https://demo-dev.mendixcloud.com" } } });
-  try {
-    const r = doctor(w.ws, readProject(w.ws));
-    const warns = r.lines.filter((l) => l.includes("WARN") && l.includes("mendix-project.json:"));
-    for (const want of ['delete "workflow.mirror"', 'delete "workflow.steps"', 'delete "mirror.nightly"', 'move "mirror.mendixInstall" to "studioProInstall"',
-      'delete "gate1.output"', 'change "screenDemo.target" from "dev" to "deployed"', 'rename "screenDemo.dev" to "screenDemo.deployed"']) {
-      assert.ok(warns.some((l) => l.includes(want)), `${want} in:\n${r.lines.join("\n")}`);
-    }
-    assert.ok(r.bad >= warns.length);
-    assert.ok(!r.lines.some((l) => /== mirror ==/.test(l)));
-  } finally { w.done(); }
-  const c = workspace({ name: "Demo", mcpPort: 7796 });
-  try {
-    const r = doctor(c.ws, readProject(c.ws));
-    assert.ok(r.lines.some((l) => /ok\s+no retired or renamed settings/.test(l)), r.lines.join("\n"));
-    assert.ok(!r.lines.some((l) => /WARN .*mendix-project\.json:/.test(l)));
-  } finally { c.done(); }
-});
-
-test("git.freeRepos is retired with the git guard: dropped, named for deletion, never a problem", () => {
-  const s = S.normalize({ name: "Demo", git: { freeRepos: ["tests"] } }, null);
+test("a key the reader doesn't know is ignored, never a failure", () => {
+  const raw = { name: "Demo", somethingNew: { a: 1 }, workflow: { mirror: "ui" }, git: { freeRepos: ["tests"] } };
+  const s = S.normalize(raw, null);
   assert.deepEqual(s.problems, []);
-  assert.equal(s.git, undefined);
-  const r = s.retired.find((x) => x.key === "git.freeRepos");
-  assert.ok(r && r.action === "delete" && /delete "git\.freeRepos": the git guard was removed/.test(r.line), JSON.stringify(s.retired));
-  assert.deepEqual(s.raw.git, { freeRepos: ["tests"] });
-});
-
-test("screenDemo.dev is read as screenDemo.deployed, and target dev as deployed", () => {
-  const s = S.normalize({ screenDemo: { target: "dev", dev: { url: "https://demo-dev.mendixcloud.com", changeAccounts: ["tester"] } } }, null);
-  assert.deepEqual(s.problems, []);
-  assert.equal(s.screenDemo.target, "deployed");
-  assert.equal(s.screenDemo.deployed.url, "https://demo-dev.mendixcloud.com");
-  assert.deepEqual(s.screenDemo.deployed.changeAccounts, ["tester"]);
-  assert.equal(s.screenDemo.deployed.signInPath, "/login.html");
-  assert.equal(s.screenDemo.dev, undefined);
-  // the new name wins when a file has both
-  const both = S.normalize({ screenDemo: { dev: { url: "https://old-dev.mendixcloud.com" }, deployed: { url: "https://new-test.mendixcloud.com" } } }, null);
-  assert.equal(both.screenDemo.deployed.url, "https://new-test.mendixcloud.com");
-  // a value of neither kind still falls back with a problem
-  const bad = S.normalize({ screenDemo: { target: "production" } }, null);
-  assert.equal(bad.screenDemo.target, "app");
-  assert.ok(bad.problems.some((p) => /screenDemo\.target .* must be "app" or "deployed"/.test(p)), bad.problems.join("\n"));
+  assert.equal(s.name, "Demo");
+  assert.deepEqual(s.raw, raw);
 });
 
 test("settings: an existing project's file with nothing new set keeps its values and gets the defaults", () => {
@@ -201,7 +128,6 @@ test("settings: an existing project's file with nothing new set keeps its values
   assert.deepEqual(t.workflow.skip, []);
   assert.equal(t.localAppUrl, "http://localhost:8081");
   assert.deepEqual(t.problems, []);
-  assert.deepEqual(t.retired, []);
   assert.deepEqual(S.floorExceptions(t).map((x) => x.field), ["autonomous.commitVia"]);
   assert.deepEqual(S.sessionNotes(t), []);
 });
@@ -256,15 +182,6 @@ test("settings: the hooks and the hands-off runner agree the checkout is main by
     assert.equal(readProject(w.ws).checkoutDir, path.join(w.ws, "main"));
   } finally { w.done(); }
 });
-test("a hands-off run refuses while retired settings are left in the file", () => {
-  const w = workspace({ name: "Demo", mcpPort: 7796, studioProVersion: "11.12.6", workflow: { mirror: "ui", steps: { plan: "Gate 1" } }, autonomous: { app: "demo", reviewPort: 8810, modelPort: 8798 } });
-  try {
-    const r = spawnSync("node", [path.join(PLUGIN, "skills", "autonomous", "scripts", "config.mjs")], { encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: w.ws } });
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, /REFUSED: .*retired or renamed.*delete "workflow\.mirror".*delete "workflow\.steps"/);
-  } finally { w.done(); }
-});
-
 test("settings: nothing else in the suite parses the settings file itself", () => {
   // The two scripts that rewrite the file (switching hands-off runs on, recording the suite version) read it
   // as written so they can keep it as written; everything else goes through lib/settings.mjs.
@@ -313,25 +230,6 @@ test("backup: the workspace is pushed only when backup.autoPush is on", () => {
   } finally { w.done(); }
 });
 
-test("naming: the check applies only the rule set naming.rules names", () => {
-  const w = workspace({ name: "Demo" });
-  const file = path.join(w.ws, ".claude", "mendix-project.json");
-  try {
-    assert.equal(run("naming-check.mjs", badFlow, w.env), null); // none named: no check
-    fs.writeFileSync(file, JSON.stringify({ name: "Demo", naming: { rules: "starter" } }));
-    const out = run("naming-check.mjs", badFlow, w.env);
-    assert.equal(decision(out), "deny");
-    assert.match(out.hookSpecificOutput.permissionDecisionReason, /starter's naming rules/);
-    // a project's own rule set, relative to the workspace
-    fs.writeFileSync(path.join(w.ws, "names.json"), JSON.stringify({ rules: [{ id: "OWN-1", hook: true, target: "microflow", requirePrefix: ["SaveOrder"], message: "own rule" }] }));
-    fs.writeFileSync(file, JSON.stringify({ name: "Demo", naming: { rules: "names.json" } }));
-    assert.equal(run("naming-check.mjs", badFlow, w.env), null);
-    const own = run("naming-check.mjs", write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save", documentContent: {} }] }), w.env);
-    assert.equal(decision(own), "deny");
-    assert.match(own.hookSpecificOutput.permissionDecisionReason, /OWN-1.*names\.json|names\.json[\s\S]*OWN-1/);
-  } finally { w.done(); }
-});
-
 test("workflow: a project that skips the plan stop is told so at session start, in the suite's gate numbers", () => {
   const w = workspace({ name: "Demo", workflow: { skip: ["plan"] } });
   try {
@@ -339,14 +237,6 @@ test("workflow: a project that skips the plan stop is told so at session start, 
     assert.match(out, /leaves out the plan stop .*Gate 1's approval is the go-ahead.*straight on to Gate 3/);
     assert.doesNotMatch(out, /mirror/i);
   } finally { w.done(); }
-  // a project that still renames steps (retired): session start uses the suite's numbers and names what to delete
-  const v = workspace({ name: "Demo", workflow: { skip: ["mirror"], steps: { mirror: "Mock-up", build: "Build it" } } });
-  try {
-    const out = run("session-start.mjs", { hook_event_name: "SessionStart", source: "startup" }, v.env);
-    assert.doesNotMatch(out, /Build it|Mock-up \(|This project's workflow/);
-    assert.match(out, /delete "workflow\.steps"/);
-    assert.match(out, /remove "mirror" from "workflow\.skip"/);
-  } finally { v.done(); }
 });
 
 test("safety floor: no project setting turns a floor check off, except the named ones", async () => {

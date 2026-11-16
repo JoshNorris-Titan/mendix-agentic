@@ -1,6 +1,6 @@
 // The autonomous mode's batch steps (from the studio-pro-box research): start.mjs --branch taking the checkout back to an
 // up-to-date main and putting a working copy of the project's own tests repo on the ticket's branch, then side-repos.mjs
-// committing, undoing and leaving it. The project's own mirror was the other side repo until the mirror was retired
+// committing, undoing and leaving it.
 //; a ticket record that still names one is left alone. Every test builds a throwaway workspace with bare
 // remotes under the OS temp folder and removes it afterwards. Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
@@ -35,7 +35,7 @@ function workspace({ tests = true } = {}) {
   const checkout = path.join(ws, "main"), testsDir = path.join(ws, "tests"), ui = path.join(ws, "ui");
   repo(checkout, "App.mpr");
   if (tests) repo(testsDir, "spec.sh");
-  // an old mirror folder left in the workspace: no longer a side repo, never touched
+  // another repo in the workspace: not a side repo, never touched
   repo(ui, "page.tsx");
   fs.mkdirSync(path.join(ws, ".claude"));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({
@@ -67,7 +67,7 @@ test("start --branch puts the checkout and a working copy of the tests repo on t
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.equal(branch(checkout), "ticket/T-1");
   assert.equal(branch(testsDir), "main", "the tests repo itself stays where Josh left it");
-  assert.equal(branch(ui), "main", "an old mirror folder is no side repo now");
+  assert.equal(branch(ui), "main", "another repo in the workspace is no side repo");
   const s = state(ws, "T-1").side;
   assert.deepEqual(s.map((x) => x.kind), ["tests"]);
   assert.equal(branch(s[0].dir), "ticket/T-1");
@@ -169,15 +169,15 @@ test("commitSide never throws: a side repo that fails is a line for the summary"
   assert.match(line, /^tests: FAILED .*NOT PUSHED: the tests repo .* is on HEAD/);
 });
 
-test("a ticket record from before the mirror was retired leaves its mirror repo alone", (t) => {
+test("a ticket record naming a side repo of another kind leaves that repo alone", (t) => {
   const { ws, ui } = workspace({ tests: false });
   t.after(() => fs.rmSync(ws, { recursive: true, force: true }));
   git(ui, "switch", "-q", "-c", "ticket/T-0");
   fs.writeFileSync(path.join(ui, "page.tsx"), "an old run's change\n");
-  const old = [{ kind: "mirror", dir: ui, restore: git(ui, "rev-parse", "HEAD") }];
+  const old = [{ kind: "ui", dir: ui, restore: git(ui, "rev-parse", "HEAD") }];
   for (const fn of ["commitSide", "undoSide", "leaveSide"]) {
     const [line] = fn === "commitSide" ? side(ws, fn, "T-0", old, "x") : side(ws, fn, "T-0", old);
-    assert.match(line, /^mirror: .* left as it is \(the mirror was retired, that repo is no longer part of a run\)/, `${fn}: ${line}`);
+    assert.match(line, /^ui: .* left as it is \(not a side repo of a run\)/, `${fn}: ${line}`);
   }
   assert.equal(branch(ui), "ticket/T-0");
   assert.equal(fs.readFileSync(path.join(ui, "page.tsx"), "utf8"), "an old run's change\n", "nothing discarded");

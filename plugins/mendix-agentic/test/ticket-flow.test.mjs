@@ -13,27 +13,27 @@ import { findForbidden, outwardRules, inputText } from "../hooks/outward.mjs";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOK = path.join(ROOT, "hooks", "outward-wording.mjs");
 const KEYS = path.join(ROOT, "skills", "pre-commit-check", "scripts", "commit-keys.mjs");
-const WQ = { outward: { forbid: ["mirror", "ui\\", "ported", "Claude", "agent"] } };
+const WQ = { outward: { forbid: ["draft", "ui\\", "ported", "Claude", "agent"] } };
 
 test("outward rules: defaults, and an empty or missing list limits nothing", () => {
   assert.deepEqual(outwardRules(null), { forbid: [], label: "AI Generated Summary" });
   assert.deepEqual(outwardRules({ outward: { forbid: ["", " x "], label: "Bot note" } }), { forbid: ["x"], label: "Bot note" });
-  assert.deepEqual(findForbidden("Claude ported the mirror", outwardRules({})), []);
+  assert.deepEqual(findForbidden("Claude ported the draft", outwardRules({})), []);
 });
 
 test("outward words: whole words with plurals and possessives; a trailing * opens the ending", () => {
-  const ai = outwardRules({ outward: { forbid: ["AI", "port*", "mirror"] } });
+  const ai = outwardRules({ outward: { forbid: ["AI", "port*", "draft"] } });
   assert.deepEqual(findForbidden("Air filter fixed; aid page updated", ai), []);
   assert.deepEqual(findForbidden("The AI's notes", ai), ["AI"]);
   assert.deepEqual(findForbidden("Portal page and porting", ai), ["port*"]);
-  assert.deepEqual(findForbidden("The screen mirrored the old one", ai), []);
-  assert.deepEqual(findForbidden("Both mirrors", ai), ["mirror"]);
+  assert.deepEqual(findForbidden("The screen drafted the old one", ai), []);
+  assert.deepEqual(findForbidden("Both drafts", ai), ["draft"]);
 });
 
 test("outward words: whole-word start, any ending, any case; the label line is exempt", () => {
   const r = outwardRules(WQ);
   assert.deepEqual(findForbidden("Built the screen in the model.", r), []);
-  assert.deepEqual(findForbidden("Checked in the MIRROR first", r), ["mirror"]);
+  assert.deepEqual(findForbidden("Checked in the DRAFT first", r), ["draft"]);
   assert.deepEqual(findForbidden("Claude's change, ported from ui\\src", r), ["ui\\", "ported", "Claude"]);
   assert.deepEqual(findForbidden("This is supported now", r), []); // "ported" only at a word start
   assert.deepEqual(findForbidden("Reagent levels fixed", r), []); // "agent" only at a word start
@@ -59,28 +59,28 @@ function hook(event, project) {
 }
 
 test("outward-wording hook: refuses a ticket comment with a forbidden word, on any server name", () => {
-  const bad = { tool_name: "mcp__atlassian-webco__addCommentToJiraIssue", tool_input: { issueIdOrKey: "JJ4784-1", commentBody: "AI Generated Summary\n\nPorted from the mirror." } };
+  const bad = { tool_name: "mcp__atlassian-webco__addCommentToJiraIssue", tool_input: { issueIdOrKey: "JJ4784-1", commentBody: "AI Generated Summary\n\nPorted from the draft." } };
   const out = hook(bad, WQ);
   assert.equal(out.permissionDecision, "deny");
-  assert.match(out.permissionDecisionReason, /"mirror", "ported"/);
-  assert.equal(hook({ ...bad, tool_name: "mcp__atlassian__editJiraIssue", tool_input: { fields: { description: "the mirror" } } }, WQ).permissionDecision, "deny");
+  assert.match(out.permissionDecisionReason, /"draft", "ported"/);
+  assert.equal(hook({ ...bad, tool_name: "mcp__atlassian__editJiraIssue", tool_input: { fields: { description: "the draft" } } }, WQ).permissionDecision, "deny");
 });
 
 test("outward-wording hook: clean text, reads, other tools and workspaces with no list all pass", () => {
   const clean = { tool_name: "mcp__atlassian__addCommentToJiraIssue", tool_input: { commentBody: "AI Generated Summary\n\nApprovers now see who is waiting on them." } };
   assert.equal(hook(clean, WQ), null);
-  assert.equal(hook({ tool_name: "mcp__atlassian__getJiraIssue", tool_input: { issueIdOrKey: "the mirror" } }, WQ), null);
-  assert.equal(hook({ ...clean, tool_input: { commentBody: "the mirror" } }, { name: "no list" }), null);
-  assert.equal(hook({ ...clean, tool_input: { commentBody: "the mirror" } }, null), null);
+  assert.equal(hook({ tool_name: "mcp__atlassian__getJiraIssue", tool_input: { issueIdOrKey: "the draft" } }, WQ), null);
+  assert.equal(hook({ ...clean, tool_input: { commentBody: "the draft" } }, { name: "no list" }), null);
+  assert.equal(hook({ ...clean, tool_input: { commentBody: "the draft" } }, null), null);
   // the matcher runs unanchored, so a longer tool name can reach the hook; its own check lets it pass
-  assert.equal(hook({ tool_name: "mcp__atlassian__createJiraIssueLink", tool_input: { comment: "the mirror" } }, WQ), null);
+  assert.equal(hook({ tool_name: "mcp__atlassian__createJiraIssueLink", tool_input: { comment: "the draft" } }, WQ), null);
 });
 
 test("outward-wording hook: a project file that doesn't parse refuses the write", () => {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-out-"));
   try {
     fs.mkdirSync(path.join(ws, ".claude"));
-    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{ \"outward\": { \"forbid\": [\"mirror\"] }, }");
+    fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), "{ \"outward\": { \"forbid\": [\"draft\"] }, }");
     const r = spawnSync("node", [HOOK], { input: JSON.stringify({ hook_event_name: "PreToolUse", cwd: ws, tool_name: "mcp__atlassian__addCommentToJiraIssue", tool_input: { commentBody: "fine" } }), encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
     const out = JSON.parse(r.stdout).hookSpecificOutput;
     assert.equal(out.permissionDecision, "deny");

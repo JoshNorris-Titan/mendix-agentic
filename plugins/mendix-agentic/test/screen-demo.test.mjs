@@ -49,7 +49,6 @@ test("no Playwright: a clear stop that says how to install it, not a stack trace
         assert.ok(e.message.includes(dir), e.message);
         assert.match(e.message, new RegExp(`npm install playwright@${PLAYWRIGHT_VERSION.replace(/\./g, "\\.")}`));
         assert.match(e.message, /npx playwright install chromium/);
-        assert.doesNotMatch(e.message, /scaffold-mirror|mirror/i);
         return true;
       });
     }
@@ -71,21 +70,16 @@ test("popup scope falls back to the page; grid selectors quote captions", () => 
 });
 
 // what is recorded, and each target's checks.
-test("target: app by default or deployed; dev reads as deployed, and the retired mirror as app", () => {
+test("target: app by default or deployed", () => {
   assert.deepEqual(TARGETS, ["app", "deployed"]);
   assert.equal(chooseTarget(undefined, {}), "app");
   assert.equal(chooseTarget(undefined, { screenDemo: { target: "deployed" } }), "deployed");
-  assert.equal(chooseTarget(undefined, { screenDemo: { target: "dev" } }), "deployed");
-  assert.equal(chooseTarget(undefined, { screenDemo: { target: "mirror" } }), "app");
-  assert.equal(chooseTarget("dev", {}), "deployed");
   assert.equal(chooseTarget("app", { screenDemo: { target: "deployed" } }), "app");
   assert.throws(() => chooseTarget("prod", {}), /REFUSED/);
-  // through the settings reader: an old file's values arrive already under the new names
-  const old = normalize({ screenDemo: { target: "mirror", mirrorPort: 5174 } }, null, { home: "H" });
-  assert.equal(chooseTarget(undefined, old), "app");
-  const dev = normalize({ screenDemo: { target: "dev", dev: { url: "https://demo-development.mendixcloud.com" } }, cloud: { subdomain: "demo" } }, null, { home: "H" });
-  assert.equal(chooseTarget(undefined, dev), "deployed");
-  assert.equal(resolveDeployedBase(undefined, dev), "https://demo-development.mendixcloud.com");
+  assert.throws(() => chooseTarget("dev", {}), /REFUSED/);
+  const s = normalize({ screenDemo: { target: "deployed", deployed: { url: "https://demo-development.mendixcloud.com" } }, cloud: { subdomain: "demo" } }, null, { home: "H" });
+  assert.equal(chooseTarget(undefined, s), "deployed");
+  assert.equal(resolveDeployedBase(undefined, s), "https://demo-development.mendixcloud.com");
 });
 
 test("settings: a bad target falls back to app and says so", () => {
@@ -130,9 +124,6 @@ test("deployed URL: the configured https address only, never production or this 
   assert.equal(resolveDeployedBase(undefined, at("https://my-app-dev.mendixcloud.com/p/home?x=@y#@evil", "my-app")), "https://my-app-dev.mendixcloud.com");
   assert.equal(resolveDeployedBase("https://my-app-dev.mendixcloud.com/other/path", at("https://my-app-dev.mendixcloud.com", "my-app")), "https://my-app-dev.mendixcloud.com");
   assert.throws(() => resolveDeployedBase("https://my-app-test.mendixcloud.com", at("https://my-app-dev.mendixcloud.com", "my-app")), /records https:\/\/my-app-dev/);
-  // an unnormalised project with the old screenDemo.dev block still works
-  assert.equal(resolveDeployedBase(undefined, { screenDemo: { dev: { url: "https://myapp-dev.mendixcloud.com" } }, cloud: { subdomain: "myapp" } }), "https://myapp-dev.mendixcloud.com");
-  assert.deepEqual(deployedSettings({ screenDemo: { dev: { url: "a", passwordEnv: "X" }, deployed: { url: "b" } } }), { url: "b", passwordEnv: "X" });
 });
 
 test("deployed: look only, except for the listed change accounts", () => {
@@ -152,17 +143,5 @@ test("deployed: look only, except for the listed change accounts", () => {
   assert.equal(nameWords("btnApproveWeek"), "btn approve week");
   assert.equal(deployedClickAllowed("Approve", "", []), false);
   assert.ok(CHANGE_WORDS instanceof RegExp);
-});
-
-test("screen-demo names no mirror target, port or engine any more", () => {
-  const dir = new URL("../skills/screen-demo/", import.meta.url);
-  const files = ["SKILL.md", "reference/writing-a-demo.md", "scripts/demo-lib.mjs", "scripts/lib/env.mjs"];
-  for (const f of files) {
-    const text = fs.readFileSync(new URL(f, dir), "utf8");
-    for (const gone of [/mirrorPort/, /MIRROR_URL/, /ensureMirror/, /NOT-THE-MIRROR/, /ASK-FIRST/, /askedFirst/, /scaffold-mirror/, /mirror-limits/]) {
-      assert.doesNotMatch(text, gone, `${f}: ${gone}`);
-    }
-  }
-  assert.ok(!fs.existsSync(new URL("reference/mirror-limits.md", dir)));
 });
 

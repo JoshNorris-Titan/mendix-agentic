@@ -223,6 +223,33 @@ test("builder brief: a builder may write only its brief's documents; others are 
   }
 });
 
+test("pre-write: one hook runs the brief check, the ledger and restore point, and the preflight", () => {
+  const w = workspace();
+  try {
+    const ev = (id, name, extra = {}) => ({ hook_event_name: "PreToolUse", session_id: "s1", tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: name }, cwd: w.ws, ...extra });
+    const ledgerFile = path.join(w.ws, ".claude", "state", "ledger.json");
+    const pending = () => (fs.existsSync(ledgerFile) ? Object.keys(JSON.parse(fs.readFileSync(ledgerFile, "utf8")).pending) : []);
+    // a builder with no brief: refused, and nothing recorded
+    const refused = hook("pre-write.mjs", ev("p1", "Demo.ACT_A", { agent_type: "mendix-agentic:model-builder", agent_id: "b1" }), w.env);
+    assert.equal(refused.hookSpecificOutput.permissionDecision, "deny");
+    assert.deepEqual(pending(), []);
+    // the main session on a current checkout: recorded, a restore point taken, no decision
+    const out = hook("pre-write.mjs", ev("p2", "Demo.ACT_A"), w.env);
+    assert.ok(!out || !out.hookSpecificOutput.permissionDecision, JSON.stringify(out));
+    assert.deepEqual(pending(), ["demo.act_a"]);
+    assert.ok(fs.existsSync(path.join(w.ws, ".claude", "state", "checkpoints.log")));
+    // behind the server in a new session: the preflight refuses, and the refused write owes no check
+    w.advanceServer();
+    const behind = hook("pre-write.mjs", ev("p3", "Demo.ACT_B", { session_id: "s2" }), w.env);
+    assert.equal(behind.hookSpecificOutput.permissionDecision, "deny");
+    assert.match(behind.hookSpecificOutput.permissionDecisionReason, /BEHIND/);
+    // a shell call outside a builder: nothing to say
+    assert.equal(hook("pre-write.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "echo hi" }, cwd: w.ws }, w.env), null);
+  } finally {
+    w.done();
+  }
+});
+
 // Page shapes as the connection returns them (11.12.6, read 2026-11-03).
 const tpl = (text) => ({ $Type: "Pages$ClientTemplate", "t:template": { $Type: "Texts$Text", translations: [{ $Type: "Texts$Translation", languageCode: "en_US", text }] }, parameters: [] });
 const ap = (dp = {}, cls = "") => ({ $Type: "Pages$Appearance", class: cls, style: "", dynamicClasses: "", designProperties: dp });
@@ -528,20 +555,6 @@ test("workspace doctor: only the checkout's own git counts as ignoring, and a tr
     const text = doctor(w.ws, JSON.parse(fs.readFileSync(path.join(w.ws, ".claude", "mendix-project.json"), "utf8"))).lines.join("\n");
     assert.match(text, /WARN  agent settings inside the checkout: \.ai-context/);
     assert.match(text, /ignored by its git so they don't ship: AGENTS\.md/);
-  } finally {
-    w.done();
-  }
-});
-
-test("an unchecked write from before 1.3.0 is not erased by a later refused call", () => {
-  const w = workspace();
-  try {
-    const st = path.join(w.ws, ".claude", "state");
-    fs.mkdirSync(st, { recursive: true });
-    fs.writeFileSync(path.join(st, "ledger.json"), JSON.stringify({ pending: { "demo.act_a": { name: "Demo.ACT_A", type: "Microflows$Microflow", firstAt: 1, lastAt: 1, agentId: null } }, parked: {}, writes: [] }));
-    fs.writeFileSync(path.join(st, "refused.log"), "t-ref\n");
-    hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_use_id: "t-ref", tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws }, w.env);
-    assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env).decision, "block");
   } finally {
     w.done();
   }

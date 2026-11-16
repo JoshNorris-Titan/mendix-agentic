@@ -156,8 +156,7 @@ export function recordWrites(dir, event, docs, now = Date.now()) {
       firstAt: prev ? prev.firstAt : now,
       lastAt: now,
       agentId: event.agent_id || null,
-      // An entry from before 1.3.0 has no ids: "legacy" keeps a later refused call from erasing it.
-      toolUseIds: [...(prev ? prev.toolUseIds || ["legacy"] : []), event.tool_use_id].filter(Boolean).slice(-50),
+      toolUseIds: [...(prev && Array.isArray(prev.toolUseIds) ? prev.toolUseIds : []), event.tool_use_id].filter(Boolean).slice(-50),
     };
     ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
   }
@@ -259,4 +258,20 @@ export function summary(dir, project) {
 
 export function reply(obj) {
   process.stdout.write(JSON.stringify(obj));
+}
+
+// A pre-write part's answer ({ decision?, reason?, context? }) as the hook's reply. A deny or an ask is recorded
+// as refused, so the write owes no error check until it lands (after-tool.mjs takes an allowed ask back).
+export function answer(dir, event, d) {
+  if (!d) return;
+  if (d.decision === "deny" || d.decision === "ask") recordRefused(dir, event.tool_use_id);
+  const out = { hookEventName: "PreToolUse" };
+  if (d.decision) Object.assign(out, { permissionDecision: d.decision, permissionDecisionReason: d.reason });
+  if (d.context) out.additionalContext = d.context;
+  reply({ hookSpecificOutput: out });
+}
+
+// True when the module at `metaUrl` is the script node was started with (a part run on its own, as the tests do).
+export function isMain(metaUrl) {
+  return !!process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(metaUrl).toLowerCase();
 }

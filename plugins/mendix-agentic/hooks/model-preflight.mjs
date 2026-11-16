@@ -1,4 +1,5 @@
-// PreToolUse on Studio Pro write tools (a Marketplace install included). Two jobs, both read-only:
+// Part of pre-write.mjs (PreToolUse on Studio Pro write tools, a Marketplace install included); runs on its own
+// too, for the tests. Two jobs, both read-only:
 //
 // 1. Before the session's first write (again if Studio Pro restarts):
 //    - the port the session really talks to (.mcp.json's mendix URL) must be mcpPort, and be
@@ -16,155 +17,165 @@
 // The whole hook runs on a time budget below its 90 s limit; running out ends in a question to
 // Josh, never in a write that went ahead unchecked. Set "preflight": { "enabled": false } to
 // switch both jobs off.
-import { hookEvent } from "./shell-gate.mjs";
+//
+// preflight(event) → { decision?, reason?, context? } or null.
+import fs from "node:fs";
+import path from "node:path";
+import { readEvent, projectDir, loadProject, stateDir, answer, isMain, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
+import { proveApp, lockOwner } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
+import { checkoutCurrent, whenBehind, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
+import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
+import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
+import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
-const started = Date.now();
-const overBudget = () => Date.now() - started > BUDGET_MS;
 
-const event = hookEvent();
-const { default: fs } = await import("node:fs");
-const { default: path } = await import("node:path");
-const { projectDir, loadProject, stateDir, reply, recordRefused, connectionPort, MCP_PREFIX, SCRIPTS } = await import("./lib.mjs");
-const { proveApp, lockOwner } = await import("../skills/studio-pro-authoring/scripts/lib/app-identity.mjs");
-const { checkoutCurrent, whenBehind, describe, branchWarning } = await import("../skills/studio-pro-authoring/scripts/lib/checkout.mjs");
-const { connect } = await import("../skills/studio-pro-authoring/scripts/lib/mcp.mjs");
-const { extractFacts, gridStyling } = await import("../skills/studio-pro-authoring/scripts/lib/page-facts.mjs");
-const { scanGates, buildTime } = await import("../skills/studio-pro-authoring/scripts/lib/role-gates.mjs");
-const dir = projectDir(event);
-const project = loadProject(dir);
-if (!project || (project.preflight && project.preflight.enabled === false)) process.exit(0);
-const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
-const input = event.tool_input || {};
-// execute_handler is matched for a Marketplace install only; other handlers change nothing.
-// (install_marketplace_module, the direct tool on older versions, always counts.)
-if (tool === "execute_handler" && String(input.name || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
-const session = event.session_id || "none";
+export async function preflight(event) {
+  const started = Date.now();
+  const overBudget = () => Date.now() - started > BUDGET_MS;
+  if (!String(event.tool_name || "").startsWith(MCP_PREFIX)) return null;
+  const dir = projectDir(event);
+  const project = loadProject(dir);
+  if (!project || (project.preflight && project.preflight.enabled === false)) return null;
+  const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
+  const input = event.tool_input || {};
+  // execute_handler is matched for a Marketplace install only; other handlers change nothing.
+  // (install_marketplace_module, the direct tool on older versions, always counts.)
+  if (tool === "execute_handler" && String(input.name || "").toLowerCase() !== "install_marketplace_module") return null;
+  const session = event.session_id || "none";
 
-let answered = false;
-const decide = (decision, reason, context) => {
-  if (answered) return;
-  answered = true;
-  // A refused call (and an asked one, until it lands) owes no error check.
-  if (decision === "deny" || decision === "ask") recordRefused(dir, event.tool_use_id);
-  reply({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason, ...(context ? { additionalContext: context } : {}) } });
-};
+  let answered = false;
+  let result = null;
+  const decide = (decision, reason, context) => {
+    if (answered) return;
+    answered = true;
+    result = { decision, reason, context };
+  };
 
-const timer = setTimeout(() => {
-  decide("ask", "The suite's pre-write check (which app, is the checkout current, the page's before-record) did not finish in time, so this write is unchecked. Write anyway?");
-  process.exit(0);
-}, BUDGET_MS);
+  let timer;
+  const outOfTime = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      decide("ask", "The suite's pre-write check (which app, is the checkout current, the page's before-record) did not finish in time, so this write is unchecked. Write anyway?");
+      resolve();
+    }, BUDGET_MS);
+  });
 
-const stateFile = path.join(stateDir(dir), "preflight.json");
-let state = {};
-try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch {}
-const save = () => { try { fs.writeFileSync(stateFile, JSON.stringify(state, null, 2)); } catch {} };
+  const stateFile = path.join(stateDir(dir), "preflight.json");
+  let state = {};
+  try { state = JSON.parse(fs.readFileSync(stateFile, "utf8")); } catch {}
+  const save = () => { try { fs.writeFileSync(stateFile, JSON.stringify(state, null, 2)); } catch {} };
 
-let mcp = null;
-const client = async () => {
-  if (!mcp && project.mcpPort) mcp = await connect(project.mcpPort, { timeoutMs: 30000 });
-  return mcp;
-};
+  let mcp = null;
+  const client = async () => {
+    if (!mcp && project.mcpPort) mcp = await connect(project.mcpPort, { timeoutMs: 30000 });
+    return mcp;
+  };
 
-async function main() {
-  const notes = [];
-  let pendingAsk = null; // asked after the page's before-record is kept, so an allowed write has one
-  const lockPid = lockOwner(project.checkoutDir, project.mpr);
-  if (state.session !== session || state.lockPid !== lockPid || !state.proven) {
-    // The port Claude's connection really uses must be the one the proof checks.
-    const used = connectionPort(dir);
-    if (used && project.mcpPort && used !== project.mcpPort) {
-      decide("deny", `.mcp.json sends this session's connection to port ${used}, but .claude/mendix-project.json says mcpPort ${project.mcpPort}. Which app port ${used} serves can't be proven against this checkout. Make the two agree (and restart the session), then retry. Check with: node "${path.join(SCRIPTS, "workspace-doctor.mjs")}"`);
-      return;
-    }
-    const id = project.identity || {};
-    const needsMcp = (Array.isArray(id.modules) && id.modules.length) || (id.marker && id.marker.path);
-    let conn = null;
-    if (needsMcp) { try { conn = await client(); } catch {} }
-    const proof = await proveApp(project, { mcp: conn });
-    if (proof.status === "wrong") {
-      decide("deny", `This connection is not ${project.name || "this workspace's app"}:\n${proof.lines.join("\n")}\nOpen the right app in Studio Pro (or fix mcpPort in .claude/mendix-project.json) before writing. Check with: node "${path.join(SCRIPTS, "which-app.mjs")}"`);
-      return;
-    }
-    if (proof.status === "unknown") notes.push(`Which app the connection serves is not fully proven: ${proof.lines.filter((l) => !l.startsWith("ok")).join("; ")}.`);
-
-    const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: project.branch });
-    if (cur.status === "behind") {
-      if (whenBehind(project) === "stop") {
-        decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried. A project that only wants a warning sets "preflight": { "whenBehind": "warn" }.`);
+  async function main() {
+    const notes = [];
+    let pendingAsk = null; // asked after the page's before-record is kept, so an allowed write has one
+    const lockPid = lockOwner(project.checkoutDir, project.mpr);
+    if (state.session !== session || state.lockPid !== lockPid || !state.proven) {
+      // The port Claude's connection really uses must be the one the proof checks.
+      const used = connectionPort(dir);
+      if (used && project.mcpPort && used !== project.mcpPort) {
+        decide("deny", `.mcp.json sends this session's connection to port ${used}, but .claude/mendix-project.json says mcpPort ${project.mcpPort}. Which app port ${used} serves can't be proven against this checkout. Make the two agree (and restart the session), then retry. Check with: node "${path.join(SCRIPTS, "workspace-doctor.mjs")}"`);
         return;
       }
-      notes.push(`Warning: ${describe(cur)} (this project only warns). Say so in the build report.`);
-    } else if (cur.status === "unreachable") {
-      if (state.unreachableAllowed !== session) {
-        // Asked on every write until one Josh allowed has landed (after-tool.mjs records that).
-        state = { ...state, askedToolUseId: event.tool_use_id || null, askedSession: session };
-        save();
-        pendingAsk = `The checkout is not proven current: ${cur.detail || "the server couldn't be asked"}. Write anyway?`;
-      } else notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
-    }
-    // A checkout on another branch than the project's only warns: the write may be meant.
-    if (cur.wrongBranch && cur.status !== "behind") notes.push(`Warning: ${branchWarning(cur.branch, cur.expected)} Say so in the build report.`);
-    if (!pendingAsk) {
-      state = { ...state, session, lockPid, proven: proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };
-      save();
-    }
-  }
-  // The git and process checks run synchronously, so the timer can't interrupt them: check here.
-  if (overBudget()) {
-    decide("ask", "The suite's pre-write check (which app, is the checkout current) took too long to be trusted, so this write is unchecked. Write anyway?");
-    return;
-  }
-
-  if (tool === "pg_patch_page" && input.moduleName && input.pageName) {
-    const name = `${input.moduleName}.${input.pageName}`;
-    const pagesDir = path.join(stateDir(dir), "pages", name);
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const record = { page: name, at: new Date().toISOString(), toolUseId: event.tool_use_id || null, patches: input.patches || [], before: null, beforeError: null };
-    try {
-      const conn = await client();
-      const text = await conn.call("pg_read_page", { moduleName: input.moduleName, pageName: input.pageName, depth: 200 });
-      if (/^(ERROR|Error)/.test(text) || /not found|does not exist/i.test(text.slice(0, 200))) record.beforeError = text.slice(0, 300);
-      else record.before = JSON.parse(text);
-    } catch (e) {
-      record.beforeError = e.message.split("\n")[0];
-    }
-    const built = buildTime(project.checkoutDir);
-    record.build = { at: built ? new Date(built).toISOString() : null, gates: built ? scanGates(project.checkoutDir, [name])[name] : null };
-    try {
-      fs.mkdirSync(pagesDir, { recursive: true });
-      fs.writeFileSync(path.join(pagesDir, `${stamp}.json`), JSON.stringify(record));
-    } catch (e) {
-      notes.push(`The before-record of ${name} could not be written (${e.message}).`);
-    }
-    if (record.before) {
-      const grid = gridStyling(extractFacts(record.before));
-      if (grid.length) {
-        notes.push(`${name} has a Data grid 2 with design properties inside it, which the connection can't write back and a write to this page can strip: ${grid.map((g) => `${g.widget} {${Object.entries(g.designProperties).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ")}}`).join("; ")}. After the write, any of these that are gone go on Josh's list to set by hand.`);
+      const id = project.identity || {};
+      const needsMcp = (Array.isArray(id.modules) && id.modules.length) || (id.marker && id.marker.path);
+      let conn = null;
+      if (needsMcp) { try { conn = await client(); } catch {} }
+      const proof = await proveApp(project, { mcp: conn });
+      if (proof.status === "wrong") {
+        decide("deny", `This connection is not ${project.name || "this workspace's app"}:\n${proof.lines.join("\n")}\nOpen the right app in Studio Pro (or fix mcpPort in .claude/mendix-project.json) before writing. Check with: node "${path.join(SCRIPTS, "which-app.mjs")}"`);
+        return;
       }
-    } else if (record.beforeError && !/not found|does not exist|unknown/i.test(record.beforeError)) {
-      notes.push(`No before-record of ${name}: the page could not be read (${record.beforeError}). A revert of this write will need git.`);
+      if (proof.status === "unknown") notes.push(`Which app the connection serves is not fully proven: ${proof.lines.filter((l) => !l.startsWith("ok")).join("; ")}.`);
+
+      const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: project.branch });
+      if (cur.status === "behind") {
+        if (whenBehind(project) === "stop") {
+          decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried. A project that only wants a warning sets "preflight": { "whenBehind": "warn" }.`);
+          return;
+        }
+        notes.push(`Warning: ${describe(cur)} (this project only warns). Say so in the build report.`);
+      } else if (cur.status === "unreachable") {
+        if (state.unreachableAllowed !== session) {
+          // Asked on every write until one Josh allowed has landed (after-tool.mjs records that).
+          state = { ...state, askedToolUseId: event.tool_use_id || null, askedSession: session };
+          save();
+          pendingAsk = `The checkout is not proven current: ${cur.detail || "the server couldn't be asked"}. Write anyway?`;
+        } else notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
+      }
+      // A checkout on another branch than the project's only warns: the write may be meant.
+      if (cur.wrongBranch && cur.status !== "behind") notes.push(`Warning: ${branchWarning(cur.branch, cur.expected)} Say so in the build report.`);
+      if (!pendingAsk) {
+        state = { ...state, session, lockPid, proven: proof.status, current: cur.status, at: new Date().toISOString(), lines: [...proof.lines, describe(cur)] };
+        save();
+      }
+    }
+    // The git and process checks run synchronously, so the timer can't interrupt them: check here.
+    if (overBudget()) {
+      decide("ask", "The suite's pre-write check (which app, is the checkout current) took too long to be trusted, so this write is unchecked. Write anyway?");
+      return;
+    }
+
+    if (tool === "pg_patch_page" && input.moduleName && input.pageName) {
+      const name = `${input.moduleName}.${input.pageName}`;
+      const pagesDir = path.join(stateDir(dir), "pages", name);
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const record = { page: name, at: new Date().toISOString(), toolUseId: event.tool_use_id || null, patches: input.patches || [], before: null, beforeError: null };
+      try {
+        const conn = await client();
+        const text = await conn.call("pg_read_page", { moduleName: input.moduleName, pageName: input.pageName, depth: 200 });
+        if (/^(ERROR|Error)/.test(text) || /not found|does not exist/i.test(text.slice(0, 200))) record.beforeError = text.slice(0, 300);
+        else record.before = JSON.parse(text);
+      } catch (e) {
+        record.beforeError = e.message.split("\n")[0];
+      }
+      const built = buildTime(project.checkoutDir);
+      record.build = { at: built ? new Date(built).toISOString() : null, gates: built ? scanGates(project.checkoutDir, [name])[name] : null };
+      try {
+        fs.mkdirSync(pagesDir, { recursive: true });
+        fs.writeFileSync(path.join(pagesDir, `${stamp}.json`), JSON.stringify(record));
+      } catch (e) {
+        notes.push(`The before-record of ${name} could not be written (${e.message}).`);
+      }
+      if (record.before) {
+        const grid = gridStyling(extractFacts(record.before));
+        if (grid.length) {
+          notes.push(`${name} has a Data grid 2 with design properties inside it, which the connection can't write back and a write to this page can strip: ${grid.map((g) => `${g.widget} {${Object.entries(g.designProperties).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ")}}`).join("; ")}. After the write, any of these that are gone go on Josh's list to set by hand.`);
+        }
+      } else if (record.beforeError && !/not found|does not exist|unknown/i.test(record.beforeError)) {
+        notes.push(`No before-record of ${name}: the page could not be read (${record.beforeError}). A revert of this write will need git.`);
+      }
+    }
+
+    if (pendingAsk) {
+      decide("ask", pendingAsk, notes.join(" ") || undefined);
+      return;
+    }
+    if (overBudget()) {
+      decide("ask", "The suite's pre-write check took too long to be trusted, so this write is unchecked. Write anyway?");
+      return;
+    }
+    if (notes.length && !answered) {
+      answered = true;
+      result = { context: notes.join(" ") };
     }
   }
 
-  if (pendingAsk) {
-    decide("ask", pendingAsk, notes.join(" ") || undefined);
-    return;
-  }
-  if (overBudget()) {
-    decide("ask", "The suite's pre-write check took too long to be trusted, so this write is unchecked. Write anyway?");
-    return;
-  }
-  if (notes.length && !answered) {
-    answered = true;
-    reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: notes.join(" ") } });
-  }
+  await Promise.race([
+    main().catch((e) => decide("ask", `The suite's pre-write check failed (${e.message.split("\n")[0]}), so this write is unchecked. Write anyway?`)),
+    outOfTime,
+  ]);
+  clearTimeout(timer);
+  return result;
 }
 
-try {
-  await main();
-} catch (e) {
-  decide("ask", `The suite's pre-write check failed (${e.message.split("\n")[0]}), so this write is unchecked. Write anyway?`);
+if (isMain(import.meta.url)) {
+  const event = readEvent();
+  if (event) answer(projectDir(event), event, await preflight(event));
+  process.exit(0);
 }
-clearTimeout(timer);
-process.exit(0);
