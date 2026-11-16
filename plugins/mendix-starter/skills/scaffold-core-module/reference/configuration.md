@@ -34,7 +34,7 @@ configuration's constant values.
 
 ## Register rows
 
-Rows for `docs/environment-register.md` (format and cell values from `scaffold-environments`:
+Rows for `docs/environment-register.md` (format and cell values from `new-mendix-project/reference/environments.md`:
 `default`, `set` for a secret, `blank`, or a literal; events `on`/`off`). Every Cloud environment
 column gets the value shown unless the kickoff or a later plan says otherwise.
 

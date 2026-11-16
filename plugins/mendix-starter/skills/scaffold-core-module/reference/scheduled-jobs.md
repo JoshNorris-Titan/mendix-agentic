@@ -74,4 +74,4 @@ Scheduled event `ChangeLog_Prune`, daily at 04:00 `Server` (business zone).
 Every scheduled event, and every constant, has a row in the workspace's
 `docs/environment-register.md` with its intended state per environment and its fire time. The
 Gate 4 reviewer flags a new event or constant without a row. The template and its column rules
-belong to `scaffold-environments`; the release runbook compares the file with the Portal.
+belong to `new-mendix-project` step 9; the release runbook compares the file with the Portal.

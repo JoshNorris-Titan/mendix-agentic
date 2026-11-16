@@ -87,8 +87,8 @@ Copy into the workspace `docs/` and fill: `templates/migrations.md`,
 
 Add a row to `docs/environment-register.md` for every constant and scheduled event this step
 created (`reference/configuration.md` → *Register rows*). The register's template and its
-environment columns belong to `scaffold-environments` (step 9, skipped by default); if the file
-does not exist yet, create it from `../scaffold-environments/templates/environment-register.md`
+environment columns belong to `new-mendix-project` step 9 (`../new-mendix-project/reference/environments.md`, skipped by default); if the file
+does not exist yet, create it from `../new-mendix-project/templates/environment-register.md`
 with no environment columns, and that step adds them. The logging rules themselves are in
 `reference/error-handling-and-logging.md`; the log-nodes doc is the project's fixed list.
 

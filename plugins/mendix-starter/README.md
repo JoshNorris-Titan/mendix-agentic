@@ -8,7 +8,7 @@ line, and adds features to it afterwards. Turning it on turns the suite on too: 
 
 - **`new-mendix-project`** runs the setup steps in order: `scaffold-workspace`,
   `scaffold-model-structure`, `scaffold-security`, `scaffold-core-module`, `scaffold-theme`,
-  `scaffold-verification`, `scaffold-environments`. The workspace it writes turns
+  `scaffold-verification`, then step 9 (environments, `new-mendix-project/reference/environments.md`). The workspace it writes turns
   on `mendix-agentic` and `mendix-starter` at project scope.
 - **Add-ons:** `add-email`, `add-token-links`, `add-sso`.
 

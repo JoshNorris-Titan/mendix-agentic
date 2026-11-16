@@ -15,9 +15,9 @@ Facts not read from that code are marked with where they came from.
 node "${CLAUDE_PLUGIN_ROOT}/skills/scaffold-theme/scripts/check-widget-dom.mjs" <new version>
 ```
 
-It compares each widget file's element tags and string literals with
+It compares a hash of each widget file's element tags and string literals with
 `widget-dom-snapshot.json` (11.15.0). `PASS` means the shapes below still hold. `WARN` lists the
-widgets that changed: open those files, update the sections below, change the stamp, then rerun
+widgets that changed (by name only): open those files, update the sections below, change the stamp, then rerun
 with `--write` to take a new snapshot. Between 11.12.2 and 11.15.0 only ScrollContainer changed
 (its sidebar listens on `keydown` instead of `keyup`); no DOM shape changed.
 

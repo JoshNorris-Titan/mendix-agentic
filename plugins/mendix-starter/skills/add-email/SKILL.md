@@ -41,7 +41,7 @@ critique, built from this skill.
 - `scaffold-security` and `scaffold-core-module` are done: the account entity, Core 903's password
   flows and Core's after-startup and scheduled-event patterns exist. Read them live; names below
   that differ in the app follow the app.
-- `scaffold-environments` is done: the register exists, so the new constants, the queue event and
+- `new-mendix-project` step 9 (environments) is done: the register exists, so the new constants, the queue event and
   the header get rows in the same change.
 - The sending mechanism is decided (above). For option B, no other email module is installed
   (IMAP/POP3, Email Module with Templates): remove first.
