@@ -33,7 +33,7 @@ Two goals:
   project's own `CLAUDE.md` files.
 - Every turn here is committed and pushed to GitHub in the background (`.claude/settings.json`).
 
-**The projects**, in onboarding order: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X, then DataConnect (SPB-238, 2026-11-06; workspace `C:\Users\Josh\Mendix\DataConnect`).
+**The projects**, in onboarding order: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X, then DataConnect (SPB-238, 2026-11-06; workspace `C:\Users\Josh\Mendix\DataConnect`), then Purchasing (SPB-288, 2026-11-15; workspace `C:\Users\Josh\Mendix\Purchasing`).
 Paths are in each project's `mendix-project.json`.
 
 **The cloud box is not a goal right now.** Don't propose box, cloud-trial or purchase work

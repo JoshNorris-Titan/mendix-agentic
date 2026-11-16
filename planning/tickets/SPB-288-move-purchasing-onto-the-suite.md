@@ -2,7 +2,7 @@
 id: SPB-288
 title: Move Purchasing onto the suite
 type: story
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: L
@@ -47,3 +47,7 @@ Josh asked (2026-11-15) to put the suite on Purchasing, C:\Users\Josh\Mendix\Pur
 **Fresh-context review (2026-11-15)**, 12 findings. Fixed: (1) the suite's `work\` folder was in neither the backup nor the CLAUDE.md layout: added to both, plus `work\plans\<TICKET>.md` named as where the plan is written; (2) CLAUDE.md named workflow `PurchaseRequestItem`, the model has `PurchaseRequestItem_V2` (checked with `SHOW WORKFLOWS`); (3) CLAUDE.md roles said Requester and left out ApprovalManager, Impersonator, Anonymous: now all 8 as `SHOW USER ROLES` lists them; (4) the `CONV008 | ProjectSecurity` and `MPR003 | PurchaseApprovals.DomainModel` rows also accept any new finding of that rule (the register matches rule + element, and both rules report at one element): reasons now say so instead of "the rule stays on"; (5) `plans\README.md` said the plan goes in chat: now names `work\plans\`; (8) evidence `new-CLAUDE.md` and `claude-md-cut.diff` regenerated from the live file; (10) `main\mock-odata\` (never backed up) added to the backup, `node_modules` excluded. Backup re-run, committed `390d561`. Already resolved: (7) Josh accepted the trust dialog after the review started. By design, left: (6) no hook or deny on `git commit`/`push` from the workspace (SPB-240, SPB-283); the CLAUDE.md rule and `main\.claude\settings.json` stand. Left as is: (9) `settings.local.json` is skipped by Josh's global gitignore in the backup repo, its only content is also in settings.json; (11) `main\Purchasing_main.launch` and `main\deployment\` still name the old path, gitignored build output Studio Pro regenerates; (12) the old `opusplan` model setting and a few read-only allow rules dropped, as for DataConnect; `reservedPorts` lists only the 11.12.2 projects' ports. After the fixes: doctor all clear, register complete (1,934 of 1,934), `main` at `7a9befd5`, clean.
 
 Evidence page `reviews/spb-288-evidence.html`, waiting on Josh.
+
+**Evidence approved (Josh, 2026-11-15):** close approved; file a ticket for DataConnect's backup missing `work\`, and a suite ticket for whole-app lint findings. Page: `reviews/spb-288-evidence.html`.
+
+**Close-out review (2026-11-15).** Discovered: SPB-289 (DataConnect's backup leaves out `work\`, ready) and SPB-290 (lint register: a whole-app finding accepted once hides every new one, suite bug, backlog), both asked for on the evidence page; the repository CLAUDE.md project list now names Purchasing. Invalidated: none. Deferrable: none (SPB-284, SPB-287 stay ready). Assumptions: no decision records exist. Proof copy `C:\Users\Josh\Mendix\spb-288-proof` kept, like the other proofs.

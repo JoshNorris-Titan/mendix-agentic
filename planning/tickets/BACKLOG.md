@@ -3,17 +3,17 @@
 
 # Backlog
 
-_121 tickets, 20 open._
+_123 tickets, 21 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 14 |
-| ready | 2 |
+| backlog | 15 |
+| ready | 3 |
 | in-progress | 2 |
-| in-review | 2 |
-| done | 100 |
+| in-review | 1 |
+| done | 101 |
 | cancelled | 1 |
 
 ## Now
@@ -23,7 +23,6 @@ _121 tickets, 20 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
 | [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
-| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | in-review | P1 | L |
 
 ## Ready to pick up
 
@@ -31,12 +30,13 @@ _121 tickets, 20 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-284](SPB-284-two-suite-tests-fail-only-when-run-from-powershe.md) | Two suite tests fail only when run from PowerShell — lint-register full-mode run and the open-on-start Bash quoting test | bug | ready | P3 | S |
 | [SPB-287](SPB-287-window-launched-hands-off-runs-stop-at-the-git-a.md) | Window-launched hands-off runs stop at the git ask prompt — and unattended-run docs say they are refused | bug | ready | P2 | S |
+| [SPB-289](SPB-289-back-up-the-suite-s-work-folder-in-dataconnect-s.md) | Back up the suite's work folder in DataConnect's external backup | task | ready | P3 | S |
 
 ## By epic
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 97/102 done_
+_in-progress · 98/104 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -141,7 +141,9 @@ _in-progress · 97/102 done_
 | [SPB-285](SPB-285-upgrade-adds-a-release-s-new-deny-rules-only-on.md) | Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy | task | backlog | P3 | S |
 | [SPB-286](SPB-286-move-the-suite-s-six-git-rules-from-deny-to-ask.md) | Move the suite's six git rules from deny to ask so Josh can approve one at the prompt | task | done | P1 | S |
 | [SPB-287](SPB-287-window-launched-hands-off-runs-stop-at-the-git-a.md) | Window-launched hands-off runs stop at the git ask prompt — and unattended-run docs say they are refused | bug | ready | P2 | S |
-| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | in-review | P1 | L |
+| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | done | P1 | L |
+| [SPB-289](SPB-289-back-up-the-suite-s-work-folder-in-dataconnect-s.md) | Back up the suite's work folder in DataConnect's external backup | task | ready | P3 | S |
+| [SPB-290](SPB-290-lint-register-a-whole-app-finding-accepted-once.md) | Lint register — a whole-app finding accepted once hides every new one of that rule | bug | backlog | P2 | M |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
@@ -272,3 +274,4 @@ _in-progress · 3/17 done_
 | [SPB-268](SPB-268-the-starter-stops-setting-up-a-mirror-for-new-ap.md) | The starter stops setting up a mirror for new apps | story | done | P1 | M |
 | [SPB-283](SPB-283-remove-guard-git.md) | Remove guard-git and replace it with permission deny rules for the git commands that destroy uncommitted work | task | done | P1 | M |
 | [SPB-286](SPB-286-move-the-suite-s-six-git-rules-from-deny-to-ask.md) | Move the suite's six git rules from deny to ask so Josh can approve one at the prompt | task | done | P1 | S |
+| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | done | P1 | L |
