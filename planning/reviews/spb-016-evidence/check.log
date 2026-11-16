@@ -1,0 +1,4 @@
+== MyFirstModule.ZZ_AccessItem2: snapshot 2026-11-16T21:19:22.868Z (3 rules) vs live (3 rules), intent member-rights on MyFirstModule.User | [Amount > 0]
+CHANGED     MyFirstModule.User | [Amount > 0]: member MyFirstModule.ZZ_AccessItem2.Amount ReadWrite -> ReadOnly
+OK: every intended change landed and nothing else moved
+exit 0
