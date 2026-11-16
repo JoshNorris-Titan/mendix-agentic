@@ -2,7 +2,7 @@
 id: SPB-018
 title: Release the access rule authoring as a suite version
 type: chore
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: S

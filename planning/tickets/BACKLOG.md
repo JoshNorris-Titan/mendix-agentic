@@ -3,22 +3,22 @@
 
 # Backlog
 
-_21 tickets, 7 open._
+_21 tickets, 6 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 3 |
+| backlog | 2 |
 | ready | 3 |
 | in-progress | 1 |
-| done | 14 |
+| done | 15 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | in-progress | P1 | S |
+| [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | in-progress | P1 | S |
 
 ## Ready to pick up
 
@@ -50,8 +50,8 @@ _21 tickets, 7 open._
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | ready | P1 | S |
 | [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | done | P1 | M |
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
-| [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | in-progress | P1 | S |
-| [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | backlog | P1 | S |
+| [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | done | P1 | S |
+| [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | in-progress | P1 | S |
 | [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | backlog | P2 | M |
 | [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | ready | P1 | M |
 | [SPB-021](SPB-021-agent-converts-microflows-to-nanoflows-itself-in.md) | Agent converts microflows to nanoflows itself in interactive sessions | story | backlog | P2 | M |
@@ -74,3 +74,4 @@ _21 tickets, 7 open._
 | [SPB-012](SPB-012-shorten-the-suite-changelog.md) | Shorten the suite changelog | chore | done | P2 |  |
 | [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | done | P1 | M |
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
+| [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | done | P1 | S |
