@@ -6,6 +6,16 @@ what was tested, on which version, how, and the result. Re-run after every upgra
 `scripts/probe-readonly.mjs` for the read-only rows; the write rows need Josh's approval
 because they create documents in a throwaway module.
 
+## Copied checkouts need a git remote (SPB-023, 2026-11-16)
+
+| Version | What | Result |
+|---|---|---|
+| 11.15.0 | A copied checkout (proof copy) with no git remote, opened in Studio Pro | Studio Pro shows "Oops: Unable to find 'system' property" and every MCP call returns HTTP 400 |
+
+Fix: give the copy a local bare repo as its remote, never the team server:
+`git init --bare <copy>-remote.git`, then in the copy `git remote set-url origin <path to that bare repo>`
+(or `git remote add origin ...` if it has none).
+
 ## Access rule writes on three versions (SPB-015, 2026-11-16)
 
 `scripts/probe-access-rules.mjs <port> [--module M] [--entity E] [--roles A,B]` on three copies:

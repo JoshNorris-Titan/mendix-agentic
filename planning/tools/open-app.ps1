@@ -2,7 +2,7 @@
 # single MCP port setting, so this sets it just before launching, and only when no Studio Pro of that version is open.
 # Steps: refuse if a Studio Pro of the version is open (or one whose version can't be read); back up Settings.sqlite
 # and set the port (set-mcp-port.mjs); launch; wait until the app's .mpr.lock is rewritten after the launch and names a
-# live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
+# live studiopro process, clicking "Sign In Later" if Studio Pro's sign-in window shows (SPB-022); wait until the MCP port answers with the app open (mcp-ping.mjs).
 # Usage: powershell -File planning\tools\open-app.ps1 -App <any key in apps.json: throwaway, brookfield, starter, starter-rehearsal, proof, brookfield-proof, tt-proof, ameristar-proof> [-ExtraArgs '--flag1 --flag2']
 param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '')
 $ErrorActionPreference = 'Stop'
@@ -50,13 +50,34 @@ if ($a.modelPort) {
   $extra += @("--web-server-port=$($a.modelPort)", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
   "model service: 127.0.0.1:$($a.modelPort), token in $tokenFile"
 }
+$before = @($all.ProcessId)
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+# SPB-022: Studio Pro may stop at its "Mendix Studio Pro - Sign In" window before opening the app. Click its
+# "Sign In Later" button, but only in a studiopro process that started after this launch (never one that was already
+# running) of this version, and only while waiting for the lock and MCP; if the window never shows, nothing changes.
+function Skip-SignIn {
+  # any failure (window closed or replaced mid-look) means "not clicked", never a stop
+  try {
+  $p = Get-Process studiopro -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "*\$version\*" } |
+    Where-Object { $before -notcontains $_.Id -and $_.MainWindowTitle -eq 'Mendix Studio Pro - Sign In' } |
+    Select-Object -First 1
+  if (-not $p) { return $false }
+  $w = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+  $c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Sign In Later')
+  $b = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
+  if (-not $b) { return $false }
+  $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); "sign-in: clicked Sign In Later (studiopro pid $($p.Id))" | Out-Host; $true
+  } catch { $false }
+}
 $launched = Get-Date
+$signInDeadline = $launched.AddMinutes(9); $signInDone = $false
 Start-Process $studioPro -ArgumentList (@($a.args) + $extra + "`"$($a.mpr)`"") | Out-Null
 # the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
 # a lock left from an earlier session doesn't count, only one written after this launch
 $deadline = (Get-Date).AddMinutes(5); $owner = $null
 do {
   Start-Sleep -Seconds 3
+  if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }
   $fresh = (Test-Path -LiteralPath $lock) -and ((Get-Item -LiteralPath $lock -Force).LastWriteTime -ge $launched.AddSeconds(-2))
   if ($fresh) { $owner = Get-LockHolder }
 } until ($owner -or (Get-Date) -gt $deadline)
@@ -64,6 +85,6 @@ if (-not $owner) { throw "Timed out: $App's .mpr.lock wasn't rewritten by a runn
 "lock: $App is held by studiopro pid $($owner.Id)"
 
 $deadline = (Get-Date).AddMinutes(4)
-do { Start-Sleep -Seconds 5; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
+do { Start-Sleep -Seconds 5; if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
 "mcp: $ping"
 if (-not $ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open" }

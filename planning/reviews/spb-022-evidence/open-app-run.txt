@@ -1,0 +1,23 @@
+﻿port: {"version":"11.12.6","before":7796,"after":7796,"backup":"C:\\Users\\Josh\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-11-16T22-14-25-101Z.bak"}
+model service: 127.0.0.1:8797, token in C:\Users\Josh\AppData\Local\spb-box\throwaway.model-token
+sign-in: clicked Sign In Later (studiopro pid 23564)
+lock: throwaway is held by studiopro pid 23564
+mcp: {"port":7796,"server":"mendix-studio-pro 1.0.0","tools":17,"sample":["glob","install_marketplace_module","list_modules"],"appOpen":true}
+
+   Id StartTime             MainWindowTitle                          
+   -- ---------             ---------------                          
+16856 11/16/2026 4:11:55 PM Titan Time (Main line ('main'), Git)     
+23564 11/16/2026 4:14:25 PM SPB Throwaway (main, private server, Git)
+29016 11/16/2026 3:44:03 PM Sales (Main line ('main'), Git)          
+
+
+
+after closing pid 23564:
+
+   Id Path                                                 
+   -- ----                                                 
+16856 C:\Program Files\Mendix\11.12.2\modeler\studiopro.exe
+29016 C:\Program Files\Mendix\11.12.2\modeler\studiopro.exe
+
+
+
