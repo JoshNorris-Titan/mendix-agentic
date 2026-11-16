@@ -40,6 +40,20 @@
       "mpr": "C:/Users/Josh/Mendix/spb-139-proof/brookfield/main/App.mpr",
       "port": 7795,
       "args": []
+    },
+    "tt-proof": {
+      "mpr": "C:/Users/Josh/Mendix/tt-proof/main/Titan Timee.mpr",
+      "port": 7782,
+      "args": [],
+      "version": "11.12.2",
+      "studioPro": "C:/Program Files/Mendix/11.12.2/modeler/studiopro.exe"
+    },
+    "ameristar-proof": {
+      "mpr": "C:/Users/Josh/Mendix/spb-015-proof/ameristar/App.mpr",
+      "port": 7790,
+      "args": [],
+      "version": "11.15.0",
+      "studioPro": "C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe"
     }
   }
 }

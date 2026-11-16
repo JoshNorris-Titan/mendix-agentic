@@ -6,6 +6,59 @@ what was tested, on which version, how, and the result. Re-run after every upgra
 `scripts/probe-readonly.mjs` for the read-only rows; the write rows need Josh's approval
 because they create documents in a throwaway module.
 
+## Access rule writes on three versions (SPB-015, 2026-11-16)
+
+`scripts/probe-access-rules.mjs <port> [--module M] [--entity E] [--roles A,B]` on three copies:
+11.12.6 the throwaway (port 7796; module security unreachable, so the entity went in
+`MyFirstModule` with its only role `MyFirstModule.User`), 11.12.2 the Titan Time proof copy
+`tt-proof` (port 7782; module roles can't be created, so `Main.ZZ_AccessItem` with
+`Main.Consultant` and `Main.ProjectManager`), and 11.15.0 an Ameristar Orion X proof copy
+(port 7790; its own `ZZ_AccessRules` module and two new roles). Each attempt reads every rule and
+every member before and after, runs the error check, and compares the whole entity with what the
+one change should give. Raw output: `planning/reviews/spb-015-evidence/`.
+
+Outcome words: **works** = read back as intended, every other rule and member unchanged, error
+check clean; **refused** = the call returned an error and nothing changed; **partial** = the call
+reported an error but part of it landed.
+
+| Operation (call on `DomainModels$DomainModel`) | 11.12.6 | 11.12.2 | 11.15.0 |
+|---|---|---|---|
+| Add a rule: own `add` on `/entities/N/accessRules` | works | works | works |
+| Remove a rule: `remove` on `/entities/N/accessRules` | works | **refused**: `Element of type 'DomainModels$AccessRule' cannot be removed` | works |
+| `set` `/entities/N/accessRules/R/xPathConstraint` | works | works | works |
+| `set` `.../allowCreate` | works | works | works |
+| `set` `.../allowDelete` | works | works | works |
+| `set` `.../moduleRoles` | refused (all versions: `Property 'moduleRoles' is an array. Use 'add' or 'remove'`) | refused | refused |
+| `moduleRoles` by array op: `remove` index / `add` a qualified role name | works | works | works |
+| `set` `.../defaultMemberAccessRights` | works | **refused**: `Cannot set element-valued property ... it already has a non-null value` | works |
+| `set` `.../memberAccesses/M/accessRights` (one member) | works | **refused** (same message) | works |
+| Member by `remove` + `add` at the same index in one call | no effect (both reported done, the member reads back unchanged; likely the tool's same-path reorder applying the add first and then removing it) | **partial**: `Element of type 'DomainModels$MemberAccess' cannot be removed`, but the `add` landed: a **duplicate** member entry and "Entity access is out of date" | no effect (as 11.12.6) |
+
+Notes:
+
+- The earlier "removing a rule was accepted but did not take effect on 11.12.2" was not
+  reproduced: on 11.12.2 the removal is now an explicit refusal that changes nothing.
+- On 11.12.2 a refused update can still have landed in part when the call holds several
+  operations (`Applying operations partially succeeded (1 of 2)`). Send one operation per call
+  for access rules, and read back after every call.
+- An entity's rules only accept its own module's roles. Rules with another module's roles are
+  accepted, then fail the error check with "Please re-select module roles" (11.12.2, first run).
+- Removing the last role from a rule (11.12.6) checked clean; the rule then applies to no one.
+- **Hand Josh these on 11.12.2** (Titan Time, WebCoQuote, DataConnect, Purchasing), since the
+  connection refuses them: *remove a rule* — Studio Pro, the module's Domain model, double-click
+  the entity, Access rules tab, select the rule (named by its roles and XPath), Delete;
+  *change one member's rights* or *the default rights for new members* — the same tab, open
+  the rule (Edit), set the member's column (None / Read / Read, Write) or "Default rights for
+  new members", OK. Narrowing a rule's XPath, create/delete rights and its roles stays an MCP step
+  on every version.
+- Clean-up the connection can't do (no delete): throwaway `ZZ_AccessRules` (empty module),
+  `MyFirstModule.ZZ_AccessItem`, `ZZ_AccessItemGroup` (+ association), `ZZ_AccessItem2`,
+  `ZZ_AccessItem2Group` (+ association), `Main.ZZ_AccessItem`, `Main.ZZ_AccessItemGroup`
+  (+ association); tt-proof `ZZ_AccessRules` module (with `ZZ_Item`, `ZZ_ItemGroup`, their
+  association and 4 rules), `Main.ZZ_AccessItem`,
+  `Main.ZZ_AccessItemGroup` (+ association); the 11.15 copy is a throwaway folder
+  (`C:\Users\Josh\Mendix\spb-015-proof`) and can be deleted whole.
+
 ## Studio Pro 11.12.6 — Brookfield Timesheet ISV, 2026-10-27
 
 Run with `probe-writes.mjs` / `probe-readonly.mjs` (both written for 11.15's argument shapes, so
