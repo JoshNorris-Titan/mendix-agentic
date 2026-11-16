@@ -78,7 +78,7 @@ the authoring step tests the Studio Pro connection.
 Status (2026-10-22): layer review finished, every item decided. **Parked before building.** Josh may
 add more items first; don't start building skills until he says so.
 
-The full item text lives in `starter-layers-review.html` (open it in a browser). This file holds the
+The full item text was in `starter-layers-review.html`, removed 2026-11-16 (in git history). This file holds the
 decisions made while reviewing, so a new session can pick up without rereading the conversation.
 
 **Versions come from GitHub, one way for every project (2026-11-03).**
@@ -152,7 +152,7 @@ page under "Mendix practices we never follow".
 ## Workflow upgrades (adopted 2026-10-22)
 
 Three research agents compared the workflow with late-2026 top practice; the findings and sources
-are in `workflow-upgrades-review.html`. Josh adopted all 19 suggestions. They are folded into the
+were in `workflow-upgrades-review.html` (removed 2026-11-16, in git history). Josh adopted all 19 suggestions. They are folded into the
 layers page (marked "Workflow upgrades review" in each item's source column):
 
 - **Rulebook:** every manual under 200 lines, rules only (since suite 1.7.0 a project's `CLAUDE.md` holds only its own rules; see below); each gate's procedure is its own skill; no
@@ -184,7 +184,7 @@ layers page (marked "Workflow upgrades review" in each item's source column):
 ## Nine-angle review (2026-10-22)
 
 Nine agents reviewed the whole starter; the merged findings (70 suggestions) are in
-`starter-full-review.html`. Josh reviewed a shortlist of 19. The other 51 have not been
+`starter-full-review.html` (removed 2026-11-16, in git history). Josh reviewed a shortlist of 19. The other 51 have not been
 individually reviewed and are not decided.
 
 **Adopted:**
@@ -240,7 +240,7 @@ list are **not** copied; each app builds its own. New skill `scaffold-mirror` ru
 
 ## Screen demo in the real app (adopted 2026-10-22)
 
-Generalised from WebCoQuote's mirror-only `screen-demo`; plan in `screen-demo-plan.md`. Josh's
+Generalised from WebCoQuote's mirror-only `screen-demo`; plan was `screen-demo-plan.md` (removed 2026-11-16, in git history). Josh's
 picks: it runs when Gate 5 closes, records the **real app** (local run only), and its stills
 replace Gate 6's separate sign-in look; real app only (no mirror mode); the test-account password
 reaches Claude as `MX_TEST_PASSWORD`, never read from the run configuration. Amended the same day

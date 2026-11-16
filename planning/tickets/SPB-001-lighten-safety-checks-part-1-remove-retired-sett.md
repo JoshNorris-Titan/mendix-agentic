@@ -2,7 +2,7 @@
 id: SPB-001
 title: Lighten safety checks — part 1, remove retired-settings support and mirror leftovers
 type: chore
-status: ready
+status: in-progress
 priority: P2
 epic: 
 estimate: M
