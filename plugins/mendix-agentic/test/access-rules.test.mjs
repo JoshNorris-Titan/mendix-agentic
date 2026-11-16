@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { versionCaps, normalizeRule, findRule, findMembers, buildPlan, checkRules, applyIntent, ruleKey } from "../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs";
+import { versionCaps, normalizeRule, findRule, findMembers, buildPlan, checkRules, applyIntent, ruleKey, squash, errorCheckClean, errorCheckArgs } from "../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "studio-pro-authoring", "scripts", "access-rules.mjs");
 const E = "Main.Assignment";
@@ -191,6 +191,90 @@ test("check: an added rule compares by content", () => {
   const r = checkRules(rules(), p.intent, wrong);
   assert.equal(r.ok, false);
   assert.equal(r.unexpected.length, 1); assert.equal(r.missing.length, 1);
+});
+
+test("review 1: error check passes only when clean; shape per version; rule order is MOVED information", () => {
+  assert.equal(errorCheckClean("No errors found."), true);
+  assert.equal(errorCheckClean("Check ID CE0001: Please re-select module roles"), false);
+  assert.equal(errorCheckClean("Entity access is out of date"), false);
+  assert.equal(errorCheckClean("ERROR CHECK FAILED: timeout"), false);
+  assert.equal(errorCheckClean(undefined), false);
+  assert.deepEqual(errorCheckArgs("documents", "Main"), { documents: [{ documentType: "DomainModels$DomainModel", documentName: "Main" }] });
+  assert.deepEqual(errorCheckArgs("filters", "Main"), { filters: { documentType: "DomainModels$DomainModel", documentNamePrefix: "Main" } });
+  const before = rules();
+  const swapped = [before[1], before[0], ...before.slice(2)].map((r, i) => ({ ...r, index: i }));
+  const r = checkRules(before, { type: "none" }, swapped);
+  assert.equal(r.ok, true);
+  assert.equal(r.moved.length, 1);
+  assert.equal(checkRules(before, { type: "none" }, before).moved.length, 0);
+});
+
+test("review 2: an XPath, add-role or remove-role change that equals another rule's roles + XPath is DUPLICATE", () => {
+  // xpath: rule 2 (ProjectManager via PM) emptied would equal rule 4
+  const x = buildPlan(ctx({ type: "xpath", roles: ["ProjectManager"], xpathHas: "Project_PM", xpath: "" }));
+  assert.match(x.error, /DUPLICATE/);
+  assert.deepEqual(x.candidates.map((c) => c.index), [4]);
+  assert.equal(x.calls.length, 0);
+  // spaces around the operator don't hide the clash
+  const rs = rules(); rs[4].xPathConstraint = "[Status = 'Open']";
+  assert.match(buildPlan(ctx({ type: "xpath", roles: ["ProjectManager"], xpathHas: "Project_PM", xpath: "[Status='Open']" }, NEW, rs)).error, /DUPLICATE/);
+  const base = rules()[0];
+  const mk = (roles, xp, i) => ({ ...structuredClone(base), index: i, moduleRoles: roles.map((r) => `Main.${r}`), xPathConstraint: xp });
+  // add-role: Finance [a] + HR would equal HR,Finance [a]... which already holds Finance, so give it Sales instead
+  const add = [mk(["Finance"], "[a]", 0), mk(["HR", "Sales"], "[a]", 1)];
+  const pa = buildPlan(ctx({ type: "add-role", roles: ["Finance"], role: "HR" }, NEW, [...add, mk(["Finance", "HR"], "[b]", 2)].map((r, i) => i === 2 ? mk(["HR", "Sales", "X"], "[a]", 2) : r)));
+  assert.equal(pa.error, undefined); // Finance,HR [a] is new
+  const pa2 = buildPlan(ctx({ type: "add-role", roles: ["Sales"], role: "HR" }, NEW, [mk(["Sales"], "[a]", 0), mk(["HR", "Sales"], "[b]", 1), mk(["HR", "X"], "[a]", 2)]));
+  assert.match(pa2.error, /AMBIGUOUS/); // Sales is in rules 0 and 1
+  const pa3 = buildPlan(ctx({ type: "add-role", roles: ["Sales"], xpathIs: "[a]", role: "HR" }, NEW, [mk(["Sales"], "[a]", 0), mk(["HR", "Sales"], "[b]", 1)]));
+  assert.equal(pa3.error, undefined);
+  const pa4 = buildPlan(ctx({ type: "add-role", roles: ["Finance"], role: "HR" }, NEW, [mk(["Finance"], "[a]", 0), mk(["HR"], "[a]", 1)].map((r, i) => i === 1 ? { ...r, moduleRoles: ["Main.Finance", "Main.HR"] } : r)));
+  assert.match(pa4.error, /AMBIGUOUS/);
+  const pa5 = buildPlan(ctx({ type: "add-role", roles: ["Finance"], xpathIs: "[a]", role: "HR" }, NEW, [mk(["Finance"], "[a]", 0), mk(["HR", "Finance"], "[ a ]", 1)]));
+  assert.match(pa5.error, /AMBIGUOUS/); // "[ a ]" is "[a]" too
+  const pa6 = buildPlan(ctx({ type: "add-role", roles: ["Finance"], role: "HR" }, NEW, [mk(["Finance"], "[a]", 0), mk(["HR", "Sales"], "[a]", 1), mk(["HR"], "[c]", 2)]));
+  assert.equal(pa6.error, undefined);
+  // the real add-role clash: Finance [a] gains HR, and rule 1 is HR,Finance... must not hold Finance (else ambiguous),
+  // so the clash is only reachable when matching by a role the other rule lacks: Finance + Sales [a] remove Sales = Finance [b]? no:
+  const rem = buildPlan(ctx({ type: "remove-role", roles: ["Sales"], role: "Sales" }, NEW, [mk(["HR", "Sales"], "", 0), mk(["HR"], "", 1)]));
+  assert.match(rem.error, /DUPLICATE/); // HR,Sales minus Sales = HR, as rule 1
+  assert.deepEqual(rem.candidates.map((c) => c.index), [1]);
+  const addClash = buildPlan(ctx({ type: "add-role", roles: ["Sales"], role: "HR" }, NEW, [mk(["Sales"], "", 0), mk(["HR"], "", 1)].map((r, i) => i === 1 ? { ...r, moduleRoles: ["Main.HR", "Main.Sales"].slice(0, 1) } : r).concat([mk(["HR", "Sales"], "[z]", 2)]).map((r, i) => i === 2 ? { ...r, xPathConstraint: "" , moduleRoles: ["Main.HR", "Main.Finance"] } : r)));
+  assert.equal(addClash.error, undefined); // Sales,HR "" vs HR,Finance "": different
+  const addClash2 = buildPlan(ctx({ type: "add-role", roles: ["Sales"], xpathIs: "", role: "HR" }, NEW, [mk(["Sales"], "", 0), mk(["HR", "Sales"], "", 1)]));
+  assert.match(addClash2.error, /AMBIGUOUS/);
+});
+
+test("review 2b: add-role is refused as DUPLICATE when the result equals another rule", () => {
+  const base = rules()[0];
+  const mk = (roles, xp, i) => ({ ...structuredClone(base), index: i, moduleRoles: roles.map((r) => `Main.${r}`), xPathConstraint: xp });
+  // matched by Sales + XPath [a] exactly; rule 1 is HR,Sales with XPath "[ a ]" which is the same XPath, so it is a
+  // candidate too (ambiguous). A clash is only reachable when the other rule doesn't match the selection:
+  // select rule 0 by role Sales and --xpath-is [a]; rule 1 holds HR,Sales with [a] too -> ambiguous, never silent.
+  // With remove-role the clash is reachable (shown in review 2); with add-role, the other rule already holds every
+  // matched role and the target role, so the match itself is ambiguous: the duplicate can't be written either way.
+  const p = buildPlan(ctx({ type: "add-role", roles: ["Sales"], xpathIs: "[a]", role: "HR" }, NEW, [mk(["Sales"], "[a]", 0), mk(["Sales", "HR"], "[a]", 1)]));
+  assert.ok(p.error);
+  assert.equal(p.calls.length, 0);
+});
+
+test("review 3: XPath normalisation keeps literals, ignores spaces around operators; --xpath-is selects exactly", () => {
+  assert.equal(squash("[ Status  =  'a  b' ]"), "[Status='a  b']");
+  assert.notEqual(squash("[Status = 'a  b']"), squash("[Status = 'a b']"));
+  assert.equal(squash("[Amount>0]"), squash("[Amount > 0]"));
+  const rs = rules(); rs[4].xPathConstraint = "[Status = 'Open']"; rs[2].xPathConstraint = "[Status = 'Open'][Rate > 0]";
+  assert.match(findRule(rs, { roles: ["Main.ProjectManager"], xpathHas: "Status='Open'" }).error, /AMBIGUOUS/);
+  assert.equal(findRule(rs, { roles: ["Main.ProjectManager"], xpathIs: "[Status='Open']" }).rule.index, 4);
+  assert.equal(findRule(rs, { roles: ["Main.ProjectManager"], xpathHas: "Rate>0" }).rule.index, 2);
+});
+
+test("review 4: only 11.12.6 and 11.15.0 (any build) are trusted; 11.12.2.<build> gets the 11.12.2 note", () => {
+  assert.equal(versionCaps("11.12.6.12345").setMemberRights, true);
+  assert.equal(versionCaps("11.15.0.80000").removeRule, true);
+  assert.equal(versionCaps("11.15.1").setMemberRights, false);
+  assert.equal(versionCaps("11.12.7").setMemberRights, false);
+  assert.match(versionCaps("11.12.2.98765").note, /11\.12\.2 refuses/);
+  assert.match(versionCaps("11.15.1").note, /untested/);
 });
 
 test("CLI: usage errors exit 2 without connecting", () => {

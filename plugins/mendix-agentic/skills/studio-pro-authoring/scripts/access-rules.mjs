@@ -3,7 +3,7 @@
 // Studio Pro connection (lib/mcp.mjs refuses write tools) and prints the ped_update_document calls; the session
 // makes them through its own mendix MCP tool, so its hooks (model-preflight, which-app) still run.
 //
-//   node access-rules.mjs plan --entity Mod.Entity --role Mod.Role[,Mod.Role2] [--xpath-has <text> | --no-xpath]
+//   node access-rules.mjs plan --entity Mod.Entity --role Mod.Role[,Mod.Role2] [--xpath-is <exact> | --xpath-has <text> | --no-xpath]
 //        <change> [--out snapshot.json] [--port N] [--version 11.12.2]
 //     change, exactly one of:
 //       --member A,B --rights None|ReadOnly|ReadWrite   one or more members' rights in the matched rule
@@ -23,7 +23,7 @@
 // and set member rights (11.12.2, and any untested version) it prints the Studio Pro steps for Josh instead.
 // Member remove + add is never offered (11.12.2 half-applies it: a duplicate member).
 // check re-reads live: CHANGED for each intended difference, UNEXPECTED for any other, NOT LANDED for an intended
-// one that is missing. Rules are keyed by roles + XPath, so a re-added rule still compares. Absent rights read None.
+// one that is missing, MOVED (information) when rule order changed; then the error check, which must be clean. Rules are keyed by roles + XPath, so a re-added rule still compares. Absent rights read None.
 // --expect none: expect nothing to have moved (e.g. the change was dropped).
 // Port and version: --port / --version, else the workspace's .claude/mendix-project.json (mcpPort, studioProVersion).
 // Exit: 0 planned / every intended change landed and nothing else moved; 1 no or ambiguous match, refused input,
@@ -33,7 +33,8 @@ import os from "node:os";
 import path from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { versionCaps, normalizeRule, buildPlan, checkRules, describeRule, ruleKey } from "./lib/access-rules-core.mjs";
+import { versionCaps, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
+import { errorCheckShape } from "../../../hooks/lib.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const { opts } = parseArgs(rest, ["new-rule", "no-xpath"]);
@@ -87,7 +88,7 @@ if (cmd === "plan") {
   const changeKinds = isNew ? ["new-rule"] : kinds;
   if (changeKinds.length !== 1) stop(2, `exactly one change is needed (got ${kinds.join(", ") || "none"})`);
   const kind = changeKinds[0];
-  const change = { roles: list(opts.role), xpathHas: opts["xpath-has"], noXPath: !!opts["no-xpath"] };
+  const change = { roles: list(opts.role), xpathHas: opts["xpath-has"], xpathIs: typeof opts["xpath-is"] === "string" ? opts["xpath-is"] : undefined, noXPath: !!opts["no-xpath"] };
   if (kind === "new-rule") Object.assign(change, { type: "new-rule", xpath: opts.xpath, members: list(opts.member), rights: opts.rights, documentation: typeof opts.doc === "string" ? opts.doc : "" });
   else if (kind === "member") Object.assign(change, { type: "member-rights", members: list(opts.member), rights: opts.rights });
   else if (kind === "default-rights") Object.assign(change, { type: "default-rights", rights: opts["default-rights"] });
@@ -151,7 +152,19 @@ console.log(`== ${snap.module}.${snap.entity}: snapshot ${snap.takenAt} (${snap.
 for (const d of res.changed) console.log(`CHANGED     ${d.text}`);
 for (const d of res.unexpected) console.log(`UNEXPECTED  ${d.text}`);
 for (const d of res.missing) console.log(`NOT LANDED  ${d.text}`);
+for (const d of res.moved) console.log(`MOVED       ${d.text} (information only)`);
 if (!res.changed.length && !res.unexpected.length && !res.missing.length) console.log("no differences");
-console.log(res.ok ? "OK: every intended change landed and nothing else moved" : "FAILED");
-if (res.ok && live.rules.length) for (const r of live.rules) if (ruleKey(r) && r.members.length === 0) console.log(`NOTE: ${describeRule(r)} has no member entries`);
-process.exit(res.ok ? 0 : 1);
+// the error check: a write can be accepted and still break the entity (another module's roles, "Entity access is
+// out of date"), so check fails unless it is clean
+const shape = errorCheckShape(snap.studioProVersion) ?? "filters";
+let checkText;
+try {
+  checkText = await mcp.call("ped_check_errors", errorCheckArgs(shape, snap.module));
+  if (shape === "filters" && !errorCheckClean(checkText) && /filters|documents|invalid|required/i.test(checkText) && !/Check ID/i.test(checkText)) checkText = await mcp.call("ped_check_errors", errorCheckArgs("documents", snap.module));
+} catch (e) { checkText = `ERROR CHECK FAILED: ${e.message}`; }
+const clean = errorCheckClean(checkText);
+console.log(clean ? "ERROR CHECK clean" : `ERROR CHECK NOT CLEAN: ${String(checkText).slice(0, 600)}`);
+const ok = res.ok && clean;
+console.log(ok ? "OK: every intended change landed, nothing else moved, and the error check is clean" : "FAILED");
+if (ok && live.rules.length) for (const r of live.rules) if (ruleKey(r) && r.members.length === 0) console.log(`NOTE: ${describeRule(r)} has no member entries`);
+process.exit(ok ? 0 : 1);

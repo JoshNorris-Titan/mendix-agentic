@@ -8,7 +8,12 @@
 
 export const RIGHTS = ["None", "ReadOnly", "ReadWrite"];
 const rights = (v) => (v == null || v === "" ? "None" : String(v));
-const squash = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+// XPath normalised for comparison: outside string literals, whitespace collapsed and dropped around operators
+// and brackets; inside a '...' or "..." literal, kept exactly.
+export function squash(s) {
+  return String(s ?? "").split(/('(?:[^']|'')*'|"[^"]*")/).map((part, i) => i % 2 ? part
+    : part.replace(/\s+/g, " ").replace(/\s*(!=|<=|>=|=|<|>|\[|\]|\(|\)|\/|,)\s*/g, "$1")).join("").trim();
+}
 
 // Studio Pro versions SPB-015 proved for remove rule, set defaultMemberAccessRights and set one member's
 // accessRights: 11.12.6 and 11.15.0. 11.12.2 refuses all three. Any other version is untested, so it is treated
@@ -16,14 +21,16 @@ const squash = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 export function versionCaps(version) {
   const v = String(version ?? "").trim();
   const m = v.match(/^(\d+)\.(\d+)\.(\d+)/);
-  const tested = m && ((+m[1] === 11 && +m[2] === 12 && +m[3] === 6) || (+m[1] === 11 && +m[2] === 15));
+  // only what SPB-015 ran: 11.12.6 and 11.15.0 (any build suffix); 11.15.1+ is untested
+  const tested = m && +m[1] === 11 && ((+m[2] === 12 && +m[3] === 6) || (+m[2] === 15 && +m[3] === 0));
+  const is11122 = m && +m[1] === 11 && +m[2] === 12 && +m[3] === 2;
   return {
     version: v || "unknown",
     tested: !!tested,
     removeRule: !!tested,
     setDefaultRights: !!tested,
     setMemberRights: !!tested,
-    note: tested ? null : v === "11.12.2"
+    note: tested ? null : is11122
       ? "Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015)"
       : `Studio Pro ${v || "(version unknown)"} is untested for access-rule writes; treated like 11.12.2 (SPB-015)`,
   };
@@ -52,14 +59,15 @@ export const describeRule = (r) => `rule ${r.index}: roles ${r.moduleRoles.join(
 
 // The rule holding every one of `roles`, narrowed by an XPath fragment (or noXPath: only rules without one).
 // Returns { rule } or { error, candidates }.
-export function findRule(rules, { roles, xpathHas, noXPath }) {
+export function findRule(rules, { roles, xpathHas, xpathIs, noXPath }) {
   let c = rules.filter((r) => roles.every((x) => r.moduleRoles.includes(x)));
   const byRole = c;
   if (noXPath) c = c.filter((r) => !squash(r.xPathConstraint));
+  else if (typeof xpathIs === "string") c = c.filter((r) => squash(r.xPathConstraint) === squash(xpathIs));
   else if (xpathHas != null && xpathHas !== true) c = c.filter((r) => squash(r.xPathConstraint).includes(squash(xpathHas)));
   if (c.length === 1) return { rule: c[0] };
-  if (!c.length) return { error: `NO MATCH: no rule holds ${roles.join(" + ")}${xpathHas || noXPath ? " with that XPath" : ""}`, candidates: byRole.length ? byRole : rules };
-  return { error: `AMBIGUOUS: ${c.length} rules hold ${roles.join(" + ")}; pass --xpath-has <text> (or --no-xpath) to choose`, candidates: c };
+  if (!c.length) return { error: `NO MATCH: no rule holds ${roles.join(" + ")}${xpathHas || xpathIs || noXPath ? " with that XPath" : ""}`, candidates: byRole.length ? byRole : rules };
+  return { error: `AMBIGUOUS: ${c.length} rules hold ${roles.join(" + ")}; pass --xpath-is <exact XPath>, --xpath-has <text> or --no-xpath to choose`, candidates: c };
 }
 
 // Members by qualified name ("Main.Assignment.PreApprovedHoursPM", "Main.Assignment_Account") or by the short
@@ -151,7 +159,7 @@ export function buildPlan(ctx) {
   }
 
   if (!roles.length) return out({ error: "--role is required" });
-  const m = findRule(rules, { roles, xpathHas: change.xpathHas, noXPath: change.noXPath });
+  const m = findRule(rules, { roles, xpathHas: change.xpathHas, xpathIs: change.xpathIs, noXPath: change.noXPath });
   if (m.error) return out(m);
   const r = m.rule;
   const others = r.moduleRoles.filter((x) => !roles.includes(x));
@@ -167,6 +175,12 @@ export function buildPlan(ctx) {
     fallback.push(call(base, { type: "remove", index: r.index }), call(base, { type: "add", value: ruleValue(after) }));
   };
 
+  // a change to the XPath or roles must not give the rule the same roles + XPath as another rule
+  const keyClash = (intent) => {
+    const after = applyIntent(rules, intent).find((x) => x.index === r.index);
+    const clash = rules.filter((x) => x.index !== r.index && ruleKey(x) === ruleKey(after));
+    return clash.length ? out({ error: `DUPLICATE: after the change this rule would have roles + XPath ${ruleKey(after)}, the same as another rule`, candidates: clash }) : null;
+  };
   switch (change.type) {
     case "member-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--rights must be None, ReadOnly or ReadWrite" });
@@ -190,8 +204,10 @@ export function buildPlan(ctx) {
     }
     case "xpath": {
       if (change.xpath == null || change.xpath === true) return out({ error: "--xpath needs a value" });
+      const intent = { type: "xpath", ruleKey: key, xpath: change.xpath };
+      const dup = keyClash(intent); if (dup) return dup;
       calls.push(call(`${rp}/xPathConstraint`, { type: "set", value: change.xpath }));
-      return out({ intent: { type: "xpath", ruleKey: key, xpath: change.xpath } });
+      return out({ intent });
     }
     case "create": case "delete": {
       const field = change.type === "create" ? "allowCreate" : "allowDelete";
@@ -202,6 +218,8 @@ export function buildPlan(ctx) {
       const role = qualifyRole(change.role, module);
       if (!role.startsWith(`${module}.`)) return out({ error: `FOREIGN ROLE: ${role} is not a ${module} role` });
       if (r.moduleRoles.includes(role)) return out({ error: `ALREADY: ${describeRule(r)} already holds ${role}` });
+      const intentA = { type: "add-role", ruleKey: key, role };
+      const dupA = keyClash(intentA); if (dupA) return dupA;
       notes.push(`ACCESS GROWS: ${role} gains what this rule grants`);
       calls.push(call(`${rp}/moduleRoles`, { type: "add", value: role }));
       return out({ intent: { type: "add-role", ruleKey: key, role } });
@@ -210,6 +228,7 @@ export function buildPlan(ctx) {
       const role = qualifyRole(change.role, module);
       const i = r.moduleRoles.indexOf(role);
       if (i < 0) return out({ error: `NOT IN RULE: ${role} is not in ${describeRule(r)}`, candidates: [r] });
+      const dupR = keyClash({ type: "remove-role", ruleKey: key, role }); if (dupR) return dupR;
       if (r.moduleRoles.length === 1) notes.push("LAST ROLE: removing it leaves a rule that applies to no one");
       calls.push(call(`${rp}/moduleRoles`, { type: "remove", index: i }));
       return out({ intent: { type: "remove-role", ruleKey: key, role } });
@@ -250,5 +269,18 @@ export function checkRules(snapshotRules, intent, liveRules) {
   const changed = actual.filter((d) => want.has(d.id));
   const unexpected = actual.filter((d) => !want.has(d.id));
   const missing = expected.filter((d) => !ids.has(d.id));
-  return { changed, unexpected, missing, ok: !unexpected.length && !missing.length };
+  // rule order: the rules present on both sides, in their order; a change is information, not a failure
+  const order = (rs, other) => { const o = new Set(other.map(ruleKey)); return rs.map(ruleKey).filter((k) => o.has(k)); };
+  const ob = order(snapshotRules, liveRules), oa = order(liveRules, snapshotRules);
+  const moved = JSON.stringify(ob) === JSON.stringify(oa) ? [] : [{ text: `rule order changed: ${oa.map((k) => ob.indexOf(k)).join(", ")} (snapshot positions, in live order)` }];
+  return { changed, unexpected, missing, moved, ok: !unexpected.length && !missing.length };
+}
+
+// The error check's answer: clean only on "No errors found." (anything else, including a failed call, is not clean).
+export const errorCheckClean = (text) => /No errors found\./.test(String(text ?? ""));
+// ped_check_errors arguments for one domain model: filters on 11.15, documents on 11.12 (as check-all.mjs).
+export function errorCheckArgs(shape, module) {
+  return shape === "documents"
+    ? { documents: [{ documentType: "DomainModels$DomainModel", documentName: module }] }
+    : { filters: { documentType: "DomainModels$DomainModel", documentNamePrefix: module } };
 }
