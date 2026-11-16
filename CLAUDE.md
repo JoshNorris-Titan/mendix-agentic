@@ -86,6 +86,10 @@ browser, give the path, and wait for approval.
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
   It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up
   `Settings.sqlite` first), and confirms the lock file and MCP.
+  A copied checkout must keep a git remote: point it at a local bare repo
+  (`git init --bare <copy>-remote.git`, then `git remote set-url origin <that path>`), never the
+  team server. Without one, 11.15 shows "Oops: Unable to find 'system' property" and every MCP
+  call returns 400 (SPB-023).
 
 **Before `done`, verify with evidence.** Move the ticket to `in-review` and record the
 evidence for each criterion in its Notes: a command run and its output, a screenshot path.
