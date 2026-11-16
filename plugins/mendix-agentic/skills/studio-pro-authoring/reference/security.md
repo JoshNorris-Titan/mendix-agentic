@@ -104,7 +104,8 @@ not; there, hand Josh the exact change to make in Studio Pro.
 `memberAccesses/M/accessRights` works on 11.12.6 and 11.15.0 and is **refused on 11.12.2**, as
 is removing a rule or a member access; there these are Josh's Studio Pro steps (Access rules tab,
 edit the rule). Never try remove-and-re-add of a member on 11.12.2: the remove is refused but the
-add lands, leaving a duplicate entry. Find the rule by its roles and XPath, never by position;
+add lands, leaving a duplicate entry. (The 11.12.2 rule removal was refused on an entity already
+holding that duplicate; not repeated on a clean one.) Find the rule by its roles and XPath, never by position;
 one operation per call; read every rule and member back afterwards.
 
 - Get access right the first time anyway: write the rule complete and minimal, then read it back.

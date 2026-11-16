@@ -3,7 +3,7 @@
 # Steps: refuse if a Studio Pro of the version is open (or one whose version can't be read); back up Settings.sqlite
 # and set the port (set-mcp-port.mjs); launch; wait until the app's .mpr.lock is rewritten after the launch and names a
 # live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
-# Usage: powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield [-ExtraArgs '--flag1 --flag2']
+# Usage: powershell -File planning\tools\open-app.ps1 -App <any key in apps.json: throwaway, brookfield, starter, starter-rehearsal, proof, brookfield-proof, tt-proof, ameristar-proof> [-ExtraArgs '--flag1 --flag2']
 param([Parameter(Mandatory)][string]$App, [string]$ExtraArgs = '')
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path

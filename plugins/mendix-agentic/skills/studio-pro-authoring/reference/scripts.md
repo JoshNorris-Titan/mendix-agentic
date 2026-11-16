@@ -132,7 +132,8 @@ node ds-smoke.mjs --prefix ACT_
 - `probe-readonly.mjs`, `probe-writes.mjs`: the connection re-test (`tested-limits.md`).
 - `probe-access-rules.mjs <port> [--module M] [--entity E] [--roles A,B] [--out f.json]`: the
   access-rule write probe (add, remove, in-place `set` of each field, one member). Writes; only on
-  the throwaway or a proof copy (`tested-limits.md`, SPB-015).
+  the throwaway or a proof copy (`tested-limits.md`, SPB-015). `--roles` (roles of the
+  module itself) is used only where module roles can't be created (11.12.x) and is ignored otherwise.
 - `studio-pro-authoring/scripts/run-unit-tests.mjs`: takes its URL from `--url`, then
   `.claude/state/app-url`, then `localAppUrl`, then 8080.
   `--expect-red <tests>` runs against a flow broken on purpose: each named test prints

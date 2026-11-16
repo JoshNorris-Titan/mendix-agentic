@@ -29,7 +29,7 @@ reported an error but part of it landed.
 | `set` `.../allowCreate` | works | works | works |
 | `set` `.../allowDelete` | works | works | works |
 | `set` `.../moduleRoles` | refused (all versions: `Property 'moduleRoles' is an array. Use 'add' or 'remove'`) | refused | refused |
-| `moduleRoles` by array op: `remove` index / `add` a qualified role name | works | works | works |
+| `moduleRoles` by array op: `remove` index / `add` a qualified role name | works (only one role exists there: its only role removed, then re-added; removing one of two roles and adding a *different* role were not exercised) | works | works |
 | `set` `.../defaultMemberAccessRights` | works | **refused**: `Cannot set element-valued property ... it already has a non-null value` | works |
 | `set` `.../memberAccesses/M/accessRights` (one member) | works | **refused** (same message) | works |
 | Member by `remove` + `add` at the same index in one call | no effect (both reported done, the member reads back unchanged; likely the tool's same-path reorder applying the add first and then removing it) | **partial**: `Element of type 'DomainModels$MemberAccess' cannot be removed`, but the `add` landed: a **duplicate** member entry and "Entity access is out of date" | no effect (as 11.12.6) |
@@ -42,7 +42,10 @@ Notes:
   operations (`Applying operations partially succeeded (1 of 2)`). Send one operation per call
   for access rules, and read back after every call.
 - An entity's rules only accept its own module's roles. Rules with another module's roles are
-  accepted, then fail the error check with "Please re-select module roles" (11.12.2, first run).
+  accepted, then fail the error check with "Please re-select module roles" (11.12.2, run 2).
+- The 11.12.2 remove-rule refusal ran last, on an entity whose rule R1 already held the
+  duplicate member entry from the partial remove + re-add. The refusal message names the element
+  type, not the entity's state, so it is taken as general, but it was not repeated on a clean entity.
 - Removing the last role from a rule (11.12.6) checked clean; the rule then applies to no one.
 - **Hand Josh these on 11.12.2** (Titan Time, WebCoQuote, DataConnect, Purchasing), since the
   connection refuses them: *remove a rule* — Studio Pro, the module's Domain model, double-click

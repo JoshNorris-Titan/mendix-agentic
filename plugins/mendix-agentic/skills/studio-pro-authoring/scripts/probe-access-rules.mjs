@@ -1,7 +1,10 @@
 // Access-rule write probe (SPB-015). Changes the app: everything goes into a throwaway module (default
 // ZZ_AccessRules) that Josh deletes in Studio Pro afterwards; the connection has no delete tool. Run only on
 // the throwaway or a proof copy, never on a real checkout.
-//   node probe-access-rules.mjs <port> [--module ZZ_AccessRules] [--entity ZZ_Item] [--out <file.json>]
+//   node probe-access-rules.mjs <port> [--module ZZ_AccessRules] [--entity ZZ_Item] [--roles A[,B]] [--out <file.json>]
+//
+// --roles is used only when the module roles can't be created (11.12.x); when they can, it is ignored. Give roles
+// of <module> itself (a rule rejects another module's roles at the error check); one role is allowed.
 //
 // Setup (idempotent): the module, two module roles (ZZ_RoleA, ZZ_RoleB), a persistent entity <entity> with two
 // attributes, a second entity <entity>Group, an association <entity>_<entity>Group, and three baseline rules on
@@ -9,7 +12,9 @@
 // Then eight attempts, each on its own: add a rule, in-place `set` of xPathConstraint, allowCreate, allowDelete,
 // moduleRoles, defaultMemberAccessRights and one member's accessRights, and remove a rule. For each it records
 // the call, the reply, the rules before and after (every member read), the error check, and an outcome:
-//   works            the intended change read back and nothing else on the entity moved
+//   works            the intended change read back, nothing else on the entity moved, and the error check is clean
+//   works-but-errors as works, but the error check reports something
+//   read-error       a rules or member read failed, so nothing can be compared
 //   no-effect        accepted, but the rules read back exactly as before
 //   side-effects     accepted, the intended change landed, and something else moved too
 //   wrong            accepted, the intended change did not land, and something else moved
@@ -105,7 +110,9 @@ async function snapshot() {
   if (!arr) return { error: raw };
   const rules = [];
   for (let r = 0; r < arr.length; r++) {
-    const m = (await readArray(`${rulesPath}/${r}/memberAccesses`)).arr ?? [];
+    const mr = await readArray(`${rulesPath}/${r}/memberAccesses`);
+    if (!mr.arr) return { error: `rule ${r} memberAccesses: ${mr.raw}` };
+    const m = mr.arr;
     const x = arr[r];
     rules.push({
       moduleRoles: [...(x.moduleRoles ?? [])].map(String),
@@ -128,8 +135,10 @@ async function attempt(name, operations, expect) {
   const check = await errorCheck();
   const expected = expect(structuredClone(before.rules ?? []));
   let outcome;
-  if (!reply.ok) outcome = same(after.rules, before.rules) ? "refused" : "refused-but-changed";
-  else if (same(after.rules, expected)) outcome = "works";
+  const clean = /No errors found/.test(check.text);
+  if (before.error || after.error) outcome = "read-error";
+  else if (!reply.ok) outcome = same(after.rules, before.rules) ? "refused" : "refused-but-changed";
+  else if (same(after.rules, expected)) outcome = clean ? "works" : "works-but-errors";
   else if (same(after.rules, before.rules)) outcome = "no-effect";
   else {
     // did the intended part land? compare only what the attempt meant to change
@@ -142,7 +151,7 @@ async function attempt(name, operations, expect) {
     if (intendedIdx >= 0 && same(after.rules?.[intendedIdx], expected[intendedIdx])) outcome = "side-effects";
     var unexpected = diffs;
   }
-  const entry = { name, call: { tool: "ped_update_document", args: { ...dm, operations } }, accepted: reply.ok, reply: reply.text, ms: reply.ms, before: before.rules ?? before, after: after.rules ?? after, expected, errorCheck: check.text, othersUnchanged: outcome === "works" || outcome === "no-effect" || outcome === "refused", outcome, ...(unexpected && { differences: unexpected }) };
+  const entry = { name, call: { tool: "ped_update_document", args: { ...dm, operations } }, accepted: reply.ok, reply: reply.text, ms: reply.ms, before: before.rules ?? before, after: after.rules ?? after, expected, errorCheck: check.text, othersUnchanged: ["works", "works-but-errors", "no-effect", "refused"].includes(outcome), errorCheckClean: clean, outcome, ...(unexpected && { differences: unexpected }) };
   log.attempts.push(entry);
   console.log(`\n=== ${name}: ${outcome} (accepted: ${reply.ok}, ${reply.ms} ms)\nreply: ${reply.text.slice(0, 400)}\nerror check: ${check.text.slice(0, 400)}`);
   return entry;
