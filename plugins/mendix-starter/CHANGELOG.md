@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 (2026-11-16)
+
+**The environments step is part of `new-mendix-project`.** Nothing for an existing project to do.
+
+- A new app's setup no longer offers a separate `scaffold-environments` skill. Step 9 (still skipped unless
+  the kickoff says `with environments`) now reads `new-mendix-project/reference/environments.md`, and the
+  `environments.md` and `environment-register.md` templates moved to `new-mendix-project/templates/`. The steps,
+  questions and checks are unchanged; ask for "set up the environments" or "check the register" as before.
+- The theme's widget check keeps one short fingerprint per core widget instead of every string (the snapshot went
+  from 1,839 lines to 45). It still passes on 11.15.0 and still names the widgets that changed after an upgrade;
+  it no longer lists the strings that changed, so re-read the named widget's file.
+
 ## 2.0.3 (2026-11-16)
 
 **Old ticket numbers removed.** Nothing for a project to do, and nothing behaves differently.

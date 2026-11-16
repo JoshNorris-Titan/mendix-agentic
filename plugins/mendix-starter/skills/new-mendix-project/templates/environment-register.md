@@ -7,7 +7,7 @@ should have. The environments themselves are described in `environments.md`.
   changes since the last deploy.
 - **Every new constant or scheduled event gets a row in the same change.** The Gate 4 reviewer
   flags one without a row.
-- The release runbook and `scaffold-environments` compare this file with the Portal through the
+- The release runbook and starter step 9 (environments) compare this file with the Portal through the
   read-only Deploy API (`cloud-read.mjs check-register`).
 
 Keep the table shapes: the checker reads them. Environment columns use the Portal's environment

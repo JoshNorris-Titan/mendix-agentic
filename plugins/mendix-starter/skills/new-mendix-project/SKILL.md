@@ -46,7 +46,7 @@ subagents, so the main session launches every helper.
 | 6 | main | Unit Testing module, its settings, the first tests (model only) | `scaffold-verification` steps 1–5 |
 | 7 | main | **Once Sitting A is detected** (each item checked as manual-steps.md says): Java user code, `JS_FocusMain` body, entry and error pages, navigation, account and password pages (6b), test-utilities page, start-up wiring. Items still missing are parked; everything else goes on | `scaffold-theme` (model part), `scaffold-security` (pages), `scaffold-core-module` (test utilities) |
 | 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `gate-5-prove` habits |
-| 9 | none | Environments: skipped unless the kickoff said `with environments` | `scaffold-environments` |
+| 9 | none | Environments: skipped unless the kickoff said `with environments` | `reference/environments.md` |
 | 10 | main | The workspace's `CLAUDE.md` holds only project sections, and `.claude/mendix-project.json` has `conventions: "starter"`: the suite's core and house style carry the rest | step 1's template |
 | → | main | **Hand out Sitting B** (`work/handoff.md`) and the final report | below |
 

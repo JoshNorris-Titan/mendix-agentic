@@ -1,11 +1,10 @@
----
-name: scaffold-environments
-description: Set up the environments and release layer of a mendix-starter app — writes docs/environments.md (each Mendix Cloud environment, its purpose, whether it may hold real data, what may run against it, alert recipients, who to tell, the first-deploy hardening checklist) and docs/environment-register.md (the intended Portal value of every constant, scheduled event and HTTP header per environment), sets up the read-only Portal token, and checks the register against the Portal. Use when new-mendix-project reaches its environments step, when Josh says "set up the environments", "add an environment", "check the register", "run the hardening checklist", or before an app's first deploy.
----
+# Step 9: environments and the register
 
-# Environments and the register
+This is step 9 of `new-mendix-project` (it was the `scaffold-environments` skill until starter 2.1.0). Read it
+when the kickoff says `with environments`, or when Josh says "set up the environments", "add an
+environment", "check the register", "run the hardening checklist", or before an app's first deploy.
 
-> **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository, or `<cache>/<marketplace>/mendix-starter/<version>` when installed from Claude Code's plugin cache; the folder that holds this skill's `skills/` folder), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
+> **Paths.** `${CLAUDE_PLUGIN_ROOT}` below is the **mendix-starter** plugin's folder (`plugins/mendix-starter` in the mendix-agentic repository, or `<cache>/<marketplace>/mendix-starter/<version>` when installed from Claude Code's plugin cache; the folder that holds its `skills/` folder), even when this file is read as plain text rather than loaded as a skill. The suite's tools are run through the starter's `scripts/suite.mjs`, which is only there: never look for it in the mendix-agentic plugin.
 
 Two workspace docs, both in `docs/`:
 
@@ -27,8 +26,8 @@ alert recipients" and lists it under "Before the first deploy" in the final repo
 only when the kickoff says `with environments`, or later when Josh asks for it.
 
 Until then the register already exists: `scaffold-core-module` and `scaffold-verification`
-create `docs/environment-register.md` from this skill's template with no environment columns and
-add their rows. Running this skill adds the columns and `environments.md`.
+create `docs/environment-register.md` from `new-mendix-project/templates/environment-register.md` with no environment columns and
+add their rows. Running this step adds the columns and `environments.md`.
 
 This is the one setup step that may ask, because the token and the recipients are Josh's.
 
@@ -45,7 +44,7 @@ This is the one setup step that may ask, because the token and the recipients ar
 
 ## 2. Write the docs
 
-Copy `templates/environments.md` and `templates/environment-register.md` to the workspace's
+Copy `${CLAUDE_PLUGIN_ROOT}/skills/new-mendix-project/templates/environments.md` and `.../environment-register.md` to the workspace's
 `docs/`. Replace every `{{PLACEHOLDER}}`: one environments row and one people row per environment;
 `{{ENV_COLUMNS}}` becomes the environment names joined with ` | `, `{{ENV_COLUMN_RULE}}` one `---|`
 per environment, `{{ENV_BLANKS}}` one empty cell per environment. Environment names must match the
