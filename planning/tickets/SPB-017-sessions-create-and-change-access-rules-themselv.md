@@ -2,7 +2,7 @@
 id: SPB-017
 title: Sessions create and change access rules themselves and plans say so
 type: story
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: S

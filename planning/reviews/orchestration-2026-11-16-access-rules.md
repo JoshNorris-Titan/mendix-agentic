@@ -7,8 +7,8 @@ Order (strict, one Studio Pro lane): SPB-015 spike -> SPB-016 helper -> SPB-017 
 | Ticket | State | Branch | Notes |
 |---|---|---|---|
 | SPB-015 | done, merged (62bb3fb) | | 464/464 tests on main |
-| SPB-016 | in review | worktree-agent-a341775fc240ecb70 @ 944252e | live run passed |
-| SPB-017 | waiting | | |
+| SPB-016 | done, merged (efcf00b) | | 483/483 |
+| SPB-017 | agent running | worktree | |
 | SPB-018 | waiting | | |
 
 Changelog fragments:
