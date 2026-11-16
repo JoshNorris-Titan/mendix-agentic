@@ -1,0 +1,15 @@
+== MyFirstModule.ZZ_AccessItem2 (entity 2), 3 rules, Studio Pro 11.12.6, port 7796
+MATCHED rule 0: roles MyFirstModule.User; XPath [Amount > 0]
+SNAPSHOT C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a341775fc240ecb70\planning\reviews\spb-016-evidence\snapshot.json (every rule, every member)
+
+CALLS: 1, one operation each, in order; read back after each (run check):
+--- call 1 of 1: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","operations":[{"path":"/entities/2/accessRules/0/memberAccesses/1/accessRights","operation":{"type":"set","value":"ReadOnly"}}]}
+
+FALLBACK only if the call above is refused (Studio Pro 11.12.6 can remove a rule): remove the rule, then add it back with the change. Run check after both:
+--- fallback 1 of 2: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","operations":[{"path":"/entities/2/accessRules","operation":{"type":"remove","index":0}}]}
+--- fallback 2 of 2: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","operations":[{"path":"/entities/2/accessRules","operation":{"type":"add","value":{"$Type":"DomainModels$AccessRule","moduleRoles":["MyFirstModule.User"],"allowCreate":true,"allowDelete":true,"defaultMemberAccessRights":"None","xPathConstraint":"[Amount > 0]","documentation":"R0 baseline","memberAccesses":[{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_AccessItem2.Label","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_AccessItem2.Amount","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","association":"MyFirstModule.ZZ_AccessItem2_ZZ_AccessItem2Group","accessRights":"ReadOnly"}]}}}]}
+
+Then: node access-rules.mjs check --snapshot "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a341775fc240ecb70\planning\reviews\spb-016-evidence\snapshot.json" --port 7796
