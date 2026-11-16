@@ -3,13 +3,13 @@
 
 # Backlog
 
-_20 tickets, 8 open._
+_21 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 5 |
+| backlog | 6 |
 | ready | 2 |
 | in-progress | 1 |
 | done | 12 |
@@ -53,6 +53,7 @@ _20 tickets, 8 open._
 | [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | backlog | P1 | S |
 | [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | backlog | P2 | M |
 | [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | backlog | P1 | M |
+| [SPB-021](SPB-021-agent-converts-microflows-to-nanoflows-itself-in.md) | Agent converts microflows to nanoflows itself in interactive sessions | story | backlog | P2 | M |
 
 ## Closed
 
