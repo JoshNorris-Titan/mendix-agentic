@@ -9,8 +9,8 @@ _21 tickets, 9 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 6 |
-| ready | 2 |
+| backlog | 5 |
+| ready | 3 |
 | in-progress | 1 |
 | done | 12 |
 
@@ -26,6 +26,7 @@ _21 tickets, 9 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | ready | P1 | S |
+| [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | ready | P1 | M |
 
 ## By epic
 
@@ -52,7 +53,7 @@ _21 tickets, 9 open._
 | [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | backlog | P1 | S |
 | [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | backlog | P1 | S |
 | [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | backlog | P2 | M |
-| [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | backlog | P1 | M |
+| [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | ready | P1 | M |
 | [SPB-021](SPB-021-agent-converts-microflows-to-nanoflows-itself-in.md) | Agent converts microflows to nanoflows itself in interactive sessions | story | backlog | P2 | M |
 
 ## Closed
