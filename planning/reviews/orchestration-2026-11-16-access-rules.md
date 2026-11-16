@@ -6,8 +6,8 @@ Order (strict, one Studio Pro lane): SPB-015 spike -> SPB-016 helper -> SPB-017 
 
 | Ticket | State | Branch | Notes |
 |---|---|---|---|
-| SPB-015 | in review (fresh reviewer) | worktree-agent-a9927a0ff6628a43e @ 3b4d85d | all 3 versions tested; 11.12.2 refuses rule remove, set default rights, set member rights; set moduleRoles refused everywhere (use remove/add by index) |
-| SPB-016 | waiting | | |
+| SPB-015 | done, merged (62bb3fb) | | 464/464 tests on main |
+| SPB-016 | agent running | worktree | helper + tests + live throwaway run |
 | SPB-017 | waiting | | |
 | SPB-018 | waiting | | |
 

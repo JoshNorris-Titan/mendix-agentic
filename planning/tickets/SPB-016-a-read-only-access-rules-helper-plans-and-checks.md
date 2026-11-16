@@ -2,7 +2,7 @@
 id: SPB-016
 title: A read-only access-rules helper plans and checks rule changes
 type: story
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: M
