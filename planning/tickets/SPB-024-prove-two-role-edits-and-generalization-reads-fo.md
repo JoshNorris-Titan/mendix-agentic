@@ -2,7 +2,7 @@
 id: SPB-024
 title: Prove two-role edits and generalization reads for access rules
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ SPB-015/017 left two gaps: on 11.12.6 role edits were only tried with a rule's s
 - [ ] 
 
 ## Notes
+
+- Cancelled 2026-11-16: Josh says another session will do this work.
