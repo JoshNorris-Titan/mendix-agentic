@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.5.0 (2026-11-16)
+
+**Sessions create and change entity access rules themselves.** What a project must do: nothing.
+
+- **Which changes Claude makes, by version** (tested live in SPB-015 on 11.12.2, 11.12.6 and 11.15.0):
+  - 11.12.6 and 11.15.0: every change: add or remove a rule, its XPath, create/delete, add or remove a role,
+    default rights, one member's rights. (On 11.12.6 role edits were only tried
+    with a rule's single role.)
+  - 11.12.2 (Titan Time, WebCoQuote, DataConnect, Purchasing): add a rule, XPath, create/delete, roles. Removing
+    a rule, default rights and member rights are refused there and come out as exact Studio Pro steps for Josh.
+  - Any other version: every change is a Studio Pro step for Josh until it is tested.
+- **New `studio-pro-authoring/scripts/access-rules.mjs`** (read only). `plan` finds the rule by its roles plus
+  XPath (`--xpath-has`, `--xpath-is`, `--no-xpath`), never by position, and stops on no match or several,
+  listing the candidates; it saves a snapshot and prints one call per operation, or Studio Pro steps.
+  `check --snapshot` passes only when the intended change landed, nothing else moved and the error check is clean.
+  `--remove-rule`, and `--new-rule` builds an entity's first rule from its own attributes and owned associations.
+- **House rules enforced:** `--create true`, `--delete true`, an empty XPath and default rights above None are
+  refused on an existing rule without `--exception "<reason>"`; a new rule without an XPath is always refused.
+  Removing and re-adding one member is never offered (on 11.12.2 the add lands while the remove is refused,
+  leaving a duplicate). On 11.12.6 and 11.15.0, member and default rights calls come with a FALLBACK (remove the
+  whole rule and add it back changed), used only if the call is refused.
+- **`check` reports** CHANGED, UNEXPECTED, NOT LANDED and MOVED (rule order, information only). `plan` names other
+  roles in the rule (ALSO AFFECTS), refuses a change that would duplicate another rule, and saves its snapshot to
+  `.claude/state/access-rules-<Entity>-<time>.json`.
+- **Gate 2 plans** list access rule changes as Claude's or Josh's steps and have a "Security changes for Josh's
+  approval" section. Any change that widens access, including an XPath change that isn't plainly narrower and any
+  other role a shared rule covers, stops for Josh even with auto-approve. Reductions are listed plainly.
+- `security.md` has a "Creating and changing access rules" section; `tested-limits.md` the per-version table;
+  `probe-access-rules.mjs` re-runs the version test (it writes to the model: throwaway or a proof copy only).
+- Known limits: for a first rule, an owner-Both association in another module where the entity is the child
+  isn't found (add it by hand), and an entity with a generalization is refused.
+
 ## 2.4.0 (2026-11-16)
 
 **A lighter suite.** Josh is its only user, so the safety checks are trimmed to what earns its keep and
