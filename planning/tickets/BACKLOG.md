@@ -3,7 +3,7 @@
 
 # Backlog
 
-_127 tickets, 23 open._
+_126 tickets, 22 open._
 
 ## Status
 
@@ -11,7 +11,7 @@ _127 tickets, 23 open._
 | --- | --- |
 | backlog | 16 |
 | ready | 3 |
-| in-progress | 3 |
+| in-progress | 2 |
 | in-review | 1 |
 | done | 103 |
 | cancelled | 1 |
@@ -23,7 +23,6 @@ _127 tickets, 23 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
 | [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
-| [SPB-294](SPB-294-the-suite-changes-one-member-s-access-inside-an.md) | The suite changes one member's access inside an existing entity access rule on its own | story | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -37,7 +36,7 @@ _127 tickets, 23 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 100/108 done_
+_in-progress · 100/107 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -148,7 +147,6 @@ _in-progress · 100/108 done_
 | [SPB-291](SPB-291-a-studio-pro-commit-push-or-pull-that-fails-befo.md) | A Studio Pro commit, push or pull that fails before doing anything uses up Josh's ask | bug | done | P1 | S |
 | [SPB-292](SPB-292-a-project-switch-lets-the-session-commit-and-pus.md) | Saying commit as you go once lets the session commit and push for the rest of it | task | done | P1 | M |
 | [SPB-293](SPB-293-prove-on-the-throwaway-app-that-a-failed-studio.md) | Prove on the throwaway app that a failed Studio Pro commit, push or pull that changed nothing gives the ask back | task | backlog | P3 | S |
-| [SPB-294](SPB-294-the-suite-changes-one-member-s-access-inside-an.md) | The suite changes one member's access inside an existing entity access rule on its own | story | in-progress | P1 | M |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
