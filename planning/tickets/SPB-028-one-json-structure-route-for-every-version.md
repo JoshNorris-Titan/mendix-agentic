@@ -2,7 +2,7 @@
 id: SPB-028
 title: One JSON structure route for every version
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-026
 estimate: M
@@ -24,7 +24,7 @@ Build the one way the suite makes a JSON structure, picked from SPB-027's findin
 - [x] A suite script turns a JSON sample into a JSON structure in Studio Pro's own tree shape and creates it through the model service, on every version (11.15 included; Josh chose one route, 2026-11-16). It refuses samples with null values or empty arrays, which lose their types.
 - [x] It reads the tree back through the model service and refuses on any difference from what it wrote. A change to an existing structure regenerates the tree and lists the fields added and removed.
 - [x] Unit tests cover the generator against the 11.15-derived trees in `planning/reviews/spb-027-evidence/` (S1 and S2 at least, plus nested objects, arrays of values, booleans and dates).
-- [ ] Proven live on throwaway (11.12.6), tt-proof (11.12.2) and ameristar-proof (11.15.0): the created structure reads back, and `mx check` on a full copy shows no JSON errors.
+- [x] Proven live on throwaway (11.12.6), tt-proof (11.12.2) and ameristar-proof (11.15.0): the created structure reads back, and `mx check` on a full copy shows no JSON errors.
 - [x] A workspace without a model service (no `autonomous.modelPort`) gets a clear message saying what to set, never a silent fallback to MCP. The onboarding docs say how to turn it on.
 - [x] `integrations.md` describes this route on every version and drops the interim version note.
 
@@ -40,6 +40,6 @@ From SPB-027: on 11.12.x MCP can't create, read, change or error-check a JSON st
   - 11.15.0 ameristar-proof: all steps ok, 0 errors.
   - 11.12.6 throwaway: all steps ok, 0 errors.
   - Files are in `planning/reviews/spb-028-evidence/`.
-  - 11.12.2: pending (needs Titan Time closed).
+  - 11.12.2 tt-proof: all steps ok. `mx check` gave 5 errors, all SPB-015 leftovers (four CE0007 on `ZZ_AccessRules.ZZ_Item`, one CE0066 on `Main`), none about JSON. Titan Time and WebCoQuote were closed with Josh's go-ahead (no save prompt) and reopened afterwards, with the 11.12.2 port set back to 7787.
 - **No model service:** `json.mjs` stops with a message naming `autonomous.modelPort`, says to reopen Studio Pro through the suite when there's no unsaved work and to ask Josh otherwise (Josh's Gate 1 answer), and says never to fall back to MCP (tested).
 - **Also changed:** `model.mjs` looks a module up by query when the unit list misses it, and puts a 2-minute limit on every model-service request. A module `DELETE` on 11.15 once never replied and left Studio Pro's MCP and model service hung until a restart; this is recorded in `tested-limits.md`.

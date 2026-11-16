@@ -1,0 +1,13 @@
+{
+  "app": "tt-proof",
+  "started": "2026-11-16T23:50:17.759Z",
+  "steps": [
+    {
+      "name": "delete module",
+      "ok": true,
+      "result": ""
+    }
+  ],
+  "moduleLeft": false,
+  "ended": "2026-11-16T23:50:18.286Z"
+}
