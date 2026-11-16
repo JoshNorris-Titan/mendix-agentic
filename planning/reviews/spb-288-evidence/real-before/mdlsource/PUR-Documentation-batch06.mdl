@@ -1,0 +1,681 @@
+-- PUR-Documentation Batch 06: SUB_ helper microflows (second half) + Submit/Update/Assign microflows
+
+/**
+ * Returns true if the given employee has direct reports in the org hierarchy.
+ * Calls SUB_GetEmployeeHiearchyLevel2 and checks whether the result is non-empty.
+ */
+create or modify microflow PurchaseApprovals.SUB_HasSubordinates (
+  $Employee: PurchaseApprovals.Employee
+)
+returns Boolean
+folder 'OrganizationalHierarchy/Flows/GetEmployees'
+begin
+  @position(245, 200)
+  $Subordinates = call microflow PurchaseApprovals.SUB_GetEmployeeHiearchyLevel2(Supervisor = $Employee) on error rollback;
+  @position(413, 200)
+  return $Subordinates != empty;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_PendingApprovalItemCount (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Returns the sum of amounts for request items in PendingApproval status for the given request.
+ */
+create or modify microflow PurchaseApprovals.SUB_PendingApprovalTotalAmount (
+  $Request: PurchaseApprovals.Request
+)
+returns Decimal as $SumPrice
+folder 'Global/Flows'
+begin
+  @position(228, 200)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(420, 200)
+  $RequestItemList_PendingApproval = filter($RequestItemList, $currentObject/Status = PurchaseApprovals.ENUM_RequestItemStatus.PendingApproval);
+  @position(609, 200)
+  $SumAmount = sum($RequestItemList_PendingApproval.Amount);
+  @position(748, 200)
+  return $SumAmount;
+end;
+/
+
+/**
+ * Returns the sum of amounts for request items in PlantPurchasingReview status for the given request.
+ */
+create or modify microflow PurchaseApprovals.SUB_PlantPurchasingTotalAmount (
+  $Request: PurchaseApprovals.Request
+)
+returns Decimal as $SumPrice
+folder 'Global/Flows'
+begin
+  @position(228, 200)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(421, 200)
+  $RequestItemList_PlantPurchasingReview = filter($RequestItemList, $currentObject/Status = PurchaseApprovals.ENUM_RequestItemStatus.PlantPurchasingReview);
+  @position(608, 200)
+  $SumAmount = sum($RequestItemList_PlantPurchasingReview.Amount);
+  @position(748, 200)
+  return $SumAmount;
+end;
+/
+
+/**
+ * Returns the sum of awarded amounts for request items in PlantPurchasingReview status for the given request.
+ */
+create or modify microflow PurchaseApprovals.SUB_PlantPurchasingTotalAwardedAmount (
+  $Request: PurchaseApprovals.Request
+)
+returns Decimal
+folder 'Global/Flows'
+begin
+  @position(240, 195)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(433, 195)
+  $RequestItemList_PlantPurchasingReview = filter($RequestItemList, $currentObject/Status = PurchaseApprovals.ENUM_RequestItemStatus.PlantPurchasingReview);
+  @position(621, 195)
+  $SumAmount = sum($RequestItemList_PlantPurchasingReview.AwardedAmount);
+  @position(761, 195)
+  return $SumAmount;
+end;
+/
+
+/**
+ * Returns the count of request items that have passed the PendingApproval stage (not Cancelled, not Draft, not PendingApproval).
+ */
+create or modify microflow PurchaseApprovals.SUB_PreviouslyApprovedItemCount (
+  $Request: PurchaseApprovals.Request
+)
+returns Integer
+folder 'Global/Flows'
+begin
+  @position(144, 200)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(335, 200)
+  $RequestItemList_NotCancelledNotDraft = filter($RequestItemList, $currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Cancelled and
+$currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Draft);
+  @position(579, 200)
+  $RequestItemList_PendingApproval = filter($RequestItemList, $currentObject/Status = PurchaseApprovals.ENUM_RequestItemStatus.PendingApproval);
+  @position(797, 200)
+  $RequestItemList_PreviouslyApproved = subtract($RequestItemList_NotCancelledNotDraft, $RequestItemList_PendingApproval);
+  @position(986, 200)
+  $Count = count($RequestItemList_PreviouslyApproved);
+  @position(1126, 200)
+  return $Count;
+end;
+/
+
+/**
+ * Returns the sum of amounts for request items that have passed the PendingApproval stage (not Cancelled, not Draft, not PendingApproval).
+ */
+create or modify microflow PurchaseApprovals.SUB_PreviouslyApprovedTotalAmount (
+  $Request: PurchaseApprovals.Request
+)
+returns Decimal as $SumPrice
+folder 'Global/Flows'
+begin
+  @position(114, 200)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(305, 200)
+  $RequestItemList_NotCancelledNotDraft = filter($RequestItemList, $currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Cancelled and
+$currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Draft);
+  @position(549, 200)
+  $RequestItemList_PendingApproval = filter($RequestItemList, $currentObject/Status = PurchaseApprovals.ENUM_RequestItemStatus.PendingApproval);
+  @position(767, 200)
+  $RequestItemList_PreviouslyApproved = subtract($RequestItemList_NotCancelledNotDraft, $RequestItemList_PendingApproval);
+  @position(980, 200)
+  $SumAmount = sum($RequestItemList_PreviouslyApproved.Amount);
+  @position(1119, 200)
+  return $SumAmount;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_RemovePreviousAsignee (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.SUB_RemoveRequestFromPurchaseHelper (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Removes the given request from the purchaser helper if no remaining items match the current page status; returns true if the request was removed.
+ */
+create or modify microflow PurchaseApprovals.SUB_RemoveRequestItemFromPurchaseHelper (
+  $Request: PurchaseApprovals.Request,
+  $ENUM_TaskType: enum PurchaseApprovals.ENUM_TaskType,
+  $PurchaserHelper: PurchaseApprovals.PurchaserHelper
+)
+returns Boolean
+folder 'User/Purchaser/UpdatePurchaseHelper/Remove'
+begin
+  @annotation 'If the request still has items in this status, don''t do anything.\r\n\r\nIf it does not, remove it and potentially it''s plant.'
+  @annotation 'Returns true if the request was removed.'
+  @position(236, 200)
+  $RequestItemList = call microflow PurchaseApprovals.DS_GetRequestItemsByStatus(Request = $Request, ENUM_RequestItemStatus = $PurchaserHelper/_PageType) on error rollback;
+  @position(411, 200)
+  @caption 'List is empty?'
+  if $RequestItemList = empty then
+    @position(586, 200)
+    call microflow PurchaseApprovals.SUB_RemoveRequestFromPurchaseHelper(RequestToBeRemoved = $Request, ENUM_TaskType = $ENUM_TaskType, PurchaserHelper = $PurchaserHelper) on error rollback;
+    @position(726, 200)
+    return true;
+  else
+    @position(411, 377)
+    @anchor(to: top)
+    return false;
+  end if;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_RemoveTasksNoRequest (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.SUB_RemoveTasksNoRequestItems (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Returns the total awarded amount across all non-cancelled, non-draft request items on the request.
+ */
+create or modify microflow PurchaseApprovals.SUB_RequestAwardedAmount (
+  $Request: PurchaseApprovals.Request
+)
+returns Decimal
+folder 'Global/Flows'
+begin
+  @position(602, 370)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(836, 370)
+  $RequestItemList_NotCancelledNotDraft = filter($RequestItemList, $currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Cancelled and
+$currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Draft);
+  @position(1071, 370)
+  $SumAmount = sum($RequestItemList_NotCancelledNotDraft.AwardedAmount);
+  @position(1208, 370)
+  return $SumAmount;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_RequestItem_Validatations (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Returns the count of non-cancelled, non-draft request items on the request.
+ */
+create or modify microflow PurchaseApprovals.SUB_RequesttemCount (
+  $Request: PurchaseApprovals.Request
+)
+returns Integer
+folder 'Global/Flows'
+begin
+  @position(200, 200)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(392, 200)
+  $RequestItemList_NotCancelledNotDraft = filter($RequestItemList, $currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Cancelled and
+$currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Draft);
+  @position(582, 200)
+  $Count = count($RequestItemList_NotCancelledNotDraft);
+  @position(721, 200)
+  return $Count;
+end;
+/
+
+/**
+ * Returns the total amount across all non-cancelled, non-draft request items on the request.
+ */
+create or modify microflow PurchaseApprovals.SUB_RequestTotalAmount (
+  $Request: PurchaseApprovals.Request
+)
+returns Decimal as $SumPrice
+folder 'Global/Flows'
+begin
+  @position(175, 200)
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  @position(409, 200)
+  $RequestItemList_NotCancelledNotDraft = filter($RequestItemList, $currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Cancelled and
+$currentObject/Status != PurchaseApprovals.ENUM_RequestItemStatus.Draft);
+  @position(644, 200)
+  $SumAmount = sum($RequestItemList_NotCancelledNotDraft.Amount);
+  @position(781, 200)
+  return $SumAmount;
+end;
+/
+
+/**
+ * Returns the request item to the requestor by advancing its status backward based on its current stage (PendingApproval → Rejected, PlantPurchasingReview / CorporatePurchasingReview → ReturnedToRequestor).
+ */
+create or modify microflow PurchaseApprovals.SUB_ReturnRequestItem (
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/Common/Approve/Reject'
+begin
+  @annotation 'Note: Since these are usually changed inside a loop, none of these changes are committed. This only includes moving their status to the next one.'
+  @annotation 'Some of these top statuses will need to be updated.'
+  @position(501, 200)
+  @caption 'Item Status'
+  case $RequestItem/Status
+    when (empty) then
+    @position(1421, -315)
+    return;
+    when Cancelled then
+    @position(1421, -188)
+    return;
+    when Completed then
+    @position(1421, -113)
+    return;
+    when Rejected then
+    @position(1421, -13)
+    return;
+    when PendingReceipt then
+    @position(1421, 74)
+    return;
+    when Draft then
+    @position(1421, 200)
+    return;
+    when PendingApproval then
+    @position(1461, 426)
+    $WorkflowUserTask_PendingApproval = call microflow PurchaseApprovals.GetWorkflowUserTask_RequestItem(RequestItem = $RequestItem) on error rollback;
+    -- Empty action
+    @position(1796, 426)
+    change $RequestItem (Status = PurchaseApprovals.ENUM_RequestItemStatus.Rejected);
+    @position(1958, 426)
+    return;
+    when ReturnedToRequestor then
+    @position(1421, 305)
+    return;
+    when PlantPurchasingReview then
+    @position(1461, 934)
+    $WorkflowUserTask_PPReview = call microflow PurchaseApprovals.GetWorkflowUserTask_RequestItem(RequestItem = $RequestItem) on error rollback;
+    -- Empty action
+    @position(1796, 934)
+    change $RequestItem (Status = PurchaseApprovals.ENUM_RequestItemStatus.ReturnedToRequestor);
+    @position(1958, 934)
+    return;
+    when CorporatePurchasingReview then
+    @position(1461, 575)
+    @caption 'If NOT Budgetary'
+    if $RequestItem/PurchaseApprovals.RequestItem_Request/PurchaseApprovals.Request/RequestType
+	!=
+PurchaseApprovals.ENUM_RequestType.BUDGETARY then
+      @position(1623, 575)
+      $WorkflowUserTask_CPReview = call microflow PurchaseApprovals.GetWorkflowUserTask_RequestItem(RequestItem = $RequestItem) on error rollback;
+      -- Empty action
+      @position(1958, 575)
+      change $RequestItem (Status = PurchaseApprovals.ENUM_RequestItemStatus.ReturnedToRequestor);
+      @position(2095, 575)
+      return;
+    else
+      @position(1461, 718)
+      @anchor(to: top)
+      $WorkflowUserTask_Budgetary = call microflow PurchaseApprovals.GetWorkflowUserTask_RequestItem(RequestItem = $RequestItem) on error rollback;
+      -- Empty action
+      @position(1796, 718)
+      change $RequestItem (Status = PurchaseApprovals.ENUM_RequestItemStatus.ReturnedToRequestor);
+      @position(1958, 718)
+      return;
+    end if;
+  end case;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_SendEmail (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.SUB_SetRequest_UserPreferences (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.SUB_SetRequestItem_UserPreferences (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Navigates to the MyRequest_View detail page for the given request using the current account.
+ */
+create or modify microflow PurchaseApprovals.SUB_ShowMyRequest (
+  $RequestHelper: PurchaseApprovals.RequestHelper,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/Requestor/Flows'
+begin
+  @position(1246, 200)
+  $Account = call microflow PurchaseApprovals.SUB_Account_GrabCurrentAccount() on error rollback;
+  @position(1436, 200)
+  show page PurchaseApprovals.MyRequest_View($RequestHelper = $RequestHelper, $Request = $Request, $Account = $Account);
+  @position(1576, 200)
+  return;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_SortRequests (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Sorts a request list by requestor name and vendor ascending for the corporate purchaser dashboard view.
+ */
+create or modify microflow PurchaseApprovals.SUB_SortRequests_CP (
+  $ENUM_RequestItemStatus: enum PurchaseApprovals.ENUM_RequestItemStatus,
+  $RequestList: List of PurchaseApprovals.Request
+)
+returns List of PurchaseApprovals.Request as $RequestList
+folder 'User/Purchaser/BuildingPurchaseHelper'
+begin
+  @position(320, 200)
+  $RequestList_Sorted = sort($RequestList, _RequestorName asc, _FixedVendor asc);
+  @position(545, 200)
+  return $RequestList_Sorted;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_UnassignFromMe (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.SUB_UnassignWorkflowTask (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.SUB_UpdateAwardedPriceInRange (dotless decimal literal, e.g. .01 — needs manual fix)
+-- SKIPPED: PurchaseApprovals.SUB_UpdateEmailsBeforeSend (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Updates the manager dashboard helper task counts and lists after an assign, unassign, approve, or reject action on a request.
+ */
+create or modify microflow PurchaseApprovals.SUB_UpdateManagerHelperAfterUserAction (
+  $ENUM_DashboardAction: enum PurchaseApprovals.ENUM_DashboardAction,
+  $ManagerDashboardHelper: PurchaseApprovals.ManagerDashboardHelper,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/Manager/Flows/UpdateManagerHelper'
+begin
+  @annotation 'Add to MyOrgTasks'
+  @annotation 'Add request to MyTasks.'
+  @annotation 'Remove request from UnassignedTasks.'
+  @annotation 'Remove request from MyOrgTasks.'
+  @annotation 'Remove request from MyTasks.'
+  @annotation 'Add request to UnassignedTasks.'
+  @annotation 'Remove request from MyOrgTasks.'
+  @annotation 'Remove request from MyTasks.'
+  @position(96, 200)
+  @caption 'DashboardAction'
+  case $ENUM_DashboardAction
+    when AssignToMe, AssignFromOther then
+    @position(903, -87)
+    call microflow PurchaseApprovals.SUB_AddRequestToManagerHelper(ManagerDashboardHelper = $ManagerDashboardHelper, Request = $Request) on error rollback;
+    @position(1110, -87)
+    retrieve $MyTasks_Assign from $ManagerDashboardHelper/PurchaseApprovals.ManagerDashboardHelper_MyTasks;
+    @position(1284, -87)
+    add $Request to $MyTasks_Assign;
+    @position(1500, -87)
+    retrieve $UnassignedTasks_Assign from $ManagerDashboardHelper/PurchaseApprovals.ManagerDashboardHelper_UnassignedTasks;
+    @position(1653, -87)
+    remove $Request from $UnassignedTasks_Assign;
+    @position(1828, -87)
+    @caption 'AssignFromOther?'
+    if $ENUM_DashboardAction = PurchaseApprovals.ENUM_DashboardAction.AssignFromOther then
+      @position(2018, -6)
+      change $ManagerDashboardHelper (MyTasks = $ManagerDashboardHelper/MyTasks + 1, PurchaseApprovals.ManagerDashboardHelper_MyTasks = $MyTasks_Assign, PurchaseApprovals.ManagerDashboardHelper_UnassignedTasks = $UnassignedTasks_Assign) refresh;
+      @position(2181, -6)
+      return;
+    end if;
+    @position(2018, -87)
+    change $ManagerDashboardHelper (OpenTasks = $ManagerDashboardHelper/OpenTasks + 1, MyTasks = $ManagerDashboardHelper/MyTasks + 1, UnAssignedTasks = $ManagerDashboardHelper/UnAssignedTasks - 1, PurchaseApprovals.ManagerDashboardHelper_MyTasks = $MyTasks_Assign, PurchaseApprovals.ManagerDashboardHelper_UnassignedTasks = $UnassignedTasks_Assign) refresh;
+    @position(2181, -87)
+    return;
+    when UnassignMe, UnassignOther then
+    @position(903, 91)
+    call microflow PurchaseApprovals.SUB_RemoveRequestFromManagerHelper(RequestToBeRemoved = $Request, ManagerDashboardHelper = $ManagerDashboardHelper) on error rollback;
+    @position(1110, 91)
+    retrieve $MyTasks_Unassign from $ManagerDashboardHelper/PurchaseApprovals.ManagerDashboardHelper_MyTasks;
+    @position(1284, 91)
+    remove $Request from $MyTasks_Unassign;
+    @position(1500, 91)
+    retrieve $UnassignedTasks_Unassign from $ManagerDashboardHelper/PurchaseApprovals.ManagerDashboardHelper_UnassignedTasks;
+    @position(1653, 91)
+    add $Request to $UnassignedTasks_Unassign;
+    @position(1843, 91)
+    @caption 'UnassignOther?'
+    if $ENUM_DashboardAction = PurchaseApprovals.ENUM_DashboardAction.UnassignOther then
+      @position(2018, 174)
+      change $ManagerDashboardHelper (PurchaseApprovals.ManagerDashboardHelper_MyTasks = $MyTasks_Unassign, PurchaseApprovals.ManagerDashboardHelper_UnassignedTasks = $UnassignedTasks_Unassign) refresh;
+      @position(2181, 174)
+      return;
+    end if;
+    @position(2018, 91)
+    change $ManagerDashboardHelper (MyTasks = $ManagerDashboardHelper/MyTasks - 1, OpenTasks = $ManagerDashboardHelper/OpenTasks - 1, UnAssignedTasks = $ManagerDashboardHelper/UnAssignedTasks + 1, PurchaseApprovals.ManagerDashboardHelper_MyTasks = $MyTasks_Unassign, PurchaseApprovals.ManagerDashboardHelper_UnassignedTasks = $UnassignedTasks_Unassign) refresh;
+    @position(2181, 91)
+    return;
+    when Approve, Reject then
+    when (empty) then
+    @position(96, 442)
+    @anchor(to: top)
+    return;
+  end case;
+  @position(1087, 323)
+  $HasAnotherItemPendingApproval = call microflow PurchaseApprovals.SUB_RequestHasItemWithStatus(Request = $Request, ENUM_RequestItemStatus = PurchaseApprovals.ENUM_RequestItemStatus.PendingApproval) on error rollback;
+  @position(1284, 323)
+  @anchor(true: (to: top))
+  @caption 'Has another item pending approval?'
+  if $HasAnotherItemPendingApproval then
+    @position(1284, 496)
+    @anchor(to: top)
+    return;
+  end if;
+  @position(1500, 323)
+  call microflow PurchaseApprovals.SUB_RemoveRequestFromManagerHelper(RequestToBeRemoved = $Request, ManagerDashboardHelper = $ManagerDashboardHelper) on error rollback;
+  @position(2018, 323)
+  retrieve $MyTasks_ApproveReject from $ManagerDashboardHelper/PurchaseApprovals.ManagerDashboardHelper_MyTasks;
+  @position(2198, 323)
+  remove $Request from $MyTasks_ApproveReject;
+  @position(2417, 323)
+  change $ManagerDashboardHelper (MyTasks = $ManagerDashboardHelper/MyTasks - 1, OpenTasks = $ManagerDashboardHelper/OpenTasks - 1, PurchaseApprovals.ManagerDashboardHelper_MyTasks = $MyTasks_ApproveReject) refresh;
+  @position(2569, 323)
+  return;
+end;
+/
+
+/**
+ * Updates the purchaser helper task counts and lists after an assign, unassign, approve, or reject action on a request.
+ */
+create or modify microflow PurchaseApprovals.SUB_UpdatePurchaserHelperAfterUserAction (
+  $ENUM_DashboardAction: enum PurchaseApprovals.ENUM_DashboardAction,
+  $PurchaserHelper: PurchaseApprovals.PurchaserHelper,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/Purchaser/UpdatePurchaseHelper'
+begin
+  @annotation 'Add request to MyTasks.'
+  @annotation 'Remove request from UnassignedTasks'
+  @annotation 'Remove request from MyTasks.'
+  @annotation 'Add request to UnassignedTasks'
+  @position(118, 200)
+  @caption 'DashboardAction'
+  case $ENUM_DashboardAction
+    when AssignToMe then
+    @position(595, -87)
+    call microflow PurchaseApprovals.SUB_AddRequestToPurchaseHelper(Request = $Request, ENUM_TaskType = PurchaseApprovals.ENUM_TaskType.MyTask, PurchaserHelper = $PurchaserHelper) on error rollback;
+    @position(840, -87)
+    call microflow PurchaseApprovals.SUB_RemoveRequestFromPurchaseHelper(RequestToBeRemoved = $Request, ENUM_TaskType = PurchaseApprovals.ENUM_TaskType.UnassignedTasks, PurchaserHelper = $PurchaserHelper) on error rollback;
+    @position(1037, -87)
+    change $PurchaserHelper (MyTasks = $PurchaserHelper/MyTasks + 1, UnAssignedTasks = $PurchaserHelper/UnAssignedTasks - 1) refresh;
+    @position(1227, -87)
+    return;
+    when Approve, Reject then
+    when UnassignMe then
+    @position(585, 107)
+    call microflow PurchaseApprovals.SUB_RemoveRequestFromPurchaseHelper(RequestToBeRemoved = $Request, ENUM_TaskType = PurchaseApprovals.ENUM_TaskType.MyTask, PurchaserHelper = $PurchaserHelper) on error rollback;
+    @position(820, 107)
+    call microflow PurchaseApprovals.SUB_AddRequestToPurchaseHelper(Request = $Request, ENUM_TaskType = PurchaseApprovals.ENUM_TaskType.UnassignedTasks, PurchaserHelper = $PurchaserHelper) on error rollback;
+    @position(1017, 107)
+    change $PurchaserHelper (MyTasks = $PurchaserHelper/MyTasks - 1, UnAssignedTasks = $PurchaserHelper/UnAssignedTasks + 1) refresh;
+    @position(1207, 107)
+    return;
+    when (empty) then
+    @position(118, 442)
+    @anchor(to: top)
+    return;
+    when UnassignOther then
+    @position(204, 442)
+    @anchor(to: top)
+    return;
+    when AssignFromOther then
+    @position(20, 442)
+    @anchor(to: top)
+    return;
+  end case;
+  @position(820, 323)
+  $RequestRemoved = call microflow PurchaseApprovals.SUB_RemoveRequestItemFromPurchaseHelper(Request = $Request, ENUM_TaskType = PurchaseApprovals.ENUM_TaskType.AllTasks, PurchaserHelper = $PurchaserHelper) on error rollback;
+  @position(1017, 323)
+  $RequestRemoved2 = call microflow PurchaseApprovals.SUB_RemoveRequestItemFromPurchaseHelper(Request = $Request, ENUM_TaskType = PurchaseApprovals.ENUM_TaskType.MyTask
+, PurchaserHelper = $PurchaserHelper) on error rollback;
+  @position(1207, 323)
+  change $PurchaserHelper (MyTasks = if $RequestRemoved
+
+then $PurchaserHelper/MyTasks - 1
+
+else $PurchaserHelper/MyTasks, OpenTasks = if $RequestRemoved
+
+then $PurchaserHelper/OpenTasks - 1
+
+else $PurchaserHelper/OpenTasks) refresh;
+  @position(1394, 323)
+  return;
+end;
+/
+
+/**
+ * Updates the request's ApprovedOn and RequestedOn timestamps by reading them from the workflow instance and first-line approval task.
+ */
+create or modify microflow PurchaseApprovals.SUB_UpdateRequestFromWorkflow (
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/Requestor/Flows'
+begin
+  @position(116, 200)
+  retrieve $Workflow from $Request/PurchaseApprovals.Request_Workflow;
+  @position(306, 200)
+  $UserTaskViewList = call microflow PurchaseApprovals.DS_GetWorkFlowDetails(Request = $Request) on error rollback;
+  @position(496, 200)
+  $UserTaskView = find($UserTaskViewList, contains($currentObject/Name, 'First line approval'));
+  @position(686, 200)
+  change $Request (ApprovedOn = $UserTaskView/EndTime, RequestedOn = $Workflow/StartTime);
+  @position(852, 200)
+  return;
+end;
+/
+
+/**
+ * Synchronizes the purchaser helper's selected item list with the provided request item selection, adding new items and removing deselected ones.
+ */
+create or modify microflow PurchaseApprovals.SUB_UpdateSelection (
+  $PurchaserHelper: PurchaseApprovals.PurchaserHelper,
+  $Request: PurchaseApprovals.Request,
+  $RequestItemList: List of PurchaseApprovals.RequestItem
+)
+folder 'User/Purchaser/Plant Purchaser/Flows'
+begin
+  @annotation 'Get all items that are already selected for the request.'
+  @annotation 'Get a list of all items that are in the helper but not the input (the removed items)\r\n\r\nAnd a list of those in the input but not the helper (the added items)'
+  @position(102, 132)
+  @anchor(from: left)
+  retrieve $RequestItemList_PurchaserHelper from $PurchaserHelper/PurchaseApprovals.PurchaserHelper_SelectedItems;
+  @position(102, 268)
+  $SelectedItems_MatchingRequest = filter($RequestItemList_PurchaserHelper, $currentObject/PurchaseApprovals.RequestItem_Request = $Request);
+  @position(404, 132)
+  @anchor(from: left)
+  $RemovedItems = subtract($SelectedItems_MatchingRequest, $RequestItemList);
+  @position(404, 268)
+  $AddedItems = subtract($RequestItemList, $SelectedItems_MatchingRequest);
+  @position(599, 200)
+  @caption 'If Items were added'
+  if $AddedItems != empty then
+    @position(774, 200)
+    add $AddedItems to $RequestItemList_PurchaserHelper;
+  else
+    @position(774, 299)
+    remove $RemovedItems from $RequestItemList_PurchaserHelper;
+  end if;
+  @position(1074, 200)
+  change $PurchaserHelper (PurchaseApprovals.PurchaserHelper_SelectedItems = $RequestItemList_PurchaserHelper) refresh;
+  @position(1214, 200)
+  return;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SUB_ValidateApproval (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.SUB_ValidateRequestOnSubmit (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.SUB_ValidateRequestOnSubmit_Budgetary (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Saves a new comment from the requestor on the request's workflow timeline via WorkflowCommons.
+ */
+create or modify microflow PurchaseApprovals.SubmitCommentRequester (
+  $Request: PurchaseApprovals.Request,
+  $WorkflowCommentHelper: WorkflowCommons.WorkflowCommentHelper
+)
+folder 'User/Requestor/Flows'
+begin
+  @position(141, 215)
+  retrieve $Workflow from System.Workflow
+    where PurchaseApprovals.Request_Workflow = $Request
+    limit 1;
+  @position(342, 215)
+  $WorkflowView = call microflow WorkflowCommons.SUB_WorkflowView_FindOrCreate(Workflow = $Workflow) on error rollback;
+  @position(588, 215)
+  call microflow WorkflowCommons.ACT_WorkflowCommentHelper_SaveNew(WorkflowCommentHelper = $WorkflowCommentHelper, WorkflowView = $WorkflowView) on error rollback;
+  @position(770, 215)
+  return;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.SubmitRequestItems_Budgetary (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.SubmitRequestItems_ManagerApproval (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+-- SKIPPED: PurchaseApprovals.UnAssignMe_RequestItems_PurchaserTaskInbox (unsupported construct: split type $, any(), reduce(), clear $, loop $, or empty param)
+/**
+ * Recalculates and refreshes the open, my-tasks, and unassigned task counts for the current user's Request-based workflow task inbox badge.
+ */
+create or modify microflow PurchaseApprovals.UpdateTaskCount (
+  $NewTaskInboxBadge: PurchaseApprovals.TaskInboxBadge
+)
+folder 'WorkflowsRequestItem/Flows'
+begin
+  @annotation 'This microflow calculates the number of all tasks and open tasks. In the last activity it changes the amount of Open tasks and All tasks to the new number (these two attributes are used in the TaskInbox tab).'
+  @position(-1153, 264)
+  $Account = call microflow PurchaseApprovals.SUB_Account_GrabCurrentAccount() on error rollback;
+  @position(-942, 264)
+  retrieve $UserTaskList_MyTasks from System.WorkflowUserTask
+    where System.WorkflowUserTask_Assignees = '[%CurrentUser%]';
+  @position(-705, 264)
+  call microflow PurchaseApprovals.SUB_RemoveTasksNoRequest(UserTaskList_MyTasks = $UserTaskList_MyTasks) on error rollback;
+  @position(-472, 264)
+  $MyTaskCount = count($UserTaskList_MyTasks);
+  @position(-222, 264)
+  retrieve $UserTaskList_Open from System.WorkflowUserTask
+    where System.WorkflowUserTask_TargetUsers = '[%CurrentUser%]';
+  @position(-3, 264)
+  call microflow PurchaseApprovals.SUB_RemoveTasksNoRequest(UserTaskList_MyTasks = $UserTaskList_Open) on error rollback;
+  @position(205, 264)
+  $OpenTaskCount = count($UserTaskList_Open);
+  @position(400, 264)
+  $WorkflowUserTaskList_UnAssigned = create list of System.WorkflowUserTask;
+  @position(590, 264)
+  add $UserTaskList_Open to $WorkflowUserTaskList_UnAssigned;
+  @position(780, 264)
+  remove $UserTaskList_MyTasks from $WorkflowUserTaskList_UnAssigned;
+  @position(975, 264)
+  $UnAssignedTaskCount = count($WorkflowUserTaskList_UnAssigned);
+  @position(1195, 264)
+  @color Orange
+  change $NewTaskInboxBadge (OpenTasks = $OpenTaskCount, MyTasks = $MyTaskCount, UnAssignedTasks = $UnAssignedTaskCount) refresh;
+  @position(1408, 264)
+  return;
+end;
+/
+
+/**
+ * Recalculates and refreshes the open, my-tasks, and unassigned task counts for the current user's RequestItem-based workflow task inbox badge.
+ */
+create or modify microflow PurchaseApprovals.UpdateTaskCount_RequestItems (
+  $NewTaskInboxBadge: PurchaseApprovals.TaskInboxBadge
+)
+folder 'WorkflowsRequestItem/Flows'
+begin
+  @annotation 'This microflow calculates the number of all tasks and open tasks. In the last activity it changes the amount of Open tasks and All tasks to the new number (these two attributes are used in the TaskInbox tab).'
+  @position(-1153, 264)
+  $Account = call microflow PurchaseApprovals.SUB_Account_GrabCurrentAccount() on error rollback;
+  @position(-942, 264)
+  retrieve $UserTaskList_MyTasks from System.WorkflowUserTask
+    where System.WorkflowUserTask_Assignees = '[%CurrentUser%]';
+  @position(-705, 264)
+  call microflow PurchaseApprovals.SUB_RemoveTasksNoRequestItems(UserTaskList_MyTasks = $UserTaskList_MyTasks) on error rollback;
+  @position(-472, 264)
+  $MyTaskCount = count($UserTaskList_MyTasks);
+  @position(-222, 264)
+  retrieve $UserTaskList_Open from System.WorkflowUserTask
+    where System.WorkflowUserTask_TargetUsers = '[%CurrentUser%]';
+  @position(-3, 264)
+  call microflow PurchaseApprovals.SUB_RemoveTasksNoRequestItems(UserTaskList_MyTasks = $UserTaskList_Open) on error rollback;
+  @position(205, 264)
+  $OpenTaskCount = count($UserTaskList_Open);
+  @position(400, 264)
+  $WorkflowUserTaskList_UnAssigned = create list of System.WorkflowUserTask;
+  @position(591, 264)
+  add $UserTaskList_Open to $WorkflowUserTaskList_UnAssigned;
+  @position(780, 264)
+  remove $UserTaskList_MyTasks from $WorkflowUserTaskList_UnAssigned;
+  @position(975, 264)
+  $UnAssignedTaskCount = count($WorkflowUserTaskList_UnAssigned);
+  @position(1195, 264)
+  @color Orange
+  change $NewTaskInboxBadge (OpenTasks = $OpenTaskCount, MyTasks = $MyTaskCount, UnAssignedTasks = $UnAssignedTaskCount) refresh;
+  @position(1408, 264)
+  return;
+end;
+/

@@ -11,8 +11,8 @@ _121 tickets, 20 open._
 | --- | --- |
 | backlog | 14 |
 | ready | 2 |
-| in-progress | 3 |
-| in-review | 1 |
+| in-progress | 2 |
+| in-review | 2 |
 | done | 100 |
 | cancelled | 1 |
 
@@ -23,7 +23,7 @@ _121 tickets, 20 open._
 | [SPB-097](SPB-097-split-the-suite-from-the-starter-so-existing-pro.md) | Split the suite from the starter so existing projects can take it | epic | in-progress | P1 |  |
 | [SPB-265](SPB-265-retire-the-mirror-gate-1-shows-a-true-to-life-de.md) | Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans | epic | in-progress | P1 | XL |
 | [SPB-269](SPB-269-every-project-takes-the-mirror-free-suite-releas.md) | Every project takes the mirror-free suite release and loses its mirror | task | in-review | P1 | M |
-| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | in-progress | P1 | L |
+| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | in-review | P1 | L |
 
 ## Ready to pick up
 
@@ -141,7 +141,7 @@ _in-progress · 97/102 done_
 | [SPB-285](SPB-285-upgrade-adds-a-release-s-new-deny-rules-only-on.md) | Upgrade adds a release's new git rules only on a second run — re-run from the newly installed copy | task | backlog | P3 | S |
 | [SPB-286](SPB-286-move-the-suite-s-six-git-rules-from-deny-to-ask.md) | Move the suite's six git rules from deny to ask so Josh can approve one at the prompt | task | done | P1 | S |
 | [SPB-287](SPB-287-window-launched-hands-off-runs-stop-at-the-git-a.md) | Window-launched hands-off runs stop at the git ask prompt — and unattended-run docs say they are refused | bug | ready | P2 | S |
-| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | in-progress | P1 | L |
+| [SPB-288](SPB-288-move-purchasing-onto-the-suite.md) | Move Purchasing onto the suite | story | in-review | P1 | L |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 

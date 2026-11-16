@@ -1,0 +1,587 @@
+
+-- SKIPPED: PurchaseApprovals.ACT_SelectCostCenter (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.ACT_SelectCostCenterFromItem (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.ACT_SelectGLAccount (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.ACT_SelectGLAccountFromItem (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.ACT_SelectMaterialGroup (association change members corrupt the model; needs manual annotation)
+/**
+ * Assigns the selected plant to the request header and closes the selection popup.
+ * Called from: plant selection page on-click action.
+ */
+create or modify microflow PurchaseApprovals.ACT_SelectPlant (
+  $Plant: PurchaseApprovals.Plant,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/UserPreferences/UserFavorites/Plants/Flows'
+begin
+  @position(249, 200)
+  change $Request (PurchaseApprovals.Request_Plant = $Plant);
+  @position(470, 200)
+  close page;
+  @position(630, 200)
+  return;
+end;
+/
+
+/**
+ * Assigns the selected plant to the request item and closes the selection popup.
+ * Called from: plant selection page (request item context) on-click action.
+ */
+create or modify microflow PurchaseApprovals.ACT_SelectPlantFromItem (
+  $Plant: PurchaseApprovals.Plant,
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/UserPreferences/UserFavorites/Plants/Flows'
+begin
+  @position(249, 200)
+  change $RequestItem (PurchaseApprovals.RequestItem_Plant = $Plant);
+  @position(470, 200)
+  close page;
+  @position(630, 200)
+  return;
+end;
+/
+
+-- SKIPPED: PurchaseApprovals.ACT_SelectProfitCenter (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.ACT_SelectPurchasingGroup (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.ACT_SelectPurchasingOrg (association change members corrupt the model; needs manual annotation)
+-- SKIPPED: PurchaseApprovals.ACT_SelectUOM (association change members corrupt the model; needs manual annotation)
+/**
+ * Switches the cost center selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the cost center selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowCostCenterAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/CostCenters/Flows'
+begin
+  @position(210, 200)
+  change $UserPreferences (_ShowCostCenterFavorites = false);
+  @position(341, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the cost center selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the cost center selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowCostCenterFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/CostCenters/Flows'
+begin
+  @position(208, 200)
+  change $UserPreferences (_ShowCostCenterFavorites = true);
+  @position(345, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the cost center selection popup for a request header.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the CostCenterSelection_View page.
+ * Called from: cost center field on the request header form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowCostCenterSelection_View (
+  $Account: Administration.Account,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/UserPreferences/UserFavorites/CostCenters/Flows/ShowView'
+begin
+  @position(251, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(499, 200)
+  show page PurchaseApprovals.CostCenterSelection_View($UserPreferences = $UserPreferences, $Request = $Request);
+  @position(637, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the cost center selection popup for a request item.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the CostCenterSelectionFromItem_View page.
+ * Called from: cost center field on the request item form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowCostCenterSelectionFromItem_View (
+  $Account: Administration.Account,
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/UserPreferences/UserFavorites/CostCenters/Flows/ShowView'
+begin
+  @position(251, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(499, 200)
+  show page PurchaseApprovals.CostCenterSelectionFromItem_View($UserPreferences = $UserPreferences, $RequestItem = $RequestItem);
+  @position(637, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the GL account selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the GL account selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowGLAccountAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/GLAccounts/Flows'
+begin
+  @position(210, 200)
+  change $UserPreferences (_ShowGLAccountFavorites = false);
+  @position(341, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the GL account selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the GL account selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowGLAccountFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/GLAccounts/Flows'
+begin
+  @position(208, 200)
+  change $UserPreferences (_ShowGLAccountFavorites = true);
+  @position(345, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the GL account selection popup for a request header.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the GLAccountSelection_View page.
+ * Called from: GL account field on the request header form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowGLAccountSelection_View (
+  $Account: Administration.Account,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/UserPreferences/UserFavorites/GLAccounts/Flows/ShowView'
+begin
+  @position(283, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(526, 200)
+  show page PurchaseApprovals.GLAccountSelection_View($UserPreferences = $UserPreferences, $Request = $Request);
+  @position(681, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the GL account selection popup for a request item.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the GLAccountSelectionFromItem_View page.
+ * Called from: GL account field on the request item form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowGLAccountSelectionFromItem_View (
+  $Account: Administration.Account,
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/UserPreferences/UserFavorites/GLAccounts/Flows/ShowView'
+begin
+  @position(283, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(526, 200)
+  show page PurchaseApprovals.GLAccountSelectionFromItem_View($UserPreferences = $UserPreferences, $RequestItem = $RequestItem);
+  @position(681, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the material group selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the material group selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowMaterialGroupAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/MaterialGroups/Flows'
+begin
+  @position(242, 200)
+  change $UserPreferences (_ShowMaterialGroupFavorites = false);
+  @position(384, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the material group selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the material group selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowMaterialGroupFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/MaterialGroups/Flows'
+begin
+  @position(216, 200)
+  change $UserPreferences (_ShowMaterialGroupFavorites = true);
+  @position(346, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the material group selection popup for a request item.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the MaterialGroupSelection_View page.
+ * Called from: material group field on the request item form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowMaterialGroupSelection_View (
+  $Account: Administration.Account,
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/UserPreferences/UserFavorites/MaterialGroups/Flows/ShowView'
+begin
+  @position(243, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(446, 200)
+  show page PurchaseApprovals.MaterialGroupSelection_View($UserPreferences = $UserPreferences, $RequestItem = $RequestItem);
+  @position(601, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the plant selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the plant selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPlantAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/Plants/Flows'
+begin
+  @position(210, 200)
+  change $UserPreferences (_ShowPlantFavorites = false);
+  @position(341, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the plant selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the plant selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPlantFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/Plants/Flows'
+begin
+  @position(208, 200)
+  change $UserPreferences (_ShowPlantFavorites = true);
+  @position(345, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the plant selection popup for a request header.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the PlantSelection_View page.
+ * Called from: plant field on the request header form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPlantSelection_View (
+  $Account: Administration.Account,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/UserPreferences/UserFavorites/Plants/Flows/ShowView'
+begin
+  @position(243, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(446, 200)
+  show page PurchaseApprovals.PlantSelection_View($UserPreferences = $UserPreferences, $Request = $Request);
+  @position(601, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the plant selection popup for a request item.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the PlantSelectionFromItem_View page.
+ * Called from: plant field on the request item form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPlantSelectionFromItem_View (
+  $Account: Administration.Account,
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/UserPreferences/UserFavorites/Plants/Flows/ShowView'
+begin
+  @position(243, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(446, 200)
+  show page PurchaseApprovals.PlantSelectionFromItem_View($UserPreferences = $UserPreferences, $RequestItem = $RequestItem);
+  @position(601, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the profit center selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the profit center selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowProfitCenterAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/ProfitCenters/Flows'
+begin
+  @position(210, 200)
+  change $UserPreferences (_ShowProficCenterFavorites = false);
+  @position(341, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the profit center selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the profit center selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowProfitCenterFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/ProfitCenters/Flows'
+begin
+  @position(208, 200)
+  change $UserPreferences (_ShowProficCenterFavorites = true);
+  @position(345, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the profit center selection popup for a request header.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the ProfitCenterSelection_View page.
+ * Called from: profit center field on the request header form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowProfitCenterSelection_View (
+  $Account: Administration.Account,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/UserPreferences/UserFavorites/ProfitCenters/Flows/ShowView'
+begin
+  @position(243, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(446, 200)
+  show page PurchaseApprovals.ProfitCenterSelection_View($UserPreferences = $UserPreferences, $Request = $Request);
+  @position(601, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the purchasing organization selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the purchasing org selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPurchaseOrgAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/PurchasingOrgs/Flows'
+begin
+  @position(210, 200)
+  change $UserPreferences (_ShowPurchaseOrgFavorites = false);
+  @position(341, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the purchasing organization selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the purchasing org selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPurchaseOrgFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/PurchasingOrgs/Flows'
+begin
+  @position(208, 200)
+  change $UserPreferences (_ShowPurchaseOrgFavorites = true);
+  @position(345, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the purchasing organization selection popup for a request header.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the PurchasingOrgSelection_View page.
+ * Called from: purchasing org field on the request header form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPurchaseOrgSelection_View (
+  $Account: Administration.Account,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/UserPreferences/UserFavorites/PurchasingOrgs/Flows/ShowView'
+begin
+  @position(243, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(446, 200)
+  show page PurchaseApprovals.PurchasingOrgSelection_View($UserPreferences = $UserPreferences, $Request = $Request);
+  @position(601, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the purchasing group selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the purchasing group selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPurchasingGroupAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/PurchasingGroups/Flows'
+begin
+  @position(375, 200)
+  change $UserPreferences (_ShowPurchaseGroupFavorites = false);
+  @position(700, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the purchasing group selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the purchasing group selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPurchasingGroupFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/PurchasingGroups/Flows'
+begin
+  @position(375, 200)
+  change $UserPreferences (_ShowPurchaseGroupFavorites = true);
+  @position(700, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the purchasing group selection popup for a request header.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the PurchasingGroupsSelection_View page.
+ * Called from: purchasing group field on the request header form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowPurchasingGroupsSelection_View (
+  $Account: Administration.Account,
+  $Request: PurchaseApprovals.Request
+)
+folder 'User/UserPreferences/UserFavorites/PurchasingGroups/Flows/ShowView'
+begin
+  @position(265, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(519, 200)
+  show page PurchaseApprovals.PurchasingGroupsSelection_View($UserPreferences = $UserPreferences, $Request = $Request);
+  @position(679, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the UOM selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the UOM selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowUOMAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/UOM/Flows'
+begin
+  @position(210, 200)
+  change $UserPreferences (_ShowUOMFavorites = false);
+  @position(341, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the UOM selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the UOM selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowUOMFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/UOM/Flows'
+begin
+  @position(208, 200)
+  change $UserPreferences (_ShowUOMFavorites = true);
+  @position(345, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the UOM selection popup for a request item.
+ * 1. Retrieve or create the current user's preferences.
+ * 2. Show the UOMSelection_View page.
+ * Called from: UOM field on the request item form.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowUOMSelection_View (
+  $Account: Administration.Account,
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/UserPreferences/UserFavorites/UOM/Flows/ShowView'
+begin
+  @position(243, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(446, 200)
+  show page PurchaseApprovals.UOMSelection_View($UserPreferences = $UserPreferences, $RequestItem = $RequestItem);
+  @position(601, 200)
+  return;
+end;
+/
+
+/**
+ * Opens the user preferences page for the current user.
+ * 1. Retrieve the current account.
+ * 2. Retrieve or create the user's preferences record.
+ * 3. Show the UserPreferences page.
+ * Called from: navigation menu or user settings action.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowUserPreferences ()
+folder 'User/UserPreferences'
+begin
+  @position(200, 200)
+  $Account = call microflow PurchaseApprovals.SUB_Account_GrabCurrentAccount() on error rollback;
+  @position(394, 200)
+  $UserPreferences = call microflow PurchaseApprovals.SUB_GetCreateUserPreferences(Account = $Account) on error rollback;
+  @position(584, 200)
+  show page PurchaseApprovals.UserPreferences($UserPreferences = $UserPreferences);
+  @position(724, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the vendor selection list to show all records (clears the favorites filter).
+ * Called from: "All" toggle button on the vendor selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowVendorAll (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/Vendors/Flows'
+begin
+  @position(210, 200)
+  change $UserPreferences (_ShowVendorFavorites = false);
+  @position(341, 200)
+  return;
+end;
+/
+
+/**
+ * Switches the vendor selection list to show only the user's favorites.
+ * Called from: "Favorites" toggle button on the vendor selection page.
+ */
+create or modify microflow PurchaseApprovals.ACT_ShowVendorFavorites (
+  $UserPreferences: PurchaseApprovals.UserPreferences
+)
+folder 'User/UserPreferences/UserFavorites/Vendors/Flows'
+begin
+  @position(208, 200)
+  change $UserPreferences (_ShowVendorFavorites = true);
+  @position(345, 200)
+  return;
+end;
+/

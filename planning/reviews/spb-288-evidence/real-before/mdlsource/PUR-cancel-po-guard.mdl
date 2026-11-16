@@ -1,0 +1,55 @@
+/**
+ * Cancels a single request item, recalculates the request header status, then saves.
+ * Blocked if the item has already reached PendingReceipt or Completed status (PO already exists).
+ * Called from: request item detail page cancel button (Requestor role).
+ */
+create or modify microflow PurchaseApprovals.ACT_CancelRequestItem (
+  $Request: PurchaseApprovals.Request,
+  $RequestHelper: PurchaseApprovals.RequestHelper,
+  $RequestItem: PurchaseApprovals.RequestItem
+)
+folder 'User/Requestor/Flows'
+begin
+  declare $BlockedMsg String = 'This item has a purchase order and cannot be cancelled.';
+  if $RequestItem/Status = PurchaseApprovals.ENUM_RequestItemStatus.PendingReceipt or
+     $RequestItem/Status = PurchaseApprovals.ENUM_RequestItemStatus.Completed then
+    show message '{1}' type Warning objects [$BlockedMsg];
+    return;
+  end if;
+  change $RequestItem (Status = PurchaseApprovals.ENUM_RequestItemStatus.Cancelled);
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  call microflow PurchaseApprovals.SUB_SetRequestHeaderStatus(Request = $Request) on error rollback;
+  call microflow PurchaseApprovals.ACT_SaveRequest(RequestHelper = $RequestHelper, Request = $Request) on error rollback;
+  return;
+end;
+/
+
+/**
+ * Cancels a request header and all its items. Blocked if any item has already reached
+ * PendingReceipt or Completed status (PO already exists for that item).
+ * Called from: request detail page cancel button (Requestor role).
+ */
+create or modify microflow PurchaseApprovals.ACT_CancelRequest (
+  $Request: PurchaseApprovals.Request,
+  $RequestHelper: PurchaseApprovals.RequestHelper
+)
+folder 'User/Requestor/Flows'
+begin
+  declare $BlockedMsg String = 'One or more items have a purchase order and cannot be cancelled.';
+  retrieve $RequestItemList from $Request/PurchaseApprovals.RequestItem_Request;
+  $BlockingItem = find($RequestItemList, $currentObject/Status = PurchaseApprovals.ENUM_RequestItemStatus.PendingReceipt or
+    $currentObject/Status = PurchaseApprovals.ENUM_RequestItemStatus.Completed);
+  if $BlockingItem != empty then
+    show message '{1}' type Warning objects [$BlockedMsg];
+    return;
+  end if;
+  change $Request (Status = PurchaseApprovals.ENUM_RequestHeaderStatus.Cancelled);
+  loop $IteratorRequestItem in $RequestItemList
+  begin
+    change $IteratorRequestItem (Status = PurchaseApprovals.ENUM_RequestItemStatus.Cancelled);
+  end loop;
+  call microflow PurchaseApprovals.ACT_SaveRequest(RequestHelper = $RequestHelper, Request = $Request) on error rollback;
+  close page;
+  return;
+end;
+/

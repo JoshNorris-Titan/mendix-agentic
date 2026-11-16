@@ -1,0 +1,5 @@
+grant execute on microflow PurchaseApprovals.ACT_CancelRequestItem to PurchaseApprovals.Administrator, PurchaseApprovals.Approver, PurchaseApprovals.CorporatePurchaser, PurchaseApprovals.PlantPurchaser, PurchaseApprovals.Requester;
+/
+
+grant execute on microflow PurchaseApprovals.ACT_CancelRequest to PurchaseApprovals.Administrator, PurchaseApprovals.Approver, PurchaseApprovals.CorporatePurchaser, PurchaseApprovals.PlantPurchaser, PurchaseApprovals.Requester;
+/
