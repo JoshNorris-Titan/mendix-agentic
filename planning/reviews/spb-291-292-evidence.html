@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-291 and SPB-292 evidence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+.qnote { min-height: 56px; margin-top: 6px; }
+.lose { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.settled li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.settled li b { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 520px) { .settled li { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+<main>
+  <header>
+    <span class="eyebrow">SPB-291 + SPB-292 · Evidence · waiting for your approval</span>
+    <h1>"Commit as you go" is live in every project</h1>
+    <span class="kind">Suite release 2.3.0 · all six projects on it</span>
+  </header>
+  <section class="summary">
+    <p><b>What you get.</b> In any project, say <b>"commit as you go"</b> once in a session. From then on, the session commits and pushes each finished ticket after its review and checks, with no message from you. Other ways of saying it work too: "commit and push as you go", "commit each ticket as you go", or a polite "can you commit as you go?". "Feel free to…" or "you may…" don't count, so say the phrase itself. It lasts for that session only. A new session starts without it.</p>
+    <p><b>How to stop it.</b> Any later message that holds off a commit or push ends it until you say it again: "stop committing", "stop pushing", "don't commit this one yet", "leave it uncommitted", "ask before you commit". Saying "hold this one", "wait", "stop", "hang on" or "not yet" holds just that turn.</p>
+    <p><b>What still needs your word.</b> Pulling, switching branches and making a branch. Also any commit where the server has newer work that would have to be combined with yours: the session stops and asks you. Helper agents and hands-off runs never get it.</p>
+    <p><b>The bug.</b> If Studio Pro's part of a commit, push or pull fails and nothing changed, your request still stands. That's what happened on TT-834, when the commit menu was missing while the local app ran. The session fixes what stopped it and tries again. If something did change, the request stays used up and the session tells you. It also stays used up if the Commit window closed with no commit, because that looks the same as you pressing Cancel. The same goes for a failure Studio Pro might still be working through.</p>
+    <p class="moved"><b>WebCoQuote:</b> its own commit rule is gone, as you asked. Its privacy rules stay: nothing agentic goes into its repo, and commit messages never mention Claude or the setup.</p>
+  </section>
+  <section>
+    <h2>Evidence</h2>
+    <ul class="settled">
+      <li><b>Tests</b><span>All 484 suite checks and 8 starter checks pass. <code>planning/reviews/spb-291-292-evidence/suite-tests.txt</code></span></li>
+      <li><b>Live check</b><span>The installed guard on a copy of your real Titan Time session: with no "commit as you go", a commit for TT-822 is refused. Add it, and the commit goes ahead. A push under it is refused, and "hang on, let me look" and "stop pushing anything" both stop it. <code>live-guard-titan-time.txt</code></span></li>
+      <li><b>Reviews</b><span>Two fresh reviewers with no context. The first found 10 issues and the second 7, and all of them are fixed. The main ones: a passing mention of the phrase turned it on, "commit as you go, don't push" still pushed, and a cancelled commit window would have been retried. One gap is left: the "request given back" rule is tested on its own, and the commit script is only checked to call it in each place. It isn't run against a real Studio Pro.</span></li>
+      <li><b>Release</b><span>Suite 2.3.0 is on GitHub, with the release branch and tag moved to it.</span></li>
+      <li><b>Rollout</b><span>All six projects are on 2.3.0. Brookfield and Ameristar have the version change committed and pushed. Titan Time, WebCoQuote, DataConnect and Purchasing changed in their working folders only. <code>rollout.txt</code></span></li>
+      <li><b>WebCoQuote</b><span>The commit rule is removed from its instructions. <code>webcoquote-claude-md.diff</code></span></li>
+      <li><b>To start</b><span>In any open session, type <code>/reload-plugins</code> (or start a new one), then say "commit as you go".</span></li>
+    </ul>
+  </section>
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. Four projects' own instructions still say you do the committing. Change them?</legend>
+        <p class="why">DataConnect and Purchasing say "Josh saves, runs and commits" and that changes stay uncommitted. Brookfield and Ameristar say "Josh commits" the app. A session there that hears "commit as you go" gets two conflicting instructions. The suite will let it commit, but those projects' rules tell it not to.</p>
+        <label class="opt"><input type="radio" name="q1" value="Reword all four: I commit unless I say commit as you go" checked><span>Reword all four: you commit, unless you've said "commit as you go" in that session. Saving and running stay yours. <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="Leave them; in those projects I keep committing myself"><span>Leave them. In those projects you keep committing yourself.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+        <textarea class="qnote" id="c1" aria-label="Comment on question 1" placeholder="Comment (optional)"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>Your call on this page</legend>
+        <label class="opt"><input type="radio" name="a" value="Approved, mark both done" checked><span>Approved, mark both done</span></label>
+        <label class="opt"><input type="radio" name="a" value="Not yet, see my comment"><span>Not yet, see my comment</span></label>
+        <textarea class="qnote" id="ac" aria-label="Comment" placeholder="Comment (optional)"></textarea>
+      </fieldset>
+      <div class="actions"><button type="submit">Copy answers</button><span id="status" role="status"></span></div>
+      <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
+    </form>
+  </section>
+</main>
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const note = (id) => { const v = document.getElementById(id).value.trim(); return v ? ' (' + v + ')' : ''; };
+  const c = document.getElementById('ac').value.trim();
+  const text = 'SPB-291/292 evidence: ' + pick('a') + (c ? '\nComment: ' + c : '')
+    + '\n1. Four projects\' commit lines: ' + pick('q1') + note('c1');
+  const status = document.getElementById('status'), out = document.getElementById('out');
+  try { await navigator.clipboard.writeText(text); out.hidden = true; status.textContent = 'Copied. Paste it into the chat.'; }
+  catch { out.value = text; out.hidden = false; out.rows = 3; out.select(); status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.'; }
+});
+</script>

@@ -1,0 +1,35 @@
+--- /c/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/a91018ba-e422-4756-b8b4-a5ace0296bab/scratchpad/wq-CLAUDE.before.md	2026-11-16 00:32:05.967575700 -0600
++++ /c/Users/Josh/Mendix/WebCoQuote/CLAUDE.md	2026-11-16 00:32:19.054078900 -0600
+@@ -64,8 +64,8 @@
+ Josh's commits are monitored and his managers do not know about the agentic setup and must not.
+ **Nothing of this setup may be tracked or visible in the model's repo or in anything outward-facing.**
+ 
+-- Everything agentic lives in this workspace. `Sales-main` gets only what Studio Pro commits: Josh's
+-  own commits, or the ones he asks Claude for (below).
++- Everything agentic lives in this workspace. `Sales-main` gets only what Studio Pro commits
++  (Josh's or Claude's), and nothing agentic, ever.
+ - **Outward-facing text never mentions Claude, agent tooling (beyond the required
+   `AI Generated Summary` line), the old UI mirror, `ui\` or "ported":** Jira comments (Gate 6),
+   suggested commit messages, review notes, anything posted or committed. Describe model changes as
+@@ -73,10 +73,6 @@
+   suite refuse a Jira write that breaks this; the rule covers more than the suite can check.)
+ - Don't suggest committing or sharing the gate pages, designs, screenshots or recordings with anyone
+   but Josh. They stay local.
+-- **Commit, push, pull or a branch change in `Sales-main` only when Josh asks for it** (Josh,
+-  2026-11-06, SPB-240), through `mendix-agentic:version-control` (suite 1.21.0 on), never on Claude's
+-  own initiative or at the end of a gate. The commit message puts the ticket key first and follows the
+-  wording rule above. Only what Studio Pro commits goes in: nothing agentic, ever.
+ 
+ ## Design direction: this is not Titan Time (Josh, 2026-10-12)
+ 
+@@ -170,8 +166,8 @@
+ ### Gate 6: summary
+ 
+ `mendix-agentic:gate-6-summary`. Follow *Confidentiality*: describe the model change as built in the
+-model, with nothing about the agentic setup. The commit message (Josh's own, or the one used when he
+-asks Claude to commit) puts the ticket key first, so a later summary can find the commit.
++model, with nothing about the agentic setup. The commit message (Josh's or Claude's) puts the ticket
++key first, so a later summary can find the commit.
+ 
+ ## Next-task list
+ 

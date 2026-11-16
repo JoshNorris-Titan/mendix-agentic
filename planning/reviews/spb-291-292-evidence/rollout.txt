@@ -1,0 +1,6 @@
+Mendix/Titan Time: "suite": "2.3.0"
+code/JoshNorris-Titan/Brookfield: "suite": "2.3.0"
+Mendix/WebCoQuote: "suite": "2.3.0"
+Mendix/Ameristar Orion X: "suite": "2.3.0"
+Mendix/DataConnect: "suite": "2.3.0"
+Mendix/Purchasing: "suite": "2.3.0"
