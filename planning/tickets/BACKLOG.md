@@ -3,13 +3,13 @@
 
 # Backlog
 
-_126 tickets, 22 open._
+_127 tickets, 23 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 16 |
+| backlog | 17 |
 | ready | 3 |
 | in-progress | 2 |
 | in-review | 1 |
@@ -36,7 +36,7 @@ _126 tickets, 22 open._
 
 ### SPB-097 — Split the suite from the starter so existing projects can take it
 
-_in-progress · 100/107 done_
+_in-progress · 100/108 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -147,6 +147,7 @@ _in-progress · 100/107 done_
 | [SPB-291](SPB-291-a-studio-pro-commit-push-or-pull-that-fails-befo.md) | A Studio Pro commit, push or pull that fails before doing anything uses up Josh's ask | bug | done | P1 | S |
 | [SPB-292](SPB-292-a-project-switch-lets-the-session-commit-and-pus.md) | Saying commit as you go once lets the session commit and push for the rest of it | task | done | P1 | M |
 | [SPB-293](SPB-293-prove-on-the-throwaway-app-that-a-failed-studio.md) | Prove on the throwaway app that a failed Studio Pro commit, push or pull that changed nothing gives the ask back | task | backlog | P3 | S |
+| [SPB-294](SPB-294-the-suite-changes-one-member-s-access-inside-an.md) | The suite changes one member's access inside an existing entity access rule on its own | story | backlog | P1 | M |
 
 ### SPB-265 — Retire the mirror: Gate 1 shows a true-to-life design and the questions on one page, Gate 2 plans
 
