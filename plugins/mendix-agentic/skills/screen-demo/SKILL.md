@@ -18,9 +18,7 @@ caption bar. Nothing appears on Josh's screen until the finished file opens.
 | `deployed` | a deployed development, sandbox or test environment, `screenDemo.deployed.url` | once that environment runs the change: by `cloud-dev-proof` when `cloud.proofOnDev` is on, otherwise Gate 6 lists it as owed and it is recorded when Josh asks |
 
 Whatever the setting, the deployed environment is recorded when Josh asks for "dev" (or
-`cloud-dev-proof` runs) and `screenDemo.deployed.url` is set. Old values still read: `"dev"` is
-`"deployed"`, the `screenDemo.dev` block is `screenDemo.deployed`, and `"mirror"` (the design mirror,
-retired on 2026-11-13) is `"app"`; the workspace doctor says to change them.
+`cloud-dev-proof` runs) and `screenDemo.deployed.url` is set.
 
 **Skipped**, with one line saying so, when nothing a user sees changed. A styling-only change that a
 user sees is recorded. If a later gate fixes anything on a recorded screen, record that part again.

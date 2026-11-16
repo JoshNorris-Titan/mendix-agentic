@@ -12,9 +12,6 @@ export { findWorkspace, readProject };
 // "app": the local run after the work (the default). "deployed": a deployed environment (development, sandbox or
 // test) at screenDemo.deployed.url, once the change is deployed.
 export const TARGETS = ["app", "deployed"];
-// Old names still read: "dev" was the deployed environment's old name; "mirror" was the design mirror, retired
-// (2026-11-13), and is read as the local app (the workspace doctor says to change it).
-export const TARGET_ALIASES = { dev: "deployed", mirror: "app" };
 
 const LOCAL = ["localhost", "127.0.0.1", "::1"];
 const hostOf = (u) => u.hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -37,10 +34,10 @@ export function resolveBase(explicit, project = {}, env = process.env) {
   return localOnly(explicit || env.MX_APP_URL || project.localAppUrl || "http://localhost:8080", "the local app");
 }
 
-/** The deployed environment's settings: screenDemo.deployed, else the old screenDemo.dev (an unnormalised project). */
+/** The deployed environment's settings: screenDemo.deployed. */
 export function deployedSettings(project = {}) {
   const sd = project.screenDemo || {};
-  return { ...(sd.dev && typeof sd.dev === "object" ? sd.dev : {}), ...(sd.deployed && typeof sd.deployed === "object" ? sd.deployed : {}) };
+  return sd.deployed && typeof sd.deployed === "object" ? { ...sd.deployed } : {};
 }
 
 /**
@@ -84,10 +81,9 @@ export function resolveDeployedBase(explicit, project = {}) {
   return base;
 }
 
-/** What to record: the call's target, else the project's screenDemo.target, else "app". "dev" reads as "deployed", "mirror" as "app". */
+/** What to record: the call's target, else the project's screenDemo.target, else "app". */
 export function chooseTarget(requested, project = {}) {
-  const pick = (t) => TARGET_ALIASES[t] ?? t;
-  const target = pick(requested || project.screenDemo?.target || "app");
+  const target = requested || project.screenDemo?.target || "app";
   if (!TARGETS.includes(target)) throw new Error(`REFUSED: target must be ${TARGETS.map((t) => `"${t}"`).join(" or ")}, not ${requested || project.screenDemo?.target}.`);
   return target;
 }

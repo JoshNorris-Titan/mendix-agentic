@@ -42,8 +42,7 @@ says when a newer release is out; this is the one step that moves the project to
 
 4. **Check the settings file:** run the workspace doctor
    (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/workspace-doctor.mjs"`). Its
-   *settings* section names every setting a release retired or renamed that the project still has,
-   with exactly what to delete or rename; make those edits on Josh's yes. Its *git ask rules*
+   *git ask rules*
    section warns when any of the twelve is missing from `permissions.ask` or still in `permissions.deny`;
    run the upgrade again to fix it.
 

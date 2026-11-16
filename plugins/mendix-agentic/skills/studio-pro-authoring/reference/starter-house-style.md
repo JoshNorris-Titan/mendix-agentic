@@ -18,8 +18,8 @@ Until suite 1.7.0 this text was copied into each new app's `CLAUDE.md`, in the s
   Change Log, 994 Migrations, 995 Unit Tests, 996 Test Utilities, 997 Scheduled Events, 998
   Configuration. Numbers are recorded in `docs/model-structure.md`. Every create sends its
   folderPath; no empty folders, no placeholder documents.
-- Naming and placement: the suite's `rules/naming.json` (`naming.rules: "starter"`). A hook refuses
-  a flow, enumeration, constant or boolean-attribute name that breaks it; the reviewer checks the rest.
+- Naming and placement: the suite's `rules/naming.json` (`naming.rules: "starter"`). The Gate 4
+  reviewer checks them all; nothing refuses a name at write time.
 - No attribute defaults, entity validation rules (except a business key's unique and required),
   event handlers or calculated attributes. Data changes go through ACT_ flows.
 - Each list screen has an `<Object>Selection` holder and each dashboard a `<Role>Helper`; tables page

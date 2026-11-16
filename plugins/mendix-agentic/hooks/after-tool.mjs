@@ -3,9 +3,10 @@
 // After a write: a one-line ledger (what is still unchecked, what is unsaved) replaces
 // Titan Time's four-line reminder, which repeated itself on every write.
 // After an error check that came back clean: clears exactly the documents it checked.
-import { hookEvent } from "./shell-gate.mjs";
+import { readEvent } from "./lib.mjs";
 
-const event = hookEvent();
+const event = readEvent();
+if (!event) process.exit(0);
 const { default: fs } = await import("node:fs");
 const { default: path } = await import("node:path");
 const { projectDir, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } = await import("./lib.mjs");

@@ -241,17 +241,6 @@ test("session start mentions parked plans", () => {
   } finally { w.done(); }
 });
 
-test("a write the naming check refuses leaves no ledger entry and no restore point", () => {
-  const w = workspace();
-  try {
-    run("before-write.mjs", write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "SaveOrder", documentContent: {} }] }), w.env);
-    const ledgerFile = path.join(w.ws, ".claude", "state", "ledger.json");
-    assert.ok(!fs.existsSync(ledgerFile) || Object.keys(JSON.parse(fs.readFileSync(ledgerFile, "utf8")).pending).length === 0);
-    run("before-write.mjs", write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Order_Save", documentContent: {} }] }), w.env);
-    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["main.act_order_save"]);
-  } finally { w.done(); }
-});
-
 test("error gate: a subagent is held only for its own writes", () => {
   const w = workspace();
   try {

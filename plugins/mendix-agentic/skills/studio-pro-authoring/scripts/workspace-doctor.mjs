@@ -8,9 +8,6 @@
 //   checkout    the checkout and its .mpr exist, and no agent settings sit inside it
 //               (a marker the project declares in identity.marker is allowed, and so are the files
 //               it lists in keepInCheckout and any the checkout's git ignores: those are shown, not warned)
-//   settings    retired or renamed settings still in .claude/mendix-project.json: the mirror's, the
-//               per-project step names, gate1.output, git.freeRepos, and the old spellings the suite still reads; one WARN
-//               each, naming exactly what to delete or rename
 //   git ask     the suite's git ask rules (lib/git-ask.mjs) are all in .claude/settings.json's
 //               permissions.ask: git reset, checkout, restore, clean, stash and switch, for Bash and PowerShell;
 //               one WARN naming the missing ones, and one naming any of them still in permissions.deny, where they
@@ -22,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
-import { normalize, keptInCheckout, retiredSettings } from "../../../lib/settings.mjs";
+import { normalize, keptInCheckout } from "../../../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules, ASK_RULES, ASKED_GIT } from "../../../lib/git-ask.mjs";
 import { pathToFileURL } from "node:url";
 import { proveApp, mprPath } from "./lib/app-identity.mjs";
@@ -129,13 +126,6 @@ export function doctor(root, project) {
     if (wrong) warn(wrong);
     else if (branch) ok(`on branch ${branch}`);
   }
-
-  // Settings the suite retired or renamed: the suite reads past them, so nothing fails, but each is named
-  // here with exactly what to do, so the project's file says what the suite does.
-  lines.push("== settings ==");
-  const retired = project.retired || retiredSettings(project.raw || project);
-  for (const r of retired) warn(`.claude/mendix-project.json: ${r.line}`);
-  if (!retired.length) ok("no retired or renamed settings in .claude/mendix-project.json");
 
   // The git commands that throw away uncommitted model work wait for approval by permission rules, not a hook
   // (ask rather than deny, so Josh can approve one at the prompt).

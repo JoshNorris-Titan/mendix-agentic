@@ -45,11 +45,11 @@ test("core: under 5,000 characters, with every general section", () => {
     assert.ok(core.includes(phrase), phrase);
   }
   for (let g = 1; g <= 6; g++) assert.match(core, new RegExp(`\\b${g} [A-Z]`), `gate ${g}`);
-  // six gates, the same in every project, and no mirror
+  // six gates, the same in every project
   assert.match(core, /six gates are numbered the same in\s+every project/);
   assert.match(core, /gate-6-summary/);
   assert.match(core, /Auto-approve/);
-  assert.doesNotMatch(core, /\b7 [A-Z]|gate-7|[Mm]irror|rename/);
+  assert.doesNotMatch(core, /\b7 [A-Z]|gate-7|rename/);
 });
 
 test("session start names the git ask rules the project's settings.json is missing, and any still denied", async () => {
@@ -168,9 +168,6 @@ test("each longer section the starter used to copy has a home in the suite", () 
   for (const h of ["## Model", "## Security", "## Runtime patterns (Core)", "## Screens and styling"]) assert.ok(style.includes(h), h);
   for (const phrase of ["995 Unit Tests", "defaultMemberAccessRights", "SUB_Migration_HasRun", "_tokens.scss", "check-theme.mjs"]) assert.ok(style.includes(phrase), phrase);
   assert.match(read(PLUGIN, "skills", "studio-pro-authoring", "SKILL.md"), /starter-house-style\.md/);
-  // the mirror and its styling fast lane were retired; the styling check is Gate 5's now
-  assert.ok(!fs.existsSync(path.join(PLUGIN, "skills", "gate-3-mirror")));
-  assert.ok(!fs.existsSync(path.join(PLUGIN, "mirror")));
   assert.match(read(PLUGIN, "skills", "gate-5-prove", "SKILL.md"), /## 3a\. Styling reach/);
   const release = read(PLUGIN, "skills", "release-runbook", "SKILL.md");
   assert.match(release, /Never restore a production backup into a non-production environment/);
@@ -181,7 +178,7 @@ test("the starter writes only project sections, and marks a new app as starter-s
   const tpl = read(STARTER, "skills", "scaffold-workspace", "templates", "CLAUDE.md");
   assert.ok(tpl.length < 2000, `the template is ${tpl.length} characters`);
   assert.doesNotMatch(tpl, /<!-- section:/);
-  for (const h of ["Golden rules", "## Model", "## Security", "## Screens and styling", "## The UI mirror", "## Environments", "## How work runs", "## Working style"]) {
+  for (const h of ["Golden rules", "## Model", "## Security", "## Screens and styling", "## Environments", "## How work runs", "## Working style"]) {
     assert.ok(!tpl.includes(h), `the template still has ${h}`);
   }
   assert.match(tpl, /## Where things are/);

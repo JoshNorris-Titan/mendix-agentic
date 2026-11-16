@@ -2,8 +2,7 @@
 // never mix and nothing reaches its main (from the studio-pro-box research):
 //   tests   a project's own end-to-end test repo (workflow.tests): a separate working copy (git worktree) on the
 //           ticket's branch, cut from origin/main, so Josh's own edits in that repo are never touched
-// A project's own mirror repo was the other side repo until the mirror was retired (2026-11-13). A ticket
-// record from before then that still names one is left alone: the run says so and never touches that repo.
+// A ticket record that names a side repo of any other kind is left alone: the run says so and never touches it.
 // start.mjs --branch branches them, commit.mjs commits and pushes them after the app (no pull request), park.mjs
 // undoes them, run.mjs puts them back after a done run. A ticket started without --branch has none.
 // Also toMain, which brings a repo back from a finished ticket's branch to main, up to date with the remote.
@@ -20,9 +19,9 @@ const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLower
 const isRepoRoot = (dir) => { const top = fs.existsSync(dir) && tryGit(dir, "rev-parse", "--show-toplevel"); return !!top && same(top, dir); };
 // a repo with no origin is kept on this computer on purpose: never pushed
 const hasRemote = (dir) => tryGit(dir, "remote", "get-url", "origin") !== null;
-// a side-repo record from before the mirror was retired: never touched again
+// a side-repo record of another kind than tests: never touched
 const retired = (s) => s.kind !== "tests";
-const retiredLine = (s) => `${s.kind}: ${s.dir} left as it is (the mirror was retired, that repo is no longer part of a run)`;
+const retiredLine = (s) => `${s.kind}: ${s.dir} left as it is (not a side repo of a run)`;
 
 /** Where a ticket's working copy of the tests repo goes: in the run state, which no backup commits. */
 export const testsWorktree = (ticket) => path.join(cfg.stateDir, "side", `${ticket}-tests`);

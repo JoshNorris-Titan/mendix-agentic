@@ -8,16 +8,17 @@
 //   * Mendix's own mx.exe only looks: check, show-*, dump-mpr, analyze-mpr, diff, export-*, create-*-package.
 //   * The shell writes nothing into a Mendix checkout (the project's `checkout`, and any app folder: a .mpr beside mprcontents, theme, javasource ...): not a
 //     redirection (> >> tee), not a file command (cp, mv, rm, mkdir, touch, sed -i, Set-Content, Out-File, Copy-Item,
-//     Remove-Item, New-Item, [IO.File]::Write*, unzip, Expand-Archive ...) aimed inside one, not a remove or move of a
+//     Remove-Item, New-Item, unzip, Expand-Archive ...) aimed inside one, not a remove or move of a
 //     folder that holds the checkout. Folders a project edits there on purpose (Titan Time's theme) are listed in
 //     checkoutWrites.allowedPaths, relative to the checkout.
 //   * Targets are resolved as the shell would: cd / Set-Location / pushd are followed, Git Bash's /c/... and ~ become
-//     native paths, environment variables and literal assignments in the same command are expanded, links are followed
-//     to where they land, and the literal folder in front of a glob or an unknown variable is what is judged. sh -c,
-//     bash -c, powershell -Command / -EncodedCommand, cmd /c, eval, Invoke-Expression and a shell fed a here-document are
+//     native paths, environment variables and literal assignments in the same command are expanded, and the literal folder in front of a glob or an unknown variable is what is judged. sh -c,
+//     bash -c, powershell -Command, cmd /c, eval, Invoke-Expression and a shell fed a here-document are
 //     read inside; text other programs run (node -e, python -c, Start-Process) is checked for mxcli writes only.
-//   * It stops the ordinary forms of an honest mistake; it is NOT a sandbox. Known gaps: a link or junction made earlier
-//     in the same command (mklink /J, New-Item -ItemType Junction, ln -s) and then written through; a script file's
+//   * It stops the ordinary forms of an honest mistake; it is NOT a sandbox. Known gaps (2026-11-16, kept to the plain
+//     forms): a write through a link or junction; .NET calls ([IO.File]::WriteAllText ...); powershell -EncodedCommand;
+//     PowerShell parameters given as a prefix (-Dest); find's own search (find -delete / -exec is judged by its start
+//     folder); xargs, awk and the rarer file tools (dd, 7z, wget, sort -o, perl -i ...); a script file's
 //     own writes (node x.mjs, python x.py, powershell -File, bash x.sh); the Write and Edit tools, which this hook doesn't
 //     see. Git commands are not this hook's: the ones that throw away work are permission ask rules.
 import fs from "node:fs";
@@ -196,19 +197,6 @@ function nativePath(p) {
 const norm = (p) => { const r = path.resolve(p).replace(/[\\/]+$/, ""); return WIN ? r.toLowerCase() : r; };
 const inside = (child, parent) => { const c = norm(child), p = norm(parent); return c === p || c.startsWith(p.endsWith(path.sep) ? p : p + path.sep); };
 
-// The path with every link on the way followed: the nearest folder that exists, made real, plus the rest.
-function realish(abs) {
-  let d = abs;
-  const tail = [];
-  for (let n = 0; n < 64; n++) {
-    try { return path.join(fs.realpathSync.native(d), ...tail.reverse()); } catch {}
-    const up = path.dirname(d);
-    if (up === d) return abs;
-    tail.push(path.basename(d)); d = up;
-  }
-  return abs;
-}
-
 const mprCache = new Map();
 function holdsMpr(d) {
   const k = norm(d);
@@ -261,17 +249,12 @@ const BASH_FILE = {
   rm: { pos: "all", removes: true },
   rmdir: { pos: "all", removes: true },
   unlink: { pos: "all", removes: true },
-  shred: { value: ["-n", "-s", "--iterations", "--size"], pos: "all", removes: true },
   mkdir: { value: ["-m", "--mode", "-Z", "--context"], pos: "all" },
   touch: { value: ["-d", "-r", "-t", "--date", "--reference"], pos: "all" },
   truncate: { value: ["-s", "-r", "--size", "--reference"], pos: "all" },
   tee: { pos: "all" },
-  sponge: { pos: "all" },
   chmod: { value: ["--reference"], pos: "rest" },
-  chown: { value: ["--reference", "--from"], pos: "rest" },
-  chgrp: { value: ["--reference"], pos: "rest" },
   cp: { value: ["-t", "-S", "--target-directory", "--suffix", "--backup", "--reflink", "--sparse", "--preserve", "--no-preserve"], pos: "last", dest: ["-t", "--target-directory"] },
-  install: { value: ["-t", "-S", "-m", "-o", "-g", "--target-directory", "--mode", "--owner", "--group", "--suffix"], pos: "last", dest: ["-t", "--target-directory"] },
   ln: { value: ["-t", "-S", "--target-directory", "--suffix"], pos: "last", dest: ["-t", "--target-directory"] },
   rsync: { value: ["-e", "--rsh", "--exclude", "--include", "--filter", "-f", "--files-from", "--backup-dir", "--chmod"], pos: "last", removesIf: /^--(delete|remove-source-files)/ },
   mv: { value: ["-t", "-S", "--target-directory", "--suffix", "--backup"], pos: "all", removes: true, dest: ["-t", "--target-directory"] },
@@ -297,13 +280,10 @@ def(["copy-item", "cpi", "cp", "copy"], { params: ["path", "destination"], targe
 def(["move-item", "mi", "mv", "move"], { params: ["path", "destination"], target: [...PATHS, "destination"], value: ["filter", "include", "exclude", "credential"], removes: true });
 def(["rename-item", "rni", "ren", "rename"], { params: ["path", "newname"], target: PATHS, value: ["credential"], removes: true });
 def(["tee-object", "tee"], { params: ["filepath"], target: ["filepath", ...PATHS], value: ["inputobject", "variable", "encoding"] });
-def(["export-csv", "epcsv", "export-clixml"], { params: ["path"], target: PATHS, value: ["inputobject", "delimiter", "encoding", "depth", "usequotes", "quotefields"] });
 def(["expand-archive"], { params: ["path", "destinationpath"], target: ["destinationpath"], cwdIfNone: true });
 def(["compress-archive"], { params: ["path", "destinationpath"], target: ["destinationpath"], value: ["compressionlevel"] });
 def(["invoke-webrequest", "iwr", "invoke-restmethod", "irm", "curl", "wget"], { params: ["uri"], target: ["outfile"], value: ["method", "headers", "body", "contenttype", "useragent", "infile", "credential", "websession", "sessionvariable", "timeoutsec", "maximumredirection", "proxy", "certificate"] });
-def(["start-bitstransfer"], { params: ["source", "destination"], target: ["destination"], value: ["credential"] });
 def(["set-itemproperty", "sp", "set-item", "si"], { params: ["path", "name", "value"], target: PATHS, value: ["type", "filter", "include", "exclude", "credential"] });
-def(["start-transcript"], { params: ["path"], target: [...PATHS, "outputdirectory"], value: ["append"] });
 def(["xcopy", "robocopy"], { params: ["source", "destination"], target: ["destination"], cmd: true, cwdIfNone: true });
 
 // Bash words: positionals and flag values (after -- everything is positional).
@@ -335,7 +315,7 @@ function bashArgs(args, valueFlags = []) {
   return { pos, named };
 }
 
-// PowerShell parameters: -Name value, -Name:value, unambiguous prefixes (-Dest), switches; then positional binding.
+// PowerShell parameters: -Name value, -Name:value (full names only), switches; then positional binding.
 function psBind(args, spec) {
   const known = [...new Set([...spec.params, ...(spec.target || []), ...(spec.value || []), ...PS_COMMON_VALUE])];
   const bound = new Map(), pos = [];
@@ -345,7 +325,7 @@ function psBind(args, spec) {
     const m = a.flagLike ? /^-([A-Za-z][\w-]*)(:(.*))?$/s.exec(a.v) : null;
     if (m) {
       const name = m[1].toLowerCase();
-      const full = known.includes(name) ? name : known.filter((k) => k.startsWith(name)).sort((x, y) => x.length - y.length)[0];
+      const full = known.includes(name) ? name : null;
       if (m[2] !== undefined) { if (full) add(full, { ...a, v: m[3], parts: [m[3]] }); continue; }
       if (full && i + 1 < args.length) { add(full, args[++i]); continue; }
       continue; // a switch (-Force, -Recurse, -Append ...)
@@ -388,31 +368,6 @@ export function writeTargets(verb, args, ps) {
     (scripted ? pos : pos.slice(1)).forEach(all);
     return { out, removes: false };
   }
-  if (base === "sort") {
-    const { named } = bashArgs(args, ["-o", "--output", "-k", "-t", "-S", "-T", "--key", "--field-separator", "--buffer-size", "--temporary-directory"]);
-    named.filter((n) => n.flag === "-o" || n.flag === "--output").forEach((n) => all(n.w));
-    return { out, removes: false };
-  }
-  if (base === "perl" || base === "ruby") {
-    if (!args.some((a) => a.flagLike && /^-[a-zA-Z]*i/.test(a.v))) return { out, removes: false };
-    const { pos } = bashArgs(args, ["-e", "-E", "-M", "-I"]);
-    pos.forEach(all);
-    return { out, removes: false };
-  }
-  if (base === "patch") {
-    if (args.some((a) => a.v === "--dry-run")) return { out, removes: false };
-    const { pos, named } = bashArgs(args, ["-d", "--directory", "-i", "--input", "-o", "--output", "-p", "-r", "-B", "-D", "-F", "-V", "-z"]);
-    const dir = named.find((n) => n.flag === "-d" || n.flag === "--directory");
-    const o = named.find((n) => n.flag === "-o" || n.flag === "--output");
-    if (o) all(o.w); else if (pos.length) all(pos[0]); else if (dir) all(dir.w); else here();
-    return { out, removes: false };
-  }
-  if (["gzip", "gunzip", "bzip2", "bunzip2", "xz", "unxz", "zstd"].includes(base)) {
-    if (args.some((a) => a.flagLike && /^-[a-zA-Z]*[clt]/.test(a.v) || ["--stdout", "--list", "--test"].includes(a.v))) return { out, removes: false };
-    bashArgs(args, ["-S", "--suffix"]).pos.forEach(all);
-    return { out, removes: true };
-  }
-  if (base === "dd") { for (const a of args) if (a.v.startsWith("of=")) out.push({ v: a.v.slice(3), dyn: a.dyn }); return { out, removes: false }; }
   if (base === "unzip") {
     if (args.some((a) => /^-[a-zA-Z]*[lvtZp]/.test(a.v))) return { out, removes: false }; // listing, testing, to stdout
     const i = args.findIndex((a) => a.v === "-d");
@@ -434,12 +389,6 @@ export function writeTargets(verb, args, ps) {
     }
     return { out, removes: false };
   }
-  if (base === "7z" || base === "7za") {
-    const o = args.find((a) => a.v.startsWith("-o"));
-    if (args[0] && /^[ex]$/.test(args[0].v)) { if (o) out.push({ v: o.v.slice(2), dyn: o.dyn }); else here(); }
-    else if (args[0] && /^[aud]$/.test(args[0].v) && args[1]) all(args[1]);
-    return { out, removes: false };
-  }
   if (base === "curl" && (!ps || exe)) {
     for (let i = 0; i < args.length; i++) {
       const v = args[i].v;
@@ -448,18 +397,6 @@ export function writeTargets(verb, args, ps) {
       else if (/^-[a-zA-Z]*o(.+)$/.test(v) && !v.startsWith("--")) out.push({ v: v.slice(v.indexOf("o") + 1), dyn: args[i].dyn });
       else if (/^-[a-zA-Z]*O$/.test(v) || v === "--remote-name") here();
     }
-    return { out, removes: false };
-  }
-  if (base === "wget" && (!ps || exe)) {
-    const named = ["-O", "--output-document", "-P", "--directory-prefix"];
-    let set = false;
-    for (let i = 0; i < args.length; i++) {
-      const v = args[i].v, m = /^-[a-zA-Z]*([OP])(.*)$/.exec(v);
-      if (named.includes(v)) { set = true; if (args[i + 1] && args[i + 1].v !== "-") all(args[i + 1]); }
-      else if (m && !v.startsWith("--")) { set = true; const val = m[2] || (args[i + 1] && args[i + 1].v); if (val && val !== "-") out.push({ v: val, dyn: args[i].dyn }); }
-      else if (v === "--spider" || v.startsWith("--output-document=")) { set = true; if (v.length > 19 && v.slice(19) !== "-") out.push({ v: v.slice(19), dyn: args[i].dyn }); }
-    }
-    if (!set) here();
     return { out, removes: false };
   }
   const spec = exe && !SPECS[verb] && !["xcopy", "robocopy"].includes(base) ? null : SPECS[base];
@@ -478,59 +415,6 @@ export function writeTargets(verb, args, ps) {
   }
   if (!out.length && spec.cwdIfNone && [...bound.keys()].some((k) => k !== "destination" && k !== "destinationpath")) here();
   return { out, removes };
-}
-
-// The arguments of a .NET call, split at the commas outside quotes and brackets.
-function splitArgs(text) {
-  const out = [];
-  let cur = "", depth = 0, q = null;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { cur += c; if (c === q) q = null; else if (c === "`") cur += text[++i] ?? ""; continue; }
-    if (c === "'" || c === '"') { q = c; cur += c; continue; }
-    if (c === "(" || c === "[" || c === "{") depth++;
-    if (c === ")" || c === "]" || c === "}") depth--;
-    if (c === "," && depth === 0) { out.push(cur.trim()); cur = ""; continue; }
-    cur += c;
-  }
-  if (cur.trim()) out.push(cur.trim());
-  return out;
-}
-// The value of one PowerShell expression the guard can follow: a string, a variable, (Join-Path a b); else MARK.
-function psValue(e, vars) {
-  e = e.trim();
-  const variable = (env, name) => vars.get(name.toLowerCase()) ?? scopedValue(name, !!env, true) ?? MARK;
-  let m;
-  if ((m = /^'((?:[^']|'')*)'$/.exec(e))) return m[1].replace(/''/g, "'");
-  if ((m = /^"((?:[^"`]|`.)*)"$/.exec(e))) return m[1].replace(/\$\{(env:)?([A-Za-z_]\w*)\}|\$(env:)?([A-Za-z_]\w*)|\$\([^)]*\)|`(.)/gi, (m0, e1, a, e2, b, c) => (c != null ? c : a ? variable(e1, a) : b ? variable(e2, b) : MARK));
-  if ((m = /^\$(env:)?([A-Za-z_]\w*)$/i.exec(e))) return variable(m[1], m[2]);
-  if ((m = /^\(\s*Join-Path\s+(.+)\)$/is.exec(e))) {
-    const parts = m[1].replace(/-(Path|ChildPath)\s+/gi, "").match(/'(?:[^']|'')*'|"(?:[^"`]|`.)*"|\S+/g) || [];
-    if (parts.length === 2) return path.join(psValue(parts[0], vars), psValue(parts[1], vars));
-  }
-  return MARK;
-}
-
-// [IO.File]::WriteAllText('p', ...), [IO.Directory]::CreateDirectory('p'), [IO.StreamWriter]::new('p'), New-Object IO.StreamWriter 'p'
-function dotnetTargets(stmt, vars) {
-  const out = [];
-  const re = /\[(?:System\.)?IO\.(File|Directory|FileInfo|DirectoryInfo|StreamWriter|FileStream)\]::(\w+)\s*\(|New-Object\s+(?:-TypeName\s+)?(?:System\.)?IO\.(StreamWriter|FileStream|FileInfo|DirectoryInfo)\b/gi;
-  let m;
-  while ((m = re.exec(stmt))) {
-    const type = (m[1] || m[3]).toLowerCase(), method = (m[2] || "new").toLowerCase();
-    const writes = ((type === "streamwriter" || type === "filestream") && method === "new") || (m[3] && /streamwriter|filestream/.test(type)) ||
-      /^(write|append|create|copy|move|delete|replace|open$|openwrite|setattributes|encrypt|decrypt|setcreationtime|setlastwritetime|setlastaccesstime)/.test(method);
-    if (!writes) continue;
-    const start = m.index + m[0].length;
-    let depth = m[2] ? 1 : 0, end = start;
-    if (m[2]) for (; end < stmt.length && depth > 0; end++) { if (stmt[end] === "(") depth++; else if (stmt[end] === ")") depth--; }
-    else end = stmt.length;
-    const lits = splitArgs(stmt.slice(start, m[2] ? end - 1 : end)).map((a) => psValue(a, vars));
-    const picked = method === "copy" ? lits.slice(1, 2) : method === "move" || method === "replace" ? lits.slice(0, 2) : lits.slice(0, 1);
-    for (const v of picked) out.push({ v, dyn: v.includes(MARK) });
-    if (!lits.length) out.push({ v: MARK, dyn: true });
-  }
-  return out;
 }
 
 // ---------- mxcli and mx ----------
@@ -652,7 +536,7 @@ const KEYWORDS = new Set(["for", "foreach", "case", "function", "select", "switc
 export function judgeCommand(command, { powershell = false, cwd = process.cwd(), checkoutDir = null, allowed = [] } = {}) {
   mprCache.clear();
   const co = checkoutDir ? path.resolve(checkoutDir) : null;
-  const ctx = { text: String(command || ""), cwd: cwd ? path.resolve(cwd) : null, vars: new Map(), piped: null, pipedText: null, lastEcho: null, lastPaths: [], checkoutDir: co ? realish(co) : null, shownCheckout: co, allowed, stack: [] };
+  const ctx = { text: String(command || ""), cwd: cwd ? path.resolve(cwd) : null, vars: new Map(), piped: null, pipedText: null, lastEcho: null, lastPaths: [], checkoutDir: co, shownCheckout: co, allowed, stack: [] };
   walk(String(command || ""), powershell, ctx, 0);
 }
 
@@ -724,7 +608,6 @@ function statementBody(s, ps, ctx, depth, piped = null) {
     for (const r of tokenize(trimmed, ps, ctx.vars).redirs) checkTarget(r.target, ctx, false);
     return null;
   }
-  for (const t of dotnetTargets(trimmed, ctx.vars)) checkTarget(t, ctx, false);
   // PowerShell assignment: $x = 'literal' is remembered; $x = <command> runs the command
   if (ps) {
     const m = /^\$(?:(?:script|global|local|env):)?([A-Za-z_][A-Za-z0-9_]*)\s*\+?=(?!=)\s*/i.exec(trimmed);
@@ -815,57 +698,11 @@ function statementBody(s, ps, ctx, depth, piped = null) {
   if (EVALS.has(name)) { walk(args.map((a) => a.v).join(" "), ps, ctx, depth + 1); return name; }
   if (OPAQUE.has(name)) {
     backstop(trimmed);
-    if (name === "perl" || name === "ruby") { const r = writeTargets(verb, args, ps); for (const t of r.out) checkTarget(t, ctx, false); }
-    if (name === "awk" || name === "gawk") {
-      // print > "file" / print >> "file" in the program, and gawk -i inplace on its files
-      const { pos } = bashArgs(args, ["-v", "-F", "-f", "-i", "--assign", "--field-separator", "--file", "--include"]);
-      const prog = pos[0] ? pos[0].v : "";
-      for (const m of prog.matchAll(/>>?\s*"([^"]+)"/g)) checkTarget({ v: m[1], dyn: false }, ctx, false);
-      if (args.some((a, k) => a.v === "-i" && args[k + 1] && args[k + 1].v === "inplace") || args.some((a) => a.v === "-iinplace")) for (const f of pos.slice(1)) checkTarget(f, ctx, false);
-    }
-    if (name === "xargs") {
-      // xargs <command> ...: the command runs on paths read from the pipe, relative to here
-      // its own options, and the values they take (-I {}, -n 1, -P 4, -d '\n')
-      let j = 0;
-      while (j < args.length && args[j].flagLike) j += /^-(I|n|P|L|d|E|s|a|-max-args|-max-procs|-delimiter|-arg-file|-replace)$/.test(args[j].v) ? 2 : 1;
-      if (j < args.length) {
-        const v = plain(verbOf(args[j].v));
-        if (v === "mxcli") judgeMxcli(args.slice(j + 1), []);
-        if (SHELLS.has(v) || PWSH.has(v)) runShell(v, args.slice(j + 1), ctx, depth, null);
-        const { out, removes } = writeTargets(verbOf(args[j].v), args.slice(j + 1), ps);
-        if (BASH_FILE[v] || SPECS[v] || out.length) {
-          // a target the pipe fills in ({} or none named) is a name read from the pipe, relative to here: the names
-          // themselves when the pipe's text is known (echo ../main | xargs rm -rf), else the folder it runs in
-          const names = stdin && stdin.text != null ? stdin.text.split(/\s+/).filter(Boolean).map((n) => ({ v: n, dyn: false })) : [{ v: ".", dyn: false }];
-          for (const t of out) {
-            if (t.v.replace(BUILT, "") === "" || /^[\u0001\u0002]/.test(t.v)) names.forEach((n) => checkTarget(n, ctx, removes));
-            else checkTarget(t, ctx, removes);
-          }
-          if (!out.length) names.forEach((n) => checkTarget(n, ctx, removes));
-        }
-      }
-    }
-    if (name === "find") {
+    // find that changes what it finds (-delete, -exec/-ok): judged as a remove of each start folder
+    if (name === "find" && args.some((a) => ["-delete", "-exec", "-execdir", "-ok", "-okdir"].includes(a.v))) {
       const firstExpr = args.findIndex((a) => a.flagLike || a.v === "!" || a.v === "(");
-      const starts = (firstExpr < 0 ? args : args.slice(0, firstExpr));
-      const roots = starts.length ? starts : [{ v: ".", dyn: false }];
-      const found = (st) => findTouches(st, args, ctx);
-      if (args.some((a) => a.v === "-delete")) for (const st of roots) found(st);
-      // every -exec: what the command it runs writes; {} stands for each file found under the start folders
-      args.forEach((a, k) => {
-        if (!["-exec", "-execdir", "-ok", "-okdir"].includes(a.v) || !args[k + 1]) return;
-        let e = k + 2;
-        while (e < args.length && args[e].v !== ";" && args[e].v !== "+") e++;
-        const runs = plain(verbOf(args[k + 1].v));
-        const inner = args.slice(k + 2, e);
-        if (runs === "mxcli") judgeMxcli(inner, []);
-        if (SHELLS.has(runs) || PWSH.has(runs)) runShell(runs, inner, ctx, depth, null);
-        const { out, removes } = writeTargets(verbOf(args[k + 1].v), inner, ps);
-        for (const t of out) {
-          if (/^[\u0001\u0002]/.test(t.v)) for (const st of roots) found(st);
-          else checkTarget(t, ctx, removes);
-        }
-      });
+      const starts = firstExpr < 0 ? args : args.slice(0, firstExpr);
+      for (const st of starts.length ? starts : [{ v: ".", dyn: false }]) checkTarget(st, ctx, true);
     }
     return name;
   }
@@ -881,7 +718,7 @@ function statementBody(s, ps, ctx, depth, piped = null) {
   return name;
 }
 
-// A shell run with these arguments: walk the script it runs (-c, -Command, -EncodedCommand), or the script it reads
+// A shell run with these arguments: walk the script it runs (-c, -Command), or the script it reads
 // from stdin when that is literal (a here-string, echo '...' |). A script on stdin the guard can't see is refused in or
 // above the checkout; a script file is not read (a known gap).
 function runShell(name, args, ctx, depth, stdin) {
@@ -902,57 +739,15 @@ function runShell(name, args, ctx, depth, stdin) {
     return;
   }
   const k = args.findIndex((a) => a.flagLike && /^-(c|co|com|comm|comma|comman|command)$/i.test(a.v));
-  const e = args.findIndex((a) => a.flagLike && /^-(e|ec|en|enc|enco|encod|encode|encoded|encodedc\w*)$/i.test(a.v));
   if (k >= 0) {
     const rest = args.slice(k + 1);
     if (rest.length === 1 && rest[0].v === "-") fromStdin();
     else walk(rest.map((a) => a.v).join(" "), true, ctx, depth + 1);
-  } else if (e >= 0 && args[e + 1]) {
-    let decoded = "";
-    try { decoded = Buffer.from(args[e + 1].v, "base64").toString("utf16le"); } catch {}
-    walk(decoded, true, ctx, depth + 1);
   } else if (!args.some((a) => a.flagLike && /^-(f|fi|fil|file)$/i.test(a.v))) {
     const rest = args.filter((a) => !a.flagLike);
     if (rest.length) walk(rest.map((a) => a.v).join(" "), true, ctx, depth + 1);
     else fromStdin();
   }
-}
-
-// find from a start folder, changing what it finds (-delete, -exec rm {}): judged like a remove of the start folder,
-// except that a start folder which only holds the checkout is refused only when the search can reach a file in the
-// checkout. The guard looks for one: plain -name / -iname / -type / -maxdepth searches only (anything else is refused),
-// -prune of the checkout honoured, at most 100,000 entries looked at.
-function findTouches(st, args, ctx) {
-  const v = nativePath(String(st.v));
-  if (st.dyn || BUILT.test(v) || !ctx.checkoutDir || ctx.cwd == null && !path.isAbsolute(v)) return checkTarget(st, ctx, true);
-  const root = realish(path.isAbsolute(v) ? path.resolve(v) : path.resolve(ctx.cwd, v));
-  if (!inside(ctx.checkoutDir, root) || inside(root, ctx.checkoutDir)) return checkTarget(st, ctx, true);
-  const why = `this runs find from '${st.v}', which holds the Mendix checkout (${ctx.shownCheckout}), and changes what it finds`;
-  const expr = args.slice(args.findIndex((a) => a.flagLike || a.v === "!" || a.v === "("));
-  if (expr.some((a) => ["-o", "-or", "!", "-not", "(", ")", "-regex", "-iregex", "-path", "-ipath", "-wholename"].includes(a.v)) &&
-      !(expr.some((a) => a.v === "-prune") && expr.some((a, k) => /^-(path|wholename)$/.test(a.v) && expr[k + 1] && inside(path.resolve(root, nativePath(expr[k + 1].v)), ctx.checkoutDir))))
-    refuse(`${why}; the guard can't tell whether its expression reaches the checkout. Start it in the folder you mean, or prune the checkout.`);
-  if (expr.some((a) => a.v === "-prune")) return; // the checkout is pruned
-  const names = [];
-  let maxdepth = Infinity;
-  for (let k = 0; k < expr.length; k++) {
-    if (expr[k].v === "-name" || expr[k].v === "-iname") names.push(new RegExp("^" + String(expr[k + 1] ? expr[k + 1].v : "").split(/[\u0002*]/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$", expr[k].v === "-iname" || WIN ? "i" : ""));
-    if (expr[k].v === "-maxdepth") maxdepth = Number(expr[k + 1] && expr[k + 1].v);
-  }
-  const depthOf = path.relative(root, ctx.checkoutDir).split(/[\\/]/).length;
-  if (depthOf > maxdepth) return;
-  if (!names.length) refuse(`${why}, with no -name to narrow it, so it reaches into the checkout.`);
-  let seen = 0;
-  const walkDir = (d, level) => {
-    let ents = [];
-    try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
-    for (const e of ents) {
-      if (++seen > 100000) refuse(`${why}; the checkout is too large for the guard to search. Start it in the folder you mean.`);
-      if (names.every((re) => re.test(e.name))) refuse(`${why}, and it would reach '${path.relative(ctx.checkoutDir, path.join(d, e.name)).replace(/\\/g, "/")}' in the checkout.`);
-      if (e.isDirectory() && e.name !== ".git" && level + 1 < maxdepth) walkDir(path.join(d, e.name), level + 1);
-    }
-  };
-  walkDir(ctx.checkoutDir, depthOf);
 }
 
 function changeDir(verb, args, ps, ctx) {
@@ -971,7 +766,7 @@ function changeDir(verb, args, ps, ctx) {
 // command names the checkout's folder. A write from a folder that only holds the checkout (mktemp, a temp file) passes.
 function nearCheckout(ctx, holdsToo) {
   if (ctx.cwd == null) return true;
-  const real = realish(ctx.cwd);
+  const real = ctx.cwd;
   if (checkoutOf(real, ctx.checkoutDir)) return true;
   if (holdsToo && ctx.checkoutDir && inside(ctx.checkoutDir, real)) return true;
   if (ctx.checkoutDir) {
@@ -1022,7 +817,7 @@ function checkTarget(t, ctx, removes) {
   const p = nativePath(v);
   if (!path.isAbsolute(p) && ctx.cwd == null)
     refuse(`this writes to '${shown}' after a folder change the guard can't follow, so it can't tell whether that is inside the Mendix checkout. Use a full path.`);
-  const real = realish(path.isAbsolute(p) ? path.resolve(p) : path.resolve(ctx.cwd, p));
+  const real = path.isAbsolute(p) ? path.resolve(p) : path.resolve(ctx.cwd, p);
   if (removes && ctx.checkoutDir && !inside(real, ctx.checkoutDir) && inside(ctx.checkoutDir, real))
     refuse(`this removes or moves '${shown}', which holds the Mendix checkout (${ctx.shownCheckout}). The checkout changes only through Studio Pro.`);
   const root = checkoutOf(real, ctx.checkoutDir);
@@ -1059,7 +854,7 @@ if (isMain) {
     let near = true;
     try {
       const co = project && project.checkoutDir ? path.resolve(project.checkoutDir) : null;
-      near = nearCheckout({ text: command, cwd: path.resolve(event.cwd || dir), checkoutDir: co ? realish(co) : null, shownCheckout: co }, true);
+      near = nearCheckout({ text: command, cwd: path.resolve(event.cwd || dir), checkoutDir: co, shownCheckout: co }, true);
     } catch {}
     if (near || MXCLI_MENTION.test(command) || /(?<![\w.-])mx(\.exe)?(?![\w.-])/i.test(command) || /\.mpr\b/i.test(command))
       deny(`the command-write guard hit an internal error (${e.message}); refusing rather than guessing.`);
