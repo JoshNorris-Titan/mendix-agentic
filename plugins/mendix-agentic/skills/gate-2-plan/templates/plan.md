@@ -26,6 +26,13 @@ scheduled event, file, … Change: new / modified / deleted.
 | Document | Module | Kind | Change |
 |---|---|---|---|
 
+## Security changes for Josh's approval
+
+Every access rule change that gives more access (new rule, wider or removed XPath, more member or
+default rights, create or delete allowed, a role added), in plain words: who gains what, on which
+entity, Claude's step or Josh's Studio Pro step. "None" when nothing widens. Reductions go in
+Requirements, not here.
+
 ## Approach
 
 A few sentences. For a bug: which known trap (`studio-pro-authoring` Traps table,

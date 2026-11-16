@@ -72,7 +72,7 @@ Shortened: a real rule carries one entry per member (rule 4), most of them `None
 
 **Add rules one per call**, each with its own `add` on `/entities/N/accessRules` (a rule inside a
 new entity's `add` is silently dropped; several adds to one array in one call land reversed),
-then read each back.
+then check each (*Creating and changing access rules*, below).
 
 **Trap: the two defaults differ.** On the read (element) shape `defaultMemberAccessRights`
 defaults to `None`, but the constructor used when adding defaults it to `ReadWrite`. The
@@ -91,25 +91,94 @@ defaults to `None`, but the constructor used when adding defaults it to `ReadWri
 - View entities have their own rules, which replace the sources' rules (`view-entities-oql.md`).
 - Sensitive attributes (email, phone, tokens, file contents) get `None` unless a screen needs them.
 
-## Removing access
+## Creating and changing access rules
 
-On 11.15.0 access can be reduced over the connection: removing a module role and removing an
-access rule both took effect and read back correctly (`tested-limits.md`). On 11.12.2 they did
-not; there, hand Josh the exact change to make in Studio Pro.
+Use this section for **every** access rule create or change on an existing app. Sessions make
+these changes themselves where the version allows them; Josh gets Studio Pro steps only where it
+refuses. The per-version results are in `tested-limits.md`, *Access rule writes on three versions
+(SPB-015)*; in short:
 
-**Changing a rule in place** (SPB-015, `tested-limits.md` *Access rule writes on three versions*):
-`set` on `/entities/N/accessRules/R/xPathConstraint`, `allowCreate` and `allowDelete` works on
-11.12.2, 11.12.6 and 11.15.0. `moduleRoles` is an array: never `set`, use `remove` (index) or
-`add` (a qualified role name). `set` on `defaultMemberAccessRights` and on one member's
-`memberAccesses/M/accessRights` works on 11.12.6 and 11.15.0 and is **refused on 11.12.2**, as
-is removing a rule or a member access; there these are Josh's Studio Pro steps (Access rules tab,
-edit the rule). Never try remove-and-re-add of a member on 11.12.2: the remove is refused but the
-add lands, leaving a duplicate entry. (The 11.12.2 rule removal was refused on an entity already
-holding that duplicate; not repeated on a clean one.) Find the rule by its roles and XPath, never by position;
-one operation per call; read every rule and member back afterwards.
+<!-- access-rules-version-table: test/access-rules.test.mjs checks each row against the helper -->
+| Change (helper flag) | 11.12.6, 11.15.0 | 11.12.2 | Any other version |
+|---|---|---|---|
+| Add a rule (`--new-rule`) | Claude | Claude | Josh |
+| Remove a rule (`--remove-rule`) | Claude | **Josh** | Josh |
+| XPath (`--xpath`) | Claude | Claude | Josh |
+| Allow create (`--create`) | Claude | Claude | Josh |
+| Allow delete (`--delete`) | Claude | Claude | Josh |
+| Add a role to a rule (`--add-role`) | Claude | Claude | Josh |
+| Remove a role from a rule (`--remove-role`) | Claude | Claude | Josh |
+| Default rights for new members (`--default-rights`) | Claude | **Josh** | Josh |
+| One member's rights (`--member`) | Claude | **Josh** | Josh |
 
-- Get access right the first time anyway: write the rule complete and minimal, then read it back.
-- To shrink access, remove or narrow the rule itself, then read it back.
+"Any other version" is untested (11.15.1, 11.13, …): the helper prints Studio Pro steps for every
+change there and no call.
+
+**Before and after every rule write, run the helper** (`scripts.md`, `access-rules.mjs`):
+
+1. `node access-rules.mjs plan --entity Mod.Entity --role Mod.Role [--xpath-is <exact> | --xpath-has <text> | --no-xpath] <change> --out <snapshot>.json`.
+   It finds the rule and prints the calls to make, or the Studio Pro steps for Josh on a version
+   that refuses. Make exactly the calls it prints, one `ped_update_document` operation per call.
+2. `node access-rules.mjs check --snapshot <snapshot>.json`. **Exit 0 is required**: only the
+   intended change landed and the error check is clean. On `UNEXPECTED` or `NOT LANDED`, stop
+   and tell Josh what the check printed; don't try another write to repair it.
+
+**Finding the rule.** By its module roles plus its XPath, never by its position in the list
+(several adds in one call land reversed, and positions move). A member by its qualified name. When
+no rule matches or several do (the helper exits 1 and lists them), ask Josh which one; never pick.
+
+**Call shapes** (`DomainModels$DomainModel`, path `/entities/N/accessRules`, R = the matched rule's
+index at the time of the call, M = the member's index):
+
+- **New rule:** its own `add` on `/entities/N/accessRules` with the house-style value above
+  (`--new-rule` prints it, copying the member list from the entity's first rule; for an entity
+  with no rules yet it builds the list from the entity's own attributes and the associations it
+  owns, and refuses a specialization, whose inherited members you write by hand). **Known limits
+  of that first-rule list:** an owner-`Both` association in *another* module where this entity is
+  the child is not found (add those members by hand before the write); a generalization is
+  recognised only on read shapes seen so far, and any generalization field it can't read is
+  refused (`UNKNOWN GENERALIZATION`), so write that rule by hand. After a first rule, `check` also
+  compares the landed members with the entity's own and reports any extra as `UNEXPECTED`. Row constraint, `allowCreate`/`allowDelete` false,
+  `"defaultMemberAccessRights": "None"` sent explicitly, an entry for every member. Never inside a
+  new entity's `add` (dropped). Only the entity's own module's roles.
+- **XPath / create / delete:** `set` on `.../accessRules/R/xPathConstraint`, `.../allowCreate`,
+  `.../allowDelete`. The house rules still hold: setting `allowCreate` or `allowDelete` to true,
+  or an empty XPath on stored data, needs the exception named in the approved plan; the helper
+  refuses them without `--exception "<reason>"` and echoes the reason.
+- **Roles:** `moduleRoles` is an array. Never `set` it (refused on every version); `add` a
+  qualified role name, or `remove` by index. Removing the last role leaves a rule that applies to
+  no one; remove the rule instead where the version allows it.
+- **Default rights / one member's rights** (11.12.6, 11.15.0 only): `set` on
+  `.../accessRules/R/defaultMemberAccessRights` (house rule: `None`; the helper refuses anything
+  else without `--exception "<reason>"`, the exception named in the approved plan) or
+  `.../accessRules/R/memberAccesses/M/accessRights`.
+- **Remove a rule** (11.12.6, 11.15.0 only; `--remove-rule`): `remove` on `/entities/N/accessRules` at R.
+- **FALLBACK block** (the helper prints it under the member-rights and default-rights calls on
+  11.12.6 and 11.15.0 only): remove the whole rule, then add it back with the change. Use it only
+  if the in-place `set` above was refused; make both calls in order, then run `check` (exit 0).
+  Never on 11.12.2, where removing a rule is refused.
+- **Never** remove and re-add a member: no effect on 11.12.6 and 11.15.0, and on 11.12.2 the remove
+  is refused but the add lands, leaving a duplicate entry.
+
+**Josh's Studio Pro steps** where the version refuses (11.12.2: Titan Time, WebCoQuote,
+DataConnect, Purchasing; and every untested version, for every change). The helper prints them;
+park them in the plan's *Needs Josh*:
+
+- *Remove a rule:* the module's Domain model, double-click the entity, Access rules tab, select the
+  rule (named by its roles and XPath), Delete.
+- *Change one member's rights* or *the default rights for new members:* the same tab, open the rule
+  (Edit), set the member's column (None / Read / Read, Write) or "Default rights for new members",
+  OK.
+- *Untested version, any change* (add a rule, XPath, create/delete, roles too): the same tab, the
+  rule named by roles and XPath, the exact field and value, as the helper prints them.
+
+After Josh says a step is done, run `access-rules.mjs check` on the same snapshot (exit 0).
+
+Giving more access (a new rule, a wider or removed XPath, more member or default rights, create or
+delete allowed, a role added) is a security change Josh approves in the plan (`gate-2-plan`).
+
+- Get access right the first time anyway: write the rule complete and minimal, then check it.
+- To shrink access, remove or narrow the rule itself, then check it.
 - Never "fix" a too-wide rule by adding a stricter one beside it; rules combine with OR.
 
 ## Flows and pages

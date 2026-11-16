@@ -15,25 +15,79 @@ export function squash(s) {
     : part.replace(/\s+/g, " ").replace(/\s*(!=|<=|>=|=|<|>|\[|\]|\(|\)|\/|,)\s*/g, "$1")).join("").trim();
 }
 
-// Studio Pro versions SPB-015 proved for remove rule, set defaultMemberAccessRights and set one member's
-// accessRights: 11.12.6 and 11.15.0. 11.12.2 refuses all three. Any other version is untested, so it is treated
-// like 11.12.2 (the conservative side: Josh gets Studio Pro steps rather than a call that may half-land).
+// Which change is a call (Claude) and which is Studio Pro steps (Josh), per version, from SPB-015. 11.12.6 and
+// 11.15.0 (any build suffix) did everything; 11.12.2 refused remove rule, set default rights and set member rights;
+// every other version is untested, so every change there is Josh's Studio Pro step (no call that may half-land).
+// security.md's per-version table says the same; test/access-rules.test.mjs compares the two.
+export const CHANGES = ["new-rule", "remove-rule", "xpath", "create", "delete", "add-role", "remove-role", "default-rights", "member-rights"];
+const PARTIAL_11122 = new Set(["new-rule", "xpath", "create", "delete", "add-role", "remove-role"]);
 export function versionCaps(version) {
   const v = String(version ?? "").trim();
   const m = v.match(/^(\d+)\.(\d+)\.(\d+)/);
-  // only what SPB-015 ran: 11.12.6 and 11.15.0 (any build suffix); 11.15.1+ is untested
-  const tested = m && +m[1] === 11 && ((+m[2] === 12 && +m[3] === 6) || (+m[2] === 15 && +m[3] === 0));
-  const is11122 = m && +m[1] === 11 && +m[2] === 12 && +m[3] === 2;
+  const tested = !!(m && +m[1] === 11 && ((+m[2] === 12 && +m[3] === 6) || (+m[2] === 15 && +m[3] === 0)));
+  const is11122 = !!(m && +m[1] === 11 && +m[2] === 12 && +m[3] === 2);
+  const call = Object.fromEntries(CHANGES.map((c) => [c, tested || (is11122 && PARTIAL_11122.has(c))]));
   return {
     version: v || "unknown",
-    tested: !!tested,
-    removeRule: !!tested,
-    setDefaultRights: !!tested,
-    setMemberRights: !!tested,
+    tested,
+    level: tested ? "full" : is11122 ? "11.12.2" : "untested",
+    call,
+    removeRule: call["remove-rule"],
+    setDefaultRights: call["default-rights"],
+    setMemberRights: call["member-rights"],
     note: tested ? null : is11122
       ? "Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015)"
-      : `Studio Pro ${v || "(version unknown)"} is untested for access-rule writes; treated like 11.12.2 (SPB-015)`,
+      : `Studio Pro ${v || "(version unknown)"} is untested for access-rule writes: every change is a Studio Pro step for Josh (SPB-015)`,
   };
+}
+
+// An entity read's generalization, interpreted conservatively. No generalization-ish field, or one that is empty or a
+// NoGeneralization, is none. A Generalization naming its parent is a specialization. Anything else is unknown, and
+// the first-rule path refuses it (the read shape is proven only for an entity without one: SPB-017 live run).
+export function generalizationOf(entity) {
+  const keys = Object.keys(entity ?? {}).filter((k) => /generali[sz]/i.test(k));
+  if (!keys.length) return { none: true };
+  let found = null;
+  for (const k of keys) {
+    const g = entity[k];
+    if (g == null || g === "") continue;
+    if (typeof g === "object" && /NoGeneralization/.test(String(g.$Type ?? ""))) continue;
+    if (typeof g === "string" && /NoGeneralization/.test(g)) continue;
+    if (typeof g === "object" && /\$Generalization$/.test(String(g.$Type ?? "")) && typeof g.generalization === "string" && g.generalization) { found = g.generalization; continue; }
+    return { unknown: `${k}: ${JSON.stringify(g).slice(0, 120)}` };
+  }
+  return found ? { parent: found } : { none: true };
+}
+
+// After a first rule (snapshot had no rules): the landed rule's members against the entity's own members now.
+// Returns UNEXPECTED texts for members Studio Pro added that the plan didn't send, or a count that differs.
+export function firstRuleMemberCheck(intentRule, liveRules, entityMembersNow) {
+  const out = [];
+  const live = liveRules.find((r) => ruleKey(r) === ruleKey(intentRule));
+  if (!live) return out;
+  const sent = new Set(intentRule.members.map((m) => m.member));
+  for (const m of live.members) if (!sent.has(m.member)) out.push(`${ruleKey(live)}: member ${m.member} landed but the plan didn't send it`);
+  if (live.members.length !== entityMembersNow.length) out.push(`${ruleKey(live)}: ${live.members.length} members landed; the entity has ${entityMembersNow.length} attributes and owned associations`);
+  return out;
+}
+
+// Every member an entity's first rule must list, from the entity itself (no rule to copy from): its attributes and
+// the associations it owns (parent), plus owner-Both associations where it is the child. Names as the rules hold
+// them (SPB-015 evidence): attribute "Mod.Entity.Attr", association "Mod.Assoc". An association's parent/child may
+// read as a name, a qualified name, "$id(/entities/N)" or the entity's id, so all of those count.
+export function entityMembers({ module, entity, entityIndex, entityId, attributes = [], associations = [] }) {
+  const me = new Set([entity, `${module}.${entity}`, `$id(/entities/${entityIndex})`, entityId].filter(Boolean).map(String));
+  const ref = (x) => (x && typeof x === "object" ? [x.name, x.qualifiedName, x.$ID, x.id].filter(Boolean).map(String) : [String(x ?? "")]);
+  const is = (x) => ref(x).some((s) => me.has(s));
+  const members = attributes.map((a) => ({ member: `${module}.${entity}.${a.name}`, kind: "attribute", accessRights: "None" }));
+  for (const a of associations) {
+    const parent = a.parent ?? a.parentEntity, child = a.child ?? a.childEntity;
+    if (is(parent) || (is(child) && String(a.owner) === "Both")) {
+      const name = String(a.name).includes(".") ? String(a.name) : `${module}.${a.name}`;
+      if (!members.some((m) => m.member === name)) members.push({ member: name, kind: "association", accessRights: "None" });
+    }
+  }
+  return members;
 }
 
 export function normalizeRule(raw, rawMembers, index) {
@@ -108,6 +162,7 @@ export function applyIntent(rules, intent) {
   const at = rs.findIndex((r) => ruleKey(r) === intent.ruleKey);
   if (at < 0) throw new Error(`intent's rule ${intent.ruleKey} is not in the snapshot`);
   const r = rs[at];
+  if (intent.type === "remove-rule") return rs.filter((_, i) => i !== at).map((x, i) => ({ ...x, index: i }));
   switch (intent.type) {
     case "member-rights": for (const n of intent.members) r.members.find((m) => m.member === n).accessRights = intent.rights; break;
     case "default-rights": r.defaultMemberAccessRights = intent.rights; break;
@@ -121,6 +176,7 @@ export function applyIntent(rules, intent) {
   return rs;
 }
 
+const rightsWord = (x) => (x === "None" ? "None" : x === "ReadOnly" ? "Read" : "Read, Write");
 const STEPS_OPEN = (module, entity) => `In Studio Pro, open the ${module} domain model, double-click ${entity}, Access rules tab`;
 // Build the plan for one change. ctx: { module, entity, entityIndex, rules, caps, change }.
 // Returns { error?, candidates?, notes: [], calls: [], fallback: [], studioProSteps: [], intent }.
@@ -139,8 +195,14 @@ export function buildPlan(ctx) {
   if (change.type === "new-rule") {
     if (!roles.length) return out({ error: "--new-rule needs --role A[,B]" });
     if (change.xpath == null || change.xpath === true || !squash(change.xpath)) return out({ error: "--new-rule needs --xpath \"[...]\" (house style: every rule has a row constraint)" });
-    const template = rules[0];
-    if (!template) return out({ error: `NO TEMPLATE: ${entityQ} has no rule to copy the member list from; add the first rule by hand or with a full value` });
+    let template = rules[0];
+    if (!template) {
+      if (ctx.generalizationUnknown) return out({ error: `UNKNOWN GENERALIZATION: ${entityQ} has no rule yet and its generalization field can't be read (${ctx.generalizationUnknown}); write the first rule by hand (security.md, rule 4)` });
+      if (ctx.generalization) return out({ error: `SPECIALIZATION: ${entityQ} has no rule yet and inherits from ${ctx.generalization}; its inherited members can't be listed from this entity. Write the first rule by hand (security.md, rule 4)` });
+      if (!ctx.entityMembers?.length) return out({ error: `NO MEMBERS: ${entityQ} has no rule and no attributes or associations were read` });
+      template = { members: ctx.entityMembers };
+      notes.push(`FIRST RULE: member list built from ${entityQ}'s own attributes and owned associations (${ctx.entityMembers.length})`);
+    }
     const set = new Set(change.members ?? []);
     const named = findMembers(template, [...set], entityQ);
     if (named.error) return out(named);
@@ -154,7 +216,9 @@ export function buildPlan(ctx) {
     if (rules.some((r) => ruleKey(r) === ruleKey(rule))) return out({ error: `DUPLICATE: a rule with roles + XPath ${ruleKey(rule)} already exists`, candidates: rules.filter((r) => ruleKey(r) === ruleKey(rule)) });
     if (template.members.some((m, i) => template.members.findIndex((x) => x.member === m.member) !== i)) notes.push(`NOTE: rule 0's member list has a duplicate entry; check the new rule's members after the write`);
     notes.push(`New rule: no create, no delete, default rights for new members None, ${rule.members.length} members (${names.size ? [...names].map((n) => `${n} ${change.rights}`).join(", ") + ", the rest None" : "all None"}).`);
-    calls.push(call(base, { type: "add", value: ruleValue(rule) }));
+    if (caps.call["new-rule"]) calls.push(call(base, { type: "add", value: ruleValue(rule) }));
+    else studioProSteps.push(`${STEPS_OPEN(module, entity)}, New`, `Module roles: ${roles.join(", ")}; XPath: ${change.xpath}; Allow creating new objects and Allow deleting existing objects off; Default rights for new members: None`,
+      `Member grid: ${names.size ? [...names].map((n) => `${n.split(".").pop()} ${rightsWord(change.rights)}`).join(", ") + ", every other member None" : "every member None"}`, "OK, then save (Ctrl+S)");
     return out({ intent: { type: "new-rule", rule } });
   }
 
@@ -181,6 +245,13 @@ export function buildPlan(ctx) {
     const clash = rules.filter((x) => x.index !== r.index && ruleKey(x) === ruleKey(after));
     return clash.length ? out({ error: `DUPLICATE: after the change this rule would have roles + XPath ${ruleKey(after)}, the same as another rule`, candidates: clash }) : null;
   };
+  // a house-rule exception (create/delete true, no row constraint, default rights above None) needs a stated reason
+  const needException = (what) => {
+    const why = typeof change.exception === "string" ? change.exception.trim() : "";
+    if (!why) return out({ error: `HOUSE RULE: ${what} breaks the house rules; it needs --exception "<reason>" (named in the approved plan)` });
+    notes.push(`EXCEPTION: ${what}: ${why}`);
+    return null;
+  };
   switch (change.type) {
     case "member-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--rights must be None, ReadOnly or ReadWrite" });
@@ -192,11 +263,12 @@ export function buildPlan(ctx) {
       if (caps.setMemberRights) {
         for (const x of f.found) calls.push(call(`${rp}/memberAccesses/${x.index}/accessRights`, { type: "set", value: change.rights }));
         reAdd(intent);
-      } else studioProSteps.push(...steps(`In the member grid set ${f.found.map((x) => x.name.split(".").pop()).join(", ")} to ${change.rights === "None" ? "None" : change.rights === "ReadOnly" ? "Read" : "Read, Write"}`));
+      } else studioProSteps.push(...steps(`In the member grid set ${f.found.map((x) => x.name.split(".").pop()).join(", ")} to ${rightsWord(change.rights)}`));
       return out({ intent });
     }
     case "default-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--default-rights must be None, ReadOnly or ReadWrite" });
+      if (change.rights !== "None") { const e = needException(`default rights ${change.rights}`); if (e) return e; }
       const intent = { type: "default-rights", ruleKey: key, rights: change.rights };
       if (caps.setDefaultRights) { calls.push(call(`${rp}/defaultMemberAccessRights`, { type: "set", value: change.rights })); reAdd(intent); }
       else studioProSteps.push(...steps(`Set "Default rights for new members" to ${change.rights}`));
@@ -204,14 +276,18 @@ export function buildPlan(ctx) {
     }
     case "xpath": {
       if (change.xpath == null || change.xpath === true) return out({ error: "--xpath needs a value" });
+      if (!squash(change.xpath)) { const e = needException("an empty XPath (no row constraint)"); if (e) return e; }
       const intent = { type: "xpath", ruleKey: key, xpath: change.xpath };
       const dup = keyClash(intent); if (dup) return dup;
-      calls.push(call(`${rp}/xPathConstraint`, { type: "set", value: change.xpath }));
+      if (caps.call.xpath) calls.push(call(`${rp}/xPathConstraint`, { type: "set", value: change.xpath }));
+      else studioProSteps.push(...steps(`XPath tab: replace the constraint with ${change.xpath || "(empty)"}`));
       return out({ intent });
     }
     case "create": case "delete": {
       const field = change.type === "create" ? "allowCreate" : "allowDelete";
-      calls.push(call(`${rp}/${field}`, { type: "set", value: change.value }));
+      if (change.value === true) { const e = needException(`${field} true`); if (e) return e; }
+      if (caps.call[change.type]) calls.push(call(`${rp}/${field}`, { type: "set", value: change.value }));
+      else studioProSteps.push(...steps(`${change.type === "create" ? "Allow creating new objects" : "Allow deleting existing objects"}: ${change.value ? "on" : "off"}`));
       return out({ intent: { type: change.type, ruleKey: key, value: change.value } });
     }
     case "add-role": {
@@ -221,7 +297,8 @@ export function buildPlan(ctx) {
       const intentA = { type: "add-role", ruleKey: key, role };
       const dupA = keyClash(intentA); if (dupA) return dupA;
       notes.push(`ACCESS GROWS: ${role} gains what this rule grants`);
-      calls.push(call(`${rp}/moduleRoles`, { type: "add", value: role }));
+      if (caps.call["add-role"]) calls.push(call(`${rp}/moduleRoles`, { type: "add", value: role }));
+      else studioProSteps.push(...steps(`Module roles: tick ${role}`));
       return out({ intent: { type: "add-role", ruleKey: key, role } });
     }
     case "remove-role": {
@@ -230,8 +307,15 @@ export function buildPlan(ctx) {
       if (i < 0) return out({ error: `NOT IN RULE: ${role} is not in ${describeRule(r)}`, candidates: [r] });
       const dupR = keyClash({ type: "remove-role", ruleKey: key, role }); if (dupR) return dupR;
       if (r.moduleRoles.length === 1) notes.push("LAST ROLE: removing it leaves a rule that applies to no one");
-      calls.push(call(`${rp}/moduleRoles`, { type: "remove", index: i }));
+      if (caps.call["remove-role"]) calls.push(call(`${rp}/moduleRoles`, { type: "remove", index: i }));
+      else studioProSteps.push(...steps(`Module roles: untick ${role}`));
       return out({ intent: { type: "remove-role", ruleKey: key, role } });
+    }
+    case "remove-rule": {
+      notes.push(`REMOVE: the rule with roles ${r.moduleRoles.join(", ")} and XPath ${r.xPathConstraint || "(none)"} goes; what it granted those roles goes with it unless another rule grants it`);
+      if (caps.call["remove-rule"]) calls.push(call(base, { type: "remove", index: r.index }));
+      else studioProSteps.push(`${STEPS_OPEN(module, entity)}, select the rule with roles ${r.moduleRoles.join(", ")} and XPath ${r.xPathConstraint || "(none)"}`, "Delete", "Save (Ctrl+S)");
+      return out({ intent: { type: "remove-rule", ruleKey: key } });
     }
     default: return out({ error: `unknown change ${change.type}` });
   }

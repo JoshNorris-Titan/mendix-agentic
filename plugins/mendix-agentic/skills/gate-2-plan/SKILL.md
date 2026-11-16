@@ -49,7 +49,8 @@ With `Auto-approve: yes`:
      can't have, a layout that needs a part that doesn't exist, anything that would look or work
      differently from what he saw.
   "Mentioned" means Gate 1's approved wording or its page says so in plain words. When in doubt,
-  stop. Once Josh approves the plan, the rest goes on as auto-approve says (the review level
+  stop. A plan with any **security change for Josh's approval** (an access rule change that gives
+  more access, *Write the plan file* step 6) stops too, mentioned at Gate 1 or not. Once Josh approves the plan, the rest goes on as auto-approve says (the review level
   included), unless he says otherwise.
 - **What auto-approve never changes:** Gate 6's stop for Josh's approval of the summary, and his
   word before a push, pull or branch change (`version-control`).
@@ -92,6 +93,21 @@ With `Auto-approve: yes`:
      enumerations, Java/JS actions) → level 2–3;
    - **risk surface** (security, access rules, role grants, scheduled events, constants,
      Marketplace modules, anything cross-module, money paths) → level 4–5, and name the angles.
+6. **Access rule creates and changes** (`studio-pro-authoring/reference/security.md`, *Creating
+   and changing access rules*). Each is a **Claude step** on the versions where the connection
+   makes it, and **Josh's Studio Pro step** (in *Needs Josh*) where it refuses, as
+   `access-rules.mjs plan` says for this app's version. Name each rule by its entity, roles and
+   XPath, never its position. Then sort every change:
+   - **Gives more access → a security change for Josh's approval.** A new rule, a wider or removed
+     XPath, more member or default rights, `allowCreate` or `allowDelete` true, a role added to a
+     rule. An XPath change that isn't plainly narrower (only a condition added, nothing removed or
+     loosened) counts as wider: when in doubt, flag it. When `access-rules.mjs plan` prints
+     `ALSO AFFECTS`, the plan names every role in that rule, and a widening for any of them is
+     flagged. List each under **Security changes for Josh's approval** in the plan, in plain words
+     (who gains what), with any house-rule exception it needs. Josh approves these in the plan even
+     with auto-approve: a plan that has any stops for him.
+   - **Takes access away** (a rule removed, a narrower XPath, fewer rights, a role removed): listed
+     plainly in Requirements and Documents; no separate approval.
 
 ## A bug: one cause, then the next from what Josh ruled out
 

@@ -52,11 +52,17 @@ Notes:
   the entity, Access rules tab, select the rule (named by its roles and XPath), Delete;
   *change one member's rights* or *the default rights for new members* — the same tab, open
   the rule (Edit), set the member's column (None / Read / Read, Write) or "Default rights for
-  new members", OK. Narrowing a rule's XPath, create/delete rights and its roles stays an MCP step
-  on every version.
+  new members", OK. Adding a rule, a rule's XPath, create/delete rights and its roles stay MCP steps
+  on 11.12.2, 11.12.6 and 11.15.0. Any other version is untested: every access-rule change there
+  is a Studio Pro step for Josh (`access-rules.mjs`, `security.md`).
+- **First-rule member list (SPB-017):** the association read shape (`parent`/`child` as
+  `$id(/entities/N)`) is proven on 11.12.6. Not proven: the generalization read field (the helper
+  refuses any it can't interpret) and owner-`Both` associations in another module's
+  `crossAssociations` where the entity is the child (not found; add those members by hand).
 - Clean-up the connection can't do (no delete): throwaway `ZZ_AccessRules` (empty module),
   `MyFirstModule.ZZ_AccessItem`, `ZZ_AccessItemGroup` (+ association), `ZZ_AccessItem2`,
-  `ZZ_AccessItem2Group` (+ association), `Main.ZZ_AccessItem`, `Main.ZZ_AccessItemGroup`
+  `ZZ_AccessItem2Group` (+ association), `MyFirstModule.ZZ_FirstRule`, `ZZ_FirstRuleGroup`
+  (+ association; SPB-017 live run, no rules left), `Main.ZZ_AccessItem`, `Main.ZZ_AccessItemGroup`
   (+ association); tt-proof `ZZ_AccessRules` module (with `ZZ_Item`, `ZZ_ItemGroup`, their
   association and 4 rules), `Main.ZZ_AccessItem`,
   `Main.ZZ_AccessItemGroup` (+ association); the 11.15 copy is a throwaway folder

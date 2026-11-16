@@ -4,6 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+const require_ = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { versionCaps, normalizeRule, findRule, findMembers, buildPlan, checkRules, applyIntent, ruleKey, squash, errorCheckClean, errorCheckArgs } from "../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs";
@@ -97,7 +99,7 @@ test("unknown member: refused with the rule's members listed", () => {
 });
 
 test("other roles in the matched rule are called out", () => {
-  const p = buildPlan(ctx({ type: "delete", roles: ["HR"], value: true }));
+  const p = buildPlan(ctx({ type: "delete", roles: ["HR"], value: true, exception: "test" }));
   assert.match(p.notes.join("\n"), /ALSO AFFECTS: this rule also holds Main.TitanManager, Main.Administrator/);
   assert.deepEqual(ops(p.calls), [[{ path: "/entities/1/accessRules/0/allowDelete", operation: { type: "set", value: true } }]]);
 });
@@ -105,7 +107,8 @@ test("other roles in the matched rule are called out", () => {
 test("11.12.2 refuses member rights, default rights and rule removal: Studio Pro steps, no calls, no fallback", () => {
   for (const change of [
     { type: "member-rights", roles: ["Consultant"], members: PM_ROLES, rights: "None" },
-    { type: "default-rights", roles: ["Anonymous"], rights: "ReadOnly" },
+    { type: "default-rights", roles: ["Anonymous"], rights: "ReadOnly", exception: "test" },
+    { type: "remove-rule", roles: ["Consultant"] },
   ]) {
     const p = buildPlan(ctx(change, OLD));
     assert.equal(p.calls.length, 0, change.type);
@@ -211,7 +214,7 @@ test("review 1: error check passes only when clean; shape per version; rule orde
 
 test("review 2: an XPath, add-role or remove-role change that equals another rule's roles + XPath is DUPLICATE", () => {
   // xpath: rule 2 (ProjectManager via PM) emptied would equal rule 4
-  const x = buildPlan(ctx({ type: "xpath", roles: ["ProjectManager"], xpathHas: "Project_PM", xpath: "" }));
+  const x = buildPlan(ctx({ type: "xpath", roles: ["ProjectManager"], xpathHas: "Project_PM", xpath: "", exception: "test" }));
   assert.match(x.error, /DUPLICATE/);
   assert.deepEqual(x.candidates.map((c) => c.index), [4]);
   assert.equal(x.calls.length, 0);
@@ -283,4 +286,146 @@ test("CLI: usage errors exit 2 without connecting", () => {
   assert.equal(run("plan", "--role", "Main.X", "--xpath", "[a]").status, 2);
   assert.equal(run("plan", "--entity", "Main.Assignment", "--role", "Main.X").status, 2);
   assert.equal(run("check").status, 2);
+});
+
+
+// ---------- SPB-017 review ----------
+const SEC = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "studio-pro-authoring", "reference", "security.md");
+const changeFor = (kind) => ({
+  "new-rule": { type: "new-rule", roles: ["Consultant"], xpath: "[Status = 'New']" },
+  "remove-rule": { type: "remove-rule", roles: ["Consultant"] },
+  xpath: { type: "xpath", roles: ["Consultant"], xpath: "[Status = 'X']" },
+  create: { type: "create", roles: ["Consultant"], value: true, exception: "table test" },
+  delete: { type: "delete", roles: ["Consultant"], value: true, exception: "table test" },
+  "add-role": { type: "add-role", roles: ["Consultant"], role: "HR" },
+  "remove-role": { type: "remove-role", roles: ["Consultant"], role: "Consultant" },
+  "default-rights": { type: "default-rights", roles: ["Consultant"], rights: "None" },
+  "member-rights": { type: "member-rights", roles: ["Consultant"], members: ["Name"], rights: "None" },
+}[kind]);
+
+test("review 6: security.md's per-version table and the helper agree, change by change", async () => {
+  const { CHANGES } = await import("../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs");
+  const text = (await import("node:fs")).readFileSync(SEC, "utf8").replace(/\r\n/g, "\n");
+  const at = text.indexOf("<!-- access-rules-version-table");
+  assert.ok(at > 0, "the table is marked");
+  const tableLines = [];
+  for (const l of text.slice(at).split("\n").slice(1)) { if (!l.startsWith("|")) break; tableLines.push(l); }
+  const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
+  assert.deepEqual(cells(tableLines[0]), ["Change (helper flag)", "11.12.6, 11.15.0", "11.12.2", "Any other version"], "header");
+  const rows = tableLines.slice(2).map(cells);
+  assert.equal(rows.length, 9, "one row per change, table ends at the first non-table line");
+  const flag = { "--new-rule": "new-rule", "--remove-rule": "remove-rule", "--xpath": "xpath", "--create": "create", "--delete": "delete", "--add-role": "add-role", "--remove-role": "remove-role", "--default-rights": "default-rights", "--member": "member-rights" };
+  const seen = new Set();
+  for (const [label, full, old, other] of rows) {
+    const kind = flag[label.match(/\`(--[a-z-]+)\`/)[1]];
+    seen.add(kind);
+    for (const [v, cell] of [["11.12.6", full], ["11.15.0", full], ["11.12.2", old], ["11.13.0", other], ["11.15.1", other]]) {
+      const p = buildPlan(ctx(changeFor(kind), versionCaps(v)));
+      assert.equal(p.error, undefined, `${kind} ${v}: ${p.error}`);
+      const plain = cell.replace(/\*\*/g, "");
+      assert.ok(plain === "Claude" || plain === "Josh", `${kind} on ${v}: cell must be Claude or Josh, got ${cell}`);
+      const claude = plain === "Claude";
+      assert.equal(p.calls.length > 0, claude, `${kind} on ${v}: table says ${cell}`);
+      assert.equal(p.studioProSteps.length > 0, !claude, `${kind} on ${v}: steps`);
+    }
+  }
+  assert.deepEqual([...seen].sort(), [...CHANGES].sort(), "every change has a row");
+});
+
+test("review 1: --remove-rule selects by roles + XPath, removes on trusted versions, and check confirms the removal", () => {
+  const p = buildPlan(ctx({ type: "remove-rule", roles: ["ProjectManager"], xpathHas: "Project_PM" }));
+  assert.deepEqual(ops(p.calls), [[{ path: "/entities/1/accessRules", operation: { type: "remove", index: 2 } }]]);
+  assert.match(buildPlan(ctx({ type: "remove-rule", roles: ["ProjectManager"] })).error, /AMBIGUOUS/);
+  const live = rules().filter((r) => r.index !== 2).map((r, i) => ({ ...r, index: i }));
+  const ok = checkRules(rules(), p.intent, live);
+  assert.equal(ok.ok, true); assert.equal(ok.changed.length, 1); assert.match(ok.changed[0].text, /rule removed/);
+  assert.equal(checkRules(rules(), p.intent, rules()).ok, false, "rule still there: NOT LANDED");
+  const wrong = rules().filter((r) => r.index !== 4).map((r, i) => ({ ...r, index: i }));
+  assert.equal(checkRules(rules(), p.intent, wrong).ok, false, "the wrong rule removed");
+  for (const v of ["11.12.2", "11.16.0"]) {
+    const s = buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, versionCaps(v)));
+    assert.equal(s.calls.length, 0); assert.match(s.studioProSteps.join(" "), /Delete/);
+  }
+});
+
+test("review 2: untested versions get Studio Pro steps for every change; 11.12.2 keeps its calls", () => {
+  const U = versionCaps("11.16.0");
+  assert.equal(U.level, "untested"); assert.match(U.note, /every change is a Studio Pro step/);
+  for (const kind of ["new-rule", "xpath", "create", "delete", "add-role", "remove-role"]) {
+    assert.equal(buildPlan(ctx(changeFor(kind), U)).calls.length, 0, kind);
+    assert.equal(buildPlan(ctx(changeFor(kind), OLD)).calls.length, 1, kind);
+  }
+  assert.equal(versionCaps(undefined).call.xpath, false);
+});
+
+test("review 3: the first rule on an entity with no rules lists its own attributes and owned associations", async () => {
+  const { entityMembers } = await import("../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs");
+  const members = entityMembers({ module: "Main", entity: "Item", entityIndex: 3, entityId: "abc",
+    attributes: [{ name: "Label" }, { name: "Amount" }],
+    associations: [
+      { name: "Item_ItemGroup", parent: "$id(/entities/3)", child: "$id(/entities/4)" },
+      { name: "Order_Item", parent: "Main.Order", child: "Main.Item", owner: "Both" },
+      { name: "Note_Item", parentEntity: "Main.Note", childEntity: "Main.Item", owner: "Default" },
+      { name: "Item_Tag", parent: { $ID: "abc" }, child: "Main.Tag" },
+    ] });
+  assert.deepEqual(members.map((m) => m.member), ["Main.Item.Label", "Main.Item.Amount", "Main.Item_ItemGroup", "Main.Order_Item", "Main.Item_Tag"]);
+  const p = buildPlan({ module: "Main", entity: "Item", entityIndex: 3, rules: [], caps: NEW, entityMembers: members,
+    change: { type: "new-rule", roles: ["User"], xpath: "[Main.Item_Owner = '[%CurrentUser%]']", members: ["Label"], rights: "ReadOnly" } });
+  assert.equal(p.error, undefined);
+  const v = p.calls[0].args.operations[0].operation.value;
+  assert.equal(v.defaultMemberAccessRights, "None");
+  assert.deepEqual(v.memberAccesses.map((m) => [m.attribute ?? m.association, m.accessRights]), [["Main.Item.Label", "ReadOnly"], ["Main.Item.Amount", "None"], ["Main.Item_ItemGroup", "None"], ["Main.Order_Item", "None"], ["Main.Item_Tag", "None"]]);
+  assert.equal(checkRules([], p.intent, [{ ...p.intent.rule, index: 0 }]).ok, true, "check confirms the first rule");
+  assert.match(buildPlan({ module: "Main", entity: "Item", entityIndex: 3, rules: [], caps: NEW, generalization: "System.User", change: { type: "new-rule", roles: ["User"], xpath: "[a = 1]" } }).error, /SPECIALIZATION/);
+  assert.match(buildPlan({ module: "Main", entity: "Item", entityIndex: 3, rules: [], caps: NEW, change: { type: "new-rule", roles: ["User"], xpath: "[a = 1]" } }).error, /NO MEMBERS/);
+});
+
+test("review 5: default rights other than None need --exception, which is echoed", () => {
+  assert.match(buildPlan(ctx({ type: "default-rights", roles: ["Consultant"], rights: "ReadOnly" })).error, /HOUSE RULE[\s\S]*--exception/);
+  const p = buildPlan(ctx({ type: "default-rights", roles: ["Consultant"], rights: "ReadOnly", exception: "reference data" }));
+  assert.equal(p.calls.length, 1);
+  assert.ok(p.notes.some((n) => /EXCEPTION: default rights ReadOnly: reference data/.test(n)));
+  assert.equal(buildPlan(ctx({ type: "default-rights", roles: ["Consultant"], rights: "None" })).error, undefined);
+});
+
+test("final 1: create/delete true and an empty XPath need --exception, which is echoed", () => {
+  for (const change of [
+    { type: "create", roles: ["Consultant"], value: true },
+    { type: "delete", roles: ["Consultant"], value: true },
+    { type: "xpath", roles: ["Consultant"], xpath: "" },
+    { type: "xpath", roles: ["Consultant"], xpath: "   " },
+  ]) {
+    assert.match(buildPlan(ctx(change)).error, /HOUSE RULE[\s\S]*--exception/, JSON.stringify(change));
+    const p = buildPlan(ctx({ ...change, exception: "shared reference data" }));
+    assert.equal(p.error, undefined);
+    assert.ok(p.notes.some((n) => /EXCEPTION: .*: shared reference data/.test(n)));
+  }
+  assert.equal(buildPlan(ctx({ type: "create", roles: ["Consultant"], value: false })).error, undefined);
+});
+
+test("final 2: generalization read conservatively; check flags members Studio Pro added to a first rule", async () => {
+  const { generalizationOf, firstRuleMemberCheck } = await import("../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs");
+  assert.deepEqual(generalizationOf({ name: "X" }), { none: true });
+  assert.deepEqual(generalizationOf({ generalization: { $Type: "DomainModels$NoGeneralization" } }), { none: true });
+  assert.deepEqual(generalizationOf({ generalization: { $Type: "DomainModels$Generalization", generalization: "System.User" } }), { parent: "System.User" });
+  assert.ok(generalizationOf({ generalization: "System.User" }).unknown);
+  assert.ok(generalizationOf({ maybeGeneralization: { $Type: "Weird" } }).unknown);
+  const base = { module: "Main", entity: "Item", entityIndex: 3, rules: [], caps: NEW, change: { type: "new-rule", roles: ["User"], xpath: "[a = 1]" }, entityMembers: [{ member: "Main.Item.A", kind: "attribute", accessRights: "None" }] };
+  assert.match(buildPlan({ ...base, generalizationUnknown: "generalization: ?" }).error, /UNKNOWN GENERALIZATION/);
+  const p = buildPlan(base);
+  const own = [{ member: "Main.Item.A" }];
+  const landed = [{ ...p.intent.rule, index: 0 }];
+  assert.deepEqual(firstRuleMemberCheck(p.intent.rule, landed, own), []);
+  const extra = [{ ...p.intent.rule, index: 0, members: [...p.intent.rule.members, { member: "Main.Item.B", kind: "attribute", accessRights: "None" }] }];
+  const out = firstRuleMemberCheck(p.intent.rule, extra, own);
+  assert.ok(out.some((t) => /Main\.Item\.B landed but the plan didn't send it/.test(t)));
+  assert.ok(out.some((t) => /2 members landed; the entity has 1/.test(t)));
+});
+
+test("final 4: security.md explains the FALLBACK block", () => {
+  const s = (awaitless) => awaitless;
+  const text = s(require_(SEC));
+  assert.match(text, /\*\*FALLBACK block\*\*[\s\S]*only\s+if the in-place `set` above was refused[\s\S]*run `check` \(exit 0\)[\s\S]*Never on 11\.12\.2/);
+  assert.match(text, /UNKNOWN GENERALIZATION/);
+  assert.match(text, /owner-`Both` association in \*another\* module/);
 });
