@@ -2,7 +2,7 @@
 id: SPB-294
 title: "The suite changes one member's access inside an existing entity access rule on its own"
 type: story
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-097
 estimate: M
