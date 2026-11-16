@@ -15,6 +15,8 @@ before relying on it.
 - **Security:** `node <scripts>/security.mjs level|module-role|user-role|page-access|show …`.
 - **Java actions, theme order, constants, after-startup flow:**
   `node <scripts>/settings.mjs java-action|theme-order|config-constant|after-startup …`.
+- **JSON structures:** `node <scripts>/json.mjs create|update|show <Module.Name> [sample.json]`, on every version
+  (the connection refuses them on 11.12.x and can't read their fields on 11.15). See `integrations.md`.
 - **Nanoflows:** `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
   `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with
   `show --json`). Converting a flow: `node <scripts>/convert.mjs <Module.Flow> microflow|nanoflow`.

@@ -1,0 +1,1225 @@
+{
+  "app": "throwaway",
+  "started": "2026-11-16T23:39:30.475Z",
+  "steps": [
+    {
+      "name": "create JSON_Proof (sample 1)",
+      "ok": true,
+      "result": {
+        "unit": {
+          "$ID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+          "$Type": "JsonStructures$JsonStructure",
+          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+          "$BaseTypes": [
+            "XmlSchemas$MxSchema",
+            "Projects$Document",
+            "Projects$ModuleDocument"
+          ],
+          "$ModuleName": "ZZ_JsonRoute",
+          "$QualifiedName": "ZZ_JsonRoute.JSON_Proof",
+          "elements": [
+            {
+              "$ID": "5ac54ae7-f372-4a8c-86a2-b424e5138bef",
+              "$Type": "JsonStructures$JsonElement",
+              "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+              "$BaseTypes": [
+                "Mappings$Element"
+              ],
+              "children": [
+                {
+                  "$ID": "31fa7558-0fcb-4f57-bcae-8dcd126e0ecf",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "String",
+                  "path": "(Object)|orderNumber",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "OrderNumber",
+                  "exposedItemName": "",
+                  "maxLength": 0,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "\"A-100\""
+                },
+                {
+                  "$ID": "bc155d29-d373-461c-8982-808cda8d544a",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "Integer",
+                  "path": "(Object)|id",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "_id",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "7"
+                },
+                {
+                  "$ID": "ea5f0aa3-b452-4160-8ea9-8500a6e95fbe",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "DateTime",
+                  "path": "(Object)|placed",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Placed",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "\"2026-01-01T10:00:00.0000000Z\""
+                },
+                {
+                  "$ID": "c50dfe5a-cced-423c-95fc-a307f261145a",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "Decimal",
+                  "path": "(Object)|total",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Total",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "12.5"
+                },
+                {
+                  "$ID": "2576723e-9425-46ad-afec-cf15487231eb",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "Boolean",
+                  "path": "(Object)|paid",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Paid",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "true"
+                },
+                {
+                  "$ID": "8f170990-9072-47d1-994d-8785c8ecb36f",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "Long",
+                  "path": "(Object)|big",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Big",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "3000000000"
+                },
+                {
+                  "$ID": "de6131b2-36c4-46f5-ab00-1945d80b8d4c",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "50dfe493-ae46-4d25-b296-d8b7593db802",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [],
+                      "elementType": "Value",
+                      "primitiveType": "String",
+                      "path": "(Object)|customer|name",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": 1,
+                      "nillable": true,
+                      "exposedName": "Name",
+                      "exposedItemName": "",
+                      "maxLength": 0,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": "\"Ann\""
+                    },
+                    {
+                      "$ID": "45a2d225-304e-4259-83e9-eb6511728b57",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [
+                        {
+                          "$ID": "b4ebb1e3-3cbd-4ed7-a56d-88017ee7c0df",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|customer|address|city",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "City",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"Tulsa\""
+                        }
+                      ],
+                      "elementType": "Object",
+                      "primitiveType": "Unknown",
+                      "path": "(Object)|customer|address",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": 1,
+                      "nillable": true,
+                      "exposedName": "Address",
+                      "exposedItemName": "",
+                      "maxLength": -1,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": ""
+                    }
+                  ],
+                  "elementType": "Object",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|customer",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Customer",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                },
+                {
+                  "$ID": "17e65bbf-18d8-4c2a-a8c1-ad8c97da825a",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "e026fe2e-4ea4-4224-9469-418593bcaa37",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [
+                        {
+                          "$ID": "9756bfca-e292-47de-a99b-0cc2b24fae6d",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|lines|(Object)|sku",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Sku",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"X1\""
+                        },
+                        {
+                          "$ID": "3d5938a8-acbe-4ff1-bccb-33066e12b8e3",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "Integer",
+                          "path": "(Object)|lines|(Object)|quantity",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Quantity",
+                          "exposedItemName": "",
+                          "maxLength": -1,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "2"
+                        },
+                        {
+                          "$ID": "e1d9e619-f5b7-4aa0-9882-37d18a88a60d",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|lines|(Object)|note",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Note",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"gift\""
+                        }
+                      ],
+                      "elementType": "Object",
+                      "primitiveType": "Unknown",
+                      "path": "(Object)|lines|(Object)",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": -1,
+                      "nillable": true,
+                      "exposedName": "Line",
+                      "exposedItemName": "",
+                      "maxLength": -1,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": ""
+                    }
+                  ],
+                  "elementType": "Array",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|lines",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Lines",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                },
+                {
+                  "$ID": "428b49c8-a4df-4d1c-8f45-57feeb297afe",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "0de74de1-fc90-47e7-a92c-d3129707c9ff",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [
+                        {
+                          "$ID": "c1a4aa6d-3200-4ebc-a336-17dce46e519a",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|tags|(Wrapper)|(Value)",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Value",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"rush\""
+                        }
+                      ],
+                      "elementType": "Wrapper",
+                      "primitiveType": "Unknown",
+                      "path": "(Object)|tags|(Wrapper)",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": -1,
+                      "nillable": true,
+                      "exposedName": "Tag",
+                      "exposedItemName": "",
+                      "maxLength": -1,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": ""
+                    }
+                  ],
+                  "elementType": "Array",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|tags",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Tags",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                },
+                {
+                  "$ID": "d0841aff-7c51-4586-b6d8-e5a93d2e4448",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "bc391826-8246-4213-a0d2-13c196626913",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [
+                        {
+                          "$ID": "93fb678a-d95b-43c9-9df5-02e72fcf484f",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|people|(Object)|name",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Name",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"Bo\""
+                        }
+                      ],
+                      "elementType": "Object",
+                      "primitiveType": "Unknown",
+                      "path": "(Object)|people|(Object)",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": -1,
+                      "nillable": true,
+                      "exposedName": "Person",
+                      "exposedItemName": "",
+                      "maxLength": -1,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": ""
+                    }
+                  ],
+                  "elementType": "Array",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|people",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "People",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                },
+                {
+                  "$ID": "b73f4d23-8419-426a-9f5f-3cf96a62e2d3",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "87add4d0-5413-4584-a181-51f59625655f",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [
+                        {
+                          "$ID": "8f39bf3a-9e48-4bf4-88e9-7b4b90be3db5",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|status|(Object)|code",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Code",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"N\""
+                        }
+                      ],
+                      "elementType": "Object",
+                      "primitiveType": "Unknown",
+                      "path": "(Object)|status|(Object)",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": -1,
+                      "nillable": true,
+                      "exposedName": "StatusItem",
+                      "exposedItemName": "",
+                      "maxLength": -1,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": ""
+                    }
+                  ],
+                  "elementType": "Array",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|status",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Status",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                }
+              ],
+              "elementType": "Object",
+              "primitiveType": "Unknown",
+              "path": "(Object)",
+              "isDefaultType": false,
+              "minOccurs": 1,
+              "maxOccurs": 1,
+              "nillable": true,
+              "exposedName": "Root",
+              "exposedItemName": "",
+              "maxLength": -1,
+              "fractionDigits": -1,
+              "totalDigits": -1,
+              "errorMessage": "",
+              "warningMessage": "",
+              "originalValue": ""
+            }
+          ],
+          "name": "JSON_Proof",
+          "documentation": "",
+          "excluded": false,
+          "exportLevel": "Hidden",
+          "jsonSnippet": "{\n  \"orderNumber\": \"A-100\",\n  \"id\": 7,\n  \"placed\": \"2026-01-01T10:00:00Z\",\n  \"total\": 12.5,\n  \"paid\": true,\n  \"big\": 3000000000,\n  \"customer\": {\n    \"name\": \"Ann\",\n    \"address\": {\n      \"city\": \"Tulsa\"\n    }\n  },\n  \"lines\": [\n    {\n      \"sku\": \"X1\",\n      \"quantity\": 2\n    },\n    {\n      \"sku\": \"X2\",\n      \"quantity\": 1,\n      \"note\": \"gift\"\n    }\n  ],\n  \"tags\": [\n    \"rush\"\n  ],\n  \"people\": [\n    {\n      \"name\": \"Bo\"\n    }\n  ],\n  \"status\": [\n    {\n      \"code\": \"N\"\n    }\n  ]\n}"
+        },
+        "fields": [
+          "(Object) Root Object",
+          "(Object)|orderNumber OrderNumber String",
+          "(Object)|id _id Integer",
+          "(Object)|placed Placed DateTime",
+          "(Object)|total Total Decimal",
+          "(Object)|paid Paid Boolean",
+          "(Object)|big Big Long",
+          "(Object)|customer Customer Object",
+          "(Object)|customer|name Name String",
+          "(Object)|customer|address Address Object",
+          "(Object)|customer|address|city City String",
+          "(Object)|lines Lines Array",
+          "(Object)|lines|(Object) Line Object",
+          "(Object)|lines|(Object)|sku Sku String",
+          "(Object)|lines|(Object)|quantity Quantity Integer",
+          "(Object)|lines|(Object)|note Note String",
+          "(Object)|tags Tags Array",
+          "(Object)|tags|(Wrapper) Tag Wrapper",
+          "(Object)|tags|(Wrapper)|(Value) Value String",
+          "(Object)|people People Array",
+          "(Object)|people|(Object) Person Object",
+          "(Object)|people|(Object)|name Name String",
+          "(Object)|status Status Array",
+          "(Object)|status|(Object) StatusItem Object",
+          "(Object)|status|(Object)|code Code String"
+        ]
+      }
+    },
+    {
+      "name": "update JSON_Proof (sample 2)",
+      "ok": true,
+      "result": {
+        "unit": {
+          "$ID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+          "$Type": "JsonStructures$JsonStructure",
+          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+          "$BaseTypes": [
+            "XmlSchemas$MxSchema",
+            "Projects$Document",
+            "Projects$ModuleDocument"
+          ],
+          "$ModuleName": "ZZ_JsonRoute",
+          "$QualifiedName": "ZZ_JsonRoute.JSON_Proof",
+          "elements": [
+            {
+              "$ID": "1c50f41d-1484-47ae-b0e7-8cc0ab86d55a",
+              "$Type": "JsonStructures$JsonElement",
+              "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+              "$BaseTypes": [
+                "Mappings$Element"
+              ],
+              "children": [
+                {
+                  "$ID": "4336f392-29f4-49e8-8ff2-fcd20938acc4",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "String",
+                  "path": "(Object)|orderNumber",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "OrderNumber",
+                  "exposedItemName": "",
+                  "maxLength": 0,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "\"A-100\""
+                },
+                {
+                  "$ID": "1bae818e-08ac-474b-810b-a3f06edbf1e0",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "Integer",
+                  "path": "(Object)|id",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "_id",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "7"
+                },
+                {
+                  "$ID": "737e630c-c66d-4d97-bbeb-18de7f21a660",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "DateTime",
+                  "path": "(Object)|placed",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Placed",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "\"2026-01-01T10:00:00.0000000Z\""
+                },
+                {
+                  "$ID": "c651a7b1-b00f-4c3a-92ea-4a19d63d8793",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "Decimal",
+                  "path": "(Object)|total",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Total",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "12.5"
+                },
+                {
+                  "$ID": "1ce6638e-9dd9-45bf-8583-e941fb7feb84",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [],
+                  "elementType": "Value",
+                  "primitiveType": "String",
+                  "path": "(Object)|currency",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Currency",
+                  "exposedItemName": "",
+                  "maxLength": 0,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": "\"USD\""
+                },
+                {
+                  "$ID": "2c643f85-1b4e-42e0-92bd-152709680527",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "83a1e7df-23cf-40f1-b8a1-47b2c6b808e4",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [],
+                      "elementType": "Value",
+                      "primitiveType": "String",
+                      "path": "(Object)|customer|name",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": 1,
+                      "nillable": true,
+                      "exposedName": "Name",
+                      "exposedItemName": "",
+                      "maxLength": 0,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": "\"Ann\""
+                    },
+                    {
+                      "$ID": "2f76fa14-6d4e-4880-8093-1588ed815e14",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [],
+                      "elementType": "Value",
+                      "primitiveType": "String",
+                      "path": "(Object)|customer|email",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": 1,
+                      "nillable": true,
+                      "exposedName": "Email",
+                      "exposedItemName": "",
+                      "maxLength": 0,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": "\"a@example.com\""
+                    }
+                  ],
+                  "elementType": "Object",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|customer",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Customer",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                },
+                {
+                  "$ID": "9e4cced7-c623-45e6-99d1-7241f7c91f3d",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "dee7904b-e2ea-47a4-836c-19cfba82daa8",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [
+                        {
+                          "$ID": "3f8ec55b-37ef-4ab6-aaf0-186c53504dac",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|lines|(Object)|sku",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Sku",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"X1\""
+                        },
+                        {
+                          "$ID": "6837a6cb-1306-4bfe-b524-f286e691a285",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "Integer",
+                          "path": "(Object)|lines|(Object)|quantity",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Quantity",
+                          "exposedItemName": "",
+                          "maxLength": -1,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "2"
+                        },
+                        {
+                          "$ID": "2c951d31-950b-4996-a594-7b375a45e117",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "Decimal",
+                          "path": "(Object)|lines|(Object)|price",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Price",
+                          "exposedItemName": "",
+                          "maxLength": -1,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "9.99"
+                        }
+                      ],
+                      "elementType": "Object",
+                      "primitiveType": "Unknown",
+                      "path": "(Object)|lines|(Object)",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": -1,
+                      "nillable": true,
+                      "exposedName": "Line",
+                      "exposedItemName": "",
+                      "maxLength": -1,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": ""
+                    }
+                  ],
+                  "elementType": "Array",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|lines",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Lines",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                },
+                {
+                  "$ID": "0bc72438-ac72-449c-b18f-a75584777242",
+                  "$Type": "JsonStructures$JsonElement",
+                  "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                  "$BaseTypes": [
+                    "Mappings$Element"
+                  ],
+                  "children": [
+                    {
+                      "$ID": "cc2dd5dc-509f-44e6-99f3-c23a4600e7c4",
+                      "$Type": "JsonStructures$JsonElement",
+                      "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                      "$BaseTypes": [
+                        "Mappings$Element"
+                      ],
+                      "children": [
+                        {
+                          "$ID": "550f43a0-4ce6-4d35-8da1-addb0b34f6db",
+                          "$Type": "JsonStructures$JsonElement",
+                          "$UnitID": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+                          "$BaseTypes": [
+                            "Mappings$Element"
+                          ],
+                          "children": [],
+                          "elementType": "Value",
+                          "primitiveType": "String",
+                          "path": "(Object)|tags|(Wrapper)|(Value)",
+                          "isDefaultType": false,
+                          "minOccurs": 0,
+                          "maxOccurs": 1,
+                          "nillable": true,
+                          "exposedName": "Value",
+                          "exposedItemName": "",
+                          "maxLength": 0,
+                          "fractionDigits": -1,
+                          "totalDigits": -1,
+                          "errorMessage": "",
+                          "warningMessage": "",
+                          "originalValue": "\"rush\""
+                        }
+                      ],
+                      "elementType": "Wrapper",
+                      "primitiveType": "Unknown",
+                      "path": "(Object)|tags|(Wrapper)",
+                      "isDefaultType": false,
+                      "minOccurs": 0,
+                      "maxOccurs": -1,
+                      "nillable": true,
+                      "exposedName": "Tag",
+                      "exposedItemName": "",
+                      "maxLength": -1,
+                      "fractionDigits": -1,
+                      "totalDigits": -1,
+                      "errorMessage": "",
+                      "warningMessage": "",
+                      "originalValue": ""
+                    }
+                  ],
+                  "elementType": "Array",
+                  "primitiveType": "Unknown",
+                  "path": "(Object)|tags",
+                  "isDefaultType": false,
+                  "minOccurs": 0,
+                  "maxOccurs": 1,
+                  "nillable": true,
+                  "exposedName": "Tags",
+                  "exposedItemName": "",
+                  "maxLength": -1,
+                  "fractionDigits": -1,
+                  "totalDigits": -1,
+                  "errorMessage": "",
+                  "warningMessage": "",
+                  "originalValue": ""
+                }
+              ],
+              "elementType": "Object",
+              "primitiveType": "Unknown",
+              "path": "(Object)",
+              "isDefaultType": false,
+              "minOccurs": 1,
+              "maxOccurs": 1,
+              "nillable": true,
+              "exposedName": "Root",
+              "exposedItemName": "",
+              "maxLength": -1,
+              "fractionDigits": -1,
+              "totalDigits": -1,
+              "errorMessage": "",
+              "warningMessage": "",
+              "originalValue": ""
+            }
+          ],
+          "name": "JSON_Proof",
+          "documentation": "",
+          "excluded": false,
+          "exportLevel": "Hidden",
+          "jsonSnippet": "{\"orderNumber\":\"A-100\",\"id\":7,\"placed\":\"2026-01-01T10:00:00Z\",\"total\":12.5,\"currency\":\"USD\",\"customer\":{\"name\":\"Ann\",\"email\":\"a@example.com\"},\"lines\":[{\"sku\":\"X1\",\"quantity\":2,\"price\":9.99}],\"tags\":[\"rush\"]}"
+        },
+        "added": [
+          "(Object)|currency Currency String",
+          "(Object)|customer|email Email String",
+          "(Object)|lines|(Object)|price Price Decimal"
+        ],
+        "removed": [
+          "(Object)|paid Paid Boolean",
+          "(Object)|big Big Long",
+          "(Object)|customer|address Address Object",
+          "(Object)|customer|address|city City String",
+          "(Object)|lines|(Object)|note Note String",
+          "(Object)|people People Array",
+          "(Object)|people|(Object) Person Object",
+          "(Object)|people|(Object)|name Name String",
+          "(Object)|status Status Array",
+          "(Object)|status|(Object) StatusItem Object",
+          "(Object)|status|(Object)|code Code String"
+        ],
+        "mappings": []
+      }
+    },
+    {
+      "name": "show JSON_Proof",
+      "ok": true,
+      "result": [
+        "(Object) Root Object",
+        "(Object)|orderNumber OrderNumber String",
+        "(Object)|id _id Integer",
+        "(Object)|placed Placed DateTime",
+        "(Object)|total Total Decimal",
+        "(Object)|currency Currency String",
+        "(Object)|customer Customer Object",
+        "(Object)|customer|name Name String",
+        "(Object)|customer|email Email String",
+        "(Object)|lines Lines Array",
+        "(Object)|lines|(Object) Line Object",
+        "(Object)|lines|(Object)|sku Sku String",
+        "(Object)|lines|(Object)|quantity Quantity Integer",
+        "(Object)|lines|(Object)|price Price Decimal",
+        "(Object)|tags Tags Array",
+        "(Object)|tags|(Wrapper) Tag Wrapper",
+        "(Object)|tags|(Wrapper)|(Value) Value String"
+      ]
+    }
+  ],
+  "created": [
+    "(Object) Root Object",
+    "(Object)|orderNumber OrderNumber String",
+    "(Object)|id _id Integer",
+    "(Object)|placed Placed DateTime",
+    "(Object)|total Total Decimal",
+    "(Object)|paid Paid Boolean",
+    "(Object)|big Big Long",
+    "(Object)|customer Customer Object",
+    "(Object)|customer|name Name String",
+    "(Object)|customer|address Address Object",
+    "(Object)|customer|address|city City String",
+    "(Object)|lines Lines Array",
+    "(Object)|lines|(Object) Line Object",
+    "(Object)|lines|(Object)|sku Sku String",
+    "(Object)|lines|(Object)|quantity Quantity Integer",
+    "(Object)|lines|(Object)|note Note String",
+    "(Object)|tags Tags Array",
+    "(Object)|tags|(Wrapper) Tag Wrapper",
+    "(Object)|tags|(Wrapper)|(Value) Value String",
+    "(Object)|people People Array",
+    "(Object)|people|(Object) Person Object",
+    "(Object)|people|(Object)|name Name String",
+    "(Object)|status Status Array",
+    "(Object)|status|(Object) StatusItem Object",
+    "(Object)|status|(Object)|code Code String"
+  ],
+  "update": {
+    "added": [
+      "(Object)|currency Currency String",
+      "(Object)|customer|email Email String",
+      "(Object)|lines|(Object)|price Price Decimal"
+    ],
+    "removed": [
+      "(Object)|paid Paid Boolean",
+      "(Object)|big Big Long",
+      "(Object)|customer|address Address Object",
+      "(Object)|customer|address|city City String",
+      "(Object)|lines|(Object)|note Note String",
+      "(Object)|people People Array",
+      "(Object)|people|(Object) Person Object",
+      "(Object)|people|(Object)|name Name String",
+      "(Object)|status Status Array",
+      "(Object)|status|(Object) StatusItem Object",
+      "(Object)|status|(Object)|code Code String"
+    ],
+    "mappings": []
+  },
+  "shown": [
+    "(Object) Root Object",
+    "(Object)|orderNumber OrderNumber String",
+    "(Object)|id _id Integer",
+    "(Object)|placed Placed DateTime",
+    "(Object)|total Total Decimal",
+    "(Object)|currency Currency String",
+    "(Object)|customer Customer Object",
+    "(Object)|customer|name Name String",
+    "(Object)|customer|email Email String",
+    "(Object)|lines Lines Array",
+    "(Object)|lines|(Object) Line Object",
+    "(Object)|lines|(Object)|sku Sku String",
+    "(Object)|lines|(Object)|quantity Quantity Integer",
+    "(Object)|lines|(Object)|price Price Decimal",
+    "(Object)|tags Tags Array",
+    "(Object)|tags|(Wrapper) Tag Wrapper",
+    "(Object)|tags|(Wrapper)|(Value) Value String"
+  ],
+  "unitId": "3a544b7e-4bf6-4686-ad75-dd9174dda4cf",
+  "disk": {
+    "file": "C:\\Users\\Josh\\Mendix\\spb-throwaway\\mprcontents\\3a\\54\\3a544b7e-4bf6-4686-ad75-dd9174dda4cf.mxunit",
+    "bytes": 7434,
+    "nameInFile": true,
+    "hasCurrency": true
+  },
+  "ended": "2026-11-16T23:39:32.072Z"
+}

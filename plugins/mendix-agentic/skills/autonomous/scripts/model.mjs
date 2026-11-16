@@ -22,8 +22,12 @@ export function model(app = cfg.app) {
   async function req(method, p, body) {
     let r;
     try {
-      r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) });
-    } catch (e) { throw new Error(`the model service on 127.0.0.1:${port} didn't answer (${e.cause?.code ?? e.message}); is ${app} open?`); }
+      // a time limit: a request Studio Pro never answers (seen once on a module DELETE, SPB-028) must not hang a session
+      r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
+    } catch (e) {
+      if (e.name === "TimeoutError") throw new Error(`the model service on 127.0.0.1:${port} didn't answer ${method} ${p} within 2 minutes; Studio Pro may be stuck. Check what the call changed, then restart Studio Pro through the suite`);
+      throw new Error(`the model service on 127.0.0.1:${port} didn't answer (${e.cause?.code ?? e.message}); is ${app} open?`);
+    }
     const text = await r.text();
     if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);
     try { return JSON.parse(text); } catch { return text; }
@@ -56,7 +60,9 @@ export function model(app = cfg.app) {
       if (bad.length) throw new Error(`no module role ${bad.join(", ")}`);
     },
     async moduleId(name) {
-      const mod = (await m.list("Projects$Module")).find((u) => u.name === name);
+      // the unit list can miss a module created moments ago (seen on 11.12.6 and 11.12.2, SPB-027); ask by name then
+      const mod = (await m.list("Projects$Module")).find((u) => u.name === name)
+        ?? (await m.query({ elements: { type: "Projects$Module", query: name } }))?.elements?.find((u) => u.name === name);
       if (!mod) throw new Error(`no module ${name}`);
       return mod.$ID;
     },

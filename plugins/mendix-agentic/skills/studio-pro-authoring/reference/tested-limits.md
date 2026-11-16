@@ -47,6 +47,14 @@ Integer, Decimal, DateTime. The probe's `el`/`val`/`lines` helpers build exactly
 So on 11.12.x MCP can neither create, read, change nor check a JSON structure: every JSON step goes through the
 model service, and `mx check` is the error check.
 
+**The suite's route (SPB-028):** `json.mjs` builds the tree itself (`json-tree.mjs`; equal to 11.15's own on 28
+samples and 97 list names) and creates, changes and reads it through the model service. Proven live on all three
+versions, each with `mx check` on a full copy holding the structure: `planning/reviews/spb-028-evidence/`.
+
+A model-service `DELETE` of a whole module once never replied on 11.15.0 (the module was deleted, but Studio Pro's
+MCP and model service stopped answering until Studio Pro was restarted). Delete documents one at a time, and put a
+time limit on any model-service call.
+
 On 11.12.2 a module MCP has just created can take a moment to appear in the model service; look it up again.
 
 ## Access rule writes on three versions (SPB-015, 2026-11-16)

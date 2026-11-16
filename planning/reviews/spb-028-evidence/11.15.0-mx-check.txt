@@ -1,0 +1,12 @@
+# mx check on a full copy of C:/Users/Josh/Mendix/spb-015-proof/ameristar, taken 2026-11-16T17:37:26-06:00
+# ZZ_JsonRoute.JSON_Proof unit 15320247-0f10-48c0-a983-8899fd769a4b in the copy:
+-rw-r--r-- 1 Josh 197121 7434 Nov 16 17:36 /c/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/da96df5d-624d-4da0-ba50-55ce783baa7a/scratchpad/cp/mprcontents/15/32/15320247-0f10-48c0-a983-8899fd769a4b.mxunit
+# 'JSON_Proof' in the unit: 1; 'Currency' (sample 2 field): 1
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.15.0'.
+Loading the mpr file.
+The mpr file version is '11.15.0'.
+Checking app for errors...
+The app contains: 0 errors.
+# exit 0

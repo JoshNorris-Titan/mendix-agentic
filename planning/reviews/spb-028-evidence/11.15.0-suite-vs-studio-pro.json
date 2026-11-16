@@ -1,0 +1,835 @@
+{
+ "same": true,
+ "ours": [
+  {
+   "$ID": "1a719051-eb01-4b98-b70a-9cd996a7bb96",
+   "$Type": "JsonStructures$JsonElement",
+   "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+   "$BaseTypes": [
+    "Mappings$Element"
+   ],
+   "children": [
+    {
+     "$ID": "cfd7a58d-5f87-495c-95a5-8c1cc9911bb6",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "String",
+     "path": "(Object)|orderNumber",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "OrderNumber",
+     "exposedItemName": "",
+     "maxLength": 0,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "\"A-100\""
+    },
+    {
+     "$ID": "c70204e6-e781-4912-8014-22b7f4026d01",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "Integer",
+     "path": "(Object)|id",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "_id",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "7"
+    },
+    {
+     "$ID": "dbb1a3af-3194-463d-b8cd-cb0290a00136",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "DateTime",
+     "path": "(Object)|placed",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Placed",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "\"2026-01-01T10:00:00.0000000Z\""
+    },
+    {
+     "$ID": "5e285377-a8ca-409e-a55b-6f52933d19e5",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "Decimal",
+     "path": "(Object)|total",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Total",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "12.5"
+    },
+    {
+     "$ID": "8692545a-761e-4623-801e-161aba9afc18",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "String",
+     "path": "(Object)|currency",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Currency",
+     "exposedItemName": "",
+     "maxLength": 0,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "\"USD\""
+    },
+    {
+     "$ID": "77593bc3-dbe0-494e-aeb6-ebe8a3349123",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [
+      {
+       "$ID": "c3d97eac-59f5-4805-b7a8-0a01d9cda405",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [],
+       "elementType": "Value",
+       "primitiveType": "String",
+       "path": "(Object)|customer|name",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": 1,
+       "nillable": true,
+       "exposedName": "Name",
+       "exposedItemName": "",
+       "maxLength": 0,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": "\"Ann\""
+      },
+      {
+       "$ID": "e5dbcf5e-edd7-485f-9e5c-384e5916e571",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [],
+       "elementType": "Value",
+       "primitiveType": "String",
+       "path": "(Object)|customer|email",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": 1,
+       "nillable": true,
+       "exposedName": "Email",
+       "exposedItemName": "",
+       "maxLength": 0,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": "\"a@example.com\""
+      }
+     ],
+     "elementType": "Object",
+     "primitiveType": "Unknown",
+     "path": "(Object)|customer",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Customer",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": ""
+    },
+    {
+     "$ID": "9a124286-9ff4-4933-8f2c-58d995a25ed3",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [
+      {
+       "$ID": "6e9e6218-1d55-447c-8864-e1bffefa41cb",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [
+        {
+         "$ID": "30be0b45-be63-4834-bbe9-0550d7201f3a",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "String",
+         "path": "(Object)|lines|(Object)|sku",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Sku",
+         "exposedItemName": "",
+         "maxLength": 0,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "\"X1\""
+        },
+        {
+         "$ID": "c4b55069-2e79-4ea9-9dc8-19467d6e2250",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "Integer",
+         "path": "(Object)|lines|(Object)|quantity",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Quantity",
+         "exposedItemName": "",
+         "maxLength": -1,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "2"
+        },
+        {
+         "$ID": "af541a71-7bdc-4d31-9b4d-0f2a22d4c890",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "Decimal",
+         "path": "(Object)|lines|(Object)|price",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Price",
+         "exposedItemName": "",
+         "maxLength": -1,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "9.99"
+        }
+       ],
+       "elementType": "Object",
+       "primitiveType": "Unknown",
+       "path": "(Object)|lines|(Object)",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": -1,
+       "nillable": true,
+       "exposedName": "Line",
+       "exposedItemName": "",
+       "maxLength": -1,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": ""
+      }
+     ],
+     "elementType": "Array",
+     "primitiveType": "Unknown",
+     "path": "(Object)|lines",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Lines",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": ""
+    },
+    {
+     "$ID": "3fb34c71-62a2-4fbf-b5f8-4e920b48dcbd",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [
+      {
+       "$ID": "33c6f513-9a60-490a-a559-cb8c1abca908",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [
+        {
+         "$ID": "2251071e-5ec7-436c-912a-1200650a75c8",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "15320247-0f10-48c0-a983-8899fd769a4b",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "String",
+         "path": "(Object)|tags|(Wrapper)|(Value)",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Value",
+         "exposedItemName": "",
+         "maxLength": 0,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "\"rush\""
+        }
+       ],
+       "elementType": "Wrapper",
+       "primitiveType": "Unknown",
+       "path": "(Object)|tags|(Wrapper)",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": -1,
+       "nillable": true,
+       "exposedName": "Tag",
+       "exposedItemName": "",
+       "maxLength": -1,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": ""
+      }
+     ],
+     "elementType": "Array",
+     "primitiveType": "Unknown",
+     "path": "(Object)|tags",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Tags",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": ""
+    }
+   ],
+   "elementType": "Object",
+   "primitiveType": "Unknown",
+   "path": "(Object)",
+   "isDefaultType": false,
+   "minOccurs": 1,
+   "maxOccurs": 1,
+   "nillable": true,
+   "exposedName": "Root",
+   "exposedItemName": "",
+   "maxLength": -1,
+   "fractionDigits": -1,
+   "totalDigits": -1,
+   "errorMessage": "",
+   "warningMessage": "",
+   "originalValue": ""
+  }
+ ],
+ "studioPro": [
+  {
+   "$ID": "421addb1-7aca-4096-a37c-77b03aed5d92",
+   "$Type": "JsonStructures$JsonElement",
+   "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+   "$BaseTypes": [
+    "Mappings$Element"
+   ],
+   "children": [
+    {
+     "$ID": "c26a556a-bccc-43cf-b541-8caf2d1aac8b",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "String",
+     "path": "(Object)|orderNumber",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "OrderNumber",
+     "exposedItemName": "",
+     "maxLength": 0,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "\"A-100\""
+    },
+    {
+     "$ID": "25024802-73ca-4705-8b45-b00a71e9ddfc",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "Integer",
+     "path": "(Object)|id",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "_id",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "7"
+    },
+    {
+     "$ID": "09f77420-0ec9-4f31-a36f-b1b3c972173d",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "DateTime",
+     "path": "(Object)|placed",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Placed",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "\"2026-01-01T10:00:00.0000000Z\""
+    },
+    {
+     "$ID": "b7bbe4ef-34d3-49fe-a71e-423e17c8e81b",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "Decimal",
+     "path": "(Object)|total",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Total",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "12.5"
+    },
+    {
+     "$ID": "01338a48-1133-4b02-9a09-1ca794bda5b0",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [],
+     "elementType": "Value",
+     "primitiveType": "String",
+     "path": "(Object)|currency",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Currency",
+     "exposedItemName": "",
+     "maxLength": 0,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": "\"USD\""
+    },
+    {
+     "$ID": "91626182-a2a8-435b-a946-691faeb2528a",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [
+      {
+       "$ID": "845ce1f8-8288-4d92-9e2b-e57c6154bfef",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [],
+       "elementType": "Value",
+       "primitiveType": "String",
+       "path": "(Object)|customer|name",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": 1,
+       "nillable": true,
+       "exposedName": "Name",
+       "exposedItemName": "",
+       "maxLength": 0,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": "\"Ann\""
+      },
+      {
+       "$ID": "1c866072-8852-4747-9507-86f21d8b81bf",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [],
+       "elementType": "Value",
+       "primitiveType": "String",
+       "path": "(Object)|customer|email",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": 1,
+       "nillable": true,
+       "exposedName": "Email",
+       "exposedItemName": "",
+       "maxLength": 0,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": "\"a@example.com\""
+      }
+     ],
+     "elementType": "Object",
+     "primitiveType": "Unknown",
+     "path": "(Object)|customer",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Customer",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": ""
+    },
+    {
+     "$ID": "a02fa23e-ecf7-47c7-9c16-be4f58795c93",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [
+      {
+       "$ID": "7492e75e-1dbe-4dd2-9b65-0756dd880506",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [
+        {
+         "$ID": "3a396921-c6af-4bbc-a617-ef4623497100",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "String",
+         "path": "(Object)|lines|(Object)|sku",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Sku",
+         "exposedItemName": "",
+         "maxLength": 0,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "\"X1\""
+        },
+        {
+         "$ID": "7ed946ae-7990-4a6d-acd0-1bf11c8d50da",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "Integer",
+         "path": "(Object)|lines|(Object)|quantity",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Quantity",
+         "exposedItemName": "",
+         "maxLength": -1,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "2"
+        },
+        {
+         "$ID": "978f4f58-47fc-4f90-8679-cd1d976c9685",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "Decimal",
+         "path": "(Object)|lines|(Object)|price",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Price",
+         "exposedItemName": "",
+         "maxLength": -1,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "9.99"
+        }
+       ],
+       "elementType": "Object",
+       "primitiveType": "Unknown",
+       "path": "(Object)|lines|(Object)",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": -1,
+       "nillable": true,
+       "exposedName": "Line",
+       "exposedItemName": "",
+       "maxLength": -1,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": ""
+      }
+     ],
+     "elementType": "Array",
+     "primitiveType": "Unknown",
+     "path": "(Object)|lines",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Lines",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": ""
+    },
+    {
+     "$ID": "7d3304fb-700c-40af-9adb-57c07d2814d8",
+     "$Type": "JsonStructures$JsonElement",
+     "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+     "$BaseTypes": [
+      "Mappings$Element"
+     ],
+     "children": [
+      {
+       "$ID": "3523406c-8c43-488a-855e-70789b883151",
+       "$Type": "JsonStructures$JsonElement",
+       "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+       "$BaseTypes": [
+        "Mappings$Element"
+       ],
+       "children": [
+        {
+         "$ID": "bb817f18-e64c-41b6-99b3-592f320caa3b",
+         "$Type": "JsonStructures$JsonElement",
+         "$UnitID": "a1b742aa-90c3-4485-8da9-79dec1bc52e6",
+         "$BaseTypes": [
+          "Mappings$Element"
+         ],
+         "children": [],
+         "elementType": "Value",
+         "primitiveType": "String",
+         "path": "(Object)|tags|(Wrapper)|(Value)",
+         "isDefaultType": false,
+         "minOccurs": 0,
+         "maxOccurs": 1,
+         "nillable": true,
+         "exposedName": "Value",
+         "exposedItemName": "",
+         "maxLength": 0,
+         "fractionDigits": -1,
+         "totalDigits": -1,
+         "errorMessage": "",
+         "warningMessage": "",
+         "originalValue": "\"rush\""
+        }
+       ],
+       "elementType": "Wrapper",
+       "primitiveType": "Unknown",
+       "path": "(Object)|tags|(Wrapper)",
+       "isDefaultType": false,
+       "minOccurs": 0,
+       "maxOccurs": -1,
+       "nillable": true,
+       "exposedName": "Tag",
+       "exposedItemName": "",
+       "maxLength": -1,
+       "fractionDigits": -1,
+       "totalDigits": -1,
+       "errorMessage": "",
+       "warningMessage": "",
+       "originalValue": ""
+      }
+     ],
+     "elementType": "Array",
+     "primitiveType": "Unknown",
+     "path": "(Object)|tags",
+     "isDefaultType": false,
+     "minOccurs": 0,
+     "maxOccurs": 1,
+     "nillable": true,
+     "exposedName": "Tags",
+     "exposedItemName": "",
+     "maxLength": -1,
+     "fractionDigits": -1,
+     "totalDigits": -1,
+     "errorMessage": "",
+     "warningMessage": "",
+     "originalValue": ""
+    }
+   ],
+   "elementType": "Object",
+   "primitiveType": "Unknown",
+   "path": "(Object)",
+   "isDefaultType": false,
+   "minOccurs": 1,
+   "maxOccurs": 1,
+   "nillable": true,
+   "exposedName": "Root",
+   "exposedItemName": "",
+   "maxLength": -1,
+   "fractionDigits": -1,
+   "totalDigits": -1,
+   "errorMessage": "",
+   "warningMessage": "",
+   "originalValue": ""
+  }
+ ]
+}

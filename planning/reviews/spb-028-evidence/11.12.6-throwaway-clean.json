@@ -1,0 +1,13 @@
+{
+  "app": "throwaway",
+  "started": "2026-11-16T23:39:52.673Z",
+  "steps": [
+    {
+      "name": "delete module",
+      "ok": true,
+      "result": ""
+    }
+  ],
+  "moduleLeft": false,
+  "ended": "2026-11-16T23:39:53.118Z"
+}

@@ -1,0 +1,12 @@
+# mx check on a full copy of C:/Users/Josh/Mendix/spb-throwaway, taken 2026-11-16T17:39:34-06:00
+# ZZ_JsonRoute.JSON_Proof unit 3a544b7e-4bf6-4686-ad75-dd9174dda4cf in the copy:
+-rw-r--r-- 1 Josh 197121 7434 Nov 16 17:39 /c/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/da96df5d-624d-4da0-ba50-55ce783baa7a/scratchpad/cp/mprcontents/3a/54/3a544b7e-4bf6-4686-ad75-dd9174dda4cf.mxunit
+# 'JSON_Proof' in the unit: 1; 'Currency' (sample 2 field): 1
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.6'.
+Loading the mpr file.
+The mpr file version is '11.12.6'.
+Checking app for errors...
+The app contains: 0 errors.
+# exit 0

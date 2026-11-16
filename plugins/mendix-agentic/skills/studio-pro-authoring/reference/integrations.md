@@ -9,23 +9,30 @@ This chapter holds the starter's rules, what MCP can and cannot author, and the 
 
 ## JSON structures
 
-`JsonStructures$JsonStructure` is a named document. Create it with a representative snippet;
-Studio Pro derives the element tree.
+`JsonStructures$JsonStructure` is a named document: a sample message and the element tree Studio Pro derives from it.
+**Never create, read or change one over MCP.** On 11.12.x MCP refuses them outright, and on 11.15 it creates one but
+never shows the fields back, so nothing can check what was made. On every version use the autonomous scripts'
+`json.mjs` (SPB-028), which builds the tree with Studio Pro 11.15's own rules and writes and reads it through the
+model service:
 
-```json
-{"documents": [{"documentType": "JsonStructures$JsonStructure", "moduleName": "Main",
-  "documentName": "JSON_Order",
-  "documentContent": {"$Type": "JsonStructures$JsonStructure",
-    "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"}}]}
+```
+node <scripts>/json.mjs create Main.JSON_Order order-sample.json   # prints every field it made
+node <scripts>/json.mjs update Main.JSON_Order order-sample-v2.json # fields added and removed, and the mappings using it
+node <scripts>/json.mjs show Main.JSON_Order
 ```
 
-**Version note (SPB-027, 2026-11-16).** This MCP route works on 11.15 only, and even there the read never shows the
-element tree. On 11.12.6 and 11.12.2 MCP refuses JSON structures entirely: create, read, change and error check.
-Until SPB-028 ships a route for every version, on 11.12.x hand Josh the sample to paste in Studio Pro; details in
-`tested-limits.md` "JSON structures on three versions".
-
-Use a real sample with every field present (nulls lose their type), arrays with one item, and no
-real customer data or secrets in the snippet.
+- **The model service has to be on.** It runs only when the suite opened Studio Pro (`open-app.ps1`, with
+  `autonomous.modelPort` set). If Studio Pro was opened by hand: when it has no unsaved work, close it and reopen it
+  through the suite; when it has unsaved work, ask Josh first (Josh's rule, 2026-11-16). Never fall back to MCP.
+- **The sample decides the types.** Use a real sample with every field present and a real value: `json.mjs` refuses
+  nulls, empty lists, a list of plain values with more than one type, and list items that disagree on a field's type.
+  Give one item per list. No real customer data or secrets in the sample.
+- **After `update`, check every mapping it names.** Removed fields break mappings that used them.
+- **Error check:** `mx check`. On 11.12.x Studio Pro's own error check doesn't know JSON structures and says
+  "No errors found" whatever is there.
+- Names follow Studio Pro: PascalCase, list items singular (`lines` → `Line`, `people` → `Person`, `status` →
+  `StatusItem`), reserved words prefixed (`id` → `_id`), repeated object names numbered (`Item`, `Item_2`).
+  Date-times with an offset are stored in the PC's time zone, as Studio Pro does.
 
 ## Import and export mappings
 
