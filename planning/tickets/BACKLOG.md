@@ -3,13 +3,13 @@
 
 # Backlog
 
-_18 tickets, 6 open._
+_20 tickets, 8 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 3 |
+| backlog | 5 |
 | ready | 2 |
 | in-progress | 1 |
 | done | 12 |
@@ -51,6 +51,8 @@ _18 tickets, 6 open._
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | backlog | P1 | M |
 | [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | backlog | P1 | S |
 | [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | backlog | P1 | S |
+| [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | backlog | P2 | M |
+| [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | backlog | P1 | M |
 
 ## Closed
 
