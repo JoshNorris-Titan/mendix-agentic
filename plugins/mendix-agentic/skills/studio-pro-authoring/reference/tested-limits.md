@@ -52,8 +52,9 @@ Notes:
   the entity, Access rules tab, select the rule (named by its roles and XPath), Delete;
   *change one member's rights* or *the default rights for new members* — the same tab, open
   the rule (Edit), set the member's column (None / Read / Read, Write) or "Default rights for
-  new members", OK. Narrowing a rule's XPath, create/delete rights and its roles stays an MCP step
-  on every version.
+  new members", OK. Adding a rule, a rule's XPath, create/delete rights and its roles stay MCP steps
+  on 11.12.2, 11.12.6 and 11.15.0. Any other version is untested: every access-rule change there
+  is a Studio Pro step for Josh (`access-rules.mjs`, `security.md`).
 - Clean-up the connection can't do (no delete): throwaway `ZZ_AccessRules` (empty module),
   `MyFirstModule.ZZ_AccessItem`, `ZZ_AccessItemGroup` (+ association), `ZZ_AccessItem2`,
   `ZZ_AccessItem2Group` (+ association), `Main.ZZ_AccessItem`, `Main.ZZ_AccessItemGroup`

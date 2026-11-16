@@ -127,6 +127,8 @@ test("gate 2 makes access rule changes Claude's steps where they work and flags 
   assert.match(write, /`access-rules\.mjs plan` says/);
   assert.match(write, /\*\*Gives more access → a security change for Josh's approval\.\*\* A new rule, a wider or removed\s+XPath, more member or default rights, `allowCreate` or `allowDelete` true, a role added/);
   assert.match(write, /\*\*Takes access away\*\*[\s\S]*listed\s+plainly/);
+  assert.match(write, /An XPath change that isn't plainly narrower[\s\S]*counts as wider: when in doubt, flag it\./);
+  assert.match(write, /`ALSO AFFECTS`, the plan names every role in that rule, and a widening for any of them is\s+flagged/);
   assert.match(section(skill, "## Auto-approve"), /security change for Josh's approval[\s\S]*stops too, mentioned at Gate 1 or not/);
   const tpl = read("gate-2-plan", "templates", "plan.md");
   assert.match(tpl, /^## Security changes for Josh's approval$/m);

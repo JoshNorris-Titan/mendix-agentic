@@ -11,16 +11,19 @@
 //       --xpath "<new XPath>"                           replace the rule's XPath
 //       --create true|false   /   --delete true|false   allow create / delete
 //       --add-role R   /   --remove-role R              one module role (by array add / remove-by-index)
+//       --remove-rule                                   remove the matched rule
+//       --default-rights other than None also needs --exception "<reason>" (house rule: None)
 //       --new-rule  (with --role A[,B] --xpath "[...]" [--member A,B --rights X] [--doc text])
 //                   house style: a row constraint, no create/delete, default rights None sent explicitly,
-//                   an entry for every member (copied from rule 0's list), the named members at --rights, the rest None
+//                   an entry for every member (copied from rule 0's list; with no rule yet, built from the entity's own
+//                   attributes and the associations it owns), the named members at --rights, the rest None
 //   node access-rules.mjs check --snapshot <file> [--expect none] [--port N]
 //
 // The rule is matched by its module roles plus XPath, never by position; a member by its qualified attribute or
 // association name (or the short name). No match or more than one exits 1 listing the candidates with their XPath.
 // plan saves every rule with every member (the snapshot, default .claude/state/access-rules-<Entity>-<time>.json)
-// and prints one call per operation. On Studio Pro versions SPB-015 found refusing remove rule, set default rights
-// and set member rights (11.12.2, and any untested version) it prints the Studio Pro steps for Josh instead.
+// and prints one call per operation. On 11.12.2 remove rule, set default rights and set member rights are Studio Pro
+// steps for Josh; on any version other than 11.12.2, 11.12.6 and 11.15.0 every change is (SPB-015).
 // Member remove + add is never offered (11.12.2 half-applies it: a duplicate member).
 // check re-reads live: CHANGED for each intended difference, UNEXPECTED for any other, NOT LANDED for an intended
 // one that is missing, MOVED (information) when rule order changed; then the error check, which must be clean. Rules are keyed by roles + XPath, so a re-added rule still compares. Absent rights read None.
@@ -33,11 +36,11 @@ import os from "node:os";
 import path from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { versionCaps, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
+import { versionCaps, entityMembers, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
 import { errorCheckShape } from "../../../hooks/lib.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
-const { opts } = parseArgs(rest, ["new-rule", "no-xpath"]);
+const { opts } = parseArgs(rest, ["new-rule", "no-xpath", "remove-rule"]);
 const stop = (code, msg) => { console.log(msg); process.exit(code); };
 if (!["plan", "check"].includes(cmd)) stop(2, "usage: node access-rules.mjs plan --entity Mod.Entity --role Mod.Role <change> | check --snapshot <file>  (see the header)");
 
@@ -70,7 +73,9 @@ async function readRules(mcp, module, entity) {
   const raw = await readArray(mcp, module, base);
   const rules = [];
   for (let r = 0; r < raw.length; r++) rules.push(normalizeRule(raw[r], await readArray(mcp, module, `${base}/${r}/memberAccesses`), r));
-  return { entityIndex: ei, rules };
+  const e = ents[ei];
+  const gen = e.generalization && typeof e.generalization === "object" ? (e.generalization.generalization ?? e.generalization.name ?? "") : (e.generalization ?? "");
+  return { entityIndex: ei, rules, entity: e, generalization: gen && !/NoGeneralization/i.test(String(gen)) ? String(gen) : null };
 }
 async function open(port) {
   if (!port) stop(2, "NO PORT: pass --port or run from a workspace whose .claude/mendix-project.json has mcpPort");
@@ -83,7 +88,7 @@ if (cmd === "plan") {
   if (!module || !entity || extra) stop(2, "--entity Mod.Entity is required");
   const list = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
   const bool = (v) => (v === "true" ? true : v === "false" ? false : null);
-  const kinds = ["member", "default-rights", "xpath", "create", "delete", "add-role", "remove-role", "new-rule"].filter((k) => opts[k] !== undefined);
+  const kinds = ["member", "default-rights", "xpath", "create", "delete", "add-role", "remove-role", "new-rule", "remove-rule"].filter((k) => opts[k] !== undefined);
   const isNew = !!opts["new-rule"];
   const changeKinds = isNew ? ["new-rule"] : kinds;
   if (changeKinds.length !== 1) stop(2, `exactly one change is needed (got ${kinds.join(", ") || "none"})`);
@@ -91,7 +96,8 @@ if (cmd === "plan") {
   const change = { roles: list(opts.role), xpathHas: opts["xpath-has"], xpathIs: typeof opts["xpath-is"] === "string" ? opts["xpath-is"] : undefined, noXPath: !!opts["no-xpath"] };
   if (kind === "new-rule") Object.assign(change, { type: "new-rule", xpath: opts.xpath, members: list(opts.member), rights: opts.rights, documentation: typeof opts.doc === "string" ? opts.doc : "" });
   else if (kind === "member") Object.assign(change, { type: "member-rights", members: list(opts.member), rights: opts.rights });
-  else if (kind === "default-rights") Object.assign(change, { type: "default-rights", rights: opts["default-rights"] });
+  else if (kind === "default-rights") Object.assign(change, { type: "default-rights", rights: opts["default-rights"], exception: opts.exception });
+  else if (kind === "remove-rule") Object.assign(change, { type: "remove-rule" });
   else if (kind === "xpath") Object.assign(change, { type: "xpath", xpath: opts.xpath });
   else if (kind === "create" || kind === "delete") { const v = bool(opts[kind]); if (v === null) stop(2, `--${kind} true|false`); Object.assign(change, { type: kind, value: v }); }
   else Object.assign(change, { type: kind, role: opts[kind] });
@@ -103,7 +109,17 @@ if (cmd === "plan") {
   let live;
   try { live = await readRules(mcp, module, entity); } catch (e) { stop(e.code ?? 2, e.code ? e.message : `READ FAILED: ${e.message}`); }
 
-  const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change });
+  // first rule on an entity: its own attributes and associations give the member list
+  let members = null;
+  if (kind === "new-rule" && !live.rules.length && !live.generalization) {
+    try {
+      const attributes = await readArray(mcp, module, `/entities/${live.entityIndex}/attributes`);
+      const associations = await readArray(mcp, module, "/associations");
+      let cross = []; try { cross = await readArray(mcp, module, "/crossAssociations"); } catch { /* none */ }
+      members = entityMembers({ module, entity, entityIndex: live.entityIndex, entityId: live.entity.$ID ?? live.entity.id, attributes, associations: [...associations, ...cross] });
+    } catch (e) { stop(2, `READ FAILED: ${e.message}`); }
+  }
+  const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change, entityMembers: members, generalization: live.generalization });
   console.log(`== ${module}.${entity} (entity ${live.entityIndex}), ${live.rules.length} rules, Studio Pro ${caps.version}, port ${port}`);
   if (plan.error) {
     console.log(plan.error);

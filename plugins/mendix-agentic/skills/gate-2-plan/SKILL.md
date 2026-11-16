@@ -100,7 +100,10 @@ With `Auto-approve: yes`:
    XPath, never its position. Then sort every change:
    - **Gives more access → a security change for Josh's approval.** A new rule, a wider or removed
      XPath, more member or default rights, `allowCreate` or `allowDelete` true, a role added to a
-     rule. List each under **Security changes for Josh's approval** in the plan, in plain words
+     rule. An XPath change that isn't plainly narrower (only a condition added, nothing removed or
+     loosened) counts as wider: when in doubt, flag it. When `access-rules.mjs plan` prints
+     `ALSO AFFECTS`, the plan names every role in that rule, and a widening for any of them is
+     flagged. List each under **Security changes for Josh's approval** in the plan, in plain words
      (who gains what), with any house-rule exception it needs. Josh approves these in the plan even
      with auto-approve: a plan that has any stops for him.
    - **Takes access away** (a rule removed, a narrower XPath, fewer rights, a role removed): listed

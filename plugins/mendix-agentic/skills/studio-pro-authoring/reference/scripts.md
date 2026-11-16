@@ -133,11 +133,14 @@ node ds-smoke.mjs --prefix ACT_
 - `access-rules.mjs plan --entity Mod.Entity --role Mod.Role [--xpath-is <exact> | --xpath-has <text> | --no-xpath] <change> [--out f.json]`
   and `access-rules.mjs check --snapshot f.json [--expect none]`: read-only helper for one access-rule change
   (SPB-016). Change is one of `--member A,B --rights X`, `--default-rights X`, `--xpath "<new>"`,
-  `--create true|false`, `--delete true|false`, `--add-role R`, `--remove-role R`, or `--new-rule` (house style).
+  `--create true|false`, `--delete true|false`, `--add-role R`, `--remove-role R`, `--remove-rule`, or `--new-rule` (house style;
+  on an entity with no rule yet the member list comes from its own attributes and owned associations; a specialization is refused).
+  `--default-rights` other than None is refused without `--exception "<reason>"`, which is echoed.
   `plan` matches the rule by roles plus XPath (never position) and members by name, exits 1 listing candidates on
   no or several matches, calls out other roles in the rule, saves a snapshot of every rule and member, and prints
-  one `ped_update_document` call per operation. On 11.12.2 (and untested versions) it prints Studio Pro steps for
-  Josh instead of member-rights / default-rights calls; it never offers member remove + add. `check` prints
+  one `ped_update_document` call per operation. On 11.12.2 it prints Studio Pro steps for
+  Josh instead of remove-rule, member-rights and default-rights calls; on any version other than 11.12.2, 11.12.6 and 11.15.0 it prints
+  Studio Pro steps for every change. It never offers member remove + add. `check` prints
   CHANGED / UNEXPECTED / NOT LANDED keyed by roles + XPath (MOVED for a rule-order change, information only), then runs the error check; exit 0 only when the intended change alone landed and the check is clean.
   Port and version come from `mendix-project.json` (`--port`, `--version` override).
 - `probe-access-rules.mjs <port> [--module M] [--entity E] [--roles A,B] [--out f.json]`: the

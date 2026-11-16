@@ -98,14 +98,21 @@ these changes themselves where the version allows them; Josh gets Studio Pro ste
 refuses. The per-version results are in `tested-limits.md`, *Access rule writes on three versions
 (SPB-015)*; in short:
 
-| Change | 11.12.6, 11.15.0 | 11.12.2 | Any other version |
+<!-- access-rules-version-table: test/access-rules.test.mjs checks each row against the helper -->
+| Change (helper flag) | 11.12.6, 11.15.0 | 11.12.2 | Any other version |
 |---|---|---|---|
-| Add a rule | Claude | Claude | Josh (untested) |
-| Remove a rule | Claude | **Josh** | Josh |
-| XPath, allow create, allow delete | Claude | Claude | Josh |
-| Add / remove a role in a rule | Claude | Claude | Josh |
-| Default rights for new members | Claude | **Josh** | Josh |
-| One member's rights | Claude | **Josh** | Josh |
+| Add a rule (`--new-rule`) | Claude | Claude | Josh |
+| Remove a rule (`--remove-rule`) | Claude | **Josh** | Josh |
+| XPath (`--xpath`) | Claude | Claude | Josh |
+| Allow create (`--create`) | Claude | Claude | Josh |
+| Allow delete (`--delete`) | Claude | Claude | Josh |
+| Add a role to a rule (`--add-role`) | Claude | Claude | Josh |
+| Remove a role from a rule (`--remove-role`) | Claude | Claude | Josh |
+| Default rights for new members (`--default-rights`) | Claude | **Josh** | Josh |
+| One member's rights (`--member`) | Claude | **Josh** | Josh |
+
+"Any other version" is untested (11.15.1, 11.13, …): the helper prints Studio Pro steps for every
+change there and no call.
 
 **Before and after every rule write, run the helper** (`scripts.md`, `access-rules.mjs`):
 
@@ -125,7 +132,8 @@ index at the time of the call, M = the member's index):
 
 - **New rule:** its own `add` on `/entities/N/accessRules` with the house-style value above
   (`--new-rule` prints it, copying the member list from the entity's first rule; for an entity
-  with no rules yet, write every member from the domain model): row constraint, `allowCreate`/`allowDelete` false,
+  with no rules yet it builds the list from the entity's own attributes and the associations it
+  owns, and refuses a specialization, whose inherited members you write by hand): row constraint, `allowCreate`/`allowDelete` false,
   `"defaultMemberAccessRights": "None"` sent explicitly, an entry for every member. Never inside a
   new entity's `add` (dropped). Only the entity's own module's roles.
 - **XPath / create / delete:** `set` on `.../accessRules/R/xPathConstraint`, `.../allowCreate`,
@@ -135,9 +143,10 @@ index at the time of the call, M = the member's index):
   qualified role name, or `remove` by index. Removing the last role leaves a rule that applies to
   no one; remove the rule instead where the version allows it.
 - **Default rights / one member's rights** (11.12.6, 11.15.0 only): `set` on
-  `.../accessRules/R/defaultMemberAccessRights` (keep it `None`) or
+  `.../accessRules/R/defaultMemberAccessRights` (house rule: `None`; the helper refuses anything
+  else without `--exception "<reason>"`, the exception named in the approved plan) or
   `.../accessRules/R/memberAccesses/M/accessRights`.
-- **Remove a rule** (11.12.6, 11.15.0 only): `remove` on `/entities/N/accessRules` at R.
+- **Remove a rule** (11.12.6, 11.15.0 only; `--remove-rule`): `remove` on `/entities/N/accessRules` at R.
 - **Never** remove and re-add a member: no effect on 11.12.6 and 11.15.0, and on 11.12.2 the remove
   is refused but the add lands, leaving a duplicate entry.
 
@@ -150,8 +159,10 @@ park them in the plan's *Needs Josh*:
 - *Change one member's rights* or *the default rights for new members:* the same tab, open the rule
   (Edit), set the member's column (None / Read / Read, Write) or "Default rights for new members",
   OK.
-- *Untested version, any change:* the same tab, the rule named by roles and XPath, the exact field
-  and value. Then run `access-rules.mjs check` after Josh says it's done.
+- *Untested version, any change* (add a rule, XPath, create/delete, roles too): the same tab, the
+  rule named by roles and XPath, the exact field and value, as the helper prints them.
+
+After Josh says a step is done, run `access-rules.mjs check` on the same snapshot (exit 0).
 
 Giving more access (a new rule, a wider or removed XPath, more member or default rights, create or
 delete allowed, a role added) is a security change Josh approves in the plan (`gate-2-plan`).
