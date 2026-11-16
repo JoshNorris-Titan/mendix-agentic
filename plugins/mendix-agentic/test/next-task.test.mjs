@@ -1,6 +1,6 @@
 // next-task takes the top of the list a project keeps, filled by the project's own rules: the first
 // item as written, a parked top stops it, a missing or empty list says so, and a project whose list is its Jira
-// board hands over to next-ticket. Read-only on everything.
+// board is taken by the skill's Jira path. Read-only on everything.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -90,16 +90,23 @@ test("a missing or empty list says so in one line", () => {
   assert.equal(empty.message, "The next-task list work/queue.md is empty.");
 });
 
-test("a project whose list is its Jira board hands over to next-ticket", () => {
+test("a project whose list is its Jira board is taken by the Jira path", () => {
   const j = run(workspace({ nextTask: { from: "jira" }, jira: { site: "x.atlassian.net", project: "TT" } })).out;
   assert.equal(j.stop, "jira");
-  assert.match(j.message, /next-ticket/);
+  assert.match(j.message, /Jira path/);
   const noBoard = run(workspace({ nextTask: { from: "jira" } })).out;
   assert.equal(noBoard.stop, "jira");
   assert.match(noBoard.message, /no ticket board set/);
   const skill = read(SKILL, "SKILL.md");
-  assert.match(skill, /\*\*`jira`\*\*: say the `message` line, then run `mendix-agentic:next-ticket`/);
-  assert.match(read(PLUGIN, "skills", "next-ticket", "SKILL.md"), /nextTask\.from: "jira"/);
+  assert.match(skill, /\*\*`jira`\*\*: say the `message` line, then follow the \[Jira path\]/);
+  assert.match(skill, /## Jira path[\s\S]*ORDER BY Rank ASC/);
+  assert.match(skill, /## List mine[\s\S]*ORDER BY statusCategory ASC/);
+});
+
+test("next-ticket and my-tickets are folded into next-task: folders gone, old names still trigger it", () => {
+  for (const old of ["next-ticket", "my-tickets"]) assert.equal(fs.existsSync(path.join(PLUGIN, "skills", old)), false, old);
+  const desc = read(SKILL, "SKILL.md").match(/^description: (.*)$/m)[1];
+  for (const p of ["/next-ticket", "next ticket", "take my next ticket", "/my-tickets", "my tickets", "what am I assigned"]) assert.ok(desc.includes(`"${p}"`), p);
 });
 
 test("the fill rules come from the project's rule files, not the suite", () => {

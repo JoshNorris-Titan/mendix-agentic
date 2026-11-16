@@ -2,7 +2,7 @@
 //   node next-task.mjs [--workspace <dir>]
 // Prints JSON: { from, list: { path, rel, exists }, fillRules: [{ file, heading, text }], items, top, stop, message }
 //   stop  null     take `top`
-//         "jira"   nextTask.from is "jira": the list is the board's To Do column; hand over to next-ticket
+//         "jira"   nextTask.from is "jira": the list is the board's To Do column; take it by the skill's Jira path
 //         "missing" / "empty"   say `message` in one line and stop
 //         "parked" the top item is parked or on hold: say `message`, and ask; never take the second one
 //         "no-project" / "error"   no settings file, or one that doesn't parse
@@ -104,7 +104,7 @@ export function nextTask(s) {
   const board = s.jira && s.jira.site && s.jira.project;
   if (list.from === "jira") {
     return { ...base, stop: "jira", message: board
-      ? `This project's list is its Jira board (nextTask.from: "jira"): taking the top To Do ticket with next-ticket.`
+      ? `This project's list is its Jira board (nextTask.from: "jira"): taking the top To Do ticket from the board (the Jira path).`
       : `nextTask.from is "jira", but this workspace has no ticket board set (jira.site, jira.project).` };
   }
   if (!list.exists) {

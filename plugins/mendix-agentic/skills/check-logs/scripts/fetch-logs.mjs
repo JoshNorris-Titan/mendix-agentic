@@ -7,9 +7,9 @@
 //                       [--app <Mendix Cloud project ID>] [--subdomain <v1 app id>] [--workspace <dir>]
 //   node fetch-logs.mjs --out <dir> --offline     re-digest the .log files already in <dir>; no network
 //
-// Token: MENDIX_PAT from the environment, else Josh's Windows user environment (HKCU\Environment),
-// so a shell started before it was set still finds it. Sent only to Mendix's Deploy API hosts as
-// "Authorization: MxToken <token>"; never printed; never sent to the log download URL.
+// Token and Deploy API calls: the suite's shared Mendix Cloud client (lib/mendix-cloud.mjs): MENDIX_PAT,
+// sent only to Mendix's Deploy API hosts; never printed; never
+// sent to the log download URL.
 // The only HTTP verb this file sends is GET. It never deploys, restarts or changes anything, and
 // it does not use Mendix's hosted deploy MCP server (that needs write scope).
 //
@@ -19,12 +19,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { projectSettings } from "../../../lib/settings.mjs";
-
-const V1 = "https://deploy.mendix.com/api/1";
-const V4 = "https://cloud.home.mendix.com/api/v4";
-const API_HOSTS = new Set(["deploy.mendix.com", "cloud.home.mendix.com"]);
+import { createClient, readToken, resolveSubdomain, NO_TOKEN_MESSAGE } from "../../../lib/mendix-cloud.mjs";
 
 const argv = process.argv.slice(2);
 const opts = {};
@@ -39,47 +35,26 @@ const cloud = project.cloud;
 const env = typeof opts.env === "string" ? opts.env : cloud.logEnvironment || cloud.environments.production || "Production";
 const days = Math.max(1, Number(opts.days || 2));
 
-function token() {
-  if (process.env.MENDIX_PAT) return process.env.MENDIX_PAT.trim();
-  if (process.platform === "win32") {
-    try {
-      const out = execFileSync("reg", ["query", "HKCU\\Environment", "/v", "MENDIX_PAT"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-      const m = out.match(/MENDIX_PAT\s+REG_\w+\s+(\S+)/);
-      if (m) return m[1].trim();
-    } catch { /* not set */ }
-  }
-  return null;
-}
 const offline = opts.offline === true;
-const TOKEN = offline ? null : token();
-if (!offline && !TOKEN) fail("NO-TOKEN: MENDIX_PAT is not set. Josh creates a personal access token with only the mx:deployment:read scope (Mendix Portal → profile → Personal Access Tokens) and stores it with: setx MENDIX_PAT <token>", 2);
+const TOKEN = offline ? null : readToken();
+if (!offline && !TOKEN) fail(NO_TOKEN_MESSAGE, 2);
 
+let client;
 async function apiGet(url) {
-  const host = new URL(url).hostname;
-  if (!API_HOSTS.has(host)) throw new Error(`refused: ${host} is not the Deploy API`);
-  const r = await fetch(url, { method: "GET", headers: { Authorization: `MxToken ${TOKEN}`, Accept: "application/json" }, signal: AbortSignal.timeout(60000) });
-  if (!r.ok) throw new Error(`HTTP ${r.status} on ${url.replace(/\/api\/.*?\/apps\//, "/api/…/apps/")}`);
-  return r.json();
+  return client.get(url);
 }
 
 async function subdomain() {
-  if (typeof opts.subdomain === "string") return opts.subdomain;
-  if (cloud.subdomain) return cloud.subdomain;
-  let id = typeof opts.app === "string" ? opts.app : cloud.appId;
-  if (!id) {
-    const doc = path.join(workspace, "docs", "environments.md");
-    if (fs.existsSync(doc)) {
-      const m = fs.readFileSync(doc, "utf8").match(/project ID\s*\|\s*`?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
-      if (m) id = m[1];
-    }
+  try {
+    return await resolveSubdomain(client, workspace, project, { subdomain: opts.subdomain, app: opts.app });
+  } catch (e) {
+    if (e.code === "NO-APP") fail(e.message, 2);
+    throw e;
   }
-  if (!id) fail("NO-APP: pass --subdomain <app subdomain> or --app <project ID>, or fill cloud.appId in .claude/mendix-project.json.", 2);
-  const app = await apiGet(`${V4}/apps/${encodeURIComponent(id)}`);
-  if (!app.subdomain) fail("NO-APP: the Deploy API returned no subdomain for that project ID.", 2);
-  return app.subdomain;
 }
 
 async function download() {
+  client = createClient({ token: TOKEN });
   const sub = await subdomain();
   const base = `${V1}/apps/${encodeURIComponent(sub)}/environments/${encodeURIComponent(env)}`;
   fs.mkdirSync(opts.out, { recursive: true });

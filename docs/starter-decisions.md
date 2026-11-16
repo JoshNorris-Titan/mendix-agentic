@@ -337,7 +337,7 @@ Approved by Josh. Suite behaviour in 1.4.0:
   repos.
 - **Gate 1 goes in the chat by default**; a project can choose a local page with questions
   (`gate1.output`), as the suite's own plan does (`planning/` in this repository).
-- **The board is read, never written,** by `next-ticket` and `my-tickets`. Board order is Jira
+- **The board is read, never written,** by `next-task` (its Jira path and list-mine mode). Board order is Jira
   rank. Gate 7 stays the only place the suite posts to a ticket.
 - **Outward-wording limits are checked by a hook, not just written down**, on ticket-system writes
   and hands-off commits. They can't reach Josh's own Studio Pro commits; Gate 7 hands him a
