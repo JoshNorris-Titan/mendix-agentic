@@ -1,239 +1,767 @@
 {
   "port": "7782",
+  "app": "tt-proof",
   "studioPro": {
     "name": "mendix-studio-pro",
     "version": "1.0.0"
   },
   "module": "ZZ_Json",
-  "started": "2026-11-16T22:38:34.252Z",
+  "started": "2026-11-16T22:53:51.149Z",
   "attempts": [
     {
-      "name": "1 create-snippet",
+      "name": "1 mcp-create-snippet",
       "docName": "JSON_Order",
       "replies": [
         {
-          "tool": "ped_create_document",
-          "args": {
-            "documents": [
-              {
-                "documentType": "JsonStructures$JsonStructure",
-                "moduleName": "ZZ_Json",
-                "documentName": "JSON_Order",
-                "documentContent": {
-                  "$Type": "JsonStructures$JsonStructure",
-                  "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"
+          "call": {
+            "tool": "ped_create_document",
+            "args": {
+              "documents": [
+                {
+                  "documentType": "JsonStructures$JsonStructure",
+                  "moduleName": "ZZ_Json",
+                  "documentName": "JSON_Order",
+                  "documentContent": {
+                    "$Type": "JsonStructures$JsonStructure",
+                    "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"
+                  }
                 }
-              }
-            ]
+              ]
+            }
           },
           "ok": false,
           "text": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Json.JSON_Order': Document type 'JsonStructures$JsonStructure' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+          "ms": 102
+        }
+      ],
+      "accepted": false,
+      "mcpRead": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
+      "mcpShowsTree": false,
+      "tree": [],
+      "expectedTree": [
+        "Root:Object",
+        "Root/OrderNumber:String",
+        "Root/Lines:Array",
+        "Root/Lines/Line:Object",
+        "Root/Lines/Line/Sku:String",
+        "Root/Lines/Line/Quantity:Integer"
+      ],
+      "modelServiceUnit": null,
+      "errorCheck": {
+        "args": "documents",
+        "text": "'ZZ_Json.JSON_Order': Element with qualified name \"ZZ_Json.JSON_Order\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+      },
+      "disk": null,
+      "outcome": "refused"
+    },
+    {
+      "name": "2 mcp-set-snippet",
+      "docName": "JSON_Order",
+      "replies": [
+        {
+          "call": {
+            "tool": "ped_update_document",
+            "args": {
+              "documentType": "JsonStructures$JsonStructure",
+              "documentName": "ZZ_Json.JSON_Order",
+              "operations": [
+                {
+                  "path": "/jsonSnippet",
+                  "operation": {
+                    "type": "set",
+                    "value": "{\"orderNumber\":\"A-100\",\"placed\":\"2026-01-01T10:00:00Z\",\"total\":12.5,\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"
+                  }
+                }
+              ]
+            }
+          },
+          "ok": false,
+          "text": "ERROR: Document type JsonStructures$JsonStructure is not supported.",
+          "ms": 9
+        }
+      ],
+      "accepted": false,
+      "mcpRead": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
+      "mcpShowsTree": false,
+      "tree": [],
+      "expectedTree": [
+        "Root:Object",
+        "Root/OrderNumber:String",
+        "Root/Placed:DateTime",
+        "Root/Total:Decimal",
+        "Root/Lines:Array",
+        "Root/Lines/Line:Object",
+        "Root/Lines/Line/Sku:String",
+        "Root/Lines/Line/Quantity:Integer"
+      ],
+      "modelServiceUnit": null,
+      "errorCheck": {
+        "args": "documents",
+        "text": "'ZZ_Json.JSON_Order': Element with qualified name \"ZZ_Json.JSON_Order\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+      },
+      "disk": null,
+      "outcome": "refused"
+    },
+    {
+      "name": "3 mcp-add-elements",
+      "docName": "JSON_OrderAdd",
+      "replies": [
+        {
+          "call": {
+            "tool": "ped_create_document",
+            "args": {
+              "documents": [
+                {
+                  "documentType": "JsonStructures$JsonStructure",
+                  "moduleName": "ZZ_Json",
+                  "documentName": "JSON_OrderAdd",
+                  "documentContent": {
+                    "$Type": "JsonStructures$JsonStructure",
+                    "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"
+                  }
+                }
+              ]
+            }
+          },
+          "ok": false,
+          "text": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Json.JSON_OrderAdd': Document type 'JsonStructures$JsonStructure' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+          "ms": 4
+        }
+      ],
+      "accepted": false,
+      "mcpRead": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
+      "mcpShowsTree": false,
+      "tree": [],
+      "expectedTree": [
+        "Root:Object",
+        "Root/OrderNumber:String",
+        "Root/Lines:Array",
+        "Root/Lines/Line:Object",
+        "Root/Lines/Line/Sku:String",
+        "Root/Lines/Line/Quantity:Integer"
+      ],
+      "modelServiceUnit": null,
+      "errorCheck": {
+        "args": "documents",
+        "text": "'ZZ_Json.JSON_OrderAdd': Element with qualified name \"ZZ_Json.JSON_OrderAdd\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+      },
+      "disk": null,
+      "outcome": "refused"
+    },
+    {
+      "name": "4 mcp-ctor-elements",
+      "docName": "JSON_OrderCtor",
+      "replies": [
+        {
+          "call": {
+            "tool": "ped_create_document",
+            "args": {
+              "documents": [
+                {
+                  "documentType": "JsonStructures$JsonStructure",
+                  "moduleName": "ZZ_Json",
+                  "documentName": "JSON_OrderCtor",
+                  "documentContent": {
+                    "$Type": "JsonStructures$JsonStructure",
+                    "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}",
+                    "elements": [
+                      {
+                        "$Type": "JsonStructures$JsonElement",
+                        "children": [
+                          {
+                            "$Type": "JsonStructures$JsonElement",
+                            "children": [],
+                            "primitiveType": "String",
+                            "isDefaultType": false,
+                            "minOccurs": 0,
+                            "maxOccurs": 1,
+                            "nillable": true,
+                            "exposedItemName": "",
+                            "maxLength": 0,
+                            "fractionDigits": -1,
+                            "totalDigits": -1,
+                            "errorMessage": "",
+                            "warningMessage": "",
+                            "originalValue": "\"A-100\"",
+                            "elementType": "Value",
+                            "path": "(Object)|orderNumber",
+                            "exposedName": "OrderNo"
+                          },
+                          {
+                            "$Type": "JsonStructures$JsonElement",
+                            "children": [
+                              {
+                                "$Type": "JsonStructures$JsonElement",
+                                "children": [
+                                  {
+                                    "$Type": "JsonStructures$JsonElement",
+                                    "children": [],
+                                    "primitiveType": "String",
+                                    "isDefaultType": false,
+                                    "minOccurs": 0,
+                                    "maxOccurs": 1,
+                                    "nillable": true,
+                                    "exposedItemName": "",
+                                    "maxLength": 0,
+                                    "fractionDigits": -1,
+                                    "totalDigits": -1,
+                                    "errorMessage": "",
+                                    "warningMessage": "",
+                                    "originalValue": "\"X1\"",
+                                    "elementType": "Value",
+                                    "path": "(Object)|lines|(Object)|sku",
+                                    "exposedName": "Sku"
+                                  },
+                                  {
+                                    "$Type": "JsonStructures$JsonElement",
+                                    "children": [],
+                                    "primitiveType": "Integer",
+                                    "isDefaultType": false,
+                                    "minOccurs": 0,
+                                    "maxOccurs": 1,
+                                    "nillable": true,
+                                    "exposedItemName": "",
+                                    "maxLength": -1,
+                                    "fractionDigits": -1,
+                                    "totalDigits": -1,
+                                    "errorMessage": "",
+                                    "warningMessage": "",
+                                    "originalValue": "2",
+                                    "elementType": "Value",
+                                    "path": "(Object)|lines|(Object)|quantity",
+                                    "exposedName": "Quantity"
+                                  }
+                                ],
+                                "primitiveType": "Unknown",
+                                "isDefaultType": false,
+                                "minOccurs": 0,
+                                "maxOccurs": -1,
+                                "nillable": true,
+                                "exposedItemName": "",
+                                "maxLength": -1,
+                                "fractionDigits": -1,
+                                "totalDigits": -1,
+                                "errorMessage": "",
+                                "warningMessage": "",
+                                "originalValue": "",
+                                "elementType": "Object",
+                                "path": "(Object)|lines|(Object)",
+                                "exposedName": "LineItem"
+                              }
+                            ],
+                            "primitiveType": "Unknown",
+                            "isDefaultType": false,
+                            "minOccurs": 0,
+                            "maxOccurs": 1,
+                            "nillable": true,
+                            "exposedItemName": "",
+                            "maxLength": -1,
+                            "fractionDigits": -1,
+                            "totalDigits": -1,
+                            "errorMessage": "",
+                            "warningMessage": "",
+                            "originalValue": "",
+                            "elementType": "Array",
+                            "path": "(Object)|lines",
+                            "exposedName": "OrderLines"
+                          }
+                        ],
+                        "primitiveType": "Unknown",
+                        "isDefaultType": false,
+                        "minOccurs": 1,
+                        "maxOccurs": 1,
+                        "nillable": true,
+                        "exposedItemName": "",
+                        "maxLength": -1,
+                        "fractionDigits": -1,
+                        "totalDigits": -1,
+                        "errorMessage": "",
+                        "warningMessage": "",
+                        "originalValue": "",
+                        "elementType": "Object",
+                        "path": "(Object)",
+                        "exposedName": "Root"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "ok": false,
+          "text": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Json.JSON_OrderCtor': Document type 'JsonStructures$JsonStructure' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
           "ms": 5
         }
       ],
       "accepted": false,
+      "mcpRead": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
+      "mcpShowsTree": false,
       "tree": [],
-      "expected": [
-        "(Object)",
-        "orderNumber:String",
-        "lines:Array",
-        "lines/(Object)",
-        "lines/sku:String",
-        "lines/quantity:Integer"
+      "expectedTree": [
+        "Root:Object",
+        "Root/OrderNumber:String",
+        "Root/Lines:Array",
+        "Root/Lines/Line:Object",
+        "Root/Lines/Line/Sku:String",
+        "Root/Lines/Line/Quantity:Integer"
       ],
-      "readBack": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
-      "errorCheck": "'ZZ_Json': Element with qualified name \"ZZ_Json\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
+      "modelServiceUnit": null,
+      "errorCheck": {
+        "args": "documents",
+        "text": "'ZZ_Json.JSON_OrderCtor': Element with qualified name \"ZZ_Json.JSON_OrderCtor\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+      },
+      "disk": null,
       "outcome": "refused"
     },
     {
-      "name": "2 set-snippet",
-      "docName": "JSON_Order",
+      "name": "5 ms-create",
+      "docName": "JSON_OrderMs",
       "replies": [
         {
-          "tool": "ped_update_document",
-          "args": {
-            "documentType": "JsonStructures$JsonStructure",
-            "documentName": "ZZ_Json.JSON_Order",
-            "operations": [
-              {
-                "path": "/jsonSnippet",
-                "operation": {
-                  "type": "set",
-                  "value": "{\"orderNumber\":\"A-100\",\"placed\":\"2026-01-01T10:00:00Z\",\"total\":12.5,\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"
-                }
-              }
-            ]
+          "call": {
+            "method": "POST",
+            "path": "/model/units",
+            "body": {
+              "unitJson": {
+                "$Type": "JsonStructures$JsonStructure",
+                "name": "JSON_OrderMs",
+                "documentation": "",
+                "excluded": false,
+                "exportLevel": "Hidden",
+                "jsonSnippet": "{\"orderNumber\":\"A-100\",\"placed\":\"2026-01-01T10:00:00Z\",\"total\":12.5,\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}",
+                "elements": [
+                  {
+                    "$Type": "JsonStructures$JsonElement",
+                    "children": [
+                      {
+                        "$Type": "JsonStructures$JsonElement",
+                        "children": [],
+                        "primitiveType": "String",
+                        "isDefaultType": false,
+                        "minOccurs": 0,
+                        "maxOccurs": 1,
+                        "nillable": true,
+                        "exposedItemName": "",
+                        "maxLength": 0,
+                        "fractionDigits": -1,
+                        "totalDigits": -1,
+                        "errorMessage": "",
+                        "warningMessage": "",
+                        "originalValue": "\"A-100\"",
+                        "elementType": "Value",
+                        "path": "(Object)|orderNumber",
+                        "exposedName": "OrderNumber",
+                        "$ID": "40eebfae-fb53-43c5-895e-3cec39922016"
+                      },
+                      {
+                        "$Type": "JsonStructures$JsonElement",
+                        "children": [],
+                        "primitiveType": "DateTime",
+                        "isDefaultType": false,
+                        "minOccurs": 0,
+                        "maxOccurs": 1,
+                        "nillable": true,
+                        "exposedItemName": "",
+                        "maxLength": -1,
+                        "fractionDigits": -1,
+                        "totalDigits": -1,
+                        "errorMessage": "",
+                        "warningMessage": "",
+                        "originalValue": "\"2026-01-01T10:00:00.0000000Z\"",
+                        "elementType": "Value",
+                        "path": "(Object)|placed",
+                        "exposedName": "Placed",
+                        "$ID": "1f0f8888-a060-4e84-a667-43084cc80986"
+                      },
+                      {
+                        "$Type": "JsonStructures$JsonElement",
+                        "children": [],
+                        "primitiveType": "Decimal",
+                        "isDefaultType": false,
+                        "minOccurs": 0,
+                        "maxOccurs": 1,
+                        "nillable": true,
+                        "exposedItemName": "",
+                        "maxLength": -1,
+                        "fractionDigits": -1,
+                        "totalDigits": -1,
+                        "errorMessage": "",
+                        "warningMessage": "",
+                        "originalValue": "12.5",
+                        "elementType": "Value",
+                        "path": "(Object)|total",
+                        "exposedName": "Total",
+                        "$ID": "2d9f41db-77e0-4c77-868a-c456da1585ca"
+                      },
+                      {
+                        "$Type": "JsonStructures$JsonElement",
+                        "children": [
+                          {
+                            "$Type": "JsonStructures$JsonElement",
+                            "children": [
+                              {
+                                "$Type": "JsonStructures$JsonElement",
+                                "children": [],
+                                "primitiveType": "String",
+                                "isDefaultType": false,
+                                "minOccurs": 0,
+                                "maxOccurs": 1,
+                                "nillable": true,
+                                "exposedItemName": "",
+                                "maxLength": 0,
+                                "fractionDigits": -1,
+                                "totalDigits": -1,
+                                "errorMessage": "",
+                                "warningMessage": "",
+                                "originalValue": "\"X1\"",
+                                "elementType": "Value",
+                                "path": "(Object)|lines|(Object)|sku",
+                                "exposedName": "Sku",
+                                "$ID": "47d9c1e2-d061-4e22-8dbb-f7bede95a66a"
+                              },
+                              {
+                                "$Type": "JsonStructures$JsonElement",
+                                "children": [],
+                                "primitiveType": "Integer",
+                                "isDefaultType": false,
+                                "minOccurs": 0,
+                                "maxOccurs": 1,
+                                "nillable": true,
+                                "exposedItemName": "",
+                                "maxLength": -1,
+                                "fractionDigits": -1,
+                                "totalDigits": -1,
+                                "errorMessage": "",
+                                "warningMessage": "",
+                                "originalValue": "2",
+                                "elementType": "Value",
+                                "path": "(Object)|lines|(Object)|quantity",
+                                "exposedName": "Quantity",
+                                "$ID": "35ab2efa-5873-4861-aee2-6f184ceb2c39"
+                              }
+                            ],
+                            "primitiveType": "Unknown",
+                            "isDefaultType": false,
+                            "minOccurs": 0,
+                            "maxOccurs": -1,
+                            "nillable": true,
+                            "exposedItemName": "",
+                            "maxLength": -1,
+                            "fractionDigits": -1,
+                            "totalDigits": -1,
+                            "errorMessage": "",
+                            "warningMessage": "",
+                            "originalValue": "",
+                            "elementType": "Object",
+                            "path": "(Object)|lines|(Object)",
+                            "exposedName": "Line",
+                            "$ID": "dbabba84-2fb8-402b-9808-08f05728c7e7"
+                          }
+                        ],
+                        "primitiveType": "Unknown",
+                        "isDefaultType": false,
+                        "minOccurs": 0,
+                        "maxOccurs": 1,
+                        "nillable": true,
+                        "exposedItemName": "",
+                        "maxLength": -1,
+                        "fractionDigits": -1,
+                        "totalDigits": -1,
+                        "errorMessage": "",
+                        "warningMessage": "",
+                        "originalValue": "",
+                        "elementType": "Array",
+                        "path": "(Object)|lines",
+                        "exposedName": "Lines",
+                        "$ID": "01f2fa55-3faf-426c-ba1e-ca1f083e084c"
+                      }
+                    ],
+                    "primitiveType": "Unknown",
+                    "isDefaultType": false,
+                    "minOccurs": 1,
+                    "maxOccurs": 1,
+                    "nillable": true,
+                    "exposedItemName": "",
+                    "maxLength": -1,
+                    "fractionDigits": -1,
+                    "totalDigits": -1,
+                    "errorMessage": "",
+                    "warningMessage": "",
+                    "originalValue": "",
+                    "elementType": "Object",
+                    "path": "(Object)",
+                    "exposedName": "Root",
+                    "$ID": "e80c450e-5438-4baa-84dd-99ee07ab3aa4"
+                  }
+                ],
+                "$ID": "4504982e-bd13-42b9-8e45-095dd393a5bd"
+              },
+              "containerId": "4c6d15dd-19bb-45e5-9906-1d76a6a7129d"
+            }
           },
-          "ok": false,
-          "text": "ERROR: Document type JsonStructures$JsonStructure is not supported.",
-          "ms": 12
+          "ok": true,
+          "text": "{\"$ID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$Type\":\"JsonStructures$JsonStructure\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"XmlSchemas$MxSchema\",\"Projects$Document\",\"Projects$ModuleDocument\"],\"$ModuleName\":\"ZZ_Json\",\"$QualifiedName\":\"ZZ_Json.JSON_OrderMs\",\"elements\":[{\"$ID\":\"e80c450e-5438-4baa-84dd-99ee07ab3aa4\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[{\"$ID\":\"40eebfae-fb53-43c5-895e-3cec39922016\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[],\"elementType\":\"Value\",\"primitiveType\":\"String\",\"path\":\"(Object)|orderNumber\",\"isDefaultType\":false,\"minOccurs\":0,\"maxOccurs\":1,\"nillable\":true,\"exposedName\":\"OrderNumber\",\"exposedItemName\":\"\",\"maxLength\":0,\"fractionDigits\":-1,\"totalDigits\":-1,\"errorMessage\":\"\",\"warningMessage\":\"\",\"originalValue\":\"\\\"A-100\\\"\"},{\"$ID\":\"1f0f8888-a060-4e84-a667-43084cc80986\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[],\"elementType\":\"Value\",\"primitiveType\":\"DateTime\",\"path\":\"(Object)|placed\",\"isDefaultType\":false,\"minOccurs\":0,\"maxOccurs\":1,\"nillable\":true,\"exposedName\":\"Placed\",\"exposedItemName\":\"\",\"maxLength\":-1,\"fractionDigits\":-1,\"totalDigits\":-1,\"errorMessage\":\"\",\"warningMessage\":\"\",\"originalValue\":\"\\\"2026-01-01T10:00:00.0000000Z\\\"\"},{\"$ID\":\"2d9f41db-77e0-4c77-868a-c456da1585ca\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[],\"elementType\":\"Value\",\"primitiveType\":\"Decimal\",\"path\":\"(Object)|total\",\"isDefaultType\":false,\"minOccurs\":0,\"maxOccurs\":1,\"nillable\":true,\"exposedName\":\"Total\",\"exposedItemName\":\"\",\"maxLength\":-1,\"fractionDigits\":-1,\"totalDigits\":-1,\"errorMessage\":\"\",\"warningMessage\":\"\",\"originalValue\":\"12.5\"},{\"$ID\":\"01f2fa55-3faf-426c-ba1e-ca1f083e084c\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[{\"$ID\":\"dbabba84-2fb8-402b-9808-08f05728c7e7\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[{\"$ID\":\"47d9c1e2-d061-4e22-8dbb-f7bede95a66a\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[],\"elementType\":\"Value\",\"primitiveType\":\"String\",\"path\":\"(Object)|lines|(Object)|sku\",\"isDefaultType\":false,\"minOccurs\":0,\"maxOccurs\":1,\"nillable\":true,\"exposedName\":\"Sku\",\"exposedItemName\":\"\",\"maxLength\":0,\"fractionDigits\":-1,\"totalDigits\":-1,\"errorMessage\":\"\",\"warningMessage\":\"\",\"originalValue\":\"\\\"X1\\\"\"},{\"$ID\":\"35ab2efa-5873-4861-aee2-6f184ceb2c39\",\"$Type\":\"JsonStructures$JsonElement\",\"$UnitID\":\"4504982e-bd13-42b9-8e45-095dd393a5bd\",\"$BaseTypes\":[\"Mappings$Element\"],\"children\":[],\"elementType\":\"Value\",\"primitiveType",
+          "status": 200,
+          "ms": 1014
         }
       ],
-      "accepted": false,
-      "tree": [],
-      "expected": [
-        "(Object)",
-        "orderNumber:String",
-        "lines:Array",
-        "lines/(Object)",
-        "lines/sku:String",
-        "lines/quantity:Integer",
-        "placed:DateTime",
-        "total:Decimal"
+      "accepted": true,
+      "mcpRead": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
+      "mcpShowsTree": false,
+      "snippet": "{\"orderNumber\":\"A-100\",\"placed\":\"2026-01-01T10:00:00Z\",\"total\":12.5,\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}",
+      "tree": [
+        "Root:Object",
+        "Root/OrderNumber:String",
+        "Root/Placed:DateTime",
+        "Root/Total:Decimal",
+        "Root/Lines:Array",
+        "Root/Lines/Line:Object",
+        "Root/Lines/Line/Sku:String",
+        "Root/Lines/Line/Quantity:Integer"
       ],
-      "readBack": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
-      "errorCheck": "'ZZ_Json': Element with qualified name \"ZZ_Json\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
-      "outcome": "refused"
-    },
-    {
-      "name": "3 create-then-elements",
-      "docName": "JSON_OrderTree",
-      "replies": [
-        {
-          "tool": "ped_create_document",
-          "args": {
-            "documents": [
+      "expectedTree": [
+        "Root:Object",
+        "Root/OrderNumber:String",
+        "Root/Placed:DateTime",
+        "Root/Total:Decimal",
+        "Root/Lines:Array",
+        "Root/Lines/Line:Object",
+        "Root/Lines/Line/Sku:String",
+        "Root/Lines/Line/Quantity:Integer"
+      ],
+      "modelServiceUnit": {
+        "$ID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+        "$Type": "JsonStructures$JsonStructure",
+        "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+        "$BaseTypes": [
+          "XmlSchemas$MxSchema",
+          "Projects$Document",
+          "Projects$ModuleDocument"
+        ],
+        "$ModuleName": "ZZ_Json",
+        "$QualifiedName": "ZZ_Json.JSON_OrderMs",
+        "elements": [
+          {
+            "$ID": "e80c450e-5438-4baa-84dd-99ee07ab3aa4",
+            "$Type": "JsonStructures$JsonElement",
+            "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+            "$BaseTypes": [
+              "Mappings$Element"
+            ],
+            "children": [
               {
-                "documentType": "JsonStructures$JsonStructure",
-                "moduleName": "ZZ_Json",
-                "documentName": "JSON_OrderTree",
-                "documentContent": {
-                  "$Type": "JsonStructures$JsonStructure",
-                  "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"
-                }
-              }
-            ]
-          },
-          "ok": false,
-          "text": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Json.JSON_OrderTree': Document type 'JsonStructures$JsonStructure' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
-          "ms": 23
-        }
-      ],
-      "accepted": false,
-      "tree": [],
-      "expected": [
-        "(Object)",
-        "orderNumber:String",
-        "lines:Array",
-        "lines/linesItem:Object",
-        "lines/linesItem/sku:String",
-        "lines/linesItem/quantity:Integer"
-      ],
-      "readBack": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
-      "errorCheck": "'ZZ_Json': Element with qualified name \"ZZ_Json\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
-      "outcome": "refused"
-    },
-    {
-      "name": "4 create-with-elements",
-      "docName": "JSON_OrderCtor",
-      "replies": [
-        {
-          "tool": "ped_create_document",
-          "args": {
-            "documents": [
+                "$ID": "40eebfae-fb53-43c5-895e-3cec39922016",
+                "$Type": "JsonStructures$JsonElement",
+                "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+                "$BaseTypes": [
+                  "Mappings$Element"
+                ],
+                "children": [],
+                "elementType": "Value",
+                "primitiveType": "String",
+                "path": "(Object)|orderNumber",
+                "isDefaultType": false,
+                "minOccurs": 0,
+                "maxOccurs": 1,
+                "nillable": true,
+                "exposedName": "OrderNumber",
+                "exposedItemName": "",
+                "maxLength": 0,
+                "fractionDigits": -1,
+                "totalDigits": -1,
+                "errorMessage": "",
+                "warningMessage": "",
+                "originalValue": "\"A-100\""
+              },
               {
-                "documentType": "JsonStructures$JsonStructure",
-                "moduleName": "ZZ_Json",
-                "documentName": "JSON_OrderCtor",
-                "documentContent": {
-                  "$Type": "JsonStructures$JsonStructure",
-                  "jsonSnippet": "{\"orderNumber\":\"A-100\",\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}",
-                  "elements": [
-                    {
-                      "$Type": "JsonStructures$JsonElement",
-                      "elementType": "Object",
-                      "path": "(Object)",
-                      "exposedName": "Root",
-                      "minOccurs": 0,
-                      "maxOccurs": 1,
-                      "nillable": true,
-                      "children": [
-                        {
-                          "$Type": "JsonStructures$JsonElement",
-                          "elementType": "Value",
-                          "primitiveType": "String",
-                          "exposedName": "orderNumber",
-                          "path": "(Object)|orderNumber",
-                          "originalValue": "A-100",
-                          "minOccurs": 0,
-                          "maxOccurs": 1,
-                          "nillable": true
-                        },
-                        {
-                          "$Type": "JsonStructures$JsonElement",
-                          "elementType": "Array",
-                          "path": "(Object)|lines",
-                          "exposedName": "lines",
-                          "minOccurs": 0,
-                          "maxOccurs": 1,
-                          "nillable": true,
-                          "children": [
-                            {
-                              "$Type": "JsonStructures$JsonElement",
-                              "elementType": "Object",
-                              "path": "(Object)|lines|(Object)",
-                              "exposedName": "linesItem",
-                              "minOccurs": 0,
-                              "maxOccurs": -1,
-                              "nillable": true,
-                              "children": [
-                                {
-                                  "$Type": "JsonStructures$JsonElement",
-                                  "elementType": "Value",
-                                  "primitiveType": "String",
-                                  "exposedName": "sku",
-                                  "path": "(Object)|lines|(Object)|sku",
-                                  "originalValue": "X1",
-                                  "minOccurs": 0,
-                                  "maxOccurs": 1,
-                                  "nillable": true
-                                },
-                                {
-                                  "$Type": "JsonStructures$JsonElement",
-                                  "elementType": "Value",
-                                  "primitiveType": "Integer",
-                                  "exposedName": "quantity",
-                                  "path": "(Object)|lines|(Object)|quantity",
-                                  "originalValue": "2",
-                                  "minOccurs": 0,
-                                  "maxOccurs": 1,
-                                  "nillable": true
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ]
-                }
+                "$ID": "1f0f8888-a060-4e84-a667-43084cc80986",
+                "$Type": "JsonStructures$JsonElement",
+                "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+                "$BaseTypes": [
+                  "Mappings$Element"
+                ],
+                "children": [],
+                "elementType": "Value",
+                "primitiveType": "DateTime",
+                "path": "(Object)|placed",
+                "isDefaultType": false,
+                "minOccurs": 0,
+                "maxOccurs": 1,
+                "nillable": true,
+                "exposedName": "Placed",
+                "exposedItemName": "",
+                "maxLength": -1,
+                "fractionDigits": -1,
+                "totalDigits": -1,
+                "errorMessage": "",
+                "warningMessage": "",
+                "originalValue": "\"2026-01-01T10:00:00.0000000Z\""
+              },
+              {
+                "$ID": "2d9f41db-77e0-4c77-868a-c456da1585ca",
+                "$Type": "JsonStructures$JsonElement",
+                "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+                "$BaseTypes": [
+                  "Mappings$Element"
+                ],
+                "children": [],
+                "elementType": "Value",
+                "primitiveType": "Decimal",
+                "path": "(Object)|total",
+                "isDefaultType": false,
+                "minOccurs": 0,
+                "maxOccurs": 1,
+                "nillable": true,
+                "exposedName": "Total",
+                "exposedItemName": "",
+                "maxLength": -1,
+                "fractionDigits": -1,
+                "totalDigits": -1,
+                "errorMessage": "",
+                "warningMessage": "",
+                "originalValue": "12.5"
+              },
+              {
+                "$ID": "01f2fa55-3faf-426c-ba1e-ca1f083e084c",
+                "$Type": "JsonStructures$JsonElement",
+                "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+                "$BaseTypes": [
+                  "Mappings$Element"
+                ],
+                "children": [
+                  {
+                    "$ID": "dbabba84-2fb8-402b-9808-08f05728c7e7",
+                    "$Type": "JsonStructures$JsonElement",
+                    "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+                    "$BaseTypes": [
+                      "Mappings$Element"
+                    ],
+                    "children": [
+                      {
+                        "$ID": "47d9c1e2-d061-4e22-8dbb-f7bede95a66a",
+                        "$Type": "JsonStructures$JsonElement",
+                        "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+                        "$BaseTypes": [
+                          "Mappings$Element"
+                        ],
+                        "children": [],
+                        "elementType": "Value",
+                        "primitiveType": "String",
+                        "path": "(Object)|lines|(Object)|sku",
+                        "isDefaultType": false,
+                        "minOccurs": 0,
+                        "maxOccurs": 1,
+                        "nillable": true,
+                        "exposedName": "Sku",
+                        "exposedItemName": "",
+                        "maxLength": 0,
+                        "fractionDigits": -1,
+                        "totalDigits": -1,
+                        "errorMessage": "",
+                        "warningMessage": "",
+                        "originalValue": "\"X1\""
+                      },
+                      {
+                        "$ID": "35ab2efa-5873-4861-aee2-6f184ceb2c39",
+                        "$Type": "JsonStructures$JsonElement",
+                        "$UnitID": "4504982e-bd13-42b9-8e45-095dd393a5bd",
+                        "$BaseTypes": [
+                          "Mappings$Element"
+                        ],
+                        "children": [],
+                        "elementType": "Value",
+                        "primitiveType": "Integer",
+                        "path": "(Object)|lines|(Object)|quantity",
+                        "isDefaultType": false,
+                        "minOccurs": 0,
+                        "maxOccurs": 1,
+                        "nillable": true,
+                        "exposedName": "Quantity",
+                        "exposedItemName": "",
+                        "maxLength": -1,
+                        "fractionDigits": -1,
+                        "totalDigits": -1,
+                        "errorMessage": "",
+                        "warningMessage": "",
+                        "originalValue": "2"
+                      }
+                    ],
+                    "elementType": "Object",
+                    "primitiveType": "Unknown",
+                    "path": "(Object)|lines|(Object)",
+                    "isDefaultType": false,
+                    "minOccurs": 0,
+                    "maxOccurs": -1,
+                    "nillable": true,
+                    "exposedName": "Line",
+                    "exposedItemName": "",
+                    "maxLength": -1,
+                    "fractionDigits": -1,
+                    "totalDigits": -1,
+                    "errorMessage": "",
+                    "warningMessage": "",
+                    "originalValue": ""
+                  }
+                ],
+                "elementType": "Array",
+                "primitiveType": "Unknown",
+                "path": "(Object)|lines",
+                "isDefaultType": false,
+                "minOccurs": 0,
+                "maxOccurs": 1,
+                "nillable": true,
+                "exposedName": "Lines",
+                "exposedItemName": "",
+                "maxLength": -1,
+                "fractionDigits": -1,
+                "totalDigits": -1,
+                "errorMessage": "",
+                "warningMessage": "",
+                "originalValue": ""
               }
-            ]
-          },
-          "ok": false,
-          "text": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Json.JSON_OrderCtor': Document type 'JsonStructures$JsonStructure' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
-          "ms": 7
-        }
-      ],
-      "accepted": false,
-      "tree": [],
-      "expected": [
-        "(Object)",
-        "orderNumber:String",
-        "lines:Array",
-        "lines/linesItem:Object",
-        "lines/linesItem/sku:String",
-        "lines/linesItem/quantity:Integer"
-      ],
-      "readBack": "ERROR: Unknown document type 'JsonStructures$JsonStructure'. ",
-      "errorCheck": "'ZZ_Json': Element with qualified name \"ZZ_Json\" not found\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>",
-      "outcome": "refused"
+            ],
+            "elementType": "Object",
+            "primitiveType": "Unknown",
+            "path": "(Object)",
+            "isDefaultType": false,
+            "minOccurs": 1,
+            "maxOccurs": 1,
+            "nillable": true,
+            "exposedName": "Root",
+            "exposedItemName": "",
+            "maxLength": -1,
+            "fractionDigits": -1,
+            "totalDigits": -1,
+            "errorMessage": "",
+            "warningMessage": "",
+            "originalValue": ""
+          }
+        ],
+        "name": "JSON_OrderMs",
+        "documentation": "",
+        "excluded": false,
+        "exportLevel": "Hidden",
+        "jsonSnippet": "{\"orderNumber\":\"A-100\",\"placed\":\"2026-01-01T10:00:00Z\",\"total\":12.5,\"lines\":[{\"sku\":\"X1\",\"quantity\":2}]}"
+      },
+      "errorCheck": {
+        "args": "documents",
+        "text": "No errors found."
+      },
+      "disk": {
+        "file": "C:\\Users\\Josh\\Mendix\\tt-proof\\main\\mprcontents\\45\\04\\4504982e-bd13-42b9-8e45-095dd393a5bd.mxunit",
+        "bytes": 3611,
+        "modified": "2026-11-16T22:53:51.886Z"
+      },
+      "outcome": "tree-built"
     }
   ],
   "moduleCreate": {
     "ok": true,
     "text": "Module 'ZZ_Json' created successfully.",
-    "ms": 26
+    "ms": 21
   },
-  "ended": "2026-11-16T22:38:35.076Z"
+  "moduleLookupTries": "found",
+  "ctorNote": "attempt 4's tree uses names Studio Pro would not derive (OrderNo, OrderLines, LineItem): tree-built means the snippet's tree won; a tree with those names means the constructor's tree was kept",
+  "kept": true,
+  "ended": "2026-11-16T22:53:55.324Z"
 }

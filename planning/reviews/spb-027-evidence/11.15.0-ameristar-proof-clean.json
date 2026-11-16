@@ -1,0 +1,35 @@
+{
+  "port": "7790",
+  "app": "ameristar-proof",
+  "studioPro": {
+    "name": "mendix-studio-pro",
+    "version": "11.15.0"
+  },
+  "module": "ZZ_Json",
+  "started": "2026-11-16T22:51:00.319Z",
+  "attempts": [],
+  "cleanup": [
+    {
+      "doc": "JSON_Order",
+      "status": 200
+    },
+    {
+      "doc": "JSON_OrderAdd",
+      "status": 200
+    },
+    {
+      "doc": "JSON_OrderCtor",
+      "status": 200
+    },
+    {
+      "doc": "JSON_OrderMs",
+      "status": 200
+    },
+    {
+      "module": "ZZ_Json",
+      "status": 200
+    }
+  ],
+  "moduleLeft": false,
+  "ended": "2026-11-16T22:51:03.004Z"
+}

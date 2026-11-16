@@ -1,3 +1,7 @@
+# mx check on a full copy of C:/Users/Josh/Mendix/tt-proof/main, taken 2026-11-16T16:54:11-06:00
+# JSON_OrderMs unit 4504982e-bd13-42b9-8e45-095dd393a5bd in the copy:
+-rw-r--r-- 1 Josh 197121 3611 Nov 16 16:53 /c/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/da96df5d-624d-4da0-ba50-55ce783baa7a/scratchpad/cp/mprcontents/45/04/4504982e-bd13-42b9-8e45-095dd393a5bd.mxunit
+# its name inside the unit file: 1 match(es)
 Checking your app for issues...
 Checking the version of the mpr file.
 The mpr file version is '11.12.2'.
@@ -10,3 +14,4 @@ Checking app for errors...
 [error] [CE0007] "Please re-select module roles." at Access rule of entity 'ZZ_AccessRules.ZZ_Item'
 [error] [CE0066] "Entity access is out of date. Please update security by clicking the 'Update security' button in the domain model editor." at Domain model of module 'Main'
 The app contains: 5 errors.
+# exit 1

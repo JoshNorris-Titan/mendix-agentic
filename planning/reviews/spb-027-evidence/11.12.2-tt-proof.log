@@ -1,36 +1,40 @@
 
-=== 1 create-snippet: refused
+=== 1 mcp-create-snippet: refused (MCP shows tree: false)
 ped_create_document: FAILED Creating documents failed (1 of 1):
 ERROR: 'ZZ_Json.JSON_Order': Document type 'JsonStructures$JsonStructure' cannot be created. 
-<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
 tree: (none)
-error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
-<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_Json.JSON_Order': Element with qualified name "ZZ_Json.JSON_Order" not found
+disk: null
 
-=== 2 set-snippet: refused
+=== 2 mcp-set-snippet: refused (MCP shows tree: false)
 ped_update_document: FAILED ERROR: Document type JsonStructures$JsonStructure is not supported.
 tree: (none)
-error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
-<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_Json.JSON_Order': Element with qualified name "ZZ_Json.JSON_Order" not found
+disk: null
 
-=== 3 create-then-elements: refused
+=== 3 mcp-add-elements: refused (MCP shows tree: false)
 ped_create_document: FAILED Creating documents failed (1 of 1):
-ERROR: 'ZZ_Json.JSON_OrderTree': Document type 'JsonStructures$JsonStructure' cannot be created. 
-<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+ERROR: 'ZZ_Json.JSON_OrderAdd': Document type 'JsonStructures$JsonStructure' cannot be created. 
 tree: (none)
-error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
-<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_Json.JSON_OrderAdd': Element with qualified name "ZZ_Json.JSON_OrderAdd" not found
+disk: null
 
-=== 4 create-with-elements: refused
+=== 4 mcp-ctor-elements: refused (MCP shows tree: false)
 ped_create_document: FAILED Creating documents failed (1 of 1):
 ERROR: 'ZZ_Json.JSON_OrderCtor': Document type 'JsonStructures$JsonStructure' cannot be created. 
-<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
 tree: (none)
-error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
-<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+error check: 'ZZ_Json.JSON_OrderCtor': Element with qualified name "ZZ_Json.JSON_OrderCtor" not found
+disk: null
+
+=== 5 ms-create: tree-built (MCP shows tree: false)
+POST /model/units: ok {"$ID":"4504982e-bd13-42b9-8e45-095dd393a5bd","$Type":"JsonStructures$JsonStructure","$UnitID":"4504982e-bd13-42b9-8e45-095dd393a5bd","$BaseTypes":["XmlSchemas$MxSchema","Projects$Document","Projects$ModuleDocument"],"$ModuleName":"ZZ_Json","$Qualifi
+tree: Root:Object | Root/OrderNumber:String | Root/Placed:DateTime | Root/Total:Decimal | Root/Lines:Array | Root/Lines/Line:Object | Root/Lines/Line/Sku:String | Root/Lines/Line/Quantity:Integer
+error check: No errors found.
+disk: {"file":"C:\\Users\\Josh\\Mendix\\tt-proof\\main\\mprcontents\\45\\04\\4504982e-bd13-42b9-8e45-095dd393a5bd.mxunit","bytes":3611,"modified":"2026-11-16T22:53:51.886Z"}
 
 --- summary
-1 create-snippet           refused
-2 set-snippet              refused
-3 create-then-elements     refused
-4 create-with-elements     refused
+1 mcp-create-snippet   refused     mcpShowsTree=false onDisk=- check='ZZ_Json.JSON_Order': Element with quali
+2 mcp-set-snippet      refused     mcpShowsTree=false onDisk=- check='ZZ_Json.JSON_Order': Element with quali
+3 mcp-add-elements     refused     mcpShowsTree=false onDisk=- check='ZZ_Json.JSON_OrderAdd': Element with qu
+4 mcp-ctor-elements    refused     mcpShowsTree=false onDisk=- check='ZZ_Json.JSON_OrderCtor': Element with q
+5 ms-create            tree-built  mcpShowsTree=false onDisk=true check=No errors found.

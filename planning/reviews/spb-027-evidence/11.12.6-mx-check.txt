@@ -1,3 +1,7 @@
+# mx check on a full copy of /c/Users/Josh/Mendix/spb-throwaway, taken 2026-11-16T16:47:50-06:00
+# JSON_OrderMs unit 713c5ad3-66a5-4e09-af17-b45d6626affc in the copy:
+-rw-r--r-- 1 Josh 197121 3611 Nov 16 16:47 /c/Users/Josh/AppData/Local/Temp/claude/dd2b1fbc18dbeab3/da96df5d-624d-4da0-ba50-55ce783baa7a/scratchpad/cp/mprcontents/71/3c/713c5ad3-66a5-4e09-af17-b45d6626affc.mxunit
+# its name inside the unit file: 1 match(es)
 Checking your app for issues...
 Checking the version of the mpr file.
 The mpr file version is '11.12.6'.
@@ -5,3 +9,4 @@ Loading the mpr file.
 The mpr file version is '11.12.6'.
 Checking app for errors...
 The app contains: 0 errors.
+# exit 0

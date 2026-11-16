@@ -1,19 +1,19 @@
 # SPB-027 evidence: JSON structures on 11.12.6, 11.12.2 and 11.15.0 (2026-11-16)
 
+The authoritative run is the second one (after the no-context review). Each version was probed with
+`probe-json-structures.mjs <port> --app <name> --dir <folder> --keep`, then `mx check` ran on a full copy of the app
+folder while the structures were still in it, then `--clean` removed them.
+
 | File | What |
 |---|---|
-| `11.12.6-throwaway.{json,log}` | `probe-json-structures.mjs 7796`: every MCP attempt refused |
-| `11.12.2-tt-proof.{json,log}` | `probe-json-structures.mjs 7782`: every MCP attempt refused |
-| `11.15.0-ameristar-proof.{json,log}` | `probe-json-structures.mjs 7790`: create and snippet change accepted; "tree-empty" is the MCP read hiding `elements`, not a missing tree (see the next file). Attempt 3's add on `/elements` refused. |
-| `11.15.0-model-service-trees.json` | The three 11.15 structures read through the model service: full trees, the reference shape |
-| `11.12.6-model-service-trees.json` | `JSON_Order` created on 11.12.6 through `POST /model/units` (11.15's unit with fresh `$ID`s) plus `JSON_Flat` (hand-built flat tree), read back |
-| `11.12.2-model-service-trees.json` | `JSON_Order` created the same way on 11.12.2, read back |
-| `11.12.6-mx-check.txt` | `mx check` on a full copy of the throwaway after the create: 0 errors |
-| `11.12.2-mx-check.txt` | `mx check` on a full copy of tt-proof: 5 errors, all SPB-015's `ZZ_AccessRules` leftovers |
-| `11.15.0-mx-check.txt` | `mx check` on a full copy of ameristar-proof: 0 errors |
+| `<version>-<app>.json` | Full probe log: per attempt the calls and replies (the model-service `POST /model/units` request body and reply included), the MCP read-back and whether it showed `elements`, the model-service unit as read back, the expected tree, the per-document `ped_check_errors` call and reply, and the unit file on disk (path, size, time) |
+| `<version>-<app>.log` | The probe's console output |
+| `<version>-mx-check.txt` | `mx check` on the full copy. The header names the `JSON_OrderMs` unit id, lists its `.mxunit` file in the copy, and counts its name inside that file, so the structure is shown to be present when the check ran |
+| `<version>-<app>-clean.json` | The `--clean` run: every delete's status, and `moduleLeft: false` from `list_modules` |
+| `run1-superseded/` | The first run. Kept for history only: its probe checked errors with the module name (always "not found" on 11.12.x) and expected camelCase trees. Its claims are replaced by the files above |
 
-Tree comparison (elements with `$` keys other than `$Type` removed): 11.12.6 == 11.15.0 and 11.12.2 == 11.15.0.
-`ped_check_errors` on each created structure: "No errors found." on all three versions.
+Versions and apps: 11.12.6 = `throwaway` (port 7796), 11.12.2 = `tt-proof` (7782), 11.15.0 = `ameristar-proof` (7790).
 
-Caveat: the probe's own error-check line on 11.12.x passes the module name as a document name, so it reads
-"not found"; the per-structure checks above were run separately with the qualified names.
+On 11.12.2 the first try of the second run was BLOCKED: the module MCP had just created was not yet visible to the
+model service. The probe now looks it up for up to 10 s (`moduleLookupTries: "found"` in the log). The blocked
+try's mx check, run with no structure present, was overwritten by the successful one.

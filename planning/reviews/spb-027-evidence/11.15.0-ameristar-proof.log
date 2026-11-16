@@ -1,29 +1,39 @@
 
-=== 1 create-snippet: tree-empty
+=== 1 mcp-create-snippet: tree-built (MCP shows tree: false)
 ped_create_document: ok SUCCESS: Creating documents (1)
-tree: (none)
+tree: Root:Object | Root/OrderNumber:String | Root/Lines:Array | Root/Lines/Line:Object | Root/Lines/Line/Sku:String | Root/Lines/Line/Quantity:Integer
 error check: No errors found.
+disk: {"file":"C:\\Users\\Josh\\Mendix\\spb-015-proof\\ameristar\\mprcontents\\d3\\28\\d3283ae2-78bd-4676-b620-38a07cd5c581.mxunit","bytes":2721,"modified":"2026-11-16T22:50:38.408Z"}
 
-=== 2 set-snippet: tree-empty
+=== 2 mcp-set-snippet: tree-built (MCP shows tree: false)
 ped_update_document: ok SUCCESS: All operations have been performed successfully.
-tree: (none)
+tree: Root:Object | Root/OrderNumber:String | Root/Placed:DateTime | Root/Total:Decimal | Root/Lines:Array | Root/Lines/Line:Object | Root/Lines/Line/Sku:String | Root/Lines/Line/Quantity:Integer
 error check: No errors found.
+disk: {"file":"C:\\Users\\Josh\\Mendix\\spb-015-proof\\ameristar\\mprcontents\\d3\\28\\d3283ae2-78bd-4676-b620-38a07cd5c581.mxunit","bytes":3609,"modified":"2026-11-16T22:50:39.128Z"}
 
-=== 3 create-then-elements: refused
+=== 3 mcp-add-elements: refused (MCP shows tree: false)
 ped_create_document: ok SUCCESS: Creating documents (1)
 ped_update_document: FAILED ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
 '[0]/elements': Property 'elements' is not an array. 'add' requires an array.
-<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side eff
-tree: (none)
+tree: Root:Object | Root/OrderNumber:String | Root/Lines:Array | Root/Lines/Line:Object | Root/Lines/Line/Sku:String | Root/Lines/Line/Quantity:Integer
 error check: No errors found.
+disk: {"file":"C:\\Users\\Josh\\Mendix\\spb-015-proof\\ameristar\\mprcontents\\9e\\ca\\9eca79ff-cdd5-4ff9-a1f0-5cde6b122da9.mxunit","bytes":2724,"modified":"2026-11-16T22:50:39.236Z"}
 
-=== 4 create-with-elements: tree-empty
+=== 4 mcp-ctor-elements: tree-built (MCP shows tree: false)
 ped_create_document: ok SUCCESS: Creating documents (1)
-tree: (none)
+tree: Root:Object | Root/OrderNumber:String | Root/Lines:Array | Root/Lines/Line:Object | Root/Lines/Line/Sku:String | Root/Lines/Line/Quantity:Integer
 error check: No errors found.
+disk: {"file":"C:\\Users\\Josh\\Mendix\\spb-015-proof\\ameristar\\mprcontents\\d6\\f4\\d6f4b82c-71d8-452a-9726-1ff5f923b333.mxunit","bytes":2725,"modified":"2026-11-16T22:50:39.907Z"}
+
+=== 5 ms-create: tree-built (MCP shows tree: false)
+POST /model/units: ok {"$ID":"63260bf8-3b09-4480-a32d-05a6674e2d1d","$Type":"JsonStructures$JsonStructure","$UnitID":"63260bf8-3b09-4480-a32d-05a6674e2d1d","$BaseTypes":["XmlSchemas$MxSchema","Projects$Document","Projects$ModuleDocument"],"$ModuleName":"ZZ_Json","$Qualifi
+tree: Root:Object | Root/OrderNumber:String | Root/Placed:DateTime | Root/Total:Decimal | Root/Lines:Array | Root/Lines/Line:Object | Root/Lines/Line/Sku:String | Root/Lines/Line/Quantity:Integer
+error check: No errors found.
+disk: {"file":"C:\\Users\\Josh\\Mendix\\spb-015-proof\\ameristar\\mprcontents\\63\\26\\63260bf8-3b09-4480-a32d-05a6674e2d1d.mxunit","bytes":3611,"modified":"2026-11-16T22:50:40.541Z"}
 
 --- summary
-1 create-snippet           tree-empty
-2 set-snippet              tree-empty
-3 create-then-elements     refused
-4 create-with-elements     tree-empty
+1 mcp-create-snippet   tree-built  mcpShowsTree=false onDisk=true check=No errors found.
+2 mcp-set-snippet      tree-built  mcpShowsTree=false onDisk=true check=No errors found.
+3 mcp-add-elements     refused     mcpShowsTree=false onDisk=true check=No errors found.
+4 mcp-ctor-elements    tree-built  mcpShowsTree=false onDisk=true check=No errors found.
+5 ms-create            tree-built  mcpShowsTree=false onDisk=true check=No errors found.

@@ -18,30 +18,33 @@ Fix: give the copy a local bare repo as its remote, never the team server:
 
 ## JSON structures on three versions (SPB-027, 2026-11-16)
 
-Probe: `probe-json-structures.mjs` over MCP, then Studio Pro's model service (`/model/units`, `/model/query`).
-Sample: `{"orderNumber":"A-100","placed":"...","total":12.5,"lines":[{"sku":"X1","quantity":2}]}`.
-Evidence: `planning/reviews/spb-027-evidence/` (README names the files).
+Probe: `scripts/probe-json-structures.mjs <port> --app <name> --dir <app folder> [--keep | --clean]`, over MCP
+and Studio Pro's model service (`/model/units`, `/model/query`; the app must be opened with a `modelPort`).
+Samples: S1 `{"orderNumber":"A-100","lines":[{"sku":"X1","quantity":2}]}` for creates; S2 adds `"placed"` (a
+date-time) and `"total":12.5` for the snippet change and the model-service create. Evidence:
+`planning/reviews/spb-027-evidence/` (README names the files).
 
 | What | 11.12.6 (throwaway) | 11.12.2 (tt-proof) | 11.15.0 (ameristar-proof) |
 |---|---|---|---|
-| MCP create with `jsonSnippet` | refused: "Document type 'JsonStructures$JsonStructure' cannot be created" | refused (same) | works; Studio Pro builds the element tree |
-| MCP change `jsonSnippet` | refused: "not supported" | refused (same) | works; tree rebuilt (new fields appear) |
-| MCP explicit `elements` | refused | refused | ignored in the constructor (tree comes from the snippet); `add` on `/elements` refused ("not an array") |
-| MCP read of the element tree | n/a | n/a | **not shown**: `ped_read_document` returns name and snippet only |
-| Model service create (`POST /model/units`, full unit with snippet and tree, every element with a fresh `$ID`) | works; reached disk | works; reached disk with no Ctrl+S | not needed to create; works to read |
-| Model service read of the tree (`POST /model/query`) | works | works | works |
-| Tree from the model service equals 11.15's own tree for the same sample | yes (field by field) | yes | (reference) |
-| `ped_check_errors` on the structure | No errors found | No errors found | No errors found |
-| `mx check` on a full copy | 0 errors | 5, all from SPB-015's `ZZ_AccessRules`; none for JSON | 0 errors |
+| MCP create with `jsonSnippet` (S1) | refused: "Document type 'JsonStructures$JsonStructure' cannot be created" | refused (same) | works; Studio Pro builds the tree |
+| MCP change `jsonSnippet` (S1 → S2) | refused: "not supported" | refused (same) | works; tree rebuilt to S2 |
+| MCP `add` of a tree on `/elements` | refused (create refused first) | refused (same) | refused: "Property 'elements' is not an array" |
+| MCP create with a constructor tree whose names differ from what S1 gives | refused | refused | accepted, constructor tree dropped: the read-back is S1's derived tree, not the given names |
+| MCP read shows the tree | n/a | n/a | **no**: `ped_read_document` returns the name and snippet only |
+| Model service create (S2, full tree in Studio Pro's shape, fresh `$ID` on every element) | works | works | works |
+| Model service read of the tree | works | works | works |
+| Tree read back equals the probe's generated tree | yes | yes | yes, for MCP-built trees too (S1 and S2), so the generator matches Studio Pro's own derivation |
+| `ped_check_errors` per structure | No errors found | No errors found | No errors found |
+| Unit file on disk straight after the write (no Ctrl+S) | yes | yes | yes |
+| `mx check` on a full copy holding the structure | 0 errors | 5: four CE0007 on SPB-015's `ZZ_AccessRules.ZZ_Item`, one CE0066 "entity access out of date" on `Main`'s domain model (likely the same leftovers); none about JSON | 0 errors |
 
-Studio Pro's tree rules seen on 11.15.0: root `Object`, path `(Object)`, exposed name `Root`, min 1 max 1; each field
-`Value` with path `(Object)|field`, exposed name PascalCase, min 0 max 1, nillable, `maxLength` 0 for strings and -1
-otherwise, `originalValue` the JSON literal (strings quoted; dates normalised to 7 fraction digits); arrays an `Array`
-(`Lines`) holding one `Object` item with max -1 and a singular exposed name (`Line`). Types seen: String, Integer,
-Decimal, DateTime.
+Studio Pro's tree (11.15.0's own derivation): root `Object`, path `(Object)`, exposed name `Root`, min 1 max 1; each
+field `Value` with path `(Object)|field`, PascalCase exposed name, min 0 max 1, nillable, `maxLength` 0 for strings and
+-1 otherwise, `originalValue` the JSON literal (strings quoted; date-times as `"2026-01-01T10:00:00.0000000Z"`); an array
+is `Array` (`Lines`) holding one `Object` item with max -1 and a singular exposed name (`Line`). Types seen: String,
+Integer, Decimal, DateTime. The probe's `el`/`val`/`lines` helpers build exactly this.
 
-The route for SPB-028: the model service creates and reads on every version; 11.15 needs it for the read-back.
-The model service needs the app opened with a `modelPort` (open-app.ps1 / `autonomous.modelPort`).
+On 11.12.2 a module MCP has just created can take a moment to appear in the model service; look it up again.
 
 ## Access rule writes on three versions (SPB-015, 2026-11-16)
 
