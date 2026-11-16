@@ -1,0 +1,36 @@
+
+=== 1 create-snippet: refused
+ped_create_document: FAILED Creating documents failed (1 of 1):
+ERROR: 'ZZ_Json.JSON_Order': Document type 'JsonStructures$JsonStructure' cannot be created. 
+<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+tree: (none)
+error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+
+=== 2 set-snippet: refused
+ped_update_document: FAILED ERROR: Document type JsonStructures$JsonStructure is not supported.
+tree: (none)
+error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+
+=== 3 create-then-elements: refused
+ped_create_document: FAILED Creating documents failed (1 of 1):
+ERROR: 'ZZ_Json.JSON_OrderTree': Document type 'JsonStructures$JsonStructure' cannot be created. 
+<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+tree: (none)
+error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+
+=== 4 create-with-elements: refused
+ped_create_document: FAILED Creating documents failed (1 of 1):
+ERROR: 'ZZ_Json.JSON_OrderCtor': Document type 'JsonStructures$JsonStructure' cannot be created. 
+<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+tree: (none)
+error check: 'ZZ_Json': Element with qualified name "ZZ_Json" not found
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+
+--- summary
+1 create-snippet           refused
+2 set-snippet              refused
+3 create-then-elements     refused
+4 create-with-elements     refused

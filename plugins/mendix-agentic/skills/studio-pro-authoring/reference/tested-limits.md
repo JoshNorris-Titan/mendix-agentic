@@ -16,6 +16,33 @@ Fix: give the copy a local bare repo as its remote, never the team server:
 `git init --bare <copy>-remote.git`, then in the copy `git remote set-url origin <path to that bare repo>`
 (or `git remote add origin ...` if it has none).
 
+## JSON structures on three versions (SPB-027, 2026-11-16)
+
+Probe: `probe-json-structures.mjs` over MCP, then Studio Pro's model service (`/model/units`, `/model/query`).
+Sample: `{"orderNumber":"A-100","placed":"...","total":12.5,"lines":[{"sku":"X1","quantity":2}]}`.
+Evidence: `planning/reviews/spb-027-evidence/` (README names the files).
+
+| What | 11.12.6 (throwaway) | 11.12.2 (tt-proof) | 11.15.0 (ameristar-proof) |
+|---|---|---|---|
+| MCP create with `jsonSnippet` | refused: "Document type 'JsonStructures$JsonStructure' cannot be created" | refused (same) | works; Studio Pro builds the element tree |
+| MCP change `jsonSnippet` | refused: "not supported" | refused (same) | works; tree rebuilt (new fields appear) |
+| MCP explicit `elements` | refused | refused | ignored in the constructor (tree comes from the snippet); `add` on `/elements` refused ("not an array") |
+| MCP read of the element tree | n/a | n/a | **not shown**: `ped_read_document` returns name and snippet only |
+| Model service create (`POST /model/units`, full unit with snippet and tree, every element with a fresh `$ID`) | works; reached disk | works; reached disk with no Ctrl+S | not needed to create; works to read |
+| Model service read of the tree (`POST /model/query`) | works | works | works |
+| Tree from the model service equals 11.15's own tree for the same sample | yes (field by field) | yes | (reference) |
+| `ped_check_errors` on the structure | No errors found | No errors found | No errors found |
+| `mx check` on a full copy | 0 errors | 5, all from SPB-015's `ZZ_AccessRules`; none for JSON | 0 errors |
+
+Studio Pro's tree rules seen on 11.15.0: root `Object`, path `(Object)`, exposed name `Root`, min 1 max 1; each field
+`Value` with path `(Object)|field`, exposed name PascalCase, min 0 max 1, nillable, `maxLength` 0 for strings and -1
+otherwise, `originalValue` the JSON literal (strings quoted; dates normalised to 7 fraction digits); arrays an `Array`
+(`Lines`) holding one `Object` item with max -1 and a singular exposed name (`Line`). Types seen: String, Integer,
+Decimal, DateTime.
+
+The route for SPB-028: the model service creates and reads on every version; 11.15 needs it for the read-back.
+The model service needs the app opened with a `modelPort` (open-app.ps1 / `autonomous.modelPort`).
+
 ## Access rule writes on three versions (SPB-015, 2026-11-16)
 
 `scripts/probe-access-rules.mjs <port> [--module M] [--entity E] [--roles A,B]` on three copies:

@@ -1,0 +1,29 @@
+
+=== 1 create-snippet: tree-empty
+ped_create_document: ok SUCCESS: Creating documents (1)
+tree: (none)
+error check: No errors found.
+
+=== 2 set-snippet: tree-empty
+ped_update_document: ok SUCCESS: All operations have been performed successfully.
+tree: (none)
+error check: No errors found.
+
+=== 3 create-then-elements: refused
+ped_create_document: ok SUCCESS: Creating documents (1)
+ped_update_document: FAILED ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/elements': Property 'elements' is not an array. 'add' requires an array.
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side eff
+tree: (none)
+error check: No errors found.
+
+=== 4 create-with-elements: tree-empty
+ped_create_document: ok SUCCESS: Creating documents (1)
+tree: (none)
+error check: No errors found.
+
+--- summary
+1 create-snippet           tree-empty
+2 set-snippet              tree-empty
+3 create-then-elements     refused
+4 create-with-elements     tree-empty
