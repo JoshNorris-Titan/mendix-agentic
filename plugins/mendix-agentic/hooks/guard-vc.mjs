@@ -18,6 +18,11 @@
 //     on top of the server's) unless his message asks for "merge" and doesn't ask for "rebase" (a "don't", "not",
 //     "rather than" … before the word turns it down). vc.mjs prints the
 //     round and the choice before it starts.
+//   * "Commit as you go" (SPB-292): once Josh has typed it in the session, a commit (with its push) goes ahead without
+//     a fresh ask. Only a plain request grants it (not a question, a mention, a quote or one with a catch), and any
+//     later message of his holding off a commit or push ends it; "hold this one", "wait" … in his latest message hold
+//     that turn. Commit only, never combining (the pass carries no combine), and its pass names no message, so it
+//     spends none of his asks.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: nobody asked them.
 //   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
 //     outside a hands-off run. A script file that runs them isn't seen here: that is a session set on getting round the
@@ -85,34 +90,90 @@ function deny(reason) {
 // `origin` fall back to skipping harness entries by shape. A prompt he declined or an interruption after his message
 // is newer than it: then he hasn't asked (""). A shell command he ran at the prompt (!cmd) asks for nothing.
 let messageKey = null;
+const readLines = (transcriptPath) => { try { return fs.readFileSync(transcriptPath, "utf8").split("\n"); } catch { return null; } };
+// One transcript line read as Josh's: { text, key } for words he typed, { stop: true } for a prompt he declined or an
+// interruption, else null (a tool result, a reminder, a skill's text, another agent's message, a compaction summary).
+function asJosh(line, i) {
+  let e;
+  try { e = JSON.parse(line); } catch { return null; }
+  if (e.type !== "user" || e.message?.role !== "user" || e.isSidechain) return null;
+  const c = e.message.content;
+  const results = Array.isArray(c) ? c.filter((b) => b && b.type === "tool_result") : [];
+  if (results.length) return /doesn't want to proceed|tool use was rejected/i.test(JSON.stringify(results.map((b) => b.content))) ? { stop: true } : null;
+  const raw = typeof c === "string" ? c : Array.isArray(c) ? c.filter((b) => b && b.type === "text").map((b) => b.text).join("\n") : null;
+  if (raw == null) return null;
+  if (e.interruptedMessageId || /^\s*\[Request interrupted/.test(raw)) return { stop: true };
+  if (e.origin ? e.origin.kind !== "human" : (e.isMeta || e.isCompactSummary)) return null;
+  if (/^\s*<task-notification>/.test(raw)) return null;
+  // an entry without a uuid: its line number keeps two identical messages apart (the transcript only grows)
+  const key = e.uuid || crypto.createHash("sha256").update(`${i}\n${e.timestamp ?? ""}\n${raw}`).digest("hex");
+  const text = raw
+    .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "")
+    .replace(/<(bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr|command-name|command-message|command-args)>[\s\S]*?<\/\1>/g, "")
+    .trim();
+  return { text, key };
+}
 function lastUserText(transcriptPath) {
-  let lines;
-  try { lines = fs.readFileSync(transcriptPath, "utf8").split("\n"); } catch { return null; }
+  const lines = readLines(transcriptPath);
+  if (!lines) return null;
   for (let i = lines.length - 1; i >= 0; i--) {
-    let e;
-    try { e = JSON.parse(lines[i]); } catch { continue; }
-    if (e.type !== "user" || e.message?.role !== "user" || e.isSidechain) continue;
-    const c = e.message.content;
-    const results = Array.isArray(c) ? c.filter((b) => b && b.type === "tool_result") : [];
-    if (results.length) {
-      const said = JSON.stringify(results.map((b) => b.content));
-      if (/doesn't want to proceed|tool use was rejected/i.test(said)) return "";
-      continue;
-    }
-    const raw = typeof c === "string" ? c : Array.isArray(c) ? c.filter((b) => b && b.type === "text").map((b) => b.text).join("\n") : null;
-    if (raw == null) continue;
-    if (e.interruptedMessageId || /^\s*\[Request interrupted/.test(raw)) return "";
-    if (e.origin ? e.origin.kind !== "human" : (e.isMeta || e.isCompactSummary)) continue;
-    if (/^\s*<task-notification>/.test(raw)) continue;
-    // an entry without a uuid: its line number keeps two identical messages apart (the transcript only grows)
-    messageKey = e.uuid || crypto.createHash("sha256").update(`${i}\n${e.timestamp ?? ""}\n${raw}`).digest("hex");
-    return raw
-      .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, "")
-      .replace(/<(bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr|command-name|command-message|command-args)>[\s\S]*?<\/\1>/g, "")
-      .trim();
+    const m = asJosh(lines[i], i);
+    if (!m) continue;
+    if (m.stop) return "";
+    messageKey = m.key;
+    return m.text;
   }
   return null;
 }
+
+// SPB-292: "commit as you go", said once in a session, lets Claude commit (and push) for the rest of that session
+// without his asking each time. Any later message of his holding off a commit or push ("stop committing", "ask before
+// you commit", "don't push") takes it back. Every message he typed in this session's transcript counts (a compaction
+// keeps them in the file; its summary, a reminder or another agent's message doesn't). It covers commit only: push,
+// pull and branch steps, and a commit that has to combine with newer server work, still need his ask.
+const GRANT = /\b(?:commit(?:\s+and\s+push)?|check\s*in)(?:\s+(?:it|them|things|each(?:\s+one|\s+ticket)?|everything))?\s+as\s+you\s+go\b/i;
+// as a request: LEAD without the colon, so "last time I said: commit as you go" is a report, not a grant
+const GRANT_ASKS = new RegExp(LEAD.replace("[,;:]", "[,;]") + GRANT.source, "i");
+const REVOKE = /\b(?:stop|no more|quit|pause)\s+(?:auto[- ]?)?(?:committing|commits?|pushing|push(?:es)?)\b|\b(?:ask|check with)(?:\s+me)?\s+(?:first\s+)?before\s+(?:you\s+)?(?:commit|push)/i;
+// anything after the phrase that qualifies or describes it ("… but not this one", "… is off here", "… means") makes the
+// sentence something other than a plain grant
+// and so does a hold on the push after it ("commit as you go, don't push", "… without pushing", "… never push")
+const GRANT_TAIL = /\b(?:is|was|isn'?t|wasn'?t|means?|off|except|but|unless|not|other than|apart from|instead|don'?t|do not|never|without|hold|wait|skip|later|until|only after)\b/i;
+// his words, without lines he quoted ("> …")
+const sentencesOf = (text) => (text.replace(/^\s*>.*$/gm, "").match(/[^.!?\n]+[.!?]*/g) || []);
+// a sentence that is a plain request for the grant: the phrase as a request (at the start of a clause, or after
+// "please", "ok", "you can" …), not a question, a report, or with a negation before it or a qualifier after it
+function grants(s) {
+  const m = GRANT_ASKS.exec(s);
+  if (!m) return false;
+  if (/\?\s*$/.test(s) && !POLITE_QUESTION.test(s)) return false;
+  if (REPORT.test(s) || REVOKE.test(s)) return false;
+  const before = s.slice(0, m.index + m[0].length), after = s.slice(m.index + m[0].length);
+  return !(NEGATION.test(before) || /\b(?:not|no longer|stop|said|told|says)\b/i.test(before) || NOT_NOW.test(before) || GRANT_TAIL.test(after));
+}
+// a sentence about a commit or push that holds it off ("don't commit yet", "leave it uncommitted", "I'll push it
+// myself", "stop pushing"); a plain grant isn't one
+// ("commit message", "push button" … are cut out first: they aren't about a commit)
+const holdsSentence = (s) => !grants(s) && (REVOKE.test(s) || ((s = s.replace(NOT_ASKS, " ")), /commit|\bpush|check\s*in/i.test(s) && (PUSH_HELD.test(s) || NOT_NOW.test(s) || NEGATION.test(s) || /\bun(?:committed|pushed)\b|\b(?:leave|hold)\b/i.test(s))));
+function holdsCommit(text) { return sentencesOf(text).some(holdsSentence); }
+// The grant for this session: the last of his messages that grants it or holds off a commit or push wins, so any hold
+// ends it (he grants it again to carry on). Only entries of this session count when the transcript says which.
+function grantInSession(transcriptPath, sessionId) {
+  const lines = readLines(transcriptPath);
+  if (!lines) return false;
+  let granted = false;
+  lines.forEach((line, i) => {
+    if (sessionId) { try { const sid = JSON.parse(line).sessionId; if (sid && sid !== sessionId) return; } catch { return; } }
+    const m = asJosh(line, i);
+    if (!m || m.stop) return;
+    if (holdsCommit(m.text)) granted = false;
+    else if (sentencesOf(m.text).some(grants)) granted = true;
+  });
+  return granted;
+}
+// in his latest message under a grant, a hold needn't name the commit: "hold this one", "leave it for now", "wait",
+// "stop", "hang on", "not now", "don't do anything yet"
+const HOLD_ANY = /\b(?:hold(?:\s+(?:this|that|it|off|on|up))|leave\s+(?:it|this|that)|wait|hang\s+on|not\s+(?:yet|now|this\s+one)|don'?t\s+do\s+anything)\b|^\W*stop\b/i;
 
 // Whether the message asks for the step, and for a branch change names the branch (or its last part) as a whole word
 function asksFor(text, step, name) {
@@ -167,9 +228,14 @@ const name = step === "switch" || step === "branch" ? calls[0].name : null;
 if ((step === "switch" || step === "branch") && !name) deny(`vc.mjs ${step} needs the branch name right after it.`);
 const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
 if (said == null) deny("version control in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
-if (!asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
-if (wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
-const combine = combineFor(said, step);
+// a grant phrase with a catch ("commit as you go but not this one") isn't an ask to commit either; otherwise the
+// per-message ask reads as it always has
+const asked = asksFor(said, step, name) && !(step === "commit" && sentencesOf(said).some((x) => GRANT_ASKS.test(x) && !grants(x)));
+// "commit as you go" earlier in the session covers a commit his latest message neither asks for (or has spent) nor holds off
+const byGrant = step === "commit" && !(asked && !wasSpent(messageKey, step)) && said !== "" && !holdsCommit(said) && !(HOLD_ANY.test(said) && !sentencesOf(said).some(grants)) && grantInSession(event.transcript_path, event.session_id);
+if (!asked && !byGrant) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude commits, pushes, pulls or changes branch in the Mendix checkout only when he says to (or, for commits, after he has said "commit as you go" in this session); ask him.`);
+if (!byGrant && wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
+const combine = byGrant ? null : combineFor(said, step);
 // Only in the clause that asks for the step ("commit and push, then switch to develop" names no branch for the commit),
 // and only as main / master / develop, "branch <name>" or "origin/<name>": a path or a date isn't a branch.
 function branchNamedFor(text, step) {
@@ -183,10 +249,15 @@ function branchNamedFor(text, step) {
 }
 // a branch his message names as where a commit, push or pull goes ("commit to main", "update from ticket/X-1"):
 // vc.mjs acts only on the branch checked out, so it refuses when that isn't the one he named (SPB-245)
-const target = step === "commit" || step === "push" || step === "pull"
+const target = (step === "commit" || step === "push" || step === "pull")
   ? branchNamedFor(said, step)
   : null;
-issuePass(step, name, combine, passWs, messageKey, target);
+// a commit under the session's grant names no message, so it spends none of his asks
+issuePass(step, name, combine, passWs, byGrant ? null : messageKey, target);
+if (byGrant) {
+  reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh said "commit as you go" in this session, so this commit and push goes ahead without a fresh ask. If the server has newer work, vc.mjs refuses: ask him. vc.mjs prints what it is doing; tell him that and how it ended.` } });
+  process.exit(0);
+}
 const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : "";
 reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}.${round} His message is the go-ahead; vc.mjs prints what it is doing, so tell him that and how it ended.` } });
 process.exit(0);

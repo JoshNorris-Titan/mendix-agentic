@@ -1,6 +1,6 @@
 ---
 name: version-control
-description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for; that message is the go-ahead, with no confirm box. Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work.
+description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message, or (commits only) after he has said "commit as you go" in the session. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for; that message is the go-ahead, with no confirm box. Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work, unless he has said "commit as you go" in this session.
 ---
 
 # Version control in the Mendix checkout
@@ -34,6 +34,25 @@ the workspace the command runs in, and a session in a workspace may run version 
   `cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
   lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
   (or its last part) has to be in his message. One message allows each step once: to do a step again, ask him.
+- **"Commit as you go"** (SPB-292). Once Josh says it in a session ("commit as you go", "commit and push as
+  you go", "commit each ticket as you go"), commit and push each finished piece of work there, after its
+  review and checks, without asking again; the guard reads it from any message he typed earlier in the
+  session, and a commit under it spends none of his asks. It covers `commit` only: push, pull, switch and new
+  branch still need his ask, and so does a commit when the server has newer work (vc.mjs refuses; ask him for
+  "commit, pull and push"). Only a plain request counts (a polite "can you commit as you go?" is one): not
+  another question, a mention ("Purchasing uses commit as you go"), something reported ("I said: …"), a quote,
+  or one with a catch ("commit as you go but not this one", "… don't push"). "Feel free to …" or "you may …"
+  don't count; say the phrase itself. Any later message of his
+  that holds off a commit or push ("don't commit this one yet", "stop pushing", "leave it uncommitted", "ask
+  before you commit") ends it; he says it again to carry on. In his latest message, "hold this one", "leave it
+  for now", "wait", "stop", "hang on" or "not yet" hold that turn too. It lasts for the session only. Helper agents and hands-off
+  runs never get it.
+- **A failed step that changed nothing doesn't use up his ask** (SPB-291). When Studio Pro's part fails and
+  nothing moved (no commit, nothing reached the server, no rebase or merge left open, no clash backed out),
+  his ask still stands: put right what stopped it (say, stop the local app) and run the step again. When it
+  got part way, when Studio Pro's Commit window closed with no commit (which is what his Cancel looks like),
+  or when the failure may not be over (a window still open, a wait that ran out), the ask is spent: tell him
+  what happened.
 - **A branch he names must be the one checked out.** Commit, push and pull act on the current branch only. If his
   message names another ("commit to main" while on a ticket branch), `vc.mjs` refuses: tell him which branch the
   checkout is on; switching is its own step.

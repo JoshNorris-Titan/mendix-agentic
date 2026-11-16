@@ -79,6 +79,15 @@ export function spend(message, step) {
     return [mine, ...all.filter((e) => e.message !== message)];
   });
 }
+// SPB-291: a Studio Pro step that failed but changed nothing (the branch, or the server's branch for a push, is where it
+// was, no rebase or merge is left open, and it wasn't a clash Studio Pro backed out) gives Josh's ask back, so the
+// session can put right what stopped it and try again without him asking twice. Unknown positions count as changed.
+// A failure that may not be over (a window still open, a wait that ran out) isn't settled: Studio Pro could still
+// commit, or Josh may be in its window, so the ask stays spent.
+export const UNSETTLED = /\bwithin \d+ ?s\b|still open|didn't finish|in time|no result|Commit window/i;
+export function untouched({ before, after, open = false, clash = false, failed = "" }) {
+  return !open && !clash && !UNSETTLED.test(String(failed)) && typeof before === "string" && before !== "" && before === after;
+}
 export function unspend(message, step) {
   if (!message) return;
   updateSpent((all) => all.map((e) => (e.message === message ? { ...e, steps: (e.steps ?? []).filter((s) => s !== step) } : e)));

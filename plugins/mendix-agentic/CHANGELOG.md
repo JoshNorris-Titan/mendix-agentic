@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.3.0 (2026-11-16)
+
+**"Commit as you go" for a session, and a failed commit that changed nothing doesn't use up Josh's ask** (SPB-291,
+SPB-292).
+
+**What a project must do on taking this release:** run the upgrade, then `/reload-plugins`. There is no setting: it works
+in every project. A project whose own `CLAUDE.md` says Claude commits only when Josh asks each time should drop or
+reword that line, or it contradicts the grant.
+
+**What changes:**
+
+- **"Commit as you go."** Once Josh types it in a session ("commit as you go", "commit and push as you go", "commit each
+  ticket as you go"), the version-control guard lets a commit (Studio Pro's Commit and Push) through for the rest of
+  that session without a fresh ask, and a commit under it spends none of his asks. It covers commit only: push, pull,
+  switch and new branch still need his ask, and a commit that would have to combine with newer server work is
+  refused, so the session asks him. Only a plain request counts (a polite "can you commit as you go?" is one): not
+  another question, a mention, something reported, a quoted line, or one with a catch ("commit as you go but not this
+  one", "… don't push"). Any later message of his that holds off a commit or push ("don't
+  commit this one yet", "stop pushing", "leave it uncommitted", "ask before you commit") ends it until he says it
+  again; in his latest message "hold this one", "leave it for now", "wait", "stop", "hang on" or "not yet" hold that turn too. Only words
+  he typed in this session count (not another agent's message, a reminder, a compaction summary, or entries the
+  transcript marks as another session's); helper agents and hands-off runs never get it. Core instructions and `version-control` tell sessions
+  to commit each finished piece of work after its review and checks once it is said.
+- **A Studio Pro step that failed having changed nothing gives Josh's ask back.** A commit, push or pull whose Studio Pro
+  half fails with nothing moved (no commit made, the server's branch unchanged, no rebase or merge left open, not a
+  clash Studio Pro backed out) leaves his message unspent, so the session can put right what stopped it (for example
+  stop the local app) and run it again. A step that got part way still spends it, and so does a Commit window that
+  closed with no commit (that is what Josh pressing Cancel looks like) and a failure that may not be over (a window
+  still open, a wait that ran out). New `untouched()` in
+  `lib/vc-pass.mjs`.
+
 ## 2.2.0 (2026-11-14)
 
 **The six git rules ask instead of refusing** (SPB-286).

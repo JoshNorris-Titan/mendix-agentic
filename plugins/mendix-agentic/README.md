@@ -16,6 +16,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
     without a prompt, and the project's own rules (`CLAUDE.md`) say when Claude commits;
   - a version-control guard (`hooks/guard-vc.mjs`): `version-control` runs only for the step Josh's
     latest message asks for (commit, push, pull, switch, new branch), and that message is the go-ahead (no confirm box since 1.23.0);
+    after Josh says "commit as you go" in a session, Claude commits and pushes there without a fresh ask each time (2.3.0);
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
     mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
     checkout (redirections, file commands, cmdlets), except in the folders listed in
@@ -74,7 +75,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
 - **Opening Studio Pro:** `open-studio-pro`, which opens the project's checkout from its settings, with a
   dry run, and refuses when it isn't safe (open elsewhere, wrong version, port taken, low memory).
 - **Version control:** `version-control`, the one way Claude commits, pushes, pulls or changes branch
-  in the checkout, when Josh asks. Commit, push and pull press Studio Pro's own buttons (Studio Pro
+  in the checkout, when Josh asks (or, for commits, for the rest of a session once he has said "commit as you go"). Commit, push and pull press Studio Pro's own buttons (Studio Pro
   open); when the server has moved on and Josh asks for the whole round ("commit, pull and push"), Studio
   Pro combines the two by rebase (merge if he says so) and pushes, and a clash is backed out. Switch and new
   branch run with Studio Pro closed and nothing uncommitted.

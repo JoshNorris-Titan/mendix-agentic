@@ -26,7 +26,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { keptInCheckout, readSettings } from "../../../lib/settings.mjs";
-import { spend, takePass, unspend } from "../../../lib/vc-pass.mjs";
+import { spend, takePass, unspend, untouched } from "../../../lib/vc-pass.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 
@@ -34,7 +34,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
 // Josh's message is spent for this step as soon as the pass is taken (SPB-245), so a second run started while this one
 // is still getting ready finds it spent. Ending without success before announce() (nothing done yet: a refusal, or a
-// git call that throws) gives it back; after announce() it stays.
+// git call that throws) gives it back; after announce() it stays, unless Studio Pro's step failed having changed
+// nothing (SPB-291, lib/vc-pass.mjs untouched), which gives it back too.
 let spentFor = null, acting = false;
 process.on("exit", (code) => { if (code !== 0 && spentFor && !acting) unspend(spentFor, step); });
 const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
@@ -160,6 +161,8 @@ if (step === "commit") {
     ? `on ${branchNow()} through Studio Pro: COMMIT Josh's changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `COMMIT AND PUSH on ${branchNow()} through Studio Pro (${changes}).`, message);
   const before = git("rev-parse", "HEAD");
+  const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  const serverBefore = serverNow();
   const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : sp("-Step", "commit", "-Message", message);
   if (r.failed) {
     // a Sign In or Error box during the push half, or a clash while combining, leaves a commit made but not pushed
@@ -167,12 +170,19 @@ if (step === "commit") {
     // any move of HEAD means Studio Pro committed (a rebase may have rewritten what was here, so no ancestry test)
     const made = !!now && now !== before;
     const kept = made ? ` Your changes ARE committed locally (${now.slice(0, 10)}) but not pushed: never commit them again.` : "";
-    refuse(stillOpen(r.failed) ?? clash(r.failed, kept) ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
+    const open = stillOpen(r.failed), clashed = clash(r.failed, kept);
+    // nothing committed AND nothing (say, older unpushed commits) reached the server
+    if (untouched({ before, after: now, open: !!open, clash: !!clashed, failed: r.failed }) && untouched({ before: serverBefore, after: serverNow() })) {
+      acting = false;
+      refuse(`${r.failed}. Nothing was committed, so Josh's ask still stands: put right what stopped it, then run the commit again`);
+    }
+    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
   }
   console.log(r);
   if (behind > 0) { checkPushed(`committed, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed`); process.exit(0); }
   const local = git("rev-parse", "HEAD");
-  if (local === before) refuse("Studio Pro's Commit window closed but no commit was made");
+  // the window closing with no commit looks the same as Josh pressing Cancel in it, so his ask stays spent
+  if (local === before) refuse("Studio Pro's Commit window closed but no commit was made (if Josh cancelled it, don't run it again unless he asks)");
   tryGit("fetch", "-q", "origin");
   const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
   const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
@@ -181,11 +191,16 @@ if (step === "commit") {
 } else if (step === "push") {
   const n = ahead();
   if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
+  const serverAt = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  const remoteBefore = serverAt();
   announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro`);
   const r = sp("-Step", "push");
-  if (r.failed) refuse(r.failed);
+  // nothing reached the server: his ask still stands (SPB-291)
+  const giveBack = (open = false, failed = "") => { if (untouched({ before: remoteBefore, after: serverAt(), open, failed })) acting = false; };
+  if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? r.failed); }
   console.log(r);
-  const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  const remote = serverAt();
+  if (remote !== git("rev-parse", "HEAD")) giveBack();
   if (remote !== git("rev-parse", "HEAD")) refuse(`Studio Pro said pushed, but the server's ${branchNow()} is ${remote.slice(0, 10) || "missing"}`);
   console.log(`pushed ${n} commit(s) on ${branchNow()}`);
 } else if (step === "pull") {
@@ -199,7 +214,10 @@ if (step === "commit") {
   announce(both
     ? `on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with Josh's ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `PULL the latest from the server into ${branchNow()} through Studio Pro`);
+  const headBefore = tryGit("rev-parse", "HEAD");
   const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
+  // nothing pulled, nothing left open, not a clash Studio Pro backed out: his ask still stands (SPB-291)
+  if (r.failed && untouched({ before: headBefore, after: tryGit("rev-parse", "HEAD"), open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;
   if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
   console.log(r);
   if (both) checkPushed(/nothing left to push/.test(r)
