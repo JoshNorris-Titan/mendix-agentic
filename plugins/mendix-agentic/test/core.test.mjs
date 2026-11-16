@@ -223,7 +223,7 @@ test("no suite or starter file still points at the old workspace manual", () => 
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
       if (e.isDirectory()) { if (!["node_modules", "test", "__pycache__"].includes(e.name)) walk(p); continue; }
-      if (!/\.(md|json|mjs|js|ts)$/.test(e.name) || e.name === "CHANGELOG.md") continue;
+      if (!/\.(md|json|mjs|js|ts)$/.test(e.name) || /^CHANGELOG(-archive)?.md$/.test(e.name)) continue;
       const t = fs.readFileSync(p, "utf8");
       if (/workspace manual|root manual|project manual|manual's (model|theme|gates) section|golden rule/i.test(t)) hits.push(path.relative(PLUGIN, p));
     }
