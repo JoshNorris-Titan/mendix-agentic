@@ -87,7 +87,7 @@ browser, give the path, and wait for approval.
   It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up
   `Settings.sqlite` first), and confirms the lock file and MCP.
   A copied checkout must keep a git remote: point it at a local bare repo
-  (`git init --bare <copy>-remote.git`, then `git remote set-url origin <that path>`), never the
+  (`git init --bare <copy>-remote.git`, then `git remote add origin <that path>`, or `set-url` if origin exists), never the
   team server. Without one, 11.15 shows "Oops: Unable to find 'system' property" and every MCP
   call returns 400 (SPB-023).
 
