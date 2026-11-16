@@ -25,3 +25,5 @@ requested_by:
 - [ ] `integrations.md` and `tested-limits.md` updated
 
 ## Notes
+
+From SPB-027: 11.12.x MCP refuses JSON structures entirely. Expect mappings to need the model service too; probe MCP first, then the model service, on each version.

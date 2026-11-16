@@ -2,7 +2,7 @@
 id: SPB-027
 title: Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15
 type: spike
-status: in-review
+status: done
 priority: P1
 epic: SPB-026
 estimate: M
@@ -11,6 +11,7 @@ labels: [studio-pro, integrations]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-027 — Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15
 
