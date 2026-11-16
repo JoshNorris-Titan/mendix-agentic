@@ -20,6 +20,11 @@ Titan Time 2026-11-16 06:15: Josh said 'commit and push' for TT-834. vc.mjs anno
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] vc.mjs gives Josh's ask back when Studio Pro's commit, push or pull fails with nothing changed (HEAD and the server's branch where they were, no rebase or merge left open, not a clash backed out), and keeps it spent when anything moved.
+- [ ] A Commit window that closes with no commit keeps the ask spent (it is what Josh pressing Cancel looks like).
+- [ ] Tests cover the rule (lib/vc-pass.mjs untouched) and each call site; all suite tests green.
+- [ ] version-control SKILL and CHANGELOG say so; shipped in mendix-agentic 2.3.0 and rolled out to every project.
 
 ## Notes
+
+Gate 1 approved 2026-11-16 (planning/reviews/spb-291-292-gate-1.html), shipped with SPB-292.
