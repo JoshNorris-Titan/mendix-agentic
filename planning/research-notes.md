@@ -2,9 +2,9 @@
 
 These are the raw findings behind the three box-era research pages. Everything is written for any Mendix app in a workspace on the mendix-agentic suite (earlier called mendix-starter).
 
-**Where things are (2026-11-03).** These notes moved from `C:\Users\Josh\code\_local\studio-pro-box` to `planning/` in the mendix-agentic repository. The box pages (`index.html`, `1-box-options.html`, `2-agent-tools.html`, `3-box-plans.html`), `spikes/` and `box/` stayed there as an archive with their git history, and so did the old box-era tickets. So a `spikes/…` or `box/…` path below is in that folder. `tools/…` is `planning/tools/` here, and `run-app.ps1`'s helpers are now `tools/ui-automation.ps1` (a copy of `spikes/spb-015/common.ps1`).
+**Where things are (2026-11-03).** These notes moved from `C:\Users\Josh\code\_local\studio-pro-box` to `planning/` in the mendix-agentic repository. The box pages (`index.html`, `1-box-options.html`, `2-agent-tools.html`, `3-box-plans.html`), `spikes/` and `box/` stayed there as an archive with their git history, and so did the old box-era tickets. So a `spikes/…` or `box/…` path below is in that folder. `tools/…` is `planning/tools/` here; the run-app and UI automation scripts now live only in the suite (`skills/autonomous/scripts/`).
 
-**Goal (updated 2026-10-27):** set up a fully autonomous Studio Pro box. A ticket runs end to end on a Windows 11 cloud PC. The developer's only steps are approving the plan and reviewing the mirror, both on pages in their laptop browser served from the box over an ssh forward the way the merger box serves its pages. The box merges into `main` itself. Nothing is handed to the laptop. A step with no agent route parks the ticket and becomes a setup task.
+**Goal (2026-11-16):** the cloud box is shelved. These notes keep the verified facts about Studio Pro and its agent routes that the suite still relies on.
 
 - **Date:** 2026-10-27
 - **Studio Pro version checked:** 11.12.6
@@ -69,38 +69,7 @@ Six research agents fed into this: four on where the work should run, and two on
 - The biggest users were 8 Claude sessions (about 4.9 GB private), Teams (1.6 GB), new Outlook (0.9 GB), Firefox (1.0 GB) and Slack (0.7 GB). Studio Pro idled at about 1.4 GB with its web views.
 - Estimated Mendix working set: about 5–6 GB (inferred).
 
-### Option A: stay laptop first
-- $0.
-- Cut back to 2–3 Claude sessions and close the office apps while doing Mendix work. That frees about 5 GB.
-- Give the box only work that isn't Mendix.
-
-### Option B: a box for specific jobs
-- The one high-payoff job is a no-screen build and run on Linux.
-  - MxBuild has a Linux x64 tarball for every version: `cdn.mendix.com/runtime/mxbuild-<version>.tar.gz`.
-  - The Docker buildpack falls back to a trial licence. The trial's limits come only from forum posts.
-- The mirror, critics and reviewers either need live reads over MCP or give little back.
-- Use a separate box per employer or client, at $20–40/mo.
-
-### Option C: hybrid (agent on the box, Studio Pro on the laptop)
-- The tunnel works.
-- The checkout has to be bridged with Mutagen sync or sshfs.
-- The restore-point hook has to run on the laptop over ssh.
-- The Linux paths in the scripts need patching.
-- The laptop has to stay awake for Gates 4–6.
-- 3–7 days of setup.
-
-### Option D: everything on a box
-A Windows 11 cloud PC. Prices checked 2026-10-27:
-
-| Route | Monthly | Notes |
-|---|---|---|
-| Windows 365 Enterprise 4/16/128 | $66 | 256 GB is $75 |
-| Windows 365 Business | about €70 | |
-| Azure D4s_v5 with Windows 11 | about $140 + disk | Needs an E3/E5 licence |
-| Windows Server VMs | | Unsupported |
-
-- The Workflow app's daemon already supports Windows (named-pipe transport).
-- **Tested 2026-10-28:** `C:\Windows\System32\OpenSSH\sshd.exe` was present on this Windows 11 Home laptop (whether by default or from the optional OpenSSH Server feature wasn't checked) and runs as the user, with no service and no admin: `sshd -D -e -f <config>` with `ListenAddress 127.0.0.1`, a high port, public key only. Key login and `-L` forwards worked, and a login without the key was refused. **The Workflow app connects to a daemon over ssh on Windows (later the same day; the box's project was listed, no agent conversation was started):** a separate box daemon (`WORKFLOW_INSTANCE=spb020box`) and a separate client (`WORKFLOW_INSTANCE=spb020app`, its own `WORKFLOW_DATA_DIR` holding `hosts.json` with `relay: "set WORKFLOW_INSTANCE=spb020box&& …wf-daemon.exe relay"`) connected through the user-mode sshd on 127.0.0.1:22. The client listed the box's project and opened its forward, and the live daemon was never touched. With the user-mode sshd, a blank console tab appeared for the session (a service install wasn't compared). Josh already runs `ssh … merger-box "~/.local/bin/wf-daemon relay"` with forwards for 8800 and others, so the relay pattern works from a Linux box. Two Studio Pros of one version: the second gets no MCP server (`Port … is already in use`) until its port is changed in its own Preferences › AI › MCP Server, after which both answered (7796 and 7797). The shared setting read 7796 again after both closed, which fits each Studio Pro writing it back on close (inferred). The laptop had 0.5 GB available with two throwaway Studio Pros, WebCoQuote's and a running app.
+_Options A–D for where the work runs (laptop, a box for some jobs, hybrid, a full cloud box) were removed 2026-11-16: the cloud box is shelved. They are in git history._
 
 ---
 
@@ -131,7 +100,7 @@ A Windows 11 cloud PC. Prices checked 2026-10-27:
 ### Corrections found along the way
 - On 11.12.6, MCP can write `JavaScriptActions$JavaScriptAction`. Java actions are read-only over MCP. Menus, Navigation and Constants are writable. **Tested:** creating the action doesn't create its `.js`; `write_file /jsactions/<module>/actions/<name>.js` writes it and `read_file` returns it unchanged. A new page's layout can be set with the constructor's `layout` string in `ped_create_document` or with `layout` in a `pg_patch_page` root replace.
 - MCP offers `install_marketplace_module`. **Tested:** it installed Unit Testing 10.0.7 with Studio Pro's existing sign-in. It needs the version id (the lookup tool belongs to Mendix's Marketplace MCP server, not this one) and the Marketplace display name. A wrong name returns `MODULE_NAME_MISMATCH` with `isError: false`. The install stages `vendorlib` jars in git and leaves `CE0463`/`CE6087` errors, which `mx update-widgets` and `mx rename-design-properties` clear (then `mx check`: 0). MCP answers `NO_PROJECT_OPEN` until the app has finished opening.
-- **Running the app:** MCP has no run tool. `tools/run-app.ps1` presses Run › Run Locally / Stop by name and probes the app's URL (200 in about 19 s on the throwaway). A model error shows Studio Pro's "cannot be deployed… contains errors" message, which the script quotes back. A timed-out start keeps starting, so stop after a failure. The first run on a command-line-created app regenerates its action stubs.
+- **Running the app:** MCP has no run tool. The suite's `autonomous/scripts/run-app.ps1` presses Run › Run Locally / Stop by name and probes the app's URL (200 in about 19 s on the throwaway). A model error shows Studio Pro's "cannot be deployed… contains errors" message, which the script quotes back. A timed-out start keeps starting, so stop after a failure. The first run on a command-line-created app regenerates its action stubs.
 - Time-zone fields are excluded from the C# extension API.
 - **Where the Studio Pro-only steps stand (2026-10-28):** layouts and security have a route, written, read back and kept after a reopen, but not yet run through `mx check`. Two cautions: model-access edits may miss what the editors add (unchecked for security), and the security level and user roles go through the undeclared `ModelAccessApi`, so they're tied to the pinned version. Scheduled events and queues are written but not yet valid by `mx check`. Nanoflows and Java actions have a route (below). Every other step has a route that was run or whose controls were mapped by script; the App Settings script itself and its constants sub-dialog are still to come. The table on `2-agent-tools.html` names the ticket for each.
 - **Nanoflows and Java actions (2026-10-28):** the web extension's declared `NanoflowApi` and `JavaActionApi` create both (`createUnit`; a new nanoflow is empty and needs a start event, an end event and a flow added by `applyChanges`). Studio Pro's right-click Convert to microflow / Convert to nanoflow runs by UI script (`spikes/spb-068/convert.ps1`, which checks the swapped name in the App Explorer afterwards) both ways with no prompt; it renames the `NF_`/`MF_` prefix and makes a new document. Everything passed `mx check` with 0 errors, and the Java action's `.java` was written when the app was built; the app built and started (the action itself wasn't called). MCP can't read or find nanoflows (`ped_check_errors` does accept them), so they're read back through the extension. The C# `IJavaAction` is read-only, a dead end for creating one. Untested: converting a flow with actions or callers, and Java action parameters and return types.
@@ -224,24 +193,7 @@ A Windows 11 cloud PC. Prices checked 2026-10-27:
 
 ---
 
-## 3. The setup roadmap (summary)
-
-- **End state:** the box does Gates 1–7. The developer approves the summary and plan on a review page at `localhost:8800`, then reviews the mirror at `localhost:<mirror>`, both forwarded over ssh from the box's `127.0.0.1`. After a clean run the box merges into `main`.
-- **Parking replaces the hand-off:** when a step has no route, nothing is pushed, the checkout resets to its restore point, and the park is shown on the review page as a setup gap.
-- **Reaching the box (unverified):** Windows 365 has no public address, so ssh would need a private network such as Tailscale. An Azure VM has a public IP with the cloud firewall open for ssh only.
-- **Stage 1 (about 3 days), proofs:**
-  1. ssh in, with the Workflow app session over it.
-  2. The mirror and `:8800` open in the laptop browser through the forward.
-  3. The desktop stays drawn after disconnecting.
-  4. The workspace runs unchanged on the box.
-  5. F5 works from a script.
-  6. Commits merge cleanly.
-  7. One manual baseline ticket.
-- **Stage 2 (6–9 days, about $75/mo):** the review page, the recorded approval, UI scripts, `box-commit` to `ticket/<id>` only, park and reset. About 70–80% of tickets are expected to run without parking.
-- **Stage 3 (+8–12 days):** extension tools over MCP, the internal model API for layouts and security (route proven), clipboard layout paste, a scripted Studio Pro Commit, and Windows 365 for Agents if available.
-- **Done when:** ten tickets in a row with nothing parked.
-- **Merging into `main` (after the autonomy check):** catch the branch up through Studio Pro's Update, re-run the error check, unit tests and pre-commit check, then merge one ticket at a time. A conflict or anything red parks the ticket. Undo is a revert commit. If `main` deploys automatically, the project owner signs off on that before merging turns on.
-- **Decided 2026-10-27:** Gate 1–2 approval goes on a review page. The box merges into `main` itself, switched on after the autonomy check. Until then it pushes to `ticket/<id>`.
+_The cloud-box setup roadmap was removed 2026-11-16 (shelved; in git history)._
 
 ---
 
