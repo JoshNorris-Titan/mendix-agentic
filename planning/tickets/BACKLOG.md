@@ -10,13 +10,16 @@ _30 tickets, 10 open._
 | Status | Count |
 | --- | --- |
 | backlog | 6 |
-| ready | 4 |
+| ready | 3 |
+| in-progress | 1 |
 | done | 19 |
 | cancelled | 1 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -25,7 +28,6 @@ _Nothing in progress._
 | [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | ready | P1 | S |
 | [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | ready | P1 | M |
-| [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | ready | P1 | M |
 
 ## By epic
 
@@ -36,7 +38,7 @@ _backlog · 1/4 done_
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
-| [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | ready | P1 | M |
+| [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | in-progress | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | backlog | P2 | M |
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | backlog | P1 | M |
 

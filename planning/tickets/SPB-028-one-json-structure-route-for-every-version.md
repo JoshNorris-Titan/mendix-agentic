@@ -2,7 +2,7 @@
 id: SPB-028
 title: One JSON structure route for every version
 type: story
-status: ready
+status: in-progress
 priority: P1
 epic: SPB-026
 estimate: M

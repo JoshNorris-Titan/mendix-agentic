@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-028 Gate 1</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--muted:#666;--card:#fff;--line:#ddd;--accent:#2a5bd7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem}.tag{color:var(--muted);font-size:.9rem}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:16px 0;padding:12px 16px}
+legend{font-weight:600;padding:0 4px}label{display:block;margin:6px 0}textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:1rem;cursor:pointer}
+</style></head><body><main>
+<p class="tag">SPB-028 · Gate 1 · feature</p>
+<h1>Claude sets up JSON message shapes on every Studio Pro version</h1>
+<p><strong>Kind of work:</strong> feature.</p>
+<p>Today, when a ticket needs a JSON message shape (what an outside system sends or expects back), Claude can only make one on the newest Studio Pro, and even there it can't check what it made. On the older versions that most of your projects use, it can't make one at all, so that step lands on you.</p>
+<p>Once this is done, Claude will take a sample message, set up the shape the same way Studio Pro would, and check every field afterwards, on all three versions alike. If the sample has blanks or empty lists (which hide what kind of data a field holds), it stops and asks for a fuller sample rather than guessing. When a sample changes later, it tells you which fields were added or dropped, because anything built on the old fields may need fixing.</p>
+<p>This only works when the suite opened Studio Pro, because that is what switches on the back door it uses. A Studio Pro you opened yourself won't have it.</p>
+<p><strong>Where my reading moved from the ticket:</strong> none. This ticket ships no release; SPB-030 does, and it will also switch the back door on for Brookfield, DataConnect and Purchasing, which don't have it set up yet.</p>
+
+<fieldset><legend>1. When JSON work comes up and Studio Pro was opened by hand (back door off)</legend>
+<label><input type="radio" name="q1" value="Close and reopen it through the suite, if there is no unsaved work; otherwise ask" checked> Close and reopen it through the suite, if there's no unsaved work; otherwise ask (recommended)</label>
+<label><input type="radio" name="q1" value="Always stop and ask me to reopen it"> Always stop and ask me</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></fieldset>
+
+<fieldset><legend>Anything else</legend><textarea id="free"></textarea></fieldset>
+<button id="copy">Copy answers</button> <span id="ok" class="tag"></span>
+<script>
+document.getElementById('copy').onclick=async()=>{
+ const g=n=>document.querySelector('input[name='+n+']:checked').value;
+ const t='SPB-028 Gate 1: approved\n1. Studio Pro opened by hand: '+g('q1')+'\nNotes: '+(document.getElementById('free').value||'none');
+ try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied';}catch(e){prompt('Copy:',t);}
+};
+</script></main></body></html>
