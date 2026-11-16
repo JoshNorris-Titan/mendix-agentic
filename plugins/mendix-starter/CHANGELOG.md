@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3 (2026-11-16)
+
+**Old ticket numbers removed.** Nothing for a project to do, and nothing behaves differently.
+
+- Comments, a test name, a reference page and this changelog no longer cite the old planning tickets.
+
 ## 2.0.2 (2026-11-14)
 
 **Needs mendix-agentic 2.2.0** (the dependency is now `^2.2.0`). Nothing for an existing project to do.

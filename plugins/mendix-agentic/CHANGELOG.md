@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.1 (2026-11-16)
+
+**Old ticket numbers removed.** Nothing for a project to do, and nothing behaves differently.
+
+- The suite's comments, test names, docs and this changelog no longer cite this repository's old planning tickets or
+  its deleted review pages; the ticket board was cleared and numbering starts again. Facts and dates are kept.
+
 ## 2.3.0 (2026-11-16)
 
 **"Commit as you go" for a session, and a failed commit that changed nothing doesn't use up Josh's ask**.

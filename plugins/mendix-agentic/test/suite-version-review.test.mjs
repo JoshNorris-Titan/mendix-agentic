@@ -1,4 +1,4 @@
-// SPB-254: the fixes studio-agentic's two review rounds made to its copy of the session-start release notice and the
+// The fixes studio-agentic's two review rounds made to its copy of the session-start release notice and the
 // upgrade (its SAG-055 and SAG-174), ported here. Each test is the twin of studio-agentic's
 // tests/suite-version-review1.test.mjs or suite-version-review2.test.mjs case of the same number, with this suite's
 // names (mendix-project.json, the mendix-agentic data names, MENDIX_AGENTIC_*), plus the mendix-starter step.
@@ -96,7 +96,7 @@ test("review 1.4: versions with fewer than three parts compare padded; a non-num
     fs.writeFileSync(f, JSON.stringify(j));
     const r = upgrade(w);
     assert.equal(r.status, 2);
-    // SPB-283/286: the git ask rules are written first, so the refusal says the install was not changed
+    // the git ask rules are written first, so the refusal says the install was not changed
     assert.match(r.stderr, /no readable version \("unknown"\)[\s\S]*(Nothing changed|the install was not changed)/);
     assert.equal(w.calls(), "");
   } finally { w.done(); }
@@ -250,7 +250,7 @@ test("review 2.3: another plugin's files in the data folder, a foreign releases 
   try {
     const data = w.data;
     fs.mkdirSync(data, { recursive: true });
-    // studio-agentic's names in the same folder, and this plugin's own names from before SPB-254
+    // studio-agentic's names in the same folder, and this plugin's own earlier unprefixed names
     const theirs = path.join(data, "studio-agentic-releases.git");
     execFileSync("git", ["init", "--bare", "-q", theirs]);
     execFileSync("git", ["-C", theirs, "remote", "add", "origin", "https://example.invalid/theirs.git"]);
@@ -363,7 +363,7 @@ test("review 2.7: GIT_DEFAULT_HASH and the ref-format variables don't change the
 
 // ---- mendix-starter -----------------------------------------------------------------------------------------------
 
-test("SPB-254: the mendix-starter step runs through the same claude runner, and its failure is refused after recording", () => {
+test("the mendix-starter step runs through the same claude runner, and its failure is refused after recording", () => {
   const w = setup({ starter: true, recorded: "1.0.0" });
   try {
     w.env.FAKE_FAIL = "update";
@@ -385,9 +385,9 @@ await import(pathToFileURL(${JSON.stringify(w.fake)}).href);
   } finally { w.done(); }
 });
 
-// ---- SPB-254 review, round 1 --------------------------------------------------------------------------------------
+// ---- Review, round 1 -----------------------------------------------------------------------------------------------
 
-test("SPB-254 r1.1: a delete that can't finish (a file held open) leaves the repository ours, and a later read recovers", () => {
+test("r1.1: a delete that can't finish (a file held open) leaves the repository ours, and a later read recovers", () => {
   const w = setup();
   try {
     refresh(w);
@@ -413,7 +413,7 @@ test("SPB-254 r1.1: a delete that can't finish (a file held open) leaves the rep
   } finally { w.done(); }
 });
 
-test("SPB-254 r1.1: a reader that finds the lock held by a live reader neither fetches nor deletes; a dead or old lock is cleared", () => {
+test("r1.1: a reader that finds the lock held by a live reader neither fetches nor deletes; a dead or old lock is cleared", () => {
   const w = setup();
   try {
     refresh(w);
@@ -443,7 +443,7 @@ test("SPB-254 r1.1: a reader that finds the lock held by a live reader neither f
   } finally { w.done(); }
 });
 
-test("SPB-254 r1.2: a recorded \"suite\" that isn't exactly X.Y.Z (a date, \"1.1\") is pointed at the upgrade", () => {
+test("r1.2: a recorded \"suite\" that isn't exactly X.Y.Z (a date, \"1.1\") is pointed at the upgrade", () => {
   for (const bad of ["2026-11-07", "1.1", "1-2"]) {
     const w = setup({ installed: "1.1.0", recorded: bad });
     try {
@@ -463,7 +463,7 @@ test("SPB-254 r1.2: a recorded \"suite\" that isn't exactly X.Y.Z (a date, \"1.1
   } finally { w.done(); }
 });
 
-test("SPB-254 r1.3 and r1.4: claude steps never prompt for credentials, and the project file is written whole, nothing left beside it", () => {
+test("r1.3 and r1.4: claude steps never prompt for credentials, and the project file is written whole, nothing left beside it", () => {
   const w = setup({ starter: true, projectJson: "\ufeff{\r\n  \"suite\": \"1.0.0\"\r\n}\r\n" });
   try {
     w.env.GIT_TERMINAL_PROMPT = "1";
