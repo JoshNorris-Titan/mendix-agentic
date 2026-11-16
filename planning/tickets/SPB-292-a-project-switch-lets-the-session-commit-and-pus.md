@@ -2,7 +2,7 @@
 id: SPB-292
 title: Saying commit as you go once lets the session commit and push for the rest of it
 type: task
-status: in-review
+status: done
 priority: P1
 epic: SPB-097
 estimate: M
@@ -39,4 +39,4 @@ Gate 1 approved 2026-11-16 (planning/reviews/spb-291-292-gate-1.html): Q1 sessio
 - Rollout, one at a time, all six on 2.3.0 (`rollout.txt`): Titan Time, WebCoQuote, DataConnect, Purchasing working tree only (the last three aren't git repos); Brookfield bf63b1e and Ameristar 4732eb7 committed and pushed.
 - Live check: the installed 2.3.0 guard run on a copy of Titan Time's real transcript (session 9b52a2b7…) with extra lines, `planning/reviews/spb-291-292-evidence/live-guard-titan-time.txt`: no grant + "okay, go on with TT-822" refused; "commit as you go" then the same allowed; a push refused under the grant; "hang on, let me look" and "stop pushing anything" refused.
 - WebCoQuote's own commit rule removed from its CLAUDE.md (`webcoquote-claude-md.diff`); its confidentiality rules (nothing agentic committed, outward wording) kept.
-- Open for Josh: DataConnect and Purchasing CLAUDE.md say "Josh saves, runs and commits" and that changes stay uncommitted; Brookfield and Ameristar say "Josh commits" main. Those project rules contradict the grant; asked on the evidence page.
+- Josh approved the evidence page (2026-11-16) and chose to reword the four projects commit lines: DataConnect and Purchasing CLAUDE.md now say Josh commits unless he has said "commit as you go" (working tree; not git repos); Brookfield 2b98dff and Ameristar 3e3abcd, committed and pushed.
