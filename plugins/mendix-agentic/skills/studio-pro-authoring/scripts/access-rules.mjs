@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// Plan and check one change to an entity's access rules (SPB-016). Read-only: it reads the rules live over the
+// Studio Pro connection (lib/mcp.mjs refuses write tools) and prints the ped_update_document calls; the session
+// makes them through its own mendix MCP tool, so its hooks (model-preflight, which-app) still run.
+//
+//   node access-rules.mjs plan --entity Mod.Entity --role Mod.Role[,Mod.Role2] [--xpath-has <text> | --no-xpath]
+//        <change> [--out snapshot.json] [--port N] [--version 11.12.2]
+//     change, exactly one of:
+//       --member A,B --rights None|ReadOnly|ReadWrite   one or more members' rights in the matched rule
+//       --default-rights None|ReadOnly|ReadWrite        "default rights for new members"
+//       --xpath "<new XPath>"                           replace the rule's XPath
+//       --create true|false   /   --delete true|false   allow create / delete
+//       --add-role R   /   --remove-role R              one module role (by array add / remove-by-index)
+//       --new-rule  (with --role A[,B] --xpath "[...]" [--member A,B --rights X] [--doc text])
+//                   house style: a row constraint, no create/delete, default rights None sent explicitly,
+//                   an entry for every member (copied from rule 0's list), the named members at --rights, the rest None
+//   node access-rules.mjs check --snapshot <file> [--expect none] [--port N]
+//
+// The rule is matched by its module roles plus XPath, never by position; a member by its qualified attribute or
+// association name (or the short name). No match or more than one exits 1 listing the candidates with their XPath.
+// plan saves every rule with every member (the snapshot, default .claude/state/access-rules-<Entity>-<time>.json)
+// and prints one call per operation. On Studio Pro versions SPB-015 found refusing remove rule, set default rights
+// and set member rights (11.12.2, and any untested version) it prints the Studio Pro steps for Josh instead.
+// Member remove + add is never offered (11.12.2 half-applies it: a duplicate member).
+// check re-reads live: CHANGED for each intended difference, UNEXPECTED for any other, NOT LANDED for an intended
+// one that is missing. Rules are keyed by roles + XPath, so a re-added rule still compares. Absent rights read None.
+// --expect none: expect nothing to have moved (e.g. the change was dropped).
+// Port and version: --port / --version, else the workspace's .claude/mendix-project.json (mcpPort, studioProVersion).
+// Exit: 0 planned / every intended change landed and nothing else moved; 1 no or ambiguous match, refused input,
+// or check found UNEXPECTED / NOT LANDED; 2 usage, no connection, or a read failed.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
+import { connect } from "./lib/mcp.mjs";
+import { versionCaps, normalizeRule, buildPlan, checkRules, describeRule, ruleKey } from "./lib/access-rules-core.mjs";
+
+const [cmd, ...rest] = process.argv.slice(2);
+const { opts } = parseArgs(rest, ["new-rule", "no-xpath"]);
+const stop = (code, msg) => { console.log(msg); process.exit(code); };
+if (!["plan", "check"].includes(cmd)) stop(2, "usage: node access-rules.mjs plan --entity Mod.Entity --role Mod.Role <change> | check --snapshot <file>  (see the header)");
+
+const ws = findWorkspace();
+const project = readProject(ws);
+
+// ---------- live reads ----------
+const parse = (text) => { try { return JSON.parse(text); } catch { const i = text.indexOf("{"), j = text.indexOf("["); const s = [i, j].filter((x) => x >= 0).sort((a, b) => a - b)[0]; try { return JSON.parse(text.slice(s)); } catch { return null; } } };
+// the read returns the node itself or a wrapper keyed by path; take the first array/object under it
+function pick(json, p) {
+  if (json == null) return null;
+  if (Array.isArray(json)) return json;
+  if (Array.isArray(json.results)) return json.results[0]?.result ?? null;
+  for (const k of [p, "result", "results", "value", "data", "nodes"]) if (json[k] !== undefined) return pick(json[k], p);
+  const vals = Object.values(json);
+  if (vals.length === 1 && typeof vals[0] === "object") return pick(vals[0], p);
+  return json;
+}
+async function readArray(mcp, module, p) {
+  const text = await mcp.call("ped_read_document", { documentType: "DomainModels$DomainModel", documentName: module, paths: [p] });
+  const v = pick(parse(text), p);
+  if (!Array.isArray(v)) throw new Error(`read ${module} ${p}: ${text.slice(0, 300)}`);
+  return v;
+}
+async function readRules(mcp, module, entity) {
+  const ents = await readArray(mcp, module, "/entities");
+  const ei = ents.findIndex((e) => e.name === entity);
+  if (ei < 0) throw Object.assign(new Error(`NO ENTITY: ${module}.${entity} not found (entities: ${ents.map((e) => e.name).join(", ")})`), { code: 1 });
+  const base = `/entities/${ei}/accessRules`;
+  const raw = await readArray(mcp, module, base);
+  const rules = [];
+  for (let r = 0; r < raw.length; r++) rules.push(normalizeRule(raw[r], await readArray(mcp, module, `${base}/${r}/memberAccesses`), r));
+  return { entityIndex: ei, rules };
+}
+async function open(port) {
+  if (!port) stop(2, "NO PORT: pass --port or run from a workspace whose .claude/mendix-project.json has mcpPort");
+  try { return await connect(port); } catch (e) { stop(2, `NO CONNECTION on port ${port}: ${e.message}`); }
+}
+const show = (r) => `  ${describeRule(r)}`;
+
+if (cmd === "plan") {
+  const [module, entity, extra] = String(opts.entity ?? "").split(".");
+  if (!module || !entity || extra) stop(2, "--entity Mod.Entity is required");
+  const list = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
+  const bool = (v) => (v === "true" ? true : v === "false" ? false : null);
+  const kinds = ["member", "default-rights", "xpath", "create", "delete", "add-role", "remove-role", "new-rule"].filter((k) => opts[k] !== undefined);
+  const isNew = !!opts["new-rule"];
+  const changeKinds = isNew ? ["new-rule"] : kinds;
+  if (changeKinds.length !== 1) stop(2, `exactly one change is needed (got ${kinds.join(", ") || "none"})`);
+  const kind = changeKinds[0];
+  const change = { roles: list(opts.role), xpathHas: opts["xpath-has"], noXPath: !!opts["no-xpath"] };
+  if (kind === "new-rule") Object.assign(change, { type: "new-rule", xpath: opts.xpath, members: list(opts.member), rights: opts.rights, documentation: typeof opts.doc === "string" ? opts.doc : "" });
+  else if (kind === "member") Object.assign(change, { type: "member-rights", members: list(opts.member), rights: opts.rights });
+  else if (kind === "default-rights") Object.assign(change, { type: "default-rights", rights: opts["default-rights"] });
+  else if (kind === "xpath") Object.assign(change, { type: "xpath", xpath: opts.xpath });
+  else if (kind === "create" || kind === "delete") { const v = bool(opts[kind]); if (v === null) stop(2, `--${kind} true|false`); Object.assign(change, { type: kind, value: v }); }
+  else Object.assign(change, { type: kind, role: opts[kind] });
+
+  const version = typeof opts.version === "string" ? opts.version : project.studioProVersion;
+  const caps = versionCaps(version);
+  const port = opts.port ?? project.mcpPort;
+  const mcp = await open(port);
+  let live;
+  try { live = await readRules(mcp, module, entity); } catch (e) { stop(e.code ?? 2, e.code ? e.message : `READ FAILED: ${e.message}`); }
+
+  const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change });
+  console.log(`== ${module}.${entity} (entity ${live.entityIndex}), ${live.rules.length} rules, Studio Pro ${caps.version}, port ${port}`);
+  if (plan.error) {
+    console.log(plan.error);
+    if (plan.candidates) { console.log("candidates:"); for (const c of plan.candidates) console.log(typeof c === "string" ? `  ${c}` : show(c)); }
+    process.exit(1);
+  }
+  for (const n of plan.notes) console.log(n);
+
+  const snapshot = { takenAt: new Date().toISOString(), port: Number(port), studioProVersion: caps.version, module, entity, entityIndex: live.entityIndex, change, intent: plan.intent, rules: live.rules };
+  const stamp = snapshot.takenAt.replace(/[:.]/g, "-");
+  const outFile = typeof opts.out === "string" ? path.resolve(opts.out)
+    : path.join(ws ? path.join(ws, ".claude", "state") : os.tmpdir(), `access-rules-${module}.${entity}-${stamp}.json`);
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, JSON.stringify(snapshot, null, 2));
+  console.log(`SNAPSHOT ${outFile} (every rule, every member)`);
+
+  if (plan.studioProSteps.length) {
+    console.log(`\nSTUDIO PRO STEPS for Josh (${caps.note}; no MCP call is offered):`);
+    plan.studioProSteps.forEach((s, i) => console.log(`  ${i + 1}. ${s}`));
+  }
+  if (plan.calls.length) {
+    console.log(`\nCALLS: ${plan.calls.length}, one operation each, in order; read back after each (run check):`);
+    plan.calls.forEach((c, i) => console.log(`--- call ${i + 1} of ${plan.calls.length}: ${c.tool}\n${JSON.stringify(c.args)}`));
+  }
+  if (plan.fallback.length) {
+    console.log(`\nFALLBACK only if the call above is refused (Studio Pro ${caps.version} can remove a rule): remove the rule, then add it back with the change. Run check after both:`);
+    plan.fallback.forEach((c, i) => console.log(`--- fallback ${i + 1} of ${plan.fallback.length}: ${c.tool}\n${JSON.stringify(c.args)}`));
+  }
+  if (!caps.tested) console.log(`\nNOTE: ${caps.note}`);
+  console.log(`\nThen: node access-rules.mjs check --snapshot "${outFile}"${opts.port ? ` --port ${port}` : ""}`);
+  process.exit(0);
+}
+
+// ---------- check ----------
+if (typeof opts.snapshot !== "string") stop(2, "check --snapshot <file> is required");
+let snap;
+try { snap = JSON.parse(fs.readFileSync(opts.snapshot, "utf8")); } catch (e) { stop(2, `SNAPSHOT UNREADABLE: ${e.message}`); }
+const intent = opts.expect === "none" ? { type: "none" } : snap.intent;
+const port = opts.port ?? snap.port ?? project.mcpPort;
+const mcp = await open(port);
+let live;
+try { live = await readRules(mcp, snap.module, snap.entity); } catch (e) { stop(2, `READ FAILED: ${e.message}`); }
+let res;
+try { res = checkRules(snap.rules, intent, live.rules); } catch (e) { stop(2, `CHECK FAILED: ${e.message}`); }
+console.log(`== ${snap.module}.${snap.entity}: snapshot ${snap.takenAt} (${snap.rules.length} rules) vs live (${live.rules.length} rules), intent ${intent.type}${intent.ruleKey ? ` on ${intent.ruleKey}` : ""}`);
+for (const d of res.changed) console.log(`CHANGED     ${d.text}`);
+for (const d of res.unexpected) console.log(`UNEXPECTED  ${d.text}`);
+for (const d of res.missing) console.log(`NOT LANDED  ${d.text}`);
+if (!res.changed.length && !res.unexpected.length && !res.missing.length) console.log("no differences");
+console.log(res.ok ? "OK: every intended change landed and nothing else moved" : "FAILED");
+if (res.ok && live.rules.length) for (const r of live.rules) if (ruleKey(r) && r.members.length === 0) console.log(`NOTE: ${describeRule(r)} has no member entries`);
+process.exit(res.ok ? 0 : 1);
