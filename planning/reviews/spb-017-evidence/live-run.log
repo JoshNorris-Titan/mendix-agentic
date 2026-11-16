@@ -1,0 +1,47 @@
+setup add ZZ_FirstRule: SUCCESS: All operations have been performed successfully.
+setup add ZZ_FirstRuleGroup: SUCCESS: All operations have been performed successfully.
+setup add ZZ_FirstRule_ZZ_FirstRuleGroup: SUCCESS: All operations have been performed successfully.
+entity ZZ_FirstRule at 4; its rules: {"folderPath":"","results":[{"path":"/entities/4/accessRules","result":[]}]}
+associations (raw read, for the member list): {"folderPath":"","results":[{"path":"/associations","result":[{"$Type":"DomainModels$Association","$QualifiedName":"MyFirstModule.ZZ_AccessItem_ZZ_AccessItemGroup","deleteBehavior":{"$Type":"DomainModels$AssociationDeleteBehavior"},"source":null,"name":"ZZ_AccessItem_ZZ_AccessItemGroup","type":"Reference","owner":"Default","storageFormat":"Column","parent":"$id(/entities/0)","documentation":"","child":"$id(/entities/1)","parentConnection":{"x":50,"y":0},"childConnection":{"x":50,"y":100}},{"$Type":"DomainModels$Association","$QualifiedName":"MyFirstModule.ZZ_AccessItem2_ZZ_AccessItem2Group","deleteBehavior":{"$Type":"DomainModels$AssociationDeleteBehavior"},"source":null,"name":"ZZ_AccessItem2_ZZ_AccessItem2Group","type":"Reference","owner":"Default","storageFormat":"Column","parent":"$id(/entities/2)","documentation":"","child":"$id(/entities/3)","parentConnection":{"x":50,"y":0},"childConnection":{"x":50,"y":100}},{"$Type":"DomainModels$Association","$QualifiedName":"MyFirstModule.ZZ_FirstRule_ZZ_FirstRuleGroup","deleteBehavior":{"$Type":"DomainModels$AssociationDeleteBehavior"},"source":null,"name":"ZZ_FirstRule_ZZ_FirstRuleGroup","type":"Reference","owner":"Default","storageFormat":"Column","parent":"$id(/entities/4)","documentation":"","child":"$id(/entities/5)","parentConnection":{"x":50,"y":0},"childConnection":{"x":50,"y":100}}]}]}
+$ access-rules.mjs plan --entity MyFirstModule.ZZ_FirstRule --new-rule --role MyFirstModule.User --xpath [Amount > 0] --member Label --rights ReadOnly --out C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-new-rule.json
+== MyFirstModule.ZZ_FirstRule (entity 4), 0 rules, Studio Pro 11.12.6, port 7796
+FIRST RULE: member list built from MyFirstModule.ZZ_FirstRule's own attributes and owned associations (3)
+New rule: no create, no delete, default rights for new members None, 3 members (MyFirstModule.ZZ_FirstRule.Label ReadOnly, the rest None).
+SNAPSHOT C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-new-rule.json (every rule, every member)
+
+CALLS: 1, one operation each, in order; read back after each (run check):
+--- call 1 of 1: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","operations":[{"path":"/entities/4/accessRules","operation":{"type":"add","value":{"$Type":"DomainModels$AccessRule","moduleRoles":["MyFirstModule.User"],"allowCreate":false,"allowDelete":false,"defaultMemberAccessRights":"None","xPathConstraint":"[Amount > 0]","documentation":"","memberAccesses":[{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_FirstRule.Label","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_FirstRule.Amount","accessRights":"None"},{"$Type":"DomainModels$MemberAccess","association":"MyFirstModule.ZZ_FirstRule_ZZ_FirstRuleGroup","accessRights":"None"}]}}}]}
+
+Then: node access-rules.mjs check --snapshot "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-new-rule.json" --port 7796
+exit 0
+call: [{"path":"/entities/4/accessRules","operation":{"type":"add","value":{"$Type":"DomainModels$AccessRule","moduleRoles":["MyFirstModule.User"],"allowCreate":false,"allowDelete":false,"defaultMemberAccessRights":"None","xPathConstraint":"[Amount > 0]","documentation":"","memberAccesses":[{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_FirstRule.Label","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_FirstRule.Amount","accessRights":"None"},{"$Type":"DomainModels$MemberAccess","association":"MyFirstModule.ZZ_FirstRule_ZZ_FirstRuleGroup","accessRights":"None"}]}}}]
+ -> SUCCESS: All operations have been performed successfully.
+$ access-rules.mjs check --snapshot C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-new-rule.json
+== MyFirstModule.ZZ_FirstRule: snapshot 2026-11-16T21:49:52.047Z (0 rules) vs live (1 rules), intent new-rule
+CHANGED     rule added: MyFirstModule.User | [Amount>0]
+ERROR CHECK clean
+OK: every intended change landed, nothing else moved, and the error check is clean
+exit 0
+rule members after: {"folderPath":"","results":[{"path":"/entities/4/accessRules/0/memberAccesses","result":[{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_FirstRule.Label","association":"","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","attribute":"MyFirstModule.ZZ_FirstRule.Amount","association":"","accessRights":"None"},{"$Type":"DomainModels$MemberAccess","attribute":"","association":"MyFirstModule.ZZ_FirstRule_ZZ_FirstRuleGroup","accessRights":"None"}]}]}
+$ access-rules.mjs plan --entity MyFirstModule.ZZ_FirstRule --remove-rule --role MyFirstModule.User --xpath-is [Amount > 0] --out C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-remove-rule.json
+== MyFirstModule.ZZ_FirstRule (entity 4), 1 rules, Studio Pro 11.12.6, port 7796
+MATCHED rule 0: roles MyFirstModule.User; XPath [Amount > 0]
+REMOVE: the rule with roles MyFirstModule.User and XPath [Amount > 0] goes; what it granted those roles goes with it unless another rule grants it
+SNAPSHOT C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-remove-rule.json (every rule, every member)
+
+CALLS: 1, one operation each, in order; read back after each (run check):
+--- call 1 of 1: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"MyFirstModule","operations":[{"path":"/entities/4/accessRules","operation":{"type":"remove","index":0}}]}
+
+Then: node access-rules.mjs check --snapshot "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-remove-rule.json" --port 7796
+exit 0
+call: [{"path":"/entities/4/accessRules","operation":{"type":"remove","index":0}}]
+ -> SUCCESS: All operations have been performed successfully.
+$ access-rules.mjs check --snapshot C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a6370fa4e01121f76\planning\reviews\spb-017-evidence\snapshot-remove-rule.json
+== MyFirstModule.ZZ_FirstRule: snapshot 2026-11-16T21:49:53.396Z (1 rules) vs live (0 rules), intent remove-rule on MyFirstModule.User | [Amount>0]
+CHANGED     rule removed: MyFirstModule.User | [Amount>0]
+ERROR CHECK clean
+OK: every intended change landed, nothing else moved, and the error check is clean
+exit 0
+RESULT new-rule plan 0 calls 1 check 0; remove-rule plan 0 calls 1 check 0

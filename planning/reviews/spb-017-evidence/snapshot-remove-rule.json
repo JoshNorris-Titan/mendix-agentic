@@ -1,0 +1,50 @@
+{
+  "takenAt": "2026-11-16T21:49:53.396Z",
+  "port": 7796,
+  "studioProVersion": "11.12.6",
+  "module": "MyFirstModule",
+  "entity": "ZZ_FirstRule",
+  "entityIndex": 4,
+  "change": {
+    "roles": [
+      "MyFirstModule.User"
+    ],
+    "xpathIs": "[Amount > 0]",
+    "noXPath": false,
+    "type": "remove-rule"
+  },
+  "intent": {
+    "type": "remove-rule",
+    "ruleKey": "MyFirstModule.User | [Amount>0]"
+  },
+  "rules": [
+    {
+      "index": 0,
+      "moduleRoles": [
+        "MyFirstModule.User"
+      ],
+      "xPathConstraint": "[Amount > 0]",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "None",
+      "documentation": "",
+      "members": [
+        {
+          "member": "MyFirstModule.ZZ_FirstRule.Label",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "MyFirstModule.ZZ_FirstRule.Amount",
+          "kind": "attribute",
+          "accessRights": "None"
+        },
+        {
+          "member": "MyFirstModule.ZZ_FirstRule_ZZ_FirstRuleGroup",
+          "kind": "association",
+          "accessRights": "None"
+        }
+      ]
+    }
+  ]
+}

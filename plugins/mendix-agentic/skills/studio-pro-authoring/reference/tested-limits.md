@@ -57,7 +57,8 @@ Notes:
   is a Studio Pro step for Josh (`access-rules.mjs`, `security.md`).
 - Clean-up the connection can't do (no delete): throwaway `ZZ_AccessRules` (empty module),
   `MyFirstModule.ZZ_AccessItem`, `ZZ_AccessItemGroup` (+ association), `ZZ_AccessItem2`,
-  `ZZ_AccessItem2Group` (+ association), `Main.ZZ_AccessItem`, `Main.ZZ_AccessItemGroup`
+  `ZZ_AccessItem2Group` (+ association), `MyFirstModule.ZZ_FirstRule`, `ZZ_FirstRuleGroup`
+  (+ association; SPB-017 live run, no rules left), `Main.ZZ_AccessItem`, `Main.ZZ_AccessItemGroup`
   (+ association); tt-proof `ZZ_AccessRules` module (with `ZZ_Item`, `ZZ_ItemGroup`, their
   association and 4 rules), `Main.ZZ_AccessItem`,
   `Main.ZZ_AccessItemGroup` (+ association); the 11.15 copy is a throwaway folder
