@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPB-288 Proof review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; the summary first, then the plan in order, then the questions as a form. Tokens match the project's style.css. */
+:root {
+  --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
+  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; padding-block: 32px 72px; display: grid; gap: 36px; }
+h1, h2 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+header { display: grid; gap: 10px; }
+.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
+section { display: grid; gap: 14px; }
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; display: grid; gap: 14px; }
+.moved { border-left: 3px solid var(--human); padding-left: 14px; color: var(--ink); }
+.moved b { color: var(--human); }
+ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font: 600 1.1rem/1 var(--display); color: var(--muted); }
+ol.steps li.now::before { color: var(--accent); }
+ol.steps li.now { font-weight: 500; }
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+form { display: grid; gap: 22px; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px 18px; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+fieldset p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
+label.opt input { margin-top: 5px; accent-color: var(--accent); }
+.rec { color: var(--accent); font-size: 13px; font-weight: 600; }
+textarea { width: 100%; min-height: 90px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+button { font: 600 15px/1 var(--body); background: var(--accent); color: var(--bg); border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid var(--human); outline-offset: 2px; }
+#status { color: var(--muted); font-size: 14px; }
+#out { width: 100%; font: 13px/1.5 var(--mono); }
+pre.diff { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 12px/1.45 var(--mono); max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0; }
+pre.diff .a { color: var(--accent); } pre.diff .d { color: var(--muted); text-decoration: line-through; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+summary { cursor: pointer; font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td, th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+ul.facts { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+</style>
+
+<main>
+  <header>
+    <span class="eyebrow">SPB-288 · Proof review · waiting for your approval</span>
+    <h1>Purchasing on the suite: the throwaway copy works</h1>
+    <span class="kind">Proof</span>
+  </header>
+
+  <section class="summary">
+    <p>A full copy of Purchasing now runs on the suite in a throwaway folder. The app itself is unchanged: same branch, same last commit, nothing modified. The suite's health check is all clear, a new session there loads the suite and reads Purchasing's own rules, and the style checks pass with today's problems accepted. Nothing in the real Purchasing folder has changed yet.</p>
+    <p class="moved"><b>Two things I'd like you to know:</b> the old setup had its own check that refused any commit from Claude. The suite doesn't, by design (that changed for every project last week): Claude only commits through the suite's own commit step, and only when you ask in your own words. Purchasing's rules still say you save and commit from Studio Pro, and a session opened inside the app folder itself is still refused commits. Second, the DataConnect module inside Purchasing turned out to be DataConnect's published data feed as Purchasing receives it, not a copy of the whole module. The rule is the same: it's changed in DataConnect and refreshed here.</p>
+  </section>
+
+  <section>
+    <h2>What the copy shows</h2>
+    <ul class="facts">
+      <li><b>Health check:</b> all clear: its own connection number 7783, the app found, on <code>main</code>, git ask rules in place, standard Mendix mode on.</li>
+      <li><b>Session start:</b> 27 suite skills, <code># Purchasing: project rules</code> read, unit tests and new end-to-end tests left out.</li>
+      <li><b>Safety checks:</b> command-line model writes, container runs and shell writes into the app are refused; status, lint and the lint-rule copy are allowed.</li>
+      <li><b>Style checks:</b> 1,934 of 1,934 of today's findings accepted in a new list (762 rows), full mode. Two security findings plus three project-level security settings (demo users on, guest access on, strict mode off) are marked open for you, not judged right.</li>
+      <li><b>Retired:</b> 3 hooks, 11 commands, the second instruction file, the editor extension, 47 of 56 notes. <b>Kept:</b> 9 integration notes, the 17 plans, the old change scripts as an archive, the mock SAP service (it stays in the app folder, out of the team repo as before).</li>
+      <li><b>No private copies:</b> the only workspace files equal to suite files are the 29 lint rules, which have to sit beside the app file for the lint tool to find them (the same as DataConnect).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The instruction file</h2>
+    <p>192 lines down to 131. What the suite already gives every session (gates, connection rules, safety checks, commands) is cut; what's particular to Purchasing stays.</p>
+    <details><summary>The new file</summary><pre class="diff"># Purchasing: project rules
+
+The mendix-agentic suite provides the gates, the safety checks and the general rules; this file
+holds Purchasing&#x27;s own rules, and they win wherever they differ from the suite. Moved onto the
+suite on 2026-11-15 (SPB-288); the rules below are the ones from the old setup that the suite
+doesn&#x27;t already give every session.
+
+## The app
+
+- Mendix **11.12.2** purchase-request → multi-level approval → purchase-order app, with the orders
+  sent to SAP. `main\Purchasing.mpr`, saved by 11.12.2, so open it only in 11.12.2, with the
+  suite&#x27;s `open-studio-pro` (port **7783**, its own; Titan Time, WebCoQuote and DataConnect use the
+  same Studio Pro version on 7782, 7787 and 7788, and only one 11.12.2 Studio Pro can be open at a
+  time).
+- Tickets are **`PUR-###`**, pasted into the session as text. There is no Jira or Linear connector
+  for this project.
+- **Josh saves, runs and commits.** Never press Ctrl+S or F5, and never fake a save through the
+  connection&#x27;s file writes. The normal end of a ticket is *live in Studio Pro, unsaved*; say so at
+  the hand-off. Josh reviews, saves and commits from Studio Pro (a CLI commit loses metadata and
+  can break the Mendix Cloud deploy).
+- **Work on `main`, no ticket branch.** Changes stay uncommitted on the main line.
+
+## Layout: nothing agentic goes in the team repo
+
+```
+Mendix\Purchasing\         &lt;- sessions run HERE. All agentic config lives here.
+  CLAUDE.md  .mcp.json  .playwright\
+  .claude\                 mendix-project.json, settings.json
+  .ai-context\skills\      Purchasing&#x27;s integration notes, read on demand
+  docs\lint-register.md
+  plans\                   approved plans (PUR-###), and investigations that outlive a session
+  mdlsource\               archive: the mxcli-era change scripts
+  main\                    &lt;- the Purchasing model repo (Team Server). Nothing agentic is committed there.
+```
+
+- Start sessions at the workspace root. A session opened inside `main\` still reads this file but
+  has no suite and no Studio Pro connection; `main\.claude\settings.json` denies git commit, push
+  and the destructive forms (reset --hard, checkout --, restore ., clean -f, stash drop/clear) there.
+- The only agentic files in `main\` are gitignored: `.claude\lint-rules\` (where `mxcli lint`
+  loads rules from, by design), `main\CLAUDE.md` (a pointer here), `main\.claude\settings.json`, and
+  mxcli&#x27;s catalog `.mxcli\`. The suite&#x27;s restore point before each model write adds a snapshot
+  object to `main\.git`; it is never committed or pushed.
+- `main\mock-odata\` (gitignored, a local dev tool) is an offline stand-in for DataConnect&#x27;s OData
+  service, so the app can sync master data and submit orders without the real endpoint. See its
+  README; it listens on `http://localhost:4004/odata/DataConnect/v1/`.
+- `main\docs\dev-notes\` is the team&#x27;s own notes and **is** in the team repo; leave it to Josh.
+- `.playwright\cli.config.json` keeps `playwright-cli` headless, isolated, and on localhost
+  8079-8085 only.
+- **Backup:** none of this is in the team repo. `C:\Users\Josh\purchasing-agentic-config` holds a
+  copy; run its `backup.ps1` after changing these files, and `restore.ps1` after a re-download.
+
+## Modules owned elsewhere: not changed from Purchasing
+
+- **`DataConnect`** here is the consumed OData service of the DataConnect app (19 entities, one
+  consumed service), and **`DataConnect_UI`** comes with it. The contract belongs to the DataConnect
+  project (`C:\Users\Josh\Mendix\DataConnect`); a hand edit here drifts from it and is lost on the
+  next refresh. If Purchasing needs something different from DataConnect, the change is made in
+  DataConnect and the service is refreshed here, and the plan says so.
+- **`SAPODataConnector`** is the Marketplace module (7.1.6); it is updated from the Marketplace,
+  never edited.
+- All three are left out of lint (`lint.exclude`) for the same reason. Purchasing&#x27;s own mappings and
+  microflows that *use* them are Purchasing&#x27;s, and change as normal.
+
+## How a ticket runs here
+
+The suite&#x27;s six gates: 1 understand, 2 plan, 3 build, 4 review, 5 prove, 6 summary. On top of
+them:
+
+- **Bugs: one hypothesis before any plan.** At Gate 1 a bug also gets, after the plain summary, one
+  hypothesis: what you believe causes it, the **specific evidence** (document, microflow step,
+  data, quoted, not paraphrased), what you&#x27;d expect to see if it were true and what would disprove
+  it, and your honest confidence. Then stop. If Josh disagrees, form the *next* hypothesis from
+  what his disagreement rules out; don&#x27;t try fixes to see what sticks. Features skip the
+  hypothesis.
+- **The plan** names what&#x27;s out of scope and writes acceptance criteria as concrete assertions:
+  &quot;reading `PurchaseApprovals.Y` over the connection shows `X:Type`&quot;, &quot;OQL `Z` returns N rows&quot;,
+  &quot;the approver&#x27;s overview lists the request after submit&quot;. Once Josh approves it, save a copy to
+  `plans\PUR-&lt;ticket&gt;-&lt;short-desc&gt;.md`: this project keeps a record of every approved plan.
+- **The hand-off** (Gate 6, the summary) names every element touched, restates the criteria against
+  the evidence, says plainly that it is live but unsaved, and calls out every deviation from the
+  approved plan.
+
+## Tests and verification
+
+There are **no unit tests and no end-to-end suite** yet. The verification ladder replaces them; use
+the cheapest rung that fits and show the evidence:
+
+| What changed | How it&#x27;s proven | App run? |
+| --- | --- | --- |
+| Entity, attribute, association, security, microflow shape | read it back over the connection | no |
+| Model consistency | the connection&#x27;s error check | no |
+| Data or microflow behaviour | Josh presses F5 (local, HSQLDB); then `mxcli oql --direct --host localhost --port &lt;admin-port&gt; --token &lt;pass&gt; --json &quot;...&quot;` (admin port and password from App Settings &gt; Configurations &gt; Server) | yes |
+| Something visible in the UI | `playwright-cli`, ad hoc, nothing kept | yes |
+
+## mxcli is read-only here, and why
+
+The host `mxcli` is **v0.12.0** and this model is **11.12.2**. v0.12.0&#x27;s disk writes produce a model
+11.12 refuses to load, `mxcli check` doesn&#x27;t catch it, and v0.12.0 has no way to route a write
+through Studio Pro. Reads are fine (and stale until Josh saves). The suite&#x27;s command guard refuses
+its writes, `docker` included. For what the connection can&#x27;t read (snippets, layouts, the call
+graph), use the suite&#x27;s `lint-toolkit` (snippet, explore, diff, catalog). `main\mxcli` is a Linux
+build left from the devcontainer era; use the host&#x27;s `mxcli` on PATH.
+
+## Reference notes
+
+`.ai-context\skills\` keeps only Purchasing&#x27;s integration notes: `odata-data-sharing`,
+`rest-client`, `rest-call-from-json`, `json-structures-and-mappings`, `database-connections`,
+`business-events`, `java-actions`, `java-dependencies`, `browse-integrations`. Read the one that
+matches the task, at most one before acting. They were written for the old mxcli-write way of
+working: their Mendix guidance holds, their mxcli write commands don&#x27;t (the suite&#x27;s
+`studio-pro-authoring` is the authoring path).
+
+- Never paste raw connection payloads or MDL in chat; describe changes as a numbered plain-language
+  list, and show the raw form only when asked.
+
+## Project map
+
+- **PurchaseApprovals**: the app: 34 entities, 390 microflows, 90 pages, 2 workflows
+  (`PurchaseRequestItem`, `PurchaseRequestItem_Budgetary`). Microflows are named `ACT_` (UI action),
+  `DS_` (data source), `SUB_` (helper) and `VAL_` (validation). Core flow: `Request` →
+  `RequestItem` → multi-level approval (amount and cost-centre thresholds via `ApprovalLimit`,
+  `Plant`, `PurchasingGroup`, `Employee`) → `PurchaseOrderHeader` / `PurchaseOrderItem` → SAP.
+- **Administrative** and **AuthZ**: the app&#x27;s own small helper modules.
+- **DataConnect** / **DataConnect_UI**: DataConnect&#x27;s consumed OData service (above).
+  **SAPODataConnector**: the Marketplace SAP connector (above).
+- AI features: **GenAICommons**, **ConversationalUI**, **MCPClient**, **AgentCommons** (the approval
+  assistant). Other custom-wired Marketplace modules: **Email_Connector**, **DocumentGeneration**
+  (PO documents), **ExcelImporter** / **DataImporter** (bulk request import), **AuditTrail**,
+  **XLSReport**. Everything else is standard Mendix Marketplace or system. 32 modules in all.
+- Roles: **Requester**, **Approver**, **CorporatePurchaser**, **PlantPurchaser**,
+  **Administrator**. Sign-in is **OIDC** / **MendixSSO**.
+</pre></details>
+    <details><summary>Old vs new, line by line</summary><pre class="diff">@@ -1,192 +1,131 @@
+<span class="d">-# Mendix Project: Purchasing</span>
+<span class="d">-</span>
+<span class="d">-Mendix **11.12.2** purchase-request → multi-level approval → purchase-order (with SAP sync) app.</span>
+<span class="d">-You edit the model (`Purchasing.mpr`, an opaque binary) **through the Studio Pro MCP server** —</span>
+<span class="d">-Studio Pro is open, holds the live model, and performs every write. `mxcli` is a **read-only**</span>
+<span class="d">-fallback. This file is the operating manual; deep reference lives in `.ai-context/skills/`, read</span>
+<span class="d">-**on demand**.</span>
+<span class="d">-</span>
+<span class="d">-## Golden rules</span>
+<span class="d">-1. **Work directly; never commit.** Make changes as approved, but NEVER `git commit` or</span>
+<span class="d">-   `git push` (denied in settings + blocked by a PreToolUse hook). Josh reviews and commits</span>
+<span class="d">-   from **Studio Pro** — a CLI commit loses metadata and can break Mendix Cloud deploy.</span>
+<span class="d">-2. **Author through MCP, never through the disk.** `mcp__mendix__ped_*` / `pg_patch_page` are</span>
+<span class="d">-   the authoring path. `mxcli exec`, `rename`, `widget init`, `docker` and `-c &quot;&lt;DDL&gt;&quot;` are</span>
+<span class="d">-   **hard-blocked** (see *Why mxcli is read-only*).</span>
+<span class="d">-3. **Read `mendix://studio-pro/system-prompt` before your first MCP tool call** — the server</span>
+<span class="d">-   requires it — and call **`ped_get_schema` for a document type before you write it**.</span>
+<span class="d">-4. **You never save and never run.** No Ctrl+S, no F5, no faking a save via `write_file`.</span>
+<span class="d">-   The normal end state of a ticket is *live in Studio Pro, unsaved*. Say so at handoff.</span>
+<span class="d">-5. **Disk is stale.** Every disk-based read — `mxcli` `SHOW`/`DESCRIBE`/`lint`/`oql`, the</span>
+<span class="d">-   catalog, `git diff`, `mx check` — reflects the **last save**, not the live model. Either</span>
+<span class="d">-   read through MCP, or state the staleness when you report a disk result.</span>
+<span class="d">-6. **Gate before you build.** A **bug** gets a hypothesis approved *before* a plan; a **feature**</span>
+<span class="d">-   goes straight to a plan. Either way the plan is approved before a single write. Stopping at a</span>
+<span class="d">-   gate with nothing built is the expected outcome, not a failure to deliver.</span>
+<span class="d">-7. **Stop after verifying — leave it uncommitted.** Summarize what changed so Josh can review,</span>
+<span class="d">-   fill gaps, save, and commit. That review-and-commit is the human gate.</span>
+<span class="d">-</span>
+<span class="d">-## The four channels</span>
+<span class="d">-| # | Channel | Use for | Status |</span>
+<span class="d">-|---|---------|---------|--------|</span>
+<span class="d">-| 1 | **Studio Pro MCP** (`mcp__mendix__*`, `http://localhost:7782/mcp`) | all model authoring + live reads + validation | **primary** |</span>
+<span class="d">-| 2 | **`mxcli` reads** (`SHOW`, `DESCRIBE`, `SEARCH`, `lint`, `oql`, catalog) | bulk exploration, lint rules, OQL against a running app, **and the MCP read gaps below** (snippets, layouts, call graph) | read-only, **stale until saved** |</span>
+<span class="d">-| 3 | **Playwright** (`/test`) | real UI acceptance | pre-handoff only — **`tests/` doesn&#x27;t exist on this project yet**, see `/test` |</span>
+<span class="d">-| 4 | **`mxcli` writes / MDL / Docker** | — | **blocked** |</span>
+<span class="d">-</span>
+<span class="d">-### Studio Pro MCP tools (17)</span>
+<span class="d">-- **Model read:** `list_modules`, `ped_find_document`, `ped_list_folder`, `ped_read_document`,</span>
+<span class="d">-  `pg_read_page`, `ped_get_schema`</span>
+<span class="d">-- **Model write:** `ped_create_document`, `ped_update_document`, `ped_create_module`,</span>
+<span class="d">-  `pg_patch_page`, `install_marketplace_module`</span>
+<span class="d">-- **Validate:** `ped_check_errors` — the real gate. Validates Studio Pro&#x27;s **in-memory** model,</span>
+<span class="d">-  so it sees your unsaved edit; `mx check` cannot.</span>
+<span class="d">-- **Files / knowledge:** `read_file`, `write_file`, `glob`, `read_skill`,</span>
+<span class="d">-  `search_mendix_knowledge_base`</span>
+<span class="d">-</span>
+<span class="d">-**Known limits.** The MCP server **cannot generate pages** — new pages are Maia-in-Studio-Pro</span>
+<span class="d">-or hand-built via `pg_patch_page` on an existing one. There is no save, run, or commit tool.</span>
+<span class="d">-Web fetches it initiates need approval inside Studio Pro. **Read gaps** — `pg_read_page` takes a</span>
+<span class="d">-*page* name only (no snippet/layout equivalent), and there is no reverse-reference or call graph.</span>
+<span class="d">-Try `ped_read_document` first, then fall back to mxcli: `/snippet` and</span>
+<span class="d">-`.ai-context/skills/mxcli-fallback.md`.</span>
+<span class="d">-</span>
+<span class="d">-**Confirm the target before your first write of a session.** The MCP server belongs to a</span>
+<span class="d">-*Studio Pro instance*, not a project: it serves whatever that instance has open, and port 7782</span>
+<span class="d">-is bound by whichever Studio Pro started first. Run `list_modules` and confirm you see</span>
+<span class="d">-`PurchaseApprovals`, `DataConnect`, `SAPODataConnector` — if you don&#x27;t (e.g. you see</span>
+<span class="d">-`Main`/`Core`/`Titan_Theme`), you are pointed at another app on this host (Titan Time,</span>
+<span class="d">-DataConnect-main, WebCoQuote-main).</span>
+<span class="d">-</span>
+<span class="d">-### Why mxcli is read-only here</span>
+<span class="d">-The host `mxcli` is **v0.12.0**; this model is **11.12.2**. v0.12.0 disk writes produce a model</span>
+<span class="d">-11.12 refuses to load, `mxcli check` does **not** catch it, and v0.12.0 has no `--mcp` flag to</span>
+<span class="d">-route the write through Studio Pro. Reads are unaffected.</span>
+<span class="d">-</span>
+<span class="d">-## The development loop (per ticket)</span>
+<span class="d">-</span>
+<span class="d">-Josh points at a ticket (**PUR-###**) or describes a problem. There is no Jira/Linear MCP</span>
+<span class="d">-configured for this project, so tickets arrive by description, not by fetch.</span>
+<span class="d">-**First decide which of the two paths it is — bug or feature — and say which one you&#x27;re on.**</span>
+<span class="d">-Both paths end at the same execute/verify steps; the bug path has one extra gate in front.</span>
+<span class="d">-</span>
+<span class="d">-### Gate 1 — bugs only: the hypothesis</span>
+<span class="d">-Investigate **read-only** first, then state **one** hypothesis:</span>
+<span class="d">-- what you believe is causing it, and the **specific evidence** for it (document, microflow</span>
+<span class="d">-  step, data — quoted, not paraphrased);</span>
+<span class="d">-- what you&#x27;d expect to see if it were true, and what would **disprove** it;</span>
+<span class="d">-- your confidence, honestly. &quot;Most likely of three&quot; is a useful answer; false certainty isn&#x27;t.</span>
+<span class="d">-</span>
+<span class="d">-**Then STOP.** No plan, no fix, no &quot;while I&#x27;m here&quot;. If Josh disagrees, form the *next*</span>
+<span class="d">-hypothesis from what his disagreement rules out — don&#x27;t start trying fixes to see what sticks.</span>
+<span class="d">-Features skip this gate entirely.</span>
+<span class="d">-</span>
+<span class="d">-### Gate 2 — both paths: the plan</span>
+<span class="d">-A numbered plain-language plan with **acceptance criteria written as concrete assertions** —</span>
+<span class="d">-&quot;`ped_read_document` on `PurchaseApprovals.Y` shows `X:Type`&quot;, &quot;OQL `Z` returns N rows&quot;, &quot;the</span>
+<span class="d">-approver&#x27;s overview lists the request after submit&quot;. Name what&#x27;s **out of scope**. Use plan mode</span>
+<span class="d">-so the plan comes back for explicit approval. **STOP until Josh gives the go.** Once approved,</span>
+<span class="d">-also save the plan to `plans/PUR-&lt;ticket&gt;-&lt;desc&gt;.md` — this project keeps a durable record of</span>
+<span class="d">-every approved plan there.</span>
+<span class="d">-</span>
+<span class="d">-### Execute (only after the go)</span>
+<span class="d">-1. **Explore.** Live: `list_modules` → `ped_find_document` → `ped_read_document`. Bulk sweeps:</span>
+<span class="d">-   `mxcli search`, `SHOW IMPACT OF`, `SHOW CONTEXT OF` (stale caveat applies). Delegate large</span>
+<span class="d">-   dumps to a subagent. Read the one relevant skill.</span>
+<span class="d">-2. **Get the schema:** `ped_get_schema` for each document type you&#x27;re about to create or update.</span>
+<span class="d">-   Do not hand-shape a payload from memory.</span>
+<span class="d">-3. **Write:** `ped_create_document` / `ped_update_document` / `pg_patch_page`. A PreToolUse hook</span>
+<span class="d">-   takes a `git stash create` checkpoint of the last-saved state first.</span>
+<span class="d">-4. **Validate:** `ped_check_errors`. Non-negotiable — the only check that sees the change.</span>
+<span class="d">-5. **Verify with the cheapest check that fits, and show the evidence** (don&#x27;t just claim it):</span>
+<span class="d">-   - *Structure* (entity/attr/assoc/security/microflow shape) → `ped_read_document` /</span>
+<span class="d">-     `pg_read_page` on the changed element. **No app run.**</span>
+<span class="d">-   - *Data / logic behaviour* → ask Josh to press **F5** (local Jetty + HSQLDB, no container),</span>
+<span class="d">-     then assert with `mxcli oql --direct --host localhost --port &lt;admin-port&gt; --token &lt;pass&gt;</span>
+<span class="d">-     --json &quot;…&quot;`. Admin port/password come from App Settings → Configurations → Server.</span>
+<span class="d">-   - *Real UI* → Playwright, once `tests/` exists (see `/test`).</span>
+<span class="d">-6. **Review:** `/code-review` on what changed (correctness vs the ticket, not style).</span>
+<span class="d">-7. **STOP — leave it unsaved and uncommitted.** Summarize the changes, name the elements you</span>
+<span class="d">-   touched, restate the acceptance criteria against the evidence, and say plainly that it is</span>
+<span class="d">-   live-but-unsaved in Studio Pro. **Deviations from the approved plan get called out here**,</span>
+<span class="d">-   not buried.</span>
+<span class="d">-</span>
+<span class="d">-### Gate 3 — after Josh accepts: tests</span>
+<span class="d">-Only once Josh has looked at the change and said it&#x27;s good. `tests/` doesn&#x27;t exist yet on this</span>
+<span class="d">-project — see `/test` for what setting it up (a Playwright/mxcli suite, mirroring TitanTime&#x27;s)</span>
+<span class="d">-would take. Until then this gate is manual verification per step 5 above.</span>
+<span class="d">-</span>
+<span class="d">-## Session hygiene</span>
+<span class="d">-- **One ticket per session; `/clear` between unrelated tickets.** Quality degrades as context</span>
+<span class="d">-  fills. After two failed corrections on the same issue, `/clear` and re-prompt with what you</span>
+<span class="d">-  learned — don&#x27;t grind in a polluted context.</span>
+<span class="d">-- **Scope tight:** name the exact entity/microflow/page and a pattern to mimic; state what&#x27;s</span>
+<span class="d">-  out of scope. **Scale the plan to the change** — a one-line change gets a two-line plan — but</span>
+<span class="d">-  the Gate 2 approval still applies. There is no &quot;too small to plan&quot;.</span>
+<span class="d">-- If Studio Pro is closed or restarted, the MCP server goes with it — re-check `list_modules`</span>
+<span class="d">-  before writing again.</span>
+<span class="d">-</span>
+<span class="d">-## Communication style</span>
+<span class="d">-- **Never dump raw tool payloads in chat** — not MDL, not PED JSON. Describe changes as a</span>
+<span class="d">-  numbered plain-language list; after approval, apply them silently. Show the raw form only if</span>
+<span class="d">-  explicitly asked.</span>
+<span class="d">-- Report what you verified and how, including which channel the evidence came from (live MCP</span>
+<span class="d">-  vs stale disk).</span>
+<span class="d">-</span>
+<span class="d">-## Skills — read the ONE that matches; don&#x27;t pre-load many</span>
+<span class="d">-- **Start here:** `studio-pro-mcp` (the authoring path).</span>
+<span class="d">-- **When MCP can&#x27;t read it:** `mxcli-fallback` (snippets, layouts, call graph, Studio Pro closed).</span>
+<span class="d">-- **Day-to-day:** `write-microflows`, `create-page`, `alter-page`, `generate-domain-model`</span>
+<span class="d">-  / `mdl-entities`, `manage-security`, `demo-data`, `run-app`, `verify-with-oql`, `test-app`,</span>
+<span class="d">-  `check-syntax`, `write-oql-queries`.</span>
+<span class="d">-- **Patterns:** `patterns-crud`, `patterns-data-processing`, `validation-microflows`,</span>
+<span class="d">-  `overview-pages`, `master-detail-pages`, `bulk-widget-updates`.</span>
+<span class="d">-- **Integration (this app uses several):** `odata-data-sharing`, `rest-client`,</span>
+<span class="d">-  `database-connections`, `business-events`, `java-actions`, `migrate-*`.</span>
+<span class="d">-- Most skills were written for the MDL/mxcli era. Their **domain guidance still holds**</span>
+<span class="d">-  (naming, patterns, Mendix semantics); their **mxcli-write commands do not** — translate those</span>
+<span class="d">-  to `ped_*` calls. The server&#x27;s own `read_skill` / `search_mendix_knowledge_base` are the</span>
+<span class="d">-  Mendix-official second opinion. `docker-workflow` is retired — see `run-app`.</span>
+<span class="d">-- Full index + per-skill detail in `.ai-context/skills/`. **Rule: read at most ONE skill</span>
+<span class="d">-  before acting; read a second only if the first points to it.**</span>
+<span class="d">-</span>
+<span class="d">-## Slash commands</span>
+<span class="d">-`/explore` `/validate-project` `/lint` `/test` `/refresh-catalog` `/create-entity`</span>
+<span class="d">-`/create-crud` `/diff-local` `/snippet`</span>
+<span class="d">-</span>
+<span class="d">-(`/check-script` and `/diff-script` are retired — they validated MDL scripts for `mxcli exec`,</span>
+<span class="d">-which is now blocked. Kept on disk for reference.)</span>
+<span class="a">+# Purchasing: project rules</span>
+<span class="a">+</span>
+<span class="a">+The mendix-agentic suite provides the gates, the safety checks and the general rules; this file</span>
+<span class="a">+holds Purchasing&#x27;s own rules, and they win wherever they differ from the suite. Moved onto the</span>
+<span class="a">+suite on 2026-11-15 (SPB-288); the rules below are the ones from the old setup that the suite</span>
+<span class="a">+doesn&#x27;t already give every session.</span>
+<span class="a">+</span>
+<span class="a">+## The app</span>
+<span class="a">+</span>
+<span class="a">+- Mendix **11.12.2** purchase-request → multi-level approval → purchase-order app, with the orders</span>
+<span class="a">+  sent to SAP. `main\Purchasing.mpr`, saved by 11.12.2, so open it only in 11.12.2, with the</span>
+<span class="a">+  suite&#x27;s `open-studio-pro` (port **7783**, its own; Titan Time, WebCoQuote and DataConnect use the</span>
+<span class="a">+  same Studio Pro version on 7782, 7787 and 7788, and only one 11.12.2 Studio Pro can be open at a</span>
+<span class="a">+  time).</span>
+<span class="a">+- Tickets are **`PUR-###`**, pasted into the session as text. There is no Jira or Linear connector</span>
+<span class="a">+  for this project.</span>
+<span class="a">+- **Josh saves, runs and commits.** Never press Ctrl+S or F5, and never fake a save through the</span>
+<span class="a">+  connection&#x27;s file writes. The normal end of a ticket is *live in Studio Pro, unsaved*; say so at</span>
+<span class="a">+  the hand-off. Josh reviews, saves and commits from Studio Pro (a CLI commit loses metadata and</span>
+<span class="a">+  can break the Mendix Cloud deploy).</span>
+<span class="a">+- **Work on `main`, no ticket branch.** Changes stay uncommitted on the main line.</span>
+<span class="a">+</span>
+<span class="a">+## Layout: nothing agentic goes in the team repo</span>
+<span class="a">+</span>
+<span class="a">+```</span>
+<span class="a">+Mendix\Purchasing\         &lt;- sessions run HERE. All agentic config lives here.</span>
+<span class="a">+  CLAUDE.md  .mcp.json  .playwright\</span>
+<span class="a">+  .claude\                 mendix-project.json, settings.json</span>
+<span class="a">+  .ai-context\skills\      Purchasing&#x27;s integration notes, read on demand</span>
+<span class="a">+  docs\lint-register.md</span>
+<span class="a">+  plans\                   approved plans (PUR-###), and investigations that outlive a session</span>
+<span class="a">+  mdlsource\               archive: the mxcli-era change scripts</span>
+<span class="a">+  main\                    &lt;- the Purchasing model repo (Team Server). Nothing agentic is committed there.</span>
+<span class="a">+```</span>
+<span class="a">+</span>
+<span class="a">+- Start sessions at the workspace root. A session opened inside `main\` still reads this file but</span>
+<span class="a">+  has no suite and no Studio Pro connection; `main\.claude\settings.json` denies git commit, push</span>
+<span class="a">+  and the destructive forms (reset --hard, checkout --, restore ., clean -f, stash drop/clear) there.</span>
+<span class="a">+- The only agentic files in `main\` are gitignored: `.claude\lint-rules\` (where `mxcli lint`</span>
+<span class="a">+  loads rules from, by design), `main\CLAUDE.md` (a pointer here), `main\.claude\settings.json`, and</span>
+<span class="a">+  mxcli&#x27;s catalog `.mxcli\`. The suite&#x27;s restore point before each model write adds a snapshot</span>
+<span class="a">+  object to `main\.git`; it is never committed or pushed.</span>
+<span class="a">+- `main\mock-odata\` (gitignored, a local dev tool) is an offline stand-in for DataConnect&#x27;s OData</span>
+<span class="a">+  service, so the app can sync master data and submit orders without the real endpoint. See its</span>
+<span class="a">+  README; it listens on `http://localhost:4004/odata/DataConnect/v1/`.</span>
+<span class="a">+- `main\docs\dev-notes\` is the team&#x27;s own notes and **is** in the team repo; leave it to Josh.</span>
+<span class="a">+- `.playwright\cli.config.json` keeps `playwright-cli` headless, isolated, and on localhost</span>
+<span class="a">+  8079-8085 only.</span>
+<span class="a">+- **Backup:** none of this is in the team repo. `C:\Users\Josh\purchasing-agentic-config` holds a</span>
+<span class="a">+  copy; run its `backup.ps1` after changing these files, and `restore.ps1` after a re-download.</span>
+<span class="a">+</span>
+<span class="a">+## Modules owned elsewhere: not changed from Purchasing</span>
+<span class="a">+</span>
+<span class="a">+- **`DataConnect`** here is the consumed OData service of the DataConnect app (19 entities, one</span>
+<span class="a">+  consumed service), and **`DataConnect_UI`** comes with it. The contract belongs to the DataConnect</span>
+<span class="a">+  project (`C:\Users\Josh\Mendix\DataConnect`); a hand edit here drifts from it and is lost on the</span>
+<span class="a">+  next refresh. If Purchasing needs something different from DataConnect, the change is made in</span>
+<span class="a">+  DataConnect and the service is refreshed here, and the plan says so.</span>
+<span class="a">+- **`SAPODataConnector`** is the Marketplace module (7.1.6); it is updated from the Marketplace,</span>
+<span class="a">+  never edited.</span>
+<span class="a">+- All three are left out of lint (`lint.exclude`) for the same reason. Purchasing&#x27;s own mappings and</span>
+<span class="a">+  microflows that *use* them are Purchasing&#x27;s, and change as normal.</span>
+<span class="a">+</span>
+<span class="a">+## How a ticket runs here</span>
+<span class="a">+</span>
+<span class="a">+The suite&#x27;s six gates: 1 understand, 2 plan, 3 build, 4 review, 5 prove, 6 summary. On top of</span>
+<span class="a">+them:</span>
+<span class="a">+</span>
+<span class="a">+- **Bugs: one hypothesis before any plan.** At Gate 1 a bug also gets, after the plain summary, one</span>
+<span class="a">+  hypothesis: what you believe causes it, the **specific evidence** (document, microflow step,</span>
+<span class="a">+  data, quoted, not paraphrased), what you&#x27;d expect to see if it were true and what would disprove</span>
+<span class="a">+  it, and your honest confidence. Then stop. If Josh disagrees, form the *next* hypothesis from</span>
+<span class="a">+  what his disagreement rules out; don&#x27;t try fixes to see what sticks. Features skip the</span>
+<span class="a">+  hypothesis.</span>
+<span class="a">+- **The plan** names what&#x27;s out of scope and writes acceptance criteria as concrete assertions:</span>
+<span class="a">+  &quot;reading `PurchaseApprovals.Y` over the connection shows `X:Type`&quot;, &quot;OQL `Z` returns N rows&quot;,</span>
+<span class="a">+  &quot;the approver&#x27;s overview lists the request after submit&quot;. Once Josh approves it, save a copy to</span>
+<span class="a">+  `plans\PUR-&lt;ticket&gt;-&lt;short-desc&gt;.md`: this project keeps a record of every approved plan.</span>
+<span class="a">+- **The hand-off** (Gate 6, the summary) names every element touched, restates the criteria against</span>
+<span class="a">+  the evidence, says plainly that it is live but unsaved, and calls out every deviation from the</span>
+<span class="a">+  approved plan.</span>
+<span class="a">+</span>
+<span class="a">+## Tests and verification</span>
+<span class="a">+</span>
+<span class="a">+There are **no unit tests and no end-to-end suite** yet. The verification ladder replaces them; use</span>
+<span class="a">+the cheapest rung that fits and show the evidence:</span>
+<span class="a">+</span>
+<span class="a">+| What changed | How it&#x27;s proven | App run? |</span>
+<span class="a">+| --- | --- | --- |</span>
+<span class="a">+| Entity, attribute, association, security, microflow shape | read it back over the connection | no |</span>
+<span class="a">+| Model consistency | the connection&#x27;s error check | no |</span>
+<span class="a">+| Data or microflow behaviour | Josh presses F5 (local, HSQLDB); then `mxcli oql --direct --host localhost --port &lt;admin-port&gt; --token &lt;pass&gt; --json &quot;...&quot;` (admin port and password from App Settings &gt; Configurations &gt; Server) | yes |</span>
+<span class="a">+| Something visible in the UI | `playwright-cli`, ad hoc, nothing kept | yes |</span>
+<span class="a">+</span>
+<span class="a">+## mxcli is read-only here, and why</span>
+<span class="a">+</span>
+<span class="a">+The host `mxcli` is **v0.12.0** and this model is **11.12.2**. v0.12.0&#x27;s disk writes produce a model</span>
+<span class="a">+11.12 refuses to load, `mxcli check` doesn&#x27;t catch it, and v0.12.0 has no way to route a write</span>
+<span class="a">+through Studio Pro. Reads are fine (and stale until Josh saves). The suite&#x27;s command guard refuses</span>
+<span class="a">+its writes, `docker` included. For what the connection can&#x27;t read (snippets, layouts, the call</span>
+<span class="a">+graph), use the suite&#x27;s `lint-toolkit` (snippet, explore, diff, catalog). `main\mxcli` is a Linux</span>
+<span class="a">+build left from the devcontainer era; use the host&#x27;s `mxcli` on PATH.</span>
+<span class="a">+</span>
+<span class="a">+## Reference notes</span>
+<span class="a">+</span>
+<span class="a">+`.ai-context\skills\` keeps only Purchasing&#x27;s integration notes: `odata-data-sharing`,</span>
+<span class="a">+`rest-client`, `rest-call-from-json`, `json-structures-and-mappings`, `database-connections`,</span>
+<span class="a">+`business-events`, `java-actions`, `java-dependencies`, `browse-integrations`. Read the one that</span>
+<span class="a">+matches the task, at most one before acting. They were written for the old mxcli-write way of</span>
+<span class="a">+working: their Mendix guidance holds, their mxcli write commands don&#x27;t (the suite&#x27;s</span>
+<span class="a">+`studio-pro-authoring` is the authoring path).</span>
+<span class="a">+</span>
+<span class="a">+- Never paste raw connection payloads or MDL in chat; describe changes as a numbered plain-language</span>
+<span class="a">+  list, and show the raw form only when asked.</span>
+ 
+ ## Project map
+<span class="d">-- **PurchaseApprovals** — the app (~289 microflows; naming `ACT_` (UI action) / `DS_` (data</span>
+<span class="d">-  source) / `SUB_` (helper) / `VAL_` (validation); 28 entities; 99 pages; 2 workflows</span>
+<span class="d">-  `PurchaseRequestItem` + `PurchaseRequestItem_Budgetary`). Core flow: `Request` →</span>
+<span class="d">-  `RequestItem` → multi-level approval (amount / cost-center thresholds via `ApprovalLimit`,</span>
+<span class="a">+</span>
+<span class="a">+- **PurchaseApprovals**: the app: 34 entities, 390 microflows, 90 pages, 2 workflows</span>
+<span class="a">+  (`PurchaseRequestItem`, `PurchaseRequestItem_Budgetary`). Microflows are named `ACT_` (UI action),</span>
+<span class="a">+  `DS_` (data source), `SUB_` (helper) and `VAL_` (validation). Core flow: `Request` →</span>
+<span class="a">+  `RequestItem` → multi-level approval (amount and cost-centre thresholds via `ApprovalLimit`,</span>
+   `Plant`, `PurchasingGroup`, `Employee`) → `PurchaseOrderHeader` / `PurchaseOrderItem` → SAP.
+<span class="d">-- **DataConnect** — embedded data-integration module (19 entities, consumed OData).</span>
+<span class="d">-  **SAPODataConnector** — purchase-order sync to SAP.</span>
+<span class="d">-- AI features: **GenAICommons / ConversationalUI / MCPClient / AgentCommons** (approval</span>
+<span class="d">-  assistant). Other custom-wired: **Email_Connector**, **DocumentGeneration** (PO docs),</span>
+<span class="d">-  **ExcelImporter / DataImporter** (bulk request import), **AuditTrail**, **XLSReport**.</span>
+<span class="d">-  Everything else is standard Mendix marketplace/system.</span>
+<span class="d">-- Roles: **Requester** / **Approver** / **CorporatePurchaser** / **PlantPurchaser** /</span>
+<span class="d">-  **Administrator**. Auth = OIDC / MendixSSO.</span>
+<span class="d">-- Tickets: **PUR-###**. (No Jira/Linear MCP is configured for this project.)</span>
+<span class="d">-</span>
+<span class="d">-## Host workflow</span>
+<span class="d">-Claude Code runs **on the Windows host** (no devcontainer) alongside an open Studio Pro 11.12.2.</span>
+<span class="d">-Safety hooks (all match **both** the Bash and PowerShell tools):</span>
+<span class="d">-- `guard-exec.sh` — blocks `git commit`/`git push` on any branch (`git -C &lt;other-repo&gt;` is</span>
+<span class="d">-  exempt) and blocks every mxcli disk-write and `mxcli docker` form.</span>
+<span class="d">-- `pre-write-checkpoint.sh` — on every mutating MCP tool, a real MPRv2 checkpoint via</span>
+<span class="d">-  `git stash create` (captures `.mpr` **and** `mprcontents/`). It snapshots the *last saved*</span>
+<span class="d">-  state; unsaved Studio Pro edits are undone with Ctrl+Z in Studio Pro.</span>
+<span class="d">-- `post-write-remind.sh` — after a mutating MCP tool, restates: unsaved, validate with</span>
+<span class="d">-  `ped_check_errors`, disk reads are stale.</span>
+<span class="d">-</span>
+<span class="d">-The MCP server is registered in `.mcp.json` (project scope) and enabled in</span>
+<span class="d">-`.claude/settings.local.json`. Enable it in Studio Pro under **Preferences → AI → MCP Server**</span>
+<span class="d">-(port 7782) — Studio Pro must have `Purchasing.mpr` open for `list_modules` to show this app.</span>
+<span class="d">-Durable backup of this config: `C:\Users\Josh\purchasing-agentic-config` (run `restore.ps1`</span>
+<span class="d">-after a re-download, then re-activate settings). **Note:** `backup.ps1` there does not yet list</span>
+<span class="d">-`.mcp.json` among the files it copies — add it if you want the MCP registration itself backed up.</span>
+<span class="a">+- **Administrative** and **AuthZ**: the app&#x27;s own small helper modules.</span>
+<span class="a">+- **DataConnect** / **DataConnect_UI**: DataConnect&#x27;s consumed OData service (above).</span>
+<span class="a">+  **SAPODataConnector**: the Marketplace SAP connector (above).</span>
+<span class="a">+- AI features: **GenAICommons**, **ConversationalUI**, **MCPClient**, **AgentCommons** (the approval</span>
+<span class="a">+  assistant). Other custom-wired Marketplace modules: **Email_Connector**, **DocumentGeneration**</span>
+<span class="a">+  (PO documents), **ExcelImporter** / **DataImporter** (bulk request import), **AuditTrail**,</span>
+<span class="a">+  **XLSReport**. Everything else is standard Mendix Marketplace or system. 32 modules in all.</span>
+<span class="a">+- Roles: **Requester**, **Approver**, **CorporatePurchaser**, **PlantPurchaser**,</span>
+<span class="a">+  **Administrator**. Sign-in is **OIDC** / **MendixSSO**.</span></pre></details>
+  </section>
+
+  <section>
+    <h2>Steps, with your stops</h2>
+    <ol class="steps">
+      <li>Gate 1, approved.</li>
+      <li>The throwaway copy, done.</li>
+      <li class="now">This page: you approve the copy. <span class="tag">your stop</span></li>
+      <li>The same move on the real Purchasing (keep it closed in Studio Pro). Its current setup is backed up first, and the existing backup folder is updated to the new layout.</li>
+      <li>The health check there, a fresh reviewer with no context, then an evidence page for your approval. <span class="tag">your stop</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <form id="answers">
+      <fieldset>
+        <legend>1. The instruction file</legend>
+        <p class="why">One rule from the old file I kept on purpose, though DataConnect dropped it: each approved plan is also saved to the plans folder, since Purchasing kept a record of every plan.</p>
+        <label class="opt"><input type="radio" name="q1" value="Use it as drafted, keeping the saved-plan record" checked><span>Use it as drafted, keeping the saved-plan record <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q1" value="As drafted, but drop the saved-plan record (plans stay in chat, like DataConnect)"><span>As drafted, but drop the saved-plan record (plans stay in chat, like DataConnect)</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>2. The open security findings</legend>
+        <p class="why">Demo users on, guest access on, strict mode off, and two access rules. They're accepted only so they don't stop every commit.</p>
+        <label class="opt"><input type="radio" name="q2" value="Leave them accepted as open, and file a Purchasing security review ticket" checked><span>Leave them accepted as open, and file a Purchasing security review ticket <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q2" value="Leave them accepted as open, no ticket"><span>Leave them accepted as open, no ticket</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>3. How the suite builds new screens</legend>
+        <p class="why">Purchasing's tables are Mendix's own data grid (140 places). Standard Mendix mode builds new ones the same way, rather than the suite's hand-built tables.</p>
+        <label class="opt"><input type="radio" name="q3" value="Standard Mendix mode on" checked><span>Standard Mendix mode on <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q3" value="Off: the suite's hand-built tables"><span>Off: the suite's hand-built tables</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>4. The old change scripts (8 scripts from the command-line era)</legend>
+        <p class="why">That way of making changes is retired. They're only a record of past changes.</p>
+        <label class="opt"><input type="radio" name="q4" value="Keep them as an archive in the workspace" checked><span>Keep them as an archive in the workspace <span class="rec">Recommended</span></span></label>
+        <label class="opt"><input type="radio" name="q4" value="Retire them (still in the backup folder's history)"><span>Retire them (still in the backup folder's history)</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Not sure, ticket it"><span>Not sure, ticket it</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Anything else?</legend>
+        <textarea id="notes" placeholder="Corrections, or just 'approved'."></textarea>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" id="copy">Copy answers</button>
+        <span id="status" role="status"></span>
+      </div>
+      <textarea id="out" hidden readonly></textarea>
+    </form>
+  </section>
+</main>
+
+<script>
+document.getElementById('answers').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pick = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '(none)';
+  const notes = document.getElementById('notes').value.trim();
+  const text = [
+    'SPB-288 proof review answers',
+    '1. Instruction file: ' + pick('q1'),
+    '2. Security findings: ' + pick('q2'),
+    '3. Standard Mendix mode: ' + pick('q3'),
+    '4. Old change scripts: ' + pick('q4'),
+    'Notes: ' + (notes || '(none)')
+  ].join('\n');
+  const status = document.getElementById('status');
+  const out = document.getElementById('out');
+  try {
+    await navigator.clipboard.writeText(text);
+    out.hidden = true;
+    status.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    out.value = text; out.hidden = false; out.rows = 7; out.select();
+    status.textContent = 'Copy was blocked. The text is selected below, press Ctrl+C.';
+  }
+});
+</script>

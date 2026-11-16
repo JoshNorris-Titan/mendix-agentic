@@ -1,0 +1,9 @@
+﻿guard-vc.mjs | Bash | git -C main commit -m x => allowed (no output)
+guard-vc.mjs | Bash | git -C main push => allowed (no output)
+guard-vc.mjs | PowerShell | git -C main push origin main => allowed (no output)
+guard-exec.mjs | Bash | mxcli exec foo.mdl -p main/Purchasing.mpr => deny: BLOCKED: 'mxcli exec' writes the Mendix model from the command line. mxcli only reads here: its writes go roun
+guard-exec.mjs | Bash | mxcli docker run -p main/Purchasing.mpr => deny: BLOCKED: 'mxcli docker' builds and runs the app in a container, which is not how the suite runs it. Run the ap
+guard-exec.mjs | Bash | echo x > main/theme/x.txt => deny: BLOCKED: this writes into the Mendix checkout from the shell ('theme/x.txt' in C:\Users\Josh\Mendix\spb-288-pr
+guard-vc.mjs | Bash | git -C main status => allowed (no output)
+guard-exec.mjs | Bash | cp a.star main/.claude/lint-rules/a.star => allowed (no output)
+guard-exec.mjs | Bash | mxcli lint -p main/Purchasing.mpr => allowed (no output)
