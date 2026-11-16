@@ -32,8 +32,7 @@ setting below loosens one, or Josh's word for that session only.
   `autonomous.commitVia: "studio-pro"`, which lets a hands-off run commit and push the app through
   Studio Pro's own Version Control. Claude still never commits over the connection.
 - **Before the first model write, the connection is proven to be this checkout's app, and the
-  checkout is proven current.** Named exception: `preflight.enabled: false`. Session start then
-  says once that the checks are off; check by hand before writing.
+  checkout is proven current.**
 
 Run in the workspace, `node "<suite>/lib/settings.mjs" floor` lists the floor and the exceptions
 the project has in effect (`<suite>` is the mendix-agentic plugin's folder; `--workspace <dir>` names
@@ -49,7 +48,7 @@ another workspace).
   `conventions: "starter"` follows the starter's house style: its chapter is
   `reference/starter-house-style.md`, and session start says so.
 - **Git in the Mendix checkout only looks.** Commit, push, pull or branch via
-  `mendix-agentic:version-control` when Josh asks (commits: or after "commit as you go").
+  `mendix-agentic:version-control` (commit any time; push, pull, branch when Josh asks).
   Model files are never edited directly; every change goes over the connection.
 - **Read the live model, not the files**, and say which you used.
 - **A timeout is not a failure.** A write that times out can still land: re-read and classify,

@@ -10,8 +10,7 @@ description: Gate 4 of the mendix-agentic workflow, run by the main session — 
 code) is still reviewed: the reviewer's Text files, Hygiene and Deploy blocks are the review, at
 the level the tier table gives (cosmetic 1–2; Java or JavaScript action code is logic, 2–3),
 and the model blocks are `n/a`. Otherwise it runs
-at the level picked when the build ended (`gate-3-build`: Josh's pick; with auto-approve, in a hands-off run, or with
-`review.pickLevel: "plan"`, the level recorded there).
+at the level picked when the build ended (`gate-3-build`: Josh's pick; with auto-approve or in a hands-off run, the level recorded there).
 
 ## Launch the reviewers
 

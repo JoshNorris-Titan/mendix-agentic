@@ -32,7 +32,7 @@ async function workspace(project = {}, { savedBy = "11.12.6", branch = "main" } 
   return { ws, app, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 // facts the machine would give, fixed so the plan doesn't depend on this computer
-const calm = { portHolder: null, freeRamGB: 8 };
+const calm = { portHolder: null, freeRamGB: 8, installed: true };
 
 test("versions compare by number, part by part", async () => {
   const { compareVersions } = await load(CHECKOUT);
@@ -75,7 +75,7 @@ test("the machine checks: a listening port and too little free memory each refus
   assert.deepEqual(machineProblems({ port: 7796, portHolder: null, freeRamGB: 1.5, minFreeRamGB: 1.5 }), [], "exactly the floor is enough");
 });
 
-test("the launch settings need no autonomous block, and Josh's launch takes launch.args, not a run's", async () => {
+test("the launch settings need no autonomous block, and Josh's launch adds no arguments, not a run's", async () => {
   const { launchSettings } = await load(LAUNCH);
   const { readSettings } = await load(path.join(ROOT, "lib", "settings.mjs"));
   const w = await workspace({ launch: { args: ["--my-flag"] }, autonomous: { app: "demo", studioProArgs: ["--enable-automation-mode"] } });
@@ -83,7 +83,7 @@ test("the launch settings need no autonomous block, and Josh's launch takes laun
     const s = readSettings(w.ws);
     const mine = launchSettings(s);
     assert.deepEqual(mine.problems, []);
-    assert.deepEqual(mine.settings.args, ["--my-flag"]);
+    assert.deepEqual(mine.settings.args, [], "a retired launch.args is ignored");
     assert.equal(launchSettings(s, { handsOff: true }).settings.args[0], "--enable-automation-mode");
     assert.equal(mine.settings.studioPro, "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe");
     assert.equal(mine.settings.mpr, path.join(w.ws, "main", "Demo.mpr"));
@@ -92,7 +92,7 @@ test("the launch settings need no autonomous block, and Josh's launch takes laun
   try {
     const { settings, problems } = launchSettings(readSettings(bare.ws));
     assert.deepEqual(problems, []);
-    assert.deepEqual(settings.args, [], "no launch.args: no arguments");
+    assert.deepEqual(settings.args, []);
     assert.equal(settings.minFreeRamGB, 1.5);
     assert.equal(settings.branch, "main");
   } finally { bare.done(); }
@@ -103,22 +103,18 @@ test("the plan: a clean workspace has nothing to refuse; the wrong version and b
   const ok = await workspace({});
   try {
     assert.deepEqual(await readSavedBy(path.join(ok.app, "Demo.mpr")), { savedBy: "11.12.6", cause: null });
-    // no Studio Pro where the settings say it's installed: refused
-    const install = path.join(ok.ws, "sp");
-    fs.writeFileSync(path.join(ok.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", studioProVersion: "11.12.6", mcpPort: 7796, studioProInstall: install }));
-    let r = await plan(ok.ws, { facts: calm });
+    // no Studio Pro in Mendix's default folder: refused
+    let r = await plan(ok.ws, { facts: { ...calm, installed: false } });
     assert.equal(r.refuse.length, 1);
-    assert.match(r.refuse[0], /isn't installed at/);
+    assert.match(r.refuse[0], /isn't installed at C:\/Program Files\/Mendix\/11\.12\.6\/modeler\/studiopro\.exe$/);
     // a Studio Pro there: nothing to refuse
-    fs.mkdirSync(path.join(install, "modeler"), { recursive: true });
-    fs.writeFileSync(path.join(install, "modeler", "studiopro.exe"), "");
-    r = await plan(ok.ws, { facts: calm });
+    r = await plan(ok.ws, { facts: { ...calm, installed: true } });
     assert.deepEqual(r.refuse, []);
     assert.deepEqual(r.warn, []);
     assert.equal(r.savedBy, "11.12.6");
     assert.equal(r.actualBranch, "main");
     // the machine's facts reach the plan
-    r = await plan(ok.ws, { facts: { portHolder: 4, freeRamGB: 0.4 } });
+    r = await plan(ok.ws, { facts: { portHolder: 4, freeRamGB: 0.4, installed: true } });
     assert.equal(r.refuse.length, 2);
   } finally { ok.done(); }
   const off = await workspace({ branch: "main" }, { savedBy: "11.12.2", branch: "release" });

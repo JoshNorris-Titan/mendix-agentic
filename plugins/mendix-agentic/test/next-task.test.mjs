@@ -42,10 +42,10 @@ function snapshot(dir) {
   return out;
 }
 
-test("settings: nextTask has a default list path and takes from the list unless set to jira", () => {
+test("settings: the next-task list is docs/next-tasks.md, taken from unless nextTask.from is jira", () => {
   const s = S.normalize({}, null);
   assert.equal(s.nextTask.from, "list");
-  assert.equal(s.nextTask.list, "docs/next-tasks.md");
+  assert.equal(S.nextTaskList({ ...s, workspace: null, nextTask: { list: "elsewhere.md" } }).rel, "docs/next-tasks.md");
   assert.match(S.normalize({ nextTask: { from: "board" } }, null).problems[0], /^nextTask\.from .* must be "list" or "jira"/);
   assert.equal(S.normalize({ nextTask: { from: "jira" } }, null).nextTask.from, "jira");
 });
@@ -81,13 +81,14 @@ test("a parked or on-hold top item stops it: the second one is never taken", () 
 test("a missing or empty list says so in one line", () => {
   const missing = run(workspace({})).out;
   assert.equal(missing.stop, "missing");
-  assert.equal(missing.message, "No next-task list at docs/next-tasks.md (nextTask.list).");
+  assert.equal(missing.message, "No next-task list at docs/next-tasks.md.");
   assert.doesNotMatch(missing.message, /\n/);
   const hint = run(workspace({ jira: { site: "x.atlassian.net", project: "TT" } })).out;
   assert.match(hint.message, /set nextTask\.from to "jira"/);
-  const empty = run(workspace({ nextTask: { list: "work/queue.md" } }, { "work/queue.md": "# Next\n\n## Queue\n\n## Done\n- T-1 | old | x\n" })).out;
+  // a retired nextTask.list is ignored: the list is always docs/next-tasks.md
+  const empty = run(workspace({ nextTask: { list: "work/queue.md" } }, { "docs/next-tasks.md": "# Next\n\n## Queue\n\n## Done\n- T-1 | old | x\n" })).out;
   assert.equal(empty.stop, "empty");
-  assert.equal(empty.message, "The next-task list work/queue.md is empty.");
+  assert.equal(empty.message, "The next-task list docs/next-tasks.md is empty.");
 });
 
 test("a project whose list is its Jira board is taken by the Jira path", () => {
@@ -166,6 +167,6 @@ test("the skill starts at Gate 1 and never edits an outside board", () => {
   assert.match(skill, /Re-sort the list or skip the top item/);
   assert.match(skill, /writing \*\*this list file\s+only\*\*/);
   const readme = read(PLUGIN, "README.md");
-  for (const row of ["`nextTask.from`", "`nextTask.list`"]) assert.match(readme, new RegExp(`^\\| ${row.replace(".", "\\.")} \\|`, "m"));
+  for (const row of ["`nextTask.from`"]) assert.match(readme, new RegExp(`^\\| ${row.replace(".", "\\.")} \\|`, "m"));
   assert.match(readme, /How the list is filled is\s+the project's rule/);
 });

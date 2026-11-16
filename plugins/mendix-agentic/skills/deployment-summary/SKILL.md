@@ -56,7 +56,7 @@ Match on, strongest first:
 1. **a ticket ID in the commit message**, or in a doc the commit changed;
 2. **what the commit touched** against the ticket's own record of what it changed (its named
    microflows, pages, actions and theme files): the posted Gate 6 summary (*AI Generated Summary*),
-   or, when none was posted, the ticket's `EVIDENCE.md` under `<screenDemo.dir>\<project>\<ticket>\`
+   or, when none was posted, the ticket's `EVIDENCE.md` under `Desktop\artifacts\recordings\<project>\<ticket>\`
    (where `cloud-dev-proof` writes it) and the ticket's own description;
 3. **dates**: a summary or `EVIDENCE.md` written the day before a commit, with nothing else to
    explain that commit.

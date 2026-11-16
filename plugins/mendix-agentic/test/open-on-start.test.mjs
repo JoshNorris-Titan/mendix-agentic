@@ -53,24 +53,14 @@ test("the hook is registered for new sessions only, with its wake-up in the back
   assert.ok(open.timeout * 1000 >= 20000 + 60000, "the open outlives its ping and its dry run");
 });
 
-test("who is skipped: no suite workspace, a hands-off run, the switch off, no port", async () => {
+test("who is skipped: no suite workspace, a hands-off run, no port; the retired switch is ignored", async () => {
   const { skipReason } = await load();
-  const on = { mcpPort: 7796, launch: { onSessionStart: true } };
+  const on = { mcpPort: 7796 };
   assert.match(skipReason(null, {}), /not a suite workspace/);
   assert.match(skipReason(on, { MENDIX_AUTONOMOUS_RUN: "1" }), /hands-off/);
-  assert.match(skipReason({ mcpPort: 7796, launch: { onSessionStart: false } }, {}), /false/);
-  assert.match(skipReason({ launch: { onSessionStart: true } }, {}), /no mcpPort/);
+  assert.equal(skipReason({ mcpPort: 7796, launch: { onSessionStart: false } }, {}), null);
+  assert.match(skipReason({}, {}), /no mcpPort/);
   assert.equal(skipReason(on, {}), null);
-});
-
-test("the switch is a known setting, on by default", async () => {
-  const { readSettings } = await import(pathToFileURL(path.join(ROOT, "lib", "settings.mjs")).href);
-  const w = workspace(PROJECT);
-  try {
-    assert.equal(readSettings(w.ws).launch.onSessionStart, true);
-    fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ ...PROJECT, launch: { onSessionStart: false } }));
-    assert.equal(readSettings(w.ws).launch.onSessionStart, false);
-  } finally { w.done(); }
 });
 
 test("refusals are read from the dry run's REFUSE lines", async () => {
@@ -146,20 +136,19 @@ test("the app counts as answering only when it is open, not when the server mere
   assert.equal(await appAnswers(port, 10000), false, "closed");
 });
 
-test("the hook says nothing and starts nothing outside a suite workspace, on resume, in a hands-off run, or with the switch off", () => {
+test("the hook says nothing and starts nothing outside a suite workspace, on resume, or in a hands-off run", () => {
   const plain = workspace();
-  const off = workspace({ ...PROJECT, launch: { onSessionStart: false } });
   const on = workspace(PROJECT);
   try {
-    const cases = [[plain.ws, "startup", {}], [off.ws, "startup", {}], [on.ws, "resume", {}], [on.ws, "compact", {}], [on.ws, "startup", { MENDIX_AUTONOMOUS_RUN: "1" }]];
+    const cases = [[plain.ws, "startup", {}], [on.ws, "resume", {}], [on.ws, "compact", {}], [on.ws, "startup", { MENDIX_AUTONOMOUS_RUN: "1" }]];
     for (const [ws, source, env] of cases) {
       const r = run(ws, { source, session_id: "s" }, [], env);
       assert.equal(r.status, 0);
       assert.equal(r.stdout, "", `${source} in ${ws}`);
       assert.ok(!fs.existsSync(path.join(ws, "locks", "open-on-start-11.12.6.lock")));
     }
-    assert.equal(run(off.ws, { source: "startup", session_id: "s" }, ["--wake"]).status, 0, "the wake-up stays quiet too");
-  } finally { plain.done(); off.done(); on.done(); }
+    assert.equal(run(plain.ws, { source: "startup", session_id: "s" }, ["--wake"]).status, 0, "the wake-up stays quiet too");
+  } finally { plain.done(); on.done(); }
 });
 
 test("a workspace the launcher refuses is told why; nothing is started and the wake-up stays quiet", () => {

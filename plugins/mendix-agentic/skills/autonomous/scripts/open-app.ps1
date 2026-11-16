@@ -1,7 +1,7 @@
 # Opens the workspace's app (config.ps1) in Studio Pro with that app's MCP port. All apps on one Studio Pro version share a
 # single MCP port setting, so this sets it just before launching, and only when no Studio Pro of that version is open.
 # The steps are the ones Josh's own launch takes (open-studio-pro/scripts/launch-core.ps1), with a hands-off run's
-# arguments (autonomous.studioProArgs) instead of his (launch.args): refuse on a model saved by another Studio Pro
+# arguments (autonomous.studioProArgs) instead of his (none): refuse on a model saved by another Studio Pro
 # version, a taken port, too little free memory, the app already open, or a Studio Pro of the version open (or one
 # whose version can't be read); back up Settings.sqlite and set the port (set-mcp-port.mjs) and, when the workspace
 # names one, the run configuration (set-run-config.mjs); launch; wait until the app's .mpr.lock is rewritten after the

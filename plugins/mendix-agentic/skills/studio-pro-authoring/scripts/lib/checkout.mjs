@@ -59,17 +59,12 @@ export function checkoutCurrent(dir, { remote = "origin", timeout = 20000, branc
   return out;
 }
 
-// The project's choice for a checkout behind the server, `preflight.whenBehind` in
-// .claude/mendix-project.json: "stop" (default) or "warn".
-export function whenBehind(project) {
-  return project && project.preflight && project.preflight.whenBehind === "warn" ? "warn" : "stop";
-}
-
-// The branch the workspace holding `dir` names (`branch`), or null when no settings are found from there up.
+// The branch a suite workspace's checkout should be on: always main (a ticket branch is fine too, below), or null
+// when no settings are found from `dir` up.
 export function projectBranch(dir) {
   try {
     const s = readSettings(findWorkspace(dir));
-    return s && !s.error ? s.branch : null;
+    return s && !s.error ? "main" : null;
   } catch {
     return null;
   }

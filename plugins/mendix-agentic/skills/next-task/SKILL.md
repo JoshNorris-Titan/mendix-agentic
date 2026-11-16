@@ -19,7 +19,7 @@ This skill only takes the top of it. The settings are in `.claude/mendix-project
 | Setting | What it is |
 | --- | --- |
 | `nextTask.from` | `"list"` (default): the list file below. `"jira"`: the list is the project's Jira board, and this skill takes the top To Do ticket (the [Jira path](#jira-path)) |
-| `nextTask.list` | the list file, relative to the workspace (default `docs/next-tasks.md`); its shape is `templates/next-tasks.md` in this skill |
+| the list file | always `docs/next-tasks.md` in the workspace; its shape is `templates/next-tasks.md` in this skill |
 
 ## 1. Read the list
 
@@ -69,7 +69,6 @@ The board comes from `jira` in `.claude/mendix-project.json`:
 | `jira.project` | the project key, the `<KEY>` in `<KEY>-123` |
 | `jira.server` | the Atlassian MCP server's name in this workspace (default `"atlassian"`); its tools are `mcp__<server>__…`. Give each Jira site its own server name: Atlassian grants one site per sign-in, and a shared name made each workspace's sign-in replace the other's |
 | `jira.cloudId` | optional; otherwise looked up from `jira.site` |
-| `jira.todo` | optional JQL that picks the board's To Do column, e.g. `status = "To Do" AND sprint in openSprints()`; default `statusCategory = "To Do"` |
 
 No `jira.site` or `jira.project`: say "this workspace has no ticket board set" in one line and stop.
 
@@ -90,12 +89,11 @@ For a project with `nextTask.from: "jira"`, or when Josh asks for his next ticke
 2. `mcp__<server>__searchJiraIssuesUsingJql`:
 
    ```
-   project = <jira.project> AND assignee = currentUser() AND (<jira.todo, or statusCategory = "To Do">) ORDER BY Rank ASC
+   project = <jira.project> AND assignee = currentUser() AND statusCategory = "To Do" ORDER BY Rank ASC
    ```
 
-   with `fields: ["summary", "status", "priority"]`, `maxResults: 50`. The default takes every
-   not-started status, Backlog included. On a board whose To Do column is narrower (a Scrum board
-   shows only the open sprint), the project sets `jira.todo` to match it.
+   with `fields: ["summary", "status", "priority"]`, `maxResults: 50`. It takes every
+   not-started status, Backlog included.
 
    **The first result is the ticket.** Rank is the board's order, so "first" is what Josh put at
    the top. Don't re-sort by priority, age or your own judgment, and don't skip one that looks hard

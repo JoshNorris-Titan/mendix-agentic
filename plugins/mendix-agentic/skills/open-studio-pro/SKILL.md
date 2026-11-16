@@ -6,9 +6,9 @@ description: Open this workspace's checkout in Studio Pro on its own MCP port, f
 # Open Studio Pro
 
 One launcher for every project. Everything it needs is in the workspace's
-`.claude/mendix-project.json`: `checkout` (and `mpr`), `studioProVersion`, `mcpPort`, `branch`
-(default `main`), `launch.args` (default none), `launch.minFreeRamGB` (default 1.5) and, when
-Studio Pro isn't in Mendix's default folder, `studioProInstall`. It needs no `autonomous`
+`.claude/mendix-project.json`: `checkout` (and `mpr`), `studioProVersion` and `mcpPort`. Studio Pro is
+taken from Mendix's default folder (`C:/Program Files/Mendix/<studioProVersion>`), the checkout should be on
+`main` (or a ticket branch), and a launch needs 1.5 GB free and adds no extra arguments. It needs no `autonomous`
 block, and it never takes a hands-off run's `autonomous.studioProArgs`: those are for runs.
 
 **Never hand-roll the launch** (`Start-Process studiopro.exe <app>.mpr`). It skips the checks below,
@@ -38,7 +38,7 @@ won't launch. It writes and starts nothing. Give Josh its output.
   too.)
 - **The port is already listening.** A Studio Pro started on a taken port serves nothing and
   doesn't fall back. The holder is usually a Studio Pro of another version, or one left running.
-- **Less free memory than `launch.minFreeRamGB`.** Josh closes browsers or another app. Don't
+- **Less than 1.5 GB of free memory.** Josh closes browsers or another app. Don't
   close anything for him.
 
 A checkout on another branch than `branch` only warns; say so to Josh before the launch.
@@ -70,7 +70,7 @@ doesn't answer on `mcpPort`, `hooks/open-on-start.mjs` runs this launcher's dry 
 session, and nothing is closed or started. When it is clean, the session is woken to run
 `open-on-start.mjs --launch` (this launcher, with a lock so only one runs) as a background command, at once, and
 tells Josh. The session started before Studio Pro answered, so when the launch ends with `Open.` it tells Josh
-to reconnect with `/mcp`. `"launch": { "onSessionStart": false }` turns it off for a project. Resumed sessions
+to reconnect with `/mcp`. Resumed sessions
 don't open it: run this skill. Nobody is at the keyboard for that background launch, so it holds the machine-wide
 input lock shared with studio-agentic (`scripts/locked-launch.mjs`): while another agent is using the
 mouse and keyboard, it opens nothing and says so, and this skill opens the app once that agent has finished.

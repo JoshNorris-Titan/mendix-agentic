@@ -15,7 +15,7 @@ const event = readEvent();
 if (!event) process.exit(0);
 const dir = projectDir(event);
 const project = loadProject(dir);
-if (!project || (project.preflight && project.preflight.enabled === false)) process.exit(0);
+if (!project) process.exit(0);
 const input = event.tool_input || {};
 if (!input.moduleName || !input.pageName) process.exit(0);
 const name = `${input.moduleName}.${input.pageName}`;

@@ -117,7 +117,7 @@ test("which app: proven, another app, not open, and the optional module and mark
 });
 
 test("checkout current: current, ahead, behind, unreachable; read-only", async () => {
-  const { checkoutCurrent, whenBehind } = await lib("checkout.mjs");
+  const { checkoutCurrent } = await lib("checkout.mjs");
   const w = workspace();
   try {
     assert.equal(checkoutCurrent(w.app).status, "current");
@@ -132,14 +132,12 @@ test("checkout current: current, ahead, behind, unreachable; read-only", async (
     assert.equal(git(w.app, "for-each-ref"), refsBefore, "nothing fetched into the checkout");
     git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
     assert.equal(checkoutCurrent(w.app).status, "unreachable");
-    assert.equal(whenBehind({}), "stop");
-    assert.equal(whenBehind({ preflight: { whenBehind: "warn" } }), "warn");
   } finally {
     w.done();
   }
 });
 
-test("preflight hook: behind stops (or warns), unreachable asks until an allowed write runs, a refused write leaves the error gate alone", () => {
+test("preflight hook: behind stops (a retired whenBehind: warn too), unreachable asks until an allowed write runs, a refused write leaves the error gate alone", () => {
   const w = workspace();
   try {
     const ev = (id, session = "s1") => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws });
@@ -153,12 +151,11 @@ test("preflight hook: behind stops (or warns), unreachable asks until an allowed
     assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
     assert.match(out.hookSpecificOutput.permissionDecisionReason, /BEHIND/);
     assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env), null, "a refused write must not block the stop");
-    // the project only warns
+    // a file still setting the retired "warn" stops all the same
     const pj = path.join(w.ws, ".claude", "mendix-project.json");
     fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { whenBehind: "warn" } }));
     out = hook("model-preflight.mjs", ev("t3", "s3"), w.env);
-    assert.ok(!out.hookSpecificOutput.permissionDecision);
-    assert.match(out.hookSpecificOutput.additionalContext, /only warns/);
+    assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
     // unreachable: asked on every write until one Josh allowed has landed
     git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
     hook("before-write.mjs", ev("t4", "s4"), w.env);
@@ -180,9 +177,9 @@ test("preflight hook: behind stops (or warns), unreachable asks until an allowed
     assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
     assert.match(out.hookSpecificOutput.permissionDecisionReason, /port 7782.*mcpPort 1/);
     fs.rmSync(path.join(w.ws, ".mcp.json"));
-    // switched off
+    // the retired switch no longer turns the checks off
     fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { enabled: false } }));
-    assert.equal(hook("model-preflight.mjs", ev("t8", "s5"), w.env), null);
+    assert.notEqual(hook("model-preflight.mjs", ev("t8", "s5"), w.env), null);
   } finally {
     w.done();
   }

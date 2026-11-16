@@ -32,7 +32,7 @@ if (typeof opts.out !== "string") fail("usage: fetch-logs.mjs --out <dir> [--env
 const workspace = path.resolve(typeof opts.workspace === "string" ? opts.workspace : process.env.CLAUDE_PROJECT_DIR || process.cwd());
 const project = projectSettings(workspace);
 const cloud = project.cloud;
-const env = typeof opts.env === "string" ? opts.env : cloud.logEnvironment || cloud.environments.production || "Production";
+const env = typeof opts.env === "string" ? opts.env : "Production";
 const days = Math.max(1, Number(opts.days || 2));
 
 const offline = opts.offline === true;

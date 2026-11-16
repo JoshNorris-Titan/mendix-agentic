@@ -34,10 +34,14 @@ export function resolveBase(explicit, project = {}, env = process.env) {
   return localOnly(explicit || env.MX_APP_URL || project.localAppUrl || "http://localhost:8080", "the local app");
 }
 
-/** The deployed environment's settings: screenDemo.deployed. */
+/** The deployed environment's settings: screenDemo.deployed's url and changeAccounts (the sign-in is Mendix's standard one). */
 export function deployedSettings(project = {}) {
-  const sd = project.screenDemo || {};
-  return sd.deployed && typeof sd.deployed === "object" ? { ...sd.deployed } : {};
+  const d = (project.screenDemo || {}).deployed;
+  if (!d || typeof d !== "object") return {};
+  const out = {};
+  if (d.url !== undefined) out.url = d.url;
+  if (d.changeAccounts !== undefined) out.changeAccounts = d.changeAccounts;
+  return out;
 }
 
 /**
@@ -94,10 +98,10 @@ export function checkName(kind, value) {
   return value;
 }
 
-/** <screenDemo.dir>\<project>\<ticket>\, by default Desktop\artifacts\recordings (private to Josh; never attached or posted). */
+/** Desktop\artifacts\recordings\<project>\<ticket>\ (private to Josh; never attached or posted). */
 export function recordingsDir(project, ticket, home = homedir()) {
   const slug = String(project.name || "app").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const base = (project.screenDemo && project.screenDemo.dir) || join(home, "Desktop", "artifacts", "recordings");
+  const base = join(home, "Desktop", "artifacts", "recordings");
   return join(base, slug, checkName("ticket", ticket)) + "\\";
 }
 

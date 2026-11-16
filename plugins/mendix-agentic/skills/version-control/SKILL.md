@@ -1,14 +1,13 @@
 ---
 name: version-control
-description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout, only when Josh asks for it in his message, or (commits only) after he has said "commit as you go" in the session. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses any step his latest message doesn't ask for; that message is the go-ahead, with no confirm box. Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Never on Claude's own initiative, at the end of a gate, or as a side effect of other work, unless he has said "commit as you go" in this session.
+description: Commit, push, pull, switch branch or create a branch in the project's Mendix checkout. A commit needs no ask; push, pull and branch changes only when Josh asks for them in his message. Commit, push and pull press Studio Pro's own Version Control buttons, so the commit carries Studio Pro's metadata like one Josh makes himself. Switching and creating branches happen with Studio Pro closed. A hook refuses a push, pull or branch change his latest message doesn't ask for; that message is the go-ahead, with no confirm box. Use when Josh says "commit", "commit and push", "push it", "pull", "update from the server", "switch to branch X", "make a branch for this" in a Mendix workspace. Also use it to commit finished work when it is time to: a commit needs no ask.
 ---
 
 # Version control in the Mendix checkout
 
 Git in the checkout only looks: Claude never commits, pushes, pulls or changes branch there with plain git. The
 suite doesn't refuse a plain `git commit` or `git push` (where the project allows the shell tools outright it runs
-without a prompt), so this rule and the project's own `CLAUDE.md` are what hold. This skill is the one way in, and
-only for the step Josh just asked for:
+without a prompt), so this rule and the project's own `CLAUDE.md` are what hold. This skill is the one way in:
 
 ```
 cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> [...]
@@ -17,9 +16,9 @@ cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> 
 Run it in the session's own workspace (the folder with `.claude/mendix-project.json`): the hook's pass belongs to
 the workspace the command runs in, and a session in a workspace may run version control only there.
 
-| Josh says | Step | Needs |
+| When | Step | Needs |
 | --- | --- | --- |
-| "commit", "commit and push" | `commit -m "<message>"`: Studio Pro's Commit, then Commit and Push | Studio Pro open on the checkout, the branch on the server |
+| work is ready to commit (no ask needed) | `commit -m "<message>"`: Studio Pro's Commit, then Commit and Push | Studio Pro open on the checkout, the branch on the server |
 | "commit, pull and push" (server ahead) | `commit -m "<message>"`: Commit and combine (rebase, or merge if he says so), then push | as above |
 | "push" (commits already made) | `push`: Studio Pro's Push | Studio Pro open |
 | "pull", "update" | `pull`: Studio Pro's Pull | Studio Pro open |
@@ -27,26 +26,18 @@ the workspace the command runs in, and a session in a workspace may run version 
 | "switch to X" | `switch X` | Studio Pro closed, nothing uncommitted |
 | "make a branch X" | `branch X`: creates X from the current branch, publishes it, switches to it | Studio Pro closed, nothing uncommitted |
 
-- **Only the step he asked for.** The `guard-vc` hook reads his latest message and refuses a step it
-  doesn't ask for. When it allows one, his message is the go-ahead: run it straight away, with no confirm box
-  (the Yes/No box was taken out). `vc.mjs` prints what it's doing (project, branch, step, commit message);
-  tell him that and how it ended. One step per command, run as
-  `cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use pass is what
-  lets `vc.mjs` run, so any other spelling of the path does nothing. For a switch or new branch, the branch
-  (or its last part) has to be in his message. One message allows each step once: to do a step again, ask him.
-- **"Commit as you go"**. Once Josh says it in a session ("commit as you go", "commit and push as
-  you go", "commit each ticket as you go"), commit and push each finished piece of work there, after its
-  review and checks, without asking again; the guard reads it from any message he typed earlier in the
-  session, and a commit under it spends none of his asks. It covers `commit` only: push, pull, switch and new
-  branch still need his ask, and so does a commit when the server has newer work (vc.mjs refuses; ask him for
-  "commit, pull and push"). Only a plain request counts (a polite "can you commit as you go?" is one): not
-  another question, a mention ("Purchasing uses commit as you go"), something reported ("I said: …"), a quote,
-  or one with a catch ("commit as you go but not this one", "… don't push"). "Feel free to …" or "you may …"
-  don't count; say the phrase itself. Any later message of his
-  that holds off a commit or push ("don't commit this one yet", "stop pushing", "leave it uncommitted", "ask
-  before you commit") ends it; he says it again to carry on. In his latest message, "hold this one", "leave it
-  for now", "wait", "stop", "hang on" or "not yet" hold that turn too. It lasts for the session only. Helper agents and hands-off
-  runs never get it.
+- **A commit needs no ask.** Commit (and push) finished work when it is time to, after its review and checks;
+  Josh undoes a commit he didn't want. A commit spends none of his asks. When the server has newer work, a commit
+  still needs his "commit, pull and push" (see below). Helper agents and hands-off runs don't use this skill.
+- **Push, pull and branch changes: only the step he asked for.** The `guard-vc` hook reads his latest message
+  and refuses a push, pull, switch or new branch it doesn't ask for. When it allows one, his message is the
+  go-ahead: run it straight away, with no confirm box (the Yes/No box was taken out). For a switch or new branch,
+  the branch (or its last part) has to be in his message. One message allows each step once: to do a step again,
+  ask him.
+- **Every step:** `vc.mjs` prints what it's doing (project, branch, step, commit message); tell him that and how it
+  ended. One step per command, run as
+  `cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use
+  pass is what lets `vc.mjs` run, so any other spelling of the path does nothing.
 - **A failed step that changed nothing doesn't use up his ask**. When Studio Pro's part fails and
   nothing moved (no commit, nothing reached the server, no rebase or merge left open, no clash backed out),
   his ask still stands: put right what stopped it (say, stop the local app) and run the step again. When it

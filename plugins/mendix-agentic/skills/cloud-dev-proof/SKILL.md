@@ -15,8 +15,7 @@ will use it, after the build that carries it is deployed, with evidence a review
 without taking anyone's word for it. Some changes have nothing to film locally at all (a startup
 repair, a background job, an email); for them this is the only proof.
 
-**The dev environment** is `cloud.environments.dev` in `.claude/mendix-project.json`, else the
-one named `Development`. Never Production, Acceptance or the local run.
+**The dev environment** is the one named `Development`. Never Production, Acceptance or the local run.
 
 ## 1. Wait for the deploy, and prove it
 
@@ -55,7 +54,7 @@ change. Make data only through the test accounts the project's rules name, and o
 user would. No production reads for this.
 
 ## 3. Write the evidence file
-`<screenDemo.dir>\<project>\<ticket>\EVIDENCE.md` (default `Desktop\artifacts\recordings`), the
+`Desktop\artifacts\recordings\<project>\<ticket>\EVIDENCE.md`, the
 folder `screen-demo` saves to, with screenshots and log excerpts beside it, referenced by relative path.
 Open it for Josh. It is private, like the recordings: never attached or posted.
 
