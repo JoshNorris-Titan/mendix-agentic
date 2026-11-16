@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.1 (2026-11-16)
+
+**Docs only.** What a project must do: nothing.
+
+- `tested-limits.md` records that a copied checkout (a proof copy) must keep a git remote, pointed at a local bare
+  repo and never the team server. Without one, Studio Pro 11.15 shows "Oops: Unable to find 'system' property" and
+  every MCP call returns 400.
+
 ## 2.5.0 (2026-11-16)
 
 **Sessions create and change entity access rules themselves.** What a project must do: nothing.
