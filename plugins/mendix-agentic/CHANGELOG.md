@@ -3,10 +3,12 @@
 ## 2.4.0 (2026-11-16)
 
 **A lighter suite.** Josh is its only user, so the safety checks are trimmed to what earns its keep and
-settings nobody set are fixed values. **Titan Time:** see the screen-demo note. Other projects: nothing to do.
+settings nobody set are fixed values. **Ameristar Orion X, DataConnect and Purchasing:** their `CLAUDE.md` still says Josh
+commits himself unless he says "commit as you go"; reword that line, since the suite no longer asks (it wins over the suite
+otherwise). Other projects: nothing to do.
 
 - **Commits no longer need Josh's ask.** Claude can commit through `version-control` without being asked; Studio
-  Pro's Commit is Commit and Push, so the commit is pushed too. "Commit as you go" is gone. Pull, switch and new
+  Pro's Commit is Commit and Push, so the commit is pushed too. "Commit as you go" is gone. Push, pull, switch and new
   branch still run only when Josh's latest message asks; combining with newer server work still needs "commit,
   pull and push". Hands-off runs and subagents are still refused.
 - **The write-time naming check is removed.** `naming.rules` is read only by the Gate 4 reviewer, which checks
@@ -21,13 +23,10 @@ settings nobody set are fixed values. **Titan Time:** see the screen-demo note. 
 - **Retired settings are no longer recognised** (`mirror`, `workflow.mirror`, `workflow.steps`, `gate1.output`,
   `git.freeRepos`, `screenDemo.mirrorPort`, and the old spellings `mirror.mendixInstall`, `screenDemo.dev`,
   target `"dev"`/`"mirror"`). They are ignored like any unknown key, with no warning. None of the six projects uses them.
-- **22 unused settings are now fixed values** (among them `studioProInstall`, `review.pickLevel`, `review.planCritic`,
+- **17 unused settings are now fixed values** (among them `studioProInstall`, `review.pickLevel`, `review.planCritic`,
   `branch`, `launch.*`, `preflight.*`, `screenDemo.dir`, `cloud.environments.*`, `jira.todo`, `nextTask.list`,
   `outward.label`, `commits.ticketKey`). A file that still sets one keeps working; the value is ignored. The README
   lists the fixed values and now documents every `autonomous.*` field.
-- **Simpler screen-demo sign-in.** `screenDemo.deployed` is only `url` and `changeAccounts`; a deployed demo signs
-  in on Mendix's standard `/login.html` with the password in `MX_DEV_PASSWORD`. **Titan Time:** its custom sign-in
-  fields and `TT_PASS` are ignored now, so a dev recording needs dev to serve `/login.html` and `MX_DEV_PASSWORD` set.
 - **`next-task` is the one skill for taking work**: the project's list, the top To Do Jira ticket assigned to Josh
   ("next ticket"), and a list-mine mode. `next-ticket` and `my-tickets` are removed; their phrases start `next-task`.
 - **Shared plumbing:** the cloud skills use one read-only Mendix Cloud client (`lib/mendix-cloud.mjs`); scripts that

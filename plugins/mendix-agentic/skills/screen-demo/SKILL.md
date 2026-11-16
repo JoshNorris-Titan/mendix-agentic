@@ -57,9 +57,11 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run 
 
 ### A deployed environment (`deployed`)
 
-- **Where to sign in comes from settings:** `screenDemo.deployed.url`; the sign-in is always Mendix's
-  standard `/login.html`. `signIn(username, caption, { password })` types the username visibly; the
-  password comes from the caller or the env variable `MX_DEV_PASSWORD`. Every sign-in is signed out again by `finish()`/`run()`.
+- **Where and how to sign in come from settings:** `screenDemo.deployed.url`, and the sign-in page's
+  path and fields (`signInPath`, `usernameField`, `passwordField`, `signInButton`; defaults are the
+  standard `login.html`). `signIn(username, caption, { password })` types the username visibly; the
+  password comes from the caller or the env variable `screenDemo.deployed.passwordEnv` names
+  (default `MX_DEV_PASSWORD`). Every sign-in is signed out again by `finish()`/`run()`.
 - **Look, don't change.** `click()` refuses, with `LOOK-ONLY`, a control whose caption or widget name
   reads like a change (Approve, Submit, Save, Delete, New, Cancel, Yes, Proceed, Export, Send, Forgot
   password, ...) and any control with no caption (an icon can't be told apart); `ok()` refuses a box

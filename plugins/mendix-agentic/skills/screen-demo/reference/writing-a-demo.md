@@ -8,7 +8,7 @@ project's `screenDemo.target`; `base` overrides the URL (deployed: must equal th
 | Helper | What it does |
 |---|---|
 | `signIn(role, caption?, { email }?)` | **App.** Signs out first if needed, signs in as `<role>.1@example.invalid` on the app's sign-in page, settles, captions. Throws `SIGN-IN FAILED` rather than carry on signed out. |
-| `signIn(username, caption?, { password }?)` | **Deployed.** Signs in on Mendix's standard sign-in page (`/login.html`), typing the username visibly. Password from the caller or the env variable `MX_DEV_PASSWORD`. |
+| `signIn(username, caption?, { password }?)` | **Deployed.** Signs in on the environment's own sign-in page (fields from `screenDemo.deployed`), typing the username visibly. Password from the caller or the env variable `screenDemo.deployed.passwordEnv` names. |
 | `signOut()` | App and deployed: `mx.logout()`, back to the sign-in page. Gives the session back. |
 | `go(path, caption?)` | Full page load of a path; the caption is put back after the load. Sign in first with `signIn`. |
 | `caption(text)` | Shows or replaces the caption bar; `""` hides it. Survives page loads. |

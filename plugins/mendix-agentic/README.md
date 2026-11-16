@@ -131,8 +131,9 @@ the workspace doctor and session start name each one to delete or rename.
 | `cloud.appId` | none | the Mendix Cloud app, for logs, builds and release checks |
 | `cloud.subdomain` | none | the app's Cloud subdomain, another way logs and builds find the app |
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
-| `screenDemo.target` | `"app"` | what `screen-demo` records: `"app"` the local run after the work, `"deployed"` a deployed development, sandbox or test environment once the change is deployed (`"dev"` is still read as `"deployed"`) |
+| `screenDemo.target` | `"app"` | what `screen-demo` records: `"app"` the local run after the work, `"deployed"` a deployed development, sandbox or test environment once the change is deployed |
 | `screenDemo.deployed.url` | none | the deployed environment's address (https; `<cloud.subdomain>-<env>.mendixcloud.com`, which needs `cloud.subdomain` and an environment not named production or prod, or `<app>-sandbox.mxapps.io`); without it nothing is recorded there |
+| `screenDemo.deployed.signInPath`, `usernameField`, `passwordField`, `signInButton`, `passwordEnv` | Mendix's standard `/login.html`, `#usernameInput`, `#passwordInput`, `#loginButton`, `MX_DEV_PASSWORD` | the deployed environment's sign-in page, for an app with its own (Titan Time) |
 | `screenDemo.deployed.changeAccounts` | `[]` | test accounts that may press buttons that change data there; anyone else only looks |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
@@ -153,8 +154,7 @@ the first-write checks always run and a checkout behind the server always stops 
 level is picked after the build and risky plans always get a critic; the next-task list is
 `docs/next-tasks.md`; the Jira path takes `statusCategory = "To Do"`; commit messages start with the ticket
 key; the required label is `AI Generated Summary`; the dev environment is `Development` and logs are read from
-`Production` unless Josh names another; recordings go to `Desktop\artifacts\recordings`; and a deployed demo signs in
-on Mendix's standard `/login.html` with the password in `MX_DEV_PASSWORD`. A file that still sets one of
+`Production` unless Josh names another; recordings go to `Desktop\artifacts\recordings`. A file that still sets one of
 them works as before; the value is ignored.
 
 **The next-task list** (`next-task`). A project keeps its own list of what to do next, and

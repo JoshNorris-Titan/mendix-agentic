@@ -15,8 +15,8 @@
 // Password: MX_TEST_PASSWORD when set, otherwise <workspace>/.claude/state/test-account-password
 // (generated at setup, gitignored; the same value as the private Core.CONST_TestAccountPassword).
 // Never printed, logged or captioned.
-// Deployed: signIn(username, caption, { password }) on Mendix's standard sign-in page (/login.html), the password
-// from the caller or the env variable MX_DEV_PASSWORD. Look, don't
+// Deployed: signIn(username, caption, { password }) on the environment's own sign-in page (the fields are
+// settings), the password from the caller or the env variable screenDemo.deployed.passwordEnv names. Look, don't
 // change: click() refuses a control that reads like a change (Approve, Submit, Save, ...) unless the account signed
 // in is one of screenDemo.deployed.changeAccounts. Never click through d.page there; it bypasses that check.
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
@@ -153,23 +153,23 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
     if (text !== undefined) await caption(text);
   }
 
-  /** Deployed: sign in on Mendix's standard sign-in page (/login.html), typing the username visibly. */
+  /** Deployed: sign in on the environment's own sign-in page (fields from screenDemo.deployed), typing the username visibly. */
   async function signInDev(username, text, { password } = {}) {
-    const envName = "MX_DEV_PASSWORD";
+    const envName = devSet.passwordEnv || "MX_DEV_PASSWORD";
     password = password || process.env[envName];
     if (!password) throw new Error(`NO-PASSWORD: pass { password } from the caller or set ${envName}; never a caption.`);
     if (signedIn) await signOut();
-    const button = "#loginButton";
-    await p.goto(base + "/login.html");
+    const button = devSet.signInButton || "#loginButton";
+    await p.goto(base + (devSet.signInPath || "/login.html"));
     await p.waitForSelector(button, { timeout: 30000 });
     await settle(800);
     if (current) await paint(current);
     if (tabOn) await paintTab(true);
-    const user = p.locator("#usernameInput").first();
+    const user = p.locator(devSet.usernameField || "#usernameInput").first();
     await user.click();
     await user.fill("");
     await user.pressSequentially(username, { delay: 80 });
-    await p.locator("#passwordInput").first().fill(password);
+    await p.locator(devSet.passwordField || "#passwordInput").first().fill(password);
     await wait(600);
     await p.locator(button).first().click();
     await p.waitForFunction((b) => !document.querySelector(b), button, { timeout: 15000 }).catch(() => {});
@@ -184,7 +184,7 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
 
   /**
    * Sign in. App: as a role's test account (or { email }). Deployed: as a username, with { password } or the env
-   * variable MX_DEV_PASSWORD.
+   * variable screenDemo.deployed.passwordEnv names.
    */
   async function signIn(who, text, opts = {}) {
     if (dev) return signInDev(who, text, opts);
@@ -221,7 +221,7 @@ export async function startDemo({ ticket, name, base, target, width = 1440, heig
   async function signOut() {
     if (!signedIn) return;
     await p.evaluate(() => window.mx?.logout()).catch(() => {});
-    if (dev) await p.waitForSelector("#loginButton", { timeout: 15000 }).catch(() => {});
+    if (dev) await p.waitForSelector(devSet.signInButton || "#loginButton", { timeout: 15000 }).catch(() => {});
     else await p.waitForURL((u) => u.pathname.endsWith("/login.html"), { timeout: 10000 }).catch(() => {});
     signedIn = false;
     account = "";
