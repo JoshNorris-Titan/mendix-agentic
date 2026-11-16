@@ -3,18 +3,22 @@
 
 # Backlog
 
-_14 tickets, 2 open._
+_18 tickets, 6 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
+| backlog | 3 |
 | ready | 2 |
+| in-progress | 1 |
 | done | 12 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -43,6 +47,10 @@ _Nothing in progress._
 | [SPB-012](SPB-012-shorten-the-suite-changelog.md) | Shorten the suite changelog | chore | done | P2 |  |
 | [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | ready | P1 | S |
+| [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | in-progress | P1 | M |
+| [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | backlog | P1 | M |
+| [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | backlog | P1 | S |
+| [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | backlog | P1 | S |
 
 ## Closed
 
