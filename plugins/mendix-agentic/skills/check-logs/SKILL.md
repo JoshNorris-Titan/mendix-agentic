@@ -13,7 +13,7 @@ don't start it.
 ## 1. The token
 
 A personal access token with **only** the `mx:deployment:read` scope, in Josh's Windows user
-environment as `MENDIX_PAT` (the same token `scaffold-environments` and `release-runbook` use), read by the suite's shared Mendix Cloud client (`lib/mendix-cloud.mjs`).
+environment as `MENDIX_PAT` (the same token the starter's environments step and `release-runbook` use), read by the suite's shared Mendix Cloud client (`lib/mendix-cloud.mjs`).
 Sent as `Authorization: MxToken <token>`. Never in a repo, never echoed, never pasted into a
 reply; the script reads it from the user environment itself, so a shell started earlier still
 finds it. If the script prints `NO-TOKEN`, stop and give Josh its line; do not look for a token

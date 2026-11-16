@@ -30,7 +30,7 @@ piece of work that enters at Gate 1.
 ## Needs
 
 - `docs/environments.md` and `docs/environment-register.md` in the workspace
-  (written by `mendix-starter:scaffold-environments` for an app the starter made). Without them,
+  (written by the environments step of `mendix-starter:new-mendix-project` for an app the starter made). Without them,
   stop: run that step if the starter is installed, otherwise tell Josh the two files are missing
   and what they must hold (`docs/environments.md`: each Mendix Cloud environment and its app id;
   the register: each environment's constants and scheduled events).

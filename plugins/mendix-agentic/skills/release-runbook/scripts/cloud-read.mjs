@@ -123,7 +123,7 @@ function tableAfter(md, heading) {
 }
 function readRegister() {
   const p = path.join(workspace, "docs", "environment-register.md");
-  if (!fs.existsSync(p)) fail(`No register at ${p}. Run the scaffold-environments skill first.`);
+  if (!fs.existsSync(p)) fail(`No register at ${p}. Run the starter's environments step (new-mendix-project step 9) first.`);
   const md = fs.readFileSync(p, "utf8");
   const shape = (t, fixed) => {
     if (!t) return { envs: [], rows: [] };
@@ -331,7 +331,7 @@ async function release() {
   let reg = null;
   try { reg = readRegister(); } catch { /* reported below */ }
   if (reg) for (const env of envs) facts.portal.push(await checkEnvironment(env, reg));
-  else facts.notes.push("No docs/environment-register.md: Portal steps cannot be derived; run scaffold-environments.");
+  else facts.notes.push("No docs/environment-register.md: Portal steps cannot be derived; run the starter's environments step (new-mendix-project step 9).");
   if (typeof opts.out === "string") {
     fs.mkdirSync(path.dirname(path.resolve(opts.out)), { recursive: true });
     fs.writeFileSync(opts.out, JSON.stringify(facts, null, 2));
