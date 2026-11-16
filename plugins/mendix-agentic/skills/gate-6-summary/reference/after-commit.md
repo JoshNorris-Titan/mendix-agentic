@@ -15,7 +15,6 @@ From `.claude/mendix-project.json`, through the suite's reader (each prints JSON
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath            # the app file (null: none found, ask)
 node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" jira.project       # the ticket key prefix
-node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" commits.ticketKey  # false: messages carry no key
 node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" identity.modules   # the project's own modules
 node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" naming.rules       # "starter" = rules/naming.json, or a workspace file
 ```
@@ -34,8 +33,8 @@ git log --all --oneline -i --grep="<KEY>-<n>"
 ```
 
 One commit or several; note the earliest and the latest. If nothing matches, widen to the bare
-number and confirm each candidate. With `commits.ticketKey: false` the messages carry no key:
-ask Josh for the commits or a date range, never guess.
+number and confirm each candidate. Still nothing: ask Josh for the commits or a date range, never
+guess.
 
 ## 2. What each commit touched
 

@@ -108,7 +108,7 @@ export function nextTask(s) {
       : `nextTask.from is "jira", but this workspace has no ticket board set (jira.site, jira.project).` };
   }
   if (!list.exists) {
-    return { ...base, stop: "missing", message: `No next-task list at ${list.rel} (nextTask.list).${board ? ` This project has a Jira board: set nextTask.from to "jira" to take from it, or say "next ticket".` : ""}` };
+    return { ...base, stop: "missing", message: `No next-task list at ${list.rel}.${board ? ` This project has a Jira board: set nextTask.from to "jira" to take from it, or say "next ticket".` : ""}` };
   }
   const items = parseList(fs.readFileSync(list.path, "utf8"));
   if (!items.length) return { ...base, items, stop: "empty", message: `The next-task list ${list.rel} is empty.` };

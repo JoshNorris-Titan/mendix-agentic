@@ -37,8 +37,7 @@ before a commit.
 mx check "<app>.mpr"
 ```
 
-`mx` is `<install>/modeler/mx.exe`, where `<install>` is `studioProInstall`, default
-`C:/Program Files/Mendix/<studioProVersion>`. The app file is
+`mx` is `C:/Program Files/Mendix/<studioProVersion>/modeler/mx.exe`. The app file is
 `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`. If that `mx` is missing,
 `mxcli setup mxbuild -p "<app>.mpr"` fetches one. Say which state it validated when you report.
 

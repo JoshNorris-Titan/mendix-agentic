@@ -1,6 +1,6 @@
 // What a Studio Pro launch for one workspace needs, read from its .claude/mendix-project.json through the suite's
 // one reader (lib/settings.mjs), and the read-only checks before it. Needs no "autonomous" block: Josh's own launch
-// (open-studio-pro.ps1) takes `launch.args`, a hands-off run (autonomous/open-app.ps1, --hands-off) takes
+// (open-studio-pro.ps1) adds no arguments, a hands-off run (autonomous/open-app.ps1, --hands-off) takes
 // `autonomous.studioProArgs`. Nothing here writes anything or starts anything.
 //
 //   node launch.mjs [--workspace <dir>] [--hands-off]
@@ -19,10 +19,13 @@ import { parseNetstat } from "../../studio-pro-authoring/scripts/lib/app-identit
 
 export { compareVersions, branchWarning };
 
-// Where Studio Pro <version> is installed: `studioProInstall`, else Mendix's default folder.
+// Where Studio Pro <version> is installed: always Mendix's default folder.
 export function installDir(project) {
-  return (project.studioProInstall ?? `C:/Program Files/Mendix/${project.studioProVersion}`).replace(/\\/g, "/");
+  return `C:/Program Files/Mendix/${project.studioProVersion}`;
 }
+// Josh's own launch: the branch the checkout should be on, and the free memory a launch needs. Fixed, not settings.
+export const LAUNCH_BRANCH = "main";
+export const MIN_FREE_RAM_GB = 1.5;
 
 // The launch settings for one read project (readSettings's result). `handsOff` picks the hands-off run's arguments.
 // Returns { settings, problems }: problems are settings a launch can't go without.
@@ -32,13 +35,13 @@ export function launchSettings(project, { handsOff = false } = {}) {
   if (!project.mcpPort) problems.push(`no "mcpPort" in .claude/mendix-project.json`);
   if (!project.mprPath) problems.push(`no .mpr in ${project.checkoutDir} (set "mpr" or "checkout" in .claude/mendix-project.json)`);
   const install = installDir(project);
-  const args = handsOff ? (project.autonomous?.studioProArgs ?? ["--enable-automation-mode"]) : project.launch.args;
+  const args = handsOff ? (project.autonomous?.studioProArgs ?? ["--enable-automation-mode"]) : [];
   return {
     problems,
     settings: {
       workspace: project.workspace, name: project.name, checkout: project.checkoutDir, mpr: project.mprPath,
       port: project.mcpPort, version: project.studioProVersion, studioPro: `${install}/modeler/studiopro.exe`,
-      mx: `${install}/modeler/mx.exe`, args, branch: project.branch, minFreeRamGB: project.launch.minFreeRamGB,
+      mx: `${install}/modeler/mx.exe`, args, branch: LAUNCH_BRANCH, minFreeRamGB: MIN_FREE_RAM_GB,
     },
   };
 }
@@ -110,7 +113,7 @@ export function machineProblems({ port, portHolder, freeRamGB, minFreeRamGB }) {
   const refuse = [];
   if (portHolder) refuse.push(`port ${port} is already listening (pid ${portHolder}${portHolder === 4 ? ", Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running" : ""}). Close what holds it first: a Studio Pro started on a taken port serves nothing.`);
   if (typeof freeRamGB === "number" && typeof minFreeRamGB === "number" && freeRamGB < minFreeRamGB) {
-    refuse.push(`only ${freeRamGB.toFixed(1)} GB of memory is free and a launch needs ${minFreeRamGB} GB ("launch.minFreeRamGB"). Close browsers or another app first.`);
+    refuse.push(`only ${freeRamGB.toFixed(1)} GB of memory is free and a launch needs ${minFreeRamGB} GB. Close browsers or another app first.`);
   }
   return refuse;
 }
@@ -137,7 +140,8 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
   const warn = project.problems.map((p) => `settings: ${p}`);
   const out = { ...settings, savedBy: null, actualBranch: null, freeRamGB: null, portHolder: null, refuse, warn };
   if (problems.length) return out;
-  if (!fs.existsSync(settings.studioPro)) refuse.push(`Studio Pro ${settings.version} isn't installed at ${settings.studioPro} (set "studioProInstall" if it's elsewhere)`);
+  const installed = facts.installed !== undefined ? facts.installed : fs.existsSync(settings.studioPro);
+  if (!installed) refuse.push(`Studio Pro ${settings.version} isn't installed at ${settings.studioPro}`);
   const read = facts.savedBy !== undefined ? { savedBy: facts.savedBy, cause: facts.savedByCause ?? null } : await readSavedBy(settings.mpr, facts.readSavedBy);
   out.savedBy = read.savedBy;
   const v = versionProblem(out.savedBy, settings.version);

@@ -51,20 +51,19 @@ test("settings: an empty file gets every approved default", () => {
   const want = {
     checkout: "main", localAppUrl: "http://localhost:8080", allowRunApp: false, reservedPorts: [],
     "workflow.rules": ["CLAUDE.md"], "workflow.skip": [], "workflow.tests": null, "workflow.roleScreens": false,
-    "review.pickLevel": "after the build", "review.planCritic": true,
     "naming.rules": null, "lint.enabled": false, "lint.register": "docs/lint-register.md",
     "backup.autoPush": false, "tests.unitFolder": null,
     "jira.site": "", "jira.project": "", "jira.server": "atlassian",
-    "commits.ticketKey": true, "outward.forbid": [], "outward.label": "AI Generated Summary",
-    "cloud.environments.dev": "Development", "cloud.environments.production": null, "cloud.proofOnDev": false,
-    "screenDemo.dir": path.join("H", "Desktop", "artifacts", "recordings"),
-    "screenDemo.target": "app", "screenDemo.deployed.url": null,
-    "screenDemo.deployed.signInPath": "/login.html", "screenDemo.deployed.usernameField": "#usernameInput",
-    "screenDemo.deployed.passwordField": "#passwordInput", "screenDemo.deployed.signInButton": "#loginButton",
-    "screenDemo.deployed.passwordEnv": "MX_DEV_PASSWORD", "screenDemo.deployed.changeAccounts": [],
-    "preflight.enabled": true, "preflight.whenBehind": "stop", "identity.modules": [], "identity.marker": null,
-    studioProInstall: null,
+    "outward.forbid": [], "cloud.proofOnDev": false,
+    "screenDemo.target": "app", "screenDemo.deployed.url": null, "screenDemo.deployed.changeAccounts": [],
+    "identity.modules": [], "identity.marker": null,
   };
+  // SPB-009: settings no project set are fixed now, so the reader fills in nothing for them
+  for (const gone of ["studioProInstall", "review.pickLevel", "review.planCritic", "jira.todo", "nextTask.list", "commits.ticketKey",
+    "outward.label", "cloud.environments.dev", "cloud.environments.production", "cloud.logEnvironment", "screenDemo.dir",
+    "screenDemo.deployed.signInPath", "screenDemo.deployed.usernameField", "screenDemo.deployed.passwordField",
+    "screenDemo.deployed.signInButton", "screenDemo.deployed.passwordEnv", "preflight.enabled", "preflight.whenBehind",
+    "branch", "launch.args", "launch.minFreeRamGB", "launch.onSessionStart"]) assert.equal(S.getPath(s, gone), undefined, gone);
   for (const [field, value] of Object.entries(want)) assert.deepEqual(S.getPath(s, field), value, field);
   // jira.board left the list: no default is filled in, and a file that still sets it is no problem
   assert.equal(S.getPath(s, "jira.board"), undefined);
@@ -133,10 +132,10 @@ test("settings: an existing project's file with nothing new set keeps its values
 });
 
 test("settings: a value of the wrong kind is reported and falls back to its default", () => {
-  const s = S.normalize({ backup: { autoPush: "yes" }, workflow: { skip: ["review"] }, preflight: { whenBehind: "never" }, mcpPort: "7782" }, null);
+  const s = S.normalize({ backup: { autoPush: "yes" }, workflow: { skip: ["review"] }, nextTask: { from: "never" }, mcpPort: "7782" }, null);
   assert.equal(s.backup.autoPush, false);
   assert.deepEqual(s.workflow.skip, []);
-  assert.equal(s.preflight.whenBehind, "stop");
+  assert.equal(s.nextTask.from, "list");
   assert.equal(s.mcpPort, null);
   assert.equal(s.problems.length, 4);
   assert.ok(s.problems.some((p) => /workflow\.skip .* must be a list of plan;/.test(p)), s.problems.join("\n"));
@@ -144,10 +143,10 @@ test("settings: a value of the wrong kind is reported and falls back to its defa
 });
 
 test("settings: a block given as something else is reported, not silently replaced", () => {
-  const s = S.normalize({ backup: true, naming: "starter", identity: ["Main"], cloud: { environments: "Prod" } }, null);
+  const s = S.normalize({ backup: true, naming: "starter", identity: ["Main"], tests: "none" }, null);
   assert.equal(s.backup.autoPush, false);
   assert.equal(s.naming.rules, null);
-  for (const parent of ["backup", "naming", "identity", "cloud.environments"]) {
+  for (const parent of ["backup", "naming", "identity", "tests"]) {
     assert.ok(s.problems.some((p) => p.startsWith(`${parent} in `) && /must be a block/.test(p)), `${parent}: ${s.problems.join(" | ")}`);
   }
   assert.equal(s.problems.length, 4); // once per parent, not once per field under it
@@ -244,7 +243,7 @@ test("safety floor: no project setting turns a floor check off, except the named
   const loosest = {
     name: "Demo", allowRunApp: true, backup: { autoPush: true }, naming: { rules: null }, lint: { enabled: false },
     workflow: { rules: ["CLAUDE.md"], skip: ["plan"], roleScreens: false },
-    review: { pickLevel: "plan", planCritic: false }, preflight: { enabled: true, whenBehind: "warn" },
+    review: { pickLevel: "plan", planCritic: false }, preflight: { enabled: false, whenBehind: "warn" },
     commits: { ticketKey: false }, outward: { forbid: [] },
     safety: { off: true }, floor: false, guard: { git: false }, errorGate: false, restorePoint: false, reviewers: { canWrite: true },
     git: { allowDestructive: true }, autonomous: undefined,
@@ -280,11 +279,11 @@ test("safety floor: no project setting turns a floor check off, except the named
     assert.equal(decision(run("guard-handlers.mjs", h("vc_push"), v.env)), "deny");
   } finally { v.done(); }
 
-  // The named exceptions are exactly two, and each is reported when it is in effect.
-  assert.deepEqual(S.FLOOR.flatMap((f) => f.exceptions.map((x) => x.field)), ["autonomous.commitVia", "preflight.enabled"]);
+  // The named exception is exactly one; a file still setting the retired preflight.enabled: false turns nothing off.
+  assert.deepEqual(S.FLOOR.flatMap((f) => f.exceptions.map((x) => x.field)), ["autonomous.commitVia"]);
   const off = S.normalize({ preflight: { enabled: false } }, null);
-  assert.deepEqual(S.floorExceptions(off).map((x) => x.floor), ["first-write"]);
-  assert.ok(S.sessionNotes(off).some((l) => /switches off the first-write checks/.test(l)));
+  assert.deepEqual(S.floorExceptions(off), []);
+  assert.deepEqual(S.sessionNotes(off), []);
 });
 
 test("core: the rules order and the safety floor are in the suite's core instructions, under 5,000 characters", () => {

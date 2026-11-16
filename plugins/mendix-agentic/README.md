@@ -102,7 +102,6 @@ the workspace doctor and session start name each one to delete or rename.
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
 | `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.x, `documents` on 11.12.x, both when unset or untested) and whether a write saves itself (11.12.6, 11.15.x) |
-| `studioProInstall` | `C:/Program Files/Mendix/<studioProVersion>` | where that Studio Pro is installed (`open-studio-pro`, hands-off runs, lint) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
@@ -110,8 +109,6 @@ the workspace doctor and session start name each one to delete or rename.
 | `workflow.skip` | none | `["plan"]`: the project leaves out the plan stop (Gate 1's approval is the go-ahead; Gate 2 still writes the plan file). The only step a project can leave out |
 | `workflow.tests` | none | an end-to-end test repository |
 | `workflow.roleScreens` | `false` | a hands-off run's prove step signs in to the local app as each role |
-| `review.pickLevel` | `"after the build"` | `"plan"` keeps the plan's review level with no stop after the build (with or without auto-approve) |
-| `review.planCritic` | `true` | a critic reads risky plans before Josh does |
 | `naming.rules` | none, no check | the rule set the Gate 4 reviewer applies: `"starter"` (`rules/naming.json`) or a rules file in the workspace |
 | `standardMendixMode` | `false` | `true`: standard Mendix mode. The suite builds with Mendix's own widgets: a table is a Data grid 2, and layout grids, group boxes, combo boxes and the app's other stock and Marketplace widgets are used where they fit (`studio-pro-authoring/reference/pages.md`, *Standard Mendix mode*). The builder, the plan, design options and the reviewer follow it, session start and the workspace doctor say it is on, and the Data grid 2 styling checks run as before. `false`: tables are hand-built (`grid-tables.md`), as always |
 | `docs.emailCatalog` | none (the starter's `"docs/email-catalog.md"` for a starter-style project) | where the project's list of emails lives, relative to the workspace; the Gate 4 reviewer checks every new email has an entry there. Unset elsewhere: no email-list check |
@@ -129,40 +126,43 @@ the workspace doctor and session start name each one to delete or rename.
 | `jira.site`, `jira.project` | none | the ticket board for `next-task` (its Jira path and list-mine mode) and Gate 6's comment |
 | `jira.server` | `"atlassian"` | the Atlassian connector's server name in this workspace |
 | `jira.cloudId` | looked up | the site's id, when looking it up from `jira.site` isn't wanted |
-| `jira.todo` | `statusCategory = "To Do"` | JQL for the board's To Do column, when it is narrower |
 | `nextTask.from` | `"list"` | where `next-task` takes the next task from: `"list"` the project's own list file, `"jira"` the board's To Do column (its Jira path) |
-| `nextTask.list` | `"docs/next-tasks.md"` | the project's next-task list, relative to the workspace; filled by the project's own rules (below the table) |
-| `commits.ticketKey` | `true` | commit messages start with the ticket key |
 | `outward.forbid` | none | words never allowed in anything posted or committed; whole words, any case, plurals count; `word*` for any ending |
-| `outward.label` | `"AI Generated Summary"` | the one required label line, exempt from `outward.forbid` |
 | `cloud.appId` | none | the Mendix Cloud app, for logs, builds and release checks |
 | `cloud.subdomain` | none | the app's Cloud subdomain, another way logs and builds find the app |
-| `cloud.environments.dev` | `"Development"` | the dev environment's name, as the Portal shows it |
-| `cloud.environments.production` | none (`"Production"` for logs) | the production environment's name |
 | `cloud.proofOnDev` | `false` | `true` runs `cloud-dev-proof` after each push that deploys |
-| `screenDemo.dir` | `Desktop\artifacts\recordings` | where demo videos are saved |
 | `screenDemo.target` | `"app"` | what `screen-demo` records: `"app"` the local run after the work, `"deployed"` a deployed development, sandbox or test environment once the change is deployed (`"dev"` is still read as `"deployed"`) |
 | `screenDemo.deployed.url` | none | the deployed environment's address (https; `<cloud.subdomain>-<env>.mendixcloud.com`, which needs `cloud.subdomain` and an environment not named production or prod, or `<app>-sandbox.mxapps.io`); without it nothing is recorded there |
-| `screenDemo.deployed.signInPath` | `"/login.html"` | the environment's sign-in page |
-| `screenDemo.deployed.usernameField` / `passwordField` / `signInButton` | `#usernameInput` / `#passwordInput` / `#loginButton` | CSS selectors of its sign-in fields, for an app with its own sign-in page |
-| `screenDemo.deployed.passwordEnv` | `"MX_DEV_PASSWORD"` | the env variable holding the test account's password there |
 | `screenDemo.deployed.changeAccounts` | `[]` | test accounts that may press buttons that change data there; anyone else only looks |
-| `preflight.enabled` | `true` | `false` switches off the first-write checks and the page records (a named exception to the safety floor; every session says so) |
-| `preflight.whenBehind` | `"stop"` | `"warn"`: a checkout behind the server is a warning, not a refusal |
 | `conventions` | none | `"starter"`: the project follows the starter's house style (`studio-pro-authoring/reference/starter-house-style.md`), and session start says so |
 | `reservedPorts` | none | ports the workspace doctor treats as taken, beside Mendix's 8080 and 8090 |
-| `branch` | `"main"` | the branch the checkout should be on; the launcher, first-write check and doctor warn on another one that isn't a ticket branch |
-| `launch.args` | none | extra arguments for Josh's own Studio Pro launch (`open-studio-pro`); hands-off runs keep `autonomous.studioProArgs` |
-| `launch.minFreeRamGB` | `1.5` | the free memory `open-studio-pro` needs before it launches |
-| `launch.onSessionStart` | `true` | a new session opens the app in Studio Pro (through `open-studio-pro`, with all its checks, as a background command it starts at once) when it isn't answering on `mcpPort`, and says when to reconnect with `/mcp`; `false` turns it off |
-| `autonomous.*` | off | hands-off runs (`setup.mjs`, `reference/run.md`) |
+| `autonomous` | off | the block that switches hands-off runs on (`skills/autonomous/scripts/setup.mjs` writes it; `reference/run.md`). Without it no run starts |
+| `autonomous.app` | the project's name, as kebab-case | the run's name for the app (state, logs, the app list the PowerShell scripts read) |
+| `autonomous.reviewPort` | `8810` | the port of the run's local review page |
+| `autonomous.reviewLink` | `http://127.0.0.1:<reviewPort>` | the review page's address as the run links it |
+| `autonomous.modelPort` | `mcpPort` + 1000 | the port of the run's model service (`open-app.ps1`, `model.mjs`) |
+| `autonomous.studioProArgs` | `["--enable-automation-mode"]` | the arguments a run opens Studio Pro with (Josh's own launch adds none) |
+| `autonomous.commitVia` | `"git"` | how a run commits: `"git"` on the command line, or `"studio-pro"` through Studio Pro's own Version Control (`commit.mjs`; a named exception to the safety floor) where a command-line commit would break the project's deploys |
+| `autonomous.runConfiguration` | none | the run configuration Studio Pro is set to before a run opens it, for a project with several |
+| `autonomous.loadPlugin` | `false` | `true`: the kickoff loads the suite into the run's sessions only, for a workspace that doesn't enable it itself |
+
+**Fixed, not settings.** These were settings no project set, and are now the same everywhere: Studio
+Pro is installed in `C:/Program Files/Mendix/<studioProVersion>`; the checkout should be on `main` (or a
+ticket branch); Josh's own launch adds no arguments, needs 1.5 GB free and runs when a session starts;
+the first-write checks always run and a checkout behind the server always stops the write; the review
+level is picked after the build and risky plans always get a critic; the next-task list is
+`docs/next-tasks.md`; the Jira path takes `statusCategory = "To Do"`; commit messages start with the ticket
+key; the required label is `AI Generated Summary`; the dev environment is `Development` and logs are read from
+`Production` unless Josh names another; recordings go to `Desktop\artifacts\recordings`; and a deployed demo signs in
+on Mendix's standard `/login.html` with the password in `MX_DEV_PASSWORD`. A file that still sets one of
+them works as before; the value is ignored.
 
 **The next-task list** (`next-task`). A project keeps its own list of what to do next, and
 `/next-task` takes the top of it: the first item as written (never re-sorted or skipped), read in
 full and started at Gate 1. A parked item at the top (a `[parked]` or `[on hold]` tag, or "parked"
 or "on hold" in its note or a detail line under it) makes it stop and ask; a missing or empty list
 says so in one line. It never edits an outside board. To start a list, copy
-`skills/next-task/templates/next-tasks.md` to the `nextTask.list` path. **How the list is filled is
+`skills/next-task/templates/next-tasks.md` to `docs/next-tasks.md`. **How the list is filled is
 the project's rule, not the suite's:** write it in one of the project's rule files under a heading
 `Next-task list` (any level), for example:
 
@@ -175,7 +175,7 @@ column that isn't on the list yet, at the bottom, as "<KEY> | <summary> | Jira <
 
 `next-task` reads every such section and follows it before it takes the top item; filling writes the
 list file only. A project whose list *is* its Jira board's To Do column sets `nextTask.from: "jira"`,
-and `next-task` takes the top To Do ticket by its Jira path (board order, `jira.todo`).
+and `next-task` takes the top To Do ticket by its Jira path (board order).
 
 **The core.** `core.md` holds the rules that are true in every session, and session start gives it to
 every session in a project on the suite: which rules win, the safety floor, working in the
@@ -184,7 +184,7 @@ skills, so a project's `CLAUDE.md` holds only its own rules.
 
 **Which rules win, and the safety floor**, are in `core.md`: Josh in the session, then the
 project's rules, then its settings, then the suite's defaults. No setting switches off a floor check
-except the two named there (`autonomous.commitVia: "studio-pro"`, `preflight.enabled: false`).
+except the one named there (`autonomous.commitVia: "studio-pro"`).
 
 ## Git ask rules
 

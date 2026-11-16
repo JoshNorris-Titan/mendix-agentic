@@ -7,7 +7,7 @@
 // The same check runs by itself before a session's first model write (hooks/model-preflight.mjs).
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
-import { checkoutCurrent, describe, whenBehind, unsavedEditsNote } from "./lib/checkout.mjs";
+import { checkoutCurrent, describe, unsavedEditsNote } from "./lib/checkout.mjs";
 
 const root = findWorkspace();
 if (!root) {
@@ -16,7 +16,7 @@ if (!root) {
 }
 const project = readProject(root);
 const dir = project.checkoutDir;
-const r = checkoutCurrent(dir, { branch: project.branch });
+const r = checkoutCurrent(dir, { branch: "main" });
 console.log(`== ${project.name || root}: ${r.branch || "?"} at ${(r.local || "?").slice(0, 7)}`);
 console.log(`  ${describe(r)}`);
 if (r.dirty.length) {
@@ -25,5 +25,5 @@ if (r.dirty.length) {
 } else if (r.local) console.log("  ok    no uncommitted changes on disk");
 const unsaved = r.local ? unsavedEditsNote(project.studioProVersion) : null;
 if (unsaved) console.log(`  --    ${unsaved}`);
-if (r.status === "behind") console.log(`  This project ${whenBehind(project) === "stop" ? "stops" : "only warns"} on a checkout behind the server (preflight.whenBehind).`);
+if (r.status === "behind") console.log("  A model write stops on a checkout behind the server.");
 process.exit(r.status === "behind" ? 1 : r.status === "unreachable" ? 2 : 0);

@@ -1,7 +1,7 @@
 // Limits on outward-facing wording. A project lists words and phrases that must never appear
 // in anything posted or committed outside the workspace, in .claude/mendix-project.json:
-//   "outward": { "forbid": ["Claude", "agent*"], "label": "AI Generated Summary" }
-// The one required label line (default "AI Generated Summary", as Gate 6 posts it) is allowed even when
+//   "outward": { "forbid": ["Claude", "agent*"] }
+// The one required label line ("AI Generated Summary", as Gate 6 posts it) is allowed even when
 // it contains a forbidden word. No list, or an empty one: nothing is limited.
 // Used by hooks/outward-wording.mjs (ticket-system writes) and skills/autonomous/scripts/commit.mjs.
 
@@ -10,8 +10,7 @@ export const DEFAULT_LABEL = "AI Generated Summary";
 export function outwardRules(project) {
   const o = (project && project.outward) || {};
   const forbid = Array.isArray(o.forbid) ? o.forbid.filter((w) => typeof w === "string" && w.trim()).map((w) => w.trim()) : [];
-  const label = typeof o.label === "string" && o.label.trim() ? o.label.trim() : DEFAULT_LABEL;
-  return { forbid, label };
+  return { forbid, label: DEFAULT_LABEL };
 }
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

@@ -6,7 +6,7 @@
 //      served by the Studio Pro holding this checkout (studio-pro-authoring/scripts/lib/
 //      app-identity.mjs). Another app is refused.
 //    - the checkout must be the current version of the app (lib/checkout.mjs). Behind the
-//      server: refused, or a warning when the project sets "preflight": { "whenBehind": "warn" }.
+//      server: refused.
 //      Server unreachable: Josh is asked on each write until one he allowed lands
 //      (after-tool.mjs marks it), so a "no" is never taken as a "yes" later.
 // 2. Before every page write (pg_patch_page): read the page and keep it as the before-value
@@ -23,7 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readEvent, projectDir, loadProject, stateDir, answer, isMain, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
 import { proveApp, lockOwner } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
-import { checkoutCurrent, whenBehind, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
+import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
@@ -36,7 +36,7 @@ export async function preflight(event) {
   if (!String(event.tool_name || "").startsWith(MCP_PREFIX)) return null;
   const dir = projectDir(event);
   const project = loadProject(dir);
-  if (!project || (project.preflight && project.preflight.enabled === false)) return null;
+  if (!project) return null;
   const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
   const input = event.tool_input || {};
   // execute_handler is matched for a Marketplace install only; other handlers change nothing.
@@ -93,13 +93,10 @@ export async function preflight(event) {
       }
       if (proof.status === "unknown") notes.push(`Which app the connection serves is not fully proven: ${proof.lines.filter((l) => !l.startsWith("ok")).join("; ")}.`);
 
-      const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: project.branch });
+      const cur = checkoutCurrent(project.checkoutDir, { timeout: 20000, branch: "main" });
       if (cur.status === "behind") {
-        if (whenBehind(project) === "stop") {
-          decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried. A project that only wants a warning sets "preflight": { "whenBehind": "warn" }.`);
-          return;
-        }
-        notes.push(`Warning: ${describe(cur)} (this project only warns). Say so in the build report.`);
+        decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried.`);
+        return;
       } else if (cur.status === "unreachable") {
         if (state.unreachableAllowed !== session) {
           // Asked on every write until one Josh allowed has landed (after-tool.mjs records that).

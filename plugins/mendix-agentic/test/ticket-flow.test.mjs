@@ -17,7 +17,8 @@ const WQ = { outward: { forbid: ["draft", "ui\\", "ported", "Claude", "agent"] }
 
 test("outward rules: defaults, and an empty or missing list limits nothing", () => {
   assert.deepEqual(outwardRules(null), { forbid: [], label: "AI Generated Summary" });
-  assert.deepEqual(outwardRules({ outward: { forbid: ["", " x "], label: "Bot note" } }), { forbid: ["x"], label: "Bot note" });
+  // the label is fixed: a retired outward.label is ignored
+  assert.deepEqual(outwardRules({ outward: { forbid: ["", " x "], label: "Bot note" } }), { forbid: ["x"], label: "AI Generated Summary" });
   assert.deepEqual(findForbidden("Claude ported the draft", outwardRules({})), []);
 });
 

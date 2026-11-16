@@ -122,7 +122,7 @@ export function doctor(root, project) {
     // The branch only; whether it is current with the server is checkout-current's job.
     let branch = null;
     try { branch = execFileSync("git", ["-C", checkoutDir, "rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); } catch {}
-    const wrong = branchWarning(branch, project.branch || "main");
+    const wrong = branchWarning(branch, "main");
     if (wrong) warn(wrong);
     else if (branch) ok(`on branch ${branch}`);
   }

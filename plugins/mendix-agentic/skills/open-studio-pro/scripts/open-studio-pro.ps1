@@ -1,5 +1,5 @@
 # Opens a workspace's checkout in Studio Pro on its own MCP port, from its .claude/mendix-project.json (launch.mjs).
-# Josh's own launch: no "autonomous" block needed, and it takes `launch.args`, never a hands-off run's arguments.
+# Josh's own launch: no "autonomous" block needed, and it adds no arguments, never a hands-off run's.
 # Steps: read the settings and refuse on a model saved by another Studio Pro version, a taken port or too little free
 # memory; warn on the wrong branch; refuse if the app is already open (in another version: close it without saving),
 # if a Studio Pro of the same version is open, or one whose version can't be read; back up Settings.sqlite and set

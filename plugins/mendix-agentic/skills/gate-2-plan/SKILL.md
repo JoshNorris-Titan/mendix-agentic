@@ -52,8 +52,7 @@ With `Auto-approve: yes`:
   stop. Once Josh approves the plan, the rest goes on as auto-approve says (the review level
   included), unless he says otherwise.
 - **What auto-approve never changes:** Gate 6's stop for Josh's approval of the summary, and his
-  word before a push, pull or branch change (`version-control`). A project that sets
-  `"review": { "pickLevel": "plan" }` keeps the plan's level, as without auto-approve.
+  word before a push, pull or branch change (`version-control`).
 
 ## Write the plan file
 
@@ -117,8 +116,7 @@ round narrows the cause; a fix is planned only for a hypothesis Josh accepts or 
 ## Critique risky plans before Josh reads them
 
 When the tier is **risk surface**, launch one `mendix-agentic:plan-critic` agent on the plan file
-before showing it (or, with auto-approve, before going on), unless the project turns the critic
-off (`"review": { "planCritic": false }`; then say in one line that the plan had no critique).
+before showing it (or, with auto-approve, before going on).
 Hand it the plan file's path and nothing else. Put its findings in the plan under **Review → Plan
 critique**, each with your verdict (accepted and changed, or rejected and why). Josh then reads one
 document, not two. With auto-approve, a critique finding you accept that changes who can see or

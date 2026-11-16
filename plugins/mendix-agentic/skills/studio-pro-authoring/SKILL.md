@@ -19,8 +19,7 @@ current record is `reference/tested-limits.md`.
    proves from outside the app that the connection's port is served by the Studio Pro holding
    this checkout (plus `identity.modules` / `identity.marker` when the project sets them), and
    that the checkout isn't behind the server, and that `.mcp.json` points at `mcpPort`. A wrong
-   app is refused; a checkout behind the server is refused (or warned,
-   `preflight.whenBehind: "warn"`); an unreachable server asks Josh on each write until one he
+   app is refused; a checkout behind the server is refused; an unreachable server asks Josh on each write until one he
    allowed has run. Run it yourself any time with `scripts/which-app.mjs` and
    `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
    A Studio Pro left open on another app answers on the same port just as confidently.

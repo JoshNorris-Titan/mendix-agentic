@@ -1,7 +1,7 @@
 // SessionStart (new sessions only): when this workspace's app isn't open and answering in Studio Pro, get it opened on
 // the project's MCP port through open-studio-pro's launcher and its checks. Three modes of one file:
 //
-//   (no flag)  the synchronous hook. Quiet unless this is a suite workspace with an mcpPort, `launch.onSessionStart`
+//   (no flag)  the synchronous hook. Quiet unless this is a suite workspace with an mcpPort,
 //              isn't false, this isn't a hands-off run (MENDIX_AUTONOMOUS_RUN: kickoff opens Studio Pro with the run's
 //              own arguments), and the port doesn't serve the app (mcp-ping.mjs: initialize, tools/list, list_modules;
 //              the server answers before the app has finished opening). If a launch is already running, says
@@ -78,7 +78,6 @@ export function appAnswers(port, ms = 20000, ping = PING) {
 export function skipReason(project, env = process.env) {
   if (!project) return "not a suite workspace";
   if (env.MENDIX_AUTONOMOUS_RUN) return "a hands-off run";
-  if (project.launch?.onSessionStart === false) return "launch.onSessionStart is false";
   if (!project.mcpPort) return "no mcpPort";
   return null;
 }

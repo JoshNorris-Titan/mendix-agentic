@@ -1,6 +1,6 @@
 ---
 name: screen-demo
-description: Record a short captioned video of a change working, in a hidden browser so nothing takes over Josh's screen; saved privately under Desktop\artifacts\recordings (or the project's screenDemo.dir) and opened for him. What it records is the project's screenDemo.target — the local app after the work (default; recorded when Gate 4 closes, and its stills are Gate 5's look at the changed screens), or a deployed environment (development, sandbox or test; recorded by cloud-dev-proof after a deploy, or when Josh asks for it). Use at those points, or when Josh says "/screen-demo", "record a demo", "make a video of it working", "show me it working" as a video, "do the demo from dev".
+description: Record a short captioned video of a change working, in a hidden browser so nothing takes over Josh's screen; saved privately under Desktop\artifacts\recordings and opened for him. What it records is the project's screenDemo.target — the local app after the work (default; recorded when Gate 4 closes, and its stills are Gate 5's look at the changed screens), or a deployed environment (development, sandbox or test; recorded by cloud-dev-proof after a deploy, or when Josh asks for it). Use at those points, or when Josh says "/screen-demo", "record a demo", "make a video of it working", "show me it working" as a video, "do the demo from dev".
 ---
 
 # Screen demo — a captioned recording
@@ -33,8 +33,7 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run 
   (https, no user name or password in it; `<cloud.subdomain>-<environment>.mendixcloud.com`, which
   needs `cloud.subdomain` set and an environment not named production or prod, or
   `<app>-sandbox.mxapps.io`; never a custom domain). Only the address's origin is used.
-- **Private.** Recordings live only under `<screenDemo.dir>\<project>\<ticket>\` (default
-  `Desktop\artifacts\recordings`). Never attach, upload or post them; Gate 6 cites the local path only.
+- **Private.** Recordings live only under `Desktop\artifacts\recordings\<project>\<ticket>\`. Never attach, upload or post them; Gate 6 cites the local path only.
 - **Captions tell the truth** in plain language (Gate 1 vocabulary: what the person sees and does, no
   page, flow, entity or widget names). Where the target can't show something, the caption says so and
   says what happens in the real app: the local run's limits below.
@@ -58,11 +57,9 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run 
 
 ### A deployed environment (`deployed`)
 
-- **Where and how to sign in come from settings:** `screenDemo.deployed.url`, and the sign-in page's
-  path and fields (`signInPath`, `usernameField`, `passwordField`, `signInButton`; defaults are the
-  standard `login.html`). `signIn(username, caption, { password })` types the username visibly; the
-  password comes from the caller or the env variable `screenDemo.deployed.passwordEnv` names
-  (default `MX_DEV_PASSWORD`). Every sign-in is signed out again by `finish()`/`run()`.
+- **Where to sign in comes from settings:** `screenDemo.deployed.url`; the sign-in is always Mendix's
+  standard `/login.html`. `signIn(username, caption, { password })` types the username visibly; the
+  password comes from the caller or the env variable `MX_DEV_PASSWORD`. Every sign-in is signed out again by `finish()`/`run()`.
 - **Look, don't change.** `click()` refuses, with `LOOK-ONLY`, a control whose caption or widget name
   reads like a change (Approve, Submit, Save, Delete, New, Cancel, Yes, Proceed, Export, Send, Forgot
   password, ...) and any control with no caption (an icon can't be told apart); `ok()` refuses a box

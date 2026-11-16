@@ -92,19 +92,17 @@ test("gate 2 still stops, saying why, when the plan finds something Gate 1 never
   assert.match(critic, /With auto-approve, a critique finding you accept that changes who can see or\s+change what, deletes data or departs from the approved design is a reason to stop/);
 });
 
-test("auto-approve never touches the summary's stop, the commit, or review.pickLevel plan", () => {
+test("auto-approve never touches the summary's stop or a push", () => {
   const auto = section(read("gate-2-plan", "SKILL.md"), "## Auto-approve");
   assert.match(auto, /\*\*What auto-approve never changes:\*\* Gate 6's stop/);
-  assert.match(auto, /his\s+word before any commit or push \(`version-control`\)/);
-  assert.match(auto, /`"review": \{ "pickLevel": "plan" \}` keeps the plan's level/);
-  // the build gate takes its own recommendation under auto-approve, and pickLevel "plan" still holds there
+  assert.match(auto, /his\s+word before a push, pull or branch change \(`version-control`\)/);
+  // the build gate takes its own recommendation under auto-approve
   const build = read("gate-3-build", "SKILL.md");
   assert.match(build, /\*\*With auto-approve\*\* \(`Auto-approve: yes` in the plan, `gate-2-plan`\): don't wait\. Take your\s+recommendation/);
-  assert.match(build, /`"review": \{ "pickLevel": "plan" \}`\*\* in `\.claude\/mendix-project\.json`\s+keeps the plan's level with no stop[\s\S]{0,120}This holds with\s+auto-approve too\./);
   // the summary still stops for Josh's approval of the exact text
   assert.match(read("gate-6-summary", "SKILL.md"), /Post only after he approves this exact text/);
   // the review gate takes the level recorded under auto-approve
-  assert.match(read("gate-4-review", "SKILL.md"), /Josh's pick; with auto-approve, in a hands-off run, or with/);
+  assert.match(read("gate-4-review", "SKILL.md"), /Josh's pick; with auto-approve or in a hands-off run, the level recorded there/);
 });
 
 test("gate 5 proves a visible change against the Gate 1 design and lists a styling change's reach", () => {

@@ -34,8 +34,7 @@ built, each has a clean error check, and the decision report goes out.
   is Josh's step, with Studio Pro closed.
 - **Before the first write the suite checks the app and the checkout** (which app the connection
   serves, and that the checkout isn't behind the server). A refusal stops the build: report it
-  under `# Next Steps` with the line it gave. A project that set `preflight.whenBehind: "warn"`
-  gets a warning instead; say so in the report.
+  under `# Next Steps` with the line it gave.
 - **Pages:** after each page write the suite reports what the write lost (`studio-pro-authoring`,
   `reference/pages.md`): widgets, captions and what a text's `{1}` shows (`CAPTION`), bindings,
   that `{1}`'s attribute included (`BINDING`), button actions and field events such as on-change
@@ -90,9 +89,6 @@ heading with nothing above it.
     it, the why, the angles at levels 4–5 and the plan's level to
     `work/autonomous/<TICKET>-decisions.md`, and go straight
     on. The summary shows it.
-  - **A project that sets `"review": { "pickLevel": "plan" }`** in `.claude/mendix-project.json`
-    keeps the plan's level with no stop: a one-line finished note, then Gate 4. This holds with
-    auto-approve too.
 
 If both kinds of block are open, send both headings, `# Questions` first.
 

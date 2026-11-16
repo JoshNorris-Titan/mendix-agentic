@@ -2,8 +2,7 @@
 // the hands-off runner reads a project's choices through here, so they all see the same defaults.
 //
 // The approved list and its defaults are the approved settings proposal (section 2), with the
-// shapes that shipped before it kept: `outward.forbid` / `outward.label` for the wording
-// limits, `identity.marker` for the checkout marker. A field a project doesn't set gets the default for an
+// shapes that shipped before it kept: `outward.forbid` for the wording limits, `identity.marker` for the checkout marker. A field a project doesn't set gets the default for an
 // existing project; anything new defaults to off. The starter writes a new app's own values.
 //
 // readSettings(dir) returns the settings with every default filled in, in the same shape as the file, plus:
@@ -45,7 +44,7 @@ export const STEPS = [
 export const SKIPPABLE = ["plan"];
 
 // The safety floor (core.md). A project's settings can't turn any of these off; the only
-// loosenings are the named settings below, or Josh's word for one session.
+// loosening is the named setting below, or Josh's word for one session.
 export const FLOOR = [
   // Claude Code's own ask rules, not a hook. The upgrade writes them into the project's
   // .claude/settings.json and the workspace doctor warns when one is missing or still denied (lib/git-ask.mjs).
@@ -67,12 +66,10 @@ export const FLOOR = [
   { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only through version-control (vc.mjs). A commit (with its push) needs no ask; a push, pull or branch change runs only when Josh asks in his latest message, and that message is the go-ahead.", hooks: ["guard-vc.mjs"], exceptions: [] },
   {
     id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current.",
-    hooks: ["model-preflight.mjs", "after-page-write.mjs"],
-    exceptions: [{ field: "preflight.enabled", value: false, effect: "the first-write checks and the page records are off" }],
+    hooks: ["model-preflight.mjs", "after-page-write.mjs"], exceptions: [],
   },
 ];
 
-const DEFAULT_LABEL = "AI Generated Summary";
 
 // Every field on the approved list, with its default for an existing project. `kind` checks the value.
 function defaults(home) {
@@ -82,8 +79,6 @@ function defaults(home) {
     mpr: { value: null, kind: "string" },
     mcpPort: { value: null, kind: "port" },
     studioProVersion: { value: null, kind: "string" },
-    // Where that Studio Pro is installed (open-studio-pro, a hands-off run, lint): default C:/Program Files/Mendix/<studioProVersion>.
-    studioProInstall: { value: null, kind: "string" },
     localAppUrl: { value: "http://localhost:8080", kind: "string" },
     "identity.modules": { value: [], kind: "strings" },
     "identity.marker": { value: null, kind: "marker" },
@@ -91,8 +86,6 @@ function defaults(home) {
     "workflow.skip": { value: [], kind: "skip" },
     "workflow.tests": { value: null, kind: "string" },
     "workflow.roleScreens": { value: false, kind: "boolean" },
-    "review.pickLevel": { value: "after the build", kind: ["after the build", "plan"] },
-    "review.planCritic": { value: true, kind: "boolean" },
     "naming.rules": { value: null, kind: "string" },
     // The house style a project follows: "starter" for an app the starter made, whose model, security,
     // runtime and styling rules are studio-pro-authoring/reference/starter-house-style.md. Unset: none.
@@ -128,52 +121,29 @@ function defaults(home) {
     // pre-commit-check/scripts/project-checks.mjs: { "name", "run" (a shell command), "cwd" (relative to the
     // workspace; default the workspace) }. Any check that exits non-zero stops the commit.
     "preCommit.checks": { value: [], kind: "checks" },
-    // The board's To Do column is picked by jira.project and jira.todo (next-ticket). jira.board was on the
+    // The board's To Do column is picked by jira.project (next-task's Jira path). jira.board was on the
     // approved list, but no step needs a board id, so it was taken off.
     "jira.site": { value: "", kind: "text" },
     "jira.project": { value: "", kind: "text" },
     "jira.server": { value: "atlassian", kind: "string" },
     "jira.cloudId": { value: null, kind: "string" },
-    "jira.todo": { value: null, kind: "string" },
     // The project's own list of what to do next, read by next-task: a file in the workspace, filled by the
     // project's own rules ("Next-task list" in its rule files). from "jira": the list is the board's To Do
-    // column, and next-task hands over to next-ticket.
+    // column, and next-task takes the top ticket by its Jira path. The list is always docs/next-tasks.md.
     "nextTask.from": { value: "list", kind: ["list", "jira"] },
-    "nextTask.list": { value: "docs/next-tasks.md", kind: "string" },
-    "commits.ticketKey": { value: true, kind: "boolean" },
     "outward.forbid": { value: [], kind: "strings" },
-    "outward.label": { value: DEFAULT_LABEL, kind: "string" },
     "cloud.appId": { value: null, kind: "string" },
     "cloud.subdomain": { value: null, kind: "string" },
-    "cloud.environments.dev": { value: "Development", kind: "string" },
-    "cloud.environments.production": { value: null, kind: "string" },
     "cloud.proofOnDev": { value: false, kind: "boolean" },
-    "screenDemo.dir": { value: path.join(home, "Desktop", "artifacts", "recordings"), kind: "string" },
     // What screen-demo records: "app" the local run after the work (the default), or "deployed" a
-    // deployed environment (development, sandbox or test) at deployed.url, signed in through its own sign-in page.
+    // deployed environment (development, sandbox or test) at deployed.url, signed in through Mendix's standard
+    // login page (/login.html, password in MX_DEV_PASSWORD). Recordings go under Desktop, artifacts, recordings.
     "screenDemo.target": { value: "app", kind: ["app", "deployed"] },
     "screenDemo.deployed.url": { value: null, kind: "string" },
-    "screenDemo.deployed.signInPath": { value: "/login.html", kind: "string" },
-    "screenDemo.deployed.usernameField": { value: "#usernameInput", kind: "string" },
-    "screenDemo.deployed.passwordField": { value: "#passwordInput", kind: "string" },
-    "screenDemo.deployed.signInButton": { value: "#loginButton", kind: "string" },
-    "screenDemo.deployed.passwordEnv": { value: "MX_DEV_PASSWORD", kind: "string" },
     // Test accounts that may press buttons that change data there; for everyone else a demo there only looks.
     "screenDemo.deployed.changeAccounts": { value: [], kind: "strings" },
-    "preflight.enabled": { value: true, kind: "boolean" },
-    "preflight.whenBehind": { value: "stop", kind: ["stop", "warn"] },
     reservedPorts: { value: [], kind: "ports" },
-    // The branch the checkout should be on: checkout-current and the launcher warn on another.
-    branch: { value: "main", kind: "string" },
-    // Josh's own Studio Pro launch (open-studio-pro): extra arguments, and the free memory it needs.
-    // A hands-off run keeps its own autonomous.studioProArgs.
-    "launch.args": { value: [], kind: "strings" },
-    "launch.minFreeRamGB": { value: 1.5, kind: "number" },
-    // Open the app in Studio Pro when a new session starts and it isn't answering (hooks/open-on-start.mjs).
-    "launch.onSessionStart": { value: true, kind: "boolean" },
-    // Read before the approved list and kept: the log environment (check-logs) and the suite version the project records
-    // (upgrade-suite).
-    "cloud.logEnvironment": { value: null, kind: "string" },
+    // The suite version the project records (upgrade-suite).
     suite: { value: null, kind: "string" },
   };
 }
@@ -308,10 +278,11 @@ export function emailCatalog(s) {
   return { path: abs, rel, from: set ? "docs.emailCatalog" : "the starter's layout", exists: s.workspace ? fs.existsSync(abs) : null };
 }
 
-// Where the project's next-task list lives: { path (absolute), rel, from, exists }.
+// Where the project's next-task list lives (always docs/next-tasks.md): { path (absolute), rel, from, exists }.
+export const NEXT_TASK_LIST = "docs/next-tasks.md";
 export function nextTaskList(s) {
   const nt = (s && s.nextTask) || {};
-  const rel = nt.list || "docs/next-tasks.md";
+  const rel = NEXT_TASK_LIST;
   const abs = s && s.workspace ? path.resolve(s.workspace, rel) : rel;
   return { path: abs, rel, from: nt.from || "list", exists: s && s.workspace ? fs.existsSync(abs) : null };
 }
@@ -408,9 +379,6 @@ export function sessionNotes(s) {
   }
   if (s.tests && s.tests.newEndToEnd === false) {
     lines.push("This project allows no new end-to-end specs (tests.newEndToEnd: false): fix a spec the change broke, but never add one unless Josh asks for it by name; a hands-off run never adds one. Behaviour no spec covers is reported as a gap.");
-  }
-  if (floorExceptions(s).some((x) => x.floor === "first-write")) {
-    lines.push("Safety floor: this project switches off the first-write checks (preflight.enabled: false), so nothing proves the Studio Pro connection is this checkout's app or that the checkout is current before a write. Check by hand before writing.");
   }
   for (const p of s.problems) lines.push(`mendix-agentic settings: ${p}.`);
   return lines;

@@ -27,8 +27,7 @@ deploy, stop and restore.
 node "${CLAUDE_PLUGIN_ROOT}/skills/check-logs/scripts/fetch-logs.mjs" --env <Environment> --days 2 --out "<scratchpad>/logs-<yyyy-MM-dd>"
 ```
 
-- **Environment**: the one Josh names; otherwise `cloud.logEnvironment` in
-  `.claude/mendix-project.json`; otherwise `cloud.environments.production`; otherwise `Production`. Read another environment only when he
+- **Environment**: the one Josh names; otherwise `Production`. Read another environment only when he
   names it, each as its own call. Running `/check-logs` is his go-ahead to read that
   environment's logs. If a call is refused by the permission check, report it and stop; do not
   retry it in another shape or fall back to another environment.
