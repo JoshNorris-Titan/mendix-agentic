@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.7.0 (2026-11-16)
+
+**On Studio Pro 11.12.2, sessions now make every access rule change themselves.** Until now, removing a
+rule, changing a rule's default rights or changing one field's rights were Josh's Studio Pro steps on 11.12.2,
+because that version refuses those changes in place (SPB-015). Sessions now retire the old rule (its XPath is set
+to `[false()]` and create/delete are switched off, so it grants nothing) and add a corrected copy at the end of the
+rule list, in calls the helper prints; `check` confirms the result and a clean error check (SPB-032). Retiring is
+used only on an entity known to be persistent and when no retired rule with the same roles exists; otherwise the
+helper still prints Studio Pro steps for Josh.
+
+- **What each project gets:** Titan Time, WebCoQuote, DataConnect and Purchasing (11.12.2) lose those three
+  Studio Pro steps. Brookfield (11.12.6) and Ameristar Orion X (11.15.0) are unchanged: they already changed rules
+  in place. Untested versions still get Studio Pro steps for every change.
+- **What a project must do:** nothing. A retired rule stays in the model with XPath `[false()]` and its roles; the
+  plan lists deleting it in Studio Pro as an optional tidy-up for Josh. Nothing depends on it.
+- `access-rules.mjs` passes over a retired rule when another rule also matches (name it with `--xpath-is "[false()]"`).
+- `security.md`, `tested-limits.md`, `scripts.md` and `gate-2-plan` say so; the version table now reads Claude for
+  every change on 11.12.2.
+
 ## 2.6.0 (2026-11-16)
 
 **Sessions create JSON structures, and the import and export mappings on them, on every Studio Pro version.**

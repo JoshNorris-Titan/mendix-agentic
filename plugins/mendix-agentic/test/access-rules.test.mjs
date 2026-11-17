@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 const require_ = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { versionCaps, normalizeRule, findRule, findMembers, buildPlan, checkRules, applyIntent, ruleKey, squash, errorCheckClean, errorCheckArgs } from "../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs";
+import { persistableOf, versionCaps, normalizeRule, findRule, findMembers, buildPlan, checkRules, applyIntent, ruleKey, squash, errorCheckClean, errorCheckArgs } from "../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "studio-pro-authoring", "scripts", "access-rules.mjs");
 const E = "Main.Assignment";
@@ -29,7 +29,7 @@ const RAW = [
 ];
 const rules = () => RAW.map(([r, m], i) => normalizeRule(r, m, i));
 const NEW = versionCaps("11.12.6"), OLD = versionCaps("11.12.2");
-const ctx = (change, caps = NEW, rs = rules()) => ({ module: "Main", entity: "Assignment", entityIndex: 1, rules: rs, caps, change });
+const ctx = (change, caps = NEW, rs = rules(), extra = {}) => ({ module: "Main", entity: "Assignment", entityIndex: 1, rules: rs, caps, change, persistable: true, ...extra });
 const ops = (calls) => calls.map((c) => c.args.operations);
 
 test("fixture: six rules, 14 members, PreApprovedHours* are members 12 and 13", () => {
@@ -104,27 +104,115 @@ test("other roles in the matched rule are called out", () => {
   assert.deepEqual(ops(p.calls), [[{ path: "/entities/1/accessRules/0/allowDelete", operation: { type: "set", value: true } }]]);
 });
 
-test("11.12.2 refuses member rights, default rights and rule removal: Studio Pro steps, no calls, no fallback", () => {
+test("11.12.2 retires the rule for member rights, default rights and rule removal (SPB-032): XPath to [false()], then the corrected copy", () => {
   for (const change of [
     { type: "member-rights", roles: ["Consultant"], members: PM_ROLES, rights: "None" },
     { type: "default-rights", roles: ["Anonymous"], rights: "ReadOnly", exception: "test" },
     { type: "remove-rule", roles: ["Consultant"] },
   ]) {
     const p = buildPlan(ctx(change, OLD));
-    assert.equal(p.calls.length, 0, change.type);
+    assert.equal(p.error, undefined, change.type);
+    assert.equal(p.studioProSteps.length, 0, change.type);
     assert.equal(p.fallback.length, 0, change.type);
-    assert.ok(p.studioProSteps.length > 0);
-    assert.match(p.studioProSteps.join(" "), /Access rules tab/);
-    assert.ok(p.intent, "intent still saved so check can verify Josh's change");
+    assert.equal(p.intent.type, "retire");
+    assert.match(p.notes.join(" "), /RETIRE/);
+    const o = ops(p.calls);
+    // never a set on rights, never a rule or member remove
+    for (const c of o.flat()) assert.ok(!/accessRights$|defaultMemberAccessRights$|moduleRoles$/.test(c.path) && c.operation.type !== "remove", JSON.stringify(c));
+    const ri = change.roles[0] === "Consultant" ? 1 : 3;
+    assert.deepEqual(o[0], [{ path: `/entities/1/accessRules/${ri}/xPathConstraint`, operation: { type: "set", value: "[false()]" } }]);
+    if (change.type === "remove-rule") assert.equal(o.length, 1);
+    else {
+      assert.equal(o.length, 2);
+      const added = o[1][0].operation.value;
+      assert.equal(o[1][0].path, "/entities/1/accessRules");
+      assert.deepEqual(added.moduleRoles, [`Main.${change.roles[0]}`]);
+      assert.equal(added.memberAccesses.length, 14);
+      if (change.type === "member-rights") { assert.equal(added.memberAccesses[12].accessRights, "None"); assert.equal(added.memberAccesses[13].accessRights, "None"); assert.equal(added.memberAccesses[0].accessRights, "ReadOnly"); }
+      else assert.equal(added.defaultMemberAccessRights, "ReadOnly");
+    }
   }
   assert.equal(OLD.removeRule, false);
-  // untested versions are treated the same way
+  assert.equal(OLD.retire, true);
+  // a multi-role rule keeps its roles; the copy carries them all
+  const multi = buildPlan(ctx({ type: "member-rights", roles: ["HR"], members: ["Name"], rights: "None" }, OLD));
+  assert.equal(multi.calls.length, 2);
+  assert.deepEqual(ops(multi.calls)[1][0].operation.value.moduleRoles, ["Main.HR", "Main.TitanManager", "Main.Administrator"]);
+  // untested versions are still Josh's
   assert.equal(versionCaps("11.13.0").setMemberRights, false);
+  assert.equal(versionCaps("11.13.0").retire, false);
   assert.equal(versionCaps(undefined).setMemberRights, false);
   assert.equal(versionCaps("11.15.0").setMemberRights, true);
-  // what 11.12.2 accepts still gets a call
+  assert.equal(versionCaps("11.15.0").retire, false);
+  // what 11.12.2 accepts in place still gets one call
   const x = buildPlan(ctx({ type: "xpath", roles: ["Consultant"], xpath: "[Main.Assignment_Account = '[%CurrentUser%]'][Status = 'Open']" }, OLD));
   assert.equal(x.calls.length, 1);
+});
+
+test("11.12.2 retire: check passes on the landed shape (old rule at [false()] + corrected copy) and fails otherwise; retired rules aren't matched", () => {
+  const p = buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: PM_ROLES, rights: "None" }, OLD));
+  const live = rules();
+  live[1].xPathConstraint = "[false()]";
+  const copy = structuredClone(rules()[1]);
+  for (const i of [12, 13]) copy.members[i].accessRights = "None";
+  live.push({ ...copy, index: 6 });
+  assert.equal(checkRules(rules(), p.intent, live).ok, true);
+  // only the retire landed: the copy is missing
+  const half = rules(); half[1].xPathConstraint = "[false()]";
+  assert.equal(checkRules(rules(), p.intent, half).ok, false);
+  // the copy landed but the old rule was not retired
+  const both = rules(); both.push({ ...copy, index: 6 });
+  // after the retire, Consultant matches only the copy: the retired rule is skipped unless named exactly
+  assert.equal(findRule(live, { roles: ["Main.Consultant"] }).rule.index, 6);
+  assert.equal(findRule(live, { roles: ["Main.Consultant"], xpathIs: "[false()]" }).rule.index, 1);
+  assert.equal(checkRules(rules(), p.intent, both).ok, false);
+  // remove-rule by retiring: the XPath set is the whole change
+  const r = buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, OLD));
+  const gone = rules(); gone[1].xPathConstraint = "[false()]";
+  assert.equal(checkRules(rules(), r.intent, gone).ok, true);
+  assert.equal(checkRules(rules(), r.intent, rules()).ok, false);
+});
+
+test("review (SPB-032): retire switches create/delete off, needs a known-persistent entity, refuses a retired twin, and matching only passes over retired rules when another matches", () => {
+  // create/delete true on the rule: the retire also sets them false, and check expects that
+  const rs = rules(); rs[1].allowCreate = true; rs[1].allowDelete = true;
+  const p = buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, OLD, rs));
+  assert.deepEqual(ops(p.calls).map((o) => [o[0].path.split("/").pop(), o[0].operation.value]), [["xPathConstraint", "[false()]"], ["allowCreate", false], ["allowDelete", false]]);
+  const after = structuredClone(rs); after[1].xPathConstraint = "[false()]";
+  assert.equal(checkRules(rs, p.intent, after).ok, false, "create/delete still on: NOT LANDED");
+  after[1].allowCreate = false; after[1].allowDelete = false;
+  assert.equal(checkRules(rs, p.intent, after).ok, true);
+  // non-persistent or unknown: Josh's steps, no calls
+  for (const persistable of [false, null]) {
+    const q = buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: ["Name"], rights: "None" }, OLD, rules(), { persistable }));
+    assert.equal(q.calls.length, 0); assert.ok(q.studioProSteps.length > 0); assert.match(q.notes.join(" "), /NO RETIRE/);
+  }
+  // a retired rule with the same roles already exists: Josh's steps
+  const tw = rules(); tw.push({ ...structuredClone(tw[1]), xPathConstraint: "[false()]", index: 6 });
+  const t = buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: ["Name"], rights: "None" }, OLD, tw));
+  assert.equal(t.calls.length, 0); assert.match(t.notes.join(" "), /already exists/);
+  // matching: a retired rule is passed over only when another matches; alone it is found, on any version
+  assert.equal(findRule(tw, { roles: ["Main.Consultant"] }).rule.index, 1);
+  const alone = rules(); alone[1].xPathConstraint = "[false()]";
+  assert.equal(findRule(alone, { roles: ["Main.Consultant"] }).rule.index, 1);
+  assert.equal(findRule(alone, { roles: ["Main.Consultant"], xpathHas: "false" }).rule.index, 1);
+  // persistableOf: the read shapes seen on tt-proof
+  assert.equal(persistableOf({ generalization: { $Type: "DomainModels$NoGeneralization" } }), true);
+  assert.equal(persistableOf({ generalization: { $Type: "DomainModels$NoGeneralization", persistable: false } }), false);
+  assert.equal(persistableOf({ generalization: { $Type: "DomainModels$Generalization", generalization: "System.FileDocument" } }), null);
+});
+
+test("review 2 (SPB-032): on 11.12.2 a change that alters nothing is refused, and [false()] can't be set by --xpath", () => {
+  // Consultant's PreApprovedHours* are ReadOnly in the fixture
+  const same = buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: PM_ROLES, rights: "ReadOnly" }, OLD));
+  assert.match(same.error, /NOTHING TO CHANGE/); assert.equal(same.calls.length, 0);
+  const sameD = buildPlan(ctx({ type: "default-rights", roles: ["Consultant"], rights: "None" }, OLD));
+  assert.match(sameD.error, /NOTHING TO CHANGE/);
+  // one of two members differs: still a retire
+  assert.equal(buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: ["PreApprovedHoursPM", "EndDate"], rights: "ReadOnly" }, OLD)).intent.type, "retire");
+  // 11.12.6 keeps its harmless set
+  assert.equal(buildPlan(ctx({ type: "member-rights", roles: ["Consultant"], members: PM_ROLES, rights: "ReadOnly" })).error, undefined);
+  for (const caps of [NEW, OLD]) assert.match(buildPlan(ctx({ type: "xpath", roles: ["Consultant"], xpath: "[ false() ]" }, caps)).error, /RESERVED XPATH/);
 });
 
 test("roles: add by array add, remove by index; set is never used; foreign roles refused", () => {
@@ -276,7 +364,7 @@ test("review 4: only 11.12.6 and 11.15.0 (any build) are trusted; 11.12.2.<build
   assert.equal(versionCaps("11.15.0.80000").removeRule, true);
   assert.equal(versionCaps("11.15.1").setMemberRights, false);
   assert.equal(versionCaps("11.12.7").setMemberRights, false);
-  assert.match(versionCaps("11.12.2.98765").note, /11\.12\.2 refuses/);
+  assert.match(versionCaps("11.12.2.98765").note, /11\.12\.2 refuses.*retiring/);
   assert.match(versionCaps("11.15.1").note, /untested/);
 });
 
@@ -299,7 +387,7 @@ const changeFor = (kind) => ({
   delete: { type: "delete", roles: ["Consultant"], value: true, exception: "table test" },
   "add-role": { type: "add-role", roles: ["Consultant"], role: "HR" },
   "remove-role": { type: "remove-role", roles: ["Consultant"], role: "Consultant" },
-  "default-rights": { type: "default-rights", roles: ["Consultant"], rights: "None" },
+  "default-rights": { type: "default-rights", roles: ["Consultant"], rights: "ReadOnly", exception: "test" },
   "member-rights": { type: "member-rights", roles: ["Consultant"], members: ["Name"], rights: "None" },
 }[kind]);
 
@@ -342,10 +430,8 @@ test("review 1: --remove-rule selects by roles + XPath, removes on trusted versi
   assert.equal(checkRules(rules(), p.intent, rules()).ok, false, "rule still there: NOT LANDED");
   const wrong = rules().filter((r) => r.index !== 4).map((r, i) => ({ ...r, index: i }));
   assert.equal(checkRules(rules(), p.intent, wrong).ok, false, "the wrong rule removed");
-  for (const v of ["11.12.2", "11.16.0"]) {
-    const s = buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, versionCaps(v)));
-    assert.equal(s.calls.length, 0); assert.match(s.studioProSteps.join(" "), /Delete/);
-  }
+  const s = buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, versionCaps("11.16.0")));
+  assert.equal(s.calls.length, 0); assert.match(s.studioProSteps.join(" "), /Delete/);
 });
 
 test("review 2: untested versions get Studio Pro steps for every change; 11.12.2 keeps its calls", () => {

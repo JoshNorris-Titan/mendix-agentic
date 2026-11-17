@@ -123,6 +123,25 @@ Notes:
   duplicate member entry from the partial remove + re-add. The refusal message names the element
   type, not the entity's state, so it is taken as general, but it was not repeated on a clean entity.
 - Removing the last role from a rule (11.12.6) checked clean; the rule then applies to no one.
+  **On 11.12.2 it is an error** a short while after the write: "No module role(s) selected" (SPB-032).
+
+### Changing a rule on 11.12.2 without changing it in place (SPB-032, 2026-11-16)
+
+On `tt-proof` (11.12.2, port 7782), `Main.Assignment`'s existing rules. Raw output:
+`planning/reviews/spb-032-evidence/`.
+
+| Attempt | Result |
+|---|---|
+| `set` a member's `accessRights` to `null`, then to the new value | **refused**: `Cannot change property 'generalization': Property 'generalization' only allows new or detached elements as values`, then the usual non-null refusal |
+| `set` the whole `memberAccesses/M` entry | **refused**: `It is only allowed to update elements (nodes that have $ID and $Type)` |
+| `set` `accessRights` to an object value | **refused** (the non-null message) |
+| Add a corrected copy, then take the role off the old rule | accepted and read back, but the role-less rule fails the error check ("No module role(s) selected") once Studio Pro catches up; an immediate check said clean |
+| `set` the old rule's `xPathConstraint` to `[false()]` (role kept), plus the corrected copy | **works**: error check clean right after and 2.5 minutes later; `access-rules.mjs` plan, the calls it printed, then `check` exit 0 on the `Main.Anonymous` rule |
+
+So on 11.12.2 the helper retires a rule (XPath `[false()]`) instead of changing or removing it;
+the retired rule stays and grants nothing until Josh deletes it. Every access change on 11.12.2 is
+now a Claude step. Neither the same-session nor the existing rules could be changed in place: the
+SPB-015 refusals were on rules that run had itself created minutes before.
 - **Hand Josh these on 11.12.2** (Titan Time, WebCoQuote, DataConnect, Purchasing), since the
   connection refuses them: *remove a rule* — Studio Pro, the module's Domain model, double-click
   the entity, Access rules tab, select the rule (named by its roles and XPath), Delete;

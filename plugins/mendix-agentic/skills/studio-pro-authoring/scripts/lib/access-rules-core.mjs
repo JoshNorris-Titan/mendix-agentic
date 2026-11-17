@@ -16,9 +16,25 @@ export function squash(s) {
 }
 
 // Which change is a call (Claude) and which is Studio Pro steps (Josh), per version, from SPB-015. 11.12.6 and
-// 11.15.0 (any build suffix) did everything; 11.12.2 refused remove rule, set default rights and set member rights;
-// every other version is untested, so every change there is Josh's Studio Pro step (no call that may half-land).
+// 11.15.0 (any build suffix) did everything; 11.12.2 refused remove rule, set default rights and set member rights,
+// so there those three go by retiring the rule instead (SPB-032): set its XPath to RETIRED_XPATH, which matches no
+// object, set allowCreate/allowDelete false where they are true (an XPath doesn't limit create), then, for a rights
+// change, add a corrected copy at the end of the list. The retired rule keeps its roles (a rule with no roles is a
+// Studio Pro error, "No module role(s) selected") and grants nothing; Josh deletes it in Studio Pro when he likes.
+// Retire only on an entity known to be persistent (a non-persistent rule takes no XPath); otherwise, and when a retired
+// rule with the same roles already exists (two would share roles + XPath), it is Josh's Studio Pro step.
+// Every other version is untested, so every change there is Josh's Studio Pro step (no call that may half-land).
 // security.md's per-version table says the same; test/access-rules.test.mjs compares the two.
+export const RETIRED_XPATH = "[false()]";
+// Persistent? From the entity read: NoGeneralization holds `persistable` (absent = the default, true). A
+// specialization inherits it from its parent, which this read doesn't show: null (unknown).
+export function persistableOf(entity) {
+  const g = entity?.generalization;
+  if (g && typeof g === "object" && /NoGeneralization$/.test(String(g.$Type ?? ""))) return g.persistable !== false;
+  if (!g || g === "") return entity?.persistable === false ? false : entity?.persistable === true ? true : null;
+  return null;
+}
+export const isRetired = (r) => squash(r.xPathConstraint) === squash(RETIRED_XPATH);
 export const CHANGES = ["new-rule", "remove-rule", "xpath", "create", "delete", "add-role", "remove-role", "default-rights", "member-rights"];
 const PARTIAL_11122 = new Set(["new-rule", "xpath", "create", "delete", "add-role", "remove-role"]);
 export function versionCaps(version) {
@@ -35,8 +51,9 @@ export function versionCaps(version) {
     removeRule: call["remove-rule"],
     setDefaultRights: call["default-rights"],
     setMemberRights: call["member-rights"],
+    retire: is11122,
     note: tested ? null : is11122
-      ? "Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015)"
+      ? `Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015); those go by retiring the rule: its XPath set to ${RETIRED_XPATH} (no rows), a corrected copy added (SPB-032)`
       : `Studio Pro ${v || "(version unknown)"} is untested for access-rule writes: every change is a Studio Pro step for Josh (SPB-015)`,
   };
 }
@@ -113,12 +130,15 @@ export const describeRule = (r) => `rule ${r.index}: roles ${r.moduleRoles.join(
 
 // The rule holding every one of `roles`, narrowed by an XPath fragment (or noXPath: only rules without one).
 // Returns { rule } or { error, candidates }.
+// A retired rule (XPath RETIRED_XPATH, SPB-032) is passed over when another rule also matches; alone, or named with
+// --xpath-is "[false()]", it is matched like any other.
 export function findRule(rules, { roles, xpathHas, xpathIs, noXPath }) {
   let c = rules.filter((r) => roles.every((x) => r.moduleRoles.includes(x)));
   const byRole = c;
   if (noXPath) c = c.filter((r) => !squash(r.xPathConstraint));
   else if (typeof xpathIs === "string") c = c.filter((r) => squash(r.xPathConstraint) === squash(xpathIs));
   else if (xpathHas != null && xpathHas !== true) c = c.filter((r) => squash(r.xPathConstraint).includes(squash(xpathHas)));
+  if (c.length > 1 && c.some((r) => !isRetired(r))) c = c.filter((r) => !isRetired(r));
   if (c.length === 1) return { rule: c[0] };
   if (!c.length) return { error: `NO MATCH: no rule holds ${roles.join(" + ")}${xpathHas || xpathIs || noXPath ? " with that XPath" : ""}`, candidates: byRole.length ? byRole : rules };
   return { error: `AMBIGUOUS: ${c.length} rules hold ${roles.join(" + ")}; pass --xpath-is <exact XPath>, --xpath-has <text> or --no-xpath to choose`, candidates: c };
@@ -163,6 +183,14 @@ export function applyIntent(rules, intent) {
   if (at < 0) throw new Error(`intent's rule ${intent.ruleKey} is not in the snapshot`);
   const r = rs[at];
   if (intent.type === "remove-rule") return rs.filter((_, i) => i !== at).map((x, i) => ({ ...x, index: i }));
+  // 11.12.2 (SPB-032): the rule's XPath becomes RETIRED_XPATH; a rights change adds the corrected copy at the end
+  if (intent.type === "retire") {
+    const copy = intent.replace ? applyIntent(rs, intent.replace)[at] : null;
+    r.xPathConstraint = RETIRED_XPATH;
+    r.allowCreate = false;
+    r.allowDelete = false;
+    return copy ? [...rs, { ...copy, index: rs.length }] : rs;
+  }
   switch (intent.type) {
     case "member-rights": for (const n of intent.members) r.members.find((m) => m.member === n).accessRights = intent.rights; break;
     case "default-rights": r.defaultMemberAccessRights = intent.rights; break;
@@ -233,6 +261,20 @@ export function buildPlan(ctx) {
   const key = ruleKey(r);
   const steps = (what) => [`${STEPS_OPEN(module, entity)}, select the rule with roles ${r.moduleRoles.join(", ")} and XPath ${r.xPathConstraint || "(none)"}, Edit`, what, "OK, then save (Ctrl+S)"];
   // whole-rule remove and re-add with the change, offered only where remove rule works
+  // 11.12.2: set the rule's XPath to RETIRED_XPATH (it then grants nothing), then add the corrected copy
+  // Returns the intent, or null when retiring isn't safe here (then the caller gives Josh Studio Pro steps).
+  const retire = (replace) => {
+    if (ctx.persistable !== true) { notes.push(`NO RETIRE: ${entityQ} is ${ctx.persistable === false ? "non-persistent (its rules take no XPath)" : "not known to be persistent (a specialization, or the read didn't say)"}; Studio Pro steps for Josh instead`); return null; }
+    if (isRetired(r)) { notes.push(`NO RETIRE: ${describeRule(r)} is already retired; Studio Pro steps for Josh instead`); return null; }
+    const twin = rules.filter((x) => x.index !== r.index && isRetired(x) && [...x.moduleRoles].sort().join() === [...r.moduleRoles].sort().join());
+    if (twin.length) { notes.push(`NO RETIRE: a retired rule with roles ${r.moduleRoles.join(", ")} already exists (${twin.map(describeRule).join("; ")}); two would share roles + XPath. Josh deletes it first, or does this change in Studio Pro`); return null; }
+    notes.push(`RETIRE (Studio Pro ${caps.version} can't change or remove a rule in place): the rule's XPath becomes ${RETIRED_XPATH}${r.allowCreate || r.allowDelete ? " and create/delete are switched off" : ""}, so it keeps its roles and grants nothing${replace ? "; then a copy with the change is added at the end of the rule list" : ""}. Tell Josh: the retired rule (roles ${r.moduleRoles.join(", ")}, XPath ${RETIRED_XPATH}) can be deleted in Studio Pro whenever he likes; nothing depends on it`);
+    calls.push(call(`${rp}/xPathConstraint`, { type: "set", value: RETIRED_XPATH }));
+    if (r.allowCreate) calls.push(call(`${rp}/allowCreate`, { type: "set", value: false }));
+    if (r.allowDelete) calls.push(call(`${rp}/allowDelete`, { type: "set", value: false }));
+    if (replace) calls.push(call(base, { type: "add", value: ruleValue(applyIntent(rules, replace).find((x) => x.index === r.index)) }));
+    return { type: "retire", ruleKey: key, ...(replace ? { replace } : {}) };
+  };
   const reAdd = (intent) => {
     if (!caps.removeRule) return;
     const after = applyIntent(rules, intent).find((x) => x.index === r.index);
@@ -252,6 +294,7 @@ export function buildPlan(ctx) {
     notes.push(`EXCEPTION: ${what}: ${why}`);
     return null;
   };
+  let ri = null;
   switch (change.type) {
     case "member-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--rights must be None, ReadOnly or ReadWrite" });
@@ -260,23 +303,28 @@ export function buildPlan(ctx) {
       const intent = { type: "member-rights", ruleKey: key, members: f.found.map((x) => x.name), rights: change.rights };
       const already = f.found.filter((x) => r.members[x.index].accessRights === change.rights);
       if (already.length) notes.push(`ALREADY: ${already.map((x) => x.name).join(", ")} already ${change.rights}`);
+      if (already.length === f.found.length && !caps.setMemberRights) return out({ error: `NOTHING TO CHANGE: every named member is already ${change.rights} in ${describeRule(r)}` });
       if (caps.setMemberRights) {
         for (const x of f.found) calls.push(call(`${rp}/memberAccesses/${x.index}/accessRights`, { type: "set", value: change.rights }));
         reAdd(intent);
-      } else studioProSteps.push(...steps(`In the member grid set ${f.found.map((x) => x.name.split(".").pop()).join(", ")} to ${rightsWord(change.rights)}`));
+      } else if (caps.retire && (ri = retire(intent))) return out({ intent: ri });
+      else studioProSteps.push(...steps(`In the member grid set ${f.found.map((x) => x.name.split(".").pop()).join(", ")} to ${rightsWord(change.rights)}`));
       return out({ intent });
     }
     case "default-rights": {
       if (!RIGHTS.includes(change.rights)) return out({ error: "--default-rights must be None, ReadOnly or ReadWrite" });
       if (change.rights !== "None") { const e = needException(`default rights ${change.rights}`); if (e) return e; }
       const intent = { type: "default-rights", ruleKey: key, rights: change.rights };
+      if (r.defaultMemberAccessRights === change.rights && !caps.setDefaultRights) return out({ error: `NOTHING TO CHANGE: ${describeRule(r)} already has default rights ${change.rights}` });
       if (caps.setDefaultRights) { calls.push(call(`${rp}/defaultMemberAccessRights`, { type: "set", value: change.rights })); reAdd(intent); }
+      else if (caps.retire && (ri = retire(intent))) return out({ intent: ri });
       else studioProSteps.push(...steps(`Set "Default rights for new members" to ${change.rights}`));
       return out({ intent });
     }
     case "xpath": {
       if (change.xpath == null || change.xpath === true) return out({ error: "--xpath needs a value" });
       if (!squash(change.xpath)) { const e = needException("an empty XPath (no row constraint)"); if (e) return e; }
+      if (squash(change.xpath) === squash(RETIRED_XPATH)) return out({ error: `RESERVED XPATH: ${RETIRED_XPATH} marks a retired rule (SPB-032); to switch a rule off use --remove-rule` });
       const intent = { type: "xpath", ruleKey: key, xpath: change.xpath };
       const dup = keyClash(intent); if (dup) return dup;
       if (caps.call.xpath) calls.push(call(`${rp}/xPathConstraint`, { type: "set", value: change.xpath }));
@@ -314,6 +362,7 @@ export function buildPlan(ctx) {
     case "remove-rule": {
       notes.push(`REMOVE: the rule with roles ${r.moduleRoles.join(", ")} and XPath ${r.xPathConstraint || "(none)"} goes; what it granted those roles goes with it unless another rule grants it`);
       if (caps.call["remove-rule"]) calls.push(call(base, { type: "remove", index: r.index }));
+      else if (caps.retire && (ri = retire(null))) return out({ intent: ri });
       else studioProSteps.push(`${STEPS_OPEN(module, entity)}, select the rule with roles ${r.moduleRoles.join(", ")} and XPath ${r.xPathConstraint || "(none)"}`, "Delete", "Save (Ctrl+S)");
       return out({ intent: { type: "remove-rule", ruleKey: key } });
     }

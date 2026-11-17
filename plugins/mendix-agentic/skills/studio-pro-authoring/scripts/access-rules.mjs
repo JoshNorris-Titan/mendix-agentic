@@ -36,7 +36,7 @@ import os from "node:os";
 import path from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { versionCaps, entityMembers, generalizationOf, firstRuleMemberCheck, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
+import { persistableOf, versionCaps, entityMembers, generalizationOf, firstRuleMemberCheck, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
 import { errorCheckShape } from "../../../hooks/lib.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -75,7 +75,7 @@ async function readRules(mcp, module, entity) {
   for (let r = 0; r < raw.length; r++) rules.push(normalizeRule(raw[r], await readArray(mcp, module, `${base}/${r}/memberAccesses`), r));
   const e = ents[ei];
   const g = generalizationOf(e);
-  return { entityIndex: ei, rules, entity: e, generalization: g.parent ?? null, generalizationUnknown: g.unknown ?? null };
+  return { entityIndex: ei, rules, entity: e, generalization: g.parent ?? null, generalizationUnknown: g.unknown ?? null, persistable: persistableOf(e) };
 }
 // the entity's own attributes and the associations it owns (this module's /associations and /crossAssociations;
 // an owner-Both association in another module where this entity is the child is not found: a known limit)
@@ -122,7 +122,7 @@ if (cmd === "plan") {
   if (kind === "new-rule" && !live.rules.length && !live.generalization && !live.generalizationUnknown) {
     try { members = await ownMembers(mcp, module, entity, live); } catch (e) { stop(2, `READ FAILED: ${e.message}`); }
   }
-  const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change, entityMembers: members, generalization: live.generalization, generalizationUnknown: live.generalizationUnknown });
+  const plan = buildPlan({ module, entity, entityIndex: live.entityIndex, rules: live.rules, caps, change, entityMembers: members, generalization: live.generalization, generalizationUnknown: live.generalizationUnknown, persistable: live.persistable });
   console.log(`== ${module}.${entity} (entity ${live.entityIndex}), ${live.rules.length} rules, Studio Pro ${caps.version}, port ${port}`);
   if (plan.error) {
     console.log(plan.error);
@@ -168,6 +168,9 @@ try { live = await readRules(mcp, snap.module, snap.entity); } catch (e) { stop(
 let res;
 try { res = checkRules(snap.rules, intent, live.rules); } catch (e) { stop(2, `CHECK FAILED: ${e.message}`); }
 console.log(`== ${snap.module}.${snap.entity}: snapshot ${snap.takenAt} (${snap.rules.length} rules) vs live (${live.rules.length} rules), intent ${intent.type}${intent.ruleKey ? ` on ${intent.ruleKey}` : ""}`);
+// rules are keyed by roles + XPath, so on a retire the corrected copy carries the old rule's key and the retired
+// original shows up as the "added" [false()] rule
+if (intent.type === "retire") console.log("NOTE: retire (11.12.2): the rule listed with XPath [false()] is the retired original; the rule under the original roles + XPath is the new copy");
 for (const d of res.changed) console.log(`CHANGED     ${d.text}`);
 // a first rule: did Studio Pro add members the plan didn't send, or does the count differ from the entity's own?
 if (intent.type === "new-rule" && !snap.rules.length) {

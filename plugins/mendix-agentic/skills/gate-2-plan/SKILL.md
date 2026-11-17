@@ -96,7 +96,9 @@ With `Auto-approve: yes`:
 6. **Access rule creates and changes** (`studio-pro-authoring/reference/security.md`, *Creating
    and changing access rules*). Each is a **Claude step** on the versions where the connection
    makes it, and **Josh's Studio Pro step** (in *Needs Josh*) where it refuses, as
-   `access-rules.mjs plan` says for this app's version. Name each rule by its entity, roles and
+   `access-rules.mjs plan` says for this app's version. On 11.12.2 a rights change or a rule
+   removal retires the old rule (its XPath becomes `[false()]`); add an optional tidy-up to
+   *Needs Josh*: delete that retired rule in Studio Pro when he likes. Name each rule by its entity, roles and
    XPath, never its position. Then sort every change:
    - **Gives more access → a security change for Josh's approval.** A new rule, a wider or removed
      XPath, more member or default rights, `allowCreate` or `allowDelete` true, a role added to a

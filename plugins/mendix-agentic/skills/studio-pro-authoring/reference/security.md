@@ -102,14 +102,14 @@ refuses. The per-version results are in `tested-limits.md`, *Access rule writes 
 | Change (helper flag) | 11.12.6, 11.15.0 | 11.12.2 | Any other version |
 |---|---|---|---|
 | Add a rule (`--new-rule`) | Claude | Claude | Josh |
-| Remove a rule (`--remove-rule`) | Claude | **Josh** | Josh |
+| Remove a rule (`--remove-rule`) | Claude | Claude | Josh |
 | XPath (`--xpath`) | Claude | Claude | Josh |
 | Allow create (`--create`) | Claude | Claude | Josh |
 | Allow delete (`--delete`) | Claude | Claude | Josh |
 | Add a role to a rule (`--add-role`) | Claude | Claude | Josh |
 | Remove a role from a rule (`--remove-role`) | Claude | Claude | Josh |
-| Default rights for new members (`--default-rights`) | Claude | **Josh** | Josh |
-| One member's rights (`--member`) | Claude | **Josh** | Josh |
+| Default rights for new members (`--default-rights`) | Claude | Claude | Josh |
+| One member's rights (`--member`) | Claude | Claude | Josh |
 
 "Any other version" is untested (11.15.1, 11.13, …): the helper prints Studio Pro steps for every
 change there and no call.
@@ -148,21 +148,35 @@ index at the time of the call, M = the member's index):
 - **Roles:** `moduleRoles` is an array. Never `set` it (refused on every version); `add` a
   qualified role name, or `remove` by index. Removing the last role leaves a rule that applies to
   no one; remove the rule instead where the version allows it.
-- **Default rights / one member's rights** (11.12.6, 11.15.0 only): `set` on
+- **Default rights / one member's rights** (11.12.6, 11.15.0; 11.12.2 retires instead, below): `set` on
   `.../accessRules/R/defaultMemberAccessRights` (house rule: `None`; the helper refuses anything
   else without `--exception "<reason>"`, the exception named in the approved plan) or
   `.../accessRules/R/memberAccesses/M/accessRights`.
-- **Remove a rule** (11.12.6, 11.15.0 only; `--remove-rule`): `remove` on `/entities/N/accessRules` at R.
+- **Remove a rule** (11.12.6, 11.15.0; 11.12.2 retires instead, below; `--remove-rule`): `remove` on `/entities/N/accessRules` at R.
+- **Retire a rule (11.12.2: remove rule, default rights, one member's rights; SPB-032).** 11.12.2
+  refuses changing or removing those in place, and clearing a value or replacing the member entry
+  is refused too. The helper prints two calls instead: `set` the rule's `xPathConstraint` to
+  `[false()]` (it then matches no object), `allowCreate`/`allowDelete` to false where they are true
+  (an XPath doesn't limit create), then, for a rights change, an `add` of a copy of the rule with
+  the change, at the end of the list. Only on an entity known to be persistent (a non-persistent
+  rule takes no XPath; a specialization's persistence isn't read) and when no retired rule with the
+  same roles exists; otherwise the helper prints Josh's Studio Pro steps. Never take every role off a rule instead: a rule with no
+  roles is an error ("No module role(s) selected"). The retired rule keeps its roles; the helper
+  passes over it when another rule also matches (name it with `--xpath-is "[false()]"` to reach it). List it
+  in the plan's *Needs Josh* as an optional tidy-up: delete the rule with XPath `[false()]` and
+  those roles in Studio Pro whenever he likes; nothing depends on it. A change that alters nothing
+  is refused there (`NOTHING TO CHANGE`) rather than retiring a rule for nothing, and `[false()]`
+  is reserved: `--xpath` refuses it. In `check`'s output the retired original is the rule listed
+  with XPath `[false()]`; the rule under the original roles + XPath is the new copy.
 - **FALLBACK block** (the helper prints it under the member-rights and default-rights calls on
   11.12.6 and 11.15.0 only): remove the whole rule, then add it back with the change. Use it only
   if the in-place `set` above was refused; make both calls in order, then run `check` (exit 0).
-  Never on 11.12.2, where removing a rule is refused.
+  Never on 11.12.2, where removing a rule is refused; there the helper retires the rule (above).
 - **Never** remove and re-add a member: no effect on 11.12.6 and 11.15.0, and on 11.12.2 the remove
   is refused but the add lands, leaving a duplicate entry.
 
-**Josh's Studio Pro steps** where the version refuses (11.12.2: Titan Time, WebCoQuote,
-DataConnect, Purchasing; and every untested version, for every change). The helper prints them;
-park them in the plan's *Needs Josh*:
+**Josh's Studio Pro steps** on every untested version, for every change (11.12.2 needs none
+since SPB-032: it retires instead). The helper prints them; park them in the plan's *Needs Josh*:
 
 - *Remove a rule:* the module's Domain model, double-click the entity, Access rules tab, select the
   rule (named by its roles and XPath), Delete.

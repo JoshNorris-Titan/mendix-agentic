@@ -139,8 +139,9 @@ node ds-smoke.mjs --prefix ACT_
   On a first rule, `check` also reports members Studio Pro added that the plan did not send (UNEXPECTED); a generalization it cannot read is refused.
   `plan` matches the rule by roles plus XPath (never position) and members by name, exits 1 listing candidates on
   no or several matches, calls out other roles in the rule, saves a snapshot of every rule and member, and prints
-  one `ped_update_document` call per operation. On 11.12.2 it prints Studio Pro steps for
-  Josh instead of remove-rule, member-rights and default-rights calls; on any version other than 11.12.2, 11.12.6 and 11.15.0 it prints
+  one `ped_update_document` call per operation. On 11.12.2 remove-rule, member-rights and default-rights
+  retire the rule instead (XPath set to `[false()]`, create/delete off, then a corrected copy added; persistent
+  entities only, SPB-032), and a retired rule is passed over when another rule also matches; on any version other than 11.12.2, 11.12.6 and 11.15.0 it prints
   Studio Pro steps for every change. It never offers member remove + add. `check` prints
   CHANGED / UNEXPECTED / NOT LANDED keyed by roles + XPath (MOVED for a rule-order change, information only), then runs the error check; exit 0 only when the intended change alone landed and the check is clean.
   Port and version come from `mendix-project.json` (`--port`, `--version` override).
