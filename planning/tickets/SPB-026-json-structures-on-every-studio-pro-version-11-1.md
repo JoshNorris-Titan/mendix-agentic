@@ -22,8 +22,10 @@ Sessions should create JSON structures, and the import/export mappings built on 
 
 ## Acceptance criteria
 
-- [ ] SPB-027, SPB-028, SPB-029 and SPB-030 are done
+- [x] SPB-027, SPB-028, SPB-029 and SPB-030 are done
 
 ## Notes
 
 Children: SPB-027 probe → SPB-028 route → SPB-029 mappings → SPB-030 release and proof.
+
+SPB-027..030 done 2026-11-16 (suite 2.6.0 released, tag mendix-agentic--v2.6.0). The epic stays open for SPB-031 (merging Brookfield's autonomous-section branch), filed during SPB-030.

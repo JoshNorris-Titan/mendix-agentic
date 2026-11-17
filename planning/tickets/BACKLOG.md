@@ -3,7 +3,7 @@
 
 # Backlog
 
-_31 tickets, 9 open._
+_31 tickets, 8 open._
 
 ## Status
 
@@ -11,15 +11,12 @@ _31 tickets, 9 open._
 | --- | --- |
 | backlog | 4 |
 | ready | 4 |
-| in-review | 1 |
-| done | 21 |
+| done | 22 |
 | cancelled | 1 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | in-review | P1 | M |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -34,14 +31,14 @@ _31 tickets, 9 open._
 
 ### SPB-026 — JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike
 
-_backlog · 3/5 done_
+_backlog · 4/5 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
-| [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | in-review | P1 | M |
+| [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | done | P1 | M |
 | [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | ready | P2 | S |
 
 ### No epic
@@ -100,3 +97,4 @@ _backlog · 3/5 done_
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
+| [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | done | P1 | M |
