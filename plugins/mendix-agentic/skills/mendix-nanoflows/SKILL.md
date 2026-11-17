@@ -37,8 +37,27 @@ cannot be replaced:
 | Duplicate as nanoflow | Duplicate as microflow |
 | **Convert to nanoflow** | **Convert to microflow** |
 
-You never invoke these. The user does, in Studio Pro. Your job is to prepare the model so
-each conversion is safe, and to verify afterwards.
+**You run the Convert yourself; never ask Josh to right-click.** One command does it, with
+Studio Pro's own menu item:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/skills/mendix-nanoflows/convert-flow.mjs" --app-dir "<app dir>" <Module.Flow> microflow|nanoflow
+```
+
+It saves Studio Pro first (the restore point), refuses a flow that isn't the other kind or
+whose new name is taken, runs `scan-nanoflows.py` before any convert to a microflow (exit 1
+refuses: Path C), presses Convert, saves again and reads the saved model back. Exit codes:
+
+| Exit | Meaning | What you do |
+|---|---|---|
+| 0 | converted, and the read-back confirms the new flow exists and the old one is gone | carry on |
+| 3 | Studio Pro warned that some usages can't be re-pointed. It pressed **Show usages**, never Convert; each usage is printed as `USAGE: ...` and **nothing was converted** | stop, give Josh the usage list, ask how to handle them |
+| 1 | refused, or failed (the message says which; "the convert was invoked" means check the model before retrying) | if it couldn't reach Studio Pro or the App Explorer (not open, a Marketplace module in a collapsed group), fall back to asking Josh to right-click; otherwise report it |
+
+Studio Pro swaps an `MF_`/`NF_` prefix when it converts (`MF_Save` becomes `NF_Save`); any
+other name is kept. No confirmation from Josh is needed per conversion: the approved ticket
+covers it (SPB-021). Hands-off runs use `autonomous/scripts/convert.mjs` instead, which also
+checks Gate 3.
 
 ## Path A — editing an existing nanoflow (default)
 
@@ -56,10 +75,9 @@ each conversion is safe, and to verify afterwards.
    control, and the usual pre-write checkpoint hook only snapshots the last saved state.
    This save is the restore point.
 
-3. **Ask the user to right-click the nanoflow → Convert to microflow.** If a warning dialog
-   about irreplaceable usages appears, tell them to press **Show usages**, not Convert, and
-   report the list back to you before going further — those are places that accept a nanoflow
-   but not a microflow, and they will be left pointing at nothing.
+3. **Convert it to a microflow:** `convert-flow.mjs ... <Module.Flow> microflow` (above). Exit 3
+   means Studio Pro listed usages that accept a nanoflow but not a microflow, which would be
+   left pointing at nothing: stop and hand Josh the list before going further.
 
 4. **Confirm the flip landed before you write anything.** `ped_list_folder` on the containing
    folder should now report the document as `Microflows$Microflow`. If it still says
@@ -76,8 +94,8 @@ each conversion is safe, and to verify afterwards.
 
 7. **Validate as a microflow:** `ped_check_errors` with `documentType: "Microflows$Microflow"`.
 
-8. **Ask the user to right-click → Convert to nanoflow**, with the same *Show usages* rule as
-   step 3.
+8. **Convert it back:** `convert-flow.mjs ... <Module.Flow> nanoflow`, with the same exit-3 rule
+   as step 3.
 
 9. **Verify after the flip:**
    - `ped_list_folder` shows the type back as `Microflows$Nanoflow`;
@@ -103,8 +121,8 @@ Studio Pro maintains the callers in both directions.
 
 3. **Validate and format:** `ped_check_errors`, then the `mendix-microflow-format` skill.
 
-4. **Ask the user to right-click → Convert to nanoflow.** Convert, not *Duplicate as
-   nanoflow* — Duplicate leaves the microflow behind as a stray document.
+4. **Convert it:** `convert-flow.mjs ... <Module.Flow> nanoflow` (it uses Convert, not *Duplicate
+   as nanoflow*, which would leave the microflow behind as a stray document).
 
 5. **Verify** exactly as in Path A step 9.
 
@@ -201,7 +219,7 @@ on the next module upgrade.
 |---|---|
 | Does this nanoflow contain a round-trip blocker? | `scan-nanoflows.py --name <Name>` (last saved state) |
 | What does this nanoflow currently do? | round-trip it, or *Duplicate as microflow*, then `ped_read_document` |
-| Did the conversion happen? | `ped_list_folder` — the reported type flips |
+| Did the conversion happen? | `convert-flow.mjs` exit 0 (its read-back), and `ped_list_folder` — the reported type flips |
 | Is the result valid? | `ped_check_errors` with `documentType: "Microflows$Nanoflow"` |
 | Did anything else break? | the user's Studio Pro Errors pane |
 | Does it actually work? | only after the user saves and runs — a proxy microflow cannot be exercised from the UI |

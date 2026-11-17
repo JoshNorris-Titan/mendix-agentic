@@ -2,7 +2,7 @@
 id: SPB-021
 title: Agent converts microflows to nanoflows itself in interactive sessions
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: 
 estimate: M
@@ -11,6 +11,7 @@ labels: [nanoflows, suite]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-021 — Agent converts microflows to nanoflows itself in interactive sessions
 
@@ -69,3 +70,6 @@ Planned only — not started. Execute later.
   4. `5-studio-pro-closed.txt`: app not open → "isn't open in Studio Pro", exit 1; SKILL.md exit-1 row says fall back to Josh.
   5. SKILL.md Paths A/B call `convert-flow.mjs`; autonomous `convert.mjs` unchanged apart from the shared usages handling.
   6. `plugin.json` 2.10.0, CHANGELOG entry, `node --test plugins/mendix-agentic/test/*.test.mjs` → pass 524, fail 0.
+- **Review (fresh no-context subagent):** one low finding — the hazard scan matched by name only, so a same-named
+  nanoflow in another module could wrongly refuse. Fixed: `convert-flow.mjs` reads the scan's `--json` and judges only
+  the flow's own unit. Re-proved `3-blocked.txt`; tests pass 524, fail 0.

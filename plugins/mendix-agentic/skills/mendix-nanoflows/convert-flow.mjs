@@ -1,0 +1,131 @@
+// Converts a microflow to a nanoflow or back in an interactive session, with Studio Pro's own Convert command, so
+// the agent never asks Josh to right-click. The hands-off twin is autonomous/scripts/convert.mjs; this one needs no
+// hands-off settings: it finds Studio Pro by the .mpr's lock and reads the model from disk (mprcontents) after saving.
+//   1. saves Studio Pro (save-app.ps1): the convert deletes the original, so the saved model is the restore point
+//   2. reads the saved model: the flow must exist as the other kind, and the new name must be free in its module
+//   3. to a microflow: runs scan-nanoflows.py on it; a nanoflow-only activity refuses (the skill's Path C)
+//   4. runs convert-ui.ps1 -Mpr; Studio Pro's "usages can't be replaced" warning is never answered with Convert:
+//      its Show usages is pressed, the usages are printed as "USAGE: ..." and this exits 3 with nothing converted
+//   5. saves again and reads back: a new flow of the new kind with the new name, and the old one gone
+// Exit 0 converted and confirmed · 1 refused or failed (the message says which, and whether the model changed)
+// · 3 usages warning (nothing converted). Studio Pro swaps an MF_/NF_ prefix; any other name is kept.
+// Usage: node convert-flow.mjs --app-dir <app folder> <Module.Flow> microflow|nanoflow
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { decode, containers } from "../studio-pro-authoring/scripts/lib/bson.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const AUTO = path.join(here, "..", "autonomous", "scripts");
+export const TYPE = { microflow: "Microflows$Microflow", nanoflow: "Microflows$Nanoflow" };
+
+export function parseArgs(argv) {
+  const a = [...argv];
+  const i = a.indexOf("--app-dir");
+  const dir = i >= 0 ? a.splice(i, 2)[1] : null;
+  const [qname, to] = a;
+  if (!dir || !qname || !TYPE[to] || !/^[^.]+\.[^.]+$/.test(qname)) throw new Error("Usage: node convert-flow.mjs --app-dir <app folder> <Module.Flow> microflow|nanoflow");
+  return { dir: path.resolve(dir), qname, to };
+}
+
+// the name Studio Pro gives the converted flow
+export const newNameFor = (name, to) => (/^(MF|NF)_/.test(name) ? (to === "nanoflow" ? "NF_" : "MF_") + name.slice(3) : name);
+
+// what may be converted, from the flows on disk ([{ id, type, module, name }]); throws a REFUSED reason
+export function plan(flows, qname, to) {
+  const [module, name] = qname.split(".");
+  const from = to === "nanoflow" ? "microflow" : "nanoflow";
+  const src = flows.find((f) => f.module === module && f.name === name && f.type === TYPE[from]);
+  if (!src) {
+    const other = flows.find((f) => f.module === module && f.name === name);
+    throw new Error(other ? `REFUSED: ${qname} is already a ${to}` : `REFUSED: no ${from} ${qname} in the saved model`);
+  }
+  const newName = newNameFor(name, to);
+  if (newName !== name && flows.some((f) => f.module === module && f.name === newName))
+    throw new Error(`REFUSED: ${module}.${newName} already exists, so Studio Pro would pick another name`);
+  return { src, module, name, newName, from };
+}
+
+// every microflow and nanoflow in the saved model, with its module, plus the module names
+export async function readFlows(dir) {
+  const root = path.join(dir, "mprcontents");
+  if (!fs.existsSync(root)) throw new Error(`${dir} has no mprcontents folder: not an MPR v2 app folder`);
+  const parents = await containers(dir);
+  if (!parents) throw new Error(`could not read the .mpr in ${dir}, so modules are unknown`);
+  const units = new Map();
+  for (const f of fs.readdirSync(root, { recursive: true })) {
+    if (!String(f).endsWith(".mxunit")) continue;
+    try { units.set(path.basename(String(f), ".mxunit"), decode(fs.readFileSync(path.join(root, String(f))))); } catch {}
+  }
+  const moduleOf = (id) => {
+    const seen = new Set();
+    for (let c = parents.get(id); c && !seen.has(c); c = parents.get(c)) {
+      seen.add(c);
+      const u = units.get(c);
+      if (u && (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module")) return u.Name;
+    }
+    return null;
+  };
+  const flows = [], modules = [];
+  for (const [id, u] of units) {
+    if (u.$Type === TYPE.microflow || u.$Type === TYPE.nanoflow) flows.push({ id, type: u.$Type, module: moduleOf(id), name: u.Name });
+    else if (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") modules.push(u.Name);
+  }
+  return { flows, modules };
+}
+
+function findMpr(dir) {
+  const m = fs.readdirSync(dir).filter((f) => f.toLowerCase().endsWith(".mpr"));
+  if (m.length !== 1) throw new Error(`expected one .mpr in ${dir}, found ${m.length}`);
+  return path.join(dir, m[0]);
+}
+
+function save(mpr) {
+  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "save-app.ps1"), "-Mpr", mpr], { encoding: "utf8" });
+  if (r.status !== 0 && r.status !== 2) throw new Error(`saving failed: ${(r.stderr || r.stdout || "").trim().split("\n")[0]}`);
+  return r.status === 2 ? "saved: nothing was unsaved" : (r.stdout || "").trim(); // 2: the .mpr didn't change, so nothing was unsaved
+}
+
+async function main() {
+  const { dir, qname, to } = parseArgs(process.argv.slice(2));
+  const mpr = findMpr(dir);
+  console.log(save(mpr));
+  const { flows, modules } = await readFlows(dir);
+  const p = plan(flows, qname, to);
+  if (to === "microflow") {
+    // the scan matches by name only, so judge just this flow's own unit (a same-named nanoflow in another module must not refuse it)
+    const r = spawnSync("python", [path.join(here, "scan-nanoflows.py"), "--project", dir, "--name", p.name, "--json"], { encoding: "utf8" });
+    if (r.status !== 0 && r.status !== 1) throw new Error(`scan-nanoflows.py failed: ${(r.stderr || r.stdout).trim()}`);
+    const mine = JSON.parse(r.stdout).find((x) => String(x.unit).includes(p.src.id));
+    if (!mine) throw new Error(`scan-nanoflows.py didn't report ${qname} (${p.src.id}); not converting unchecked`);
+    if (mine.blockers?.length) throw new Error(`REFUSED: ${qname} holds a nanoflow-only activity (${mine.blockers.join(", ")}); use the skill's Path C`);
+  }
+  const before = new Set(flows.map((f) => f.id));
+  const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"),
+    "-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(",")], { encoding: "utf8" });
+  const out = (ui.stdout || "").trim();
+  if (out) console.log(out);
+  if (ui.status === 3) { console.log(`NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a ${to}. Ask Josh how to handle them.`); process.exit(3); }
+  if (ui.status !== 0) {
+    // a PowerShell error's first line can be a bare "At <file>"; keep the lines that say what went wrong
+    const err = (ui.stderr || "").trim().split("\n").map((l) => l.trim()).filter((l) => l && !/^(At |\+ |char:|C:\\)/.test(l)).slice(0, 2).join(" ") || `exit ${ui.status}`;
+    throw new Error(`${err}${/invoked/.test(out) ? " (the convert was invoked: check the model before retrying)" : " (nothing was converted)"}`);
+  }
+  // read back from disk, saving and retrying while Studio Pro finishes
+  let made, gone;
+  for (let i = 0; i < 5; i++) {
+    save(mpr);
+    const now = (await readFlows(dir)).flows;
+    made = now.find((f) => f.module === p.module && f.name === p.newName && f.type === TYPE[to] && !before.has(f.id));
+    gone = !now.some((f) => f.id === p.src.id);
+    if (made && gone) break;
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  if (!made || !gone) throw new Error(`after the convert: a new ${to} ${p.module}.${p.newName} ${made ? "exists" : "is MISSING"}; the old ${p.from} ${gone ? "is gone" : "is STILL THERE"}`);
+  console.log(`read back: ${p.module}.${p.newName} is a new ${to} (${made.id}); the ${p.from} ${qname} is gone`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => { console.error(e.message); process.exit(1); });
+}

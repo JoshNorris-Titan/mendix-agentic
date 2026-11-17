@@ -1,17 +1,25 @@
 # Studio Pro's own right-click "Convert to nanoflow" / "Convert to microflow" in the App Explorer, for convert.mjs
 # (from an earlier spike's convert.ps1). convert.mjs reads the model back afterwards; this checks Gate 3 itself too, so running
 # it directly can't skip the approval. Prints what it did; fails on an error box or a missing or disabled menu item.
-# Usage: powershell -File convert-ui.ps1 [-App <app>] -Module MyFirstModule -Name MF_X -To nanoflow -Modules A,B,...
+# Usage: powershell -File convert-ui.ps1 [-App <app> | -Mpr <path>] -Module MyFirstModule -Name MF_X -To nanoflow -Modules A,B,...
+#   -Mpr: an interactive session (mendix-nanoflows' convert-flow.mjs): Studio Pro is found by that .mpr's lock and
+#   Gate 3 isn't checked (there is no hands-off approval store; the session's own Gate 1 and plan approval cover it).
+#   Without -Mpr this is a hands-off run and Gate 3 must be open.
+# Studio Pro's warning that some usages can't be re-pointed is never answered with Convert: this presses its
+# Show usages button (which converts nothing), prints each usage as "USAGE: <text>" and exits 3.
 #   -Modules: every module name in the app, so the row is taken only from under -Module, never a same-named flow
 #   in another module (the App Explorer is a flat grid of rows)
-param([string]$App, [Parameter(Mandatory)][string]$Module, [Parameter(Mandatory)][string]$Name,
+param([string]$App, [string]$Mpr, [Parameter(Mandatory)][string]$Module, [Parameter(Mandatory)][string]$Name,
       [Parameter(Mandatory)][ValidateSet('microflow', 'nanoflow')][string]$To, [Parameter(Mandatory)][string]$Modules)
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it
 Add-Type -AssemblyName System.Windows.Forms
-$gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 3
-if ($LASTEXITCODE -ne 0) { throw "Gate 3: $gate" }
-$p = Get-AppStudioPro $App
+if ($Mpr) { $p = Get-MprStudioPro $Mpr }
+else {
+  $gate = & node (Join-Path $PSScriptRoot 'gate.mjs') 3
+  if ($LASTEXITCODE -ne 0) { throw "Gate 3: $gate" }
+  $p = Get-AppStudioPro $App
+}
 $main = $AE::FromHandle($p.MainWindowHandle)
 $allModules = $Modules -split ','
 $rows = { @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem))) }
@@ -39,6 +47,15 @@ function Find-Doc {
     $sp.ScrollVertical([Windows.Automation.ScrollAmount]::LargeIncrement); Start-Sleep -Milliseconds 400
   }
   $null
+}
+# the rows of Studio Pro's Find Results tab, where Show usages lists them: each row is a DataItem named after its
+# view model (FindResultViewModel), with the document and the element as its texts (seen on 11.12.6). Only the
+# selected Find Results tab's rows are in the UI tree.
+function Get-UsageRows($p) {
+  $m = $AE::FromHandle($p.MainWindowHandle)
+  @($m.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { $_.Current.Name -like '*FindResultViewModel' } | ForEach-Object {
+    (@($_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | '
+  } | Where-Object { $_ })
 }
 $mod = & $rows | Where-Object { $_.Current.Name -eq $Module -and -not $_.Current.IsOffscreen } | Select-Object -First 1
 if (-not $mod) {
@@ -84,6 +101,18 @@ foreach ($d in Get-Dialogs $p) {
   if ($before -contains $d.Current.NativeWindowHandle -or $d.Current.Name -eq 'Progress') { continue }
   $msg = Get-Message $d
   $yes = Find-In $d 'Yes' $CT::Button; if (-not $yes) { $yes = Find-In $d 'Convert' $CT::Button }
+  $show = Find-In $d 'Show usages' $CT::Button
+  if ($show) {
+    # usages that can't be re-pointed: never Convert. Show usages lists them and converts nothing.
+    $shownBefore = @(Get-UsageRows $p)
+    Press $show
+    "usages warning '$($d.Current.Name)': $msg"
+    $until = (Get-Date).AddSeconds(10)
+    do { Start-Sleep -Milliseconds 500; $rowsNow = @(Get-UsageRows $p) } until (($rowsNow.Count -and (Compare-Object $rowsNow $shownBefore)) -or (Get-Date) -gt $until)
+    foreach ($d2 in Get-Dialogs $p) { if ($before -notcontains $d2.Current.NativeWindowHandle -and $d2.Current.Name -ne 'Progress') { $c = Find-In $d2 'Cancel' $CT::Button; if ($c) { Press $c } } }
+    if ($rowsNow.Count) { $rowsNow | ForEach-Object { "USAGE: $_" } } else { "USAGE: (Studio Pro showed no list; open Find Results in Studio Pro)" }
+    exit 3   # the finally below still releases the lock
+  }
   if ($yes -and "$($d.Current.Name) $msg" -match 'onvert') { Press $yes; "answered '$($d.Current.Name)': $msg"; continue }
   throw "Studio Pro showed '$($d.Current.Name)': $msg (not answered)"
 }

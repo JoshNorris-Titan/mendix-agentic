@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.10.0 (2026-11-17)
+
+**The agent converts microflows to nanoflows (and back) itself in normal sessions; Josh is no longer asked to
+right-click (SPB-021).** New `skills/mendix-nanoflows/convert-flow.mjs --app-dir <app> <Module.Flow> microflow|nanoflow`
+saves Studio Pro, checks the saved model (the flow is the other kind, the new name is free), runs `scan-nanoflows.py`
+before any convert to a microflow, presses Studio Pro's own Convert, then saves and reads the result back. When
+Studio Pro warns that some usages can't be re-pointed, it presses **Show usages** (never Convert), prints the usages
+and exits 3 with nothing converted. `autonomous/scripts/convert-ui.ps1` gains `-Mpr` (find Studio Pro by the `.mpr`;
+no Gate 3 check, which only hands-off runs have) and the same usages handling, so hands-off runs now report the
+usage list too instead of a bare "not answered". The `mendix-nanoflows` skill uses the command in Paths A and B.
+
+- **What each project gets:** no more "right-click → Convert" requests during nanoflow work. Flows in Marketplace
+  modules (a collapsed group in the App Explorer) still fall back to asking Josh.
+- **What a project must do:** take this release.
+
 ## 2.9.0 (2026-11-16)
 
 **The suite saves Studio Pro itself; Josh is never asked to press Ctrl+S (SPB-020).** On a Studio Pro version whose
