@@ -3,14 +3,14 @@
 
 # Backlog
 
-_30 tickets, 8 open._
+_31 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 4 |
-| ready | 3 |
+| ready | 4 |
 | in-review | 1 |
 | done | 21 |
 | cancelled | 1 |
@@ -28,12 +28,13 @@ _30 tickets, 8 open._
 | [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | ready | P1 | S |
 | [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | ready | P1 | M |
+| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | ready | P2 | S |
 
 ## By epic
 
 ### SPB-026 — JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike
 
-_backlog · 3/4 done_
+_backlog · 3/5 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -41,6 +42,7 @@ _backlog · 3/4 done_
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | in-review | P1 | M |
+| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | ready | P2 | S |
 
 ### No epic
 

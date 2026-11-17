@@ -3,7 +3,8 @@
 // only. The JSON structure, entities and mappings come from the suite's own json.mjs (under a plan approval); this
 // script only writes the test flow, through the copy's model service (planning/tools/copy-client.mjs).
 //   node prove-json-roundtrip.mjs <app> flow  <Module> <sample.json> --import <Module.IMM> --export <Module.EMM> --root <Module.Entity>
-//   node prove-json-roundtrip.mjs <app> check <runtime log file>   compares the JSONPROOF-IN and -OUT lines as JSON
+//        [--persist <Module.Entity>]   also store both texts in that stored entity (attributes InText, OutText)
+//   node prove-json-roundtrip.mjs <app> check <runtime log or database log>   compares JSONPROOF-IN and -OUT as JSON
 // The flow is <Module>.ASU_JsonRoundTrip (returns true, for after-startup).
 import fs from "node:fs";
 import crypto from "node:crypto";
@@ -51,12 +52,14 @@ if (cmd === "flow") {
   const r = await m.create(unit, mod);
   console.log(`created ${r.$QualifiedName ?? `${mod}.ASU_JsonRoundTrip`}`);
 } else if (cmd === "check") {
-  const text = fs.readFileSync(rest[0], "utf8");
-  // the JSON value right after the last "<tag> ": its matching closing bracket, minding strings, so it reads the same
-  // from a log line or from inside a SQL insert in the built-in database's log
-  const grab = (tag) => {
-    const i = text.lastIndexOf(`${tag} `); if (i < 0) return null;
-    const s = text.slice(i + tag.length + 1);
+  const raw = fs.readFileSync(rest[0], "utf8");
+  // a database log line is SQL: undo its doubled quotes and \uXXXX escapes (the app log has neither)
+  const text = raw.includes("INSERT INTO") ? raw.replace(/''/g, "'").replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))) : raw;
+  // the JSON value right after "<tag> " at position at: its matching closing bracket, minding strings; it must start
+  // right there with { or [ (an empty export never borrows a later value)
+  const valueAt = (at, tag) => {
+    const s = text.slice(at + tag.length + 1);
+    if (!/^[{[]/.test(s)) return null;
     let depth = 0, inStr = false, esc = false;
     for (let j = 0; j < s.length; j++) {
       const c = s[j];
@@ -65,12 +68,15 @@ if (cmd === "flow") {
     }
     return null;
   };
-  const inn = grab("JSONPROOF-IN"), out = grab("JSONPROOF-OUT");
+  // one run's pair: the last OUT, and the last IN before it
+  const outAt = text.lastIndexOf("JSONPROOF-OUT "), inAt = outAt < 0 ? -1 : text.lastIndexOf("JSONPROOF-IN ", outAt);
+  const out = outAt < 0 ? null : valueAt(outAt, "JSONPROOF-OUT"), inn = inAt < 0 ? null : valueAt(inAt, "JSONPROOF-IN");
   if (!inn || !out) { console.log(`NOT FOUND: in=${!!inn} out=${!!out}`); process.exit(1); }
-  // keys in any order; a date-time compared by the moment it stands for (the export may write it differently)
-  const sortKeys = (v) => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
+  // keys in any order; numbers compared as written (a Long above 2^53 stays exact); a date-time by the moment it means
+  const exact = (t) => JSON.parse(t.replace(/(?<=[:,\[]\s*)(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?=\s*[,\]}])/g, '{"#n":"$1"}'));
+  const sortKeys = (v) => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === "object" ? ("#n" in v && Object.keys(v).length === 1 ? `#${Number.isSafeInteger(Number(v["#n"])) || /[.eE]/.test(v["#n"]) ? Number(v["#n"]) : v["#n"]}` : Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])])))
     : typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v)) ? `@${Date.parse(v)}` : v;
-  const a = sortKeys(JSON.parse(inn)), b = sortKeys(JSON.parse(out));
+  const a = sortKeys(exact(inn)), b = sortKeys(exact(out));
   const same = JSON.stringify(a) === JSON.stringify(b);
   console.log(`in:  ${inn}\nout: ${out}\nsame JSON: ${same}`);
   process.exit(same ? 0 : 1);
