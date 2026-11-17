@@ -1,0 +1,6 @@
+== Main.Assignment: snapshot 2026-11-17T04:35:05.763Z (8 rules) vs live (9 rules), intent retire on Main.Administrator,Main.HR,Main.TitanManager | (no XPath)
+CHANGED     rule added: Main.Administrator,Main.HR,Main.TitanManager | [false()]
+CHANGED     Main.Administrator,Main.HR,Main.TitanManager | (no XPath): member Main.Assignment.Archived ReadWrite -> ReadOnly
+MOVED       rule order changed: 1, 2, 3, 4, 5, 6, 7, 0 (snapshot positions, in live order) (information only)
+ERROR CHECK clean
+OK: every intended change landed, nothing else moved, and the error check is clean

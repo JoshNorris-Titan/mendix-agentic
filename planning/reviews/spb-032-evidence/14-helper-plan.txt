@@ -1,0 +1,19 @@
+== Main.Assignment (entity 1), 8 rules, Studio Pro 11.12.2, port 7782
+MATCHED rule 0: roles Main.HR, Main.TitanManager, Main.Administrator; XPath (none)
+ALSO AFFECTS: this rule also holds Main.TitanManager, Main.Administrator; the change applies to them too
+RETIRE (Studio Pro 11.12.2 can't change or remove a rule in place): the rule's XPath becomes [false()] and create/delete are switched off, so it keeps its roles and grants nothing; then a copy with the change is added at the end of the rule list. Tell Josh: the retired rule (roles Main.HR, Main.TitanManager, Main.Administrator, XPath [false()]) can be deleted in Studio Pro whenever he likes; nothing depends on it
+SNAPSHOT C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-032-evidence\14-helper-snapshot.json (every rule, every member)
+
+CALLS: 4, one operation each, in order; read back after each (run check):
+--- call 1 of 4: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"Main","operations":[{"path":"/entities/1/accessRules/0/xPathConstraint","operation":{"type":"set","value":"[false()]"}}]}
+--- call 2 of 4: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"Main","operations":[{"path":"/entities/1/accessRules/0/allowCreate","operation":{"type":"set","value":false}}]}
+--- call 3 of 4: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"Main","operations":[{"path":"/entities/1/accessRules/0/allowDelete","operation":{"type":"set","value":false}}]}
+--- call 4 of 4: ped_update_document
+{"documentType":"DomainModels$DomainModel","documentName":"Main","operations":[{"path":"/entities/1/accessRules","operation":{"type":"add","value":{"$Type":"DomainModels$AccessRule","moduleRoles":["Main.HR","Main.TitanManager","Main.Administrator"],"allowCreate":true,"allowDelete":true,"defaultMemberAccessRights":"None","xPathConstraint":"","documentation":"","memberAccesses":[{"$Type":"DomainModels$MemberAccess","attribute":"Main.Assignment.WeeklyHours","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","attribute":"Main.Assignment.TotalHoursWorked","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","attribute":"Main.Assignment.TotalBudgetHours","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","attribute":"Main.Assignment.StartDate","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","attribute":"Main.Assignment.EndDate","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","attribute":"Main.Assignment.ConsultantName","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","attribute":"Main.Assignment.Archived","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","association":"Main.Assignment_Project","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","association":"Main.Assignment_Customer","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","association":"Main.Assignment_Account","accessRights":"ReadWrite"},{"$Type":"DomainModels$MemberAccess","association":"Main.Assignment_OpenBy","accessRights":"ReadOnly"},{"$Type":"DomainModels$MemberAccess","association":"Main.Assignment_EditingBy","accessRights":"ReadOnly"}]}}}]}
+
+NOTE: Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015); those go by retiring the rule: its XPath set to [false()] (no rows), a corrected copy added (SPB-032)
+
+Then: node access-rules.mjs check --snapshot "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-032-evidence\14-helper-snapshot.json" --port 7782
