@@ -3,17 +3,16 @@
 
 # Backlog
 
-_38 tickets, 9 open._
+_39 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 4 |
+| backlog | 5 |
 | ready | 3 |
 | in-progress | 1 |
-| in-review | 1 |
-| done | 28 |
+| done | 29 |
 | cancelled | 1 |
 
 ## Now
@@ -21,7 +20,6 @@ _38 tickets, 9 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | in-progress | P1 | L |
-| [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | in-review | P1 |  |
 
 ## Ready to pick up
 
@@ -80,7 +78,8 @@ _backlog · 4/5 done_
 | [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | done | P2 | M |
 | [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | in-progress | P1 | L |
-| [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | in-review | P1 |  |
+| [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |
+| [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | backlog | P3 |  |
 
 ## Closed
 
@@ -115,3 +114,4 @@ _backlog · 4/5 done_
 | [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |
 | [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | done | P2 | M |
 | [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
+| [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |

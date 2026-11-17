@@ -2,7 +2,7 @@
 id: SPB-038
 title: "Drop the shell's checkout-write check from the command guard"
 type: chore
-status: in-review
+status: done
 priority: P1
 epic: 
 estimate: 
