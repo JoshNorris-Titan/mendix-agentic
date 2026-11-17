@@ -2,7 +2,7 @@
 id: SPB-035
 title: "Can a session reconnect to Studio Pro's MCP server without typing /mcp?"
 type: spike
-status: ready
+status: in-progress
 priority: P2
 epic: 
 estimate: M
@@ -11,6 +11,7 @@ labels: [mcp, open-studio-pro]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-035 — Can a session reconnect to Studio Pro's MCP server without typing /mcp?
 
