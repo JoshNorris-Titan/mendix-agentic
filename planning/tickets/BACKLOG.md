@@ -3,7 +3,7 @@
 
 # Backlog
 
-_32 tickets, 9 open._
+_32 tickets, 8 open._
 
 ## Status
 
@@ -11,15 +11,12 @@ _32 tickets, 9 open._
 | --- | --- |
 | backlog | 4 |
 | ready | 4 |
-| in-review | 1 |
-| done | 22 |
+| done | 23 |
 | cancelled | 1 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | in-review | P2 | S |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -73,7 +70,7 @@ _backlog · 4/5 done_
 | [SPB-023](SPB-023-proof-copies-need-a-git-remote-or-studio-pro-11.md) | Proof copies need a git remote or Studio Pro 11.15 fails to open them | task | done | P3 |  |
 | [SPB-024](SPB-024-prove-two-role-edits-and-generalization-reads-fo.md) | Prove two-role edits and generalization reads for access rules | task | cancelled | P3 |  |
 | [SPB-025](SPB-025-two-plugin-tests-fail-under-the-full-parallel-ru.md) | Two plugin tests fail under the full parallel run but pass alone | bug | backlog | P3 |  |
-| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | in-review | P2 | S |
+| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |
 
 ## Closed
 
@@ -102,3 +99,4 @@ _backlog · 4/5 done_
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | done | P1 | M |
+| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |

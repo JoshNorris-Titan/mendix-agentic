@@ -2,7 +2,7 @@
 id: SPB-032
 title: On 11.12.2 sessions change and remove access rules themselves by retiring the old rule
 type: spike
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: S
@@ -22,7 +22,7 @@ SPB-015 found that 11.12.2 (Titan Time, WebCoQuote, DataConnect, Purchasing) ref
 
 - [x] On the tt-proof copy (11.12.2), ways of changing a member's rights in place that SPB-015 never tried (null then set, replace the member entry, object value) are tried and recorded: all refused, nothing changed. Evidence: `planning/reviews/spb-032-evidence/1-null-then-set.txt`, `set-array-item.txt`, `set-object-value.txt`.
 - [x] A workaround built only from operations 11.12.2 accepts is proven: retire the old rule (XPath `[false()]`, roles kept) and add a corrected copy; the error check stays clean right after and minutes later. Taking the roles off instead is recorded as failing ("No module role(s) selected"). Evidence: `4-swap.txt`, `7-helper-check.txt`, `8-false-xpath.txt`, `9-errors-later.txt`.
-- [x] `access-rules.mjs` prints the retire calls on 11.12.2 for member rights, default rights and remove rule, skips retired rules when matching, and `check` passes on the result; the tests cover it and the version table reads Claude on 11.12.2. Live: plan, calls, check exit 0 on `Main.Assignment`'s Anonymous rule (`10-helper-plan.txt`, `11-calls.txt`, `12-helper-check.txt`).
+- [x] `access-rules.mjs` prints the retire calls on 11.12.2 for member rights, default rights and remove rule, passes over a retired rule when another rule also matches, and `check` passes on the result; the tests cover it and the version table reads Claude on 11.12.2. Live: plan, calls, check exit 0 on `Main.Assignment`'s Anonymous rule (`10-helper-plan.txt`, `11-calls.txt`, `12-helper-check.txt`).
 - [x] `security.md`, `tested-limits.md`, `scripts.md`, `gate-2-plan` and the research notes say so.
 - [x] Released as suite 2.7.0 after two fresh no-context reviews (6 then 3 findings, all fixed); plugin tests 511/511 (`13-suite-tests.txt`). Tag `mendix-agentic--v2.7.0`, main and release at 2f1509d.
 
@@ -35,3 +35,7 @@ SPB-015 found that 11.12.2 (Titan Time, WebCoQuote, DataConnect, Purchasing) ref
 ### Scope change (2026-11-16)
 - Josh asked to remove the 11.12.2 "Josh's Studio Pro step" rule and proceed. SPB-032 grew from a check into the fix above.
 - Titan Time stayed closed until its session finished; WebCoQuote likewise. tt-proof now holds test rules on `Main.Assignment` (retired `[false()]` rules and corrected copies for Consultant, ProjectManager, Anonymous): a proof copy, nothing to clean in the real app.
+
+### Close-out (2026-11-16)
+- Discovered: no new suite work. The real Titan Time change (PreApprovedHoursPM/Customer to None in the Consultant and Anonymous rules on Main.Assignment) belongs to that project's own session once it has 2.7.0; tt-proof lacks those fields.
+- Invalidated / deferred: none of SPB-013, 014, 020, 031 is affected. No decision records exist.
