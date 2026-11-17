@@ -66,3 +66,8 @@ Throwaway's 65 uncommitted changes from an earlier session were stashed first (`
 ### Paused 2026-11-17 16:05
 - Reopened ameristar-proof clean and re-ran case 1 (proof now keeps the full error text). Apply, expectations and undo all good; `ped_check_errors` on `ZZ_RB.ACT_Caller` still says only "Listing problems 1-4 (out of 4). Check ID: 1" — the details come in a later content part or need a follow-up call with that Check ID; `resultText` doesn't show them. Read those next.
 - Right after, Studio Pro 11.15 **exited** (model service refused, no studiopro process). Not a freeze this time: a crash. Next: reopen, look at Studio Pro's log for the crash, and see if it follows the error check.
+
+### 2026-11-17 16:40
+- Clean app: `ped_check_errors` on all microflows says "No errors found."
+- Case 1 re-run: the same 4 problems on `ZZ_RB.ACT_Caller` show **both after apply and after undo**, so the splice didn't cause them. They come from the test fixture (a call activity copied from an Ameristar flow). The answer text is only the header; the problems need `pagination: {checkId, offset, size}`.
+- The freeze reproduced: after the third error check, MCP stopped answering, even to `initialize`. The model service still answers and the process is Responding. The earlier "crash" log was overwritten when Studio Pro reopened. Next: fetch the 4 problems with pagination straight after apply in a fresh session, and count how many MCP calls it takes before the freeze.

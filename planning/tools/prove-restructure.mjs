@@ -48,7 +48,7 @@ async function errorCheck(entries) {
     for (let i = 0; i < 4; i++) {
       await wait(i ? 6 : 4);
       const args = version.startsWith("11.15") ? { filters: { documentType: type, documentNamePrefix: name } } : { documents: [{ documentType: type, documentName: name }] };
-      text = resultText(await rpc("tools/call", { name: "ped_check_errors", arguments: args }));
+      { const r = await rpc("tools/call", { name: "ped_check_errors", arguments: args }); text = (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\n"); }
       if (/No errors found\./.test(text)) break;
     }
     out[e] = /No errors found\./.test(text) ? "CLEAN" : text.split("\n")[0].slice(0, 300);
