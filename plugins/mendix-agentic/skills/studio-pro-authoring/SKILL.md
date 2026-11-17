@@ -77,7 +77,7 @@ current record is `reference/tested-limits.md`.
   (`allowRunApp` in `.claude/mendix-project.json`; otherwise it asks): `execute_handler` with
   `mendix_app` and `{action: "run" | "stop" | "status"}`. Use `scripts/app-run.mjs`, which
   confirms a fresh build, retries a run that silently did not start and waits for the app to
-  answer on its real port (on 11.15.0 `/app-logs/app.log` is empty over the connection).
+  answer on its real port (on 11.15.0 `/app-logs/app.log` over the connection may be empty; on 11.12.2 it doesn't exist).
 - **Never edit model files directly** with `write_file` or anything else; model changes go
   through `ped_*` and `pg_*` only.
 - **Never create snippets, layouts or nanoflows over the connection.** On 11.15.0 snippets and

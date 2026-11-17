@@ -1,5 +1,57 @@
 # Changelog
 
+## 2.6.0 (2026-11-16)
+
+**Sessions create JSON structures, and the import and export mappings on them, on every Studio Pro version.**
+What a project must do:
+1. Take this release (2.6.0).
+2. Have the `autonomous` section in `.claude/mendix-project.json`, which `setup.mjs` adds. It carries
+   `modelPort`, and it also switches on the suite's approval gate for model writes in that workspace.
+3. Let the suite open Studio Pro (`open-app.ps1`), so the model service runs. These commands never use MCP.
+4. Have a current ticket whose plan Josh approved on the review page. Every `json.mjs` write checks Gate 3 like
+   every other model write, in hand-run sessions too.
+
+- **What each project gets:**
+  - **Titan Time, WebCoQuote, DataConnect, Purchasing (11.12.2) and Brookfield (11.12.6):** JSON structures and
+    mappings for the first time. On 11.12.x MCP refuses to create, read or change them, and its error check doesn't
+    know them.
+  - **Ameristar Orion X (11.15.0):** the same route as everyone else. MCP could create a structure on 11.15 but never
+    showed its fields, and refuses mappings there too.
+  - **Turned on with this release:** DataConnect and Purchasing (locally; neither is a git repo). Both already had
+    the `mendix` MCP server pre-approved.
+  - **Brookfield:** on branch `chore/suite-autonomous-model-service`, waiting for Josh to merge. Its `main` has an
+    uncommitted `suite` version edit in the same file; commit or drop it first. The branch also pre-approves the
+    `mendix` MCP server in `.claude/settings.json` (`enabledMcpjsonServers`), as `setup.mjs` does.
+- **New `autonomous/scripts/json.mjs`:**
+  - `create`, `update` and `show` a JSON structure from a sample.
+  - The tree comes from `json-tree.mjs`, which builds in Studio Pro 11.15's rules: the singular names Studio Pro
+    takes from its Humanizer library, Mendix's reserved words, and the shapes Studio Pro 11.15.0 built itself. No
+    Studio Pro 11.15 install is needed to run it.
+  - Every sample Studio Pro itself handles cleanly (24 samples, one of them with 97 list names) gives exactly Studio
+    Pro's tree. Samples with nulls, empty lists or mixed types are refused.
+  - `update` lists the fields added and removed, and the mappings that use the structure.
+- **`json.mjs mapping`** (`json-mapping.mjs`), Studio Pro's "Map automatically" without a person:
+  - non-persistent entities, an attribute per field, and associations;
+  - an import and/or export mapping, all read back;
+  - every name is checked before writing, and a failed run removes what it made;
+  - a later call reuses the same entities, so the export can follow the import.
+- **Proven:**
+  - `mx check` is clean on all three versions.
+  - At runtime on the Titan Time copy (11.12.2) and the Ameristar copy (11.15.0), the app imported an order message
+    through the mapping and exported it back as the same JSON, under a real plan approval (SPB-030).
+- **Never trust Studio Pro's own check for mappings.** It passed broken mappings that `mx check` rejected. Run
+  `mx check`. The rules are in `tested-limits.md` and `integrations.md`.
+- **`model.mjs`:**
+  - every model-service request now gives up after 2 minutes with a clear message (one request once never answered);
+  - a module made moments ago is found by query when the unit list misses it.
+- **Also shipped:**
+  - `studio-pro-authoring/scripts/probe-json-structures.mjs`, the probe behind these findings;
+  - `test/fixtures/json-structures/studio-pro-11.15.0.json`, the trees Studio Pro 11.15.0 built itself, which the
+    tests compare against.
+- **`/app-logs/app.log` over MCP:**
+  - 11.15.0: readable (it had been empty in an earlier run);
+  - 11.12.2: no such route.
+
 ## 2.5.1 (2026-11-16)
 
 **Docs only.** What a project must do: nothing.

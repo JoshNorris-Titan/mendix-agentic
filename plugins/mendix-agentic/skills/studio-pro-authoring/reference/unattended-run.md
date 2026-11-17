@@ -67,7 +67,8 @@ Each of these is a Studio Pro step for Josh, batched into Sitting A or B
 Claude runs it, never Josh: `scripts/app-run.mjs --mcp-port <p> --restart --wait login`. It
 confirms a fresh build, retries a run that silently did not start, finds the real port (Studio
 Pro moves to 8081 when 8080 is taken) and writes it to `.claude/state/app-url`, which
-`run-unit-tests.mjs` reads. `/app-logs/app.log` is empty over the connection on 11.15.0, so do
+`run-unit-tests.mjs` reads. `/app-logs/app.log` over the connection was empty in one 11.15.0 run and readable in another (SPB-030), and
+doesn't exist on 11.12.2, so do
 not wait on it.
 
 ## Files and git

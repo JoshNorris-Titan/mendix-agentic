@@ -270,7 +270,7 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 | **Stale `ped_check_errors`** | The same `Check ID: N` came back after later writes (IDs 6, 7, 23), with false errors and false clean results. It cleared when Studio Pro went idle or a dialog was closed. Treat an unchanged check ID after a write as no verdict: wait, re-check, and after two tries park the document (`scripts/check-all.mjs`, `scripts/park.mjs`). |
 | `mendix_app run` | Twice returned without starting a build. Retry once if no fresh build appears; `scripts/app-run.mjs` does this. |
 | App port | Moved from 8080 to 8081 when 8080 was taken, without saying so. Read the real port before calling the app (`scripts/app-run.mjs` prints `URL=`). |
-| `/app-logs/app.log` | Empty over the connection for the whole run, so start-up log lines could not be confirmed. |
+| `/app-logs/app.log` | Empty over the connection for the whole of that run. Readable in a later run (SPB-030, 2026-11-16): `read_file /app-logs/app.log` returned the whole runtime log, the after-startup flow's lines included. On 11.12.2 there is no `/app-logs` route at all ("No virtual file system plugin matches"). |
 | Create a layout, snippet or scheduled event | Refused (layouts and snippets above; scheduled events the same). Josh's Studio Pro step. |
 | Read a scheduled event | Not reachable over the connection. Read the unit from disk with `scripts/read-unit.mjs`. |
 | Java action create and update | Both refused (above). Reading works. Definitions are Josh's (`java-actions.md`). |
