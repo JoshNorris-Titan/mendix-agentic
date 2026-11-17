@@ -3,14 +3,14 @@
 
 # Backlog
 
-_34 tickets, 7 open._
+_36 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 4 |
-| ready | 3 |
+| backlog | 5 |
+| ready | 4 |
 | done | 26 |
 | cancelled | 1 |
 
@@ -25,6 +25,7 @@ _Nothing in progress._
 | [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | ready | P1 | S |
 | [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | ready | P2 | S |
+| [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | ready | P2 | M |
 
 ## By epic
 
@@ -72,6 +73,8 @@ _backlog · 4/5 done_
 | [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |
 | [SPB-033](SPB-033-prove-the-suite-s-studio-pro-save-on-a-real-unsa.md) | Prove the suite's Studio Pro save on a real unsaved change, and settle whether 11.12.2 writes save themselves | spike | backlog | P2 | S |
 | [SPB-034](SPB-034-convert-flows-in-marketplace-modules-without-ask.md) | Convert flows in Marketplace modules without asking Josh | story | backlog | P3 | S |
+| [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | ready | P2 | M |
+| [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | backlog | P2 | L |
 
 ## Closed
 

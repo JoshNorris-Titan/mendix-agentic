@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-035 + SPB-036 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+#ok{color:var(--muted);margin-left:10px}
+</style></head><body><main>
+<h1>Connect to Studio Pro without /mcp</h1><div class="tag">SPB-035 (spike) + SPB-036 (feature) · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today, when you start a session and the app isn't open, the suite opens Studio Pro for you, but the session still can't use it until you type <code>/mcp</code> and reconnect. After this work, the session picks up the connection by itself once Studio Pro is ready, and you don't have to do anything.</p>
+<p>First I'll find out what Claude Code lets the suite do, and try each answer on the throwaway app, not just in the docs. Then I'll build the simplest option that works. In order:</p>
+<p><b>A.</b> Claude Code reconnects by itself or when the suite tells it to. This is the smallest change.<br>
+<b>B.</b> A small helper the session always connects to, which hands calls on to Studio Pro once it's up. It works with nothing changed inside Claude Code, but every project's connection setting has to point at the helper. That's a one-time change in each project, noted in the release.<br>
+<b>C.</b> If neither works, it can't be done yet. You'd still type <code>/mcp</code>, but the session tells you once, at the exact moment Studio Pro is ready, instead of you guessing.</p>
+<p>It ships as a suite release with tests, a review by a reviewer with no context, and updated notes.</p></section>
+
+<section><h2>1. If it needs option B, is changing every project's connection setting OK?</h2>
+<label><input type="radio" name="q1" value="Yes, change them in the release" checked> Yes, as part of the release roll-out <i>(recommended)</i></label>
+<label><input type="radio" name="q1" value="Ask me first after the spike"> Show me the spike results first, then I'll decide</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. If only option C is possible, does that count as done?</h2>
+<label><input type="radio" name="q2" value="Yes, C is done" checked> Yes, ship the clear prompt and close it <i>(recommended)</i></label>
+<label><input type="radio" name="q2" value="No, keep it open"> No, ship C but keep the ticket open until a real fix exists</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-035/036 Gate 1\n1. Option B setting change: ${g('q1')}\n2. C counts as done: ${g('q2')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){prompt('Copy this:',t)}};
+</script></body></html>
