@@ -22,7 +22,8 @@ export const T = "JsonStructures$JsonStructure";
 export async function findStructure(m, qname, waitMs = 0) {
   const until = Date.now() + waitMs;
   for (;;) {
-    const hit = (await m.query({ elements: { type: T, query: qname } }))?.elements?.find((u) => u.$QualifiedName === qname);
+    // ignoring case: Shop.json_order and Shop.JSON_Order can't both exist
+    const hit = (await m.query({ elements: { type: T, query: qname } }))?.elements?.find((u) => u.$QualifiedName?.toLowerCase() === qname.toLowerCase());
     if (hit || Date.now() >= until) return hit ?? null;
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -45,6 +46,9 @@ export async function createStructure(m, qname, sample) {
   const [mod, name] = splitName(qname);
   const elements = treeOrRefuse(sample);
   if (await findStructure(m, qname)) throw new Error(`${qname} already exists; use update to give it a new sample`);
+  // the query may match the exact name only; the list catches the same name in another case
+  const clash = (await m.list(T) ?? []).find((u) => (u.$QualifiedName ?? `${u.$ModuleName}.${u.name}`).toLowerCase() === qname.toLowerCase());
+  if (clash) throw new Error(`${clash.$QualifiedName ?? `${clash.$ModuleName}.${clash.name}`} already exists (names ignore case); use update, or pick another name`);
   const unit = withIds({ $Type: T, name, documentation: "", excluded: false, exportLevel: "Hidden", jsonSnippet: sample, elements });
   await m.create(unit, mod);
   const made = await findStructure(m, qname, 10000);
@@ -68,13 +72,15 @@ export async function updateStructure(m, qname, sample) {
   return { unit: now, ...diffFields(old.elements, now.elements), mappings: await mappingsUsing(m, qname) };
 }
 
-// the import and export mappings built on a structure: after a change, their removed fields break
+// the import and export mappings built on a structure: after a change, their removed fields break. The unit list
+// carries each mapping's jsonStructure (checked live on 11.12.6, SPB-028). A list that fails is reported, never
+// taken as "no mappings".
 export async function mappingsUsing(m, qname) {
   const out = [];
   for (const type of ["ImportMappings$ImportMapping", "ExportMappings$ExportMapping"]) {
-    let units = [];
-    try { units = await m.list(type); } catch { continue; }
-    for (const u of units ?? []) if (u.jsonStructure === qname) out.push(u.$QualifiedName ?? `${u.$ModuleName}.${u.name}`);
+    let units;
+    try { units = await m.list(type); } catch (e) { throw new Error(`the structure was changed, but the ${type.split("$")[1]}s couldn't be listed to check which use it (${e.message}); check them by hand`); }
+    for (const u of units ?? []) if (u.jsonStructure?.toLowerCase() === qname.toLowerCase()) out.push(u.$QualifiedName ?? `${u.$ModuleName}.${u.name}`);
   }
   return out;
 }

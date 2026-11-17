@@ -26,13 +26,14 @@ node <scripts>/json.mjs show Main.JSON_Order
   through the suite; when it has unsaved work, ask Josh first (Josh's rule, 2026-11-16). Never fall back to MCP.
 - **The sample decides the types.** Use a real sample with every field present and a real value: `json.mjs` refuses
   nulls, empty lists, a list of plain values with more than one type, and list items that disagree on a field's type.
-  Give one item per list. No real customer data or secrets in the sample.
+  A list may hold several items: their fields are merged, as Studio Pro does. No real customer data or secrets in the sample.
 - **After `update`, check every mapping it names.** Removed fields break mappings that used them.
 - **Error check:** `mx check`. On 11.12.x Studio Pro's own error check doesn't know JSON structures and says
   "No errors found" whatever is there.
 - Names follow Studio Pro: PascalCase, list items singular (`lines` → `Line`, `people` → `Person`, `status` →
   `StatusItem`), reserved words prefixed (`id` → `_id`), repeated object names numbered (`Item`, `Item_2`).
-  Date-times with an offset are stored in the PC's time zone, as Studio Pro does.
+  Date-times with an offset (and `/Date(ms+hhmm)/`) are stored in the PC's time zone, as Studio Pro does; a date that
+  doesn't exist (Feb 30, hour 24) stays text.
 
 ## Import and export mappings
 

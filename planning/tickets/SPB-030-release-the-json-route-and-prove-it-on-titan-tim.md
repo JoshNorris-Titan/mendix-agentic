@@ -23,6 +23,8 @@ Ship the JSON route (SPB-028) and mapping findings (SPB-029) as a suite release,
 - [ ] `plugin.json` version bumped; `CHANGELOG.md` says what each project gets, naming Titan Time, WebCoQuote, DataConnect, Purchasing (11.12.2), Brookfield (11.12.6) and Ameristar (11.15)
 - [ ] `research-notes.md` updated and `research-notes.html` rebuilt; plugin tests pass
 - [ ] Fresh no-context review of the diff; findings fixed or answered
+- [ ] The suite's own path runs live under a real plan approval: `json.mjs create` and `update` through `model.mjs` (Gate 3, time limit), on 11.12.2 and 11.15.0
+- [ ] `autonomous.modelPort` is set for Brookfield, DataConnect and Purchasing (they have none yet), so their Studio Pro opens with the model service
 - [ ] One ticket-sized JSON change runs end to end on a Titan Time proof copy (11.12.2) and on the Ameristar proof copy (11.15.0)
 
 ## Notes

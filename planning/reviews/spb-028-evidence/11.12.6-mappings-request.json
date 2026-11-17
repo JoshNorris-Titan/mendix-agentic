@@ -1,0 +1,8 @@
+{
+  "app": "throwaway",
+  "structure": "FeedbackModule.JSON_AppInsightsRequest",
+  "mappingsUsing": [
+    "FeedbackModule.EXM_PostFeedback"
+  ],
+  "at": "2026-11-17T00:01:47.032Z"
+}

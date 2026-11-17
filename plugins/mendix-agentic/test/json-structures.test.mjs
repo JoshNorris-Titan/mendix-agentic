@@ -51,6 +51,14 @@ test("json tree: types and values follow Studio Pro (Integer/Long/Decimal, dates
     f: "Boolean true", g: 'String "x\\"y"', h: 'String "2026-01-01"', i: 'DateTime "2026-01-01T10:00:00.0000000Z"', j: 'DateTime "2026-01-01T10:00:00.0000000"' });
 });
 
+test("json tree: dates Newtonsoft can't parse stay text; odd forms come out as Newtonsoft writes them", () => {
+  for (const s of ["2026-02-30T10:00:00Z", "2026-13-01T10:00:00", "2026-01-01T24:00:00", "0000-01-01T00:00:00", "2025-02-29T00:00:00Z"]) assert.equal(tree.dateTimeText(s), null, s);
+  assert.equal(tree.dateTimeText("2024-02-29T00:00:00Z"), "2024-02-29T00:00:00.0000000Z");
+  assert.equal(tree.dateTimeText("0050-01-01T00:00:00"), "0050-01-01T00:00:00.0000000");
+  assert.equal(tree.dateTimeText("/Date(1700000000000)/"), "2023-11-14T22:13:20.0000000Z");
+  assert.equal(tree.dateTimeText("/Date(1700000000000+0200)/"), "2023-11-14T16:13:20.0000000-06:00"); // local (Chicago)
+});
+
 test("json tree: refuses samples that lose a type, muddle a list or aren't JSON", () => {
   const r = (s) => tree.buildTree(s).refusals.join("\n");
   assert.match(r('{"a":null}'), /null hides/);
@@ -59,6 +67,8 @@ test("json tree: refuses samples that lose a type, muddle a list or aren't JSON"
   assert.match(r('{"a":[{"b":1},{"b":"x"}]}'), /make them agree/);
   assert.match(r('{"a":[{"b":1},[1]]}'), /mix of object and array/);
   assert.match(r('{"a":1,"a":2}'), /appears twice/);
+  assert.match(r('{"a":[{"b":1,"b":2}]}'), /"b" appears twice/);
+  assert.match(r('[{"b":1,"b":2}]'), /"b" appears twice/);
   assert.match(r('"just a string"'), /object or list at the top/);
   assert.match(r('{"a":"line\nbreak"}'), /raw control character/);
   assert.match(r('{"a":1,}'), /invalid JSON/);
@@ -93,7 +103,7 @@ function fakeModel({ dropOnCreate = false } = {}) {
         else if (o.type === "insertElement") u.elements.splice(o.index, 0, made.get(o.elementId));
       }
     },
-    async list(type) { return mappings.filter((x) => x.type === type); },
+    async list(type) { return type === json.T ? [...units.values()].map((u) => ({ ...u, $QualifiedName: qn(u) })) : mappings.filter((x) => x.type === type); },
   };
 }
 
@@ -123,6 +133,9 @@ test("json.mjs: update replaces the tree, lists fields added and removed, and na
   assert.deepEqual(r.mappings, ["Shop.IMM_Order"]);
   assert.deepEqual(await json.showStructure(m, "Shop.JSON_Order"), tree.flatten(FIX.S2.elements));
   await assert.rejects(json.updateStructure(m, "Shop.JSON_Missing", FIX.S2.sample), /no JSON structure .* use create/);
+  await assert.rejects(json.createStructure(m, "Shop.json_order", FIX.S1.sample), /already exists/, "names compare ignoring case");
+  m.list = async () => { throw new Error("boom"); };
+  await assert.rejects(json.updateStructure(m, "Shop.JSON_Order", FIX.S1.sample), /couldn't be listed[\s\S]*check them by hand/);
 });
 
 test("json.mjs: with no model service the command says how to get one, and never to use MCP", () => {

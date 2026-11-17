@@ -152,20 +152,33 @@ const pad = (n, w = 2) => String(n).padStart(w, "0");
 function localIso(ms, ticks) {
   // .NET "o" for a local DateTime: local wall time, 7 fraction digits, the local offset at that instant
   const d = new Date(ms), off = -d.getTimezoneOffset();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(ticks, 7)}${off < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`;
+  return `${String(d.getFullYear()).padStart(4, "0")}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(ticks, 7)}${off < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`;
 }
 // Newtonsoft's date parsing (DateParseHandling.DateTime, RoundtripKind), as the originalValue text, or null
 export function dateTimeText(s) {
   let m = /^\/Date\((-?\d+)([+-]\d{4})?\)\/$/.exec(s);
-  if (m) { const d = new Date(Number(m[1])); return `${d.toISOString().slice(0, 19)}.${pad(d.getUTCMilliseconds() * 10000, 7)}${m[2] ? "" : "Z"}`; }
+  if (m) {
+    const ms = Number(m[1]);
+    // with an offset, Newtonsoft makes a local DateTime (written with the PC's offset); without one, UTC
+    if (m[2]) return localIso(ms, (((ms % 1000) + 1000) % 1000) * 10000);
+    const d = new Date(ms); return `${d.toISOString().slice(0, 19)}.${pad(d.getUTCMilliseconds() * 10000, 7)}Z`;
+  }
   m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}(?::?\d{2})?)?$/.exec(s);
   if (!m) return null;
   const [, y, mo, da, h, mi, se, frac = "", zone] = m;
+  // a date that doesn't exist (Feb 30, month 13, hour 24, year 0) isn't a date to Newtonsoft: a String field
+  if (+y < 1 || +mo < 1 || +mo > 12 || +h > 23 || +mi > 59 || +se > 59) return null;
+  const dim = new Date(Date.UTC(2000, +mo, 0)).getUTCDate() - (+mo === 2 && !(+y % 4 === 0 && (+y % 100 !== 0 || +y % 400 === 0)) ? 1 : 0);
+  if (+da < 1 || +da > dim) return null;
   let ticks = Math.round(Number(`0.${frac || "0"}`) * 1e7), carry = 0;
   if (ticks >= 1e7) { ticks -= 1e7; carry = 1; }
-  const utcMs = Date.UTC(+y, +mo - 1, +da, +h, +mi, +se + carry);
-  if (zone === undefined) { const d = new Date(utcMs); return `${d.toISOString().slice(0, 19)}.${pad(ticks, 7)}`; }
-  if (zone === "Z") { const d = new Date(utcMs); return `${d.toISOString().slice(0, 19)}.${pad(ticks, 7)}Z`; }
+  const at = new Date(Date.UTC(2000, +mo - 1, +da, +h, +mi, +se + carry));
+  at.setUTCFullYear(+y, +mo - 1, +da); // Date.UTC reads years 0-99 as 1900-1999
+  at.setUTCHours(+h, +mi, +se + carry);
+  const utcMs = at.getTime();
+  const iso = (d) => `${String(d.getUTCFullYear()).padStart(4, "0")}${d.toISOString().slice(d.toISOString().indexOf("-", 1), 19)}`;
+  if (zone === undefined) return `${iso(new Date(utcMs))}.${pad(ticks, 7)}`;
+  if (zone === "Z") return `${iso(new Date(utcMs))}.${pad(ticks, 7)}Z`;
   const z = /^([+-])(\d{2}):?(\d{2})?$/.exec(zone);
   const offMin = (z[1] === "-" ? -1 : 1) * (Number(z[2]) * 60 + Number(z[3] ?? 0));
   return localIso(utcMs - offMin * 60000 + 0, ticks);
@@ -187,8 +200,8 @@ const BASE = { $Type: "JsonStructures$JsonElement", primitiveType: "Unknown", is
   nillable: true, exposedItemName: "", maxLength: -1, fractionDigits: -1, totalDigits: -1, errorMessage: "", warningMessage: "", originalValue: "" };
 const el = (o) => ({ ...BASE, children: [], ...o });
 
-// merge the items of a list into one: an object's fields are the union (first-seen order, the last item's value wins),
-// as Studio Pro does; a disagreement on what a field is (object, list, value) is refused
+// merge the items of a list into one: an object's fields are the union (first-seen order, the first item's value
+// kept), as Studio Pro does; a disagreement on what a field is (object, list, value, type) is refused
 function mergeItems(items, where, refuse, field = false) {
   const kinds = new Set(items.map((x) => (x.kind === "object" || x.kind === "array" ? x.kind : "value")));
   if (kinds.size > 1) { refuse(`${where}: the items are a mix of ${[...kinds].join(" and ")}`); return items[0]; }
@@ -201,7 +214,16 @@ function mergeItems(items, where, refuse, field = false) {
   }
   if (kinds.has("array")) return { kind: "array", items: items.flatMap((x) => x.items) };
   const order = [], byKey = new Map();
-  for (const it of items) for (const [k, v] of it.entries) { if (!byKey.has(k)) { order.push(k); byKey.set(k, []); } byKey.get(k).push(v); }
+  for (const it of items) {
+    // a key repeated inside one item is refused here, before the items are folded together
+    const seen = new Set();
+    for (const [k, v] of it.entries) {
+      if (seen.has(k)) refuse(`${where}[]: the key "${k}" appears twice`);
+      seen.add(k);
+      if (!byKey.has(k)) { order.push(k); byKey.set(k, []); }
+      byKey.get(k).push(v);
+    }
+  }
   return { kind: "object", entries: order.map((k) => { const vs = byKey.get(k); return [k, vs.length === 1 ? vs[0] : mergeItems(vs, `${where}.${k}`, refuse, true)]; }) };
 }
 

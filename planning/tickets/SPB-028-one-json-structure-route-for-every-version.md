@@ -43,3 +43,13 @@ From SPB-027: on 11.12.x MCP can't create, read, change or error-check a JSON st
   - 11.12.2 tt-proof: all steps ok. `mx check` gave 5 errors, all SPB-015 leftovers (four CE0007 on `ZZ_AccessRules.ZZ_Item`, one CE0066 on `Main`), none about JSON. Titan Time and WebCoQuote were closed with Josh's go-ahead (no save prompt) and reopened afterwards, with the 11.12.2 port set back to 7787.
 - **No model service:** `json.mjs` stops with a message naming `autonomous.modelPort`, says to reopen Studio Pro through the suite when there's no unsaved work and to ask Josh otherwise (Josh's Gate 1 answer), and says never to fall back to MCP (tested).
 - **Also changed:** `model.mjs` looks a module up by query when the unit list misses it, and puts a 2-minute limit on every model-service request. A module `DELETE` on 11.15 once never replied and left Studio Pro's MCP and model service hung until a restart; this is recorded in `tested-limits.md`.
+- **Fresh no-context review, 8 findings, all addressed:**
+  1. The mappings check was never run live. It now runs against the throwaway's real mappings (`planning/tools/prove-json-mappings.mjs`): `JSON_AppInsightsResponse` → `IMM_PostResponse`, `JSON_AppInsightsRequest` → `EXM_PostFeedback` (`spb-028-evidence/11.12.6-mappings-*.json`). A list that fails is now reported, not taken as "none".
+  2. **The live runs used the proof script's own model-service client, not the suite's `model.mjs` path** (Gate 3 check, `freshIds`, time limit, module lookup) or the `json.mjs` command. What's proven live is the JSON logic (`createStructure`/`updateStructure`/`showStructure`/`mappingsUsing`). The suite's own path runs end to end in SPB-030, under a real plan approval; that's now one of SPB-030's criteria. `11.15.0-suite-vs-studio-pro.json` came from creating the same sample 2 over MCP (`ped_create_document`, `ZZ_JsonRoute.JSON_ProofSp`) and reading both trees through the model service.
+  3. Dates: impossible dates, years 0–99 and `/Date(ms+hhmm)/` are now handled as Newtonsoft does (tested).
+  4. Duplicate keys inside list items are now refused (tested).
+  5. Merge comment corrected: Studio Pro keeps the first item's value.
+  6. The time limit now covers the reply's body too.
+  7. `create` refuses a name that differs only in case (tested); a clash with another document type is left to `mx check`.
+  8. The "one item per list" doc line was corrected.
+- Tests after fixes: `node --test plugins/mendix-agentic/test/*.test.mjs` gives 502 pass, 0 fail.

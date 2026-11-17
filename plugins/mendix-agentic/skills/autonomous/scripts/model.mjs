@@ -20,15 +20,15 @@ export function model(app = cfg.app) {
   if (!fs.existsSync(tokenFile)) throw new Error(`no model service token for ${app}; open it with open-app.ps1 (the workspace's autonomous settings need a modelPort)`);
   const [port, token] = fs.readFileSync(tokenFile, "utf8").trim().split(" ");
   async function req(method, p, body) {
-    let r;
+    let r, text;
     try {
-      // a time limit: a request Studio Pro never answers (seen once on a module DELETE, SPB-028) must not hang a session
+      // a time limit (the reply's body included): a request Studio Pro never answers (seen once on a module DELETE, SPB-028) must not hang a session
       r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
+      text = await r.text();
     } catch (e) {
       if (e.name === "TimeoutError") throw new Error(`the model service on 127.0.0.1:${port} didn't answer ${method} ${p} within 2 minutes; Studio Pro may be stuck. Check what the call changed, then restart Studio Pro through the suite`);
       throw new Error(`the model service on 127.0.0.1:${port} didn't answer (${e.cause?.code ?? e.message}); is ${app} open?`);
     }
-    const text = await r.text();
     if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);
     try { return JSON.parse(text); } catch { return text; }
   }
