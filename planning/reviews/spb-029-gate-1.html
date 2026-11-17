@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-029 Gate 1</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--muted:#666;--card:#fff;--line:#ddd;--accent:#2a5bd7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem}.tag{color:var(--muted);font-size:.9rem}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:16px 0;padding:12px 16px}
+legend{font-weight:600;padding:0 4px}label{display:block;margin:6px 0}textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:1rem;cursor:pointer}
+</style></head><body><main>
+<p class="tag">SPB-029 · Gate 1 · investigation</p>
+<h1>Find out whether Claude can build the field-by-field links for JSON messages</h1>
+<p><strong>Kind of work:</strong> investigation, with a written hand-off as the fallback.</p>
+<p>A JSON message shape does nothing on its own. The app also needs the links that say which field of the message goes into which piece of the app's data: one set for messages coming in, one for messages going out. Nobody knows yet whether Claude can build those links on any of your Studio Pro versions. Earlier notes suspect it can create the empty container but not fill in the links.</p>
+<p>I'll try it on all three versions the same way as for the message shapes: the normal route first, then the back door that worked last time. I'll check what got made and run Studio Pro's own error check. Wherever it can't be done, you'll get a clear table to fill in by hand in Studio Pro, the same on every version unless a version really behaves differently.</p>
+<p><strong>Where my reading moved from the ticket:</strong> the ticket only proves and documents. If Claude <em>can</em> fill in the links, building a proper command for it is real work. I'd rather give that its own ticket than grow this one, so the release (SPB-030) isn't held up.</p>
+
+<fieldset><legend>1. If Claude can fill in the links, when should the command for it be built?</legend>
+<label><input type="radio" name="q1" value="New ticket after this one; the release goes out without it" checked> New ticket after this one; the release goes out without it (recommended)</label>
+<label><input type="radio" name="q1" value="Build it in this ticket, before the release"> Build it in this ticket, before the release</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></fieldset>
+
+<fieldset><legend>Anything else</legend><textarea id="free"></textarea></fieldset>
+<button id="copy">Copy answers</button> <span id="ok" class="tag"></span>
+<script>
+document.getElementById('copy').onclick=async()=>{
+ const g=n=>document.querySelector('input[name='+n+']:checked').value;
+ const t='SPB-029 Gate 1: approved\n1. Links command: '+g('q1')+'\nNotes: '+(document.getElementById('free').value||'none');
+ try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied';}catch(e){prompt('Copy:',t);}
+};
+</script></main></body></html>

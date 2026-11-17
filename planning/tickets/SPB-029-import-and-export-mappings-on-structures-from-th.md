@@ -2,7 +2,7 @@
 id: SPB-029
 title: Import and export mappings on structures from the new route
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-026
 estimate: M
@@ -11,6 +11,7 @@ labels: [studio-pro, integrations]
 depends_on: [SPB-028]
 requested_by: 
 ---
+
 
 # SPB-029 — Import and export mappings on structures from the new route
 
