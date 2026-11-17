@@ -1,0 +1,84 @@
+{
+  "app": "tt-proof",
+  "started": "2026-11-17T00:37:56.817Z",
+  "steps": [
+    {
+      "name": "module (MCP)",
+      "ok": true,
+      "result": "Module 'ZZ_MapCmd' created successfully."
+    },
+    {
+      "name": "JSON structure",
+      "ok": true,
+      "result": [
+        "(Object) Root Object",
+        "(Object)|orderNumber OrderNumber String",
+        "(Object)|id _id Integer",
+        "(Object)|placed Placed DateTime",
+        "(Object)|total Total Decimal",
+        "(Object)|paid Paid Boolean",
+        "(Object)|big Big Long",
+        "(Object)|customer Customer Object",
+        "(Object)|customer|name Name String",
+        "(Object)|customer|address Address Object",
+        "(Object)|customer|address|city City String",
+        "(Object)|lines Lines Array",
+        "(Object)|lines|(Object) Line Object",
+        "(Object)|lines|(Object)|sku Sku String",
+        "(Object)|lines|(Object)|quantity Quantity Integer",
+        "(Object)|lines|(Object)|tags Tags Array",
+        "(Object)|lines|(Object)|tags|(Wrapper) Tag Wrapper",
+        "(Object)|lines|(Object)|tags|(Wrapper)|(Value) Value String",
+        "(Object)|tags Tags_2 Array",
+        "(Object)|tags|(Wrapper) Tags_2Item Wrapper",
+        "(Object)|tags|(Wrapper)|(Value) Value String"
+      ]
+    },
+    {
+      "name": "mapping entities and mappings",
+      "ok": true,
+      "result": {
+        "entities": [
+          "Order(OrderNumber:String, Id_:Integer, Placed:DateTime, Total:Decimal, Paid:Boolean, Big:Long)",
+          "Customer(Name:String)",
+          "Address(City:String)",
+          "Line(Sku:String, Quantity:Integer)",
+          "Tag(Value:String)",
+          "Tags_2Item(Value:String)"
+        ],
+        "associations": [
+          "Order_Customer",
+          "Customer_Address",
+          "Line_Order",
+          "Tag_Line",
+          "Tags_2Item_Order"
+        ],
+        "mappings": [
+          "ZZ_MapCmd.IMM_Order",
+          "ZZ_MapCmd.EMM_Order"
+        ]
+      }
+    },
+    {
+      "name": "ped_check_errors ZZ_MapCmd.IMM_Order",
+      "ok": true,
+      "result": "No errors found."
+    },
+    {
+      "name": "ped_check_errors ZZ_MapCmd.EMM_Order",
+      "ok": true,
+      "result": "No errors found."
+    }
+  ],
+  "units": {
+    "ZZ_MapCmd.IMM_Order": {
+      "id": "afdf1518-cd65-4bd5-a941-a08fb19b8271",
+      "onDisk": true
+    },
+    "ZZ_MapCmd.EMM_Order": {
+      "id": "c913d5a8-49b2-47a1-bfdb-a37e930d2e16",
+      "onDisk": true
+    }
+  },
+  "ended": "2026-11-17T00:38:31.583Z"
+}

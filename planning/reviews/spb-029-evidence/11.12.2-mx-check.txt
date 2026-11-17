@@ -1,0 +1,16 @@
+# mx check on a full copy of C:/Users/Josh/Mendix/tt-proof/main, taken 2026-11-16T18:38:46-06:00
+# mapping unit afdf1518-cd65-4bd5-a941-a08fb19b8271 in copy: present
+# mapping unit c913d5a8-49b2-47a1-bfdb-a37e930d2e16 in copy: present
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.2'.
+Loading the mpr file.
+The mpr file version is '11.12.2'.
+Checking app for errors...
+[error] [CE0007] "Please re-select module roles." at Access rule of entity 'ZZ_AccessRules.ZZ_Item'
+[error] [CE0007] "Please re-select module roles." at Access rule of entity 'ZZ_AccessRules.ZZ_Item'
+[error] [CE0007] "Please re-select module roles." at Access rule of entity 'ZZ_AccessRules.ZZ_Item'
+[error] [CE0007] "Please re-select module roles." at Access rule of entity 'ZZ_AccessRules.ZZ_Item'
+[error] [CE0066] "Entity access is out of date. Please update security by clicking the 'Update security' button in the domain model editor." at Domain model of module 'Main'
+The app contains: 5 errors.
+# exit 1

@@ -11,7 +11,7 @@ _30 tickets, 9 open._
 | --- | --- |
 | backlog | 5 |
 | ready | 3 |
-| in-progress | 1 |
+| in-review | 1 |
 | done | 20 |
 | cancelled | 1 |
 
@@ -19,7 +19,7 @@ _30 tickets, 9 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | in-progress | P2 | M |
+| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | in-review | P2 | M |
 
 ## Ready to pick up
 
@@ -39,7 +39,7 @@ _backlog · 2/4 done_
 | --- | --- | --- | --- | --- | --- |
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
-| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | in-progress | P2 | M |
+| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | in-review | P2 | M |
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | backlog | P1 | M |
 
 ### No epic

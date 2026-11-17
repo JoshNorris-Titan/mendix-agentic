@@ -20,10 +20,10 @@ Fix: give the copy a local bare repo as its remote, never the team server:
 
 | What | 11.12.6 | 11.12.2 | 11.15.0 |
 |---|---|---|---|
-| MCP create or read a mapping | refused: "Unknown document type" | PENDING | refused: "cannot be created" / "Unknown document type" |
-| `json.mjs mapping` (entities over the model service, both mappings), read back, on disk | works | PENDING | works |
-| `mx check` on a full copy holding them | 0 errors | PENDING | 0 errors |
-| Studio Pro's own check on mappings | doesn't know them | PENDING | knows them, but said "No errors found" straight after a write that `mx check` then rejected, and for mappings that didn't exist |
+| MCP create or read a mapping | refused: "Unknown document type" | refused: "Unknown document type" | refused: "cannot be created" / "Unknown document type" |
+| `json.mjs mapping` (entities over the model service, both mappings), read back, on disk | works | works | works |
+| `mx check` on a full copy holding them | 0 errors | 5, all SPB-015 leftovers; none about the mappings | 0 errors |
+| Studio Pro's own check on mappings | doesn't know them | doesn't know them | knows them, but said "No errors found" straight after a write that `mx check` then rejected, and for mappings that didn't exist |
 
 `mx check` rules found on 11.15.0 (all built in now): "Export Object Mappings cannot have ObjectHandling set to
 'Create'" (it crashed the check); CE0295 "Association ... is not allowed" for a single nested object whose association
