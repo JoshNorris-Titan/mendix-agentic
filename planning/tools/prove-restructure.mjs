@@ -51,7 +51,12 @@ async function errorCheck(entries) {
       { const r = await rpc("tools/call", { name: "ped_check_errors", arguments: args }); text = (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\n"); }
       if (/No errors found\./.test(text)) break;
     }
-    out[e] = /No errors found\./.test(text) ? "CLEAN" : text.split("\n")[0].slice(0, 300);
+    const cid = /Check ID: (\d+)/.exec(text)?.[1];
+    if (cid && !/No errors found\./.test(text)) {
+      const r = await rpc("tools/call", { name: "ped_check_errors", arguments: { pagination: { checkId: Number(cid), offset: 0, size: 20 } } });
+      text += "\n" + (r.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\n");
+    }
+    out[e] = /No errors found\./.test(text) ? "CLEAN" : text.slice(0, 3000);
   }
   return out;
 }
@@ -59,7 +64,7 @@ async function errorCheck(entries) {
 // ---- fixtures: flows built from the app's own units (start -> calls -> end) ----
 const all0 = await m.all();
 const userModule = all0.find((u) => u.$Type === "Projects$Module" && !u.fromAppStore && u.name !== "System" && all0.some((x) => x.$ModuleName === u.name && x.$Type === "Microflows$Microflow")).name;
-const templ = all0.find((u) => u.$Type === "Microflows$Microflow" && u.$ModuleName === userModule && u.flows?.length === 1);
+const templ = all0.find((u) => u.$Type === "Microflows$Microflow" && u.flows?.length === 1 && u.microflowReturnType?.$Type === "DataTypes$VoidType" && !u.objectCollection.objects.some((o) => o.returnValue));
 const callAct = all0.flatMap((u) => u.objectCollection?.objects ?? []).find((o) => o.action?.$Type === "Microflows$MicroflowCallAction");
 if (!templ || !callAct) throw new Error("the app has no simple microflow or call activity to build fixtures from");
 function flow(name, calls = []) {

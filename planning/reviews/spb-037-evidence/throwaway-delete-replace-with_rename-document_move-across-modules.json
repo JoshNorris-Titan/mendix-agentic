@@ -1,0 +1,128 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-17T23:13:15.135Z",
+ "cases": [
+  {
+   "name": "delete-replace-with",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.SUB_New"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "repointed": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "ok": true
+  },
+  {
+   "name": "rename-document",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.SUB_Name",
+    "to": "SUB_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.SUB_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Name -> ZZ_RA.SUB_NewName"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.SUB_Name -> SUB_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RA.SUB_NewName": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "ok": true
+  },
+  {
+   "name": "move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.SUB_Mover",
+    "to": "ZZ_RB/Moved/Deeper"
+   },
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.SUB_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Mover -> ZZ_RB.SUB_Mover"
+    ],
+    "moved": [
+     "ZZ_RA.SUB_Mover -> ZZ_RB/Moved/Deeper/SUB_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true,
+    "oldGone": true,
+    "newThere": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.SUB_Mover": "CLEAN"
+   },
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.SUB_Mover": "Could not find 'ZZ_RB.SUB_Mover'\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   },
+   "ok": true
+  }
+ ],
+ "refusals": {
+  "delete WebActions": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}

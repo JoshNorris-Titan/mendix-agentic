@@ -1,7 +1,7 @@
 {
  "app": "ameristar-proof",
  "version": "11.15.0",
- "at": "2026-11-17T21:14:05.902Z",
+ "at": "2026-11-17T22:41:06.664Z",
  "cases": [
   {
    "name": "delete-with-dependents",
@@ -34,13 +34,13 @@
     "otherUntouched": true
    },
    "errorCheck": {
-    "Microflows$Microflow:ZZ_RB.ACT_Caller": "Listing problems 1-4 (out of 4). Check ID: 1"
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "Listing problems 1-4 (out of 4). Check ID: 1\n'ZZ_RB.ACT_Caller' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\nListing problems 1-13 (out of 13). Check ID: 1\n'ZZ_RA.SUB_Shared' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n'ZZ_RB.ACT_Other' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n'ZZ_RB.ACT_Caller' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\nProject-level 'Settings$ProjectSettings':\n- [error] The active configuration contains private constant values that require a value to be entered: 'Core.CONST_TestAccountPassword', 'UnitTesting.RemoteApiPassword' (at locations: Configuration 'Default')"
    },
    "undone": 3,
    "undoIdsRegenerated": [],
    "undoDiffers": [],
    "undoErrorCheck": {
-    "Microflows$Microflow:ZZ_RB.ACT_Caller": "Listing problems 1-4 (out of 4). Check ID: 2"
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "Listing problems 1-4 (out of 4). Check ID: 2\n'ZZ_RB.ACT_Caller' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\nListing problems 1-20 (out of 21). Check ID: 2\n'ZZ_RB.ACT_Other' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n'ZZ_RA.SUB_Target' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n'ZZ_RB.ACT_Caller' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n'ZZ_RA.SUB_Only' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n'ZZ_RA.SUB_Shared' (Microflows$Microflow):\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)\n- [error] Undefined variable 'Team'. (at locations: End event)"
    },
    "ok": false
   }
