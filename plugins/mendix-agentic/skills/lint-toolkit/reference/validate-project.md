@@ -6,7 +6,7 @@ Check the model for consistency errors (CE codes), warnings (CW codes) and other
 
 `ped_check_errors` checks the model Studio Pro holds, the same check as its Errors pane. `mx check`
 reads the `.mpr` on disk. Whether those are the same model depends on `studioProVersion`: some
-versions save a write by themselves and some keep it in memory until Josh's Ctrl+S (the "Does a
+versions save a write by themselves and some keep it in memory until Studio Pro saves (the suite saves with `skills/autonomous/scripts/save-app.ps1`; never ask Josh) (the "Does a
 write save itself?" rows in `studio-pro-authoring/reference/tested-limits.md`). On a version that
 doesn't save, or one not yet tested, `mx check` validates the *last saved* state and will report a
 clean model while an edit sits broken in memory.

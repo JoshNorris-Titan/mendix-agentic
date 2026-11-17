@@ -1,7 +1,8 @@
 # Read a snippet
 
 > **Reads the `.mpr` on disk: the last save.** On a Studio Pro version whose writes don't save
-> themselves, unsaved changes are not in it. Say which state it is when you report.
+> themselves, unsaved changes are not in it: save first yourself (never ask Josh) with
+> `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`.
 >
 > **This is the only read path there is.** The connection can't read a snippet:
 > `ped_find_document` and `ped_read_document` reject `Pages$Snippet`, `ped_check_errors` answers

@@ -43,7 +43,7 @@ function staleGuard(latestWrite) {
   const mt = Math.max(mprTime() || 0, latestWrite || 0);
   if (built < mt && !opts["allow-stale"]) {
     console.log(`STALE BUILD: the last build (${new Date(built).toISOString()}) is older than the model (${new Date(mt).toISOString()}).`);
-    console.log("It would report the state before the change. Josh saves and runs the app (F5) first, or pass --allow-stale.");
+    console.log("It would report the state before the change. Save (skills/autonomous/scripts/save-app.ps1) and run the app first, or pass --allow-stale.");
     process.exit(1);
   }
 }

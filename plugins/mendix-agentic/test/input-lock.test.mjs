@@ -288,6 +288,7 @@ const REGISTRY = {
   [`${AUTO}open-app.ps1`]: { kind: "entry" },
   [`${AUTO}private-value.ps1`]: { kind: "entry" },
   [`${AUTO}run-app.ps1`]: { kind: "entry" },
+  [`${AUTO}save-app.ps1`]: { kind: "entry" },
   [`${AUTO}sp-commit.ps1`]: { kind: "entry" },
   [`${AUTO}sp-merge.ps1`]: { kind: "entry" },
   [`${AUTO}ui.ps1`]: { kind: "locks-on-load" },

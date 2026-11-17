@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readEvent, projectDir, loadProject, loadLedger, summary } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, loadLedger, summary, saveCommand } from "./lib.mjs";
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
 
@@ -62,7 +62,7 @@ async function projectLines(dir, settings, project) {
   if (pending.length) lines.push(`Model documents written but not yet through a clean ped_check_errors: ${pending.join(", ")}.`);
   const parked = Object.values(loadLedger(dir).parked || {});
   if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);
-  if (unsavedNames && unsavedNames.length) lines.push(`Written since Josh's last save, live in Studio Pro but not on disk: ${unsavedNames.join(", ")}. Disk reads of these are stale.`);
+  if (unsavedNames && unsavedNames.length) lines.push(`Not yet saved, live in Studio Pro but not on disk: ${unsavedNames.join(", ")}. Save now, yourself, without asking Josh: ${saveCommand(project, dir)}`);
   // Parked work: plan files whose Status is neither done nor cancelled.
   try {
     const plans = path.join(dir, "work", "plans");

@@ -11,8 +11,8 @@ This reads the on-disk `mprcontents/` unit files directly and answers exactly
 that question. It does NOT try to render the flow body -- use the round-trip
 conversion (or *Duplicate as microflow* and a live read) for that.
 
-IMPORTANT: `mprcontents/` reflects the LAST SAVED state of the model. Have the
-user save in Studio Pro before trusting this. The skill's workflow requires a
+IMPORTANT: `mprcontents/` reflects the LAST SAVED state of the model. Save first
+(skills/autonomous/scripts/save-app.ps1; never ask the user) before trusting this. The skill's workflow requires a
 save anyway (it is the restore point before a destructive Convert), so run this
 after that save.
 

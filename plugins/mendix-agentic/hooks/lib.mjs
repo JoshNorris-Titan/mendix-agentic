@@ -188,13 +188,31 @@ export function documentsWritten(toolName, input) {
   return out.filter((d) => d.name && !String(d.name).startsWith("undefined"));
 }
 
-// Last time the user saved in Studio Pro, read from the .mpr file's modified time.
+// The checkout's .mpr, full path, or null.
+export function mprPath(project) {
+  if (!project) return null;
+  try {
+    return project.mpr
+      ? path.join(project.checkoutDir, project.mpr)
+      : fs.readdirSync(project.checkoutDir).filter((n) => n.toLowerCase().endsWith(".mpr")).map((n) => path.join(project.checkoutDir, n))[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+// The command that saves the checkout's Studio Pro (Ctrl+S, confirmed on disk), so nobody asks Josh to save.
+export function saveCommand(project, dir) {
+  const script = path.resolve(SCRIPTS, "..", "..", "autonomous", "scripts", "save-app.ps1");
+  const mpr = mprPath(project);
+  const state = dir ? ` -StateDir "${path.join(dir, ".claude", "state")}"` : "";
+  return `powershell -NoProfile -ExecutionPolicy Bypass -File "${script}" -Mpr "${mpr || "<checkout .mpr>"}"${state}`;
+}
+
+// Last time Studio Pro saved, read from the .mpr file's modified time.
 export function lastSaveTime(project) {
   if (!project) return null;
   try {
-    const mpr = project.mpr
-      ? path.join(project.checkoutDir, project.mpr)
-      : fs.readdirSync(project.checkoutDir).filter((n) => n.toLowerCase().endsWith(".mpr")).map((n) => path.join(project.checkoutDir, n))[0];
+    const mpr = mprPath(project);
     return mpr ? fs.statSync(mpr).mtimeMs : null;
   } catch {
     return null;
@@ -250,7 +268,9 @@ export function summary(dir, project) {
   // On a version whose writes save themselves nothing is ever "live but not on disk": the .mpr's own
   // time need not move on a write (a module or document lands under mprcontents/), so the save-time test misfires.
   if (writesSaveThemselves(project && project.studioProVersion) === true) return { pending, unsavedNames: null };
-  const saved = lastSaveTime(project);
+  let saved = lastSaveTime(project);
+  // save-app.ps1's last attempt (saved, or nothing reached disk): writes before it aren't offered for saving again.
+  try { const a = JSON.parse(fs.readFileSync(path.join(dir, ".claude", "state", "save-attempt.json"), "utf8").replace(/^﻿/, "")); if (saved != null && a.at > saved) saved = a.at; } catch {}
   const unsaved = saved == null ? null : liveWrites(dir, ledger).filter((w) => w.at > saved);
   const unsavedNames = unsaved == null ? null : [...new Set(unsaved.map((w) => w.name))];
   return { pending, unsavedNames };

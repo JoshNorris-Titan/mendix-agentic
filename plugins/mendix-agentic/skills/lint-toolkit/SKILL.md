@@ -12,7 +12,8 @@ description: The optional mxcli lint and shortcut-command toolkit for a mendix-a
 Everything here except `create-crud`, `create-entity` and `validate-project` reads the `.mpr`
 **on disk**, the last saved state. On a Studio Pro version where writes save themselves (11.12.6,
 11.15) that is the live model; on one where they don't, or that isn't in
-`studio-pro-authoring/reference/tested-limits.md` yet, say which state the result describes. For
+`studio-pro-authoring/reference/tested-limits.md` yet, save first yourself (never ask Josh):
+`powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`. For
 live validation use the error check (`ped_check_errors`), never lint.
 
 The app file is `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`, the project's modules

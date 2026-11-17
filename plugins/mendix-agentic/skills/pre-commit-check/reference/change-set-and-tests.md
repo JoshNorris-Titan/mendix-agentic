@@ -30,9 +30,10 @@ Sources, in order:
 
 On 11.15 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
 model. Say so once. **On a Studio Pro older than 11.15 (11.12), a write stays in Studio Pro until
-Josh saves.** Ask for the save before reading 3, and if he hasn't saved, report the change list
-(and every check that reads disk) as **NOT RUN: waiting for a save**, never as empty. A `SAVED`
-time earlier than this session's last write means the save hasn't happened.
+it is saved.** Save it yourself before reading 3, with `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>` (never ask
+Josh). If the save can't be confirmed, report the change list (and every check that reads disk) as
+**NOT RUN: save not confirmed**, never as empty. A `SAVED` time earlier than this session's last
+write means the save hasn't happened.
 
 Produce a table before going further: element, module, added / modified / deleted, kind. Flag
 anything in `changes.json` or `change-set.mjs` that is not in the plan's documents list: either Josh changed it, or

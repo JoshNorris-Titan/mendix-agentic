@@ -3,7 +3,7 @@
 // name, with its module, folder, kind and whether it was added, modified or deleted, plus the other files.
 // Read-only. It is the change list on a Studio Pro older than 11.15, where /version-control/changes.json
 // doesn't exist, and a cross-check on 11.15. It reads the LAST SAVE: on 11.12 a change made over the
-// connection reaches disk only when Josh saves in Studio Pro.
+// connection reaches disk only when Studio Pro saves (the suite saves it: autonomous/scripts/save-app.ps1).
 //
 //   node change-set.mjs [--checkout <dir>] [--base <commit>] [--json]
 //

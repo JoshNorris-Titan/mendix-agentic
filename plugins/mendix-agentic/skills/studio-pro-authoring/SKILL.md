@@ -67,9 +67,14 @@ current record is `reference/tested-limits.md`.
 
 - **Writes save themselves on 11.12.6 and 11.15.** Every connection write is on disk at once; there
   is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
-  each write. `/version-control/changes.json` lists what is changed but uncommitted. (On 11.12.2 writes
-  stayed in memory until Josh's Ctrl+S; the after-write note names unsaved documents on every version
-  but the tested 11.12.6 and 11.15.x, and when `studioProVersion` isn't set.)
+  each write. `/version-control/changes.json` lists what is changed but uncommitted. 
+- **On every other version the suite saves; Josh is never asked.** (On 11.12.2 writes stayed in
+  memory until Ctrl+S.) On a version not tested to save by itself, or when `studioProVersion` isn't
+  set, the after-write note names the unsaved documents and gives the save command: run it at once,
+  after every write, `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`. It presses Ctrl+S in the Studio Pro that holds the checkout (under the
+  input lock, bringing it to the front briefly; that saves Josh's own unsaved edits too), and confirms
+  the `.mpr` changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
+  on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
 - **Never commit or push the app.** `vc_commit` and `vc_push` (through `execute_handler`) are
   blocked. Josh reviews and commits from Studio Pro; a finished change is saved and
   uncommitted.

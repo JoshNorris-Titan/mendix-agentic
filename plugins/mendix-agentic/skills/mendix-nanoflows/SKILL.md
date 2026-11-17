@@ -48,10 +48,10 @@ each conversion is safe, and to verify afterwards.
    ```
    Exit code 1 means the flow contains a nanoflow-only activity and **must not be converted**
    — go to *Path C*. Exit 0 means it is safe to round-trip. The scan reads `mprcontents/`,
-   which is the *last saved* model, so it must run after the save in step 2. Run it, then have
-   the user save, then run it again if anything changed in between.
+   which is the *last saved* model, so it must run after the save in step 2. Run it, then save
+   (step 2), then run it again if anything changed in between.
 
-2. **Ask the user to save (and ideally commit) first.** Convert *deletes* the original
+2. **Save first, yourself:** `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>` (never ask Josh). Convert *deletes* the original
    document. If the edit goes wrong there is no nanoflow to fall back to except version
    control, and the usual pre-write checkpoint hook only snapshots the last saved state.
    This save is the restore point.

@@ -2,8 +2,8 @@
 
 > **Reads the `.mpr` on disk — the LAST SAVED state.** On a Studio Pro version whose writes don't
 > save themselves (`studioProVersion`; tested limits, "Does a write save itself?"), connection
-> edits are invisible here until Josh saves, and a lint run describes the old model: say so, or
-> ask him to save first. For live validation use `mcp__mendix__ped_check_errors`
+> edits are invisible here until Studio Pro saves. Save first yourself (never ask Josh):
+> `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`. For live validation use `mcp__mendix__ped_check_errors`
 > (`validate-project.md`).
 
 Check a Mendix project for common issues like naming convention violations, security gaps, and best practice deviations.

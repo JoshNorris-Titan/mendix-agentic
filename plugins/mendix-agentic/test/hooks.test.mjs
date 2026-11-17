@@ -269,7 +269,11 @@ test("session start re-states unchecked and unsaved documents", () => {
     run("before-write.mjs", write("ped_update_document", { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] }), w.env);
     const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "compact" }), encoding: "utf8", env: { ...process.env, ...w.env } });
     assert.match(r.stdout, /not yet through a clean ped_check_errors: Main\.ACT_Save/);
-    assert.match(r.stdout, /since Josh's last save.*Main\.ACT_Save/);
+    assert.match(r.stdout, /Not yet saved.*Main.ACT_Save.*without asking Josh.*save-app.ps1.*-Mpr .*Demo.mpr.*-StateDir /);
+    // A save attempt after the write (saved or not confirmed) stops the note repeating for it.
+    fs.writeFileSync(path.join(w.ws, ".claude", "state", "save-attempt.json"), "﻿" + JSON.stringify({ at: Date.now() + 1000, saved: false }));
+    const again = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "compact" }), encoding: "utf8", env: { ...process.env, ...w.env } });
+    assert.doesNotMatch(again.stdout, /Not yet saved/);
   } finally { w.done(); }
 });
 
@@ -286,9 +290,9 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
     for (const [version, unsaved] of [["11.12.2", true], [null, true], ["11.12.6", false], ["11.15.0", false]]) {
       fs.writeFileSync(settings, JSON.stringify({ ...base, studioProVersion: version ?? undefined }));
       const text = run("after-tool.mjs", after, w.env)?.hookSpecificOutput?.additionalContext || "";
-      assert.equal(/last save/.test(text), unsaved, `${version}: ${text}`);
+      assert.equal(/Not yet saved.*save-app.ps1/.test(text), unsaved, `${version}: ${text}`);
       const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "compact" }), encoding: "utf8", env: { ...process.env, ...w.env } });
-      assert.equal(/last save/.test(r.stdout), unsaved, `${version} session start`);
+      assert.equal(/Not yet saved/.test(r.stdout), unsaved, `${version} session start`);
     }
   } finally { w.done(); }
 });

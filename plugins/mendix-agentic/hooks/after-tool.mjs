@@ -9,7 +9,7 @@ const event = readEvent();
 if (!event) process.exit(0);
 const { default: fs } = await import("node:fs");
 const { default: path } = await import("node:path");
-const { projectDir, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, stateDir, unrecordRefused, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -85,8 +85,9 @@ const parts = [];
 if (eventName === "PostToolUseFailure") {
   parts.push("This write reported a failure, but a timed-out write can still land: re-read the document before retrying, never re-send blindly.");
 }
-const { pending, unsavedNames } = summary(dir, loadProject(dir));
+const project = loadProject(dir);
+const { pending, unsavedNames } = summary(dir, project);
 if (pending.length) parts.push(`Unchecked until ped_check_errors runs clean on them: ${pending.join(", ")}.`);
-if (unsavedNames && unsavedNames.length) parts.push(`Written since Josh's last save (live in Studio Pro, not on disk): ${unsavedNames.length} document(s).`);
+if (unsavedNames && unsavedNames.length) parts.push(`Not yet saved (live in Studio Pro, not on disk): ${unsavedNames.length} document(s). Save now, yourself, without asking Josh: ${saveCommand(project, dir)}`);
 if (parts.length) say(parts.join(" "));
 process.exit(0);

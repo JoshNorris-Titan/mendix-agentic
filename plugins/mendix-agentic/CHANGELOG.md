@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.9.0 (2026-11-16)
+
+**The suite saves Studio Pro itself; Josh is never asked to press Ctrl+S (SPB-020).** On a Studio Pro version whose
+connection writes don't save themselves (anything but 11.12.6 and 11.15.x, or when `studioProVersion` isn't set),
+the after-write and session-start notes now hand the agent a save command instead of saying the work is waiting on
+Josh's save. The new `skills/autonomous/scripts/save-app.ps1 -Mpr <path>` finds the Studio Pro holding that `.mpr`,
+takes the input lock, brings it to the front for a moment, presses Ctrl+S and confirms the `.mpr` changed (twice,
+then reports; each attempt is recorded so the note does not repeat for the same writes). It refuses while a dialog
+is open, and an unconfirmed save is reported, never handed to Josh. It saves Josh's own unsaved edits too. Every "ask Josh to save"
+in the docs (pre-commit, lint, diff, snippet, validate, nanoflows, role-visibility, model-builder) now says to run it.
+
+- **What each project gets:** no more save requests. On 11.12.6 and 11.15 nothing changes (writes already save).
+- **What a project must do:** take this release.
+
 ## 2.8.1 (2026-11-16)
 
 Docs only: `tested-limits.md` no longer says user roles and module roles are always Josh's Studio Pro steps;

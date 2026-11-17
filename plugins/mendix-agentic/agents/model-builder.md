@@ -45,7 +45,9 @@ report the refusal word for word; don't work around it.
   stripped inside a Data grid 2 can't be written back: list them for Josh.
 - **A `Request timed out` is not a failure.** The write usually lands. Re-read and classify;
   never re-send a write because it timed out.
-- **Never save, run or commit:** no Ctrl+S, no F5, no `write_file` on model files, no
+- **Save, but never run or commit:** when the after-write note says documents are not yet saved,
+  run the save command it gives (never ask Josh to save). If it refuses because a dialog is open, or
+  reports the save not confirmed, name that in your report and carry on. No F5, no `write_file` on model files, no
   `git commit` or `git push` in the checkout. Never Ctrl+Z a connection write.
 - **Studio Pro serves one request at a time.** Don't fire parallel writes.
 - Name every widget you create explicitly.
@@ -66,6 +68,5 @@ Your final message is your segment's report, standing on its own:
   it; design properties for Josh to set by hand, with page, widget and value.
 - **Deviations from the brief,** one line each, or "none".
 - **Anything not done,** and why.
-- **The end state:** on a Studio Pro where writes aren't saved by themselves (older than 11.12.6; see
-  tested-limits "Does a write save itself?"), "live in Studio Pro, **unsaved**" (Josh saves); otherwise
-  "on disk, uncommitted".
+- **The end state:** "on disk, uncommitted". If a save could not be confirmed, say so and name the
+  documents.
