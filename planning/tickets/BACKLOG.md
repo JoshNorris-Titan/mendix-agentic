@@ -3,7 +3,7 @@
 
 # Backlog
 
-_36 tickets, 7 open._
+_37 tickets, 8 open._
 
 ## Status
 
@@ -11,12 +11,15 @@ _36 tickets, 7 open._
 | --- | --- |
 | backlog | 4 |
 | ready | 3 |
+| in-progress | 1 |
 | done | 28 |
 | cancelled | 1 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | in-progress | P1 | L |
 
 ## Ready to pick up
 
@@ -74,6 +77,7 @@ _backlog · 4/5 done_
 | [SPB-034](SPB-034-convert-flows-in-marketplace-modules-without-ask.md) | Convert flows in Marketplace modules without asking Josh | story | backlog | P3 | S |
 | [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | done | P2 | M |
 | [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
+| [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | in-progress | P1 | L |
 
 ## Closed
 
