@@ -78,6 +78,10 @@ export function model(app = cfg.app) {
       return m.get(unitId);
     },
     async remove(unitId) { gate(); return req("DELETE", `/model/unit/by-id/${unitId}`); },
+    // every unit of the app with its content, in one read (~1.3 s, 13 MB on the throwaway; SPB-037)
+    all: () => req("GET", "/model/units"),
+    // a unit posted as given, its own ids kept (restructure.mjs's undo and folders); create() makes fresh ids
+    async createAs(unitJson, containerId) { gate(); return req("POST", "/model/units", { unitJson, containerId }); },
   };
   return m;
 }
@@ -88,23 +92,8 @@ export function expect(what, got, want) {
   if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`READ-BACK MISMATCH: ${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
 }
 
-// A unit or element read from the model, made ready to create again: every $ID new (references by $ID inside the
-// copy are rewritten to match) and the read-only fields Studio Pro adds on reading taken out.
-export function freshIds(json) {
-  const map = new Map();
-  const collect = (v) => { if (Array.isArray(v)) v.forEach(collect); else if (v && typeof v === "object") { if (v.$ID) map.set(v.$ID, crypto.randomUUID()); Object.values(v).forEach(collect); } };
-  collect(json);
-  const rewrite = (v) => {
-    if (Array.isArray(v)) return v.map(rewrite);
-    if (v && typeof v === "object") {
-      const o = {};
-      for (const [k, x] of Object.entries(v)) if (!["$UnitID", "$BaseTypes", "$ModuleName", "$QualifiedName", "$ContainerID"].includes(k)) o[k] = rewrite(x);
-      return o;
-    }
-    return typeof v === "string" && map.has(v) ? map.get(v) : v;
-  };
-  return rewrite(json);
-}
+export { freshIds } from "./unit-json.mjs";
+import { freshIds } from "./unit-json.mjs";
 
 const cli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (cli) {

@@ -39,3 +39,17 @@ Gate 1 (2026-11-17), `planning/reviews/spb-037-gate-1.html`: approved. Unsure de
 3. **Gates**: Gate 1/Gate 2 templates list that report up front; the auto-approve rule treats any deletion or access change as a stop.
 4. **Tests** for the dependent classifier and refusals (fixtures from the probe), plus the live proofs in criterion 6.
 5. **Release**: version bump, CHANGELOG, `tested-limits.md` row replaced, `studio-pro-authoring` reference page, autonomous `tools.md` points at the helper, research notes regenerated, fresh-context review of the diff.
+
+### Probe findings (2026-11-17, throwaway 11.12.6, model service 127.0.0.1:8797)
+
+Throwaway's 65 uncommitted changes from an earlier session were stashed first (`git stash list`: "backup before SPB-037 probe"), then it was reopened with `open-app.ps1 -App throwaway`. Fixture module `ZZ_Del` and flows in `MyFirstModule` were created through the model service.
+
+- **One read gives the whole model.** `GET /model/units` (no type) returns all 402 units with full content in 1.3 s (13 MB). Every reference between documents is a qualified-name string on a property (`microflowCall.microflow`, `PageSettings.page`, `MicroflowSettings.microflow`, `CallNanoflowClientAction.nanoflow`, `NanoflowSource.nanoflow`, `LayoutCall.layout`, `HomePage.page`, parameters as `Module.Flow.Param`), so one scan finds every dependent.
+- **Delete a document:** `DELETE /model/unit/by-id/<id>` → 200 in ~1 s; then 404. Callers are NOT touched: `ped_check_errors` names each break with its location ("The selected microflow 'ZZ_Del.SUB_Helper' no longer exists. (at locations: /objectCollection/objects/2)").
+- **Delete a folder:** `DELETE` on the folder's id removes it and every document in it.
+- **Delete a module:** `DELETE` on the module's id → 200 in 1.4 s, no hang (the hang noted in `model.mjs` didn't recur); its documents go with it, callers in other modules break the same way. Fixture module was made by the service; a Studio Pro-made module (domain model, security) is still to prove.
+- **Rename a document or folder:** `setProperty name` → 202; the qualified name changes at once, callers are NOT updated (they break as above).
+- **Move:** the service has no move operation (none in `Mendix.Modeler.WebEditors.dll`). Recreating the document (fresh ids) in the target folder/module, repointing, then deleting the old one ended clean. Folder of a document is only on disk (`lib/bson.mjs`, `Unit.ContainerID`).
+- **Fixes that worked, each ending "No errors found":** repoint a call (`setProperty microflow` on the `MicroflowCall`); take out a call (incoming flow's `destination` set to the outgoing flow's destination, then `removeElement` the outgoing flow and the activity); remove a button (`removeElement` the `ActionButton`); remove a menu item (`removeElement` the `MenuItem` in the navigation document).
+- **Error check:** `ped_check_errors` was stale once right after a fix (cleared on retry after ~6 s, as tested-limits.md says). It can't check the navigation document by name; `mx check` on the .mpr gives the whole-app verdict and listed exactly the 3 deliberately unfixed breaks.
+- **Captions:** a call activity with `autoGenerateCaption: false` keeps the old name as its caption after a repoint; the helper should update it.
