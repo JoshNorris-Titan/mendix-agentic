@@ -1,0 +1,4 @@
+I wrote `TOOL_FOUND=yes RESULT=PONG` to `int-http.txt`, but I didn't run your wait command exactly as given.
+
+- **The wait:** `node -e setTimeout(()=,170000)` was blocked by the tool's safety check, and as written it's also broken JavaScript. I ran the fixed version, `node -e "setTimeout(()=>{},170000)"`. It waited the full 170 seconds and exited normally.
+- **The tool lookup:** my first search for `ping_tool` found nothing because the `fake` server wasn't connected yet. A second search that included the server name reconnected it and found `mcp__fake__ping_tool`. Calling it returned `PONG`.
