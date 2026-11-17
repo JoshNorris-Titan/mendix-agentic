@@ -52,9 +52,10 @@ Studio Pro, then waits for the MCP server to answer with the app open.
 
 ## 4. After the launch
 
-A session connects to Studio Pro when it starts, so a session started before the launch has no
-connection yet: tell Josh to reconnect with `/mcp`, and to restart the session if that doesn't
-take. Then prove the connection serves this app before writing (`studio-pro-authoring`'s
+A session started before the launch connects when it searches for the mendix tools: run ToolSearch
+(query `mendix`) and carry on, without asking Josh for anything (Claude Code 2.1.326, SPB-035). If no mendix
+tools come back, wait 30 seconds and search once more; only if they still don't come back, ask him to reconnect
+with `/mcp`. Then prove the connection serves this app before writing (`studio-pro-authoring`'s
 `which-app.mjs`).
 
 **When Studio Pro is open but the MCP server doesn't answer.** The server can start and then be
@@ -69,8 +70,8 @@ again. The log is one file per version, shared by every Studio Pro of it.
 doesn't answer on `mcpPort`, `hooks/open-on-start.mjs` runs this launcher's dry run. A refusal is told to the
 session, and nothing is closed or started. When it is clean, the session is woken to run
 `open-on-start.mjs --launch` (this launcher, with a lock so only one runs) as a background command, at once, and
-tells Josh. The session started before Studio Pro answered, so when the launch ends with `Open.` it tells Josh
-to reconnect with `/mcp`. Resumed sessions
+tells Josh. When the launch ends with `Open.` the session loads the mendix tools with ToolSearch itself;
+`/mcp` is only the fallback if none come back. Resumed sessions
 don't open it: run this skill. Nobody is at the keyboard for that background launch, so it holds the machine-wide
 input lock shared with studio-agentic (`scripts/locked-launch.mjs`): while another agent is using the
 mouse and keyboard, it opens nothing and says so, and this skill opens the app once that agent has finished.

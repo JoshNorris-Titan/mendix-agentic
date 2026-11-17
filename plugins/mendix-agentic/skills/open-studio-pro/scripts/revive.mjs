@@ -210,7 +210,7 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   if (!handsOff && open.status === LOCK_HELD_EXIT) { say(`not ${holder ? `closing studiopro pid ${holder.pid}` : `opening ${mprName}`}: input lock held by another agent (another agent is using the mouse and keyboard); nothing was closed or started`); return 1; }
   for (const line of String(open.stdout || "").split(/\r?\n/)) {
     const l = line.trim();
-    if (!l || /reconnect it with \/mcp/.test(l)) continue;
+    if (!l || /^Open\. A session started before this/.test(l)) continue;
     if (!handsOff && holder && l === "CLOSED") say(`closed: studiopro pid ${holder.pid}`);
     else if (!handsOff && holder && l === "FORCING") say(`studiopro pid ${holder.pid} didn't close when asked; force-stopped it and its children`);
     else if (!handsOff && holder && l === "FORCED") say(`force-stopped: studiopro pid ${holder.pid}`);

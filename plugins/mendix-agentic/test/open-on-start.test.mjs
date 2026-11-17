@@ -34,7 +34,7 @@ const run = (ws, event, args = [], env = {}) => spawnSync(process.execPath, [HOO
 // A stand-in launcher: the dry run passes, the launch prints the real one's last line.
 function fakeLauncher(dir) {
   const f = path.join(dir, "fake-launcher.ps1");
-  fs.writeFileSync(f, "param([string]$Workspace, [switch]$WhatIf)\nif ($WhatIf) { 'WhatIf: would start studiopro'; exit 0 }\n'lock: Demo is held by studiopro pid 1'\n'Open. A session started before this has no Studio Pro connection yet.'\n");
+  fs.writeFileSync(f, "param([string]$Workspace, [switch]$WhatIf)\nif ($WhatIf) { 'WhatIf: would start studiopro'; exit 0 }\n'lock: Demo is held by studiopro pid 1'\n'Open. A session started before this connects when it searches for the mendix tools.'\n");
   return f;
 }
 
@@ -230,14 +230,21 @@ test("the launch command the session is told to run passes every shell guard, in
   } finally { w.done(); }
 });
 
-test("the messages name the app, the port, the command and /mcp", async () => {
+test("the messages name the app, the port, the command, and load the tools with ToolSearch before /mcp", async () => {
   const { say, launchCommand } = await load();
   const cmd = launchCommand("C:/ws");
   assert.match(cmd, /open-on-start\.mjs' --launch --workspace 'C:\/ws'$/);
-  assert.match(say.launch("Demo", 7796, "11.12.6", cmd), /Demo.*run_in_background.*--launch.*11\.12\.6.*7796.*Open\..*\/mcp/s);
+  const launch = say.launch("Demo", 7796, "11.12.6", cmd);
+  assert.match(launch, /Demo.*run_in_background.*--launch.*11\.12\.6.*7796.*Open\..*ToolSearch.*\/mcp/s);
+  assert.doesNotMatch(launch, /tell him to reconnect/);
+  for (const m of [launch, say.already("Demo", 7796), say.refused("Demo", ["a"], 7796)]) assert.match(m, /mcp-ping\.mjs' 7796.*ToolSearch.*search once more.*Only if they still don't come back.*\/mcp/s);
+  // each outcome of the launch is its own line, so "another launch is running" isn't read as part of the /mcp fallback
+  assert.match(launch, /\n- It says another launch is already running: Wait until the app answers/);
+  assert.match(launch, /\n- It says another agent is using the mouse and keyboard/);
   assert.match(say.wake(cmd), /--launch/);
-  assert.match(say.refused("Demo", ["a", "b"]), /- a\n- b/);
-  assert.match(say.already("Demo"), /Another session/);
+  assert.match(say.refused("Demo", ["a", "b"], 7796), /- a\n- b/);
+  assert.match(say.already("Demo", 7796), /Another session/);
+  for (const m of [say.refused("Demo", ["a"], 7796), say.already("Demo", 7796)]) assert.doesNotMatch(m, /undefined/);
 });
 
 // ---- the session-start launch holds the machine-wide input lock ----------------------------------------
@@ -255,7 +262,7 @@ const mutexState = (name) => psOut(`$m = New-Object System.Threading.Mutex($fals
 function recordingLauncher(dir, behaviour = "open") {
   const f = path.join(dir, `rec-launcher-${behaviour}.ps1`);
   const marker = path.join(dir, `ran-${behaviour}.txt`);
-  const end = behaviour === "refuse" ? "'  REFUSE  stand-in refusal'; exit 1" : behaviour === "throw" ? "throw 'stand-in failure'" : "'Open. A session started before this has no Studio Pro connection yet.'";
+  const end = behaviour === "refuse" ? "'  REFUSE  stand-in refusal'; exit 1" : behaviour === "throw" ? "throw 'stand-in failure'" : "'Open. A session started before this connects when it searches for the mendix tools.'";
   fs.writeFileSync(f, `param([string]$Workspace, [switch]$WhatIf)\nif ($WhatIf) { 'WhatIf: would start studiopro'; exit 0 }\n$held = $global:AgenticUiInputLock -and (Test-InputLock $global:AgenticUiInputLock).held\nSet-Content -LiteralPath '${marker.replace(/'/g, "''")}' -Value "ran held=$held ws=$Workspace"\n${end}\n`);
   return { file: f, marker };
 }

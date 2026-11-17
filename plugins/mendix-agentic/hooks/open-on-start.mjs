@@ -21,8 +21,10 @@
 //
 // Why the session runs the launch and the hook doesn't: Claude Code ends every process a hook starts when the hook
 // exits, detached or started through Start-Process (tested), while a session's own background commands live on.
-// And why the session must then reconnect: it connects to its MCP server once, alongside its start hooks, not after
-// them (tested: a hook that held startup 30 s until the server answered still left the session without the tool).
+// A hook can't hold startup until the server answers (tested: 30 s held still left the session without the tool). But
+// in Claude Code 2.1.326 a session reconnects a failed HTTP MCP server when it searches for that server's tools
+// (SPB-035, proven interactively on the throwaway), so after the launch the session loads the mendix tools with
+// ToolSearch itself; /mcp is only the fallback.
 // Plain stdout on SessionStart is added to Claude's context.
 import fs from "node:fs";
 import os from "node:os";
@@ -142,13 +144,26 @@ const shq = (s) => `'${String(s).replace(/'/g, "'\\''")}'`;
 export const launchCommand = (dir) => `node ${shq(SELF)} --launch --workspace ${shq(dir)}`;
 export const noteFile = (dir, session) => path.join(dir, ".claude", "state", `open-on-start.${String(session || "session").replace(/[^\w.-]/g, "_")}.json`);
 
-// What the session is told.
+// What the session is told. After Studio Pro answers, the session connects by searching for the mendix tools
+// (SPB-035: Claude Code 2.1.326 reconnects a failed HTTP MCP server then); /mcp is only the fallback.
+export const pingCommand = (port) => `node ${shq(PING.split(path.sep).join("/"))} ${port}`;
+const connect = (port) => `Wait until the app answers: run ${pingCommand(port)} (it answers when the command exits 0, and its JSON line has no "error"; while it exits 1, run it again every 20 seconds, for up to 5 minutes). Then use ToolSearch (query "mendix") to load the mendix tools yourself and carry on, without asking Josh to type /mcp: a session connects to a server that came up after it started when it searches for its tools (SPB-035). If no mendix tools come back, wait 30 seconds and search once more. Only if they still don't come back, ask Josh to reconnect with /mcp (mendix > Reconnect).`;
 export const say = {
-  refused: (name, reasons) => `${name} isn't answering in Studio Pro, and it was not opened automatically at session start, because:\n${reasons.map((r) => `- ${r}`).join("\n")}\nTell Josh this in your first reply, in plain words, and carry on without the app. Nothing was closed or started. Once he has cleared it, /open-studio-pro opens the app. (If the app is in fact open and still loading, reconnecting with /mcp once Studio Pro shows it is enough.)`,
+  refused: (name, reasons, port) => `${name} isn't answering in Studio Pro, and it was not opened automatically at session start, because:
+${reasons.map((r) => `- ${r}`).join("\n")}
+Tell Josh this in your first reply, in plain words, and carry on without the app. Nothing was closed or started. Once he has cleared it, /open-studio-pro opens the app. If the app is in fact open and still loading: ${connect(port)}`,
   failed: (name, detail) => `${name} isn't answering in Studio Pro, and the automatic open at session start couldn't run its checks (${detail}). Tell Josh in your first reply and carry on without the app; /open-studio-pro opens it by hand.`,
-  launch: (name, port, version, cmd) => `${name} isn't open in Studio Pro, and the launch checks passed. Open it now, without waiting for Josh: run this as a background shell command (Bash with run_in_background), exactly as written:\n${cmd}\nIt opens ${name} in Studio Pro ${version} on MCP port ${port} and takes a few minutes; tell Josh in one line that Studio Pro is opening. When it finishes: if its last line starts "Open.", tell him to reconnect with /mcp (mendix > Reconnect), because this session started before Studio Pro answered and has no mendix tools until then; if it says another launch is already running, tell him to reconnect once Studio Pro shows the app; if it says another agent is using the mouse and keyboard, tell him nothing was opened and that /open-studio-pro opens it once that agent has finished; otherwise tell him in plain words what it says. Start it once only.`,
-  wake: (cmd) => `Session start found the app closed and asked you to open Studio Pro. Do it now, once, as a background shell command (Bash with run_in_background), exactly as written:\n${cmd}\nand tell Josh in one line that Studio Pro is opening. Skip this if you have already started it.`,
-  already: (name) => `Another session is already opening ${name} in Studio Pro. This session has no mendix tools until it answers: tell Josh to reconnect with /mcp once Studio Pro shows the app.`,
+  launch: (name, port, version, cmd) => `${name} isn't open in Studio Pro, and the launch checks passed. Open it now, without waiting for Josh: run this as a background shell command (Bash with run_in_background), exactly as written:
+${cmd}
+It opens ${name} in Studio Pro ${version} on MCP port ${port} and takes a few minutes; tell Josh in one line that Studio Pro is opening. Start it once only. When it finishes, act on what it printed:
+- Last line starts "Open.": ${connect(port)}
+- It says another launch is already running: ${connect(port)}
+- It says another agent is using the mouse and keyboard: tell Josh nothing was opened, and that /open-studio-pro opens it once that agent has finished.
+- Anything else: tell Josh in plain words what it says.`,
+  wake: (cmd) => `Session start found the app closed and asked you to open Studio Pro. Do it now, once, as a background shell command (Bash with run_in_background), exactly as written:
+${cmd}
+and tell Josh in one line that Studio Pro is opening. Skip this if you have already started it.`,
+  already: (name, port) => `Another session is already opening ${name} in Studio Pro. ${connect(port)}`,
 };
 
 async function main(event) {
@@ -168,12 +183,12 @@ async function main(event) {
   try {
     if (await appAnswers(project.mcpPort)) return;
     const name = project.name || path.basename(dir);
-    if (liveLock(lockPath(project.studioProVersion))) { process.stdout.write(say.already(name)); return; }
+    if (liveLock(lockPath(project.studioProVersion))) { process.stdout.write(say.already(name, project.mcpPort)); return; }
     const dry = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", LAUNCHER, "-Workspace", dir, "-WhatIf"], { encoding: "utf8", timeout: 60000, windowsHide: true });
     const out = `${dry.stdout || ""}${dry.stderr || ""}`;
     if (dry.status !== 0) {
       const why = refusals(out);
-      process.stdout.write(why.length ? say.refused(name, why) : say.failed(name, (out.trim().split(/\r?\n/).pop() || dry.error?.message || `exit ${dry.status}`).slice(0, 400)));
+      process.stdout.write(why.length ? say.refused(name, why, project.mcpPort) : say.failed(name, (out.trim().split(/\r?\n/).pop() || dry.error?.message || `exit ${dry.status}`).slice(0, 400)));
       return;
     }
     note(true);

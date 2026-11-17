@@ -45,7 +45,7 @@ if ($dry) {
   $cmd = (@("`"$($p.studioPro)`"") + @($p.args) + @("`"$($p.mpr)`"")) -join ' '
   "WhatIf: would start $cmd"
   "WhatIf: would wait up to 5 min for $name's .mpr.lock to name the new studiopro, then up to 4 min for MCP on port $($p.port) with the app open"
-  "WhatIf: then reconnect the session's Studio Pro connection with /mcp"
+  "WhatIf: then the session loads the mendix tools with ToolSearch (no /mcp needed)"
   exit 0
 }
 
@@ -59,4 +59,4 @@ if (-not $mcp.ok) {
   Get-McpFix $p.version $p.port
   exit 1
 }
-"Open. A session started before this has no Studio Pro connection yet: reconnect it with /mcp (if that doesn't take, restart the session)."
+"Open. A session started before this connects when it searches for the mendix tools (ToolSearch `"mendix`"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp."

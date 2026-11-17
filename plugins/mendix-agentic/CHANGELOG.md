@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.11.0 (2026-11-17)
+
+**After the suite opens Studio Pro, the session connects to it by itself; Josh no longer types `/mcp` (SPB-036).**
+Claude Code 2.1.326 reconnects a failed HTTP MCP server when the session searches for its tools (SPB-035, proven
+on the throwaway in an interactive session). The session-start messages (`hooks/open-on-start.mjs`: launch,
+already-opening, refused) and `open-studio-pro` (its `Open.` line, dry run and skill) now tell the session to load
+the mendix tools with ToolSearch once Studio Pro answers and carry on. The session-start messages wait for the app with
+`mcp-ping.mjs <port>` first; every path searches a second time 30 s later if the first finds nothing; `/mcp` is only the
+fallback when the tools still don't come back. The launch message lists each launcher outcome on its own line.
+
+- **What each project gets:** no `/mcp` step after Studio Pro opens at session start or through `/open-studio-pro`.
+- **What a project must do:** take this release. No `.mcp.json` change.
+
 ## 2.10.0 (2026-11-17)
 
 **The agent converts microflows to nanoflows (and back) itself in normal sessions; Josh is no longer asked to
