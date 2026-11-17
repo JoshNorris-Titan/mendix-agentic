@@ -1,0 +1,472 @@
+{
+  "takenAt": "2026-11-17T04:23:12.160Z",
+  "port": 7782,
+  "studioProVersion": "11.12.2",
+  "module": "Main",
+  "entity": "Assignment",
+  "entityIndex": 1,
+  "change": {
+    "roles": [
+      "Main.ProjectManager"
+    ],
+    "xpathHas": "Assignment_Project",
+    "noXPath": false,
+    "type": "member-rights",
+    "members": [
+      "Archived"
+    ],
+    "rights": "None"
+  },
+  "intent": {
+    "type": "retire",
+    "ruleKey": "Main.ProjectManager | [Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']",
+    "replace": {
+      "type": "member-rights",
+      "ruleKey": "Main.ProjectManager | [Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']",
+      "members": [
+        "Main.Assignment.Archived"
+      ],
+      "rights": "None"
+    }
+  },
+  "rules": [
+    {
+      "index": 0,
+      "moduleRoles": [
+        "Main.HR",
+        "Main.TitanManager",
+        "Main.Administrator"
+      ],
+      "xPathConstraint": "",
+      "allowCreate": true,
+      "allowDelete": true,
+      "defaultMemberAccessRights": "None",
+      "documentation": "",
+      "members": [
+        {
+          "member": "Main.Assignment.WeeklyHours",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.TotalHoursWorked",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.TotalBudgetHours",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.StartDate",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.EndDate",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.ConsultantName",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.Archived",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment_Project",
+          "kind": "association",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment_Customer",
+          "kind": "association",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment_Account",
+          "kind": "association",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment_OpenBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_EditingBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "moduleRoles": [],
+      "xPathConstraint": "[Main.Assignment_Account = '[%CurrentUser%]']",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "None",
+      "documentation": "",
+      "members": [
+        {
+          "member": "Main.Assignment.WeeklyHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalHoursWorked",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalBudgetHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.StartDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.EndDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.ConsultantName",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.Archived",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Project",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Customer",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Account",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_OpenBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_EditingBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "moduleRoles": [
+        "Main.ProjectManager"
+      ],
+      "xPathConstraint": "[Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "None",
+      "documentation": "",
+      "members": [
+        {
+          "member": "Main.Assignment.WeeklyHours",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.TotalHoursWorked",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.TotalBudgetHours",
+          "kind": "attribute",
+          "accessRights": "ReadWrite"
+        },
+        {
+          "member": "Main.Assignment.StartDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.EndDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.ConsultantName",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.Archived",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Project",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Customer",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Account",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_OpenBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_EditingBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "moduleRoles": [
+        "Main.Anonymous"
+      ],
+      "xPathConstraint": "[Main.AssignmentEntry_Assignment/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval']][Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "None",
+      "documentation": "",
+      "members": [
+        {
+          "member": "Main.Assignment.WeeklyHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalHoursWorked",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalBudgetHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.StartDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.EndDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.ConsultantName",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.Archived",
+          "kind": "attribute",
+          "accessRights": "None"
+        },
+        {
+          "member": "Main.Assignment_Project",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Customer",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Account",
+          "kind": "association",
+          "accessRights": "None"
+        },
+        {
+          "member": "Main.Assignment_OpenBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_EditingBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "moduleRoles": [
+        "Main.ProjectManager"
+      ],
+      "xPathConstraint": "",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "None",
+      "documentation": "TT-800: Project Managers read every assignment (read-only) so the report pages show all projects. Write access on their own projects stays in the rule above.",
+      "members": [
+        {
+          "member": "Main.Assignment.WeeklyHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalHoursWorked",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalBudgetHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.StartDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.EndDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.ConsultantName",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.Archived",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Project",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Customer",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Account",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_OpenBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_EditingBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "moduleRoles": [
+        "Main.Consultant"
+      ],
+      "xPathConstraint": "[Main.Assignment_Account = '[%CurrentUser%]']",
+      "allowCreate": false,
+      "allowDelete": false,
+      "defaultMemberAccessRights": "None",
+      "documentation": "",
+      "members": [
+        {
+          "member": "Main.Assignment.WeeklyHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalHoursWorked",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.TotalBudgetHours",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.StartDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.EndDate",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.ConsultantName",
+          "kind": "attribute",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment.Archived",
+          "kind": "attribute",
+          "accessRights": "None"
+        },
+        {
+          "member": "Main.Assignment_Project",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Customer",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_Account",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_OpenBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        },
+        {
+          "member": "Main.Assignment_EditingBy",
+          "kind": "association",
+          "accessRights": "ReadOnly"
+        }
+      ]
+    }
+  ]
+}

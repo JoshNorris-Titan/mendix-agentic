@@ -1,0 +1,263 @@
+BEFORE [
+ {
+  "roles": [
+   "Main.HR",
+   "Main.TitanManager",
+   "Main.Administrator"
+  ],
+  "xpath": "",
+  "create": true,
+  "del": true,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadWrite",
+   "Main.Assignment.TotalHoursWorked=ReadWrite",
+   "Main.Assignment.TotalBudgetHours=ReadWrite",
+   "Main.Assignment.StartDate=ReadWrite",
+   "Main.Assignment.EndDate=ReadWrite",
+   "Main.Assignment.ConsultantName=ReadWrite",
+   "Main.Assignment.Archived=ReadWrite",
+   "Main.Assignment_Project=ReadWrite",
+   "Main.Assignment_Customer=ReadWrite",
+   "Main.Assignment_Account=ReadWrite",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.Consultant"
+  ],
+  "xpath": "[Main.Assignment_Account = '[%CurrentUser%]']",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadOnly",
+   "Main.Assignment.TotalHoursWorked=ReadOnly",
+   "Main.Assignment.TotalBudgetHours=ReadOnly",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=ReadOnly",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=ReadOnly",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.ProjectManager"
+  ],
+  "xpath": "[Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadWrite",
+   "Main.Assignment.TotalHoursWorked=ReadWrite",
+   "Main.Assignment.TotalBudgetHours=ReadWrite",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=ReadOnly",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=ReadOnly",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.Anonymous"
+  ],
+  "xpath": "[Main.AssignmentEntry_Assignment/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval']][Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadOnly",
+   "Main.Assignment.TotalHoursWorked=ReadOnly",
+   "Main.Assignment.TotalBudgetHours=ReadOnly",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=None",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=None",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.ProjectManager"
+  ],
+  "xpath": "",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadOnly",
+   "Main.Assignment.TotalHoursWorked=ReadOnly",
+   "Main.Assignment.TotalBudgetHours=ReadOnly",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=ReadOnly",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=ReadOnly",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ }
+]
+ADD: SUCCESS: Applying operations (1)
+ERRORS after add: No errors found.
+REMOVE ROLE: SUCCESS: Applying operations (1)
+ERRORS after remove role: No errors found.
+AFTER [
+ {
+  "roles": [
+   "Main.HR",
+   "Main.TitanManager",
+   "Main.Administrator"
+  ],
+  "xpath": "",
+  "create": true,
+  "del": true,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadWrite",
+   "Main.Assignment.TotalHoursWorked=ReadWrite",
+   "Main.Assignment.TotalBudgetHours=ReadWrite",
+   "Main.Assignment.StartDate=ReadWrite",
+   "Main.Assignment.EndDate=ReadWrite",
+   "Main.Assignment.ConsultantName=ReadWrite",
+   "Main.Assignment.Archived=ReadWrite",
+   "Main.Assignment_Project=ReadWrite",
+   "Main.Assignment_Customer=ReadWrite",
+   "Main.Assignment_Account=ReadWrite",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [],
+  "xpath": "[Main.Assignment_Account = '[%CurrentUser%]']",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadOnly",
+   "Main.Assignment.TotalHoursWorked=ReadOnly",
+   "Main.Assignment.TotalBudgetHours=ReadOnly",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=ReadOnly",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=ReadOnly",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.ProjectManager"
+  ],
+  "xpath": "[Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadWrite",
+   "Main.Assignment.TotalHoursWorked=ReadWrite",
+   "Main.Assignment.TotalBudgetHours=ReadWrite",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=ReadOnly",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=ReadOnly",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.Anonymous"
+  ],
+  "xpath": "[Main.AssignmentEntry_Assignment/Main.AssignmentEntry[Status = 'AwaitingCustomerApproval']][Main.Assignment_Project/Main.Project/Main.ApprovalVisit_Project/Main.ApprovalVisit[Main.ApprovalVisit_User = '[%CurrentUser%]'][Main.ApprovalVisit_ApprovalToken/Main.ApprovalToken[TokenStatus = 'Active'][ExpiresAt > '[%CurrentDateTime%]']]]",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadOnly",
+   "Main.Assignment.TotalHoursWorked=ReadOnly",
+   "Main.Assignment.TotalBudgetHours=ReadOnly",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=None",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=None",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.ProjectManager"
+  ],
+  "xpath": "",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadOnly",
+   "Main.Assignment.TotalHoursWorked=ReadOnly",
+   "Main.Assignment.TotalBudgetHours=ReadOnly",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=ReadOnly",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=ReadOnly",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ },
+ {
+  "roles": [
+   "Main.Consultant"
+  ],
+  "xpath": "[Main.Assignment_Account = '[%CurrentUser%]']",
+  "create": false,
+  "del": false,
+  "def": "None",
+  "members": [
+   "Main.Assignment.WeeklyHours=ReadOnly",
+   "Main.Assignment.TotalHoursWorked=ReadOnly",
+   "Main.Assignment.TotalBudgetHours=ReadOnly",
+   "Main.Assignment.StartDate=ReadOnly",
+   "Main.Assignment.EndDate=ReadOnly",
+   "Main.Assignment.ConsultantName=ReadOnly",
+   "Main.Assignment.Archived=None",
+   "Main.Assignment_Project=ReadOnly",
+   "Main.Assignment_Customer=ReadOnly",
+   "Main.Assignment_Account=ReadOnly",
+   "Main.Assignment_OpenBy=ReadOnly",
+   "Main.Assignment_EditingBy=ReadOnly"
+  ]
+ }
+]

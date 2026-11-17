@@ -1,0 +1,8 @@
+== Main.Assignment: snapshot 2026-11-17T04:23:12.160Z (6 rules) vs live (7 rules), intent retire on Main.ProjectManager | [Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']
+CHANGED     rule added:  | [Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']
+CHANGED     Main.ProjectManager | [Main.Assignment_Project/Main.Project/Main.ProjectManager_Account='[%CurrentUser%]']: member Main.Assignment.Archived ReadOnly -> None
+MOVED       rule order changed: 0, 1, 3, 4, 5, 2 (snapshot positions, in live order) (information only)
+ERROR CHECK NOT CLEAN: 'Main': - No module role(s) selected. (at locations: /entities/1/accessRules/1)
+- No module role(s) selected. (at locations: /entities/1/accessRules/2)
+<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>
+FAILED

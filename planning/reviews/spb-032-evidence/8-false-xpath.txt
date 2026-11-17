@@ -1,0 +1,7 @@
+rule 1 xpath: SUCCESS: Applying operations (1)
+rule 1 role: SUCCESS: Applying operations (1)
+rule 2 xpath: SUCCESS: Applying operations (1)
+rule 2 role: SUCCESS: Applying operations (1)
+ERRORS (+4s): No errors found.
+ERRORS (+8s): No errors found.
+ERRORS (+12s): No errors found.
