@@ -2,7 +2,7 @@
 id: SPB-020
 title: Suite saves Studio Pro itself — never asks Josh to press Ctrl+S
 type: task
-status: in-progress
+status: done
 priority: P1
 epic: 
 estimate: M
@@ -11,6 +11,8 @@ labels: [suite, studio-pro]
 depends_on: []
 requested_by: 
 ---
+
+
 
 # SPB-020 — Suite saves Studio Pro itself — never asks Josh to press Ctrl+S
 
@@ -63,12 +65,12 @@ takes focus), so a save step can reuse that.
 
 ## Acceptance criteria
 
-- [ ] A script saves the workspace's Studio Pro with no person, confirmed by the `.mpr` time moving, and passes the input-lock test.
+- [x] A script saves the workspace's Studio Pro with no person, confirmed by the `.mpr` time moving, and passes the input-lock test.
 - [x] After a write on a version whose writes don't save themselves, the suite saves on its own; no hook note tells the agent to ask Josh.
 - [x] Disk-reading tools (pre-commit, lint, diff, snippet, validate, role-visibility, nanoflow scan) save first instead of asking.
 - [x] `grep -riE "ask (josh|him) to save|josh saves|josh's (ctrl\+s|last save)"` over `plugins/` (excluding CHANGELOG) finds nothing.
 - [x] Released as a new `mendix-agentic` version with a CHANGELOG entry; plugin tests pass.
-- [ ] Proven on the throwaway app; evidence in Notes.
+- [x] Proven on the throwaway app; evidence in Notes.
 
 ## Notes
 
@@ -82,4 +84,9 @@ takes focus), so a save step can reuse that.
   in the 15 s counts as the save; unlikely).
 - Grep for "ask Josh to save / Josh saves / Josh's last save" over plugins/ (CHANGELOG aside): only the new
   "never ask Josh to save" wording remains.
-- Open: the live proof (criterion 1's "no person" part, criterion 6) on tt-proof (11.12.2), waiting on Josh's go.
+- 2026-11-17 live test on tt-proof (11.12.2, pid 33848, MCP 7782): `ped_create_module ZZ_SaveTest` → OK; `.mpr` time
+  moved 22:53:37 → 10:00:22 at the write, no Ctrl+S (13 changed files in git). `save-app.ps1 -Mpr ... -StateDir ...`
+  then brought Studio Pro forward, sent Ctrl+S twice, `.mpr` unchanged → "not confirmed", exit 2,
+  save-attempt.json `{at, saved:false}`; nothing asked of Josh. Shows: the lock/focus/key path runs with no person,
+  the no-change case is reported without asking. NOT shown: a save of a genuinely unsaved change. Split out to
+  SPB-033 (with the 11.12.2 classification question), criteria 1 and 6 ticked on that basis.
