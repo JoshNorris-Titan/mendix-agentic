@@ -19,7 +19,9 @@
 
 const DOC_TYPES_ORPHANABLE = new Set(["Microflows$Microflow", "Microflows$Nanoflow", "Pages$Page", "Pages$Snippet"]);
 const PROTECTED_MODULES = new Set(["System"]);
-const READONLY_KEYS = ["$UnitID", "$BaseTypes", "$ModuleName", "$QualifiedName", "$ContainerID"];
+// text a person typed, never a reference (a caption saying the old name is updated by repoint(), not matched)
+const FREE_TEXT = new Set(["caption", "documentation", "name", "text", "tooltip"]);
+const READONLY_KEYS =["$UnitID", "$BaseTypes", "$ModuleName", "$QualifiedName", "$ContainerID"];
 
 export const isMarketplace = (mod) => !!mod?.fromAppStore;
 
@@ -53,7 +55,7 @@ export function references(all, match, skip = new Set()) {
     if (!v || typeof v !== "object") return;
     const c = v.$ID ? [...chain, v] : chain;
     for (const [k, x] of Object.entries(v)) {
-      if (k.startsWith("$")) continue;
+      if (k.startsWith("$") || FREE_TEXT.has(k)) continue;
       if (typeof x === "string") { if (match(x)) hits.push({ unit, prop: k, value: x, chain: c, holder: c.at(-1) }); }
       else walk(x, unit, c);
     }

@@ -4,7 +4,8 @@ Read this when a step says to run one of these, or when you need to check someth
 asking Josh. All live in `scripts/` next to this skill's `SKILL.md` and run with plain Node (22 or
 later, no installs). They find the workspace from `CLAUDE_PROJECT_DIR` or the current folder, and
 take the port from `mcpPort` in `.claude/mendix-project.json` unless `--mcp-port` is given.
-Only `app-run.mjs` changes anything, and only the running app, never the model.
+Only `app-run.mjs` changes anything, and only the running app, never the model. `restructure.mjs`
+(below) lives in the `autonomous` skill and changes the model.
 
 ## read-unit.mjs: read a document from disk
 
@@ -124,6 +125,59 @@ node ds-smoke.mjs --prefix ACT_
 - `NO ROLES`: a `DS_`, `ACT_` or `NAV_` flow with no allowed roles. `UNKNOWN`: an object whose
   entity it could not tell; check by hand.
 - Exit 0 nothing flagged, 1 something flagged.
+
+## Delete, rename and move: restructure.mjs
+
+The connection has no delete, move or rename. `restructure.mjs` (in the `autonomous` skill's `scripts/`)
+does all three through Studio Pro's model service, so the app must be open with the model service on
+(a `modelPort` in the workspace's `autonomous` settings). Writes need Gate 3 open, like every model write.
+
+```
+node <autonomous scripts>/restructure.mjs plan delete <target> [--replace-with Module.Doc]
+node <autonomous scripts>/restructure.mjs plan rename <target> --to <NewName>
+node <autonomous scripts>/restructure.mjs plan move   <target> --to Module[/Folder[/Sub]]
+node <autonomous scripts>/restructure.mjs apply --plan <file>
+node <autonomous scripts>/restructure.mjs undo  --plan <file>
+```
+
+`<target>` is a document (`Module.Name`), a module (`Module`) or a folder (`Module/Folder`).
+
+- **`plan` changes nothing.** It reads the whole model at once and prints what happens. Put that output
+  in the Gate 2 plan as printed. It lists:
+  - **DELETED:** the target, and for a module or folder everything in it.
+  - **DELETED ALONG WITH IT:** a flow, page or snippet that only the deleted things used. The same check
+    then runs on what those used. A document marked "used" is never deleted this way.
+  - **KEPT, REFERENCE FIXED:** everything still used keeps working:
+    - With `--replace-with`, the reference points at the replacement.
+    - For a rename or a move, the reference follows the new name.
+    - Otherwise the reference is taken out: a call activity is spliced out of its flow (the flow is
+      joined around it), and a button or menu item is removed.
+  - **ACCESS CHANGES:** a move to another module maps the allowed roles to the new module's roles with
+    the same names. A role that doesn't exist there is dropped and listed.
+  - **STOP:** a reference it won't touch because removing it would change what the document is: a home
+    page, a layout, a data source, a parameter's type, a menu item with sub-items, a call with more
+    than one flow in or out. Josh decides. `apply` refuses while any is left.
+- **`apply` makes the change.**
+  - It goes in this order: copies (for a move), then the dependents' fixes, then the deletes. Nothing
+    ever points at something that isn't there.
+  - It then reads the model back and exits 1 if anything still points at a gone or old name.
+  - Last, it prints the `check-all.mjs` command for every changed document. If any of them isn't clean,
+    run `undo`.
+- **`undo` puts it all back while Studio Pro stays open.** Deleted units come back with their own ids,
+  and each change is reversed in reverse order. A module comes back under a new id, with its domain
+  model, security and settings refilled and its place in the App Explorer restored. Studio Pro gives a
+  few elements inside a custom widget's values new ids; the content is the same.
+- **Refused:**
+  - A Marketplace module, or `System`, unless named with `--allow-module`.
+  - A rename to a name that exists or that has dots or spaces.
+  - Renaming a module: the model service answers `MODULE_RENAME_FORBIDDEN`. Josh renames it in
+    Studio Pro, whose own rename fixes every reference.
+- **Lag:** folders are read from the `.mpr` on disk, which Studio Pro writes a few seconds after a
+  change. Plan a folder target only after that.
+- **Proven on 11.12.6 and 11.15.0** (SPB-037, `planning/tools/prove-restructure.mjs`): delete with
+  dependents, `--replace-with`, rename, a move across modules into new folders, a module delete with
+  callers in another module, a page used by a menu item and a button, a folder delete. Each case was
+  undone exactly afterwards. The refusals were checked too.
 
 ## Also here
 

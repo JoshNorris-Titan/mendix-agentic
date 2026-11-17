@@ -233,6 +233,6 @@ console.log("refusals", JSON.stringify(refusals));
 for (const n of ["ZZ_RA", "ZZ_RB", "ZZ_RC"]) { const x = (await m.list("Projects$Module")).find((u) => u.name === n); if (x) await m.remove(x.$ID); }
 const dir = path.join(here, "..", "reviews", "spb-037-evidence");
 fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(path.join(dir, `${app}.json`), JSON.stringify(log, null, 1));
+fs.writeFileSync(path.join(dir, only.length ? `${app}-${only.join("_")}.json` : `${app}.json`), JSON.stringify(log, null, 1));
 console.log(ok ? "ALL PASS" : "SOME FAILED");
 process.exit(ok ? 0 : 1);

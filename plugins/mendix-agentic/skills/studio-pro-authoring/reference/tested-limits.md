@@ -294,9 +294,9 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 | Create a layout, snippet or scheduled event | Refused (layouts and snippets above; scheduled events the same). Josh's Studio Pro step. |
 | Read a scheduled event | Not reachable over the connection. Read the unit from disk with `scripts/read-unit.mjs`. |
 | Java action create and update | Both refused (above). Reading works. Definitions are Josh's (`java-actions.md`). |
-| Move or delete a document | No tool for either. Josh's Studio Pro step. |
+| Move, rename or delete a document, folder or module | No tool on the connection. Done through the model service with `restructure.mjs` (`scripts.md`, *Delete, rename and move*); module rename is refused there too (`MODULE_RENAME_FORBIDDEN`): Josh's Studio Pro step. |
 
-Clean-up: the connection has no delete tool. Josh deletes `ZZ_ConnTest` in Studio Pro; on
+Clean-up: the connection has no delete tool (`restructure.mjs` deletes through the model service now). Josh deleted `ZZ_ConnTest` in Studio Pro; on
 11.15 that deletion is on disk at once too, and nothing was ever committed.
 
 - **Popup size is writable (11.15.0, Ameristar Orion X 2026-10-23).** `Pages$Page.popupWidth`,

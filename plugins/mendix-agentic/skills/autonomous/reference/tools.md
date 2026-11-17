@@ -26,7 +26,10 @@ before relying on it.
   `event-set --enabled true` (UTC; "Server time" needs `model.mjs ops` on `timeZone`).
 - **Private values** (a constant's value kept outside the model and git):
   `powershell -File <scripts>/private-value.ps1 -Constant <Module.Name> -ValueFile <path>`.
-- **Anything else in the model:** `node <scripts>/model.mjs list|get|by-name|create|ops|delete`.
+- **Delete, rename or move** a document, folder or module: `node <scripts>/restructure.mjs plan …`, then
+  `apply --plan <file>` (`studio-pro-authoring/reference/scripts.md`, *Delete, rename and move*). It fixes
+  what depended on it and can undo; never delete with `model.mjs delete`, which leaves every caller broken.
+- **Anything else in the model:** `node <scripts>/model.mjs list|get|by-name|create|ops`.
   Shapes: `ped_get_schema` over the connection gives each type's current schema. Operations:
   `setProperty`, `createElement` + `insertElement`, `removeElement {unitId, elementId}`.
 - **Menu-only steps** (Update security, Update all widgets): no script yet. Park them with the

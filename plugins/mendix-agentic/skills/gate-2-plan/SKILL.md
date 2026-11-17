@@ -50,7 +50,10 @@ With `Auto-approve: yes`:
      differently from what he saw.
   "Mentioned" means Gate 1's approved wording or its page says so in plain words. When in doubt,
   stop. A plan with any **security change for Josh's approval** (an access rule change that gives
-  more access, *Write the plan file* step 6) stops too, mentioned at Gate 1 or not. Once Josh approves the plan, the rest goes on as auto-approve says (the review level
+  more access, *Write the plan file* step 6) stops too, mentioned at Gate 1 or not. So does a plan
+  that **deletes a document, folder or module, or moves one to another module** (`restructure.mjs`,
+  *Write the plan file* step 8), mentioned at Gate 1 or not: its plan output goes in the plan file as
+  it printed, every line of what is deleted, deleted along with it, fixed and moved, and any access change. Once Josh approves the plan, the rest goes on as auto-approve says (the review level
   included), unless he says otherwise.
 - **What auto-approve never changes:** Gate 6's stop for Josh's approval of the summary, and his
   word before a push, pull or branch change (`version-control`).
@@ -116,6 +119,15 @@ With `Auto-approve: yes`:
    and each module role. A module role **added** is a security change for Josh's approval (who gains
    what); one **removed** is listed plainly. The Administrator and anonymous roles are changed like
    any other.
+8. **Deleting, renaming and moving** documents, folders and modules (`studio-pro-authoring/reference/scripts.md`,
+   *Delete, rename and move*): a **Claude step** through `restructure.mjs`, in a workspace whose
+   `autonomous` settings carry a `modelPort`; Josh's Studio Pro step otherwise. Run `restructure.mjs plan`
+   while planning (it changes nothing) and put what it printed in the plan: what is deleted, what goes
+   along with it (nothing else used it), each kept dependent and how its reference is fixed, what moves,
+   any access change. A `STOP` line is a reference it won't touch (a home page, a layout, a data source):
+   put it under *Needs Josh*; `apply` refuses until it's gone. Renaming a module is always Josh's Studio Pro
+   step (the model service refuses it; Studio Pro's own rename fixes every reference). A delete or a move to
+   another module stops for Josh even with auto-approve.
 
 ## A bug: one cause, then the next from what Josh ruled out
 
