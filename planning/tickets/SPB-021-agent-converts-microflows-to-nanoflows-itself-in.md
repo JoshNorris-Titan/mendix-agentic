@@ -2,7 +2,7 @@
 id: SPB-021
 title: Agent converts microflows to nanoflows itself in interactive sessions
 type: story
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: M
@@ -73,3 +73,4 @@ Planned only — not started. Execute later.
 - **Review (fresh no-context subagent):** one low finding — the hazard scan matched by name only, so a same-named
   nanoflow in another module could wrongly refuse. Fixed: `convert-flow.mjs` reads the scan's `--json` and judges only
   the flow's own unit. Re-proved `3-blocked.txt`; tests pass 524, fail 0.
+- **Closed 2026-11-17** on Josh's say-so. Close-out: filed the Marketplace-module gap as a backlog ticket; nothing cancelled or deferred; no decision records exist.
