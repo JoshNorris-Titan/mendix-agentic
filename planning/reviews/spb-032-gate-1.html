@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPB-032 Gate 1</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--muted:#5f5f5a;--card:#fff;--line:#e2e1dc;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--fg:#ececea;--muted:#a3a39e;--card:#212125;--line:#34343a;--accent:#8ab4e0}}
+:root[data-theme="dark"]{--bg:#17171a;--fg:#ececea;--muted:#a3a39e;--card:#212125;--line:#34343a;--accent:#8ab4e0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+h2{font-size:1.05rem;margin:0 0 10px}label{display:block;margin:6px 0}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.tag{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:1px 10px;color:var(--muted)}
+</style>
+</head>
+<body><main>
+<h1>SPB-032: can a session undo its own access on the older Studio Pro?</h1>
+<p class="sub"><span class="tag">Feature (a test)</span> Gate 1, 16 Nov 2026</p>
+
+<section>
+<h2>What this is for</h2>
+<p>On the older Studio Pro version used by Titan Time, WebCoQuote, DataConnect and Purchasing, Claude can give people access to data, but it cannot take access away: every tightening ends up as steps you click through by hand. That was only tried on access that already existed in the app.</p>
+<p>This test checks whether the older version is more lenient about access Claude <em>itself</em> just added, both in the same sitting and after Studio Pro is reopened. If it is, Claude can at least correct its own mistakes before you ever see them, and fewer manual steps land on you. If it isn't, nothing changes except that the answer is written down and sessions stop wondering.</p>
+<p>It runs on the Titan Time practice copy only, never the real app, and the copy is cleaned up afterwards. A version update to the suite only follows if the answer is yes.</p>
+</section>
+
+<section>
+<h2>1. The practice copy shares a connection slot with the real Titan Time. If Titan Time is open, may I close it?</h2>
+<label><input type="radio" name="q1" value="Close it only if it has nothing unsaved; otherwise stop and ask" checked> Close it only if nothing is unsaved, otherwise ask me (recommended)</label>
+<label><input type="radio" name="q1" value="Don't close it; wait until I close it"> Don't close it, wait for me</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label>
+</section>
+
+<section>
+<h2>2. If the answer is yes, ship the change straight away?</h2>
+<label><input type="radio" name="q2" value="Yes: release it as a suite version after a fresh review" checked> Yes, release after a fresh review (recommended)</label>
+<label><input type="radio" name="q2" value="No: show me the results first"> No, show me the results first</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label>
+</section>
+
+<section>
+<h2>Anything else</h2>
+<textarea id="free" placeholder="Optional"></textarea>
+</section>
+
+<button id="copy">Copy answers</button> <span id="ok" class="sub"></span>
+<script>
+document.getElementById('copy').onclick=async()=>{
+  const v=n=>document.querySelector('input[name="'+n+'"]:checked').value;
+  const t='SPB-032 Gate 1 answers\n1. Close Titan Time: '+v('q1')+'\n2. Ship if yes: '+v('q2')+'\nNotes: '+(document.getElementById('free').value||'none');
+  try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied';}catch(e){prompt('Copy:',t);}
+};
+</script>
+</main></body></html>
