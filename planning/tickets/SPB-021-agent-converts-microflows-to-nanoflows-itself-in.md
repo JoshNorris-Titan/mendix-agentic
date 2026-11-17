@@ -2,7 +2,7 @@
 id: SPB-021
 title: Agent converts microflows to nanoflows itself in interactive sessions
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: M
@@ -11,7 +11,6 @@ labels: [nanoflows, suite]
 depends_on: []
 requested_by: 
 ---
-
 
 # SPB-021 — Agent converts microflows to nanoflows itself in interactive sessions
 
