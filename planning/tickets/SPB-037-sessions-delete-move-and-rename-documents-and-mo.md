@@ -2,7 +2,7 @@
 id: SPB-037
 title: Sessions delete, move and rename documents and modules, and fix what depended on them
 type: story
-status: in-progress
+status: done
 priority: P1
 epic: 
 estimate: L
@@ -26,7 +26,7 @@ Josh asked (2026-11-16) for sessions to delete flows, pages, modules and other d
 - [x] Marketplace and System modules are refused unless named outright; renames are checked against the naming rules.
 - [x] Gate 1 and Gate 2 show the full list (deleted, deleted along with it, reference fixed, moved/renamed, access changes), and auto-approve stops on any deletion or access change.
 - [x] Proven on the throwaway: a delete with dependents (both outcomes), a module delete whose flows are called from another module, a rename, and a cross-module move, each ending clean; the same set also run on a proof copy of Ameristar Orion X (11.15), with a local bare remote.
-- [ ] Shipped as a mendix-agentic release: version bumped, CHANGELOG entry, tests pass, studio-pro-authoring and tested-limits.md updated, the hands-off run uses the helper instead of the raw delete, research notes regenerated.
+- [x] Shipped as a mendix-agentic release: version bumped, CHANGELOG entry, tests pass, studio-pro-authoring and tested-limits.md updated, the hands-off run uses the helper instead of the raw delete, research notes regenerated.
 
 ## Notes
 
@@ -79,3 +79,4 @@ Throwaway's 65 uncommitted changes from an earlier session were stashed first (`
 - Fresh-context review: 5 findings. Fixed: (1) a second undo made the module again (the recreated map is now saved to the plan as it grows, and reversed steps are counted); (2) the module's value restore is now wrapped in UNDO INCOMPLETE. Documented: (3) a document whose folder isn't on disk yet comes back at the module root; (5) only a call caption that was exactly the old name is updated. (4) `name`/`text` skipped by key alone: no reference key with those names is known; left as is.
 - Tests: 528 pass. Version 2.13.0, CHANGELOG, Gate 1 "what goes away" line, scripts.md, research notes (regenerated).
 - **Not met yet:** criterion 1 (nanoflow, snippet, enumeration, constant not tried); criterion 3 (apply doesn't roll back by itself: it exits 1 and says to run undo). Release not cut or pushed.
+- Released 2026-11-17: commit c374dcb, tag mendix-agentic--v2.13.0 pushed; 528 tests pass; research notes regenerated.
