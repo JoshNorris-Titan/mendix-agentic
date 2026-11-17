@@ -2,7 +2,7 @@
 id: SPB-019
 title: The suite adds and removes module roles on a user role
 type: story
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: M

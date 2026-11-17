@@ -3,7 +3,7 @@
 
 # Backlog
 
-_32 tickets, 8 open._
+_32 tickets, 7 open._
 
 ## Status
 
@@ -11,15 +11,12 @@ _32 tickets, 8 open._
 | --- | --- |
 | backlog | 3 |
 | ready | 4 |
-| in-review | 1 |
-| done | 23 |
+| done | 24 |
 | cancelled | 1 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | in-review | P2 | M |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -66,7 +63,7 @@ _backlog · 4/5 done_
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
 | [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | done | P1 | S |
 | [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | done | P1 | S |
-| [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | in-review | P2 | M |
+| [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | done | P2 | M |
 | [SPB-020](SPB-020-suite-saves-studio-pro-itself-never-asks-josh-to.md) | Suite saves Studio Pro itself — never asks Josh to press Ctrl+S | task | ready | P1 | M |
 | [SPB-021](SPB-021-agent-converts-microflows-to-nanoflows-itself-in.md) | Agent converts microflows to nanoflows itself in interactive sessions | story | backlog | P2 | M |
 | [SPB-022](SPB-022-open-app-ps1-clicks-studio-pro-sign-in-later-on.md) | open-app.ps1 clicks Studio Pro Sign In Later on its own | task | done | P3 |  |
@@ -95,6 +92,7 @@ _backlog · 4/5 done_
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
 | [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | done | P1 | S |
 | [SPB-018](SPB-018-release-the-access-rule-authoring-as-a-suite-ver.md) | Release the access rule authoring as a suite version | chore | done | P1 | S |
+| [SPB-019](SPB-019-the-suite-adds-and-removes-module-roles-on-a-use.md) | The suite adds and removes module roles on a user role | story | done | P2 | M |
 | [SPB-022](SPB-022-open-app-ps1-clicks-studio-pro-sign-in-later-on.md) | open-app.ps1 clicks Studio Pro Sign In Later on its own | task | done | P3 |  |
 | [SPB-023](SPB-023-proof-copies-need-a-git-remote-or-studio-pro-11.md) | Proof copies need a git remote or Studio Pro 11.15 fails to open them | task | done | P3 |  |
 | [SPB-024](SPB-024-prove-two-role-edits-and-generalization-reads-fo.md) | Prove two-role edits and generalization reads for access rules | task | cancelled | P3 |  |
