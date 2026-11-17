@@ -3,23 +3,23 @@
 
 # Backlog
 
-_30 tickets, 9 open._
+_30 tickets, 8 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 5 |
+| backlog | 4 |
 | ready | 3 |
-| in-review | 1 |
-| done | 20 |
+| in-progress | 1 |
+| done | 21 |
 | cancelled | 1 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | in-review | P2 | M |
+| [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | in-progress | P1 | M |
 
 ## Ready to pick up
 
@@ -33,14 +33,14 @@ _30 tickets, 9 open._
 
 ### SPB-026 — JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike
 
-_backlog · 2/4 done_
+_backlog · 3/4 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
-| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | in-review | P2 | M |
-| [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | backlog | P1 | M |
+| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
+| [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | in-progress | P1 | M |
 
 ### No epic
 
@@ -97,3 +97,4 @@ _backlog · 2/4 done_
 | [SPB-024](SPB-024-prove-two-role-edits-and-generalization-reads-fo.md) | Prove two-role edits and generalization reads for access rules | task | cancelled | P3 |  |
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
+| [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |

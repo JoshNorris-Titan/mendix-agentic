@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-030 Gate 1</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--muted:#666;--card:#fff;--line:#ddd;--accent:#2a5bd7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#eee;--muted:#aaa;--card:#202020;--line:#333;--accent:#7aa2ff}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem}.tag{color:var(--muted);font-size:.9rem}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:16px 0;padding:12px 16px}
+legend{font-weight:600;padding:0 4px}label{display:block;margin:6px 0}textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:1rem;cursor:pointer}
+</style></head><body><main>
+<p class="tag">SPB-030 · Gate 1 · release</p>
+<h1>Ship JSON messages to every project, and prove it in a running app</h1>
+<p><strong>Kind of work:</strong> feature release.</p>
+<p>Everything built in the last three tickets goes out to all six projects as one suite update: Claude can set up JSON message shapes and their field-by-field links on every Studio Pro version you use. The update notes say plainly what each project gets.</p>
+<p>Before it ships, I'll prove the whole thing the way a real ticket would use it, on the Titan Time copy and the Ameristar copy. A small practice ticket asks for a message shape and its links plus a tiny flow that reads a sample message in and writes it back out. You approve its plan on the usual review page, so the exact commands Claude will use for real run under your approval. Then the copy's app is started and the flow is run, to show the message really goes in and comes back out the same.</p>
+<p>Three projects (Brookfield, DataConnect, Purchasing) don't yet switch on the back door this relies on, so Claude couldn't use any of this there. The release turns it on for them.</p>
+<p><strong>Where my reading moved from the ticket:</strong> the ticket lists the plan-approved run, the running-app test and the end-to-end change as three separate items. I'd do them as one practice ticket per copy, since one run proves all three. The release goes out only after both copies pass.</p>
+
+<fieldset><legend>1. Turning the back door on in Brookfield, DataConnect and Purchasing means one new line in each project's settings file. How?</legend>
+<label><input type="radio" name="q1" value="Claude adds the line in each project, on a branch it pushes, for Josh to merge" checked> Claude adds it in each project on a branch and pushes it for you to merge (recommended)</label>
+<label><input type="radio" name="q1" value="Claude adds the line and commits it to each project's main directly"> Claude commits it straight to each project's main</label>
+<label><input type="radio" name="q1" value="The release notes tell Josh to add it; Claude doesn't touch the projects"> The update notes tell you to add it; Claude leaves the projects alone</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></fieldset>
+
+<fieldset><legend>2. Starting the copies' apps needs a database. If a copy can't start on this PC as it is:</legend>
+<label><input type="radio" name="q2" value="Use Studio Pro's built-in database for the copy only" checked> Point that copy at Studio Pro's built-in database (the copy only, never the real project) (recommended)</label>
+<label><input type="radio" name="q2" value="Stop and ask me"> Stop and ask me</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></fieldset>
+
+<fieldset><legend>Anything else</legend><textarea id="free"></textarea></fieldset>
+<button id="copy">Copy answers</button> <span id="ok" class="tag"></span>
+<script>
+document.getElementById('copy').onclick=async()=>{
+ const g=n=>document.querySelector('input[name='+n+']:checked').value;
+ const t='SPB-030 Gate 1: approved\n1. Model service in Brookfield/DataConnect/Purchasing: '+g('q1')+'\n2. Copy database: '+g('q2')+'\nNotes: '+(document.getElementById('free').value||'none');
+ try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied';}catch(e){prompt('Copy:',t);}
+};
+</script></main></body></html>

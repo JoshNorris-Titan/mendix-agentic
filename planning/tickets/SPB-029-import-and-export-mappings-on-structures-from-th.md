@@ -2,7 +2,7 @@
 id: SPB-029
 title: Import and export mappings on structures from the new route
 type: story
-status: in-review
+status: done
 priority: P2
 epic: SPB-026
 estimate: M

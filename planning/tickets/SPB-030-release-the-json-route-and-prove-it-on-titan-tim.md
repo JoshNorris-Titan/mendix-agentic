@@ -2,7 +2,7 @@
 id: SPB-030
 title: Release the JSON route and prove it on Titan Time and Ameristar copies
 type: task
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-026
 estimate: M
