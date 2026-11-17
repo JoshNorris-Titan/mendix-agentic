@@ -1,0 +1,5 @@
+saved: nothing was unsaved
+invoked 'Convert to nanoflow' on MyFirstModule.MyFirstLogic
+done
+read back: MyFirstModule.MyFirstLogic is a new nanoflow (e379ad13-5f42-4d54-949a-d96d6a652155); the microflow MyFirstModule.MyFirstLogic is gone
+exit 0

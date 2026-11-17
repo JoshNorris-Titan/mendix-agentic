@@ -1,0 +1,7 @@
+not confirmed: C:\Users\Josh\Mendix\spb-throwaway\SPB Throwaway.mpr didn't change after two Ctrl+S (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+invoked 'Convert to nanoflow' on MyFirstModule.MF_SPB021_Target
+usages warning '': There is one place where microflow MF_SPB021_Target is used that cannot be changed to use a nanoflow. If you convert, this will stay unchanged.
+USAGE: 1 | MyFirstModule | MF_SPB021_Caller | Call microflow activity 'MF_SPB021_Target' | Microflow
+NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a nanoflow. Ask Josh how to handle them.
+exit 3
+after: ["MF_SPB021_Target Microflows$Microflow","MF_SPB021_Caller Microflows$Microflow"]

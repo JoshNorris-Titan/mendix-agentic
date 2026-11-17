@@ -1,0 +1,2 @@
+saving failed: C:\Users\Josh\Mendix\spb-throwaway-2\SPB Throwaway.mpr isn't open in Studio Pro
+exit 1

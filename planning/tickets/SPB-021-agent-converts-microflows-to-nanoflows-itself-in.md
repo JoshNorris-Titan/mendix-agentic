@@ -48,12 +48,12 @@ Planned only — not started. Execute later.
 
 ## Acceptance criteria
 
-- [ ] In an interactive session the agent converts a microflow to a nanoflow and back on the throwaway app with no click from Josh, and the read-back confirms each flip
-- [ ] A flow containing a nanoflow-only activity is refused before any conversion
-- [ ] A conversion that hits Studio Pro's irreplaceable-usages warning stops, reports the usages, and changes nothing
-- [ ] When UI automation can't reach Studio Pro, the skill falls back to asking Josh to convert by hand
-- [ ] `mendix-nanoflows` SKILL.md describes the agent-driven path; autonomous runs still convert as before
-- [ ] Released as a new `mendix-agentic` version with a CHANGELOG entry and passing plugin tests
+- [x] In an interactive session the agent converts a microflow to a nanoflow and back on the throwaway app with no click from Josh, and the read-back confirms each flip
+- [x] A flow containing a nanoflow-only activity is refused before any conversion
+- [x] A conversion that hits Studio Pro's irreplaceable-usages warning stops, reports the usages, and changes nothing
+- [x] When UI automation can't reach Studio Pro, the skill falls back to asking Josh to convert by hand
+- [x] `mendix-nanoflows` SKILL.md describes the agent-driven path; autonomous runs still convert as before
+- [x] Released as a new `mendix-agentic` version with a CHANGELOG entry and passing plugin tests
 
 ## Notes
 
@@ -62,3 +62,10 @@ Planned only — not started. Execute later.
 - **Gate 1 approved 2026-11-17** (`planning/reviews/spb-021-gate-1.html`). Answers: on the
   irreplaceable-usages warning, press *Show usages*, collect the list, convert nothing, stop;
   no per-switch confirmation — convert without asking once the work is approved.
+- **Evidence (2026-11-17, throwaway on 11.12.6, files in `planning/reviews/spb-021-evidence/`):**
+  1. `1-to-nanoflow.txt` / `2-back-to-microflow.txt`: `MyFirstModule.MyFirstLogic` microflow → nanoflow → microflow, exit 0 each, read-back confirms new id and old gone.
+  2. `3-blocked.txt`: `FeedbackModule.ACT_SubmitFeedback` (calls a nanoflow) refused by the scan before Studio Pro was touched, exit 1.
+  3. `4-usages.txt`: `MF_SPB021_Target` (called by `MF_SPB021_Caller`, test pair built over MCP) — warning caught, Show usages pressed, usage listed, exit 3; model after shows both still microflows.
+  4. `5-studio-pro-closed.txt`: app not open → "isn't open in Studio Pro", exit 1; SKILL.md exit-1 row says fall back to Josh.
+  5. SKILL.md Paths A/B call `convert-flow.mjs`; autonomous `convert.mjs` unchanged apart from the shared usages handling.
+  6. `plugin.json` 2.10.0, CHANGELOG entry, `node --test plugins/mendix-agentic/test/*.test.mjs` → pass 524, fail 0.
