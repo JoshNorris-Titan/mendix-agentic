@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 export function copyClient(app) {
-  const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+  const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, process.env.SPB_TOKEN_DIR ?? "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
   async function req(method, p, body) {
     const r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
     const t = await r.text(); if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${t.slice(0, 600)}`);
