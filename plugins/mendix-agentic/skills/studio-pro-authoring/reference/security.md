@@ -195,6 +195,25 @@ delete allowed, a role added) is a security change Josh approves in the plan (`g
 - To shrink access, remove or narrow the rule itself, then check it.
 - Never "fix" a too-wide rule by adding a stricter one beside it; rules combine with OR.
 
+## Module roles on a user role
+
+The connection can't reach project security, but Studio Pro's model service can (the app opened
+with `open-app.ps1` and a `modelPort`). Add or remove module roles on an existing user role with:
+
+`node <autonomous scripts>/security.mjs user-role-modules <UserRole> [--add Mod.Role,...] [--remove Mod.Role,...]`
+
+- The user role is found by its exact name. It refuses a name that matches nothing, a module role
+  that isn't in the app, an add already on the role, a remove not on it, one role both added and
+  removed, and a change that leaves the role with no `System` module role. On a refusal, stop and
+  tell Josh what it printed; don't guess.
+- It writes the role's whole `moduleRoles` list in one `setProperty` (kept in order, adds on the
+  end), then reads every user role back: the changed one must hold exactly the new list and every
+  other one must be unchanged, or it exits 1 with `READ-BACK MISMATCH`.
+- Proven on 11.12.2, 11.12.6 and 11.15.0 (SPB-019, `tested-limits.md`). The Administrator and
+  anonymous user roles are changed like any other. Like every model write, it needs Gate 3 open.
+- Studio Pro steps for a version where it isn't proven: App Explorer → App → Security → User roles
+  → the role → Edit → tick or untick the module roles → OK.
+
 ## Flows and pages
 
 - **A new flow has no allowed roles.** That is right for sub-flows and server-only logic. A flow

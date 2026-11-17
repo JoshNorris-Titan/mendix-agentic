@@ -3,12 +3,16 @@
 //                                                  CheckEverything); byte-identical to the App Security window's switch
 //   module-role <Module.Role> [description]       a new module role
 //   user-role <Name> <Module.Role,...>             a new user role holding those module roles
+//   user-role-modules <Name> [--add M.R,...] [--remove M.R,...]
+//                                                  add/remove module roles on an existing user role (user-role-modules.mjs
+//                                                  says what it refuses); other roles are checked unchanged after
 //   page-access <Module.Page> <Module.Role,...>    the module roles allowed to open a page (replaces the list)
 //   show                                           level, user roles and their module roles
 // Role names are checked against the app's module roles before writing; every write is read back and compared.
 // Usage: node security.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
 import crypto from "node:crypto";
 import { expect, model } from "./model.mjs";
+import { checkUserRoleModules, planUserRoleModules, splitRoles } from "./user-role-modules.mjs";
 
 const LEVELS = { Off: "CheckNothing", Prototype: "CheckFormsAndMicroflows", Production: "CheckEverything" };
 const args = process.argv.slice(2);
@@ -47,6 +51,15 @@ try {
       { type: "insertElement", unitId: p.$ID, targetId: p.$ID, propertyName: "userRoles", index: p.userRoles.length, elementId: el.$ID }]);
     expect(`user role ${a}'s module roles`, (await project()).userRoles.find((r) => r.name === a)?.moduleRoles, el.moduleRoles);
     console.log(`user role ${a} created with ${el.moduleRoles.join(", ") || "no module roles"}`);
+  } else if (cmd === "user-role-modules") {
+    // add and/or remove module roles on an existing user role, leaving its other module roles and every other user role alone
+    const flag = (f) => { const i = args.indexOf(f); return i >= 0 ? splitRoles(args[i + 1]) : []; };
+    const p = await project();
+    const plan = planUserRoleModules(p.userRoles, a, { add: flag("--add"), remove: flag("--remove") }, await m.moduleRoles());
+    await m.ops(p.$ID, [{ type: "setProperty", unitId: p.$ID, targetId: plan.role.$ID, propertyName: "moduleRoles", value: plan.after }]);
+    const problems = checkUserRoleModules(p.userRoles, (await project()).userRoles, a, plan.after);
+    if (problems.length) throw new Error(`READ-BACK MISMATCH: ${problems.join("; ")}`);
+    console.log(`user role ${a}: ${plan.before.join(", ")} -> ${plan.after.join(", ")}`);
   } else if (cmd === "page-access") {
     const page = await m.byName("Pages$Page", a);
     await m.requireRoles(roles(b ?? ""));

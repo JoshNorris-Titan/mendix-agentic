@@ -12,7 +12,8 @@ before relying on it.
   service), `close-app.ps1`, `run-app.ps1 -Action start|stop`.
 - **Layouts:** `node <scripts>/layout.mjs new|copy|add-placeholder|show …`. The connection can't
   read or write layouts at all.
-- **Security:** `node <scripts>/security.mjs level|module-role|user-role|page-access|show …`.
+- **Security:** `node <scripts>/security.mjs level|module-role|user-role|user-role-modules|page-access|show …`
+  (`user-role-modules <UserRole> --add/--remove Mod.Role,...` changes an existing user role; proven on 11.12.2, 11.12.6, 11.15.0).
 - **Java actions, theme order, constants, after-startup flow:**
   `node <scripts>/settings.mjs java-action|theme-order|config-constant|after-startup …`.
 - **JSON structures and mappings:** `node <scripts>/json.mjs create|update|show <Module.Name> [sample.json]`, and

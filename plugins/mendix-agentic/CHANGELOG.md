@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.8.0 (2026-11-16)
+
+**Sessions add and remove module roles on a user role themselves.** Until now, giving a user role a module
+role (or taking one away) was always Josh's Studio Pro step. `security.mjs user-role-modules <UserRole>
+--add Mod.Role,... --remove Mod.Role,...` makes the change through Studio Pro's model service, reads every user
+role back and refuses anything ambiguous: an unknown user role or module role, an add already there, a remove
+not there, or a change that leaves the role with no System role (SPB-019). Proven on 11.12.2, 11.12.6 and 11.15.0.
+
+- **What each project gets:** all six projects (11.12.2, 11.12.6, 11.15.0) lose that Studio Pro step. Plans list
+  an added module role as a security change Josh approves; a removed one is listed plainly.
+- **What a project must do:** take this release. Like every model-service command, it needs the `autonomous`
+  section with a `modelPort` in `.claude/mendix-project.json` and Studio Pro opened by the suite.
+
 ## 2.7.0 (2026-11-16)
 
 **On Studio Pro 11.12.2, sessions now make every access rule change themselves.** Until now, removing a

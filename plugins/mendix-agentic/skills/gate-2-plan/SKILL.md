@@ -110,6 +110,12 @@ With `Auto-approve: yes`:
      with auto-approve: a plan that has any stops for him.
    - **Takes access away** (a rule removed, a narrower XPath, fewer rights, a role removed): listed
      plainly in Requirements and Documents; no separate approval.
+7. **Module roles on a user role** (`security.md`, *Module roles on a user role*): a **Claude step** on
+   11.12.2, 11.12.6 and 11.15.0 through `security.mjs user-role-modules`, in a workspace whose
+   `autonomous` settings carry a `modelPort`; Josh's Studio Pro step otherwise. Name the user role
+   and each module role. A module role **added** is a security change for Josh's approval (who gains
+   what); one **removed** is listed plainly. The Administrator and anonymous roles are changed like
+   any other.
 
 ## A bug: one cause, then the next from what Josh ruled out
 
