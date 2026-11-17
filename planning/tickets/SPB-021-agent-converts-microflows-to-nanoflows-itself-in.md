@@ -59,3 +59,6 @@ Planned only — not started. Execute later.
 
 - Existing pieces: `plugins/mendix-agentic/skills/autonomous/scripts/convert.mjs`, `convert-ui.ps1`;
   `plugins/mendix-agentic/skills/mendix-nanoflows/SKILL.md`, `scan-nanoflows.py`.
+- **Gate 1 approved 2026-11-17** (`planning/reviews/spb-021-gate-1.html`). Answers: on the
+  irreplaceable-usages warning, press *Show usages*, collect the list, convert nothing, stop;
+  no per-switch confirmation — convert without asking once the work is approved.
