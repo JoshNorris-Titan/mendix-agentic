@@ -1,0 +1,391 @@
+{
+  "app": "tt-proof",
+  "at": "2026-11-17T04:53:31.800Z",
+  "steps": [
+    {
+      "step": "1 make probe role",
+      "outcome": "works",
+      "got": [
+        "System.User"
+      ]
+    },
+    {
+      "step": "2 add on probe role",
+      "role": "ZZ_RoleProbe",
+      "add": [
+        "FileUploader.User"
+      ],
+      "remove": [],
+      "before": [
+        "System.User"
+      ],
+      "want": [
+        "System.User",
+        "FileUploader.User"
+      ],
+      "got": [
+        "System.User",
+        "FileUploader.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "3 remove on probe role",
+      "role": "ZZ_RoleProbe",
+      "add": [],
+      "remove": [
+        "FileUploader.User"
+      ],
+      "before": [
+        "System.User",
+        "FileUploader.User"
+      ],
+      "want": [
+        "System.User"
+      ],
+      "got": [
+        "System.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "4a add on existing role",
+      "role": "Administrator",
+      "add": [
+        "FileUploader.User"
+      ],
+      "remove": [],
+      "before": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User"
+      ],
+      "want": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User",
+        "FileUploader.User"
+      ],
+      "got": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User",
+        "FileUploader.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "4b remove on existing role",
+      "role": "Administrator",
+      "add": [],
+      "remove": [
+        "FileUploader.User"
+      ],
+      "before": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User",
+        "FileUploader.User"
+      ],
+      "want": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User"
+      ],
+      "got": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "5 delete probe, user roles as before",
+      "outcome": "works"
+    }
+  ],
+  "before": [
+    {
+      "name": "Administrator",
+      "moduleRoles": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "Consultant",
+      "moduleRoles": [
+        "Administration.User",
+        "Atlas_Core.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "WorkflowCommons.User",
+        "System.User",
+        "Main.Consultant",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "HR",
+      "moduleRoles": [
+        "Administration.User",
+        "Atlas_Core.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "WorkflowCommons.Administrator",
+        "WorkflowCommons.User",
+        "System.User",
+        "Main.HR",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "ProjectManager",
+      "moduleRoles": [
+        "Administration.User",
+        "Atlas_Core.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "System.User",
+        "Main.ProjectManager",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "TitanManager",
+      "moduleRoles": [
+        "Administration.Administrator",
+        "Atlas_Core.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "WorkflowCommons.Administrator",
+        "WorkflowCommons.User",
+        "System.User",
+        "Main.HR",
+        "Main.ProjectManager",
+        "Main.TitanManager",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "Anonymous",
+      "moduleRoles": [
+        "System.User",
+        "Main.Anonymous",
+        "Core.Anonymous"
+      ]
+    }
+  ],
+  "moduleRoleUsed": "FileUploader.User",
+  "existingRole": "Administrator",
+  "after": [
+    {
+      "name": "Administrator",
+      "moduleRoles": [
+        "Administration.Administrator",
+        "Atlas_Core.Administrator",
+        "CommunityCommons.Administrator",
+        "CommunityCommons.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.EmailConnectorAdmin",
+        "Encryption.User",
+        "FeedbackModule.User",
+        "MxModelReflection.ModelAdministrator",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "UnitTesting.TestRunner",
+        "WorkflowCommons.Administrator",
+        "System.Administrator",
+        "Main.Administrator",
+        "Core.Administrator",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "Consultant",
+      "moduleRoles": [
+        "Administration.User",
+        "Atlas_Core.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "MxModelReflection.Readonly",
+        "MxModelReflection.TokenUser",
+        "WorkflowCommons.User",
+        "System.User",
+        "Main.Consultant",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "HR",
+      "moduleRoles": [
+        "Administration.User",
+        "Atlas_Core.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "WorkflowCommons.Administrator",
+        "WorkflowCommons.User",
+        "System.User",
+        "Main.HR",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "ProjectManager",
+      "moduleRoles": [
+        "Administration.User",
+        "Atlas_Core.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "System.User",
+        "Main.ProjectManager",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "TitanManager",
+      "moduleRoles": [
+        "Administration.Administrator",
+        "Atlas_Core.User",
+        "DocumentGeneration.Administrator",
+        "DocumentGeneration.User",
+        "Email_Connector.User",
+        "FeedbackModule.User",
+        "WorkflowCommons.Administrator",
+        "WorkflowCommons.User",
+        "System.User",
+        "Main.HR",
+        "Main.ProjectManager",
+        "Main.TitanManager",
+        "Core.User"
+      ]
+    },
+    {
+      "name": "Anonymous",
+      "moduleRoles": [
+        "System.User",
+        "Main.Anonymous",
+        "Core.Anonymous"
+      ]
+    }
+  ]
+}

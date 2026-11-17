@@ -1,0 +1,193 @@
+{
+  "app": "ameristar-proof",
+  "at": "2026-11-17T04:54:44.465Z",
+  "steps": [
+    {
+      "step": "1 make probe role",
+      "outcome": "works",
+      "got": [
+        "System.User"
+      ]
+    },
+    {
+      "step": "2 add on probe role",
+      "role": "ZZ_RoleProbe",
+      "add": [
+        "Atlas_Core.Administrator"
+      ],
+      "remove": [],
+      "before": [
+        "System.User"
+      ],
+      "want": [
+        "System.User",
+        "Atlas_Core.Administrator"
+      ],
+      "got": [
+        "System.User",
+        "Atlas_Core.Administrator"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "3 remove on probe role",
+      "role": "ZZ_RoleProbe",
+      "add": [],
+      "remove": [
+        "Atlas_Core.Administrator"
+      ],
+      "before": [
+        "System.User",
+        "Atlas_Core.Administrator"
+      ],
+      "want": [
+        "System.User"
+      ],
+      "got": [
+        "System.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "4a add on existing role",
+      "role": "ConfigurationAdmin",
+      "add": [
+        "Atlas_Core.Administrator"
+      ],
+      "remove": [],
+      "before": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User"
+      ],
+      "want": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User",
+        "Atlas_Core.Administrator"
+      ],
+      "got": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User",
+        "Atlas_Core.Administrator"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "4b remove on existing role",
+      "role": "ConfigurationAdmin",
+      "add": [],
+      "remove": [
+        "Atlas_Core.Administrator"
+      ],
+      "before": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User",
+        "Atlas_Core.Administrator"
+      ],
+      "want": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User"
+      ],
+      "got": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "5 delete probe, user roles as before",
+      "outcome": "works"
+    }
+  ],
+  "before": [
+    {
+      "name": "Administrator",
+      "moduleRoles": [
+        "Atlas_Core.Administrator",
+        "System.Administrator",
+        "Core.Administrator"
+      ]
+    },
+    {
+      "name": "ConfigurationAdmin",
+      "moduleRoles": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User"
+      ]
+    },
+    {
+      "name": "Operations",
+      "moduleRoles": [
+        "Main.Operations",
+        "Core.Operations",
+        "System.User",
+        "Atlas_Core.User"
+      ]
+    },
+    {
+      "name": "Manager",
+      "moduleRoles": [
+        "Main.Manager",
+        "Core.Manager",
+        "System.User",
+        "Atlas_Core.User"
+      ]
+    }
+  ],
+  "moduleRoleUsed": "Atlas_Core.Administrator",
+  "existingRole": "ConfigurationAdmin",
+  "after": [
+    {
+      "name": "Administrator",
+      "moduleRoles": [
+        "Atlas_Core.Administrator",
+        "System.Administrator",
+        "Core.Administrator"
+      ]
+    },
+    {
+      "name": "ConfigurationAdmin",
+      "moduleRoles": [
+        "Main.ConfigurationAdmin",
+        "Core.ConfigurationAdmin",
+        "System.User",
+        "Atlas_Core.User"
+      ]
+    },
+    {
+      "name": "Operations",
+      "moduleRoles": [
+        "Main.Operations",
+        "Core.Operations",
+        "System.User",
+        "Atlas_Core.User"
+      ]
+    },
+    {
+      "name": "Manager",
+      "moduleRoles": [
+        "Main.Manager",
+        "Core.Manager",
+        "System.User",
+        "Atlas_Core.User"
+      ]
+    }
+  ]
+}

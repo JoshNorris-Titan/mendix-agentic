@@ -1,0 +1,151 @@
+{
+  "app": "throwaway",
+  "at": "2026-11-17T04:51:44.734Z",
+  "steps": [
+    {
+      "step": "1 make probe role",
+      "outcome": "works",
+      "got": [
+        "System.User"
+      ]
+    },
+    {
+      "step": "2 add on probe role",
+      "role": "ZZ_RoleProbe",
+      "add": [
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "remove": [],
+      "before": [
+        "System.User"
+      ],
+      "want": [
+        "System.User",
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "got": [
+        "System.User",
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "3 remove on probe role",
+      "role": "ZZ_RoleProbe",
+      "add": [],
+      "remove": [
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "before": [
+        "System.User",
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "want": [
+        "System.User"
+      ],
+      "got": [
+        "System.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "4a add on existing role",
+      "role": "Administrator",
+      "add": [
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "remove": [],
+      "before": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User"
+      ],
+      "want": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User",
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "got": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User",
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "4b remove on existing role",
+      "role": "Administrator",
+      "add": [],
+      "remove": [
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "before": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User",
+        "Atlas_Web_Content.Anonymous"
+      ],
+      "want": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User"
+      ],
+      "got": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User"
+      ],
+      "problems": [],
+      "outcome": "works"
+    },
+    {
+      "step": "5 delete probe, user roles as before",
+      "outcome": "works"
+    }
+  ],
+  "before": [
+    {
+      "name": "Administrator",
+      "moduleRoles": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User"
+      ]
+    },
+    {
+      "name": "User",
+      "moduleRoles": [
+        "Administration.User",
+        "FeedbackModule.User",
+        "System.User",
+        "MyFirstModule.User"
+      ]
+    }
+  ],
+  "moduleRoleUsed": "Atlas_Web_Content.Anonymous",
+  "existingRole": "Administrator",
+  "after": [
+    {
+      "name": "Administrator",
+      "moduleRoles": [
+        "System.Administrator",
+        "Administration.Administrator",
+        "MyFirstModule.User"
+      ]
+    },
+    {
+      "name": "User",
+      "moduleRoles": [
+        "Administration.User",
+        "FeedbackModule.User",
+        "System.User",
+        "MyFirstModule.User"
+      ]
+    }
+  ]
+}

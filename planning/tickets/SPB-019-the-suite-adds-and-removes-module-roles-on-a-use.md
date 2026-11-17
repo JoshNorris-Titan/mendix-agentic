@@ -30,13 +30,30 @@ Tickets often need a user role to gain or lose a module role (e.g. give `Manager
 
 ## Acceptance criteria
 
-- [ ] Reachability recorded in `tested-limits.md` for 11.12.2, 11.12.6 and 11.15, with evidence.
-- [ ] Where reachable: add and remove proved on a test role, before/after reads saved, nothing else changed.
-- [ ] Where reachable: the script and its tests exist and refuse no-match, duplicate and last-System-role cases.
-- [ ] `security.md` and the Gate 2 skill state who does the step on each version, and the hand-off steps for versions that refuse.
+- [x] Reachability recorded in `tested-limits.md` for 11.12.2, 11.12.6 and 11.15, with evidence.
+- [x] Where reachable: add and remove proved on a test role, before/after reads saved, nothing else changed.
+- [x] Where reachable: the script and its tests exist and refuse no-match, duplicate and last-System-role cases.
+- [x] `security.md` and the Gate 2 skill state who does the step on each version, and the hand-off steps for versions that refuse.
 - [ ] Released as a suite version with a CHANGELOG entry; plugin tests pass.
 
 ## Notes
 
 - Planned 2026-11-16, not started. Josh will say when to execute.
 - Tests need a test user role and module roles on the throwaway; module roles may themselves need creating by hand if module security is still unreachable.
+
+### Gate 1 (2026-11-16): approved
+
+Page: `planning/reviews/spb-019-gate-1.html`.
+1. Test all three versions: 11.12.2 (`tt-proof`), 11.12.6 (throwaway), 11.15 (make an Ameristar proof copy).
+2. Administrator and anonymous roles are not off limits; change them as needed like any other role (Josh's comment settles it, so no separate ticket).
+
+### Work (2026-11-16)
+
+**The spike was already answered.** The suite's `autonomous/scripts/security.mjs` already reached project security through Studio Pro's model service (`user-role` creates a user role). So no connection spike: the new command `security.mjs user-role-modules <UserRole> --add/--remove` sets the role's `moduleRoles` with one `setProperty`. Logic in `user-role-modules.mjs` (pure), unit tests `test/user-role-modules.test.mjs` (6 pass).
+
+**Evidence per criterion.**
+1. `node planning/tools/prove-user-role-modules.mjs <app>` on `throwaway` (11.12.6), `tt-proof` (11.12.2), `ameristar-proof` (11.15.0): all six steps `works`, `ALL CLEAN` on each. JSON in `planning/reviews/spb-019-evidence/<app>.json`. Recorded in `tested-limits.md`.
+2. Same runs: add/remove on probe role `ZZ_RoleProbe` and on an existing role (Administrator; Administrator; ConfigurationAdmin), other roles unchanged, probe deleted, user roles equal to before. `mx check` (11.12.6) on a copy with an added role vs without: identical (`throwaway-mx-check-*.txt`; the 1081 errors are theme errors from copying without the theme folder, same in both).
+3. Refusals covered by the unit tests: unknown role/module role, unqualified name, duplicate add, missing remove, add+remove same, no System role left.
+4. `security.md` "Module roles on a user role", `gate-2-plan` step 7, `autonomous/reference/tools.md`.
+5. Suite 2.8.0, CHANGELOG entry; full suite 517/517 pass. Fresh-reviewer review pending.
