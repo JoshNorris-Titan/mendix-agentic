@@ -1,0 +1,9 @@
+# mx check on a full copy of tt-proof holding ZZ_JsonProof, after removing SPB-015's ZZ_ leftovers, 2026-11-16T19:40:30-06:00
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.2'.
+Loading the mpr file.
+The mpr file version is '11.12.2'.
+Checking app for errors...
+The app contains: 0 errors.
+# exit 0

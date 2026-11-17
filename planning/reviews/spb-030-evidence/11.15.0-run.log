@@ -1,0 +1,84 @@
+## module (MCP)
+Module 'ZZ_JsonProof' created successfully.
+## json.mjs create
+ZZ_JsonProof.JSON_Order created with 20 fields:
+(Object) Root Object
+(Object)|orderNumber OrderNumber String
+(Object)|placed Placed DateTime
+(Object)|total Total Decimal
+(Object)|paid Paid Boolean
+(Object)|big Big Long
+(Object)|customer Customer Object
+(Object)|customer|name Name String
+(Object)|customer|address Address Object
+(Object)|customer|address|city City String
+(Object)|lines Lines Array
+(Object)|lines|(Object) Line Object
+(Object)|lines|(Object)|sku Sku String
+(Object)|lines|(Object)|quantity Quantity Integer
+(Object)|lines|(Object)|tags Tags Array
+(Object)|lines|(Object)|tags|(Wrapper) Tag Wrapper
+(Object)|lines|(Object)|tags|(Wrapper)|(Value) Value String
+(Object)|tags Tags_2 Array
+(Object)|tags|(Wrapper) Tags_2Item Wrapper
+(Object)|tags|(Wrapper)|(Value) Value String
+exit 0
+## json.mjs mapping
+Mapping entities (non-persistent): Order(OrderNumber:String, Placed:DateTime, Total:Decimal, Paid:Boolean, Big:Long); Customer(Name:String); Address(City:String); Line(Sku:String, Quantity:Integer); Tag(Value:String); Tags_2Item(Value:String)
+Associations: Order_Customer (Order -> Customer), Customer_Address (Customer -> Address), Line_Order (Line -> Order), Tag_Line (Tag -> Line), Tags_2Item_Order (Tags_2Item -> Order)
+Mappings: ZZ_JsonProof.IMM_Order, ZZ_JsonProof.EMM_Order. Run mx check: Studio Pro's own check can miss problems straight after a write.
+exit 0
+## json.mjs update (add currency)
+ZZ_JsonProof.JSON_Order updated. Added: 
+  (Object)|currency Currency String
+Removed: none
+Mappings that use it (check them): ZZ_JsonProof.IMM_Order, ZZ_JsonProof.EMM_Order
+exit 0
+## json.mjs update (back)
+ZZ_JsonProof.JSON_Order updated. Added: none
+Removed: 
+  (Object)|currency Currency String
+Mappings that use it (check them; removed fields break them): ZZ_JsonProof.IMM_Order, ZZ_JsonProof.EMM_Order
+exit 0
+## json.mjs show
+(Object) Root Object
+(Object)|orderNumber OrderNumber String
+(Object)|placed Placed DateTime
+(Object)|total Total Decimal
+(Object)|paid Paid Boolean
+(Object)|big Big Long
+(Object)|customer Customer Object
+(Object)|customer|name Name String
+(Object)|customer|address Address Object
+(Object)|customer|address|city City String
+(Object)|lines Lines Array
+(Object)|lines|(Object) Line Object
+(Object)|lines|(Object)|sku Sku String
+(Object)|lines|(Object)|quantity Quantity Integer
+(Object)|lines|(Object)|tags Tags Array
+(Object)|lines|(Object)|tags|(Wrapper) Tag Wrapper
+(Object)|lines|(Object)|tags|(Wrapper)|(Value) Value String
+(Object)|tags Tags_2 Array
+(Object)|tags|(Wrapper) Tags_2Item Wrapper
+(Object)|tags|(Wrapper)|(Value) Value String
+exit 0
+## settings before
+after-startup flow: Main.ASU_App_OnStartup; time zone: America/Chicago; scheduled events: America/Chicago
+## test flow (scaffolding, copy client)
+created ZZ_JsonProof.ASU_JsonRoundTrip
+## settings.mjs after-startup
+after-startup flow: ZZ_JsonProof.ASU_JsonRoundTrip
+exit 0
+## stop app
+App stopped successfully.
+
+## restore after-startup
+after-startup flow: Main.ASU_App_OnStartup
+## delete ZZ_JsonProof
+deleted ZZ_JsonProof.ASU_JsonRoundTrip
+deleted ZZ_JsonProof.IMM_Order
+deleted ZZ_JsonProof.EMM_Order
+deleted ZZ_JsonProof.JSON_Order
+deleted module ZZ_JsonProof
+## modules left
+0

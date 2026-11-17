@@ -1,0 +1,1 @@
+ERROR: No virtual file system plugin matches "/app-logs/app.log". Patterns must start with a registered root followed by "/". Available roots: /jsactions, /theme, /themesource, /pagegen/appearanceVFSPlugin, /pagegen/customWidgetsVFS.

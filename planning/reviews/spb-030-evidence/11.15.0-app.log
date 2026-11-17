@@ -1,0 +1,195 @@
+[Info] Added admin request handler '/probes/started' with servlet class 'null'
+[Info] Added admin request handler '/probes/ready' with servlet class 'null'
+[Info] Added admin request handler '/prometheus' with servlet class 'com.mendix.metrics.prometheus.PrometheusServlet'
+[Info] Added admin request handler '/probes/alive' with servlet class 'null'
+[Info] Added servlet at '/dev/preview_file_metadata' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/preview_test_connection' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/preview_execute_oql' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/preview_check_auth_connection' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/mcp' with class 'com.mendix.mcp.McpServlet'
+[Info] Added servlet at '/dev/preview_retrieve_user_names' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/edcpreview/ExecuteDML' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/edcpreview/ExecuteSelect' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/edcpreview/GetSchemaInfo' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/edcpreview/ExecuteCallable' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/preview_data_importer_file' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/preview_send_test_email' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Added servlet at '/dev/edcpreview/TestConnection' with class 'com.mendix.m2ee.api.internal.JsonHttpServlet'
+[Info] Initializing runtime...
+[Info] Mendix Runtime 11.15.0 (build 11.15.0). Copyright © 2003-2026 Mendix Technology B.V. All rights reserved.
+[Info] Initialized runtime.
+[Info] Creating Runtime server...
+[Info] Runtime server started.
+[Info] Updating configuration...
+[Info] updateConfiguration: ApplicationRootUrl=http://localhost:8082/
+[Info] Configuration updated.
+[Info] Started metrics on Micrometer
+[Info] Using runtime version '11.15.0' for model version '11.15.0'
+[Info] Initializing InternalCore and Modules...
+[Info] Adding 0 authority certificate(s)
+[Info] Initialized InternalCore and Modules.
+[Info] Initializing ConnectionBus...
+[Info] Initialized ConnectionBus.
+[Info] Creating database...
+[Info] Created database.
+[Info] Database product information: HSQL Database Engine 2.7.4
+[Info] Database engine version: 2.7
+[Info] Upgrading database schema...
+[Info] Executing DDL commands...
+[Info] Executing 1641 database synchronization command(s)...
+[Info] Executing database synchronization commands finished.
+[Info] Executed DDL commands.
+[Info] Upgraded database schema.
+[Info] Database: HSQL Database Engine 2.7.4, name: 'default'
+Driver: HSQL Database Engine Driver 2.7.4
+[Info] Waiting for configured storage service: com.mendix.storage.localfilesystem
+[Info] Storage service: Local file system storage, uploaded files path: C:\Users\Josh\Mendix\spb-015-proof\ameristar\deployment\data\files
+[Info] Configured storage service started.
+[Info] This node is a cluster leader.
+[Info] Synchronizing model objects to the database...
+[Warning] Failed to synchronize demo users
+Caused by: java.lang.NullPointerException: Cannot invoke "com.mendix.systemwideinterfaces.core.ILanguage.getCode()" because "language" is null
+	at com.mendix.modelstorage.i18n.I18NProcessor.getInternationalizedStringForSystemText(I18NProcessor.scala:92)
+	at com.mendix.basis.objectmanagement.member.PasswordStrengthVerifier.getMessage(PasswordStrengthVerifier.scala:115)
+	at com.mendix.basis.objectmanagement.member.PasswordStrengthVerifier.verifyPassword(PasswordStrengthVerifier.scala:85)
+	at com.mendix.basis.objectmanagement.member.PasswordStrengthVerifier.verify(PasswordStrengthVerifier.scala:33)
+	at com.mendix.basis.objectmanagement.member.MendixHashStringImpl.setValue(MendixHashStringImpl.scala:39)
+	at com.mendix.basis.objectmanagement.member.MendixHashStringImpl.setValue(MendixHashStringImpl.scala:37)
+	at com.mendix.basis.objectmanagement.MendixObjectMemberImpl.parseValueFromString(MendixObjectMemberImpl.scala:190)
+	at com.mendix.basis.objectmanagement.MendixObjectImpl.setValue(MendixObjectImpl.scala:181)
+	at com.mendix.basis.objectmanagement.MendixObjectImpl.setValue(MendixObjectImpl.scala:176)
+	at com.mendix.modelstorage.synchronization.DemoUserSynchronizer.doSynchronize(DemoUserSynchronizer.scala:27)
+	at com.mendix.modelstorage.synchronization.DemoUserSynchronizer.synchronize$$anonfun$1(DemoUserSynchronizer.scala:23)
+	at scala.collection.immutable.List.foreach(List.scala:327)
+	at com.mendix.modelstorage.synchronization.DemoUserSynchronizer.synchronize(DemoUserSynchronizer.scala:23)
+	at com.mendix.modelstorage.synchronization.Synchronization.synchronizeObjectInstances$$anonfun$1(Synchronization.scala:42)
+	at com.mendix.modelstorage.synchronization.Synchronization.synchronizeObjectInstances$$anonfun$adapted$1(Synchronization.scala:47)
+	at com.mendix.modelstorage.synchronization.Synchronization.measure(Synchronization.scala:193)
+	at com.mendix.modelstorage.synchronization.Synchronization.synchronizeObjectInstances(Synchronization.scala:47)
+	at com.mendix.modelstorage.synchronization.Synchronization.synchronize$$anonfun$1(Synchronization.scala:26)
+	at com.mendix.modelstorage.synchronization.Synchronization.synchronize$$anonfun$adapted$1(Synchronization.scala:26)
+	at scala.util.Try$.apply(Try.scala:199)
+	at com.mendix.modelstorage.synchronization.Synchronization.synchronize(Synchronization.scala:26)
+	at com.mendix.basis.impl.MxRuntimeImpl.doSync$$anonfun$1$$anonfun$1(MxRuntimeImpl.scala:885)
+	at com.mendix.basis.impl.MxRuntimeImpl.doSync$$anonfun$1$$anonfun$adapted$1(MxRuntimeImpl.scala:885)
+	at scala.Function0.apply$mcV$sp(Function0.scala:42)
+	at com.mendix.basis.impl.MxRuntimeImpl.com$mendix$basis$impl$MxRuntimeImpl$$abortIfShuttingDown(MxRuntimeImpl.scala:213)
+	at com.mendix.basis.impl.MxRuntimeImpl.doSync$$anonfun$1(MxRuntimeImpl.scala:885)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:15)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:10)
+	at scala.collection.immutable.List.foreach(List.scala:327)
+	at com.mendix.basis.impl.MxRuntimeImpl.doSync(MxRuntimeImpl.scala:884)
+	at com.mendix.basis.impl.MxRuntimeImpl$Syncing$.onEntry$$anonfun$10(MxRuntimeImpl.scala:563)
+	at com.mendix.basis.impl.MxRuntimeImpl$Syncing$.onEntry$$anonfun$adapted$8(MxRuntimeImpl.scala:566)
+	at scala.Function0.apply$mcV$sp(Function0.scala:42)
+	at com.mendix.basis.impl.MxRuntimeImpl.com$mendix$basis$impl$MxRuntimeImpl$$onFailureTransitionTo(MxRuntimeImpl.scala:373)
+	at com.mendix.basis.impl.MxRuntimeImpl$Syncing$.onEntry(MxRuntimeImpl.scala:566)
+	at com.mendix.basis.impl.MxRuntimeImpl.enter(MxRuntimeImpl.scala:368)
+	at com.mendix.basis.impl.MxRuntimeImpl.com$mendix$basis$impl$MxRuntimeImpl$$transitionTo(MxRuntimeImpl.scala:359)
+	at com.mendix.basis.impl.MxRuntimeImpl$DbCreated$.start(MxRuntimeImpl.scala:455)
+	at com.mendix.basis.impl.MxRuntimeImpl.$anonfun$1$$anonfun$1(MxRuntimeImpl.scala:248)
+	at com.mendix.basis.impl.MxRuntimeImpl.$anonfun$1$$anonfun$adapted$1(MxRuntimeImpl.scala:249)
+	at com.mendix.util.startupmeter.StartUpMeter.measure(StartUpMeter.scala:67)
+	at com.mendix.basis.impl.MxRuntimeImpl.$anonfun$1(MxRuntimeImpl.scala:249)
+	at scala.util.Try$.apply(Try.scala:199)
+	at com.mendix.basis.impl.MxRuntimeImpl.tryStart(MxRuntimeImpl.scala:251)
+	at com.mendix.basis.impl.MxRuntimeImpl.start(MxRuntimeImpl.scala:229)
+	at com.mendix.m2ee.appcontainer.AppContainer.startRuntime(AppContainer.scala:407)
+	at com.mendix.m2ee.appcontainer.actions.StartAction.execute(StartAction.scala:16)
+	at com.mendix.m2ee.appcontainer.server.handler.HttpAdminHandler.service$$anonfun$1(HttpAdminHandler.scala:89)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:15)
+	at scala.runtime.function.JProcedure1.apply(JProcedure1.java:10)
+	at scala.util.Using$.resource(Using.scala:298)
+	at com.mendix.m2ee.appcontainer.server.handler.HttpAdminHandler.service(HttpAdminHandler.scala:110)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:590)
+	at org.eclipse.jetty.ee8.servlet.ServletHolder.handle(ServletHolder.java:654)
+	at org.eclipse.jetty.ee8.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1376)
+	at org.eclipse.jetty.ee8.servlet.ServletHandler.doHandle(ServletHandler.java:454)
+	at org.eclipse.jetty.ee8.nested.ScopedHandler.nextHandle(ScopedHandler.java:179)
+	at org.eclipse.jetty.ee8.nested.ContextHandler.doHandle(ContextHandler.java:887)
+	at org.eclipse.jetty.ee8.nested.ScopedHandler.nextScope(ScopedHandler.java:150)
+	at org.eclipse.jetty.ee8.servlet.ServletHandler.doScope(ServletHandler.java:423)
+	at org.eclipse.jetty.ee8.nested.ScopedHandler.nextScope(ScopedHandler.java:148)
+	at org.eclipse.jetty.ee8.nested.ContextHandler.doScope(ContextHandler.java:826)
+	at org.eclipse.jetty.ee8.nested.ScopedHandler.handle(ScopedHandler.java:115)
+	at org.eclipse.jetty.ee8.nested.ContextHandler.handle(ContextHandler.java:1462)
+	at org.eclipse.jetty.ee8.nested.HttpChannel$RequestDispatchable.dispatch(HttpChannel.java:1307)
+	at org.eclipse.jetty.ee8.nested.HttpChannel.dispatch(HttpChannel.java:628)
+	at org.eclipse.jetty.ee8.nested.HttpChannel.handle(HttpChannel.java:468)
+	at org.eclipse.jetty.ee8.nested.ContextHandler$CoreContextHandler$CoreToNestedHandler.handle(ContextHandler.java:2570)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.server.internal.HttpConnection.onFillable(HttpConnection.java:420)
+	at org.eclipse.jetty.server.internal.HttpConnection$FillableCallback.succeeded(HttpConnection.java:1790)
+	at org.eclipse.jetty.io.FillInterest.fillable(FillInterest.java:105)
+	at org.eclipse.jetty.io.SelectableChannelEndPoint$1.run(SelectableChannelEndPoint.java:54)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.runTask(AdaptiveExecutionStrategy.java:492)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.epcRunTask(AdaptiveExecutionStrategy.java:428)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.consumeTask(AdaptiveExecutionStrategy.java:401)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.tryProduce(AdaptiveExecutionStrategy.java:255)
+	at org.eclipse.jetty.util.thread.strategy.AdaptiveExecutionStrategy.run(AdaptiveExecutionStrategy.java:204)
+	at org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run(ReservedThreadExecutor.java:317)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[Info] Synchronizing task queues...
+[Info] Synchronized task queues.
+[Info] Synchronized model objects.
+[Info] Deleting old sessions from database...
+[Info] Deleted old sessions from database.
+[Warning] MxAdmin user with username 'orionx_admin' does not exist!
+[Info] Initializing license subsystem.
+[Info] PredefinedLicenseService, clear license: This license:
+- is a developer license: true
+- has concurrent user restrictions: true
+- license type: Unspecified
+- runtime mode: Unspecified
+- company: 
+- separate anonymous users: false
+- expiration date: Unspecified
+- components: 
+- products: Map()
+- user limitations: 6 Specified Named
+[Warning] The runtime has been started using a trial license, the framework will be terminated when the maximum time is exceeded!
+[Info] Initialized license.
+[Info] Initializing task queue manager with configuration: System.MendixWorkflows-WorkflowExecution(cc8b48dd-2c7e-4aa0-a614-3c683349cb72) -> Parallelism: 5 (node local), System.MendixWorkflows-DefaultTaskExecution(9d554d4e-7cf8-4a35-9504-a9f600f28e41) -> Parallelism: 3 (node local), Core.BatchQueue(c0bb7e07-3c0e-4cee-8d4b-83e7e04bb9cf) -> Parallelism: 1 (cluster wide), System.ScheduledEventsQueue(59651013-f9bc-4fc1-b435-276439b07899) -> Parallelism: 10 (node local).
+[Info] ML Engine is initialized.
+[Info] Initializing Workflow Engine...
+[Info] Workflow Engine is initialized.
+[Info] Running after-startup-action...
+[Info] JSONPROOF-IN {"orderNumber":"A-100","placed":"2026-01-01T10:00:00Z","total":12.5,"paid":true,"big":3000000000,"customer":{"name":"Ann","address":{"city":"Tulsa"}},"lines":[{"sku":"X1","quantity":2,"tags":["gift"]},{"sku":"X2","quantity":1,"tags":["rush"]}],"tags":["priority"]}
+[Info] JSONPROOF-OUT {"orderNumber":"A-100","placed":"2026-01-01T10:00:00.000Z","total":12.5,"paid":true,"big":3000000000,"customer":{"name":"Ann","address":{"city":"Tulsa"}},"lines":[{"sku":"X1","quantity":2,"tags":["gift"]},{"sku":"X2","quantity":1,"tags":["rush"]}],"tags":["priority"]}
+[Info] Successfully ran after-startup-action.
+[Info] Scheduling all periodic actions.
+[Info] Scheduling all cluster management actions. It will: cleanup expired sessions from the database; populate missing file document sizes; cleanup orphaned files; cleanup leftover unreferenced file entries; cleanup old scheduled event information from the database; cleanup old processed tasks from the database.
+[Info] Scheduled all periodic actions. It will: expire sessions; cleanup expired nodes; rate limiter clean up; cleanup unreferenced files
+[Info] Synchronizing scheduled events: None
+[Info] ActionFactory: NOT scheduling Core.ChangeLog_Prune (disabled in configuration).
+[Info] ActionFactory: NOT scheduling Core.OrderPage_PruneDrafts (disabled in configuration).
+[Info] Scheduling ClusterManagement-CleanupProcessedTasks to run every 300000 milliseconds, starting at 2026-11-16 19:40:46 (UTC)
+[Info] Scheduling ClusterManagement-CleanupBackgroundJobs to run every 300000 milliseconds, starting at 2026-11-16 19:36:36 (UTC)
+[Info] Scheduling ClusterManagement-CleanupTmpDocuments to run every 300000 milliseconds, starting at 2026-11-16 19:36:36 (UTC)
+[Info] Scheduling ClusterManagement-CleanupScheduledEvents to run every 300000 milliseconds, starting at 2026-11-16 19:39:56 (UTC)
+[Info] Scheduling ClusterManagement-CleanupUnreferencedFiles to run every 300000 milliseconds, starting at 2026-11-16 19:39:06 (UTC)
+[Info] Scheduling ClusterManagement-CleanupSessions to run every 300000 milliseconds, starting at 2026-11-16 19:36:36 (UTC)
+[Info] Scheduling ClusterManagement-PopulateFileDocumentSizes to run every 300000 milliseconds, starting at 2026-11-16 19:37:26 (UTC)
+[Info] Scheduling ClusterManagement-CleanupOrphanedFiles to run every 300000 milliseconds, starting at 2026-11-16 19:38:16 (UTC)
+[Info] Scheduling ClusterManagement-CleanupSynchronizationHistory to run every 300000 milliseconds, starting at 2026-11-16 19:36:36 (UTC)
+[Info] Scheduling ClusterManagement-CleanupOfflineGUIDs to run every 300000 milliseconds, starting at 2026-11-16 19:36:36 (UTC)
+[Info] Scheduling ClusterManagement-UnblockUsers to run every 5 minutes, starting at 2026-11-16 19:36:40 (UTC)
+[Info] Scheduling ClusterManagement-CleanupOfflineSyncHistory to run every 300000 milliseconds, starting at 2026-11-16 19:36:36 (UTC)
+[Info] Scheduling ClusterManagement-CacheClusterStatistics to run every 10 minutes, starting at 2026-11-16 19:36:40 (UTC)
+[Info] Synchronized scheduled events.
+[Info] Checking whether there are tasks owned by missing nodes.
+[Info] Skip starting Event Streams Change Observer
+[Info] Snapshot decision: 0 entities to snapshot (0 changed, 0 forced); skipping 0 unchanged
+[Info] Added request handler '' with class 'com.mendix.webui.requesthandling.ResourceRequestHandler'
+[Info] Added request handler 'xas/' with class 'com.mendix.webui.requesthandling.ClientRequestHandler'
+[Info] Added request handler 'file' with class 'com.mendix.webui.requesthandling.FileRequestHandler'
+[Info] Added request handler 'p/' with class 'com.mendix.webui.requesthandling.PageUrlRequestHandler'
+[Info] Added request handler 'manifest.webmanifest' with class 'com.mendix.webui.requesthandling.WebAppManifestHandler'
+[Info] Added WebSocket endpoint '/mxdevtools/' with class 'com.mendix.webui.requesthandling.DevtoolsEndpoint'
+[Info] Mendix Runtime successfully started, the application is now available.
+[Info] Added request handler 'debugger/' with class 'com.mendix.modules.debugger.internal.DebuggerHandler'

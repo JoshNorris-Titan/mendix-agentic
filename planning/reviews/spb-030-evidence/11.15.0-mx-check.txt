@@ -1,0 +1,9 @@
+# mx check on a full copy of ameristar-proof holding ZZ_JsonProof (structure, entities, both mappings, ASU_JsonRoundTrip as after-startup), 2026-11-16T19:24:25-06:00
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.15.0'.
+Loading the mpr file.
+The mpr file version is '11.15.0'.
+Checking app for errors...
+The app contains: 0 errors.
+# exit 0

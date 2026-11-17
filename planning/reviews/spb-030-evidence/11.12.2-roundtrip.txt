@@ -1,0 +1,3 @@
+in:  {"orderNumber":"A-100","placed":"2026-01-01T10:00:00Z","total":12.5,"paid":true,"big":3000000000,"customer":{"name":"Ann","address":{"city":"Tulsa"}},"lines":[{"sku":"X1","quantity":2,"tags":["gift"]},{"sku":"X2","quantity":1,"tags":["rush"]}],"tags":["priority"]}
+out: {"orderNumber":"A-100","placed":"2026-01-01T10:00:00.000Z","total":12.5,"paid":true,"big":3000000000,"customer":{"name":"Ann","address":{"city":"Tulsa"}},"lines":[{"sku":"X1","quantity":2,"tags":["gift"]},{"sku":"X2","quantity":1,"tags":["rush"]}],"tags":["priority"]}
+same JSON: true

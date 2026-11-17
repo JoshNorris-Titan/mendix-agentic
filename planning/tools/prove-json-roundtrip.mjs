@@ -35,7 +35,11 @@ if (cmd === "flow") {
       outputMethod: { $Type: "Microflows$VariableExport", outputVariableName: "Output" } }, 550),
     log("JSONPROOF-IN", "Input", 700),
     log("JSONPROOF-OUT", "Output", 850),
-    { $ID: id(), $Type: "Microflows$EndEvent", relativeMiddlePoint: { x: 1000, y: 200 }, size: { width: 20, height: 20 }, returnValue: "true", documentation: "" },
+    // --persist <Module.Entity>: also store both texts, tagged, in a stored record (InText, OutText). On 11.12.x the
+    // app log isn't readable outside Studio Pro, but the built-in database writes each insert as SQL text to disk
+    ...(opt("persist") ? [act({ $Type: "Microflows$CreateObjectAction", entity: opt("persist"), outputVariableName: "Proof", commit: "Yes", refreshInClient: false,
+      items: [["InText", "Input", "JSONPROOF-IN"], ["OutText", "Output", "JSONPROOF-OUT"]].map(([attr, v, tag]) => ({ $Type: "Microflows$MemberChange", attribute: `${opt("persist")}.${attr}`, association: "", type: "Set", value: `'${tag} ' + $${v}` })) }, 925)] : []),
+    { $ID: id(), $Type: "Microflows$EndEvent", relativeMiddlePoint: { x: 1050, y: 200 }, size: { width: 20, height: 20 }, returnValue: "true", documentation: "" },
   ];
   const flows = objects.slice(1).map((o, i) => ({ $Type: "Microflows$SequenceFlow", origin: objects[i].$ID, destination: o.$ID, originConnectionIndex: 1, destinationConnectionIndex: 3,
     isErrorHandler: false, caseValues: [], line: { $Type: "Microflows$BezierCurve", originControlVector: { width: 0, height: 0 }, destinationControlVector: { width: 0, height: 0 } } }));
@@ -48,12 +52,24 @@ if (cmd === "flow") {
   console.log(`created ${r.$QualifiedName ?? `${mod}.ASU_JsonRoundTrip`}`);
 } else if (cmd === "check") {
   const text = fs.readFileSync(rest[0], "utf8");
-  const grab = (tag) => { const i = text.lastIndexOf(`${tag} `); if (i < 0) return null; const s = text.slice(i + tag.length + 1); const end = s.search(/\r?\n(?=\S)|$/); return s.slice(0, end).trim(); };
+  // the JSON value right after the last "<tag> ": its matching closing bracket, minding strings, so it reads the same
+  // from a log line or from inside a SQL insert in the built-in database's log
+  const grab = (tag) => {
+    const i = text.lastIndexOf(`${tag} `); if (i < 0) return null;
+    const s = text.slice(i + tag.length + 1);
+    let depth = 0, inStr = false, esc = false;
+    for (let j = 0; j < s.length; j++) {
+      const c = s[j];
+      if (inStr) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inStr = false; continue; }
+      if (c === '"') inStr = true; else if (c === "{" || c === "[") depth++; else if (c === "}" || c === "]") { depth--; if (depth === 0) return s.slice(0, j + 1); }
+    }
+    return null;
+  };
   const inn = grab("JSONPROOF-IN"), out = grab("JSONPROOF-OUT");
   if (!inn || !out) { console.log(`NOT FOUND: in=${!!inn} out=${!!out}`); process.exit(1); }
   // keys in any order; a date-time compared by the moment it stands for (the export may write it differently)
   const sortKeys = (v) => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys(v[k])]))
-    : typeof v === "string" && /^d{4}-dd-ddT/.test(v) && !Number.isNaN(Date.parse(v)) ? `@${Date.parse(v)}` : v;
+    : typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v) && !Number.isNaN(Date.parse(v)) ? `@${Date.parse(v)}` : v;
   const a = sortKeys(JSON.parse(inn)), b = sortKeys(JSON.parse(out));
   const same = JSON.stringify(a) === JSON.stringify(b);
   console.log(`in:  ${inn}\nout: ${out}\nsame JSON: ${same}`);
