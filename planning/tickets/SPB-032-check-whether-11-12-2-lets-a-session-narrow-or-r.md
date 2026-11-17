@@ -1,6 +1,6 @@
 ---
 id: SPB-032
-title: "On 11.12.2 sessions change and remove access rules themselves by retiring the old rule"
+title: On 11.12.2 sessions change and remove access rules themselves by retiring the old rule
 type: spike
 status: in-review
 priority: P2
@@ -11,7 +11,6 @@ labels: [studio-pro, security]
 depends_on: []
 requested_by: 
 ---
-
 
 # SPB-032 — Check whether 11.12.2 lets a session narrow or remove an access rule it created itself
 
@@ -25,7 +24,7 @@ SPB-015 found that 11.12.2 (Titan Time, WebCoQuote, DataConnect, Purchasing) ref
 - [x] A workaround built only from operations 11.12.2 accepts is proven: retire the old rule (XPath `[false()]`, roles kept) and add a corrected copy; the error check stays clean right after and minutes later. Taking the roles off instead is recorded as failing ("No module role(s) selected"). Evidence: `4-swap.txt`, `7-helper-check.txt`, `8-false-xpath.txt`, `9-errors-later.txt`.
 - [x] `access-rules.mjs` prints the retire calls on 11.12.2 for member rights, default rights and remove rule, skips retired rules when matching, and `check` passes on the result; the tests cover it and the version table reads Claude on 11.12.2. Live: plan, calls, check exit 0 on `Main.Assignment`'s Anonymous rule (`10-helper-plan.txt`, `11-calls.txt`, `12-helper-check.txt`).
 - [x] `security.md`, `tested-limits.md`, `scripts.md`, `gate-2-plan` and the research notes say so.
-- [ ] Released as suite 2.7.0 after a fresh no-context review; plugin tests pass (`13-suite-tests.txt`: 509/509).
+- [x] Released as suite 2.7.0 after two fresh no-context reviews (6 then 3 findings, all fixed); plugin tests 511/511 (`13-suite-tests.txt`). Tag `mendix-agentic--v2.7.0`, main and release at 2f1509d.
 
 ## Notes
 

@@ -19,7 +19,7 @@ _32 tickets, 9 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | Check whether 11.12.2 lets a session narrow or remove an access rule it created itself | spike | in-review | P2 | S |
+| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | in-review | P2 | S |
 
 ## Ready to pick up
 
@@ -73,7 +73,7 @@ _backlog · 4/5 done_
 | [SPB-023](SPB-023-proof-copies-need-a-git-remote-or-studio-pro-11.md) | Proof copies need a git remote or Studio Pro 11.15 fails to open them | task | done | P3 |  |
 | [SPB-024](SPB-024-prove-two-role-edits-and-generalization-reads-fo.md) | Prove two-role edits and generalization reads for access rules | task | cancelled | P3 |  |
 | [SPB-025](SPB-025-two-plugin-tests-fail-under-the-full-parallel-ru.md) | Two plugin tests fail under the full parallel run but pass alone | bug | backlog | P3 |  |
-| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | Check whether 11.12.2 lets a session narrow or remove an access rule it created itself | spike | in-review | P2 | S |
+| [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | in-review | P2 | S |
 
 ## Closed
 
