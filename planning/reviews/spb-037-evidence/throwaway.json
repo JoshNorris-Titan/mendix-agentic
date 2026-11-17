@@ -1,0 +1,247 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-17T19:50:21.807Z",
+ "cases": [
+  {
+   "name": "delete-with-dependents",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Target"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Target",
+    "deleted": [
+     "ZZ_RA.SUB_Target"
+    ],
+    "deletedAlong": [
+     "ZZ_RA.SUB_Only"
+    ],
+    "fixed": [
+     "take the call to ZZ_RA.SUB_Target out of ZZ_RB.ACT_Caller (the flow joined around it)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "orphanDeletedAlong": true,
+    "sharedKept": true,
+    "callerSplicedKeepsOtherCall": true,
+    "otherUntouched": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "undone": 3,
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "ok": true
+  },
+  {
+   "name": "delete-replace-with",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.SUB_New",
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.SUB_New"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "repointed": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "undone": 2,
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "ok": true
+  },
+  {
+   "name": "rename-document",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.SUB_Name",
+    "to": "SUB_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.SUB_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Name -> ZZ_RA.SUB_NewName",
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Name -> ZZ_RA.SUB_NewName"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.SUB_Name -> SUB_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RA.SUB_NewName": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "undone": 2,
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "ok": true
+  },
+  {
+   "name": "move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.SUB_Mover",
+    "to": "ZZ_RB/Moved/Deeper"
+   },
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.SUB_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Mover -> ZZ_RB.SUB_Mover",
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Mover -> ZZ_RB.SUB_Mover"
+    ],
+    "moved": [
+     "ZZ_RA.SUB_Mover -> ZZ_RB/Moved/Deeper/SUB_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true,
+    "oldGone": true,
+    "newThere": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.SUB_Mover": "CLEAN"
+   },
+   "undone": 2,
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.SUB_Mover": "Could not find 'ZZ_RB.SUB_Mover'"
+   },
+   "ok": true
+  },
+  {
+   "name": "delete-module-called-from-another",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA",
+    "deleted": [
+     "ZZ_RA",
+     "ZZ_RA.SUB_InModule"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "take the call to ZZ_RA.SUB_InModule out of ZZ_RB.ACT_Caller (the flow joined around it)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "moduleGone": true,
+    "callerSpliced": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "error": "POST /model/units -> 500 {\"errorMessage\":\"Error while handling request\",\"errorDetails\":\"System.ArgumentException: Container not found\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.CreateUnit(IProject project, Guid containerId, JsonObject unitJson) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 441\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelWebHandler.CreateUnit(IProject projec",
+   "ok": false
+  },
+  {
+   "name": "delete-page-in-menu-and-button",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA"
+   },
+   "error": "Cannot read properties of undefined (reading 'page')",
+   "ok": false
+  },
+  {
+   "name": "delete-folder",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA/Gone"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA/Gone",
+    "deleted": [
+     "ZZ_RA/Gone",
+     "ZZ_RA.SUB_InFolder"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "take the call to ZZ_RA.SUB_InFolder out of ZZ_RB.ACT_Caller (the flow joined around it)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerSpliced": true,
+    "docGone": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "undone": 3,
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Caller": "CLEAN"
+   },
+   "ok": true
+  }
+ ],
+ "refusals": {
+  "delete WebActions": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}
