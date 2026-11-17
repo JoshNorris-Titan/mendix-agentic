@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.13.0 (2026-11-17)
+
+**Sessions can delete, rename and move documents, folders and whole modules, and fix what used them (SPB-037).**
+New `autonomous/scripts/restructure.mjs plan|apply|undo` works through Studio Pro's model service. A delete goes
+ahead with dependents: a flow, page or snippet nothing else needs any more is deleted along (never one marked as
+used), and anything still used keeps working with the broken link taken out (a call spliced out of its flow, a menu
+item or button removed) or pointed at `--replace-with`. What it can't take out safely (a home page, a menu item with
+sub-items) stops the plan. A rename updates every reference. A move copies to the new module or folder, repoints
+callers, maps module roles by name, and deletes the old one. `undo` puts every touched unit back from the plan's
+snapshots (a module brought back sits at the end of the App Explorer: saving its place hangs Studio Pro).
+Marketplace modules and `System` are refused unless named with `--allow-module`; renaming a module stays
+Josh's Studio Pro step (the service refuses it). Gate 1 now says plainly what goes away, Gate 2 lists every
+deletion, and "auto-approve" stops on any delete or move to another module. `model.mjs` gained `all()` and
+`createAs()`; its `delete` is no longer the documented route.
+
+- **What each project gets:** delete, rename and move as Claude steps wherever `autonomous` settings carry a
+  `modelPort`; Josh's Studio Pro step otherwise.
+- **What a project must do:** take this release. If Studio Pro stops answering mid-restructure, close it, discard
+  the checkout's changes and reopen (`studio-pro-authoring/reference/scripts.md`).
+
 ## 2.12.0 (2026-11-17)
 
 **The shell may write into a Mendix checkout again; the guard only stops mxcli and mx model writes (SPB-038).**

@@ -3,14 +3,14 @@
 
 # Backlog
 
-_39 tickets, 9 open._
+_41 tickets, 11 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 5 |
-| ready | 3 |
+| ready | 5 |
 | in-progress | 1 |
 | done | 29 |
 | cancelled | 1 |
@@ -28,6 +28,8 @@ _39 tickets, 9 open._
 | [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | ready | P1 | S |
 | [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | ready | P2 | S |
+| [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | ready | P2 | M |
+| [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | ready | P2 | S |
 
 ## By epic
 
@@ -80,6 +82,8 @@ _backlog · 4/5 done_
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | in-progress | P1 | L |
 | [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |
 | [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | backlog | P3 |  |
+| [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | ready | P2 | M |
+| [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | ready | P2 | S |
 
 ## Closed
 

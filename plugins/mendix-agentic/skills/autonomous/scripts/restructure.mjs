@@ -20,7 +20,7 @@
 // undo    puts back every unit the plan changed or deleted, with its own ids (identical on 11.12.6, SPB-037), and
 //         removes the copies a move made. Works while Studio Pro is open; no git reset needed.
 // Marketplace modules and System are refused unless named with --allow-module.
-// Library: makePlan(m, mprDir, opts) / applyPlan(m, P, mprDir, save) / undoPlan(m, P); m is model.mjs's model() or
+// Library: makePlan(m, mprDir, opts) / applyPlan(m, P, mprDir, save) / undoPlan(m, P, save); m is model.mjs's model() or
 // anything with the same all/get/list/ops/remove/createAs/moduleId (the planning proof uses its own connection).
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -136,12 +136,15 @@ const rank = (u) => u.$Type === "Projects$Module" ? 0 : u.$Type === "Projects$Fo
 
 const SINGLETONS = new Set(["DomainModels$DomainModel", "Security$ModuleSecurity", "Projects$ModuleSettings"]);
 
-export async function undoPlan(m, P) {
+export async function undoPlan(m, P, save = () => {}) {
   // 1. what was deleted comes back with its own ids, containers before what's in them
   const now = new Set((await m.all()).map((u) => u.$ID));
-  const recreated = new Map(); // a module's singletons come back under new ids: snapshot id -> new id
+  // a module and its singletons come back under new ids: snapshot id -> new id, kept in the plan as it grows so a
+  // second undo after a half-done one doesn't make the module again
+  const recreated = new Map(Object.entries(P.recreated ?? {}));
+  const mark = (from, to) => { recreated.set(from, to); P.recreated = Object.fromEntries(recreated); save(); };
   for (const s of [...P.snapshot].sort((a, b) => rank(a.unit) - rank(b.unit))) {
-    if (now.has(s.id)) continue;
+    if (now.has(recreated.get(s.id) ?? s.id)) continue;
     if (SINGLETONS.has(s.unit.$Type)) {
       // a module made again comes with its own domain model, security and settings, which can't be deleted; the
       // snapshot's content is put into them instead
@@ -153,8 +156,9 @@ export async function undoPlan(m, P) {
         if (Array.isArray(v) && v.every((e) => e && typeof e === "object" && e.$ID)) v.forEach((e, i) => ops.push({ type: "createElement", element: e }, { type: "insertElement", unitId: fresh.$ID, targetId: fresh.$ID, propertyName: k, index: i, elementId: e.$ID }));
         else if (v === null || typeof v !== "object") { if (fresh[k] !== v) ops.push({ type: "setProperty", unitId: fresh.$ID, targetId: fresh.$ID, propertyName: k, value: v }); }
       }
-      if (ops.length) await m.ops(fresh.$ID, ops);
-      recreated.set(s.id, fresh.$ID);
+      try { if (ops.length) await m.ops(fresh.$ID, ops); }
+      catch (e) { throw new Error(`UNDO INCOMPLETE: filling ${s.unit.$Type} in ${s.module}: ${e.message.slice(0, 200)}`); }
+      mark(s.id, fresh.$ID);
       continue;
     }
     const where = recreated.get(s.container) ?? s.container ?? (s.module ? await m.moduleId(s.module) : null);
@@ -164,21 +168,24 @@ export async function undoPlan(m, P) {
     catch (e) { throw new Error(`UNDO INCOMPLETE: ${s.unit.$Type} ${s.unit.name ?? s.id} into ${where}: ${e.message.slice(0, 200)}`); }
     // a module comes back under a new id (11.12.6; documents and folders keep theirs): what was inside it follows
     if (made?.$ID && made.$ID !== s.id) {
-      recreated.set(s.id, made.$ID);
-      // and is placed at the end of the App Explorer: its sortIndex (and any other plain value) goes back
-      const back = Object.entries(s.unit).filter(([k, v]) => !k.startsWith("$") && (v === null || typeof v !== "object") && made[k] !== v)
+      mark(s.id, made.$ID);
+      // its plain values go back, except sortIndex: saving a module's sortIndex hangs Studio Pro (11.12.6 and
+      // 11.15.0, SPB-037), so a module brought back sits at the end of the App Explorer
+      const back = Object.entries(s.unit).filter(([k, v]) => !k.startsWith("$") && k !== "sortIndex" && (v === null || typeof v !== "object") && made[k] !== v)
         .map(([k, v]) => ({ type: "setProperty", unitId: made.$ID, targetId: made.$ID, propertyName: k, value: v }));
-      if (back.length) await m.ops(made.$ID, back);
+      try { if (back.length) await m.ops(made.$ID, back); }
+      catch (e) { throw new Error(`UNDO INCOMPLETE: ${s.unit.name ?? s.id}'s values: ${e.message.slice(0, 200)}`); }
     }
   }
   // 2. every change to a kept unit, undone in reverse order
-  for (const u of [...(P.undo ?? [])].reverse()) await m.ops(u.unitId, u.ops);
+  // (counted in the plan, so a second undo doesn't reverse a change twice)
+  const rev = [...(P.undo ?? [])].reverse();
+  for (let i = P.reversed ?? 0; i < rev.length; i++) { await m.ops(rev[i].unitId, rev[i].ops); P.reversed = i + 1; save(); }
   // 3. the copies and folders a move made go
   for (const id of [...(P.created ?? []), ...(P.createdFolders ?? [])].reverse()) await m.remove(id).catch(() => {});
   const back = new Set((await m.all()).map((u) => u.$ID));
   const missing = P.snapshot.filter((s) => !back.has(recreated.get(s.id) ?? s.id));
   if (missing.length) throw new Error(`UNDO INCOMPLETE: ${missing.map((s) => s.unit.name ?? s.id).join(", ")} not back; put the rest back from the restore point`);
-  P.recreated = Object.fromEntries(recreated);
   return P.snapshot.length;
 }
 
@@ -214,7 +221,7 @@ if (cli) {
       if (!planFile) throw new Error(`${cmd} needs --plan <file> from restructure.mjs plan`);
       const P = JSON.parse(fs.readFileSync(planFile, "utf8"));
       if (P.app !== app) throw new Error(`the plan is for ${P.app}, not ${app}`);
-      if (cmd === "undo") { console.log(`UNDONE: ${await undoPlan(m, P)} unit(s) back as they were`); process.exit(0); }
+      if (cmd === "undo") { console.log(`UNDONE: ${await undoPlan(m, P, () => fs.writeFileSync(planFile, JSON.stringify(P, null, 1)))} unit(s) back as they were`); process.exit(0); }
       await applyPlan(m, P, mprDir, () => fs.writeFileSync(planFile, JSON.stringify(P, null, 1)));
       for (const d of P.done) console.log(`done: ${d}`);
       if (P.left.length) { console.log(`LEFT POINTING AT A GONE NAME (run undo --plan ${planFile}):\n  ${P.left.join("\n  ")}`); process.exit(1); }

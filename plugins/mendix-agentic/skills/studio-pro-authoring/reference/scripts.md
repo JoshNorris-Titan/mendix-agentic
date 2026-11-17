@@ -173,11 +173,20 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   - Renaming a module: the model service answers `MODULE_RENAME_FORBIDDEN`. Josh renames it in
     Studio Pro, whose own rename fixes every reference.
 - **Lag:** folders are read from the `.mpr` on disk, which Studio Pro writes a few seconds after a
-  change. Plan a folder target only after that.
+  change. Plan a folder target only after that, and plan a delete only after that too: a document
+  whose folder isn't on disk yet is snapshotted in its module, and undo puts it back there.
+- **Captions and other typed text** are never matched as references. A rename or move updates a
+  call's caption only when it was exactly the old name; a button or menu caption saying the old name
+  stays as typed.
 - **Proven on 11.12.6 and 11.15.0** (SPB-037, `planning/tools/prove-restructure.mjs`): delete with
   dependents, `--replace-with`, rename, a move across modules into new folders, a module delete with
   callers in another module, a page used by a menu item and a button, a folder delete. Each case was
   undone exactly afterwards. The refusals were checked too.
+- **Saving a module's `sortIndex` hangs Studio Pro** (11.12.6, every time): the save never returns,
+  Studio Pro's main thread is stuck and MCP stops answering. Undo doesn't put it back, so a module
+  brought back sits at the end of the App Explorer. Other hangs were seen, not tied to a cause yet:
+  close Studio Pro, discard the checkout's changes and reopen. A second `undo` after a half-done one
+  carries on from where it stopped (the plan file records progress); that is untested against Studio Pro.
 
 ## Also here
 

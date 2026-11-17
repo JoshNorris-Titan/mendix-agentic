@@ -19,7 +19,8 @@
 
 const DOC_TYPES_ORPHANABLE = new Set(["Microflows$Microflow", "Microflows$Nanoflow", "Pages$Page", "Pages$Snippet"]);
 const PROTECTED_MODULES = new Set(["System"]);
-// text a person typed, never a reference (a caption saying the old name is updated by repoint(), not matched)
+// text a person typed, never a reference (repoint() updates a call's caption only when it was exactly the old name;
+// other captions are left as typed)
 const FREE_TEXT = new Set(["caption", "documentation", "name", "text", "tooltip"]);
 const READONLY_KEYS =["$UnitID", "$BaseTypes", "$ModuleName", "$QualifiedName", "$ContainerID"];
 

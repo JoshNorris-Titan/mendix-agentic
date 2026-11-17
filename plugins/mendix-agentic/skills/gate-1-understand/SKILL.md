@@ -168,6 +168,9 @@ carries, in order:
 - **"Where my reading has moved"** when it has;
 - **what changes outside the workspace** (cloud settings, other systems, people to tell), when
   anything does;
+- **what goes away**, when the work deletes, renames or moves part of the app: say it plainly (a
+  screen, a step, a whole area of the app), and that whatever else used it is either removed too
+  (nothing needs it any more) or kept and fixed. The exact list is in the Gate 2 plan;
 - **settled so far** (from round 2);
 - the **design(s)**, only for a visible change: each selectable with its own notes box;
 - the **open questions**: each with radio options, the recommended one preselected and labelled, a

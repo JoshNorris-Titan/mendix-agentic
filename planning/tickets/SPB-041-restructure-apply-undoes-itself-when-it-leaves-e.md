@@ -1,0 +1,27 @@
+---
+id: SPB-041
+title: restructure apply undoes itself when it leaves errors
+type: task
+status: ready
+priority: P2
+epic: 
+estimate: S
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-041 — restructure apply undoes itself when it leaves errors
+
+## Context
+
+Follow-up to SPB-037 (2026-11-17). Today restructure.mjs apply stops with exit 1 when a reference to a gone name is left, and prints the documents to error-check; the session must run undo itself. SPB-037 asked that the helper end only on a clean error check and roll back by itself otherwise. Josh released 2.13.0 without it.
+
+## Acceptance criteria
+
+- [ ] restructure.mjs apply runs the error check on every changed document and, if any is not clean or a reference to a gone name is left, runs undo itself and reports what was left.
+- [ ] Proven on the throwaway with a case built to leave an error: the app ends as before, the run exits non-zero.
+- [ ] Shipped as a mendix-agentic release.
+
+## Notes
