@@ -3,7 +3,7 @@
 
 # Backlog
 
-_36 tickets, 8 open._
+_36 tickets, 7 open._
 
 ## Status
 
@@ -11,15 +11,12 @@ _36 tickets, 8 open._
 | --- | --- |
 | backlog | 4 |
 | ready | 3 |
-| in-review | 1 |
-| done | 27 |
+| done | 28 |
 | cancelled | 1 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | in-review | P2 | M |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -76,7 +73,7 @@ _backlog · 4/5 done_
 | [SPB-033](SPB-033-prove-the-suite-s-studio-pro-save-on-a-real-unsa.md) | Prove the suite's Studio Pro save on a real unsaved change, and settle whether 11.12.2 writes save themselves | spike | backlog | P2 | S |
 | [SPB-034](SPB-034-convert-flows-in-marketplace-modules-without-ask.md) | Convert flows in Marketplace modules without asking Josh | story | backlog | P3 | S |
 | [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | done | P2 | M |
-| [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | in-review | P2 | M |
+| [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |
 
 ## Closed
 
@@ -110,3 +107,4 @@ _backlog · 4/5 done_
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | done | P1 | M |
 | [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |
 | [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | done | P2 | M |
+| [SPB-036](SPB-036-reconnect-to-studio-pro-automatically-after-the.md) | Reconnect to Studio Pro automatically after the suite opens it | story | done | P2 | M |

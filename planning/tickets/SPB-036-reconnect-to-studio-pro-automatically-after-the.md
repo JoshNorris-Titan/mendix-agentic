@@ -2,7 +2,7 @@
 id: SPB-036
 title: Reconnect to Studio Pro automatically after the suite opens it
 type: story
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: M
