@@ -52,8 +52,17 @@ export async function makePlan(m, mprDir, { action, target, to, replaceWith, all
       }
     }
   }
+  // where each unit lives: the disk's container when the model still has it (the .mpr lags a write by seconds), else
+  // its module, else (a module) the project
+  const project = all.find((u) => u.$Type === "Projects$Project")?.$ID ?? null;
+  const moduleIdOf = (name) => ix.modules.find((x) => x.name === name)?.$ID ?? null;
+  const where = (u) => {
+    const c = ix.containers.get(u.$ID);
+    if (c && (ix.byId.has(c) || c === project)) return c;
+    return u.$Type === "Projects$Module" ? project : moduleIdOf(u.$ModuleName);
+  };
   const snapshot = [...touched].map((id) => ix.byId.get(id)).filter(Boolean)
-    .map((u) => ({ id: u.$ID, container: ix.containers.get(u.$ID) ?? null, module: u.$ModuleName ?? null, unit: asWritten(u) }));
+    .map((u) => ({ id: u.$ID, container: where(u), module: u.$ModuleName ?? null, unit: asWritten(u) }));
   return { action, target, to, replaceWith, at: new Date().toISOString(), report: p.report, steps: p.steps, snapshot };
 }
 
@@ -148,9 +157,19 @@ export async function undoPlan(m, P) {
       recreated.set(s.id, fresh.$ID);
       continue;
     }
-    const where = s.container ?? (s.module ? await m.moduleId(s.module) : null);
+    const where = recreated.get(s.container) ?? s.container ?? (s.module ? await m.moduleId(s.module) : null);
     if (!where) throw new Error(`UNDO INCOMPLETE: don't know where ${s.unit.name ?? s.id} lived; put it back from the restore point`);
-    await m.createAs(s.unit, where);
+    let made;
+    try { made = await m.createAs(s.unit, where); }
+    catch (e) { throw new Error(`UNDO INCOMPLETE: ${s.unit.$Type} ${s.unit.name ?? s.id} into ${where}: ${e.message.slice(0, 200)}`); }
+    // a module comes back under a new id (11.12.6; documents and folders keep theirs): what was inside it follows
+    if (made?.$ID && made.$ID !== s.id) {
+      recreated.set(s.id, made.$ID);
+      // and is placed at the end of the App Explorer: its sortIndex (and any other plain value) goes back
+      const back = Object.entries(s.unit).filter(([k, v]) => !k.startsWith("$") && (v === null || typeof v !== "object") && made[k] !== v)
+        .map(([k, v]) => ({ type: "setProperty", unitId: made.$ID, targetId: made.$ID, propertyName: k, value: v }));
+      if (back.length) await m.ops(made.$ID, back);
+    }
   }
   // 2. every change to a kept unit, undone in reverse order
   for (const u of [...(P.undo ?? [])].reverse()) await m.ops(u.unitId, u.ops);

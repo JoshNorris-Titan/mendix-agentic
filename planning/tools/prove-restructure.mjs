@@ -82,6 +82,13 @@ async function module(name) {
 const qn = async (id) => (await m.get(id)).$QualifiedName;
 const callsOf = async (id) => (await m.get(id)).objectCollection.objects.filter((o) => o.action?.microflowCall).map((o) => o.action.microflowCall.microflow);
 
+function firstDiff(a, b, p) {
+  if (JSON.stringify(a) === JSON.stringify(b)) return null;
+  if (a && b && typeof a === "object" && typeof b === "object") {
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const d = firstDiff(a[k], b[k], `${p}.${k}`); if (d) return d; }
+  }
+  return `${p}: ${JSON.stringify(a)?.slice(0, 120)} -> ${JSON.stringify(b)?.slice(0, 120)}`;
+}
 // ---- one case: plan, apply, expectations, read-back, error check, undo, compare ----
 const log = { app, version, at: new Date().toISOString(), cases: [] };
 let ok = true;
@@ -105,7 +112,10 @@ async function run(name, setup, opts, expect) {
     const now = new Map((await m.all()).map((u) => [u.$ID, u]));
     // a module made again has new ids on its domain model, security and settings: compared without the unit's own id
     const same = (s) => { const id = P.recreated?.[s.id]; const u = asWritten(now.get(id ?? s.id) ?? {}); if (id) { u.$ID = s.unit.$ID; } return JSON.stringify(u) === JSON.stringify(s.unit); };
-    c.undoDiffers = P.snapshot.filter((s) => !same(s)).map((s) => `${s.unit.$Type} ${s.unit.name ?? s.id}`);
+    const noIds = (v) => JSON.stringify(v, (k, x) => (k === "$ID" ? undefined : x));
+    // Studio Pro gives some elements inside a custom widget's values new ids when a page is created: same content
+    c.undoIdsRegenerated = P.snapshot.filter((s) => !same(s) && noIds(asWritten(now.get(P.recreated?.[s.id] ?? s.id) ?? {})) === noIds(s.unit)).map((s) => s.unit.name ?? s.id);
+    c.undoDiffers = P.snapshot.filter((s) => !same(s) && !c.undoIdsRegenerated.includes(s.unit.name ?? s.id)).map((s) => { const u = asWritten(now.get(P.recreated?.[s.id] ?? s.id) ?? {}); return `${s.unit.$Type} ${s.unit.name ?? s.id}: ${Object.keys(s.unit).filter((k) => k !== "$ID" && JSON.stringify(u[k]) !== JSON.stringify(s.unit[k])).map((k) => `${k}: ${firstDiff(s.unit[k], u[k], k)}`).join("; ")}`; });
     c.undoErrorCheck = await errorCheck(P.check.filter((e) => P.snapshot.some((s) => s.unit.name && e.endsWith("." + s.unit.name))));
     c.ok = !c.left.length && Object.values(c.expect).every((v) => v === true) && Object.values(c.errorCheck).every((v) => v === "CLEAN") && !c.undoDiffers.length;
   } catch (e) { c.error = e.message; c.ok = false; }
