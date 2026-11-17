@@ -62,3 +62,7 @@ Throwaway's 65 uncommitted changes from an earlier session were stashed first (`
 - **Open: 11.15 (ameristar-proof).** Case 1 applies and undoes correctly, but `ped_check_errors` on the spliced caller reports 4 problems (not yet read), and afterwards Studio Pro's MCP stops answering (model service still answers; no dialog). The same MCP freeze happened twice on 11.12.6 in long runs and not on re-run. Next: read the 4 errors (on 11.15, is the splice incomplete?), find what freezes MCP; docs say "proven on 11.15.0", which is not true yet.
 - Backups: throwaway stash "backup before SPB-037 probe"; ameristar-proof stash "backup before SPB-037 proof" (both repos' `git stash list`).
 - Left: Gate 1 template line, CHANGELOG + version bump, research notes, fresh-context review, evidence page.
+
+### Paused 2026-11-17 16:05
+- Reopened ameristar-proof clean and re-ran case 1 (proof now keeps the full error text). Apply, expectations and undo all good; `ped_check_errors` on `ZZ_RB.ACT_Caller` still says only "Listing problems 1-4 (out of 4). Check ID: 1" — the details come in a later content part or need a follow-up call with that Check ID; `resultText` doesn't show them. Read those next.
+- Right after, Studio Pro 11.15 **exited** (model service refused, no studiopro process). Not a freeze this time: a crash. Next: reopen, look at Studio Pro's log for the crash, and see if it follows the error check.
