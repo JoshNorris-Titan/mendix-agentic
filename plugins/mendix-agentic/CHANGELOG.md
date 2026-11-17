@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.1 (2026-11-16)
+
+Docs only: `tested-limits.md` no longer says user roles and module roles are always Josh's Studio Pro steps;
+it points to the model-service routes (2.8.0). Nothing for a project to do.
+
 ## 2.8.0 (2026-11-16)
 
 **Sessions add and remove module roles on a user role themselves.** Until now, giving a user role a module

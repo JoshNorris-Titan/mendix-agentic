@@ -2,7 +2,7 @@
 id: SPB-019
 title: The suite adds and removes module roles on a user role
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: 
 estimate: M
@@ -34,7 +34,7 @@ Tickets often need a user role to gain or lose a module role (e.g. give `Manager
 - [x] Where reachable: add and remove proved on a test role, before/after reads saved, nothing else changed.
 - [x] Where reachable: the script and its tests exist and refuse no-match, duplicate and last-System-role cases.
 - [x] `security.md` and the Gate 2 skill state who does the step on each version, and the hand-off steps for versions that refuse.
-- [ ] Released as a suite version with a CHANGELOG entry; plugin tests pass.
+- [x] Released as a suite version with a CHANGELOG entry; plugin tests pass.
 
 ## Notes
 
@@ -56,4 +56,6 @@ Page: `planning/reviews/spb-019-gate-1.html`.
 2. Same runs: add/remove on probe role `ZZ_RoleProbe` and on an existing role (Administrator; Administrator; ConfigurationAdmin), other roles unchanged, probe deleted, user roles equal to before. `mx check` (11.12.6) on a copy with an added role vs without: identical (`throwaway-mx-check-*.txt`; the 1081 errors are theme errors from copying without the theme folder, same in both).
 3. Refusals covered by the unit tests: unknown role/module role, unqualified name, duplicate add, missing remove, add+remove same, no System role left.
 4. `security.md` "Module roles on a user role", `gate-2-plan` step 7, `autonomous/reference/tools.md`.
-5. Suite 2.8.0, CHANGELOG entry; full suite 517/517 pass. Fresh-reviewer review pending.
+5. Suite 2.8.0, CHANGELOG entry; full suite 517/517 pass. Fresh no-context review: no correctness bugs; its two minor points fixed (System-role check only blocks removing the last one; removes de-duplicated), 518/518 pass. Released: commit 4cf17ea, tag `mendix-agentic--v2.8.0`, `release` moved.
+
+**Close-out (2026-11-16).** Discovered: an older `tested-limits.md` row still called user and module roles Josh-only steps; fixed in 2.8.1 (docs only). Nothing invalidated or deferred; no decision records exist.
