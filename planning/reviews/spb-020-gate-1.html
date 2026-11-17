@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-020 Gate 1</title>
+<style>
+:root{--bg:#faf9f7;--fg:#1f1f1f;--mut:#5f5f5f;--card:#fff;--line:#e3e0da;--acc:#2a5db0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17171a;--fg:#ececec;--mut:#a5a5a5;--card:#212126;--line:#34343a;--acc:#7aa5f0}}
+:root[data-theme="dark"]{--bg:#17171a;--fg:#ececec;--mut:#a5a5a5;--card:#212126;--line:#34343a;--acc:#7aa5f0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.4rem}.tag{color:var(--mut);font-size:.9rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.q h3{margin:0 0 8px;font-size:1rem}label{display:block;margin:4px 0}textarea{width:100%;box-sizing:border-box;min-height:60px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:1rem;cursor:pointer}
+</style></head><body><main>
+<p class="tag">SPB-020 · Gate 1 · feature</p>
+<h1>Studio Pro saves without asking you</h1>
+<p>Today, on some versions of Studio Pro, changes Claude makes sit unsaved inside Studio Pro, and the work stops to ask you to press Ctrl+S. After this change you are never asked. Claude saves Studio Pro by itself whenever its changes need to reach disk: after it makes them, and before anything that checks or commits the saved app. It then confirms the save actually happened. If a save can't go through (say a dialog is open), it tries again and then tells you it couldn't, rather than handing the job to you.</p>
+<p>One thing differs from the ticket's plan: on the two Studio Pro versions you use most, changes already save themselves, so you'll mostly notice this on other versions, or on a project that hasn't said which version it uses. I'll also check first whether Studio Pro can be told to save without pressing keys. If it can, Claude uses that, and pressing the keys becomes the backup.</p>
+
+<div class="q" data-q="When to save"><h3>1. When should Claude save?</h3>
+<label><input type="radio" name="q1" value="After every change it makes (recommended)" checked> After every change it makes (recommended)</label>
+<label><input type="radio" name="q1" value="Only before checks, commits and at the end"> Only before checks, commits and at the end</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+
+<div class="q" data-q="Your own edits"><h3>2. Saving also saves any edits you made by hand in Studio Pro. Is that OK?</h3>
+<label><input type="radio" name="q2" value="Yes, save everything (recommended)" checked> Yes, save everything (recommended)</label>
+<label><input type="radio" name="q2" value="Only save when I have no unsaved edits of my own"> Only save when I have no unsaved edits of my own</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+
+<div class="q" data-q="Window focus"><h3>3. Pressing save means Studio Pro jumps to the front for a moment. Is that OK?</h3>
+<label><input type="radio" name="q3" value="Yes, a brief jump is fine (recommended)" checked> Yes, a brief jump is fine (recommended)</label>
+<label><input type="radio" name="q3" value="Wait until I've been idle for a few seconds first"> Wait until I've been idle for a few seconds first</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></div>
+
+<div class="q" data-q="Anything else"><h3>Anything else?</h3><textarea id="free"></textarea></div>
+<button id="copy">Copy answers</button> <span id="ok" class="tag"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{const o=[...document.querySelectorAll('.q')].map(q=>{const r=q.querySelector('input:checked');const t=q.querySelector('textarea');return q.dataset.q+': '+(r?r.value:(t.value||'—'))}).join('\n');
+try{await navigator.clipboard.writeText('SPB-020 Gate 1\n'+o);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent='Copy failed — select and copy by hand'}};
+</script></body></html>

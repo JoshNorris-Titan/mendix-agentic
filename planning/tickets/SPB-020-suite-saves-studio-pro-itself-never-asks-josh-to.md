@@ -2,7 +2,7 @@
 id: SPB-020
 title: Suite saves Studio Pro itself — never asks Josh to press Ctrl+S
 type: task
-status: ready
+status: in-progress
 priority: P1
 epic: 
 estimate: M
