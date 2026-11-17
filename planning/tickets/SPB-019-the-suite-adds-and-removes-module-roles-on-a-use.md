@@ -2,7 +2,7 @@
 id: SPB-019
 title: The suite adds and removes module roles on a user role
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: M
@@ -11,7 +11,6 @@ labels: [studio-pro, security]
 depends_on: []
 requested_by: 
 ---
-
 
 # SPB-019 — The suite adds and removes module roles on a user role
 
