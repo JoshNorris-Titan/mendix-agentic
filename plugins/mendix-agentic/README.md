@@ -18,14 +18,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
     one he didn't want); a push, pull, switch or new branch runs only when Josh's latest message asks for it, and that
     message is the go-ahead (no confirm box since 1.23.0);
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
-    mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), and no Bash or PowerShell command writes into the
-    checkout (redirections, file commands, cmdlets), except in the folders listed in
-    `checkoutWrites.allowedPaths`. It stops the ordinary forms of an honest mistake and is not a
-    sandbox: it reads the plain forms only (since 2026-11-16 not .NET file calls, `-EncodedCommand`,
-    writes through links or junctions, PowerShell parameter prefixes, xargs, awk or the rarer file tools),
-    and a script file's own writes and the Write and Edit tools are not covered. A project whose `checkout` is the workspace
-    itself (`"."`, like the throwaway) has every shell write in the workspace refused, on purpose: the
-    whole workspace is the app, so it lists the folders it writes;
+    mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), including inside `bash -c`, `powershell -Command`,
+    `cmd /c` and `eval`. It stops the ordinary forms of an honest mistake and is not a sandbox. Shell writes to files,
+    in the checkout or anywhere else, are not checked (since 2.12.0, SPB-038);
   - Studio Pro commit and push refused, and running the app allowed per workspace;
   - a restore point before every model write (`hooks/pre-write.mjs`, one hook that also runs the
     builder's brief check and the first-write proof below, each part isolated from the others);
@@ -118,7 +113,6 @@ the workspace doctor and session start name each one to delete or rename.
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
 | `allowRunApp` | `false` | Claude may run the app locally without asking; needed for the local screen demo and for Gate 5's pictures (the app beside the design, and before and after pictures of a styling change) |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
-| `checkoutWrites.allowedPaths` | none | folders inside the checkout, relative to it (`/` or `\`, `*` for one folder name), that a Bash or PowerShell command may write, for files the project edits there on purpose (`["theme/web", "themesource/*/web"]` for a theme, `".claude/lint-rules"` for lint rules kept beside the app). Everywhere else in the checkout, and in any other Mendix app folder (a `.mpr` beside `mprcontents`, `theme`, `javasource` or the like), the shell's writes are refused (`guard-exec.mjs`). It never lets mxcli or mx write the model |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
 | `tests.newEndToEnd` | `true` | `false`: a spec a change broke is fixed, but no new end-to-end spec is added unless Josh asks for one by name; a hands-off run's commit refuses a new spec file (`*.test.*` or `*.spec.*`; not a fixture or a moved spec) |
@@ -155,7 +149,8 @@ level is picked after the build and risky plans always get a critic; the next-ta
 `docs/next-tasks.md`; the Jira path takes `statusCategory = "To Do"`; commit messages start with the ticket
 key; the required label is `AI Generated Summary`; the dev environment is `Development` and logs are read from
 `Production` unless Josh names another; recordings go to `Desktop\artifacts\recordings`. A file that still sets one of
-them works as before; the value is ignored.
+them works as before; the value is ignored. `checkoutWrites` (removed in 2.12.0 with the shell's checkout-write check)
+is ignored the same way and can be deleted.
 
 **The next-task list** (`next-task`). A project keeps its own list of what to do next, and
 `/next-task` takes the top of it: the first item as written (never re-sorted or skipped), read in

@@ -26,8 +26,7 @@ setting below loosens one, or Josh's word for that session only.
 - **A session can't finish while something it wrote hasn't passed the error check.** No setting
   loosens this.
 - **Review agents can't write.** No setting loosens this.
-- **The command line never writes the model** (mxcli, mx), **and the shell never writes into the
-  checkout.** `checkoutWrites.allowedPaths` names the checkout folders the shell may write (a theme).
+- **The command line never writes the model** (mxcli, mx). No setting loosens this.
 - **No commit or push through the Studio Pro connection.** Named exception:
   `autonomous.commitVia: "studio-pro"`, which lets a hands-off run commit and push the app through
   Studio Pro's own Version Control. Claude still never commits over the connection.

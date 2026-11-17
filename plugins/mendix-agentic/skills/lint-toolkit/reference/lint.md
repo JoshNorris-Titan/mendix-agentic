@@ -37,7 +37,7 @@ mxcli lint -p app.mpr --color
 mxcli lint -p app.mpr --format json
 
 # SARIF output (for CI/GitHub)
-mxcli lint -p app.mpr --format sarif > "<scratchpad>/results.sarif"   # never beside the app: the guard refuses writes into the checkout
+mxcli lint -p app.mpr --format sarif > "<scratchpad>/results.sarif"   # in the scratchpad, never beside the app
 
 # List available rules
 mxcli lint -p app.mpr --list-rules

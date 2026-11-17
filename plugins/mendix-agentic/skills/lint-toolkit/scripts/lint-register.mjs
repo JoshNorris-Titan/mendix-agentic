@@ -83,7 +83,7 @@ else {
   if (!accepted) { out("MALFORMED", `${regRel} has no "## Accepted findings" table`); problems++; }
 }
 if (appRules && !existsSync(appRules) && existsSync(wsRules) && resolve(appRules).toLowerCase() !== resolve(wsRules).toLowerCase()) {
-  out("MISPLACED", `the project's lint rules are in ${wsRules}, but mxcli loads them only from beside the app, ${appRules}: a lint run there sees only Mendix's built-in rules. Copy the folder there (keep it out of the app's history, for example with /.claude/ in the checkout's .git/info/exclude). The shell may write there only when checkoutWrites.allowedPaths lists .claude/lint-rules; otherwise Josh copies it.`);
+  out("MISPLACED", `the project's lint rules are in ${wsRules}, but mxcli loads them only from beside the app, ${appRules}: a lint run there sees only Mendix's built-in rules. Copy the folder there (keep it out of the app's history, for example with /.claude/ in the checkout's .git/info/exclude).`);
   problems++;
 }
 const noReason = (r) => !r || !r.trim() || /^(tbd|todo|-|\?)$/i.test(r.trim());

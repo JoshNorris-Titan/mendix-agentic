@@ -20,6 +20,10 @@ Josh, 2026-11-17: the guard's third rule (the shell writes nothing into a Mendix
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] guard-exec.mjs no longer refuses Bash or PowerShell writes into a Mendix checkout; mxcli and mx model writes are still refused (including inside nested shells and literal stdin scripts)
+- [ ] checkoutWrites.allowedPaths is gone from settings, core.md, README and the lint toolkit; a leftover block in a project is ignored
+- [ ] Plugin tests pass
+- [ ] Diff reviewed by a fresh no-context subagent and its findings dealt with
+- [ ] Released as mendix-agentic 2.12.0 (version, CHANGELOG, tag pushed)
 
 ## Notes

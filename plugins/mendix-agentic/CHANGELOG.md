@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.12.0 (2026-11-17)
+
+**The shell may write into a Mendix checkout again; the guard only stops mxcli and mx model writes (SPB-038).**
+`hooks/guard-exec.mjs` no longer refuses Bash or PowerShell writes (redirections, `cp`/`mv`/`rm`, `sed -i`,
+`Set-Content`, `Copy-Item`, `Remove-Item` and the rest) into the project's checkout or any other app folder, nor
+removes of a folder that holds one. The `checkoutWrites.allowedPaths` setting is gone with it. mxcli and mx stay
+read-only, still read inside `bash -c`, `powershell -Command`, `cmd /c`, `eval` and literal scripts on stdin. The
+safety-floor rule `command-writes` now reads "The command line never writes the model (mxcli, mx)." The lint toolkit
+says the session copies rules beside the app itself.
+
+- **What each project gets:** no more "this writes into the Mendix checkout from the shell" refusals.
+- **What a project must do:** take this release. A leftover `checkoutWrites` block in `.claude/mendix-project.json`
+  is ignored; delete it when convenient (Titan Time, WebCoQuote, Ameristar Orion X, DataConnect and Purchasing
+  have one).
+
 ## 2.11.0 (2026-11-17)
 
 **After the suite opens Studio Pro, the session connects to it by itself; Josh no longer types `/mcp` (SPB-036).**
