@@ -47,3 +47,17 @@ From SPB-027: 11.12.x MCP refuses JSON structures entirely. Expect mappings to n
   - 11.12.2 tt-proof: 5 errors, all SPB-015 leftovers (four CE0007, one CE0066 on `Main`); none mention ZZ_MapCmd (`11.12.2-mx-check.txt`). MCP mapping read gave "Unknown document type" (`11.12.2-mcp-mapping-read.txt`). Titan Time and WebCoQuote were closed with Josh's go-ahead (no save prompt) and reopened, with the port back to 7787.
 - **Tests:** 3 new tests; `node --test plugins/mendix-agentic/test/*.test.mjs` gives 505 pass, 0 fail.
 - **Not proven here:** that the app really imports and exports a message through these mappings at runtime. That's added to SPB-030's end-to-end run.
+- **Fresh no-context review, 8 findings, all addressed:**
+  1. All names (mapping names, modules, `--root`) are now checked before anything is written. A failure after the write removes what the call made (tested).
+  2. Entity and attribute names use the full reserved list (`Default_`, `Class_`, `Id_`; tested).
+  3. A second call reuses an exact earlier entity set, so export can follow import; a different set is refused (tested, and live: `*-rules.json` `export.reused: true` on 11.12.6 and 11.15.0).
+  4. Evidence re-recorded with `planning/tools/probe-json-mapping-rules.mjs`:
+     - MCP create and read refused on 11.12.6 (`11.12.6-rules.json`) and 11.15.0 (`11.15.0-rules.json`); on 11.12.2 only the read was tried.
+     - Four broken variants were passed by Studio Pro's check and caught by `mx check` with CE0061, CE0272, CE0295, CE5015 and the `Create` crash, on both versions (`*-rules-mx-check*.txt`).
+     - Studio Pro's check said "No errors found" for a missing mapping on 11.15.0, and "Could not find" on 11.12.6.
+  5. Mapping names that differ only in case are caught (list-based; tested).
+  6. The read-back now checks attribute types, non-persistence and association direction (a reversed association is tested).
+  7. SPB-030's live-path criterion now names `mapping` and the command line.
+  8. `--root` is validated, association names are de-duplicated, and `research-notes.md` is updated and rebuilt.
+- **New finding:** Studio Pro 11.12.6 exited by itself shortly after a deliberately broken import mapping was written (`tested-limits.md`).
+- **Note:** the 11.12.2 live run used the build before these review fixes. The fixes add checks and naming and leave the written trees for this sample unchanged; the rules run on 11.12.6 and 11.15.0 used the fixed build.

@@ -1,0 +1,117 @@
+{
+  "app": "throwaway",
+  "started": "2026-11-17T00:55:35.280Z",
+  "steps": {
+    "mcpCreate": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Nowhere.IMM_X': Document type 'ImportMappings$ImportMapping' cannot be created.",
+    "mcpRead": "ERROR: Unknown document type 'ImportMappings$ImportMapping'.",
+    "checkMissing": "Could not find 'ZZ_Nowhere.IMM_DoesNotExist'",
+    "module": "Module 'ZZ_MapRules' created successfully.",
+    "import": {
+      "entities": [
+        {
+          "name": "Order",
+          "attributes": [
+            {
+              "name": "OrderNumber",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "Customer",
+          "attributes": [
+            {
+              "name": "Name",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "Line",
+          "attributes": [
+            {
+              "name": "Sku",
+              "type": "String"
+            },
+            {
+              "name": "Quantity",
+              "type": "Integer"
+            }
+          ]
+        }
+      ],
+      "associations": [
+        {
+          "name": "Order_Customer",
+          "owner": "Order",
+          "target": "Customer"
+        },
+        {
+          "name": "Line_Order",
+          "owner": "Line",
+          "target": "Order"
+        }
+      ],
+      "mappings": [
+        "ZZ_MapRules.IMM_Order"
+      ],
+      "reused": false
+    },
+    "export": {
+      "entities": [
+        {
+          "name": "Order",
+          "attributes": [
+            {
+              "name": "OrderNumber",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "Customer",
+          "attributes": [
+            {
+              "name": "Name",
+              "type": "String"
+            }
+          ]
+        },
+        {
+          "name": "Line",
+          "attributes": [
+            {
+              "name": "Sku",
+              "type": "String"
+            },
+            {
+              "name": "Quantity",
+              "type": "Integer"
+            }
+          ]
+        }
+      ],
+      "associations": [
+        {
+          "name": "Order_Customer",
+          "owner": "Order",
+          "target": "Customer"
+        },
+        {
+          "name": "Line_Order",
+          "owner": "Line",
+          "target": "Order"
+        }
+      ],
+      "mappings": [
+        "ZZ_MapRules.EMM_Order"
+      ],
+      "reused": true
+    },
+    "EMM_bad_create": "No errors found.",
+    "EMM_bad_owner": "No errors found.",
+    "EMM_bad_nolist": "No errors found."
+  },
+  "error": "fetch failed",
+  "ended": "2026-11-17T00:55:50.103Z"
+}

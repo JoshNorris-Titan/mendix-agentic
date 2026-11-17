@@ -191,26 +191,70 @@ test("json mapping: refuses what it can't map (a list at the top, a list of list
   assert.match(r('{"m":[[1]]}'), /list of lists/);
 });
 
-test("json.mjs: mapping creates the entities, then the mappings, and refuses clashes", async () => {
+// a fake model service with a domain model for module Shop: entities, associations, mappings, removal
+function fakeShop({ breakAssoc = false } = {}) {
   const m = fakeModel();
   const dm = { $ID: "dm1", $ModuleName: "Shop", $Type: "DomainModels$DomainModel", entities: [{ name: "Existing", location: { x: 0, y: 0 } }], associations: [] };
   m.units.set("dm1", dm);
   const realList = m.list.bind(m);
-  m.list = async (type) => (type === "DomainModels$DomainModel" ? [dm] : realList(type));
+  m.list = async (type) => type === "DomainModels$DomainModel" ? [dm] : type === "Projects$Module" ? [{ name: "Shop" }]
+    : [json.T].includes(type) ? realList(type) : [...m.units.values()].filter((x) => x.$Type === type).map((x) => ({ ...x, $QualifiedName: `${x.$ModuleName}.${x.name}` }));
   m.get = async (id) => structuredClone(m.units.get(id));
   const realOps = m.ops.bind(m);
-  m.ops = async (id, ops) => { if (id !== "dm1") return realOps(id, ops); const made = new Map(); for (const o of ops) { if (o.type === "createElement") made.set(o.element.$ID, o.element); else if (o.type === "insertElement") dm[o.propertyName].push(made.get(o.elementId)); } };
+  m.ops = async (id, ops) => {
+    if (id !== "dm1") return realOps(id, ops);
+    const made = new Map();
+    for (const o of ops) {
+      if (o.type === "createElement") made.set(o.element.$ID, structuredClone(o.element));
+      else if (o.type === "insertElement") { const el = made.get(o.elementId); if (breakAssoc && o.propertyName === "associations") [el.parent, el.child] = [el.child, el.parent]; dm[o.propertyName].push(el); }
+      else if (o.type === "removeElement") for (const k of ["entities", "associations"]) dm[k] = dm[k].filter((x) => x.$ID !== o.elementId);
+    }
+  };
+  m.remove = async (id) => { m.units.delete(id); };
   const query = m.query.bind(m);
-  m.query = async (q) => { const t = q.elements.type; if (t === json.T) return query(q); const u = [...m.units.values()].find((x) => x.$Type === t && `${x.$ModuleName}.${x.name}` === q.elements.query); return { elements: u ? [{ ...u, $QualifiedName: `${u.$ModuleName}.${u.name}` }] : [] }; };
+  m.query = async (q) => { const t = q.elements.type; if (t === json.T) return query(q); if (t === "Projects$Module") return { elements: [{ name: "Shop" }] }; const u = [...m.units.values()].find((x) => x.$Type === t && `${x.$ModuleName}.${x.name}` === q.elements.query); return { elements: u ? [{ ...u, $QualifiedName: `${u.$ModuleName}.${u.name}` }] : [] }; };
+  return { m, dm };
+}
+
+test("json.mjs: mapping creates the entities, then the mappings, and refuses clashes", async () => {
+  const { m, dm } = fakeShop();
   await json.createStructure(m, "Shop.JSON_Order", RICH);
   const r = await json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order", exportName: "Shop.EMM_Order" });
   assert.deepEqual(r.mappings, ["Shop.IMM_Order", "Shop.EMM_Order"]);
   assert.equal(dm.entities.length, 7);
   assert.ok(dm.entities.filter((e) => e.generalization).every((e) => e.generalization.persistable === false), "mapping entities are non-persistent");
-  const order = dm.entities.find((e) => e.name === "Order");
-  assert.ok(order.location.x > 0, "laid out to the right of what's there");
+  assert.ok(dm.entities.find((e) => e.name === "Order").location.x > 0, "laid out to the right of what's there");
   assert.equal(dm.associations.find((a) => a.name === "Line_Order").parent, dm.entities.find((e) => e.name === "Line").$ID, "the list item owns its association");
-  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order2" }), /already has Order/);
-  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order", rootName: "Other" }), /IMM_Order already exists/);
+  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.imm_order" }), /IMM_Order already exists/, "names ignore case");
   await assert.rejects(json.createMappings(m, "Shop.JSON_Order", {}), /give --import/);
+  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_X", rootName: "Bad name" }), /--root must be a name/);
+});
+
+test("json.mjs: mapping checks names before writing anything, and a later call reuses the same entities", async () => {
+  const { m, dm } = fakeShop();
+  await json.createStructure(m, "Shop.JSON_Order", RICH);
+  for (const [opts, re] of [[{ importName: "IMM_Order" }, /Module\.Name/], [{ importName: "Typo.IMM_Order" }, /no module Typo/]]) {
+    await assert.rejects(json.createMappings(m, "Shop.JSON_Order", opts), re);
+    assert.equal(dm.entities.length, 1, "nothing written for a bad name");
+  }
+  await json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order" });
+  const r = await json.createMappings(m, "Shop.JSON_Order", { exportName: "Shop.EMM_Order" });
+  assert.equal(r.reused, true);
+  assert.equal(dm.entities.length, 7, "the export mapping reuses the import's entities");
+  dm.entities.find((e) => e.name === "Line").attributes.pop();
+  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { exportName: "Shop.EMM_Two" }), /not as this structure needs them/);
+});
+
+test("json.mjs: a failed read-back removes everything the call made", async () => {
+  const { m, dm } = fakeShop({ breakAssoc: true });
+  await json.createStructure(m, "Shop.JSON_Order", RICH);
+  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order" }), /runs the wrong way[\s\S]*removed again/);
+  assert.equal(dm.entities.length, 1);
+  assert.equal(dm.associations.length, 0);
+});
+
+test("json mapping: reserved words never become entity or attribute names", () => {
+  const p = mapping.planMapping({ elements: tree.buildTree(JSON.stringify({ default: 1, public: true, new: "x", class: { package: 1 }, owner: { id: 1 }, object: { type: "t" } })).elements }, { module: "S", rootName: "Order" });
+  const names = p.entities.flatMap((e) => [e.name, ...e.attributes.map((a) => a.name)]);
+  assert.deepEqual(names, ["Order", "Default_", "Public_", "New_", "Class_", "Package_", "Owner_", "Id_", "Object_", "Type_"]);
 });

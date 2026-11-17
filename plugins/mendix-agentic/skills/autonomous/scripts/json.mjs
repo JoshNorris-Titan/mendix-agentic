@@ -99,7 +99,18 @@ export async function showStructure(m, qname) {
 const IMPORT = "ImportMappings$ImportMapping", EXPORT = "ExportMappings$ExportMapping";
 const findUnit = async (m, type, qname) => (await m.query({ elements: { type, query: qname } }))?.elements?.find((u) => u.$QualifiedName?.toLowerCase() === qname.toLowerCase()) ?? null;
 
-// mapping entities in the structure's module (or `module`), then an import and/or export mapping on them
+// every mapping of a type, by name ignoring case: the query may match the exact name only
+async function mappingNamed(m, type, qname) {
+  const hit = await findUnit(m, type, qname);
+  if (hit) return hit;
+  return (await m.list(type) ?? []).find((u) => (u.$QualifiedName ?? `${u.$ModuleName}.${u.name}`).toLowerCase() === qname.toLowerCase()) ?? null;
+}
+const NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
+
+// mapping entities in the structure's module (or `module`), then an import and/or export mapping on them.
+// Everything is checked before anything is written; when a later step fails, what this call made is removed again.
+// Entities a previous call made for the same structure (same names, attributes and associations) are reused, so the
+// export mapping can come later than the import one.
 export async function createMappings(m, structureQ, { importName, exportName, module, rootName } = {}) {
   const { planMapping, entityElement, associationElement } = await import("./json-mapping.mjs");
   if (!importName && !exportName) throw new Error("give --import <Module.Name>, --export <Module.Name>, or both");
@@ -107,51 +118,95 @@ export async function createMappings(m, structureQ, { importName, exportName, mo
   if (!structure) throw new Error(`no JSON structure ${structureQ}`);
   const mod = module ?? structureQ.split(".")[0];
   const root = rootName ?? (structureQ.split(".")[1].replace(/^JSON_?/i, "") || "Root");
+  if (!NAME.test(root)) throw new Error(`--root must be a name (a letter, then letters, digits or _), not "${root}"`);
   const plan = planMapping(structure, { module: mod, rootName: root });
   if (plan.refusals.length) throw new Error(`REFUSED: this structure can't be mapped by the command:\n- ${plan.refusals.join("\n- ")}`);
-  for (const [qn, type] of [[importName, IMPORT], [exportName, EXPORT]]) if (qn && await findUnit(m, type, qn)) throw new Error(`${qn} already exists`);
-  const dmList = await m.list("DomainModels$DomainModel");
-  const dmSummary = dmList.find((u) => u.$ModuleName === mod);
+
+  // the mapping names: Module.Name, an existing module, not taken (ignoring case)
+  const wanted = [[importName, IMPORT, plan.importTree], [exportName, EXPORT, plan.exportTree]].filter(([qn]) => qn);
+  const modules = new Set((await m.list("Projects$Module") ?? []).map((u) => u.name));
+  for (const [qn, type] of wanted) {
+    const [mm, name] = splitName(qn);
+    if (!NAME.test(name)) throw new Error(`${qn}: a mapping name is a letter, then letters, digits or _`);
+    if (!modules.has(mm) && !(await m.query({ elements: { type: "Projects$Module", query: mm } }))?.elements?.some((u) => u.name === mm)) throw new Error(`no module ${mm} (for ${qn})`);
+    const taken = await mappingNamed(m, IMPORT, qn) ?? await mappingNamed(m, EXPORT, qn);
+    if (taken) throw new Error(`${taken.$QualifiedName ?? qn} already exists`);
+  }
+
+  const dmSummary = (await m.list("DomainModels$DomainModel")).find((u) => u.$ModuleName === mod);
   if (!dmSummary) throw new Error(`no module ${mod}`);
   const dm = await m.get(dmSummary.$ID);
-  const clash = plan.entities.filter((e) => dm.entities.some((x) => x.name.toLowerCase() === e.name.toLowerCase()));
-  if (clash.length) throw new Error(`${mod} already has ${clash.map((e) => e.name).join(", ")}; pass --root <Name> or put the mapping entities in another module (--module)`);
-  const aClash = plan.associations.filter((a) => dm.associations.some((x) => x.name.toLowerCase() === a.name.toLowerCase()));
-  if (aClash.length) throw new Error(`${mod} already has the association(s) ${aClash.map((a) => a.name).join(", ")}`);
-
-  // the entities and associations, in one write; laid out in a row to the right of what's there
-  const x0 = Math.max(0, ...dm.entities.map((e) => e.location?.x ?? 0)) + 250;
-  const ops = [], idOf = {};
-  plan.entities.forEach((e, i) => {
-    const el = withIds(entityElement(e, { x: x0 + (i % 4) * 220, y: Math.floor(i / 4) * 200 }));
-    idOf[e.name] = el.$ID;
-    ops.push({ type: "createElement", element: el }, { type: "insertElement", unitId: dm.$ID, targetId: dm.$ID, propertyName: "entities", index: dm.entities.length + i, elementId: el.$ID });
-  });
-  plan.associations.forEach((a, i) => {
-    const el = withIds(associationElement(a, idOf[a.owner], idOf[a.target]));
-    ops.push({ type: "createElement", element: el }, { type: "insertElement", unitId: dm.$ID, targetId: dm.$ID, propertyName: "associations", index: dm.associations.length + i, elementId: el.$ID });
-  });
-  await m.ops(dm.$ID, ops);
-  const after = await m.get(dm.$ID);
-  const missing = [...plan.entities.map((e) => e.name).filter((n) => !after.entities.some((x) => x.name === n)),
-    ...plan.associations.map((a) => a.name).filter((n) => !after.associations.some((x) => x.name === n))];
-  if (missing.length) throw new Error(`READ-BACK MISMATCH: ${missing.join(", ")} not in ${mod}'s domain model after the write`);
-
-  const made = [];
-  const common = { documentation: "", excluded: false, exportLevel: "Hidden", mappingSourceReference: null, xmlSchema: "", jsonStructure: structure.$QualifiedName,
-    rootElementName: "", importedWebService: "", serviceName: "", operationName: "", messageDefinition: "", messageDefinition2: "", publicName: "" };
-  for (const [qn, type, tree, extra] of [[importName, IMPORT, plan.importTree, { parameterType: { $Type: "DataTypes$UnknownType" }, useSubtransactionsForMicroflows: false }],
-    [exportName, EXPORT, plan.exportTree, { parameterName: "", isHeader: false, nullValueOption: "LeaveOutElement" }]]) {
-    if (!qn) continue;
-    const [mm, name] = splitName(qn);
-    await m.create(withIds({ $Type: type, name, ...common, ...extra, rootMappingElements: [tree] }), mm);
-    let u = null;
-    for (let i = 0; i < 20 && !u; i++) { u = await findUnit(m, type, qn); if (!u) await new Promise((r) => setTimeout(r, 500)); }
-    if (!u) throw new Error(`READ-BACK MISMATCH: ${qn} isn't there after the write`);
-    if (JSON.stringify(normalize(u.rootMappingElements)) !== JSON.stringify(normalize([tree]))) throw new Error(`READ-BACK MISMATCH: ${qn}'s links aren't the ones written`);
-    made.push(qn);
+  const sameName = (x, n) => x.name.toLowerCase() === n.toLowerCase();
+  const existing = plan.entities.filter((e) => dm.entities.some((x) => sameName(x, e.name)));
+  // reuse only an exact earlier set: every entity with the same attributes and types, every association the same way round
+  const attrsOf = (x) => (x.attributes ?? []).map((t) => `${t.name}:${t.type?.$Type}`).sort().join(",");
+  const planAttrs = (e) => e.attributes.map((t) => `${t.name}:${entityElement(e, { x: 0, y: 0 }).attributes.find((y) => y.name === t.name).type.$Type}`).sort().join(",");
+  const idByName = Object.fromEntries(dm.entities.map((x) => [x.name, x.$ID]));
+  const reuse = existing.length === plan.entities.length
+    && plan.entities.every((e) => { const x = dm.entities.find((y) => y.name === e.name); return x && attrsOf(x) === planAttrs(e) && x.generalization?.persistable === false; })
+    && plan.associations.every((a) => dm.associations.some((x) => x.name === a.name && x.parent === idByName[a.owner] && x.child === idByName[a.target]));
+  if (existing.length && !reuse) throw new Error(`${mod} already has ${existing.map((e) => e.name).join(", ")}, not as this structure needs them; pass --root <Name> or --module <Module> for a new set`);
+  if (!reuse) {
+    const aClash = plan.associations.filter((a) => dm.associations.some((x) => sameName(x, a.name)));
+    if (aClash.length) throw new Error(`${mod} already has the association(s) ${aClash.map((a) => a.name).join(", ")}`);
   }
-  return { entities: plan.entities, associations: plan.associations, mappings: made };
+
+  const made = { elements: [], units: [] };
+  async function undo() {
+    for (const u of made.units.reverse()) await m.remove?.(u).catch(() => {});
+    if (made.elements.length) await m.ops(dm.$ID, made.elements.map((id) => ({ type: "removeElement", unitId: dm.$ID, elementId: id }))).catch(() => {});
+  }
+  try {
+    if (!reuse) {
+      // the entities and associations, in one write; laid out in a row to the right of what's there
+      const x0 = Math.max(0, ...dm.entities.map((e) => e.location?.x ?? 0)) + 250;
+      const ops = [], idOf = {}, want = {};
+      plan.entities.forEach((e, i) => {
+        const el = withIds(entityElement(e, { x: x0 + (i % 4) * 220, y: Math.floor(i / 4) * 200 }));
+        idOf[e.name] = el.$ID; want[e.name] = el;
+        ops.push({ type: "createElement", element: el }, { type: "insertElement", unitId: dm.$ID, targetId: dm.$ID, propertyName: "entities", index: dm.entities.length + i, elementId: el.$ID });
+      });
+      const assocEls = plan.associations.map((a, i) => {
+        const el = withIds(associationElement(a, idOf[a.owner], idOf[a.target]));
+        ops.push({ type: "createElement", element: el }, { type: "insertElement", unitId: dm.$ID, targetId: dm.$ID, propertyName: "associations", index: dm.associations.length + i, elementId: el.$ID });
+        return el;
+      });
+      made.elements.push(...assocEls.map((e) => e.$ID), ...Object.values(idOf));
+      await m.ops(dm.$ID, ops);
+      // read back: every entity non-persistent with its attributes and types, every association the right way round
+      const after = await m.get(dm.$ID);
+      const bad = [];
+      for (const e of plan.entities) {
+        const x = after.entities.find((y) => y.$ID === idOf[e.name]);
+        if (!x) bad.push(`entity ${e.name} missing`);
+        else if (attrsOf(x) !== attrsOf(want[e.name]) || x.generalization?.persistable !== false) bad.push(`entity ${e.name} isn't as written`);
+      }
+      for (const el of assocEls) {
+        const x = after.associations.find((y) => y.$ID === el.$ID);
+        if (!x || x.parent !== el.parent || x.child !== el.child) bad.push(`association ${el.name} ${x ? "runs the wrong way" : "missing"}`);
+      }
+      if (bad.length) throw new Error(`READ-BACK MISMATCH in ${mod}'s domain model: ${bad.join("; ")}`);
+    }
+
+    const out = [];
+    const common = { documentation: "", excluded: false, exportLevel: "Hidden", mappingSourceReference: null, xmlSchema: "", jsonStructure: structure.$QualifiedName,
+      rootElementName: "", importedWebService: "", serviceName: "", operationName: "", messageDefinition: "", messageDefinition2: "", publicName: "" };
+    const extras = { [IMPORT]: { parameterType: { $Type: "DataTypes$UnknownType" }, useSubtransactionsForMicroflows: false }, [EXPORT]: { parameterName: "", isHeader: false, nullValueOption: "LeaveOutElement" } };
+    for (const [qn, type, tree] of wanted) {
+      const [mm, name] = splitName(qn);
+      await m.create(withIds({ $Type: type, name, ...common, ...extras[type], rootMappingElements: [tree] }), mm);
+      let u = null;
+      for (let i = 0; i < 20 && !u; i++) { u = await findUnit(m, type, qn); if (!u) await new Promise((r) => setTimeout(r, 500)); }
+      if (!u) throw new Error(`READ-BACK MISMATCH: ${qn} isn't there after the write`);
+      made.units.push(u.$ID);
+      if (JSON.stringify(normalize(u.rootMappingElements)) !== JSON.stringify(normalize([tree]))) throw new Error(`READ-BACK MISMATCH: ${qn}'s links aren't the ones written`);
+      out.push(qn);
+    }
+    return { entities: plan.entities, associations: plan.associations, mappings: out, reused: reuse };
+  } catch (e) {
+    await undo();
+    throw new Error(`${e.message}\n(everything this call made was removed again)`);
+  }
 }
 
 // what to tell a session when the model service isn't there (Studio Pro opened by hand, or no modelPort set)

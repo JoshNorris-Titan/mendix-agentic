@@ -46,9 +46,12 @@ node <scripts>/json.mjs mapping Main.JSON_Order --import Main.IMM_Order --export
 
 It does what Studio Pro's "Map automatically" does: one **non-persistent** entity per object and per list of plain
 values (holding a `Value` attribute), an attribute per field, an association from each child to its parent, then the
-mappings on them, all read back. The top entity is named after the structure without `JSON_` (`--root` to change it);
-`--module` puts the entities elsewhere. It refuses when a name is taken, and for a list at the top or a list of lists
-(map those by hand in Studio Pro).
+mappings on them, all read back (attribute types, non-persistent, association direction, every link). The top entity is named after the structure without `JSON_` (`--root` to change it);
+`--module` puts the entities elsewhere. Every name is checked before anything is written, and if a later step fails, what the call made is removed again.
+The import and export mappings can come in separate calls: a second call reuses the entities when they are exactly
+the set this structure needs, and refuses when they differ. Field and entity names that Mendix reserves (Java keywords,
+`id`, `type`, `owner`, ...) get an underscore after them (`Id_`, `Class_`). It refuses a list at the top and a list of
+lists (map those by hand in Studio Pro).
 
 - The flow that runs the import copies values into the real entities explicitly; never map an incoming payload
   straight onto stored entities. Export from stored data: build the non-persistent tree in a flow, or read through a
@@ -57,8 +60,8 @@ mappings on them, all read back. The top entity is named after the structure wit
   element to Find with a key by hand afterwards (the business key, `domain-model.md`). Export's top object comes from
   the parameter; the rest are found over their associations.
 - Export `nullValueOption` is `LeaveOutElement`; set `SendAsNil` when the receiving system's contract wants nulls.
-- **Check with `mx check`.** Studio Pro's own check (11.15) can report "No errors found" straight after a write, and
-  even for a mapping that doesn't exist; `mx check` found the rules below that it missed.
+- **Check with `mx check`, never Studio Pro's own check.** That passed every broken mapping tried, on 11.12.6 and 11.15,
+  and a mapping that doesn't exist; `mx check` caught each one (`tested-limits.md`).
 - The rules (mx check): in an import mapping a list leaves out its own level and its items sit under the parent; in an
   export mapping a list keeps its level, unmapped. Export objects may not use `Create`, and only one may come "from
   the parameter". A single nested object's association is owned by the parent (`Order_Customer`); a list item owns

@@ -1,0 +1,13 @@
+# mx check on a full copy of ameristar-proof holding ZZ_MapRules minus EMM_bad_create (good mappings + 3 broken variants), 2026-11-16T18:53:34-06:00
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.15.0'.
+Loading the mpr file.
+The mpr file version is '11.15.0'.
+Checking app for errors...
+[error] [CE0061] "No entity selected." at Object mapping element 'Lines'
+[error] [CE0272] "Some schema elements have no mapping defined." at Import mapping 'ZZ_MapRules.IMM_bad_implist'
+[error] [CE0295] "Association 'ZZ_MapRules.Customer_OrderBad' is not allowed." at Object mapping element 'Customer'
+[error] [CE5015] "The mapping does not align with the underlying schema anymore. Please right-click on this error and select 'Resolve by updating from schema' to update the mapping. Details: There is no child mapping matching schema element '(Object)'." at Object mapping element 'Root'
+The app contains: 4 errors.
+# exit 1

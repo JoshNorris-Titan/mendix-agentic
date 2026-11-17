@@ -1,0 +1,66 @@
+# mx check on a full copy of ameristar-proof holding ZZ_MapRules (good mappings + 4 broken variants), 2026-11-16T18:52:59-06:00
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.15.0'.
+Loading the mpr file.
+The mpr file version is '11.15.0'.
+Checking app for errors...
+ERROR: System.AggregateException: One or more errors occurred. (Export Object Mappings cannot have ObjectHandling set to 'Create')
+ ---> System.Exception: Export Object Mappings cannot have ObjectHandling set to 'Create'
+   at Mendix.Modeler.Integration.ExportObjectMappingElement.CheckInternal(IProblems problems) in Mendix.Modeler.Integration\Mappings\MappingElements\ExportObjectMappingElement.cs:line 204
+   at Mendix.Modeler.Integration.MappingElement.Check(IProblems problems) in Mendix.Modeler.Integration\Mappings\MappingElements\MappingElement.cs:line 150
+   at Mendix.Modeler.Projects.Checks.DocumentCheck.<>c.<CheckDocument>b__3_1(ICheckable checkable, IProblems problems) in Mendix.Modeler.Core\Projects\Checks\DocumentCheck.cs:line 42
+   at Mendix.Modeler.Storage.StorageUtil.<>c__10`2.<ForEachStorageObjectDo>b__10_0(TObject obj, ValueTuple`2 s) in Mendix.Modeler.Storage\StorageUtil.cs:line 198
+   at Mendix.Modeler.Storage.TypeWalks.TypeWalk.ForEachObjectDo[TObject,TState](IStorageObject root, TState state, Func`3 work, Boolean skipExcludedObjects) in Mendix.Modeler.Storage\TypeWalks\TypeWalk.cs:line 156
+   at Mendix.Modeler.Storage.TypeWalks.TypeWalk.ForEachObjectDo[TObject,TState](IStorageObject root, TState state, Func`3 work, Boolean skipExcludedObjects) in Mendix.Modeler.Storage\TypeWalks\TypeWalk.cs:line 168
+   at Mendix.Modeler.Storage.TypeWalks.TypeWalk.ForEachObjectDo[TObject,TState](IStorageObject root, TState state, Func`3 work, Boolean skipExcludedObjects) in Mendix.Modeler.Storage\TypeWalks\TypeWalk.cs:line 168
+   at Mendix.Modeler.Storage.TypeWalks.TypeWalk.ForEachObjectDo[TObject,TState](IStorageObject root, TState state, Func`3 work, Boolean skipExcludedObjects) in Mendix.Modeler.Storage\TypeWalks\TypeWalk.cs:line 168
+   at Mendix.Modeler.Storage.StorageUtil.ForEachStorageObjectDo[TObject,TState](IStorageObject root, TState state, Action`2 work, Boolean skipExcludedObjects) in Mendix.Modeler.Storage\StorageUtil.cs:line 190
+   at Mendix.Modeler.Projects.Checks.DocumentCheck.<>c.<CheckDocument>b__3_0(ValueTuple`2 arg) in Mendix.Modeler.Core\Projects\Checks\DocumentCheck.cs:line 39
+   at Mendix.Modeler.Common.ResolveCache.TrackResolvedIdentifiers[TArg](Action`1 code, TArg arg) in Mendix.Modeler.Core\Common\Problems\ResolveCache.cs:line 235
+   at Mendix.Modeler.Projects.Checks.DocumentCheck.CheckDocument(IDocument document, IProblems problems, CancellationToken cancellationToken) in Mendix.Modeler.Core\Projects\Checks\DocumentCheck.cs:line 37
+   at Mendix.Modeler.Projects.Checks.DocumentCheck.<>c__DisplayClass1_0.<Check>b__0(IDocument doc) in Mendix.Modeler.Core\Projects\Checks\DocumentCheck.cs:line 21
+   at Mendix.Modeler.Projects.Changes.ChangedDocumentsProcessorBase`1.<>c__DisplayClass11_0.<ProcessChangedDocuments>g__DoProcess|3(IDocument document) in Mendix.Modeler.Core\Projects\Changes\ChangedDocumentsProcessor.cs:line 93
+   at System.Linq.Parallel.ForAllOperator`1.ForAllEnumerator`1.MoveNext(TInput& currentElement, Int32& currentKey)
+   at System.Linq.Parallel.ForAllSpoolingTask`2.SpoolingWork()
+   at System.Linq.Parallel.SpoolingTaskBase.Work()
+   at System.Linq.Parallel.QueryTask.BaseWork(Object unused)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+   --- End of inner exception stack trace ---
+   at System.Linq.Parallel.QueryTaskGroupState.QueryEnd(Boolean userInitiatedDispose)
+   at System.Linq.Parallel.SpoolingTask.SpoolForAll[TInputOutput,TIgnoreKey](QueryTaskGroupState groupState, PartitionedStream`2 partitions, TaskScheduler taskScheduler)
+   at System.Linq.Parallel.DefaultMergeHelper`2.System.Linq.Parallel.IMergeHelper<TInputOutput>.Execute()
+   at System.Linq.Parallel.MergeExecutor`1.Execute()
+   at System.Linq.Parallel.MergeExecutor`1.Execute[TKey](PartitionedStream`2 partitions, Boolean ignoreOutput, ParallelMergeOptions options, TaskScheduler taskScheduler, Boolean isOrdered, CancellationState cancellationState, Int32 queryId)
+   at System.Linq.Parallel.PartitionedStreamMerger`1.Receive[TKey](PartitionedStream`2 partitionedStream)
+   at System.Linq.Parallel.ForAllOperator`1.WrapPartitionedStream[TKey](PartitionedStream`2 inputStream, IPartitionedStreamRecipient`1 recipient, Boolean preferStriping, QuerySettings settings)
+   at System.Linq.Parallel.UnaryQueryOperator`2.UnaryQueryOperatorResults.ChildResultsRecipient.Receive[TKey](PartitionedStream`2 inputStream)
+   at System.Linq.Parallel.UnaryQueryOperator`2.UnaryQueryOperatorResults.GivePartitionedStream(IPartitionedStreamRecipient`1 recipient)
+   at System.Linq.Parallel.QueryOperator`1.GetOpenedEnumerator(Nullable`1 mergeOptions, Boolean suppressOrder, Boolean forEffect, QuerySettings querySettings)
+   at System.Linq.Parallel.ForAllOperator`1.RunSynchronously()
+   at Mendix.Modeler.Projects.Changes.ChangedDocumentsProcessorBase`1.ProcessChangedDocuments(IProject project, ProjectChanges projectChanges, Func`2 processDocument, Boolean gatherIdentifiers) in Mendix.Modeler.Core\Projects\Changes\ChangedDocumentsProcessor.cs:line 78
+   at Mendix.Modeler.Projects.Checks.DocumentCheck.Check(IProject project, ProjectChanges changes, IProblems problems, CancellationToken cancellationToken) in Mendix.Modeler.Core\Projects\Checks\DocumentCheck.cs:line 20
+   at Mendix.Modeler.Projects.Checks.ProjectChecker.RunProjectCheckAsync(IProjectCheckBase projectCheck, IProject project, ProjectChanges changes, Problems problems, CancellationToken cancellationToken) in Mendix.Modeler.Core\Projects\Checks\ProjectChecker.cs:line 140
+   at Mendix.Modeler.Projects.Checks.ProjectChecker.RunAllChecksAsync(IProject project, ProjectChanges changes, Problems problems, CancellationToken cancellationToken) in Mendix.Modeler.Core\Projects\Checks\ProjectChecker.cs:line 111
+   at Mendix.Modeler.Projects.Checks.ProjectChecker.<>c__DisplayClass10_0.<RunProjectChecks>b__1(ProjectChanges changes) in Mendix.Modeler.Core\Projects\Checks\ProjectChecker.cs:line 75
+   at Mendix.Modeler.Projects.Changes.ChangedDocumentTracker.TryProcessChangesSync(Action`1 changeProcessor) in Mendix.Modeler.Core\Projects\Changes\ChangedDocumentTracker.cs:line 29
+   at Mendix.Modeler.Projects.Checks.ProjectChecker.<>c__DisplayClass10_0.<RunProjectChecks>b__0() in Mendix.Modeler.Core\Projects\Checks\ProjectChecker.cs:line 73
+   at Mendix.Modeler.Common.ResolveCache.<>c__DisplayClass18_0.<WithCache>b__0() in Mendix.Modeler.Core\Common\Problems\ResolveCache.cs:line 106
+   at Mendix.Modeler.Common.ResolveCache.WithCache[TResult](IProject project, Func`1 action) in Mendix.Modeler.Core\Common\Problems\ResolveCache.cs:line 136
+   at Mendix.Modeler.Common.ResolveCache.WithCache(IProject project, Action action) in Mendix.Modeler.Core\Common\Problems\ResolveCache.cs:line 102
+   at Mendix.Modeler.Projects.Checks.ProjectChecker.RunProjectChecks(IProject project, CancellationToken cancellationToken) in Mendix.Modeler.Core\Projects\Checks\ProjectChecker.cs:line 67
+   at Mendix.Modeler.Projects.Checks.ProjectChecker.<>c__DisplayClass8_0.<Check>b__0() in Mendix.Modeler.Core\Projects\Checks\ProjectChecker.cs:line 33
+   at Mendix.Modeler.ProtectedModules.ProtectedModulesUnlocker.ExecuteInContext[T](Boolean unlockImplementation, Func`1 code) in Mendix.Modeler.Core\ProtectedModules\ProtectedModulesUnlocker.cs:line 47
+   at Mendix.Modeler.ProtectedModules.ProtectedModulesUnlocker.Do[T](Boolean unlockImplementation, Func`1 action) in Mendix.Modeler.Core\ProtectedModules\ProtectedModulesUnlocker.cs:line 32
+   at Mendix.Modeler.Projects.Checks.ProjectChecker.Check(IProject project, CancellationToken cancellationToken) in Mendix.Modeler.Core\Projects\Checks\ProjectChecker.cs:line 33
+   at Mendix.MxToolset.Check.CheckRunner.CheckProject(IProject project, CheckOptions options) in Mendix.MxToolset\Check\CheckRunner.cs:line 88
+   at Mendix.MxToolset.Check.CheckRunner.Run(CheckOptions options) in Mendix.MxToolset\Check\CheckRunner.cs:line 47
+   at Mendix.MxToolset.MxToolset.<>c__DisplayClass32_0.<ProcessArguments>b__1(CheckOptions options) in Mendix.MxToolset\MxToolset.cs:line 114
+   at CommandLine.ParserResultExtensions.WithParsed[T](ParserResult`1 result, Action`1 action)
+   at Mendix.MxToolset.MxToolset.ProcessArguments(String[] commandLineArgs) in Mendix.MxToolset\MxToolset.cs:line 113
+   at Mendix.MxToolset.Program.<>c__DisplayClass0_0.<Main>b__0(IMxToolset mxToolset) in Mendix.MxToolset\Program.cs:line 11
+   at Mendix.CommandLine.Shared.ProgramHelper.InitializeAndRun[T](Func`2 program, Assembly[] extraAssemblies) in Mendix.CommandLine.Shared\ProgramHelper.cs:line 24
+# exit 1

@@ -13,6 +13,8 @@
 //
 // The output carries no $IDs; the caller adds them when writing.
 
+import { RESERVED } from "./json-tree.mjs";
+
 const ATTR = { String: "DomainModels$StringAttributeType", Integer: "DomainModels$IntegerAttributeType", Long: "DomainModels$LongAttributeType",
   Decimal: "DomainModels$DecimalAttributeType", Boolean: "DomainModels$BooleanAttributeType", DateTime: "DomainModels$DateTimeAttributeType" };
 const DATA = { String: "DataTypes$StringType", Integer: "DataTypes$IntegerType", Long: "DataTypes$IntegerType", Decimal: "DataTypes$DecimalType",
@@ -22,25 +24,30 @@ export function planMapping(structure, { module, rootName }) {
   const refusals = [];
   const entities = [], associations = [];
   const names = new Set();
+  // a name Mendix rejects (a Java keyword or one of its own words, ignoring case) gets an underscore after it;
+  // json-tree.mjs's exposed names carry Studio Pro's leading underscore, which a model name drops
+  const fix = (n, dflt, lead) => {
+    let name = n.replace(/^_+/, "") || dflt;
+    if (!/^[A-Za-z]/.test(name)) name = `${lead}${name}`;
+    name = name[0].toUpperCase() + name.slice(1);
+    return RESERVED.has(name.toLowerCase()) ? `${name}_` : name;
+  };
   const entityName = (n) => {
-    let name = n.replace(/^_+/, "") || "Item";
-    if (!/^[A-Za-z]/.test(name)) name = `E${name}`;
+    const name = fix(n, "Item", "E");
     let out = name, i = 2;
     while (names.has(out.toLowerCase())) out = `${name}_${i++}`;
     names.add(out.toLowerCase());
     return out;
   };
   const attrName = (n, taken) => {
-    let name = n.replace(/^_+/, "") || "Value";
-    if (!/^[A-Za-z]/.test(name)) name = `A${name}`;
-    name = name[0].toUpperCase() + name.slice(1);
-    // an attribute can't be named like Mendix's own (Id, Owner, ...) or a reserved word: keep Studio Pro's prefix there
-    if (/^(id|guid|type|owner|context|object|changedby|changeddate|createddate|submetaobjectname|con|empty|class|currentuser|mendixobject)$/i.test(name)) name = `${name}_`;
+    const name = fix(n, "Value", "A");
     let out = name, i = 2;
     while (taken.has(out.toLowerCase())) out = `${name}_${i++}`;
     taken.add(out.toLowerCase());
     return out;
   };
+  const assocNames = new Set();
+  const assocName = (n) => { let out = n, i = 2; while (assocNames.has(out.toLowerCase())) out = `${n}_${i++}`; assocNames.add(out.toLowerCase()); return out; };
 
   // walk the structure, giving every object (and wrapper) an entity; values become attributes
   // the association between a child entity and its parent: a list item owns it (Line_Order: Line -> Order); a single
@@ -50,7 +57,7 @@ export function planMapping(structure, { module, rootName }) {
     const ent = { name: entityName(name), attributes: [] };
     entities.push(ent);
     if (parentEntity) {
-      const a = single ? { name: `${parentEntity.name}_${ent.name}`, owner: parentEntity.name, target: ent.name } : { name: `${ent.name}_${parentEntity.name}`, owner: ent.name, target: parentEntity.name };
+      const a = single ? { name: assocName(`${parentEntity.name}_${ent.name}`), owner: parentEntity.name, target: ent.name } : { name: assocName(`${ent.name}_${parentEntity.name}`), owner: ent.name, target: parentEntity.name };
       associations.push(a);
       ent.association = a.name;
     }
