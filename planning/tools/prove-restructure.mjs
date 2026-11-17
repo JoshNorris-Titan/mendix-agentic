@@ -115,8 +115,9 @@ async function run(name, setup, opts, expect) {
     // undo, then every unit the plan touched must be back exactly as it was
     c.undone = await undoPlan(m, P);
     const now = new Map((await m.all()).map((u) => [u.$ID, u]));
-    // a module made again has new ids on its domain model, security and settings: compared without the unit's own id
-    const same = (s) => { const id = P.recreated?.[s.id]; const u = asWritten(now.get(id ?? s.id) ?? {}); if (id) { u.$ID = s.unit.$ID; } return JSON.stringify(u) === JSON.stringify(s.unit); };
+    // a module made again has new ids on its domain model, security and settings: compared without the unit's own id;
+    // its sortIndex isn't put back (saving it hangs Studio Pro), so that isn't compared either
+    const same = (s) => { const id = P.recreated?.[s.id]; const u = asWritten(now.get(id ?? s.id) ?? {}); if (id) { u.$ID = s.unit.$ID; if (s.unit.$Type === "Projects$Module") u.sortIndex = s.unit.sortIndex; } return JSON.stringify(u) === JSON.stringify(s.unit); };
     const noIds = (v) => JSON.stringify(v, (k, x) => (k === "$ID" ? undefined : x));
     // Studio Pro gives some elements inside a custom widget's values new ids when a page is created: same content
     c.undoIdsRegenerated = P.snapshot.filter((s) => !same(s) && noIds(asWritten(now.get(P.recreated?.[s.id] ?? s.id) ?? {})) === noIds(s.unit)).map((s) => s.unit.name ?? s.id);
