@@ -64,10 +64,22 @@ takes focus), so a save step can reuse that.
 ## Acceptance criteria
 
 - [ ] A script saves the workspace's Studio Pro with no person, confirmed by the `.mpr` time moving, and passes the input-lock test.
-- [ ] After a write on a version whose writes don't save themselves, the suite saves on its own; no hook note tells the agent to ask Josh.
-- [ ] Disk-reading tools (pre-commit, lint, diff, snippet, validate, role-visibility, nanoflow scan) save first instead of asking.
-- [ ] `grep -riE "ask (josh|him) to save|josh saves|josh's (ctrl\+s|last save)"` over `plugins/` (excluding CHANGELOG) finds nothing.
-- [ ] Released as a new `mendix-agentic` version with a CHANGELOG entry; plugin tests pass.
+- [x] After a write on a version whose writes don't save themselves, the suite saves on its own; no hook note tells the agent to ask Josh.
+- [x] Disk-reading tools (pre-commit, lint, diff, snippet, validate, role-visibility, nanoflow scan) save first instead of asking.
+- [x] `grep -riE "ask (josh|him) to save|josh saves|josh's (ctrl\+s|last save)"` over `plugins/` (excluding CHANGELOG) finds nothing.
+- [x] Released as a new `mendix-agentic` version with a CHANGELOG entry; plugin tests pass.
 - [ ] Proven on the throwaway app; evidence in Notes.
 
 ## Notes
+
+- 2026-11-16: Gate 1 approved (save after every change; save Josh's own edits too; brief focus jump OK).
+- Released 2.9.0 (commit b01d89c, tag mendix-agentic--v2.9.0). `save-app.ps1` in `skills/autonomous/scripts/`, registered
+  as an input-lock entry; hooks hand out the command with `-StateDir`; each attempt is recorded in
+  `.claude/state/save-attempt.json` so the note can't loop. Tests: 518 pass, 0 fail.
+- Fresh-context review: 4 findings. Fixed #1 (the note could loop after a save that changed nothing: attempts now
+  recorded, plus a test) and #3 (an open dialog: report it and carry on, in model-builder and studio-pro-authoring).
+  Left as is: #2 (the placeholder path only appears if the `.mpr` vanishes between reads) and #4 (any `.mpr` change
+  in the 15 s counts as the save; unlikely).
+- Grep for "ask Josh to save / Josh saves / Josh's last save" over plugins/ (CHANGELOG aside): only the new
+  "never ask Josh to save" wording remains.
+- Open: the live proof (criterion 1's "no person" part, criterion 6) on tt-proof (11.12.2), waiting on Josh's go.
