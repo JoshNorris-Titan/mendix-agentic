@@ -6,6 +6,10 @@
 //   update <Module.Name> <sample.json | ->   a new sample for an existing structure; lists the fields added and removed,
 //                                             and the import/export mappings that use it (check those afterwards)
 //   show <Module.Name>                       the fields, one per line: path, name, type
+//   mapping <Module.JSON_X> [--import <Module.IMM_X>] [--export <Module.EMM_X>] [--module M] [--root Name]
+//                                             non-persistent mapping entities (one per object, an association from
+//                                             each child to its parent) and the mappings on them (json-mapping.mjs);
+//                                             --root names the top entity (default: the structure's name without JSON_)
 // Samples with null values, empty lists, or a list whose items disagree on a type are refused: give a fuller sample.
 // Every write is read back and compared; a mismatch fails. Writes need Gate 3 open. Check with `mx check` after:
 // on 11.12.x Studio Pro's own error check doesn't know JSON structures.
@@ -91,6 +95,65 @@ export async function showStructure(m, qname) {
   return flatten(u.elements);
 }
 
+// ---------- mappings (SPB-029) ----------
+const IMPORT = "ImportMappings$ImportMapping", EXPORT = "ExportMappings$ExportMapping";
+const findUnit = async (m, type, qname) => (await m.query({ elements: { type, query: qname } }))?.elements?.find((u) => u.$QualifiedName?.toLowerCase() === qname.toLowerCase()) ?? null;
+
+// mapping entities in the structure's module (or `module`), then an import and/or export mapping on them
+export async function createMappings(m, structureQ, { importName, exportName, module, rootName } = {}) {
+  const { planMapping, entityElement, associationElement } = await import("./json-mapping.mjs");
+  if (!importName && !exportName) throw new Error("give --import <Module.Name>, --export <Module.Name>, or both");
+  const structure = await findStructure(m, structureQ);
+  if (!structure) throw new Error(`no JSON structure ${structureQ}`);
+  const mod = module ?? structureQ.split(".")[0];
+  const root = rootName ?? (structureQ.split(".")[1].replace(/^JSON_?/i, "") || "Root");
+  const plan = planMapping(structure, { module: mod, rootName: root });
+  if (plan.refusals.length) throw new Error(`REFUSED: this structure can't be mapped by the command:\n- ${plan.refusals.join("\n- ")}`);
+  for (const [qn, type] of [[importName, IMPORT], [exportName, EXPORT]]) if (qn && await findUnit(m, type, qn)) throw new Error(`${qn} already exists`);
+  const dmList = await m.list("DomainModels$DomainModel");
+  const dmSummary = dmList.find((u) => u.$ModuleName === mod);
+  if (!dmSummary) throw new Error(`no module ${mod}`);
+  const dm = await m.get(dmSummary.$ID);
+  const clash = plan.entities.filter((e) => dm.entities.some((x) => x.name.toLowerCase() === e.name.toLowerCase()));
+  if (clash.length) throw new Error(`${mod} already has ${clash.map((e) => e.name).join(", ")}; pass --root <Name> or put the mapping entities in another module (--module)`);
+  const aClash = plan.associations.filter((a) => dm.associations.some((x) => x.name.toLowerCase() === a.name.toLowerCase()));
+  if (aClash.length) throw new Error(`${mod} already has the association(s) ${aClash.map((a) => a.name).join(", ")}`);
+
+  // the entities and associations, in one write; laid out in a row to the right of what's there
+  const x0 = Math.max(0, ...dm.entities.map((e) => e.location?.x ?? 0)) + 250;
+  const ops = [], idOf = {};
+  plan.entities.forEach((e, i) => {
+    const el = withIds(entityElement(e, { x: x0 + (i % 4) * 220, y: Math.floor(i / 4) * 200 }));
+    idOf[e.name] = el.$ID;
+    ops.push({ type: "createElement", element: el }, { type: "insertElement", unitId: dm.$ID, targetId: dm.$ID, propertyName: "entities", index: dm.entities.length + i, elementId: el.$ID });
+  });
+  plan.associations.forEach((a, i) => {
+    const el = withIds(associationElement(a, idOf[a.owner], idOf[a.target]));
+    ops.push({ type: "createElement", element: el }, { type: "insertElement", unitId: dm.$ID, targetId: dm.$ID, propertyName: "associations", index: dm.associations.length + i, elementId: el.$ID });
+  });
+  await m.ops(dm.$ID, ops);
+  const after = await m.get(dm.$ID);
+  const missing = [...plan.entities.map((e) => e.name).filter((n) => !after.entities.some((x) => x.name === n)),
+    ...plan.associations.map((a) => a.name).filter((n) => !after.associations.some((x) => x.name === n))];
+  if (missing.length) throw new Error(`READ-BACK MISMATCH: ${missing.join(", ")} not in ${mod}'s domain model after the write`);
+
+  const made = [];
+  const common = { documentation: "", excluded: false, exportLevel: "Hidden", mappingSourceReference: null, xmlSchema: "", jsonStructure: structure.$QualifiedName,
+    rootElementName: "", importedWebService: "", serviceName: "", operationName: "", messageDefinition: "", messageDefinition2: "", publicName: "" };
+  for (const [qn, type, tree, extra] of [[importName, IMPORT, plan.importTree, { parameterType: { $Type: "DataTypes$UnknownType" }, useSubtransactionsForMicroflows: false }],
+    [exportName, EXPORT, plan.exportTree, { parameterName: "", isHeader: false, nullValueOption: "LeaveOutElement" }]]) {
+    if (!qn) continue;
+    const [mm, name] = splitName(qn);
+    await m.create(withIds({ $Type: type, name, ...common, ...extra, rootMappingElements: [tree] }), mm);
+    let u = null;
+    for (let i = 0; i < 20 && !u; i++) { u = await findUnit(m, type, qn); if (!u) await new Promise((r) => setTimeout(r, 500)); }
+    if (!u) throw new Error(`READ-BACK MISMATCH: ${qn} isn't there after the write`);
+    if (JSON.stringify(normalize(u.rootMappingElements)) !== JSON.stringify(normalize([tree]))) throw new Error(`READ-BACK MISMATCH: ${qn}'s links aren't the ones written`);
+    made.push(qn);
+  }
+  return { entities: plan.entities, associations: plan.associations, mappings: made };
+}
+
 // what to tell a session when the model service isn't there (Studio Pro opened by hand, or no modelPort set)
 export const NO_SERVICE = (reason) => `${reason}
 JSON structures go through Studio Pro's model service, which runs only when the suite opened Studio Pro.
@@ -117,7 +180,14 @@ if (cli) {
         console.log(`${qname} updated. Added: ${r.added.length ? `\n  ${r.added.join("\n  ")}` : "none"}\nRemoved: ${r.removed.length ? `\n  ${r.removed.join("\n  ")}` : "none"}`);
         if (r.mappings.length) console.log(`Mappings that use it (check them${r.removed.length ? "; removed fields break them" : ""}): ${r.mappings.join(", ")}`);
       },
-      show: async () => console.log((await showStructure(m, qname)).join("\n")) }[cmd];
+      show: async () => console.log((await showStructure(m, qname)).join("\n")),
+      mapping: async () => {
+        const o = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
+        const r = await createMappings(m, qname, { importName: o("import"), exportName: o("export"), module: o("module"), rootName: o("root") });
+        console.log(`Mapping entities (non-persistent): ${r.entities.map((e) => `${e.name}(${e.attributes.map((a) => `${a.name}:${a.type}`).join(", ")})`).join("; ")}`);
+        console.log(`Associations: ${r.associations.map((a) => `${a.name} (${a.owner} -> ${a.target})`).join(", ") || "none"}`);
+        console.log(`Mappings: ${r.mappings.join(", ")}. Run mx check: Studio Pro's own check can miss problems straight after a write.`);
+      } }[cmd];
     if (!run || !qname) throw new Error("Usage: see the header of json.mjs");
     await run().catch((e) => { throw /didn't answer \(/.test(e.message) ? new Error(NO_SERVICE(e.message)) : e; });
   } catch (e) { console.error(e.message); process.exit(1); }

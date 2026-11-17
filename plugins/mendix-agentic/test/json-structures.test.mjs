@@ -155,3 +155,62 @@ test("json.mjs: with no model service the command says how to get one, and never
     assert.match(r.stderr, /Don't fall back to MCP/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
+
+// ---------- mappings (SPB-029) ----------
+const mapping = await import(pathToFileURL(path.join(SCRIPTS, "json-mapping.mjs")).href);
+const RICH = JSON.stringify({ orderNumber: "A-100", id: 7, placed: "2026-01-01T10:00:00Z", total: 12.5, paid: true, big: 3000000000,
+  customer: { name: "Ann", address: { city: "Tulsa" } }, lines: [{ sku: "X1", quantity: 2, tags: ["gift"] }], tags: ["rush"] });
+const walk = (e, out = [], d = 0) => { out.push(`${" ".repeat(d)}${e.$Type.split("$")[1]} ${e.jsonPath} ${e.entity ?? ""} ${e.association ?? ""} ${e.attribute ?? ""} ${e.objectHandling ?? ""}`.trimEnd()); (e.children ?? []).forEach((c) => walk(c, out, d + 1)); return out; };
+
+test("json mapping: entities, associations and both mappings follow the rules mx check 11.15.0 accepted", () => {
+  const p = mapping.planMapping({ elements: tree.buildTree(RICH).elements }, { module: "Shop", rootName: "Order" });
+  assert.deepEqual(p.refusals, []);
+  assert.deepEqual(p.entities.map((e) => `${e.name}(${e.attributes.map((a) => `${a.name}:${a.type}`).join(",")})`), [
+    "Order(OrderNumber:String,Id_:Integer,Placed:DateTime,Total:Decimal,Paid:Boolean,Big:Long)", "Customer(Name:String)", "Address(City:String)",
+    "Line(Sku:String,Quantity:Integer)", "Tag(Value:String)", "Tags_2Item(Value:String)"]);
+  // a single nested object is owned by its parent; a list item owns the association to its parent
+  assert.deepEqual(p.associations.map((a) => `${a.name}:${a.owner}->${a.target}`), ["Order_Customer:Order->Customer", "Customer_Address:Customer->Address",
+    "Line_Order:Line->Order", "Tag_Line:Tag->Line", "Tags_2Item_Order:Tags_2Item->Order"]);
+  const imp = walk(p.importTree), exp = walk(p.exportTree);
+  // import: lists leave out their own level; every object is created
+  assert.ok(!imp.some((l) => /ImportObjectMappingElement \(Object\)\|lines /.test(l)), "no list level in import");
+  assert.ok(imp.includes(" ImportObjectMappingElement (Object)|lines|(Object) Shop.Line Shop.Line_Order  Create"));
+  assert.ok(imp.every((l) => !/ObjectMappingElement/.test(l) || / Create$/.test(l)));
+  // export: lists keep their level, unmapped; the top object is the parameter, the rest are found
+  assert.ok(exp.some((l) => /^ ExportObjectMappingElement \(Object\)\|lines\s+Find$/.test(l)), "the list level, unmapped");
+  assert.ok(exp.includes("  ExportObjectMappingElement (Object)|lines|(Object) Shop.Line Shop.Line_Order  Find"));
+  assert.match(exp[0], /\(Object\) Shop\.Order\s+Parameter$/);
+  assert.equal(exp.filter((l) => / Parameter$/.test(l)).length, 1, "'from parameter' once only");
+  assert.ok(!exp.some((l) => / Create$/.test(l)), "export may not create");
+  assert.ok(imp.includes(" ImportValueMappingElement (Object)|id   Shop.Order.Id_"));
+});
+
+test("json mapping: refuses what it can't map (a list at the top, a list of lists)", () => {
+  const r = (s) => mapping.planMapping({ elements: tree.buildTree(s).elements }, { module: "Shop", rootName: "R" }).refusals.join("\n");
+  assert.match(r('[{"a":1}]'), /top is a list/);
+  assert.match(r('{"m":[[1]]}'), /list of lists/);
+});
+
+test("json.mjs: mapping creates the entities, then the mappings, and refuses clashes", async () => {
+  const m = fakeModel();
+  const dm = { $ID: "dm1", $ModuleName: "Shop", $Type: "DomainModels$DomainModel", entities: [{ name: "Existing", location: { x: 0, y: 0 } }], associations: [] };
+  m.units.set("dm1", dm);
+  const realList = m.list.bind(m);
+  m.list = async (type) => (type === "DomainModels$DomainModel" ? [dm] : realList(type));
+  m.get = async (id) => structuredClone(m.units.get(id));
+  const realOps = m.ops.bind(m);
+  m.ops = async (id, ops) => { if (id !== "dm1") return realOps(id, ops); const made = new Map(); for (const o of ops) { if (o.type === "createElement") made.set(o.element.$ID, o.element); else if (o.type === "insertElement") dm[o.propertyName].push(made.get(o.elementId)); } };
+  const query = m.query.bind(m);
+  m.query = async (q) => { const t = q.elements.type; if (t === json.T) return query(q); const u = [...m.units.values()].find((x) => x.$Type === t && `${x.$ModuleName}.${x.name}` === q.elements.query); return { elements: u ? [{ ...u, $QualifiedName: `${u.$ModuleName}.${u.name}` }] : [] }; };
+  await json.createStructure(m, "Shop.JSON_Order", RICH);
+  const r = await json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order", exportName: "Shop.EMM_Order" });
+  assert.deepEqual(r.mappings, ["Shop.IMM_Order", "Shop.EMM_Order"]);
+  assert.equal(dm.entities.length, 7);
+  assert.ok(dm.entities.filter((e) => e.generalization).every((e) => e.generalization.persistable === false), "mapping entities are non-persistent");
+  const order = dm.entities.find((e) => e.name === "Order");
+  assert.ok(order.location.x > 0, "laid out to the right of what's there");
+  assert.equal(dm.associations.find((a) => a.name === "Line_Order").parent, dm.entities.find((e) => e.name === "Line").$ID, "the list item owns its association");
+  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order2" }), /already has Order/);
+  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", { importName: "Shop.IMM_Order", rootName: "Other" }), /IMM_Order already exists/);
+  await assert.rejects(json.createMappings(m, "Shop.JSON_Order", {}), /give --import/);
+});

@@ -1,0 +1,11 @@
+# mx check on a full copy of C:/Users/Josh/Mendix/spb-015-proof/ameristar, taken 2026-11-16T18:27:39-06:00
+# mapping unit 40dd5d0a-f0b5-4334-8211-37874a8d7d51 in copy: present
+# mapping unit ca54ce87-7ccd-45f4-9012-ed42c40a807d in copy: present
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.15.0'.
+Loading the mpr file.
+The mpr file version is '11.15.0'.
+Checking app for errors...
+The app contains: 0 errors.
+# exit 0

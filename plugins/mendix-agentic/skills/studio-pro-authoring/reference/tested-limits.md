@@ -16,6 +16,20 @@ Fix: give the copy a local bare repo as its remote, never the team server:
 `git init --bare <copy>-remote.git`, then in the copy `git remote set-url origin <path to that bare repo>`
 (or `git remote add origin ...` if it has none).
 
+## Import and export mappings (SPB-029, 2026-11-16)
+
+| What | 11.12.6 | 11.12.2 | 11.15.0 |
+|---|---|---|---|
+| MCP create or read a mapping | refused: "Unknown document type" | PENDING | refused: "cannot be created" / "Unknown document type" |
+| `json.mjs mapping` (entities over the model service, both mappings), read back, on disk | works | PENDING | works |
+| `mx check` on a full copy holding them | 0 errors | PENDING | 0 errors |
+| Studio Pro's own check on mappings | doesn't know them | PENDING | knows them, but said "No errors found" straight after a write that `mx check` then rejected, and for mappings that didn't exist |
+
+`mx check` rules found on 11.15.0 (all built in now): "Export Object Mappings cannot have ObjectHandling set to
+'Create'" (it crashed the check); CE0295 "Association ... is not allowed" for a single nested object whose association
+ran child to parent in an export; "no child mapping matching schema element" for an export without the list level;
+"No entity selected" for an import with an unmapped list level. Evidence: `planning/reviews/spb-029-evidence/`.
+
 ## JSON structures on three versions (SPB-027, 2026-11-16)
 
 Probe: `scripts/probe-json-structures.mjs <port> --app <name> --dir <app folder> [--keep | --clean]`, over MCP

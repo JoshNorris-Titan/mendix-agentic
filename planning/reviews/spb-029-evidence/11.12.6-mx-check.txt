@@ -1,0 +1,11 @@
+# mx check on a full copy of C:/Users/Josh/Mendix/spb-throwaway, taken 2026-11-16T18:28:21-06:00
+# mapping unit a1681842-e8d5-4c74-9c12-0f3e13eef033 in copy: present
+# mapping unit 483642da-92ae-4260-b76f-5d9dca3e9a94 in copy: present
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.6'.
+Loading the mpr file.
+The mpr file version is '11.12.6'.
+Checking app for errors...
+The app contains: 0 errors.
+# exit 0

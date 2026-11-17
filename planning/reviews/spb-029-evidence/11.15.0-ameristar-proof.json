@@ -1,0 +1,116 @@
+{
+  "app": "ameristar-proof",
+  "version": "11.15.0",
+  "started": "2026-11-17T00:21:07.089Z",
+  "steps": [
+    {
+      "name": "module (MCP)",
+      "ok": true,
+      "result": "Module 'ZZ_Map' created successfully."
+    },
+    {
+      "name": "entities (MCP)",
+      "ok": true,
+      "result": "SUCCESS: All operations have been performed successfully."
+    },
+    {
+      "name": "associations (MCP)",
+      "ok": true,
+      "result": "SUCCESS: All operations have been performed successfully."
+    },
+    {
+      "name": "JSON structure (json.mjs, model service)",
+      "ok": true,
+      "result": [
+        "(Object) Root Object",
+        "(Object)|orderNumber OrderNumber String",
+        "(Object)|lines Lines Array",
+        "(Object)|lines|(Object) Line Object",
+        "(Object)|lines|(Object)|sku Sku String",
+        "(Object)|lines|(Object)|quantity Quantity Integer",
+        "(Object)|tags Tags Array",
+        "(Object)|tags|(Wrapper) Tag Wrapper",
+        "(Object)|tags|(Wrapper)|(Value) Value String"
+      ]
+    },
+    {
+      "name": "import mapping over MCP (constructor)",
+      "ok": false,
+      "error": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Map.IMM_Order_Mcp': Document type 'ImportMappings$ImportMapping' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+    },
+    {
+      "name": "import mapping (model service)",
+      "ok": true,
+      "result": "ZZ_Map.IMM_Order"
+    },
+    {
+      "name": "import mapping read-back",
+      "ok": true,
+      "result": {
+        "id": "40286055-ced3-4f8e-b2f1-36a1f26dc75a",
+        "tree": [
+          "ImportObjectMappingElement (Object) entity=ZZ_Map.Order assoc= attr=",
+          " ImportValueMappingElement (Object)|orderNumber entity= assoc= attr=ZZ_Map.Order.OrderNumber",
+          " ImportObjectMappingElement (Object)|lines entity= assoc= attr=",
+          "  ImportObjectMappingElement (Object)|lines|(Object) entity=ZZ_Map.Line assoc=ZZ_Map.Line_Order attr=",
+          "   ImportValueMappingElement (Object)|lines|(Object)|sku entity= assoc= attr=ZZ_Map.Line.Sku",
+          "   ImportValueMappingElement (Object)|lines|(Object)|quantity entity= assoc= attr=ZZ_Map.Line.Quantity",
+          " ImportObjectMappingElement (Object)|tags entity= assoc= attr=",
+          "  ImportObjectMappingElement (Object)|tags|(Wrapper) entity=ZZ_Map.Tag assoc=ZZ_Map.Tag_Order attr=",
+          "   ImportValueMappingElement (Object)|tags|(Wrapper)|(Value) entity= assoc= attr=ZZ_Map.Tag.Value"
+        ],
+        "onDisk": true
+      }
+    },
+    {
+      "name": "import mapping: MCP read",
+      "ok": true,
+      "result": "ERROR: Unknown document type 'ImportMappings$ImportMapping'. "
+    },
+    {
+      "name": "import mapping: ped_check_errors",
+      "ok": true,
+      "result": "Listing problems 1-3 (out of 3). Check ID: 1\n'ZZ_Map.IMM_Order' (ImportMappings$ImportMapping):\n- [error] Some schema elements have no mapping defined. (at locations: -)\n- [error] No entity selected. (at locations: Object mapping element 'Lines')\n- [error] No entity selected. (at locations: Object mapping element 'Tags')"
+    },
+    {
+      "name": "export mapping over MCP (constructor)",
+      "ok": false,
+      "error": "Creating documents failed (1 of 1):\nERROR: 'ZZ_Map.EMM_Order_Mcp': Document type 'ExportMappings$ExportMapping' cannot be created. \n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+    },
+    {
+      "name": "export mapping (model service)",
+      "ok": true,
+      "result": "ZZ_Map.EMM_Order"
+    },
+    {
+      "name": "export mapping read-back",
+      "ok": true,
+      "result": {
+        "id": "e8a45594-6837-46e5-9eca-9b69d39167a7",
+        "tree": [
+          "ExportObjectMappingElement (Object) entity=ZZ_Map.Order assoc= attr=",
+          " ExportValueMappingElement (Object)|orderNumber entity= assoc= attr=ZZ_Map.Order.OrderNumber",
+          " ExportObjectMappingElement (Object)|lines entity= assoc= attr=",
+          "  ExportObjectMappingElement (Object)|lines|(Object) entity=ZZ_Map.Line assoc=ZZ_Map.Line_Order attr=",
+          "   ExportValueMappingElement (Object)|lines|(Object)|sku entity= assoc= attr=ZZ_Map.Line.Sku",
+          "   ExportValueMappingElement (Object)|lines|(Object)|quantity entity= assoc= attr=ZZ_Map.Line.Quantity",
+          " ExportObjectMappingElement (Object)|tags entity= assoc= attr=",
+          "  ExportObjectMappingElement (Object)|tags|(Wrapper) entity=ZZ_Map.Tag assoc=ZZ_Map.Tag_Order attr=",
+          "   ExportValueMappingElement (Object)|tags|(Wrapper)|(Value) entity= assoc= attr=ZZ_Map.Tag.Value"
+        ],
+        "onDisk": true
+      }
+    },
+    {
+      "name": "export mapping: MCP read",
+      "ok": true,
+      "result": "ERROR: Unknown document type 'ExportMappings$ExportMapping'. "
+    },
+    {
+      "name": "export mapping: ped_check_errors",
+      "ok": true,
+      "result": "No errors found."
+    }
+  ],
+  "ended": "2026-11-17T00:21:11.450Z"
+}

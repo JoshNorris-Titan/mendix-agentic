@@ -1,0 +1,647 @@
+{
+ "FeedbackModule.IMM_PostResponse": {
+  "$ID": "6419f2b1-734e-487c-b31e-7d6529eb8071",
+  "$Type": "ImportMappings$ImportMapping",
+  "$UnitID": "6419f2b1-734e-487c-b31e-7d6529eb8071",
+  "$BaseTypes": [
+   "Mappings$MappingDocument",
+   "Projects$Document",
+   "Projects$ModuleDocument"
+  ],
+  "$ModuleName": "FeedbackModule",
+  "$QualifiedName": "FeedbackModule.IMM_PostResponse",
+  "rootMappingElements": [
+   {
+    "$ID": "85468e5a-ad4d-4bfa-a456-81cf54425cbf",
+    "$Type": "ImportMappings$ImportObjectMappingElement",
+    "$UnitID": "6419f2b1-734e-487c-b31e-7d6529eb8071",
+    "$BaseTypes": [
+     "Mappings$ObjectMappingElement",
+     "Mappings$MappingElement"
+    ],
+    "mappingMicroflowCall": null,
+    "children": [
+     {
+      "$ID": "16718672-3aa0-4006-8c2b-9243de4f0160",
+      "$Type": "ImportMappings$ImportValueMappingElement",
+      "$UnitID": "6419f2b1-734e-487c-b31e-7d6529eb8071",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "e8117f13-dc13-41df-882d-cc763b728798",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "6419f2b1-734e-487c-b31e-7d6529eb8071",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|uuid",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "Uuid",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.ResponseHelper.URL",
+      "converter": "FeedbackModule.ConvertUUIDToURL",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     }
+    ],
+    "documentation": "",
+    "elementType": "Object",
+    "jsonPath": "(Object)",
+    "xmlPath": "",
+    "minOccurs": 1,
+    "maxOccurs": 1,
+    "nillable": true,
+    "exposedName": "Root",
+    "entity": "FeedbackModule.ResponseHelper",
+    "association": "",
+    "objectHandling": "Create",
+    "objectHandlingBackup": "Create",
+    "objectHandlingBackupAllowOverride": false,
+    "isDefaultType": false
+   }
+  ],
+  "mappingSourceReference": null,
+  "parameterType": {
+   "$ID": "d61d65b2-1bc4-40a9-91a7-affa731d98b6",
+   "$Type": "DataTypes$UnknownType",
+   "$UnitID": "6419f2b1-734e-487c-b31e-7d6529eb8071",
+   "$BaseTypes": [
+    "DataTypes$DataType"
+   ]
+  },
+  "name": "IMM_PostResponse",
+  "documentation": "",
+  "excluded": false,
+  "exportLevel": "Hidden",
+  "xmlSchema": "",
+  "jsonStructure": "FeedbackModule.JSON_AppInsightsResponse",
+  "rootElementName": "",
+  "importedWebService": "",
+  "serviceName": "",
+  "operationName": "",
+  "messageDefinition": "",
+  "messageDefinition2": "",
+  "publicName": "",
+  "useSubtransactionsForMicroflows": false
+ },
+ "FeedbackModule.EXM_PostFeedback": {
+  "$ID": "b992228f-83d9-4819-8262-a3523a0504d4",
+  "$Type": "ExportMappings$ExportMapping",
+  "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+  "$BaseTypes": [
+   "Mappings$MappingDocument",
+   "Projects$Document",
+   "Projects$ModuleDocument"
+  ],
+  "$ModuleName": "FeedbackModule",
+  "$QualifiedName": "FeedbackModule.EXM_PostFeedback",
+  "rootMappingElements": [
+   {
+    "$ID": "51a8e389-ba85-40ca-add7-058a3fb48a3b",
+    "$Type": "ExportMappings$ExportObjectMappingElement",
+    "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+    "$BaseTypes": [
+     "Mappings$ObjectMappingElement",
+     "Mappings$MappingElement"
+    ],
+    "mappingMicroflowCall": null,
+    "children": [
+     {
+      "$ID": "609af835-ad48-4daf-a7e4-56356df956e5",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "677ac4eb-2b95-4ef6-b6de-04cbd7ce83ec",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|projectId",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "ProjectId",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.AppID",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "da57bf33-1cf5-449a-933f-9b20929f813d",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "48121a75-3931-4a20-8f43-6a4a49fb704c",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|submitterDisplayName",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "SubmitterDisplayName",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.SubmitterDisplayName",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "b58eda34-9f86-4fa9-9efd-7b2fdeb31b22",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "8e6fedea-0415-4925-8f8d-2b3bf17731c3",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|submitterEmail",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "SubmitterEmail",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.SubmitterEmail",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "d565d69d-65cb-4050-828d-ee56a21adffe",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "9ef6da78-d545-4de3-a3cd-e0832937d6aa",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|submitterUUID",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "SubmitterUUID",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.SubmitterUUID",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "8fa038b4-c940-4c99-8136-79faa8055d54",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "740890c5-3a35-46a2-a197-1b25f9ae1fd3",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|subject",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "Subject",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.Subject",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "d491292e-5dc7-41fa-8aa7-79c8b66178f8",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "71a155d2-6487-4c15-bbe5-31e3f85c51ab",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|description",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "Description",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.Description",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "daa9d5da-d51d-4a35-9e29-138336073c39",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "8decdc39-c73f-463d-945d-1b0111f1654e",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|screenshot",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "Screenshot",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.ImageB64",
+      "converter": "FeedbackModule.ConvertBase64String",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "fea2f35e-1a6e-4694-bf08-5705bc71dc5e",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "09c14ed5-b5f0-4c27-84f3-577ae9790e83",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|screenshotName",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "ScreenshotName",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.ScreenshotName",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "b853d26c-65b8-4e6a-b1bf-3c28b23ae70d",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "aa43b0f1-db99-49ab-bf6b-b3d4c115ee79",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|activeUserRoles",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "ActiveUserRoles",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.ActiveUserRoles",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "f7942201-7739-4889-993c-88ecd477bc1d",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "bf41edfd-4da0-48fc-8774-064b0d3b898c",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|pageName",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "PageName",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.PageName",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "4e723f1a-60c4-40f5-92f5-e58ed0b3cc8c",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "9b2df206-f6ee-4ce6-bf32-018a81275642",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|browser",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "Browser",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.Browser",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "7b2b4914-a57a-4662-a44d-24a7e02d447e",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "404c5ebe-2620-449f-ad52-577b3fb89e8c",
+       "$Type": "DataTypes$StringType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|environmentURL",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "EnvironmentURL",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "String",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.EnvironmentURL",
+      "converter": "",
+      "maxLength": 0,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "8b7dffa0-ad51-4783-af5b-a1bd96a700b1",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "cf88ebd2-6107-403a-bf97-25c4b1159b9a",
+       "$Type": "DataTypes$IntegerType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|screenWidth",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "ScreenWidth",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "Integer",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.ScreenWidth",
+      "converter": "",
+      "maxLength": -1,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     },
+     {
+      "$ID": "9a78bfc3-ec4b-459e-8008-338c52eabcba",
+      "$Type": "ExportMappings$ExportValueMappingElement",
+      "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+      "$BaseTypes": [
+       "Mappings$ValueMappingElement",
+       "Mappings$MappingElement"
+      ],
+      "type": {
+       "$ID": "9a03d095-e9ab-4f80-96f0-87a19b7ccd77",
+       "$Type": "DataTypes$IntegerType",
+       "$UnitID": "b992228f-83d9-4819-8262-a3523a0504d4",
+       "$BaseTypes": [
+        "DataTypes$DataType"
+       ]
+      },
+      "documentation": "",
+      "elementType": "Value",
+      "jsonPath": "(Object)|screenHeight",
+      "xmlPath": "",
+      "minOccurs": 0,
+      "maxOccurs": 1,
+      "nillable": true,
+      "exposedName": "ScreenHeight",
+      "isKey": false,
+      "isXmlAttribute": false,
+      "xmlPrimitiveType": "Integer",
+      "isContent": false,
+      "attribute": "FeedbackModule.Feedback.ScreenHeight",
+      "converter": "",
+      "maxLength": -1,
+      "fractionDigits": -1,
+      "totalDigits": -1,
+      "originalValue": ""
+     }
+    ],
+    "documentation": "",
+    "elementType": "Object",
+    "jsonPath": "(Object)",
+    "xmlPath": "",
+    "minOccurs": 1,
+    "maxOccurs": 1,
+    "nillable": true,
+    "exposedName": "Root",
+    "entity": "FeedbackModule.Feedback",
+    "association": "",
+    "objectHandling": "Parameter",
+    "objectHandlingBackup": "Error",
+    "objectHandlingBackupAllowOverride": false,
+    "isDefaultType": false
+   }
+  ],
+  "mappingSourceReference": null,
+  "name": "EXM_PostFeedback",
+  "documentation": "",
+  "excluded": false,
+  "exportLevel": "Hidden",
+  "xmlSchema": "",
+  "jsonStructure": "FeedbackModule.JSON_AppInsightsRequest",
+  "rootElementName": "",
+  "importedWebService": "",
+  "serviceName": "",
+  "operationName": "",
+  "messageDefinition": "",
+  "messageDefinition2": "",
+  "publicName": "",
+  "parameterName": "",
+  "isHeader": false,
+  "nullValueOption": "LeaveOutElement"
+ }
+}

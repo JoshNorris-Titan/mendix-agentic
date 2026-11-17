@@ -37,22 +37,32 @@ node <scripts>/json.mjs show Main.JSON_Order
 
 ## Import and export mappings
 
-- `ImportMappings$ImportMapping`: the constructor takes the name and `jsonStructure` (qualified
-  name). Its element shape over MCP shows no mapping elements, so the field-to-attribute mapping
-  may not be authorable. Create the document, read it back, and if the elements are not there,
-  hand Josh the mapping table to finish in Studio Pro.
-- `ExportMappings$ExportMapping`: the element shape exposes `rootMappingElements`,
-  `jsonStructure` and `nullValueOption` (`LeaveOutElement` default, or `SendAsNil`). Choose the
-  null option deliberately; the receiving system's contract decides.
-- Import and export need different entity shapes. Import: arrays map straight to the item entity,
-  which points to its parent. Export: the entities mirror the JSON, an array needs a container
-  entity plus an item entity.
-- Mapping entities are non-persistent and live in the integration's module. The flow that runs
-  the import copies values into the real entities explicitly; never map an incoming payload
-  straight onto stored entities. Object handling `find` / `find or create` needs a key; that key
-  is the business key (`domain-model.md`).
-- Export from stored data: build the non-persistent tree in a flow, or read through a view entity
-  shaped like the payload (`view-entities-oql.md`).
+**Never over MCP**: on every version (11.15 included) MCP refuses mapping documents ("cannot be created", "Unknown
+document type"). Use `json.mjs mapping` (SPB-029), which works through the model service on 11.12.6, 11.12.2 and 11.15:
+
+```
+node <scripts>/json.mjs mapping Main.JSON_Order --import Main.IMM_Order --export Main.EMM_Order
+```
+
+It does what Studio Pro's "Map automatically" does: one **non-persistent** entity per object and per list of plain
+values (holding a `Value` attribute), an attribute per field, an association from each child to its parent, then the
+mappings on them, all read back. The top entity is named after the structure without `JSON_` (`--root` to change it);
+`--module` puts the entities elsewhere. It refuses when a name is taken, and for a list at the top or a list of lists
+(map those by hand in Studio Pro).
+
+- The flow that runs the import copies values into the real entities explicitly; never map an incoming payload
+  straight onto stored entities. Export from stored data: build the non-persistent tree in a flow, or read through a
+  view entity shaped like the payload (`view-entities-oql.md`).
+- Object handling: import creates every object. If an incoming object must update an existing one, change that
+  element to Find with a key by hand afterwards (the business key, `domain-model.md`). Export's top object comes from
+  the parameter; the rest are found over their associations.
+- Export `nullValueOption` is `LeaveOutElement`; set `SendAsNil` when the receiving system's contract wants nulls.
+- **Check with `mx check`.** Studio Pro's own check (11.15) can report "No errors found" straight after a write, and
+  even for a mapping that doesn't exist; `mx check` found the rules below that it missed.
+- The rules (mx check): in an import mapping a list leaves out its own level and its items sit under the parent; in an
+  export mapping a list keeps its level, unmapped. Export objects may not use `Create`, and only one may come "from
+  the parameter". A single nested object's association is owned by the parent (`Order_Customer`); a list item owns
+  its association to the parent (`Line_Order`).
 
 ## Published REST
 

@@ -1,0 +1,18 @@
+{
+  "app": "ameristar-proof",
+  "started": "2026-11-17T00:25:00.501Z",
+  "steps": [
+    {
+      "name": "delete ZZ_MapCmd.JSON_Order",
+      "ok": true,
+      "result": ""
+    },
+    {
+      "name": "delete module",
+      "ok": true,
+      "result": ""
+    }
+  ],
+  "moduleLeft": false,
+  "ended": "2026-11-17T00:25:02.642Z"
+}

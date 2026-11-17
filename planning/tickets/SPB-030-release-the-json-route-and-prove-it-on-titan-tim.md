@@ -25,6 +25,7 @@ Ship the JSON route (SPB-028) and mapping findings (SPB-029) as a suite release,
 - [ ] Fresh no-context review of the diff; findings fixed or answered
 - [ ] The suite's own path runs live under a real plan approval: `json.mjs create` and `update` through `model.mjs` (Gate 3, time limit), on 11.12.2 and 11.15.0
 - [ ] `autonomous.modelPort` is set for Brookfield, DataConnect and Purchasing (they have none yet), so their Studio Pro opens with the model service
+- [ ] At runtime the app imports a sample message through a `json.mjs mapping` import mapping and exports it back through the export mapping, on 11.12.2 and 11.15.0
 - [ ] One ticket-sized JSON change runs end to end on a Titan Time proof copy (11.12.2) and on the Ameristar proof copy (11.15.0)
 
 ## Notes

@@ -1,0 +1,28 @@
+{
+  "app": "throwaway",
+  "started": "2026-11-17T00:28:30.526Z",
+  "steps": [
+    {
+      "name": "delete ZZ_MapCmd.IMM_Order",
+      "ok": true,
+      "result": ""
+    },
+    {
+      "name": "delete ZZ_MapCmd.EMM_Order",
+      "ok": true,
+      "result": ""
+    },
+    {
+      "name": "delete ZZ_MapCmd.JSON_Order",
+      "ok": true,
+      "result": ""
+    },
+    {
+      "name": "delete module",
+      "ok": true,
+      "result": ""
+    }
+  ],
+  "moduleLeft": false,
+  "ended": "2026-11-17T00:28:34.286Z"
+}
