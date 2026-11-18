@@ -10,7 +10,7 @@ _47 tickets, 8 open._
 | Status | Count |
 | --- | --- |
 | backlog | 7 |
-| in-progress | 1 |
+| in-review | 1 |
 | done | 35 |
 | cancelled | 4 |
 
@@ -18,7 +18,7 @@ _47 tickets, 8 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | in-progress | P2 |  |
+| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | in-review | P2 |  |
 
 ## Ready to pick up
 
@@ -81,7 +81,7 @@ _done · 5/5 done_
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
 | [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | backlog | P3 | S |
 | [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | backlog | P3 | S |
-| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | in-progress | P2 |  |
+| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | in-review | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | backlog | P2 |  |
 
 ## Closed
