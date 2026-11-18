@@ -202,6 +202,7 @@ document (a domain model as `{documentType: "DomainModels$DomainModel", document
 | **Does a write save itself?** | **Yes.** No Ctrl+S: the `.mpr` timestamp and the newest unit moved to the write time and 4 new unit files appeared. Disk matches the model after a write. |
 | Snippet / layout create | Refused (`cannot be created`). `find` → unknown type. |
 | Nanoflows, scheduled events | Unknown document types. |
+| **`ped_check_errors` by type** (SPB-040, 2026-11-17) | Checks a **nanoflow**, an enumeration and a constant by name (`documents: [{documentType: "Microflows$Nanoflow", …}]`), though `find` and `read` refuse nanoflows. A **snippet** is refused: "No API registered for unit type 'Pages$Snippet'". For a snippet or the app settings, run `mx check "<app>.mpr"` instead. It works while Studio Pro has the app open, takes ~8 s, and sees a model-service write ~6 s after it. |
 | Java actions | `find` knows the type (create untested; refused on 11.15). |
 | Studio Pro skills | Over `read_skill` (16 core skills, incl. `domain-model-common`), not `/skills/` files. |
 | `/version-control/*` | Not served (roots: `/jsactions`, `/theme`, `/themesource`, `/pagegen/*`). Use `git -C <checkout> status` instead. |

@@ -29,7 +29,10 @@ const version = A.version ?? apps.version;
 const mprDir = path.dirname(A.mpr);
 const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
 async function ms(method, p, body) {
-  const r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
+  let r;
+  // a stalled save names its call (SPB-042 looks for the cause)
+  try { r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) }); }
+  catch (e) { throw new Error(`${method} ${p}${body?.unitJson ? ` (${body.unitJson.$Type} ${body.unitJson.name ?? ""})` : ""}: ${e.message}`); }
   const text = await r.text();
   if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);
   try { return JSON.parse(text); } catch { return text; }
