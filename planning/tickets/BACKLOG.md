@@ -3,26 +3,26 @@
 
 # Backlog
 
-_47 tickets, 8 open._
+_48 tickets, 8 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 7 |
-| in-review | 1 |
-| done | 35 |
+| ready | 1 |
+| done | 36 |
 | cancelled | 4 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | in-review | P2 |  |
+_Nothing in progress._
 
 ## Ready to pick up
 
-_Nothing marked ready._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | ready | P2 |  |
 
 ## By epic
 
@@ -81,8 +81,9 @@ _done · 5/5 done_
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
 | [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | backlog | P3 | S |
 | [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | backlog | P3 | S |
-| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | in-review | P2 |  |
+| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | backlog | P2 |  |
+| [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | ready | P2 |  |
 
 ## Closed
 
@@ -127,3 +128,4 @@ _done · 5/5 done_
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | done | P2 | M |
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | done | P2 | S |
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
+| [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |

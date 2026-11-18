@@ -58,3 +58,9 @@ Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.m
 - [ ] Released: version bump, CHANGELOG, `version-control/SKILL.md`, README, research notes updated; `release` branch moved
 
 ## Notes
+
+**After SPB-046 (mendix-agentic 2.16.0, 2026-11-18) — re-read the plan before Gate 1.**
+- Push and pull now need no ask, and a pull with commits on both sides combines and pushes without one. Q2's recommendation ("the pull leaves the result local unless his message also asks to push") goes against that; decide it fresh.
+- The pull's pass already always carries a combine choice (rebase, or merge in a version-control message), so plan step 6 is done.
+- `vc.mjs pull` now refuses uncommitted changes whenever the server has new work, not only when both sides do (Studio Pro's own warning greys Pull out). Step 3's "drop the refusal" now means that broader one.
+- Q3 ("only Josh's asked-for pulls") no longer applies: there are none.

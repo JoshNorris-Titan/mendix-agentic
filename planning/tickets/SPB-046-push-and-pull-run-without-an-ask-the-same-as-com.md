@@ -2,7 +2,7 @@
 id: SPB-046
 title: Push and pull run without an ask, the same as commit
 type: chore
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: 

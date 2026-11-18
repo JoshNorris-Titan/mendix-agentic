@@ -1,0 +1,27 @@
+---
+id: SPB-048
+title: Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting
+type: bug
+status: ready
+priority: P2
+epic: 
+estimate: 
+assignee: josh
+labels: [suite]
+depends_on: []
+requested_by: 
+---
+
+# SPB-048 — Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting
+
+## Context
+
+Found closing SPB-046 (2026-11-18). On main, and on 887a19b in a clean worktree, node --test plugins/mendix-agentic/test/*.test.mjs fails two tests: lint-register.test.mjs '--command: running exactly what it prints on an app with no catalog gives a full-mode run' and open-on-start.test.mjs 'the launch command quotes the workspace for Bash: \, backticks, \ and ' stay as written (review round 2)'. Every release's test run carries them as known failures until fixed, which hides a new failure among them.
+
+## Acceptance criteria
+
+- [ ] The lint-register no-catalog test passes, or the test is corrected if the behaviour it checks changed on purpose (say which in Notes)
+- [ ] The open-on-start Bash quoting test passes, or is corrected likewise
+- [ ] `node --test plugins/mendix-agentic/test/*.test.mjs` shows 0 failures
+
+## Notes
