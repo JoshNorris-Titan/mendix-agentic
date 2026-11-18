@@ -209,9 +209,10 @@ if (step === "commit") {
   const mine = ahead(), theirs = behindBy();
   const both = mine > 0 && theirs > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has ${mine} commit(s) not on the server and the server has ${theirs} new one(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
-  // backing a clash out discards what the combine changed; uncommitted work must not be in the way of that
-  const dirty = both ? git("status", "--porcelain", "--untracked-files=no") : "";
-  if (dirty) refuse(`the checkout has uncommitted changes, and combining with the server's work could have to back out over them. Commit them instead (vc.mjs commit), which pulls the server's work in, combines and pushes in one round:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
+  // Studio Pro won't pull over uncommitted changes (its warning, left open, greys Pull out), and backing a clash out
+  // discards what the combine changed; uncommitted work must not be in the way of either
+  const dirty = theirs > 0 ? git("status", "--porcelain", "--untracked-files=no") : "";
+  if (dirty) refuse(`the checkout has uncommitted changes, and Studio Pro won't pull the server's work over them. Commit them instead (vc.mjs commit), which pulls the server's work in, combines and pushes in one round:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
   announce(both
     ? `on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with Josh's ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `PULL the latest from the server into ${branchNow()} through Studio Pro`);

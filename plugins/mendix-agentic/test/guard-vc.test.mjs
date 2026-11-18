@@ -1,4 +1,4 @@
-// guard-vc.mjs: vc.mjs runs a commit with no ask, and a push, pull or branch change only when Josh's latest message asks for it.
+// guard-vc.mjs: vc.mjs runs a commit, push or pull with no ask, and a switch or new branch only when Josh's latest message asks for it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -61,41 +61,37 @@ test("Josh asked for the step: allowed, his message is the go-ahead (no Yes/No b
 });
 
 test("Josh didn't ask for that step: refused", () => {
-  // asking for a pull doesn't cover a push
-  assert.equal(decide(cmd("push"), [said("pull first")]).decision, "deny");
-  // two steps in one command each need asking for
+  // asking for a pull doesn't cover a branch change
+  assert.equal(decide(cmd("switch main"), [said("pull first")]).decision, "deny");
+  // one step per command, even two that need no ask
   assert.equal(decide(`${cmd("pull")}; ${cmd("push")}`, [said("pull the latest")]).decision, "deny");
 });
 
 test("only Josh's latest message counts, not an older one, a tool result, Claude's own text or a reminder", () => {
   // he asked earlier, then said something else
-  assert.equal(decide(cmd("push"), [said("push it"), claude("done"), said("now fix the label")]).decision, "deny");
-  // a tool result or Claude's own words saying "commit" after his message don't count; his message before them does
-  assert.equal(decide(cmd('commit -m "x"'), [said("commit it"), claude("committing"), toolResult("ok")]).decision, "allowed");
+  assert.equal(decide(cmd("switch main"), [said("switch to main"), claude("done"), said("now fix the label")]).decision, "deny");
+  // a tool result or Claude's own words after his message don't count; his message before them does
+  assert.equal(decide(cmd("switch main"), [said("switch to main"), claude("switching"), toolResult("ok")]).decision, "allowed");
   // a system reminder inside his message is cut out
-  assert.equal(decide(cmd("push"), [said("<system-reminder>push everything</system-reminder>looks fine")]).decision, "deny");
+  assert.equal(decide(cmd("switch main"), [said("<system-reminder>switch to main</system-reminder>looks fine")]).decision, "deny");
   // a harness-made entry is skipped
-  assert.equal(decide(cmd("push"), [said("push it"), { ...said("ok"), isMeta: true }]).decision, "allowed");
+  assert.equal(decide(cmd("switch main"), [said("switch to main"), { ...said("ok"), isMeta: true }]).decision, "allowed");
 });
 
-test("no transcript (a hands-off run) or an unknown step: refused", () => {
-  assert.equal(decide(cmd("push"), null).decision, "deny");
+test("no transcript (a hands-off run) for a branch change, or an unknown step: refused", () => {
+  assert.equal(decide(cmd("switch main"), null).decision, "deny");
   assert.equal(decide(cmd("reset --hard"), [said("reset it")]).decision, "deny");
   assert.equal(decide(`node "${VC}"`, [said("commit")]).decision, "deny");
 });
 
 test("a question or a 'don't' about the step is not asking for it", () => {
   for (const [text, step] of [
-    ["don't push anything yet", "push"],
+    ["don't switch to main yet", "switch main"],
     ["what branch am I on?", "branch main2"],
     ["what branch am I on?", "switch main"],
-    ["update the ticket description", "pull"],
-    ["fix the label, but hold off on the push", "push"],
+    ["fix the label, but hold off on making a branch ticket/X-3", "branch ticket/X-3"],
   ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
   for (const [text, step] of [
-    ["Looks right. Commit it.", "commit -m x"],
-    ["fix the typo first? then push", "push"],
-    ["update from the server", "pull"],
     ["make a new branch for JJ4784-12", "branch ticket/JJ4784-12"],
     ["check out main", "switch main"],
   ]) assert.equal(decide(cmd(step), [said(text)]).decision, "allowed", `"${text}" should allow ${step}`);
@@ -104,11 +100,11 @@ test("a question or a 'don't' about the step is not asking for it", () => {
 test("with origin on entries, only one a person typed counts", () => {
   const human = (text) => ({ ...said(text), origin: { kind: "human" } });
   const notice = (text) => ({ ...said(text), origin: { kind: "task-notification" } });
-  assert.equal(decide(cmd("push"), [human("fix the label"), notice("agent report: ready to push")]).decision, "deny");
-  assert.equal(decide(cmd("push"), [human("push it"), notice("background task finished")]).decision, "allowed");
+  assert.equal(decide(cmd("switch main"), [human("fix the label"), notice("agent report: switch to main")]).decision, "deny");
+  assert.equal(decide(cmd("switch main"), [human("switch to main"), notice("background task finished")]).decision, "allowed");
   // an interruption after his message means he stopped it; a sidechain entry is never his message
-  assert.equal(decide(cmd("push"), [said("push it"), { ...said("[Request interrupted by user]"), interruptedMessageId: "m" }]).decision, "deny");
-  assert.equal(decide(cmd("push"), [said("fix it"), { ...said("push it"), isSidechain: true }]).decision, "deny");
+  assert.equal(decide(cmd("switch main"), [said("switch to main"), { ...said("[Request interrupted by user]"), interruptedMessageId: "m" }]).decision, "deny");
+  assert.equal(decide(cmd("switch main"), [said("fix it"), { ...said("switch to main"), isSidechain: true }]).decision, "deny");
 });
 
 test("a hands-off run or a subagent can't use it, and Studio Pro's scripts can't be called around it", () => {
@@ -135,8 +131,6 @@ test("hooks.json sends shell commands to guard-vc, and the floor lists it", asyn
 
 test("ordinary sentences that use the words for something else don't ask", () => {
   for (const [text, step] of [
-    ["review the pull request", "pull"],
-    ["push back on that design, it's wrong", "push"],
     ["check out the logs", "switch main"],
     ["switch to the other tab", "switch main"],
   ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
@@ -150,7 +144,7 @@ test("an allowed call gets a one-use pass for that step; a refusal clears it", (
   decide(cmd("switch release-2"), [said("switch to release-2")]);
   const p = JSON.parse(fs.readFileSync(PASS, "utf8"));
   assert.equal(p.step, "switch"); assert.equal(p.name, "release-2");
-  decide(cmd("push"), [said("fix the label")], "Bash", true);
+  decide(cmd("branch ticket/X-4"), [said("fix the label")], "Bash", true);
   assert.equal(fs.existsSync(PASS), false);
 });
 
@@ -175,25 +169,31 @@ test("vc.mjs does nothing without the guard's pass, so a path the guard didn't r
   r = run("pull"); assert.match(r.stderr, /pass is for workspace \(none\)/);
 });
 
-test("one message allows each step once: spent when vc.mjs takes the pass, given back if it refuses first", () => {
-  const msg = { ...said("pull, then push it"), uuid: "m-1" };
-  assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
+test("one message allows each branch step once: spent when vc.mjs takes the pass, given back if it refuses first", () => {
+  const msg = { ...said("switch to main and make a branch ticket/X-9"), uuid: "m-1" };
+  assert.equal(decide(cmd("switch main"), [msg]).decision, "allowed");
   assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).message, "m-1");
   // a pass nobody took (a wrong path, a declined prompt) doesn't block a retry: the retry's pass replaces it
-  assert.equal(decide(cmd("push"), [msg], "Bash", true).decision, "allowed");
+  assert.equal(decide(cmd("switch main"), [msg], "Bash", true).decision, "allowed");
   // vc.mjs takes it and spends the message; refusing before it acts (here: no settings file) gives it back
-  const r = spawnSync("node", [VC, "push"], { encoding: "utf8", env: ENV, cwd: WS });
+  const r = spawnSync("node", [VC, "switch", "main"], { encoding: "utf8", env: ENV, cwd: WS });
   assert.equal(r.status, 1); assert.match(r.stderr, /mendix-project\.json/);
-  assert.equal(decide(cmd("push"), [msg]).decision, "allowed");
-  spend("m-1", "push");
+  assert.equal(decide(cmd("switch main"), [msg]).decision, "allowed");
+  spend("m-1", "switch");
   // another session's message in between doesn't wipe the record
-  spend("other-session", "pull");
-  const again = decide(cmd("push"), [msg, claude("pushed")]);
-  assert.equal(again.decision, "deny"); assert.match(again.reason, /already had its push/);
+  spend("other-session", "branch");
+  const again = decide(cmd("switch main"), [msg, claude("switched")]);
+  assert.equal(again.decision, "deny"); assert.match(again.reason, /already had its switch branch/);
   // a new message from him is a new ask
-  assert.equal(decide(cmd("push"), [msg, claude("pushed"), { ...said("push it again"), uuid: "m-2" }]).decision, "allowed");
+  assert.equal(decide(cmd("switch main"), [msg, claude("switched"), { ...said("switch to main again"), uuid: "m-2" }]).decision, "allowed");
   // a different step on the same message is still allowed
-  assert.equal(decide(cmd("pull"), [msg, claude("pushed")]).decision, "allowed");
+  assert.equal(decide(cmd("branch ticket/X-9"), [msg, claude("switched")]).decision, "allowed");
+  // a push or pull spends nothing, so it never runs out
+  spend("m-1", "push"); spend("m-1", "pull");
+  for (const step of ["push", "pull"]) {
+    assert.equal(decide(cmd(step), [msg, claude("done")]).decision, "allowed", step);
+    assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).message, null, `${step} names no message`);
+  }
 });
 
 test("\"commit to\" a branch, and ordinary requests, are asks", () => {
@@ -243,32 +243,43 @@ test("reading or searching the scripts isn't running them", () => {
   assert.equal(decide(".\skills\autonomous\scripts\sp-merge.ps1 -Step push -Mpr x", [said("push")], "PowerShell").decision, "deny");
 });
 
-test("a mention, a commit that holds off the push, another project, or a declined prompt isn't asking", () => {
+test("a mention, a near-miss branch name, another project, or a declined prompt isn't asking", () => {
   for (const [text, step] of [
-    ["the push failed earlier", "push"],
+    ["the switch to main failed earlier", "switch main"],
     ["switch to TT-12-old-ui", "switch TT-12"],
   ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
-  assert.equal(decide(cmd("push"), [said("can you push it?")]).decision, "allowed");
+  assert.equal(decide(cmd("switch main"), [said("can you switch to main?")]).decision, "allowed");
   assert.equal(decide(`node "${VC}" switch main --workspace C:/other`, [said("switch to main")]).decision, "deny");
   // he asked, Claude tried, he said No to the prompt: the next try isn't asked for
   const declined = { type: "user", message: { role: "user", content: [{ type: "tool_result", tool_use_id: "t", content: "The user doesn't want to proceed with this tool use. The tool use was rejected." }] } };
-  assert.equal(decide(cmd("push"), [said("push it"), claude("pushing"), declined]).decision, "deny");
+  assert.equal(decide(cmd("switch main"), [said("switch to main"), claude("switching"), declined]).decision, "deny");
   const interrupted = { ...said("[Request interrupted by user for tool use]"), interruptedMessageId: "m" };
-  assert.equal(decide(cmd("push"), [said("push it"), interrupted]).decision, "deny");
+  assert.equal(decide(cmd("switch main"), [said("switch to main"), interrupted]).decision, "deny");
 });
 
-test("reports and other uses of the words, and every way of holding off the push, aren't asking", () => {
+test("SPB-046: a push or pull goes ahead whatever Josh's latest message says, and spends none of his asks", () => {
   for (const [text, step] of [
-    ["The commit and push failed.", "push"],
-    ["Why did the build and push step fail", "push"],
-    ["Push notifications are broken on the quote page.", "push"],
-    ["Pull up the logs for me.", "pull"],
-  ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
-  assert.equal(decide(cmd("commit -m x"), [said("commit it with the message JJ-1 totals")]).decision, "allowed");
+    ["The commit and push failed.", "push"], ["don't push anything yet", "push"], ["fix the label", "push"],
+    ["Push notifications are broken on the quote page.", "push"], ["Pull up the logs for me.", "pull"],
+    ["review the pull request", "pull"], ["update the ticket description", "pull"], ["next ticket", "pull"],
+  ]) {
+    const r = decide(cmd(step), [said(text)]);
+    assert.equal(r.decision, "allowed", `"${text}" → ${step}`);
+    assert.match(r.reason, step === "push" ? /Claude pushes without needing an ask/ : /Claude pulls without needing an ask/);
+    assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).message, null, "names no message");
+  }
+  // no message to read at all (outside a hands-off run) still pushes or pulls
+  assert.equal(decide(cmd("push"), null).decision, "allowed");
+  assert.equal(decide(cmd("pull"), null).decision, "allowed");
+  // a declined prompt or an interruption doesn't stop the next one either: Josh undoes what he didn't want
+  const interrupted = { ...said("[Request interrupted by user for tool use]"), interruptedMessageId: "m" };
+  assert.equal(decide(cmd("push"), [said("push it"), interrupted]).decision, "allowed");
+  // still only through vc.mjs in the main session, outside a hands-off run (tested above), one step per command
+  assert.equal(decide(`${cmd("push")} && ${cmd("pull")}`, [said("x")]).decision, "deny");
 });
 
-// combining with newer server work is in the pass only when Josh's message covers the whole round
-test("the pass allows combining only when his message covers the round, by rebase unless he says merge", () => {
+// combining with newer server work needs no ask: rebase, unless his latest message asks for a merge
+test("the pass always carries a way to combine for commit and pull: rebase unless he says merge", () => {
   const combineOf = (step, text) => {
     fs.rmSync(PASS, { force: true });
     const r = decide(cmd(step), [said(text)]);
@@ -283,10 +294,19 @@ test("the pass allows combining only when his message covers the round, by rebas
   assert.equal(combineOf('commit -m "x"', "I read the merge request. Now commit, pull and push"), "rebase");
   assert.equal(combineOf("pull", "pull and push"), "rebase");
   assert.equal(combineOf("pull", "pull, merge it and push"), "merge");
-  // the round isn't covered: no combining
-  assert.equal(combineOf('commit -m "x"', "commit and push"), null);
-  assert.equal(combineOf("pull", "pull the latest"), null);
+  // no round asked for: still combines, by the default rebase; a push never combines
+  assert.equal(combineOf('commit -m "x"', "commit and push"), "rebase");
+  assert.equal(combineOf("pull", "pull the latest"), "rebase");
+  assert.equal(combineOf('commit -m "x"', "fix the label"), "rebase");
+  assert.equal(combineOf("pull", "next ticket"), "rebase");
   assert.equal(combineOf("push", "pull and push"), null);
+  assert.equal(combineOf("push", "push, and merge it"), null);
+  // "merge" picks a merge only in a message about version control (review finding)
+  assert.equal(combineOf("pull", "pull, and merge this time"), "merge");
+  assert.equal(combineOf('commit -m "x"', "merge with the server's work this time"), "merge");
+  assert.equal(combineOf('commit -m "x"', "merge the two Customer overview pages into one"), "rebase");
+  assert.equal(combineOf("pull", "merge PR 12 when you get a chance"), "rebase");
+  assert.equal(combineOf("pull", "merge the pull request"), "rebase");
   // review findings: a "don't merge" or another use of the word isn't asking for a merge; a pull's round needs the push
   assert.equal(combineOf("pull", "pull and push, don't merge"), "rebase");
   assert.equal(combineOf('commit -m "x"', "commit, pull and push. Don't merge."), "rebase");
@@ -297,15 +317,17 @@ test("the pass allows combining only when his message covers the round, by rebas
   assert.equal(combineOf("pull", "pull and push. rebase, not merge"), "rebase");
   // both asked for: unclear, so the default
   assert.equal(combineOf("pull", "pull and push. merge or rebase, whichever"), "rebase");
-  assert.equal(combineOf("pull", "pull, then commit"), null);
+  assert.equal(combineOf("pull", "pull, then commit"), "rebase");
   // the guard says so to Claude
-  assert.match(decide(cmd("pull"), [said("pull and push")]).reason, /combining it with his by rebase/);
+  assert.match(decide(cmd("pull"), [said("pull and push")]).reason, /combines them by rebase and pushes the result/);
+  assert.match(decide(cmd("pull"), null).reason, /combines them by rebase/);
+  assert.doesNotMatch(decide(cmd("push"), null).reason, /combines/);
 });
 
 test("vc.mjs takes the rebase or merge from the pass, never from a flag", () => {
   fs.writeFileSync(PASS, JSON.stringify({ step: "pull", name: null, combine: null, at: Date.now() }));
   const r = spawnSync("node", [VC, "pull", "--combine", "merge"], { encoding: "utf8", env: ENV, cwd: WS });
-  assert.equal(r.status, 1); assert.match(r.stderr, /comes from Josh's message, not from a flag/);
+  assert.equal(r.status, 1); assert.match(r.stderr, /comes from the guard's pass .*not from a flag/);
 });
 
 test("a session in a workspace runs version control only there", () => {
@@ -323,10 +345,7 @@ test("a session in a workspace runs version control only there", () => {
   assert.equal(run(`cd "${mine}" && ${cmd('commit -m "x"')}`).decision, "allowed");
 });
 
-test("sixth review: other uses of the words, and \"commit to\" a branch", () => {
-  for (const [text, step] of [
-    ["just push the button in the UI to test", "push"],
-  ]) assert.equal(decide(cmd(step), [said(text)]).decision, "deny", `"${text}" must not allow ${step}`);
+test("sixth review: \"commit to\" a branch", () => {
   for (const [text, step] of [["commit to the feature branch", "commit -m x"], ["commit to develop", "commit -m x"]])
     assert.equal(decide(cmd(step), [said(text)]).decision, "allowed", `"${text}" should allow ${step}`);
 });
@@ -338,6 +357,10 @@ test("a branch his message names goes in the pass, for vc.mjs to check against t
   assert.equal(targetOf("push", "push to origin/ticket/X-1"), "ticket/X-1");
   assert.equal(targetOf("push", "push it to the server"), null);
   assert.equal(targetOf('commit -m "x"', "commit and push"), null);
+  // a branch named in a message that doesn't ask for the step isn't a target (review finding)
+  assert.equal(targetOf("push", "the push to main failed yesterday"), null);
+  assert.equal(targetOf("push", "push notifications go to the main screen"), null);
+  assert.equal(targetOf("pull", "why did the pull from develop fail?"), null);
 });
 
 test("seventh review: a branch counts only in the step's own clause; commit with a message; version control", () => {
@@ -386,9 +409,11 @@ test("vc.mjs gives the ask back on every Studio Pro failure that changed nothing
   has("if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed);", "push passes open and the failure");
   // pull: HEAD where it was, nothing open, no clash, failure settled
   has("open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;", "pull gives back");
+  // a pull refuses uncommitted changes whenever the server has new work, not only when both sides do (review finding)
+  has('const dirty = theirs > 0 ? git("status", "--porcelain", "--untracked-files=no") : "";', "pull checks for uncommitted changes");
 });
 
-// SPB-007: a commit needs no ask; push, pull and branch changes still do
+// SPB-007: a commit needs no ask (SPB-046: nor do push and pull); branch changes still do
 test("a commit goes ahead whatever Josh's latest message says, and spends none of his asks", () => {
   for (const text of ["looks good, carry on", "fix the label", "is the change committed?", "no need to commit, just fix it",
     "Commit to option B for the layout.", "Commit this but don't push it yet.", "I'll commit it myself later", "next ticket"]) {
@@ -400,7 +425,7 @@ test("a commit goes ahead whatever Josh's latest message says, and spends none o
   // no message to read at all (outside a hands-off run) still commits
   assert.equal(decide(cmd('commit -m "x"'), null).decision, "allowed");
   assert.equal(decide(cmd('commit -m "x"'), [said("commit it"), claude("committed"), said("commit it")]).decision, "allowed");
-  // combining still needs his latest message to cover the round
-  assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).combine, null);
+  // combining needs no ask either (SPB-046): the default rebase
+  assert.equal(JSON.parse(fs.readFileSync(PASS, "utf8")).combine, "rebase");
   // a hands-off run or a subagent is still refused (tested above)
 });

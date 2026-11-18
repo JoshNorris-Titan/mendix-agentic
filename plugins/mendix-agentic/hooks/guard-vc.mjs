@@ -5,7 +5,7 @@
 //     guard's pass, so they run only through vc.mjs.
 //   * A switch or new branch is refused unless Josh's latest message (his own typed words: not a tool
 //     result, a reminder, a skill's text, a notice or a shell command's output) asks for that step: a request ("please
-//     push", "can you pull?"), not a mention ("the push failed"), a question about it, a "don't …" or an "I'll …
+//     switch to main", "can you make a branch X?"), not a mention ("the switch failed"), a question about it, a "don't …" or an "I'll …
 //     myself/later". A switch or new branch needs the branch named. A prompt he declined, or an interruption, since his
 //     message means he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
@@ -14,9 +14,8 @@
 //     pull's pass names no message, so it spends none of his asks. Text he pastes into his message reads as his own words.
 //   * Combining: when the server has work the branch lacks and the branch has work the server lacks, Studio
 //     Pro has to put them together. A commit or pull does that on its own and pushes the result (SPB-046). It's a
-//     rebase (his work on top of the server's) unless his latest message asks for "merge", doesn't ask for "rebase"
-//     (a "don't", "not", "rather than" … before the word turns it down), and is about version control at all (asks to
-//     commit, push or pull, or names a rebase), so "merge these two pages" isn't one. vc.mjs prints the round and the
+//     rebase (his work on top of the server's) unless his latest message is about version control and asks for
+//     "merge", not "rebase" (a "don't", "not", "rather than" … before the word turns it down). vc.mjs prints the round and the
 //     choice before it starts.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: a hands-off run commits through commit.mjs, and
 //     a subagent leaves version control to the main session.
@@ -64,11 +63,11 @@ function asksWord(text, re) {
   return (text.match(/[^.!?\n,;]+/g) || []).some((s) => { const m = re.exec(s); return m && !MERGE_NOT.test(s.slice(0, m.index)); });
 }
 // how a commit or pull that has to combine does it: a merge only when his latest message asks for one, not also for a
-// rebase, and is about version control; anything else (no message, unclear) is the default rebase
+// rebase, and is about version control ("merge the two pages" isn't); anything else (no message, unclear) is the
+// default rebase
+const ABOUT_VC = /\b(commit|check\s*in|push|pull|rebase|combine|server|upstream|origin)\b/i;
 function combineFor(text) {
-  if (!text) return "rebase";
-  const aboutVc = ["commit", "push", "pull"].some((s) => asksFor(text, s)) || REBASE_WORD.test(text);
-  return aboutVc && asksWord(text, MERGE_WORD) && !asksWord(text, REBASE_WORD) ? "merge" : "rebase";
+  return text && ABOUT_VC.test(text.replace(NOT_ASKS, " ")) && asksWord(text, MERGE_WORD) && !asksWord(text, REBASE_WORD) ? "merge" : "rebase";
 }
 const WHAT = { commit: "commit and push", push: "push", pull: "pull", switch: "switch branch", branch: "create and publish a branch" };
 
@@ -188,8 +187,9 @@ function branchNamedFor(text, step) {
   return null;
 }
 // a branch his message names as where a commit, push or pull goes ("commit to main", "update from ticket/X-1"):
-// vc.mjs acts only on the branch checked out, so it refuses when that isn't the one he named
-const target = said && (step === "commit" || step === "push" || step === "pull")
+// vc.mjs acts only on the branch checked out, so it refuses when that isn't the one he named. Only when his message
+// asks for the step: "the push to main failed" names no branch for a push that needs no ask.
+const target = said && free && asksFor(said, step)
   ? branchNamedFor(said, step)
   : null;
 // a commit, push or pull names no message, so it spends none of his asks

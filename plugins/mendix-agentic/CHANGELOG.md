@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.16.0 (2026-11-18)
+
+**Push and pull need no ask, the same as commit (SPB-046).** Until now `guard-vc` let a commit through whatever
+Josh's latest message said, but refused a push or pull his message didn't ask for, once per message. Now push and
+pull get the pass the same way a commit does: Claude pushes or pulls when the work calls for it, says what it did
+and how it ended, and Josh undoes one he didn't want. Neither spends his asks, so there is no once-per-message
+limit on them.
+- **Combining needs no ask either.** When the server and the branch both have new work (a commit while the server
+  is ahead, a pull with commits on both sides), Studio Pro combines them and pushes the result without Josh having
+  said "commit, pull and push". It's a rebase unless his latest message is about version control and says "merge"
+  and not "rebase" ("merge the two pages" doesn't count). A clash is still backed out, nothing is pushed, and the
+  files are named.
+- **A pull with uncommitted changes refuses whenever the server has new work**, not only when both sides do
+  (Studio Pro won't pull over them, and its warning left open greys Pull out). It says to commit instead: a commit
+  pulls, combines and pushes in one round.
+- **A branch his message names counts only when the message asks for that step.** "The push to main failed" no
+  longer makes a push refuse for not being on main.
+- **His "don't push" is up to Claude now.** The guard doesn't stop a push or pull after "don't push yet" or a
+  declined prompt; the skill tells Claude to hold off until he says otherwise.
+- **Unchanged:** switch and new branch still need his latest message to ask, with the branch named, once per
+  message. Every step still runs only through `vc.mjs`, in the main session, in the session's own workspace, and
+  not in a hands-off run. A branch his message names ("push to develop") must still be the one checked out.
+- **What each project gets:** no more stopping to wait for "push" or "pull". A pull can now change the model
+  Studio Pro has open without Josh asking; the skill tells Claude to say when it pulls.
+- **What a project must do:** nothing. A project whose own `CLAUDE.md` says Claude pushes or pulls only when Josh
+  asks keeps that rule (project rules win); drop it to take this one. None of the current projects has one.
+
 ## 2.15.0 (2026-11-18)
 
 **A delete, rename or move that leaves something broken now undoes itself (SPB-041).** `restructure.mjs apply`

@@ -1,13 +1,15 @@
-// The pass guard-vc.mjs issues when Josh's latest message asks for a version-control step. vc.mjs takes it
+// The pass guard-vc.mjs issues for a version-control step: a commit, push or pull with no ask, a switch or new branch
+// when Josh's latest message asks for it. vc.mjs takes it
 // before doing anything and refuses without one, so a command the guard never saw (a wildcard path, a renamed copy,
 // a path built at run time) gets no pass and does nothing. A pass names its step (and branch), lasts 90 seconds and is
 // used once; a refusal by the guard clears the pass waiting for that command's workspace. It also carries `combine` ("rebase" or
-// "merge", else null): whether Josh's message covers putting his work together with newer server work, and how.
-// Since the confirm box was taken out (his message is the only go-ahead):
+// "merge" for a commit or pull, else null): how to put his work together with newer server work.
+// Since the confirm box was taken out (for a branch change his message is the only go-ahead):
 //   * a pass belongs to one workspace: it is kept in that workspace's own file, and vc.mjs reads only the file for the
 //     workspace it runs in, so a pass given for one project can't be spent by a run for another, and two projects'
 //     sessions don't overwrite each other's pass;
-//   * it names the message it was given for, and one message allows each step once: vc.mjs records the step against
+//   * a branch change's pass names the message it was given for (a commit, push or pull's names none and spends
+//     nothing), and one message allows each step once: vc.mjs records the step against
 //     the message as soon as it takes the pass (spend) and gives it back (unspend) if it ends without success before
 //     acting, so a refusal or a failure then doesn't use up Josh's ask; the guard refuses a step the message has had.
 //     A workspace holds one pass at a time, so two calls can't both start. The record is shared and kept under a lock.
@@ -79,9 +81,10 @@ export function spend(message, step) {
     return [mine, ...all.filter((e) => e.message !== message)];
   });
 }
-// a Studio Pro step that failed but changed nothing (the branch, or the server's branch for a push, is where it
-// was, no rebase or merge is left open, and it wasn't a clash Studio Pro backed out) gives Josh's ask back, so the
-// session can put right what stopped it and try again without him asking twice. Unknown positions count as changed.
+// a step that failed but changed nothing (the branch, or the server's branch for a push, is where it
+// was, no rebase or merge is left open, and it wasn't a clash Studio Pro backed out) gives back any ask it spent (a
+// branch change's; a commit, push or pull spends none), so the session can put right what stopped it and try again
+// without him asking twice. Unknown positions count as changed.
 // A failure that may not be over (a window still open, a wait that ran out) isn't settled: Studio Pro could still
 // commit, or Josh may be in its window, so the ask stays spent.
 export const UNSETTLED = /\bwithin \d+ ?s\b|still open|didn't finish|in time|no result|Commit window/i;
