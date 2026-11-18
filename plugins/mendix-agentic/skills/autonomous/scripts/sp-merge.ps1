@@ -1,6 +1,7 @@
 # Studio Pro's own Version Control steps for merge.mjs, one per call. Studio Pro must be open on the app.
 # Prints one result line; fails (exit 1) with Studio Pro's own message when a step doesn't end the expected way.
-#   -Step pull                    Version Control > Pull. "updated" or "up to date"
+#   -Step pull                    Version Control > Pull. "updated" or "up to date"; with -Combine, "combined by
+#                                 rebase|merge, not pushed"
 #   -Step merge -Branch <b>       Merge Changes Here > Merge feature branch > <b>. "merged", or "conflict" (left open)
 #   -Step abort                   aborts an open merge (the conflict window's Abort, or the merge bar's Abort Merge), Yes
 #   -Step conclude -Message <m>   the merge bar's Commit, then Commit and Push with <m>
@@ -10,7 +11,7 @@
 #                                 when the server is ahead (SPB-047; vc.mjs only)
 #   -Step push                    Version Control > Push (n commit(s)), for commits not yet pushed. "pushed"
 # -Combine Rebase|Merge (with -Mpr) on commit or pull: when the server has moved on, Studio Pro combines its work
-#   with this branch's that way and the result is pushed: the Commit window's Commit and combine, or the Pull window's
+#   with this branch's that way and a commit's result is pushed (a pull's isn't, below): the Commit window's Commit and combine, or the Pull window's
 #   Pull. Rebase ends in "Rebase complete" (Push without testing); Merge in the "Merge complete" bar (its Commit, then
 #   Commit and Push, keeping Studio Pro's own merge message). A pull's combine is never pushed (SPB-047): Rebase
 #   complete's Finish, or the merge bar's Commit then Commit locally; the result waits here for a push. A clash is backed out (Abort, then the discard / Yes) and
@@ -60,9 +61,11 @@ function Commit-Locally($d, $main) {
   $cancel = { $c = Find-In $d 'Cancel' $CT::Button; if ($c) { try { Press $c } catch {} } }
   if (-not $main) { & $cancel; Fail 'the Commit window has no Commit and Push or Commit and combine button' }
   $r = $main.Current.BoundingRectangle
-  $arrow = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { -not $_.Current.Name -and $_.Current.IsEnabled -and
+  $arrow = @($d.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Button)) | Where-Object { -not $_.Current.Name -and
     [math]::Abs($_.Current.BoundingRectangle.Top - $r.Top) -lt 4 -and [math]::Abs($_.Current.BoundingRectangle.Left - $r.Right) -lt 4 }) | Select-Object -First 1
   if (-not $arrow) { & $cancel; Fail "NO-LOCAL: the Commit window has no arrow beside $($main.Current.Name), so this Studio Pro can't commit without pushing" }
+  # a greyed-out arrow (and main button): Studio Pro sees nothing to commit, which isn't a missing feature
+  if (-not $arrow.Current.IsEnabled) { & $cancel; Fail "the Commit window's buttons are greyed out: Studio Pro sees nothing to commit" }
   Press $arrow
   $until = (Get-Date).AddSeconds(10); $item = $null
   do {
@@ -152,7 +155,7 @@ function Backed-Out([string]$files, [string]$how) {
 # after the combine started: follow Studio Pro to a pushed result, or back a clash out. A Crash Report box (Studio Pro's
 # own, e.g. a portal look-up failing) is left alone.
 function Finish-Combine([string]$how, [switch]$local) {
-  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null
+  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null; $infoClosed = $false
   do {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
@@ -223,8 +226,8 @@ function Finish-Combine([string]$how, [switch]$local) {
       }
       if ($bar -and $bar.Text -like 'Merge complete*' -and -not ($all | Where-Object { $_.Current.Name -eq 'Update' })) {
         # the pull's "The app was updated." box comes up with the bar; a Commit window opened under it wasn't found (SPB-047)
-        $info = $all | Where-Object { $_.Current.Name -eq 'Information' } | Select-Object -First 1
-        if ($info) { try { Close-Message $info } catch {}; continue }
+        $info = $all | Where-Object { $_.Current.Name -eq 'Information' -and (Get-Message $_) -like '*was updated*' } | Select-Object -First 1
+        if ($info -and -not $infoClosed) { $infoClosed = $true; try { Close-Message $info } catch {}; continue }
         if (-not $bar.Commit) { Fail 'the merge bar has no Commit button' }
         Press $bar.Commit
         if ($local) {

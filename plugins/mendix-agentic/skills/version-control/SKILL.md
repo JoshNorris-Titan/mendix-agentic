@@ -64,8 +64,9 @@ the workspace the command runs in, and a session in a workspace may run version 
 - **A clash** (both sides changed the same thing): Studio Pro's combine is aborted, the files are as they
   were, nothing is pushed, and the clashing files are named. A commit the step made stays as a local commit:
   never commit it again. Tell Josh; he settles a clash in Studio Pro (Pull, pick, resolve, push).
-- **A pull commits uncommitted changes locally first** when the server has new work (Studio Pro won't pull over
-  them): Studio Pro's Commit locally, with the message "<ticket key from the branch> local changes saved before
+- **A pull commits uncommitted changes locally first** when the server has new work and tracked files have changed
+  (Studio Pro won't pull over them; untracked files alone don't start it, but once it starts Studio Pro's commit
+  takes them too): Studio Pro's Commit locally, with the message "<ticket key from the branch> local changes saved before
   pull", nothing pushed, then the pull and combine. The same checks as a commit apply first (no agent files,
   `outward.forbid`). If this Studio Pro has no Commit locally, nothing is committed and the pull doesn't run: tell
   Josh. With nothing new on the server, a pull does nothing at all. Say in your report that the changes were

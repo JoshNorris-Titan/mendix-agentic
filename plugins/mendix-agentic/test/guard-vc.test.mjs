@@ -319,7 +319,7 @@ test("the pass always carries a way to combine for commit and pull: rebase unles
   assert.equal(combineOf("pull", "pull and push. merge or rebase, whichever"), "rebase");
   assert.equal(combineOf("pull", "pull, then commit"), "rebase");
   // the guard says so to Claude
-  assert.match(decide(cmd("pull"), [said("pull and push")]).reason, /combines them by rebase and pushes the result/);
+  assert.match(decide(cmd("pull"), [said("pull and push")]).reason, /combines them by rebase; a pull pushes nothing/);
   assert.match(decide(cmd("pull"), null).reason, /combines them by rebase/);
   assert.doesNotMatch(decide(cmd("push"), null).reason, /combines/);
 });
@@ -418,8 +418,11 @@ test("a pull commits local changes locally first, with the same checks as a comm
   const has = (t, why) => assert.ok(pull.includes(t), why);
   // nothing new on the server: no commit, no Studio Pro step
   assert.ok(pull.indexOf("if (!(theirs > 0)) {") < pull.indexOf("changedFiles()"), "an up-to-date pull commits nothing");
-  // every change on disk counts (untracked too: Studio Pro's commit takes them), checked like a commit's
-  has("const changed = changedFiles();", "the pull looks at every change");
+  // tracked changes start the commit (untracked files alone don't, as before); then every change on disk is checked,
+  // since Studio Pro's commit takes them all (review finding)
+  has('const changed = git("status", "--porcelain", "--untracked-files=no") ? changedFiles() : [];', "tracked changes start it");
+  // a branch with no server branch is refused, not reported as up to date (review finding)
+  assert.ok(pull.indexOf('"@{u}") == null) refuse(') < pull.indexOf("if (!(theirs > 0))"), "no upstream refused first");
   has("agentFiles(changed)", "agent files refused before committing");
   has("forbidden(saveMsg)", "the message held to outward.forbid");
   has("local changes saved before pull", "the message Josh chose");
@@ -434,6 +437,9 @@ test("a pull commits local changes locally first, with the same checks as a comm
   assert.ok(ps.includes("Finish-Combine $Combine -local; return"), "sp-merge's pull combines without pushing");
   assert.ok(ps.includes("'Commit locally'"), "sp-merge presses Commit locally");
   assert.ok(ps.includes("if ($Local -and -not $Mpr) { Fail"), "-Local only on vc.mjs's route");
+  // the guard's own words for a pull don't say it pushes (review finding)
+  const round = decide(cmd("pull"), [said("pull")]).reason;
+  assert.match(round, /a pull pushes nothing/); assert.doesNotMatch(round, /pushes the result/);
 });
 
 // SPB-007: a commit needs no ask (SPB-046: nor do push and pull); branch changes still do

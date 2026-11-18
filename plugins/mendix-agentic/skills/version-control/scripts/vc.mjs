@@ -227,6 +227,7 @@ if (step === "commit") {
   // A pull never pushes (SPB-047). Uncommitted changes are committed here first, through Studio Pro's Commit locally,
   // since Studio Pro won't pull over them (its warning, left open, greys Pull out) and backing a clash out discards
   // what the combine changed. The combined result stays here until a push.
+  if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so there is nothing to pull from`);
   if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has new work; check the connection and run it again");
   const theirs = behindBy(), mine0 = ahead();
   // nothing new on the server: nothing to bring down, so nothing is committed first either
@@ -234,8 +235,12 @@ if (step === "commit") {
     console.log(`nothing to pull: the server has nothing ${branchNow()} doesn't${mine0 > 0 ? `; ${mine0} commit(s) here are not pushed` : ""}`);
     process.exit(0);
   }
-  const changed = changedFiles();
-  const key = (branchNow().match(/\b([A-Za-z][A-Za-z0-9]*-\d+)\b/) ?? [])[1];
+  // changes to tracked files are what Studio Pro won't pull over and what start a commit first (untracked files alone
+  // don't, as before); once one does, Studio Pro's commit takes every change on disk, so all of them are checked
+  const changed = git("status", "--porcelain", "--untracked-files=no") ? changedFiles() : [];
+  // the ticket key in the branch name ("TT-834", "feature/tt-834-x"); not a word like release-2026 or hotfix-2
+  const key = [...branchNow().matchAll(/(?:^|[^A-Za-z0-9])([A-Za-z]{2,10}-\d+)(?![0-9])/g)].map((m) => m[1])
+    .find((k) => !/^(release|hotfix|feature|bugfix|fix|version|ver|rc|v)-/i.test(k));
   const saveMsg = `${key ? `${key.toUpperCase()} ` : ""}local changes saved before pull`;
   if (changed.length) {
     const agent = agentFiles(changed);

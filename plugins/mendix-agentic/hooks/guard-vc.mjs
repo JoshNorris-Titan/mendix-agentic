@@ -195,7 +195,7 @@ const target = said && free && asksFor(said, step)
   : null;
 // a commit, push or pull names no message, so it spends none of his asks
 issuePass(step, name, combine, passWs, free ? null : messageKey, target);
-const round = combine ? ` If the server and the branch both have new work, vc.mjs combines them by ${combine} and pushes the result.` : "";
+const round = combine ? ` If the server and the branch both have new work, vc.mjs combines them by ${combine}${step === "pull" ? "; a pull pushes nothing (uncommitted changes are committed locally first)" : " and pushes the result"}.` : "";
 const DOES = { commit: "commits (and pushes)", push: "pushes", pull: "pulls" };
 const why = free ? `Claude ${DOES[step]} without needing an ask` : `Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}`;
 reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: ${why}.${round} vc.mjs prints what it is doing, so tell him that and how it ended.` } });
