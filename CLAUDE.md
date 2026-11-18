@@ -77,6 +77,12 @@ browser, give the path, and wait for approval.
   plugin's tests. A project never carries a private copy of a suite file; if a project needs
   something different, it becomes a project rule or a setting in `mendix-project.json`, or
   the suite grows a switch for it.
+- **Every release moves the `release` branch.** Projects install from `release`, not `main`,
+  so a release isn't out until it's pushed:
+  `git push origin 'mendix-agentic--v<version>^{commit}:refs/heads/release'` (after `main`,
+  before the tag; full steps under *Releasing* in `plugins/mendix-agentic/README.md`). Check with
+  `git ls-remote origin refs/heads/release`; it must match the new tag's commit. 2.14.0 and 2.15.0
+  shipped without this and sat unreleased until 2026-11-18.
 - **Project rules stay in the project.** Don't write one project's rules into the suite.
   If two projects need the same rule, that's the signal to move it into the suite.
 - **Proving a change on a project uses a copy, never the real checkout's branch history.**
