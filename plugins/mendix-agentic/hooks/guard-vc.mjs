@@ -13,7 +13,8 @@
 //     workspace the command runs in; and one message allows each step once (lib/vc-pass.mjs). A commit, push or
 //     pull's pass names no message, so it spends none of his asks. Text he pastes into his message reads as his own words.
 //   * Combining: when the server has work the branch lacks and the branch has work the server lacks, Studio
-//     Pro has to put them together. A commit or pull does that on its own and pushes the result (SPB-046). It's a
+//     Pro has to put them together. A commit or pull does that on its own (SPB-046); a commit pushes the result, a
+//     pull never does (SPB-047). It's a
 //     rebase (his work on top of the server's) unless his latest message is about version control and asks for
 //     "merge", not "rebase" (a "don't", "not", "rather than" … before the word turns it down). vc.mjs prints the round and the
 //     choice before it starts.

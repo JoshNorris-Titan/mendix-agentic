@@ -1,0 +1,10 @@
+ControlType.Button | name='' | id='MaximizeWindow' | class='Button' | enabled=True | rect=1207,-13,69,44 | pats=Invoke,SynchronizedInput
+ControlType.Button | name='' | id='CloseWindow' | class='Button' | enabled=True | rect=1276,-13,69,44 | pats=Invoke,SynchronizedInput
+ControlType.ComboBox | name='' | id='' | class='ComboBox' | enabled=True | rect=414,118,906,36 | pats=Selection,ExpandCollapse,SynchronizedInput,ItemContainer
+ControlType.Edit | name='' | id='' | class='TextBox' | enabled=True | rect=414,160,906,123 | pats=Value,Scroll,Text,SynchronizedInput
+ControlType.RadioButton | name='Rebase' | id='' | class='RadioButton' | enabled=True | rect=756,837,86,24 | pats=SelectionItem,SynchronizedInput
+ControlType.RadioButton | name='Merge' | id='' | class='RadioButton' | enabled=True | rect=854,837,82,24 | pats=SelectionItem,SynchronizedInput
+ControlType.Button | name='' | id='' | class='Button' | enabled=True | rect=400,998,36,36 | pats=Invoke,SynchronizedInput
+ControlType.Button | name='Commit and combine' | id='' | class='Button' | enabled=True | rect=979,998,194,36 | pats=Invoke,SynchronizedInput
+ControlType.Button | name='' | id='' | class='Button' | enabled=True | rect=1173,998,36,36 | pats=Invoke,SynchronizedInput
+ControlType.Button | name='Cancel' | id='' | class='Button' | enabled=True | rect=1221,998,112,36 | pats=Invoke,SynchronizedInput

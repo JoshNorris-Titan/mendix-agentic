@@ -1,0 +1,4 @@
+a Commit window was already open
+DIALOG: Commit
+main button: Commit and combine
+commit window open now: False

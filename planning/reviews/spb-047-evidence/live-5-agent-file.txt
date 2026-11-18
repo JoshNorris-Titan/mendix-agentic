@@ -1,0 +1,3 @@
+REFUSED: the checkout has uncommitted changes the pull would commit first, and these agent files are among them: CLAUDE.md. Move them out or have the checkout's git ignore them, then pull again
+exit=1
+after: ahead/behind 7	1; server 5eb318214d; dirty 1; open: 

@@ -1,0 +1,8 @@
+nothing to pull: the server has nothing main doesn't; 4 commit(s) here are not pushed
+exit=0
+after: ahead/behind 4	0; server 7b44c6dfb6; dirty 1; open: 
+*   330a474 Merge commit
+|\  
+| * 7b44c6d server: spb047-server-b.txt
+* | f8fe4f8 SPB-047 local changes saved before pull
+* | 6eb1baf SPB-047 local changes saved before pull

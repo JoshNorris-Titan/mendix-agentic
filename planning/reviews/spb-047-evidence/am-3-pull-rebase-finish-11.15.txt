@@ -1,0 +1,8 @@
+WINDOW: Pull
+WINDOW: Rebase complete: Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes.
+buttons: '' id='MaximizeWindow' '' id='CloseWindow' '' id='' 'Finish' id='' 'Push without testing' id=''
+pressed Finish
+AFTER: 'Crash Report': We detected that something went wrong Did the application crash or behave unexpectedly? Can you describe the issue you encountered? (optional)
+left open: Crash Report

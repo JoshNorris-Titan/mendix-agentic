@@ -1,0 +1,5 @@
+DIALOG: Commit message='Merge commit'
+buttons: '' id='MaximizeWindow' '' id='CloseWindow' '' id='HelpF1' 'Commit and Push' id='CommitandPush' '' id='' 'Cancel' id='Cancel'
+pressed Commit locally
+left open: 
+bar buttons now: 

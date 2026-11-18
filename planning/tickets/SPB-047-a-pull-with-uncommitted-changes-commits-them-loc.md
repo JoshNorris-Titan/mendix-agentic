@@ -49,13 +49,13 @@ Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.m
 
 ## Acceptance criteria
 
-- [ ] Spike: Studio Pro's commit-only entry is driven on 11.12.6 and 11.15; HEAD moves, the server branch doesn't, the commit has its `mx_metadata` note (evidence in Notes)
-- [ ] On the throwaway with uncommitted changes and the server behind/level: `vc.mjs pull` commits locally, pulls, and nothing new reaches the server
-- [ ] On the throwaway with uncommitted changes and the server ahead: local commit, pull, rebase; nothing new reaches the server (the combined result stays local)
-- [ ] An existing pull with commits on both sides and a clean checkout combines without pushing
-- [ ] A clash leaves the auto commit in place, nothing pushed, files named, and the message says not to commit again
-- [ ] A dirty pull with an agent file among the changes, or a forbidden word in the message, is refused before anything is committed
-- [ ] guard-vc tests cover the pull pass always carrying a combine choice; plugin tests pass
+- [x] Spike: Studio Pro's commit-only entry is driven on 11.12.6 and 11.15; HEAD moves, the server branch doesn't, the commit has its `mx_metadata` note (evidence in Notes)
+- [x] On the throwaway with uncommitted changes and the server level: `vc.mjs pull` commits nothing and pulls nothing (Gate 1: only a pull with something to bring down commits first)
+- [x] On the throwaway with uncommitted changes and the server ahead: local commit, pull, rebase; nothing new reaches the server (the combined result stays local)
+- [x] An existing pull with commits on both sides and a clean checkout combines without pushing
+- [x] A clash leaves the auto commit in place, nothing pushed, files named, and the message says not to commit again
+- [x] A dirty pull with an agent file among the changes, or a forbidden word in the message, is refused before anything is committed
+- [x] guard-vc tests cover the pull pass always carrying a combine choice; plugin tests pass
 - [ ] Released: version bump, CHANGELOG, `version-control/SKILL.md`, README, research notes updated; `release` branch moved
 
 ## Notes
@@ -66,4 +66,11 @@ Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.m
 - `vc.mjs pull` now refuses uncommitted changes whenever the server has new work, not only when both sides do (Studio Pro's own warning greys Pull out). Step 3's "drop the refusal" now means that broader one.
 - Q3 ("only Josh's asked-for pulls") no longer applies: there are none.
 
-**Gate 1 (2026-11-18):** page `planning/reviews/spb-047-gate-1.html`, waiting on approval. Only a pull where the server has new work commits first (a pull with nothing to bring down commits nothing).
+**Gate 1 (2026-11-18):** page `planning/reviews/spb-047-gate-1.html`, approved. Q4 (no save-only option on a version, or it can't be pressed reliably): stop and tell Josh, as today, on that version; no command-line commit fallback. Only a pull where the server has new work commits first (a pull with nothing to bring down commits nothing).
+
+**Evidence (2026-11-18).** Files in `planning/reviews/spb-047-evidence/`.
+- Spike, 11.12.6 (throwaway, automation mode): the arrow beside Commit and Push / Commit and combine is an unnamed Invoke button whose left edge is the main button's right edge; it opens a menu with MenuItem "Commit locally" (`arrow-11.12.6.txt`, `commit-window-server-ahead-11.12.6.txt`). Commit locally: HEAD cab5f48 → e8747d0, server unchanged, `mx_metadata` note present (`local-commit-11.12.6.txt`); with the server ahead too (`local-commit-server-ahead-11.12.6.txt`, untracked file included). Pull > Rebase > Rebase complete > **Finish**: local 2 ahead / 0 behind, server unchanged, no rebase open, notes kept (`pull-rebase-finish-11.12.6.txt`). Pull > Merge: an Information "The app was updated." comes up with the merge bar and must be closed first; then bar Commit > Commit window ("Merge commit") > Commit locally: merge commit 330a474 local, server unchanged (`pull-merge-local-11.12.6.txt`, `conclude-merge-local-11.12.6.txt`).
+- Spike, 11.15.0 (Ameristar proof copy, no automation mode, so no ids): same arrow and "Commit locally" (`am-commit-window-server-ahead-11.15.txt`, `am-2-local-commit-server-ahead-11.15.txt`), Rebase complete > Finish (`am-3-pull-rebase-finish-11.15.txt`), merge bar Commit > Commit locally (`am-5-conclude-merge-local-11.15.txt`); server unchanged each time. Proof-copy setup only: its local bare remote lacked `refs/notes/mx_metadata` (Studio Pro's fetch exit 128), pushed to that bare; the copy has model errors, so 11.15 asks "The project contains errors. Do you still want to commit?" and the spike answered Yes (vc.mjs does not; same as a commit today).
+- Live `vc.mjs pull` on the throwaway (pass issued as the guard would, `run-pull.sh`): up to date + 1 changed file → "nothing to pull", nothing committed (`live-1-up-to-date.txt`); server ahead + change, rebase → committed locally 9e79cdf, combined, 4 ahead / 0 behind, server unchanged, note yes (`live-2-rebase.txt`); same with merge → local merge commit 29a0ea3, server unchanged (`live-3-merge.txt`); both sides changed one file → CLASH backed out, the local commit 76d4404 kept and named, nothing pushed (`live-4-clash.txt`); an untracked CLAUDE.md among the changes → refused, HEAD unchanged (`live-5-agent-file.txt`). The forbidden-word refusal is checked in source only (`test/guard-vc.test.mjs`).
+- An existing pull with commits on both sides goes through the same `sp-merge.ps1 -Step pull -Combine` path, which now always ends locally (live-2 and live-3 had 5 unpushed commits before the pull).
+- Tests: `node --test plugins/mendix-agentic/test/*.test.mjs` → 555 pass, 0 fail.

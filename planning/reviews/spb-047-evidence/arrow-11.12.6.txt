@@ -1,0 +1,25 @@
+DIALOG: Commit
+arrow candidates: 1
+arrow children: ControlType.Image:''
+TOP: ControlType.Window 'SPB Throwaway (main, private server, Git)' class='Window'
+   MenuItem 'Commit locally' id='' enabled=True pats=InvokePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'File' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'Edit' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'View' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'App' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'Run' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'Version Control' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'Language' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem 'Help' id='' enabled=True pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+   MenuItem '' id='' enabled=False pats=ExpandCollapsePatternIdentifiers.Pattern,SynchronizedInputPatternIdentifiers.Pattern
+--- inside dialog menu items:
+   MenuItem 'Commit locally'
+Unable to find type [System.Windows.Forms.SendKeys].
+At C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\26e34cc9-290c-40f9-b729-963a8db1972d\scratchpad\spb047\arro
+w.ps1:22 char:1
++ [System.Windows.Forms.SendKeys]::SendWait('{ESC}') 2>$null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (System.Windows.Forms.SendKeys:TypeName) [], ParentContainsErrorRecord 
+   Exception
+    + FullyQualifiedErrorId : TypeNotFound
+ 

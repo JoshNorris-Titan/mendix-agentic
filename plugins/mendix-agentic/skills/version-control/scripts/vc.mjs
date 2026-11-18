@@ -5,7 +5,8 @@
 //
 //   commit -m "<message>"   Studio Pro's own Commit, then Commit and Push (Studio Pro open on the checkout)
 //   push                    Studio Pro's own Push, for commits not yet pushed (Studio Pro open)
-//   pull                    Studio Pro's own Pull (Studio Pro open)
+//   pull                    Studio Pro's own Pull (Studio Pro open). Never pushes: uncommitted changes are first
+//                           committed locally (Studio Pro's Commit locally), and a combine's result stays here (SPB-047)
 //   switch <branch>         check out an existing branch (Studio Pro closed, no uncommitted changes)
 //   branch <name>           create a branch from the current one, publish it and switch to it (Studio Pro closed,
 //                           no uncommitted changes). Studio Pro can't show a branch with nothing on the server.
@@ -15,8 +16,8 @@
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (found when this was built).
 // When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
 // sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries (rebase unless Josh's message
-// says merge), and push the result. A clash is backed out in Studio Pro (Abort), nothing is
-// pushed, and the clashing files are named; a commit the step made stays as a local commit.
+// says merge). A commit pushes the result; a pull leaves it here for a push. A clash is backed out in Studio Pro
+// (Abort), nothing is pushed, and the clashing files are named; a commit the step made stays as a local commit.
 // The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
 // Before every step it prints what it is about to do (project, checkout, branch, step, commit message). A later change took
 // out the Windows Yes/No box this used to show here: it often never reached Josh's screen, and for
@@ -116,6 +117,17 @@ function checkPushed(what) {
   console.log(`${what}; ${branchNow()} at ${local.slice(0, 10)}; ${remote === local ? "level with the server" : `NOT level with the server (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
   if (remote !== local) process.exit(1);
 }
+// after a pull: everything the server had is here, the server's branch is where it was (a pull pushes nothing), and
+// HEAD carries Studio Pro's note
+function checkPulled(theirs, serverBefore, how) {
+  tryGit("fetch", "-q", "origin");
+  const local = git("rev-parse", "HEAD");
+  const left = behindBy(), server = serverNow(), n = ahead();
+  const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
+  console.log(`pulled ${theirs} commit(s)${how ? `, ${how}` : ""}; ${branchNow()} at ${local.slice(0, 10)}; nothing pushed${n > 0 ? `: ${n} commit(s) wait to be pushed (vc.mjs push)` : ""}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
+  if (left > 0) { console.log(`but the server still has ${left} commit(s) ${branchNow()} doesn't`); process.exit(1); }
+  if (server !== serverBefore) console.log(`note: the server's ${branchNow()} moved during the pull (now ${server.slice(0, 10) || "missing"}); someone else pushed, or check Studio Pro`);
+}
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
   ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`
@@ -128,6 +140,20 @@ function stillOpen(failed) {
   return open ? `${failed.replace(/^FAILED:\s*/, "")}. A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "conflict window's Abort"}).` : null;
 }
 
+// every change on disk, which Studio Pro's Commit takes. -z: paths unquoted, NUL-separated; a rename's entry is
+// followed by its old path, which is checked too.
+const changedFiles = () => git("status", "--porcelain", "-z", "--untracked-files=all").split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l));
+// an agent file among the changes would ship with the app. Anywhere in the tree (a nested CLAUDE.md or .claude too),
+// and mxcli's catalog folder.
+function agentFiles(changed) {
+  const AGENT = [...STRAYS, ".mxcli"];
+  const key = (p) => p.replace(/\\/g, "/").toLowerCase();
+  const under = (f, s) => { const k = key(f), a = key(s); return k === a || k.startsWith(a + "/") || k.includes("/" + a + "/") || k.endsWith("/" + a); };
+  return changed.filter((f) => AGENT.some((s) => under(f, s) && !keptInCheckout(project, s)));
+}
+const forbidden = (msg) => findForbidden(msg, outwardRules(project));
+const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+
 // his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
 if (pass.target && ["commit", "push", "pull"].includes(step) && pass.target.toLowerCase() !== branchNow().toLowerCase()) refuse(`Josh's message names branch ${pass.target}, but the checkout is on ${branchNow()}, and ${step} only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed`);
 if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then run it again.`);
@@ -136,16 +162,10 @@ if (step === "commit") {
   if (!message || !message.trim()) refuse('commit needs a message: vc.mjs commit -m "<message>"');
   // PowerShell -File would read a leading dash as a parameter name
   if (/^\s*-/.test(message)) refuse("the message can't start with a dash; start it with the ticket key");
-  const bad = findForbidden(message, outwardRules(project));
+  const bad = forbidden(message);
   if (bad.length) refuse(`the message has ${bad.map((w) => `"${w}"`).join(", ")} in it, which this project's outward.forbid forbids; reword it`);
-  // Studio Pro's Commit takes every change on disk: an agent file among them would ship with the app. Anywhere in the
-  // tree (a nested CLAUDE.md or .claude too), and mxcli's catalog folder.
-  const AGENT = [...STRAYS, ".mxcli"];
-  const key = (p) => p.replace(/\\/g, "/").toLowerCase();
-  const under = (f, s) => { const k = key(f), a = key(s); return k === a || k.startsWith(a + "/") || k.includes("/" + a + "/") || k.endsWith("/" + a); };
-  // -z: paths unquoted, NUL-separated; a rename's entry is followed by its old path, which is checked too
-  const changed = git("status", "--porcelain", "-z", "--untracked-files=all").split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l));
-  const agent = changed.filter((f) => AGENT.some((s) => under(f, s) && !keptInCheckout(project, s)));
+  const changed = changedFiles();
+  const agent = agentFiles(changed);
   if (agent.length) refuse(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so Studio Pro can't push it; create branches with vc.mjs branch`);
   // the server has commits this branch lacks: Studio Pro only offers "commit and combine" (rebase or merge), by the
@@ -162,7 +182,6 @@ if (step === "commit") {
     ? `on ${branchNow()} through Studio Pro: COMMIT Josh's changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `COMMIT AND PUSH on ${branchNow()} through Studio Pro (${changes}).`, message);
   const before = git("rev-parse", "HEAD");
-  const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
   const serverBefore = serverNow();
   const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : sp("-Step", "commit", "-Message", message);
   if (r.failed) {
@@ -177,7 +196,7 @@ if (step === "commit") {
       acting = false;
       refuse(`${r.failed}. Nothing was committed: put right what stopped it, then run the commit again`);
     }
-    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} Push it (vc.mjs push), or pull (vc.mjs pull, which combines and pushes) if the server is ahead` : `${r.failed}. Nothing was committed`));
+    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push` : `${r.failed}. Nothing was committed`));
   }
   console.log(r);
   if (behind > 0) { checkPushed(`committed, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed`); process.exit(0); }
@@ -205,27 +224,56 @@ if (step === "commit") {
   if (remote !== git("rev-parse", "HEAD")) refuse(`Studio Pro said pushed, but the server's ${branchNow()} is ${remote.slice(0, 10) || "missing"}`);
   console.log(`pushed ${n} commit(s) on ${branchNow()}`);
 } else if (step === "pull") {
-  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether both sides have new commits; check the connection and run it again");
-  const mine = ahead(), theirs = behindBy();
-  const both = mine > 0 && theirs > 0;
-  if (both && !pass.combine) refuse(`${branchNow()} has ${mine} commit(s) not on the server and the server has ${theirs} new one(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
-  // Studio Pro won't pull over uncommitted changes (its warning, left open, greys Pull out), and backing a clash out
-  // discards what the combine changed; uncommitted work must not be in the way of either
-  const dirty = theirs > 0 ? git("status", "--porcelain", "--untracked-files=no") : "";
-  if (dirty) refuse(`the checkout has uncommitted changes, and Studio Pro won't pull the server's work over them. Commit them instead (vc.mjs commit), which pulls the server's work in, combines and pushes in one round:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
+  // A pull never pushes (SPB-047). Uncommitted changes are committed here first, through Studio Pro's Commit locally,
+  // since Studio Pro won't pull over them (its warning, left open, greys Pull out) and backing a clash out discards
+  // what the combine changed. The combined result stays here until a push.
+  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has new work; check the connection and run it again");
+  const theirs = behindBy(), mine0 = ahead();
+  // nothing new on the server: nothing to bring down, so nothing is committed first either
+  if (!(theirs > 0)) {
+    console.log(`nothing to pull: the server has nothing ${branchNow()} doesn't${mine0 > 0 ? `; ${mine0} commit(s) here are not pushed` : ""}`);
+    process.exit(0);
+  }
+  const changed = changedFiles();
+  const key = (branchNow().match(/\b([A-Za-z][A-Za-z0-9]*-\d+)\b/) ?? [])[1];
+  const saveMsg = `${key ? `${key.toUpperCase()} ` : ""}local changes saved before pull`;
+  if (changed.length) {
+    const agent = agentFiles(changed);
+    if (agent.length) refuse(`the checkout has uncommitted changes the pull would commit first, and these agent files are among them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them, then pull again`);
+    const bad = forbidden(saveMsg);
+    if (bad.length) refuse(`the commit made before the pull would say "${saveMsg}", and ${bad.map((w) => `"${w}"`).join(", ")} is forbidden by this project's outward.forbid; commit the changes yourself (vc.mjs commit), then pull`);
+    await settleMpr(mpr, { maxMs: 60_000 });
+  }
+  const both = mine0 > 0 || changed.length > 0;
+  if (both && !pass.combine) refuse(`${branchNow()} has work not on the server and the server has ${theirs} new commit(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
+  const save = changed.length ? `COMMIT your ${changed.length} changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then ` : "";
   announce(both
-    ? `on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with Josh's ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
-    : `PULL the latest from the server into ${branchNow()} through Studio Pro`);
+    ? `on ${branchNow()} through Studio Pro: ${save}PULL the server's ${theirs} newer commit(s) and combine them with your work by ${HOW[pass.combine]}. Nothing is pushed. If the two clash, the combine is backed out.`
+    : `PULL the latest from the server into ${branchNow()} through Studio Pro`, changed.length ? saveMsg : null);
+  const serverBefore = serverNow();
+  let saved = null;
+  if (changed.length) {
+    const before = git("rev-parse", "HEAD");
+    const c = sp("-Step", "commit", "-Message", saveMsg, "-Local");
+    const now = tryGit("rev-parse", "HEAD");
+    if (c.failed && now && now !== before) refuse(`${c.failed}. Your changes ARE committed locally (${now.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again`);
+    if (c.failed) refuse(/NO-LOCAL:/.test(c.failed)
+      ? `${c.failed.replace(/^FAILED:\s*(NO-LOCAL:\s*)?/, "")}. Nothing was committed and the pull didn't run: tell Josh; he commits or sets the changes aside himself, then pulls`
+      : `${c.failed}. Nothing was committed and the pull didn't run`);
+    if (now === before) refuse("Studio Pro's Commit window closed but no commit was made, so the pull didn't run (if Josh cancelled it, leave it)");
+    if (serverNow() !== serverBefore) refuse(`your changes were committed (${now.slice(0, 10)}), but the server's ${branchNow()} moved while that ran; the pull didn't run. Tell Josh before doing anything else`);
+    saved = now;
+    console.log(`committed your changes locally as ${now.slice(0, 10)} (not pushed)`);
+  }
+  const mine = ahead();
   const headBefore = tryGit("rev-parse", "HEAD");
   const r = both ? sp("-Step", "pull", "-Combine", pass.combine) : sp("-Step", "pull");
+  const kept = saved ? ` Your changes are committed locally as ${saved.slice(0, 10)}: never commit them again.` : "";
   // nothing pulled, nothing left open, not a clash Studio Pro backed out: his ask still stands
   if (r.failed && untouched({ before: headBefore, after: tryGit("rev-parse", "HEAD"), open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;
-  if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.`) ?? r.failed);
+  if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.${kept}`) ?? `${r.failed}.${kept}`);
   console.log(r);
-  if (both) checkPushed(/nothing left to push/.test(r)
-    ? `pulled ${theirs} commit(s); your ${mine} commit(s) were already on the server, so the ${pass.combine} left nothing to push`
-    : `pulled ${theirs} commit(s), combined by ${pass.combine} and pushed`);
-  else console.log(`${branchNow()} at ${git("rev-parse", "--short", "HEAD")}`);
+  checkPulled(theirs, serverBefore, both ? `combined with your ${mine} commit(s) by ${pass.combine}` : "");
 } else {
   if (!name) refuse(`${step} needs a branch name`);
   if (studioProOpen()) refuse(`${step} changes the checkout's files, so Studio Pro must be closed first (it's open on ${mpr}). Close it, then ask again.`);

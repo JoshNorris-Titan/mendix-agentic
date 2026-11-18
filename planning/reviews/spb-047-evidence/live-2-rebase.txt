@@ -1,0 +1,14 @@
+Doing: on main through Studio Pro: COMMIT your 1 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-throwaway
+Branch now: main
+Commit message: local changes saved before pull
+committed your changes locally as 9e79cdf372 (not pushed)
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 5 commit(s) by rebase; main at 70cfc114e4; nothing pushed: 4 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: ahead/behind 4	0; server b55f9d32b2; dirty 0; open: 
+* 70cfc11 local changes saved before pull
+* 6deaf34 SPB-047 local changes saved before pull
+* 0d5ef8e SPB-047 local changes saved before pull
+* c5fff42 SPB-047 local changes saved before pull

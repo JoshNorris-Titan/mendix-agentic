@@ -1,0 +1,14 @@
+Doing: on main through Studio Pro: COMMIT your 1 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by REBASE (your work goes on top of the server's). Nothing is pushed. If the two clash, the combine is backed out.
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-throwaway
+Branch now: main
+Commit message: local changes saved before pull
+committed your changes locally as 76d44041c9 (not pushed)
+REFUSED: CLASH: you and the server both changed spb047-server-d.txt, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your 7 commit(s) are still here, not pushed. Your changes are committed locally as 76d44041c9: never commit them again. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push.
+exit=1
+after: ahead/behind 7	1; server 5eb318214d; dirty 0; open: 
+* 76d4404 local changes saved before pull
+*   29a0ea3 Merge commit
+|\  
+| * 4472829 server: spb047-server-d.txt
+* | 44f2e59 local changes saved before pull

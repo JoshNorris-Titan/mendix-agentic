@@ -1,0 +1,62 @@
+DIALOG: Commit
+ControlType.Button | name='' | id='MaximizeWindow' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1301,152,69,44
+ControlType.Button | name='' | id='CloseWindow' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1370,152,69,44
+ControlType.Pane | name='' | id='UIFrameworkControlStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=482,196,957,662
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,208,933,30
+ControlType.Pane | name='' | id='TableSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,211,933,24
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,211,30,24
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,211,30,24
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=524,211,903,24
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=524,211,903,24
+ControlType.Pane | name='' | id='InPanelSpecPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=524,211,903,24
+ControlType.Text | name='Branch line 'main'' | id='Branchlin' | class='Text' | enabled=True | pats=SynchronizedInput | rect=524,211,903,24
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,238,933,226
+ControlType.Group | name='' | id='Message' | class='GroupBox' | enabled=True | pats=SynchronizedInput | rect=494,250,933,214
+ControlType.Pane | name='' | id='GroupBoxStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,280,906,171
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,280,906,42
+ControlType.Pane | name='' | id='PropertyStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,283,906,36
+ControlType.ComboBox | name='' | id='Recentmessages' | class='ComboBox' | enabled=True | pats=Selection,ExpandCollapse,SynchronizedInput,ItemContainer | rect=508,283,906,36
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,322,906,129
+ControlType.Pane | name='' | id='PropertyStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,325,906,123
+ControlType.Edit | name='' | id='Message' | class='TextBox' | enabled=True | pats=Value,Scroll,Text,SynchronizedInput | rect=508,325,906,123
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,464,933,346
+ControlType.Pane | name='' | id='TabPageStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=496,511,929,285
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,523,905,261
+ControlType.Pane | name='' | id='PropertyStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,526,905,255
+ControlType.Pane | name='' | id='Changesinmodel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=508,526,905,255
+ControlType.DataGrid | name='' | id='ChangesinmodelGridControl' | class='CustomEtoDataGrid' | enabled=True | pats=Selection,Scroll,Grid,Table,SynchronizedInput,ItemContainer | rect=508,526,905,255
+ControlType.Header | name='' | id='PART_ColumnHeadersPresenter' | class='DataGridColumnHeadersPresenter' | enabled=True | pats=SynchronizedInput,ItemContainer | rect=510,528,875,42
+ControlType.Thumb | name='' | id='PART_RightHeaderGripper' | class='Thumb' | enabled=True | pats=SynchronizedInput | rect=1014,528,12,42
+ControlType.Thumb | name='' | id='PART_LeftHeaderGripper' | class='Thumb' | enabled=True | pats=SynchronizedInput | rect=1026,528,12,42
+ControlType.Thumb | name='' | id='PART_RightHeaderGripper' | class='Thumb' | enabled=True | pats=SynchronizedInput | rect=1374,528,12,42
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,810,933,36
+ControlType.Pane | name='' | id='TableSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,810,933,36
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,810,36,36
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,810,36,36
+ControlType.Pane | name='' | id='InPanelSpecPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=494,810,36,36
+ControlType.Button | name='' | id='HelpF1' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=494,810,36,36
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=Empty
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=Empty
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=1104,810,199,36
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=1104,810,199,36
+ControlType.Pane | name='' | id='InPanelSpecPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=1104,810,199,36
+ControlType.Button | name='Commit and Push' | id='CommitandPush' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1104,810,163,36
+ControlType.Button | name='' | id='' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1267,810,36,36
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=Empty
+ControlType.Pane | name='' | id='ColumnSpecStackLayout' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=1315,810,112,36
+ControlType.Pane | name='' | id='StackLayoutPaddingPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=1315,810,112,36
+ControlType.Pane | name='' | id='InPanelSpecPanel' | class='AutomationIdBorder' | enabled=True | pats=SynchronizedInput | rect=1315,810,112,36
+ControlType.Button | name='Cancel' | id='Cancel' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1315,810,112,36
+EXPANDING: ControlType.ComboBox '' id='Recentmessages'
+--- after expand: whole desktop menus/popups of the process
+TOP: ControlType.Window 'SPB Throwaway (main, private server, Git)' class='Window'
+ControlType.MenuItem | name='File' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=117,11,51,36
+ControlType.MenuItem | name='Edit' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=174,11,54,36
+ControlType.MenuItem | name='View' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=234,11,62,36
+ControlType.MenuItem | name='App' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=302,11,57,36
+ControlType.MenuItem | name='Run' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=365,11,55,36
+ControlType.MenuItem | name='Version Control' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=426,11,147,36
+ControlType.MenuItem | name='Language' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=579,11,102,36
+ControlType.MenuItem | name='Help' | id='' | class='MenuItem' | enabled=True | pats=ExpandCollapse,SynchronizedInput | rect=687,11,61,36
+ControlType.MenuItem | name='' | id='' | class='MenuItem' | enabled=False | pats=ExpandCollapse,SynchronizedInput | rect=1433,11,36,36
+cancelled

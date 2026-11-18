@@ -1,0 +1,10 @@
+DIALOG: Commit
+ControlType.Text | name='Branch line 'main'' | id='Branchlin' | class='Text' | enabled=True | pats=SynchronizedInput | rect=524,41,903,24
+ControlType.Text | name='There are incoming changes from the remote repository so you can't directly push your changes. Either:
+ControlType.RadioButton | name='Rebase' | id='' | class='RadioButton' | enabled=True | pats=SelectionItem,SynchronizedInput | rect=850,820,86,24
+ControlType.RadioButton | name='Merge' | id='' | class='RadioButton' | enabled=True | pats=SelectionItem,SynchronizedInput | rect=948,820,82,24
+ControlType.Text | name='Get the latest state from the server and reapply your local commits on top one by one, which results in a clean commit history.
+ControlType.Button | name='Commit and combine' | id='Commitandcombine' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1073,981,194,36
+ControlType.Button | name='' | id='' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1267,981,36,36
+ControlType.Button | name='Cancel' | id='Cancel' | class='Button' | enabled=True | pats=Invoke,SynchronizedInput | rect=1315,981,112,36
+cancelled

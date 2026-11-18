@@ -1,0 +1,9 @@
+WINDOW: Pull
+bar buttons: 'Commit' 'Abort Merge'
+You cannot call a method on a null-valued expression.
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\autonomous\scripts\ui.ps1:56 char:5
++   @($dlg.FindAll($Desc, $Any) | Where-Object { ($_.Current.Automation ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 

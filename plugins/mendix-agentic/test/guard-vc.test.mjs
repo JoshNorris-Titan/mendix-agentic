@@ -409,8 +409,31 @@ test("vc.mjs gives the ask back on every Studio Pro failure that changed nothing
   has("if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed);", "push passes open and the failure");
   // pull: HEAD where it was, nothing open, no clash, failure settled
   has("open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;", "pull gives back");
-  // a pull refuses uncommitted changes whenever the server has new work, not only when both sides do (review finding)
-  has('const dirty = theirs > 0 ? git("status", "--porcelain", "--untracked-files=no") : "";', "pull checks for uncommitted changes");
+});
+
+// SPB-047: a pull commits uncommitted changes locally first and never pushes
+test("a pull commits local changes locally first, with the same checks as a commit, and never pushes", () => {
+  const src = fs.readFileSync(VC, "utf8");
+  const pull = src.slice(src.indexOf('} else if (step === "pull") {'), src.indexOf("} else {", src.indexOf('} else if (step === "pull") {')));
+  const has = (t, why) => assert.ok(pull.includes(t), why);
+  // nothing new on the server: no commit, no Studio Pro step
+  assert.ok(pull.indexOf("if (!(theirs > 0)) {") < pull.indexOf("changedFiles()"), "an up-to-date pull commits nothing");
+  // every change on disk counts (untracked too: Studio Pro's commit takes them), checked like a commit's
+  has("const changed = changedFiles();", "the pull looks at every change");
+  has("agentFiles(changed)", "agent files refused before committing");
+  has("forbidden(saveMsg)", "the message held to outward.forbid");
+  has("local changes saved before pull", "the message Josh chose");
+  has('sp("-Step", "commit", "-Message", saveMsg, "-Local")', "Studio Pro's Commit locally");
+  has("/NO-LOCAL:/.test(c.failed)", "no Commit locally: stop and tell Josh, nothing committed");
+  // a local commit means both sides have work: the combine runs
+  has("const both = mine0 > 0 || changed.length > 0;", "the local commit makes a combine");
+  // the pull never checks for (or claims) a push
+  assert.ok(!pull.includes("checkPushed("), "a pull never pushes");
+  has("checkPulled(", "a pull checks it pulled, not pushed");
+  const ps = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1"), "utf8");
+  assert.ok(ps.includes("Finish-Combine $Combine -local; return"), "sp-merge's pull combines without pushing");
+  assert.ok(ps.includes("'Commit locally'"), "sp-merge presses Commit locally");
+  assert.ok(ps.includes("if ($Local -and -not $Mpr) { Fail"), "-Local only on vc.mjs's route");
 });
 
 // SPB-007: a commit needs no ask (SPB-046: nor do push and pull); branch changes still do

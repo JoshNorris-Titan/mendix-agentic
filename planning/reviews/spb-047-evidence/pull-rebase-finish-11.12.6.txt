@@ -1,0 +1,7 @@
+WINDOW: Pull
+WINDOW: Rebase complete: Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes.
+buttons: '' id='MaximizeWindow' '' id='CloseWindow' '' id='HelpF1' 'Finish' id='Finish' 'Push without testing' id='Pushwithouttesting'
+pressed Finish
+left open: 

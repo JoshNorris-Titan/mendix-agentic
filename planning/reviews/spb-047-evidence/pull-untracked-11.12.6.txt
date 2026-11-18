@@ -1,0 +1,11 @@
+WINDOW 'Pull': There are incoming changes from the remote repository. Because you have local commits you need to combine the local and remote changes. Learn more Action Rebase Merge Get the latest state from the server and reapply your local commits on top one by one, which results in a clean commit history.
+Choose Rebase if you're unsure about the difference between the actions. | buttons: '' '' 'Pull' 'Cancel' | radios: 'Rebase' 'Merge'
+Find-Button : The term 'Find-Button' is not recognized as the name of a cmdlet, function, script file, or operable 
+program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At C:\Users\Josh\AppData\Local\Temp\claude\dd2b1fbc18dbeab3\26e34cc9-290c-40f9-b729-963a8db1972d\scratchpad\spb047\obse
+rve-pull.ps1:10 char:101
++ ... )) { foreach ($b in 'Cancel','Close','OK') { $x = Find-Button $d $b;  ...
++                                                       ~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (Find-Button:String) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 

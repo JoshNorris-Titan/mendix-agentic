@@ -1,0 +1,8 @@
+DIALOG: Error
+You cannot call a method on a null-valued expression.
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\plugins\mendix-agentic\skills\autonomous\scripts\ui.ps1:61 char:3
++   $v = $el.GetCurrentPattern([Windows.Automation.ValuePattern]::Patte ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 

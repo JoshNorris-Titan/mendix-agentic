@@ -1,0 +1,9 @@
+pressed bar Commit
+first: Warning
+Warning: The project contains errors. Do you still want to commit? _Yes _No
+Warning Yes
+now: Commit
+message: 'Merge commit'
+main button: Commit and Push
+pressed Commit locally
+left: Crash Report

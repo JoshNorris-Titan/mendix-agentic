@@ -75,7 +75,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
 - **Version control:** `version-control`, the one way Claude commits, pushes, pulls or changes branch
   in the checkout: a commit, push or pull needs no ask, a switch or new branch runs when Josh asks. Commit, push and
   pull press Studio Pro's own buttons (Studio Pro open); when the server and the branch both have new work, Studio
-  Pro combines the two by rebase (merge if Josh's message says so) and pushes, and a clash is backed out. Switch and
+  Pro combines the two by rebase (merge if Josh's message says so), and a clash is backed out; a commit pushes the
+  result, a pull never pushes. A pull over uncommitted changes commits them locally first. Switch and
   new branch run with Studio Pro closed and nothing uncommitted.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.

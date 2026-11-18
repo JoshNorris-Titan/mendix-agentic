@@ -1,0 +1,3 @@
+DIALOG: Commit
+main button: Commit and combine
+commit window open now: False

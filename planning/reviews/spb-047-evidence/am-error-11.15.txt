@@ -1,0 +1,8 @@
+'Error': Unable to fetch changes. Git command line client has exited with code 128
+buttons: '' id='MaximizeWindow' '' id='CloseWindow' 'Close' id='' '' id='MaximizeWindow' '' id='CloseWindow' 'Close' id=''
+'Error': Checking working copy... Unable to fetch changes. Git command line client has exited with code 128
+buttons: 'Cancel' id='' '' id='MaximizeWindow' '' id='CloseWindow' 'Close' id=''
+'Prepare commit': Checking working copy...
+buttons: 'Cancel' id=''
+'Crash Report': We detected that something went wrong Did the application crash or behave unexpectedly? Can you describe the issue you encountered? (optional)
+buttons: '' id='' 'Yes' id='' 'No' id='' 'Send Report' id=''

@@ -21,8 +21,9 @@ the workspace the command runs in, and a session in a workspace may run version 
 | work is ready to commit (no ask needed) | `commit -m "<message>"`: Studio Pro's Commit, then Commit and Push | Studio Pro open on the checkout, the branch on the server |
 | commit while the server is ahead | `commit -m "<message>"`: Commit and combine (rebase, or merge if he says so), then push | as above |
 | commits made but not pushed (no ask needed) | `push`: Studio Pro's Push | Studio Pro open |
-| the server has newer work (no ask needed) | `pull`: Studio Pro's Pull | Studio Pro open |
-| pull with commits on both sides | `pull`: Pull, combine (rebase, or merge if he says so), then push | Studio Pro open |
+| the server has newer work (no ask needed) | `pull`: Studio Pro's Pull. Never pushes | Studio Pro open |
+| pull with uncommitted changes | `pull`: Commit locally first (not pushed), then Pull and combine | Studio Pro open |
+| pull with commits on both sides | `pull`: Pull, combine (rebase, or merge if he says so); the result stays here, not pushed | Studio Pro open |
 | "switch to X" | `switch X` | Studio Pro closed, nothing uncommitted |
 | "make a branch X" | `branch X`: creates X from the current branch, publishes it, switches to it | Studio Pro closed, nothing uncommitted |
 
@@ -57,13 +58,18 @@ the workspace the command runs in, and a session in a workspace may run version 
 - **When the server has moved on**, Studio Pro has to combine its work with Josh's: a `commit` while the server
   is ahead, or a `pull` with commits on both sides. That needs no ask either. It's a rebase unless his latest
   message is about version control and says "merge" (and not "rebase"), so "merge the two pages" isn't one; the guard puts the choice in its pass,
-  never a flag. `vc.mjs` prints the round and the choice, then Studio Pro commits, combines and pushes, and
-  `vc.mjs` checks the branch is level with the server.
+  never a flag. `vc.mjs` prints the round and the choice. A `commit` then combines and pushes, and `vc.mjs` checks
+  the branch is level with the server. A `pull` combines and **never pushes**: the result waits here, and `vc.mjs`
+  says how many commits wait for a `push`.
 - **A clash** (both sides changed the same thing): Studio Pro's combine is aborted, the files are as they
   were, nothing is pushed, and the clashing files are named. A commit the step made stays as a local commit:
   never commit it again. Tell Josh; he settles a clash in Studio Pro (Pull, pick, resolve, push).
-- **A pull refuses uncommitted changes** when the server has new work (Studio Pro won't pull over them): commit
-  instead, which pulls, combines and pushes in one round.
+- **A pull commits uncommitted changes locally first** when the server has new work (Studio Pro won't pull over
+  them): Studio Pro's Commit locally, with the message "<ticket key from the branch> local changes saved before
+  pull", nothing pushed, then the pull and combine. The same checks as a commit apply first (no agent files,
+  `outward.forbid`). If this Studio Pro has no Commit locally, nothing is committed and the pull doesn't run: tell
+  Josh. With nothing new on the server, a pull does nothing at all. Say in your report that the changes were
+  committed locally and are not pushed.
 - **His "don't push" still counts.** The guard no longer stops a push or pull, so if Josh says to hold off, or
   declines the prompt for one, don't run it until he says otherwise.
   If a refusal says a rebase or merge is STILL OPEN, do nothing else in the checkout; Josh settles it in Studio Pro.

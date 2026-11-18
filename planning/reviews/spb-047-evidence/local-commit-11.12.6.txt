@@ -1,0 +1,3 @@
+a Commit window was already open
+DIALOG: Commit
+commit window open now: False

@@ -1,0 +1,16 @@
+Doing: on main through Studio Pro: COMMIT your 1 changed file(s) LOCALLY (not pushed; model changes in Studio Pro aren't counted here), then PULL the server's 1 newer commit(s) and combine them with your work by MERGE (both lines kept, joined by a merge commit). Nothing is pushed. If the two clash, the combine is backed out.
+Project: SPB Throwaway
+Checkout: C:\Users\Josh\Mendix\spb-throwaway
+Branch now: main
+Commit message: local changes saved before pull
+committed your changes locally as 44f2e59f43 (not pushed)
+committed locally
+combined by merge, not pushed
+pulled 1 commit(s), combined with your 5 commit(s) by merge; main at 29a0ea31a7; nothing pushed: 6 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: yes
+exit=0
+after: ahead/behind 6	0; server 4472829bf9; dirty 0; open: 
+*   29a0ea3 Merge commit
+|\  
+| * 4472829 server: spb047-server-d.txt
+* | 44f2e59 local changes saved before pull
+* | 70cfc11 local changes saved before pull
