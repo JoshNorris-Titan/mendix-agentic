@@ -428,6 +428,6 @@ console.log("refusals", JSON.stringify(refusals));
 await tidyConstValues(); await dropProbeModules();
 const dir = path.join(here, "..", "reviews", evidence);
 fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(path.join(dir, only.length ? `${app}-${only.join("_")}.json` : `${app}.json`), JSON.stringify(log, null, 1));
+fs.writeFileSync(path.join(dir, only.length ? `${app}-${only.join("_").replace(/[^\w.-]+/g, "")}.json` : `${app}.json`), JSON.stringify(log, null, 1));
 console.log(ok ? "ALL PASS" : "SOME FAILED");
 process.exit(ok ? 0 : 1);
