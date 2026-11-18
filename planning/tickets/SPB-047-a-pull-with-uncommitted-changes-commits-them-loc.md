@@ -2,7 +2,7 @@
 id: SPB-047
 title: A pull with uncommitted changes commits them locally first, then pulls
 type: story
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: 
@@ -56,7 +56,7 @@ Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.m
 - [x] A clash leaves the auto commit in place, nothing pushed, files named, and the message says not to commit again
 - [x] A dirty pull with an agent file among the changes, or a forbidden word in the message, is refused before anything is committed
 - [x] guard-vc tests cover the pull pass always carrying a combine choice; plugin tests pass
-- [ ] Released: version bump, CHANGELOG, `version-control/SKILL.md`, README, research notes updated; `release` branch moved
+- [x] Released: version bump, CHANGELOG, `version-control/SKILL.md`, README, research notes updated; `release` branch moved
 
 ## Notes
 
@@ -74,3 +74,6 @@ Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.m
 - Live `vc.mjs pull` on the throwaway (pass issued as the guard would, `run-pull.sh`): up to date + 1 changed file → "nothing to pull", nothing committed (`live-1-up-to-date.txt`); server ahead + change, rebase → committed locally 9e79cdf, combined, 4 ahead / 0 behind, server unchanged, note yes (`live-2-rebase.txt`); same with merge → local merge commit 29a0ea3, server unchanged (`live-3-merge.txt`); both sides changed one file → CLASH backed out, the local commit 76d4404 kept and named, nothing pushed (`live-4-clash.txt`); an untracked CLAUDE.md among the changes → refused, HEAD unchanged (`live-5-agent-file.txt`). The forbidden-word refusal is checked in source only (`test/guard-vc.test.mjs`).
 - An existing pull with commits on both sides goes through the same `sp-merge.ps1 -Step pull -Combine` path, which now always ends locally (live-2 and live-3 had 5 unpushed commits before the pull).
 - Tests: `node --test plugins/mendix-agentic/test/*.test.mjs` → 555 pass, 0 fail.
+- Review: fresh no-context subagent on `git diff 60b44b7 -- plugins/`. No high findings. Fixed: guard-vc's pull message still said "pushes the result"; untracked files alone started a commit (now only tracked changes, as before); a branch with no server branch reported "nothing to pull" (now refused); a greyed-out arrow read as "no Commit locally" (now "nothing to commit"); any Information box closed during a combine (now only "was updated", once); a loose ticket-key match (release-2026); stale sp-merge header. Not changed: the ask give-back after a local commit (a pull spends no ask); behaviour tests (every pull path needs Studio Pro open; proven live above). Fixes not re-reviewed or re-run live; tests 555/555 after them.
+- Released: mendix-agentic 2.17.0, commit 452e4c5, tag `mendix-agentic--v2.17.0`; `git ls-remote` shows main and release at 452e4c5. CHANGELOG, version-control SKILL.md, README, guard-vc header, research notes updated.
+- Left behind on test copies: the throwaway and the Ameristar 11.15 proof copy carry SPB-047 test commits locally and on their local bare remotes (and the Ameristar bare now has `refs/notes/mx_metadata`); both Studio Pros closed.

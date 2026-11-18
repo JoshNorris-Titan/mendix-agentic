@@ -25,3 +25,5 @@ Found closing SPB-046 (2026-11-18). On main, and on 887a19b in a clean worktree,
 - [ ] `node --test plugins/mendix-agentic/test/*.test.mjs` shows 0 failures
 
 ## Notes
+
+- 2026-11-18 (closing SPB-047): both tests passed here on 452e4c5, in the full run (555/555) and alone (lint-register "--command … no catalog", open-on-start "quotes the workspace for Bash"). They may depend on the machine state or have been fixed by another change; check before working this, and cancel it if they still pass.
