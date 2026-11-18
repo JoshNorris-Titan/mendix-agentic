@@ -77,7 +77,10 @@ const mxExe = `C:/Program Files/Mendix/${version}/modeler/mx.exe`;
 async function mxErrors() {
   await wait(6);
   let text;
-  try { text = execFileSync(mxExe, ["check", A.mpr], { encoding: "utf8", timeout: 300000 }); } catch (e) { text = `${e.stdout ?? ""}${e.stderr ?? ""}`; }
+  // mx exits non-zero when the app has errors; a missing exe, a time-out or a crash is a failure, not a clean app
+  try { text = execFileSync(mxExe, ["check", A.mpr], { encoding: "utf8", timeout: 300000 }); }
+  catch (e) { if (e.code === "ENOENT" || e.signal) throw new Error(`mx check didn't run: ${e.code ?? e.signal}`); text = `${e.stdout ?? ""}${e.stderr ?? ""}`; }
+  if (!/Checking app for errors/.test(text)) throw new Error(`mx check didn't check the app: ${text.slice(-300)}`);
   return text.split(/\r?\n/).filter((l) => /^\[error\]/.test(l.trim())).map((l) => l.trim());
 }
 let mxBaseline = null;
@@ -212,7 +215,7 @@ async function run(name, setup, opts, expect) {
 // fixtures live in two probe modules, ZZ_RA and ZZ_RB, made fresh for each case
 // (run-configuration values naming a ZZ_ constant go first: a deleted module would leave them pointing at nothing)
 const fresh = async () => { await tidyConstValues(); await module("ZZ_RA"); await module("ZZ_RB"); };
-const dropProbeModules = async () => { for (const x of (await m.list("Projects$Module")).filter((u) => /^ZZ_/.test(u.name))) await m.remove(x.$ID); };
+const dropProbeModules = async () => { for (const x of (await m.list("Projects$Module")).filter((u) => ["ZZ_RA", "ZZ_RB", "ZZ_RC"].includes(u.name))) await m.remove(x.$ID); };
 // the app's own errors before any case, from a state with no probe modules: a case may add none
 await tidyConstValues(); await dropProbeModules();
 mxBaseline = await mxErrors();

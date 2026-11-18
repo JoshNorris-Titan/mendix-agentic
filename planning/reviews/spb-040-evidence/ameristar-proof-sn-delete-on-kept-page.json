@@ -1,0 +1,53 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T04:14:42.255Z",
+ "cases": [
+  {
+   "name": "sn-delete-on-kept-page",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SN_Target"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SN_Target",
+    "deleted": [
+     "ZZ_RA.SN_Target"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "take the snippet ZZ_RA.SN_Target off ZZ_RB.ZZ_Host (widget 'zzSnippetCall')"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "takenOffPage": true,
+    "reported": true,
+    "snippetGone": true
+   },
+   "errorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}

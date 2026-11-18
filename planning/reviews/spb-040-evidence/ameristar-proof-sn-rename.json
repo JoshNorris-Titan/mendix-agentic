@@ -1,0 +1,53 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T04:16:45.161Z",
+ "cases": [
+  {
+   "name": "sn-rename",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.SN_Name",
+    "to": "SN_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.SN_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ZZ_Host: ZZ_RA.SN_Name -> ZZ_RA.SN_NewName"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.SN_Name -> SN_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "pageFollows": true
+   },
+   "errorCheck": {
+    "Pages$Snippet:ZZ_RA.SN_NewName": "CLEAN",
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}
