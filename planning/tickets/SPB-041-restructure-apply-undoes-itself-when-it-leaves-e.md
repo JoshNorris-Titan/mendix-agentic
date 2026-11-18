@@ -2,7 +2,7 @@
 id: SPB-041
 title: restructure apply undoes itself when it leaves errors
 type: task
-status: ready
+status: in-progress
 priority: P2
 epic: 
 estimate: S

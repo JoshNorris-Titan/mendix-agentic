@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-041 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>A delete, rename or move that leaves the app broken puts itself back</h1><div class="tag">SPB-041 · Feature (finishing SPB-037) · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today, when a session deletes, renames or moves something in an app and that leaves something broken, the tool stops and tells the session to put things back. Whether the app gets put back depends on the session remembering to do it.</p>
+<p>After this change, the tool checks every piece it touched. If any of them shows a problem, it puts the whole app back exactly as it was by itself, then says what went wrong. A finished run then means only one of two things: the change worked and the app is clean, or the app is back exactly as it was. The session can't end up halfway.</p>
+<p>If putting things back fails partway, which is rare, it says so plainly so the app can be restored from the saved point.</p>
+<p>It's proved by a test case built to break on purpose: the run reports a failure and the app ends up as it was before.</p></section>
+
+<section><h2>1. When the error check can't give a straight answer</h2>
+<p class="tag">Studio Pro's error check sometimes repeats an old answer or doesn't answer at all, so it can't say whether things are clean.</p>
+<label><input type="radio" name="q1" value="Put it back" checked> Treat it as not clean and put the app back <i>(recommended: a change that can't be shown clean doesn't stay)</i></label>
+<label><input type="radio" name="q1" value="Keep it, flag it"> Keep the change and flag it for you to check</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. Pieces that already had problems before the change</h2>
+<p class="tag">If something the change touches was already broken beforehand, the check afterwards would blame the change for it.</p>
+<label><input type="radio" name="q2" value="Refuse up front" checked> Check those pieces first, and refuse to make the change while any of them is already broken <i>(recommended: simplest rule, and you get told before anything moves)</i></label>
+<label><input type="radio" name="q2" value="Only new problems count"> Check before and after, and put it back only for problems the change caused (twice the checking, and Studio Pro's connection freezes more often under heavy checking)</label>
+<label><input type="radio" name="q2" value="Any problem puts it back"> Don't check first; any problem afterwards puts it back</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. The app's menu</h2>
+<p class="tag">Removing a menu entry changes the app's menu, and the error check can't be pointed at the menu on its own.</p>
+<label><input type="radio" name="q3" value="Rely on the leftover-link scan" checked> Rely on the scan that already catches anything still pointing at something that's gone <i>(recommended)</i></label>
+<label><input type="radio" name="q3" value="Whole-app check too"> Also run a whole-app check (reads the saved file, which lags a few seconds behind)</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-041 Gate 1\n1. No straight answer from the check: ${g('q1')}\n2. Already-broken pieces: ${g('q2')}\n3. Menu: ${g('q3')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>
