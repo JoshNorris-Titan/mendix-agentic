@@ -2,7 +2,7 @@
 id: SPB-040
 title: Prove restructure on nanoflows, snippets, enumerations and constants
 type: task
-status: ready
+status: in-progress
 priority: P2
 epic: 
 estimate: M

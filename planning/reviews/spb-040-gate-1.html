@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-040 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Delete, move and rename the remaining kinds of item</h1><div class="tag">SPB-040 · Feature · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>The agent can already delete, move and rename server flows, pages, folders and whole modules, and fix whatever used them. After this change it can do the same for the other four everyday kinds of item: flows that run in the browser, reusable page parts, lists of fixed choices, and app settings. Each one is tried in the practice app and in a copy of Ameristar, and every change is undone exactly afterwards.</p>
+<p>The ticket asked only for these to be tried. My reading is that something needs building first. A choice from a list, or an app setting, is often written inside a condition or a calculation, not just pointed at. Today the agent doesn't see those uses. A rename would leave them broken, and its own "nothing still points at the old name" check would miss them. So the agent will learn to find a name inside a condition. On a rename or move it updates the condition. On a delete it stops and asks you, because removing part of a condition changes what the app does.</p>
+<p>Anything Studio Pro won't let the agent handle for one of these kinds stops the plan and is written down in the instructions. It won't be half done.</p></section>
+
+<section><h2>1. A deleted list of choices is still the type of a stored field, or a deleted choice or setting is still used inside a condition</h2>
+<label><input type="radio" name="q1" value="Stop and ask" checked> Stop and ask you about it <i>(recommended: removing it would change what the data or the logic is)</i></label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. A deleted app setting still has values set for particular environments</h2>
+<label><input type="radio" name="q2" value="Remove those values too" checked> Remove those values along with it <i>(recommended: they mean nothing once the setting is gone)</i></label>
+<label><input type="radio" name="q2" value="Stop and ask"> Stop and ask you</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. A deleted reusable page part still appears on pages that are kept</h2>
+<label><input type="radio" name="q3" value="Remove it from those pages" checked> Remove it from those pages, the same way a button is removed today <i>(recommended)</i></label>
+<label><input type="radio" name="q3" value="Stop and ask"> Stop and ask you</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-040 Gate 1\n1. Deleted choice list / choice / setting still in use: ${g('q1')}\n2. Setting's environment values: ${g('q2')}\n3. Page part still on kept pages: ${g('q3')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>
