@@ -3,23 +3,20 @@
 
 # Backlog
 
-_44 tickets, 9 open._
+_44 tickets, 7 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 6 |
+| backlog | 5 |
 | ready | 2 |
-| in-review | 1 |
-| done | 31 |
+| done | 33 |
 | cancelled | 4 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | in-review | P2 | S |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -32,7 +29,7 @@ _44 tickets, 9 open._
 
 ### SPB-026 — JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike
 
-_backlog · 4/5 done_
+_done · 5/5 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -40,7 +37,7 @@ _backlog · 4/5 done_
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | done | P1 | M |
-| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | in-review | P2 | S |
+| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | done | P2 | S |
 
 ### No epic
 
@@ -113,10 +110,12 @@ _backlog · 4/5 done_
 | [SPB-022](SPB-022-open-app-ps1-clicks-studio-pro-sign-in-later-on.md) | open-app.ps1 clicks Studio Pro Sign In Later on its own | task | done | P3 |  |
 | [SPB-023](SPB-023-proof-copies-need-a-git-remote-or-studio-pro-11.md) | Proof copies need a git remote or Studio Pro 11.15 fails to open them | task | done | P3 |  |
 | [SPB-024](SPB-024-prove-two-role-edits-and-generalization-reads-fo.md) | Prove two-role edits and generalization reads for access rules | task | cancelled | P3 |  |
+| [SPB-026](SPB-026-json-structures-on-every-studio-pro-version-11-1.md) | JSON structures on every Studio Pro version — 11.12.6, 11.12.2 and 11.15 alike | epic | done | P1 |  |
 | [SPB-027](SPB-027-probe-json-structure-creation-on-11-12-6-11-12-2.md) | Probe JSON structure creation on 11.12.6, 11.12.2 and 11.15 | spike | done | P1 | M |
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | done | P1 | M |
+| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | done | P2 | S |
 | [SPB-032](SPB-032-check-whether-11-12-2-lets-a-session-narrow-or-r.md) | On 11.12.2 sessions change and remove access rules themselves by retiring the old rule | spike | done | P2 | S |
 | [SPB-033](SPB-033-prove-the-suite-s-studio-pro-save-on-a-real-unsa.md) | Prove the suite's Studio Pro save on a real unsaved change, and settle whether 11.12.2 writes save themselves | spike | cancelled | P2 | S |
 | [SPB-035](SPB-035-can-a-session-reconnect-to-studio-pro-s-mcp-serv.md) | Can a session reconnect to Studio Pro's MCP server without typing /mcp? | spike | done | P2 | M |
