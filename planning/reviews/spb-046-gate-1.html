@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-046 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Claude pushes and pulls without waiting for you to ask</h1><div class="tag">SPB-046 · Feature (a change of rule) · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today, Claude can save your app's changes to the team server whenever the time is right, but it has to stop and wait for you to say so before it sends work up on its own or brings the team's newest work down. So a session often sits waiting on a "push" or a "pull" from you.</p>
+<p>After this change, sending work up and bringing the team's work down follow the same rule as saving: Claude does them when the work calls for it, tells you what it did and how it ended, and you undo anything you didn't want. Your message no longer has to ask for them, and there's no longer a one-time-per-message limit on them.</p>
+<p>Everything else stays as it is. These steps still go through the one safe route. Only the main session does them, never a helper. They only happen in the project the session is working in. A hands-off run still saves its own way. If you name a branch ("push to develop"), Claude still won't push anywhere else.</p>
+<p>One thing to know: bringing down the team's newest work changes what you see in Studio Pro, and it can now happen while you're working in it without you asking.</p></section>
+
+<section><h2>1. When the server and your branch both have new work</h2>
+<p class="tag">Then the two have to be put together (rebase or merge), which can clash. Today that only happens when your message covers the whole round, like "commit, pull and push", and your words pick rebase or merge. Saving works this way today too.</p>
+<label><input type="radio" name="q1" value="Still needs your words" checked> Putting the two together still needs your words, so Claude stops and asks <i>(recommended: this matches how saving works today, and it's the only step that can clash)</i></label>
+<label><input type="radio" name="q1" value="Do it, rebase by default"> Claude puts them together on its own, by rebase, and only merges if you've said "merge"</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. Switching branch and making a new branch</h2>
+<p class="tag">You named push and pull. Today these two also need your ask, with the branch named.</p>
+<label><input type="radio" name="q2" value="Keep needing your ask" checked> They keep needing your ask, with the branch named <i>(recommended: picking which branch to work on is your call, not something Claude should decide)</i></label>
+<label><input type="radio" name="q2" value="Free them too"> Free them too, so every step works like saving</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-046 Gate 1\n1. Both sides have new work: ${g('q1')}\n2. Switch / new branch: ${g('q2')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>
