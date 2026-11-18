@@ -36,22 +36,23 @@ Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.m
    - print it in the announce line ("COMMIT your N changed file(s) LOCALLY, not pushed, then PULL…");
    - then pull. The local commit means both sides may now have commits, so the existing combine path runs.
    - Drop the "pull that would combine refuses uncommitted changes" refusal.
-4. **The combine after a local commit** (Q2, Q3): rebase by default (merge when his message says so). Whether the result is pushed follows Q2. Rebase complete has "Finish" (no push) besides "Push without testing"; the merge bar has a plain Commit beside Commit and Push, so both can stop locally.
+4. **The combine after a local commit**: rebase by default (merge when his message says so), and the result is **never pushed** by the pull (Q2). Rebase complete: press "Finish", not "Push without testing"; the merge bar: plain Commit, not Commit and Push. This also changes today's pull with commits on both sides, which pushes: a pull no longer pushes at all, and a push is its own step (`vc.mjs push`).
 5. **Clash:** Studio Pro's abort restores the last local commit, so the auto commit survives. Report: "your changes are committed locally as <sha>, not pushed; the pull clashed on <files>; settle it in Studio Pro." Never commit again.
 6. **`guard-vc`:** a pull's pass must always carry a combine choice now (rebase unless "merge"), since a dirty pull turns into one. Tests in `test/guard-vc.test.mjs`.
 7. **Release:** minor bump, CHANGELOG ("a pull no longer stops on local changes: they are committed locally first, never pushed by the pull"), update `version-control/SKILL.md` (the refusal rule and the step table), README, research notes; move `release`.
 
-## Open questions (answer on the Gate 1 page when work starts)
+## Decisions (Josh, 2026-11-18)
 
-- **Q1 — The auto commit's message.** Recommended: the ticket key from the branch, then "local changes saved before pull" (e.g. `TT-834 local changes saved before pull`); no key on the branch → just the plain line. Alternative: ask Claude to write a real message from the work.
-- **Q2 — Push after the pull?** Recommended: no, the pull leaves the result local unless his message also asks to push ("pull and push"). Alternative: push after combining, as `pull` with commits on both sides does today.
-- **Q3 — Does this apply to every pull, or only Josh's asked-for pulls?** Recommended: every `vc.mjs pull` (hands-off runs don't use vc.mjs, so they're unaffected).
+- **Q1 — The auto commit's message:** the ticket key from the branch, then "local changes saved before pull" (e.g. `TT-834 local changes saved before pull`); no key on the branch → just the plain line. Held to `outward.forbid`.
+- **Q2 — Push after combining:** no. The pull never pushes after combining; pushing is a separate step.
+- **Q3 — Which pulls:** every `vc.mjs pull` (hands-off runs don't use vc.mjs, so they're unaffected).
 
 ## Acceptance criteria
 
 - [ ] Spike: Studio Pro's commit-only entry is driven on 11.12.6 and 11.15; HEAD moves, the server branch doesn't, the commit has its `mx_metadata` note (evidence in Notes)
 - [ ] On the throwaway with uncommitted changes and the server behind/level: `vc.mjs pull` commits locally, pulls, and nothing new reaches the server
-- [ ] On the throwaway with uncommitted changes and the server ahead: local commit, pull, rebase; result pushed or not per Q2
+- [ ] On the throwaway with uncommitted changes and the server ahead: local commit, pull, rebase; nothing new reaches the server (the combined result stays local)
+- [ ] An existing pull with commits on both sides and a clean checkout combines without pushing
 - [ ] A clash leaves the auto commit in place, nothing pushed, files named, and the message says not to commit again
 - [ ] A dirty pull with an agent file among the changes, or a forbidden word in the message, is refused before anything is committed
 - [ ] guard-vc tests cover the pull pass always carrying a combine choice; plugin tests pass
