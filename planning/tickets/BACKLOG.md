@@ -3,23 +3,20 @@
 
 # Backlog
 
-_42 tickets, 11 open._
+_43 tickets, 11 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 6 |
+| backlog | 7 |
 | ready | 4 |
-| in-progress | 1 |
-| done | 30 |
+| done | 31 |
 | cancelled | 1 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | in-progress | P1 | S |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -61,7 +58,7 @@ _backlog · 4/5 done_
 | [SPB-011](SPB-011-repo-housekeeping-worktrees-old-docs-planning-to.md) | Repo housekeeping — worktrees, old docs, planning tools, research notes | chore | done | P2 |  |
 | [SPB-012](SPB-012-shorten-the-suite-changelog.md) | Shorten the suite changelog | chore | done | P2 |  |
 | [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
-| [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | in-progress | P1 | S |
+| [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | done | P1 | S |
 | [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | done | P1 | M |
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
 | [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | done | P1 | S |
@@ -84,6 +81,7 @@ _backlog · 4/5 done_
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | ready | P2 | M |
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | ready | P2 | S |
 | [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | backlog | P3 | S |
+| [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | backlog | P2 |  |
 
 ## Closed
 
@@ -101,6 +99,7 @@ _backlog · 4/5 done_
 | [SPB-010](SPB-010-starter-fold-the-environments-step-and-shrink-th.md) | Starter — fold the environments step and shrink the widget snapshot | chore | done | P2 |  |
 | [SPB-011](SPB-011-repo-housekeeping-worktrees-old-docs-planning-to.md) | Repo housekeeping — worktrees, old docs, planning tools, research notes | chore | done | P2 |  |
 | [SPB-012](SPB-012-shorten-the-suite-changelog.md) | Shorten the suite changelog | chore | done | P2 |  |
+| [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | done | P1 | S |
 | [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | done | P1 | M |
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
 | [SPB-017](SPB-017-sessions-create-and-change-access-rules-themselv.md) | Sessions create and change access rules themselves and plans say so | story | done | P1 | S |
