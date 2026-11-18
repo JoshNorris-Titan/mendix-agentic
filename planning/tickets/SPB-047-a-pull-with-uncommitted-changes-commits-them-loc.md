@@ -1,0 +1,60 @@
+---
+id: SPB-047
+title: A pull with uncommitted changes commits them locally first, then pulls
+type: story
+status: backlog
+priority: P2
+epic: 
+estimate: 
+assignee: josh
+labels: [suite]
+depends_on: [SPB-046]
+requested_by: 
+---
+
+# SPB-047 — A pull with uncommitted changes commits them locally first, then pulls
+
+## Context
+
+Josh asked (2026-11-18): when a pull runs and the checkout has local changes, commit them locally (no push) and then do the pull, instead of stopping.
+
+Today a pull with uncommitted changes stops one of two ways:
+- `vc.mjs pull` refuses when both sides have commits and the checkout is dirty, and tells Claude to run the whole round (`commit`, which pushes).
+- Otherwise Studio Pro itself refuses: a Warning "We were unable to complete the pull because you have uncommitted changes. Please commit first…", which, left open, greys out Pull for every later try (research notes, 2026-11-06).
+
+Either way Josh has to step in. A local commit keeps his work safe in history before the server's work comes in, and nothing reaches the server he didn't ask for.
+
+Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.mjs` (SPB-046's edits are uncommitted in the working tree right now).
+
+## Plan
+
+1. **Spike: Studio Pro's commit-only button.** The Commit window's "Commit and Push" has an arrow beside it with no automation id (research notes, SPB-064). Map it on the throwaway (11.12.6) and on an 11.15 proof copy: open the arrow, find the plain "Commit" entry, press it, confirm HEAD moved, the server's branch didn't, and Studio Pro's `mx_metadata` note is on the commit. Also check whether Studio Pro's pull warning counts untracked files (decides which `git status` the pull checks).
+2. **`sp-merge.ps1`: `-Step commit -Local`.** Same Commit window path, but presses the commit-only entry. A window offering only "Commit and combine" (server ahead) is fine here: local commit only never needs the server.
+3. **`vc.mjs pull`: commit first when dirty.** Before the pull, if the checkout has changes:
+   - run the same checks `commit` runs (no agent files among the changes, message held to `outward.forbid`), and settle the `.mpr`;
+   - commit locally through step 2 with the auto message (Q1);
+   - print it in the announce line ("COMMIT your N changed file(s) LOCALLY, not pushed, then PULL…");
+   - then pull. The local commit means both sides may now have commits, so the existing combine path runs.
+   - Drop the "pull that would combine refuses uncommitted changes" refusal.
+4. **The combine after a local commit** (Q2, Q3): rebase by default (merge when his message says so). Whether the result is pushed follows Q2. Rebase complete has "Finish" (no push) besides "Push without testing"; the merge bar has a plain Commit beside Commit and Push, so both can stop locally.
+5. **Clash:** Studio Pro's abort restores the last local commit, so the auto commit survives. Report: "your changes are committed locally as <sha>, not pushed; the pull clashed on <files>; settle it in Studio Pro." Never commit again.
+6. **`guard-vc`:** a pull's pass must always carry a combine choice now (rebase unless "merge"), since a dirty pull turns into one. Tests in `test/guard-vc.test.mjs`.
+7. **Release:** minor bump, CHANGELOG ("a pull no longer stops on local changes: they are committed locally first, never pushed by the pull"), update `version-control/SKILL.md` (the refusal rule and the step table), README, research notes; move `release`.
+
+## Open questions (answer on the Gate 1 page when work starts)
+
+- **Q1 — The auto commit's message.** Recommended: the ticket key from the branch, then "local changes saved before pull" (e.g. `TT-834 local changes saved before pull`); no key on the branch → just the plain line. Alternative: ask Claude to write a real message from the work.
+- **Q2 — Push after the pull?** Recommended: no, the pull leaves the result local unless his message also asks to push ("pull and push"). Alternative: push after combining, as `pull` with commits on both sides does today.
+- **Q3 — Does this apply to every pull, or only Josh's asked-for pulls?** Recommended: every `vc.mjs pull` (hands-off runs don't use vc.mjs, so they're unaffected).
+
+## Acceptance criteria
+
+- [ ] Spike: Studio Pro's commit-only entry is driven on 11.12.6 and 11.15; HEAD moves, the server branch doesn't, the commit has its `mx_metadata` note (evidence in Notes)
+- [ ] On the throwaway with uncommitted changes and the server behind/level: `vc.mjs pull` commits locally, pulls, and nothing new reaches the server
+- [ ] On the throwaway with uncommitted changes and the server ahead: local commit, pull, rebase; result pushed or not per Q2
+- [ ] A clash leaves the auto commit in place, nothing pushed, files named, and the message says not to commit again
+- [ ] A dirty pull with an agent file among the changes, or a forbidden word in the message, is refused before anything is committed
+- [ ] guard-vc tests cover the pull pass always carrying a combine choice; plugin tests pass
+- [ ] Released: version bump, CHANGELOG, `version-control/SKILL.md`, README, research notes updated; `release` branch moved
+
+## Notes

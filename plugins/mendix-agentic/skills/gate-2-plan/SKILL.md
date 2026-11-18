@@ -56,7 +56,7 @@ With `Auto-approve: yes`:
   it printed, every line of what is deleted, deleted along with it, fixed and moved, and any access change. Once Josh approves the plan, the rest goes on as auto-approve says (the review level
   included), unless he says otherwise.
 - **What auto-approve never changes:** Gate 6's stop for Josh's approval of the summary, and his
-  word before a push, pull or branch change (`version-control`).
+  word before a switch or new branch (`version-control`).
 
 ## Write the plan file
 

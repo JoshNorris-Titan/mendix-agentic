@@ -92,10 +92,10 @@ test("gate 2 still stops, saying why, when the plan finds something Gate 1 never
   assert.match(critic, /With auto-approve, a critique finding you accept that changes who can see or\s+change what, deletes data or departs from the approved design is a reason to stop/);
 });
 
-test("auto-approve never touches the summary's stop or a push", () => {
+test("auto-approve never touches the summary's stop or a branch change", () => {
   const auto = section(read("gate-2-plan", "SKILL.md"), "## Auto-approve");
   assert.match(auto, /\*\*What auto-approve never changes:\*\* Gate 6's stop/);
-  assert.match(auto, /his\s+word before a push, pull or branch change \(`version-control`\)/);
+  assert.match(auto, /his\s+word before a switch or new branch \(`version-control`\)/);
   // the build gate takes its own recommendation under auto-approve
   const build = read("gate-3-build", "SKILL.md");
   assert.match(build, /\*\*With auto-approve\*\* \(`Auto-approve: yes` in the plan, `gate-2-plan`\): don't wait\. Take your\s+recommendation/);

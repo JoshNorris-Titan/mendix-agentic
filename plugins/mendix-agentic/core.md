@@ -47,7 +47,7 @@ another workspace).
   `conventions: "starter"` follows the starter's house style: its chapter is
   `reference/starter-house-style.md`, and session start says so.
 - **Git in the Mendix checkout only looks.** Commit, push, pull or branch via
-  `mendix-agentic:version-control` (commit any time; push, pull, branch when Josh asks).
+  `mendix-agentic:version-control` (commit, push and pull any time; switch or new branch when Josh asks).
   Model files are never edited directly; every change goes over the connection.
 - **Read the live model, not the files**, and say which you used.
 - **A timeout is not a failure.** A write that times out can still land: re-read and classify,

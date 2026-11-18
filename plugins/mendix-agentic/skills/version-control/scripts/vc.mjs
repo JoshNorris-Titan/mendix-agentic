@@ -1,7 +1,7 @@
 // version-control: the one way Claude commits, pushes, pulls or changes branch in a project's Mendix
-// checkout. A commit needs no ask; a push, pull or branch change runs only when Josh has asked for it in his latest
+// checkout. A commit, push or pull needs no ask; a branch change runs only when Josh has asked for it in his latest
 // message. The guard-vc hook enforces that and issues the one-use pass (lib/vc-pass.mjs) this script requires before
-// it does anything. For those steps his message is the confirmation. Raw git in the checkout stays read-only.
+// it does anything. For a branch change his message is the confirmation. Raw git in the checkout stays read-only.
 //
 //   commit -m "<message>"   Studio Pro's own Commit, then Commit and Push (Studio Pro open on the checkout)
 //   push                    Studio Pro's own Push, for commits not yet pushed (Studio Pro open)
@@ -14,13 +14,13 @@
 // command line leaves it out. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (found when this was built).
 // When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
-// sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries, and push the result, but only
-// when Josh's message covers the round (the pass's `combine`). A clash is backed out in Studio Pro (Abort), nothing is
+// sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries (rebase unless Josh's message
+// says merge), and push the result. A clash is backed out in Studio Pro (Abort), nothing is
 // pushed, and the clashing files are named; a commit the step made stays as a local commit.
 // The commit message is held to the project's outward.forbid words. Run from the workspace: it acts on the workspace it is run in.
 // Before every step it prints what it is about to do (project, checkout, branch, step, commit message). A later change took
-// out the Windows Yes/No box this used to show here: it often never reached Josh's screen, and his message asking for
-// the step is the confirmation (a commit needs none).
+// out the Windows Yes/No box this used to show here: it often never reached Josh's screen, and for
+// a branch change his message asking for it is the confirmation (a commit, push or pull needs none).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -49,10 +49,12 @@ const message = opt("-m") ?? opt("--message");
 const [step, name] = argv;
 const STEPS = ["commit", "push", "pull", "switch", "branch"];
 if (!STEPS.includes(step)) refuse(`usage: vc.mjs ${STEPS.join("|")} …`);
-// the guard-vc hook issues a one-use pass when Josh's latest message asks for this step; without one, nothing happens
+// the guard-vc hook issues a one-use pass for this step (for a branch change, only when Josh's latest message asks for
+// it); without one, nothing happens
 const pass = takePass(step, step === "switch" || step === "branch" ? name ?? null : null, workspace);
-// the rebase or merge comes from the guard's pass (Josh's own words), never from the command line; the pass is spent
-if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from Josh's message, not from a flag; ask him");
+// the rebase or merge comes from the guard's pass (rebase, or merge when Josh's message says so), never from the
+// command line; the pass is spent
+if (argv.some((a) => /^--?(combine|rebase|merge)$/i.test(a))) refuse("how to combine comes from the guard's pass (rebase, or merge when Josh's message says so), not from a flag");
 if (pass.error) refuse(`${pass.error} (for ${workspace}). vc.mjs runs only as its own command, right after the guard allows this step, in the workspace: cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" ${step} …`);
 spend(pass.message, step);
 spentFor = pass.message;
@@ -128,7 +130,7 @@ function stillOpen(failed) {
 
 // his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
 if (pass.target && ["commit", "push", "pull"].includes(step) && pass.target.toLowerCase() !== branchNow().toLowerCase()) refuse(`Josh's message names branch ${pass.target}, but the checkout is on ${branchNow()}, and ${step} only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed`);
-if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then ask again.`);
+if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then run it again.`);
 
 if (step === "commit") {
   if (!message || !message.trim()) refuse('commit needs a message: vc.mjs commit -m "<message>"');
@@ -146,11 +148,11 @@ if (step === "commit") {
   const agent = changed.filter((f) => AGENT.some((s) => under(f, s) && !keptInCheckout(project, s)));
   if (agent.length) refuse(`these agent files are among the checkout's changes and Studio Pro's commit would take them: ${agent.join(", ")}. Move them out or have the checkout's git ignore them first`);
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so Studio Pro can't push it; create branches with vc.mjs branch`);
-  // the server has commits this branch lacks: Studio Pro only offers "commit and combine" (rebase or merge), which runs
-  // only when Josh's message covers the whole round
-  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and ask again");
+  // the server has commits this branch lacks: Studio Pro only offers "commit and combine" (rebase or merge), by the
+  // way the guard's pass carries
+  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and run it again");
   const behind = behindBy();
-  if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit (rebase or merge). Josh's latest message doesn't ask to pull them in; ask him, e.g. "commit, pull and push" (add "merge" to merge instead of rebase)`);
+  if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit, and the guard's pass carries no way to combine (rebase or merge). Run the commit again through the guard`);
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
   // settling for 8 s (60 s at most) is only a pause so Studio Pro has taken the last call before its Commit window opens
   await settleMpr(mpr, { maxMs: 60_000 });
@@ -175,7 +177,7 @@ if (step === "commit") {
       acting = false;
       refuse(`${r.failed}. Nothing was committed: put right what stopped it, then run the commit again`);
     }
-    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} When Josh asks, push it (vc.mjs push), or pull and push if the server is ahead` : `${r.failed}. Nothing was committed`));
+    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} Push it (vc.mjs push), or pull (vc.mjs pull, which combines and pushes) if the server is ahead` : `${r.failed}. Nothing was committed`));
   }
   console.log(r);
   if (behind > 0) { checkPushed(`committed, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed`); process.exit(0); }
@@ -203,13 +205,13 @@ if (step === "commit") {
   if (remote !== git("rev-parse", "HEAD")) refuse(`Studio Pro said pushed, but the server's ${branchNow()} is ${remote.slice(0, 10) || "missing"}`);
   console.log(`pushed ${n} commit(s) on ${branchNow()}`);
 } else if (step === "pull") {
-  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether both sides have new commits; check the connection and ask again");
+  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether both sides have new commits; check the connection and run it again");
   const mine = ahead(), theirs = behindBy();
   const both = mine > 0 && theirs > 0;
-  if (both && !pass.combine) refuse(`${branchNow()} has ${mine} commit(s) not on the server and the server has ${theirs} new one(s), so Studio Pro has to combine them (rebase or merge) and the result has to be pushed. Josh's message asked to pull but not to push; ask him, e.g. "pull and push" (add "merge" to merge instead of rebase)`);
+  if (both && !pass.combine) refuse(`${branchNow()} has ${mine} commit(s) not on the server and the server has ${theirs} new one(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
   // backing a clash out discards what the combine changed; uncommitted work must not be in the way of that
   const dirty = both ? git("status", "--porcelain", "--untracked-files=no") : "";
-  if (dirty) refuse(`the checkout has uncommitted changes, and combining with the server's work could have to back out over them. Ask Josh for the whole round instead ("commit, pull and push"), which commits them first:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
+  if (dirty) refuse(`the checkout has uncommitted changes, and combining with the server's work could have to back out over them. Commit them instead (vc.mjs commit), which pulls the server's work in, combines and pushes in one round:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
   announce(both
     ? `on ${branchNow()} through Studio Pro: PULL the server's ${theirs} newer commit(s), combine them with Josh's ${mine} unpushed commit(s) by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
     : `PULL the latest from the server into ${branchNow()} through Studio Pro`);

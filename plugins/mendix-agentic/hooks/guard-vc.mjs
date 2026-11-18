@@ -1,21 +1,23 @@
 // PreToolUse guard for Bash and PowerShell: Claude commits, pushes, pulls or changes branch in a Mendix
 // checkout only through skills/version-control/scripts/vc.mjs.
-//   * A commit (Studio Pro's Commit and Push) needs no ask: Claude commits when it is time to, and Josh undoes a
-//     commit he didn't want. It still needs the guard's pass, so it runs only through vc.mjs.
-//   * A push, pull, switch or new branch is refused unless Josh's latest message (his own typed words: not a tool
+//   * A commit (Studio Pro's Commit and Push), a push or a pull needs no ask: Claude does them when the work calls for
+//     it, and Josh undoes one he didn't want (SPB-007 for commit, SPB-046 for push and pull). They still need the
+//     guard's pass, so they run only through vc.mjs.
+//   * A switch or new branch is refused unless Josh's latest message (his own typed words: not a tool
 //     result, a reminder, a skill's text, a notice or a shell command's output) asks for that step: a request ("please
 //     push", "can you pull?"), not a mention ("the push failed"), a question about it, a "don't …" or an "I'll …
 //     myself/later". A switch or new branch needs the branch named. A prompt he declined, or an interruption, since his
 //     message means he hasn't asked.
 //   * When it does, the guard issues a one-use pass (lib/vc-pass.mjs) that vc.mjs requires, so a command this guard
 //     never recognised gets no pass and does nothing. Reading his words can't be exact, so: the pass belongs to the
-//     workspace the command runs in; and one message allows each step once (lib/vc-pass.mjs). A commit's pass names no
-//     message, so it spends none of his asks. Text he pastes into his message reads as his own words.
+//     workspace the command runs in; and one message allows each step once (lib/vc-pass.mjs). A commit, push or
+//     pull's pass names no message, so it spends none of his asks. Text he pastes into his message reads as his own words.
 //   * Combining: when the server has work the branch lacks and the branch has work the server lacks, Studio
-//     Pro has to put them together. The pass allows that only when his latest message covers the whole round: a commit
-//     when it asks to pull ("commit, pull and push"), a pull when it also asks to push. It's a rebase (his work
-//     on top of the server's) unless his message asks for "merge" and doesn't ask for "rebase" (a "don't", "not",
-//     "rather than" … before the word turns it down). vc.mjs prints the round and the choice before it starts.
+//     Pro has to put them together. A commit or pull does that on its own and pushes the result (SPB-046). It's a
+//     rebase (his work on top of the server's) unless his latest message asks for "merge", doesn't ask for "rebase"
+//     (a "don't", "not", "rather than" … before the word turns it down), and is about version control at all (asks to
+//     commit, push or pull, or names a rebase), so "merge these two pages" isn't one. vc.mjs prints the round and the
+//     choice before it starts.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) or a subagent is refused: a hands-off run commits through commit.mjs, and
 //     a subagent leaves version control to the main session.
 //   * Running Studio Pro's own version-control scripts (sp-merge.ps1, sp-commit.ps1) written into a command is refused
@@ -61,13 +63,12 @@ const REBASE_WORD = /\breb(a|i)s(e|ing)\b/i;
 function asksWord(text, re) {
   return (text.match(/[^.!?\n,;]+/g) || []).some((s) => { const m = re.exec(s); return m && !MERGE_NOT.test(s.slice(0, m.index)); });
 }
-// how a step that has to combine may do it, or null when his message doesn't cover combining. A commit pushes anyway,
-// so it needs the pull asked for; a pull needs the push asked for.
-function combineFor(text, step) {
-  const round = step === "commit" ? asksFor(text, "pull") : step === "pull" ? asksFor(text, "push") : false;
-  if (!round) return null;
-  // a merge only when he asks for one and not also for a rebase; anything unclear is the default rebase
-  return asksWord(text, MERGE_WORD) && !asksWord(text, REBASE_WORD) ? "merge" : "rebase";
+// how a commit or pull that has to combine does it: a merge only when his latest message asks for one, not also for a
+// rebase, and is about version control; anything else (no message, unclear) is the default rebase
+function combineFor(text) {
+  if (!text) return "rebase";
+  const aboutVc = ["commit", "push", "pull"].some((s) => asksFor(text, s)) || REBASE_WORD.test(text);
+  return aboutVc && asksWord(text, MERGE_WORD) && !asksWord(text, REBASE_WORD) ? "merge" : "rebase";
 }
 const WHAT = { commit: "commit and push", push: "push", pull: "pull", switch: "switch branch", branch: "create and publish a branch" };
 
@@ -169,11 +170,12 @@ const { step } = calls[0];
 const name = step === "switch" || step === "branch" ? calls[0].name : null;
 if ((step === "switch" || step === "branch") && !name) deny(`vc.mjs ${step} needs the branch name right after it.`);
 const said = event.transcript_path ? lastUserText(event.transcript_path) : null;
-const isCommit = step === "commit";
-if (!isCommit && said == null) deny("a push, pull or branch change in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
-if (!isCommit && !asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude pushes, pulls or changes branch in the Mendix checkout only when he says to; ask him.`);
-if (!isCommit && wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
-const combine = said ? combineFor(said, step) : null;
+// commit, push and pull need no ask; a branch change does
+const free = step === "commit" || step === "push" || step === "pull";
+if (!free && said == null) deny("a branch change in the Mendix checkout runs only when Josh asks for it, and there is no message from him to read.");
+if (!free && !asksFor(said, step, name)) deny(`Josh's latest message doesn't ask to ${WHAT[step]}${name ? ` (${name})` : ""}. Claude switches or creates a branch in the Mendix checkout only when he says to; ask him.`);
+if (!free && wasSpent(messageKey, step)) deny(`Josh's latest message has already had its ${WHAT[step]}; one message allows each step once. Tell him what was done and ask him before doing it again.`);
+const combine = step === "commit" || step === "pull" ? combineFor(said) : null;
 // Only in the clause that asks for the step ("commit and push, then switch to develop" names no branch for the commit),
 // and only as main / master / develop, "branch <name>" or "origin/<name>": a path or a date isn't a branch.
 function branchNamedFor(text, step) {
@@ -190,9 +192,10 @@ function branchNamedFor(text, step) {
 const target = said && (step === "commit" || step === "push" || step === "pull")
   ? branchNamedFor(said, step)
   : null;
-// a commit names no message, so it spends none of his asks
-issuePass(step, name, combine, passWs, isCommit ? null : messageKey, target);
-const round = combine ? ` If the server has newer work, his message covers combining it with his by ${combine} and pushing the result.` : isCommit ? " If the server has newer work, vc.mjs refuses: ask him to say \"commit, pull and push\"." : "";
-const why = isCommit ? "Claude commits (and pushes) without needing an ask" : `Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}`;
+// a commit, push or pull names no message, so it spends none of his asks
+issuePass(step, name, combine, passWs, free ? null : messageKey, target);
+const round = combine ? ` If the server and the branch both have new work, vc.mjs combines them by ${combine} and pushes the result.` : "";
+const DOES = { commit: "commits (and pushes)", push: "pushes", pull: "pulls" };
+const why = free ? `Claude ${DOES[step]} without needing an ask` : `Josh asked to ${WHAT[step]}${name ? ` (${name})` : ""}`;
 reply({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: `guard-vc: ${why}.${round} vc.mjs prints what it is doing, so tell him that and how it ended.` } });
 process.exit(0);

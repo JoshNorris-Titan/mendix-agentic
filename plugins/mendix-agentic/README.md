@@ -14,9 +14,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
     run; see *Git ask rules* below). Other git (commit, push, merge, branch -D and
     the rest) is not asked about by the suite: where a project allows the shell tools outright it runs
     without a prompt, and the project's own rules (`CLAUDE.md`) say when Claude commits;
-  - a version-control guard (`hooks/guard-vc.mjs`): a commit through `version-control` needs no ask (Josh undoes
-    one he didn't want); a push, pull, switch or new branch runs only when Josh's latest message asks for it, and that
-    message is the go-ahead (no confirm box since 1.23.0);
+  - a version-control guard (`hooks/guard-vc.mjs`): a commit, push or pull through `version-control` needs no ask
+    (Josh undoes one he didn't want; push and pull since 2.16.0); a switch or new branch runs only when Josh's latest
+    message asks for it, and that message is the go-ahead (no confirm box since 1.23.0);
   - a command-write guard (`hooks/guard-exec.mjs`): mxcli and mx only read (their model writes, the
     mxcli REPL, `diag --fix`, `tui` and `mxcli docker` are refused), including inside `bash -c`, `powershell -Command`,
     `cmd /c` and `eval`. It stops the ordinary forms of an honest mistake and is not a sandbox. Shell writes to files,
@@ -73,10 +73,10 @@ mendix-starter; its history is in `CHANGELOG.md`.
 - **Opening Studio Pro:** `open-studio-pro`, which opens the project's checkout from its settings, with a
   dry run, and refuses when it isn't safe (open elsewhere, wrong version, port taken, low memory).
 - **Version control:** `version-control`, the one way Claude commits, pushes, pulls or changes branch
-  in the checkout: a commit needs no ask, the other steps run when Josh asks. Commit, push and pull press Studio Pro's own buttons (Studio Pro
-  open); when the server has moved on and Josh asks for the whole round ("commit, pull and push"), Studio
-  Pro combines the two by rebase (merge if he says so) and pushes, and a clash is backed out. Switch and new
-  branch run with Studio Pro closed and nothing uncommitted.
+  in the checkout: a commit, push or pull needs no ask, a switch or new branch runs when Josh asks. Commit, push and
+  pull press Studio Pro's own buttons (Studio Pro open); when the server and the branch both have new work, Studio
+  Pro combines the two by rebase (merge if Josh's message says so) and pushes, and a clash is backed out. Switch and
+  new branch run with Studio Pro closed and nothing uncommitted.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
