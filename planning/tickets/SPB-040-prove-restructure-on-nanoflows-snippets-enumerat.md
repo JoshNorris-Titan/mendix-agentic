@@ -25,3 +25,30 @@ Follow-up to SPB-037 (2026-11-17). restructure.mjs (delete, rename, move) was pr
 - [ ] Shipped as a mendix-agentic release.
 
 ## Notes
+
+### Plan (drafted 2026-11-17, not started; Gate 1 still to run)
+
+What reading `restructure-core.mjs` and `prove-restructure.mjs` shows:
+
+- **Gap 1, references inside expressions.** `references()` only matches a property whose whole value is the name (or `Name.` + more). An enumeration value (`Module.Enum.Value`) or a constant (`@Module.Const`) used inside an expression string (a decision, change-variable, page condition, XPath) is missed, so a rename leaves it broken and `leftovers()` doesn't see it. This is the main code change.
+- **Gap 2, takeOut has no rule for these holders:** a snippet call widget (`Pages$SnippetCallWidget`), a constant's value in a run configuration (`Settings$ConstantValue`), an enumeration attribute type. Today each one is a STOP.
+- **Gap 3, error check.** MCP can't read nanoflows ("Unknown document type", tested-limits.md), so the proof's `ped_check_errors` can't check a nanoflow. It needs `mx check` (whole app) for those.
+- **Gap 4, fixtures.** The proof builds only microflows. It needs a nanoflow, snippet, enumeration and constant, each made through the model service from the app's own units (and a check that `createAs` takes each type).
+
+Steps:
+
+1. **Gate 1 page** (`planning/reviews/spb-040-gate-1.html`). Questions: (a) deleting an enumeration used by an attribute, or a constant used in an expression: STOP (recommended) or something else; (b) a deleted constant's run-configuration values: removed along with it (recommended) or STOP; (c) a snippet call on a page whose snippet is deleted: remove the widget (recommended) or STOP.
+2. **Probe** on throwaway (11.12.6) with `open-app.ps1 -App throwaway`, stashing first as SPB-037 did. For each type: can the model service create, delete, rename (`setProperty name`) and recreate it, and where references to it live (property and type names, expression strings). Write the findings into these Notes.
+3. **Core changes** (`restructure-core.mjs`):
+   - expression-aware matching: a qualified name found by token boundary inside a string, so `ZZ.Enum` doesn't match `ZZ.EnumOther`;
+   - repoint rewrites the name inside the expression;
+   - takeOut can't safely remove an expression reference: STOP;
+   - new takeOut rules for the snippet call widget and the constant value (per the Gate 1 answers);
+   - an enumeration attribute type stays a STOP;
+   - `leftovers()` uses the same matching.
+   Unit tests in `test/restructure.test.mjs` for each one.
+4. **Proof cases** in `prove-restructure.mjs`: for each of nanoflow, snippet, enumeration and constant, run delete (with a dependent fixed or deleted along), rename and move across modules. Each one undone exactly. Plus refusal or STOP cases for what can't be handled. Error check: MCP where it can read the type, `mx check` for nanoflows (and as a whole-app verdict after each case). Run on throwaway, then on ameristar-proof (11.15; check its bare remote and stash first). Watch for the known MCP freeze after many error checks and split runs if needed. Evidence goes in `planning/reviews/spb-040-evidence/`.
+5. **Docs:** in `scripts.md`, name the types proven and any that STOP. Also update the tested-limits.md rows and research notes (regenerate).
+6. **Fresh-context review** of the diff, then release 2.14.0: version bump, CHANGELOG, tests, tag. Then evidence in Notes, `in-review`, and `finish`.
+
+Risks: the model service may refuse to create one of the types, and then that type's move isn't possible (STOP plus scripts.md). An expression match may hit a string that only looks like the name (token boundaries plus tests guard this). Long runs may hit the Studio Pro freeze.
