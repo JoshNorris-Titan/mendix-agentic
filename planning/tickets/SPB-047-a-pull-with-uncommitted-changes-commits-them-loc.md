@@ -2,7 +2,7 @@
 id: SPB-047
 title: A pull with uncommitted changes commits them locally first, then pulls
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 
@@ -24,7 +24,7 @@ Today a pull with uncommitted changes stops one of two ways:
 
 Either way Josh has to step in. A local commit keeps his work safe in history before the server's work comes in, and nothing reaches the server he didn't ask for.
 
-Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.mjs` (SPB-046's edits are uncommitted in the working tree right now).
+Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.mjs` (SPB-046 shipped as 2.16.0).
 
 ## Plan
 
@@ -65,3 +65,5 @@ Depends on SPB-046 because both change `guard-vc.mjs` and the pull step in `vc.m
 - The pull's pass already always carries a combine choice (rebase, or merge in a version-control message), so plan step 6 is done.
 - `vc.mjs pull` now refuses uncommitted changes whenever the server has new work, not only when both sides do (Studio Pro's own warning greys Pull out). Step 3's "drop the refusal" now means that broader one.
 - Q3 ("only Josh's asked-for pulls") no longer applies: there are none.
+
+**Gate 1 (2026-11-18):** page `planning/reviews/spb-047-gate-1.html`, waiting on approval. Only a pull where the server has new work commits first (a pull with nothing to bring down commits nothing).

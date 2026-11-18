@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-047 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Bringing down the team's work no longer stops on your unsaved changes</h1><div class="tag">SPB-047 · Feature · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today, when Claude goes to bring down the team's newest work and your app has changes that aren't saved yet, it stops, and you have to sort it out. Sometimes Studio Pro itself refuses and leaves a warning open that blocks every later try until someone closes it.</p>
+<p>After this change, Claude first saves your changes on this machine only, with a note like "TT-834 local changes saved before pull", and then brings down the team's work and puts the two together. Your work is safely recorded before anything new comes in, and none of it goes to the server.</p>
+<p><b>The team server is never touched by this step.</b> If your work and the team's clash, Claude backs the combining out, your saved changes stay as they were, and Claude tells you which parts clashed so you can settle them in Studio Pro. Sending work up stays its own separate step.</p>
+<p><b>Where this differs from what shipped this morning:</b> today's release has Claude send the combined result up to the server straight after bringing work down. That stops: bringing work down never sends anything up, as you decided.</p>
+<p>If the server has nothing new, nothing is saved and nothing is brought down; Claude just says you're up to date.</p>
+<p>The first step is checking that Studio Pro can save without sending, and that Claude can press that button reliably on both the older and newer Studio Pro versions you use.</p></section>
+
+<section><h2>1. If Studio Pro can't save without sending</h2>
+<p class="tag">Studio Pro's save button sends to the server at the same time. There seems to be a second, save-only choice tucked beside it, but no one has tried it yet. If it isn't there on one of your versions, or Claude can't press it reliably:</p>
+<label><input type="radio" name="q1" value="Stop and tell you, as today" checked> Stop and tell you, as today, on that version <i>(recommended: the other ways either send your work up, which you've said not to do, or save it without the record Studio Pro adds to every save)</i></label>
+<label><input type="radio" name="q1" value="Save outside Studio Pro"> Save it outside Studio Pro, without Studio Pro's record on that save</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-047 Gate 1\n1. No save-only option: ${g('q1')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>
