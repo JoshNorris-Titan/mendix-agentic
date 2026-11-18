@@ -2,7 +2,7 @@
 id: SPB-031
 title: "Merge Brookfield's autonomous-section branch"
 type: chore
-status: ready
+status: in-progress
 priority: P2
 epic: SPB-026
 estimate: S

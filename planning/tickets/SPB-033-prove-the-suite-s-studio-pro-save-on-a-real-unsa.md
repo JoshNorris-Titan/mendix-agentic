@@ -2,7 +2,7 @@
 id: SPB-033
 title: "Prove the suite's Studio Pro save on a real unsaved change, and settle whether 11.12.2 writes save themselves"
 type: spike
-status: backlog
+status: cancelled
 priority: P2
 epic: 
 estimate: S
@@ -34,3 +34,5 @@ always reports "not confirmed".
 ## Notes
 
 - Delete `ZZ_SaveTest` from tt-proof in Studio Pro (left by SPB-020's test).
+
+Cancelled 2026-11-17 by Josh.
