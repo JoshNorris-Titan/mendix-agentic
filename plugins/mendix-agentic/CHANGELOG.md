@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.15.0 (2026-11-18)
+
+**A delete, rename or move that leaves something broken now undoes itself (SPB-041).** `restructure.mjs apply`
+used to stop at exit 1 and leave the undo to the session. Now it proves its own change. It reads the model back for
+anything still pointing at a gone name, and runs `check-all.mjs` on every document it changed. When a snippet or
+the app settings are involved, it also compares `mx check` with a run taken before the change. If apply fails
+partway, a reference is left, a document has errors or `mx check` has a new error, it runs `undo` itself and
+prints what it found. Before changing anything, it error-checks the documents it will edit and refuses if one
+already has errors, because it couldn't tell those from its own. Exit codes:
+- 0: clean.
+- 1: rolled back; the app is as it was.
+- 2: refused; nothing changed. This covers a document already broken, a plan with STOP lines, a plan file applied
+  before (make a fresh plan), and a first write that is refused.
+- 3: kept, but a check couldn't answer (stale, unknown, no connection, `mx` didn't run). Tell Josh which to check.
+- 4: the undo failed too; recover from the restore point.
+
+The plan file records `outcome` and `why`. The library gains `applyChecked`, `cliChecks`, `readCheckAll` and
+`newMxErrors`.
+- The `mx check` comparison follows renamed and moved names, so a document's existing error isn't counted as new.
+- A removed menu item is checked by the read-back only, and the result says so.
+- A check-all that times out still counts the errors it printed.
+
+Also fixed: on 11.12.6, `check-all.mjs` reported a document with errors as UNKNOWN. That Studio Pro lists errors
+as `'Mod.Doc': - The selected microflow ... no longer exists.` with no Check ID; those are now ERRORS. Proven on
+11.12.6: a delete whose `--replace-with` isn't a microflow undid itself (exit 1, every touched unit back), a
+caller already broken was refused, and a clean delete ended at 0.
+
+- **What each project gets:** restructures that never end halfway. On 11.12 projects (Brookfield), `check-all.mjs`
+  now reports real errors as errors.
+- **What a project must do:** take this release. A run that relied on `apply` exiting 0 before a manual
+  error-check should read the new exit codes instead.
+
 ## 2.14.0 (2026-11-17)
 
 **Delete, rename and move now cover nanoflows, snippets, enumerations and constants (SPB-040).**

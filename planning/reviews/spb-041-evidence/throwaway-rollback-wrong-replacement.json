@@ -1,0 +1,54 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-18T06:22:02.127Z",
+ "cases": [
+  {
+   "name": "rollback-wrong-replacement",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.EN_NotAFlow"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.EN_NotAFlow"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "rolled-back",
+   "why": [
+    "not clean after the change: Microflows$Microflow:ZZ_RB.ACT_Caller\nERRORS 1   Microflows$Microflow:ZZ_RB.ACT_Caller\n           - The selected microflow 'ZZ_RA.EN_NotAFlow' no longer exists. (at locations: /objectCollection/objects/2)"
+   ],
+   "exit": 1,
+   "changed": [],
+   "extra": [],
+   "expect": {
+    "rolledBack": true,
+    "exitsNonZero": true,
+    "errorNamed": true,
+    "appAsBefore": true,
+    "oldBack": true,
+    "callerAsBefore": true
+   },
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusalSetup": "POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout",
+ "refusals": {
+  "delete WebActions": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ },
+ "tidy": "INCOMPLETE: DELETE /model/unit/by-id/96d7497e-43c3-4d87-9e1a-97da07f0d726: The operation was aborted due to timeout"
+}

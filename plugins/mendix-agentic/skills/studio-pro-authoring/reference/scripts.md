@@ -71,7 +71,8 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   recorded when the document was written, and a bare module name is its domain model (a name can
   carry its own type for a mixed list: `Page:Main.Order_Edit,Microflow:Main.ACT_Save`); a name with
   no known type is reported `UNKNOWN` (NO TYPE) and not sent, and `Could not find` is `UNKNOWN`
-  (NOT FOUND). On any other version, or with none set, it tries `filters` and switches when
+  (NOT FOUND). 11.12.6 lists errors with no Check ID (`'Main.ACT_Save': - The selected microflow ...`);
+  those are `ERRORS`. On any other version, or with none set, it tries `filters` and switches when
   they are refused.
 - Exit 0 all clean, 1 errors, 3 stale or unknown.
 
@@ -172,16 +173,33 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
     has a value for the replacement drops the deleted constant's value instead of ending up with two.
   - **Quotes:** only `'...'` counts as a string literal, as in Mendix expressions and XPath. A
     stray `'` in a value hides any name after it from the scan.
-- **`apply` makes the change.**
+- **`apply` makes the change, proves it, and undoes it by itself if it left anything broken** (SPB-041).
+  - **Before:** it error-checks every document it will edit (and what a move copies). If one already
+    has errors, it refuses and changes nothing (exit 2): it couldn't tell those from errors it made.
+    Fix them first. It also refuses (exit 2, nothing changed) a plan with STOP lines, a plan file that
+    was applied before (make a fresh plan), and a first write that is refused (Gate 3 closed).
   - It goes in this order: copies (for a move), then the dependents' fixes, then the deletes. Nothing
     ever points at something that isn't there.
-  - It then reads the model back and exits 1 if anything still points at a gone or old name.
-  - Last, it prints the `check-all.mjs` command for every changed document. If any of them isn't clean,
-    run `undo`. When a snippet or the app settings changed (any delete, rename, move or
-    `--replace-with` that touches a run configuration), it also prints an `mx check` line. The
-    connection can't check those (11.12.6: "No API registered for unit type 'Pages$Snippet'"), and
-    `mx check` reads the saved `.mpr` (wait ~6 s after apply; it takes ~8 s and works while Studio Pro
-    is open).
+  - **After:** it reads the model back for anything still pointing at a gone or old name, and runs
+    `check-all.mjs` on every changed document. When a snippet or the app settings are involved (any
+    delete, rename, move or `--replace-with` that touches a run configuration), it also runs `mx check`
+    before and after and compares them. The connection can't check those (11.12.6: "No API registered
+    for unit type 'Pages$Snippet'"); `mx check` reads the saved `.mpr` (it waits ~6 s, takes ~8 s and
+    works while Studio Pro is open). Its before and after are compared with renamed or moved names
+    followed, so an error a document already had doesn't count as new.
+  - **The menu** can't be named to the error check: a removed menu item is checked only by the
+    read-back, and the result says so.
+  - **A check-all that times out** still counts the `ERRORS` lines it printed before it stopped.
+  - **How it ends** (also in the plan file's `outcome` and `why`):
+    - **exit 0**, `APPLIED and checked clean`.
+    - **exit 1**, `ROLLED BACK`: apply failed partway, something still pointed at a gone name, a
+      document had errors, or `mx check` had a new error. It ran `undo` itself; the app is as it was.
+      What was found is printed above.
+    - **exit 3**, `APPLIED, NOT CONFIRMED`: nothing was found wrong, but a check couldn't answer (a
+      stale or unknown error check, no connection, `mx check` didn't run). The change is kept (Josh's
+      call, 2026-11-17); tell him which documents to check. `undo --plan` takes it back.
+    - **exit 4**, `UNDO INCOMPLETE`: the undo failed too. Close Studio Pro, discard the checkout's
+      changes and reopen.
 - **`undo` puts it all back while Studio Pro stays open.** Deleted units come back with their own ids,
   and each change is reversed in reverse order. A module comes back under a new id, with its domain
   model, security and settings refilled and its place in the App Explorer restored. Studio Pro gives a
@@ -212,6 +230,11 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   or constant used in an expression, or a snippet a layout shows, stops the plan. No type had to be
   refused. On 11.15.0 Studio Pro stalled on the model save after the first case in a session, so run
   long restructures one at a time there (SPB-042).
+- **Undoing itself proven on 11.12.6** (SPB-041, `prove-restructure.mjs` cases `rollback-wrong-replacement`,
+  `refuse-already-broken`, `checked-clean`, with the command's own checks): a delete with a
+  `--replace-with` that isn't a microflow left the caller with an error, so apply undid itself (exit 1)
+  and every touched unit was back as before; a caller already broken was refused with nothing
+  written; a clean delete ended at exit 0. Not yet run on 11.15.
 - **Saving a module's `sortIndex` hangs Studio Pro** (11.12.6, every time): the save never returns,
   Studio Pro's main thread is stuck and MCP stops answering. Undo doesn't put it back, so a module
   brought back sits at the end of the App Explorer. Other hangs were seen, not tied to a cause yet:

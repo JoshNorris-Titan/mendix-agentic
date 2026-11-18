@@ -13,15 +13,20 @@
 //         a call spliced out of its flow, a button or menu item removed), what moves, and any change to who can use
 //         what. STOP lines are references it won't touch (a home page, a layout, a data source, ...): Josh decides.
 //         Saves the plan with a copy of every unit it will change or delete, for undo. Changes nothing. Exit 1 on a STOP.
-// apply   needs Gate 3 open (like every model write) and a plan with no STOP. Copies (a move) first, then the
-//         dependents' fixes, then deletes, so nothing is left pointing at a missing document; reads the model back and
-//         exits 1 if any reference to a gone name is left. Then prints the documents to error-check with check-all.mjs;
-//         if any is not clean, run undo.
+// apply   needs Gate 3 open (like every model write) and a plan with no STOP. First error-checks the documents it will
+//         edit and refuses (exit 2, nothing changed) if one already has errors. Copies (a move) first, then the
+//         dependents' fixes, then deletes, so nothing is left pointing at a missing document. Then proves it (SPB-041):
+//         reads the model back for references to a gone name, error-checks every changed document (check-all.mjs), and
+//         when a snippet or the app settings are involved compares mx check with its run before. Exit 0 clean;
+//         1 something was left, so it undid itself and the app is as it was; 3 nothing found wrong but a check couldn't
+//         answer, so the change is kept for Josh to check; 4 the undo failed too (restore point).
 // undo    puts back every unit the plan changed or deleted, with its own ids (identical on 11.12.6, SPB-037), and
 //         removes the copies a move made. Works while Studio Pro is open; no git reset needed.
 // Marketplace modules and System are refused unless named with --allow-module.
-// Library: makePlan(m, mprDir, opts) / applyPlan(m, P, mprDir, save) / undoPlan(m, P, save); m is model.mjs's model() or
-// anything with the same all/get/list/ops/remove/createAs/moduleId (the planning proof uses its own connection).
+// Library: makePlan(m, mprDir, opts) / applyChecked(m, P, mprDir, save, checks) / applyPlan(m, P, mprDir, save) (no
+// checks) / undoPlan(m, P, save) / cliChecks(cfg); m is model.mjs's model() or anything with the same
+// all/get/list/ops/remove/createAs/moduleId (the planning proof uses its own connection).
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -193,11 +198,147 @@ export async function undoPlan(m, P, save = () => {}) {
   return P.snapshot.length;
 }
 
+// The connection can't check a snippet (11.12.6: "No API registered for unit type 'Pages$Snippet'") or the app settings
+// (SPB-040): those go to mx check, which checks the whole app.
+const connectionChecks = (entries) => entries.filter((e) => !e.startsWith("Pages$Snippet:"));
+const needsMx = (entries, units) => entries.some((e) => e.startsWith("Pages$Snippet:")) || units.some((u) => u?.$Type === "Settings$ProjectSettings");
+
+// apply, then prove it (SPB-041). Ends one of four ways, in P.outcome (P.why says what was found):
+//   clean             every touched document checked clean, nothing points at a gone name, mx check has no new error
+//   kept-unconfirmed  nothing was wrong, but a check couldn't answer (stale, unknown, no connection, mx didn't run):
+//                     the change stays and Josh is told which to check (his call, Gate 1 2026-11-17)
+//   rolled-back       apply failed partway, a reference to a gone name was left, a document has errors, or mx check
+//                     has an error it didn't have before: undone by itself, the app is as it was
+//   undo-incomplete   the undo failed too: put the rest back from the restore point
+// Before anything changes, the documents the plan will edit (and the ones a move copies) are checked: if one already has
+// errors, it refuses (it couldn't tell those from errors it made). mx check is compared with its own run before apply
+// instead, since it reads the whole app.
+// checks: { check(entries) -> { errors: [entry], unsure: [entry], detail }, mx() -> ["[error] ..."] (throws if mx didn't run) }
+export async function applyChecked(m, P, mprDir, save = () => {}, { check, mx }) {
+  // a plan file is applied once: an undo leaves its progress counters in it, and a second apply would undo the wrong way
+  if (P.done || P.outcome) throw new Error(`REFUSED: this plan file was applied before (${P.outcome ?? "partly"}); make a fresh plan with restructure.mjs plan`);
+  if (P.report.stops.length) throw new Error(`REFUSED: the plan has STOP lines; Josh decides those first:\n  ${P.report.stops.join("\n  ")}`);
+  const before = await m.all();
+  const byId = new Map(before.map((u) => [u.$ID, u]));
+  const touched = P.steps.flatMap((s) => (s.kind === "ops" ? [byId.get(s.unitId)] : s.kind === "copy" ? [byId.get(s.from)] : []));
+  const entries = [...new Set(touched.filter((u) => u?.$QualifiedName).map((u) => `${u.$Type}:${u.$QualifiedName}`))];
+  P.why = [];
+  // the connection can't check a snippet; a snippet that already has an mx error can't be told from one the change made
+  // either, but mx reads the whole app: its before-run is compared instead (newMxErrors)
+  const conn = connectionChecks(entries);
+  if (conn.length) {
+    const pre = await check(conn);
+    if (pre.errors.length)
+      throw new Error(`REFUSED: these already have errors before the change, so errors it made couldn't be told apart; nothing was changed. Fix them first:\n  ${pre.errors.join("\n  ")}${pre.detail ? `\n${pre.detail}` : ""}`);
+    if (pre.unsure.length) P.why.push(`before the change, the error check couldn't answer for: ${pre.unsure.join(", ")}${pre.detail ? `\n${pre.detail}` : ""}`);
+  }
+  let mxBefore = null;
+  if (needsMx(entries, touched)) {
+    try { mxBefore = await mx(); } catch (e) { P.why.push(`mx check before the change didn't run (${e.message}), so it can't be compared after`); }
+  }
+  const finish = async (outcome) => {
+    if (outcome === "rolled-back") {
+      try { await undoPlan(m, P, save); }
+      catch (e) { P.why.push(e.message); outcome = "undo-incomplete"; }
+    }
+    P.outcome = outcome; save();
+    return P;
+  };
+  try { await applyPlan(m, P, mprDir, save); }
+  catch (e) {
+    // refused at the first write (Gate 3 closed, a refusal from the service): nothing recorded as written. The undo still
+    // runs (it only puts back what is missing), and then it is a refusal, not a rollback
+    const wrote = P.done?.length || P.created?.length || P.createdFolders?.length || P.undo?.length;
+    if (!wrote) {
+      try { await undoPlan(m, P, save); } catch (u) { P.why.push(`apply stopped at its first write: ${e.message}`, u.message); return finish("undo-incomplete"); }
+      delete P.done; save(); // nothing applied: the plan can be applied again
+      throw new Error(`REFUSED at the first write; nothing was changed: ${e.message}`);
+    }
+    P.why.push(`apply stopped partway: ${e.message}`);
+    return finish("rolled-back");
+  }
+  if (P.left.length) { P.why.push(`left pointing at a gone name:\n  ${P.left.join("\n  ")}`); return finish("rolled-back"); }
+  // the menu (Navigation) can't be named to the error check: the read-back above is its check (Josh, Gate 1 2026-11-17)
+  if (touched.some((u) => u && !u.$QualifiedName && u.$Type === "Navigation$NavigationDocument"))
+    P.why.push("the menu changed: checked by the read-back for references to a gone name only (the error check can't be pointed at it)");
+  let unsure = false;
+  const after = connectionChecks(P.check);
+  if (after.length) {
+    let r;
+    try { r = await check(after); } catch (e) { r = { errors: [], unsure: after, detail: e.message }; }
+    if (r.errors.length) { P.why.push(`not clean after the change: ${r.errors.join(", ")}${r.detail ? `\n${r.detail}` : ""}`); return finish("rolled-back"); }
+    if (r.unsure.length) { P.why.push(`the error check couldn't answer for: ${r.unsure.join(", ")}${r.detail ? `\n${r.detail}` : ""}`); unsure = true; }
+  }
+  if (P.mxCheck || mxBefore) {
+    if (!mxBefore) unsure = true;
+    else {
+      try {
+        const added = newMxErrors(mxBefore, await mx(), P.report);
+        if (added.length) { P.why.push(`mx check has new errors:\n  ${added.join("\n  ")}`); return finish("rolled-back"); }
+      } catch (e) { P.why.push(`mx check after the change didn't run (${e.message})`); unsure = true; }
+    }
+  }
+  return finish(unsure ? "kept-unconfirmed" : "clean");
+}
+
+// mx check's error lines after the change that weren't there before. A line names its document, so the before-lines are
+// read with each renamed or moved name changed to its new one; a line that comes more often than before counts too.
+export function newMxErrors(before, after, report = {}) {
+  const names = [...(report.renamed ?? []), ...(report.moved ?? [])].map((x) => {
+    const [from, to] = x.split(" -> ");
+    const parts = to.split("/");
+    return [from, to.includes("/") ? `${parts[0]}.${parts.at(-1)}` : to.includes(".") ? to : `${from.split(".")[0]}.${to}`];
+  });
+  const left = new Map();
+  // mx quotes names ('A.Snip'), so not replaceName, which leaves '...' literals alone: a whole-name replace
+  const swap = (x, f, t) => x.replace(new RegExp(`(?<![\\w.])${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w])`, "g"), t);
+  for (const l of before) { const k = names.reduce((x, [f, t]) => swap(x, f, t), l); left.set(k, (left.get(k) ?? 0) + 1); }
+  return after.filter((l) => { const n = left.get(l) ?? 0; if (n) { left.set(l, n - 1); return false; } return true; });
+}
+
 export function printReport(r) {
   const list = (h, xs) => xs.length && console.log(`${h}\n${xs.map((x) => `  ${x}`).join("\n")}`);
   list("DELETED", r.deleted); list("DELETED ALONG WITH IT (nothing else used it)", r.deletedAlong);
   list("RENAMED", r.renamed); list("MOVED", r.moved); list("KEPT, REFERENCE FIXED", r.fixed);
   list("ACCESS CHANGES (Josh approves these)", r.access); list("STOP (Josh decides; apply refuses until these are gone)", r.stops);
+}
+
+const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
+
+// what check-all.mjs said about each entry: its JSON summary, or (timed out, crashed) the per-document lines it printed
+export function readCheckAll(out, entries) {
+  const last = out.trim().split(/\r?\n/).pop();
+  let s; try { s = JSON.parse(last); } catch {}
+  if (!Array.isArray(s?.results)) {
+    const status = (e) => out.split(/\r?\n/).map((l) => /^(ERRORS \d+|CLEAN)\s+(\S+)/.exec(l)).find((x) => x?.[2] === e)?.[1];
+    return { errors: entries.filter((e) => status(e)?.startsWith("ERRORS")), unsure: entries.filter((e) => !status(e)), detail: out.trim().slice(-600) };
+  }
+  const by = (st) => s.results.filter((r) => st.includes(r.status)).map((r) => r.doc);
+  return { errors: by(["ERRORS"]), unsure: [...by(["STALE", "UNKNOWN"]), ...entries.filter((e) => !s.results.some((r) => r.doc === e))],
+    detail: out.trim().split(/\r?\n/).slice(0, -1).join("\n") };
+}
+
+// the command's checks: check-all.mjs over MCP in the workspace, and mx check on the saved .mpr
+export function cliChecks(cfg) {
+  const checkAll = fileURLToPath(new URL("../../studio-pro-authoring/scripts/check-all.mjs", import.meta.url));
+  return {
+    async check(entries) {
+      await wait(4); // the checker can answer for the model before the last write; check-all retries a stale answer too
+      let out;
+      try { out = execFileSync(process.execPath, [checkAll, "--docs", entries.join(",")], { cwd: cfg.workspace, encoding: "utf8", timeout: 300000 }); }
+      catch (e) { out = `${e.stdout ?? ""}`; if (e.signal) out += `\ncheck-all.mjs stopped: ${e.signal}`; }
+      return readCheckAll(out, entries);
+    },
+    async mx() {
+      await wait(6); // Studio Pro writes the .mpr a few seconds after a change
+      let text;
+      // mx exits non-zero when the app has errors; a missing exe, a time-out or a crash means it didn't check
+      try { text = execFileSync(cfg.mx, ["check", cfg.mpr], { encoding: "utf8", timeout: 300000 }); }
+      catch (e) { if (e.code === "ENOENT" || e.signal) throw new Error(`mx check didn't run: ${e.code ?? e.signal}`); text = `${e.stdout ?? ""}${e.stderr ?? ""}`; }
+      if (!/Checking app for errors/.test(text)) throw new Error(`mx check didn't check the app: ${text.slice(-300)}`);
+      return text.split(/\r?\n/).map((l) => l.trim()).filter((l) => /^\[error\]/.test(l));
+    },
+  };
 }
 
 const cli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
@@ -226,16 +367,17 @@ if (cli) {
       const P = JSON.parse(fs.readFileSync(planFile, "utf8"));
       if (P.app !== app) throw new Error(`the plan is for ${P.app}, not ${app}`);
       if (cmd === "undo") { console.log(`UNDONE: ${await undoPlan(m, P, () => fs.writeFileSync(planFile, JSON.stringify(P, null, 1)))} unit(s) back as they were`); process.exit(0); }
-      await applyPlan(m, P, mprDir, () => fs.writeFileSync(planFile, JSON.stringify(P, null, 1)));
-      for (const d of P.done) console.log(`done: ${d}`);
-      if (P.left.length) { console.log(`LEFT POINTING AT A GONE NAME (run undo --plan ${planFile}):\n  ${P.left.join("\n  ")}`); process.exit(1); }
-      console.log(`APPLIED. Error-check these, and run undo --plan ${planFile} if any is not clean:`);
-      console.log(`  node <studio-pro-authoring scripts>/check-all.mjs --docs ${P.check.filter((e) => !e.startsWith("Pages$Snippet:")).join(",") || "(none changed)"}`);
-      // the connection can't check a snippet (11.12.6: "No API registered for unit type 'Pages$Snippet'") or the app
-      // settings (SPB-040); mx check reads the saved .mpr a few seconds after the write
-      if (P.mxCheck)
-        console.log(`  and, for the snippets and app settings the connection can't check: mx check "${cfg.mpr}" (wait ~6 s after apply)`);
-      process.exit(0);
+      await applyChecked(m, P, mprDir, () => fs.writeFileSync(planFile, JSON.stringify(P, null, 1)), cliChecks(cfg));
+      for (const d of P.done ?? []) console.log(`done: ${d}`);
+      for (const w of P.why) console.log(w);
+      const said = {
+        "clean": ["APPLIED and checked clean.", 0],
+        "kept-unconfirmed": [`APPLIED, NOT CONFIRMED: nothing was found wrong, but a check couldn't answer (above). Kept; tell Josh which to check. To take it back: undo --plan ${planFile}`, 3],
+        "rolled-back": ["ROLLED BACK: the change left what is above, so it was undone by itself. The app is as it was.", 1],
+        "undo-incomplete": [`UNDO INCOMPLETE: put the rest back from the restore point (close Studio Pro, discard the checkout's changes, reopen). Plan: ${planFile}`, 4],
+      }[P.outcome];
+      console.log(said[0]);
+      process.exit(said[1]);
     }
     throw new Error("Usage: see the header of restructure.mjs");
   } catch (e) { console.error(e.message); process.exit(2); }

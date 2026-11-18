@@ -20,7 +20,8 @@
 // Output: one line per document, then a JSON summary on the last line.
 //   CLEAN      "No errors found." Note: on 11.15 a name that does not exist also answers this way; on
 //              11.12.x it answers "Could not find '<name>'", reported UNKNOWN (NOT FOUND).
-//   ERRORS n   n errors (the first few are printed under it). Check ID shown.
+//   ERRORS n   n errors (the first few are printed under it). Check ID shown when there is one (11.12.6 lists
+//              errors as "'Mod.Doc': - ..." with none).
 //   STALE      the error listing repeated the previous Check ID: Studio Pro's checker had not
 //              re-run (seen on 11.15.0, IDs 6, 7, 23), so neither the errors nor a clean answer
 //              can be trusted. Re-check later or park the document (park.mjs).
@@ -68,6 +69,12 @@ export function parseCheck(text) {
   const outOf = text.match(/out of\s+(\d+)/i);
   const lines = text.split("\n").filter((l) => /^\s*-\s*\[(error|warning|deprecation)\]/i.test(l));
   const errors = outOf ? Number(outOf[1]) : lines.length;
+  // 11.12.6 lists them with no Check ID: "'Mod.Doc': - The selected microflow 'X' no longer exists. (at locations: ...)",
+  // one "- " item per error, the first on the name's line (SPB-041)
+  if (!id && /^'[^'\n]+':\s*-\s+\S/.test(String(text).trim())) {
+    const items = String(text).trim().split("\n").map((l) => l.replace(/^'[^'\n]+':\s*/, "").trim()).filter((l) => /^-\s+\S/.test(l));
+    return { status: "ERRORS", errors: items.length, checkId: null, lines: items };
+  }
   if (!id) return { status: "UNKNOWN", errors, checkId: null, first: text.split("\n")[0].slice(0, 200) };
   return { status: "ERRORS", errors, checkId: Number(id[1]), lines };
 }

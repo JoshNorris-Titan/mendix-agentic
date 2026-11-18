@@ -15,7 +15,8 @@ const SCRIPT = path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "c
 const { errorCheckShape, errorCheckCalls } = await import(new URL("../hooks/lib.mjs", import.meta.url).href);
 
 // A fake connection. `version` "11.12" or "11.15"; `known` the names that exist. Records every ped_check_errors call.
-function studioPro(version, known) {
+// `broken`: name -> the error text Studio Pro gives for it.
+function studioPro(version, known, broken = {}) {
   const calls = [];
   const server = http.createServer((req, res) => {
     let body = "";
@@ -30,7 +31,9 @@ function studioPro(version, known) {
       if (version === "11.12") {
         if (!Array.isArray(a.documents)) return text("Invalid arguments: documents is required", true);
         const missing = a.documents.find((d) => !known.includes(d.documentName));
-        return text(missing ? `Could not find '${missing.documentName}'` : "No errors found.");
+        if (missing) return text(`Could not find '${missing.documentName}'`);
+        const bad = a.documents.find((d) => broken[d.documentName]);
+        return text(bad ? broken[bad.documentName] : "No errors found.");
       }
       if (a.documents) return text("Invalid arguments: unrecognized key documents", true);
       return text("No errors found.");
@@ -144,4 +147,19 @@ test("check-all: a name can carry its own type, so a mixed list runs at once", a
     assert.equal(r.status, 0, r.out);
     assert.deepEqual(s15.calls, [{ filters: { documentNamePrefix: "Main.Order_Edit", documentType: "Pages$Page" } }]);
   } finally { s15.server.close(); fs.rmSync(ws15, { recursive: true, force: true }); }
+});
+
+test("check-all on 11.12.6: errors listed with no Check ID are errors, not unknown (SPB-041)", async () => {
+  // as Studio Pro 11.12.6 gave them on the throwaway, 2026-11-17
+  const one = "'ZZ_RB.ACT_Caller': - The selected microflow 'ZZ_RA.EN_NotAFlow' no longer exists. (at locations: /objectCollection/objects/2)";
+  const two = "'ZZ_RB.ACT_Two': - The selected microflow 'A.X' no longer exists. (at locations: /objectCollection/objects/1)\n- The selected microflow 'A.Y' no longer exists. (at locations: /objectCollection/objects/2)";
+  const { server } = await studioPro("11.12", ["ZZ_RB.ACT_Caller", "ZZ_RB.ACT_Two", "ZZ_RB.ACT_Ok"], { "ZZ_RB.ACT_Caller": one, "ZZ_RB.ACT_Two": two });
+  const ws = workspace({ studioProVersion: "11.12.6" });
+  try {
+    const r = await run(ws, server.address().port, "--docs", "Microflow:ZZ_RB.ACT_Caller,Microflow:ZZ_RB.ACT_Two,Microflow:ZZ_RB.ACT_Ok");
+    assert.equal(r.status, 1, r.out);
+    const s = JSON.parse(r.out.trim().split(/\r?\n/).pop());
+    assert.deepEqual(s.results.map((x) => [x.status, x.errors]), [["ERRORS", 1], ["ERRORS", 2], ["CLEAN", 0]]);
+    assert.match(r.out, /ERRORS 1 +Microflow:ZZ_RB\.ACT_Caller\r?\n +- The selected microflow 'ZZ_RA\.EN_NotAFlow' no longer exists/);
+  } finally { server.close(); fs.rmSync(ws, { recursive: true, force: true }); }
 });

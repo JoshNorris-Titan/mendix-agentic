@@ -186,6 +186,9 @@ documentName}]` (no `filters`); `ped_read_document` has no `depth`; `ped_get_sch
 document (a domain model as `{documentType: "DomainModels$DomainModel", documentName: "<Module>"}`).
 `documents: []` answers `No errors found.` having checked nothing. A name that doesn't exist answers
 `Could not find '<name>'`, not `No errors found.`
+A document with errors answers with no Check ID (2026-11-18, throwaway, SPB-041): `'<Module.Doc>': - The selected
+microflow 'X' no longer exists. (at locations: /objectCollection/objects/2)`, one `- ` item per error. `check-all.mjs`
+reads that as ERRORS (before 2.15.0 it said UNKNOWN).
 
 ### Results
 

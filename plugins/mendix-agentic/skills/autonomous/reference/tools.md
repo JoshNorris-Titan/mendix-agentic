@@ -28,7 +28,9 @@ before relying on it.
   `powershell -File <scripts>/private-value.ps1 -Constant <Module.Name> -ValueFile <path>`.
 - **Delete, rename or move** a document, folder or module: `node <scripts>/restructure.mjs plan …`, then
   `apply --plan <file>` (`studio-pro-authoring/reference/scripts.md`, *Delete, rename and move*). It fixes
-  what depended on it and can undo; never delete with `model.mjs delete`, which leaves every caller broken.
+  what depended on it, error-checks the result and undoes itself if anything is left broken (exit 1); exit 3
+  means kept but a check couldn't answer, so say which in the run's notes for Josh. Never delete with
+  `model.mjs delete`, which leaves every caller broken.
 - **Anything else in the model:** `node <scripts>/model.mjs list|get|by-name|create|ops`.
   Shapes: `ped_get_schema` over the connection gives each type's current schema. Operations:
   `setProperty`, `createElement` + `insertElement`, `removeElement {unitId, elementId}`.
