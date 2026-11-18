@@ -1,0 +1,25 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T04:18:50.504Z",
+ "cases": [
+  {
+   "name": "en-move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.EN_Mover",
+    "to": "ZZ_RB"
+   },
+   "error": "POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout",
+   "ok": false
+  }
+ ],
+ "mxBaseline": [],
+ "refusalSetup": "DELETE /model/unit/by-id/024ed62d-07c1-49b6-bd0c-d533cbb03fd6: The operation was aborted due to timeout",
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "no module ZZ_RA"
+ },
+ "tidy": "INCOMPLETE: DELETE /model/unit/by-id/40632242-8802-4a88-8ee6-2a2e820011b9: The operation was aborted due to timeout"
+}
