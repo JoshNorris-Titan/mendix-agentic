@@ -1,0 +1,17 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T04:08:35.488Z",
+ "cases": [],
+ "mxBaseline": [],
+ "stops040": {
+  "delete an enumeration used in an expression": "stop",
+  "delete a constant used in an expression": "stop",
+  "delete Atlas_Core.FeedbackWidget, shown by a layout": "stop"
+ },
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}

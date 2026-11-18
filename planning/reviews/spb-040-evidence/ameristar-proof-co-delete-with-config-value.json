@@ -1,0 +1,49 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T04:00:17.925Z",
+ "cases": [
+  {
+   "name": "co-delete-with-config-value",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.CO_Target"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.CO_Target",
+    "deleted": [
+     "ZZ_RA.CO_Target"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "remove ZZ_RA.CO_Target's value from run configuration 'Default'"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "valueRemoved": true,
+    "reported": true,
+    "constantGone": true
+   },
+   "errorCheck": {},
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {},
+   "undoMxNewErrors": [],
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}

@@ -1,7 +1,7 @@
 {
  "app": "ameristar-proof",
  "version": "11.15.0",
- "at": "2026-11-18T02:49:31.519Z",
+ "at": "2026-11-18T03:27:03.216Z",
  "cases": [
   {
    "name": "nf-delete-with-dependents",
@@ -44,26 +44,6 @@
    },
    "undoMxNewErrors": [],
    "ok": true
-  },
-  {
-   "name": "nf-rename",
-   "opts": {
-    "action": "rename",
-    "target": "ZZ_RA.NF_Name",
-    "to": "NF_NewName"
-   },
-   "error": "The operation was aborted due to timeout",
-   "ok": false
-  },
-  {
-   "name": "nf-move-across-modules",
-   "opts": {
-    "action": "move",
-    "target": "ZZ_RA.NF_Mover",
-    "to": "ZZ_RB/Moved"
-   },
-   "error": "The operation was aborted due to timeout",
-   "ok": false
   }
  ],
  "mxBaseline": [],

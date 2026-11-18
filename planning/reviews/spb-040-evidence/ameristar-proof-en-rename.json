@@ -1,0 +1,53 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T03:53:35.405Z",
+ "cases": [
+  {
+   "name": "en-rename",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.EN_Name",
+    "to": "EN_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.EN_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Log: getKey(ZZ_RA.EN_Name.FeedbackModule) -> getKey(ZZ_RA.EN_NewName.FeedbackModule)"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.EN_Name -> EN_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "expressionFollows": true
+   },
+   "errorCheck": {
+    "Enumerations$Enumeration:ZZ_RA.EN_NewName": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}

@@ -165,6 +165,12 @@ function firstDiff(a, b, p) {
 // ---- one case: plan, apply, expectations, read-back, error check, undo, compare ----
 const log = { app, version, at: new Date().toISOString(), cases: [] };
 let ok = true;
+// evidence is written after every case too, so a stall in the clean-up afterwards doesn't lose it
+function saveLog() {
+  const dir = path.join(here, "..", "reviews", evidence);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, only.length ? `${app}-${only.join("_").replace(/[^\w.-]+/g, "")}.json` : `${app}.json`), JSON.stringify(log, null, 1));
+}
 async function run(name, setup, opts, expect) {
   if (!want(name)) return;
   const c = { name, opts };
@@ -198,6 +204,7 @@ async function run(name, setup, opts, expect) {
   } catch (e) { c.error = e.message; c.ok = false; }
   ok &&= c.ok;
   log.cases.push(c);
+  saveLog();
   console.log(`${c.ok ? "PASS" : "FAIL"} ${name}${c.error ? ` - ${c.error}` : ""}`);
   if (!c.ok) console.log(JSON.stringify(c, null, 1).slice(0, 3000));
 }
@@ -420,7 +427,7 @@ if (want("stops-040")) {
 // refusals (no write): a Marketplace module, and System
 const refusals = {};
 const market = (await m.list("Projects$Module")).find((u) => u.fromAppStore)?.name;
-await fresh();
+try { await fresh(); } catch (e) { log.refusalSetup = e.message; } // a stall here is recorded; the rename refusal then names it
 for (const [k, o] of [[`delete ${market}`, { action: "delete", target: market }], ["delete System", { action: "delete", target: "System" }], ["rename module ZZ_RA", { action: "rename", target: "ZZ_RA", to: "ZZ_RC" }]]) {
   try { await makePlan(m, mprDir, o); refusals[k] = "NOT REFUSED"; } catch (e) { refusals[k] = /REFUSED/.test(e.message) ? "refused" : e.message; }
 }
@@ -428,10 +435,8 @@ log.refusals = refusals;
 ok &&= Object.values(refusals).every((v) => v === "refused");
 console.log("refusals", JSON.stringify(refusals));
 
-// tidy: the probe modules and their run-configuration values go
-await tidyConstValues(); await dropProbeModules();
-const dir = path.join(here, "..", "reviews", evidence);
-fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(path.join(dir, only.length ? `${app}-${only.join("_").replace(/[^\w.-]+/g, "")}.json` : `${app}.json`), JSON.stringify(log, null, 1));
+// tidy: the probe modules and their run-configuration values go (a stall here is recorded; the app is a copy)
+try { await tidyConstValues(); await dropProbeModules(); } catch (e) { log.tidy = `INCOMPLETE: ${e.message}`; console.log(`tidy incomplete: ${e.message}`); }
+saveLog();
 console.log(ok ? "ALL PASS" : "SOME FAILED");
 process.exit(ok ? 0 : 1);

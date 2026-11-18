@@ -1,0 +1,56 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T04:11:26.912Z",
+ "cases": [
+  {
+   "name": "nf-move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.NF_Mover",
+    "to": "ZZ_RB/Moved"
+   },
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.NF_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.NF_Caller: ZZ_RA.NF_Mover -> ZZ_RB.NF_Mover"
+    ],
+    "moved": [
+     "ZZ_RA.NF_Mover -> ZZ_RB/Moved/NF_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true,
+    "oldGone": true,
+    "newThere": true
+   },
+   "errorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN",
+    "Microflows$Nanoflow:ZZ_RB.NF_Mover": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN",
+    "Microflows$Nanoflow:ZZ_RB.NF_Mover": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}

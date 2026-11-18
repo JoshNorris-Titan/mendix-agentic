@@ -1,0 +1,53 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-18T03:29:20.330Z",
+ "cases": [
+  {
+   "name": "nf-rename",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.NF_Name",
+    "to": "NF_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.NF_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.NF_Caller: ZZ_RA.NF_Name -> ZZ_RA.NF_NewName"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.NF_Name -> NF_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true
+   },
+   "errorCheck": {
+    "Microflows$Nanoflow:ZZ_RA.NF_NewName": "CLEAN",
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}
