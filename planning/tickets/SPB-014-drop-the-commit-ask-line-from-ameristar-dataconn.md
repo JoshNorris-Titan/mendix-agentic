@@ -2,7 +2,7 @@
 id: SPB-014
 title: Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md
 type: chore
-status: ready
+status: in-progress
 priority: P1
 epic: 
 estimate: S
@@ -21,6 +21,8 @@ Split from SPB-007. Suite 2.4.0 removed the commit-ask rule, but Ameristar Orion
 ## Acceptance criteria
 
 - [ ] The commit-ask wording is removed or reworded in each of the three project CLAUDE.md files, with Josh's go-ahead
-- [ ] Each project is on mendix-agentic 2.4.0
+- [x] Each project is on mendix-agentic 2.4.0
 
 ## Notes
+
+**2026-11-17.** All three are on suite 2.8.1 (installed_plugins.json: Ameristar Orion X, DataConnect, Purchasing all 2.8.1, updated 2026-11-17), so criterion 2 holds. Found at Gate 1: DataConnect and Purchasing also say "Josh saves; never press Ctrl+S", which overrides the suite saving Studio Pro itself (2.9.0, SPB-020); asked on the Gate 1 page (planning/reviews/spb-014-gate-1.html).
