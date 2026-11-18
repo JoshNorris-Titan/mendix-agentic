@@ -1,7 +1,7 @@
 {
  "app": "ameristar-proof",
  "version": "11.15.0",
- "at": "2026-11-18T04:26:26.373Z",
+ "at": "2026-11-18T04:36:32.602Z",
  "cases": [
   {
    "name": "co-move-across-modules",
@@ -10,16 +10,47 @@
     "target": "ZZ_RA.CO_Mover",
     "to": "ZZ_RB"
    },
-   "error": "POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout",
-   "ok": false
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.CO_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "App settings: ZZ_RA.CO_Mover -> ZZ_RB.CO_Mover",
+     "ZZ_RB.ACT_Log: @ZZ_RA.CO_Mover -> @ZZ_RB.CO_Mover"
+    ],
+    "moved": [
+     "ZZ_RA.CO_Mover -> ZZ_RB/CO_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "expressionFollows": true,
+    "configFollows": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN",
+    "Constants$Constant:ZZ_RB.CO_Mover": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 3,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN",
+    "Constants$Constant:ZZ_RB.CO_Mover": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
   }
  ],
  "mxBaseline": [],
- "refusalSetup": "DELETE /model/unit/by-id/f16bc309-a3a7-4678-b84b-6a6c2f4aa499: The operation was aborted due to timeout",
  "refusals": {
   "delete Atlas_Core": "refused",
   "delete System": "refused",
-  "rename module ZZ_RA": "no module ZZ_RA"
- },
- "tidy": "INCOMPLETE: DELETE /model/unit/by-id/2c08feec-2d2a-408d-bd58-8b1b6714f739: The operation was aborted due to timeout"
+  "rename module ZZ_RA": "refused"
+ }
 }
