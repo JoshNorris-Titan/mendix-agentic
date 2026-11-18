@@ -13,7 +13,10 @@
     "brookfield": {
       "mpr": "C:/Users/Josh/code/JoshNorris-Titan/Brookfield/main/App.mpr",
       "port": 7795,
-      "args": []
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "modelPort": 8795
     },
     "starter": {
       "mpr": "C:/Users/Josh/Mendix/spb-starter/main/SPB Starter.mpr",
