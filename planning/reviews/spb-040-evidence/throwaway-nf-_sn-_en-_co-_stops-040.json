@@ -1,0 +1,508 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-18T01:47:41.865Z",
+ "cases": [
+  {
+   "name": "nf-delete-with-dependents",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.NF_Target"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.NF_Target",
+    "deleted": [
+     "ZZ_RA.NF_Target"
+    ],
+    "deletedAlong": [
+     "ZZ_RA.NF_Only"
+    ],
+    "fixed": [
+     "take the call to ZZ_RA.NF_Target out of ZZ_RB.NF_Caller (the flow joined around it)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "orphanDeletedAlong": true,
+    "sharedKept": true,
+    "callerSplicedKeepsOtherCall": true
+   },
+   "errorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 3,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "nf-rename",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.NF_Name",
+    "to": "NF_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.NF_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.NF_Caller: ZZ_RA.NF_Name -> ZZ_RA.NF_NewName"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.NF_Name -> NF_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true
+   },
+   "errorCheck": {
+    "Microflows$Nanoflow:ZZ_RA.NF_NewName": "CLEAN",
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "nf-move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.NF_Mover",
+    "to": "ZZ_RB/Moved"
+   },
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.NF_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.NF_Caller: ZZ_RA.NF_Mover -> ZZ_RB.NF_Mover"
+    ],
+    "moved": [
+     "ZZ_RA.NF_Mover -> ZZ_RB/Moved/NF_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "callerFollows": true,
+    "oldGone": true,
+    "newThere": true
+   },
+   "errorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN",
+    "Microflows$Nanoflow:ZZ_RB.NF_Mover": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Nanoflow:ZZ_RB.NF_Caller": "CLEAN",
+    "Microflows$Nanoflow:ZZ_RB.NF_Mover": "Could not find 'ZZ_RB.NF_Mover'\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "sn-delete-on-kept-page",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SN_Target"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SN_Target",
+    "deleted": [
+     "ZZ_RA.SN_Target"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "take the snippet ZZ_RA.SN_Target off ZZ_RB.ZZ_Host (widget 'zzSnippetCall')"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "takenOffPage": true,
+    "reported": true,
+    "snippetGone": true
+   },
+   "errorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "sn-rename",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.SN_Name",
+    "to": "SN_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.SN_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ZZ_Host: ZZ_RA.SN_Name -> ZZ_RA.SN_NewName"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.SN_Name -> SN_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "pageFollows": true
+   },
+   "errorCheck": {
+    "Pages$Snippet:ZZ_RA.SN_NewName": "MX CHECK ONLY",
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "sn-move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.SN_Mover",
+    "to": "ZZ_RB"
+   },
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.SN_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ZZ_Host: ZZ_RA.SN_Mover -> ZZ_RB.SN_Mover"
+    ],
+    "moved": [
+     "ZZ_RA.SN_Mover -> ZZ_RB/SN_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "pageFollows": true,
+    "newThere": true
+   },
+   "errorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN",
+    "Pages$Snippet:ZZ_RB.SN_Mover": "MX CHECK ONLY"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Pages$Page:ZZ_RB.ZZ_Host": "CLEAN",
+    "Pages$Snippet:ZZ_RB.SN_Mover": "MX CHECK ONLY"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "en-delete-replace-with",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.EN_Old",
+    "replaceWith": "ZZ_RA.EN_New"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.EN_Old",
+    "deleted": [
+     "ZZ_RA.EN_Old"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Log: getKey(ZZ_RA.EN_Old.FeedbackModule) -> getKey(ZZ_RA.EN_New.FeedbackModule)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "expressionRewritten": true,
+    "oldGone": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "en-rename",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.EN_Name",
+    "to": "EN_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.EN_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Log: getKey(ZZ_RA.EN_Name.FeedbackModule) -> getKey(ZZ_RA.EN_NewName.FeedbackModule)"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.EN_Name -> EN_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "expressionFollows": true
+   },
+   "errorCheck": {
+    "Enumerations$Enumeration:ZZ_RA.EN_NewName": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "en-move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.EN_Mover",
+    "to": "ZZ_RB"
+   },
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.EN_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Log: getKey(ZZ_RA.EN_Mover.FeedbackModule) -> getKey(ZZ_RB.EN_Mover.FeedbackModule)"
+    ],
+    "moved": [
+     "ZZ_RA.EN_Mover -> ZZ_RB/EN_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "expressionFollows": true,
+    "newThere": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN",
+    "Enumerations$Enumeration:ZZ_RB.EN_Mover": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN",
+    "Enumerations$Enumeration:ZZ_RB.EN_Mover": "Could not find 'ZZ_RB.EN_Mover'\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "co-delete-with-config-value",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.CO_Target"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.CO_Target",
+    "deleted": [
+     "ZZ_RA.CO_Target"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "remove ZZ_RA.CO_Target's value from run configuration 'Default'"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "valueRemoved": true,
+    "reported": true,
+    "constantGone": true
+   },
+   "errorCheck": {},
+   "mxNewErrors": [],
+   "undone": 2,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {},
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "co-rename",
+   "opts": {
+    "action": "rename",
+    "target": "ZZ_RA.CO_Name",
+    "to": "CO_NewName"
+   },
+   "report": {
+    "action": "rename",
+    "target": "ZZ_RA.CO_Name",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "App settings: ZZ_RA.CO_Name -> ZZ_RA.CO_NewName",
+     "ZZ_RB.ACT_Log: @ZZ_RA.CO_Name -> @ZZ_RA.CO_NewName"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_RA.CO_Name -> CO_NewName"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "expressionFollows": true,
+    "configFollows": true
+   },
+   "errorCheck": {
+    "Constants$Constant:ZZ_RA.CO_NewName": "CLEAN",
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 3,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  },
+  {
+   "name": "co-move-across-modules",
+   "opts": {
+    "action": "move",
+    "target": "ZZ_RA.CO_Mover",
+    "to": "ZZ_RB"
+   },
+   "report": {
+    "action": "move",
+    "target": "ZZ_RA.CO_Mover",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "App settings: ZZ_RA.CO_Mover -> ZZ_RB.CO_Mover",
+     "ZZ_RB.ACT_Log: @ZZ_RA.CO_Mover -> @ZZ_RB.CO_Mover"
+    ],
+    "moved": [
+     "ZZ_RA.CO_Mover -> ZZ_RB/CO_Mover"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "left": [],
+   "expect": {
+    "expressionFollows": true,
+    "configFollows": true
+   },
+   "errorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN",
+    "Constants$Constant:ZZ_RB.CO_Mover": "CLEAN"
+   },
+   "mxNewErrors": [],
+   "undone": 3,
+   "undoIdsRegenerated": [],
+   "undoDiffers": [],
+   "undoErrorCheck": {
+    "Microflows$Microflow:ZZ_RB.ACT_Log": "CLEAN",
+    "Constants$Constant:ZZ_RB.CO_Mover": "Could not find 'ZZ_RB.CO_Mover'\n<system-reminder>CAREFULLY ANALYZE THE ERRORS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+   },
+   "undoMxNewErrors": [],
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "stops040": {
+  "delete an enumeration used in an expression": "stop",
+  "delete a constant used in an expression": "stop",
+  "delete Atlas_Core.FeedbackWidget, shown by a layout": "stop"
+ },
+ "refusals": {
+  "delete WebActions": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}
