@@ -25,3 +25,5 @@ Follow-up to SPB-037 (2026-11-17). Today restructure.mjs apply stops with exit 1
 - [ ] Shipped as a mendix-agentic release.
 
 ## Notes
+
+- 2026-11-17 (from SPB-040, 2.14.0): the connection can't check a snippet (11.12.6) or the app settings. `apply` now sets `P.mxCheck` and prints an `mx check` line for those. A self-undo has to count that `mx check` result too, not just the `check-all.mjs` documents. On 11.15, Studio Pro can stall on a model save (SPB-042), so the undo itself may need the close-discard-reopen recovery.
