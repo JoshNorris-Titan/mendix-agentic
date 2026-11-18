@@ -27,7 +27,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { freshIds } from "./unit-json.mjs";
-import { asWritten, index, inverse, leftovers, plan, references } from "./restructure-core.mjs";
+import { asWritten, index, inverse, leftovers, plan, references, replaceName, usesModule, usesName } from "./restructure-core.mjs";
 
 async function containerMap(mprDir) {
   // folders live only on disk (Unit.ContainerID); Studio Pro writes the .mpr a few seconds after a change
@@ -104,10 +104,11 @@ export async function applyPlan(m, P, mprDir, save = () => {}) {
       P.created.push(made.$ID); copies.push(made); save();
     } else if (s.kind === "repoint-copies") {
       const names = Object.keys(s.names);
-      const from = (v) => names.find((n) => v === n || v.startsWith(n + "."));
+      // every moved name in the value is rewritten, inside expressions too
+      const rewrite = (v) => names.reduce((x, n) => replaceName(x, n, s.names[n]), v);
       for (const c of copies) {
         const u = await m.get(c.$ID);
-        const ops = references([u], (v) => !!from(v)).map((h) => ({ type: "setProperty", unitId: u.$ID, targetId: h.holder.$ID, propertyName: h.prop, value: s.names[from(h.value)] + h.value.slice(from(h.value).length) }));
+        const ops = references([u], (v) => usesName(v, names)).map((h) => ({ type: "setProperty", unitId: u.$ID, targetId: h.holder.$ID, propertyName: h.prop, value: rewrite(h.value) }));
         if (ops.length) await m.ops(u.$ID, ops);
       }
     } else if (s.kind === "delete") await m.remove(s.unitId);
@@ -123,7 +124,7 @@ export async function applyPlan(m, P, mprDir, save = () => {}) {
   else gone = P.report.moved.map((x) => x.split(" -> ")[0]).filter((n) => !ix.byName.has(n));
   const moduleGone = isModule && P.action !== "move" ? P.target : null;
   const left = [...leftovers(all, gone),
-    ...(moduleGone ? references(all, (v) => v.startsWith(moduleGone + ".")).map((h) => `${h.unit.$QualifiedName ?? h.unit.$Type}: ${h.prop} = ${h.value}`) : [])];
+    ...(moduleGone ? references(all, (v) => usesModule(v, moduleGone)).map((h) => `${h.unit.$QualifiedName ?? h.unit.$Type}: ${h.prop} = ${h.value}`) : [])];
   const check = new Set();
   for (const s of P.steps) { const u = s.kind === "ops" && ix.byId.get(s.unitId); if (u?.$QualifiedName) check.add(`${u.$Type}:${u.$QualifiedName}`); }
   for (const c of P.created) { const u = ix.byId.get(c); if (u) check.add(`${u.$Type}:${u.$QualifiedName}`); }
@@ -226,7 +227,11 @@ if (cli) {
       for (const d of P.done) console.log(`done: ${d}`);
       if (P.left.length) { console.log(`LEFT POINTING AT A GONE NAME (run undo --plan ${planFile}):\n  ${P.left.join("\n  ")}`); process.exit(1); }
       console.log(`APPLIED. Error-check these, and run undo --plan ${planFile} if any is not clean:`);
-      console.log(`  node <studio-pro-authoring scripts>/check-all.mjs --docs ${P.check.join(",") || "(none changed)"}`);
+      console.log(`  node <studio-pro-authoring scripts>/check-all.mjs --docs ${P.check.filter((e) => !e.startsWith("Pages$Snippet:")).join(",") || "(none changed)"}`);
+      // the connection can't check a snippet (11.12.6: "No API registered for unit type 'Pages$Snippet'") or the app
+      // settings (SPB-040); mx check reads the saved .mpr a few seconds after the write
+      if (P.check.some((e) => e.startsWith("Pages$Snippet:")) || P.steps.some((s) => s.what?.includes("run configuration")))
+        console.log(`  and, for the snippets and app settings the connection can't check: mx check "${cfg.mpr}" (wait ~6 s after apply)`);
       process.exit(0);
     }
     throw new Error("Usage: see the header of restructure.mjs");

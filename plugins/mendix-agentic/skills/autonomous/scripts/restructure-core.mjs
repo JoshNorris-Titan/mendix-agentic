@@ -6,6 +6,9 @@
 // - every reference between documents is a qualified-name string on a property (microflowCall.microflow,
 //   PageSettings.page, MicroflowSettings.microflow, CallNanoflowClientAction.nanoflow, NanoflowSource.nanoflow,
 //   LayoutCall.layout, HomePage.page, ...); a parameter is `Module.Flow.Param`. So one scan finds every dependent.
+// - an enumeration value (Module.Enum.Value) or a constant (@Module.Const) is also used INSIDE expressions (an
+//   argument, a log node, a header value, a condition, XPath): the scan finds a name anywhere in a string, as a whole
+//   token and outside '...' literals, so Module.Enum doesn't match Module.EnumOther (SPB-040).
 // - delete and rename never touch the dependents: they break, and the error check names them.
 // - there is no move: a move is a copy with the same content in the new place, the dependents repointed, the old deleted.
 //
@@ -16,6 +19,10 @@
 //   reference taken out (a call activity spliced out of its flow, a button or menu item removed);
 // - a reference that can't be taken out without changing what the document is (a home page, a layout, a data source, a
 //   parameter's type, ...): STOP, named for Josh. When it isn't clear whether a dependent is still needed, it is kept.
+// - a use inside an expression, or an enumeration that is an attribute's or parameter's type, is never taken out
+//   (that changes what the logic or the data is): STOP (Josh, Gate 1 SPB-040). A rename, a move or --replace-with
+//   rewrites the name inside the expression instead. A deleted constant's run-configuration values go with it, and a
+//   deleted snippet is taken off the pages and snippets that show it (in a layout: STOP).
 
 const DOC_TYPES_ORPHANABLE = new Set(["Microflows$Microflow", "Microflows$Nanoflow", "Pages$Page", "Pages$Snippet"]);
 const PROTECTED_MODULES = new Set(["System"]);
@@ -23,6 +30,33 @@ const PROTECTED_MODULES = new Set(["System"]);
 // other captions are left as typed)
 const FREE_TEXT = new Set(["caption", "documentation", "name", "text", "tooltip"]);
 const READONLY_KEYS =["$UnitID", "$BaseTypes", "$ModuleName", "$QualifiedName", "$ContainerID"];
+// properties that only point at a document (never an expression): a reference here can be taken out with what holds it
+const POINTER_PROPS = new Set(["microflow", "nanoflow", "page", "snippet", "constant", "parameter"]);
+
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// a name as a whole token: not preceded by a letter, digit, _ or dot; not followed by a letter, digit or _ (a dot may
+// follow: Module.Enum.Value, Module.Flow.Param)
+const tokenRe = (names, flags = "") => new RegExp(`(?<![\\w.])(?:${[...names].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![\\w])`, flags);
+// the parts of a string outside '...' literals ('' is a quote inside one), as [text, isOutside] pairs
+function parts(s) {
+  const out = [];
+  let i = 0;
+  while (i < s.length) {
+    const q = s.indexOf("'", i);
+    if (q < 0) { out.push([s.slice(i), true]); break; }
+    if (q > i) out.push([s.slice(i, q), true]);
+    let j = q + 1;
+    for (;;) { const k = s.indexOf("'", j); if (k < 0) { j = s.length; break; } if (s[k + 1] === "'") { j = k + 2; continue; } j = k + 1; break; }
+    out.push([s.slice(q, j), false]); i = j;
+  }
+  return out;
+}
+/** Does `s` use any of `names` (as a token, outside string literals)? */
+export const usesName = (s, names) => { const re = tokenRe(names); return parts(s).some(([t, o]) => o && re.test(t)); };
+/** `s` with every use of `from` (and Module.From.Sub under it) changed to `to`, string literals left alone. */
+export const replaceName = (s, from, to) => parts(s).map(([t, o]) => (o ? t.replace(tokenRe([from], "g"), () => to) : t)).join("");
+/** Does `s` use anything in module `mod` (Mod.X as a token, outside string literals)? */
+export const usesModule = (s, mod) => { const re = new RegExp(`(?<![\\w.])${esc(mod)}\\.(?=\\w)`); return parts(s).some(([t, o]) => o && re.test(t)); };
 
 export const isMarketplace = (mod) => !!mod?.fromAppStore;
 
@@ -65,14 +99,11 @@ export function references(all, match, skip = new Set()) {
   return hits;
 }
 
-const nameMatch = (names) => {
-  const set = new Set(names);
-  // the name itself, or something under it (Module.Flow.Param, Module.Enum.Value, Module.Entity.Attr)
-  return (s) => set.has(s) || [...set].some((n) => s.startsWith(n + "."));
-};
-const moduleMatch = (mod) => (s) => s.startsWith(mod + ".");
+// the name itself, something under it (Module.Flow.Param, Module.Enum.Value), or either inside an expression
+const nameMatch = (names) => (s) => names.length > 0 && usesName(s, names);
+const moduleMatch = (mod) => (s) => usesModule(s, mod);
 const enclosing = (hit, type) => [...hit.chain].reverse().find((e) => e.$Type === type);
-const label = (u) => u.$QualifiedName ?? (u.$Type === "Navigation$NavigationDocument" ? "Navigation" : u.name ?? u.$Type);
+const label = (u) => u.$QualifiedName ?? (u.$Type === "Navigation$NavigationDocument" ? "Navigation" : u.$Type === "Settings$ProjectSettings" ? "App settings" : u.name ?? u.$Type);
 
 /** What a target names: a document (Module.Name), a module (Module), or a folder (Module/Folder[/Sub]). */
 export function resolveTarget(ix, target) {
@@ -107,6 +138,10 @@ export function guard(ix, t, { allowModule = [] } = {}) {
  * reason it can't be done (a STOP for Josh). */
 export function takeOut(hit) {
   const u = hit.unit;
+  // only a property that just points at a document can go with what holds it; a use inside an expression, or a type
+  // (an attribute's or a parameter's enumeration), changes what the logic or data is
+  if (!POINTER_PROPS.has(hit.prop) || !/^[\w.]+$/.test(hit.value))
+    return { stop: `${label(u)}: ${hit.holder.$Type}.${hit.prop} = ${hit.value.length > 120 ? hit.value.slice(0, 117) + "..." : hit.value} uses it ${/^[\w.]+$/.test(hit.value) ? "as a type or setting" : "inside an expression"}; taking that out changes what ${label(u)} does. Josh decides (or use --replace-with)` };
   const act = enclosing(hit, "Microflows$ActionActivity");
   if (act && (u.$Type === "Microflows$Microflow" || u.$Type === "Microflows$Nanoflow")) {
     const into = u.flows.filter((f) => f.destination === act.$ID);
@@ -123,6 +158,13 @@ export function takeOut(hit) {
     if (item.items?.length) return { stop: `${label(u)}: menu item '${item.caption?.translations?.[0]?.text ?? item.$ID}' has sub-items; remove or move them by hand` };
     return { what: `remove the menu item that opened ${hit.value} from ${label(u)}`, ops: [{ type: "removeElement", unitId: u.$ID, elementId: item.$ID }] };
   }
+  const value = enclosing(hit, "Settings$ConstantValue");
+  if (value && hit.prop === "constant") return { what: `remove ${hit.value}'s value from run configuration '${enclosing(hit, "Settings$Configuration")?.name ?? "?"}'`, ops: [{ type: "removeElement", unitId: u.$ID, elementId: value.$ID }] };
+  const snip = enclosing(hit, "Pages$SnippetCallWidget");
+  if (snip) {
+    if (u.$Type === "Pages$Layout") return { stop: `${label(u)}: a layout shows the snippet ${hit.value}; Josh changes layouts in Studio Pro` };
+    return { what: `take the snippet ${hit.value} off ${label(u)} (widget '${snip.name}')`, ops: [{ type: "removeElement", unitId: u.$ID, elementId: snip.$ID }] };
+  }
   const button = enclosing(hit, "Pages$ActionButton");
   if (button) return { what: `remove the button '${button.name}' that used ${hit.value} from ${label(u)}`, ops: [{ type: "removeElement", unitId: u.$ID, elementId: button.$ID }] };
   return { stop: `${label(u)}: ${hit.holder.$Type}.${hit.prop} = ${hit.value} can't be taken out without changing what ${label(u)} is; Josh decides` };
@@ -130,7 +172,7 @@ export function takeOut(hit) {
 
 /** A repoint: the same property, the new name in place of the old one (prefix kept, so Module.Flow.Param follows). */
 export function repoint(hit, from, to) {
-  const value = hit.value === from ? to : to + hit.value.slice(from.length);
+  const value = replaceName(hit.value, from, to);
   const ops = [{ type: "setProperty", unitId: hit.unit.$ID, targetId: hit.holder.$ID, propertyName: hit.prop, value }];
   // a call activity whose caption is the old name, typed in: keep it saying what it calls
   const act = enclosing(hit, "Microflows$ActionActivity");
@@ -179,7 +221,7 @@ export function plan(ix, { action, target, to, replaceWith, allowModule = [] }) 
     const goneNames = [...t.members, ...along].map((d) => d.$QualifiedName);
     const match = t.kind === "module" ? (s) => moduleMatch(t.module)(s) || nameMatch(goneNames)(s) : nameMatch(goneNames);
     for (const hit of references(ix.all, match, gone)) {
-      if (replaceWith && t.kind === "document" && (hit.value === t.unit.$QualifiedName || hit.value.startsWith(t.unit.$QualifiedName + "."))) {
+      if (replaceWith && t.kind === "document" && usesName(hit.value, [t.unit.$QualifiedName])) {
         const r = repoint(hit, t.unit.$QualifiedName, replaceWith);
         steps.push({ kind: "ops", unitId: hit.unit.$ID, ...r }); report.fixed.push(r.what); continue;
       }

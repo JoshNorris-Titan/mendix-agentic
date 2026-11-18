@@ -26,6 +26,8 @@ Follow-up to SPB-037 (2026-11-17). restructure.mjs (delete, rename, move) was pr
 
 ## Notes
 
+Gate 1 (2026-11-17), `planning/reviews/spb-040-gate-1.html`: approved. (1) A deleted enumeration still used as an attribute type, or an enumeration value / constant still used inside an expression: STOP and ask. (2) A deleted constant's run-configuration values: removed along with it. (3) A deleted snippet still on kept pages: the snippet call removed from those pages. The plan below was shown before "start" and goes ahead with these answers.
+
 ### Plan (drafted 2026-11-17, not started; Gate 1 still to run)
 
 What reading `restructure-core.mjs` and `prove-restructure.mjs` shows:

@@ -149,20 +149,32 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
     then runs on what those used. A document marked "used" is never deleted this way.
   - **KEPT, REFERENCE FIXED:** everything still used keeps working:
     - With `--replace-with`, the reference points at the replacement.
-    - For a rename or a move, the reference follows the new name.
-    - Otherwise the reference is taken out: a call activity is spliced out of its flow (the flow is
-      joined around it), and a button or menu item is removed.
+    - For a rename or a move, the reference follows the new name. That includes a name used inside
+      an expression: an enumeration value (`getKey(Mod.Enum.Value)`), a constant (`@Mod.Const`), in
+      an argument, a log node, a header, a condition or XPath. Names are matched as whole tokens
+      (`Mod.Enum` never matches `Mod.EnumOther`), and text inside `'...'` string literals is never
+      changed.
+    - Otherwise the reference is taken out: a call activity (microflow or nanoflow) is spliced out
+      of its flow (the flow is joined around it), a button or menu item is removed, a deleted
+      snippet is taken off the pages and snippets that show it, and a deleted constant's
+      run-configuration values go with it.
   - **ACCESS CHANGES:** a move to another module maps the allowed roles to the new module's roles with
     the same names. A role that doesn't exist there is dropped and listed.
   - **STOP:** a reference it won't touch because removing it would change what the document is: a home
     page, a layout, a data source, a parameter's type, a menu item with sub-items, a call with more
-    than one flow in or out. Josh decides. `apply` refuses while any is left.
+    than one flow in or out. Also a deleted enumeration or constant still used inside an expression,
+    an enumeration that is an attribute's or parameter's type, and a deleted snippet that a layout
+    shows. `--replace-with` clears the expression and type ones by rewriting the name. Otherwise
+    Josh decides. `apply` refuses while any is left.
 - **`apply` makes the change.**
   - It goes in this order: copies (for a move), then the dependents' fixes, then the deletes. Nothing
     ever points at something that isn't there.
   - It then reads the model back and exits 1 if anything still points at a gone or old name.
   - Last, it prints the `check-all.mjs` command for every changed document. If any of them isn't clean,
-    run `undo`.
+    run `undo`. When a snippet or the app settings changed, it also prints an `mx check` line. The
+    connection can't check those (11.12.6: "No API registered for unit type 'Pages$Snippet'"), and
+    `mx check` reads the saved `.mpr` (wait ~6 s after apply; it takes ~8 s and works while Studio Pro
+    is open).
 - **`undo` puts it all back while Studio Pro stays open.** Deleted units come back with their own ids,
   and each change is reversed in reverse order. A module comes back under a new id, with its domain
   model, security and settings refilled and its place in the App Explorer restored. Studio Pro gives a

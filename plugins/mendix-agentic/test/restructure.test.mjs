@@ -2,7 +2,7 @@
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { index, inverse, locate, plan, references } from "../skills/autonomous/scripts/restructure-core.mjs";
+import { index, inverse, locate, plan, references, replaceName, usesModule, usesName } from "../skills/autonomous/scripts/restructure-core.mjs";
 
 let n = 0;
 const id = (p) => `${p}-${++n}`;
@@ -124,4 +124,96 @@ test("references skips the units it's told to and finds names under a name", () 
   const all = [mf("A", "X", ["A.Y"]), mf("A", "Z", ["A.Y"])];
   assert.equal(references(all, (v) => v === "A.Y").length, 2); // the call in each; captions are free text
   assert.equal(references(all, (v) => v === "A.Y", new Set([all[0].$ID])).length, 1);
+});
+
+// ---- SPB-040: nanoflows, snippets, enumerations and constants ----
+const doc = (type, module, name, extra = {}) => { const uid = id("d"); return { $ID: uid, $UnitID: uid, $Type: type, $ModuleName: module, $QualifiedName: `${module}.${name}`, name, ...extra }; };
+// a microflow whose one activity logs with node `expr`
+function logFlow(module, name, expr) {
+  const u = mf(module, name, ["X.Placeholder"]);
+  const act = u.objectCollection.objects[1];
+  act.action = { $ID: id("la"), $Type: "Microflows$LogMessageAction", node: expr, messageTemplate: { $ID: id("mt"), $Type: "Microflows$StringTemplate", text: "hi", arguments: [] } };
+  return u;
+}
+const settings = (constant) => ({ $ID: "ps", $UnitID: "ps", $Type: "Settings$ProjectSettings", settingsParts: [{ $ID: "cs", $Type: "Settings$ConfigurationSettings", configurations: [
+  { $ID: "cf", $Type: "Settings$Configuration", name: "Default", constantValues: [{ $ID: "cv", $Type: "Settings$ConstantValue", constant, sharedOrPrivateValue: { $ID: "sv", $Type: "Settings$SharedValue", value: "x" } }] }] }] });
+
+test("names are found as whole tokens, inside expressions, never inside string literals", () => {
+  assert.ok(usesName("getKey(A.Enum.Low)", ["A.Enum"]));
+  assert.ok(usesName("@A.Const + 'x'", ["A.Const"]));
+  assert.ok(!usesName("A.EnumOther.Low", ["A.Enum"]));
+  assert.ok(!usesName("BA.Enum", ["A.Enum"]));
+  assert.ok(!usesName("'A.Const' + 'it''s'", ["A.Const"]));
+  assert.equal(replaceName("'A.Enum' + getKey(A.Enum.Low)", "A.Enum", "B.Enum"), "'A.Enum' + getKey(B.Enum.Low)");
+  assert.equal(replaceName("A.X", "A.X", "B.$&"), "B.$&", "the new name is taken literally");
+  assert.ok(usesModule("$o/A.Assoc", "A") && !usesModule("BA.X", "A") && !usesModule("'A.X'", "A"));
+});
+
+test("rename an enumeration or a constant: expressions and run configurations follow", () => {
+  const f = logFlow("B", "ACT_Log", "getKey(A.Level.High) + @A.Key");
+  const ps = settings("A.Key");
+  const all = app(doc("Enumerations$Enumeration", "A", "Level"), doc("Constants$Constant", "A", "Key"), f, ps);
+  const e = plan(index(all), { action: "rename", target: "A.Level", to: "Severity" });
+  assert.deepEqual(e.steps.flatMap((s) => s.ops).filter((o) => o.unitId === f.$ID).map((o) => o.value), ["getKey(A.Severity.High) + @A.Key"]);
+  const c = plan(index(all), { action: "rename", target: "A.Key", to: "Token" });
+  const vals = c.steps.slice(1).flatMap((s) => s.ops).map((o) => o.value).sort();
+  assert.deepEqual(vals, ["A.Token", "getKey(A.Level.High) + @A.Token"]);
+});
+
+test("delete an enumeration used in an expression or as a type: STOP; --replace-with rewrites instead", () => {
+  const f = logFlow("B", "ACT_Log", "getKey(A.Level.High)");
+  const dm = { $ID: "dm", $UnitID: "dm", $Type: "DomainModels$DomainModel", $ModuleName: "B", entities: [{ $ID: "en", $Type: "DomainModels$Entity", name: "E", attributes: [
+    { $ID: "at", $Type: "DomainModels$Attribute", name: "L", type: { $ID: "ty", $Type: "DomainModels$EnumerationAttributeType", enumeration: "A.Level" } }] }] };
+  const all = app(doc("Enumerations$Enumeration", "A", "Level"), doc("Enumerations$Enumeration", "A", "Level2"), f, dm);
+  const p = plan(index(all), { action: "delete", target: "A.Level" });
+  assert.equal(p.report.stops.length, 2);
+  assert.ok(p.report.stops.some((s) => /inside an expression/.test(s)) && p.report.stops.some((s) => /as a type or setting/.test(s)));
+  assert.ok(!p.steps.some((s) => s.ops?.some((o) => o.type === "removeElement")), "the log activity is not spliced out");
+  const r = plan(index(all), { action: "delete", target: "A.Level", replaceWith: "A.Level2" });
+  assert.deepEqual(r.report.stops, []);
+  assert.deepEqual(r.steps.flatMap((s) => s.ops ?? []).map((o) => o.value).sort(), ["A.Level2", "getKey(A.Level2.High)"]);
+});
+
+test("an expression that is only the name is a STOP, not a call to splice out", () => {
+  const f = logFlow("B", "ACT_Log", "A.Key");
+  const p = plan(index(app(doc("Constants$Constant", "A", "Key"), f)), { action: "delete", target: "A.Key" });
+  assert.equal(p.report.stops.length, 1);
+  assert.ok(!p.steps.some((s) => s.ops));
+});
+
+test("delete a constant: its run-configuration values go with it", () => {
+  const p = plan(index(app(doc("Constants$Constant", "A", "Key"), settings("A.Key"))), { action: "delete", target: "A.Key" });
+  assert.deepEqual(p.report.stops, []);
+  assert.deepEqual(p.steps[0].ops, [{ type: "removeElement", unitId: "ps", elementId: "cv" }]);
+  assert.match(p.report.fixed[0], /run configuration 'Default'/);
+});
+
+test("delete a snippet: taken off kept pages; on a layout it's a STOP; the only page using one takes it along", () => {
+  const call = (sn) => ({ $ID: id("w"), $Type: "Pages$SnippetCallWidget", name: "snippetCall1", snippetCall: { $ID: id("sc"), $Type: "Pages$SnippetCall", snippet: sn, parameterMappings: [] } });
+  const host = doc("Pages$Page", "B", "Host", { widgets: [call("A.Snip")] });
+  const lay = doc("Pages$Layout", "B", "Lay", { widgets: [call("A.Snip")] });
+  const p = plan(index(app(doc("Pages$Snippet", "A", "Snip"), host)), { action: "delete", target: "A.Snip" });
+  assert.deepEqual(p.steps[0].ops, [{ type: "removeElement", unitId: host.$ID, elementId: host.widgets[0].$ID }]);
+  const l = plan(index(app(doc("Pages$Snippet", "A", "Snip"), lay)), { action: "delete", target: "A.Snip" });
+  assert.match(l.report.stops[0], /layout/);
+  const only = doc("Pages$Page", "A", "OnlyUser", { widgets: [call("A.Snip2")] });
+  const o = plan(index(app(doc("Pages$Snippet", "A", "Snip2"), only)), { action: "delete", target: "A.OnlyUser" });
+  assert.deepEqual(o.report.deletedAlong, ["A.Snip2"]);
+});
+
+test("delete a nanoflow: a nanoflow call is spliced out, a button that ran it removed", () => {
+  const nf = (module, name, calls = []) => {
+    const u = mf(module, name, []); u.$Type = "Microflows$Nanoflow";
+    const [start, end] = u.objectCollection.objects;
+    const acts = calls.map((c) => ({ $ID: id("a"), $Type: "Microflows$ActionActivity", caption: "", autoGenerateCaption: true, action: { $ID: id("nca"), $Type: "Microflows$NanoflowCallAction", nanoflowCall: { $ID: id("nc"), $Type: "Microflows$NanoflowCall", nanoflow: c, parameterMappings: [] } } }));
+    const chain = [start, ...acts, end]; u.objectCollection.objects = chain;
+    u.flows = chain.slice(1).map((d, i) => ({ $ID: id("f"), $Type: "Microflows$SequenceFlow", origin: chain[i].$ID, destination: d.$ID, isErrorHandler: false }));
+    return u;
+  };
+  const caller = nf("B", "ACT_Caller", ["A.NF"]);
+  const host = doc("Pages$Page", "B", "Host", { widgets: [{ $ID: "btn", $Type: "Pages$ActionButton", name: "b", action: { $ID: "cna", $Type: "Pages$CallNanoflowClientAction", nanoflow: "A.NF" } }] });
+  const p = plan(index(app(nf("A", "NF"), caller, host)), { action: "delete", target: "A.NF" });
+  assert.deepEqual(p.report.stops, []);
+  const removed = p.steps.flatMap((s) => s.ops ?? []).filter((o) => o.type === "removeElement").map((o) => o.elementId);
+  assert.ok(removed.includes("btn") && removed.includes(caller.objectCollection.objects[1].$ID));
 });
