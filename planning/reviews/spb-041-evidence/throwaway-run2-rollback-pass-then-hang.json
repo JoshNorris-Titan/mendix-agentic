@@ -1,0 +1,74 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-18T05:53:31.242Z",
+ "cases": [
+  {
+   "name": "rollback-wrong-replacement",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.EN_NotAFlow"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.EN_NotAFlow"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "rolled-back",
+   "why": [
+    "not clean after the change: Microflows$Microflow:ZZ_RB.ACT_Caller\nERRORS 1   Microflows$Microflow:ZZ_RB.ACT_Caller\n           - The selected microflow 'ZZ_RA.EN_NotAFlow' no longer exists. (at locations: /objectCollection/objects/2)"
+   ],
+   "exit": 1,
+   "changed": [],
+   "extra": [],
+   "expect": {
+    "rolledBack": true,
+    "exitsNonZero": true,
+    "errorNamed": true,
+    "appAsBefore": true,
+    "oldBack": true,
+    "callerAsBefore": true
+   },
+   "ok": true
+  },
+  {
+   "name": "refuse-already-broken",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "error": "POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout",
+   "ok": false
+  },
+  {
+   "name": "checked-clean",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "error": "DELETE /model/unit/by-id/2ae1597b-30cd-4240-940b-9a74fb0dfcd0: The operation was aborted due to timeout",
+   "ok": false
+  }
+ ],
+ "mxBaseline": [],
+ "refusalSetup": "POST /model/units (Projects$Module ZZ_RA): The operation was aborted due to timeout",
+ "refusals": {
+  "delete WebActions": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ },
+ "tidy": "INCOMPLETE: DELETE /model/unit/by-id/20493c76-db4a-4cf8-871d-f7096ee903e2: The operation was aborted due to timeout"
+}

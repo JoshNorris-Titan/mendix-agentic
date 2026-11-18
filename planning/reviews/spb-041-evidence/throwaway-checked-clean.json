@@ -1,0 +1,51 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-18T06:09:40.748Z",
+ "cases": [
+  {
+   "name": "checked-clean",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.SUB_New"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": [],
+   "exit": 0,
+   "changed": [
+    "ACT_Caller",
+    "SUB_Old"
+   ],
+   "extra": [],
+   "expect": {
+    "clean": true,
+    "repointed": true
+   },
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusalSetup": "POST /model/units (Projects$Module ZZ_RB): The operation was aborted due to timeout",
+ "refusals": {
+  "delete WebActions": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ },
+ "tidy": "INCOMPLETE: DELETE /model/unit/by-id/a71b5434-ad4b-454a-854d-48ff0198b3a8: The operation was aborted due to timeout"
+}

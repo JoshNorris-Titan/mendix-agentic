@@ -11,7 +11,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makePlan, applyPlan, undoPlan } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
+import { makePlan, applyPlan, applyChecked, cliChecks, undoPlan } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { asWritten } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure-core.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
@@ -407,6 +407,71 @@ await run("co-move-across-modules", async () => {
 }, { action: "move", target: "ZZ_RA.CO_Mover", to: "ZZ_RB" }, async (fx) => ({
   expressionFollows: (await logNodeOf(fx.log)) === "@ZZ_RB.CO_Mover",
   configFollows: (await constValues()).includes("ZZ_RB.CO_Mover"),
+}));
+
+// ---- SPB-041: apply proves its own change (applyChecked, with the command's own checks: check-all.mjs in the app's
+// workspace, mx check) and undoes itself when it left an error ----
+async function runChecked(name, setup, o, expect) {
+  if (!want(name)) return;
+  const c = { name, opts: o };
+  try {
+    const fx = await setup();
+    await wait(6);
+    const before = new Map((await m.all()).map((u) => [u.$ID, JSON.stringify(asWritten(u))]));
+    const P = await makePlan(m, mprDir, o);
+    c.report = P.report;
+    let refused = null;
+    try { await applyChecked(m, P, mprDir, () => {}, cliChecks({ workspace: mprDir, mx: mxExe, mpr: A.mpr })); }
+    catch (e) { refused = e.message; }
+    c.outcome = refused ? "refused" : P.outcome; c.why = refused ?? P.why; c.exit = refused ? 2 : { "clean": 0, "rolled-back": 1, "kept-unconfirmed": 3, "undo-incomplete": 4 }[P.outcome];
+    // the app as it was: every unit the plan touched, compared whole (a unit that differs is named)
+    const after = new Map((await m.all()).map((u) => [u.$ID, JSON.stringify(asWritten(u))]));
+    c.changed = P.snapshot.filter((s) => before.get(s.id) !== after.get(s.id)).map((s) => s.unit.name ?? s.id);
+    c.extra = [...after.keys()].filter((k) => !before.has(k));
+    c.expect = await expect(fx, P, c);
+    c.ok = Object.values(c.expect).every((v) => v === true);
+  } catch (e) { c.error = e.message; c.ok = false; }
+  ok &&= c.ok;
+  log.cases.push(c); saveLog();
+  console.log(`${c.ok ? "PASS" : "FAIL"} ${name}${c.error ? ` - ${c.error}` : ""}`);
+  if (!c.ok) console.log(JSON.stringify(c, null, 1).slice(0, 3000));
+}
+
+// a slip that leaves an error: the replacement isn't a microflow, so the repointed call names something that isn't one
+await runChecked("rollback-wrong-replacement", async () => {
+  await fresh();
+  await mk("ZZ_RA", "SUB_Old", []);
+  await mkDoc(enTempl, "ZZ_RA", "EN_NotAFlow", "enumeration");
+  return { caller: (await mk("ZZ_RB", "ACT_Caller", ["ZZ_RA.SUB_Old"])).$ID };
+}, { action: "delete", target: "ZZ_RA.SUB_Old", replaceWith: "ZZ_RA.EN_NotAFlow" }, async (fx, P, c) => ({
+  rolledBack: c.outcome === "rolled-back",
+  exitsNonZero: c.exit === 1,
+  errorNamed: c.why.some((w) => /not clean after the change: .*ZZ_RB\.ACT_Caller/.test(w)),
+  appAsBefore: !c.changed.length && !c.extra.length,
+  oldBack: await has("Microflows$Microflow", "ZZ_RA.SUB_Old"),
+  callerAsBefore: JSON.stringify(await callsOf(fx.caller)) === JSON.stringify(["ZZ_RA.SUB_Old"]),
+}));
+
+// a caller already broken before the change: refused, nothing written
+await runChecked("refuse-already-broken", async () => {
+  await fresh();
+  await mk("ZZ_RA", "SUB_Old", []); await mk("ZZ_RA", "SUB_New", []); await mk("ZZ_RA", "SUB_Missing", []);
+  const caller = await mk("ZZ_RB", "ACT_Caller", ["ZZ_RA.SUB_Old", "ZZ_RA.SUB_Missing"]);
+  await m.remove((await m.list("Microflows$Microflow")).find((u) => u.$QualifiedName === "ZZ_RA.SUB_Missing").$ID);
+  return { caller: caller.$ID };
+}, { action: "delete", target: "ZZ_RA.SUB_Old", replaceWith: "ZZ_RA.SUB_New" }, async (fx, P, c) => ({
+  refused: c.outcome === "refused" && /already have errors/.test(c.why),
+  nothingChanged: !c.changed.length && !c.extra.length,
+}));
+
+// the clean path through the same checks
+await runChecked("checked-clean", async () => {
+  await fresh();
+  await mk("ZZ_RA", "SUB_Old", []); await mk("ZZ_RA", "SUB_New", []);
+  return { caller: (await mk("ZZ_RB", "ACT_Caller", ["ZZ_RA.SUB_Old"])).$ID };
+}, { action: "delete", target: "ZZ_RA.SUB_Old", replaceWith: "ZZ_RA.SUB_New" }, async (fx, P, c) => ({
+  clean: c.outcome === "clean" && c.exit === 0,
+  repointed: JSON.stringify(await callsOf(fx.caller)) === JSON.stringify(["ZZ_RA.SUB_New"]),
 }));
 
 // ---- SPB-040 STOPs (plan only, nothing written): the use can't be taken out without changing the logic ----

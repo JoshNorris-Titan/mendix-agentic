@@ -1,0 +1,55 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-18T05:51:03.314Z",
+ "cases": [
+  {
+   "name": "rollback-wrong-replacement",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.EN_NotAFlow"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.EN_NotAFlow"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "kept-unconfirmed",
+   "why": [
+    "the error check couldn't answer for: Microflows$Microflow:ZZ_RB.ACT_Caller\nUNKNOWN    Microflows$Microflow:ZZ_RB.ACT_Caller  'ZZ_RB.ACT_Caller': - The selected microflow 'ZZ_RA.EN_NotAFlow' no longer exists. (at locations: /objectCollection/objects/2)"
+   ],
+   "exit": 3,
+   "changed": [
+    "ACT_Caller",
+    "SUB_Old"
+   ],
+   "extra": [],
+   "expect": {
+    "rolledBack": false,
+    "exitsNonZero": false,
+    "errorNamed": false,
+    "appAsBefore": false,
+    "oldBack": false,
+    "callerAsBefore": false
+   },
+   "ok": false
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete WebActions": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}
