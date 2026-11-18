@@ -2,7 +2,7 @@
 id: SPB-040
 title: Prove restructure on nanoflows, snippets, enumerations and constants
 type: task
-status: in-progress
+status: in-review
 priority: P2
 epic: 
 estimate: M
@@ -20,9 +20,9 @@ Follow-up to SPB-037 (2026-11-17). restructure.mjs (delete, rename, move) was pr
 
 ## Acceptance criteria
 
-- [ ] prove-restructure.mjs has cases deleting, renaming and moving a nanoflow, a snippet, an enumeration and a constant, each with a dependent that is fixed or deleted along, undone exactly.
-- [ ] They pass on the throwaway (11.12.6) and the Ameristar proof copy (11.15.0); any type that can't be handled is refused with a STOP and named in scripts.md.
-- [ ] Shipped as a mendix-agentic release.
+- [x] prove-restructure.mjs has cases deleting, renaming and moving a nanoflow, a snippet, an enumeration and a constant, each with a dependent that is fixed or deleted along, undone exactly.
+- [x] They pass on the throwaway (11.12.6) and the Ameristar proof copy (11.15.0); any type that can't be handled is refused with a STOP and named in scripts.md.
+- [x] Shipped as a mendix-agentic release.
 
 ## Notes
 
@@ -62,3 +62,17 @@ Risks: the model service may refuse to create one of the types, and then that ty
 - **Found while building:** `takeOut` spliced out a call activity or removed a button for *any* hit inside it, so a deleted enumeration used as an argument expression would have had its whole call spliced out. Now only pointer properties (`microflow`, `nanoflow`, `page`, `snippet`, `constant`, `parameter`) whose value is a bare name are taken out. Anything else is a STOP.
 - **Built:** in `restructure-core.mjs`, token-aware matching outside `'...'` literals (`usesName`, `replaceName`, `usesModule`), used by the reference scan, repoint, `--replace-with`, leftovers and the module check. New takeOut rules: a snippet call widget is removed (in a layout: STOP), and a constant's run-configuration value is removed. `restructure.mjs`: move's copy repoint and the module leftover check use the same matching, and apply prints an `mx check` line when a snippet or the app settings changed. Unit tests: 18 pass (7 new).
 - **Proof, throwaway 11.12.6** (`planning/reviews/spb-040-evidence/throwaway-nf-_sn-_en-_co-_stops-040.json`): ALL PASS. 12 cases: nanoflow delete with dependents (orphan along, call spliced), rename, move; snippet delete on a kept page (widget removed), rename, move; enumeration delete `--replace-with` (expression rewritten), rename, move; constant delete with a config value (removed), rename and move (expression and config value follow). Every case: expectations true, error check CLEAN (snippets: mx check only), `mx check` no new errors after apply and after undo (baseline 0), nothing left pointing at a gone name, undo exact. Stops: enumeration and constant used in an expression, and a snippet shown by a layout, all STOP. Refusals unchanged.
+
+### Evidence (2026-11-17 night)
+
+- **Criterion 1:** `planning/tools/prove-restructure.mjs` has 12 cases (`nf-*`, `sn-*`, `en-*`, `co-*`): delete (with a dependent fixed or deleted along), rename and move for each type, each undone exactly. Also `stops-040`. Every case now also runs `mx check` after apply and after undo, which must show no new error, and saves its evidence as soon as it finishes.
+- **Criterion 2, throwaway 11.12.6, final code:** `planning/reviews/spb-040-evidence/throwaway.json` is a single run of every case. ALL PASS: 7 SPB-037 cases + 12 SPB-040 cases, 3 STOPs (enumeration and constant used in an expression, a snippet a layout shows), 3 refusals. `mx check` baseline was 0 errors and no case added one.
+- **Criterion 2, ameristar-proof 11.15.0:** `planning/reviews/spb-040-evidence/ameristar-proof-<case>.json`, one file per case; all 12 pass, and `ameristar-proof-stops-040.json` has the 3 STOPs. Studio Pro 11.15 stalls on a model-service save after the first case in a session. Twice it also stalled on the first fixture module create in a fresh session (`POST /model/units (Projects$Module ZZ_RB)` >120 s, then "container not yet in the database"). So each case ran in its own session (close, discard, reopen), and the two stalled cases passed on retry. Every failure was in fixture setup or clean-up, never in a restructure step. Cause is for SPB-042.
+- No type had to be refused. On 11.15, `ped_check_errors` checked snippets clean (11.12.6 refuses them; `mx check` covers that).
+- **Fresh-context review:** 8 findings.
+  - Fixed: (1) the `mx check` line now prints for any change to the app settings, not just a delete; (2) `--replace-with` on a constant no longer leaves two values for the replacement in one run configuration; (3) two calls in a row to a deleted flow are now a STOP instead of a splice aimed at a removed flow (this predates the ticket); (5) the proof fails if `mx` doesn't run; (7) the STOP text says `--replace-with` only works on a single-document delete; (8) proof clean-up only drops its own probe modules.
+  - (4) The 11.15 evidence was incomplete at review time; it is complete now.
+  - (6) Quote edge cases: documented, not changed (Mendix expressions use only `'...'`).
+  - 538 tests pass.
+- **Criterion 3:** released 2.14.0, commit 07c01da, tag `mendix-agentic--v2.14.0` pushed. CHANGELOG, `scripts.md`, `tested-limits.md` (error check by type), research notes (regenerated).
+- Throwaway and ameristar-proof are back as found (65 and 17 earlier uncommitted changes, stashes popped).

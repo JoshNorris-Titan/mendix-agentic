@@ -23,3 +23,8 @@ Found in SPB-037 (2026-11-17). Saving a module's sortIndex hangs Studio Pro ever
 - [ ] 
 
 ## Notes
+
+### Seen in SPB-040 (2026-11-17, ameristar-proof 11.15.0)
+- Reproducible: in one Studio Pro session, `prove-restructure.mjs` passed the first case, and the next case's fixture setup stalled every time (model-service writes >120 s). After that, writes failed at once with "Cannot store folder 'X' because its container (module 'ZZ_RA') is not yet in the database": the module was in memory but never saved. Reads still answered.
+- Twice it stalled on the first case in a fresh session, at `POST /model/units` creating the second probe module (`Projects$Module ZZ_RB`), and twice on the clean-up's module `DELETE`. Every stalled call was a module create or delete; document writes never stalled.
+- Workaround used: one case per session (close, discard, reopen). The proof now names the stalled call in its error (`planning/tools/prove-restructure.mjs`, `ms()`). Evidence: `planning/reviews/spb-040-evidence/ameristar-proof-*.json` (`tidy` and `error` fields).
