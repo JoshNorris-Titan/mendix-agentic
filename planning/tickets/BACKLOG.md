@@ -3,15 +3,15 @@
 
 # Backlog
 
-_43 tickets, 8 open._
+_44 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 5 |
+| backlog | 6 |
 | ready | 2 |
-| in-progress | 1 |
+| in-review | 1 |
 | done | 31 |
 | cancelled | 4 |
 
@@ -19,7 +19,7 @@ _43 tickets, 8 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | in-progress | P2 | S |
+| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | in-review | P2 | S |
 
 ## Ready to pick up
 
@@ -40,7 +40,7 @@ _backlog · 4/5 done_
 | [SPB-028](SPB-028-one-json-structure-route-for-every-version.md) | One JSON structure route for every version | story | done | P1 | M |
 | [SPB-029](SPB-029-import-and-export-mappings-on-structures-from-th.md) | Import and export mappings on structures from the new route | story | done | P2 | M |
 | [SPB-030](SPB-030-release-the-json-route-and-prove-it-on-titan-tim.md) | Release the JSON route and prove it on Titan Time and Ameristar copies | task | done | P1 | M |
-| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | in-progress | P2 | S |
+| [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | in-review | P2 | S |
 
 ### No epic
 
@@ -83,6 +83,7 @@ _backlog · 4/5 done_
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | ready | P2 | S |
 | [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | backlog | P3 | S |
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
+| [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | backlog | P3 | S |
 
 ## Closed
 
