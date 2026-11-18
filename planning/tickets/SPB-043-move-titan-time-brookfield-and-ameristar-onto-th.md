@@ -2,7 +2,7 @@
 id: SPB-043
 title: Move Titan Time, Brookfield and Ameristar onto the latest suite
 type: chore
-status: backlog
+status: cancelled
 priority: P2
 epic: 
 estimate: 
@@ -25,3 +25,5 @@ Found closing SPB-014 (2026-11-17). DataConnect and Purchasing moved to 2.13.0 s
 - [ ] No project CLAUDE.md still tells Claude that Josh saves where the suite now saves itself
 
 ## Notes
+
+Cancelled 2026-11-17 by Josh: taking a suite release is each project's own responsibility, not a ticket here.
