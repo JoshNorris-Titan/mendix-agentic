@@ -3,22 +3,19 @@
 
 # Backlog
 
-_44 tickets, 6 open._
+_45 tickets, 6 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 5 |
-| in-progress | 1 |
-| done | 34 |
+| backlog | 6 |
+| done | 35 |
 | cancelled | 4 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | in-progress | P2 | S |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -76,10 +73,11 @@ _done · 5/5 done_
 | [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |
 | [SPB-039](SPB-039-delete-the-leftover-checkoutwrites-block-from-fi.md) | Delete the leftover checkoutWrites block from five projects' settings | chore | backlog | P3 |  |
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | done | P2 | M |
-| [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | in-progress | P2 | S |
+| [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | done | P2 | S |
 | [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | backlog | P3 | S |
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
 | [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | backlog | P3 | S |
+| [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | backlog | P3 | S |
 
 ## Closed
 
@@ -122,4 +120,5 @@ _done · 5/5 done_
 | [SPB-037](SPB-037-sessions-delete-move-and-rename-documents-and-mo.md) | Sessions delete, move and rename documents and modules, and fix what depended on them | story | done | P1 | L |
 | [SPB-038](SPB-038-drop-the-shell-s-checkout-write-check-from-the-c.md) | Drop the shell's checkout-write check from the command guard | chore | done | P1 |  |
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | done | P2 | M |
+| [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | done | P2 | S |
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |

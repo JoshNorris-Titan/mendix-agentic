@@ -2,7 +2,7 @@
 id: SPB-041
 title: restructure apply undoes itself when it leaves errors
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: S
@@ -20,9 +20,9 @@ Follow-up to SPB-037 (2026-11-17). Today restructure.mjs apply stops with exit 1
 
 ## Acceptance criteria
 
-- [ ] restructure.mjs apply runs the error check on every changed document and, if any is not clean or a reference to a gone name is left, runs undo itself and reports what was left.
-- [ ] Proven on the throwaway with a case built to leave an error: the app ends as before, the run exits non-zero.
-- [ ] Shipped as a mendix-agentic release.
+- [x] restructure.mjs apply runs the error check on every changed document and, if any is not clean or a reference to a gone name is left, runs undo itself and reports what was left.
+- [x] Proven on the throwaway with a case built to leave an error: the app ends as before, the run exits non-zero.
+- [x] Shipped as a mendix-agentic release.
 
 ## Notes
 
@@ -37,3 +37,11 @@ Gate 1 (2026-11-17), `planning/reviews/spb-041-gate-1.html`: approved.
 - `applyChecked(m, P, mprDir, save, { check, mx })` in `restructure.mjs`: pre-check the touched documents (refuse on errors), mx baseline when a snippet or the app settings are involved, `applyPlan`, then undo by itself on a thrown apply, a leftover reference, a document with errors, or a new mx error; keep and flag when a check can't answer. `P.outcome`: clean / kept-unconfirmed / rolled-back / undo-incomplete. CLI exits 0 / 3 / 1 / 4 (2 refused or usage).
 - CLI's checks: `check-all.mjs` in the workspace, `cfg.mx check`.
 - Tests with a fake model and fake checks; a rollback case in `prove-restructure.mjs` run on the throwaway; docs; release.
+
+### Evidence (2026-11-18)
+- **Criterion 1:** `applyChecked` in `restructure.mjs` (the CLI's `apply`): it pre-checks, applies, then reads back, runs `check-all.mjs` and, for snippets and app settings, `mx check` against its before-run. On anything found it undoes itself and prints `why`. Tests: `test/restructure-apply.test.mjs`, 15 cases (clean, errors after → rolled back with every unit as before, already broken → refused, can't answer → kept and flagged, leftover → rolled back, partway failure → rolled back, failed undo → undo-incomplete, mx new vs old, review fixes).
+- **Criterion 2:** `node planning/tools/prove-restructure.mjs throwaway --evidence spb-041-evidence <case>` on 11.12.6. `rollback-wrong-replacement`: PASS twice (before and after the review fixes): outcome rolled-back, exit 1, the error named ("The selected microflow 'ZZ_RA.EN_NotAFlow' no longer exists"), every touched unit identical to before, nothing extra. `refuse-already-broken`: PASS. `checked-clean`: PASS (exit 0). Files: `planning/reviews/spb-041-evidence/throwaway-*.json`. The first run failed because `check-all.mjs` read 11.12.6's error listing (no Check ID) as UNKNOWN; fixed in check-all with a test (`throwaway-rollback-wrong-replacement-before-check-all-fix.json`).
+- **Criterion 3:** mendix-agentic 2.15.0, commit e84164b, tag `mendix-agentic--v2.15.0` pushed; 554 tests pass; CHANGELOG, `scripts.md`, `tested-limits.md`, `tools.md`, research notes regenerated.
+- **Review** (fresh subagent, no context): 6 findings, all fixed with tests. (1) re-applying a plan file used before skipped undo steps → refused now; (2) STOP and first-write refusals reported as rollback → refusals, exit 2; (3) a check-all timeout dropped its printed errors → counted (`readCheckAll`); (4) menu edits unchecked silently → `why` says the read-back covers it; (5) mx comparison saw a renamed document's old error as new → names followed, counts compared (`newMxErrors`); (6) a check throwing after the change exited 2 → kept-unconfirmed.
+- Studio Pro hung on a model-service module create or delete in every proof session (noted in SPB-042); recovered by close and reopen each time.
+- Not run: 11.15 (Ameristar copy). Not required by the criteria.
