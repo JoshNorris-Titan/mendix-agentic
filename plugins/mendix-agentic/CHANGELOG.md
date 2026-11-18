@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.17.0 (2026-11-18)
+
+**A pull commits local changes locally first, and never pushes (SPB-047).** Until now a pull stopped when the
+checkout had uncommitted changes and the server had new work, and a pull with commits on both sides combined them
+and pushed the result. Now:
+- **Uncommitted changes are committed locally first.** When the server has new work and tracked files have
+  changed, `vc.mjs pull` presses Studio Pro's own **Commit locally** (the arrow beside Commit and Push), with the
+  message "<ticket key from the branch> local changes saved before pull", then pulls. The commit carries Studio
+  Pro's note and nothing goes to the server. The same checks as a commit run first: no agent files among the
+  changes, and the message held to `outward.forbid`. Untracked files alone don't start it (as before), but once it
+  starts, Studio Pro's commit takes them too.
+- **A pull never pushes.** Combining with the server's work (rebase, or merge when Josh's message says so) ends
+  locally: Rebase complete's Finish, or the merge bar's Commit then Commit locally. `vc.mjs` says how many commits
+  wait for a push; pushing is its own step (`vc.mjs push`). This reverses 2.16.0's push after a pull's combine.
+  A commit still pushes.
+- **Nothing new on the server: nothing happens.** No commit, no pull; `vc.mjs` says so.
+- **A clash** is backed out as before; the local commit stays and is named, with "never commit them again".
+- **No Commit locally on a Studio Pro version** (or it can't be pressed): nothing is committed, the pull doesn't
+  run, and Claude tells Josh. Proven present on 11.12.6 and 11.15.
+- **A branch with no server branch** is refused by a pull, as by a commit or push.
+- **What each project gets:** a pull no longer stops on local changes, and no longer pushes.
+- **What a project must do:** nothing.
+
 ## 2.16.0 (2026-11-18)
 
 **Push and pull need no ask, the same as commit (SPB-046).** Until now `guard-vc` let a commit through whatever
