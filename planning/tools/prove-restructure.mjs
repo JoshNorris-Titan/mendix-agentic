@@ -264,6 +264,7 @@ await run("delete-page-in-menu-and-button", async () => {
   const all = await m.all();
   const page = all.find((u) => u.$Type === "Pages$Page" && u.$ModuleName === userModule);
   const t = freshIds(page); t.name = "ZZ_TargetPage";
+  if ("allowedRoles" in t) t.allowedRoles = []; // its module's roles don't exist in ZZ_RA (CE0148 once undo brings it back)
   await m.createAs(t, await m.moduleId("ZZ_RA"));
   const flowFx = await mk("ZZ_RA", "ACT_ForButton", []);
   // point the app's own menu item and a page button at the fixtures (undo of the plan's touched units puts them back;
