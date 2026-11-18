@@ -2,7 +2,7 @@
 id: SPB-013
 title: Prove the shared hands-off scripts on the throwaway app
 type: task
-status: ready
+status: cancelled
 priority: P2
 epic: 
 estimate: S
@@ -27,3 +27,5 @@ Split from SPB-006: the shared MCP client and settle helper were checked against
 - [ ] On a throwaway ticket branch with a model change, `autonomous/scripts/commit.mjs --via studio-pro` waits for the .mpr to settle before Studio Pro's Commit, and `merge.mjs <ticket>` waits before `mx check`
 
 ## Notes
+
+Cancelled 2026-11-17 by Josh: not worth proving separately.

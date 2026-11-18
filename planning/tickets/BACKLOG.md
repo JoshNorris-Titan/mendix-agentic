@@ -3,16 +3,16 @@
 
 # Backlog
 
-_43 tickets, 10 open._
+_43 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 6 |
-| ready | 4 |
+| ready | 3 |
 | done | 31 |
-| cancelled | 2 |
+| cancelled | 3 |
 
 ## Now
 
@@ -22,7 +22,6 @@ _Nothing in progress._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
 | [SPB-031](SPB-031-merge-brookfield-s-autonomous-section-branch.md) | Merge Brookfield's autonomous-section branch | chore | ready | P2 | S |
 | [SPB-040](SPB-040-prove-restructure-on-nanoflows-snippets-enumerat.md) | Prove restructure on nanoflows, snippets, enumerations and constants | task | ready | P2 | M |
 | [SPB-041](SPB-041-restructure-apply-undoes-itself-when-it-leaves-e.md) | restructure apply undoes itself when it leaves errors | task | ready | P2 | S |
@@ -57,7 +56,7 @@ _backlog · 4/5 done_
 | [SPB-010](SPB-010-starter-fold-the-environments-step-and-shrink-th.md) | Starter — fold the environments step and shrink the widget snapshot | chore | done | P2 |  |
 | [SPB-011](SPB-011-repo-housekeeping-worktrees-old-docs-planning-to.md) | Repo housekeeping — worktrees, old docs, planning tools, research notes | chore | done | P2 |  |
 | [SPB-012](SPB-012-shorten-the-suite-changelog.md) | Shorten the suite changelog | chore | done | P2 |  |
-| [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | ready | P2 | S |
+| [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | cancelled | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | done | P1 | S |
 | [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | done | P1 | M |
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
@@ -99,6 +98,7 @@ _backlog · 4/5 done_
 | [SPB-010](SPB-010-starter-fold-the-environments-step-and-shrink-th.md) | Starter — fold the environments step and shrink the widget snapshot | chore | done | P2 |  |
 | [SPB-011](SPB-011-repo-housekeeping-worktrees-old-docs-planning-to.md) | Repo housekeeping — worktrees, old docs, planning tools, research notes | chore | done | P2 |  |
 | [SPB-012](SPB-012-shorten-the-suite-changelog.md) | Shorten the suite changelog | chore | done | P2 |  |
+| [SPB-013](SPB-013-prove-the-shared-hands-off-scripts-on-the-throwa.md) | Prove the shared hands-off scripts on the throwaway app | task | cancelled | P2 | S |
 | [SPB-014](SPB-014-drop-the-commit-ask-line-from-ameristar-dataconn.md) | Drop the commit-ask line from Ameristar, DataConnect and Purchasing CLAUDE.md | chore | done | P1 | S |
 | [SPB-015](SPB-015-map-which-access-rule-creates-and-in-place-chang.md) | Map which access rule creates and in-place changes each Studio Pro version accepts | spike | done | P1 | M |
 | [SPB-016](SPB-016-a-read-only-access-rules-helper-plans-and-checks.md) | A read-only access-rules helper plans and checks rule changes | story | done | P1 | M |
