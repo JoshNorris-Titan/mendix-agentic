@@ -3,13 +3,13 @@
 
 # Backlog
 
-_48 tickets, 8 open._
+_49 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 6 |
+| backlog | 7 |
 | ready | 1 |
 | in-progress | 1 |
 | done | 36 |
@@ -87,6 +87,7 @@ _done · 5/5 done_
 | [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | in-progress | P2 |  |
 | [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | ready | P2 |  |
+| [SPB-049](SPB-049-open-two-apps-on-the-same-studio-pro-version-at.md) | Open two apps on the same Studio Pro version at once | story | backlog | P2 | M |
 
 ## Closed
 
