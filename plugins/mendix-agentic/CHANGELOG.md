@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.14.0 (2026-11-17)
+
+**Delete, rename and move now cover nanoflows, snippets, enumerations and constants (SPB-040).**
+`restructure.mjs` finds a name used inside an expression: an enumeration value (`getKey(Mod.Enum.Value)`) or a
+constant (`@Mod.Const`) in an argument, log node, header, condition or XPath. Names are matched as whole tokens
+and never inside `'...'` string literals. A rename, a move or `--replace-with` rewrites them there. Before, they
+were missed, so a rename left them broken and the read-back didn't notice.
+
+On a delete:
+- a use inside an expression stops the plan, and so does an enumeration that is an attribute's or parameter's type;
+- a deleted constant's run-configuration values are removed along with it;
+- a deleted snippet is taken off the pages and snippets that show it (one shown by a layout stops the plan).
+
+Also fixed: a delete took out the whole call activity or button around *any* reference inside it. A deleted
+enumeration used as a call's argument would have had the call spliced out. Now only a reference that just points
+at a document is taken out; anything else stops the plan. Two calls to what is deleted that sit next to each
+other in one flow now stop the plan; before, the second splice aimed at a flow the first had removed. A
+`--replace-with` on a constant no longer leaves a run configuration with two values for the replacement. When a snippet or the app settings change, `apply`
+prints an `mx check` line, because the connection can't check those. Proven on 11.12.6 and 11.15.0: delete,
+rename and move for each of the four types, each undone exactly.
+
+- **What each project gets:** delete, rename and move for these four types; plans that stop instead of
+  guessing on expression uses.
+- **What a project must do:** take this release. On 11.15, Studio Pro may stall on a model save after a
+  restructure (SPB-042): close it, discard and reopen, as for 2.13.0.
+
 ## 2.13.0 (2026-11-17)
 
 **Sessions can delete, rename and move documents, folders and whole modules, and fix what used them (SPB-037).**

@@ -141,7 +141,7 @@ export function takeOut(hit) {
   // only a property that just points at a document can go with what holds it; a use inside an expression, or a type
   // (an attribute's or a parameter's enumeration), changes what the logic or data is
   if (!POINTER_PROPS.has(hit.prop) || !/^[\w.]+$/.test(hit.value))
-    return { stop: `${label(u)}: ${hit.holder.$Type}.${hit.prop} = ${hit.value.length > 120 ? hit.value.slice(0, 117) + "..." : hit.value} uses it ${/^[\w.]+$/.test(hit.value) ? "as a type or setting" : "inside an expression"}; taking that out changes what ${label(u)} does. Josh decides (or use --replace-with)` };
+    return { stop: `${label(u)}: ${hit.holder.$Type}.${hit.prop} = ${hit.value.length > 120 ? hit.value.slice(0, 117) + "..." : hit.value} uses it ${/^[\w.]+$/.test(hit.value) ? "as a type or setting" : "inside an expression"}; taking that out changes what ${label(u)} does. Josh decides (or, deleting one document, use --replace-with)` };
   const act = enclosing(hit, "Microflows$ActionActivity");
   if (act && (u.$Type === "Microflows$Microflow" || u.$Type === "Microflows$Nanoflow")) {
     const into = u.flows.filter((f) => f.destination === act.$ID);
@@ -221,7 +221,9 @@ export function plan(ix, { action, target, to, replaceWith, allowModule = [] }) 
     const goneNames = [...t.members, ...along].map((d) => d.$QualifiedName);
     const match = t.kind === "module" ? (s) => moduleMatch(t.module)(s) || nameMatch(goneNames)(s) : nameMatch(goneNames);
     for (const hit of references(ix.all, match, gone)) {
-      if (replaceWith && t.kind === "document" && usesName(hit.value, [t.unit.$QualifiedName])) {
+      // a run configuration that already has a value for the replacement would end up with two: the old one goes
+      const doubled = hit.holder.$Type === "Settings$ConstantValue" && enclosing(hit, "Settings$Configuration")?.constantValues?.some((v) => v.constant === replaceWith);
+      if (replaceWith && t.kind === "document" && usesName(hit.value, [t.unit.$QualifiedName]) && !doubled) {
         const r = repoint(hit, t.unit.$QualifiedName, replaceWith);
         steps.push({ kind: "ops", unitId: hit.unit.$ID, ...r }); report.fixed.push(r.what); continue;
       }
@@ -229,6 +231,14 @@ export function plan(ix, { action, target, to, replaceWith, allowModule = [] }) 
       if (r.stop) { report.stops.push(r.stop); continue; }
       // two references inside one element (an activity with a call and a parameter mapping) are taken out once
       if (steps.some((s) => s.kind === "ops" && s.ops.some((o) => o.elementId && r.ops.some((p) => p.elementId === o.elementId)))) continue;
+      // two take-outs that touch each other's elements (two calls in a row: each splice is planned against the flow
+      // as it is now, so the second would aim at a flow the first removed): STOP rather than a broken flow
+      const prior = steps.filter((s) => s.kind === "ops" && s.unitId === hit.unit.$ID).flatMap((s) => s.ops);
+      const removedBefore = new Set(prior.filter((o) => o.type === "removeElement").map((o) => o.elementId));
+      const pointedBefore = new Set(prior.filter((o) => o.type === "setProperty").flatMap((o) => [o.targetId, o.value]));
+      if (r.ops.some((o) => removedBefore.has(o.targetId) || removedBefore.has(o.value) || (o.type === "removeElement" && pointedBefore.has(o.elementId)))) {
+        report.stops.push(`${label(hit.unit)}: calls to what is deleted sit next to each other; splice them out by hand`); continue;
+      }
       steps.push({ kind: "ops", unitId: hit.unit.$ID, ...r }); report.fixed.push(r.what);
     }
     for (const d of along) { steps.push({ kind: "delete", unitId: d.$ID, what: `delete ${d.$QualifiedName} (only ${target} used it)` }); report.deletedAlong.push(d.$QualifiedName); }

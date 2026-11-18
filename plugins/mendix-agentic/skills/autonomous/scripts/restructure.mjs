@@ -128,7 +128,10 @@ export async function applyPlan(m, P, mprDir, save = () => {}) {
   const check = new Set();
   for (const s of P.steps) { const u = s.kind === "ops" && ix.byId.get(s.unitId); if (u?.$QualifiedName) check.add(`${u.$Type}:${u.$QualifiedName}`); }
   for (const c of P.created) { const u = ix.byId.get(c); if (u) check.add(`${u.$Type}:${u.$QualifiedName}`); }
-  P.check = [...check]; P.left = [...new Set(left)]; save();
+  P.check = [...check]; P.left = [...new Set(left)];
+  // what the connection can't check: a snippet, or the app settings (a run configuration's constant values)
+  P.mxCheck = P.check.some((e) => e.startsWith("Pages$Snippet:")) || P.steps.some((s) => s.kind === "ops" && ix.byId.get(s.unitId)?.$Type === "Settings$ProjectSettings");
+  save();
   return P;
 }
 
@@ -230,7 +233,7 @@ if (cli) {
       console.log(`  node <studio-pro-authoring scripts>/check-all.mjs --docs ${P.check.filter((e) => !e.startsWith("Pages$Snippet:")).join(",") || "(none changed)"}`);
       // the connection can't check a snippet (11.12.6: "No API registered for unit type 'Pages$Snippet'") or the app
       // settings (SPB-040); mx check reads the saved .mpr a few seconds after the write
-      if (P.check.some((e) => e.startsWith("Pages$Snippet:")) || P.steps.some((s) => s.what?.includes("run configuration")))
+      if (P.mxCheck)
         console.log(`  and, for the snippets and app settings the connection can't check: mx check "${cfg.mpr}" (wait ~6 s after apply)`);
       process.exit(0);
     }

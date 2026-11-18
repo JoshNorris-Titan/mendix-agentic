@@ -217,3 +217,24 @@ test("delete a nanoflow: a nanoflow call is spliced out, a button that ran it re
   const removed = p.steps.flatMap((s) => s.ops ?? []).filter((o) => o.type === "removeElement").map((o) => o.elementId);
   assert.ok(removed.includes("btn") && removed.includes(caller.objectCollection.objects[1].$ID));
 });
+
+test("delete --replace-with a constant: a configuration that already has the replacement's value drops the old one", () => {
+  const ps = settings("A.Key");
+  ps.settingsParts[0].configurations[0].constantValues.push({ $ID: "cv2", $Type: "Settings$ConstantValue", constant: "A.Key2", sharedOrPrivateValue: { $ID: "sv2", $Type: "Settings$SharedValue", value: "y" } });
+  const p = plan(index(app(doc("Constants$Constant", "A", "Key"), doc("Constants$Constant", "A", "Key2"), ps)), { action: "delete", target: "A.Key", replaceWith: "A.Key2" });
+  assert.deepEqual(p.steps[0].ops, [{ type: "removeElement", unitId: "ps", elementId: "cv" }]);
+});
+
+test("two calls in a row to what is deleted: STOP, not a splice aimed at a removed flow", () => {
+  const caller = mf("B", "ACT_Caller", ["A.T", "A.T"]);
+  const p = plan(index(app(mf("A", "T"), caller)), { action: "delete", target: "A.T" });
+  assert.equal(p.report.stops.length, 1);
+  assert.match(p.report.stops[0], /next to each other/);
+});
+
+test("two calls to what is deleted with another call between them: both spliced", () => {
+  const caller = mf("B", "ACT_Caller", ["A.T", "A.Other", "A.T"]);
+  const p = plan(index(app(mf("A", "T"), mf("A", "Other"), caller)), { action: "delete", target: "A.T" });
+  assert.deepEqual(p.report.stops, []);
+  assert.equal(p.steps.filter((s) => s.unitId === caller.$ID).length, 2);
+});

@@ -164,14 +164,21 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
     page, a layout, a data source, a parameter's type, a menu item with sub-items, a call with more
     than one flow in or out. Also a deleted enumeration or constant still used inside an expression,
     an enumeration that is an attribute's or parameter's type, and a deleted snippet that a layout
-    shows. `--replace-with` clears the expression and type ones by rewriting the name. Otherwise
-    Josh decides. `apply` refuses while any is left.
+    shows. Also two calls to what is deleted that sit next to each other in one flow. When the
+    target is a single document, `--replace-with` clears the expression and type ones by
+    rewriting the name; it does nothing for a module or folder delete. Otherwise Josh decides.
+    `apply` refuses while any is left.
+  - **Run configurations:** with `--replace-with` on a constant, a configuration that already
+    has a value for the replacement drops the deleted constant's value instead of ending up with two.
+  - **Quotes:** only `'...'` counts as a string literal, as in Mendix expressions and XPath. A
+    stray `'` in a value hides any name after it from the scan.
 - **`apply` makes the change.**
   - It goes in this order: copies (for a move), then the dependents' fixes, then the deletes. Nothing
     ever points at something that isn't there.
   - It then reads the model back and exits 1 if anything still points at a gone or old name.
   - Last, it prints the `check-all.mjs` command for every changed document. If any of them isn't clean,
-    run `undo`. When a snippet or the app settings changed, it also prints an `mx check` line. The
+    run `undo`. When a snippet or the app settings changed (any delete, rename, move or
+    `--replace-with` that touches a run configuration), it also prints an `mx check` line. The
     connection can't check those (11.12.6: "No API registered for unit type 'Pages$Snippet'"), and
     `mx check` reads the saved `.mpr` (wait ~6 s after apply; it takes ~8 s and works while Studio Pro
     is open).
@@ -194,6 +201,17 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   dependents, `--replace-with`, rename, a move across modules into new folders, a module delete with
   callers in another module, a page used by a menu item and a button, a folder delete. Each case was
   undone exactly afterwards. The refusals were checked too.
+- **Also proven on 11.12.6 and 11.15.0 for nanoflows, snippets, enumerations and constants** (SPB-040):
+  - nanoflows: delete with dependents (one deleted along, a nanoflow call spliced out), rename, move;
+  - snippets: delete while on a kept page (the snippet call removed), rename, move;
+  - enumerations: delete with `--replace-with` (rewritten inside an expression), rename, move;
+  - constants: delete with a run-configuration value (removed), rename and move (expression and value
+    follow).
+
+  Each case had no new `mx check` error and was undone exactly. Also checked: deleting an enumeration
+  or constant used in an expression, or a snippet a layout shows, stops the plan. No type had to be
+  refused. On 11.15.0 Studio Pro stalled on the model save after the first case in a session, so run
+  long restructures one at a time there (SPB-042).
 - **Saving a module's `sortIndex` hangs Studio Pro** (11.12.6, every time): the save never returns,
   Studio Pro's main thread is stuck and MCP stops answering. Undo doesn't put it back, so a module
   brought back sits at the end of the App Explorer. Other hangs were seen, not tied to a cause yet:
