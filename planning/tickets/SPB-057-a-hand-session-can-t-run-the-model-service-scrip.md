@@ -31,13 +31,13 @@ If not fixed: in a hand session, every model-service write (queues, events, `que
 
 ## Acceptance criteria
 
-- [ ] In a hand session (no `MENDIX_AUTONOMOUS_RUN`), `model.mjs`'s write gate (and `convert.mjs`, `commit.mjs`, any other `checkGate` caller that writes) passes on the project's own approval: `work/gate-1/<ticket>.json` approved for its latest round, plus `work/plans/<ticket>.md` exists (and, unless the project skips the plan stop, the plan's own approval), for the ticket named by `--ticket <name>` or the plan in progress
-- [ ] In a hand session with no such approval, the write is still refused, with a message that names the hand-session route (not the review page)
-- [ ] A hands-off run's gate is unchanged (current ticket + review-page line); tests cover both modes
-- [ ] `open-studio-pro` can launch with `--enable-automation-mode` and start the model service, by an option or a project setting, so a hand session reaches `jobs.mjs` without relaunching through `open-app.ps1`
-- [ ] Proof on the throwaway app (or a proof copy): a hand session past Gate 1 runs `jobs.mjs queue-new`, `event-new` and `queue-use`; output in Notes
+- [x] In a hand session (no `MENDIX_AUTONOMOUS_RUN`), the model write gate (`model.mjs`, `convert.mjs`, `gate.mjs 3` with no ticket) passes on the project's own approval: `work/gate-1/<ticket>.json` approved for its latest round, plus the plan written (`work/plans/<ticket>.md` or `<ticket>-<date>.md`), for the ticket named by `MENDIX_TICKET` or else the approved one whose plan changed last. (Gate 1, 2026-11-19: no separate plan approval; `commit.mjs` stays a hands-off run's only.)
+- [x] In a hand session with no such approval, the write is still refused, with a message that names the hand-session route (not the review page)
+- [x] A hands-off run's gate is unchanged (current ticket + review-page line); tests cover both modes
+- [x] `open-studio-pro` starts the model service on every launch of a project set up for it (`autonomous.app` and `autonomous.modelPort`), without automation mode, so a hand session reaches `jobs.mjs` without relaunching through `open-app.ps1` (Gate 1, 2026-11-19: always, and the service only)
+- [x] Proof on the throwaway app (or a proof copy): a hand session past Gate 1 runs `jobs.mjs queue-new`, `event-new` and `queue-use`; output in Notes
 - [ ] Plugin release (version bump, CHANGELOG saying what a project gets), plugin tests pass, `release` branch moved
-- [ ] `studio-pro-authoring` / `tools.md` / README say how a hand session reaches the model-service scripts
+- [x] `studio-pro-authoring` / `tools.md` / README say how a hand session reaches the model-service scripts
 - [ ] Diff reviewed by a fresh no-context subagent
 
 ## Notes
@@ -47,3 +47,14 @@ Side issues from the same report are SPB-058 (error gate tracks a refused create
 Reporter's optional idea, not in the criteria: a way to make a ticket current in a hand session without `start.mjs`'s clean-checkout rule, since a hand session already takes `git stash create` restore points before each write. Covered by `--ticket` above if that's chosen.
 
 Repro: open an 11.12.2 workspace with `workflow.skip: ["plan"]` and an `autonomous` block via `open-studio-pro.ps1`; approve a Gate 1 whose plan needs a task queue; run `node <suite>/skills/autonomous/scripts/jobs.mjs queue-new SalesQuotation.TaskQueue_SendEmails --parallel 1 --cluster-wide false` → `ECONNREFUSED 127.0.0.1:8787`; after relaunch with `open-app.ps1` → `no current ticket. Model writes wait for Josh's approval on the review page.`
+
+**Gate 1 (2026-11-19).** Page `planning/reviews/spb-057-gate-1.html`. Josh's answers: go-ahead in his own session = first gate approved and plan written; the model service on his launch = always, when the project is set up for it. Approved.
+
+**Evidence (2026-11-19).**
+- Tests: `node --test plugins/mendix-agentic/test/*.test.mjs` → 586 pass, 0 fail. New: six-gates "a session Josh drives: model writes pass on his Gate 1 approval…" (unapproved, earlier round, bad answer, no plan, dated plan, MENDIX_TICKET, latest plan wins, prefix plan doesn't count; a run refused with the review-page message); open-studio-pro "Josh's launch turns on the model service, and only that…" and "the launchers share one model-service step".
+- Proof on the throwaway (11.12.6) through a proof workspace `C:\Users\Josh\Mendix\spb-057-proof` (checkout = spb-throwaway, `autonomous: { app: spb057, modelPort: 8796 }`), evidence in `planning/reviews/spb-057-evidence/`:
+  - `open-studio-pro.ps1 -Workspace …` launched `studiopro.exe --web-server-port=8796 --web-server-host=127.0.0.1 --web-server-access-token=<guid>`, no `--enable-automation-mode`; the service answered (400 with no app, then reads once open). The launch itself stopped at Studio Pro's Sign In window (11.12.6 wasn't signed in; Josh signed in), so the launcher's 5-minute lock wait timed out first. That is the normal launch's behaviour, not this change.
+  - `1-refused-before-approval.txt`: `jobs.mjs queue-new` refused with the hand-session message before Gate 1 was approved.
+  - `2-hand-session-writes.txt`: with Gate 1 approved and no MENDIX_TICKET or MENDIX_AUTONOMOUS_RUN, `gate.mjs 3` ok; `queue-new`, `event-new --every-minutes 1` and `queue-use` all succeeded and read back.
+  - `3-mx-check.txt`: `mx check` 0 errors with the queue, the event and the changed flow on disk.
+  - `4-cleanup.txt`: `queue-off`, `delete event`, `delete queue`. **`delete event` also deleted MF_SPB021_Caller and MF_SPB021_Target** (the throwaway's existing SPB-021 fixtures, which only the proof event used), as restructure's orphan rule does. Restored by closing Studio Pro and `git checkout HEAD` of the two units and the .mpr (the .mpr differed from HEAD only by those two Unit rows and the transaction id); throwaway `git status` clean, `mx check` 0 errors, every .mpr table identical to HEAD.

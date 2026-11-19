@@ -1,0 +1,45 @@
+$ node jobs.mjs queue-off MyFirstModule.MF_SPB021_Caller --call MyFirstModule.MF_SPB021_Target
+MyFirstModule.MF_SPB021_Caller: the call to MyFirstModule.MF_SPB021_Target is off its queue; it runs the work right away
+exit 0
+
+$ node jobs.mjs delete event MyFirstModule.SE_SPB057
+DELETED
+  MyFirstModule.SE_SPB057
+DELETED ALONG WITH IT (nothing else used it)
+  MyFirstModule.MF_SPB021_Caller
+  MyFirstModule.MF_SPB021_Target
+PLAN C:\Users\Josh\Mendix\spb-057-proof\.claude\state\restructure-delete-MyFirstModule.SE_SPB057-1795122615874.json
+done: delete MyFirstModule.MF_SPB021_Caller (only MyFirstModule.SE_SPB057 used it)
+done: delete MyFirstModule.MF_SPB021_Target (only MyFirstModule.SE_SPB057 used it)
+done: delete document MyFirstModule.SE_SPB057
+APPLIED and checked clean.
+exit 0
+
+$ node jobs.mjs delete queue MyFirstModule.TaskQueue_SPB057
+DELETED
+  MyFirstModule.TaskQueue_SPB057
+PLAN C:\Users\Josh\Mendix\spb-057-proof\.claude\state\restructure-delete-MyFirstModule.TaskQueue_SPB057-1795122621648.json
+done: delete document MyFirstModule.TaskQueue_SPB057
+APPLIED and checked clean.
+exit 0
+
+$ mx check (after cleanup)
+The app contains: 0 errors.
+$ grep -rlaE "TaskQueue_SPB057|SE_SPB057" mprcontents
+(none)
+Cleanup over-reach: 'delete event' also deleted MF_SPB021_Caller and MF_SPB021_Target (the throwaway's SPB-021 fixtures; only the proof event used them). Studio Pro closed, then:
+$ git checkout HEAD -- <the two unit files>
+$ git status --short
+ M "SPB Throwaway.mpr"
+$ grep MF_SPB021 / SPB057 in mprcontents
+mprcontents/18/eb/18eb93d3-75f1-4f28-bfd4-d54606124200.mxunit
+mprcontents/fd/c4/fdc4f957-5a0a-49b8-876e-56acc52b8c5d.mxunit
+(no SPB057 documents)
+$ mx check
+The app contains: 0 errors.
+The .mpr's Unit table had also dropped the two microflows (only other difference from HEAD: _Transaction.LastTransactionID). Copy kept, then:
+$ git checkout HEAD -- "SPB Throwaway.mpr"
+$ git status --short
+(clean)
+$ mx check
+The app contains: 0 errors.

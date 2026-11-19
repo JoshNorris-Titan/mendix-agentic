@@ -1,0 +1,13 @@
+$ mx check "SPB Throwaway.mpr"  (Studio Pro 11.12.6, after the three writes)
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.12.6'.
+Loading the mpr file.
+The mpr file version is '11.12.6'.
+Checking app for errors...
+The app contains: 0 errors.
+exit 0
+$ grep -rlaE "TaskQueue_SPB057|SE_SPB057" mprcontents
+mprcontents/07/0e/070eb9be-a183-445f-b1a5-cb705a8a045b.mxunit
+mprcontents/69/c3/69c32c87-09be-4060-834e-cbe5c646181a.mxunit
+mprcontents/fd/c4/fdc4f957-5a0a-49b8-876e-56acc52b8c5d.mxunit

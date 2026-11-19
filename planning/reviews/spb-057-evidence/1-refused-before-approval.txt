@@ -1,0 +1,3 @@
+$ node jobs.mjs queue-new MyFirstModule.TaskQueue_SPB057 --parallel 1 --cluster-wide false   (Gate 1 not approved)
+REFUSED: no ticket with an approved Gate 1 and a written plan in work/gate-1 and work/plans. In a session Josh drives, model writes wait for his Gate 1 approval (recorded in work/gate-1/<ticket>.json) and the plan (work/plans/<ticket>.md); set MENDIX_TICKET to name the ticket.
+exit 1

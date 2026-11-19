@@ -1,0 +1,69 @@
+env: MENDIX_AUTONOMOUS_RUN unset, MENDIX_TICKET unset; Studio Pro 11.12.6 opened by open-studio-pro.ps1 (no --enable-automation-mode)
+$ node gate.mjs 3
+ok: Gate 3 may start for spb057-jobs (approved 2026-11-19T21:20:00Z)
+exit 0
+
+$ node jobs.mjs queue-new MyFirstModule.TaskQueue_SPB057 --parallel 1 --cluster-wide false
+task queue MyFirstModule.TaskQueue_SPB057 created (070eb9be-a183-445f-b1a5-cb705a8a045b), parallelism 1, per node
+exit 0
+
+$ node jobs.mjs event-new MyFirstModule.SE_SPB057 MyFirstModule.MF_SPB021_Caller --every-minutes 1
+scheduled event MyFirstModule.SE_SPB057 created (69c32c87-09be-4060-834e-cbe5c646181a): runs MyFirstModule.MF_SPB021_Caller every 1 minute(s), the app's scheduled-event time zone, disabled (the Portal switches it on per environment)
+exit 0
+
+$ node jobs.mjs queue-use MyFirstModule.MF_SPB021_Caller --call MyFirstModule.MF_SPB021_Target --queue MyFirstModule.TaskQueue_SPB057
+MyFirstModule.MF_SPB021_Caller: the call to MyFirstModule.MF_SPB021_Target runs on MyFirstModule.TaskQueue_SPB057, no retry
+exit 0
+
+$ node jobs.mjs show queue MyFirstModule.TaskQueue_SPB057
+{
+ "$ID": "070eb9be-a183-445f-b1a5-cb705a8a045b",
+ "$Type": "Queues$Queue",
+ "$ModuleName": "MyFirstModule",
+ "$QualifiedName": "MyFirstModule.TaskQueue_SPB057",
+ "config": {
+  "$ID": "5f30fa6e-4908-4616-9970-51e1f1a6f9d2",
+  "$Type": "Queues$BasicQueueConfig",
+  "$UnitID": "070eb9be-a183-445f-b1a5-cb705a8a045b",
+  "$BaseTypes": [
+   "Queues$QueueConfig"
+  ],
+  "parallelismExpression": "1",
+  "clusterWide": false
+ },
+ "name": "TaskQueue_SPB057",
+ "documentation": "",
+ "excluded": false,
+ "exportLevel": "Hidden"
+}
+exit 0
+
+$ node jobs.mjs show event MyFirstModule.SE_SPB057
+{
+ "$ID": "69c32c87-09be-4060-834e-cbe5c646181a",
+ "$Type": "ScheduledEvents$ScheduledEvent",
+ "$ModuleName": "MyFirstModule",
+ "$QualifiedName": "MyFirstModule.SE_SPB057",
+ "schedule": {
+  "$ID": "de0d8df2-f220-4d17-ba8e-e440304084d1",
+  "$Type": "ScheduledEvents$MinuteSchedule",
+  "$UnitID": "69c32c87-09be-4060-834e-cbe5c646181a",
+  "$BaseTypes": [
+   "ScheduledEvents$Schedule"
+  ],
+  "multiplier": 1
+ },
+ "name": "SE_SPB057",
+ "documentation": "",
+ "excluded": false,
+ "exportLevel": "Hidden",
+ "startDateTime": "2026-11-19T21:09:35.335Z",
+ "timeZone": "Server",
+ "onOverlap": "SkipNext",
+ "interval": 1,
+ "intervalType": "Day",
+ "microflow": "MyFirstModule.MF_SPB021_Caller",
+ "enabled": false
+}
+exit 0
+
