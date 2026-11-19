@@ -44,30 +44,66 @@ Gaps:
 If this isn't done, every queue change stops for Josh to do it in Studio Pro by hand, or a
 script-written queue breaks the build at `mx check` with no warning.
 
+## Plan
+
+1. **Spike on the throwaway (11.12.6), then the 11.15 proof copy.** Read the schemas (`ped_get_schema`)
+   for `Queues$Queue`, its config kinds, `Queues$QueueSettings` and the retry element. Create a queue
+   with `jobs.mjs queue-new` and run `mx check`. Point a Call Microflow at it, with and without retries,
+   and run `mx check` again. Find the op that takes `queueSettings` off an action (`setProperty` to null
+   or `removeElement`). Note what Studio Pro's own editor writes that a raw write leaves out.
+2. **`jobs.mjs` queue settings.** `queue-new` and `queue-set` take a flag for every editable setting the
+   spike finds (at least `--parallel`, `--cluster-wide true|false`, `--doc`). Each write is read back
+   with `expect()`. The argument parsing moves into a pure `jobs-core.mjs` so tests can run without
+   Studio Pro.
+3. **`jobs.mjs` queue-use / queue-off.** `queue-use <Module.Flow> --call <Module.Called> --queue
+   <Module.Queue> [--retries N --retry-wait <spike's units>]` sets `queueSettings` on the matching
+   Call Microflow (and Call Java Action) in that flow. `queue-off <Module.Flow> --call <Module.Called>`
+   takes it off. With more than one matching call, it refuses and lists them with their ids, and
+   `--activity <id>` picks one. Retries are included (Q2).
+4. **Rename and delete through `restructure.mjs`.**
+   - Rename already repoints every reference. Prove that on a queue in use.
+   - Delete: a `queueSettings.queue` reference is taken out by removing that action's `queueSettings`,
+     so the step runs the work right away (Q1). It is reported like the other take-outs. `--replace-with`
+     still moves those steps to another queue.
+   - `jobs.mjs delete queue` and a new `jobs.mjs rename queue` hand off to `restructure.mjs`, so the
+     care lives in one place.
+5. **`mf-build.mjs`.** Its `queue` field is "unverified on 11.15". Verify it on 11.15, and add retries.
+6. **Tests.** `jobs-core` argument checks and refusals. `restructure` fixtures for a queue rename,
+   a delete with the reference taken out, and a delete with `--replace-with`.
+7. **Docs and release.** `studio-pro-authoring` (validation-and-patterns, system-module),
+   `autonomous/reference/tools.md`, research-notes plus the regenerated html. Minor bump, CHANGELOG,
+   push `main`, move `release`, then tag.
+
+## Decisions (Josh, Gate 1 2026-11-19)
+
+- **Q1: Deleting a queue still in use, with no replacement named.** The delete goes ahead and those
+  steps lose their queue setting, so they run the work right away. Not a stop.
+- **Q2: Retries.** Included. Pointing a step at a queue can also set its retry count and wait.
+
 ## Acceptance criteria
 
 - [ ] On the throwaway (11.12.6), a queue created with `jobs.mjs queue-new` passes `mx check` with no
-      errors, and so does the app after each edit and the delete below. Output saved as evidence.
+      errors, and so does the app after each edit, rename and delete below. Output saved as evidence.
 - [ ] Every setting the 11 queue schema exposes for editing can be changed with `jobs.mjs` (at
       least parallelism, cluster-wide or per-node, and documentation), and each change is read back and
       compared like the existing writes.
-- [ ] A queue can be renamed, and the actions that use it still point at it afterwards (or the rename
-      refuses and says why).
-- [ ] `delete queue` refuses while any microflow action's `queueSettings` names the queue and lists
-      those flows. `--force` is the only way past it.
-- [ ] A Call Microflow action can be pointed at a queue (and taken off one) by script or a documented
-      `model.mjs ops` recipe, and the result passes `mx check`.
-- [ ] Tests for the queue commands' argument checks and refusals are in `plugins/mendix-agentic/test/` and pass.
-- [ ] `studio-pro-authoring` and `autonomous/reference/tools.md` describe creating, editing and deleting
-      a queue, and research-notes records the `mx check` result (then regenerate research-notes.html).
+- [ ] A queue in use can be renamed, and every action that used it points at the new name afterwards.
+- [ ] Deleting a queue in use, with no replacement named, removes those actions' queue setting (the step
+      then runs the work right away) and lists them. With `--replace-with`, they point at the named queue.
+      Either way the app passes `mx check`.
+- [ ] A Call Microflow action can be pointed at a queue (with retries) and taken off one by `jobs.mjs`,
+      and the result passes `mx check` on 11.12.6 and on 11.15.
+- [ ] Tests for the queue commands' argument checks and refusals, and for the restructure queue cases,
+      are in `plugins/mendix-agentic/test/` and pass.
+- [ ] `studio-pro-authoring` and `autonomous/reference/tools.md` describe creating, editing, renaming and
+      deleting a queue, and research-notes records the `mx check` result (then regenerate research-notes.html).
 - [ ] Shipped as a suite release (version bump, CHANGELOG entry, `release` branch moved).
 
 ## Notes
 
 - Same script handles scheduled events, which have the same "not yet valid by `mx check`" note.
   That's out of scope here; it's SPB-052.
-- Gate 1 (2026-11-19): `planning/reviews/spb-051-gate-1.html`. Proposed: rename and delete go through
-  `restructure.mjs`, which already renames a document and updates its references. On delete it stops on a
-  `queueSettings.queue` reference, since `queue` isn't one of its pointer properties, or repoints it with
-  `--replace-with`. No second copy in `jobs.mjs`.
+- Gate 1 (2026-11-19): `planning/reviews/spb-051-gate-1.html`, answered. Agreed: rename and delete go through
+  `restructure.mjs`, which already renames a document and updates its references. Today its delete stops on a
+  `queueSettings.queue` reference, since `queue` isn't one of its pointer properties. That changes per Q1. No second copy in `jobs.mjs`.
 - Prove it on the throwaway (`planning\tools\open-app.ps1 -App throwaway`), never a real checkout.
