@@ -2,7 +2,7 @@
 id: SPB-055
 title: Prove task queue and scheduled event work on Studio Pro 11.12.2
 type: story
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: M
