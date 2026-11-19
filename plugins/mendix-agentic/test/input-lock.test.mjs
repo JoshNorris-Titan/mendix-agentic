@@ -296,7 +296,7 @@ const REGISTRY = {
   [`${OSP}launch-core.ps1`]: { kind: "library" },
   // builds the locked launch's PowerShell (close step included) and runs nothing itself: its text is order-checked
   [`${OSP}locked-launch.mjs`]: { kind: "builder" },
-  [`${OSP}open-studio-pro.ps1`]: { kind: "keyboard", allow: Array.of("Set-VersionPort $p.version $p.port", "$owner = Start-AppInStudioPro $p.studioPro @($p.args) $p.mpr $name") },
+  [`${OSP}open-studio-pro.ps1`]: { kind: "keyboard", allow: Array.of("Set-VersionPort $p.version $p.port", "$owner = Start-AppInStudioPro $p.studioPro $launchArgs $p.mpr $name") },
   "hooks/open-on-start.mjs": {
     kind: "node-entry", launcher: "LAUNCHER", allowFunctions: Array.of("launcherFor"),
     // inputLockName() is the test-only lock name, honoured only under the test runner for a test mutex name
