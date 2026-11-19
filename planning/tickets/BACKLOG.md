@@ -3,13 +3,13 @@
 
 # Backlog
 
-_53 tickets, 11 open._
+_54 tickets, 12 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 9 |
+| backlog | 10 |
 | ready | 1 |
 | in-progress | 1 |
 | done | 38 |
@@ -92,6 +92,7 @@ _done · 5/5 done_
 | [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | done | P2 | M |
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | in-progress | P2 | L |
 | [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | backlog | P3 | S |
+| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | backlog | P3 | S |
 
 ## Closed
 

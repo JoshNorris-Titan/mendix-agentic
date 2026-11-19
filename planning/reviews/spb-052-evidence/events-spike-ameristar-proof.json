@@ -1,0 +1,431 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-19T17:03:53.916Z",
+ "baseline": "The app contains: 0 errors.",
+ "controls": {
+  "missingMicroflow": [
+   "[error] [CE1613] \"The selected microflow 'Main.ZZ052_Missing' no longer exists.\" at Scheduled event 'Main.ZZ052_Event'"
+  ],
+  "noSchedule": [
+   "[error] [CE0190] \"Scheduled events of type Legacy are removed; right click for possible remedies.\" at Scheduled event 'Main.ZZ052_Event'"
+  ],
+  "hour25": []
+ },
+ "steps": [
+  {
+   "step": "event created: daily 04:00, Server time zone, disabled",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: every 15 minutes",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$MinuteSchedule",
+     "multiplier": 15
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: every 2 hours at :30",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$HourSchedule",
+     "multiplier": 2,
+     "minuteOffset": 30
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: weekdays 06:15",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$WeekSchedule",
+     "sunday": false,
+     "monday": true,
+     "tuesday": true,
+     "wednesday": true,
+     "thursday": true,
+     "friday": true,
+     "saturday": false,
+     "hourOfDay": 6,
+     "minuteOfHour": 15
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: monthly on the 1st at 02:00",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$MonthDateSchedule",
+     "multiplier": 1,
+     "monthOffset": 0,
+     "hourOfDay": 2,
+     "minuteOfHour": 0,
+     "dayOfMonth": 1
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: every 3 months on the last Friday 23:00",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$MonthWeekdaySchedule",
+     "multiplier": 3,
+     "monthOffset": 1,
+     "hourOfDay": 23,
+     "minuteOfHour": 0,
+     "daySelector": "Last",
+     "weekday": "Friday"
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: yearly 31 Dec 22:00",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$YearDateSchedule",
+     "month": 12,
+     "hourOfDay": 22,
+     "minuteOfHour": 0,
+     "dayOfMonth": 31
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: yearly first Monday of September 08:00",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$YearWeekdaySchedule",
+     "month": 9,
+     "hourOfDay": 8,
+     "minuteOfHour": 0,
+     "daySelector": "First",
+     "weekday": "Monday"
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "schedule: back to daily 04:00",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "microflow changed",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target2",
+    "enabled": false,
+    "timeZone": "Server",
+    "startDateTime": "2026-11-19T16:55:29.811Z",
+    "onOverlap": "SkipNext",
+    "documentation": "",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "start time, UTC time zone, delay-next overlap, documentation",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target2",
+    "enabled": false,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "enabled",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target2",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "renamed and back",
+   "result": {
+    "renamed": "ZZ052_Event2",
+    "back": "ZZ052_Event"
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "CONTROL: event pointed at a missing microflow (mx check must report it)",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Missing",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 1 errors.",
+   "mxErrors": [
+    "[error] [CE1613] \"The selected microflow 'Main.ZZ052_Missing' no longer exists.\" at Scheduled event 'Main.ZZ052_Event'"
+   ]
+  },
+  {
+   "step": "control undone",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "CONTROL: schedule taken off (the Legacy kind, CE0190 expected)",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": null
+   },
+   "mx": "The app contains: 1 errors.",
+   "mxErrors": [
+    "[error] [CE0190] \"Scheduled events of type Legacy are removed; right click for possible remedies.\" at Scheduled event 'Main.ZZ052_Event'"
+   ]
+  },
+  {
+   "step": "schedule put back",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "PROBE: an out-of-range time (hourOfDay 25)",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 25,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "time put back",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    }
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "event excluded",
+   "result": {
+    "name": "ZZ052_Event",
+    "microflow": "Main.ZZ052_Target",
+    "enabled": true,
+    "timeZone": "UTC",
+    "startDateTime": "2026-12-01T00:00:00Z",
+    "onOverlap": "DelayNext",
+    "documentation": "SPB-052 spike",
+    "interval": 1,
+    "intervalType": "Day",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    },
+    "excluded": true
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "clean up: event and fixtures deleted",
+   "result": "removed",
+   "mx": "The app contains: 0 errors."
+  }
+ ]
+}

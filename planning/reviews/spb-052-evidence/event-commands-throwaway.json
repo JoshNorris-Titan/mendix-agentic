@@ -1,0 +1,465 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-19T17:24:42.939Z",
+ "baseline": "The app contains: 0 errors.",
+ "steps": [
+  {
+   "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --daily 04:00",
+   "output": [
+    "scheduled event MyFirstModule.ZZ052_E created (67e6f52f-295d-4a35-bb85-d40e49df9bab): runs MyFirstModule.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --every-minutes 15",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target every 15 minute(s), app time zone, disabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$MinuteSchedule",
+     "multiplier": 15
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --hourly 2 --at-minute 30",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target every 2 hour(s) at minute 30, app time zone, disabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$HourSchedule",
+     "multiplier": 2,
+     "minuteOffset": 30
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --weekly mon,wed,fri --at 06:15",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target mon,wed,fri at 06:15, app time zone, disabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$WeekSchedule",
+     "sunday": false,
+     "monday": true,
+     "tuesday": false,
+     "wednesday": true,
+     "thursday": false,
+     "friday": true,
+     "saturday": false,
+     "hourOfDay": 6,
+     "minuteOfHour": 15
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --monthly 1 --at 02:00",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target day 1 of every 1 month(s) at 02:00, app time zone, disabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$MonthDateSchedule",
+     "multiplier": 1,
+     "monthOffset": 0,
+     "hourOfDay": 2,
+     "minuteOfHour": 0,
+     "dayOfMonth": 1
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --monthly last-friday --at 23:00 --every-months 3 --month-offset 1",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target the last Friday of every 3 month(s) at 23:00, app time zone, disabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$MonthWeekdaySchedule",
+     "multiplier": 3,
+     "monthOffset": 1,
+     "hourOfDay": 23,
+     "minuteOfHour": 0,
+     "daySelector": "Last",
+     "weekday": "Friday"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --yearly 12/31 --at 22:00",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target every year on 12/31 at 22:00, app time zone, disabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$YearDateSchedule",
+     "month": 12,
+     "hourOfDay": 22,
+     "minuteOfHour": 0,
+     "dayOfMonth": 31
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --yearly 9/first-monday --at 08:00",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target every year on the first Monday of month 9 at 08:00, app time zone, disabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$YearWeekdaySchedule",
+     "month": 9,
+     "hourOfDay": 8,
+     "minuteOfHour": 0,
+     "daySelector": "First",
+     "weekday": "Monday"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --daily 04:00 --microflow MyFirstModule.ZZ052_Target2 --time-zone utc --overlap delay --start 2026-12-01T04:00:00Z --doc SPB-052 proof --enabled true",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target2 daily at 04:00, UTC, enabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target2",
+    "timeZone": "UTC",
+    "enabled": true,
+    "excluded": false,
+    "onOverlap": "DelayNext",
+    "startDateTime": "2026-12-01T04:00:00Z",
+    "documentation": "SPB-052 proof",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --excluded true",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target2 daily at 04:00, UTC, enabled, excluded"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target2",
+    "timeZone": "UTC",
+    "enabled": true,
+    "excluded": true,
+    "onOverlap": "DelayNext",
+    "startDateTime": "2026-12-01T04:00:00Z",
+    "documentation": "SPB-052 proof",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --excluded false --time-zone server",
+   "output": [
+    "MyFirstModule.ZZ052_E: runs MyFirstModule.ZZ052_Target2 daily at 04:00, app time zone, enabled"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target2",
+    "timeZone": "Server",
+    "enabled": true,
+    "excluded": false,
+    "onOverlap": "DelayNext",
+    "startDateTime": "2026-12-01T04:00:00Z",
+    "documentation": "SPB-052 proof",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new MyFirstModule.ZZ052_E2 MyFirstModule.ZZ052_WithParam --daily 04:00",
+   "output": [],
+   "refused": "MyFirstModule.ZZ052_WithParam takes Text; a scheduled event can only run a microflow with no parameters",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --microflow MyFirstModule.ZZ052_Missing",
+   "output": [],
+   "refused": "no Microflows$Microflow named MyFirstModule.ZZ052_Missing",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-set MyFirstModule.ZZ052_E --daily 25:00",
+   "output": [],
+   "refused": "--daily's hour is a whole number from 0 to 23",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --daily 04:00",
+   "output": [],
+   "refused": "MyFirstModule.ZZ052_E already exists; change it with event-set",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs rename event MyFirstModule.ZZ052_E --to ZZ052_E2",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "restructure.mjs rename MyFirstModule.ZZ052_Target2 --to ZZ052_Target3",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "microflow": "MyFirstModule.ZZ052_Target3",
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "restructure.mjs delete MyFirstModule.ZZ052_Target3",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "deletedAlong": [
+     "MyFirstModule.ZZ052_E2 (scheduled event that ran MyFirstModule.ZZ052_Target3)"
+    ],
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --weekly sat --at 01:00",
+   "output": [
+    "scheduled event MyFirstModule.ZZ052_E created (3353adb2-9314-48c3-a577-8178ad9951a1): runs MyFirstModule.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs delete event MyFirstModule.ZZ052_E",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "deletedAlong": [
+     "MyFirstModule.ZZ052_Target"
+    ],
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  }
+ ],
+ "restructurePlans": [
+  {
+   "action": "rename",
+   "target": "MyFirstModule.ZZ052_E",
+   "to": "ZZ052_E2",
+   "report": {
+    "action": "rename",
+    "target": "MyFirstModule.ZZ052_E",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [],
+    "moved": [],
+    "renamed": [
+     "MyFirstModule.ZZ052_E -> ZZ052_E2"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "rename",
+   "target": "MyFirstModule.ZZ052_Target2",
+   "to": "ZZ052_Target3",
+   "report": {
+    "action": "rename",
+    "target": "MyFirstModule.ZZ052_Target2",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "MyFirstModule.ZZ052_E2: MyFirstModule.ZZ052_Target2 -> MyFirstModule.ZZ052_Target3"
+    ],
+    "moved": [],
+    "renamed": [
+     "MyFirstModule.ZZ052_Target2 -> ZZ052_Target3"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "MyFirstModule.ZZ052_Target3",
+   "report": {
+    "action": "delete",
+    "target": "MyFirstModule.ZZ052_Target3",
+    "deleted": [
+     "MyFirstModule.ZZ052_Target3"
+    ],
+    "deletedAlong": [
+     "MyFirstModule.ZZ052_E2 (scheduled event that ran MyFirstModule.ZZ052_Target3)"
+    ],
+    "fixed": [],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "MyFirstModule.ZZ052_E",
+   "report": {
+    "action": "delete",
+    "target": "MyFirstModule.ZZ052_E",
+    "deleted": [
+     "MyFirstModule.ZZ052_E"
+    ],
+    "deletedAlong": [
+     "MyFirstModule.ZZ052_Target"
+    ],
+    "fixed": [],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  }
+ ],
+ "cleanedUp": "The app contains: 0 errors.",
+ "ok": true
+}
