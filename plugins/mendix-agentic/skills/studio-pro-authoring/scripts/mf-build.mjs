@@ -217,7 +217,15 @@ for (const r of spec.roles || []) follow.push({ path: "/allowedModuleRoles", ope
 // The return type's shape depends on the Studio Pro version (SPB-055): 11.15 takes a plain string ("Void") with the
 // entity beside it in returnTypeEntity; 11.12.2 and 11.12.6 refuse a string ("/returnType: Expected an object, got
 // string") and take {type, entity}. --version, else the workspace's studioProVersion; unset keeps the 11.15 shape.
-const version = typeof opts.version === "string" ? opts.version : readProject(findWorkspace()).studioProVersion;
+if (opts.version === true) stop(2, "usage: --version takes a Studio Pro version, e.g. --version 11.12.2");
+let version = opts.version;
+if (typeof version !== "string") {
+  const project = readProject(findWorkspace());
+  version = project.studioProVersion;
+  // no version is quietly the 11.15 shape, which 11.12.x refuses without an error flag: say so (stderr, so a printed
+  // outline stays clean JSON), with any reason the settings file gave
+  if (!version) console.error(`NOTE: no Studio Pro version (no --version, no studioProVersion in .claude/mendix-project.json${project.problems?.length ? `; ${project.problems.join("; ")}` : ""}), so the return type is 11.15's string. On 11.12.x pass --version.`);
+}
 const objectReturnType = /^11\.12\./.test(String(version ?? ""));
 const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects, flows };

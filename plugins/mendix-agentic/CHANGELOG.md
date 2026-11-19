@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.20.0 (2026-11-19)
+
+**Task queues and scheduled events are proven on Studio Pro 11.12.2, and new flows built from a spec work on 11.12.x
+(SPB-055).** 2.18.0 and 2.19.0 were proven on 11.12.6 and 11.15.0 only. On a Titan Time copy (11.12.2), every queue and
+scheduled-event command (and restructure's handling of both) passed with `mx check` 0 errors after every step; the
+schemas match 11.12.6. One thing failed, and it is fixed:
+- **`mf-build.mjs` sends the return type in the shape the version takes.** Studio Pro 11.12.2 and 11.12.6 refuse a new
+  microflow whose `returnType` is the string `"Void"` (`Expected an object, got string`), and 11.12.2 answers that
+  refusal without flagging it an error. `mf-build.mjs` sent the string (11.15's shape), so a flow built from a spec
+  never got created on 11.12.x. It now sends `{type: "Void"}` (or `{type: "Object", entity}`) on 11.12.x, from
+  `--version` or the workspace's `studioProVersion`; 11.15, and no version, keep the string. A queued call built this
+  way passes `mx check` on 11.12.2, 11.12.6 and 11.15.0.
+- **Found on the way:** on 11.12.2 a create over the connection reaches disk, but the updates after it wait for a save.
+  The after-write note's `save-app.ps1` saves them (first proof of that save on a really unsaved change), so nothing
+  changes there; `tested-limits.md` and `scripts.md` now say so.
+- **What each project gets:** Titan Time, WebCoQuote, DataConnect and Purchasing (11.12.2) can rely on queue and event
+  work, and Brookfield (11.12.6) and those four can build new flows from a spec.
+- **What a project must do:** nothing. Keep `studioProVersion` set in `.claude/mendix-project.json` (every current
+  project has it); without it `mf-build.mjs` builds 11.15's shape and says so on stderr (with the
+  settings file's problem, if it has one). A bare `--version` is refused.
+
 ## 2.19.0 (2026-11-19)
 
 **Scheduled events: create, change, rename, delete and move, with no person (SPB-052).** Until now a session could
