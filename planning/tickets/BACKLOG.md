@@ -11,7 +11,7 @@ _59 tickets, 14 open._
 | --- | --- |
 | backlog | 10 |
 | ready | 3 |
-| in-progress | 1 |
+| in-review | 1 |
 | done | 40 |
 | cancelled | 5 |
 
@@ -19,7 +19,7 @@ _59 tickets, 14 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | in-progress | P1 | M |
+| [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -97,7 +97,7 @@ _done · 5/5 done_
 | [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | ready | P3 | S |
 | [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | done | P2 | M |
 | [SPB-056](SPB-056-prove-mf-build-s-other-step-kinds-on-studio-pro.md) | Prove mf-build's other step kinds on Studio Pro 11.12.x | task | backlog | P3 | M |
-| [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | in-progress | P1 | M |
+| [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | in-review | P1 | M |
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | ready | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
 

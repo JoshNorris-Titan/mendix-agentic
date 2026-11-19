@@ -2,7 +2,7 @@
 id: SPB-057
 title: "A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck"
 type: bug
-status: in-progress
+status: in-review
 priority: P1
 epic: 
 estimate: M
@@ -36,9 +36,9 @@ If not fixed: in a hand session, every model-service write (queues, events, `que
 - [x] A hands-off run's gate is unchanged (current ticket + review-page line); tests cover both modes
 - [x] `open-studio-pro` starts the model service on every launch of a project set up for it (`autonomous.app` and `autonomous.modelPort`), without automation mode, so a hand session reaches `jobs.mjs` without relaunching through `open-app.ps1` (Gate 1, 2026-11-19: always, and the service only)
 - [x] Proof on the throwaway app (or a proof copy): a hand session past Gate 1 runs `jobs.mjs queue-new`, `event-new` and `queue-use`; output in Notes
-- [ ] Plugin release (version bump, CHANGELOG saying what a project gets), plugin tests pass, `release` branch moved
+- [x] Plugin release (version bump, CHANGELOG saying what a project gets), plugin tests pass, `release` branch moved
 - [x] `studio-pro-authoring` / `tools.md` / README say how a hand session reaches the model-service scripts
-- [ ] Diff reviewed by a fresh no-context subagent
+- [x] Diff reviewed by a fresh no-context subagent
 
 ## Notes
 
@@ -58,3 +58,5 @@ Repro: open an 11.12.2 workspace with `workflow.skip: ["plan"]` and an `autonomo
   - `2-hand-session-writes.txt`: with Gate 1 approved and no MENDIX_TICKET or MENDIX_AUTONOMOUS_RUN, `gate.mjs 3` ok; `queue-new`, `event-new --every-minutes 1` and `queue-use` all succeeded and read back.
   - `3-mx-check.txt`: `mx check` 0 errors with the queue, the event and the changed flow on disk.
   - `4-cleanup.txt`: `queue-off`, `delete event`, `delete queue`. **`delete event` also deleted MF_SPB021_Caller and MF_SPB021_Target** (the throwaway's existing SPB-021 fixtures, which only the proof event used), as restructure's orphan rule does. Restored by closing Studio Pro and `git checkout HEAD` of the two units and the .mpr (the .mpr differed from HEAD only by those two Unit rows and the transaction id); throwaway `git status` clean, `mx check` 0 errors, every .mpr table identical to HEAD.
+- **Reviews (fresh no-context subagents).** Round 1 on a7d4c32..working tree: (1) any leftover Gate 1 approval opened the gate, not just the work in progress: fixed, the ticket is now the newest Gate 1 record or plan, approved or not; (2) writes pass before a plan approval in projects with a plan stop: Josh's Gate 1 choice, left for him; (3) a run could clear `MENDIX_AUTONOMOUS_RUN` and self-write a Gate 1 record: deliberate circumvention, the gate catches slips (as the hook does), left for him; (4) release not cut: done; (5) token written before a failed launch: harmless, skipped; (6) `approval.at` unchecked and modelPort = mcpPort unwarned: fixed. Round 2 on the fixes: (1) an older run's review-page approval (current-ticket never cleared) still opened the gate for newer work: fixed, it counts only when its ticket is the work in progress; (2) `<ticket>.build-notes.json` counted as a ticket: fixed; (3) a non-integer modelPort silently got no service: now warns. The round-2 fixes (approvals.mjs writeGate/handTicket, launch.mjs warning, tests) weren't reviewed a third time.
+- **Released** as mendix-agentic 2.21.0 (53c982b): tag `mendix-agentic--v2.21.0` and `release` both at 53c982b (`git ls-remote origin refs/heads/release`). Tests 586 pass, 0 fail.
