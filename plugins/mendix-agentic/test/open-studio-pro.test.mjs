@@ -98,6 +98,50 @@ test("the launch settings need no autonomous block, and Josh's launch adds no ar
   } finally { bare.done(); }
 });
 
+test("Josh's launch turns on the model service, and only that, for a project set up for it (SPB-057)", async () => {
+  const { launchSettings, plan } = await load(LAUNCH);
+  const { readSettings } = await load(path.join(ROOT, "lib", "settings.mjs"));
+  const w = await workspace({ autonomous: { app: "demo", modelPort: 8796 } });
+  try {
+    const s = readSettings(w.ws);
+    const mine = launchSettings(s).settings;
+    assert.equal(mine.modelApp, "demo");
+    assert.equal(mine.modelPort, 8796);
+    assert.deepEqual(mine.args, [], "no automation mode on Josh's launch");
+    // a hands-off run's launch (open-app.ps1) starts the service itself
+    const run = launchSettings(s, { handsOff: true }).settings;
+    assert.equal(run.modelPort, null);
+    // a taken model port only warns
+    const taken = await plan(w.ws, { facts: { ...calm, savedBy: "11.12.6", actualBranch: "main", modelPortHolder: 4 } });
+    assert.deepEqual(taken.refuse, []);
+    assert.ok(taken.warn.some((x) => /model service's port 8796 is already listening \(pid 4\)/.test(x)), taken.warn.join("\n"));
+    const free = await plan(w.ws, { facts: { ...calm, savedBy: "11.12.6", actualBranch: "main", modelPortHolder: null } });
+    assert.ok(!free.warn.some((x) => /model service/.test(x)));
+  } finally { w.done(); }
+  // no model port, or no app to name the token after: no service
+  for (const autonomous of [{ app: "demo" }, { modelPort: 8796 }]) {
+    const n = await workspace({ autonomous });
+    try {
+      const st = launchSettings(readSettings(n.ws)).settings;
+      assert.equal(st.modelPort, null, JSON.stringify(autonomous));
+      assert.equal(st.modelApp, null);
+    } finally { n.done(); }
+  }
+  const bare = await workspace({});
+  try { assert.equal(launchSettings(readSettings(bare.ws)).settings.modelPort, null); } finally { bare.done(); }
+});
+
+test("the launchers share one model-service step (launch-core.ps1 Get-ModelServiceArgs)", () => {
+  const core = fs.readFileSync(path.join(ROOT, "skills", "open-studio-pro", "scripts", "launch-core.ps1"), "utf8");
+  const mine = fs.readFileSync(path.join(ROOT, "skills", "open-studio-pro", "scripts", "open-studio-pro.ps1"), "utf8");
+  const run = fs.readFileSync(path.join(ROOT, "skills", "autonomous", "scripts", "open-app.ps1"), "utf8");
+  assert.match(core, /function Get-ModelServiceArgs/);
+  assert.match(core, /icacls \$tokenFile \/inheritance:r/);
+  assert.match(mine, /Get-ModelServiceArgs \$p\.modelApp \$p\.modelPort/);
+  assert.match(run, /Get-ModelServiceArgs \$App \$a\.modelPort/);
+  for (const f of [mine, run]) assert.doesNotMatch(f, /web-server-access-token=\$token/, "the token step lives only in launch-core.ps1");
+});
+
 test("the plan: a clean workspace has nothing to refuse; the wrong version and branch are caught", async () => {
   const { plan, readSavedBy } = await load(LAUNCH);
   const ok = await workspace({});

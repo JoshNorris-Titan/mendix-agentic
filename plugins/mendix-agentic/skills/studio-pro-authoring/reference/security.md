@@ -198,7 +198,7 @@ delete allowed, a role added) is a security change Josh approves in the plan (`g
 ## Module roles on a user role
 
 The connection can't reach project security, but Studio Pro's model service can (the app opened
-with `open-app.ps1` and a `modelPort`). Add or remove module roles on an existing user role with:
+through the suite, with an `autonomous.app` and `modelPort`). Add or remove module roles on an existing user role with:
 
 `node <autonomous scripts>/security.mjs user-role-modules <UserRole> [--add Mod.Role,...] [--remove Mod.Role,...]`
 

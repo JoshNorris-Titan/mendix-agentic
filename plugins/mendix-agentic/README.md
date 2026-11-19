@@ -136,7 +136,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `autonomous.app` | the project's name, as kebab-case | the run's name for the app (state, logs, the app list the PowerShell scripts read) |
 | `autonomous.reviewPort` | `8810` | the port of the run's local review page |
 | `autonomous.reviewLink` | `http://127.0.0.1:<reviewPort>` | the review page's address as the run links it |
-| `autonomous.modelPort` | `mcpPort` + 1000 | the port of the run's model service (`open-app.ps1`, `model.mjs`) |
+| `autonomous.modelPort` | `mcpPort` + 1000 | the port of the model service (`model.mjs`), which the suite's launches start: a hands-off run's (`open-app.ps1`) and Josh's own (`open-studio-pro.ps1`, which needs `autonomous.app` too) |
 | `autonomous.studioProArgs` | `["--enable-automation-mode"]` | the arguments a run opens Studio Pro with (Josh's own launch adds none) |
 | `autonomous.commitVia` | `"git"` | how a run commits: `"git"` on the command line, or `"studio-pro"` through Studio Pro's own Version Control (`commit.mjs`; a named exception to the safety floor) where a command-line commit would break the project's deploys |
 | `autonomous.runConfiguration` | none | the run configuration Studio Pro is set to before a run opens it, for a project with several |

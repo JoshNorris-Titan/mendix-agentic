@@ -21,8 +21,8 @@ node <scripts>/json.mjs update Main.JSON_Order order-sample-v2.json # fields add
 node <scripts>/json.mjs show Main.JSON_Order
 ```
 
-- **The model service has to be on.** It runs only when the suite opened Studio Pro (`open-app.ps1`, with
-  `autonomous.modelPort` set). If Studio Pro was opened by hand: when it has no unsaved work, close it and reopen it
+- **The model service has to be on.** It runs only when the suite opened Studio Pro (`open-studio-pro.ps1` or
+  `open-app.ps1`, with `autonomous.app` and `autonomous.modelPort` set). If Studio Pro was opened by hand: when it has no unsaved work, close it and reopen it
   through the suite; when it has unsaved work, ask Josh first (Josh's rule, 2026-11-16). Never fall back to MCP.
 - **The sample decides the types.** Use a real sample with every field present and a real value: `json.mjs` refuses
   nulls, empty lists, a list of plain values with more than one type, and list items that disagree on a field's type.

@@ -1,5 +1,6 @@
-// The box's route into the app model with no add-on: Studio Pro's internal model service, which
-// open-app.ps1 starts on 127.0.0.1 with a fresh token for an app that has a modelPort in its autonomous settings.
+// The box's route into the app model with no add-on: Studio Pro's internal model service, which the suite's launches
+// (open-app.ps1, and Josh's own open-studio-pro.ps1) start on 127.0.0.1 with a fresh token for an app that has an
+// app and a modelPort in its autonomous settings.
 // The same endpoints Studio Pro's own ModelAccessApi uses: /model/units, /model/unit/by-id/, /model/query,
 // /model/operations. Every write first checks that Gate 3 may start (approvals.mjs writeGate: the review-page approval in
 // a hands-off run; in a session Josh drives, that or his Gate 1 approval with the plan written), because the approval hook only
@@ -18,7 +19,7 @@ import { cfg, writeGate } from "./approvals.mjs";
 
 export function model(app = cfg.app) {
   const tokenFile = path.join(process.env.LOCALAPPDATA ?? "", "mendix-agentic", `${app}.model-token`);
-  if (!fs.existsSync(tokenFile)) throw new Error(`no model service token for ${app}; open it with open-app.ps1 (the workspace's autonomous settings need a modelPort)`);
+  if (!fs.existsSync(tokenFile)) throw new Error(`no model service token for ${app}; open the app through the suite (open-studio-pro.ps1, or open-app.ps1 in a hands-off run; the workspace's autonomous settings need an app and a modelPort)`);
   const [port, token] = fs.readFileSync(tokenFile, "utf8").trim().split(" ");
   async function req(method, p, body) {
     let r, text;
@@ -28,7 +29,7 @@ export function model(app = cfg.app) {
       text = await r.text();
     } catch (e) {
       if (e.name === "TimeoutError") throw new Error(`the model service on 127.0.0.1:${port} didn't answer ${method} ${p} within 2 minutes; Studio Pro may be stuck. Check what the call changed, then restart Studio Pro through the suite`);
-      throw new Error(`the model service on 127.0.0.1:${port} didn't answer (${e.cause?.code ?? e.message}); is ${app} open?`);
+      throw new Error(`the model service on 127.0.0.1:${port} didn't answer (${e.cause?.code ?? e.message}); is ${app} open, and was it opened through the suite (open-studio-pro.ps1 or open-app.ps1)? A Studio Pro opened any other way has no model service`);
     }
     if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${text.slice(0, 400)}`);
     try { return JSON.parse(text); } catch { return text; }

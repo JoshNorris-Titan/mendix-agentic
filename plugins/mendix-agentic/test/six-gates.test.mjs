@@ -309,6 +309,62 @@ test("hands-off run: Gate 3 needs the plan approved, nothing else; another gate'
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+test("a session Josh drives: model writes pass on his Gate 1 approval with the plan written; a run still needs the review page (SPB-057)", () => {
+  const ws = runWorkspace();
+  // no run's approval, no current ticket: only the hand session's own gates
+  fs.rmSync(path.join(ws, ".claude", "state", "autonomous", "current-ticket"));
+  const gate1 = (t, page) => { fs.mkdirSync(path.join(ws, "work", "gate-1"), { recursive: true }); fs.writeFileSync(path.join(ws, "work", "gate-1", `${t}.json`), JSON.stringify(page)); };
+  const envOf = (extra = {}) => { const e = { ...process.env, MENDIX_WORKSPACE: ws, ...extra }; delete e.MENDIX_AUTONOMOUS_RUN; delete e.MENDIX_TICKET; return { ...e, ...extra }; };
+  const write = (extra) => JSON.parse(spawnSync("node", ["--input-type=module", "-e", `const a = await import(${JSON.stringify(APPROVALS)}); console.log(JSON.stringify(a.writeGate()));`], { cwd: ws, encoding: "utf8", env: envOf(extra) }).stdout);
+  const gateCli = (extra) => spawnSync("node", [path.join(PLUGIN, "skills", "autonomous", "scripts", "gate.mjs"), "3"], { cwd: ws, encoding: "utf8", env: envOf(extra) });
+  try {
+    let r = write();
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /no ticket with an approved Gate 1 and a written plan/);
+    assert.match(r.fix, /session Josh drives/);
+    // Gate 1 written but not approved yet: no
+    gate1("email-templates", { round: 2 });
+    fs.writeFileSync(path.join(ws, "work", "plans", "email-templates-2026-11-19.md"), "# plan\n");
+    assert.equal(write({ MENDIX_TICKET: "email-templates" }).ok, false);
+    assert.match(write({ MENDIX_TICKET: "email-templates" }).reason, /isn't approved yet/);
+    // approved in an earlier round than the page is on: no (Gate 1 reopened after the approval)
+    gate1("email-templates", { round: 2, approval: { answer: "approved", round: 1, at: "2026-11-19" } });
+    assert.match(write({ MENDIX_TICKET: "email-templates" }).reason, /approved in round 1 but is now on round 2/);
+    // an answer that isn't an approval: no
+    gate1("email-templates", { round: 2, approval: { answer: "maybe", round: 2, at: "2026-11-19" } });
+    assert.match(write({ MENDIX_TICKET: "email-templates" }).reason, /isn't in its own shape/);
+    // approved for the latest round, with a dated plan (work with no ticket): yes, found without MENDIX_TICKET
+    gate1("email-templates", { round: 2, approval: { answer: "approved", round: 2, at: "2026-11-19" } });
+    r = write();
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.ticket, "email-templates");
+    const g = gateCli();
+    assert.equal(g.status, 0, g.stdout + g.stderr);
+    assert.match(g.stdout, /^ok: Gate 3 may start for email-templates/);
+    // approved but no plan yet: no
+    gate1("T-9", { approval: { answer: "approved-auto-approve", round: 1, at: "2026-11-19" } });
+    assert.match(write({ MENDIX_TICKET: "T-9" }).reason, /no plan for it in work\/plans/);
+    // its plan written: yes (round defaults to 1)
+    fs.writeFileSync(path.join(ws, "work", "plans", "T-9.md"), "# plan\n");
+    assert.equal(write({ MENDIX_TICKET: "T-9" }).ok, true);
+    // without MENDIX_TICKET, the approved ticket whose plan changed last
+    const later = new Date(Date.now() + 60000);
+    fs.utimesSync(path.join(ws, "work", "plans", "T-9.md"), later, later);
+    assert.equal(write().ticket, "T-9");
+    // a plan named like another ticket's prefix doesn't count for this one
+    gate1("T", { approval: { answer: "approved", round: 1, at: "2026-11-19" } });
+    assert.match(write({ MENDIX_TICKET: "T" }).reason, /no plan for it/);
+    // a hands-off run never takes Gate 1's approval: it needs the review page
+    r = write({ MENDIX_AUTONOMOUS_RUN: "T-1", MENDIX_TICKET: "T-9" });
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /no current ticket/);
+    assert.match(r.fix, /review page/);
+    const rg = gateCli({ MENDIX_AUTONOMOUS_RUN: "T-1" });
+    assert.equal(rg.status, 1);
+    assert.match(rg.stdout, /^REFUSED: no current ticket\. Model writes wait for Josh's approval on the review page\./);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
 test("hands-off run: gate results are Gates 4 and 5 with a version marker; commit and merge read them the same way", async () => {
   const { notGreen, GATES_VERSION, GATES } = await import(pathToFileURL(path.join(PLUGIN, "skills", "autonomous", "scripts", "gates-file.mjs")).href);
   assert.deepEqual(GATES, ["4", "5"]);

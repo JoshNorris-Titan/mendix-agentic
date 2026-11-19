@@ -50,6 +50,13 @@ run). It backs up `%LOCALAPPDATA%\Mendix\Settings.sqlite` to `settings-backups\`
 that version's MCP port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new
 Studio Pro, then waits for the MCP server to answer with the app open.
 
+**The model service comes on too** for a project with `autonomous.app` and `autonomous.modelPort`
+(suite 2.21.0): a fresh token in `%LOCALAPPDATA%\mendix-agentic\<app>.model-token` and Studio Pro's
+`--web-server-*` start-up switches, nothing else (no automation mode). That lets a session Josh drives
+run the scripts that write through it (task queues, scheduled events, layouts, security), on his
+Gate 1 approval (`autonomous/reference/tools.md`). A Studio Pro opened another way has no model
+service; a taken model port only warns.
+
 ## 4. After the launch
 
 A session started before the launch connects when it searches for the mendix tools: run ToolSearch

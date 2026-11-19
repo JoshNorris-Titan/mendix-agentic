@@ -1,10 +1,15 @@
 # Studio Pro steps with no person
 
 The connection (the `mendix` MCP server) can't reach everything. These scripts in `<scripts>` do
-the rest through Studio Pro's internal model service, which `open-app.ps1` starts with a fresh
-token each launch, or through Studio Pro's own UI. Every command reads its change back and refuses
-on a mismatch. Every model write checks Gate 3 first (`gate.mjs`), because the approval hook only
-sees connection tools. Run them from the workspace root. Proven on Studio Pro 11.12.6 (in the
+the rest through Studio Pro's internal model service, which the suite's launches start with a fresh
+token each launch (`open-app.ps1`, and Josh's own `open-studio-pro.ps1` for a project with
+`autonomous.app` and `autonomous.modelPort`), or through Studio Pro's own UI. Every command reads its change
+back and refuses on a mismatch. Every model write checks Gate 3 first, because the approval hook only
+sees connection tools:
+- **A hands-off run:** the current ticket's plan approved on the review page.
+- **A session Josh drives:** that, or his Gate 1 approval: `work/gate-1/<ticket>.json` approved for its latest
+  round, and the plan written (`work/plans/<ticket>.md`, or `<ticket>-<date>.md`). The ticket is `MENDIX_TICKET`
+  when set, else the approved one whose plan changed last. `node <scripts>/gate.mjs 3` says which ticket passed. Run them from the workspace root. Proven on Studio Pro 11.12.6 (in the
 studio-pro-box research) and 11.12.2 (on a copy of Titan Time); on another version, prove each
 before relying on it.
 
