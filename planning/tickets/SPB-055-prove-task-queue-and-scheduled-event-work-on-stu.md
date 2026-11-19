@@ -23,7 +23,7 @@ requested_by:
 - [x] The SPB-051 and SPB-052 proof scripts (`prove-queues`, `prove-queue-commands`, `prove-mf-build-queue`, `prove-events`, `prove-event-commands`) run on `tt-proof` (11.12.2) and every step passes `mx check`; evidence saved under `planning/reviews/spb-051-evidence/` and `spb-052-evidence/` as `*-tt-proof.json`, plus `schema-11.12.2.txt`
 - [x] Anything that fails on 11.12.2 is fixed in the suite in this ticket (Josh: fix everything here, no refuse-and-ticket), and the five proofs re-run clean on 11.12.2, 11.12.6 and 11.15.0
 - [x] Docs say 11.12.2 where they now say "11.12.6 and 11.15.0" for queues and events (`autonomous/reference/tools.md`, `studio-pro-authoring/reference/scripts.md`, research notes regenerated)
-- [ ] Released as a patch (or minor if code changed) with a CHANGELOG entry naming the four 11.12.2 projects, `release` branch moved to the tag
+- [x] Released as a patch (or minor if code changed) with a CHANGELOG entry naming the four 11.12.2 projects, `release` branch moved to the tag
 
 ## Notes
 
@@ -51,3 +51,9 @@ Evidence (2026-11-19, tt-proof 11.12.2, module `ZZ_SaveTest`):
 - Plugin tests: 582 pass, 0 fail.
 - Housekeeping: 11.12.2's MCP port put back to 7787 (WebCoQuote's) after the run; proof Studio Pros stopped (all
   work saved and checked); Josh's own Titan Time Studio Pro left alone.
+- Fresh-context review (no session context), 3 findings, all fixed before release: (1) release lock not taken, so
+  the bump could be auto-pushed with no tag (lock taken, released by the README steps); (2) a settings file that
+  won't parse silently built 11.15's shape (now a stderr NOTE naming the problem); (3) a bare `--version` was
+  ignored (now refused, exit 2). Tests for 2 and 3; 583 pass, 0 fail.
+- Criterion 4: released 2.20.0 (commit d3205c1, tag `mendix-agentic--v2.20.0`); `git ls-remote origin
+  refs/heads/release` = d3205c12dade55572451f57bcfe00cd1cc0fee37 = the tag's commit. Lock ended.
