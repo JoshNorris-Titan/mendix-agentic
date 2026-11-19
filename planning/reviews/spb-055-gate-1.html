@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-055 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Background work and scheduled jobs, proven on the older Studio Pro too</h1><div class="tag">SPB-055 · Feature · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>The last two releases let Claude set up and change background work queues and scheduled jobs on its own. Both were only tried on the two newer Studio Pro versions (Brookfield's and Ameristar's). Titan Time, WebCoQuote, DataConnect and Purchasing all run the older one, so on those four nobody has checked that it works.</p>
+<p>I'll run the same tests on the copy of Titan Time, which runs that older version, and check the app passes Mendix's full check after every step. Anything that breaks gets fixed so it works on all three versions. If something can't be fixed, Claude stops on that version with a plain message instead of making a mess, and I file a ticket for it.</p>
+<p>Afterwards the notes name the older version alongside the other two, and it ships as a release that says what those four projects get.</p></section>
+
+<section><h2>1. WebCoQuote is open in Studio Pro right now</h2>
+<p class="tag">It runs the same older version as the Titan Time copy. Only one copy of that version can be open for this kind of test, so WebCoQuote has to close first. Closing it myself could lose anything you haven't saved.</p>
+<label><input type="radio" name="q1" value="I'll close WebCoQuote and tell you" checked> I'll close WebCoQuote myself and tell you <i>(recommended: you know whether anything in it is unsaved)</i></label>
+<label><input type="radio" name="q1" value="Close it for me, nothing is unsaved"> Close it for me, nothing in it is unsaved</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. If something doesn't work on the older version</h2>
+<label><input type="radio" name="q2" value="Fix it now if small, else refuse on that version and ticket it" checked> Fix it in this ticket if it's small; if it's big, make Claude refuse that step on the older version and ticket the fix <i>(recommended: those four projects never get something half-working)</i></label>
+<label><input type="radio" name="q2" value="Fix everything in this ticket"> Fix everything in this ticket, however big</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-055 Gate 1\n1. WebCoQuote open: ${g('q1')}\n2. If something fails on the older version: ${g('q2')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>

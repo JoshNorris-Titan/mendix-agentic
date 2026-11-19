@@ -3,7 +3,7 @@
 
 # Backlog
 
-_54 tickets, 10 open._
+_55 tickets, 11 open._
 
 ## Status
 
@@ -11,12 +11,15 @@ _54 tickets, 10 open._
 | --- | --- |
 | backlog | 9 |
 | ready | 1 |
+| in-progress | 1 |
 | done | 39 |
 | cancelled | 5 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | in-progress | P2 | M |
 
 ## Ready to pick up
 
@@ -90,6 +93,7 @@ _done · 5/5 done_
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |
 | [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | backlog | P3 | S |
 | [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | ready | P3 | S |
+| [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | in-progress | P2 | M |
 
 ## Closed
 
