@@ -103,3 +103,7 @@ runs stops too.
   `--replace-with` could point an event at a microflow with parameters (now a STOP); `A.B.C` names got past the
   duplicate check (event-new and queue-new now need exactly Module.Name); `delete event --to` was ignored (refused).
   Its sixth point (deleting an event takes its microflow along) is the decision above.
+- *After the fixes:* 580/580 tests; `prove-event-commands.mjs` ALL PASS on both versions, 21 steps each (now with
+  the move into a folder), `mx check` 0 errors after every step and after cleanup.
+- *Release:* mendix-agentic 2.19.0 (commit `9cc329d`, tag `mendix-agentic--v2.19.0`).
+  `git ls-remote origin refs/heads/release` = `9cc329d`, the tag's commit.
