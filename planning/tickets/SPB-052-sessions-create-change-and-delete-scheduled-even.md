@@ -2,7 +2,7 @@
 id: SPB-052
 title: Sessions create, change and delete scheduled events
 type: story
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: L
@@ -80,7 +80,7 @@ runs stops too.
 - If a schedule kind can't pass `mx check` on a version, record why here and refuse it on that version.
 - Decided mid-flight (two-way door): `jobs.mjs delete event` goes through `restructure.mjs`, so its usual rule
   applies and the event's microflow is deleted along with it when nothing else uses it (listed in the plan).
-  Raised with Josh at hand-back.
+  Raised with Josh at hand-back; Josh (2026-11-19): keep it as is.
 - Filed SPB-054: the starter still has Josh create its scheduled events (Sitting B2, add-email).
 
 **Evidence (2026-11-19).** Files in `planning/reviews/spb-052-evidence/`.

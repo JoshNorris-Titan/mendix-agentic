@@ -3,29 +3,26 @@
 
 # Backlog
 
-_54 tickets, 12 open._
+_54 tickets, 10 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 10 |
+| backlog | 9 |
 | ready | 1 |
-| in-review | 1 |
-| done | 38 |
-| cancelled | 4 |
+| done | 39 |
+| cancelled | 5 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | in-review | P2 | L |
+_Nothing in progress._
 
 ## Ready to pick up
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
-| [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | ready | P2 |  |
+| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | ready | P3 | S |
 
 ## By epic
 
@@ -86,13 +83,13 @@ _done · 5/5 done_
 | [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | backlog | P3 | S |
 | [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | done | P2 |  |
-| [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | ready | P2 |  |
+| [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | cancelled | P2 |  |
 | [SPB-049](SPB-049-open-two-apps-on-the-same-studio-pro-version-at.md) | Open two apps on the same Studio Pro version at once | story | backlog | P2 | M |
 | [SPB-050](SPB-050-vc-mjs-stops-at-studio-pro-s-project-contains-er.md) | vc.mjs stops at Studio Pro's 'project contains errors' question before a commit | bug | backlog | P3 |  |
 | [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | done | P2 | M |
-| [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | in-review | P2 | L |
+| [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |
 | [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | backlog | P3 | S |
-| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | backlog | P3 | S |
+| [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | ready | P3 | S |
 
 ## Closed
 
@@ -139,4 +136,6 @@ _done · 5/5 done_
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
 | [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | done | P2 |  |
+| [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | cancelled | P2 |  |
 | [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | done | P2 | M |
+| [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |

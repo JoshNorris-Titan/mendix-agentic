@@ -2,7 +2,7 @@
 id: SPB-054
 title: Starter creates its scheduled events itself instead of Sitting B2
 type: story
-status: backlog
+status: ready
 priority: P3
 epic: 
 estimate: S
