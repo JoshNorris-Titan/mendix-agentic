@@ -134,8 +134,7 @@ test("Josh's launch turns on the model service, and only that, for a project set
   try {
     assert.equal(launchSettings(readSettings(same.ws)).settings.modelPort, null);
     const p = await plan(same.ws, { facts: { ...calm, savedBy: "11.12.6", actualBranch: "main" } });
-    assert.ok(p.warn.some((x) => /modelPort is 7796, the same as mcpPort/.test(x)), p.warn.join("
-"));
+    assert.ok(p.warn.some((x) => /modelPort is 7796, the same as mcpPort/.test(x)), p.warn.join("\n"));
   } finally { same.done(); }
 });
 
