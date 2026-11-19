@@ -39,22 +39,9 @@ if ($cfg.runConfiguration) {
 }
 
 $extra = @($ExtraArgs -split '\s+' | Where-Object { $_ })
-# An app with a modelPort in its autonomous settings gets Studio Pro's internal model service on 127.0.0.1 at that port, with a new
-# token for every launch. model.mjs reads the token from %LOCALAPPDATA%\mendix-agentic\<app>.model-token,
-# a file only this Windows user can read. The token is also on Studio Pro's command line, which any process of this
-# user can see, so it keeps out other users and the network, not this user's own programs.
-if ($a.modelPort) {
-  $token = [guid]::NewGuid().ToString()
-  $dir = Join-Path $env:LOCALAPPDATA 'mendix-agentic'
-  New-Item -ItemType Directory -Force $dir | Out-Null
-  $tokenFile = Join-Path $dir "$App.model-token"
-  Set-Content -LiteralPath $tokenFile -Value "$($a.modelPort) $token" -NoNewline -Encoding ascii
-  # a native command doesn't throw on failure, so check: an unprotected token file is a reason to stop
-  icacls $tokenFile /inheritance:r /grant:r "$($env:USERNAME):F" | Out-Null
-  if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $tokenFile -Force; throw "Couldn't restrict $tokenFile to $($env:USERNAME) (icacls exit $LASTEXITCODE); not launching" }
-  $extra += @("--web-server-port=$($a.modelPort)", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
-  "model service: 127.0.0.1:$($a.modelPort), token in $tokenFile"
-}
+# An app with a modelPort in its autonomous settings gets Studio Pro's internal model service on 127.0.0.1 at that port
+# (launch-core.ps1 Get-ModelServiceArgs, which Josh's own launch uses too).
+if ($a.modelPort) { $extra += @(Get-ModelServiceArgs $App $a.modelPort) }
 $owner = Start-AppInStudioPro $cfg.studioPro (@($a.args) + $extra) $a.mpr $App
 "lock: $App is held by studiopro pid $($owner.Id)"
 

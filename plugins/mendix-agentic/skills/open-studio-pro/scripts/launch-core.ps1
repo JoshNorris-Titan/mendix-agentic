@@ -44,6 +44,24 @@ function Set-VersionPort([string]$Version, [int]$Port) {
   "port: $set"
 }
 
+# Studio Pro's internal model service (model.mjs) for an app: a new token for every launch, kept in
+# %LOCALAPPDATA%\mendix-agentic\<app>.model-token, a file only this Windows user can read, and the start-up switches
+# that turn the service on at 127.0.0.1:<port>. The token is also on Studio Pro's command line, which any process of
+# this user can see, so it keeps out other users and the network, not this user's own programs. Prints one line;
+# returns the switches to add. Josh's own launch and a hands-off run's both use it.
+function Get-ModelServiceArgs([string]$App, [int]$Port) {
+  $token = [guid]::NewGuid().ToString()
+  $dir = Join-Path $env:LOCALAPPDATA 'mendix-agentic'
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  $tokenFile = Join-Path $dir "$App.model-token"
+  Set-Content -LiteralPath $tokenFile -Value "$Port $token" -NoNewline -Encoding ascii
+  # a native command doesn't throw on failure, so check: an unprotected token file is a reason to stop
+  icacls $tokenFile /inheritance:r /grant:r "$($env:USERNAME):F" | Out-Null
+  if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $tokenFile -Force; throw "Couldn't restrict $tokenFile to $($env:USERNAME) (icacls exit $LASTEXITCODE); not launching" }
+  Write-Host "model service: 127.0.0.1:$Port, token in $tokenFile"
+  @("--web-server-port=$Port", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
+}
+
 # Starts Studio Pro on the app and waits until its .mpr.lock is rewritten after the launch and names a live studiopro.
 # The started process can hand over to another, so the lock is trusted, not the PID Start-Process returns; a lock
 # left from an earlier session doesn't count. Returns the owning process.

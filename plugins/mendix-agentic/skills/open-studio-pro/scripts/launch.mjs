@@ -1,11 +1,14 @@
 // What a Studio Pro launch for one workspace needs, read from its .claude/mendix-project.json through the suite's
 // one reader (lib/settings.mjs), and the read-only checks before it. Needs no "autonomous" block: Josh's own launch
 // (open-studio-pro.ps1) adds no arguments, a hands-off run (autonomous/open-app.ps1, --hands-off) takes
-// `autonomous.studioProArgs`. Nothing here writes anything or starts anything.
+// `autonomous.studioProArgs`. Josh's own launch of a project set up for the model service (`autonomous.app` and
+// `autonomous.modelPort`) also turns that service on (launch-core.ps1 Get-ModelServiceArgs), so a session he drives
+// reaches the scripts that write through it; a hands-off run's launch does that itself. Nothing here writes anything
+// or starts anything.
 //
 //   node launch.mjs [--workspace <dir>] [--hands-off]
-// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, branch, minFreeRamGB,
-// savedBy, actualBranch, freeRamGB, portHolder, refuse: [...], warn: [...] }. Exit 0 with nothing to refuse,
+// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, modelApp, modelPort, branch,
+// minFreeRamGB, savedBy, modelPortHolder, actualBranch, freeRamGB, portHolder, refuse: [...], warn: [...] }. Exit 0 with nothing to refuse,
 // 1 with something to refuse (the JSON says what), 2 when there is no workspace or the settings can't be read.
 // The workspace: --workspace, else MENDIX_WORKSPACE, else the nearest folder up from CLAUDE_PROJECT_DIR or here.
 import fs from "node:fs";
@@ -36,12 +39,16 @@ export function launchSettings(project, { handsOff = false } = {}) {
   if (!project.mprPath) problems.push(`no .mpr in ${project.checkoutDir} (set "mpr" or "checkout" in .claude/mendix-project.json)`);
   const install = installDir(project);
   const args = handsOff ? (project.autonomous?.studioProArgs ?? ["--enable-automation-mode"]) : [];
+  // the model service on Josh's own launch: only for a project set up for it, and only the service, not automation mode
+  const auto = project.autonomous;
+  const model = !handsOff && !!auto && typeof auto.app === "string" && !!auto.app && Number.isInteger(auto.modelPort) && auto.modelPort > 0;
   return {
     problems,
     settings: {
       workspace: project.workspace, name: project.name, checkout: project.checkoutDir, mpr: project.mprPath,
       port: project.mcpPort, version: project.studioProVersion, studioPro: `${install}/modeler/studiopro.exe`,
-      mx: `${install}/modeler/mx.exe`, args, branch: LAUNCH_BRANCH, minFreeRamGB: MIN_FREE_RAM_GB,
+      mx: `${install}/modeler/mx.exe`, args,
+      modelApp: model ? auto.app : null, modelPort: model ? auto.modelPort : null, branch: LAUNCH_BRANCH, minFreeRamGB: MIN_FREE_RAM_GB,
     },
   };
 }
@@ -138,7 +145,7 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
   const { settings, problems } = launchSettings(project, { handsOff });
   const refuse = [...problems];
   const warn = project.problems.map((p) => `settings: ${p}`);
-  const out = { ...settings, savedBy: null, actualBranch: null, freeRamGB: null, portHolder: null, refuse, warn };
+  const out = { ...settings, savedBy: null, actualBranch: null, freeRamGB: null, portHolder: null, modelPortHolder: null, refuse, warn };
   if (problems.length) return out;
   const installed = facts.installed !== undefined ? facts.installed : fs.existsSync(settings.studioPro);
   if (!installed) refuse.push(`Studio Pro ${settings.version} isn't installed at ${settings.studioPro}`);
@@ -150,6 +157,10 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
   out.portHolder = facts.portHolder !== undefined ? facts.portHolder : portListener(settings.port);
   out.freeRamGB = facts.freeRamGB !== undefined ? facts.freeRamGB : os.freemem() / 1024 ** 3;
   refuse.push(...machineProblems({ ...settings, portHolder: out.portHolder, freeRamGB: out.freeRamGB }));
+  if (settings.modelPort) {
+    out.modelPortHolder = facts.modelPortHolder !== undefined ? facts.modelPortHolder : portListener(settings.modelPort);
+    if (out.modelPortHolder) warn.push(`the model service's port ${settings.modelPort} is already listening (pid ${out.modelPortHolder}); Studio Pro will open, but the scripts that write through that service won't reach it until what holds the port is closed`);
+  }
   out.actualBranch = facts.actualBranch !== undefined ? facts.actualBranch : currentBranch(settings.checkout);
   const b = branchWarning(out.actualBranch, settings.branch);
   if (b) warn.push(b);
