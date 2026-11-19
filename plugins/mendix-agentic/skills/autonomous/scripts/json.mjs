@@ -214,7 +214,7 @@ export const NO_SERVICE = (reason) => `${reason}
 JSON structures go through Studio Pro's model service, which runs only when the suite opened Studio Pro.
 - Check that .claude/mendix-project.json has autonomous.modelPort (setup.mjs sets it; the default is mcpPort + 1000).
 - If Studio Pro is open but wasn't opened by the suite (or was opened before suite 2.21.0, whose own launch,
-  open-studio-pro.ps1, first turned the service on): when it has no unsaved work, close it and reopen it through the
+  the open-studio-pro skill, first turned the service on): when it has no unsaved work, close it and reopen it through the
   suite; when it has unsaved work, ask Josh first.
 - Don't fall back to MCP: on 11.12.x it refuses JSON structures, and on 11.15 it can't read their fields back.`;
 
