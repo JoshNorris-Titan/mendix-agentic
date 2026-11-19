@@ -2,7 +2,7 @@
 id: SPB-052
 title: Sessions create, change and delete scheduled events
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: L
