@@ -1,13 +1,13 @@
 {
  "app": "throwaway",
  "version": "11.12.6",
- "at": "2026-11-19T16:08:41.953Z",
+ "at": "2026-11-19T16:38:30.773Z",
  "baseline": "The app contains: 0 errors.",
  "steps": [
   {
    "command": "jobs.mjs queue-new MyFirstModule.ZZ051_Q --parallel 2 --doc SPB-051 proof",
    "output": [
-    "task queue MyFirstModule.ZZ051_Q created (96452206-eb37-4c01-bfa0-83415bbe0e98), parallelism 2, per node"
+    "task queue MyFirstModule.ZZ051_Q created (2a69b31d-f558-44ad-a088-a62d286e0992), parallelism 2, per node"
    ],
    "exit": 0,
    "state": {
@@ -71,7 +71,7 @@
   {
    "command": "jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q --retry fixed --retries 5 --interval 30",
    "output": [
-    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, fixedretry retry, 5 tries"
+    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, fixed retry, 5 tries"
    ],
    "exit": 0,
    "state": {
@@ -90,7 +90,7 @@
   {
    "command": "jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q --retry exponential --retries 4 --initial 2 --max 60 --unit minutes",
    "output": [
-    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, exponentialretry retry, 4 tries"
+    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, exponential retry, 4 tries"
    ],
    "exit": 0,
    "state": {
@@ -135,7 +135,7 @@
   {
    "command": "jobs.mjs queue-new MyFirstModule.ZZ051_Other",
    "output": [
-    "task queue MyFirstModule.ZZ051_Other created (8afe5517-66cd-4a2c-bee9-e7fbf03ac742), parallelism 1, per node"
+    "task queue MyFirstModule.ZZ051_Other created (6028f653-eaff-4bce-ae0e-27a2cedb9275), parallelism 1, per node"
    ],
    "exit": 0,
    "state": {
@@ -176,7 +176,7 @@
   {
    "command": "jobs.mjs queue-new MyFirstModule.ZZ051_Q",
    "output": [
-    "task queue MyFirstModule.ZZ051_Q created (9fb18e6f-75cb-4d58-9f10-62fc273870ad), parallelism 1, per node"
+    "task queue MyFirstModule.ZZ051_Q created (62620104-491c-437f-b549-4cf7f12cfa26), parallelism 1, per node"
    ],
    "exit": 0,
    "state": {

@@ -86,13 +86,9 @@ export function model(app = cfg.app) {
   return m;
 }
 
-// Every command reads its write back and calls this: a write is only reported done when the model says what was
-// written. Studio Pro can accept an operation and change something else, or nothing (seen in earlier reviews).
-export function expect(what, got, want) {
-  if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`READ-BACK MISMATCH: ${what} is ${JSON.stringify(got)}, not ${JSON.stringify(want)}`);
-}
-
-export { freshIds } from "./unit-json.mjs";
+// expect(): every command reads its write back and calls it (it lives in unit-json.mjs so a library can use it
+// without loading the workspace's settings)
+export { expect, freshIds } from "./unit-json.mjs";
 import { freshIds } from "./unit-json.mjs";
 
 const cli = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));

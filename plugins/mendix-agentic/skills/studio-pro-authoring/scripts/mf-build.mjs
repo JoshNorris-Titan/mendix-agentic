@@ -19,7 +19,10 @@
 //   {kind:"report", message}                         UnitTesting.ReportStep
 //   {kind:"assert", name, expression, failure, stop?} UnitTesting.AssertUsingExpression
 //                                                     (failure is an expression, quote text)
-//   {kind:"call", microflow, args:{Param: expr}, out?, queue?: "Module.Queue"}
+//   {kind:"call", microflow, args:{Param: expr}, out?, queue?: "Module.Queue", retry?: {...}}
+//                                                     retry (queued calls only): {kind:"fixed", retries?, interval?,
+//                                                     unit?} or {kind:"exponential", retries?, initial?, max?, unit?};
+//                                                     unit is seconds|minutes|hours. Defaults are Studio Pro's.
 //   {kind:"retrieve", entity, xpath?, out, first?, range?:{offset, limit}, sort?:[{attribute, order}]}
 //   {kind:"retrieve", from, association, out}        by association
 //   {kind:"create", entity, out, commit?:"Yes"|"No", items:{Attr: expr}}
@@ -57,7 +60,25 @@ const quote = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const qualify = (attr, entity) => (String(attr).includes(".") ? attr : `${entity}.${attr}`);
 
 // ---- Actions (the shapes that built Ameristar's flows with zero errors) ---------------------
-function call(mf, args, out, queue) {
+// a queued call's retry, the shapes 11.12.6 and 11.15.0 both accept (SPB-051)
+function retryOf(r) {
+  const unit = { seconds: "Seconds", minutes: "Minutes", hours: "Hours" }[r.unit ?? "seconds"];
+  if (!unit) stop(2, "BAD SPEC: a retry's unit is seconds, minutes or hours.");
+  // the same checks as jobs.mjs queue-use: whole numbers, 1 or more
+  const whole = (k, v, d) => { if (v === undefined) return d; if (!Number.isInteger(v) || v < 1) stop(2, `BAD SPEC: a retry's ${k} is a whole number, 1 or more.`); return v; };
+  if (r.kind === "fixed") {
+    if (r.initial !== undefined || r.max !== undefined) stop(2, "BAD SPEC: initial and max are for an exponential retry; a fixed retry has interval.");
+    return { $Type: "Queues$QueueFixedRetry", retries: whole("retries", r.retries, 3), interval: whole("interval", r.interval, 10), intervalType: unit };
+  }
+  if (r.kind === "exponential") {
+    if (r.interval !== undefined) stop(2, "BAD SPEC: interval is for a fixed retry; an exponential retry has initial and max.");
+    const x = { $Type: "Queues$QueueExponentialRetry", retries: whole("retries", r.retries, 10), initialInterval: whole("initial", r.initial, 1), maximumInterval: whole("max", r.max, 86400), intervalType: unit };
+    if (x.maximumInterval < x.initialInterval) stop(2, "BAD SPEC: a retry's max can't be less than its initial.");
+    return x;
+  }
+  stop(2, `BAD SPEC: a retry's kind is "fixed" or "exponential".`);
+}
+function call(mf, args, out, queue, retry) {
   const a = {
     $Type: "Microflows$MicroflowCallAction",
     microflowCall: {
@@ -65,7 +86,9 @@ function call(mf, args, out, queue) {
       parameterMappings: Object.entries(args || {}).map(([k, v]) => ({ $Type: "Microflows$MicroflowCallParameterMapping", parameter: `${mf}.${k}`, argument: String(v) })),
     },
   };
-  if (queue) a.microflowCall.queueSettings = { $Type: "Queues$QueueSettings", queue }; // unverified on 11.15
+  if (retry && !queue) stop(2, `BAD SPEC: the call to ${mf} has a retry but no queue.`);
+  // no retry: the key is left out, as before, so --compare still matches flows built without one
+  if (queue) a.microflowCall.queueSettings = { $Type: "Queues$QueueSettings", queue, ...(retry ? { retry: retryOf(retry) } : {}) };
   if (out) a.outputVariableName = out; else a.useReturnVariable = false;
   return a;
 }
@@ -75,7 +98,7 @@ function action(s) {
   switch (s.kind) {
     case "report": return call("UnitTesting.ReportStep", { Message: quote(s.message) });
     case "assert": return call("UnitTesting.AssertUsingExpression", { Name: quote(s.name), Expression: s.expression, FailureMessage: s.failure, StopOnFailure: s.stop ? "true" : "false" });
-    case "call": return call(s.microflow, s.args, s.out, s.queue);
+    case "call": return call(s.microflow, s.args, s.out, s.queue, s.retry);
     case "retrieve":
       if (s.association) return { $Type: "Microflows$RetrieveAction", byAssociation: { startVariableName: s.from, association: s.association }, outputVariableName: s.out };
       return { $Type: "Microflows$RetrieveAction", byDatabaseQuery: { entity: s.entity, xPathConstraint: s.xpath || "", takeOnlyFirst: s.first === true }, outputVariableName: s.out };

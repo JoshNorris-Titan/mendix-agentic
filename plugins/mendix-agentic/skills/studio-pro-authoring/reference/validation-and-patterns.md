@@ -65,7 +65,9 @@ batches.
   after it.
 - Run each batch through a **task queue** so it gets its own transaction. The Call Microflow
   and Call Java Action actions carry `queueSettings` (a `Queues$Queue` reference plus optional
-  retry); get the `Queues$QueueSettings` schema before setting it.
+  retry). Make and change the queue, and put a call on it, with the `autonomous` skill's
+  `jobs.mjs` (`queue-new`, `queue-set`, `queue-use`, `queue-off`; `reference/tools.md`); a new
+  flow built with `mf-build.mjs` takes `queue` and `retry` on its call step.
 - One shape that avoids a retrieve inside a loop: `SCE_Order_Archive` queues
   `SUB_Order_ArchiveBatch`; that `SUB_` retrieves one batch (limit 500, a constraint that only
   matches unprocessed rows, so no offset), changes them in memory, commits the list once, and

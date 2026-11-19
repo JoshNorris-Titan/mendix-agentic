@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.18.0 (2026-11-19)
+
+**Task queues: create, change, rename, delete, and put calls on them, with no person (SPB-051).** Until now a
+session could make a queue and change its parallelism, but nothing had run it through `mx check`, nothing else
+about a queue could be changed, and deleting one left any call on it broken. Now, all proven with `mx check` on
+11.12.6 and 11.15.0:
+- **`jobs.mjs queue-new` / `queue-set`** set every queue setting: `--parallel N` (or an Integer or Long constant, `@Module.Const`),
+  `--cluster-wide true|false`, `--doc`, and on `queue-set`, `--excluded true|false`.
+- **`jobs.mjs queue-use <Module.Flow> --call <Module.Called> --queue <Module.Q>`** puts a Call Microflow or Call Java
+  Action on a queue, with `--retry fixed|exponential` and its timings (`--retries`, `--interval` or `--initial`/`--max`,
+  `--unit`). **`queue-off`** takes it off. A flow that calls the same thing twice lists the activity ids; `--activity`
+  picks one.
+- **`jobs.mjs rename queue … --to <NewName>`** repoints every call on the queue. **`jobs.mjs delete queue …`** takes
+  every call off it, so those calls run the work right away (Josh's choice), or moves them with `--replace-with`.
+  Both go through `restructure.mjs` (plan, apply and its checks), which now handles a queue reference this way
+  instead of stopping.
+- **`mf-build.mjs`**: a call step takes `retry` next to `queue`; a queued call with a retry is proven on 11.15.0.
+- **What each project gets:** queue work no longer stops for Josh in Studio Pro.
+- **What a project must do:** nothing.
+
 ## 2.17.0 (2026-11-18)
 
 **A pull commits local changes locally first, and never pushes (SPB-047).** Until now a pull stopped when the

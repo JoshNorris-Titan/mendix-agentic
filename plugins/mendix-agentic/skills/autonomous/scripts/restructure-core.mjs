@@ -23,6 +23,8 @@
 //   (that changes what the logic or the data is): STOP (Josh, Gate 1 SPB-040). A rename, a move or --replace-with
 //   rewrites the name inside the expression instead. A deleted constant's run-configuration values go with it, and a
 //   deleted snippet is taken off the pages and snippets that show it (in a layout: STOP).
+// - a deleted task queue is taken off every call that ran on it (its queueSettings set to null), so those calls run
+//   the work right away (Josh, Gate 1 SPB-051); --replace-with moves them to another queue instead.
 
 const DOC_TYPES_ORPHANABLE = new Set(["Microflows$Microflow", "Microflows$Nanoflow", "Pages$Page", "Pages$Snippet"]);
 const PROTECTED_MODULES = new Set(["System"]);
@@ -138,6 +140,12 @@ export function guard(ix, t, { allowModule = [] } = {}) {
  * reason it can't be done (a STOP for Josh). */
 export function takeOut(hit) {
   const u = hit.unit;
+  // a call's task queue (Josh, Gate 1 SPB-051): the call loses its queue setting and runs the work right away
+  if (hit.holder.$Type === "Queues$QueueSettings" && hit.prop === "queue") {
+    const call = hit.chain.at(-2);
+    if (!call) return { stop: `${label(u)}: a queue setting with nothing holding it uses ${hit.value}; Josh decides` };
+    return { what: `take the call in ${label(u)} off the task queue ${hit.value} (it runs the work right away now)`, ops: [{ type: "setProperty", unitId: u.$ID, targetId: call.$ID, propertyName: "queueSettings", value: null }] };
+  }
   // only a property that just points at a document can go with what holds it; a use inside an expression, or a type
   // (an attribute's or a parameter's enumeration), changes what the logic or data is
   if (!POINTER_PROPS.has(hit.prop) || !/^[\w.]+$/.test(hit.value))

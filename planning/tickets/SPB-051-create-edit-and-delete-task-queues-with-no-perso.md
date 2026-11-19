@@ -131,3 +131,11 @@ script-written queue breaks the build at `mx check` with no warning.
 - Also changed: `expect()` moved from `model.mjs` to `unit-json.mjs` (still re-exported by `model.mjs`) so `jobs.mjs`
   can be imported as a library without loading a workspace.
 
+- *Review (2026-11-19, fresh no-context subagent):* no important findings. Seven nits, all fixed: mf-build left
+  `retry` out when none is given (it wrote `retry: null`, which could break `--compare`) and checks retry numbers
+  like `jobs.mjs`; the command line runs from a differently cased path on Windows instead of silently doing
+  nothing; a rename or delete keeps its plan in `<workspace>/.claude/state/`, not the temp folder, so an undo
+  still has it; a flag with no value is refused; `delete queue X --replace-with X` is refused; a `--parallel`
+  constant must be an Integer or Long. After the fixes: 568/568 tests pass, `queue-commands-throwaway.json` rerun
+  ALL PASS, and mf-build's queued call proven on 11.15.0 with and without a retry
+  (`mf-build-queue-ameristar-proof.json`, `mf-build-queue-no-retry-ameristar-proof.json`), `mx check` 0 errors.

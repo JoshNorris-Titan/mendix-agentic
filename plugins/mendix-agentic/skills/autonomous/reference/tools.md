@@ -22,8 +22,18 @@ before relying on it.
 - **Nanoflows:** `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
   `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with
   `show --json`). Converting a flow: `node <scripts>/convert.mjs <Module.Flow> microflow|nanoflow`.
-- **Scheduled events and task queues:** `node <scripts>/jobs.mjs event-new … --daily 04:00`, then
+- **Scheduled events:** `node <scripts>/jobs.mjs event-new … --daily 04:00`, then
   `event-set --enabled true` (UTC; "Server time" needs `model.mjs ops` on `timeZone`).
+- **Task queues** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.6 and 11.15.0, SPB-051):
+  - `queue-new <Module.Q> [--parallel N|@Module.IntegerConst] [--cluster-wide true|false] [--doc "…"]`;
+    `queue-set <Module.Q>` with the same flags plus `--excluded true|false`.
+  - `queue-use <Module.Flow> --call <Module.Called> --queue <Module.Q>` puts that Call Microflow or Call Java
+    Action on the queue; add `--retry fixed [--retries N --interval N]` or `--retry exponential [--retries N
+    --initial N --max N]`, with `--unit seconds|minutes|hours`. `queue-off <Module.Flow> --call <Module.Called>`
+    takes it off. When the flow calls the same thing twice it lists the activity ids; pick one with `--activity`.
+  - `rename queue <Module.Q> --to <NewName>` repoints every call on it. `delete queue <Module.Q>` takes every
+    call off it, so they run the work right away (Josh, SPB-051); `--replace-with <Module.Q2>` moves them there
+    instead. Both run `restructure.mjs` plan and apply, with its checks.
 - **Private values** (a constant's value kept outside the model and git):
   `powershell -File <scripts>/private-value.ps1 -Constant <Module.Name> -ValueFile <path>`.
 - **Delete, rename or move** a document, folder or module: `node <scripts>/restructure.mjs plan …`, then

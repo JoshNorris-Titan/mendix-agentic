@@ -96,7 +96,12 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   counted, not compared.
 - Proven by `--compare` against Ameristar's flows: the unit tests, `DS_Account_Rows` (parameter,
   range, sort, roles) and `SUB_ChangeLog_PruneBatch` (log arguments, split, queued call). Sending
-  a split, merge or queued call from this outline is unverified on 11.15.
+  a split or merge from this outline is unverified on 11.15.
+- A call step takes `queue` and, with it, `retry` (`{kind: "fixed", retries, interval, unit}` or
+  `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
+  left out. Sending a queued call, with and without a retry, was proven on 11.15.0 through `mx check` (SPB-051,
+  `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
+  existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools).
 
 A spec, for the shape (step kinds are listed in the script's header):
 
@@ -158,7 +163,8 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
     - Otherwise the reference is taken out: a call activity (microflow or nanoflow) is spliced out
       of its flow (the flow is joined around it), a button or menu item is removed, a deleted
       snippet is taken off the pages and snippets that show it, and a deleted constant's
-      run-configuration values go with it.
+      run-configuration values go with it. A deleted task queue is taken off every call that ran on it,
+      so those calls run the work right away (SPB-051).
   - **ACCESS CHANGES:** a move to another module maps the allowed roles to the new module's roles with
     the same names. A role that doesn't exist there is dropped and listed.
   - **STOP:** a reference it won't touch because removing it would change what the document is: a home

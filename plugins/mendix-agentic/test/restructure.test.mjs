@@ -238,3 +238,41 @@ test("two calls to what is deleted with another call between them: both spliced"
   assert.deepEqual(p.report.stops, []);
   assert.equal(p.steps.filter((s) => s.unitId === caller.$ID).length, 2);
 });
+
+// task queues (SPB-051): a call that runs on a queue holds the queue's name in queueSettings.queue
+const queue = (module, name) => ({ $ID: id("q"), $UnitID: id("qu"), $Type: "Queues$Queue", $ModuleName: module, $QualifiedName: `${module}.${name}`, name,
+  config: { $ID: id("qc"), $Type: "Queues$BasicQueueConfig", parallelismExpression: "1", clusterWide: false } });
+function onQueue(flow, q) {
+  const call = flow.objectCollection.objects.find((o) => o.action).action.microflowCall;
+  call.queueSettings = { $ID: id("qs"), $Type: "Queues$QueueSettings", queue: q, retry: null };
+  return call;
+}
+
+test("rename a queue: every call on it follows", () => {
+  const caller = mf("B", "ACT_Caller", ["A.SUB_Work"]);
+  const call = onQueue(caller, "A.Batch");
+  const p = plan(index(app(queue("A", "Batch"), mf("A", "SUB_Work"), caller)), { action: "rename", target: "A.Batch", to: "Bulk" });
+  assert.deepEqual(p.report.stops, []);
+  const ops = p.steps.find((s) => s.unitId === caller.$ID).ops;
+  assert.deepEqual(ops.map((o) => [o.targetId, o.propertyName, o.value]), [[call.queueSettings.$ID, "queue", "A.Bulk"]]);
+});
+
+test("delete a queue in use: each call is taken off it (runs right away), not spliced out, not a STOP", () => {
+  const caller = mf("B", "ACT_Caller", ["A.SUB_Work"]);
+  const call = onQueue(caller, "A.Batch");
+  const p = plan(index(app(queue("A", "Batch"), mf("A", "SUB_Work"), caller)), { action: "delete", target: "A.Batch" });
+  assert.deepEqual(p.report.stops, []);
+  assert.deepEqual(p.report.deletedAlong, [], "the queued microflow is still called, so it stays");
+  const ops = p.steps.find((s) => s.unitId === caller.$ID).ops;
+  assert.deepEqual(ops, [{ type: "setProperty", unitId: caller.$ID, targetId: call.$ID, propertyName: "queueSettings", value: null }]);
+  assert.match(p.report.fixed[0], /off the task queue A\.Batch/);
+  assert.equal(p.steps.at(-1).kind, "delete");
+});
+
+test("delete a queue --replace-with another: the calls move to it", () => {
+  const caller = mf("B", "ACT_Caller", ["A.SUB_Work"]);
+  const call = onQueue(caller, "A.Batch");
+  const p = plan(index(app(queue("A", "Batch"), queue("A", "Bulk"), mf("A", "SUB_Work"), caller)), { action: "delete", target: "A.Batch", replaceWith: "A.Bulk" });
+  const ops = p.steps.find((s) => s.unitId === caller.$ID).ops;
+  assert.deepEqual(ops.map((o) => [o.targetId, o.propertyName, o.value]), [[call.queueSettings.$ID, "queue", "A.Bulk"]]);
+});
