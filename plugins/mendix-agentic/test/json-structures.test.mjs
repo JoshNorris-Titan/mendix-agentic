@@ -151,7 +151,8 @@ test("json.mjs: with no model service the command says how to get one, and never
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stderr, /no model service token/);
     assert.match(r.stderr, /autonomous\.modelPort/);
-    assert.match(r.stderr, /no unsaved work, close it and reopen it with\s+open-app\.ps1/);
+    assert.match(r.stderr, /no unsaved work, close it and reopen it through the\s+suite/);
+    assert.match(r.stderr, /the open-studio-pro skill/);
     assert.match(r.stderr, /Don't fall back to MCP/);
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
