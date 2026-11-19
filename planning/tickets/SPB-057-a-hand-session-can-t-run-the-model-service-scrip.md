@@ -2,7 +2,7 @@
 id: SPB-057
 title: "A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck"
 type: bug
-status: in-review
+status: done
 priority: P1
 epic: 
 estimate: M
@@ -31,7 +31,7 @@ If not fixed: in a hand session, every model-service write (queues, events, `que
 
 ## Acceptance criteria
 
-- [x] In a hand session (no `MENDIX_AUTONOMOUS_RUN`), the model write gate (`model.mjs`, `convert.mjs`, `gate.mjs 3` with no ticket) passes on the project's own approval: `work/gate-1/<ticket>.json` approved for its latest round, plus the plan written (`work/plans/<ticket>.md` or `<ticket>-<date>.md`), for the ticket named by `MENDIX_TICKET` or else the approved one whose plan changed last. (Gate 1, 2026-11-19: no separate plan approval; `commit.mjs` stays a hands-off run's only.)
+- [x] In a hand session (no `MENDIX_AUTONOMOUS_RUN`), the model write gate (`model.mjs`, `convert.mjs`, `gate.mjs 3` with no ticket) passes on the project's own approval: `work/gate-1/<ticket>.json` approved for its latest round, plus the plan written (`work/plans/<ticket>.md` or `<ticket>-<date>.md`), for the ticket named by `MENDIX_TICKET` or else the work in progress (the ticket whose Gate 1 record or plan changed last, approved or not; a run's review-page approval counts only for that same ticket). (Gate 1, 2026-11-19: no separate plan approval; `commit.mjs` stays a hands-off run's only.)
 - [x] In a hand session with no such approval, the write is still refused, with a message that names the hand-session route (not the review page)
 - [x] A hands-off run's gate is unchanged (current ticket + review-page line); tests cover both modes
 - [x] `open-studio-pro` starts the model service on every launch of a project set up for it (`autonomous.app` and `autonomous.modelPort`), without automation mode, so a hand session reaches `jobs.mjs` without relaunching through `open-app.ps1` (Gate 1, 2026-11-19: always, and the service only)
@@ -60,3 +60,4 @@ Repro: open an 11.12.2 workspace with `workflow.skip: ["plan"]` and an `autonomo
   - `4-cleanup.txt`: `queue-off`, `delete event`, `delete queue`. **`delete event` also deleted MF_SPB021_Caller and MF_SPB021_Target** (the throwaway's existing SPB-021 fixtures, which only the proof event used), as restructure's orphan rule does. Restored by closing Studio Pro and `git checkout HEAD` of the two units and the .mpr (the .mpr differed from HEAD only by those two Unit rows and the transaction id); throwaway `git status` clean, `mx check` 0 errors, every .mpr table identical to HEAD.
 - **Reviews (fresh no-context subagents).** Round 1 on a7d4c32..working tree: (1) any leftover Gate 1 approval opened the gate, not just the work in progress: fixed, the ticket is now the newest Gate 1 record or plan, approved or not; (2) writes pass before a plan approval in projects with a plan stop: Josh's Gate 1 choice, left for him; (3) a run could clear `MENDIX_AUTONOMOUS_RUN` and self-write a Gate 1 record: deliberate circumvention, the gate catches slips (as the hook does), left for him; (4) release not cut: done; (5) token written before a failed launch: harmless, skipped; (6) `approval.at` unchecked and modelPort = mcpPort unwarned: fixed. Round 2 on the fixes: (1) an older run's review-page approval (current-ticket never cleared) still opened the gate for newer work: fixed, it counts only when its ticket is the work in progress; (2) `<ticket>.build-notes.json` counted as a ticket: fixed; (3) a non-integer modelPort silently got no service: now warns. The round-2 fixes (approvals.mjs writeGate/handTicket, launch.mjs warning, tests) weren't reviewed a third time.
 - **Released** as mendix-agentic 2.21.0 (53c982b): tag `mendix-agentic--v2.21.0` and `release` both at 53c982b (`git ls-remote origin refs/heads/release`). Tests 586 pass, 0 fail.
+- **Close-out (2026-11-19).** Discovered: SPB-060 (spike, backlog) for the plan-approval question the review raised. Not ticketed: deleting the proof event also deleted the microflows only it used, which is SPB-052's decided behaviour; Studio Pro 11.12.6 stopping at Sign In on a launch without automation mode is Studio Pro's own, noted in the 2.21.0 changelog. Invalidated: none (SPB-058 and SPB-059 still stand). Deferred: none. No decision records exist yet.
