@@ -78,3 +78,28 @@ runs stops too.
   pattern for the spike and the command proof.
 - Prove it on the throwaway (`planning\tools\open-app.ps1 -App throwaway`), never a real checkout.
 - If a schedule kind can't pass `mx check` on a version, record why here and refuse it on that version.
+- Decided mid-flight (two-way door): `jobs.mjs delete event` goes through `restructure.mjs`, so its usual rule
+  applies and the event's microflow is deleted along with it when nothing else uses it (listed in the plan).
+  Raised with Josh at hand-back.
+- Filed SPB-054: the starter still has Josh create its scheduled events (Sitting B2, add-email).
+
+**Evidence (2026-11-19).** Files in `planning/reviews/spb-052-evidence/`.
+
+- *Schema:* `schema-11.12.6.txt`, `schema-11.15.0.txt`: the same event and eight schedule kinds on both.
+- *Spike:* `prove-events.mjs` on the throwaway (11.12.6) and `ameristar-proof` (11.15.0): baseline 0 errors, then 0
+  after every step: create (daily, Server), all eight kinds, microflow, start/UTC/overlap/doc, enabled, rename,
+  excluded, cleanup. Controls: missing microflow `CE1613`, no schedule `CE0190`. Probe: hourOfDay 25 passes
+  `mx check` (so the tool range-checks). `events-spike-*.json`.
+- *Commands:* `prove-event-commands.mjs` runs `jobs.mjs`'s `runJobs` with `restructure.mjs`'s `makePlan` +
+  `applyChecked` + `cliChecks`, `mx check` after every step, on both versions: event-new (Server, disabled), event-set
+  for all eight kinds, microflow/UTC/overlap/start/doc/enabled, excluded on/off; refusals (microflow with a parameter,
+  missing microflow, 25:00, duplicate); rename event; rename of its microflow (event repointed); delete of its
+  microflow (event deleted along, listed); move into a folder; delete event. `event-commands-*.json`.
+- *Tests:* `node --test plugins/mendix-agentic/test/*.test.mjs`: 580 pass, 0 fail (`jobs-events.test.mjs` new,
+  5 event cases in `restructure.test.mjs`). The SPB-048 failures did not show.
+- *Review (fresh no-context subagent):* no serious bugs. Fixed: `--start` took impossible and junk dates and read a
+  zoneless time as local (now strict: date = midnight UTC, date-time needs a zone); deleted events listed under
+  "nothing else used it" and skipped the leftovers check (own list, SCHEDULED EVENTS DELETED, now checked);
+  `--replace-with` could point an event at a microflow with parameters (now a STOP); `A.B.C` names got past the
+  duplicate check (event-new and queue-new now need exactly Module.Name); `delete event --to` was ignored (refused).
+  Its sixth point (deleting an event takes its microflow along) is the decision above.
