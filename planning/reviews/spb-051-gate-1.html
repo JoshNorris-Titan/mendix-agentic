@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-051 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Claude sets up, changes and removes background job lines without you opening Studio Pro</h1><div class="tag">SPB-051 · Feature · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Some work in an app is too big to do in one go, so it's handed to a background line that works through it a piece at a time. Today Claude can make one of those lines and change how many pieces it handles at once, but nobody has checked that the app still builds afterwards. Claude also can't change anything else about the line, and when it removes one, it doesn't check whether something still sends work there.</p>
+<p>After this change, Claude can make a line, change any of its settings, rename it, remove it, and set a step in the app's logic to send its work to a line (or stop sending it). Each of these is proven on the throwaway app with the same build check your projects use. A ticket that needs one of these lines then runs to the end without stopping for you.</p>
+<p><b>Renaming or removing a line that's in use is handled carefully.</b> A rename updates every place that sends work to the line. A removal won't go ahead while something still sends work there. It names those places instead, unless you've said which other line they should move to.</p>
+<p><b>Where this differs from the ticket:</b> the ticket has the job tool learn to rename lines and check before removing them. Claude already has a separate tool that renames and removes parts of an app and fixes up whatever used them, and it already treats these lines that way. So renaming and removing will go through that tool rather than a second copy of the same care, and the job tool will hand off to it.</p>
+<p>Scheduled jobs that run at set times are not part of this. They now have their own ticket.</p></section>
+
+<section><h2>1. Removing a line something still uses</h2>
+<p class="tag">Some steps in the app's logic send their work to this line, and you haven't named a replacement line.</p>
+<label><input type="radio" name="q1" value="Stop and name the steps" checked> Stop and name those steps. Claude moves them to another line only when told which one <i>(recommended: running that work right away instead could make a big job slow down the screen someone is waiting on)</i></label>
+<label><input type="radio" name="q1" value="Run the work right away instead"> Remove the line anyway, and have those steps do their work right away instead</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. Trying again when a background piece fails</h2>
+<p class="tag">When a step sends work to a line, it can also say whether a failed piece is tried again, how many times, and how long to wait between tries.</p>
+<label><input type="radio" name="q2" value="Include retry settings" checked> Include it. Claude can set the retries when it points a step at a line <i>(recommended: it's the same setting, and leaving it out means you'd set retries by hand)</i></label>
+<label><input type="radio" name="q2" value="Leave retries out"> Leave it out. Pieces are never retried unless you set it in Studio Pro</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-051 Gate 1\n1. Removing a line in use: ${g('q1')}\n2. Retries: ${g('q2')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>

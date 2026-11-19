@@ -2,7 +2,7 @@
 id: SPB-051
 title: Create, edit and delete task queues with no person
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: M
@@ -65,5 +65,9 @@ script-written queue breaks the build at `mx check` with no warning.
 ## Notes
 
 - Same script handles scheduled events, which have the same "not yet valid by `mx check`" note.
-  That's out of scope here. File it separately if it's still open.
+  That's out of scope here; it's SPB-052.
+- Gate 1 (2026-11-19): `planning/reviews/spb-051-gate-1.html`. Proposed: rename and delete go through
+  `restructure.mjs`, which already renames a document and updates its references. On delete it stops on a
+  `queueSettings.queue` reference, since `queue` isn't one of its pointer properties, or repoints it with
+  `--replace-with`. No second copy in `jobs.mjs`.
 - Prove it on the throwaway (`planning\tools\open-app.ps1 -App throwaway`), never a real checkout.
