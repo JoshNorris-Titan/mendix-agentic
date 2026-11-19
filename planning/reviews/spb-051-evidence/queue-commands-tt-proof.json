@@ -1,0 +1,295 @@
+{
+ "app": "tt-proof",
+ "version": "11.12.2",
+ "at": "2026-11-19T19:10:13.347Z",
+ "baseline": "The app contains: 0 errors.",
+ "steps": [
+  {
+   "command": "jobs.mjs queue-new ZZ_SaveTest.ZZ051_Q --parallel 2 --doc SPB-051 proof",
+   "output": [
+    "task queue ZZ_SaveTest.ZZ051_Q created (42d6679e-928f-4907-819b-bb132f5aafe3), parallelism 2, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "2",
+    "clusterWide": false,
+    "documentation": "SPB-051 proof",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set ZZ_SaveTest.ZZ051_Q --parallel 4 --cluster-wide true --doc changed",
+   "output": [
+    "ZZ_SaveTest.ZZ051_Q: parallelism 4, cluster-wide, included"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set ZZ_SaveTest.ZZ051_Q --excluded true",
+   "output": [
+    "ZZ_SaveTest.ZZ051_Q: parallelism 4, cluster-wide, excluded"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": true,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set ZZ_SaveTest.ZZ051_Q --excluded false",
+   "output": [
+    "ZZ_SaveTest.ZZ051_Q: parallelism 4, cluster-wide, included"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use ZZ_SaveTest.ZZ051_Caller --call ZZ_SaveTest.ZZ051_Target --queue ZZ_SaveTest.ZZ051_Q --retry fixed --retries 5 --interval 30",
+   "output": [
+    "ZZ_SaveTest.ZZ051_Caller: the call to ZZ_SaveTest.ZZ051_Target runs on ZZ_SaveTest.ZZ051_Q, fixed retry, 5 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "ZZ_SaveTest.ZZ051_Q",
+    "retry": {
+     "$Type": "Queues$QueueFixedRetry",
+     "retries": 5,
+     "interval": 30,
+     "intervalType": "Seconds"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use ZZ_SaveTest.ZZ051_Caller --call ZZ_SaveTest.ZZ051_Target --queue ZZ_SaveTest.ZZ051_Q --retry exponential --retries 4 --initial 2 --max 60 --unit minutes",
+   "output": [
+    "ZZ_SaveTest.ZZ051_Caller: the call to ZZ_SaveTest.ZZ051_Target runs on ZZ_SaveTest.ZZ051_Q, exponential retry, 4 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "ZZ_SaveTest.ZZ051_Q",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use ZZ_SaveTest.ZZ051_Caller --call ZZ_SaveTest.ZZ051_Target --queue ZZ_SaveTest.ZZ051_Missing",
+   "output": [],
+   "refused": "no Queues$Queue named ZZ_SaveTest.ZZ051_Missing",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs rename queue ZZ_SaveTest.ZZ051_Q --to ZZ051_Q2",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "queue": "ZZ_SaveTest.ZZ051_Q2",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-new ZZ_SaveTest.ZZ051_Other",
+   "output": [
+    "task queue ZZ_SaveTest.ZZ051_Other created (bc7629ad-fd8c-4ff0-8161-f863fbee0f0e), parallelism 1, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs delete queue ZZ_SaveTest.ZZ051_Q2 --replace-with ZZ_SaveTest.ZZ051_Other",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "queue": "ZZ_SaveTest.ZZ051_Other",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs delete queue ZZ_SaveTest.ZZ051_Other",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "settings": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-new ZZ_SaveTest.ZZ051_Q",
+   "output": [
+    "task queue ZZ_SaveTest.ZZ051_Q created (cb8f4195-4495-4d50-a094-840f95a42cda), parallelism 1, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use ZZ_SaveTest.ZZ051_Caller --call ZZ_SaveTest.ZZ051_Target --queue ZZ_SaveTest.ZZ051_Q",
+   "output": [
+    "ZZ_SaveTest.ZZ051_Caller: the call to ZZ_SaveTest.ZZ051_Target runs on ZZ_SaveTest.ZZ051_Q, no retry"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "ZZ_SaveTest.ZZ051_Q",
+    "retry": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-off ZZ_SaveTest.ZZ051_Caller --call ZZ_SaveTest.ZZ051_Target",
+   "output": [
+    "ZZ_SaveTest.ZZ051_Caller: the call to ZZ_SaveTest.ZZ051_Target is off its queue; it runs the work right away"
+   ],
+   "exit": 0,
+   "state": {
+    "settings": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-off ZZ_SaveTest.ZZ051_Caller --call ZZ_SaveTest.ZZ051_Target",
+   "output": [],
+   "refused": "the call to ZZ_SaveTest.ZZ051_Target isn't on a queue",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  }
+ ],
+ "restructurePlans": [
+  {
+   "action": "rename",
+   "target": "ZZ_SaveTest.ZZ051_Q",
+   "to": "ZZ051_Q2",
+   "report": {
+    "action": "rename",
+    "target": "ZZ_SaveTest.ZZ051_Q",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "ZZ_SaveTest.ZZ051_Caller: ZZ_SaveTest.ZZ051_Q -> ZZ_SaveTest.ZZ051_Q2"
+    ],
+    "moved": [],
+    "renamed": [
+     "ZZ_SaveTest.ZZ051_Q -> ZZ051_Q2"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "ZZ_SaveTest.ZZ051_Q2",
+   "replaceWith": "ZZ_SaveTest.ZZ051_Other",
+   "report": {
+    "action": "delete",
+    "target": "ZZ_SaveTest.ZZ051_Q2",
+    "deleted": [
+     "ZZ_SaveTest.ZZ051_Q2"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "ZZ_SaveTest.ZZ051_Caller: ZZ_SaveTest.ZZ051_Q2 -> ZZ_SaveTest.ZZ051_Other"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "ZZ_SaveTest.ZZ051_Other",
+   "report": {
+    "action": "delete",
+    "target": "ZZ_SaveTest.ZZ051_Other",
+    "deleted": [
+     "ZZ_SaveTest.ZZ051_Other"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "take the call in ZZ_SaveTest.ZZ051_Caller off the task queue ZZ_SaveTest.ZZ051_Other (it runs the work right away now)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  }
+ ],
+ "cleanedUp": "The app contains: 0 errors.",
+ "ok": true
+}
