@@ -85,6 +85,14 @@ node mf-build.mjs --spec work/flows/UT_X.json --out work/flows/UT_X
 node mf-build.mjs --spec work/flows/UT_X.json --compare
 ```
 
+- **The Studio Pro version picks the return type's shape** (SPB-055): `--version x.y.z`, else the workspace's
+  `studioProVersion`. On 11.12.x it is an object (`{type: "Void"}`, or `{type: "Object", entity}`); 11.12.2 and
+  11.12.6 refuse a plain string. On 11.15, and when no version is known, it stays the string `"Void"` with the
+  entity in `returnTypeEntity`.
+- **On 11.12.2 the create reaches disk but the updates after it don't** until Studio Pro saves. The after-write
+  note hands out `save-app.ps1` there; run it before anything reads the disk (`mx check`, lint, a commit).
+- **11.12.2 reports a refused create as a success-shaped reply:** not flagged an error, with
+  `Creating documents failed (1 of 1)` / `ERROR: ...` in the text. Read the text, not only the error flag.
 - `--out` writes `outline.json` (the `ped_create_document` arguments) and `ops.json` (a list of
   `ped_update_document` arguments: send them in order, one call each). Call 1 holds every action,
   split condition, return value and the documentation. Ranges, sort items, log template
@@ -99,8 +107,8 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   a split or merge from this outline is unverified on 11.15.
 - A call step takes `queue` and, with it, `retry` (`{kind: "fixed", retries, interval, unit}` or
   `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
-  left out. Sending a queued call, with and without a retry, was proven on 11.15.0 through `mx check` (SPB-051,
-  `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
+  left out. Sending a queued call, with and without a retry, was proven on 11.12.2, 11.12.6 and 11.15.0 through
+  `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
   existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools).
 
 A spec, for the shape (step kinds are listed in the script's header):
@@ -273,7 +281,7 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
   `mx check` does not catch an out-of-range time (a 25:00 event passes it).
 - **A folder:** `event-new` creates the event at the module's root. Move it with
   `restructure.mjs plan move <Module.Event> --to "<Module>/<Folder>"`, then apply.
-- **Proven on 11.12.6 and 11.15.0** (SPB-052, `planning/tools/prove-events.mjs` and
+- **Proven on 11.12.2, 11.12.6 and 11.15.0** (SPB-052, SPB-055, `planning/tools/prove-events.mjs` and
   `prove-event-commands.mjs`): all eight schedule kinds, every setting, the refusals, rename and delete of an
   event and of the microflow it runs, and a move into a folder; `mx check` had no errors after any step.
 - `read-unit.mjs --summary <Module.Event>` reads an event from disk without the model service.

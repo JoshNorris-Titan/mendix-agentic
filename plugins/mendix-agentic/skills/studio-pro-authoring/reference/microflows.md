@@ -60,7 +60,8 @@ Traps in the two shapes:
   out and had landed anyway; re-read and classify, never re-send.
 
 Where the starter's placement goes in a create (shorthand: `[...]` stands for the rest of
-`documentContent`, built per the schema):
+`documentContent`, built per the schema). This is 11.15's shape; on 11.12.x `returnType` is an object,
+`{"type": "Void"}` (a string is refused; `mf-build.mjs --version` builds either, SPB-055):
 
 ```text
 {"documents": [{"documentType": "Microflows$Microflow", "moduleName": "Main",

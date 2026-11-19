@@ -6,6 +6,21 @@ what was tested, on which version, how, and the result. Re-run after every upgra
 `scripts/probe-readonly.mjs` for the read-only rows; the write rows need Josh's approval
 because they create documents in a throwaway module.
 
+## Queues, scheduled events and new microflows on 11.12.2 (SPB-055, 2026-11-19)
+
+On `tt-proof` (a Titan Time copy, 11.12.2), module `ZZ_SaveTest`, with `mx check` after every step
+(`planning/tools/prove-*.mjs`; evidence `*-tt-proof.json` in `planning/reviews/spb-051-evidence/` and `spb-052-evidence/`):
+
+| What | Result |
+|---|---|
+| Queue and scheduled-event schemas (`ped_get_schema`) | Identical to 11.12.6 (`schema-11.12.2.txt`). |
+| Queues through the model service, `jobs.mjs` queue commands, `restructure.mjs` on queues | All pass, 0 errors after every step. |
+| Scheduled events through the model service, `jobs.mjs` event commands, `restructure.mjs` on events | All pass, 0 errors after every step. |
+| **Create a microflow with `returnType: "Void"`** | **Refused** on 11.12.2 (and 11.12.6, row below): `Validation errors ... {"/returnType":"Expected an object, got string"}`. `{type: "Void"}` works. `mf-build.mjs` picks the shape by version. |
+| **A refused create's reply** | Not flagged an error: `Creating documents failed (1 of 1):` / `ERROR: ...` in the text. Read the text. |
+| **Does a write save itself?** | **The create does, the updates after it don't.** After `ped_create_document` the `.mpr` time moved; after `ped_update_document` it didn't, the model service read the change but `mx check` saw `CE0008 No action defined`. `save-app.ps1` saved it (confirmed by the `.mpr` time) and `mx check` went to 0 errors. So `writesSaveThemselves("11.12.2")` stays false. |
+| A queued call built by `mf-build.mjs` (with and without a retry), sent over the connection, then saved | Passes on 11.12.2, 11.12.6 and 11.15.0. |
+
 ## Copied checkouts need a git remote (SPB-023, 2026-11-16)
 
 | Version | What | Result |

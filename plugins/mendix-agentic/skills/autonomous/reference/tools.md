@@ -22,7 +22,7 @@ before relying on it.
 - **Nanoflows:** `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
   `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with
   `show --json`). Converting a flow: `node <scripts>/convert.mjs <Module.Flow> microflow|nanoflow`.
-- **Scheduled events** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.6 and 11.15.0, SPB-052):
+- **Scheduled events** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.2, 11.12.6 and 11.15.0, SPB-052, SPB-055):
   - `event-new <Module.Event> <Module.Microflow> <schedule> [--time-zone server|utc] [--overlap skip|delay]
     [--start <date-time>] [--doc "…"]`. It starts disabled (the Portal switches it on per environment) and on the
     app's scheduled-event time zone (`server`, Josh, SPB-052). The microflow must exist and take no parameters.
@@ -37,7 +37,7 @@ before relying on it.
     To put it in a folder: `restructure.mjs plan move <Module.Event> --to "<Module>/<Folder>"`, then apply.
   - Deleting a microflow an event runs deletes the event too, listed under SCHEDULED EVENTS DELETED (Josh, SPB-052);
     `--replace-with` points the event at the replacement. Renaming or moving the microflow repoints it.
-- **Task queues** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.6 and 11.15.0, SPB-051):
+- **Task queues** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.2, 11.12.6 and 11.15.0, SPB-051, SPB-055):
   - `queue-new <Module.Q> [--parallel N|@Module.IntegerConst] [--cluster-wide true|false] [--doc "…"]`;
     `queue-set <Module.Q>` with the same flags plus `--excluded true|false`.
   - `queue-use <Module.Flow> --call <Module.Called> --queue <Module.Q>` puts that Call Microflow or Call Java

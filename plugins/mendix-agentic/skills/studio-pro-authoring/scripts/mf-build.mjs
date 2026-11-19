@@ -3,12 +3,14 @@
 // flow was built on 11.15.0: an outline create, then the deferred properties as set operations,
 // then nested lists one add per array per call. It only writes files; sending them is yours.
 //
-//   node mf-build.mjs --spec flow.json [--out <dir>]
+//   node mf-build.mjs --spec flow.json [--out <dir>] [--version 11.12.2]
 //   node mf-build.mjs --spec flow.json --compare [--mcp-port 7790]
 //
 // --out      writes <dir>/outline.json (the ped_create_document arguments) and <dir>/ops.json
 //            (an array of ped_update_document arguments: send them in order, one call each,
 //            re-reading before the first). Without --out both are printed.
+// --version  the Studio Pro version the payloads are for (else the workspace's studioProVersion). It picks the
+//            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055).
 // --compare  reads the existing document over the connection (read-only) and reports every
 //            place it differs from what the spec would build. Use it to prove a spec, or to
 //            check a finished flow against its spec.
@@ -212,8 +214,14 @@ if (main.pending.length) {
 if (spec.documentation) sets.push({ path: "/documentation", operation: { type: "set", value: spec.documentation } });
 for (const r of spec.roles || []) follow.push({ path: "/allowedModuleRoles", operation: { type: "add", value: r } });
 
-const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: typeof spec.returnType === "string" ? spec.returnType : "Void", objects, flows };
-if (spec.returnEntity) content.returnTypeEntity = spec.returnEntity;
+// The return type's shape depends on the Studio Pro version (SPB-055): 11.15 takes a plain string ("Void") with the
+// entity beside it in returnTypeEntity; 11.12.2 and 11.12.6 refuse a string ("/returnType: Expected an object, got
+// string") and take {type, entity}. --version, else the workspace's studioProVersion; unset keeps the 11.15 shape.
+const version = typeof opts.version === "string" ? opts.version : readProject(findWorkspace()).studioProVersion;
+const objectReturnType = /^11\.12\./.test(String(version ?? ""));
+const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
+const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects, flows };
+if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;
 const outline = { documents: [{ documentType: "Microflows$Microflow", moduleName: spec.module, documentName: spec.name, ...(spec.folder ? { folderPath: spec.folder } : {}), documentContent: content }] };
 
 // Batches: call 1 holds every set; then the follow-ups, never two adds to one array per call.

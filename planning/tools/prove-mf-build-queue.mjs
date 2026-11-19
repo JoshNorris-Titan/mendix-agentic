@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
+import { writesSaveThemselves } from "../../plugins/mendix-agentic/hooks/lib.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv.splice(i, 2)[1] : d; };
@@ -55,14 +56,21 @@ await ms("POST", "/model/units", { unitJson: freshIds({ $ID: "q", $Type: "Queues
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spb051-mfb-"));
 const spec = { name: "ZZ051_MfbCaller", module: MOD, steps: [{ kind: "call", microflow: `${MOD}.ZZ051_MfbTarget`, queue: `${MOD}.ZZ051_MfbQ`, ...(noRetry ? {} : { retry: { kind: "exponential", retries: 4, initial: 2, max: 60, unit: "minutes" } }) }] };
 fs.writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec));
-execFileSync(process.execPath, [path.join(here, "../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/mf-build.mjs"), "--spec", path.join(dir, "spec.json"), "--out", dir], { encoding: "utf8" });
+execFileSync(process.execPath, [path.join(here, "../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/mf-build.mjs"), "--spec", path.join(dir, "spec.json"), "--out", dir, "--version", version], { encoding: "utf8" });
 const outline = JSON.parse(fs.readFileSync(path.join(dir, "outline.json"), "utf8"));
 const ops = JSON.parse(fs.readFileSync(path.join(dir, "ops.json"), "utf8"));
 const { rpc } = await connect(A.port);
-const call = async (name, args) => { const r = await rpc("tools/call", { name, arguments: args }); const t = resultText(r); if (r.isError) throw new Error(`${name}: ${t.slice(0, 400)}`); return t; };
+const call = async (name, args) => { const r = await rpc("tools/call", { name, arguments: args }); const t = resultText(r); // 11.12.2 answers a refused create with isError false and the refusal in the text (SPB-055)
+  if (r.isError || /^ERROR:|failed \(\d+ of \d+\)/m.test(t)) throw new Error(`${name}: ${t.slice(0, 400)}`); return t; };
 rec.create = (await call("ped_create_document", outline)).slice(0, 400);
 rec.updates = [];
 for (const o of ops) rec.updates.push((await call("ped_update_document", o)).slice(0, 400));
+// On a version whose connection writes don't save themselves (11.12.2: the create reaches disk, the updates don't),
+// save the way a session's after-write note does, with save-app.ps1, before mx check reads the disk (SPB-055).
+if (writesSaveThemselves(version) !== true) {
+  rec.saved = execFileSync("powershell", ["-NoProfile", "-File", path.join(here, "../../plugins/mendix-agentic/skills/autonomous/scripts/save-app.ps1"), "-Mpr", A.mpr], { encoding: "utf8" }).trim();
+  console.log(rec.saved);
+}
 
 const caller = await ms("GET", `/model/unit/by-id/${(await find("Microflows$Microflow", `${MOD}.ZZ051_MfbCaller`)).$ID}`);
 const qs = caller.objectCollection.objects.find((o) => o.action?.$Type === "Microflows$MicroflowCallAction")?.action.microflowCall.queueSettings;

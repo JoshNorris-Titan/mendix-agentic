@@ -221,8 +221,8 @@ export function lastSaveTime(project) {
 
 // Does a connection write save itself on this Studio Pro version (studio-pro-authoring/reference/tested-limits.md,
 // "Does a write save itself?")? Only the tested versions answer true: 11.12.6 and 11.15.x (disk matches the model after
-// every write). false for 11.12 before 11.12.6 (11.12.2's evidence is mixed: Titan Time's notes say writes waited for
-// Ctrl+S, the WebCoQuote proof copy's say they reached disk). null for every other version (untested: 11.12.7+, 11.13,
+// every write). false for 11.12 before 11.12.6 (on 11.12.2 a create reaches disk but the updates after it wait for a save,
+// SPB-055; that explains the earlier mixed notes). null for every other version (untested: 11.12.7+, 11.13,
 // 11.14, 11.16+, 12.x, 10.x) and when the version isn't set or can't be read. Anything but true keeps the save note.
 export function writesSaveThemselves(version) {
   const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
