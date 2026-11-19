@@ -121,7 +121,7 @@ await jobs(["event-new", E, T, "--daily", "04:00"], null, { refuse: /already exi
 // rename and delete of the event, and of the microflow it runs (restructure.mjs)
 await jobs(["rename", "event", E, "--to", "ZZ052_E2"], async () => ({ ok: (await exists(EV, E2)) && !(await exists(EV, E)) }));
 await step(`restructure.mjs rename ${T2} --to ZZ052_Target3`, () => restructure("rename", T2, { to: "ZZ052_Target3" }), async () => { const s = await evState(E2); return { microflow: s.microflow, ok: s.microflow === T3 }; });
-await step(`restructure.mjs delete ${T3}`, () => restructure("delete", T3, {}), async () => ({ deletedAlong: plans.at(-1).report.deletedAlong, ok: !(await exists(EV, E2)) && !(await exists("Microflows$Microflow", T3)) && plans.at(-1).report.deletedAlong.some((d) => d.startsWith(E2)) }));
+await step(`restructure.mjs delete ${T3}`, () => restructure("delete", T3, {}), async () => ({ deletedEvents: plans.at(-1).report.deletedEvents, ok: !(await exists(EV, E2)) && !(await exists("Microflows$Microflow", T3)) && plans.at(-1).report.deletedEvents.includes(E2) && plans.at(-1).outcome === "clean" }));
 await jobs(["event-new", E, T, "--weekly", "sat", "--at", "01:00"], async () => ({ ok: await exists(EV, E) }));
 // placing it in a folder: restructure.mjs move (folders made if missing), the event keeps its schedule and microflow
 await step(`restructure.mjs move ${E} --to ${MOD}/ZZ052_Folder`, () => restructure("move", E, { to: `${MOD}/ZZ052_Folder` }),

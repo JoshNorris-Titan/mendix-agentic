@@ -1,13 +1,13 @@
 {
  "app": "throwaway",
  "version": "11.12.6",
- "at": "2026-11-19T17:24:42.939Z",
+ "at": "2026-11-19T17:44:30.301Z",
  "baseline": "The app contains: 0 errors.",
  "steps": [
   {
    "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --daily 04:00",
    "output": [
-    "scheduled event MyFirstModule.ZZ052_E created (67e6f52f-295d-4a35-bb85-d40e49df9bab): runs MyFirstModule.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+    "scheduled event MyFirstModule.ZZ052_E created (54ad6c31-0587-4a24-a2cf-69bef2090ca1): runs MyFirstModule.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
    ],
    "exit": 0,
    "state": {
@@ -16,7 +16,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$DaySchedule",
@@ -40,7 +40,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MinuteSchedule",
@@ -63,7 +63,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$HourSchedule",
@@ -87,7 +87,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$WeekSchedule",
@@ -118,7 +118,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthDateSchedule",
@@ -145,7 +145,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthWeekdaySchedule",
@@ -173,7 +173,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearDateSchedule",
@@ -199,7 +199,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:19:22.522Z",
+    "startDateTime": "2026-11-19T17:38:57.826Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearWeekdaySchedule",
@@ -340,21 +340,48 @@
    "output": [],
    "exit": 0,
    "state": {
-    "deletedAlong": [
-     "MyFirstModule.ZZ052_E2 (scheduled event that ran MyFirstModule.ZZ052_Target3)"
-    ],
+    "deletedAlong": [],
+    "ok": false
+   },
+   "pass": false,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --weekly sat --at 01:00",
+   "output": [
+    "scheduled event MyFirstModule.ZZ052_E created (8aaa78fa-f694-4fc3-bf19-bb59b97c256e): runs MyFirstModule.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+   ],
+   "exit": 0,
+   "state": {
     "ok": true
    },
    "pass": true,
    "mx": "The app contains: 0 errors."
   },
   {
-   "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --weekly sat --at 01:00",
-   "output": [
-    "scheduled event MyFirstModule.ZZ052_E created (3353adb2-9314-48c3-a577-8178ad9951a1): runs MyFirstModule.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
-   ],
+   "command": "restructure.mjs move MyFirstModule.ZZ052_E --to MyFirstModule/ZZ052_Folder",
+   "output": [],
    "exit": 0,
    "state": {
+    "microflow": "MyFirstModule.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:43:22.937Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$WeekSchedule",
+     "sunday": false,
+     "monday": false,
+     "tuesday": false,
+     "wednesday": false,
+     "thursday": false,
+     "friday": false,
+     "saturday": true,
+     "hourOfDay": 1,
+     "minuteOfHour": 0
+    },
     "ok": true
    },
    "pass": true,
@@ -384,6 +411,7 @@
     "target": "MyFirstModule.ZZ052_E",
     "deleted": [],
     "deletedAlong": [],
+    "deletedEvents": [],
     "fixed": [],
     "moved": [],
     "renamed": [
@@ -404,6 +432,7 @@
     "target": "MyFirstModule.ZZ052_Target2",
     "deleted": [],
     "deletedAlong": [],
+    "deletedEvents": [],
     "fixed": [
      "MyFirstModule.ZZ052_E2: MyFirstModule.ZZ052_Target2 -> MyFirstModule.ZZ052_Target3"
     ],
@@ -426,11 +455,33 @@
     "deleted": [
      "MyFirstModule.ZZ052_Target3"
     ],
-    "deletedAlong": [
-     "MyFirstModule.ZZ052_E2 (scheduled event that ran MyFirstModule.ZZ052_Target3)"
+    "deletedAlong": [],
+    "deletedEvents": [
+     "MyFirstModule.ZZ052_E2"
     ],
     "fixed": [],
     "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "move",
+   "target": "MyFirstModule.ZZ052_E",
+   "to": "MyFirstModule/ZZ052_Folder",
+   "report": {
+    "action": "move",
+    "target": "MyFirstModule.ZZ052_E",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [],
+    "moved": [
+     "MyFirstModule.ZZ052_E -> MyFirstModule/ZZ052_Folder/ZZ052_E"
+    ],
     "renamed": [],
     "access": [],
     "stops": []
@@ -450,6 +501,7 @@
     "deletedAlong": [
      "MyFirstModule.ZZ052_Target"
     ],
+    "deletedEvents": [],
     "fixed": [],
     "moved": [],
     "renamed": [],
@@ -461,5 +513,5 @@
   }
  ],
  "cleanedUp": "The app contains: 0 errors.",
- "ok": true
+ "ok": false
 }

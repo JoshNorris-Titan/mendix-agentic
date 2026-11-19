@@ -1,13 +1,13 @@
 {
  "app": "ameristar-proof",
  "version": "11.15.0",
- "at": "2026-11-19T17:31:55.050Z",
+ "at": "2026-11-19T17:52:01.851Z",
  "baseline": "The app contains: 0 errors.",
  "steps": [
   {
    "command": "jobs.mjs event-new Main.ZZ052_E Main.ZZ052_Target --daily 04:00",
    "output": [
-    "scheduled event Main.ZZ052_E created (15ab70be-7210-45ea-a04a-aa68610ddacf): runs Main.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+    "scheduled event Main.ZZ052_E created (95b25bbe-616c-47a0-adf5-b61ce2cc415b): runs Main.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
    ],
    "exit": 0,
    "state": {
@@ -16,7 +16,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$DaySchedule",
@@ -40,7 +40,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MinuteSchedule",
@@ -63,7 +63,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$HourSchedule",
@@ -87,7 +87,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$WeekSchedule",
@@ -118,7 +118,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthDateSchedule",
@@ -145,7 +145,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthWeekdaySchedule",
@@ -173,7 +173,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearDateSchedule",
@@ -199,7 +199,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:25:04.302Z",
+    "startDateTime": "2026-11-19T17:44:48.274Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearWeekdaySchedule",
@@ -340,21 +340,48 @@
    "output": [],
    "exit": 0,
    "state": {
-    "deletedAlong": [
-     "Main.ZZ052_E2 (scheduled event that ran Main.ZZ052_Target3)"
-    ],
+    "deletedAlong": [],
+    "ok": false
+   },
+   "pass": false,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new Main.ZZ052_E Main.ZZ052_Target --weekly sat --at 01:00",
+   "output": [
+    "scheduled event Main.ZZ052_E created (71adfeb6-11be-4c11-9bce-54a92c141ecb): runs Main.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+   ],
+   "exit": 0,
+   "state": {
     "ok": true
    },
    "pass": true,
    "mx": "The app contains: 0 errors."
   },
   {
-   "command": "jobs.mjs event-new Main.ZZ052_E Main.ZZ052_Target --weekly sat --at 01:00",
-   "output": [
-    "scheduled event Main.ZZ052_E created (9bed0fe8-d6be-4d9c-a106-eb45e5816106): runs Main.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
-   ],
+   "command": "restructure.mjs move Main.ZZ052_E --to Main/ZZ052_Folder",
+   "output": [],
    "exit": 0,
    "state": {
+    "microflow": "Main.ZZ052_Target",
+    "timeZone": "Server",
+    "enabled": false,
+    "excluded": false,
+    "onOverlap": "SkipNext",
+    "startDateTime": "2026-11-19T17:50:17.659Z",
+    "documentation": "",
+    "schedule": {
+     "$Type": "ScheduledEvents$WeekSchedule",
+     "sunday": false,
+     "monday": false,
+     "tuesday": false,
+     "wednesday": false,
+     "thursday": false,
+     "friday": false,
+     "saturday": true,
+     "hourOfDay": 1,
+     "minuteOfHour": 0
+    },
     "ok": true
    },
    "pass": true,
@@ -384,6 +411,7 @@
     "target": "Main.ZZ052_E",
     "deleted": [],
     "deletedAlong": [],
+    "deletedEvents": [],
     "fixed": [],
     "moved": [],
     "renamed": [
@@ -404,6 +432,7 @@
     "target": "Main.ZZ052_Target2",
     "deleted": [],
     "deletedAlong": [],
+    "deletedEvents": [],
     "fixed": [
      "Main.ZZ052_E2: Main.ZZ052_Target2 -> Main.ZZ052_Target3"
     ],
@@ -426,11 +455,33 @@
     "deleted": [
      "Main.ZZ052_Target3"
     ],
-    "deletedAlong": [
-     "Main.ZZ052_E2 (scheduled event that ran Main.ZZ052_Target3)"
+    "deletedAlong": [],
+    "deletedEvents": [
+     "Main.ZZ052_E2"
     ],
     "fixed": [],
     "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "move",
+   "target": "Main.ZZ052_E",
+   "to": "Main/ZZ052_Folder",
+   "report": {
+    "action": "move",
+    "target": "Main.ZZ052_E",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [],
+    "moved": [
+     "Main.ZZ052_E -> Main/ZZ052_Folder/ZZ052_E"
+    ],
     "renamed": [],
     "access": [],
     "stops": []
@@ -450,6 +501,7 @@
     "deletedAlong": [
      "Main.ZZ052_Target"
     ],
+    "deletedEvents": [],
     "fixed": [],
     "moved": [],
     "renamed": [],
@@ -461,5 +513,5 @@
   }
  ],
  "cleanedUp": "The app contains: 0 errors.",
- "ok": true
+ "ok": false
 }
