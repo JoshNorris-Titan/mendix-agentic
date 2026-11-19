@@ -21,8 +21,10 @@ requested_by:
 ## Acceptance criteria
 
 - [ ] The SPB-051 and SPB-052 proof scripts (`prove-queues`, `prove-queue-commands`, `prove-mf-build-queue`, `prove-events`, `prove-event-commands`) run on `tt-proof` (11.12.2) and every step passes `mx check`; evidence saved under `planning/reviews/spb-051-evidence/` and `spb-052-evidence/` as `*-tt-proof.json`, plus `schema-11.12.2.txt`
-- [ ] Anything that fails on 11.12.2 is fixed in the suite and the five proofs re-run clean on 11.12.2, 11.12.6 and 11.15.0, or (if not fixable here) the command refuses on 11.12.2 with a plain message and a follow-up ticket is filed
+- [ ] Anything that fails on 11.12.2 is fixed in the suite in this ticket (Josh: fix everything here, no refuse-and-ticket), and the five proofs re-run clean on 11.12.2, 11.12.6 and 11.15.0
 - [ ] Docs say 11.12.2 where they now say "11.12.6 and 11.15.0" for queues and events (`autonomous/reference/tools.md`, `studio-pro-authoring/reference/scripts.md`, research notes regenerated)
 - [ ] Released as a patch (or minor if code changed) with a CHANGELOG entry naming the four 11.12.2 projects, `release` branch moved to the tag
 
 ## Notes
+
+Gate 1 approved 2026-11-19 (`planning/reviews/spb-055-gate-1.html`): Josh closes WebCoQuote himself and says so; fix everything that fails on 11.12.2 in this ticket.
