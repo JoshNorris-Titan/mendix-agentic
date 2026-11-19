@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.21.0 (2026-11-19)
+
+**A session Josh drives can make the model-service writes once he has approved Gate 1 (SPB-057).** Until now the
+scripts that write through Studio Pro's model service (task queues and scheduled events in `jobs.mjs`, layouts,
+security, settings, JSON structures, nanoflows, conversions) asked for a hands-off run's approval: a current ticket
+and a plan approved on the review page. A hand session can give neither, so those steps fell back to Josh by hand,
+even after he had approved the work (WebCoQuote, 2026-11-19). Josh's own launch didn't start the model service either.
+- **The write gate in a hand session** (no `MENDIX_AUTONOMOUS_RUN`) passes on Josh's Gate 1 approval:
+  `work/gate-1/<ticket>.json` approved for its latest round, with the plan written (`work/plans/<ticket>.md`, or
+  `<ticket>-<date>.md` for work with no ticket). The ticket is `MENDIX_TICKET` when set, else the work in progress:
+  the ticket whose Gate 1 record or plan changed last, approved or not, so an older ticket's approval left behind
+  never opens the gate for newer work. A run's review-page approval also passes, but only when its ticket is that
+  work in progress, never a run's ticket left behind. Without an approval the write is refused with a message that
+  says so. No separate plan approval is read in a hand session (Josh, Gate 1 SPB-057). A hands-off run's gate is
+  unchanged: the review page only.
+  `node <scripts>/gate.mjs 3` (no ticket) checks the same gate and names the ticket.
+- **`open-studio-pro.ps1` starts the model service** for a project with `autonomous.app` and `autonomous.modelPort`
+  (a fresh token in `%LOCALAPPDATA%\mendix-agentic\<app>.model-token` and Studio Pro's `--web-server-*` switches),
+  and nothing else: no automation mode, so Studio Pro behaves as before. The session-start opener and `revive.mjs`
+  launch through it, so they get the service too. A model port that is already listening only warns; one equal to
+  `mcpPort`, or that isn't a port number, isn't used, with a warning. The token step is shared with `open-app.ps1` (`launch-core.ps1`
+  `Get-ModelServiceArgs`).
+- **Proven on the throwaway (11.12.6):** opened through `open-studio-pro.ps1`, a hand session was refused before
+  Gate 1's approval, then made a task queue, a per-minute scheduled event and `queue-use`, with `mx check` 0 errors.
+- **What each project gets:** Titan Time, Brookfield, WebCoQuote, Ameristar Orion X, DataConnect and Purchasing all
+  have `autonomous.app` and `autonomous.modelPort`, so each gets the model service on its next launch through the
+  suite, and its hand sessions can run `jobs.mjs`, `layout.mjs`, `security.mjs` and the rest after Gate 1.
+- **What a project must do:** reopen Studio Pro through the suite (`/open-studio-pro`) once, when it has no unsaved
+  work: a Studio Pro opened before this release has no model service. On 11.12.6 a launch without automation mode
+  stops at Studio Pro's Sign In window if that version isn't signed in; sign in once.
+
 ## 2.20.0 (2026-11-19)
 
 **Task queues and scheduled events are proven on Studio Pro 11.12.2, and new flows built from a spec work on 11.12.x

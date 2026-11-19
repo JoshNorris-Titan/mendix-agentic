@@ -129,6 +129,13 @@ test("Josh's launch turns on the model service, and only that, for a project set
   }
   const bare = await workspace({});
   try { assert.equal(launchSettings(readSettings(bare.ws)).settings.modelPort, null); } finally { bare.done(); }
+  // not a port number: no service, and a warning
+  const str = await workspace({ autonomous: { app: "demo", modelPort: "8796" } });
+  try {
+    assert.equal(launchSettings(readSettings(str.ws)).settings.modelPort, null);
+    const p = await plan(str.ws, { facts: { ...calm, savedBy: "11.12.6", actualBranch: "main" } });
+    assert.ok(p.warn.some((x) => /modelPort is "8796", not a port number/.test(x)), p.warn.join("\n"));
+  } finally { str.done(); }
   // the same port as MCP: no service, and a warning
   const same = await workspace({ autonomous: { app: "demo", modelPort: 7796 } });
   try {

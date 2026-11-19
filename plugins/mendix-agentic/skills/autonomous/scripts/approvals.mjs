@@ -107,7 +107,8 @@ export function currentTicket() {
 // The ticket: MENDIX_TICKET when set, else the work in progress: of every Gate 1 record, approved or not, the one
 // whose record or plan changed last. So an older ticket's approval left behind never opens the gate for newer work
 // whose Gate 1 is still open (SPB-057 review).
-// A run's approval (checkGate on the current ticket) passes a hand session too.
+// A run's review-page approval passes a hand session only for that same ticket: the work in progress is the run's
+// current ticket (no Gate 1 record, or its record is the newest), never an older run's ticket left behind.
 const GATE1_ANSWERS = new Set(["approved", "approved-auto-approve"]);
 const gate1Dir = () => path.join(cfg.workspace, "work", "gate-1");
 const plansDir = () => path.join(cfg.workspace, "work", "plans");
@@ -154,7 +155,8 @@ export function handTicket() {
   let best = "", bestTime = -1;
   for (const n of names) {
     const t = n.slice(0, -5);
-    if (!validTicket(t)) continue;
+    // a ticket's own record only: not <ticket>.build-notes.json or another file kept beside it (design-options)
+    if (!validTicket(t) || t.includes(".")) continue;
     const plan = handPlan(t);
     const time = Math.max(fs.statSync(path.join(gate1Dir(), n)).mtimeMs, plan ? fs.statSync(plan).mtimeMs : -1);
     if (time > bestTime) { best = t; bestTime = time; }
@@ -167,10 +169,16 @@ export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
 // The gate every model write checks (model.mjs, convert.mjs, gate.mjs with no ticket): a run's approval on the
 // review page in a hands-off run; in a hand session that, or Gate 1's approval with the plan written.
 export function writeGate() {
-  const run = checkGate(currentTicket(), 3);
-  if (run.ok) return { ...run, ticket: currentTicket() };
-  if (handsOffRun()) return { ...run, ticket: currentTicket(), fix: "Model writes wait for Josh's approval on the review page." };
-  const ticket = handTicket();
+  const current = currentTicket();
+  if (handsOffRun()) {
+    const run = checkGate(current, 3);
+    return run.ok ? { ...run, ticket: current } : { ...run, ticket: current, fix: "Model writes wait for Josh's approval on the review page." };
+  }
+  const ticket = handTicket() || current;
+  if (ticket && ticket === current) {
+    const run = checkGate(current, 3);
+    if (run.ok) return { ...run, ticket: current };
+  }
   if (!ticket) return { ok: false, reason: "no Gate 1 record in work/gate-1", fix: "In a session Josh drives, model writes wait for his Gate 1 approval (recorded in work/gate-1/<ticket>.json) and the plan (work/plans/<ticket>.md); set MENDIX_TICKET to name the ticket." };
   const r = handGate(ticket);
   const named = process.env.MENDIX_TICKET ? "" : ` (${ticket} is the work in progress: its Gate 1 record or plan changed last; set MENDIX_TICKET to name another)`;

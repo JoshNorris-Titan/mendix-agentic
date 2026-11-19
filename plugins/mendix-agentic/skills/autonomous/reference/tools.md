@@ -9,7 +9,11 @@ sees connection tools:
 - **A hands-off run:** the current ticket's plan approved on the review page.
 - **A session Josh drives:** that, or his Gate 1 approval: `work/gate-1/<ticket>.json` approved for its latest
   round, and the plan written (`work/plans/<ticket>.md`, or `<ticket>-<date>.md`). The ticket is `MENDIX_TICKET`
-  when set, else the approved one whose plan changed last. `node <scripts>/gate.mjs 3` says which ticket passed. Run them from the workspace root. Proven on Studio Pro 11.12.6 (in the
+  when set, else the work in progress: the ticket whose Gate 1 record or plan changed last, approved or not (so an
+  older ticket's approval never opens the gate for newer work; a run's review-page approval counts only for that
+  same ticket). `node <scripts>/gate.mjs 3` says which ticket it checked.
+
+Run them from the workspace root. Proven on Studio Pro 11.12.6 (in the
 studio-pro-box research) and 11.12.2 (on a copy of Titan Time); on another version, prove each
 before relying on it.
 

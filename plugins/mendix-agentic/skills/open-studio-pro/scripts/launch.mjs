@@ -159,6 +159,7 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
   out.freeRamGB = facts.freeRamGB !== undefined ? facts.freeRamGB : os.freemem() / 1024 ** 3;
   refuse.push(...machineProblems({ ...settings, portHolder: out.portHolder, freeRamGB: out.freeRamGB }));
   const auto = project.autonomous;
+  if (!handsOff && auto?.app && auto.modelPort !== undefined && !(Number.isInteger(auto.modelPort) && auto.modelPort > 0)) warn.push(`autonomous.modelPort is ${JSON.stringify(auto.modelPort)}, not a port number, so the model service isn't started`);
   if (!handsOff && auto?.app && auto.modelPort && auto.modelPort === settings.port) warn.push(`autonomous.modelPort is ${auto.modelPort}, the same as mcpPort, so the model service isn't started; give it its own port (the default is mcpPort + 1000)`);
   if (settings.modelPort) {
     out.modelPortHolder = facts.modelPortHolder !== undefined ? facts.modelPortHolder : portListener(settings.modelPort);

@@ -366,10 +366,31 @@ test("a session Josh drives: model writes pass on his Gate 1 approval with the p
     assert.match(gateCli().stdout, /^REFUSED: Gate 1 for B-2 isn't approved yet/);
     // naming the older ticket still works
     assert.equal(write({ MENDIX_TICKET: "T-9" }).ok, true);
+    // a file kept beside a Gate 1 record isn't a ticket, however new
+    fs.writeFileSync(path.join(ws, "work", "gate-1", "T-9.build-notes.json"), "{}");
+    const newer = new Date(Date.now() + 180000);
+    fs.utimesSync(path.join(ws, "work", "gate-1", "T-9.build-notes.json"), newer, newer);
+    assert.equal(write().ticket, "B-2");
+    // an older run's review-page approval left behind (current-ticket T-1, its plan approved) doesn't open the gate
+    // for newer work whose Gate 1 is open; it still passes when T-1 is the work in progress
+    fs.writeFileSync(path.join(ws, ".claude", "state", "autonomous", "current-ticket"), "T-1");
+    const rec = spawnSync("node", ["--input-type=module", "-e", `const a = await import(${JSON.stringify(APPROVALS)}); a.record("T-1", "plan", a.planHash("T-1"), "test");`], { cwd: ws, encoding: "utf8", env: envOf() });
+    assert.equal(rec.status, 0, rec.stderr);
+    r = write();
+    assert.equal(r.ok, false);
+    assert.equal(r.ticket, "B-2");
+    assert.equal(write({ MENDIX_TICKET: "T-1" }).ok, true);
+    gate1("T-1", { round: 1 });
+    const newest1 = new Date(Date.now() + 240000);
+    fs.utimesSync(path.join(ws, "work", "gate-1", "T-1.json"), newest1, newest1);
+    r = write();
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(r.ticket, "T-1");
     // a plan named like another ticket's prefix doesn't count for this one
     gate1("T", { approval: { answer: "approved", round: 1, at: "2026-11-19" } });
     assert.match(write({ MENDIX_TICKET: "T" }).reason, /no plan for it/);
     // a hands-off run never takes Gate 1's approval: it needs the review page
+    fs.rmSync(path.join(ws, ".claude", "state", "autonomous", "current-ticket"));
     r = write({ MENDIX_AUTONOMOUS_RUN: "T-1", MENDIX_TICKET: "T-9" });
     assert.equal(r.ok, false);
     assert.match(r.reason, /no current ticket/);
