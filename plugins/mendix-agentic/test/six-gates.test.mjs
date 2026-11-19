@@ -320,7 +320,7 @@ test("a session Josh drives: model writes pass on his Gate 1 approval with the p
   try {
     let r = write();
     assert.equal(r.ok, false);
-    assert.match(r.reason, /no ticket with an approved Gate 1 and a written plan/);
+    assert.match(r.reason, /no Gate 1 record in work\/gate-1/);
     assert.match(r.fix, /session Josh drives/);
     // Gate 1 written but not approved yet: no
     gate1("email-templates", { round: 2 });
@@ -332,6 +332,9 @@ test("a session Josh drives: model writes pass on his Gate 1 approval with the p
     assert.match(write({ MENDIX_TICKET: "email-templates" }).reason, /approved in round 1 but is now on round 2/);
     // an answer that isn't an approval: no
     gate1("email-templates", { round: 2, approval: { answer: "maybe", round: 2, at: "2026-11-19" } });
+    assert.match(write({ MENDIX_TICKET: "email-templates" }).reason, /isn't in its own shape/);
+    // an approval with no date: not in its own shape
+    gate1("email-templates", { round: 2, approval: { answer: "approved", round: 2 } });
     assert.match(write({ MENDIX_TICKET: "email-templates" }).reason, /isn't in its own shape/);
     // approved for the latest round, with a dated plan (work with no ticket): yes, found without MENDIX_TICKET
     gate1("email-templates", { round: 2, approval: { answer: "approved", round: 2, at: "2026-11-19" } });
@@ -351,6 +354,18 @@ test("a session Josh drives: model writes pass on his Gate 1 approval with the p
     const later = new Date(Date.now() + 60000);
     fs.utimesSync(path.join(ws, "work", "plans", "T-9.md"), later, later);
     assert.equal(write().ticket, "T-9");
+    // newer work whose Gate 1 is still open: an older ticket's approval left behind doesn't open the gate for it
+    gate1("B-2", { round: 1 });
+    const newest = new Date(Date.now() + 120000);
+    fs.utimesSync(path.join(ws, "work", "gate-1", "B-2.json"), newest, newest);
+    r = write();
+    assert.equal(r.ok, false);
+    assert.equal(r.ticket, "B-2");
+    assert.match(r.reason, /Gate 1 for B-2 isn't approved yet/);
+    assert.match(r.fix, /B-2 is the work in progress/);
+    assert.match(gateCli().stdout, /^REFUSED: Gate 1 for B-2 isn't approved yet/);
+    // naming the older ticket still works
+    assert.equal(write({ MENDIX_TICKET: "T-9" }).ok, true);
     // a plan named like another ticket's prefix doesn't count for this one
     gate1("T", { approval: { answer: "approved", round: 1, at: "2026-11-19" } });
     assert.match(write({ MENDIX_TICKET: "T" }).reason, /no plan for it/);

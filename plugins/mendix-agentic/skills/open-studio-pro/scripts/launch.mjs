@@ -41,7 +41,8 @@ export function launchSettings(project, { handsOff = false } = {}) {
   const args = handsOff ? (project.autonomous?.studioProArgs ?? ["--enable-automation-mode"]) : [];
   // the model service on Josh's own launch: only for a project set up for it, and only the service, not automation mode
   const auto = project.autonomous;
-  const model = !handsOff && !!auto && typeof auto.app === "string" && !!auto.app && Number.isInteger(auto.modelPort) && auto.modelPort > 0;
+  const model = !handsOff && !!auto && typeof auto.app === "string" && !!auto.app && Number.isInteger(auto.modelPort) && auto.modelPort > 0
+    && auto.modelPort !== project.mcpPort; // the same port as MCP would clash: no service, and plan() says so
   return {
     problems,
     settings: {
@@ -157,6 +158,8 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
   out.portHolder = facts.portHolder !== undefined ? facts.portHolder : portListener(settings.port);
   out.freeRamGB = facts.freeRamGB !== undefined ? facts.freeRamGB : os.freemem() / 1024 ** 3;
   refuse.push(...machineProblems({ ...settings, portHolder: out.portHolder, freeRamGB: out.freeRamGB }));
+  const auto = project.autonomous;
+  if (!handsOff && auto?.app && auto.modelPort && auto.modelPort === settings.port) warn.push(`autonomous.modelPort is ${auto.modelPort}, the same as mcpPort, so the model service isn't started; give it its own port (the default is mcpPort + 1000)`);
   if (settings.modelPort) {
     out.modelPortHolder = facts.modelPortHolder !== undefined ? facts.modelPortHolder : portListener(settings.modelPort);
     if (out.modelPortHolder) warn.push(`the model service's port ${settings.modelPort} is already listening (pid ${out.modelPortHolder}); Studio Pro will open, but the scripts that write through that service won't reach it until what holds the port is closed`);

@@ -129,6 +129,14 @@ test("Josh's launch turns on the model service, and only that, for a project set
   }
   const bare = await workspace({});
   try { assert.equal(launchSettings(readSettings(bare.ws)).settings.modelPort, null); } finally { bare.done(); }
+  // the same port as MCP: no service, and a warning
+  const same = await workspace({ autonomous: { app: "demo", modelPort: 7796 } });
+  try {
+    assert.equal(launchSettings(readSettings(same.ws)).settings.modelPort, null);
+    const p = await plan(same.ws, { facts: { ...calm, savedBy: "11.12.6", actualBranch: "main" } });
+    assert.ok(p.warn.some((x) => /modelPort is 7796, the same as mcpPort/.test(x)), p.warn.join("
+"));
+  } finally { same.done(); }
 });
 
 test("the launchers share one model-service step (launch-core.ps1 Get-ModelServiceArgs)", () => {
