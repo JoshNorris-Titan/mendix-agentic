@@ -53,8 +53,8 @@ Until suite 1.7.0 this text was copied into each new app's `CLAUDE.md`, in the s
   `Core.SUB_Migration_HasRun`, marker written last, Critical on failure, the app still boots).
   Large backfills are queued in batches. Destructive ones say `DESTRUCTIVE:` in Documentation and
   have a row in `docs/migrations.md`.
-- Scheduled events and queued batches point at a `_Guarded` wrapper that logs Critical. Josh
-  creates scheduled events in Studio Pro (the connection cannot reach them).
+- Scheduled events and queued batches point at a `_Guarded` wrapper that logs Critical. Claude
+  creates scheduled events with `jobs.mjs event-new` (`scripts.md`, *Scheduled events*), disabled.
 - Every status change goes through one `SUB_<Entity>_SetStatus` and writes `Core.ChangeLog`.
 - Custom error handler on every external or Java call; never Continue. Log nodes come from
   `docs/log-nodes.md`; Critical only when a person must act.

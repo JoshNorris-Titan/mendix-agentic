@@ -2,7 +2,7 @@
 id: SPB-052
 title: Sessions create, change and delete scheduled events
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: 
 estimate: L
@@ -54,21 +54,21 @@ runs stops too.
 
 ## Acceptance criteria
 
-- [ ] On the throwaway (11.12.6) and `ameristar-proof` (11.15), an event created by `jobs.mjs event-new` passes
+- [x] On the throwaway (11.12.6) and `ameristar-proof` (11.15), an event created by `jobs.mjs event-new` passes
       `mx check` with no errors, and so does the app after each change, rename and delete below. A control
       step shows `mx check` sees the writes. Output saved as evidence.
-- [ ] `event-new` / `event-set` take every schedule kind the 11 schema offers, and `event-set` can change the
+- [x] `event-new` / `event-set` take every schedule kind the 11 schema offers, and `event-set` can change the
       microflow, start time, time zone, overlap behaviour, documentation and enabled. Each write is read back.
-- [ ] New events use the app's scheduled-event time zone by default (Q1); a flag still allows UTC.
-- [ ] An event can be renamed (`jobs.mjs rename event`, through `restructure.mjs`).
-- [ ] Deleting a microflow a scheduled event runs deletes the event too and lists it in the plan (Q2);
+- [x] New events use the app's scheduled-event time zone by default (Q1); a flag still allows UTC.
+- [x] An event can be renamed (`jobs.mjs rename event`, through `restructure.mjs`).
+- [x] Deleting a microflow a scheduled event runs deletes the event too and lists it in the plan (Q2);
       renaming or moving the microflow repoints the event. Either way the app passes `mx check`.
-- [ ] The event command checks run as library code (`jobs-core.mjs`) with tests in
+- [x] The event command checks run as library code (`jobs-core.mjs`) with tests in
       `plugins/mendix-agentic/test/`, plus restructure cases for the event; all pass (apart from the two
       known SPB-048 failures, if still open).
-- [ ] `tested-limits.md`, `studio-pro-authoring` (`scripts.md` and wherever events are named as Josh's step),
+- [x] `tested-limits.md`, `studio-pro-authoring` (`scripts.md` and wherever events are named as Josh's step),
       `autonomous/reference/tools.md` and research-notes (html regenerated) describe managing events.
-- [ ] Shipped as a suite release (version bump, CHANGELOG, `release` branch moved) after a fresh-context
+- [x] Shipped as a suite release (version bump, CHANGELOG, `release` branch moved) after a fresh-context
       review of the diff.
 
 ## Notes

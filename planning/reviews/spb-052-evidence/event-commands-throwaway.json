@@ -1,13 +1,13 @@
 {
  "app": "throwaway",
  "version": "11.12.6",
- "at": "2026-11-19T17:44:30.301Z",
+ "at": "2026-11-19T17:58:25.077Z",
  "baseline": "The app contains: 0 errors.",
  "steps": [
   {
    "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --daily 04:00",
    "output": [
-    "scheduled event MyFirstModule.ZZ052_E created (54ad6c31-0587-4a24-a2cf-69bef2090ca1): runs MyFirstModule.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+    "scheduled event MyFirstModule.ZZ052_E created (9d886411-3017-4553-be6b-db71470367b4): runs MyFirstModule.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
    ],
    "exit": 0,
    "state": {
@@ -16,7 +16,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$DaySchedule",
@@ -40,7 +40,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MinuteSchedule",
@@ -63,7 +63,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$HourSchedule",
@@ -87,7 +87,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$WeekSchedule",
@@ -118,7 +118,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthDateSchedule",
@@ -145,7 +145,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthWeekdaySchedule",
@@ -173,7 +173,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearDateSchedule",
@@ -199,7 +199,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:38:57.826Z",
+    "startDateTime": "2026-11-19T17:52:39.115Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearWeekdaySchedule",
@@ -340,16 +340,18 @@
    "output": [],
    "exit": 0,
    "state": {
-    "deletedAlong": [],
-    "ok": false
+    "deletedEvents": [
+     "MyFirstModule.ZZ052_E2"
+    ],
+    "ok": true
    },
-   "pass": false,
+   "pass": true,
    "mx": "The app contains: 0 errors."
   },
   {
    "command": "jobs.mjs event-new MyFirstModule.ZZ052_E MyFirstModule.ZZ052_Target --weekly sat --at 01:00",
    "output": [
-    "scheduled event MyFirstModule.ZZ052_E created (8aaa78fa-f694-4fc3-bf19-bb59b97c256e): runs MyFirstModule.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+    "scheduled event MyFirstModule.ZZ052_E created (15b22ca7-2ed5-44fa-94b6-76cd84b81504): runs MyFirstModule.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
    ],
    "exit": 0,
    "state": {
@@ -368,7 +370,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:43:22.937Z",
+    "startDateTime": "2026-11-19T17:57:09.628Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$WeekSchedule",
@@ -513,5 +515,5 @@
   }
  ],
  "cleanedUp": "The app contains: 0 errors.",
- "ok": false
+ "ok": true
 }

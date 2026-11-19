@@ -276,3 +276,49 @@ test("delete a queue --replace-with another: the calls move to it", () => {
   const ops = p.steps.find((s) => s.unitId === caller.$ID).ops;
   assert.deepEqual(ops.map((o) => [o.targetId, o.propertyName, o.value]), [[call.queueSettings.$ID, "queue", "A.Bulk"]]);
 });
+
+// scheduled events (SPB-052): an event holds the microflow it runs in its own `microflow` property
+const event = (module, name, runs) => ({ $ID: id("ev"), $UnitID: id("evu"), $Type: "ScheduledEvents$ScheduledEvent", $ModuleName: module, $QualifiedName: `${module}.${name}`, name,
+  microflow: runs, enabled: false, timeZone: "Server", schedule: { $ID: id("sc"), $Type: "ScheduledEvents$DaySchedule", hourOfDay: 4, minuteOfHour: 0 } });
+
+test("delete a microflow a scheduled event runs: the event is deleted too and listed, not a STOP", () => {
+  const ev = event("B", "SE_Nightly", "A.SCH_Cleanup");
+  const p = plan(index(app(mf("A", "SCH_Cleanup"), ev)), { action: "delete", target: "A.SCH_Cleanup" });
+  assert.deepEqual(p.report.stops, []);
+  assert.deepEqual(p.report.deletedEvents, ["B.SE_Nightly"]);
+  assert.deepEqual(p.report.deletedAlong, [], "listed as an event, not as something nothing else used");
+  assert.ok(p.steps.some((s) => s.kind === "delete" && s.unitId === ev.$ID), "the event is deleted");
+  assert.equal(p.steps.filter((s) => s.kind === "ops").length, 0, "nothing is edited in the event");
+});
+
+test("delete with --replace-with: the event is pointed at the replacement and kept", () => {
+  const ev = event("B", "SE_Nightly", "A.SCH_Cleanup");
+  const p = plan(index(app(mf("A", "SCH_Cleanup"), mf("A", "SCH_Cleanup2"), ev)), { action: "delete", target: "A.SCH_Cleanup", replaceWith: "A.SCH_Cleanup2" });
+  assert.deepEqual(p.report.deletedAlong, []);
+  const ops = p.steps.find((s) => s.unitId === ev.$ID).ops;
+  assert.deepEqual(ops.map((o) => [o.targetId, o.propertyName, o.value]), [[ev.$ID, "microflow", "A.SCH_Cleanup2"]]);
+});
+
+test("delete with --replace-with a microflow that takes parameters: STOP for the event", () => {
+  const ev = event("B", "SE_Nightly", "A.SCH_Cleanup");
+  const withParam = mf("A", "SUB_WithParam");
+  withParam.objectCollection.objects.push({ $ID: id("p"), $Type: "Microflows$MicroflowParameterObject", name: "Order" });
+  const p = plan(index(app(mf("A", "SCH_Cleanup"), withParam, ev)), { action: "delete", target: "A.SCH_Cleanup", replaceWith: "A.SUB_WithParam" });
+  assert.equal(p.report.stops.length, 1);
+  assert.match(p.report.stops[0], /takes Order; an event can only run a microflow with no parameters/);
+});
+
+test("rename a microflow a scheduled event runs: the event follows; renaming the event itself works", () => {
+  const ev = event("B", "SE_Nightly", "A.SCH_Cleanup");
+  const all = app(mf("A", "SCH_Cleanup"), ev);
+  const p = plan(index(all), { action: "rename", target: "A.SCH_Cleanup", to: "SCH_Purge" });
+  assert.deepEqual(p.steps.find((s) => s.unitId === ev.$ID).ops.map((o) => [o.propertyName, o.value]), [["microflow", "A.SCH_Purge"]]);
+  const q = plan(index(all), { action: "rename", target: "B.SE_Nightly", to: "SE_Purge" });
+  assert.deepEqual(q.steps.map((s) => s.what), ["rename B.SE_Nightly to SE_Purge"]);
+});
+
+test("delete the module a scheduled event lives in: the event goes with it, deleted once", () => {
+  const ev = event("B", "SE_Nightly", "A.SCH_Cleanup");
+  const p = plan(index(app(mf("A", "SCH_Cleanup"), ev)), { action: "delete", target: "B" });
+  assert.equal(p.steps.filter((s) => s.unitId === ev.$ID).length, 0, "no step of its own: it goes with its module");
+});

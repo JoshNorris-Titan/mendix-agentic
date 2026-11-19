@@ -165,6 +165,9 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
       snippet is taken off the pages and snippets that show it, and a deleted constant's
       run-configuration values go with it. A deleted task queue is taken off every call that ran on it,
       so those calls run the work right away (SPB-051).
+    - A scheduled event that runs a deleted microflow is deleted too and listed under SCHEDULED EVENTS
+      DELETED (Josh, SPB-052); `--replace-with` points it at the replacement instead, and stops when the
+      replacement takes parameters.
   - **ACCESS CHANGES:** a move to another module maps the allowed roles to the new module's roles with
     the same names. A role that doesn't exist there is dropped and listed.
   - **STOP:** a reference it won't touch because removing it would change what the document is: a home
@@ -246,6 +249,34 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   brought back sits at the end of the App Explorer. Other hangs were seen, not tied to a cause yet:
   close Studio Pro, discard the checkout's changes and reopen. A second `undo` after a half-done one
   carries on from where it stopped (the plan file records progress); that is untested against Studio Pro.
+
+## Scheduled events: jobs.mjs
+
+The connection can't create, read or change a scheduled event. `jobs.mjs` (in the `autonomous` skill's
+`scripts/`) does, through the model service, like `restructure.mjs` (same setup; writes need Gate 3 open).
+The flags are in `autonomous/reference/tools.md` (*Scheduled events*) and the script's header.
+
+```
+node <autonomous scripts>/jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00
+node <autonomous scripts>/jobs.mjs event-set Core.ChangeLog_Prune --weekly mon,thu --at 05:30 --overlap delay
+node <autonomous scripts>/jobs.mjs show event Core.ChangeLog_Prune
+node <autonomous scripts>/jobs.mjs rename event Core.ChangeLog_Prune --to ChangeLog_PruneNightly
+node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
+```
+
+- **New events start disabled** and on the app's scheduled-event time zone (`Server`; App Settings,
+  `app-settings.md`), so "04:00" is business time once that setting is the business zone. The Portal
+  switches events on per environment; add the event's row to the environment register in the same change.
+- **Every schedule kind Studio Pro offers:** every N minutes, every N hours, daily, chosen weekdays, a day or
+  the first..fourth/last weekday of every N months, a date or weekday of a month every year.
+- **Checked before writing:** the microflow exists and takes no parameters, and every number is in range.
+  `mx check` does not catch an out-of-range time (a 25:00 event passes it).
+- **A folder:** `event-new` creates the event at the module's root. Move it with
+  `restructure.mjs plan move <Module.Event> --to "<Module>/<Folder>"`, then apply.
+- **Proven on 11.12.6 and 11.15.0** (SPB-052, `planning/tools/prove-events.mjs` and
+  `prove-event-commands.mjs`): all eight schedule kinds, every setting, the refusals, rename and delete of an
+  event and of the microflow it runs, and a move into a folder; `mx check` had no errors after any step.
+- `read-unit.mjs --summary <Module.Event>` reads an event from disk without the model service.
 
 ## Also here
 

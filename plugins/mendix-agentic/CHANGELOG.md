@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.19.0 (2026-11-19)
+
+**Scheduled events: create, change, rename, delete and move, with no person (SPB-052).** Until now a session could
+make an event only daily or every few hours, always on UTC, with nothing proving it passed `mx check`, and deleting
+a microflow an event ran stopped for Josh. Now, all proven with `mx check` on 11.12.6 and 11.15.0:
+- **`jobs.mjs event-new <Module.Event> <Module.Microflow> <schedule>`** takes every schedule kind Studio Pro offers:
+  `--every-minutes N`, `--hourly N [--at-minute M]`, `--daily HH:MM`, `--weekly mon,wed --at HH:MM`,
+  `--monthly 1|last-friday --at HH:MM [--every-months N] [--month-offset K]`, `--yearly 12/31|9/first-monday --at HH:MM`.
+  Also `--time-zone server|utc`, `--overlap skip|delay`, `--start`, `--doc`.
+- **New events use the app's scheduled-event time zone** (`Server`), not UTC (Josh's choice), and start disabled.
+- **Checked before writing:** the microflow exists and takes no parameters; every number is in range (`mx check`
+  lets a 25:00 event through).
+- **`jobs.mjs event-set`** changes the schedule, microflow, time zone, overlap, start, documentation, enabled and excluded.
+- **`jobs.mjs rename event` / `delete event`** go through `restructure.mjs` (plan, apply, checks, undo). Deleting an
+  event also deletes its microflow when nothing else uses it, as for any document, and lists it.
+- **`restructure.mjs`:** deleting a microflow a scheduled event runs deletes the event too and lists it (Josh's
+  choice), instead of stopping; `--replace-with` points the event at the replacement. A move puts an event in a folder.
+- **What each project gets:** scheduled event work no longer stops for Josh in Studio Pro.
+- **What a project must do:** nothing. Check the app's scheduled-event time zone is set to the business zone
+  (App Settings, `app-settings.md`) before relying on "Server" times.
+
 ## 2.18.0 (2026-11-19)
 
 **Task queues: create, change, rename, delete, and put calls on them, with no person (SPB-051).** Until now a

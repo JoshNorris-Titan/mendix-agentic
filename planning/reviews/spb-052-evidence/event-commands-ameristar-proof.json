@@ -1,13 +1,13 @@
 {
  "app": "ameristar-proof",
  "version": "11.15.0",
- "at": "2026-11-19T17:52:01.851Z",
+ "at": "2026-11-19T18:06:16.291Z",
  "baseline": "The app contains: 0 errors.",
  "steps": [
   {
    "command": "jobs.mjs event-new Main.ZZ052_E Main.ZZ052_Target --daily 04:00",
    "output": [
-    "scheduled event Main.ZZ052_E created (95b25bbe-616c-47a0-adf5-b61ce2cc415b): runs Main.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+    "scheduled event Main.ZZ052_E created (a8e49099-c412-4fd8-976d-1cc10202a686): runs Main.ZZ052_Target daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
    ],
    "exit": 0,
    "state": {
@@ -16,7 +16,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$DaySchedule",
@@ -40,7 +40,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MinuteSchedule",
@@ -63,7 +63,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$HourSchedule",
@@ -87,7 +87,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$WeekSchedule",
@@ -118,7 +118,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthDateSchedule",
@@ -145,7 +145,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$MonthWeekdaySchedule",
@@ -173,7 +173,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearDateSchedule",
@@ -199,7 +199,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:44:48.274Z",
+    "startDateTime": "2026-11-19T17:58:45.454Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$YearWeekdaySchedule",
@@ -340,16 +340,18 @@
    "output": [],
    "exit": 0,
    "state": {
-    "deletedAlong": [],
-    "ok": false
+    "deletedEvents": [
+     "Main.ZZ052_E2"
+    ],
+    "ok": true
    },
-   "pass": false,
+   "pass": true,
    "mx": "The app contains: 0 errors."
   },
   {
    "command": "jobs.mjs event-new Main.ZZ052_E Main.ZZ052_Target --weekly sat --at 01:00",
    "output": [
-    "scheduled event Main.ZZ052_E created (71adfeb6-11be-4c11-9bce-54a92c141ecb): runs Main.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+    "scheduled event Main.ZZ052_E created (0ecaa0ec-0d8c-4c3c-b65e-8c23a1197904): runs Main.ZZ052_Target sat at 01:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
    ],
    "exit": 0,
    "state": {
@@ -368,7 +370,7 @@
     "enabled": false,
     "excluded": false,
     "onOverlap": "SkipNext",
-    "startDateTime": "2026-11-19T17:50:17.659Z",
+    "startDateTime": "2026-11-19T18:04:29.42Z",
     "documentation": "",
     "schedule": {
      "$Type": "ScheduledEvents$WeekSchedule",
@@ -513,5 +515,5 @@
   }
  ],
  "cleanedUp": "The app contains: 0 errors.",
- "ok": false
+ "ok": true
 }

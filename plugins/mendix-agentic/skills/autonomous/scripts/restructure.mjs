@@ -124,7 +124,7 @@ export async function applyPlan(m, P, mprDir, save = () => {}) {
   const ix = index(all);
   const isModule = !P.target.includes(".") && !P.target.includes("/");
   let gone;
-  if (P.action === "delete") gone = [...P.report.deleted.filter((n) => n.includes(".")), ...P.report.deletedAlong];
+  if (P.action === "delete") gone = [...P.report.deleted.filter((n) => n.includes(".")), ...P.report.deletedAlong, ...(P.report.deletedEvents ?? [])];
   else if (P.action === "rename") gone = isModule || P.target.includes("/") ? [] : [P.target];
   else gone = P.report.moved.map((x) => x.split(" -> ")[0]).filter((n) => !ix.byName.has(n));
   const moduleGone = isModule && P.action !== "move" ? P.target : null;
@@ -299,6 +299,7 @@ export function newMxErrors(before, after, report = {}) {
 export function printReport(r) {
   const list = (h, xs) => xs.length && console.log(`${h}\n${xs.map((x) => `  ${x}`).join("\n")}`);
   list("DELETED", r.deleted); list("DELETED ALONG WITH IT (nothing else used it)", r.deletedAlong);
+  list("SCHEDULED EVENTS DELETED (they ran what is deleted)", r.deletedEvents ?? []);
   list("RENAMED", r.renamed); list("MOVED", r.moved); list("KEPT, REFERENCE FIXED", r.fixed);
   list("ACCESS CHANGES (Josh approves these)", r.access); list("STOP (Josh decides; apply refuses until these are gone)", r.stops);
 }

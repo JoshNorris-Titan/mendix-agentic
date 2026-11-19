@@ -1,8 +1,14 @@
 // Scheduled events and task queues with no person, through the model service (model.mjs).
 // Shapes from Studio Pro 11.12.6's own schema (ped_get_schema): an event needs a `schedule` element, or it is the
 // removed Legacy kind (CE0190); a queue needs a `config` with a parallelism expression, or `mx check` crashes.
-//   event-new <Module.Name> <Module.Microflow> --daily HH:MM | --hourly N   (disabled until switched on; start: now)
-//   event-set <Module.Name> --daily HH:MM | --hourly N | --enabled true|false
+//   event-new <Module.Name> <Module.Microflow> <schedule> [--time-zone server|utc] [--overlap skip|delay]
+//             [--start <date-time>] [--doc "text"]   (disabled; the app's scheduled-event time zone; start: now)
+//   event-set <Module.Name> [<schedule>] [--microflow <Module.Microflow>] [--time-zone ...] [--overlap ...]
+//             [--start ...] [--doc ...] [--enabled true|false] [--excluded true|false]
+//   <schedule> is one of: --every-minutes N | --hourly N [--at-minute M] | --daily HH:MM
+//             | --weekly mon,tue,... --at HH:MM | --monthly D|last-friday --at HH:MM [--every-months N] [--month-offset K]
+//             | --yearly MM/DD|MM/first-monday --at HH:MM   (jobs-core.mjs SCHEDULE_HELP; proven SPB-052)
+//   rename event <Module.Name> --to <NewName>             (restructure.mjs)
 //   queue-new <Module.Name> [--parallel N|@Module.Const] [--cluster-wide true|false] [--doc "text"]
 //   queue-set <Module.Name> [--parallel ...] [--cluster-wide ...] [--doc ...] [--excluded true|false]
 //   queue-use <Module.Flow> --call <Module.Called> --queue <Module.Queue> [--activity <id>]
@@ -11,75 +17,52 @@
 //   rename queue <Module.Name> --to <NewName>             (restructure.mjs: every step that uses it is repointed)
 //   delete queue <Module.Name> [--replace-with <Module.Q>] (restructure.mjs: the steps that used it are taken off it,
 //                                                          so they run the work right away, or moved to --replace-with)
-//   delete event <Module.Name>
+//   delete event <Module.Name>                            (restructure.mjs)
 //   show event|queue <Module.Name>
+// An event's microflow must exist and take no parameters. Deleting a microflow an event runs deletes the event too
+// (restructure.mjs, Josh, Gate 1 SPB-052); renaming or moving the microflow repoints it.
 // queue-use puts a Call Microflow or Call Java Action on a queue (replacing any queue setting it had); --call names
 // what the step calls, and --activity picks one when the flow calls it more than once. The queue flags and the
 // operations they become are in jobs-core.mjs (SPB-051).
 // Every write is read back and compared; a mismatch fails (model.mjs expect()).
 // Usage: node jobs.mjs [--app <app>] <command> ...   Writes need Gate 3 open. Check with `mx check` after.
 // Library: runJobs(m, args, { restructure }) runs one command on m (model.mjs's model(), or anything with the same
-// byName/list/create/ops/remove); restructure(action, target, { to, replaceWith }) handles a queue rename or delete
+// byName/list/create/ops/remove); restructure(action, target, { to, replaceWith }) handles a queue or event rename or delete
 // and returns an exit code. The command line hands those to restructure.mjs (plan, then apply).
 import { spawnSync } from "node:child_process";
-import crypto from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { QUEUE, newQueue, pickCall, plain, queueFlags, queueOffOps, queueSetOps, queueUseOps, reader, requireWholeConstant, retry } from "./jobs-core.mjs";
+import { EVENT, QUEUE, describeSchedule, eventFlags, eventSetOps, newEvent, newQueue, pickCall, plain, qualified, queueFlags, queueOffOps, queueSetOps, queueUseOps, reader, requireRunnable, requireWholeConstant, retry } from "./jobs-core.mjs";
 import { expect } from "./unit-json.mjs";
 
-const id = () => crypto.randomUUID();
-const TYPES = { event: "ScheduledEvents$ScheduledEvent", queue: QUEUE };
-// the schedule as read back, without ids, to compare with what was written
-const schedOf = (s) => s && Object.fromEntries(Object.entries(s).filter(([k]) => !k.startsWith("$") || k === "$Type"));
+const TYPES = { event: EVENT, queue: QUEUE };
 const typeOf = (k) => { if (!TYPES[k]) throw new Error("event or queue"); return TYPES[k]; };
 
 /** One jobs.mjs command on model m. Returns an exit code (0 done); throws on a refusal or a read-back mismatch. */
 export async function runJobs(m, args, { restructure, log = console.log } = {}) {
   const opt = reader(args);
   const [cmd, a, b] = args;
-  function schedule() {
-    const daily = opt("daily"), hourly = opt("hourly");
-    if (daily) {
-      const [h, mi] = daily.split(":").map(Number);
-      if (!(h >= 0 && h < 24 && mi >= 0 && mi < 60)) throw new Error("--daily is HH:MM");
-      return { $ID: id(), $Type: "ScheduledEvents$DaySchedule", hourOfDay: h, minuteOfHour: mi };
-    }
-    if (hourly) {
-      const n = Number(hourly);
-      if (!(Number.isInteger(n) && n >= 1)) throw new Error("--hourly is a whole number of hours, 1 or more");
-      return { $ID: id(), $Type: "ScheduledEvents$HourSchedule", multiplier: n, minuteOffset: 0 };
-    }
-    return null;
-  }
   if (cmd === "event-new") {
-    const [mod, name] = a.split(".");
-    const sched = schedule();
-    if (!sched) throw new Error("give --daily HH:MM or --hourly N");
-    await m.byName("Microflows$Microflow", b); // refuse an unknown microflow up front
-    const unit = { $ID: id(), $Type: TYPES.event, name, documentation: "", excluded: false, startDateTime: new Date().toISOString(),
-      timeZone: "UTC", schedule: sched, onOverlap: "SkipNext", interval: 1, intervalType: "Day", microflow: b, enabled: false };
+    const [mod, name] = qualified("the event", a);
+    const f = eventFlags(opt, { isNew: true });
+    const unit = newEvent(name, b, f);
+    if (await m.byName(EVENT, a).catch(() => null)) throw new Error(`${a} already exists; change it with event-set`);
+    requireRunnable(await m.byName("Microflows$Microflow", b)); // an unknown microflow is refused here too
     await m.create(unit, mod);
-    const got = await m.byName(TYPES.event, a);
-    expect(`${a}'s schedule`, schedOf(got.schedule), schedOf(sched));
-    expect(`${a}'s microflow`, got.microflow, b);
-    expect(`${a}'s enabled`, got.enabled, false);
-    log(`scheduled event ${a} created (${got.$ID}), ${sched.$Type.replace("ScheduledEvents$", "")}, runs ${b}, disabled`);
+    const got = await m.byName(EVENT, a);
+    expect(`${a}'s schedule`, plain(got.schedule), plain(unit.schedule));
+    for (const k of ["microflow", "timeZone", "onOverlap", "documentation", "enabled"]) expect(`${a}'s ${k}`, got[k], unit[k]);
+    log(`scheduled event ${a} created (${got.$ID}): runs ${b} ${describeSchedule(got.schedule)}, ${got.timeZone === "Server" ? "the app's scheduled-event time zone" : "UTC"}, disabled (the Portal switches it on per environment)`);
   } else if (cmd === "event-set") {
-    const ev = await m.byName(TYPES.event, a);
-    const ops = [];
-    const sched = schedule();
-    if (sched) ops.push({ type: "createElement", element: sched }, { type: "setProperty", unitId: ev.$ID, targetId: ev.$ID, propertyName: "schedule", value: sched.$ID });
-    const en = opt("enabled");
-    if (en !== undefined && en !== "true" && en !== "false") throw new Error("--enabled is true or false");
-    if (en) ops.push({ type: "setProperty", unitId: ev.$ID, targetId: ev.$ID, propertyName: "enabled", value: en === "true" });
-    if (!ops.length) throw new Error("nothing to change");
+    const ev = await m.byName(EVENT, a);
+    const f = eventFlags(opt);
+    if (f.microflow !== undefined) requireRunnable(await m.byName("Microflows$Microflow", f.microflow));
+    const { ops, want } = eventSetOps(ev, f);
     const after = await m.ops(ev.$ID, ops);
-    if (sched) expect(`${a}'s schedule`, schedOf(after.schedule), schedOf(sched));
-    if (en) expect(`${a}'s enabled`, after.enabled, en === "true");
-    log(`${a}: ${JSON.stringify(schedOf(after.schedule))} enabled=${after.enabled}`);
+    for (const [prop, read, value] of want) expect(`${a}'s ${prop}`, read(after), value);
+    log(`${a}: runs ${after.microflow} ${describeSchedule(after.schedule)}, ${after.timeZone === "Server" ? "app time zone" : "UTC"}, ${after.enabled ? "enabled" : "disabled"}${after.excluded ? ", excluded" : ""}`);
   } else if (cmd === "queue-new") {
-    const [mod, name] = String(a).split(".");
+    const [mod, name] = qualified("the queue", a);
     const f = queueFlags(opt, { isNew: true });
     if (f.parallelism?.startsWith("@")) requireWholeConstant(await m.byName("Constants$Constant", f.parallelism.slice(1)));
     const unit = newQueue(name, f);
@@ -124,12 +107,17 @@ export async function runJobs(m, args, { restructure, log = console.log } = {}) 
     if (replaceWith) await m.byName(QUEUE, replaceWith);
     if (!restructure) throw new Error("no restructure handler given");
     return restructure(cmd, b, { to, replaceWith });
-  } else if (cmd === "delete") {
-    if (a !== "event") throw new Error("delete event|queue <Module.Name>");
-    const u = await m.byName(TYPES.event, b);
-    await m.remove(u.$ID);
-    expect(`${b} still there`, (await m.list(TYPES.event)).some((x) => x.$ID === u.$ID), false);
-    log(`event ${b} deleted`);
+  } else if ((cmd === "rename" || cmd === "delete") && a === "event") {
+    // nothing points at an event, but restructure.mjs still gives the plan, the undo and the error check
+    await m.byName(EVENT, b);
+    const to = opt("to");
+    if (cmd === "rename" && !to) throw new Error("rename event needs --to <NewName>");
+    if (cmd === "delete" && to !== undefined) throw new Error("--to is for rename event");
+    if (opt("replace-with") !== undefined) throw new Error("--replace-with is for delete queue");
+    if (!restructure) throw new Error("no restructure handler given");
+    return restructure(cmd, b, { to });
+  } else if (cmd === "rename" || cmd === "delete") {
+    throw new Error(`${cmd} event|queue <Module.Name>`);
   } else if (cmd === "show") {
     const u = await m.byName(typeOf(a), b);
     for (const k of ["$UnitID", "$BaseTypes", "$ContainerID"]) delete u[k];

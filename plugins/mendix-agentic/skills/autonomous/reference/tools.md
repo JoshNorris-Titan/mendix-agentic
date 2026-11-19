@@ -22,8 +22,21 @@ before relying on it.
 - **Nanoflows:** `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
   `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with
   `show --json`). Converting a flow: `node <scripts>/convert.mjs <Module.Flow> microflow|nanoflow`.
-- **Scheduled events:** `node <scripts>/jobs.mjs event-new … --daily 04:00`, then
-  `event-set --enabled true` (UTC; "Server time" needs `model.mjs ops` on `timeZone`).
+- **Scheduled events** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.6 and 11.15.0, SPB-052):
+  - `event-new <Module.Event> <Module.Microflow> <schedule> [--time-zone server|utc] [--overlap skip|delay]
+    [--start <date-time>] [--doc "…"]`. It starts disabled (the Portal switches it on per environment) and on the
+    app's scheduled-event time zone (`server`, Josh, SPB-052). The microflow must exist and take no parameters.
+  - `<schedule>` is one of `--every-minutes N`, `--hourly N [--at-minute M]`, `--daily HH:MM`,
+    `--weekly mon,wed,fri --at HH:MM`, `--monthly 1|last-friday --at HH:MM [--every-months N] [--month-offset K]`,
+    `--yearly 12/31|9/first-monday --at HH:MM`. Every number is range-checked: `mx check` accepts a 25:00 event.
+  - `event-set <Module.Event>` takes a new schedule and any of `--microflow`, `--time-zone`, `--overlap`, `--start`,
+    `--doc`, `--enabled true|false`, `--excluded true|false`. `--start` is a date (midnight UTC) or a date-time with
+    its zone (`2026-12-01T04:00:00Z`, `…T04:00-06:00`); one without a zone is refused.
+  - `rename event <Module.Event> --to <NewName>` and `delete event <Module.Event>` run `restructure.mjs` plan and apply.
+    Deleting an event also deletes its microflow when nothing else uses it (the usual restructure rule; listed).
+    To put it in a folder: `restructure.mjs plan move <Module.Event> --to "<Module>/<Folder>"`, then apply.
+  - Deleting a microflow an event runs deletes the event too, listed under SCHEDULED EVENTS DELETED (Josh, SPB-052);
+    `--replace-with` points the event at the replacement. Renaming or moving the microflow repoints it.
 - **Task queues** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.6 and 11.15.0, SPB-051):
   - `queue-new <Module.Q> [--parallel N|@Module.IntegerConst] [--cluster-wide true|false] [--doc "…"]`;
     `queue-set <Module.Q>` with the same flags plus `--excluded true|false`.

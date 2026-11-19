@@ -25,6 +25,8 @@
 //   deleted snippet is taken off the pages and snippets that show it (in a layout: STOP).
 // - a deleted task queue is taken off every call that ran on it (its queueSettings set to null), so those calls run
 //   the work right away (Josh, Gate 1 SPB-051); --replace-with moves them to another queue instead.
+// - a scheduled event that runs a deleted microflow is deleted too, and listed with what goes along (Josh, Gate 1
+//   SPB-052); --replace-with points it at the replacement instead. A rename or move repoints it like any reference.
 
 const DOC_TYPES_ORPHANABLE = new Set(["Microflows$Microflow", "Microflows$Nanoflow", "Pages$Page", "Pages$Snippet"]);
 const PROTECTED_MODULES = new Set(["System"]);
@@ -217,7 +219,7 @@ export function orphans(ix, deleting) {
 export function plan(ix, { action, target, to, replaceWith, allowModule = [] }) {
   const t = resolveTarget(ix, target);
   guard(ix, t, { allowModule });
-  const report = { action, target, deleted: [], deletedAlong: [], fixed: [], moved: [], renamed: [], access: [], stops: [] };
+  const report = { action, target, deleted: [], deletedAlong: [], deletedEvents: [], fixed: [], moved: [], renamed: [], access: [], stops: [] };
   const steps = [];
   const memberIds = new Set(t.members.map((d) => d.$ID));
 
@@ -232,8 +234,24 @@ export function plan(ix, { action, target, to, replaceWith, allowModule = [] }) 
       // a run configuration that already has a value for the replacement would end up with two: the old one goes
       const doubled = hit.holder.$Type === "Settings$ConstantValue" && enclosing(hit, "Settings$Configuration")?.constantValues?.some((v) => v.constant === replaceWith);
       if (replaceWith && t.kind === "document" && usesName(hit.value, [t.unit.$QualifiedName]) && !doubled) {
+        // a scheduled event can only run a microflow with no parameters (as jobs.mjs checks)
+        const rw = ix.byName.get(replaceWith);
+        const params = (rw?.objectCollection?.objects ?? []).filter((o) => o.$Type === "Microflows$MicroflowParameterObject");
+        if (hit.unit.$Type === "ScheduledEvents$ScheduledEvent" && hit.prop === "microflow" && (rw?.$Type !== "Microflows$Microflow" || params.length)) {
+          report.stops.push(`${label(hit.unit)}: a scheduled event runs ${hit.value}, and ${replaceWith} ${rw?.$Type !== "Microflows$Microflow" ? "isn't a microflow" : `takes ${params.map((p) => p.name).join(", ")}`}; an event can only run a microflow with no parameters`);
+          continue;
+        }
         const r = repoint(hit, t.unit.$QualifiedName, replaceWith);
         steps.push({ kind: "ops", unitId: hit.unit.$ID, ...r }); report.fixed.push(r.what); continue;
+      }
+      // a scheduled event that runs what is deleted only existed to run it: it goes too (Josh, Gate 1 SPB-052)
+      if (hit.unit.$Type === "ScheduledEvents$ScheduledEvent" && hit.holder === hit.unit && hit.prop === "microflow") {
+        if (!gone.has(hit.unit.$ID)) {
+          gone.add(hit.unit.$ID);
+          steps.push({ kind: "delete", unitId: hit.unit.$ID, what: `delete the scheduled event ${hit.unit.$QualifiedName} (it ran ${hit.value})` });
+          report.deletedEvents.push(hit.unit.$QualifiedName);
+        }
+        continue;
       }
       const r = takeOut(hit);
       if (r.stop) { report.stops.push(r.stop); continue; }
