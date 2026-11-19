@@ -99,3 +99,78 @@ export function checkGate(ticket, gate) {
 export function currentTicket() {
   try { return fs.readFileSync(cfg.currentTicketFile, "utf8").trim(); } catch { return ""; }
 }
+
+// ---- a session Josh drives by hand (no MENDIX_AUTONOMOUS_RUN) ----
+// It runs on the project's own gates (require-approval.mjs binds only a run), so its go-ahead for a model write is
+// Josh's Gate 1 approval: work/gate-1/<ticket>.json carries an "approval" for its latest round (the record Gate 2
+// reads, gate-2-plan), and the plan is written (work/plans/<ticket>.md, or <ticket>-<date>.md for work with no ticket).
+// The ticket: MENDIX_TICKET when set, else the approved one whose plan changed last (the plan in progress).
+// A run's approval (checkGate on the current ticket) passes a hand session too.
+const GATE1_ANSWERS = new Set(["approved", "approved-auto-approve"]);
+const gate1Dir = () => path.join(cfg.workspace, "work", "gate-1");
+const plansDir = () => path.join(cfg.workspace, "work", "plans");
+
+// the plan file for a hand session's ticket, or null: <ticket>.md first, else the latest <ticket>-YYYY-MM-DD.md
+function handPlan(ticket) {
+  const exact = planPath(ticket);
+  if (fs.existsSync(exact)) return exact;
+  let names = [];
+  try { names = fs.readdirSync(plansDir()); } catch { return null; }
+  const dated = names.filter((n) => n.startsWith(`${ticket}-`) && /^\d{4}-\d\d-\d\d\.md$/.test(n.slice(ticket.length + 1))).sort();
+  return dated.length ? path.join(plansDir(), dated.at(-1)) : null;
+}
+
+// Gate 1's recorded approval for a ticket: { ok, at } or { ok: false, reason }
+export function gate1Status(ticket) {
+  if (!validTicket(ticket)) return { ok: false, reason: `"${ticket}" isn't a ticket name` };
+  const file = path.join(gate1Dir(), `${ticket}.json`);
+  let page;
+  try { page = JSON.parse(fs.readFileSync(file, "utf8")); }
+  catch (e) { return { ok: false, reason: e.code === "ENOENT" ? `no Gate 1 record for ${ticket} (work/gate-1/${ticket}.json)` : `work/gate-1/${ticket}.json doesn't read (${e.message})` }; }
+  const round = Number.isInteger(page?.round) && page.round > 0 ? page.round : 1;
+  const ap = page?.approval;
+  if (!ap) return { ok: false, reason: `Gate 1 for ${ticket} isn't approved yet` };
+  if (!GATE1_ANSWERS.has(ap.answer) || !Number.isInteger(ap.round)) return { ok: false, reason: `work/gate-1/${ticket}.json's approval isn't in its own shape` };
+  if (ap.round !== round) return { ok: false, reason: `Gate 1 for ${ticket} was approved in round ${ap.round} but is now on round ${round}` };
+  return { ok: true, at: ap.at };
+}
+
+// a hand session's go-ahead for one ticket
+export function handGate(ticket) {
+  const g1 = gate1Status(ticket);
+  if (!g1.ok) return g1;
+  const plan = handPlan(ticket);
+  if (!plan) return { ok: false, reason: `Gate 1 for ${ticket} is approved, but there's no plan for it in work/plans yet` };
+  return { ok: true, at: g1.at, ticket, plan };
+}
+
+// the hand session's ticket: MENDIX_TICKET, else the Gate 1-approved ticket whose plan changed last
+export function handTicket() {
+  if (process.env.MENDIX_TICKET) return process.env.MENDIX_TICKET.trim();
+  let names = [];
+  try { names = fs.readdirSync(gate1Dir()).filter((n) => n.endsWith(".json")); } catch { return ""; }
+  let best = "", bestTime = -1;
+  for (const n of names) {
+    const t = n.slice(0, -5);
+    if (!validTicket(t) || !gate1Status(t).ok) continue;
+    const plan = handPlan(t);
+    if (!plan) continue;
+    const time = fs.statSync(plan).mtimeMs;
+    if (time > bestTime) { best = t; bestTime = time; }
+  }
+  return best;
+}
+
+export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;
+
+// The gate every model write checks (model.mjs, convert.mjs, gate.mjs with no ticket): a run's approval on the
+// review page in a hands-off run; in a hand session that, or Gate 1's approval with the plan written.
+export function writeGate() {
+  const run = checkGate(currentTicket(), 3);
+  if (run.ok) return { ...run, ticket: currentTicket() };
+  if (handsOffRun()) return { ...run, ticket: currentTicket(), fix: "Model writes wait for Josh's approval on the review page." };
+  const ticket = handTicket();
+  if (!ticket) return { ok: false, reason: "no ticket with an approved Gate 1 and a written plan in work/gate-1 and work/plans", fix: "In a session Josh drives, model writes wait for his Gate 1 approval (recorded in work/gate-1/<ticket>.json) and the plan (work/plans/<ticket>.md); set MENDIX_TICKET to name the ticket." };
+  const r = handGate(ticket);
+  return r.ok ? r : { ...r, ticket, fix: "In a session Josh drives, model writes wait for his Gate 1 approval (recorded in work/gate-1/<ticket>.json) and the plan (work/plans/<ticket>.md)." };
+}

@@ -1,7 +1,8 @@
 // The box's route into the app model with no add-on: Studio Pro's internal model service, which
 // open-app.ps1 starts on 127.0.0.1 with a fresh token for an app that has a modelPort in its autonomous settings.
 // The same endpoints Studio Pro's own ModelAccessApi uses: /model/units, /model/unit/by-id/, /model/query,
-// /model/operations. Every write first checks that Gate 3 may start (gate.mjs), because the approval hook only
+// /model/operations. Every write first checks that Gate 3 may start (approvals.mjs writeGate: the review-page approval in
+// a hands-off run; in a session Josh drives, that or his Gate 1 approval with the plan written), because the approval hook only
 // sees MCP tools and a few commands, not this. Writes go only to the workspace's own app (config.mjs).
 // Each command reads its write back and refuses on a mismatch (expect()).
 // Raw writes skip what Studio Pro's editors add, and Studio Pro's Errors pane can miss problems, so check with
@@ -13,7 +14,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cfg, checkGate, currentTicket } from "./approvals.mjs";
+import { cfg, writeGate } from "./approvals.mjs";
 
 export function model(app = cfg.app) {
   const tokenFile = path.join(process.env.LOCALAPPDATA ?? "", "mendix-agentic", `${app}.model-token`);
@@ -35,8 +36,8 @@ export function model(app = cfg.app) {
   function gate() {
     // the approval is for the current ticket on the workspace's app (config.mjs): not a licence to write another app
     if (app !== cfg.app) throw new Error(`REFUSED: the current ticket is on ${cfg.app}; model writes to ${app} aren't covered by its approval`);
-    const r = checkGate(currentTicket(), 3);
-    if (!r.ok) throw new Error(`REFUSED: ${r.reason}. Model writes wait for Josh's approval on the review page.`);
+    const r = writeGate();
+    if (!r.ok) throw new Error(`REFUSED: ${r.reason}. ${r.fix}`);
   }
   const m = {
     list: (type) => req("GET", `/model/units?documentType=${encodeURIComponent(type)}`),

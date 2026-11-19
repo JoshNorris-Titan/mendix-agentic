@@ -6,7 +6,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkGate, currentTicket } from "./approvals.mjs";
+import { writeGate } from "./approvals.mjs";
 import { model } from "./model.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -18,8 +18,8 @@ const [qname, to] = args;
 const TYPE = { microflow: "Microflows$Microflow", nanoflow: "Microflows$Nanoflow" };
 try {
   if (!qname || !TYPE[to]) throw new Error("Usage: node convert.mjs <Module.Flow> microflow|nanoflow");
-  const gate = checkGate(currentTicket(), 3);
-  if (!gate.ok) throw new Error(`REFUSED: ${gate.reason}`);
+  const gate = writeGate();
+  if (!gate.ok) throw new Error(`REFUSED: ${gate.reason}. ${gate.fix}`);
   const [mod, name] = qname.split(".");
   const from = to === "nanoflow" ? "microflow" : "nanoflow";
   const m = model(app);
