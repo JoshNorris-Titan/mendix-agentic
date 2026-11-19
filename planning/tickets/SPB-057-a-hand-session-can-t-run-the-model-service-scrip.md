@@ -2,7 +2,7 @@
 id: SPB-057
 title: "A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck"
 type: bug
-status: backlog
+status: ready
 priority: P1
 epic: 
 estimate: M

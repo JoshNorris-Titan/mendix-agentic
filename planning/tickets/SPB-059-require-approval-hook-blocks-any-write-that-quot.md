@@ -2,7 +2,7 @@
 id: SPB-059
 title: require-approval hook blocks any write that quotes the approval wording
 type: bug
-status: backlog
+status: ready
 priority: P3
 epic: 
 estimate: S
