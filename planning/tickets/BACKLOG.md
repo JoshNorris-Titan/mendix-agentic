@@ -3,23 +3,20 @@
 
 # Backlog
 
-_52 tickets, 11 open._
+_53 tickets, 11 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 9 |
+| backlog | 10 |
 | ready | 1 |
-| in-review | 1 |
-| done | 37 |
+| done | 38 |
 | cancelled | 4 |
 
 ## Now
 
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | in-review | P2 | M |
+_Nothing in progress._
 
 ## Ready to pick up
 
@@ -89,8 +86,9 @@ _done · 5/5 done_
 | [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | ready | P2 |  |
 | [SPB-049](SPB-049-open-two-apps-on-the-same-studio-pro-version-at.md) | Open two apps on the same Studio Pro version at once | story | backlog | P2 | M |
 | [SPB-050](SPB-050-vc-mjs-stops-at-studio-pro-s-project-contains-er.md) | vc.mjs stops at Studio Pro's 'project contains errors' question before a commit | bug | backlog | P3 |  |
-| [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | in-review | P2 | M |
+| [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | done | P2 | M |
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | backlog | P2 | L |
+| [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | backlog | P3 | S |
 
 ## Closed
 
@@ -137,3 +135,4 @@ _done · 5/5 done_
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
 | [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | done | P2 |  |
+| [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | done | P2 | M |

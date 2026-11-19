@@ -2,7 +2,7 @@
 id: SPB-051
 title: Create, edit and delete task queues with no person
 type: story
-status: in-review
+status: done
 priority: P2
 epic: 
 estimate: M
@@ -11,7 +11,6 @@ labels: [suite]
 depends_on: []
 requested_by: 
 ---
-
 
 # SPB-051 — Create, edit and delete task queues with no person
 
@@ -98,7 +97,7 @@ script-written queue breaks the build at `mx check` with no warning.
       are in `plugins/mendix-agentic/test/` and pass.
 - [x] `studio-pro-authoring` and `autonomous/reference/tools.md` describe creating, editing, renaming and
       deleting a queue, and research-notes records the `mx check` result (then regenerate research-notes.html).
-- [ ] Shipped as a suite release (version bump, CHANGELOG entry, `release` branch moved).
+- [x] Shipped as a suite release (version bump, CHANGELOG entry, `release` branch moved).
 
 ## Notes
 
@@ -139,3 +138,5 @@ script-written queue breaks the build at `mx check` with no warning.
   constant must be an Integer or Long. After the fixes: 568/568 tests pass, `queue-commands-throwaway.json` rerun
   ALL PASS, and mf-build's queued call proven on 11.15.0 with and without a retry
   (`mf-build-queue-ameristar-proof.json`, `mf-build-queue-no-retry-ameristar-proof.json`), `mx check` 0 errors.
+- *Criterion 8:* released as mendix-agentic 2.18.0 (commit `130916b`, tag `mendix-agentic--v2.18.0`).
+  `git ls-remote origin refs/heads/release` = `130916b`, the tag's commit.
