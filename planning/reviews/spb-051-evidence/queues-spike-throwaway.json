@@ -1,0 +1,113 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-11-19T15:47:37.185Z",
+ "baseline": "The app contains: 0 errors.",
+ "steps": [
+  {
+   "step": "queue created (parallelism 1)",
+   "result": {
+    "$Type": "Queues$BasicQueueConfig",
+    "parallelismExpression": "1",
+    "clusterWide": false
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "queue edited: parallelism 3, cluster-wide, documentation",
+   "result": {
+    "config": {
+     "$Type": "Queues$BasicQueueConfig",
+     "parallelismExpression": "3",
+     "clusterWide": true
+    },
+    "documentation": "SPB-051 spike"
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "caller's call put on the queue with a fixed retry",
+   "result": {
+    "$Type": "Queues$QueueSettings",
+    "retry": {
+     "$Type": "Queues$QueueFixedRetry",
+     "retries": 5,
+     "interval": 30,
+     "intervalType": "Seconds"
+    },
+    "queue": "MyFirstModule.ZZ051_Queue"
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "retry switched to exponential",
+   "result": {
+    "$Type": "Queues$QueueSettings",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 3600,
+     "intervalType": "Seconds"
+    },
+    "queue": "MyFirstModule.ZZ051_Queue"
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "retry taken off (queue kept)",
+   "result": {
+    "$Type": "Queues$QueueSettings",
+    "retry": null,
+    "queue": "MyFirstModule.ZZ051_Queue"
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "queue setting taken off the call (setProperty null)",
+   "result": {
+    "queueSettings": null
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "CONTROL: call pointed at a missing queue (mx check must report it)",
+   "result": {
+    "$Type": "Queues$QueueSettings",
+    "retry": null,
+    "queue": "MyFirstModule.ZZ051_Missing"
+   },
+   "mx": "The app contains: 1 errors.",
+   "mxErrors": [
+    "[error] [CE1613] \"The selected task queue 'MyFirstModule.ZZ051_Missing' no longer exists.\" at Call microflow activity 'ZZ051_Target'"
+   ]
+  },
+  {
+   "step": "control undone",
+   "result": {
+    "queueSettings": null
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "queue renamed while unused",
+   "result": {
+    "renamed": "ZZ051_Queue2",
+    "back": "ZZ051_Queue"
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "queue excluded",
+   "result": {
+    "excluded": true
+   },
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "step": "clean up: fixtures and queue deleted",
+   "result": "removed",
+   "mx": "The app contains: 0 errors."
+  }
+ ]
+}

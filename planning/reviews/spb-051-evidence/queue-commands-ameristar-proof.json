@@ -1,0 +1,292 @@
+{
+ "app": "ameristar-proof",
+ "version": "11.15.0",
+ "at": "2026-11-19T16:19:28.283Z",
+ "baseline": "The app contains: 0 errors.",
+ "steps": [
+  {
+   "command": "jobs.mjs queue-new Main.ZZ051_Q --parallel 2 --doc SPB-051 proof",
+   "output": [
+    "task queue Main.ZZ051_Q created (e8fdd2eb-1aca-4d20-894c-611d37fe5652), parallelism 2, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "2",
+    "clusterWide": false,
+    "documentation": "SPB-051 proof",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set Main.ZZ051_Q --parallel 4 --cluster-wide true --doc changed",
+   "output": [
+    "Main.ZZ051_Q: parallelism 4, cluster-wide, included"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set Main.ZZ051_Q --excluded true",
+   "output": [
+    "Main.ZZ051_Q: parallelism 4, cluster-wide, excluded"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": true,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set Main.ZZ051_Q --excluded false",
+   "output": [
+    "Main.ZZ051_Q: parallelism 4, cluster-wide, included"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use Main.ZZ051_Caller --call Main.ZZ051_Target --queue Main.ZZ051_Q --retry fixed --retries 5 --interval 30",
+   "output": [
+    "Main.ZZ051_Caller: the call to Main.ZZ051_Target runs on Main.ZZ051_Q, fixed retry, 5 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "Main.ZZ051_Q",
+    "retry": {
+     "$Type": "Queues$QueueFixedRetry",
+     "retries": 5,
+     "interval": 30,
+     "intervalType": "Seconds"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use Main.ZZ051_Caller --call Main.ZZ051_Target --queue Main.ZZ051_Q --retry exponential --retries 4 --initial 2 --max 60 --unit minutes",
+   "output": [
+    "Main.ZZ051_Caller: the call to Main.ZZ051_Target runs on Main.ZZ051_Q, exponential retry, 4 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "Main.ZZ051_Q",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use Main.ZZ051_Caller --call Main.ZZ051_Target --queue Main.ZZ051_Missing",
+   "output": [],
+   "refused": "no Queues$Queue named Main.ZZ051_Missing",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs rename queue Main.ZZ051_Q --to ZZ051_Q2",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "queue": "Main.ZZ051_Q2",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-new Main.ZZ051_Other",
+   "output": [
+    "task queue Main.ZZ051_Other created (35224a39-3c86-4da7-8622-1fdbd35c27ad), parallelism 1, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs delete queue Main.ZZ051_Q2 --replace-with Main.ZZ051_Other",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "queue": "Main.ZZ051_Other",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs delete queue Main.ZZ051_Other",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "settings": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-new Main.ZZ051_Q",
+   "output": [
+    "task queue Main.ZZ051_Q created (76b9df19-3a17-45bc-94db-9056bd78f3bc), parallelism 1, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use Main.ZZ051_Caller --call Main.ZZ051_Target --queue Main.ZZ051_Q",
+   "output": [
+    "Main.ZZ051_Caller: the call to Main.ZZ051_Target runs on Main.ZZ051_Q, no retry"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "Main.ZZ051_Q",
+    "retry": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-off Main.ZZ051_Caller --call Main.ZZ051_Target",
+   "output": [
+    "Main.ZZ051_Caller: the call to Main.ZZ051_Target is off its queue; it runs the work right away"
+   ],
+   "exit": 0,
+   "state": {
+    "settings": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-off Main.ZZ051_Caller --call Main.ZZ051_Target",
+   "output": [],
+   "refused": "the call to Main.ZZ051_Target isn't on a queue",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  }
+ ],
+ "restructurePlans": [
+  {
+   "action": "rename",
+   "target": "Main.ZZ051_Q",
+   "to": "ZZ051_Q2",
+   "report": {
+    "action": "rename",
+    "target": "Main.ZZ051_Q",
+    "deleted": [],
+    "deletedAlong": [],
+    "fixed": [
+     "Main.ZZ051_Caller: Main.ZZ051_Q -> Main.ZZ051_Q2"
+    ],
+    "moved": [],
+    "renamed": [
+     "Main.ZZ051_Q -> ZZ051_Q2"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "Main.ZZ051_Q2",
+   "replaceWith": "Main.ZZ051_Other",
+   "report": {
+    "action": "delete",
+    "target": "Main.ZZ051_Q2",
+    "deleted": [
+     "Main.ZZ051_Q2"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "Main.ZZ051_Caller: Main.ZZ051_Q2 -> Main.ZZ051_Other"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "Main.ZZ051_Other",
+   "report": {
+    "action": "delete",
+    "target": "Main.ZZ051_Other",
+    "deleted": [
+     "Main.ZZ051_Other"
+    ],
+    "deletedAlong": [],
+    "fixed": [
+     "take the call in Main.ZZ051_Caller off the task queue Main.ZZ051_Other (it runs the work right away now)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  }
+ ],
+ "cleanedUp": "The app contains: 0 errors.",
+ "ok": true
+}

@@ -1,0 +1,326 @@
+{
+ "MF_SPB021_Target": {
+  "$ID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+  "$Type": "Microflows$Microflow",
+  "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+  "$BaseTypes": [
+   "Microflows$ServerSideMicroflow",
+   "Microflows$MicroflowBase",
+   "Projects$Document",
+   "Projects$ModuleDocument"
+  ],
+  "$ModuleName": "MyFirstModule",
+  "$QualifiedName": "MyFirstModule.MF_SPB021_Target",
+  "objectCollection": {
+   "$ID": "1ca37520-1e6d-4253-a576-7458bc1ad25f",
+   "$Type": "Microflows$MicroflowObjectCollection",
+   "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+   "$BaseTypes": [],
+   "objects": [
+    {
+     "$ID": "820c050d-6f17-4158-a9e2-686d34534e76",
+     "$Type": "Microflows$StartEvent",
+     "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+     "$BaseTypes": [
+      "Microflows$MicroflowObject"
+     ],
+     "relativeMiddlePoint": {
+      "x": 0,
+      "y": 0
+     },
+     "size": {
+      "width": 20,
+      "height": 20
+     }
+    },
+    {
+     "$ID": "cce3ffa5-c724-4ad2-83b8-493eccc7da47",
+     "$Type": "Microflows$EndEvent",
+     "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+     "$BaseTypes": [
+      "Microflows$MicroflowObject"
+     ],
+     "relativeMiddlePoint": {
+      "x": 0,
+      "y": 0
+     },
+     "size": {
+      "width": 20,
+      "height": 20
+     },
+     "returnValue": "true",
+     "documentation": ""
+    }
+   ]
+  },
+  "flows": [
+   {
+    "$ID": "05b28bc3-6ded-4fba-a998-429788bdfbcd",
+    "$Type": "Microflows$SequenceFlow",
+    "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+    "$BaseTypes": [
+     "Microflows$Flow"
+    ],
+    "line": {
+     "$ID": "a2892ce6-9b01-44ac-9a7a-c10aeb5d10cf",
+     "$Type": "Microflows$BezierCurve",
+     "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+     "$BaseTypes": [
+      "Microflows$Line"
+     ],
+     "originControlVector": {
+      "width": 0,
+      "height": 0
+     },
+     "destinationControlVector": {
+      "width": 0,
+      "height": 0
+     }
+    },
+    "caseValues": [],
+    "origin": "820c050d-6f17-4158-a9e2-686d34534e76",
+    "destination": "cce3ffa5-c724-4ad2-83b8-493eccc7da47",
+    "originConnectionIndex": 1,
+    "destinationConnectionIndex": 3,
+    "isErrorHandler": false
+   }
+  ],
+  "microflowReturnType": {
+   "$ID": "af333bcd-c797-43cd-bac8-b5a4adca075b",
+   "$Type": "DataTypes$VoidType",
+   "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+   "$BaseTypes": [
+    "DataTypes$DataType"
+   ]
+  },
+  "microflowActionInfo": null,
+  "workflowActionInfo": null,
+  "concurrencyErrorMessage": {
+   "$ID": "cd9181ff-56c6-4dd1-abbc-97d97430e1a9",
+   "$Type": "Texts$Text",
+   "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+   "$BaseTypes": [],
+   "translations": [
+    {
+     "$ID": "6a9e82bd-e118-44b4-969c-77a68b286ead",
+     "$Type": "Texts$Translation",
+     "$UnitID": "18eb93d3-75f1-4f28-bfd4-d54606124200",
+     "$BaseTypes": [],
+     "languageCode": "en_US",
+     "text": ""
+    }
+   ]
+  },
+  "name": "MF_SPB021_Target",
+  "documentation": "SPB-021 test",
+  "excluded": false,
+  "exportLevel": "Hidden",
+  "markAsUsed": false,
+  "returnVariableName": "",
+  "applyEntityAccess": false,
+  "allowedModuleRoles": [],
+  "allowConcurrentExecution": true,
+  "concurrencyErrorMicroflow": "",
+  "url": "",
+  "urlSearchParameters": [],
+  "stableId": "de09eb8f-0cd4-4582-9812-ea702081c547"
+ },
+ "MF_SPB021_Caller": {
+  "$ID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+  "$Type": "Microflows$Microflow",
+  "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+  "$BaseTypes": [
+   "Microflows$ServerSideMicroflow",
+   "Microflows$MicroflowBase",
+   "Projects$Document",
+   "Projects$ModuleDocument"
+  ],
+  "$ModuleName": "MyFirstModule",
+  "$QualifiedName": "MyFirstModule.MF_SPB021_Caller",
+  "objectCollection": {
+   "$ID": "80bc698a-8525-4469-8c04-e2e6f967406e",
+   "$Type": "Microflows$MicroflowObjectCollection",
+   "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+   "$BaseTypes": [],
+   "objects": [
+    {
+     "$ID": "314aaf54-8445-4554-820b-e2f8e5326b48",
+     "$Type": "Microflows$StartEvent",
+     "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+     "$BaseTypes": [
+      "Microflows$MicroflowObject"
+     ],
+     "relativeMiddlePoint": {
+      "x": 0,
+      "y": 0
+     },
+     "size": {
+      "width": 20,
+      "height": 20
+     }
+    },
+    {
+     "$ID": "d276ae82-01bd-4e12-b041-428ebc41999f",
+     "$Type": "Microflows$ActionActivity",
+     "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+     "$BaseTypes": [
+      "Microflows$Activity",
+      "Microflows$MicroflowObject"
+     ],
+     "action": {
+      "$ID": "aae65449-0f68-4765-b329-4fc56d4552c6",
+      "$Type": "Microflows$MicroflowCallAction",
+      "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+      "$BaseTypes": [
+       "Microflows$MicroflowAction"
+      ],
+      "microflowCall": {
+       "$ID": "b70b155a-bbec-4ac2-9c82-333d6235e5fc",
+       "$Type": "Microflows$MicroflowCall",
+       "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+       "$BaseTypes": [],
+       "queueSettings": null,
+       "parameterMappings": [],
+       "microflow": "MyFirstModule.MF_SPB021_Target"
+      },
+      "errorHandlingType": "Rollback",
+      "useReturnVariable": false,
+      "outputVariableName": ""
+     },
+     "relativeMiddlePoint": {
+      "x": 0,
+      "y": 0
+     },
+     "size": {
+      "width": 120,
+      "height": 60
+     },
+     "disabled": false,
+     "caption": "Activity",
+     "autoGenerateCaption": true,
+     "backgroundColor": "Default",
+     "documentation": ""
+    },
+    {
+     "$ID": "ce46b321-1bc1-45f3-b0c4-1b2acbf9499d",
+     "$Type": "Microflows$EndEvent",
+     "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+     "$BaseTypes": [
+      "Microflows$MicroflowObject"
+     ],
+     "relativeMiddlePoint": {
+      "x": 0,
+      "y": 0
+     },
+     "size": {
+      "width": 20,
+      "height": 20
+     },
+     "returnValue": "",
+     "documentation": ""
+    }
+   ]
+  },
+  "flows": [
+   {
+    "$ID": "14e6ff09-b6d6-4dbe-90ac-fa7d27c22ed9",
+    "$Type": "Microflows$SequenceFlow",
+    "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+    "$BaseTypes": [
+     "Microflows$Flow"
+    ],
+    "line": {
+     "$ID": "b94a0622-e764-453f-99ec-d780538051e1",
+     "$Type": "Microflows$BezierCurve",
+     "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+     "$BaseTypes": [
+      "Microflows$Line"
+     ],
+     "originControlVector": {
+      "width": 0,
+      "height": 0
+     },
+     "destinationControlVector": {
+      "width": 0,
+      "height": 0
+     }
+    },
+    "caseValues": [],
+    "origin": "314aaf54-8445-4554-820b-e2f8e5326b48",
+    "destination": "d276ae82-01bd-4e12-b041-428ebc41999f",
+    "originConnectionIndex": 1,
+    "destinationConnectionIndex": 3,
+    "isErrorHandler": false
+   },
+   {
+    "$ID": "73f826c1-46e5-4d32-963c-c2101691e48b",
+    "$Type": "Microflows$SequenceFlow",
+    "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+    "$BaseTypes": [
+     "Microflows$Flow"
+    ],
+    "line": {
+     "$ID": "d4f87389-a84f-492b-86b8-665c8a23b4a5",
+     "$Type": "Microflows$BezierCurve",
+     "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+     "$BaseTypes": [
+      "Microflows$Line"
+     ],
+     "originControlVector": {
+      "width": 0,
+      "height": 0
+     },
+     "destinationControlVector": {
+      "width": 0,
+      "height": 0
+     }
+    },
+    "caseValues": [],
+    "origin": "d276ae82-01bd-4e12-b041-428ebc41999f",
+    "destination": "ce46b321-1bc1-45f3-b0c4-1b2acbf9499d",
+    "originConnectionIndex": 1,
+    "destinationConnectionIndex": 3,
+    "isErrorHandler": false
+   }
+  ],
+  "microflowReturnType": {
+   "$ID": "43fc331a-8344-47b8-8e88-b58d41eaf30c",
+   "$Type": "DataTypes$VoidType",
+   "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+   "$BaseTypes": [
+    "DataTypes$DataType"
+   ]
+  },
+  "microflowActionInfo": null,
+  "workflowActionInfo": null,
+  "concurrencyErrorMessage": {
+   "$ID": "2c99518a-0125-49fe-a90b-d92627d5b8b1",
+   "$Type": "Texts$Text",
+   "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+   "$BaseTypes": [],
+   "translations": [
+    {
+     "$ID": "4c5a18af-0d96-4bd4-aa6a-5047108ff0d8",
+     "$Type": "Texts$Translation",
+     "$UnitID": "fdc4f957-5a0a-49b8-876e-56acc52b8c5d",
+     "$BaseTypes": [],
+     "languageCode": "en_US",
+     "text": ""
+    }
+   ]
+  },
+  "name": "MF_SPB021_Caller",
+  "documentation": "",
+  "excluded": false,
+  "exportLevel": "Hidden",
+  "markAsUsed": false,
+  "returnVariableName": "",
+  "applyEntityAccess": false,
+  "allowedModuleRoles": [],
+  "allowConcurrentExecution": true,
+  "concurrencyErrorMicroflow": "",
+  "url": "",
+  "urlSearchParameters": [],
+  "stableId": "6645a741-a047-4ff1-b553-e306a72b78f7"
+ }
+}

@@ -2,7 +2,7 @@
 id: SPB-051
 title: Create, edit and delete task queues with no person
 type: story
-status: in-progress
+status: in-review
 priority: P2
 epic: 
 estimate: M
@@ -11,6 +11,7 @@ labels: [suite]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-051 — Create, edit and delete task queues with no person
 
@@ -82,20 +83,20 @@ script-written queue breaks the build at `mx check` with no warning.
 
 ## Acceptance criteria
 
-- [ ] On the throwaway (11.12.6), a queue created with `jobs.mjs queue-new` passes `mx check` with no
+- [x] On the throwaway (11.12.6), a queue created with `jobs.mjs queue-new` passes `mx check` with no
       errors, and so does the app after each edit, rename and delete below. Output saved as evidence.
-- [ ] Every setting the 11 queue schema exposes for editing can be changed with `jobs.mjs` (at
+- [x] Every setting the 11 queue schema exposes for editing can be changed with `jobs.mjs` (at
       least parallelism, cluster-wide or per-node, and documentation), and each change is read back and
       compared like the existing writes.
-- [ ] A queue in use can be renamed, and every action that used it points at the new name afterwards.
-- [ ] Deleting a queue in use, with no replacement named, removes those actions' queue setting (the step
+- [x] A queue in use can be renamed, and every action that used it points at the new name afterwards.
+- [x] Deleting a queue in use, with no replacement named, removes those actions' queue setting (the step
       then runs the work right away) and lists them. With `--replace-with`, they point at the named queue.
       Either way the app passes `mx check`.
-- [ ] A Call Microflow action can be pointed at a queue (with retries) and taken off one by `jobs.mjs`,
+- [x] A Call Microflow action can be pointed at a queue (with retries) and taken off one by `jobs.mjs`,
       and the result passes `mx check` on 11.12.6 and on 11.15.
-- [ ] Tests for the queue commands' argument checks and refusals, and for the restructure queue cases,
+- [x] Tests for the queue commands' argument checks and refusals, and for the restructure queue cases,
       are in `plugins/mendix-agentic/test/` and pass.
-- [ ] `studio-pro-authoring` and `autonomous/reference/tools.md` describe creating, editing, renaming and
+- [x] `studio-pro-authoring` and `autonomous/reference/tools.md` describe creating, editing, renaming and
       deleting a queue, and research-notes records the `mx check` result (then regenerate research-notes.html).
 - [ ] Shipped as a suite release (version bump, CHANGELOG entry, `release` branch moved).
 
@@ -107,3 +108,26 @@ script-written queue breaks the build at `mx check` with no warning.
   `restructure.mjs`, which already renames a document and updates its references. Today its delete stops on a
   `queueSettings.queue` reference, since `queue` isn't one of its pointer properties. That changes per Q1. No second copy in `jobs.mjs`.
 - Prove it on the throwaway (`planning\tools\open-app.ps1 -App throwaway`), never a real checkout.
+
+**Evidence (2026-11-19).** Files in `planning/reviews/spb-051-evidence/`.
+
+- *Spike:* `prove-queues.mjs` on the throwaway (11.12.6) and `ameristar-proof` (11.15.0). Baseline 0 errors, then 0 after
+  every step: create, edit (parallelism, cluster-wide, documentation), queue + fixed retry on a call, exponential retry,
+  retry off, queue setting off, rename, excluded, cleanup. A control step (call pointed at a missing queue) gave
+  `CE1613`, so `mx check` sees the writes. `queues-spike-*.json`, schemas `schema-11.12.6.txt` / `schema-11.15.0.txt`.
+- *Criteria 1–5 (the commands):* `prove-queue-commands.mjs` runs `jobs.mjs`'s `runJobs` (the command line's code)
+  with `restructure.mjs`'s `makePlan` + `applyChecked` + `cliChecks`. 15 steps, ALL PASS, `mx check` 0 errors after every
+  step and after cleanup, on both versions: queue-new, queue-set (parallelism, cluster-wide, doc, excluded on/off),
+  queue-use fixed and exponential retry, unknown queue refused, rename queue (call repointed, outcome clean),
+  delete --replace-with (call moved, clean), delete with no replacement (call taken off its queue, flows kept,
+  clean), queue-use no retry, queue-off, queue-off again refused. `queue-commands-throwaway.json`,
+  `queue-commands-ameristar-proof.json`.
+- *Criterion 5, new flows:* `prove-mf-build-queue.mjs` sent `mf-build.mjs`'s queued call with an exponential retry over
+  MCP on 11.15.0: read back as written, `mx check` 0 errors. `mf-build-queue-ameristar-proof.json`.
+- *Criterion 6:* `node --test plugins/mendix-agentic/test/*.test.mjs`: 566 tests, 566 pass, 0 fail (8 new in
+  `jobs-core.test.mjs`, 3 queue cases in `restructure.test.mjs`).
+- *Criterion 7:* `autonomous/reference/tools.md`, `studio-pro-authoring/reference/scripts.md` and
+  `validation-and-patterns.md`, research-notes (SPB-051 note under the Studio Pro-only steps; html regenerated).
+- Also changed: `expect()` moved from `model.mjs` to `unit-json.mjs` (still re-exported by `model.mjs`) so `jobs.mjs`
+  can be imported as a library without loading a workspace.
+
