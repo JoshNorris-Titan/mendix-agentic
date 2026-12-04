@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Six Gates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference page for the suite's own process
+   IDEA a metro line map: six stations, the ones where Josh must get off marked as interchanges
+   PICTURE the line drawn full width, stops redrawn live as the auto-approve / skip-plan switches change
+   COLOUR white ground, black ink, line colours blue (decide), red (make), green (close), amber for Josh's stops; night #0e1116
+   TYPE Figtree 800 + Figtree
+   LAYOUT title and switches across the top, the line full width beneath; gates below in two columns, one on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b636e,#9aa3ae);--rule:light-dark(#e3e6ea,#262c35);--panel:light-dark(#f6f7f9,#161b22);--blue:#0a5cff;--red:#e6261f;--green:#00a05a;--amber:#ffb400;--amberink:light-dark(#7a5200,#ffcf5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+.lede{max-width:62ch;margin:0;color:var(--mute);font-size:17px}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between}
+.switches{display:flex;flex-direction:column;gap:8px}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;min-height:44px}
+.sw input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--rule);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:left .15s}
+.sw input:checked{background:var(--amber)}
+.sw input:checked::after{left:21px}
+.sw input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.sw small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.fig{position:relative;min-height:270px;margin-top:28px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Figtree,system-ui,sans-serif}
+.tally{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:8px;font-size:15px;color:var(--mute)}
+.tally b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;border-top:1px solid var(--rule)}
+.gate{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:20px 22px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 16px}
+.num{grid-row:span 3;width:48px;height:48px;border-radius:50%;border:5px solid var(--c);display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--bg)}
+.gate h2{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.stop{font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;justify-self:start;background:var(--rule);color:var(--mute)}
+.stop.on{background:var(--amber);color:#221800}
+.stop.maybe{background:color-mix(in srgb,var(--amber) 28%,transparent);color:var(--amberink)}
+.gate p{margin:6px 0 0;grid-column:2}
+.gate ul{margin:8px 0 0;padding-left:18px;grid-column:2}
+.gate li{margin:3px 0}
+.out{grid-column:2;margin-top:10px;font-size:15px;color:var(--mute)}
+.out b{color:var(--ink)}
+.floor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 48px;border-top:1px solid var(--rule)}
+.floor h2{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em}
+.floor ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
+.floor li{break-inside:avoid;margin-bottom:8px}
+.foot{font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
+@media(max-width:760px){.gates{grid-template-columns:minmax(0,1fr)}.floor{grid-template-columns:minmax(0,1fr)}.floor ul{columns:1}}
+@media(max-width:520px){.fig{min-height:520px}}
+@media(prefers-reduced-motion:reduce){.sw input,.sw input::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>The six gates</h1>
+        <p class="lede">Every change in a mendix-agentic project rides the same line, numbered the same in every project. Amber rings are where it stops for you.</p>
+      </div>
+      <div class="switches">
+        <label class="sw"><input type="checkbox" id="auto"><span>You said "auto-approve" at Gate 1<small>Plan and review level go through on their own</small></span></label>
+        <label class="sw"><input type="checkbox" id="skip"><span>Project leaves out the plan stop<small><code>workflow.skip: ["plan"]</code></small></span></label>
+      </div>
+    </div>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Metro-style map of the six gates"></svg></div>
+    <div class="tally" id="tally"></div>
+  </div>
+</header>
+
+<section class="band gates wrap" id="gates"></section>
+
+<section class="band floor wrap">
+  <h2>Holds at every gate, whatever the switches say</h2>
+  <ul>
+    <li>A restore point before every model write.</li>
+    <li>Nothing finishes while something it wrote fails the error check.</li>
+    <li>Reviewers are read-only and never see the builder's reasoning.</li>
+    <li>The command line never writes the model; every change goes over the Studio Pro connection.</li>
+    <li>Destructive git (reset, checkout, stash, switch) needs your OK.</li>
+    <li>Before the first write, the connection is proven to be this checkout's app, and the checkout current.</li>
+    <li>While building, Claude speaks only as <b># Questions</b>, <b># Next Steps</b> or one finished line.</li>
+    <li>"Skip gates", "just do it" or naming a gate starts the work there.</li>
+  </ul>
+</section>
+
+<footer class="band foot wrap">Drawn from the suite's gate skills (<code>gate-1-understand</code> to <code>gate-6-summary</code>) and <code>core.md</code>, plugin 2.21.0. High level only; the skills hold the detail.</footer>
+
+<script>
+{
+const G=[
+ {n:1,name:"Understand",c:"--blue",
+  what:"Before touching anything, Claude reads the ticket in full and how the app works today, read-only, then says back what will change in plain language with zero technical detail.",
+  items:["Bug or feature, and what will be different for the person using it","A true-to-life design of the part of the screen that changes","Open questions with the recommended answer preselected, plus \"Not sure, ticket it\"","Rebuilt from your answers until you approve"],
+  out:"One local page with summary, design and questions. Its wording is reused word for word at Gate 6."},
+ {n:2,name:"Plan",c:"--blue",
+  what:"The plan is written to a file so the reviewer, the proof and the summary all have something to check against. You approve the file, not a chat message.",
+  items:["Numbered requirements and every document to create, change or delete","Approach, decision log, how we'll know it worked, review tier","A fresh critic agent reads risky plans","With auto-approve it still stops if the plan changes who can see what, deletes data or documents, or can't build the design you approved"],
+  out:"The plan file in the workspace's plans folder."},
+ {n:3,name:"Build",c:"--red",
+  what:"Claude builds the approved plan in Studio Pro over its connection, and nothing outside the plan's documents list.",
+  items:["Restore point before each write; an error check after each document","Builder agents may write only the documents in their brief","Every forced choice is made, then reported: what, why, the alternatives, how to undo","Ends by recommending a review level, 1 to 5, from what was really built"],
+  out:"The decision report, deviations from the plan and from the Gate 1 design, and the review-level pick."},
+ {n:4,name:"Review",c:"--red",
+  what:"Fresh reviewers with none of the session's context check the build against the ticket, the requirements and the project's rules.",
+  items:["Level 1 to 3: one reviewer. Level 4 to 5: two or three, each owning an angle","Every finding is fixed, refuted with a quoted live read, or escalated to you","At levels 4 to 5 a disputed finding goes to an independent adjudicator","Closes by recording the change working in the real app"],
+  out:"The reviewers' findings with a verdict on each, and a screen recording."},
+ {n:5,name:"Prove",c:"--red",
+  what:"Evidence, not claims: every result is the check that ran and what it returned, or NOT RUN and what it needs.",
+  items:["Whole-app error check after the last fix","Unit tests run against a freshly restarted app","Each changed screen, as each affected role, beside the Gate 1 design, every difference named","For a styling change, every screen it can reach, before and after"],
+  out:"A local side-by-side page of the app against the approved design."},
+ {n:6,name:"Summary",c:"--green",
+  what:"The ticket's record: the Gate 1 wording, then one block per changed element saying what changed and why.",
+  items:["Three change lists reconciled: the summary, the reviewer's and the app's uncommitted changes; any gap goes on top as a blocker","Deploy checklist, review level and demo paths","One process lesson, with the exact fix proposed","Posted word for word to Jira once you approve, or handed to you to paste"],
+  out:"The approved summary and the commit message for your Studio Pro commit."}
+];
+const auto=document.getElementById('auto'),skip=document.getElementById('skip');
+function stopOf(n){
+ const a=auto.checked,s=skip.checked;
+ if(n===1)return{k:'on',t:a?'You approve (with auto-approve)':'You approve'};
+ if(n===2){if(s)return{k:'off',t:'Plan written, no stop'};if(a)return{k:'maybe',t:'Stops only if the plan finds something new'};return{k:'on',t:'You approve the plan'};}
+ if(n===3)return a?{k:'off',t:'Takes its recommended level'}:{k:'on',t:'You pick the review level'};
+ if(n===6)return{k:'on',t:'You approve the summary'};
+ return{k:'off',t:'Runs on'};
+}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const svg=document.getElementById('map'),fig=document.getElementById('fig');
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight,vert=W<520;
+ const ink=css('--ink'),bg=css('--bg'),amber=css('--amber'),mute=css('--mute');
+ const pts=G.map((g,i)=>vert?{x:46,y:40+i*(H-80)/5}:{x:70+i*(W-140)/5,y:H*0.52});
+ let o='';
+ for(let i=0;i<5;i++){const p=pts[i],q=pts[i+1];o+=`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${css(G[i+1].c)}" stroke-width="14" stroke-linecap="round"/>`}
+ G.forEach((g,i)=>{
+  const p=pts[i],st=stopOf(g.n),r=st.k==='off'?13:20;
+  if(st.k!=='off')o+=`<circle cx="${p.x}" cy="${p.y}" r="${r+7}" fill="${st.k==='on'?amber:'none'}" stroke="${amber}" stroke-width="4" ${st.k==='maybe'?'stroke-dasharray="6 5"':''}/>`;
+  o+=`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${bg}" stroke="${ink}" stroke-width="5"/>`;
+  o+=`<text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${ink}">${g.n}</text>`;
+  if(vert){
+   o+=`<text x="${p.x+42}" y="${p.y-2}" font-size="18" font-weight="800" fill="${ink}">${g.name}</text>`;
+   o+=`<text x="${p.x+42}" y="${p.y+18}" font-size="14" font-weight="600" fill="${st.k==='off'?mute:ink}">${st.t}</text>`;
+  }else{
+   o+=`<text x="${p.x}" y="${p.y+58}" text-anchor="middle" font-size="18" font-weight="800" fill="${ink}">${g.name}</text>`;
+   const words=st.t.split(' '),lines=[];let cur='';
+   const maxc=Math.max(12,Math.floor((W-140)/5/8));
+   words.forEach(w=>{if((cur+' '+w).trim().length>maxc){lines.push(cur);cur=w}else cur=(cur+' '+w).trim()});lines.push(cur);
+   lines.forEach((l,j)=>{o+=`<text x="${p.x}" y="${p.y-46-(lines.length-1-j)*18}" text-anchor="middle" font-size="14" font-weight="600" fill="${st.k==='off'?mute:ink}">${l}</text>`});
+  }
+ });
+ svg.innerHTML=o;
+}
+function render(){
+ document.getElementById('gates').innerHTML=G.map(g=>{const st=stopOf(g.n);return `<article class="gate" style="--c:var(${g.c})"><div class="num">${g.n}</div><h2>${g.name}</h2><span class="stop ${st.k}">${st.t}</span><p>${g.what}</p><ul>${g.items.map(x=>`<li>${x}</li>`).join('')}</ul><div class="out"><b>Leaves behind:</b> ${g.out}</div></article>`}).join('');
+ const stops=G.filter(g=>stopOf(g.n).k==='on').length,maybe=G.filter(g=>stopOf(g.n).k==='maybe').length;
+ document.getElementById('tally').innerHTML=`<span><b>${stops}</b> sure stops for you</span>`+(maybe?`<span><b>${maybe}</b> conditional stop</span>`:'')+`<span><b>${6-stops-maybe}</b> gates run on their own</span>`;
+ draw();
+}
+auto.addEventListener('change',render);skip.addEventListener('change',render);
+const ro=new ResizeObserver(draw);ro.observe(fig);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+render();
+}
+</script>
+</body>
+</html>

@@ -3,14 +3,14 @@
 
 # Backlog
 
-_60 tickets, 14 open._
+_61 tickets, 15 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 11 |
-| ready | 3 |
+| ready | 4 |
 | done | 41 |
 | cancelled | 5 |
 
@@ -25,6 +25,7 @@ _Nothing in progress._
 | [SPB-054](SPB-054-starter-creates-its-scheduled-events-itself-inst.md) | Starter creates its scheduled events itself instead of Sitting B2 | story | ready | P3 | S |
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | ready | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
+| [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
 
 ## By epic
 
@@ -98,6 +99,7 @@ _done · 5/5 done_
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | ready | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
 | [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | backlog | P3 | S |
+| [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
 
 ## Closed
 

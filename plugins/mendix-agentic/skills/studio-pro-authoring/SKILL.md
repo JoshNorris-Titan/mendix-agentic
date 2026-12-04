@@ -100,6 +100,7 @@ current record is `reference/tested-limits.md`.
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
 | `parameters` on a read microflow are URL parameters | The real parameters are in `objectCollection/objects`. |
 | Index arithmetic in `ped_update_document` | Indexes refer to the array as last read; the server reorders same-path operations. Never compensate by hand. |
+| A popup's × rolls back the form behind it (11.15.0, Ameristar Orion X 2026-12-03) | A popup page that shares an unsaved object with the form behind it: set its close action (`popupCloseAction`) to its Go back or Close button, or the × rolls back the form. The default close cancels changes, and the error check sees nothing. |
 | Mendix's skills assume Atlas, auto-add menu items and rewrite placeholder home pages | The starter overrides all three; see `pages.md`, `navigation.md`, `styling.md`. |
 
 ## Which chapter, which Studio Pro skill
