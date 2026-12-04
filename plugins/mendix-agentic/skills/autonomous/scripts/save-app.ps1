@@ -1,4 +1,4 @@
-can # Saves the Studio Pro that has this .mpr open (Ctrl+S), so the suite never asks Josh to save. On a Studio Pro version
+# Saves the Studio Pro that has this .mpr open (Ctrl+S), so the suite never asks Josh to save. On a Studio Pro version
 # whose connection writes don't save themselves, the after-write note hands the agent this command after every write.
 # Finds Studio Pro by the .mpr.lock, never "the first studiopro". Refuses while a dialog is open (it would take the key)
 # and confirms the save by the .mpr's modified time moving; tries twice, then reports. Exit 0 saved, 2 not confirmed.
