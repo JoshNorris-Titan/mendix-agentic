@@ -12,11 +12,12 @@
    PICTURE the line drawn full width, stops redrawn live as the auto-approve / skip-plan switches change
    COLOUR white ground, black ink, line colours blue (decide), red (make), green (close), amber for Josh's stops; night #0e1116
    TYPE Figtree 800 + Figtree
-   LAYOUT title and switches across the top, the line full width beneath; gates below in two columns, one on a phone */
+   LAYOUT title and switches across the top, the line full width beneath; one row per gate, overview always shown, full detail on expand */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b636e,#9aa3ae);--rule:light-dark(#e3e6ea,#262c35);--panel:light-dark(#f6f7f9,#161b22);--blue:#0a5cff;--red:#e6261f;--green:#00a05a;--amber:#ffb400;--amberink:light-dark(#7a5200,#ffcf5c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+code{font-size:.92em;overflow-wrap:anywhere}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
@@ -43,34 +44,50 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Figtre
 .btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .gate{border-bottom:1px solid var(--rule)}
 .gate:first-of-type{border-top:1px solid var(--rule)}
-.gate summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px 150px minmax(0,1fr) auto 28px;align-items:center;gap:8px 16px;padding:14px 8px;border-radius:8px}
+.gate summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) 28px;gap:4px 18px;padding:20px 10px;border-radius:8px}
 .gate summary::-webkit-details-marker{display:none}
 .gate summary:hover{background:var(--panel)}
 .gate summary:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
-.gate[open] summary{background:var(--panel)}
-.num{width:44px;height:44px;border-radius:50%;border:5px solid var(--c);display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--bg)}
-.gate h3{margin:0;font-size:20px;line-height:1.2;letter-spacing:-.01em}
-.short{color:var(--mute)}
-.chev{width:12px;height:12px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);justify-self:center;margin-top:-6px;transition:transform .15s}
-.gate[open] .chev{transform:rotate(-135deg);margin-top:6px}
-.body{padding:4px 8px 22px 76px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 40px}
-.body p{margin:0}
-.body ul{margin:0;padding-left:18px}
-.body li{margin:0 0 6px}
-.stop{font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;justify-self:end;white-space:nowrap;background:var(--rule);color:var(--mute)}
+.gate[open] summary{background:var(--panel);border-radius:8px 8px 0 0}
+.num{width:46px;height:46px;border-radius:50%;border:5px solid var(--c);display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--bg)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.gate h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.stop{font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;background:var(--rule);color:var(--mute)}
 .stop.on{background:var(--amber);color:#221800}
 .stop.maybe{background:color-mix(in srgb,var(--amber) 28%,transparent);color:var(--amberink)}
-.out{margin-top:12px;font-size:15px;color:var(--mute)}
+.over{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px;margin-top:8px}
+.over p{margin:0}
+.over ul{margin:0;padding-left:18px}
+.over li{margin:0 0 5px}
+.out{margin-top:10px;font-size:15px;color:var(--mute)}
 .out b{color:var(--ink)}
+.hint{margin-top:10px;font-size:14px;font-weight:600;color:var(--c)}
+.gate[open] .hint .h-open{display:none}
+.gate:not([open]) .hint .h-close{display:none}
+.chev{width:12px;height:12px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);justify-self:center;margin-top:14px;transition:transform .15s}
+.gate[open] .chev{transform:rotate(-135deg);margin-top:20px}
+.more{background:var(--panel);border-radius:0 0 8px 8px;padding:8px 10px 28px 80px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;border-top:1px solid var(--rule)}
+.more section{padding-top:16px}
+.more h4{margin:0 0 6px;font-size:17px;line-height:1.3}
+.more p{margin:0 0 6px}
+.more ul,.more ol{margin:0;padding-left:20px}
+.more li{margin:0 0 5px}
+.more .wide{grid-column:1/-1}
+.scroll{overflow-x:auto}
+.more table{border-collapse:collapse;font-size:15px;width:100%;background:var(--bg)}
+.more th,.more td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.more th{font-weight:600;color:var(--mute)}
+.more td:first-child{white-space:nowrap;font-weight:600}
 .floor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 48px;border-top:1px solid var(--rule)}
 .floor h2{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.02em}
 .floor ul{margin:0;padding-left:18px;columns:2;column-gap:40px}
 .floor li{break-inside:avoid;margin-bottom:8px}
 .foot{font-size:14px;color:var(--mute);border-top:1px solid var(--rule)}
-@media(max-width:900px){.gate summary{grid-template-columns:52px minmax(0,1fr) 28px}.gate summary .short{display:none}.gate summary .stop{grid-column:2;grid-row:2;justify-self:start}.gate summary .chev{grid-column:3;grid-row:1/3}.gate summary .num{grid-row:1/3}}
-@media(max-width:760px){.body{grid-template-columns:minmax(0,1fr);padding-left:8px}.floor{grid-template-columns:minmax(0,1fr)}.floor ul{columns:1}}
-@media(max-width:520px){.fig{min-height:520px}}
-@media(prefers-reduced-motion:reduce){.sw input,.sw input::after{transition:none}}
+@media(max-width:860px){.over{grid-template-columns:minmax(0,1fr)}.more{grid-template-columns:minmax(0,1fr);padding-left:16px}}
+@media(max-width:760px){.floor{grid-template-columns:minmax(0,1fr)}.floor ul{columns:1}}
+@media(max-width:520px){.fig{min-height:520px}.gate summary{grid-template-columns:minmax(0,1fr) 24px}.num{display:none}.more{padding-inline:10px}}
+@media(max-width:600px){.more table{font-size:13px}.more th,.more td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.sw input,.sw input::after,.chev{transition:none}}
 </style>
 </head>
 <body>
@@ -92,7 +109,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Figtre
 </header>
 
 <section class="band gates wrap">
-  <div class="gates-head"><h2>Gate by gate</h2><button class="btn" id="all" type="button">Expand all</button></div>
+  <div class="gates-head"><h2>Gate by gate</h2><button class="btn" id="all" type="button">Show full detail for all</button></div>
   <div id="gates"></div>
 </section>
 
@@ -110,7 +127,7 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Figtre
   </ul>
 </section>
 
-<footer class="band foot wrap">Drawn from the suite's gate skills (<code>gate-1-understand</code> to <code>gate-6-summary</code>) and <code>core.md</code>, plugin 2.21.0. High level only; the skills hold the detail.</footer>
+<footer class="band foot wrap">Drawn from the suite's gate skills (<code>gate-1-understand</code> to <code>gate-6-summary</code>) and <code>core.md</code>, plugin 2.21.0. The skills hold the exact rules.</footer>
 
 <script>
 {
@@ -118,27 +135,75 @@ const G=[
  {n:1,name:"Understand",c:"--blue",
   what:"Before touching anything, Claude reads the ticket in full and how the app works today, read-only, then says back what will change in plain language with zero technical detail.",
   items:["Bug or feature, and what will be different for the person using it","A true-to-life design of the part of the screen that changes","Open questions with the recommended answer preselected, plus \"Not sure, ticket it\"","Rebuilt from your answers until you approve"],
-  out:"One local page with summary, design and questions. Its wording is reused word for word at Gate 6."},
+  out:"One local page with summary, design and questions. Its wording is reused word for word at Gate 6.",
+  more:[
+   {h:"Before it says anything",li:["Reads the ticket in full, comments included, not just the title","Reads the live model over the Studio Pro connection, read-only, and the project's own rule files","Writes nothing to the model, the checkout or the workspace except the Gate 1 page and its record","Treats an existing plan or ticket as a blueprint, not a contract: where its reading differs, it says so in a \"Where my reading has moved\" line"]},
+   {h:"The wording rules",li:["No file, page, flow, entity, widget or tool names; nothing technical","Says what will be different for the person using it, and why that is the goal","For a bug: what goes wrong today and what they'll see once fixed. The cause waits for Gate 2","Background-only work says so plainly and still explains the intent in plain words","If the request needs no change at all, the explanation is the answer and it stops there"]},
+   {h:"Design level, asked in one chat line on a visible change",wide:1,table:{head:["Level","Who draws","Designs"],rows:[["1","Main session","One: exactly what you described"],["2","Main session, no helpers","Three or four genuinely different takes"],["3","Design-options workflow, 2 to 4 helper agents","Six to eight"],["4","Design-options workflow, 5 to 7 helper agents","Ten to fifteen"]]},p:"It recommends 1 when you described the screen precisely or it's a small addition, 2 for most visible work, 3 or 4 only for a new, central or contested screen. Background-only work skips the question."},
+   {h:"The design is drawn one-to-one with the real app",ol:["Compiles the app's own theme from the checkout","Writes the same markup and classes Mendix renders for each widget, so it looks exactly like the app","Uses realistic data, including the hard case: many rows, a long name, an empty list","Makes clicks work: tabs, group boxes, combo boxes, popups, show and hide","Shows only the part that changes, in place, with a slim edge of its surroundings"]},
+   {h:"What the page carries, in order",ol:["Bug or feature, and the plain-language summary","Where my reading has moved","What changes outside the workspace (cloud settings, other systems, people to tell)","What goes away, when anything is deleted, renamed or moved","Settled so far","The designs, each selectable with its own notes box","Open questions: radio options, recommended one preselected, \"Not sure, ticket it\", a comment box","One Copy answers button"]},
+   {h:"The answer loop and approval",li:["You paste the copied answers back; the same page is rebuilt and the round goes up by one","The design you picked is kept with your notes applied; a mix of two becomes one new design","Answered questions drop off; new sub-questions an answer raised are added","\"Ticket it\" becomes a follow-up the plan lists","Once nothing is open: Approved, Approved auto-approve, or Not yet","The approval is recorded with its round; reopening Gate 1 voids it. \"Approved\" in chat counts too"]}
+  ]},
  {n:2,name:"Plan",c:"--blue",
   what:"The plan is written to a file so the reviewer, the proof and the summary all have something to check against. You approve the file, not a chat message.",
   items:["Numbered requirements and every document to create, change or delete","Approach, decision log, how we'll know it worked, review tier","A fresh critic agent reads risky plans","With auto-approve it still stops if the plan changes who can see what, deletes data or documents, or can't build the design you approved"],
-  out:"The plan file in the workspace's plans folder."},
+  out:"The plan file in the workspace's plans folder.",
+  more:[
+   {h:"What's in the plan file",ol:["Your approved Gate 1 wording, copied unchanged, with the Gate 1 page's path and an Auto-approve yes or no line","Numbered requirements; on a visible change they build the approved design","Every document created, modified or deleted. Gate 4 treats anything built outside this list as a finding","Approach and a decision log","How we'll know it worked: what Claude checks, what Claude runs, what needs you, and what the demo will record","Review tier and a first-guess review level","Segments, for work too big for one session: who owns which documents, in parallel or in sequence"]},
+   {h:"Review tier, from the documents list",wide:1,table:{head:["Tier","What puts it there","Level"],rows:[["Cosmetic","Layout, styling, captions, widget names; no logic or data","1 to 2"],["Logic","Microflows, entities, attributes, associations, pages with data sources, enumerations, Java or JavaScript actions","2 to 3"],["Risk surface","Security, access rules, role grants, scheduled events, constants, Marketplace modules, anything cross-module, money paths","4 to 5, with named angles"]]}},
+   {h:"Auto-approve, and when it still stops",p:"The approval is read from Gate 1's record, which wins over words in chat, and only counts for the round you last saw. With auto-approve the plan goes straight to the build, unless it:",li:["Changes who can see or change what (roles, access rules, anonymous access, demo users)","Deletes data: an entity or attribute that holds it, or a step that removes records","Can't build the design as you approved it","Gives any role more access, even if Gate 1 mentioned it","Deletes a document, folder or module, or moves one to another module"]},
+   {h:"Security and restructuring",li:["Each access rule change is sorted: gives more access (listed for your approval, in plain words: who gains what) or takes access away (listed plainly)","A widening that isn't plainly narrower is flagged; when in doubt, it's flagged","A module role added to a user role is a security change for your approval","Deletes and moves are planned with the restructure script; its full output goes in the plan: what's deleted, what goes with it, what's fixed, what moves","Renaming a module is always your Studio Pro step"]},
+   {h:"A bug: one cause at a time",li:["Checks the known traps table and tested limits first, and cites a match","Opens with one hypothesis: the evidence quoted from a live read, what would disprove it, an honest confidence","If you disagree, it says what that rules out and forms the next hypothesis; the rejected one goes in the decision log","A fix is planned only for a cause you accept or the evidence proves"]},
+   {h:"Critic, shortcut and the stop",li:["Risk-surface plans get a fresh plan-critic agent, handed only the plan file. Its findings go in the plan with a verdict on each","Screen questions go back to the Gate 1 page; the plan never guesses how a screen looks","Small change with nothing open: \"plan: nothing open\", one approval covers both, the file is still written","The stop: the plan's path and three lines (approach, review level, anything needing you)"]}
+  ]},
  {n:3,name:"Build",c:"--red",
   what:"Claude builds the approved plan in Studio Pro over its connection, and nothing outside the plan's documents list.",
   items:["Restore point before each write; an error check after each document","Builder agents may write only the documents in their brief","Every forced choice is made, then reported: what, why, the alternatives, how to undo","Ends by recommending a review level, 1 to 5, from what was really built"],
-  out:"The decision report, deviations from the plan and from the Gate 1 design, and the review-level pick."},
+  out:"The decision report, deviations from the plan and from the Gate 1 design, and the review-level pick.",
+  more:[
+   {h:"Before the first write",li:["The suite checks the connection serves this checkout's app and the checkout isn't behind the server. A refusal stops the build","Claude reads the Studio Pro authoring guide, then the one chapter for the change in hand","No plan file yet? It writes one first: the documents list is what gets built and reviewed"]},
+   {h:"While building",li:["Only documents in the plan's list. Needing another is a deviation: small and obvious, it's made, reported and added to the list","Builds the Gate 1 design; where the app can't match it, the nearest, with the difference named","Each document ends with an error check; one fix attempt, then it stops and reports","A timeout isn't a failure: it re-reads and checks, never re-sends blindly","Undo doesn't undo a connection write. Reverting to a restore point is your step, with Studio Pro closed"]},
+   {h:"Pages and styling",li:["After each page write the suite reports what the write lost: widgets, captions, bindings, button actions, visibility, editability, order, styling. Anything not meant is repaired at once","Design properties stripped inside a Data grid 2 can't be written back; they're listed for you (page, widget, value)","Before the first theme styling change, it lists every screen the rule can reach and takes before pictures where running the app is allowed"]},
+   {h:"Builder agents",li:["Big plans split into segments, each built by a model-builder agent","The documents each may write are recorded first; the suite refuses a write to anything else","Each brief carries scope, documents, the contract to honour and what isn't its job","A builder that needs another document reports it; accepted or not, it goes in the report"]},
+   {h:"The decision report",p:"Building turns up choices the plan couldn't settle. Each is made, then reported:",li:["Decision: what was done","Why: what forced it","Alternatives: what was rejected and what each would have cost","How to reverse it: the specific undo, naming the document","Plus every deviation from the plan and every departure from the Gate 1 design, or \"none\""]},
+   {h:"How it talks, and the review level",li:["# Questions when blocked on your decision: options, a recommendation, a one-line why","# Next Steps when blocked on anything else","# Review level when done: the recommended level from what was actually built, with angles at 4 to 5","You pick, and your pick stands even below the recommendation","With auto-approve it takes its own recommendation and records why; in a hands-off run it records it in the run's decisions file"]}
+  ]},
  {n:4,name:"Review",c:"--red",
   what:"Fresh reviewers with none of the session's context check the build against the ticket, the requirements and the project's rules.",
   items:["Level 1 to 3: one reviewer. Level 4 to 5: two or three, each owning an angle","Every finding is fixed, refuted with a quoted live read, or escalated to you","At levels 4 to 5 a disputed finding goes to an independent adjudicator","Closes by recording the change working in the real app"],
-  out:"The reviewers' findings with a verdict on each, and a screen recording."},
+  out:"The reviewers' findings with a verdict on each, and a screen recording.",
+  more:[
+   {h:"Review levels",wide:1,table:{head:["Level","Reviewers","Depth"],rows:[["1","One","Quick pass: obvious breakage only (role grants, flow wiring, expression references)"],["2","One","Normal review"],["3","One","Thorough: edge cases, error paths, date boundaries, each role, blast radius"],["4","Two, run in parallel","Each owns an angle named when the level was picked"],["5","Three, run in parallel","Each owns an angle, exhaustively, plus blast radius"]]},p:"Skipped only when nothing in the checkout changed. A styling-only or code-only change is still reviewed."},
+   {h:"What reviewers get",li:["The ticket's text, as a file they read themselves","From the plan: only the Gate 1 wording, requirements, out of scope and documents","The commit the ticket started from, so they work out the change from history","The tier, the level and their angle","The project's facts and rule files, word for word; a rule that allows something stops it being a finding","Anything you did by hand in Studio Pro"]},
+   {h:"What they never get",li:["The decision log or the approach","Claude's verification evidence","Any \"already checked\" reassurance"],p:"They check every requirement is met, nothing outside the documents list changed and the project's rules hold. They also report text files, hygiene, anonymous access and a deploy list."},
+   {h:"Judging findings: dismissal costs evidence",li:["Every finding is shown as written, unsoftened, with Claude's verdict beside it","Fix it: its own edit, re-checked","Refute it: quote the exact live read that shows it's wrong","Escalate it to you under # Questions","Never \"not real\" on Claude's say-so. At levels 4 to 5 a dispute goes to an adjudicator handed only the finding, the reviewer's evidence and the refutation; its ruling stands unless you overrule"]},
+   {h:"When the level was too low",li:["A reviewer can say the level should be higher; that goes first in the report","Working with you: you're asked whether to review again","Hands-off: it reviews once more at the higher level and records why"]},
+   {h:"Close: record the demo",li:["Records the change working in the local app, as each role it touches, doing what the requirements say a user does","Skipped, with a line saying so, when nothing a user sees changed","Without permission to run the app, it lists the clicks for you instead","For a project that proves on a deployed environment, it's recorded there after deploy, or listed as owed"]}
+  ]},
  {n:5,name:"Prove",c:"--red",
   what:"Evidence, not claims: every result is the check that ran and what it returned, or NOT RUN and what it needs.",
   items:["Whole-app error check after the last fix","Unit tests run against a freshly restarted app","Each changed screen, as each affected role, beside the Gate 1 design, every difference named","For a styling change, every screen it can reach, before and after"],
-  out:"A local side-by-side page of the app against the approved design."},
+  out:"A local side-by-side page of the app against the approved design.",
+  more:[
+   {h:"Checks and tests",ol:["Error check on the whole app, not only the plan's documents, quoted","Unit tests after a restart, since a running app only picks up a change once rebuilt. Anything that didn't run is reported as such, never as passed. A project with no unit tests says so and lists clicks to try","A failure this change caused is fixed now; one that was already there is reported, not hidden"]},
+   {h:"Screens beside the design",li:["Stills from the Gate 4 recording for each changed screen, as each role","Put beside the Gate 1 design on a local two-column page: design left, app right","Every difference named under each pair (spacing, colour, wording, order, behaviour) or \"none seen\"","A difference not already in the decision report is a finding: fixed, or raised as a question","What the recording didn't cover gets a short extra demo or a quick look in the browser"]},
+   {h:"Styling reach and who sees what",li:["A theme change: every screen its rules can reach, plus a warning when a rule can reach every screen","After pictures beside Gate 3's before pictures; a screen that moved but wasn't meant to is a regression","Every page written: who could see each widget before and after is compared. Lost widgets, changed roles or changed conditions must each be meant"]},
+   {h:"Pre-commit sweep",li:["Lint and the project's own commit checks","Tests and docs this change made wrong","Secrets in constants, configurations or docs","Tests that are missing"]},
+   {h:"New tests, shown able to fail",p:"Written without asking. Each must:",li:["Call the flow under test","Turn red if a literal in that flow is edited","Have a report step before every assertion","Create its own data and never commit an account"],
+    after:"Then it's proven: the flow is broken on purpose, the app restarted, the test must go red, then everything is put back and all tests must pass. A test that couldn't be broken is reported as unproven."},
+   {h:"The report",wide:1,table:{head:["Line","What it holds"],rows:[["ERROR CHECK","The result as returned"],["UNIT TESTS","Run, passed, failed, or NOT RUN and why"],["CHECKS","The project's commit checks"],["WHO SEES","The widget visibility comparison"],["SCREENS","Page, role, what was done and seen, video path"],["DESIGN","The comparison page and the differences named"],["STYLE REACH","The pages a theme change reaches, with pictures"],["NEW TESTS","Each one shown red, or unproven and why"],["NOT CHECKED","Anything the plan promised that didn't happen"]]}}
+  ]},
  {n:6,name:"Summary",c:"--green",
   what:"The ticket's record: the Gate 1 wording, then one block per changed element saying what changed and why.",
   items:["Three change lists reconciled: the summary, the reviewer's and the app's uncommitted changes; any gap goes on top as a blocker","Deploy checklist, review level and demo paths","One process lesson, with the exact fix proposed","Posted word for word to Jira once you approve, or handed to you to paste"],
-  out:"The approved summary and the commit message for your Studio Pro commit."}
+  out:"The approved summary and the commit message for your Studio Pro commit.",
+  more:[
+   {h:"The draft",ol:["The Gate 1 wording, unchanged","One block per changed element, most important first, headed Updated, Added new microflow, New page or Removed. Flows say \"in order to\", pages \"so that\"","Deploy checklist: what, who does it and where, or \"Deploy checklist: none\"","The review level, and why if it wasn't your pick","Demo recording paths and the comparison page, for you only, never posted"]},
+   {h:"Reconcile three change lists",li:["A: the summary's elements","B: the Gate 4 reviewer's change set","C: every uncommitted document in the app","Anything in B or C but not A goes at the top as a BLOCKER: it belongs in the summary, or it shouldn't have changed","Your own in-flight Studio Pro work shows up in C too; it asks rather than assumes"]},
+   {h:"One process lesson",p:"The draft's last line names one lesson and where it goes: a hook, the reviewer checklist, a skill, a manual step, or none. If it isn't none, the exact edit is proposed and made only after you approve it."},
+   {h:"Approve, then post",li:["Anything you add goes at the very top as Josh Note, word for word","Posted exactly as approved, opening with \"AI Generated Summary\", as a Jira comment when the project has Jira; otherwise as a block to paste","Any change means showing the revision and asking again. Declining is a complete outcome","Outward wording is checked against the project's forbidden words; your note is never reworded"]},
+   {h:"Commit and clean up",li:["You get the commit message: the ticket key first, then a few plain words. Later summaries find the ticket's changes by that key","You commit from Studio Pro; Claude never commits over the connection","When the project proves on cloud dev, that runs after your push","Once approved, the plan, Gate 1 and proof files are deleted; git history keeps them"]}
+  ]}
 ];
 const auto=document.getElementById('auto'),skip=document.getElementById('skip');
 function stopOf(n){
@@ -175,17 +240,26 @@ function draw(){
  });
  svg.innerHTML=o;
 }
-const SHORT=["Say back the change in plain words, show the design, ask the questions","Write the plan to a file: requirements, documents, approach","Build only what the plan lists, and report every choice","Fresh reviewers check it; every finding fixed, refuted or escalated","Show it working with evidence, beside the approved design","Write the ticket's record and post only what you approve"];
+const list=a=>a.map(x=>`<li>${x}</li>`).join('');
+function sec(s){
+ let h=`<section${s.wide?' class="wide"':''}><h4>${s.h}</h4>`;
+ if(s.p)h+=`<p>${s.p}</p>`;
+ if(s.table)h+=`<div class="scroll"><table><thead><tr>${s.table.head.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ if(s.ol)h+=`<ol>${list(s.ol)}</ol>`;
+ if(s.li)h+=`<ul>${list(s.li)}</ul>`;
+ if(s.after)h+=`<p style="margin-top:8px">${s.after}</p>`;
+ return h+'</section>';
+}
 const box=document.getElementById('gates'),allBtn=document.getElementById('all');
-function syncBtn(){const d=[...box.querySelectorAll('details')];allBtn.textContent=d.every(x=>x.open)?'Collapse all':'Expand all'}
+function syncBtn(){const d=[...box.querySelectorAll('details')];allBtn.textContent=d.every(x=>x.open)?'Hide full detail for all':'Show full detail for all'}
 allBtn.addEventListener('click',()=>{const d=[...box.querySelectorAll('details')],open=!d.every(x=>x.open);d.forEach(x=>x.open=open);syncBtn()});
 box.addEventListener('toggle',syncBtn,true);
 function render(){
  const was=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.n));
- box.innerHTML=G.map((g,i)=>{const st=stopOf(g.n);return `<details class="gate" data-n="${g.n}" style="--c:var(${g.c})"${was.has(String(g.n))?' open':''}><summary><div class="num">${g.n}</div><h3>${g.name}</h3><span class="short">${SHORT[i]}</span><span class="stop ${st.k}">${st.t}</span><span class="chev" aria-hidden="true"></span></summary><div class="body"><div><p>${g.what}</p><div class="out"><b>Leaves behind:</b> ${g.out}</div></div><ul>${g.items.map(x=>`<li>${x}</li>`).join('')}</ul></div></details>`}).join('');
- syncBtn();
+ box.innerHTML=G.map(g=>{const st=stopOf(g.n);return `<details class="gate" data-n="${g.n}" style="--c:var(${g.c})"${was.has(String(g.n))?' open':''}><summary><div class="num">${g.n}</div><div><div class="head"><h3>${g.name}</h3><span class="stop ${st.k}">${st.t}</span></div><div class="over"><div><p>${g.what}</p><div class="out"><b>Leaves behind:</b> ${g.out}</div></div><ul>${list(g.items)}</ul></div><div class="hint"><span class="h-open">Show full detail</span><span class="h-close">Hide full detail</span></div></div><span class="chev" aria-hidden="true"></span></summary><div class="more">${g.more.map(sec).join('')}</div></details>`}).join('');
  const stops=G.filter(g=>stopOf(g.n).k==='on').length,maybe=G.filter(g=>stopOf(g.n).k==='maybe').length;
  document.getElementById('tally').innerHTML=`<span><b>${stops}</b> sure stops for you</span>`+(maybe?`<span><b>${maybe}</b> conditional stop</span>`:'')+`<span><b>${6-stops-maybe}</b> gates run on their own</span>`;
+ syncBtn();
  draw();
 }
 auto.addEventListener('change',render);skip.addEventListener('change',render);
