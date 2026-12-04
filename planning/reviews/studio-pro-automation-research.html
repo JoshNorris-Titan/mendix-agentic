@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Pro Automation Routes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research write-up that ends in a decision
+   IDEA a transit network's service map: every action is a stop, every route is a line that serves it or not
+   PICTURE the route-by-action matrix, each cell a service marker, the recommended route ringed
+   COLOUR deep green ground for the first screen, white, lime-white, coral for trouble
+   TYPE Inter Tight 700 for titles, Inter for text
+   LAYOUT finding across the top, matrix full width beneath it, plan and evidence in bands below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e8efe9);--mute:light-dark(#4d5f59,#a6b6af);--rule:light-dark(#d6dfdb,#26332f);--panel:light-dark(#f3f7f5,#15201d);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--go:light-dark(#00745f,#5fd3a8);--part:light-dark(#9a6a00,#f0c15a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--deep);color:#fff}
+.top .lede{color:var(--lime);font-size:17px;margin-top:14px;max-width:64ch}
+.meta{color:#bcd8cf;font-size:14px;margin-top:10px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:20px;font-size:14px}
+.nav a{color:#fff;text-decoration-color:#7fb3a6}
+.scroll{overflow-x:auto}
+.mx{width:100%;border-collapse:collapse;margin-top:26px;background:var(--bg);color:var(--ink);border-radius:6px;min-width:760px;font-size:14px}
+.mx th,.mx td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.mx thead th{font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink)}
+.mx tbody th{font-weight:600;white-space:nowrap}
+.mx td.pick{background:color-mix(in srgb,var(--go) 10%,transparent)}
+.c{display:flex;gap:8px;align-items:flex-start}
+.d{flex:none;width:14px;height:14px;border-radius:50%;margin-top:3px;border:2px solid currentColor}
+.y .d{background:var(--go);border-color:var(--go)}
+.p .d{background:linear-gradient(90deg,var(--part) 50%,transparent 50%);border-color:var(--part)}
+.n .d{border-color:var(--coral);background:transparent}
+.n .d::after{content:"";display:block;width:8px;height:2px;background:var(--coral);margin:4px 1px}
+.c small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;margin-top:12px;color:#d7ebe4}
+.key .c{align-items:center}
+.key .d{margin-top:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 36px}
+ol.plan{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.plan li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 16px;background:var(--panel);border-radius:6px}
+ol.plan li::before{content:counter(s);font:700 26px/1 "Inter Tight",sans-serif;color:var(--go)}
+ol.plan b{display:block;margin-bottom:2px}
+.card{border-top:2px solid var(--ink);padding-top:12px}
+.verdict{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:4px;margin-bottom:8px}
+.v-go{background:color-mix(in srgb,var(--go) 16%,transparent);color:var(--go)}
+.v-part{background:color-mix(in srgb,var(--part) 18%,transparent);color:var(--part)}
+.v-no{background:color-mix(in srgb,var(--coral) 18%,transparent);color:light-dark(#b8321f,var(--coral))}
+.card ul,.list{margin:0;padding-left:18px}
+.card li,.list li{margin-bottom:6px}
+table.plain{width:100%;border-collapse:collapse;font-size:15px}
+table.plain th,table.plain td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.plain thead th{border-bottom:2px solid var(--ink);font-size:13px;color:var(--mute);font-weight:600}
+code{font-size:.92em;overflow-wrap:anywhere;background:var(--panel);padding:1px 4px;border-radius:3px}
+.note{background:color-mix(in srgb,var(--coral) 12%,var(--bg));border-left:3px solid var(--coral);padding:12px 16px;border-radius:4px}
+.alt{background:var(--panel)}
+.src li{font-size:14px;overflow-wrap:anywhere}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table.plain{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute);flex:none;width:7em}}
+@media(max-width:600px){ol.plan li{grid-template-columns:32px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Upgrade Studio Pro first; keep window scripts only where nothing else reaches</h1>
+<p class="lede">No other tool replaces the PowerShell scripts outright. From 11.15, the Studio Pro MCP server does save, commit and push, and running the app itself. For what's left, the gain comes from clicking menu items directly instead of pressing keys, not from changing language or tool.</p>
+<p class="meta">Five research agents, 4 December 2026 · Studio Pro 11.12.2, 11.12.6 and 11.15 in use; 11.17.0 is current</p>
+<nav class="nav scroll"><a href="#plan">Plan</a><a href="#routes">Each route</a><a href="#scripts">Script fixes</a><a href="#screen">Your screen</a><a href="#open">To test</a><a href="#sources">Sources</a></nav>
+<div class="key">
+<span class="c y"><span class="d"></span>Works</span>
+<span class="c p"><span class="d"></span>Partly, or unproven</span>
+<span class="c n"><span class="d"></span>No route</span>
+<span>Shaded cell: recommended route</span>
+</div>
+<div class="scroll"><table class="mx" id="mx"></table></div>
+</div>
+</header>
+
+<section class="band" id="plan">
+<div class="wrap grid2">
+<div>
+<h2>What to do, in order</h2>
+<p>Each step stands on its own. Steps 1 and 2 remove most of the key presses; step 5 is only needed if automation taking over the screen becomes the problem.</p>
+<div class="note"><b>Found and fixed along the way.</b> Line 1 of <code>save-app.ps1</code> had picked up a stray <code>can </code> (auto-committed at 11:02 on 4 December while the file was open in VS Code). It would have broken the script. Removed; it never reached the <code>release</code> branch.</div>
+</div>
+<ol class="plan">
+<li><div><b>Use the MCP server for save, commit + push, and running the app on 11.15+.</b> Writes save themselves from 11.15; <code>vc_commit</code> and <code>vc_push</code> exist from 11.14; <code>mendix_app</code> starts, stops and reads logs from 11.15. The suite blocks the first two and asks before the third by its own choice, not because Studio Pro can't.</div></li>
+<li><div><b>Rework the remaining scripts to click directly instead of pressing keys.</b> Start with save: use File › Save All instead of Ctrl+S, which Mendix's docs say saves only the active tab. Then test, menu by menu, which work without bringing Studio Pro to the front.</div></li>
+<li><div><b>Keep window scripts where nothing else reaches.</b> Pull and merge, Convert to nanoflow, a constant's private value, closing Studio Pro, and everything on 11.12.x.</div></li>
+<li><div><b>Test 11.16 and 11.17 on the throwaway app.</b> Deleting documents, Java actions and JSON mappings over MCP are new, and may retire some model-service scripts. Clients must reconnect after the 11.16 upgrade.</div></li>
+<li><div><b>To keep automation off your screen, run it in a virtual machine.</b> Windows 11 Home has no Windows Sandbox, no Hyper-V and no remote-desktop host. VirtualBox or VMware with Studio Pro and the agent inside is the practical route.</div></li>
+</ol>
+</div>
+</section>
+
+<section class="band alt" id="routes">
+<div class="wrap">
+<h2>Each route, as the research found it</h2>
+<div class="grid2" id="cards"></div>
+</div>
+</section>
+
+<section class="band" id="scripts">
+<div class="wrap">
+<h2>Where the scripts press keys and a direct click would do</h2>
+<p>A direct click (invoking a menu item, selecting a row or setting a field through Windows' accessibility interface) needs no focus and no keyboard lock. Key presses and real mouse clicks need Studio Pro in front. The commit script already opens its menu without taking focus.</p>
+<div class="scroll"><table class="plain stack">
+<thead><tr><th>Script</th><th>Today</th><th>Change to</th><th>Still needs real input?</th></tr></thead>
+<tbody id="fixes"></tbody>
+</table></div>
+<p style="margin-top:14px">Scripts that end up with direct clicks only could lock just their own Studio Pro instead of the machine-wide keyboard lock. Keep the machine-wide lock for anything that still opens a right-click menu or needs the window in front.</p>
+</div>
+</section>
+
+<section class="band alt" id="screen">
+<div class="wrap grid2">
+<div>
+<h2>Keeping automation off your screen</h2>
+<p>Key presses and mouse clicks only reach the session they run in, and need that session in front and unlocked. So isolation means moving Studio Pro, Claude Code and the scripts together into another session, not driving into it from here.</p>
+<p>Microsoft's own answer, the Windows agent workspace (agents running in their own Windows session), is still a preview and centred on Copilot. Worth checking again when it ships.</p>
+</div>
+<div class="scroll"><table class="plain stack">
+<thead><tr><th>Option</th><th>On Windows 11 Home</th><th>Verdict</th></tr></thead>
+<tbody id="iso"></tbody>
+</table></div>
+</div>
+</section>
+
+<section class="band" id="open">
+<div class="wrap grid2">
+<div>
+<h2>Small tests that would settle the open questions</h2>
+<ul class="list">
+<li>Does <code>Invoke-Menu</code> for File › Save All, and for the Run menu, work without <code>Assert-Front</code>, per Studio Pro version?</li>
+<li>On 11.15, does an MCP <code>vc_commit</code> carry the same <code>mx_metadata</code> git note as a commit made through Studio Pro's dialog?</li>
+<li>Can a web extension's nanoflow API write a whole nanoflow, which would retire the convert round-trip before Mendix ships nanoflow support?</li>
+<li>Does Mendix Cloud accept a plain <code>git commit</code> with a hand-written <code>mx_metadata</code> note? Mendix advises against it, so this is the last one to try.</li>
+<li>Can an MxBuild portable package run on the built-in database, so the app runs without Studio Pro and private values aren't needed for testing?</li>
+</ul>
+</div>
+<div>
+<h2>On the horizon</h2>
+<ul class="list">
+<li><b>11.18 (expected):</b> nanoflows over MCP, and "bring your own agent" in Studio Pro's terminal.</li>
+<li><b>Q1 2027:</b> "Support Git outside Studio Pro", which could retire the pull and merge scripts. No details published.</li>
+<li><b>Layouts:</b> nothing announced. The layout scaffold stays.</li>
+</ul>
+<p style="margin-top:12px;color:var(--mute);font-size:14px">Roadmap entries are plans, not shipped features. Mendix doesn't publish MCP tool names; those above come from the suite's own probe of 11.15.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="sources">
+<div class="wrap">
+<h2>Sources</h2>
+<ul class="list src" id="src"></ul>
+<footer style="margin-top:18px">Local page: planning/reviews/studio-pro-automation-research.html</footer>
+</div>
+</section>
+
+<script>
+{
+const routes=["MCP server 11.15+","Studio Pro extension","Command line","Window scripts (today)","Screen-driving agent"];
+const pickCol={"Save":0,"Commit + push":0,"Pull / merge":3,"Run the app":0,"Convert to nanoflow":3,"Private constant value":3,"Close Studio Pro":3};
+const rows=[
+["Save",[["y","Saves itself from 11.15"],["p","Only what the extension itself changed"],["n","Nothing reaches Studio Pro's memory"],["y","Ctrl+S today; should be Save All"],["p","Fallback only"]]],
+["Commit + push",[["y","vc_commit, vc_push from 11.14; the suite blocks them"],["p","Undocumented calls, 11.14+"],["p","Loses deploy metadata unless a note is hand-written, unproven"],["y","Version Control dialog"],["p","Fallback only"]]],
+["Pull / merge",[["n","Not in any release"],["n","No API"],["p","mx merge suits the older single-file format only"],["y","Only safe route"],["p","Fallback only"]]],
+["Run the app",[["y","mendix_app from 11.15"],["n","Only an event when it starts or stops"],["y","MxBuild portable package"],["y","Needs the window in front"],["p","Fallback only"]]],
+["Convert to nanoflow",[["n","Nanoflows expected about 11.18"],["p","Nanoflow API might skip the convert, unproven"],["n","No command"],["y","Needs a real right-click"],["p","Fallback only"]]],
+["Private constant value",[["n","Not covered"],["n","Can make the slot, not set the value"],["p","Show and delete only; no set"],["y","App Settings dialog"],["p","Fallback only"]]],
+["Close Studio Pro",[["n","No"],["n","Only a closing event"],["n","Not a command-line job"],["y","Asks the window to close"],["p","Fallback only"]]]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cell=([k,t])=>`<div class="c ${k}"><span class="d" aria-label="${k=="y"?"works":k=="p"?"partly":"no route"}"></span><small>${esc(t)}</small></div>`;
+document.getElementById("mx").innerHTML=`<thead><tr><th>Action</th>${routes.map(r=>`<th>${esc(r)}</th>`).join("")}</tr></thead><tbody>${rows.map(([a,cs])=>`<tr><th>${esc(a)}</th>${cs.map((c,i)=>`<td class="${pickCol[a]===i?"pick":""}">${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+const cards=[
+["MCP server in Studio Pro","v-go","Biggest gain",["Save, commit + push, and run/stop/logs are built in from 11.14–11.15.","11.16 adds deleting documents, Java actions, JSON import/export mappings; clients must reconnect after upgrading.","11.17 fixes delete over MCP and documents not saving after a rename.","Still missing: pull/merge, convert, private values, closing, nanoflows, layouts."]],
+["Better window automation","v-go","Change the method, not the tool",["FlaUI, pywinauto, AutoHotkey and the rest all talk to the same accessibility layer, so they can't do more than PowerShell can.","Direct clicks on buttons, rows, fields and open menu items work without focus.","Right-click menus and some App Explorer rows still need real input.","If the logic ever moves to Node, Microsoft's new winapp ui (npm, no input needed) is the one to use; FlaUI if speed matters."]],
+["Command line","v-part","Only for running the app",["MxBuild's portable package runs the app without Studio Pro and takes constants from its own config files.","Plain git commits lose the metadata Mendix Cloud needs to deploy; Mendix says to commit and pull inside Studio Pro.","mx merge is documented for the older single-file format; these apps use the split format.","Private values: mx can show and delete them, not set them. They live encrypted in Studio Pro's settings database."]],
+["Studio Pro extension","v-no","Not worth it",["Only commit and push, from 11.14, through undocumented calls that look built for Maia.","No pull, merge, run, close, convert or private-value support.","Has to be installed in every app, needs a developer switch or a trust prompt, and a build per Studio Pro version.","One lead: its nanoflow API might let an agent write nanoflows directly."]],
+["Screen-driving agents","v-part","Fallback only",["Claude or OpenAI computer use: slow, several cents per step, and still uses your screen.","Windows-MCP or Terminator read the accessibility tree; good for a surprise dialog or an action with no script yet.","Turn what a fallback does into a new script, and keep it behind the keyboard lock.","They expose PowerShell and the registry to the model: trim their tools and turn off telemetry."]]
+];
+document.getElementById("cards").innerHTML=cards.map(([h,v,t,l])=>`<div class="card"><h3>${esc(h)}</h3><span class="verdict ${v}">${esc(t)}</span><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+
+const fixes=[
+["save-app.ps1","Brings Studio Pro to the front, presses Ctrl+S","Invoke File › Save All directly","Test whether it works in the background"],
+["ui.ps1, run-app-ui.ps1","Alt tap and Esc to grab the front","Not needed once callers stop needing the front","No"],
+["convert-ui.ps1","Left-click to select the row; Esc to close the menu","Select the row directly; close the menu through its window","Yes: the right-click itself, and rows with no expand on 11.12.2"],
+["private-value.ps1","Mouse click on a button; double-click on a row","Invoke the button and the row directly","Probably no"],
+["run-app.ps1","Front before the Run menu","Keep until re-tested; the menu only listed its items in front","Yes, for now"]
+];
+document.getElementById("fixes").innerHTML=fixes.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${["Script","Today","Change to","Real input?"][i]}">${i==0?`<code>${esc(c)}</code>`:esc(c)}</td>`).join("")}</tr>`).join("");
+
+const iso=[
+["VirtualBox or VMware VM","Yes (free for personal use; needs a Windows licence and RAM)","Recommended"],
+["Hyper-V VM","Needs Windows 11 Pro (about $99)","Good after an upgrade"],
+["Windows Sandbox","Needs Pro; wiped on every launch","Poor fit"],
+["Second remote-desktop session","Not on Home; hacks break with updates","Avoid"],
+["Windows agent workspace","Preview only","Watch"]
+];
+document.getElementById("iso").innerHTML=iso.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${["Option","On Home","Verdict"][i]}">${esc(c)}</td>`).join("")}</tr>`).join("");
+
+const src=[
+["Studio Pro 11.14 release notes","https://docs.mendix.com/releasenotes/studio-pro/11.14/"],
+["Studio Pro 11.15 release notes","https://docs.mendix.com/releasenotes/studio-pro/11.15/"],
+["Studio Pro 11.16 release notes","https://docs.mendix.com/releasenotes/studio-pro/11.16/"],
+["Studio Pro MCP server","https://docs.mendix.com/refguide/studio-pro-mcp-server/"],
+["Maia Make: supported documents","https://docs.mendix.com/refguide/maia-make/"],
+["Feature release calendar","https://docs.mendix.com/releasenotes/feature-release-calendar"],
+["File menu (Save vs Save All)","https://docs.mendix.com/refguide/file-menu/"],
+["Version control with external tools","https://docs.mendix.com/refguide/version-control-external-tools/"],
+["mx merge","https://docs.mendix.com/refguide/mx-command-line-tool/merge/"],
+["mx private values","https://docs.mendix.com/refguide/mx-command-line-tool/private-values/"],
+["MxBuild","https://docs.mendix.com/refguide/mxbuild/"],
+["C# extensibility API (maintenance only)","https://docs.mendix.com/apidocs-mxsdk/apidocs/csharp-extensibility-api-11/"],
+["Extension API reference","https://github.com/mendix/ExtensionAPI-Samples/tree/main/API%20Reference"],
+["WPF menu item automation peer","https://raw.githubusercontent.com/dotnet/wpf/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Automation/Peers/MenuItemAutomationPeer.cs"],
+["winapp CLI UI automation","https://learn.microsoft.com/en-us/windows/apps/dev-tools/winapp-cli/ui-automation"],
+["FlaUI.UIA3","https://www.nuget.org/packages/FlaUI.UIA3/"],
+["Windows-MCP","https://github.com/CursorTouch/Windows-MCP"],
+["Terminator","https://github.com/mediar-ai/terminator"],
+["Microsoft UFO","https://github.com/microsoft/UFO"],
+["Claude computer use","https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"],
+["Windows experimental agentic features","https://support.microsoft.com/en-us/windows/ai/ai-features/experimental-agentic-features"]
+];
+document.getElementById("src").innerHTML=src.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join("");
+}
+</script>
+</body>
+</html>
