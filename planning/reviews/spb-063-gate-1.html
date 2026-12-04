@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-063 Gate 1</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6862;--card:#fff;--line:#e4e1da;--accent:#2f5d8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--muted:#a19e97;--card:#1f1f1d;--line:#34332f;--accent:#7fb0e0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}
+main{max-width:720px;margin:auto}h1{font-size:1.5rem;margin:0 0 4px}.tag{color:var(--muted);font-size:.9rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+h2{font-size:1.05rem;margin:0 0 8px}label{display:block;padding:6px 0;cursor:pointer}
+textarea{width:100%;box-sizing:border-box;min-height:70px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+button{background:var(--accent);color:var(--bg);border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ok{color:var(--muted);margin-left:10px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Claude works in Studio Pro without taking over your screen</h1><div class="tag">SPB-063 · Feature · Gate 1</div>
+
+<section><h2>What will change</h2>
+<p>Today, when Claude saves your app, starts or stops it, converts a flow, or sets a private value, Studio Pro jumps to the front and your mouse and keyboard are taken for a moment. If you're working in another window, your typing can be interrupted. After this change, Claude does as much of that as Studio Pro allows by operating Studio Pro's buttons and menus directly, while it stays behind whatever you're doing.</p>
+<p>Saving also gets more thorough: today it saves only the document in front, and afterwards it saves every open document, the same as Save All.</p>
+<p>Not everything can move. First Claude tests, on the test app, exactly which steps work in the background on each Studio Pro version, and only those steps change. Anything that still needs the front window (most likely the right-click for converting a flow, and possibly the Run menu) keeps working as it does now, with a note saying why.</p>
+<p><b>Where this differs from the research:</b> none. This is step 2 of the research page. Moving save, commit and run onto Studio Pro's own connection, and the separate virtual machine, are left for later tickets.</p></section>
+
+<section><h2>1. When the background way doesn't work on some Studio Pro version, what should happen?</h2>
+<label><input type="radio" name="q1" value="Fall back to the current way and say so" checked> Fall back to today's way (front window, keys) and say in the output that it did <i>(recommended: nothing that works today stops working)</i></label>
+<label><input type="radio" name="q1" value="Stop and report"> Stop and report, so you notice and it gets fixed</label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>2. Which Studio Pro versions should be tested?</h2>
+<label><input type="radio" name="q2" value="11.12.6, 11.15 and 11.12.2" checked> The test app (11.12.6), a copy on 11.15, and a copy on 11.12.2 <i>(recommended: 11.12.2 is the version where Claude's save actually runs; the newer ones save by themselves)</i></label>
+<label><input type="radio" name="q2" value="11.12.6 and 11.15 only"> Only the test app and an 11.15 copy, and leave 11.12.2 on the fallback</label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>3. Should a script that ends up never touching the mouse or keyboard still wait its turn for them?</h2>
+<label><input type="radio" name="q3" value="Keep waiting its turn" checked> Yes, keep every script taking its turn as now <i>(recommended: a menu opened in the background can still catch another agent's key press; the rule is shared with your other suite)</i></label>
+<label><input type="radio" name="q3" value="Skip the turn when it uses no keys or mouse"> No, let those scripts skip the queue, so two agents can work at once</label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>4. Try a little-known way to open the right-click menu without the mouse?</h2>
+<label><input type="radio" name="q4" value="Try it in the test" checked> Yes, include it in the test; use it only if it works <i>(recommended: if it works, converting a flow needs no mouse at all)</i></label>
+<label><input type="radio" name="q4" value="Leave the right-click as it is"> No, leave converting as it is</label>
+<label><input type="radio" name="q4" value="Not sure, ticket it"> Not sure, ticket it</label></section>
+
+<section><h2>Anything else</h2><textarea id="notes" placeholder="Optional"></textarea></section>
+<button id="copy">Copy answers</button><span id="ok"></span>
+</main><script>
+document.getElementById('copy').onclick=async()=>{
+const g=n=>document.querySelector(`input[name=${n}]:checked`).value;
+const t=`SPB-063 Gate 1\n1. When the background way fails: ${g('q1')}\n2. Versions to test: ${g('q2')}\n3. Waiting for mouse and keyboard: ${g('q3')}\n4. Right-click without the mouse: ${g('q4')}\nNotes: ${document.getElementById('notes').value||'-'}`;
+try{await navigator.clipboard.writeText(t);document.getElementById('ok').textContent='Copied'}catch(e){document.getElementById('ok').textContent=t}};
+</script></body></html>
