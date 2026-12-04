@@ -2,7 +2,7 @@
 id: SPB-063
 title: Studio Pro window scripts click directly instead of pressing keys
 type: task
-status: in-progress
+status: ready
 priority: P2
 epic: 
 estimate: M
@@ -11,6 +11,7 @@ labels: [suite, studio-pro]
 depends_on: []
 requested_by: 
 ---
+
 
 # SPB-063 — Studio Pro window scripts click directly instead of pressing keys
 
@@ -46,7 +47,7 @@ inside dialogs.
 
 ## Acceptance criteria
 
-- [ ] A probe script reports, per Studio Pro version tested, which of these work with Studio Pro behind another window: File › Save All, Run › Run Locally / Stop, App Explorer row select, the app node's Settings row, and UIA3 `ShowContextMenu` on an App Explorer row. Run on 11.12.6 (throwaway) and 11.15 (a proof copy); output saved in Notes.
+- [ ] A probe script reports, per Studio Pro version tested, which of these work with Studio Pro behind another window: File › Save All, Run › Run Locally / Stop, App Explorer row select, the app node's Settings row, and UIA3 `ShowContextMenu` on an App Explorer row. Run on 11.12.6 (throwaway), 11.15 and 11.12.2 (proof copies); output saved in Notes.
 - [ ] `save-app.ps1` invokes File › Save All directly, without `Assert-Front` or Ctrl+S, where the probe showed it works; the old route stays only as a fallback, and the output says which route ran.
 - [ ] `run-app.ps1`, `convert-ui.ps1` and `private-value.ps1` drop each foreground, key press and real click the probe showed a direct pattern can replace; each one that stays has a comment naming the probe result that keeps it.
 - [ ] One `Assert-Front` and one set of click helpers, in `ui.ps1`; `run-app-ui.ps1` uses them.
@@ -55,6 +56,16 @@ inside dialogs.
 
 ## Notes
 
+- 2026-12-04 Gate 1 approved (`planning/reviews/spb-063-gate-1.html`), all recommendations: (1) a step that doesn't work in the background falls back to today's route and the output says so; (2) test on 11.12.6 (throwaway), an 11.15 copy and an 11.12.2 copy; (3) every script keeps taking the machine-wide input lock; (4) the probe tries opening the App Explorer context menu without the mouse (UIA3 `ShowContextMenu`, and a posted WM_CONTEXTMENU) and convert uses it only if it works.
+
 - Research page: `planning/reviews/studio-pro-automation-research.html`.
 - 2026-12-04: a stray `can ` on line 1 of `save-app.ps1` (auto-committed 98a96dc) was removed in this session; it never reached `release`.
+- **Parked 2026-12-04 at Josh's ask ("just prep this for now").** Prepared, not run:
+  - `plugins/mendix-agentic/skills/autonomous/scripts/probe-background.ps1` written; it parses clean, and has not been run against Studio Pro yet.
+  - **Next:** open the throwaway (`powershell -File planning\tools\open-app.ps1 -App throwaway`), click any other window so Studio Pro sits behind it, then
+    `powershell -NoProfile -File plugins\mendix-agentic\skills\autonomous\scripts\probe-background.ps1 -Mpr <throwaway .mpr> -Invoke -Json planning\reviews\spb-063-evidence\probe-11.12.6.json`.
+    Repeat with `-App ameristar-proof` (11.15.0) and `-App tt-proof` (11.12.2). tt-proof can only open when no other 11.12.2 Studio Pro is open (WebCoQuote was open on 11.12.2 on 2026-12-04).
+  - The probe refuses if Studio Pro is in front or minimized, and stops at the first step that brings it forward. `-Invoke` opens and cancels App Settings and presses File › Save All, so use it only on throwaway or proof apps.
+  - The UIA3 context-menu step needs the Windows SDK's `Interop.UIAutomationClient.dll` (present on this machine). If that step works, shipping it needs a way that doesn't depend on the SDK; decide that after the probe.
+  - Then change the scripts according to the probe results (criteria 2–4).
 - Out of scope: moving save/commit/run onto the MCP server, the screen-takeover VM, the "never commit" vs `version-control` rule clash.
