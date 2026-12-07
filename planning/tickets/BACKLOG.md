@@ -3,7 +3,7 @@
 
 # Backlog
 
-_62 tickets, 16 open._
+_63 tickets, 17 open._
 
 ## Status
 
@@ -11,12 +11,15 @@ _62 tickets, 16 open._
 | --- | --- |
 | backlog | 11 |
 | ready | 5 |
+| in-review | 1 |
 | done | 41 |
 | cancelled | 5 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 
 ## Ready to pick up
 
@@ -102,6 +105,7 @@ _done · 5/5 done_
 | [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | backlog | P3 | S |
 | [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
 | [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | ready | P2 | M |
+| [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 
 ## Closed
 

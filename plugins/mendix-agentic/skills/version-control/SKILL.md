@@ -82,6 +82,12 @@ the workspace the command runs in, and a session in a workspace may run version 
   with "Keep me signed in". The step fails and says so. If the commit was made, only the push is missing:
   once he has signed in, run `push`, never commit twice.
 - **After a switch or a new branch**, Studio Pro opens on the new branch. Nothing is committed.
+- **After a commit, merge or pull made outside Studio Pro** (git, another tool, or Josh in another window), Studio Pro
+  still holds its own copy of the model in memory, and the next save writes that copy over what the merge put on
+  disk. Before the next model write, Josh closes Studio Pro **without saving** and it is reopened (`open-studio-pro`).
+  Seen on WebCoQuote, 2026-12-04: a merge committed while Studio Pro stayed open left the app settings and project
+  security on the other side, so a later save dropped the merge's start-up flow, a module role and two private
+  constant values.
 - Destructive git is never this skill's: `git reset`, `checkout`, `restore`, `clean`, `stash` and `switch` wait
   for Josh's approval at Claude Code's prompt (the project's permission ask rules, which the upgrade adds), and are
   refused where nobody can approve; a force push is never made. A branch change in the checkout goes through
