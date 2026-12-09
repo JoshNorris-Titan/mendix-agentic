@@ -5,6 +5,10 @@ description: Create or edit a Mendix nanoflow when authoring goes through the St
 
 # Editing and creating Mendix nanoflows through the MCP server
 
+**Studio Pro 11.17 doesn't reach nanoflows either**: they aren't among its script tool's document types
+(`mendix://studio-pro/system-prompt`, *Supported document types*). The route below holds unchanged; build the
+stand-in microflow as `studio-pro-authoring/reference/studio-pro-11.17.md` says.
+
 ## Why this exists
 
 The Studio Pro MCP server cannot touch nanoflows. Verified against a live 11.12.2 model:

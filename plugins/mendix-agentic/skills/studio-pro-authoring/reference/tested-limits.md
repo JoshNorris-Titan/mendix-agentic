@@ -61,6 +61,34 @@ and export mappings, consumed OData; read-only: document templates, icons, image
 | Port registration | `HTTP://127.0.0.1:7800:127.0.0.1/MCP/` and `HTTP://[::1]:7800:[::1]/MCP/` (11.15 registered `HTTP://LOCALHOST:7790/MCP/`); `app-identity.mjs` reads both. |
 | A live session with the suite loaded | `describe` passed as a read; a `create` took a restore point and owed a check; Stop was blocked with the 11.17 check command; the session ran it, it came back clean, and Stop let it end. |
 
+### Microflows on 11.17.0 (SPB-070, 2026-12-09)
+
+| What | Result |
+| --- | --- |
+| `ActionActivity`, `EndEvent`, `ExclusiveSplit` constructors | Take only positions and a caption: `(ActionActivity :action …)` is refused ("has no ':action' argument"). The action, return value and split condition are set by an `update` after the create. |
+| A bare `(Microflow "X")` | Created with no objects at all (no start event); `mx check` then fails with CE0107. Create the start and end with it. |
+| Object order in a read | Parameters first, then `:objects` in the order created. |
+| `update` that fails part way | Saves nothing ("No buffered changes have been saved"). |
+| A retrieve's range and sort | Refused on a source built in the script (`DatabaseRetrieveSource` takes only entity, constraint, first-only; setting `:retrieveSource` to a built one fails "Cannot read properties of undefined"). Set `:range` and insert into `sortItemList` on the source Studio Pro made, found by a read. |
+| A log's template arguments | Go in the `StringTemplate` constructor (`(StringTemplate ("expr1" "expr2") "text")`). |
+| `check-errors` after `delete-document` in the same script | Still lists the deleted document; a check in the next call doesn't. |
+| `mf-build.mjs --version 11.17.0` | Every step kind, two flows (`ZZ_MfAll`, `ZZ_MfTest`): `check-errors` "No problems found" and `mx check` "0 errors" on a copy of the checkout. |
+
+### Security, layouts, Java, mappings on 11.17.0 (SPB-071, 2026-12-09)
+
+On `throwaway-1117` (MCP port 7800). `mx check` on a copy of the checkout afterwards: 0 errors.
+
+| What | Result |
+| --- | --- |
+| New module role | `(insert (into <moduleSecurityId> moduleRoles) (ModuleRole …))` on `Security$ModuleSecurity`: success. |
+| Grant a module role to a user role | `(insert (into <userRoleId> moduleRoles) "Mod.Role")` on `Security$ProjectSecurity nil`: success, read back. |
+| Take a module role off a user role, or off an access rule | **No form.** `(remove "Mod.Role")`: "expected an element ID"; `(set <id> :moduleRoles (…))`: "moduleRoles is a list". Nothing saved. Studio Pro step for Josh. |
+| Access rules (`access-rules.mjs` plan → script → check) | First rule with members built from the entity (2 attributes, 1 association), member rights, add role, XPath, remove rule: each `check` OK and the error check clean. Default rights, allow create also set by hand: success. |
+| Layout and snippet | Created and changed (`set` a region, `insert (after …)` a widget, documentation); a page using both via `pg_patch_page`; all `check-errors` clean. `(Text …)` inside a layout resolves to the Text widget: use `(Texts$Text …)`. |
+| Java action | Created with return type, parameters inserted (String, Object with entity, Boolean), documentation changed: clean. `.java` written with `write_file`; `compile_java` succeeds (first compile 28 s). A deliberate error: `isError: false`, text says "Compilation failed". |
+| JSON structure, import and export mapping | Created; `selectAllElements` + `mapAutomatically` through `call-method`: clean. Automatic mapping created entities `Root`, `Lines`, `Line` (and `Root_1`, … for the second mapping) in the domain model. |
+| `check-errors` after `call-method` in the same script | Stale: the export mapping's same-script check reported problems a check in its own call did not. The hooks don't let such a check clear anything (`after-tool.mjs`). |
+
 ## Queues, scheduled events and new microflows on 11.12.2 (SPB-055, 2026-11-19)
 
 On `tt-proof` (a Titan Time copy, 11.12.2), module `ZZ_SaveTest`, with `mx check` after every step

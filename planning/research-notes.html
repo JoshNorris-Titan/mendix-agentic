@@ -132,6 +132,16 @@ _Options A–D for where the work runs (laptop, a box for some jobs, hybrid, a f
    - On Windows it only exists in the Claude Desktop app, as an interactive research preview.
    - There are community servers, such as computer-use-omni and windows-computer-use-mcp.
 
+### Studio Pro 11.17: the connection takes over most of these routes (verified, 2026-12-09, SPB-066)
+- 11.17.0's MCP connection has 10 tools and no `ped_*` document tools. Model work is Lisp scripts through `lisp_run_script` (find, read, describe, create, update, delete-document, check-errors); pages keep `pg_*`; files go through `read_file` / `write_file` / `glob`; plus `compile_java`, `execute_handler`, `query_handlers`.
+- Every write saves itself: no Ctrl+S route is needed on 11.17.
+- **Commit and push** go through Studio Pro's own handlers (`vc_commit`, `vc_push`) with no window: proven on 11.17. On 11.15 the same call waited behind a version-control sign-in box past the connection's 30 s limit, so 11.15 keeps the Commit window (SPB-074).
+- **Now over the connection on 11.17** (were a Josh step, the model service or a scaffold page): layouts and snippets, Java action definitions and their compile, JSON structures and import/export mappings (`call-method` `mapAutomatically`), module roles and granting them, access rules, deleting a document.
+- **Still not reached:** nanoflows and scheduled events; taking a module role off a user role or an access rule (a role list has no element id to remove by).
+- **Traps:** `check-errors :document` is a case-sensitive prefix, and a wrong name answers "No problems found"; a check in the same script after `call-method` or `delete-document` can be stale; a failed `compile_java` still answers `isError: false`.
+- **Upgrading an app:** `mx convert` from 11.15 to 11.17 on Ameristar Orion X added 14 CE1571 errors (action buttons whose page parameter `Order` had no explicit argument); 11.15 reported 0.
+- Detail: `studio-pro-authoring/reference/studio-pro-11.17.md` and `tested-limits.md` in the suite.
+
 ### Corrections found along the way
 - On 11.12.6, MCP can write `JavaScriptActions$JavaScriptAction`. Java actions are read-only over MCP. Menus, Navigation and Constants are writable. **Tested:** creating the action doesn't create its `.js`; `write_file /jsactions/&lt;module&gt;/actions/&lt;name&gt;.js` writes it and `read_file` returns it unchanged. A new page's layout can be set with the constructor's `layout` string in `ped_create_document` or with `layout` in a `pg_patch_page` root replace.
 - MCP offers `install_marketplace_module`. **Tested:** it installed Unit Testing 10.0.7 with Studio Pro's existing sign-in. It needs the version id (the lookup tool belongs to Mendix's Marketplace MCP server, not this one) and the Marketplace display name. A wrong name returns `MODULE_NAME_MISMATCH` with `isError: false`. The install stages `vendorlib` jars in git and leaves `CE0463`/`CE6087` errors, which `mx update-widgets` and `mx rename-design-properties` clear (then `mx check`: 0). MCP answers `NO_PROJECT_OPEN` until the app has finished opening.

@@ -4,6 +4,9 @@ Check the model for consistency errors (CE codes), warnings (CW codes) and other
 
 ## Use `ped_check_errors`, not `mx check`
 
+On Studio Pro 11.17 the same check is the script command `(check-errors :type <Type> :document <Module.Name>)`
+through `lisp_run_script` (`studio-pro-authoring/reference/studio-pro-11.17.md`); everything below holds for it too.
+
 `ped_check_errors` checks the model Studio Pro holds, the same check as its Errors pane. `mx check`
 reads the `.mpr` on disk. Whether those are the same model depends on `studioProVersion`: some
 versions save a write by themselves and some keep it in memory until Studio Pro saves (the suite saves with `skills/autonomous/scripts/save-app.ps1`; never ask Josh) (the "Does a

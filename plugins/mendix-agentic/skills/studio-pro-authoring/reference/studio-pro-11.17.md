@@ -41,6 +41,84 @@ resource). Mendix's skills on 11.17 may still show JSON shapes; build the Lisp f
 
 ## Microflows
 
-The builder `scripts/mf-build.mjs --version 11.17.0` writes the whole flow as one `create` script
-(`flow.lisp`); send it with `lisp_run_script`, then `check-errors` on the flow. See *Microflows on 11.17*
-below for the shapes it uses.
+Read Studio Pro's own `microflow-common-auto-layout` skill first (`read_file /skills/microflow-common-auto-layout/SKILL.md`).
+Its one rule that changes how the suite builds: **never set positions, sizes or connection sides.** A new microflow is
+laid out by Studio Pro when it is created; after a structural update, call the flow's `layout` method in an update of
+its own (the skill shows how). The `mendix-microflow-format` skill's own placement rules are for 11.12 and 11.15.
+
+**A new flow from a spec** (`scripts/mf-build.mjs`, same spec as on 11.15) is up to three scripts, each one you send
+with `lisp_run_script`:
+
+1. `mf-build.mjs --spec flow.json --out <dir>` writes `create.lisp`: parameters, every object and every flow. Send it.
+2. `mf-build.mjs --spec flow.json --update --out <dir>` reads the new flow (read-only) and writes `update.lisp`: every
+   action, split condition, return value, the documentation and the allowed roles in one `update`, then the error
+   check. Send it.
+3. Only when a retrieve has a range or sort, the builder says so: run `--update` again. It writes `finish.lisp`,
+   which puts them on the retrieve's source, then the error check. Send it.
+
+Why the passes: 11.17's constructors can't carry an activity's action, a split's condition or an end's return value,
+a script's bindings don't outlive it, and a retrieve's range and sort are refused on a source built in the script;
+they only go on the source Studio Pro makes for the action. An `update` saves nothing unless all of it succeeds, so a
+refused pass leaves the flow as the previous pass left it: read it, fix the cause, run `--update` again (it picks the
+pass from what the read shows). `--compare` is 11.12 and 11.15 only; on 11.17 check with `check-errors` and read the
+flow with `(read (Microflows$Microflow Module.Name :depth 8))`.
+
+Proven on the throwaway's 11.17 copy (SPB-070): every step kind the builder has (report, assert, call, queued call
+with a fixed and an exponential retry, retrieve by query with range and sort, by association, first only, create,
+change, commit without events, delete, count, log with arguments, variable, set, split with a merge, ends with return
+values, documentation, roles) built two flows that passed `check-errors` and `mx check` with 0 errors.
+
+**Changing an existing flow** (Studio Pro's reference; the suite hasn't tried it yet): read it, `describe` the types you'll build, then one `update` with `insert` for new
+objects and flows (bind each new element and use `(id binding)` in the flows), `set` for properties, `remove` for
+an element Josh named; then the `layout` call on the objects you added, in its own update; then `check-errors`.
+
+## Security (SPB-071)
+
+**Access rules:** use `scripts/access-rules.mjs` as on 11.15 (`security.md`, *Creating and changing access rules*).
+On 11.17 its `plan` reads the rules through a script and prints **one script** instead of `ped_update_document`
+calls: a single `update` of the module's domain model that addresses the rule and its members by element id, then
+the error check. Send it with `lisp_run_script`, then run `check` as usual. Proven on the throwaway's 11.17 copy: a
+first rule (members built from the entity), member rights, add a role, XPath, remove a rule; each `check` OK and
+the error check clean; `mx check` 0 errors afterwards.
+
+**Taking a module role off a rule is a Studio Pro step for Josh on 11.17.** A rule's role list holds names, and a
+script can't remove one of them (`remove` needs an element id, and a list can't be `set` whole). `plan` prints the
+steps.
+
+**Module roles on a user role:** adding one works over the connection:
+`(update Security$ProjectSecurity nil (insert (into (id "<userRoleId>") moduleRoles) "Mod.Role"))`, the user role's
+id from `(read (Security$ProjectSecurity nil :depth 2))`. Removing one fails the same way as above: it is a
+Studio Pro step for Josh (App → Security → User roles → the role → Edit → untick → OK). `security.mjs
+user-role-modules` (the model service) is proven on 11.12 and 11.15 only, not yet on 11.17.
+A new module role: `(update Security$ModuleSecurity Mod (insert (into (id "<moduleSecurityId>") moduleRoles) (ModuleRole "Name" "description")))`.
+
+## Layouts and snippets (SPB-071)
+
+On 11.17 Claude creates and changes layouts and snippets itself; the `mendix-layouts` scaffold protocol is for
+11.12 and 11.15. `(create Pages$Layout Mod "Folder" (Layout "Name" :content (WebLayoutContent :layoutType "Responsive" :widgets (…))))`,
+with `(Placeholder :name "Main")` where a page's content goes; a snippet is `(Snippet "Name" "documentation" (widgets…) "Web" (parameters…) ())`.
+Change either with `update` (`set` a region, `insert (after (id …))` a widget). A caption inside a layout or snippet
+is `(Texts$Text "…")`: a bare `(Text …)` resolves to the Text widget there. Pages then use the layout and the snippet
+through `pg_patch_page` as usual. Proven: layout and snippet created and changed, and a page using both, all clean.
+
+## Java actions (SPB-071)
+
+The definition is no longer Josh's step: `(create JavaActions$JavaAction Mod "Folder" (JavaAction "Name" :returnName "Result" :returnType (:type "String") :documentation "…"))`,
+parameters with `(insert (into (id "<actionId>") actionParameters) (JavaActionParameter "Name" (:type "String")))`.
+Write the user code with `write_file` (`/javasource/<module>/actions/<Name>.java`, between the `USER CODE` markers),
+then `compile_java`. **A failed compile still answers `isError: false`**: read the text, which says
+`Compilation failed` with the errors. The first compile took 28 s, close to the connection's 30 s limit; a timeout
+there is not a failure, so compile again before concluding anything.
+
+## JSON structures and mappings (SPB-071)
+
+All over the connection: `(create JsonStructures$JsonStructure Mod "Folder" (JsonStructure "Name" "<sample JSON>"))`,
+then `(create ImportMappings$ImportMapping Mod "Folder" (ImportMapping "Name" "Mod.JsonStructure"))` (or
+`ExportMapping`), then one update calling the mapping's methods: `(call-method (id "<mappingId>") (selectAllElements))`
+and `(call-method (id "<mappingId>") (mapAutomatically))`. **Automatic mapping writes the module's domain model** too
+(it creates entities such as `Root`, `Line`, with `_1` suffixes on a second mapping); the suite's hooks count the
+domain model as written. Rename or reuse those entities before anything depends on them.
+
+**Check in a call of its own after `call-method` or `delete-document`.** A `check-errors` in the same script can
+answer for the model as it was before them (seen: an export mapping's same-script check reported problems that a
+check in its own call a moment later no longer did; the other way round would pass a broken model). The suite's hooks don't let such a check clear anything and say so.

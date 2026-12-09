@@ -14,8 +14,8 @@
 //                      proven in testing), then git commits and pushes from the command line (no Studio Pro note)
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      Studio Pro commits and pushes, which adds Studio Pro's note: through its connection's own
-//                      vc_commit and vc_push where it has them (11.15, 11.17; lib/vc-connection.mjs, no window), else
-//                      sp-commit.ps1 presses its Commit and Push (11.12)
+//                      vc_commit and vc_push from 11.17 (lib/vc-connection.mjs, no window), else
+//                      sp-commit.ps1 presses its Commit and Push (11.12, 11.15)
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
 // Once the app is pushed, the ticket's side repo (the project's own tests repo, side-repos.mjs) is
 // committed and pushed to its ticket/<id> too; a side push that fails is reported, not fatal, since the app is in.

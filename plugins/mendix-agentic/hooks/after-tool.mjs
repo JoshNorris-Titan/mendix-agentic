@@ -28,9 +28,12 @@ if (tool === "lisp_run_script") {
     const answers = results(event.tool_response);
     const ledger = loadLedger(dir);
     const created = createdNames(event.tool_response);
-    // a create named by a binding: its stand-in entry takes Studio Pro's name (in order, per module)
+    // a create named by a binding: its stand-in entry takes Studio Pro's name (in order, per module). Only this call's
+    // stand-ins: one left by a call that failed or timed out (its create may still have landed) stays pending until a
+    // check of its module clears it
     for (const [k, p] of Object.entries(ledger.pending)) {
       if (!/\.\(new [^)]*\)$/.test(p.name)) continue;
+      if (!event.tool_use_id || !(Array.isArray(p.toolUseIds) && p.toolUseIds.includes(event.tool_use_id))) continue;
       const mod = p.name.split(".")[0].toLowerCase();
       const i = created.findIndex((n) => n.split(".")[0].toLowerCase() === mod && !ledger.pending[docKey(n)]);
       delete ledger.pending[k];
@@ -45,8 +48,23 @@ if (tool === "lisp_run_script") {
         if (p && Array.isArray(p.toolUseIds) && p.toolUseIds.every((id) => id === event.tool_use_id)) delete ledger.pending[k];
       }
       if (!f.check || f.check.page) return;
+      // after a method call (a mapping's selectAllElements / mapAutomatically) or a delete earlier in the same script,
+      // the check can answer for the model as it was (2026-12-09: errors that a check in the next call no longer had,
+      // and a deleted document still listed). A clean answer there clears nothing; the next call's check does.
+      const settling = script.forms.slice(0, i).some((g) => g.write && (g.command === "delete-document" || /\(call-method\b/.test(String(event.tool_input.script))));
+      if (isClean(answer) && settling) {
+        scriptNotes.push("This check ran in the same script as a method call or delete, where Studio Pro 11.17 can answer for the model as it was before them, so it clears nothing. Run check-errors again in a call of its own.");
+        return;
+      }
+      // narrowed to some severities, a clean answer says nothing about errors
+      if (isClean(answer) && f.check.severities) {
+        scriptNotes.push("A check-errors narrowed with :severities clears nothing: check without :severities.");
+        return;
+      }
       if (isClean(answer)) {
+        // written later in this script: by name, and a create named by a binding by the name Studio Pro answered
         const later = new Set(script.forms.slice(i + 1).filter((g) => g.write).flatMap((g) => g.docs.map((d) => docKey(d.name))));
+        script.forms.forEach((g, j) => { if (j > i && g.write) for (const n of createdNames(answers[j])) later.add(docKey(n)); });
         // :document is a prefix, and case-sensitive (a lower-case name answers "No problems found" for a document that
         // has errors, probe 2026-12-09): it covers the names that start with it exactly as written
         const doc = f.check.document || null;

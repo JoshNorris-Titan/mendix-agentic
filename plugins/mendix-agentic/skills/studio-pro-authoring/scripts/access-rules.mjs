@@ -2,6 +2,9 @@
 // Plan and check one change to an entity's access rules (SPB-016). Read-only: it reads the rules live over the
 // Studio Pro connection (lib/mcp.mjs refuses write tools) and prints the ped_update_document calls; the session
 // makes them through its own mendix MCP tool, so its hooks (model-preflight, which-app) still run.
+// On Studio Pro 11.17 (no ped_* tools) it reads through a script and prints one lisp_run_script script instead: one
+// update of the domain model, by element id, then the error check (SPB-071). Taking a role off a rule is a Studio Pro
+// step there.
 //
 //   node access-rules.mjs plan --entity Mod.Entity --role Mod.Role[,Mod.Role2] [--xpath-is <exact> | --xpath-has <text> | --no-xpath]
 //        <change> [--out snapshot.json] [--port N] [--version 11.12.2]
@@ -35,8 +38,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
-import { connect } from "./lib/mcp.mjs";
-import { persistableOf, versionCaps, entityMembers, generalizationOf, firstRuleMemberCheck, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
+import { connect, readDocument } from "./lib/mcp.mjs";
+import { scriptFor, persistableOf, versionCaps, entityMembers, generalizationOf, firstRuleMemberCheck, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
 import { errorCheckShape } from "../../../hooks/lib.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -65,7 +68,24 @@ async function readArray(mcp, module, p) {
   if (!Array.isArray(v)) throw new Error(`read ${module} ${p}: ${text.slice(0, 300)}`);
   return v;
 }
+// 11.17: one read of the domain model through a script (lib/mcp.mjs readDocument); the rules as on 11.15, plus the
+// element ids the script needs. A by-id reference (an association's parent) reads as { $ref }.
+const unref = (x) => (x && typeof x === "object" && x.$ref ? x.$ref : x);
+async function readRulesScript(mcp, module, entity) {
+  const dm = await readDocument(mcp, "DomainModels$DomainModel", module, { depth: 5 });
+  const ents = dm.entities || [];
+  const ei = ents.findIndex((e) => e.name === entity);
+  if (ei < 0) throw Object.assign(new Error(`NO ENTITY: ${module}.${entity} not found (entities: ${ents.map((e) => e.name).join(", ")})`), { code: 1 });
+  const e = ents[ei];
+  const raw = e.accessRules || [];
+  const rules = raw.map((r, i) => normalizeRule(r, r.memberAccesses || [], i));
+  const g = generalizationOf(e);
+  const ids = { entity: e.$id, rules: raw.map((r) => r.$id), members: raw.map((r) => (r.memberAccesses || []).map((x) => x.$id)) };
+  const associations = [...(dm.associations || []), ...(dm.crossAssociations || [])].map((a) => ({ ...a, parent: unref(a.parent), child: unref(a.child) }));
+  return { entityIndex: ei, rules, entity: { ...e, $ID: e.$id }, generalization: g.parent ?? null, generalizationUnknown: g.unknown ?? null, persistable: persistableOf(e), ids, attributes: e.attributes || [], associations };
+}
 async function readRules(mcp, module, entity) {
+  if ((await mcp.kind()) === "script") return readRulesScript(mcp, module, entity);
   const ents = await readArray(mcp, module, "/entities");
   const ei = ents.findIndex((e) => e.name === entity);
   if (ei < 0) throw Object.assign(new Error(`NO ENTITY: ${module}.${entity} not found (entities: ${ents.map((e) => e.name).join(", ")})`), { code: 1 });
@@ -80,6 +100,7 @@ async function readRules(mcp, module, entity) {
 // the entity's own attributes and the associations it owns (this module's /associations and /crossAssociations;
 // an owner-Both association in another module where this entity is the child is not found: a known limit)
 async function ownMembers(mcp, module, entity, live) {
+  if (live.ids) return entityMembers({ module, entity, entityIndex: live.entityIndex, entityId: live.entity.$id, attributes: live.attributes, associations: live.associations });
   const attributes = await readArray(mcp, module, `/entities/${live.entityIndex}/attributes`);
   const associations = await readArray(mcp, module, "/associations");
   let cross = []; try { cross = await readArray(mcp, module, "/crossAssociations"); } catch { /* none */ }
@@ -143,6 +164,13 @@ if (cmd === "plan") {
     console.log(`\nSTUDIO PRO STEPS for Josh (${caps.note}; no MCP call is offered):`);
     plan.studioProSteps.forEach((s, i) => console.log(`  ${i + 1}. ${s}`));
   }
+  if (caps.script && (plan.calls.length || plan.fallback.length)) {
+    let text;
+    try { text = scriptFor(plan.calls, { module, ids: live.ids }); } catch (e) { stop(2, `CAN'T BUILD for 11.17: ${e.message}`); }
+    console.log(`\nSCRIPT (Studio Pro ${caps.version}): send it as one lisp_run_script call; its update saves only when every operation succeeds, and its last form is the error check:\n${text}`);
+    console.log(`Then: node access-rules.mjs check --snapshot "${outFile}"${opts.port ? ` --port ${port}` : ""}`);
+    process.exit(0);
+  }
   if (plan.calls.length) {
     console.log(`\nCALLS: ${plan.calls.length}, one operation each, in order; read back after each (run check):`);
     plan.calls.forEach((c, i) => console.log(`--- call ${i + 1} of ${plan.calls.length}: ${c.tool}\n${JSON.stringify(c.args)}`));
@@ -187,11 +215,14 @@ if (!res.changed.length && !res.unexpected.length && !res.missing.length) consol
 // out of date"), so check fails unless it is clean
 const shape = errorCheckShape(snap.studioProVersion) ?? "filters";
 let checkText;
-try {
+if (shape === "script") {
+  // 11.17: the module's domain model, by type and exact name (a prefix: Mod also covers Mod2, which only adds checks)
+  try { checkText = (await mcp.script(`(check-errors :type DomainModels$DomainModel :document ${snap.module})`))[0]; } catch (e) { checkText = `ERROR CHECK FAILED: ${e.message}`; }
+} else try {
   checkText = await mcp.call("ped_check_errors", errorCheckArgs(shape, snap.module));
   if (shape === "filters" && !errorCheckClean(checkText) && /filters|documents|invalid|required/i.test(checkText) && !/Check ID/i.test(checkText)) checkText = await mcp.call("ped_check_errors", errorCheckArgs("documents", snap.module));
 } catch (e) { checkText = `ERROR CHECK FAILED: ${e.message}`; }
-const clean = errorCheckClean(checkText);
+const clean = shape === "script" ? /^\s*No problems found/.test(String(checkText ?? "")) : errorCheckClean(checkText);
 console.log(clean ? "ERROR CHECK clean" : `ERROR CHECK NOT CLEAN: ${String(checkText).slice(0, 600)}`);
 const ok = res.ok && clean;
 console.log(ok ? "OK: every intended change landed, nothing else moved, and the error check is clean" : "FAILED");

@@ -1,7 +1,7 @@
 ---
 name: model-builder
 description: Gate 3 builder for a mendix-agentic workspace. Builds one segment of an approved plan in the live Mendix app over the Studio Pro connection, writing only the documents its brief assigns (the suite refuses any other write), finishing each on a clean error check, and returning a decision report. Never saves, runs or commits; never delegates.
-tools: Bash, PowerShell, Read, Grep, Glob, Skill, ToolSearch, ListMcpResourcesTool, ReadMcpResourceTool, mcp__mendix__list_modules, mcp__mendix__ped_find_document, mcp__mendix__ped_list_folder, mcp__mendix__ped_read_document, mcp__mendix__pg_read_page, mcp__mendix__ped_get_schema, mcp__mendix__ped_check_errors, mcp__mendix__read_file, mcp__mendix__glob, mcp__mendix__read_skill, mcp__mendix__search_mendix_knowledge_base, mcp__mendix__ped_create_document, mcp__mendix__ped_update_document, mcp__mendix__pg_patch_page
+tools: Bash, PowerShell, Read, Grep, Glob, Skill, ToolSearch, ListMcpResourcesTool, ReadMcpResourceTool, mcp__mendix__list_modules, mcp__mendix__ped_find_document, mcp__mendix__ped_list_folder, mcp__mendix__ped_read_document, mcp__mendix__pg_read_page, mcp__mendix__ped_get_schema, mcp__mendix__ped_check_errors, mcp__mendix__read_file, mcp__mendix__glob, mcp__mendix__read_skill, mcp__mendix__search_mendix_knowledge_base, mcp__mendix__ped_create_document, mcp__mendix__ped_update_document, mcp__mendix__pg_patch_page, mcp__mendix__lisp_run_script
 model: inherit
 ---
 
@@ -34,6 +34,11 @@ report the refusal word for word; don't work around it.
 - `ped_get_schema` for each element type before writing it; read current state; the minimal
   change; then `ped_check_errors` on that document. One fix attempt after a check; if errors
   remain, stop and report them.
+- **On Studio Pro 11.17** (`studioProVersion` 11.17.x) there are no `ped_*` tools: every model read and write is a
+  Lisp script to `lisp_run_script` (`describe` for the schema, `create` / `update`, then
+  `(check-errors :type <Type> :document <Module.Name>)`). Read
+  `studio-pro-authoring/reference/studio-pro-11.17.md` before the first write; a new microflow from a spec is
+  `mf-build.mjs` in up to three passes, as that chapter says. Never set a microflow's positions on 11.17.
 - **After every page write the suite compares the page with its before-record** and tells you
   what the write lost that the error check can't see: widgets (`LOST`), captions and what a
   text's `{1}` shows (`CAPTION`), bindings, that `{1}`'s attribute included (`BINDING`), a

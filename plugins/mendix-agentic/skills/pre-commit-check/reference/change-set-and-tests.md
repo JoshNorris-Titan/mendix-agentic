@@ -8,9 +8,9 @@ Everything below iterates over this list; a wrong list makes the whole report wr
 
 Sources, in order:
 
-1. **This session's own writes**: every `ped_create_document`, `ped_update_document` and
+1. **This session's own writes** (on 11.17, every `lisp_run_script` that creates, updates or deletes): every `ped_create_document`, `ped_update_document` and
    `pg_patch_page` call, and the plan's documents list (`work/plans/<TICKET>.md`).
-2. **`read_file /version-control/changes.json`** over the connection (11.15): every changed but
+2. **`read_file /version-control/changes.json`** over the connection (11.15 and 11.17): every changed but
    uncommitted model document with its type, module and status (`Added`, `Modified`,
    `Deleted`), plus changed files. This replaces mxcli's diff; it sees changes made by anyone,
    including Josh's own Studio Pro edits. **It doesn't exist before 11.15**: on 11.12 use 3.
@@ -28,7 +28,7 @@ Sources, in order:
    written. It sees Josh's own edits too. On 11.15 it is a cross-check of 2; on 11.12 it is the
    change list.
 
-On 11.15 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
+On 11.15 and 11.17 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
 model. Say so once. **On a Studio Pro older than 11.15 (11.12), a write stays in Studio Pro until
 it is saved.** Save it yourself before reading 3, with `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>` (never ask
 Josh). If the save can't be confirmed, report the change list (and every check that reads disk) as
@@ -65,7 +65,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/find-affected-te
 
 It reads every test over the connection (in `tests.unitFolder`; `--module` and `--folder` override)
 and lists which mention each name. Then read each hit
-with `ped_read_document`; never judge a test by its name. A hit is a lead; the body is the
+with `ped_read_document` (on 11.17, `(read (Microflows$Microflow Module.Name :depth 8))`); never judge a test by its name. A hit is a lead; the body is the
 evidence.
 
 For each changed flow containing a literal (a cutoff, an offset, a threshold, a status value),

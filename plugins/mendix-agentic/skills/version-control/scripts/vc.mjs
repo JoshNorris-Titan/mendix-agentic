@@ -12,8 +12,8 @@
 //                           no uncommitted changes). Studio Pro can't show a branch with nothing on the server.
 //
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
-// command line leaves it out. Where Studio Pro's connection has its own commit and push (vc_commit, vc_push: 11.15 and
-// 11.17, lib/vc-connection.mjs) they go through that, with no window; on 11.12, and for a commit that must combine
+// command line leaves it out. Where Studio Pro's connection has its own commit and push (vc_commit, vc_push: 11.17 on,
+// lib/vc-connection.mjs) they go through that, with no window; on 11.12 and 11.15 (its sign-in box, SPB-074), and for a commit that must combine
 // with newer work on the server, through Studio Pro's Version Control window (sp-merge.ps1) as before. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (found when this was built).
 // When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
@@ -99,7 +99,7 @@ const sp = (...args) => {
     return { failed: lines.find((l) => /^FAILED:/.test(l)) ?? lines[0] ?? "Studio Pro's step failed" };
   }
 };
-// Studio Pro's connection's own commit and push (11.15, 11.17), or null (11.12: its window). The same answers as sp():
+// Studio Pro's connection's own commit and push (11.17 on), or null (11.12, 11.15: its window). The same answers as sp():
 // a line on success, { failed } with Studio Pro's words otherwise. A call that timed out says "didn't finish", so the
 // step counts as unsettled (lib/vc-pass.mjs) and the callers' git checks decide what happened.
 let conn = null;

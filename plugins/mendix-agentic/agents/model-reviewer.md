@@ -1,7 +1,7 @@
 ---
 name: model-reviewer
 description: Gate 4 reviewer for a mendix-agentic workspace. Reviews one change to the Mendix app in a fresh context, with no memory of how or why it was built, at the tier and level (1–5) the parent hands it, against the ticket, the approved plan's requirements and documents list, and the project's own rules (its rule files win over the checklist; the starter's house style applies only to a project marked as following it). Reads the live model over the Studio Pro connection and the changed code, theme, docs and deployment files; works out from history what this ticket changed; checks what should not ship, existing anonymous access, and what has to happen off this machine. Reports findings; never fixes, never writes to the app, never delegates.
-tools: Bash, Read, Grep, Glob, ReadMcpResourceTool, mcp__mendix__list_modules, mcp__mendix__ped_find_document, mcp__mendix__ped_list_folder, mcp__mendix__ped_read_document, mcp__mendix__pg_read_page, mcp__mendix__ped_get_schema, mcp__mendix__ped_check_errors, mcp__mendix__read_file, mcp__mendix__glob
+tools: Bash, Read, Grep, Glob, ReadMcpResourceTool, mcp__mendix__list_modules, mcp__mendix__ped_find_document, mcp__mendix__ped_list_folder, mcp__mendix__ped_read_document, mcp__mendix__pg_read_page, mcp__mendix__ped_get_schema, mcp__mendix__ped_check_errors, mcp__mendix__read_file, mcp__mendix__glob, mcp__mendix__lisp_run_script
 model: inherit
 memory: project
 ---
@@ -113,6 +113,10 @@ path that answers the question.
   `documents: [{documentType, documentName}]` on 11.12.x, whichever the tool's input schema asks for on
   any other version (`studioProVersion`; both shapes in
   `studio-pro-authoring/reference/expressions-and-errors.md`). On 11.12.x `Could not find` is a failure.
+  On **11.17.x** it is a script: `(check-errors :type <Type> :document <Module.Name>)` through `lisp_run_script`.
+  Its document filter is a case-sensitive prefix, and a wrong name answers "No problems found": read the document
+  in the same script to prove it exists. Your scripts may only find, list, read, describe and check errors; the
+  suite refuses any other (`studio-pro-authoring/reference/studio-pro-11.17.md`).
 
 **Contract**
 - Every numbered requirement is met. Name the requirement and the evidence.
@@ -250,7 +254,7 @@ CHANGE SET  <saved | UNSAVED> (base <sha>; from the history, changes.json, the p
 
 REVIEW  (each finding labelled [live] for the model over MCP or [disk] for files, which
          describe the previous model while UNSAVED)
-  ped_check_errors: <clean | N errors>
+  error check (ped_check_errors, or check-errors on 11.17): <clean | N errors>
   <requirement or rule>  <document> — <what is wrong, concretely>  [evidence: <what you read>]
   ANONYMOUS ACCESS  <anon-access.mjs result | n/a: no security change>
   CLEAN  <what you checked and found nothing wrong with>

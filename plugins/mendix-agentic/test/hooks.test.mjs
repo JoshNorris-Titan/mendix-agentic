@@ -229,6 +229,22 @@ test("reviewer guard: review agents write only to their memory folder", () => {
   } finally { w.done(); }
 });
 
+test("reviewer guard on 11.17: a review agent's scripts may read, never write", () => {
+  const w = workspace();
+  try {
+    const ev = (agent_type, script) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__lisp_run_script", agent_type, tool_input: { script } });
+    const read = '(read (Microflows$Microflow M.ACT_X :depth 4))\n(check-errors :type Microflows$Microflow :document M.ACT_X)';
+    assert.equal(run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", read), w.env), null);
+    for (const write of ["(update Microflows$Microflow M.ACT_X (set (id \"a1\") :caption \"x\"))", "(read (A B))\n(delete-document Microflows$Microflow M.ACT_X)", "(create-module Z)"]) {
+      assert.equal(decision(run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", write), w.env)), "deny", write);
+      assert.equal(decision(run("guard-reviewers.mjs", ev("adjudicator", write), w.env)), "deny", write);
+    }
+    // the builder and the main session are not review agents
+    assert.equal(run("guard-reviewers.mjs", ev("mendix-agentic:model-builder", "(create-module Z)"), w.env), null);
+    assert.equal(run("guard-reviewers.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: "(create-module Z)" } }, w.env), null);
+  } finally { w.done(); }
+});
+
 test("session start mentions parked plans", () => {
   const w = workspace();
   try {
@@ -268,7 +284,7 @@ test("session start re-states unchecked and unsaved documents", () => {
     fs.utimesSync(path.join(w.app, "Demo.mpr"), past, past);
     run("before-write.mjs", write("ped_update_document", { documentType: "Microflows$Microflow", documentName: "Main.ACT_Save", operations: [] }), w.env);
     const r = spawnSync("node", [path.join(HOOKS, "session-start.mjs")], { input: JSON.stringify({ source: "compact" }), encoding: "utf8", env: { ...process.env, ...w.env } });
-    assert.match(r.stdout, /not yet through a clean ped_check_errors: Main\.ACT_Save/);
+    assert.match(r.stdout, /not yet through a clean error check \(ped_check_errors, or check-errors on 11\.17\): Main\.ACT_Save/);
     assert.match(r.stdout, /Not yet saved.*Main.ACT_Save.*without asking Josh.*save-app.ps1.*-Mpr .*Demo.mpr.*-StateDir /);
     // A save attempt after the write (saved or not confirmed) stops the note repeating for it.
     fs.writeFileSync(path.join(w.ws, ".claude", "state", "save-attempt.json"), "﻿" + JSON.stringify({ at: Date.now() + 1000, saved: false }));
@@ -441,13 +457,60 @@ test("11.17: a check before a write in the same script doesn't clear that write"
   } finally { w.done(); }
 });
 
+test("11.17: a clean check after a method call in the same script clears nothing; one in its own call does (SPB-071)", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    const s = `(update ImportMappings$ImportMapping Main.IMM_Order (call-method (id "ab12") (selectAllElements)) (call-method (id "ab12") (mapAutomatically))) (check-errors :document Main)`;
+    run("before-write.mjs", lisp(s), w.env);
+    // automatic mapping writes the module's domain model too
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main", "main.imm_order"]);
+    const out = run("after-tool.mjs", answer(s, ["success", "No problems found"]), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main", "main.imm_order"]);
+    assert.match(JSON.stringify(out), /Run check-errors again in a call of its own/);
+    run("after-tool.mjs", answer("(check-errors :document Main)", ["No problems found"]), w.env);
+    assert.deepEqual(ledger(w.ws).pending, {});
+  } finally { w.done(); }
+});
+
+test("11.17: stand-ins: one entry per create; only their own call names them; a timed-out one waits for its module's check (review, SPB-072)", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    const two = `(create Microflows$Microflow Main "" (let ((n (Microflow 'a'))) n)) (create Microflows$Microflow Main "" (let ((n (Microflow 'b'))) n))`;
+    run("before-write.mjs", lisp(two, { tool_use_id: "t1" }), w.env);
+    run("after-tool.mjs", answer(two, ["Created Main.A", "Created Main.B"], { tool_use_id: "t1" }), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.a", "main.b"]);
+    const lone = `(create Microflows$Microflow Core "" (let ((n (Microflow 'c'))) n))`;
+    run("before-write.mjs", lisp(lone, { tool_use_id: "t2" }), w.env);
+    // t2 timed out (no PostToolUse); another call's answer doesn't take its entry
+    run("after-tool.mjs", answer("(read (Microflows$Microflow Main.A))", ["(read-result ...)"], { tool_use_id: "t3" }), w.env);
+    assert.ok(Object.keys(ledger(w.ws).pending).some((k) => k.startsWith("core.(new microflows$microflow)#t2")));
+    const r = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason;
+    assert.ok(r.includes("(check-errors :type Microflows$Microflow :document Core)"), r);
+    run("after-tool.mjs", answer("(check-errors :type Microflows$Microflow :document Core)", ["No problems found"], { tool_use_id: "t4" }), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.a", "main.b"]);
+    // a check before a create doesn't clear what the create became
+    const s2 = `(check-errors :document Main) (create Microflows$Microflow Main "" (let ((n (Microflow 'd'))) n))`;
+    run("before-write.mjs", lisp(s2, { tool_use_id: "t5" }), w.env);
+    run("after-tool.mjs", answer(s2, ["No problems found", "Created Main.D"], { tool_use_id: "t5" }), w.env);
+    assert.ok(ledger(w.ws).pending["main.d"]);
+    // narrowed by severity, a clean answer clears nothing
+    run("after-tool.mjs", answer("(check-errors :severities (warning))", ["No problems found"], { tool_use_id: "t6" }), w.env);
+    assert.ok(ledger(w.ws).pending["main.d"]);
+    // a write the reader can't name owes the whole app
+    run("before-write.mjs", lisp(`(let ((m 1)) (update Microflows$Microflow Main.ACT_X (set (id "a") :caption "x")))`, { tool_use_id: "t7" }), w.env);
+    assert.ok(ledger(w.ws).pending["(whole app)"]);
+  } finally { w.done(); }
+});
+
 test("11.17: a create named by a binding takes Studio Pro's name; a skipped create owes nothing; a delete owes a whole-app check", () => {
   const w = workspace();
   try {
     on1117(w);
     const s = `(create Microflows$Microflow Main "" (let ((n (Microflow 'x'))) n)) (create Constants$Constant Main "" (Constant 'Never'))`;
     run("before-write.mjs", lisp(s, { tool_use_id: "t1" }), w.env);
-    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.(new microflows$microflow)", "main.never"]);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.(new microflows$microflow)#t1#0", "main.never"]);
     run("after-tool.mjs", answer(s, ["Created Main.ACT_Bound", "(skipped)"], { tool_use_id: "t1" }), w.env);
     assert.deepEqual(Object.keys(ledger(w.ws).pending), ["main.act_bound"]);
     run("before-write.mjs", lisp("(delete-document Microflows$Microflow Main.ACT_Old)"), w.env);

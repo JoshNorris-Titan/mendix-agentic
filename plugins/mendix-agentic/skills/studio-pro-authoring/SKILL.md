@@ -1,9 +1,13 @@
 ---
 name: studio-pro-authoring
-description: How to change a Mendix app through the Studio Pro connection (the mendix MCP server) in a mendix-agentic workspace — the rules before and after every write, the traps, the 11.15 handlers Claude must not use, and which reference chapter or Studio Pro skill to open for each kind of change. Read this before the first ped_*/pg_* write of a session, and whenever a write, an error check or a connection call behaves unexpectedly.
+description: How to change a Mendix app through the Studio Pro connection (the mendix MCP server) in a mendix-agentic workspace — the rules before and after every write, the traps, the 11.15 and 11.17 handlers Claude must not use, the 11.17 script tool, and which reference chapter or Studio Pro skill to open for each kind of change. Read this before the first ped_*/pg_*/lisp_run_script write of a session, and whenever a write, an error check or a connection call behaves unexpectedly.
 ---
 
 # Changing a Mendix app over the Studio Pro connection
+
+**On Studio Pro 11.17 there are no `ped_*` tools.** Every model read and write is a Lisp script sent to
+`lisp_run_script` (pages keep `pg_*`). The rules on this page all still hold; for the tool and shape of each job
+(find, read, schema, create, update, delete, error check, microflows) read `reference/studio-pro-11.17.md` first.
 
 Front page only. Read it whole; open **one** reference chapter or Studio Pro skill for the
 change in hand, not several. Facts marked with a version were tested on that version; the
@@ -26,9 +30,9 @@ current record is `reference/tested-limits.md`.
 2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over
    the connection: `read_file /skills/<name>/SKILL.md`. The chapter table below names the right
    one. Mendix's skills teach the mechanics; this skill's chapters say where the starter differs.
-3. **Find before you create.** `ped_find_document` for the name; if it exists, read and update
+3. **Find before you create.** `ped_find_document` (11.17: `find-document`) for the name; if it exists, read and update
    it instead.
-4. **Get the schema, every time.** `ped_get_schema` for each type you will create or add, in one
+4. **Get the schema, every time.** `ped_get_schema` (11.17: `describe`) for each type you will create or add, in one
    call. Never shape a payload from memory or from an older read.
 
 ## Every write
@@ -45,7 +49,7 @@ current record is `reference/tested-limits.md`.
   argument depends on the version: on **11.15.x**, `filters.documentNamePrefix` set to the
   document's qualified name (the module name for a domain model); on **11.12.x**, which refuses
   `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
-  name answers `Could not find`, which is not a pass); on any other version, or none set, read the
+  name answers `Could not find`, which is not a pass); on **11.17.x**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
   tool's input schema. Both shapes, and the whole-app check some setup steps ask for, are in
   `reference/expressions-and-errors.md` (Gate 5's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
   after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
@@ -54,7 +58,9 @@ current record is `reference/tested-limits.md`.
   on: `reference/unattended-run.md`.
 - **A timeout is not a failure.** A write that times out can still land. Re-read the document
   and classify what happened; never re-send blindly.
-- **Format microflows** after structural edits with the `mendix-microflow-format` skill.
+- **Format microflows** after structural edits with the `mendix-microflow-format` skill (11.12, 11.15). On 11.17
+  Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
+  (`reference/studio-pro-11.17.md`).
 - **Page writes are checked for you.** Before each `pg_patch_page` the suite keeps the page as a
   before-value record; after it, it reports what the write lost that the error check can't see:
   widgets, captions and what their `{1}` shows, bindings, actions and field events (who can see a
@@ -65,7 +71,7 @@ current record is `reference/tested-limits.md`.
 
 ## Saving, committing, running
 
-- **Writes save themselves on 11.12.6 and 11.15.** Every connection write is on disk at once; there
+- **Writes save themselves on 11.12.6, 11.15 and 11.17.** Every connection write is on disk at once; there
   is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
   each write. `/version-control/changes.json` lists what is changed but uncommitted. 
 - **On every other version the suite saves; Josh is never asked.** (On 11.12.2 writes stayed in
@@ -107,6 +113,7 @@ current record is `reference/tested-limits.md`.
 
 | Change | Studio Pro skill (`/skills/…`) | Starter chapter (`reference/…`) |
 |---|---|---|
+| Anything, on Studio Pro 11.17 | the one the row below names (on 11.17 the microflow one is `microflow-common-auto-layout`) | `studio-pro-11.17.md` first, then the row below |
 | Microflow logic | `microflow-common`, `microflow-expressions` | `microflows.md`, `expressions-and-errors.md` |
 | Validation, CRUD, batch jobs | `validation-microflow` | `validation-and-patterns.md` |
 | XPath | `microflow-xpath` | `xpath.md` |

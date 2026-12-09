@@ -13,7 +13,16 @@
 //            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055).
 // --compare  reads the existing document over the connection (read-only) and reports every
 //            place it differs from what the spec would build. Use it to prove a spec, or to
-//            check a finished flow against its spec.
+//            check a finished flow against its spec. 11.12 and 11.15 only.
+//
+// On Studio Pro 11.17 (--version 11.17.x, or the workspace's) the connection takes Lisp scripts (lisp_run_script),
+// and a new flow is two scripts, both sent by you (lib/mf-lisp.mjs says why):
+//   node mf-build.mjs --spec flow.json [--out dir]            create.lisp: the outline (parameters, objects, flows);
+//                                                             Studio Pro lays it out
+//   node mf-build.mjs --spec flow.json --update [--out dir] [--mcp-port p]
+//                                                             reads the created flow (read-only) and writes update.lisp:
+//                                                             every action, condition and return value in one update,
+//                                                             then check-errors on the flow
 //
 // Spec: { name, module, folder, documentation, params: [{name, type, entity?}], returnType,
 //         returnEntity?, returnValue?, roles?: ["Module.Role"], steps: [...] }
@@ -49,9 +58,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
-import { connect } from "./lib/mcp.mjs";
+import { connect, readDocument } from "./lib/mcp.mjs";
+import { createScript, finishScript, idsFromRead, updateScript } from "./lib/mf-lisp.mjs";
 
-const { opts } = parseArgs(process.argv.slice(2), ["compare"]);
+const { opts } = parseArgs(process.argv.slice(2), ["compare", "update"]);
 function stop(code, msg) { console.log(msg); process.exit(code); }
 if (!opts.spec) stop(2, "usage: node mf-build.mjs --spec flow.json [--out dir] | --compare [--mcp-port p]");
 let spec;
@@ -230,6 +240,45 @@ const objectReturnType = /^11\.12\./.test(String(version ?? ""));
 const returnName = typeof spec.returnType === "string" ? spec.returnType : "Void";
 const content = { $Type: "Microflows$Microflow", name: spec.name, returnType: objectReturnType ? { type: returnName, ...(spec.returnEntity ? { entity: spec.returnEntity } : {}) } : returnName, objects, flows };
 if (spec.returnEntity && !objectReturnType) content.returnTypeEntity = spec.returnEntity;
+
+// ---- Studio Pro 11.17 and later: Lisp scripts ------------------------------------------------
+const vm = /^(\d+)\.(\d+)/.exec(String(version ?? ""));
+if (vm && (Number(vm[1]) > 11 || (Number(vm[1]) === 11 && Number(vm[2]) >= 17))) {
+  if (opts.compare) stop(2, "--compare reads the 11.15 shapes; on 11.17 check the flow with check-errors and read it with (read (Microflows$Microflow Module.Name :depth 8)).");
+  const write = (file, text, what) => {
+    if (opts.out) { mkdirSync(String(opts.out), { recursive: true }); writeFileSync(join(String(opts.out), file), text); console.log(`${what.padEnd(9)} ${join(String(opts.out), file)}`); }
+    else console.log(text);
+  };
+  try {
+    if (!opts.update) {
+      write("create.lisp", createScript({ spec, objects, flows, returnType: returnName, returnEntity: spec.returnEntity }), "CREATE");
+      console.log(`NEXT      send it with lisp_run_script, then: node mf-build.mjs --spec <spec> --update${opts.out ? " --out <dir>" : ""} (it reads ${spec.module}.${spec.name} for the new ids and writes the update)`);
+    } else {
+      const port = Number(opts["mcp-port"] || readProject(findWorkspace()).mcpPort);
+      if (!port) stop(2, "NO PORT: pass --mcp-port or set mcpPort in .claude/mendix-project.json.");
+      const client = await connect(port);
+      let doc;
+      try { doc = await readDocument(client, "Microflows$Microflow", `${spec.module}.${spec.name}`, { depth: 6 }); }
+      catch (e) { stop(2, `NOT READABLE ${spec.module}.${spec.name}: ${e.message}. Send create.lisp first.`); }
+      const { ids, root } = idsFromRead(doc, objects);
+      // which pass: none of the activities has its action yet → the main update; else the retrieves' range and sort
+      const byId = Object.fromEntries(doc.objectCollection.objects.map((o) => [o.$id, o]));
+      const acts = objects.map((o, i) => (o.$Type === "Microflows$ActionActivity" ? byId[ids[i]] : null)).filter(Boolean);
+      const set = acts.filter((a) => a.action && a.action.$Type).length;
+      if (set === 0) {
+        const u = updateScript({ spec, sets, follow, ids, root });
+        write("update.lisp", u.script, "UPDATE");
+        console.log(u.more
+          ? "NEXT      send it with lisp_run_script, then run --update once more: a retrieve's range or sort goes on the source Studio Pro makes for it"
+          : "NEXT      send it with lisp_run_script; its last form is the error check");
+      } else if (set === acts.length) {
+        write("finish.lisp", finishScript({ spec, follow, ids, objectsById: byId }), "FINISH");
+        console.log("NEXT      send it with lisp_run_script; its last form is the error check");
+      } else stop(2, `${set} of the flow's ${acts.length} activities have an action: the first update didn't finish. Read the flow and correct it by hand.`);
+    }
+  } catch (e) { stop(2, `CAN'T BUILD for 11.17: ${e.message}`); }
+  process.exit(0);
+}
 const outline = { documents: [{ documentType: "Microflows$Microflow", moduleName: spec.module, documentName: spec.name, ...(spec.folder ? { folderPath: spec.folder } : {}), documentContent: content }] };
 
 // Batches: call 1 holds every set; then the follow-ups, never two adds to one array per call.

@@ -37,6 +37,10 @@ node <scripts>/json.mjs show Main.JSON_Order
 
 ## Import and export mappings
 
+**On 11.17 mappings go over the connection** (create, then `selectAllElements` and `mapAutomatically` with
+`call-method`), and so do JSON structures: `studio-pro-11.17.md`, *JSON structures and mappings*. Automatic
+mapping also creates entities in the domain model. `json.mjs mapping` below is for 11.12 and 11.15.
+
 **Never over MCP**: on every version (11.15 included) MCP refuses mapping documents ("cannot be created", "Unknown
 document type"). Use `json.mjs mapping` (SPB-029), which works through the model service on 11.12.6, 11.12.2 and 11.15:
 

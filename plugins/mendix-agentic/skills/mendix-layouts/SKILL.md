@@ -5,6 +5,10 @@ description: Create or change a Mendix layout when authoring goes through the St
 
 # Building Mendix layouts through the MCP server
 
+**Studio Pro 11.17: don't use this protocol.** On 11.17 Claude creates and changes layouts and snippets itself
+over the connection (`studio-pro-authoring/reference/studio-pro-11.17.md`, *Layouts and snippets*). Everything
+below is for 11.12 and 11.15.
+
 ## Why this exists
 
 The Studio Pro MCP server cannot touch layouts (11.15.0):

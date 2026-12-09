@@ -94,7 +94,7 @@ export function describeForm(form) {
   const a = form.items.slice(1);
   if (command === "check-errors") {
     const kw = keywords(a);
-    return { command, write: false, docs: [], check: { type: atom(kw.type) ?? null, document: atom(kw.document) ?? null, page: !!kw.page } };
+    return { command, write: false, docs: [], check: { type: atom(kw.type) ?? null, document: atom(kw.document) ?? null, page: !!kw.page, severities: kw.severities != null } };
   }
   if (READ_COMMANDS.has(command)) return { command, write: false, docs: [] };
   const type = atom(a[0]) ?? "";
@@ -128,8 +128,12 @@ export function readScript(script) {
   } catch (e) {
     const words = new Set((String(script ?? "").match(/\(\s*([a-z][a-z-]*)/g) || []).map((w) => w.replace(/^\(\s*/, "")));
     const writes = [...words].some((w) => WRITE_COMMANDS.has(w) || (!READ_COMMANDS.has(w) && w !== "let"));
-    return { ok: false, error: e.message, forms: [], writes, docs: [] };
+    // a write this reader can't follow owes a check of the whole app (and a builder's brief can't cover it)
+    return { ok: false, error: e.message, forms: [], writes, docs: writes ? [{ name: WHOLE_APP, type: "" }] : [] };
   }
+  // a write that names no document here (an update of a computed name, a let around writes, a command this file
+  // doesn't know) could have touched anything: it owes a check of the whole app
+  forms = forms.map((f) => (f.write && !f.docs.length ? { ...f, docs: [{ name: WHOLE_APP, type: "" }] } : f));
   const docs = forms.flatMap((f) => f.docs);
   return { ok: true, forms, writes: forms.some((f) => f.write), docs };
 }
@@ -175,6 +179,7 @@ export function checkCommands(docs) {
   for (const d of docs) {
     let cmd;
     if (d.name === WHOLE_APP) cmd = "(check-errors)";
+    else if (/\.\(new [^)]*\)$/.test(String(d.name))) cmd = `(check-errors${d.type ? ` :type ${d.type}` : ""} :document ${String(d.name).split(".")[0]})`;
     else if (d.type === "Projects$Module") cmd = `(check-errors :type DomainModels$DomainModel :document ${d.name})`;
     else if (PROJECT_SINGLETONS.has(d.type)) cmd = `(check-errors :type ${d.type})`;
     else cmd = `(check-errors${d.type ? ` :type ${d.type}` : ""} :document ${d.name})`;

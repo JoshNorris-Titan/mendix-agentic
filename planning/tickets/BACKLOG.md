@@ -3,7 +3,7 @@
 
 # Backlog
 
-_74 tickets, 27 open._
+_75 tickets, 28 open._
 
 ## Status
 
@@ -11,8 +11,8 @@ _74 tickets, 27 open._
 | --- | --- |
 | backlog | 15 |
 | ready | 5 |
-| in-progress | 2 |
-| in-review | 5 |
+| in-progress | 1 |
+| in-review | 7 |
 | done | 42 |
 | cancelled | 5 |
 
@@ -26,7 +26,8 @@ _74 tickets, 27 open._
 | [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | in-review | P1 | L |
 | [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | in-review | P1 | M |
 | [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-review | P1 | M |
-| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-progress | P2 | L |
+| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-review | P2 | L |
+| [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | in-review | P2 | L |
 
 ## Ready to pick up
 
@@ -54,17 +55,18 @@ _done · 5/5 done_
 
 ### SPB-066 — Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can
 
-_in-progress · 0/7 done_
+_in-progress · 0/8 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | in-review | P1 | L |
 | [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | in-review | P1 | M |
 | [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-review | P1 | M |
-| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-progress | P2 | L |
-| [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | backlog | P2 | L |
+| [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-review | P2 | L |
+| [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | in-review | P2 | L |
 | [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | backlog | P1 | M |
 | [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Commit and push through the connection on Studio Pro 11.15 — the sign-in box | spike | backlog | P3 | S |
+| [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | backlog | P2 | M |
 
 ### No epic
 

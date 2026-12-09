@@ -1,0 +1,8 @@
+{ "name": "ZZ_MfSmall", "module": "MyFirstModule", "folder": "ZZ_1117", "documentation": "Small \"one\"",
+  "params": [{ "name": "Item", "type": "Object", "entity": "MyFirstModule.ZZ_Item" }],
+  "returnType": "Boolean", "returnValue": "false", "roles": ["MyFirstModule.User"],
+  "steps": [
+    { "kind": "retrieve", "entity": "MyFirstModule.ZZ_Item", "xpath": "[Qty > 0]", "out": "Items", "range": { "offset": 0, "limit": 5 }, "sort": [{ "attribute": "Qty", "order": "Descending" }] },
+    { "kind": "log", "node": "'ZZ'", "text": "{1} of {2}", "args": ["'a'", "$Item/Name"] },
+    { "kind": "split", "expression": "$Item/Qty > 1", "caption": "Big?", "then": [{ "kind": "end", "value": "true" }], "else": [] }
+  ] }

@@ -99,17 +99,20 @@ refuses. The per-version results are in `tested-limits.md`, *Access rule writes 
 (SPB-015)*; in short:
 
 <!-- access-rules-version-table: test/access-rules.test.mjs checks each row against the helper -->
-| Change (helper flag) | 11.12.6, 11.15.0 | 11.12.2 | Any other version |
-|---|---|---|---|
-| Add a rule (`--new-rule`) | Claude | Claude | Josh |
-| Remove a rule (`--remove-rule`) | Claude | Claude | Josh |
-| XPath (`--xpath`) | Claude | Claude | Josh |
-| Allow create (`--create`) | Claude | Claude | Josh |
-| Allow delete (`--delete`) | Claude | Claude | Josh |
-| Add a role to a rule (`--add-role`) | Claude | Claude | Josh |
-| Remove a role from a rule (`--remove-role`) | Claude | Claude | Josh |
-| Default rights for new members (`--default-rights`) | Claude | Claude | Josh |
-| One member's rights (`--member`) | Claude | Claude | Josh |
+| Change (helper flag) | 11.12.6, 11.15.0 | 11.17.0 | 11.12.2 | Any other version |
+|---|---|---|---|---|
+| Add a rule (`--new-rule`) | Claude | Claude | Claude | Josh |
+| Remove a rule (`--remove-rule`) | Claude | Claude | Claude | Josh |
+| XPath (`--xpath`) | Claude | Claude | Claude | Josh |
+| Allow create (`--create`) | Claude | Claude | Claude | Josh |
+| Allow delete (`--delete`) | Claude | Claude | Claude | Josh |
+| Add a role to a rule (`--add-role`) | Claude | Claude | Claude | Josh |
+| Remove a role from a rule (`--remove-role`) | Claude | **Josh** | Claude | Josh |
+| Default rights for new members (`--default-rights`) | Claude | Claude | Claude | Josh |
+| One member's rights (`--member`) | Claude | Claude | Claude | Josh |
+
+On 11.17.0 the helper prints one `lisp_run_script` script, not calls (`studio-pro-11.17.md`, *Security*); taking a
+role off a rule has no script form there.
 
 "Any other version" is untested (11.15.1, 11.13, …): the helper prints Studio Pro steps for every
 change there and no call.
@@ -196,6 +199,9 @@ delete allowed, a role added) is a security change Josh approves in the plan (`g
 - Never "fix" a too-wide rule by adding a stricter one beside it; rules combine with OR.
 
 ## Module roles on a user role
+
+**On 11.17** adding a module role to a user role goes over the connection, and removing one is a Studio Pro
+step for Josh: `studio-pro-11.17.md`, *Security*. `security.mjs` below is unproven on 11.17.
 
 The connection can't reach project security, but Studio Pro's model service can (the app opened
 through the suite, with an `autonomous.app` and `modelPort`). Add or remove module roles on an existing user role with:

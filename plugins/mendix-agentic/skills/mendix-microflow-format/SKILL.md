@@ -17,6 +17,11 @@ session can use it.
 
 ## When to use
 
+**Not on Studio Pro 11.17.** There Studio Pro lays a new microflow out itself, its own microflow skill forbids
+setting positions, and a changed flow is laid out with the flow's `layout` method (`studio-pro-authoring/reference/studio-pro-11.17.md`).
+This skill is for 11.12 and 11.15.
+
+
 - Right after creating a new microflow via `ped_create_document`, or after a structural edit
   (activities added, removed, or repositioned) via `ped_update_document`.
 - Whenever the user asks to "format", "clean up", "tidy", or "auto-layout" a microflow.

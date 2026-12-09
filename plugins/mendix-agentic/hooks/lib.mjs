@@ -168,8 +168,10 @@ export const docKey = (name) => String(name || "").trim().toLowerCase();
 export function recordWrites(dir, event, docs, now = Date.now()) {
   if (!docs.length) return;
   const ledger = loadLedger(dir);
-  for (const d of docs) {
-    const k = docKey(d.name);
+  docs.forEach((d, i) => {
+    // a create named by a binding stands in as "Module.(new Type)" until its answer names it: one entry per create,
+    // keyed by this call, so two such creates don't share an entry and another call can't take this one's name
+    const k = d.unnamed ? `${docKey(d.name)}#${event.tool_use_id || now}#${i}` : docKey(d.name);
     const prev = ledger.pending[k];
     ledger.pending[k] = {
       name: d.name,
@@ -180,7 +182,7 @@ export function recordWrites(dir, event, docs, now = Date.now()) {
       toolUseIds: [...(prev && Array.isArray(prev.toolUseIds) ? prev.toolUseIds : []), event.tool_use_id].filter(Boolean).slice(-50),
     };
     ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
-  }
+  });
   saveLedger(dir, ledger);
 }
 
@@ -208,7 +210,16 @@ export function documentsWritten(toolName, input) {
   } else if (tool === "lisp_run_script") {
     // a create whose name is a binding, not a literal, is named after the call from Studio Pro's answer (after-tool.mjs);
     // until then it stands as "<Module>.(new <Type>)", which no brief lists, so a builder must spell its names out
-    for (const d of readScript(input.script).docs) out.push(d.name ? { name: d.name, type: d.type } : { name: `${d.module}.(new ${d.type})`, type: d.type, unnamed: true });
+    const docs = readScript(input.script).docs;
+    for (const d of docs) out.push(d.name ? { name: d.name, type: d.type } : { name: `${d.module}.(new ${d.type})`, type: d.type, unnamed: true });
+    // a mapping's mapAutomatically creates entities, attributes and associations: the module's domain model is written
+    // too (11.17, SPB-071), so it owes a check of its own
+    if (/[(\s]mapAutomatically\b/.test(String(input.script ?? ""))) {
+      for (const d of docs) {
+        const mod = d.module || (d.name && String(d.name).split(".")[0]);
+        if (/^(ImportMappings\$ImportMapping|ExportMappings\$ExportMapping)$/.test(d.type) && mod && !out.some((o) => o.name === mod && o.type === "DomainModels$DomainModel")) out.push({ name: mod, type: "DomainModels$DomainModel" });
+      }
+    }
   }
   return out.filter((d) => d.name && !String(d.name).startsWith("undefined"));
 }

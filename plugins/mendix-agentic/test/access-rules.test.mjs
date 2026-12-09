@@ -399,15 +399,15 @@ test("review 6: security.md's per-version table and the helper agree, change by 
   const tableLines = [];
   for (const l of text.slice(at).split("\n").slice(1)) { if (!l.startsWith("|")) break; tableLines.push(l); }
   const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
-  assert.deepEqual(cells(tableLines[0]), ["Change (helper flag)", "11.12.6, 11.15.0", "11.12.2", "Any other version"], "header");
+  assert.deepEqual(cells(tableLines[0]), ["Change (helper flag)", "11.12.6, 11.15.0", "11.17.0", "11.12.2", "Any other version"], "header");
   const rows = tableLines.slice(2).map(cells);
   assert.equal(rows.length, 9, "one row per change, table ends at the first non-table line");
   const flag = { "--new-rule": "new-rule", "--remove-rule": "remove-rule", "--xpath": "xpath", "--create": "create", "--delete": "delete", "--add-role": "add-role", "--remove-role": "remove-role", "--default-rights": "default-rights", "--member": "member-rights" };
   const seen = new Set();
-  for (const [label, full, old, other] of rows) {
+  for (const [label, full, v17, old, other] of rows) {
     const kind = flag[label.match(/\`(--[a-z-]+)\`/)[1]];
     seen.add(kind);
-    for (const [v, cell] of [["11.12.6", full], ["11.15.0", full], ["11.12.2", old], ["11.13.0", other], ["11.15.1", other]]) {
+    for (const [v, cell] of [["11.12.6", full], ["11.15.0", full], ["11.17.0", v17], ["11.12.2", old], ["11.13.0", other], ["11.15.1", other]]) {
       const p = buildPlan(ctx(changeFor(kind), versionCaps(v)));
       assert.equal(p.error, undefined, `${kind} ${v}: ${p.error}`);
       const plain = cell.replace(/\*\*/g, "");
@@ -514,4 +514,30 @@ test("final 4: security.md explains the FALLBACK block", () => {
   assert.match(text, /\*\*FALLBACK block\*\*[\s\S]*only\s+if the in-place `set` above was refused[\s\S]*run `check` \(exit 0\)[\s\S]*Never on 11\.12\.2/);
   assert.match(text, /UNKNOWN GENERALIZATION/);
   assert.match(text, /owner-`Both` association in \*another\* module/);
+});
+
+// ---- Studio Pro 11.17: one script by element id (SPB-071) ----
+test("11.17: every change but remove-role is a script; the script addresses rules and members by id", async () => {
+  const { scriptFor } = await import("../skills/studio-pro-authoring/scripts/lib/access-rules-core.mjs");
+  const c = versionCaps("11.17.0");
+  assert.equal(c.script, true);
+  assert.equal(c.call["remove-role"], false);
+  assert.equal(c.call["member-rights"] && c.call["remove-rule"] && c.call["new-rule"] && c.call["add-role"], true);
+  assert.equal(versionCaps("11.17.1").tested, false);
+  const ids = { entity: "e1", rules: rules().map((_, i) => `r${i}`), members: rules().map((r, i) => r.members.map((_, j) => `m${i}_${j}`)) };
+  const run = (change) => { const p = buildPlan(ctx(change, c)); assert.equal(p.error, undefined, p.error); return { p, s: scriptFor(p.calls, { module: "Main", ids }) }; };
+  let { s } = run({ type: "member-rights", roles: ["Consultant"], members: ["PreApprovedHoursPM"], rights: "ReadWrite" });
+  assert.match(s, /^\(update DomainModels\$DomainModel Main\n \(set \(id "m1_12"\) :accessRights "ReadWrite"\)\)\n\(check-errors :type DomainModels\$DomainModel :document Main\)\n$/);
+  ({ s } = run({ type: "remove-rule", roles: ["Consultant"] }));
+  assert.match(s, /\(remove \(id "r1"\)\)/);
+  ({ s } = run({ type: "add-role", roles: ["Consultant"], role: "HR" }));
+  assert.match(s, /\(insert \(into \(id "r1"\) moduleRoles\) "Main.HR"\)/);
+  ({ s } = run({ type: "xpath", roles: ["Consultant"], xpath: String.raw`[Name = "a\z"]` }));
+  assert.ok(s.includes(String.raw`:xPathConstraint "[Name = \"a\\z\"]"`), s);
+  ({ s } = run({ type: "new-rule", roles: ["HR"], xpath: "[Approved]", members: ["Name"], rights: "ReadOnly" }));
+  assert.match(s, /\(insert \(into \(id "e1"\) accessRules\) \(AccessRule \("Main.HR"\) false false "None" \(\(:attribute "Main.Assignment.Name" :accessRights "ReadOnly"\) \(:association "Main.Assignment_Account" :accessRights "None"\)/);
+  const rr = buildPlan(ctx({ type: "remove-role", roles: ["HR", "TitanManager", "Administrator"], role: "TitanManager", noXPath: true }, c));
+  assert.equal(rr.error, undefined, rr.error);
+  assert.equal(rr.calls.length, 0);
+  assert.ok(rr.studioProSteps.length > 0);
 });

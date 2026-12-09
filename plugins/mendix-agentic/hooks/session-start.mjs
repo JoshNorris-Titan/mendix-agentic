@@ -59,7 +59,7 @@ async function projectLines(dir, settings, project) {
   lines.push(...sessionNotes(project));
   const git = gitRulesNote(dir);
   if (git) lines.push(git);
-  if (pending.length) lines.push(`Model documents written but not yet through a clean ped_check_errors: ${pending.join(", ")}.`);
+  if (pending.length) lines.push(`Model documents written but not yet through a clean error check (ped_check_errors, or check-errors on 11.17): ${pending.join(", ")}.`);
   const parked = Object.values(loadLedger(dir).parked || {});
   if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);
   if (unsavedNames && unsavedNames.length) lines.push(`Not yet saved, live in Studio Pro but not on disk: ${unsavedNames.join(", ")}. Save now, yourself, without asking Josh: ${saveCommand(project, dir)}`);

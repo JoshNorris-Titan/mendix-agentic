@@ -77,6 +77,16 @@
       "version": "11.15.0",
       "studioPro": "C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe",
       "modelPort": 8792
+    },
+    "ameristar-1117": {
+      "mpr": "C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr",
+      "port": 7800,
+      "args": [
+        "--enable-automation-mode"
+      ],
+      "version": "11.17.0",
+      "studioPro": "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe",
+      "modelPort": 8802
     }
   }
 }

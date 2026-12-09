@@ -42,6 +42,17 @@ export function versionCaps(version) {
   const m = v.match(/^(\d+)\.(\d+)\.(\d+)/);
   const tested = !!(m && +m[1] === 11 && ((+m[2] === 12 && +m[3] === 6) || (+m[2] === 15 && +m[3] === 0)));
   const is11122 = !!(m && +m[1] === 11 && +m[2] === 12 && +m[3] === 2);
+  // 11.17.0 (SPB-071): every change over the connection as a script (scriptFor), except taking a role off a rule: a
+  // role list holds names, which a script can't remove one of (remove needs an element id; a list can't be set)
+  const is1117 = !!(m && +m[1] === 11 && +m[2] === 17 && +m[3] === 0);
+  if (is1117) {
+    const call = Object.fromEntries(CHANGES.map((c) => [c, c !== "remove-role"]));
+    return {
+      version: v, tested: true, level: "11.17", script: true, call,
+      removeRule: true, setDefaultRights: true, setMemberRights: true, retire: false,
+      note: "Studio Pro 11.17 can't take a module role off a rule over the connection (a role list has no handle to remove by), so that change is a Studio Pro step for Josh (SPB-071)",
+    };
+  }
   const call = Object.fromEntries(CHANGES.map((c) => [c, tested || (is11122 && PARTIAL_11122.has(c))]));
   return {
     version: v || "unknown",
@@ -416,4 +427,37 @@ export function errorCheckArgs(shape, module) {
   return shape === "documents"
     ? { documents: [{ documentType: "DomainModels$DomainModel", documentName: module }] }
     : { filters: { documentType: "DomainModels$DomainModel", documentNamePrefix: module } };
+}
+
+// ---------- Studio Pro 11.17: the plan's calls as one script (SPB-071) ----------
+// 11.17 has no ped_* tools: every write is a Lisp script (lisp_run_script), addressed by element id from a read, not by
+// index. buildPlan still speaks in 11.15's ped_update_document calls (paths into the domain model); scriptFor turns
+// them into one update of the module's domain model, in order (an update saves only when all of it succeeds), then the
+// error check. ids: { entity, rules: [ruleId by index], members: [[memberId by index] by rule index] }.
+const lstr = (s) => `"${String(s ?? "").replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+export function ruleLisp(v) {
+  const members = (v.memberAccesses || []).map((m) => `(${m.attribute ? `:attribute ${lstr(m.attribute)}` : `:association ${lstr(m.association)}`} :accessRights ${lstr(m.accessRights)})`).join(" ");
+  // every field sent: the constructor's default rights for new members is ReadWrite (11.17.0, as on 11.15)
+  return `(AccessRule (${(v.moduleRoles || []).map(lstr).join(" ")}) ${v.allowCreate ? "true" : "false"} ${v.allowDelete ? "true" : "false"} ${lstr(v.defaultMemberAccessRights)} (${members}) ${lstr(v.xPathConstraint)} ${lstr(v.documentation)})`;
+}
+export function scriptFor(calls, { module, ids }) {
+  const ops = calls.map(({ args }) => {
+    const [{ path: p, operation: o }] = args.operations;
+    const m = /^\/entities\/\d+\/accessRules(?:\/(\d+)(?:\/(.+))?)?$/.exec(p);
+    if (!m) throw new Error(`no 11.17 form for ${p}`);
+    const [, ri, rest] = m;
+    if (ri == null) {
+      if (o.type === "add") return `(insert (into (id "${ids.entity}") accessRules) ${ruleLisp(o.value)})`;
+      if (o.type === "remove") return `(remove (id "${ids.rules[o.index]}"))`;
+    } else {
+      const rule = ids.rules[Number(ri)];
+      const mm = /^memberAccesses\/(\d+)\/accessRights$/.exec(rest ?? "");
+      if (mm && o.type === "set") return `(set (id "${ids.members[Number(ri)][Number(mm[1])]}") :accessRights ${lstr(o.value)})`;
+      if (rest === "moduleRoles" && o.type === "add") return `(insert (into (id "${rule}") moduleRoles) ${lstr(o.value)})`;
+      if (["xPathConstraint", "defaultMemberAccessRights"].includes(rest) && o.type === "set") return `(set (id "${rule}") :${rest} ${lstr(o.value)})`;
+      if (["allowCreate", "allowDelete"].includes(rest) && o.type === "set") return `(set (id "${rule}") :${rest} ${o.value ? "true" : "false"})`;
+    }
+    throw new Error(`no 11.17 form for ${o.type} on ${p}`);
+  });
+  return `(update DomainModels$DomainModel ${module}\n${ops.map((x) => ` ${x}`).join("\n")})\n(check-errors :type DomainModels$DomainModel :document ${module})\n`;
 }

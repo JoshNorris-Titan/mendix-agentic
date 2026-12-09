@@ -12,7 +12,7 @@ manual (`CLAUDE.md`, rules only). Plans in `work/plans/` describe one ticket.
 ### B1 — each changed element's own Documentation (first)
 
 For every changed microflow, page, entity and enumeration: read its `Documentation`
-(`ped_read_document` / `pg_read_page`) and ask whether it still describes what the element does.
+(`ped_read_document`, or a `read` script on 11.17 / `pg_read_page`) and ask whether it still describes what the element does.
 **The model wins**: when prose and logic disagree, the prose is wrong; propose the corrected
 text. A nanoflow cannot be read over the connection: read it from the model on disk
 (`studio-pro-authoring/scripts/read-unit.mjs --nanoflow <Module.Name>`; on 11.12 that is the last save, so say so), otherwise list it as not checked.
@@ -50,7 +50,7 @@ dumps, one document per open question; extend an existing doc rather than adding
 
 The starter's rule: secrets never live in the model, in a run configuration or in a doc.
 
-1. **Constants in the change set**: `ped_read_document` each. A name or purpose that suggests a
+1. **Constants in the change set**: `ped_read_document` each (11.17: `(read (Constants$Constant Module.Name))`). A name or purpose that suggests a
    credential (key, secret, password, token, client secret) with a non-empty `defaultValue`, or
    `exposedToClient: true` on any such constant, is a **blocker**.
 2. **Run configurations**: read `Settings$ProjectSettings` → the configuration settings part →

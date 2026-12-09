@@ -37,7 +37,7 @@ test("parse: strings in either quote with escapes, keywords, numbers, commas as 
 test("readScript: reads vs writes, and the documents each write touches", () => {
   const r = L.readScript("(find-document Pages$Page Main) (list-folder Main) (read (Pages$Page Main.P :depth 2)) (describe Microflows$Microflow) (check-errors :type Pages$Page :document Main.P)");
   assert.equal(r.writes, false);
-  assert.deepEqual(r.forms.find((f) => f.check).check, { type: "Pages$Page", document: "Main.P", page: false });
+  assert.deepEqual(r.forms.find((f) => f.check).check, { type: "Pages$Page", document: "Main.P", page: false, severities: false });
   const w = L.readScript(`(create-module Sales) (create Enumerations$Enumeration Sales "Enums" (Enumeration 'Status')) (update Security$ProjectSecurity nil (set (id "a1") :strictMode true)) (update Security$ModuleSecurity Sales (insert (into moduleRoles) (ModuleRole "User"))) (delete-document Microflows$Microflow Sales.ACT_Old)`);
   assert.equal(w.writes, true);
   assert.deepEqual(w.docs.map((d) => [d.name, d.type]), [
@@ -142,4 +142,14 @@ test("check-all on 11.17: check-errors per document, a missing name is NOT FOUND
       assert.ok(sp.scripts.includes("(check-errors :document Main)"), sp.scripts.join("\n"));
     }
   } finally { sp.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
+test("readScript: a write that names no document owes the whole app (review, SPB-072)", () => {
+  assert.deepEqual(L.readScript(`(let ((m 1)) (update Microflows$Microflow Main.ACT_X (set (id "a") :caption "x")))`).docs, [{ name: "(whole app)", type: "" }]);
+  const bad = L.readScript("; Josh's note\n(create Constants$Constant Main \"\" (Constant \"L\"))");
+  assert.equal(bad.ok, false);
+  assert.deepEqual(bad.docs, [{ name: "(whole app)", type: "" }]);
+  assert.deepEqual(L.readScript("(read (Microflows$Microflow Main.A))").docs, []);
+  assert.equal(L.readScript("(check-errors :severities (warning))").forms[0].check.severities, true);
+  assert.deepEqual(L.checkCommands([{ name: "Main.(new Microflows$Microflow)", type: "Microflows$Microflow" }]), ["(check-errors :type Microflows$Microflow :document Main)"]);
 });

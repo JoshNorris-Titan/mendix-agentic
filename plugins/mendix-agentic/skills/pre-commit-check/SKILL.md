@@ -46,7 +46,7 @@ fixes are in; a test written for logic the review is about to change is wasted.
 
 ## Rules
 
-- **Claude never commits.** On 11.15 the change is already saved; Josh reviews and commits it in
+- **Claude never commits.** On 11.15 and 11.17 the change is already saved; Josh reviews and commits it in
   Studio Pro. No `git add`, `commit` or `push` on the checkout (blocked anyway).
 - **On a Studio Pro older than 11.15 (11.12), the checks that read disk need Josh's save.** A change
   made over the connection stays in Studio Pro until he saves. Ask for the save before step 0's
@@ -112,7 +112,7 @@ if Gate 6 has already given it, point at that one).
 
 ## Running the tests
 
-Not on a project with `tests.unit: false`. The app must be running with the change in it (on 11.15 it is saved, so a run picks it up):
+Not on a project with `tests.unit: false`. The app must be running with the change in it (on 11.15 and 11.17 it is saved, so a run picks it up):
 `execute_handler` → `mendix_app` where `allowRunApp` allows, then
 
 ```

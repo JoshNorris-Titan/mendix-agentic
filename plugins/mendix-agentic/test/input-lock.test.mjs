@@ -287,6 +287,8 @@ const REGISTRY = {
   [`${AUTO}convert-ui.ps1`]: { kind: "entry" },
   [`${AUTO}open-app.ps1`]: { kind: "entry" },
   [`${AUTO}private-value.ps1`]: { kind: "entry" },
+  // SPB-063's probe: loads ui.ps1, so it holds the lock from its first line
+  [`${AUTO}probe-background.ps1`]: { kind: "entry" },
   [`${AUTO}run-app.ps1`]: { kind: "entry" },
   [`${AUTO}save-app.ps1`]: { kind: "entry" },
   [`${AUTO}sp-commit.ps1`]: { kind: "entry" },

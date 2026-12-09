@@ -15,7 +15,7 @@
         ]
       },
       {
-        "matcher": "Write|Edit|NotebookEdit",
+        "matcher": "^(Write|Edit|NotebookEdit|mcp__mendix__lisp_run_script)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-reviewers.mjs\"", "onFailure": "block", "timeout": 30 }
         ]

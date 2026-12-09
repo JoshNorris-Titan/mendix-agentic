@@ -6,6 +6,10 @@ Read this when a change adds or edits a microflow. Mechanics: read Studio Pro's
 starter's naming and placement rules, the 11.15 traps, and the places where that skill is wrong
 for the starter.
 
+**On Studio Pro 11.17** the tools and the create sequence are different (one script tool, no positions, `mf-build.mjs`
+in up to three passes): read `studio-pro-11.17.md`, *Microflows*, and Studio Pro's
+`microflow-common-auto-layout` skill. The naming and placement rules here still apply; the 11.15 traps don't.
+
 ## Before you write
 
 - `ped_find_document` with `documentType: "Microflows$Microflow"` in the target module before
