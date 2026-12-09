@@ -9,8 +9,9 @@ _71 tickets, 25 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 18 |
+| backlog | 17 |
 | ready | 5 |
+| in-progress | 1 |
 | in-review | 2 |
 | done | 41 |
 | cancelled | 5 |
@@ -21,6 +22,7 @@ _71 tickets, 25 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
+| [SPB-066](SPB-066-studio-pro-11-17-support-the-suite-works-on-11-1.md) | Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can | epic | in-progress | P1 |  |
 
 ## Ready to pick up
 
@@ -48,7 +50,7 @@ _done · 5/5 done_
 
 ### SPB-066 — Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can
 
-_backlog · 0/6 done_
+_in-progress · 0/6 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |

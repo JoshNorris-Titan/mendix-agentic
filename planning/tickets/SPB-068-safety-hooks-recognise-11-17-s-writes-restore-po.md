@@ -20,6 +20,10 @@ The hooks key on ped_create_document, ped_update_document and pg_patch_page. On 
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] A writing script gets a restore point and ledger entries; a read-only one doesn't (hook tests)
+- [ ] A clean `check-errors` clears exactly what it covered (document, type or whole app); the stop gate names the 11.17 call
+- [ ] Builder scope, preflight and the approval gate treat script writes as writes and read-only scripts as reads
+- [ ] A `delete-document` is treated like the suite's other deletes
+- [ ] On `throwaway-1117` in a real Claude session: write, gate blocks, check clears, no save note (transcript in Notes)
 
 ## Notes

@@ -2,7 +2,7 @@
 id: SPB-066
 title: Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can
 type: epic
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: 
@@ -17,6 +17,36 @@ requested_by:
 ## Context
 
 Josh asked (2026-12-09) for the suite to work on Studio Pro 11.17, and for anything the connection can do to go through it instead of a PowerShell script. Probed on an 11.17 copy of the throwaway: the connection replaced every ped_* tool with one script tool (lisp_run_script) and reaches far more of the model.
+
+## Plan
+
+Order: SPB-067 → SPB-068 and SPB-069 (side by side) → SPB-070 → SPB-071 → SPB-072. One release at the end (Gate 1).
+Every step is proven on `throwaway-1117` before it counts; projects on 11.12 and 11.15 keep their routes unchanged.
+
+1. **One switch for "which connection is this".** The suite decides from `studioProVersion`: 11.12/11.15 keep the
+   document tools, 11.17 uses the script tool; 11.16 and unknown versions read the live tool list. 11.17 is added to the
+   tested versions (writes save themselves; error check by script).
+2. **A small script reader** (`lib/lisp.mjs`) that every hook and script shares: splits a script into its top-level
+   commands, tells reads from writes, and names the documents each write touches (create, update, delete-document,
+   create-module), with Studio Pro's own answer ("Created Module.Doc") as the source of truth after the call.
+3. **Hooks** (SPB-068): restore point, ledger, builder scope, preflight, approval gate and error gate all see a
+   script write as a write; a clean `check-errors` clears what it covered; a read-only script counts as a read; a
+   `delete-document` is handled like every other delete today. No save note on 11.17.
+4. **Scripts** (SPB-067): the read client, check-all, find-affected-tests, access-rules, ds-smoke and the probes get the
+   11.17 route; app-run keeps `mendix_app` (11.17 caps a run's wait at 120 s, so it polls status).
+5. **Commit and push** (SPB-069): commit.mjs (hands-off) and vc.mjs (version-control skill) commit with `vc_commit` and
+   push with `vc_push` on 11.15 and 11.17, after the same checks as today, then confirm by git (remote matches, note
+   present). Behind the remote, pull and combine stay in Studio Pro's window; 11.12 keeps sp-commit.ps1. Claude still
+   can't call `vc_*` directly: only those two scripts do, so the approval rules don't move.
+6. **Authoring** (SPB-070): mf-build emits the 11.17 form; the authoring chapters, model-builder, model-reviewer,
+   microflow-format, nanoflows (its microflow leg) and lint/pre-commit references gain the 11.17 way, pointing at
+   `describe` and Studio Pro's served skills for syntax and keeping the suite's own house rules.
+7. **New reach** (SPB-071): layouts and snippets built by Claude (the paste route stays for older versions), Java action
+   definitions plus `compile_java`, JSON structures and mappings, user-role and access-rule changes, deleting documents.
+   Each one moves only once proven; one that doesn't hold keeps its current route with a note.
+8. **Release and prove** (SPB-072): one minor release, release branch moved, docs and research notes updated; proven
+   end to end in an interactive session on an 11.17 copy of Ameristar Orion X. Hands-off runs on 11.17 stay behind
+   `--unproven` (as 11.15 does today) and get their own ticket.
 
 ## Acceptance criteria
 
@@ -70,3 +100,9 @@ importer templates, import and export mappings, consumed OData; read-only: docum
 | sp-merge pull, merge, abort, conclude, revert | none | stays |
 | convert-ui.ps1 | none (no nanoflows, no convert) | stays |
 | private-value.ps1 | none | stays |
+
+### Gate 1, approved 2026-12-09 (`planning/reviews/spb-066-gate-1.html`)
+
+1. Commit and push through the connection on **11.15 and 11.17** (Claude still commits only where it does today, after approval).
+2. **One release** with everything: 11.17 does what 11.15 does, plus layouts, snippets, Java actions, mappings and security over the connection.
+3. Proven on the **11.17 throwaway copy and an 11.17 copy of Ameristar Orion X** (never the real checkout).

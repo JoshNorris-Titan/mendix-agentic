@@ -20,6 +20,10 @@ requested_by:
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] On 11.17 Claude creates and changes a layout and a snippet itself; mendix-layouts says so (the paste route stays for 11.12/11.15)
+- [ ] On 11.17 Claude creates a Java action, changes its definition, and compiles with `compile_java`
+- [ ] On 11.17 JSON structures and import/export mappings go over the connection, or the old route stays with the reason recorded
+- [ ] On 11.17 module roles on a user role and access rules change over the connection, or the old route stays with the reason recorded
+- [ ] Each result is in tested-limits' 11.17 section with the probe that proved it
 
 ## Notes

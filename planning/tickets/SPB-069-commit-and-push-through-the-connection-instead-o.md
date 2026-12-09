@@ -20,6 +20,10 @@ vc_commit and vc_push over the connection commit silently with Studio Pro's mx_m
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] On 11.15 and 11.17, commit.mjs --via studio-pro and vc.mjs commit, commit -Local and push go through `vc_commit` / `vc_push`, with no Studio Pro window touched
+- [ ] Each is confirmed by git: the remote branch matches and the commit has its mx_metadata note
+- [ ] Behind the remote, the pull and combine still go through Studio Pro's window; 11.12 still uses sp-commit.ps1
+- [ ] Claude calling `vc_*` directly is still refused; guard tests cover it
+- [ ] Proven on `throwaway-1117` and an 11.15 copy, pushing only to local bare remotes
 
 ## Notes

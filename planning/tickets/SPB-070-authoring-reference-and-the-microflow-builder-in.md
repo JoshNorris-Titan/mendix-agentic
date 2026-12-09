@@ -20,6 +20,8 @@ studio-pro-authoring's chapters and mf-build.mjs are written in the JSON shapes 
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] mf-build builds the 11.17 form for every step kind it supports today; each built flow is created on `throwaway-1117` and passes `mx check`
+- [ ] studio-pro-authoring's SKILL.md and chapters say how each job is done on 11.17
+- [ ] model-builder, model-reviewer, mendix-microflow-format, mendix-nanoflows and the lint/pre-commit references name the 11.17 tools
 
 ## Notes

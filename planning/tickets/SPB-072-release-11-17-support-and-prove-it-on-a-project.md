@@ -20,6 +20,9 @@ Release the suite version with 11.17 support, move the release branch, and prove
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] `plugin.json` bumped, CHANGELOG entry says what each project gets and what an 11.17 project must do, plugin tests pass
+- [ ] The release branch matches the new tag (`git ls-remote origin refs/heads/release`)
+- [ ] On an 11.17 copy of Ameristar Orion X (local bare remote) an interactive ticket runs from plan to a pushed ticket branch: model writes, error gate, app run, commit and push through the connection
+- [ ] research-notes.md (and its html), README and studio-pro-authoring are updated; a ticket exists for hands-off runs on 11.17
 
 ## Notes
