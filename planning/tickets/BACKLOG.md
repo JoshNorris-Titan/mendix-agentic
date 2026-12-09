@@ -3,17 +3,17 @@
 
 # Backlog
 
-_73 tickets, 27 open._
+_74 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 14 |
+| backlog | 15 |
 | ready | 5 |
 | in-progress | 2 |
-| in-review | 6 |
-| done | 41 |
+| in-review | 5 |
+| done | 42 |
 | cancelled | 5 |
 
 ## Now
@@ -27,7 +27,6 @@ _73 tickets, 27 open._
 | [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | in-review | P1 | M |
 | [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-review | P1 | M |
 | [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | in-progress | P2 | L |
-| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | in-review | P1 | S |
 
 ## Ready to pick up
 
@@ -129,7 +128,8 @@ _in-progress · 0/7 done_
 | [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | ready | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
-| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | in-review | P1 | S |
+| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |
+| [SPB-075](SPB-075-11-12-x-whole-app-sweeps-outside-gate-5-use-the.md) | 11.12.x whole-app sweeps outside Gate 5: use the local build where the app can run | task | backlog | P3 | S |
 
 ## Closed
 
@@ -181,3 +181,4 @@ _in-progress · 0/7 done_
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |
 | [SPB-055](SPB-055-prove-task-queue-and-scheduled-event-work-on-stu.md) | Prove task queue and scheduled event work on Studio Pro 11.12.2 | story | done | P2 | M |
 | [SPB-057](SPB-057-a-hand-session-can-t-run-the-model-service-scrip.md) | A hand session can't run the model-service scripts past Gate 1 — task queues and scheduled events stuck | bug | done | P1 | M |
+| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |

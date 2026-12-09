@@ -70,3 +70,4 @@ inside dialogs.
   - Then change the scripts according to the probe results (criteria 2–4).
 - **Before starting (Josh, 2026-12-09):** wait for his go-ahead. Then first review every suite change made since this ticket was parked (git log on `plugins/mendix-agentic/` after 2026-12-04, plus the CHANGELOG) and update this plan and the probe to match, and only then begin.
 - Out of scope: moving save/commit/run onto the MCP server, the screen-takeover VM, the "never commit" vs `version-control` rule clash.
+- 2026-12-09 (found closing SPB-073): `probe-background.ps1` is on `main` but not in `test/input-lock.test.mjs`'s REGISTRY, so that test fails on `main` ("these drive Studio Pro and aren't listed in REGISTRY ... probe-background.ps1"). Any release cut from `main` needs it listed first (or the script held back). 2.22.0 was cut from 2.21.0 to avoid it.

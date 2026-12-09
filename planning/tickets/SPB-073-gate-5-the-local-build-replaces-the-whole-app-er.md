@@ -2,7 +2,7 @@
 id: SPB-073
 title: "Gate 5: the local build replaces the whole-app error sweep"
 type: task
-status: in-review
+status: done
 priority: P1
 epic: 
 estimate: S
