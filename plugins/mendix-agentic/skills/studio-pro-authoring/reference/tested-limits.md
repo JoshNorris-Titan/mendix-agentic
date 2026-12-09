@@ -57,6 +57,7 @@ and export mappings, consumed OData; read-only: document templates, icons, image
 | `pg_read_page` / `pg_patch_page` | Unchanged: the page reads back in the same JSON shape (an extra `depth` is ignored; 11.17 takes `paths`). |
 | `mendix_app` run | **Refuses while the model has errors** (`Cannot run the app: the project has 1 unresolved model error(s)`). Takes `timeoutSeconds` (1-120, default 60): with the default, the call outlasted the connection's own limit and nothing started; with 30 it answered `running: true` after 28 s. `app-run.mjs` sends 30 and polls. |
 | `vc_commit`, `vc_push` | Work, with no window: 9.9 s and 2.0 s; the commit carries Studio Pro's `mx_metadata` note and the push takes it to the remote. |
+| `vc_commit` on **11.15.0** (SPB-069, Ameristar copy) | Not used. Studio Pro showed a version-control sign-in box and the commit waited behind it past the connection's 30 s limit; it landed (with its note) only once the box was cancelled, and a second attempt queued behind it. vc.mjs and commit.mjs use the connection from 11.17 only; 11.15 keeps Studio Pro's Commit window (SPB-074). |
 | Port registration | `HTTP://127.0.0.1:7800:127.0.0.1/MCP/` and `HTTP://[::1]:7800:[::1]/MCP/` (11.15 registered `HTTP://LOCALHOST:7790/MCP/`); `app-identity.mjs` reads both. |
 | A live session with the suite loaded | `describe` passed as a read; a `create` took a restore point and owed a check; Stop was blocked with the 11.17 check command; the session ran it, it came back clean, and Stop let it end. |
 
