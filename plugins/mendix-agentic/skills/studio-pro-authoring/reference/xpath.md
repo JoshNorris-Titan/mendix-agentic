@@ -53,6 +53,7 @@ In a JSON payload the constraint is an ordinary string. Single quotes inside it 
 | Flow variable (`$Order`) in an access rule | Access rules only know tokens; no variables |
 | `[%CurrentObject%]` in an access rule | Not available there; go through the user instead |
 | Deep paths (4+ hops) in a hot list | Shorten via a direct association or a view entity |
+| Moving a case-insensitive check into the query: `[Name = $Typed]` in place of `toLowerCase(...) = toLowerCase(...)` over a list | `=` on a string is case-sensitive on PostgreSQL, so "ACME" passes a check that "Acme" exists. Narrow with `[contains(Name, $Typed)]` (case-insensitive) and finish with a list Find on `toLowerCase(trim(...)) = toLowerCase(...)` |
 | Comparing an association to an attribute value | Compare to an object (`$Customer`) or walk to the attribute: `Main.Order_Customer/Main.Customer/Code = 'X'` |
 
 ## Access rule constraints: extra care
