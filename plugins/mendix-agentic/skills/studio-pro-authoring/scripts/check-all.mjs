@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Run the Studio Pro error check on several documents, one call per document, and catch a stale
-// checker. Read-only: it only calls ped_check_errors.
+// checker. Read-only: it only calls ped_check_errors (on 11.17, check-errors and read through lisp_run_script).
 //
 //   node check-all.mjs --docs Core.ACT_A,Core.SUB_B,Main [--mcp-port 7790] [--type <$Type>]
-//                      [--retries 1] [--wait 5] [--shape filters|documents]
+//                      [--retries 1] [--wait 5] [--shape filters|documents|script]
 //
 // The call's shape follows `studioProVersion` (--shape overrides):
 //   11.15.x          `filters.documentNamePrefix`: a module name checks the module's singletons and documents,
@@ -13,7 +13,11 @@
 //                    model. A name with no type known is reported NO TYPE, not checked. A name can carry its
 //                    own type, so a mixed list runs at once: Page:Main.Order_Edit, Microflow:Main.ACT_Save,
 //                    or a full type (Pages$Page:Main.Order_Edit); it wins over --type.
-//   other / not set  filters, switching to documents when the answer is an input error about them.
+//   11.17.x          the script `(check-errors :type T? :document N)` through lisp_run_script. :document is a prefix
+//                    like 11.15's and case-sensitive. A name that matches nothing answers "No problems found", so a
+//                    clean answer for a name whose type is known is confirmed by reading it (NOT FOUND otherwise).
+//   other / not set  the connection's own tool list: script when it has lisp_run_script; else filters, switching
+//                    to documents when the answer is an input error about them.
 // --type     the documentType sent with every check (a filter on 11.15, the entry's type on 11.12.x).
 // --retries  how many times to re-check a STALE document (default 1), --wait seconds between.
 //
@@ -35,6 +39,7 @@ import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
 import { errorCheckShape, docKey } from "../../../hooks/lib.mjs";
+import { results as scriptAnswers } from "../../../lib/lisp.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
 const root = findWorkspace();
@@ -58,6 +63,19 @@ function previousId() {
 function saveId(id) {
   if (!idFile) return;
   try { mkdirSync(stateDir, { recursive: true }); writeFileSync(idFile, `${id}\n`); } catch {}
+}
+
+// 11.17's answer to one check-errors: "No problems found" or (problems (Name Type (error "msg" (locations)) ...) ...
+// :check N :page (from to total))
+export function parseScriptCheck(text) {
+  const t = String(text ?? "");
+  if (/^\s*No problems found/.test(t)) return { status: "CLEAN", errors: 0, checkId: null };
+  if (/^\s*\(?['"]?error:/i.test(t)) return { status: "UNKNOWN", errors: 0, checkId: null, first: t.split("\n")[0].slice(0, 200) };
+  const id = t.match(/:check\s+(\d+)/);
+  const page = t.match(/:page\s+\(\s*\d+\s+\d+\s+(\d+)\s*\)/);
+  const lines = [...t.matchAll(/\((error|warning|deprecation)\s+"((?:[^"\\]|\\.)*)"/g)].map((m) => `- [${m[1]}] ${m[2].replace(/\\(.)/g, "$1")}`);
+  if (!id) return { status: "UNKNOWN", errors: lines.length, checkId: null, first: t.split("\n")[0].slice(0, 200) };
+  return { status: "ERRORS", errors: page ? Number(page[1]) : lines.length, checkId: Number(id[1]), lines };
 }
 
 export function parseCheck(text) {
@@ -85,9 +103,9 @@ try { client = await connect(port); } catch (e) { stop(2, `NO CONNECTION on port
 // The argument shape by Studio Pro version: `filters` on 11.15.x, `documents` on 11.12.x (which
 // refuses `filters` and `{}`). --shape overrides; on any other version or with none set, filters first, and documents if the answer is an
 // input error about them.
-let shape = opts.shape === "documents" || opts.shape === "filters" ? opts.shape : errorCheckShape(project.studioProVersion);
+let shape = ["documents", "filters", "script"].includes(opts.shape) ? opts.shape : errorCheckShape(project.studioProVersion);
 const guessed = !shape;
-if (!shape) shape = "filters";
+if (!shape) shape = (await client.kind()) === "script" ? "script" : "filters";
 // On 11.12.x each document needs its type: --type, else the type the hooks recorded when it was written, else a
 // bare module name is its domain model. Anything else can't be checked by name alone.
 // A name may carry its own type, `<Type>:<Module.Name>`, so a mixed list runs at once: a full type
@@ -114,6 +132,24 @@ function typeOf(entry) {
   } catch {}
   return name.includes(".") ? null : "DomainModels$DomainModel";
 }
+// 11.17: the check-errors command for one entry; a bare module name with no type checks everything under the module
+function scriptFor(entry) {
+  const { name, type } = splitEntry(entry);
+  const t = type || (opts.type ? String(opts.type) : null);
+  return `(check-errors${t ? ` :type ${t}` : ""} :document ${name})`;
+}
+async function scriptCheck(entry) {
+  const [answer] = await client.script(scriptFor(entry));
+  const r = parseScriptCheck(answer);
+  if (r.status !== "CLEAN") return r;
+  // a name that matches nothing is "No problems found" too: confirm the document is there when its type is known
+  const { name } = splitEntry(entry);
+  const t = name.includes(".") ? typeOf(entry) : null;
+  if (!t) return r;
+  const [read] = await client.script(`(read (${t} ${name} :depth 1))`);
+  if (/^\s*\(?['"]?error:/i.test(read)) return { status: "UNKNOWN", errors: 0, checkId: null, first: `NOT FOUND: ${read.split("\n")[0].replace(/^\W*error:\s*/i, "")}` };
+  return r;
+}
 function args(entry) {
   const { name, type } = splitEntry(entry);
   if (shape === "filters") {
@@ -126,11 +162,27 @@ function args(entry) {
 const refusesFilters = (text) => /documents/.test(text) && /(required|invalid|expected|unrecognized|validation|not allowed)/i.test(text);
 
 let prev = previousId();
+// when the current check number was first seen (11.17's stale test): the ledger's lastCheckAt, else now
+let seenAt = (() => { try { return JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8")).lastCheckAt ?? Date.now(); } catch { return Date.now(); } })();
+function wroteSince(at) {
+  try { return (JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8")).writes || []).some((w) => w.at > at); } catch { return false; }
+}
 const results = [];
 for (const doc of docs) {
   let r; let tries = 0;
   for (;;) {
     let text;
+    if (shape === "script") {
+      try { r = await scriptCheck(doc); } catch (e) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: `CALL FAILED ${e.message}` }; }
+      // 11.17 keeps one check number while the model is unchanged, so a repeat is stale only when the hooks
+      // recorded a model write since the last time this number was seen
+      if (r.status === "ERRORS" && prev != null && r.checkId === prev && wroteSince(seenAt)) r.status = "STALE";
+      if (r.checkId != null) { if (r.checkId !== prev) seenAt = Date.now(); prev = r.checkId; saveId(r.checkId); }
+      if (r.status !== "STALE" || tries >= retries) break;
+      tries++;
+      await new Promise((res) => setTimeout(res, waitMs));
+      continue;
+    }
     let a = args(doc);
     if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: on 11.12.x every document is named with its type; pass --type <$Type>" }; break; }
     try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }

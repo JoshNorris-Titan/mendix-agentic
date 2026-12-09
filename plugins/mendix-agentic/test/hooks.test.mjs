@@ -300,7 +300,7 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
 test("which Studio Pro versions save a write by themselves", async () => {
   const { writesSaveThemselves } = await import("../hooks/lib.mjs");
   // true only where tested-limits.md says so (11.12.6, 11.15.x); untested versions keep the save note (null).
-  const cases = { "11.12.2": false, "11.12.5": false, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": true, "11.16.0": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
+  const cases = { "11.12.2": false, "11.12.5": false, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": true, "11.16.0": null, "11.17.0": true, "11.18.0": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
   for (const [v, want] of Object.entries(cases)) assert.equal(writesSaveThemselves(v), want, v);
   assert.equal(writesSaveThemselves(null), null);
   assert.equal(writesSaveThemselves(undefined), null);
@@ -382,4 +382,104 @@ test("hooks stay silent outside a starter workspace", () => {
     assert.equal(git(dir, "status", "--porcelain"), "?? x.txt");
     assert.equal(run("error-gate.mjs", { hook_event_name: "Stop" }, { CLAUDE_PROJECT_DIR: dir }), null);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- Studio Pro 11.17: model writes are lisp_run_script scripts (SPB-067, SPB-068) ----
+const lisp = (script, extra = {}) => write("lisp_run_script", { script }, extra);
+const answer = (script, strings, extra = {}) => ({
+  hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script },
+  tool_response: [{ type: "text", text: `(${strings.map((s) => JSON.stringify(s)).join(" ")})` }], ...extra,
+});
+const on1117 = (w) => {
+  const f = path.join(w.ws, ".claude", "mendix-project.json");
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0" }));
+};
+
+test("11.17: a writing script gets a restore point and owes a check; a read-only one gets neither", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    run("before-write.mjs", lisp("(find-document Microflows$Microflow Main) (read (Microflows$Microflow Main.ACT_A)) (check-errors)"), w.env);
+    assert.equal(fs.existsSync(path.join(w.ws, ".claude", "state", "checkpoints.log")), false);
+    run("before-write.mjs", lisp(`(create Microflows$Microflow Main "Flows" (Microflow 'ACT_Save')) (update DomainModels$DomainModel Main (insert (into entities) (Entity "Order")))`), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main", "main.act_save"]);
+    assert.match(fs.readFileSync(path.join(w.ws, ".claude", "state", "checkpoints.log"), "utf8"), /lisp_run_script/);
+    const r = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason;
+    assert.ok(r.includes("lisp_run_script with (check-errors :type DomainModels$DomainModel :document Main) (check-errors :type Microflows$Microflow :document Main.ACT_Save)"), r);
+  } finally { w.done(); }
+});
+
+test("11.17: a clean check-errors clears what it covers: a case-sensitive prefix, a type, or everything", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    run("before-write.mjs", lisp(`(create Microflows$Microflow Main "" (Microflow 'ACT_Save')) (create Constants$Constant Core "" (Constant 'Limit'))`), w.env);
+    // lower case answers "No problems found" for anything, so it clears nothing
+    run("after-tool.mjs", answer("(check-errors :document main.act_save)", ["No problems found"]), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["core.limit", "main.act_save"]);
+    run("after-tool.mjs", answer("(check-errors :document Main)", ["No problems found"]), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["core.limit"]);
+    run("after-tool.mjs", answer("(check-errors :type Constants$Constant)", ['(problems (Core.Limit Constants$Constant (error "Bad" ("-"))) :check 3 :page (1 1 1))']), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["core.limit"]);
+    run("after-tool.mjs", answer("(check-errors :type Constants$Constant)", ["No problems found"]), w.env);
+    assert.deepEqual(ledger(w.ws).pending, {});
+  } finally { w.done(); }
+});
+
+test("11.17: a check before a write in the same script doesn't clear that write", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    const s = `(check-errors) (update Microflows$Microflow Main.ACT_Save (set (id "ab12") :documentation "x"))`;
+    run("before-write.mjs", lisp(s), w.env);
+    run("after-tool.mjs", answer(s, ["No problems found", "success"]), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["main.act_save"]);
+    const s2 = `(update Microflows$Microflow Main.ACT_Save (set (id "ab12") :documentation "y")) (check-errors :document Main.ACT_Save)`;
+    run("before-write.mjs", lisp(s2), w.env);
+    run("after-tool.mjs", answer(s2, ["success", "No problems found"]), w.env);
+    assert.deepEqual(ledger(w.ws).pending, {});
+  } finally { w.done(); }
+});
+
+test("11.17: a create named by a binding takes Studio Pro's name; a skipped create owes nothing; a delete owes a whole-app check", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    const s = `(create Microflows$Microflow Main "" (let ((n (Microflow 'x'))) n)) (create Constants$Constant Main "" (Constant 'Never'))`;
+    run("before-write.mjs", lisp(s, { tool_use_id: "t1" }), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.(new microflows$microflow)", "main.never"]);
+    run("after-tool.mjs", answer(s, ["Created Main.ACT_Bound", "(skipped)"], { tool_use_id: "t1" }), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["main.act_bound"]);
+    run("before-write.mjs", lisp("(delete-document Microflows$Microflow Main.ACT_Old)"), w.env);
+    run("after-tool.mjs", answer("(check-errors :document Main)", ["No problems found"]), w.env);
+    assert.deepEqual(Object.keys(ledger(w.ws).pending), ["(whole app)"]);
+    run("after-tool.mjs", answer("(check-errors)", ["No problems found"]), w.env);
+    assert.deepEqual(ledger(w.ws).pending, {});
+  } finally { w.done(); }
+});
+
+test("11.17: no save note after a write, and the note names check-errors", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    const s = `(create Constants$Constant Main "" (Constant 'Limit'))`;
+    run("before-write.mjs", lisp(s), w.env);
+    const ctx = run("after-tool.mjs", answer(s, ["Created Main.Limit"]), w.env).hookSpecificOutput.additionalContext;
+    assert.match(ctx, /Unchecked until check-errors runs clean on them: Main\.Limit/);
+    assert.doesNotMatch(ctx, /save-app|Not yet saved/);
+  } finally { w.done(); }
+});
+
+test("11.17: a builder may write only its brief's documents, and must name a created document literally", () => {
+  const w = workspace();
+  try {
+    on1117(w);
+    fs.mkdirSync(path.join(w.ws, ".claude", "state"), { recursive: true });
+    fs.writeFileSync(path.join(w.ws, ".claude", "state", "build-brief.json"), JSON.stringify({ at: new Date().toISOString(), documents: ["Main.ACT_Save"] }));
+    const b = { agent_type: "mendix-agentic:model-builder" };
+    assert.notEqual(decision(run("builder-scope.mjs", lisp(`(create Microflows$Microflow Main "" (Microflow 'ACT_Save'))`, b), w.env)), "deny");
+    assert.equal(decision(run("builder-scope.mjs", lisp(`(update Microflows$Microflow Main.ACT_Other (set (id "a") :documentation "x"))`, b), w.env)), "deny");
+    assert.equal(decision(run("builder-scope.mjs", lisp(`(create Microflows$Microflow Main "" (let ((m (Microflow 'ACT_Save'))) m))`, b), w.env)), "deny");
+    assert.equal(run("builder-scope.mjs", lisp("(read (Microflows$Microflow Main.ACT_Other))", b), w.env), null);
+  } finally { w.done(); }
 });

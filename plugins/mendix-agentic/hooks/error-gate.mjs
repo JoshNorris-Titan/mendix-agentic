@@ -45,7 +45,7 @@ const signature = `${isSubagent ? event.agent_id : "main"}:${names.join("|")}`;
 
 if (event.stop_hook_active && ledger.lastBlock === signature) {
   reply({
-    systemMessage: `Warning: ${names.length} model document(s) were changed and never passed the error check: ${names.join(", ")}. Run ped_check_errors on them before saving in Studio Pro.`,
+    systemMessage: `Warning: ${names.length} model document(s) were changed and never passed the error check: ${names.join(", ")}. Run the error check on them (ped_check_errors, or check-errors on 11.17) before saving in Studio Pro.`,
   });
   process.exit(0);
 }
@@ -56,18 +56,20 @@ saveLedger(dir, ledger);
 const shape = errorCheckShape(loadProject(dir)?.studioProVersion);
 const calls = errorCheckCalls([...pending].sort((a, b) => a.name.localeCompare(b.name)));
 const how =
-  shape === "documents"
+  shape === "script"
+    ? `On this project's Studio Pro (11.17.x) the check is a script command: lisp_run_script with ${calls.script.join(" ")} (one script may hold them all). `
+    : shape === "documents"
     ? `On this project's Studio Pro (11.12.x) it takes a documents list and has no filters: ped_check_errors ${calls.documents}. `
     : shape === "filters"
       ? `On this project's Studio Pro (11.15.x) it takes filters: ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `
-      : "The argument depends on the Studio Pro version (read ped_check_errors's input schema): " +
+      : "The call depends on the Studio Pro version: on 11.17, whose connection has lisp_run_script, the script " + calls.script.join(" ") + "; otherwise read ped_check_errors's input schema: " +
         `if it takes documents (11.12.x), ped_check_errors ${calls.documents}; ` +
         `if it takes filters (11.15.x), ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `;
 reply({
   decision: "block",
   reason:
-    `These model documents were written but have not passed ped_check_errors: ${names.join(", ")}. ` +
-    "Run ped_check_errors on them and fix anything it reports before finishing. " + how +
+    `These model documents were written but have not passed the error check: ${names.join(", ")}. ` +
+    "Run the error check on them and fix anything it reports before finishing. " + how +
     "An answer of `Could not find '<name>'` is not a pass. " +
     "If the checker is stale (the same Check ID after a write) or the document waits on a Studio Pro step, park it with " +
     "skills/studio-pro-authoring/scripts/park.mjs <name> --reason \"<what clears it>\" and carry on. " +

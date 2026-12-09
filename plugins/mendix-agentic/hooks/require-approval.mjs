@@ -4,7 +4,8 @@
 // kickoff.ps1 marks with MENDIX_AUTONOMOUS_RUN; a session Josh drives by hand keeps the project's own gates. Reads the
 // hook's JSON on stdin; exit 2 with the reason on stderr blocks the tool call.
 //   Gate 3 work: any tool on an MCP server whose name contains "mendix", except the read-only ones below. An unknown
-//                tool on it counts as a write.
+//                tool on it counts as a write. Studio Pro 11.17's lisp_run_script is a read when every command in its
+//                script only reads (lib/lisp.mjs).
 //   Always:      any tool call whose input carries an approval line (only the review page writes those), and any
 //                Edit/Write of a plan file (work/plans/*.md) that touches its "## Approvals" section, or a shell
 //                command naming work/plans that does more than read while a plan there has one, in a hand
@@ -14,6 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readSettings } from "../lib/settings.mjs";
+import { readScript } from "../lib/lisp.mjs";
 
 // mode off: pass everything, before loading settings that a workspace without the mode doesn't have
 const here = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -81,7 +83,7 @@ process.stdin.on("end", () => {
     block("a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan that has one");
   }
   if (!run) process.exit(0);
-  const gate = gateFor(call.tool_name ?? "");
+  const gate = gateFor(call.tool_name ?? "", call.tool_input ?? {});
   if (!gate) process.exit(0);
   const ticket = currentTicket();
   const r = checkGate(ticket, gate);
@@ -89,8 +91,9 @@ process.stdin.on("end", () => {
   block(`${r.reason}${ticket ? ` (ticket ${ticket})` : ""}. Josh approves on the review page; wait for that, don't work around it.`);
 });
 
-function gateFor(tool) {
+function gateFor(tool, input) {
   const m = tool.match(/^mcp__(.+?)__(.+)$/);
+  if (m && /mendix/i.test(m[1]) && m[2] === "lisp_run_script") return readScript(input.script).writes ? 3 : 0;
   if (m && /mendix/i.test(m[1])) return READS.has(m[2]) ? 0 : 3;
   return 0;
 }

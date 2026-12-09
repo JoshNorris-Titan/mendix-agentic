@@ -19,7 +19,7 @@
 // Exit codes: 0 nothing flagged; 1 something flagged; 2 no connection.
 
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
-import { connect } from "./lib/mcp.mjs";
+import { connect, readDocument, findDocuments } from "./lib/mcp.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
 function stop(code, msg) { console.log(msg); process.exit(code); }
@@ -35,7 +35,7 @@ if (typeof opts.modules === "string") modules = opts.modules.split(",").map((s) 
 else modules = (await client.json("list_modules", {})).modules.filter((m) => m.writable && !m.fromMarketplace).map((m) => m.moduleName);
 
 // User roles: which module roles travel together.
-const security = (await client.json("ped_read_document", { documentType: "Security$ProjectSecurity", depth: 3 })).results[0].result;
+const security = await readDocument(client, "Security$ProjectSecurity", null, { depth: 3 });
 const userRoles = (security.userRoles || []).map((u) => ({ name: u.name, moduleRoles: u.moduleRoles || [] }));
 // The entity-module roles a flow role carries, per user role that holds it.
 function carriers(flowRole, entityModule) {
@@ -48,7 +48,7 @@ async function entityOf(qname) {
   const mod = qname.split(".")[0];
   if (!domainCache.has(mod)) {
     try {
-      const dm = (await client.json("ped_read_document", { documentType: "DomainModels$DomainModel", documentName: mod, depth: 5 })).results[0].result;
+      const dm = await readDocument(client, "DomainModels$DomainModel", mod, { depth: 5 });
       domainCache.set(mod, new Map((dm.entities || []).map((e) => [`${mod}.${e.name}`, e])));
     } catch { domainCache.set(mod, new Map()); }
   }
@@ -74,8 +74,7 @@ function rights(entity, roles, member) {
 
 const flows = [];
 for (const mod of modules) {
-  const found = await client.json("ped_find_document", { moduleName: mod, documentType: "Microflows$Microflow" });
-  for (const d of found.foundDocuments || []) {
+  for (const d of await findDocuments(client, mod, "Microflows$Microflow")) {
     const name = d.qualifiedName.split(".").pop();
     if (name.startsWith(prefix)) flows.push(d.qualifiedName);
   }
@@ -83,9 +82,13 @@ for (const mod of modules) {
 
 let flagged = 0;
 for (const q of flows) {
-  const head = (await client.json("ped_read_document", { documentType: "Microflows$Microflow", documentName: q, paths: ["/applyEntityAccess", "/allowedModuleRoles"] })).results;
-  const access = head[0].result === true;
-  const roles = Array.isArray(head[1].result) ? head[1].result : [];
+  // one read of the whole flow on 11.17 (no paths there); two path reads on 11.12/11.15, as before
+  const script = (await client.kind()) === "script";
+  const full = script ? await readDocument(client, "Microflows$Microflow", q, { depth: 8 }) : null;
+  const head = script ? null : (await client.json("ped_read_document", { documentType: "Microflows$Microflow", documentName: q, paths: ["/applyEntityAccess", "/allowedModuleRoles"] })).results;
+  const access = script ? full.applyEntityAccess === true : head[0].result === true;
+  const rawRoles = script ? full.allowedModuleRoles : head[1].result;
+  const roles = Array.isArray(rawRoles) ? rawRoles : [];
   if (!roles.length) {
     // Sub-flows have no roles by rule; a flow a page or menu calls must have them.
     const called = /^(DS|ACT|NAV)_/.test(q.split(".").pop());
@@ -95,7 +98,7 @@ for (const q of flows) {
   }
   if (!access) { console.log(`OK        ${q}: entity access off; gated by its allowed roles (${roles.join(", ")})`); continue; }
 
-  const doc = (await client.json("ped_read_document", { documentType: "Microflows$Microflow", documentName: q, depth: 8 })).results[0].result;
+  const doc = full ?? (await readDocument(client, "Microflows$Microflow", q, { depth: 8 }));
   const objs = (doc.objectCollection && doc.objectCollection.objects) || [];
   const vars = new Map();
   for (const o of objs) {

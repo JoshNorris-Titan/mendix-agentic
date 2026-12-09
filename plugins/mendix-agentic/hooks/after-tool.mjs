@@ -17,6 +17,73 @@ const eventName = event.hook_event_name || "PostToolUse";
 const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
+// Studio Pro 11.17: one script, many commands, one answer per command (lib/lisp.mjs). A clean check-errors clears what
+// it covered, unless a write later in the same script touched it; a create the script named by a binding gets its real
+// name from "Created Module.Doc"; a create Studio Pro skipped (an earlier command failed) never ran and owes nothing.
+const scriptNotes = [];
+if (tool === "lisp_run_script") {
+  const { readScript, results, isClean, checkId, createdNames, WHOLE_APP } = await import("../lib/lisp.mjs");
+  const script = readScript(event.tool_input && event.tool_input.script);
+  if (eventName === "PostToolUse" && script.ok) {
+    const answers = results(event.tool_response);
+    const ledger = loadLedger(dir);
+    const created = createdNames(event.tool_response);
+    // a create named by a binding: its stand-in entry takes Studio Pro's name (in order, per module)
+    for (const [k, p] of Object.entries(ledger.pending)) {
+      if (!/\.\(new [^)]*\)$/.test(p.name)) continue;
+      const mod = p.name.split(".")[0].toLowerCase();
+      const i = created.findIndex((n) => n.split(".")[0].toLowerCase() === mod && !ledger.pending[docKey(n)]);
+      delete ledger.pending[k];
+      if (i >= 0) { const n = created.splice(i, 1)[0]; ledger.pending[docKey(n)] = { ...p, name: n }; }
+    }
+    script.forms.forEach((f, i) => {
+      const answer = answers[i];
+      if (f.write && f.command === "create" && /^\s*\(?skipped\)?\s*$/.test(String(answer ?? "")) && f.docs[0] && f.docs[0].name) {
+        const k = docKey(f.docs[0].name);
+        const p = ledger.pending[k];
+        // only when this call was its sole write: an earlier write of the same name still owes its check
+        if (p && Array.isArray(p.toolUseIds) && p.toolUseIds.every((id) => id === event.tool_use_id)) delete ledger.pending[k];
+      }
+      if (!f.check || f.check.page) return;
+      if (isClean(answer)) {
+        const later = new Set(script.forms.slice(i + 1).filter((g) => g.write).flatMap((g) => g.docs.map((d) => docKey(d.name))));
+        // :document is a prefix, and case-sensitive (a lower-case name answers "No problems found" for a document that
+        // has errors, probe 2026-12-09): it covers the names that start with it exactly as written
+        const doc = f.check.document || null;
+        for (const bucket of [ledger.pending, ledger.parked || {}]) {
+          for (const [k, p] of Object.entries(bucket)) {
+            if (later.has(k)) continue;
+            const covered = !doc && !f.check.type ? true
+              : k === docKey(WHOLE_APP) ? false
+              : (!doc || String(p.name).startsWith(doc)) && (!f.check.type || p.type === f.check.type || (p.type === "Projects$Module" && f.check.type === "DomainModels$DomainModel"));
+            if (covered) delete bucket[k];
+          }
+        }
+        ledger.lastBlock = null;
+        ledger.lastParkedNotice = null;
+      } else {
+        // a stale checker: the same check id again although the model was written since the last check
+        const id = checkId(answer);
+        if (id != null) {
+          const wroteSince = ledger.lastCheckAt != null && ledger.writes.some((w) => w.at > ledger.lastCheckAt);
+          if (id === ledger.lastCheckId && wroteSince) {
+            scriptNotes.push(`This check-errors repeated check ${id} although the model was written since the last one: the checker is probably stale and these problems may be old. Re-read the document and check once more; if the id repeats again, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "checker stale, check ${id}") and carry on.`);
+          }
+          ledger.lastCheckId = id;
+          ledger.lastCheckAt = Date.now();
+        }
+      }
+    });
+    saveLedger(dir, ledger);
+  }
+  if (!script.writes) {
+    const left = Object.values(livePending(dir, loadLedger(dir))).map((p) => p.name);
+    if (left.length && script.forms.some((f) => f.check)) scriptNotes.push(`Still unchecked: ${left.join(", ")}.`);
+    if (scriptNotes.length) say(scriptNotes.join(" "));
+    process.exit(0);
+  }
+}
+
 if (tool === "ped_check_errors") {
   if (eventName !== "PostToolUse") process.exit(0);
   const result = JSON.stringify(event.tool_response ?? "");
@@ -81,13 +148,14 @@ if (event.tool_use_id) {
   } catch {}
 }
 if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
-const parts = [];
+const parts = [...scriptNotes];
 if (eventName === "PostToolUseFailure") {
   parts.push("This write reported a failure, but a timed-out write can still land: re-read the document before retrying, never re-send blindly.");
 }
 const project = loadProject(dir);
 const { pending, unsavedNames } = summary(dir, project);
-if (pending.length) parts.push(`Unchecked until ped_check_errors runs clean on them: ${pending.join(", ")}.`);
+const checkTool = tool === "lisp_run_script" ? "check-errors" : "ped_check_errors";
+if (pending.length) parts.push(`Unchecked until ${checkTool} runs clean on them: ${pending.join(", ")}.`);
 if (unsavedNames && unsavedNames.length) parts.push(`Not yet saved (live in Studio Pro, not on disk): ${unsavedNames.length} document(s). Save now, yourself, without asking Josh: ${saveCommand(project, dir)}`);
 if (parts.length) say(parts.join(" "));
 process.exit(0);

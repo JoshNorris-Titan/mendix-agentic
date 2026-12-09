@@ -14,9 +14,9 @@
 // (a cutoff, an offset, a threshold) that appears in the changed flow.
 //
 // Prints, per name, the tests that mention it, then the tests that mention none.
-// Matches are leads: read each hit with ped_read_document before giving it a verdict.
+// Matches are leads: read each hit (ped_read_document, or read on 11.17) before giving it a verdict.
 
-import { connect, listMicroflows } from "./lib/mcp.mjs";
+import { connect, listMicroflows, readDocument } from "./lib/mcp.mjs";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { unitTestFolder } from "../../../lib/settings.mjs";
 
@@ -46,7 +46,10 @@ console.log(`SOURCE   live model over the connection on port ${port}; ${flows.le
 
 const bodies = new Map();
 for (const f of flows) {
-  const text = await client.call("ped_read_document", { documentType: "Microflows$Microflow", documentName: f.qualifiedName, depth: 8 });
+  // on 11.17 the read is a script answer, turned into the same object; either way the body searched is its JSON text
+  const text = (await client.kind()) === "script"
+    ? JSON.stringify(await readDocument(client, "Microflows$Microflow", f.qualifiedName, { depth: 8 }))
+    : await client.call("ped_read_document", { documentType: "Microflows$Microflow", documentName: f.qualifiedName, depth: 8 });
   if (/"\$stub":\s*true/.test(text)) console.log(`WARNING  ${f.qualifiedName} was not fully read at depth 8; read its stubs by path before trusting a miss`);
   bodies.set(f.qualifiedName, text);
 }

@@ -6,6 +6,60 @@ what was tested, on which version, how, and the result. Re-run after every upgra
 `scripts/probe-readonly.mjs` for the read-only rows; the write rows need Josh's approval
 because they create documents in a throwaway module.
 
+## Studio Pro 11.17.0 — the throwaway's 11.17 copy (SPB-066, 2026-12-09)
+
+`throwaway-1117` in `planning/tools/apps.json`: a clone of the throwaway, `mx convert --in-place` to 11.17.0, its own
+local bare remote (bring `refs/notes/mx_metadata` across too, or Studio Pro's fetch fails and `vc_commit` times out).
+
+### Tools
+
+10 tools: `compile_java`, `execute_handler`, `glob`, `lisp_run_script`, `list_modules`, `pg_patch_page`,
+`pg_read_page`, `query_handlers`, `read_file`, `write_file`. **Every `ped_*` tool is gone.** The model is read and
+written with scripts sent to `lisp_run_script`; the language is the connection's resource
+`mendix://studio-pro/system-prompt` (read it before the first script of a session). `lib/lisp.mjs` is the suite's
+reader of those scripts and their answers; the suite picks the kind of connection from `studioProVersion`
+(`connectionKind` in `hooks/lib.mjs`: 11.17 is `script`, 11.12/11.15 `documents`).
+
+| Command | Does |
+|---|---|
+| `(find-document Type Module)` | `(documents (Module.Doc "Folder/Sub") ...)` |
+| `(list-folder Module "path")` | a folder's documents and subfolders |
+| `(read (Type Name :depth N) ...)` | one `read-result` per query, then the signatures that name each value; depth 1-8, default 4 |
+| `(describe Type ...)` | a type's constructor (arguments in order, defaults, docs) |
+| `(create Type Module "folder" (Ctor ...))` | `Created Module.Doc`; missing folders are made |
+| `(update Type Name op ...)` | `set`, `insert`, `remove`, `call-method`; saved only when the whole update succeeds |
+| `(delete-document Type Module.Doc)` | `Removed Module.Doc` |
+| `(create-module Name)` | a module |
+| `(check-errors :type T :document N)` | `No problems found` or `(problems (...) :check N :page (from to total))` |
+
+Handlers (`query_handlers`, 28): translation (5), `install_marketplace_module`, Marketplace search, `mendix_app`,
+`playwright_status` and 17 `browser_*` handlers (Studio Pro's own Playwright), `search_mendix_knowledge_base`,
+`vc_commit`, `vc_push`.
+
+Document types a script reaches: domain models, view entities, pages, layouts, building blocks, page templates,
+snippets, microflows, workflows, enumerations, Java actions, JavaScript actions, database connections, constants,
+queues, menus, regular expressions, navigation, project security, module security, data transformers, JSON
+structures, XML schemas, project settings, module settings, change data capture, Excel importer templates, import
+and export mappings, consumed OData; read-only: document templates, icons, images. **Not reached:** nanoflows
+(`'Microflows$Nanoflow' is not a document type`) and scheduled events.
+
+### Results
+
+| What | Result |
+|---|---|
+| **Does a write save itself?** | **Yes**, create and update alike. A create moved the `.mpr` time and added unit files; an update rewrote the constant's unit file with the new value. No Ctrl+S. `writesSaveThemselves("11.17.x")` is true. |
+| `check-errors :document` | **A prefix, and case-sensitive.** `:document MyFirstModule.ZZ_B` and `:document MyFirstModule` both reported `ZZ_Bad`'s error; `:document myfirstmodule.zz_bad` answered `No problems found`. A name that matches nothing answers `No problems found` too: `check-all.mjs` confirms a clean document by reading it (`there is no <Type> named <Name>` is NOT FOUND). |
+| Check number (`:check N`) | Stays the same while the model doesn't change (four checks in a row were all `:check 3`). Only a repeat after a write can be stale; the hooks and `check-all.mjs` test that. |
+| Error answer | `(problems (Module.Doc Type (error "Invalid Integer/Long value: 'abc'." ("-"))) :check 3 :page (1 1 1))` |
+| Read answer | `(read-result (Type Name :depth N) (Ctor (id "8477") value ...))` with `(element-shapes ((signature Ns$Type (prop ...))))`; `readObjects` gives the objects the 11.15 JSON reads gave (fixture `test/fixtures/studio-pro-11.17/`). A missing document is `error: there is no <Type> named <Name>`. |
+| A failed command | Later commands answer `(skipped)`; earlier writes stay. |
+| `delete-document` | `Removed MyFirstModule.ZZ_Bad`; a whole-app check after it was clean. |
+| `pg_read_page` / `pg_patch_page` | Unchanged: the page reads back in the same JSON shape (an extra `depth` is ignored; 11.17 takes `paths`). |
+| `mendix_app` run | **Refuses while the model has errors** (`Cannot run the app: the project has 1 unresolved model error(s)`). Takes `timeoutSeconds` (1-120, default 60): with the default, the call outlasted the connection's own limit and nothing started; with 30 it answered `running: true` after 28 s. `app-run.mjs` sends 30 and polls. |
+| `vc_commit`, `vc_push` | Work, with no window: 9.9 s and 2.0 s; the commit carries Studio Pro's `mx_metadata` note and the push takes it to the remote. |
+| Port registration | `HTTP://127.0.0.1:7800:127.0.0.1/MCP/` and `HTTP://[::1]:7800:[::1]/MCP/` (11.15 registered `HTTP://LOCALHOST:7790/MCP/`); `app-identity.mjs` reads both. |
+| A live session with the suite loaded | `describe` passed as a read; a `create` took a restore point and owed a check; Stop was blocked with the 11.17 check command; the session ran it, it came back clean, and Stop let it end. |
+
 ## Queues, scheduled events and new microflows on 11.12.2 (SPB-055, 2026-11-19)
 
 On `tt-proof` (a Titan Time copy, 11.12.2), module `ZZ_SaveTest`, with `mx check` after every step

@@ -68,4 +68,5 @@ inside dialogs.
   - The probe refuses if Studio Pro is in front or minimized, and stops at the first step that brings it forward. `-Invoke` opens and cancels App Settings and presses File › Save All, so use it only on throwaway or proof apps.
   - The UIA3 context-menu step needs the Windows SDK's `Interop.UIAutomationClient.dll` (present on this machine). If that step works, shipping it needs a way that doesn't depend on the SDK; decide that after the probe.
   - Then change the scripts according to the probe results (criteria 2–4).
+- **Before starting (Josh, 2026-12-09):** wait for his go-ahead. Then first review every suite change made since this ticket was parked (git log on `plugins/mendix-agentic/` after 2026-12-04, plus the CHANGELOG) and update this plan and the probe to match, and only then begin.
 - Out of scope: moving save/commit/run onto the MCP server, the screen-takeover VM, the "never commit" vs `version-control` rule clash.

@@ -3,7 +3,8 @@
 // 11.15 exposes extra handlers behind execute_handler, among them vc_commit and vc_push
 // (commit and push the Mendix app through Studio Pro) and mendix_app (run, stop, status).
 // No shell hook sees these, so this hook applies the suite's rules to them:
-//   * vc_commit / vc_push: denied. Josh commits the Mendix app himself.
+//   * vc_commit / vc_push: denied to Claude directly. The version-control skill's vc.mjs (and a hands-off run's
+//     commit.mjs) call them themselves, after their own checks (lib/vc-connection.mjs); this is the only route.
 //   * mendix_app run / stop: allowed when the workspace says so (allowRunApp: true in
 //     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise asks. status passes.
 //   * Anything else (translation, knowledge base, Marketplace search/install) passes;
@@ -26,7 +27,7 @@ const action = String((input.payload && input.payload.action) || "").toLowerCase
 if (!name) {
   out("deny", "BLOCKED: execute_handler call without a handler name.");
 } else if (name === "vc_commit" || name === "vc_push" || /^vc_/.test(name)) {
-  out("deny", `BLOCKED: '${name}' changes the Mendix app's version control. Josh reviews, saves and commits the app himself; leave the change uncommitted and say so.`);
+  out("deny", `BLOCKED: '${name}' changes the Mendix app's version control. Commit, push and pull go through the version-control skill (vc.mjs), which runs its checks and then uses Studio Pro's own commit and push; don't call the handler directly.`);
 } else if (name === "mendix_app" && action !== "status") {
   const project = loadProject(projectDir(event));
   if (!(project && project.allowRunApp === true)) {

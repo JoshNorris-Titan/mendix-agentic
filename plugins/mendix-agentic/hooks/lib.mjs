@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSettings } from "../lib/settings.mjs";
+import { readScript, checkCommands } from "../lib/lisp.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
 
@@ -21,7 +22,27 @@ export const MODEL_WRITE_TOOLS = new Set([
   "ped_update_document",
   "ped_create_module",
   "pg_patch_page",
+  "lisp_run_script", // 11.17: a write only when its script has a write command (isModelWrite)
 ]);
+// Is this connection call a model write? Every MODEL_WRITE_TOOLS call is, except an 11.17 script whose commands only
+// read (find-document, list-folder, read, describe, check-errors).
+export function isModelWrite(toolName, input) {
+  const tool = toolName.startsWith(MCP_PREFIX) ? toolName.slice(MCP_PREFIX.length) : toolName;
+  if (tool === "lisp_run_script") return readScript(input && input.script).writes;
+  return MODEL_WRITE_TOOLS.has(tool);
+}
+// Which kind of connection this Studio Pro serves: "documents" (11.12.x and 11.15.x: ped_create_document,
+// ped_update_document, ped_check_errors, ...) or "script" (11.17.x: one lisp_run_script tool, tested-limits.md's 11.17
+// section). null for a version neither was tested on (11.13, 11.14, 11.16, 12.x, 10.x) or no version: read the
+// connection's own tool list then.
+export function connectionKind(version) {
+  const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
+  if (!m) return null;
+  const [maj, min] = m.slice(1).map(Number);
+  if (maj === 11 && min === 17) return "script";
+  if (maj === 11 && (min === 12 || min === 15)) return "documents";
+  return null;
+}
 
 export function readEvent() {
   try {
@@ -184,6 +205,10 @@ export function documentsWritten(toolName, input) {
     out.push({ name: `${input.moduleName}.${input.pageName}`, type: "Pages$Page" });
   } else if (tool === "ped_create_module") {
     out.push({ name: input.moduleName || input.name, type: "Projects$Module" });
+  } else if (tool === "lisp_run_script") {
+    // a create whose name is a binding, not a literal, is named after the call from Studio Pro's answer (after-tool.mjs);
+    // until then it stands as "<Module>.(new <Type>)", which no brief lists, so a builder must spell its names out
+    for (const d of readScript(input.script).docs) out.push(d.name ? { name: d.name, type: d.type } : { name: `${d.module}.(new ${d.type})`, type: d.type, unnamed: true });
   }
   return out.filter((d) => d.name && !String(d.name).startsWith("undefined"));
 }
@@ -228,12 +253,13 @@ export function writesSaveThemselves(version) {
   const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
   if (!m) return null;
   const [maj, min, patch] = m.slice(1).map(Number);
-  if (maj === 11 && min === 15) return true;
+  if (maj === 11 && (min === 15 || min === 17)) return true; // 11.17: create and update both on disk (SPB-066 probe)
   if (maj === 11 && min === 12) return patch === 6 ? true : patch < 6 ? false : null;
   return null;
 }
 
-// The argument shape ped_check_errors takes on this Studio Pro: "filters" on 11.15.x
+// The argument shape ped_check_errors takes on this Studio Pro (11.17: "script", where the check is the script command
+// check-errors through lisp_run_script): "filters" on 11.15.x
 // (`filters.documentNamePrefix`, `{}` checks the whole app), "documents" on 11.12.x (`documents: [{documentType,
 // documentName}]` required; no whole-module or whole-app check). null when the version isn't set or is one neither
 // shape was tested on (11.13, 11.14, 11.16 and later, 12.x, 10.x): read the tool's own input schema then. Like
@@ -242,6 +268,7 @@ export function errorCheckShape(version) {
   const m = String(version ?? "").match(/^(\d+)\.(\d+)\.(\d+)/);
   if (!m) return null;
   const [maj, min] = m.slice(1).map(Number);
+  if (maj === 11 && min === 17) return "script";
   if (maj === 11 && min === 15) return "filters";
   if (maj === 11 && min === 12) return "documents";
   return null;
@@ -259,6 +286,7 @@ export function errorCheckCalls(docs) {
   return {
     documents: JSON.stringify({ documents }),
     filters: docs.map((d) => JSON.stringify({ filters: { documentNamePrefix: d.name } })),
+    script: checkCommands(docs),
   };
 }
 

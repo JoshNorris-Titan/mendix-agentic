@@ -76,10 +76,14 @@ async function tool(name, args, ms) {
   if (res.result.isError) throw new Error(`${name}: ${text}`);
   return text;
 }
-// Only these three actions ever go to the handler.
+// Only these three actions ever go to the handler. 11.17's run waits for the app up to timeoutSeconds (default 60),
+// and a wait that long outlasts the connection's own limit on one call ("Request timed out", nothing started): where
+// the handler takes timeoutSeconds, a run waits 30 s and the polling below does the rest.
+let runWait = null;
 async function app(action, ms) {
   if (!["status", "run", "stop"].includes(action)) throw new Error(`refused: ${action}`);
-  const text = await tool("execute_handler", { name: "mendix_app", payload: { action } }, ms);
+  const payload = action === "run" && runWait ? { action, timeoutSeconds: runWait } : { action };
+  const text = await tool("execute_handler", { name: "mendix_app", payload }, ms);
   try { return JSON.parse(text); } catch { return { raw: text }; }
 }
 
@@ -91,9 +95,12 @@ try {
 }
 
 // Studio Pro 11.12.x's connection has no execute_handler (so no mendix_app handler): say so in one line.
+// 11.17's connection reads the model through lisp_run_script instead of ped_read_document.
+let scriptKind = false;
 try {
   const list = await post({ jsonrpc: "2.0", id: nextId++, method: "tools/list", params: {} });
   const names = ((list && list.result && list.result.tools) || []).map((t) => t.name);
+  scriptKind = names.includes("lisp_run_script");
   if (names.length && !names.includes("execute_handler")) stop(2, `NO HANDLER: this Studio Pro's connection has no execute_handler (11.12.x); ${instead()}`);
 } catch {}
 
@@ -103,6 +110,7 @@ try {
   const h = (det.handlers || [])[0];
   const actions = h && h.inputSchema && h.inputSchema.properties && h.inputSchema.properties.action && h.inputSchema.properties.action.enum;
   if (!h) stop(2, `NO HANDLER: this Studio Pro has no mendix_app handler (needs 11.15 or later); ${instead()}`);
+  if (h && h.inputSchema && h.inputSchema.properties && h.inputSchema.properties.timeoutSeconds) runWait = 30;
   if (Array.isArray(actions) && !["run", "stop", "status"].every((a) => actions.includes(a))) stop(2, `HANDLER CHANGED: mendix_app actions are now ${actions.join(", ")}; update app-run.mjs.`);
 } catch (e) {
   // Held until the first status call answers: if that fails too, the script ends in one FAILED line carrying it.
@@ -126,8 +134,14 @@ function newestBuildFile() {
 
 async function configuredPortUrl() {
   try {
-    const r = JSON.parse(await tool("ped_read_document", { documentType: "Settings$ProjectSettings", depth: 3 }));
-    const parts = r.results[0].result.settingsParts || [];
+    let settings;
+    if (scriptKind) {
+      const { results, readObjects } = await import("../../../lib/lisp.mjs");
+      settings = readObjects(results(await tool("lisp_run_script", { script: "(read (Settings$ProjectSettings nil :depth 4))" }))[0])[0].value;
+    } else {
+      settings = JSON.parse(await tool("ped_read_document", { documentType: "Settings$ProjectSettings", depth: 3 })).results[0].result;
+    }
+    const parts = settings.settingsParts || [];
     const conf = parts.find((p) => p.$Type === "Settings$ConfigurationSettings");
     const c = conf && (conf.configurations || []).find((x) => x.name === "Default") || (conf && conf.configurations[0]);
     if (c && c.runtimePortNumber) return `http://localhost:${c.runtimePortNumber}/`;
@@ -202,6 +216,8 @@ if (!status.running) {
     runAt = Date.now();
     const r = await app("run", 300000);
     say(`RUN       sent (try ${tries})${r && r.appUrl ? `; Studio Pro says ${r.appUrl}` : ""}${r && r.raw ? `; ${String(r.raw).slice(0, 200)}` : ""}`);
+    // 11.17 refuses a run while the model has errors, and says so: running again changes nothing
+    if (r && /Cannot run the app[^.]*model error/i.test(String(r.raw ?? r.message ?? JSON.stringify(r)))) stop(1, `MODEL ERRORS: Studio Pro refuses to run the app until they are fixed (${String(r.raw ?? "").slice(0, 160)}). Run check-all or check-errors, fix them, then run again.`);
     if (r && r.appUrl) status.appUrl = r.appUrl;
   }
   await run();

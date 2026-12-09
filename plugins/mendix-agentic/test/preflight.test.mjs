@@ -78,6 +78,18 @@ Request queue name: Request queue is unnamed.
   assert.equal(parseRequestQueues(netsh, 7796), 10460);
   assert.equal(parseRequestQueues(netsh, 779), null); // a prefix of the port is not the port
   assert.equal(parseRequestQueues(netsh, 7782), null);
+  // 11.17's form: the address again after the port
+  const netsh17 = `Request queue name: Request queue is unnamed.
+    Processes:
+        ID: 3184, image: C:\\Program Files\\Mendix\\11.17.0\\modeler\\studiopro.exe
+    URL groups:
+            Registered URLs:
+                HTTP://[::1]:7800:[::1]/MCP/
+                HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+`;
+  assert.equal(parseRequestQueues(netsh17, 7800), 3184);
+  assert.equal(parseRequestQueues(netsh17, 780), null);
+  assert.equal(parseRequestQueues(netsh17, 1), null);
   assert.equal(parseNetstat("  TCP    0.0.0.0:7796   0.0.0.0:0   LISTENING   4\n  TCP 127.0.0.1:50141 127.0.0.1:8797 ESTABLISHED 1988", 7796), 4);
   assert.equal(parseNetstat("  TCP    127.0.0.1:50141   127.0.0.1:7796   ESTABLISHED   1988", 7796), null);
 });

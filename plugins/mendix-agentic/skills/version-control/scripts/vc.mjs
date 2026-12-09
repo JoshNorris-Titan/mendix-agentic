@@ -12,7 +12,9 @@
 //                           no uncommitted changes). Studio Pro can't show a branch with nothing on the server.
 //
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
-// command line leaves it out. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
+// command line leaves it out. Where Studio Pro's connection has its own commit and push (vc_commit, vc_push: 11.15 and
+// 11.17, lib/vc-connection.mjs) they go through that, with no window; on 11.12, and for a commit that must combine
+// with newer work on the server, through Studio Pro's Version Control window (sp-merge.ps1) as before. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (found when this was built).
 // When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
 // sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries (rebase unless Josh's message
@@ -29,6 +31,7 @@ import { fileURLToPath } from "node:url";
 import { keptInCheckout, readSettings } from "../../../lib/settings.mjs";
 import { spend, takePass, unspend, untouched } from "../../../lib/vc-pass.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
+import { open as openVc, nothingToCommit } from "../../../lib/vc-connection.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 
@@ -96,6 +99,22 @@ const sp = (...args) => {
     return { failed: lines.find((l) => /^FAILED:/.test(l)) ?? lines[0] ?? "Studio Pro's step failed" };
   }
 };
+// Studio Pro's connection's own commit and push (11.15, 11.17), or null (11.12: its window). The same answers as sp():
+// a line on success, { failed } with Studio Pro's words otherwise. A call that timed out says "didn't finish", so the
+// step counts as unsettled (lib/vc-pass.mjs) and the callers' git checks decide what happened.
+let conn = null;
+async function connCommit(msg, { local = false } = {}) {
+  const c = await conn.commit(msg);
+  if (!c.ok) return { failed: c.timedOut ? `FAILED: Studio Pro's commit over its connection didn't finish (${c.text})` : `FAILED: Studio Pro's commit over its connection: ${c.text}` };
+  if (local) return `committed locally through Studio Pro's connection (${c.text})`;
+  const p = await conn.push();
+  if (!p.ok) return { failed: p.timedOut ? `FAILED: committed, but Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: committed, but Studio Pro's push over its connection failed: ${p.text}` };
+  return `committed and pushed through Studio Pro's connection (${c.text} ${p.text})`;
+}
+async function connPush() {
+  const p = await conn.push();
+  return p.ok ? `pushed through Studio Pro's connection (${p.text})` : { failed: p.timedOut ? `FAILED: Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: Studio Pro's push over its connection: ${p.text}` };
+}
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
 // What the step is about to do, printed before it acts; the commit message's blank lines folded.
 // It is also where the step starts acting: from here a refusal leaves Josh's message spent for this step.
@@ -157,6 +176,7 @@ const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()
 // his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
 if (pass.target && ["commit", "push", "pull"].includes(step) && pass.target.toLowerCase() !== branchNow().toLowerCase()) refuse(`Josh's message names branch ${pass.target}, but the checkout is on ${branchNow()}, and ${step} only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed`);
 if (["commit", "push", "pull"].includes(step) && !studioProOpen()) refuse(`${step} goes through Studio Pro's own Version Control, and Studio Pro isn't open on ${mpr}. Open it, then run it again.`);
+if (["commit", "push", "pull"].includes(step)) conn = await openVc(project.mcpPort);
 
 if (step === "commit") {
   if (!message || !message.trim()) refuse('commit needs a message: vc.mjs commit -m "<message>"');
@@ -178,12 +198,15 @@ if (step === "commit") {
   await settleMpr(mpr, { maxMs: 60_000 });
   const files = changed.length;
   const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
+  // the connection's own list of changes (its in-memory model too): nothing there and nothing on disk is nothing to commit
+  if (conn && behind === 0 && !files && nothingToCommit(await conn.changes())) refuse("nothing to commit: Studio Pro lists no changed documents or files, and git sees none");
+  const viaConn = !!conn && behind === 0;
   announce(behind > 0
     ? `on ${branchNow()} through Studio Pro: COMMIT Josh's changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
-    : `COMMIT AND PUSH on ${branchNow()} through Studio Pro (${changes}).`, message);
+    : `COMMIT AND PUSH on ${branchNow()} through Studio Pro${viaConn ? "'s connection, no window" : ""} (${changes}).`, message);
   const before = git("rev-parse", "HEAD");
   const serverBefore = serverNow();
-  const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : sp("-Step", "commit", "-Message", message);
+  const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : viaConn ? await connCommit(message) : sp("-Step", "commit", "-Message", message);
   if (r.failed) {
     // a Sign In or Error box during the push half, or a clash while combining, leaves a commit made but not pushed
     const now = tryGit("rev-parse", "HEAD");
@@ -213,8 +236,10 @@ if (step === "commit") {
   if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
   const serverAt = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
   const remoteBefore = serverAt();
-  announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro`);
-  const r = sp("-Step", "push");
+  // the connection's push starts a pull flow in Studio Pro when the server has moved on, so it is used only when it hasn't
+  const viaConn = !!conn && tryGit("fetch", "-q", "origin") != null && behindBy() === 0;
+  announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro${viaConn ? "'s connection" : ""}`);
+  const r = viaConn ? await connPush() : sp("-Step", "push");
   // nothing reached the server: his ask still stands
   const giveBack = (open = false, failed = "") => { if (untouched({ before: remoteBefore, after: serverAt(), open, failed })) acting = false; };
   if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? r.failed); }
@@ -259,7 +284,7 @@ if (step === "commit") {
   let saved = null;
   if (changed.length) {
     const before = git("rev-parse", "HEAD");
-    const c = sp("-Step", "commit", "-Message", saveMsg, "-Local");
+    const c = conn ? await connCommit(saveMsg, { local: true }) : sp("-Step", "commit", "-Message", saveMsg, "-Local");
     const now = tryGit("rev-parse", "HEAD");
     if (c.failed && now && now !== before) refuse(`${c.failed}. Your changes ARE committed locally (${now.slice(0, 10)}), not pushed: never commit them again. The pull didn't run; run it again`);
     if (c.failed) refuse(/NO-LOCAL:/.test(c.failed)

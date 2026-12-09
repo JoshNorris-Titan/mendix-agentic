@@ -24,6 +24,7 @@ requested_by:
 - [ ] On 11.17 Claude creates a Java action, changes its definition, and compiles with `compile_java`
 - [ ] On 11.17 JSON structures and import/export mappings go over the connection, or the old route stays with the reason recorded
 - [ ] On 11.17 module roles on a user role and access rules change over the connection, or the old route stays with the reason recorded
+- [ ] access-rules.mjs plans 11.17 updates (moved from SPB-067), proven on `throwaway-1117`
 - [ ] Each result is in tested-limits' 11.17 section with the probe that proved it
 
 ## Notes

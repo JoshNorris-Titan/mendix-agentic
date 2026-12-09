@@ -1,0 +1,56 @@
+// Commit and push through Studio Pro's connection (its vc_commit and vc_push handlers), for vc.mjs and the hands-off
+// commit.mjs. On Studio Pro 11.15 and 11.17 these commit and push with no window: the commit carries Studio Pro's own
+// mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09). 11.12's
+// connection has no handlers, so there it is null and the callers keep Studio Pro's window (sp-merge.ps1 / sp-commit.ps1).
+//
+// Only these calls go through here: vc_commit, vc_push, and reading /version-control/*.json. Claude itself never calls
+// vc_* (hooks/guard-handlers.mjs denies it); these two scripts are the route, after their own checks.
+//
+// open(port) → null when the connection doesn't answer or has no vc_commit and vc_push; else
+//   { changes(), commits(), commit(message), push() }.
+//   commit/push → { ok: true, text } or { ok: false, text }: Studio Pro's own words either way. A timeout is
+//   { ok: false, timedOut: true }: the step may still have landed, so callers check git before saying anything.
+import { connect, resultText } from "./mcp-rpc.mjs";
+
+const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
+
+export async function open(port, { timeoutMs = 300000 } = {}) {
+  if (!port) return null;
+  let c;
+  try { c = await connect(port, { timeoutMs, client: "mendix-agentic-vc" }); } catch { return null; }
+  let names = [];
+  try {
+    const tools = (await c.rpc("tools/list", {})).tools.map((t) => t.name);
+    if (!tools.includes("execute_handler") || !tools.includes("query_handlers")) return null;
+    const det = JSON.parse(resultText(await c.rpc("tools/call", { name: "query_handlers", arguments: { operation: "getDetails", names: ["vc_commit", "vc_push"] } })));
+    names = (det.handlers || []).map((h) => h.name);
+  } catch { return null; }
+  if (!names.includes("vc_commit") || !names.includes("vc_push")) return null;
+
+  async function handler(name, payload) {
+    try {
+      const res = await c.rpc("tools/call", { name: "execute_handler", arguments: { name, payload } });
+      const text = resultText(res).trim();
+      return { ok: !res.isError && OK[name].test(text), text };
+    } catch (e) {
+      const msg = String(e.message || e);
+      return { ok: false, timedOut: /timed out|timeout|aborted/i.test(msg), text: msg };
+    }
+  }
+  async function readVc(file) {
+    try {
+      const res = await c.rpc("tools/call", { name: "read_file", arguments: { path: `/version-control/${file}` } });
+      return JSON.parse(resultText(res));
+    } catch { return null; }
+  }
+  return {
+    // { changedDocuments, changedFiles } as Studio Pro sees them (its in-memory model included), or null
+    changes: () => readVc("changes.json"),
+    commits: () => readVc("commits.json"),
+    commit: (message) => handler("vc_commit", { message: String(message) }),
+    push: () => handler("vc_push", {}),
+  };
+}
+
+// Nothing for Studio Pro to commit: its own list of changes is empty on both counts.
+export const nothingToCommit = (changes) => !!changes && !(changes.changedDocuments || []).length && !(changes.changedFiles || []).length;

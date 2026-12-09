@@ -11,11 +11,13 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, isMain, MCP_PREFIX } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, isMain, isModelWrite, MCP_PREFIX } from "./lib.mjs";
 
 export function recordWrite(event) {
   const toolName = String(event.tool_name || "");
   if (!toolName.startsWith(MCP_PREFIX)) return;
+  // Studio Pro 11.17: a script that only reads gets no restore point and owes no check
+  if (toolName.endsWith("lisp_run_script") && !isModelWrite(toolName, event.tool_input)) return;
   const dir = projectDir(event);
   const now = Date.now();
   try {

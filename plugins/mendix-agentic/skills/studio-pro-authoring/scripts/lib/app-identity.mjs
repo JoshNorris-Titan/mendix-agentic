@@ -60,7 +60,9 @@ export function parseNetstat(text, port) {
 // `netsh http show servicestate view=requestq` lists each request queue with its processes
 // and URLs, and needs no admin rights. Exported for tests.
 export function parseRequestQueues(text, port) {
-  const want = new RegExp(`^HTTPS?://[^/\\s]*:${port}/`, "i");
+  // 11.12/11.15 register "HTTP://LOCALHOST:7796/MCP/"; 11.17 adds the address after the port:
+  // "HTTP://127.0.0.1:7800:127.0.0.1/MCP/" and "HTTP://[::1]:7800:[::1]/MCP/"
+  const want = new RegExp(`^HTTPS?://[^/\\s]*?:${port}(:[^/\\s]*)?/`, "i");
   for (const block of String(text).split(/^Request queue name:/m)) {
     const urls = [...block.matchAll(/^\s+(HTTPS?:\/\/\S+)/gim)].map((m) => m[1]);
     if (!urls.some((u) => want.test(u))) continue;

@@ -13,7 +13,9 @@
 //   default            Studio Pro is closed first (a model write reaches the .mpr ~5 s after the call returns,
 //                      proven in testing), then git commits and pushes from the command line (no Studio Pro note)
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
-//                      sp-commit.ps1 presses Studio Pro's own Commit and Push, which adds Studio Pro's note
+//                      Studio Pro commits and pushes, which adds Studio Pro's note: through its connection's own
+//                      vc_commit and vc_push where it has them (11.15, 11.17; lib/vc-connection.mjs, no window), else
+//                      sp-commit.ps1 presses its Commit and Push (11.12)
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
 // Once the app is pushed, the ticket's side repo (the project's own tests repo, side-repos.mjs) is
 // committed and pushed to its ticket/<id> too; a side push that fails is reported, not fatal, since the app is in.
@@ -24,6 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
+import { open as openVc } from "../../../lib/vc-connection.mjs";
 import { fingerprint } from "./gate-result.mjs";
 import { notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
@@ -103,7 +106,17 @@ console.log(`mx check: ${check.stdout.trim().split("\n").pop()}`);
 
 const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {
-  console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
+  const conn = await openVc(project.mcpPort);
+  if (conn) {
+    const before = git("rev-parse", "HEAD");
+    const c = await conn.commit(`${ticket}: ${title}`);
+    const made = git("rev-parse", "HEAD") !== before;
+    if (!made) refuse(`Studio Pro's commit over its connection made no commit: ${c.text}`);
+    const p = await conn.push();
+    console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
+  } else {
+    console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
+  }
   const local = git("rev-parse", "HEAD"), remote = git("ls-remote", "origin", `refs/heads/${want}`).split(/\s/)[0];
   if (local !== remote) refuse(`Studio Pro committed, but the remote ${want} is ${remote}, not ${local}`);
   let note = "";

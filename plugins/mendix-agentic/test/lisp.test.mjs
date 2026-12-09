@@ -1,0 +1,145 @@
+// lib/lisp.mjs: Studio Pro 11.17's model scripts (lisp_run_script) as the suite reads them, and check-all.mjs against
+// a fake 11.17 connection. The fixture is a real answer from the 11.17 throwaway copy (SPB-066 probe, 2026-12-09).
+// Run with: node --test plugins/mendix-agentic/test/*.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const L = await import(new URL("../lib/lisp.mjs", import.meta.url).href);
+const { connectionKind, errorCheckShape, writesSaveThemselves, isModelWrite } = await import(new URL("../hooks/lib.mjs", import.meta.url).href);
+const FIX = path.join(PLUGIN, "test", "fixtures", "studio-pro-11.17");
+
+test("connection kind, error-check shape and saving by version", () => {
+  assert.deepEqual(["11.17.0", "11.17.3", "11.15.0", "11.12.6", "11.12.2", "11.16.0", "11.18.0", "12.0.0", null].map(connectionKind),
+    ["script", "script", "documents", "documents", "documents", null, null, null, null]);
+  assert.equal(errorCheckShape("11.17.0"), "script");
+  assert.equal(writesSaveThemselves("11.17.1"), true);
+});
+
+test("parse: strings in either quote with escapes, keywords, numbers, commas as space", () => {
+  const [f] = L.parse(`(create Constants$Constant Main 'Folder/Sub' (Constant "Say \\"hi\\"\\n" :type 'String', 42))`);
+  assert.equal(f.items[0].v, "create");
+  assert.equal(f.items[3].v, "Folder/Sub");
+  const c = f.items[4];
+  assert.equal(c.items[1].v, 'Say "hi"\n');
+  assert.deepEqual(c.items[2], { t: "kw", v: "type" });
+  assert.deepEqual(c.items[4], { t: "num", v: 42 });
+  assert.throws(() => L.parse("(read (A B)"), /unbalanced/);
+  assert.throws(() => L.parse("(read 'x)"), /unclosed string/);
+});
+
+test("readScript: reads vs writes, and the documents each write touches", () => {
+  const r = L.readScript("(find-document Pages$Page Main) (list-folder Main) (read (Pages$Page Main.P :depth 2)) (describe Microflows$Microflow) (check-errors :type Pages$Page :document Main.P)");
+  assert.equal(r.writes, false);
+  assert.deepEqual(r.forms.find((f) => f.check).check, { type: "Pages$Page", document: "Main.P", page: false });
+  const w = L.readScript(`(create-module Sales) (create Enumerations$Enumeration Sales "Enums" (Enumeration 'Status')) (update Security$ProjectSecurity nil (set (id "a1") :strictMode true)) (update Security$ModuleSecurity Sales (insert (into moduleRoles) (ModuleRole "User"))) (delete-document Microflows$Microflow Sales.ACT_Old)`);
+  assert.equal(w.writes, true);
+  assert.deepEqual(w.docs.map((d) => [d.name, d.type]), [
+    ["Sales", "Projects$Module"], ["Sales.Status", "Enumerations$Enumeration"], ["Security$ProjectSecurity", "Security$ProjectSecurity"],
+    ["Sales", "Security$ModuleSecurity"], [L.WHOLE_APP, ""],
+  ]);
+  // an unknown command counts as a write; so does a script that doesn't parse but names a write
+  assert.equal(L.readScript("(frobnicate x)").writes, true);
+  assert.equal(L.readScript("(update A B (set (id 'x') :y 1)").writes, true);
+  assert.equal(L.readScript("(read (A B)").writes, false);
+  assert.equal(isModelWrite("mcp__mendix__lisp_run_script", { script: "(read (A B))" }), false);
+  assert.equal(isModelWrite("mcp__mendix__ped_update_document", {}), true);
+});
+
+test("readObjects: a real 11.17 read becomes the objects a JSON read gave", () => {
+  const text = fs.readFileSync(path.join(FIX, "read-three-documents.txt"), "utf8");
+  const [answer] = L.results(text);
+  const [dm, sec, mf] = L.readObjects(answer);
+  assert.equal(dm.query, "DomainModels$DomainModel MyFirstModule");
+  assert.equal(dm.value.$Type, "DomainModels$DomainModel");
+  assert.deepEqual(dm.value.entities, []);
+  assert.equal(dm.value.annotations[0].$Type, "DomainModels$Annotation");
+  assert.deepEqual(dm.value.annotations[0].location, [60, 240]);
+  assert.match(dm.value.annotations[0].caption, /module\. \r\n\r\nAdd new/);
+  assert.equal(sec.value.securityLevel, "CheckNothing");
+  assert.equal(sec.value.userRoles[0].name, "Administrator");
+  assert.ok(sec.value.userRoles[0].moduleRoles.includes("MyFirstModule.User"));
+  assert.equal(mf.value.name, "MyFirstLogic");
+  assert.equal(mf.value.applyEntityAccess, false);
+  assert.deepEqual(mf.value.allowedModuleRoles, []);
+  const flow = mf.value.flows[0];
+  assert.equal(flow.$Type, "Microflows$SequenceFlow");
+  assert.deepEqual(flow.origin, { $ref: "1dae" });
+  assert.throws(() => L.readObjects("error: there is no Constants$Constant named Main.Nope"), /there is no/);
+});
+
+test("answers: results per command, created names, clean checks, check ids, find-document", () => {
+  assert.deepEqual(L.results([{ type: "text", text: '("Created Main.A" "(skipped)")' }]), ["Created Main.A", "(skipped)"]);
+  assert.deepEqual(L.createdNames('("Created Main.A" "Created Core.B")'), ["Main.A", "Core.B"]);
+  assert.equal(L.isClean("No problems found\n<system-reminder>x</system-reminder>"), true);
+  assert.equal(L.checkId('(problems (Main.A Constants$Constant (error "x" ("-"))) :check 3 :page (1 1 1))'), 3);
+  assert.deepEqual(L.documentsListed('(documents (Main.Home_Web "") (Main.ACT_A "Flows/Sub"))'), [
+    { qualifiedName: "Main.Home_Web", module: "Main", name: "Home_Web", folder: "" },
+    { qualifiedName: "Main.ACT_A", module: "Main", name: "ACT_A", folder: "Flows/Sub" },
+  ]);
+  assert.deepEqual(L.checkCommands([{ name: "Main", type: "Projects$Module" }, { name: "Security$ProjectSecurity", type: "Security$ProjectSecurity" }, { name: "Main.P", type: "Pages$Page" }]),
+    ["(check-errors :type DomainModels$DomainModel :document Main)", "(check-errors :type Security$ProjectSecurity)", "(check-errors :type Pages$Page :document Main.P)"]);
+  assert.deepEqual(L.checkCommands([{ name: "Main.P", type: "Pages$Page" }, { name: L.WHOLE_APP, type: "" }]), ["(check-errors)"]);
+});
+
+// A fake 11.17 connection: tools/list offers lisp_run_script; check-errors answers from `broken` (exact case, prefix),
+// and a read of a name not in `known` is an error.
+function studioPro1117(known, broken = {}) {
+  const scripts = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const msg = body ? JSON.parse(body) : {};
+      const send = (result) => { res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" }); res.end(msg.id === undefined ? "" : JSON.stringify({ jsonrpc: "2.0", id: msg.id, result })); };
+      if (msg.method === "tools/list") return send({ tools: [{ name: "lisp_run_script" }, { name: "execute_handler" }] });
+      if (msg.method !== "tools/call") return send({});
+      const script = msg.params.arguments.script;
+      scripts.push(script);
+      const doc = (script.match(/:document (\S+?)\)/) || [])[1];
+      const read = (script.match(/\(read \(\S+ (\S+) /) || [])[1];
+      let out;
+      if (read) out = known.includes(read) ? `(read-result (X ${read}) (Constant (id "a1") "${read}"))` : `error: there is no X named ${read}`;
+      else {
+        const hit = Object.keys(broken).filter((n) => doc && n.startsWith(doc));
+        out = hit.length ? `(problems ${hit.map((n) => `(${n} X (error "${broken[n]}" ("-")))`).join(" ")} :check 9 :page (1 ${hit.length} ${hit.length}))` : "No problems found";
+      }
+      send({ content: [{ type: "text", text: `(${JSON.stringify(out)})` }] });
+    });
+  });
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve({ port: server.address().port, scripts, close: () => server.close() })));
+}
+
+function checkAll(ws, args) {
+  return new Promise((resolve) => {
+    const p = spawn("node", [path.join(PLUGIN, "skills", "studio-pro-authoring", "scripts", "check-all.mjs"), ...args], { cwd: ws });
+    let out = "";
+    p.stdout.on("data", (d) => (out += d));
+    p.on("close", (code) => resolve({ code, out, summary: JSON.parse(out.trim().split("\n").pop()) }));
+  });
+}
+
+test("check-all on 11.17: check-errors per document, a missing name is NOT FOUND, errors counted; no version needed", async () => {
+  const sp = await studioPro1117(["Main.ACT_A", "Main.ACT_B"], { "Main.ACT_B": "No action defined" });
+  const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-ca17-"));
+  try {
+    fs.mkdirSync(path.join(ws, ".claude"));
+    for (const version of ["11.17.0", undefined]) {
+      fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "T", checkout: ".", mcpPort: sp.port, ...(version ? { studioProVersion: version } : {}) }));
+      sp.scripts.length = 0;
+      const r = await checkAll(ws, ["--docs", "Microflow:Main.ACT_A,Microflow:Main.ACT_B,Microflow:Main.ACT_Nope,Main", "--retries", "0"]);
+      assert.equal(r.code, 1, r.out);
+      assert.deepEqual(r.summary.results.map((x) => x.status), ["CLEAN", "ERRORS", "UNKNOWN", "ERRORS"], r.out);
+      assert.match(r.out, /NOT FOUND: there is no X named Main\.ACT_Nope/);
+      assert.match(r.out, /\[error\] No action defined/);
+      assert.ok(sp.scripts.includes("(check-errors :type Microflows$Microflow :document Main.ACT_A)"), sp.scripts.join("\n"));
+      assert.ok(sp.scripts.includes("(check-errors :document Main)"), sp.scripts.join("\n"));
+    }
+  } finally { sp.close(); fs.rmSync(ws, { recursive: true, force: true }); }
+});

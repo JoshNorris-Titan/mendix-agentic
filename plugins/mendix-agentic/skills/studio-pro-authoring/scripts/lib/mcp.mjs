@@ -1,10 +1,14 @@
 // Minimal read-only client for the Studio Pro connection (the mendix MCP server), for scripts
 // that run outside a Claude session. Same protocol as studio-pro-authoring/scripts/mcp-call.mjs.
-// Only read tools are allowed through it; a write tool name is refused before anything is sent.
+// Only read tools are allowed through it; a write tool name is refused before anything is sent. On Studio Pro 11.17 the
+// model is read through lisp_run_script, which goes through only when every command in the script reads
+// (lib/lisp.mjs); readDocument, findDocuments and listMicroflows give the same answers on either kind of connection.
+import { readScript, results, readObjects, documentsListed } from "../../../../lib/lisp.mjs";
 
 const READ_TOOLS = new Set([
   "list_modules", "ped_find_document", "ped_list_folder", "ped_read_document",
   "pg_read_page", "ped_get_schema", "ped_check_errors", "read_file", "glob", "query_handlers",
+  "lisp_run_script", // only a script whose commands all read
 ]);
 
 export async function connect(port, { timeoutMs = 120000 } = {}) {
@@ -30,11 +34,25 @@ export async function connect(port, { timeoutMs = 120000 } = {}) {
   return {
     async call(tool, args = {}) {
       if (!READ_TOOLS.has(tool)) throw new Error(`refused: ${tool} is not a read-only tool`);
+      if (tool === "lisp_run_script" && readScript(args.script).writes) throw new Error("refused: this script writes; the read client only reads");
       const res = await post({ jsonrpc: "2.0", id: nextId++, method: "tools/call", params: { name: tool, arguments: args } });
       if (!res || res.error) throw new Error(`${tool}: ${JSON.stringify(res && res.error)}`);
       const text = res.result.content.map((c) => c.text ?? "").join("\n");
       if (res.result.isError) throw new Error(`${tool}: ${text}`);
       return text;
+    },
+    // "script" when the connection edits the model through lisp_run_script (11.17), else "documents" (ped_* tools)
+    async kind() {
+      if (!this._kind) {
+        const res = await post({ jsonrpc: "2.0", id: nextId++, method: "tools/list", params: {} });
+        const names = ((res && res.result && res.result.tools) || []).map((t) => t.name);
+        this._kind = names.includes("lisp_run_script") ? "script" : "documents";
+      }
+      return this._kind;
+    },
+    // one script, its answers one per command
+    async script(text) {
+      return results(await this.call("lisp_run_script", { script: text }));
     },
     async json(tool, args = {}) {
       const text = await this.call(tool, args);
@@ -44,8 +62,37 @@ export async function connect(port, { timeoutMs = 120000 } = {}) {
   };
 }
 
+// One document as an object ({ $Type, <prop>: value, ... }), on either kind of connection. name: "Module.Doc", a module
+// for a module's domain model or security, or null for a project's settings, security or navigation.
+export async function readDocument(client, documentType, name, { depth = 4 } = {}) {
+  if ((await client.kind()) === "script") {
+    const [answer] = await client.script(`(read (${documentType} ${name ?? "nil"} :depth ${Math.min(8, Math.max(1, depth))}))`);
+    const r = readObjects(answer)[0];
+    if (!r) throw new Error(`read ${documentType} ${name}: ${String(answer).slice(0, 200)}`);
+    return r.value;
+  }
+  const res = await client.json("ped_read_document", { documentType, ...(name ? { documentName: name } : {}), depth });
+  return res.results[0].result;
+}
+
+// The documents of one type in a module: [{ qualifiedName, name, folder }].
+export async function findDocuments(client, moduleName, documentType) {
+  if ((await client.kind()) === "script") {
+    const [answer] = await client.script(`(find-document ${documentType} ${moduleName})`);
+    if (/^\s*\(?['"]?error:/i.test(answer)) throw new Error(answer.split("\n")[0]);
+    return documentsListed(answer).map(({ qualifiedName, name, folder }) => ({ qualifiedName, name, folder }));
+  }
+  const found = await client.json("ped_find_document", { moduleName, documentType });
+  return (found.foundDocuments || []).map((d) => ({ qualifiedName: d.qualifiedName, name: d.qualifiedName.split(".").pop(), folder: d.folderPath || d.folder || "" }));
+}
+
 // Every microflow under a module folder, recursively: [{ name, qualifiedName, folder }].
 export async function listMicroflows(client, moduleName, folderPath) {
+  if ((await client.kind()) === "script") {
+    const all = await findDocuments(client, moduleName, "Microflows$Microflow");
+    const base = (folderPath || "").replace(/^\/+|\/+$/g, "");
+    return all.filter((d) => !base || d.folder === base || d.folder.startsWith(`${base}/`));
+  }
   const out = [];
   async function walk(path) {
     const args = path ? { moduleName, folderPath: path } : { moduleName };

@@ -2,7 +2,7 @@
 id: SPB-069
 title: "Commit and push through the connection instead of clicking Studio Pro's Commit window"
 type: story
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-066
 estimate: M

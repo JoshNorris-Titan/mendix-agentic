@@ -8,7 +8,7 @@
 //
 // A part that fails is logged on stderr and the others go on; the preflight turns its own failure into a
 // question to Josh, as it did when it ran as its own hook.
-import { readEvent, projectDir, answer } from "./lib.mjs";
+import { readEvent, projectDir, answer, isModelWrite, MCP_PREFIX } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
@@ -31,6 +31,8 @@ try {
 
 const tool = String(event.tool_name || "");
 if (tool === "Bash" || tool === "PowerShell") process.exit(0);
+// Studio Pro 11.17: a script whose commands only read (find, read, describe, check-errors) is no write
+if (tool === `${MCP_PREFIX}lisp_run_script` && !isModelWrite(tool, event.tool_input)) process.exit(0);
 
 try {
   const { recordWrite } = await import("./before-write.mjs");
