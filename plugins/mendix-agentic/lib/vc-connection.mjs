@@ -1,7 +1,9 @@
 // Commit and push through Studio Pro's connection (its vc_commit and vc_push handlers), for vc.mjs and the hands-off
-// commit.mjs. On Studio Pro 11.15 and 11.17 these commit and push with no window: the commit carries Studio Pro's own
-// mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09). 11.12's
-// connection has no handlers, so there it is null and the callers keep Studio Pro's window (sp-merge.ps1 / sp-commit.ps1).
+// commit.mjs. On Studio Pro 11.17 these commit and push with no window: the commit carries Studio Pro's own
+// mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09). Everywhere else
+// this is null and the callers keep Studio Pro's window (sp-merge.ps1 / sp-commit.ps1): 11.12's connection has no
+// handlers, and on 11.15 vc_commit outlasts the connection's 30 s limit on a call and makes no commit (SPB-069, tried
+// twice on an Ameristar copy; the spike for 11.15 is its own ticket). MIN_VERSION is the first version proven.
 //
 // Only these calls go through here: vc_commit, vc_push, and reading /version-control/*.json. Claude itself never calls
 // vc_* (hooks/guard-handlers.mjs denies it); these two scripts are the route, after their own checks.
@@ -13,11 +15,21 @@
 import { connect, resultText } from "./mcp-rpc.mjs";
 
 const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
+export const MIN_VERSION = [11, 17];
+// "11.17.0" → true when it is MIN_VERSION or later
+export function provenVersion(version) {
+  const m = String(version ?? "").match(/^(\d+)\.(\d+)/);
+  if (!m) return false;
+  const [maj, min] = [Number(m[1]), Number(m[2])];
+  return maj > MIN_VERSION[0] || (maj === MIN_VERSION[0] && min >= MIN_VERSION[1]);
+}
 
 export async function open(port, { timeoutMs = 300000 } = {}) {
   if (!port) return null;
   let c;
   try { c = await connect(port, { timeoutMs, client: "mendix-agentic-vc" }); } catch { return null; }
+  // Studio Pro names its own version in the handshake ("mendix-studio-pro" "11.17.0")
+  if (!provenVersion(c.init && c.init.serverInfo && c.init.serverInfo.version)) return null;
   let names = [];
   try {
     const tools = (await c.rpc("tools/list", {})).tools.map((t) => t.name);
