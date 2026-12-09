@@ -53,8 +53,8 @@ Every rule on a stored entity follows all of these:
    of date" until Josh clicked Update security in the domain model editor, which no tool can do
    (seen on 11.15.0, Ameristar Orion X). Update security fills in exactly these missing
    entries, so sending them should make it unnecessary. **Unverified on 11.15:** until a run
-   proves it, if the whole-app check still reports out-of-date entity access, park it as Josh's
-   Update security step in Sitting B (the mendix-starter plugin's `new-mendix-project/reference/manual-steps.md`, for a new app).
+   proves it, if an error check (the domain model's, or the one that lists why Gate 5's
+   build refused) still reports out-of-date entity access, park it as Josh's Update security step in Sitting B (the mendix-starter plugin's `new-mendix-project/reference/manual-steps.md`, for a new app).
 
 ```json
 {"path": "/entities/4/accessRules", "operation": {"type": "add", "value": {

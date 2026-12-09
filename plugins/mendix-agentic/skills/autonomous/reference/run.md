@@ -97,7 +97,8 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   in to as each role. The app is still started for the unit tests.
 - **Start the app once, whatever the project's rules say.** Even a project with no unit tests (its
   rules may forbid them) gets one `run-app.ps1 -Action start` after the build, then `-Action stop`:
-  Studio Pro finds some errors only when it deploys, and its own error check misses them. A start
+  Studio Pro finds some errors only when it deploys, and its own error check misses them. That
+  start is Gate 5's whole-app error check (`gate-5-prove` step 1), done once at Gate 5. A start
   that fails is a red Gate 5. The summary lists the clicks for Josh to try where the project's
   rules ask for that.
 - **What shows outside.** The plan's title (its `# <TICKET> — <title>` line) becomes the commit
@@ -159,7 +160,8 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
 4. **Gate 5:** `mendix-agentic:gate-5-prove`: the unit tests through the remote API (all of
    them, the new ones included), and each changed screen as each affected role with
    `node <scripts>/role-screens.mjs --ticket <TICKET> --roles <roles> --screen <name>:<control>,...`
-   (the app must be running: `powershell -File <scripts>/run-app.ps1 -Action start`). No screen
+   (the app must be running: the one `powershell -File <scripts>/run-app.ps1 -Action start` of
+   `gate-5-prove` step 1, its error check; don't start it again). No screen
    changed: say so, and still check home for each affected role. A change to the theme's styling
    also lists every screen it can reach and, where the project allows running the app, pictures
    them before and after (`gate-5-prove`, *Styling reach*). Then stop the app

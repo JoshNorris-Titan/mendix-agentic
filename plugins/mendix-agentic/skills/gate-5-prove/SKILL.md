@@ -1,6 +1,6 @@
 ---
 name: gate-5-prove
-description: Gate 5 of the mendix-agentic workflow — prove the change works with evidence, not claims. Error checks, unit tests run by Claude (Unit Testing remote API on localhost), each changed screen in the running app beside the design Josh approved at Gate 1 with every difference named, every screen a theme styling change can reach (before and after pictures where running the app is allowed), new tests written without blind spots, and an honest report of anything not run. Use after Gate 4's fixes are in, or when Josh says "test it", "prove it" or "gate 5".
+description: Gate 5 of the mendix-agentic workflow — prove the change works with evidence, not claims. The error check (the local build and start covers the whole app), unit tests run by Claude (Unit Testing remote API on localhost), each changed screen in the running app beside the design Josh approved at Gate 1 with every difference named, every screen a theme styling change can reach (before and after pictures where running the app is allowed), new tests written without blind spots, and an honest report of anything not run. Use after Gate 4's fixes are in, or when Josh says "test it", "prove it" or "gate 5".
 ---
 
 # Gate 5 — prove it works
@@ -8,31 +8,86 @@ description: Gate 5 of the mendix-agentic workflow — prove the change works wi
 Report every result as **the call that ran and what it returned**, or as **NOT RUN** with what it
 needs. "It passed" with no output is not a result.
 
-## 1. Error check
+## 1. Error check: the local build
 
-`ped_check_errors` on the whole app, after the last fix: the whole app clean, not only the
-documents in the plan. Quote the result. On 11.15.x that is the call with no filter
-(`{}`); 11.12.x has no whole-app form (`{}` and `filters` are input errors), so every document is
-named: `studio-pro-authoring/reference/expressions-and-errors.md`, *The whole-app check on 11.12.x*.
-On any other version, or none set, read the tool's input schema: `filters` means the 11.15.x form,
-`documents` the 11.12.x one.
+Every document written was checked right after its write (Gate 3). What is left is a change that
+broke a document nobody touched, and the local build covers that: it refuses to finish while any
+document in the app has an error. So the build and start below is the whole-app check, with no
+separate sweep of every document. Do it after the last fix, **whether or not the project has unit
+tests**.
+
+**Where Claude may run the app**, start it, or restart it if it was already running before the
+last change (a saved change reaches a running app only when it is rebuilt and restarted, so a build
+from before the change proves nothing about it):
+
+- **A hands-off run**, whatever the project's rules say: `autonomous/scripts/run-app.ps1 -Action
+  start` (`-Action stop` first if it is running), on every version (`autonomous/reference/run.md`).
+  This is the one start Gate 5 needs: the unit tests and the screens use it.
+- **A session Josh drives, with `allowRunApp: true`:**
+  `studio-pro-authoring/scripts/app-run.mjs --restart`. Where that answers `NO HANDLER` (the
+  connection can't run the app, as on 11.12.x), `run-app.ps1 -Action stop` then `-Action start`,
+  which needs the workspace's `autonomous` block; without one Claude has no local run to drive, so
+  use the fallback below.
+- `app-run.mjs` answering `REFUSED` (`allowRunApp` isn't true): use the fallback below.
+
+Then read the result:
+
+1. **Clean:** a fresh build that started. `app-run.mjs` shows it as `BUILD     fresh files under
+   deployment/` and `RUNNING`, ending with the `URL=` line; `run-app.ps1 -Action start` as its
+   `started: <url> answered 200` line. `app-run.mjs`'s `WARNING ... previous build` is not a fresh
+   build: stop the app and start it again. Report `ERROR CHECK` as that result, quoting the lines.
+2. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT` or `FAILED:`; `run-app.ps1`'s
+   `FAILED:`, which names a Studio Pro window such as "... contains errors"): look for errors
+   first, because the scripts can't always tell a refusal over errors from other trouble. On
+   11.15.x one `ped_check_errors` call with no filter (`{}`) lists every error. On 11.12.x check
+   the plan's documents (the shape in `studio-pro-authoring/reference/expressions-and-errors.md`);
+   if they are clean, ask Josh for what Studio Pro's Errors pane lists (in a hands-off run,
+   `mx check` on the saved model, with Studio Pro closed, then reopened with `open-app.ps1`). Quote
+   what you find. Fix each error this change caused, each fix re-checked, then start the app again;
+   an error that was already there is reported, not hidden. A "contains errors" refusal is an
+   error result even when no check finds the error (deploying finds some the checks miss): quote
+   it, and `ERROR CHECK` is not clean. It is clean only once a build has started. **In a hands-off
+   run** a start that fails is a red Gate 5 (`run.md`): an error the run's own change caused may be
+   fixed, then a fresh Gate 4 review, Gate 4 recorded again, and Gate 5 again; anything else is
+   `gate-result.mjs 5 red "<reason>"`, and the run parks.
+3. **No error found, no "contains errors", and still no start** (a port in use, another dialog,
+   a timeout), or `app-run.mjs` ending another way (`NO CONNECTION`, `NO PORT`, `HANDLER CHANGED`):
+   nothing was built, so nothing was checked. Fix that and start again. In a session Josh drives,
+   the fallback below is the other way out, saying why; with no connection at all, `ERROR CHECK`
+   is **NOT RUN: <why>**. **In a hands-off run** there is no fallback: a start that fails is
+   `gate-result.mjs 5 red "<reason>"`, and the run parks (`run.md`).
+
+**Fallback, where Claude can't run the app** (a session Josh drives only: `allowRunApp` off, no
+local run Claude can drive, or no build could start for a reason that isn't an error):
+`ped_check_errors`, after the last fix. If Josh runs the app himself for the unit tests (step 2) and it starts on the change,
+quote that too: it is the same whole-app check.
+
+- **11.15.x:** one call with no filter (`{}`). It is a single cheap call and checks the whole app.
+- **11.12.x:** every document in the plan's documents list, and any added during the build, in
+  one call with several entries. Report `ERROR CHECK` with **the whole app was not checked:
+  <why>**.
+- **Any other version, or none set:** read the tool's input schema. `filters` means the 11.15.x
+  form, `documents` the 11.12.x one.
+
+Either way, a result whose `Check ID` is the same as the previous check's after a write is stale,
+not a verdict (`expressions-and-errors.md`). In a hands-off run, `gate-result.mjs 5 green` also
+runs `mx check` on the whole saved model (`autonomous/reference/run.md`).
 
 ## 2. Unit tests
 
 **Not on a project with `tests.unit: false`** (`node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" tests`):
 it has no unit tests by its own choice. Report `UNIT TESTS none (this project has no unit tests)`,
-skip steps 2 and 5, never propose installing the module, and put the clicks Josh should try in
+skip this step and step 5, never propose installing the module, and put the clicks Josh should try in
 the running app under `NEW TESTS` instead.
 
 Needs the Unit Testing module and its remote API enabled in the **local** configuration only
 (the model-setup step adds both). Until then, report **NOT RUN: no Unit Testing module yet**.
 
 When present:
-1. Start the app, or **restart it if it was already running before the last change**
-   (`studio-pro-authoring/scripts/app-run.mjs --restart`; on 11.12.x,
-   `autonomous/scripts/run-app.ps1 -Action stop` then `-Action start`), and wait for startup to
-   finish. A saved change reaches a running app only when it is rebuilt and restarted, so tests
-   run against an app started before the change test the old model.
+1. The app must be running on the change: the build and start at step 1. Where step 1 used the
+   fallback in a session Josh drives because Claude can't run the app, the run is Josh's: ask him
+   to run the app on the change (F5) and say when it is up, then go on. Where the app can't be run
+   at all, the tests are **NOT RUN: <why>**.
 2. Run `studio-pro-authoring/scripts/run-unit-tests.mjs --mcp-port <port> --expect <new tests>`
    (localhost only) and quote its output. A test it reports as DID NOT RUN or NOT DISCOVERED is
    reported as such, never as passed.
@@ -110,8 +165,8 @@ important first, and report the pictures as NOT RUN: running the app is off for 
 
 ## 3b. Who can see each widget, on every page written
 
-If any page was written, once Josh has saved and the app has run on the change (step 2's
-restart), run `studio-pro-authoring/scripts/role-visibility.mjs check` and quote it. It compares
+If any page was written, once Josh has saved and the app has run on the change (step 1's
+build and start), run `studio-pro-authoring/scripts/role-visibility.mjs check` and quote it. It compares
 who could see each widget in the build before each page's first write with the build now.
 `LOST`, `ROLES` and `CONDITION` lines must each be meant; one that isn't is a blocker. `STALE
 BUILD` means the app hasn't run on the change: run it and check again. `NOT COMPARED` (exit 2)
@@ -165,7 +220,7 @@ never counts as passed.
 ## 6. Report
 
 ```
-ERROR CHECK  <result as returned>
+ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; on 11.12.x, the whole app was not checked: why>
 UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why> | none (this project has no unit tests)
 CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
 WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written

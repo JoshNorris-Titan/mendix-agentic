@@ -50,16 +50,21 @@ On 11.12.x `filters` and `{}` are input errors, and `documents: []` answers `No 
 having checked nothing, so it never counts. A page is `Pages$Page` in either shape.
 `scripts/check-all.mjs` picks the shape from the version.
 
-**The whole-app check on 11.12.x** (where a step asks for the whole app clean) names every
-document, as the starter's *The whole-app error check* (`new-mendix-project/reference/manual-steps.md`)
+**The whole-app check on 11.12.x** (where a step asks for the whole app clean: the starter's
+setup, turning on OQL v2, a release runbook) names every document, as the starter's *The whole-app error check* (`new-mendix-project/reference/manual-steps.md`)
 does: for each module `list_modules` shows (except `System`), list its documents from disk
 (`node "${CLAUDE_PLUGIN_ROOT}/skills/studio-pro-authoring/scripts/read-unit.mjs" --list <Module>`; on 11.12.6
 disk matches the model after every write), and send each row as one `{documentType, documentName}`
 entry: the domain model (`<Module>.(unnamed)`) as `{documentType: "DomainModels$DomainModel",
 documentName: "<Module>"}`, a page listed as `Forms$Page` as `Pages$Page`, and leave out what the
 11.12.6 connection can't read (module security, module settings, nanoflows, scheduled events,
-snippets and layouts, `tested-limits.md`; say which types were left out). Batches of 20 entries
-are a safe size. It is clean only when every batch answers `No errors found.`
+snippets and layouts, `tested-limits.md`; say which types were left out). It is clean only when
+every batch answers `No errors found.` Batches of 20 entries passed on the SPB Starter, but on Titan
+Time (11.12.6, 2026-12) 7 batches of 20, 140 documents, timed out at the connection's 30-second
+limit and had to be re-checked one document at a time: on a large app, expect slow and partial.
+**Gate 5 doesn't use this sweep.** Its whole-app check is the local build and start, which refuses
+while any document has an error (`gate-5-prove`, step 1); every document written was already
+checked after its write.
 
 - Check one document at a time where you can: a single document gives exact paths, and a
   module-wide check (11.15) lists problems without them.

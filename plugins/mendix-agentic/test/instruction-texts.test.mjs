@@ -63,10 +63,76 @@ test("error-check instructions give both argument shapes, each right for its ver
   assert.match(t, /Only 11\.12\.x and 11\.15\.x are tested: on any other version, or with\s+none set, read the tool's own input schema/);
   // the gate's message comes from errorCheckCalls in hooks/lib.mjs, which only names a shape for a tested version
   assert.match(read("hooks/lib.mjs"), /if \(maj === 11 && min === 15\) return "filters";/);
-  for (const rel of ["skills/gate-5-prove/SKILL.md", "skills/studio-pro-authoring/reference/view-entities-oql.md"]) {
-    assert.match(read(rel), /The whole-app check on 11\.12\.x/, rel);
-  }
+  assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /The whole-app check on 11\.12\.x/);
   assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
+});
+
+// SPB-073: Gate 5's whole-app check is the local build and start, not a ped_check_errors sweep of every document
+// (on 11.12.6 that sweep timed out batch after batch). Where the app can't be run it falls back: one {} call on
+// 11.15.x, the plan's documents on 11.12.x with "the whole app was not checked". The Gate 3 check stays.
+test("Gate 5's error check is the local build, with a fallback that says what it didn't check", () => {
+  const t = read("skills/gate-5-prove/SKILL.md");
+  const step1 = t.slice(t.indexOf("## 1. Error check"), t.indexOf("## 2. Unit tests"));
+  assert.match(step1, /^## 1\. Error check: the local build$/m);
+  assert.match(step1, /whole-app check/);
+  assert.match(step1, /whether or not the project has unit\s+tests/);
+  assert.match(step1, /app-run\.mjs --restart/);
+  assert.match(step1, /run-app\.ps1 -Action stop` then `-Action start`/);
+  assert.match(step1, /`allowRunApp: true`/);
+  assert.match(step1, /\*\*A hands-off run\*\*, whatever the project's rules say: `autonomous\/scripts\/run-app\.ps1 -Action\s+start`/);
+  assert.match(step1, /`app-run\.mjs` answering `REFUSED`/);
+  assert.match(read("skills/studio-pro-authoring/scripts/app-run.mjs"), /stop\(2, "REFUSED: allowRunApp is not true/);
+  // the hands-off reference starts the app once, at gate-5-prove step 1, and calls that start the error check
+  const run = read("skills/autonomous/reference/run.md");
+  assert.match(run, /That\s+start is Gate 5's whole-app error check \(`gate-5-prove` step 1\)/);
+  assert.match(run, /`gate-5-prove` step 1, its error check; don't start it again/);
+  assert.match(step1, /Where that answers `NO HANDLER`/);
+  assert.match(step1, /needs the workspace's\s+`autonomous` block/);
+  assert.match(step1, /look for errors\s+first/);
+  assert.match(step1, /"contains errors" refusal is an\s+error result/);
+  assert.match(step1, /a start that fails is a red Gate 5/);
+  assert.match(step1, /`gate-result\.mjs 5 red "<reason>"`, and the run parks/);
+  assert.match(step1, /\*\*In a hands-off run\*\* there is no fallback/);
+  assert.match(step1, /a session Josh drives only/);
+  for (const tag of ["NO CONNECTION", "NO PORT", "HANDLER CHANGED"]) {
+    assert.ok(step1.includes(tag), `step 1 names ${tag}`);
+    assert.match(read("skills/studio-pro-authoring/scripts/app-run.mjs"), new RegExp("stop\\(2, [\"`]" + tag), tag);
+  }
+  // the outputs step 1 names are ones the scripts print (in a say()/stop() call or an output line, not a comment)
+  const appRun = read("skills/studio-pro-authoring/scripts/app-run.mjs");
+  const runApp = read("skills/autonomous/scripts/run-app.ps1");
+  assert.match(step1, /`BUILD     fresh files under\s+deployment\/`/);
+  assert.match(appRun, /say\(`BUILD     fresh files under deployment\//);
+  assert.match(appRun, /stop\(1, "NOT STARTED:/);
+  assert.match(appRun, /stop\(1, `TIMEOUT:/);
+  assert.match(appRun, /stop\(2, `FAILED: /);
+  assert.match(appRun, /stop\(2, `NO HANDLER: /);
+  assert.match(appRun, /say\(`RUNNING   /);
+  assert.match(appRun, /say\(`URL=\$\{url\}`\)/);
+  assert.match(appRun, /say\("WARNING   [^"]*previous build/);
+  for (const tag of ["NOT STARTED", "TIMEOUT", "FAILED:", "NO HANDLER", "RUNNING", "URL=", "previous build"]) assert.ok(step1.includes(tag), `step 1 names ${tag}`);
+  assert.match(step1, /`started: <url> answered 200`/);
+  assert.match(runApp, /"started: \$url answered 200 after/);
+  assert.match(runApp, /Write-Output "FAILED: \$msg"/);
+  assert.match(step1, /Fix each error this change\s+caused/);
+  // the fallback: 11.15.x keeps its one call; 11.12.x checks the plan's documents and says the whole app wasn't checked
+  assert.match(step1, /\*\*11\.15\.x:\*\* one call with no filter \(`\{\}`\)/);
+  assert.match(step1, /\*\*11\.12\.x:\*\* every document in the plan's\s+documents\s+list/);
+  assert.match(step1, /the\s+whole\s+app\s+was\s+not\s+checked/);
+  assert.match(step1, /Check ID/);
+  // no sweep of every document at Gate 5, and no pointer to the 11.12.x sweep
+  assert.doesNotMatch(t, /The whole-app check on 11\.12\.x/);
+  assert.doesNotMatch(t, /the whole app clean, not only the\s+documents in the plan/);
+  assert.doesNotMatch(t, /every document is\s+named/);
+  assert.doesNotMatch(t, /every document of every module/);
+  assert.doesNotMatch(t, /read-unit\.mjs" --list/);
+  // unit tests use step 1's build rather than starting the app themselves; the report line names the build
+  const step2 = t.slice(t.indexOf("## 2. Unit tests"), t.indexOf("## 3."));
+  assert.match(step2, /the build and start at step 1/);
+  assert.match(t, /^ERROR CHECK  <the build: .*on 11\.12\.x, the whole app was not checked/m);
+  // the reference says Gate 5 doesn't use the 11.12.x sweep; Gate 3's after-write check is untouched
+  assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*Gate 5 doesn't use this sweep\.\*\*/);
+  assert.match(read("skills/gate-3-build/SKILL.md"), /Each document ends with `ped_check_errors` filtered to it\./);
 });
 
 // the builder and the build step name the screen check's newer findings: field events under ACTION,

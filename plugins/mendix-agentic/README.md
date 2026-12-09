@@ -112,7 +112,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
-| `allowRunApp` | `false` | Claude may run the app locally without asking; needed for the local screen demo and for Gate 5's pictures (the app beside the design, and before and after pictures of a styling change) |
+| `allowRunApp` | `false` | Claude may run the app locally without asking; needed for the local screen demo and for Gate 5's pictures (the app beside the design, and before and after pictures of a styling change), and for Gate 5's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, Gate 5 falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
