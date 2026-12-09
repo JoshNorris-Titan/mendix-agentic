@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.22.0 (2026-12-09)
+
+**Gate 5's whole-app error check is the local build, not a sweep of every document (SPB-073).** Gate 5 asked for
+`ped_check_errors` over the whole app. On 11.12.x there is no whole-app form, so every document of every module was
+named; in a Titan Time Gate 5 run on 11.12.6, 7 batches of 20 documents timed out at the connection's 30-second limit
+and had to be re-checked one at a time. Every document written is already checked right after its write (Gate 3),
+and a local build refuses to finish while any document in the app has an error, so a clean build and start shows
+the whole app is clean.
+- **`gate-5-prove` step 1** now builds and starts (or restarts) the app after the last fix, whether or not the project
+  has unit tests, wherever Claude may run it, and reports `ERROR CHECK` as that build's result. A hands-off run starts
+  it once with `run-app.ps1`, as before (`autonomous/reference/run.md` now says that start is the check); a session
+  Josh drives with `allowRunApp: true` uses `app-run.mjs --restart`, or `run-app.ps1` where the connection has no
+  handler to run the app (11.12.x; needs the workspace's `autonomous` block). A start that fails is looked at for errors first (on 11.15.x one
+  `{}` call lists them; on 11.12.x the plan's documents, then the Errors pane or, in a hands-off run, `mx check`), and
+  the ones this change caused are fixed; a "contains errors" refusal is never clean. Step 2's unit tests use that
+  build.
+- **Where Claude can't run the app** (`allowRunApp` off, no local run to drive, or it won't start for a reason that
+  isn't an error), it falls back to `ped_check_errors`: on 11.15.x the one call with no filter (`{}`), which is cheap
+  and still checks the whole app; on 11.12.x every document in the plan's documents list, reported with "the whole
+  app was not checked". The unit tests there still need Josh to run the app, as before (he is asked).
+- **Unchanged:** the error check after each write at Gate 3, the error gate that holds a turn while a written document
+  is unchecked, the stale-checker (`Check ID`) handling, and a hands-off run's `mx check` at Gate 5. The 11.12.x
+  whole-app sweep in `expressions-and-errors.md` stays for the steps that still ask for it (the starter's setup,
+  turning on OQL v2, a release runbook), now with the timeout seen on Titan Time.
+- **What a project must do:** nothing. A project with `allowRunApp: false` on 11.12.x gets a Gate 5 report saying the
+  whole app was not checked; turning `allowRunApp` on (with the `autonomous` block on 11.12.x) gets the build check.
+
 ## 2.21.0 (2026-11-19)
 
 **A session Josh drives can make the model-service writes once he has approved Gate 1 (SPB-057).** Until now the
