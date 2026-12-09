@@ -1,4 +1,4 @@
-﻿{
+{
   "studioPro": "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe",
   "version": "11.12.6",
   "apps": {
@@ -69,6 +69,14 @@
       "version": "11.17.0",
       "studioPro": "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe",
       "modelPort": 8801
+    },
+    "ameristar-1115-vc": {
+      "mpr": "C:/Users/Josh/Mendix/spb-069-proof/ameristar/App.mpr",
+      "port": 7790,
+      "args": [],
+      "version": "11.15.0",
+      "studioPro": "C:/Program Files/Mendix/11.15.0/modeler/studiopro.exe",
+      "modelPort": 8792
     }
   }
 }

@@ -20,6 +20,18 @@ Gate 5 step 1 asked for ped_check_errors over the whole app. On 11.12.x that mea
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] `gate-5-prove` step 1 uses the local build and start as the whole-app check; `ERROR CHECK` reports the build's result; a failed build's errors are quoted and the ones this change caused are fixed.
+- [ ] Where running the app isn't allowed or there is no local run, the fallback checks the plan's documents and says the whole app was not checked.
+- [ ] The 11.15.x one-call form decided (recommendation and pick recorded in Notes).
+- [ ] No other text asks for the whole-app sweep as a Gate 5 step; the mentions kept are listed with why.
+- [ ] The Gate 3 after-write check, the Check ID handling and the safety floor are unchanged.
+- [ ] `instruction-texts.test.mjs` matches; the suite's tests pass.
+- [ ] CHANGELOG entry; released (tag, `main`, `release` branch).
 
 ## Notes
+
+Josh's request (2026-12-09) gave the full spec and asked for a recommendation and a pick on the 11.15.x form,
+so it stands as the approved Gate 1 for this ticket.
+
+Worked in a separate worktree (`C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic-gate5`, branch `gate5-no-sweep`)
+because another session had uncommitted 11.17 work (SPB-066..072) in the main checkout.
