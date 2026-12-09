@@ -3,16 +3,16 @@
 
 # Backlog
 
-_72 tickets, 26 open._
+_73 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 14 |
+| backlog | 15 |
 | ready | 5 |
-| in-progress | 3 |
-| in-review | 4 |
+| in-progress | 2 |
+| in-review | 5 |
 | done | 41 |
 | cancelled | 5 |
 
@@ -26,7 +26,7 @@ _72 tickets, 26 open._
 | [SPB-067](SPB-067-connection-layer-speaks-11-17-s-script-tool-find.md) | Connection layer speaks 11.17's script tool — find, read, create, update, delete and check errors | story | in-review | P1 | L |
 | [SPB-068](SPB-068-safety-hooks-recognise-11-17-s-writes-restore-po.md) | Safety hooks recognise 11.17's writes — restore point, error gate, approval gate, no save note | story | in-review | P1 | M |
 | [SPB-069](SPB-069-commit-and-push-through-the-connection-instead-o.md) | Commit and push through the connection instead of clicking Studio Pro's Commit window | story | in-progress | P1 | M |
-| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | in-progress | P1 | S |
+| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | in-review | P1 | S |
 
 ## Ready to pick up
 
@@ -54,7 +54,7 @@ _done · 5/5 done_
 
 ### SPB-066 — Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can
 
-_in-progress · 0/6 done_
+_in-progress · 0/7 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ _in-progress · 0/6 done_
 | [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | backlog | P2 | L |
 | [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | backlog | P2 | L |
 | [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | backlog | P1 | M |
+| [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Commit and push through the connection on Studio Pro 11.15 — the sign-in box | spike | backlog | P3 | S |
 
 ### No epic
 
@@ -127,7 +128,7 @@ _in-progress · 0/6 done_
 | [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | ready | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
-| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | in-progress | P1 | S |
+| [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | in-review | P1 | S |
 
 ## Closed
 

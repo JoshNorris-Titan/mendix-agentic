@@ -219,7 +219,7 @@ if (step === "commit") {
       acting = false;
       refuse(`${r.failed}. Nothing was committed: put right what stopped it, then run the commit again`);
     }
-    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push` : `${r.failed}. Nothing was committed`));
+    refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push` : /didn't finish/.test(r.failed) ? `${r.failed}. No commit yet, but Studio Pro may still make it: a box in Studio Pro (a sign-in, say) holds it until someone answers. Never run the commit again; tell Josh, and check git log after he has dealt with Studio Pro` : `${r.failed}. Nothing was committed`));
   }
   console.log(r);
   if (behind > 0) { checkPushed(`committed, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed`); process.exit(0); }

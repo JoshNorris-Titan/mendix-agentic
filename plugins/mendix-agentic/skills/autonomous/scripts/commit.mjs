@@ -111,7 +111,7 @@ if (viaStudioPro) {
     const before = git("rev-parse", "HEAD");
     const c = await conn.commit(`${ticket}: ${title}`);
     const made = git("rev-parse", "HEAD") !== before;
-    if (!made) refuse(`Studio Pro's commit over its connection made no commit: ${c.text}`);
+    if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
     const p = await conn.push();
     console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
   } else {
