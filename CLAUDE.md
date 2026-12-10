@@ -113,7 +113,8 @@ browser, give the path, and wait for approval.
   on `studio-box` (apps.json writes it `~/Mendix/...`, which `open-app.ps1` and the prove scripts resolve per
   machine, SPB-100) (Studio Pro 11.12.6, MCP port 7796). It shares 11.12.6's one port setting with Brookfield
   (7795), so open either one with `powershell -File planning\tools\open-app.ps1 -App throwaway|brookfield`.
-  It refuses while another 11.12.6 Studio Pro is open, sets the port (backing up
+  It refuses while another 11.12.6 Studio Pro is open (it uses the suite's launch checks, so on 11.17.0, which
+  runs side by side, it opens beside another 11.17.0 under the launch lock; SPB-094), sets the port (backing up
   `Settings.sqlite` first), and confirms the lock file and MCP.
   A copied checkout must keep a git remote: point it at a local bare repo
   (`git init --bare <copy>-remote.git`, then `git remote add origin <that path>`, or `set-url` if origin exists), never the

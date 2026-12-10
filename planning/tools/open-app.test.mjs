@@ -209,3 +209,56 @@ test("apps.json's throwaway is written ~/Mendix/..., not one machine's user fold
   const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
   assert.equal(apps.apps.throwaway.mpr, "~/Mendix/spb-throwaway/SPB Throwaway.mpr");
 });
+
+// ---------- SPB-094: the suite's open checks, side by side on 11.17.0 ----------
+// A -WhatIf run with the real process checks on, over a stand-in process list: a function named Get-CimInstance, defined
+// before the script runs, wins over the cmdlet in the script and in launch-core.ps1, so no real Studio Pro is looked at.
+function whatIfWithProcs(f, app, procs) {
+  const list = procs.map((p) => `[pscustomobject]@{ ProcessId = ${p.pid}; ExecutablePath = ${p.exe ? `'${p.exe}'` : "$null"}; CommandLine = $null }`).join(", ");
+  const cmd = `function Get-CimInstance { @(${list}) }\n& '${script}' -App '${app}' -Config '${f.config}' -WhatIf\nexit $LASTEXITCODE`;
+  const env = { ...process.env, LOCALAPPDATA: f.local };
+  delete env.SPB_OPEN_APP_SKIP_PROCESS_CHECK;
+  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd], { encoding: "utf8", env });
+  return { status: r.status, out: r.stdout + r.stderr };
+}
+const sp = (pid, v) => ({ pid, exe: `C:\\Program Files\\Mendix\\${v}\\modeler\\studiopro.exe` });
+function withSideBySide(fn) {
+  withFixture({}, (f) => {
+    const cfg = JSON.parse(fs.readFileSync(f.config, "utf8"));
+    cfg.apps.v1117 = { ...cfg.apps.proof, version: "11.17.0", studioPro: "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" };
+    fs.writeFileSync(f.config, JSON.stringify(cfg));
+    fn(f);
+  });
+}
+
+test("on 11.17.0 another Studio Pro of the version open is no refusal, as in the suite's launchers; elsewhere it still is", () => {
+  withSideBySide((f) => {
+    const sbs = whatIfWithProcs(f, "v1117", [sp(10, "11.17.0"), sp(11, "11.12.6")]);
+    assert.equal(sbs.status, 0, sbs.out);
+    assert.match(sbs.out, /side by side: Studio Pro 11\.17\.0 is proven to run two at once/);
+    assert.doesNotMatch(sbs.out, /REFUSE/);
+    const not = whatIfWithProcs(f, "proof", [sp(10, "99.0.0")]);
+    assert.equal(not.status, 1, not.out);
+    assert.match(not.out, /not side by side: Studio Pro 99\.0\.0 refuses/);
+    assert.match(not.out, /REFUSE {2}A Studio Pro 99\.0\.0 is already open \(pid 10\)\. Close it first: they share one MCP port setting\./);
+    // nothing of the version open: no refusal either way
+    assert.equal(whatIfWithProcs(f, "proof", [sp(11, "11.12.6")]).status, 0);
+    // a Studio Pro whose version can't be read refuses on 11.17.0 too
+    const unknown = whatIfWithProcs(f, "v1117", [{ pid: 12, exe: null }]);
+    assert.equal(unknown.status, 1, unknown.out);
+    assert.match(unknown.out, /REFUSE {2}A Studio Pro whose version can't be read is open \(pid 12/);
+  });
+});
+
+test("the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check", () => {
+  const s = fs.readFileSync(script, "utf8");
+  assert.match(s, /\. \(Join-Path \$core 'launch-core\.ps1'\)/);
+  assert.match(s, /m\.sideBySide\(process\.argv\[2\]\)/);
+  assert.match(s, /\$refusals \+= @\(Get-OpenProblems \$version \$a\.mpr \$App \$sideBySide \$modelApp\)/);
+  assert.doesNotMatch(s, /function Get-LockHolder/, "the suite's Get-LockHolder, not a copy");
+  const at = (re) => { const m = re.exec(s); assert.ok(m, String(re)); return m.index; };
+  const order = [/\$launch = Enter-VersionLaunch \$version/, /\$again = @\(Get-OpenProblems /, /set-mcp-port\.mjs'\) \$version \$a\.port/,
+    /\$guard = if \(\$sideBySide\) \{ Start-PortGuard /, /Start-Process \$studioPro /, /node \(Join-Path \$here 'mcp-ping\.mjs'\)/, /Test-PortServedBy /,
+    /Compare-VersionMcpPorts /, /finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/].map(at);
+  assert.deepEqual([...order].sort((x, y) => x - y), order);
+});

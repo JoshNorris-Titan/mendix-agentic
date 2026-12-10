@@ -1,8 +1,12 @@
 # Opens one app from apps.json in Studio Pro with that app's MCP port. All apps on one Studio Pro version share a
-# single MCP port setting, so this sets it just before launching, and only when no Studio Pro of that version is open.
-# Steps: refuse if a Studio Pro of the version is open (or one whose version can't be read); back up Settings.sqlite
-# and set the port (set-mcp-port.mjs); launch; wait until the app's .mpr.lock is rewritten after the launch and names a
-# live studiopro process, clicking "Sign In Later" if Studio Pro's sign-in window shows (SPB-022); wait until the MCP port answers with the app open (mcp-ping.mjs).
+# single MCP port setting, so this sets it just before launching, and only when no Studio Pro of that version is open,
+# unless the version is proven to run two side by side (launch.mjs SIDE_BY_SIDE_VERSIONS, 11.17.0; SPB-094).
+# Steps: refuse on the suite's checks (launch-core.ps1 Get-OpenProblems: the app already open, a Studio Pro of the
+# version open on a version that isn't side by side, one whose version can't be read); take the version's launch lock
+# (Enter-VersionLaunch) and check again; back up Settings.sqlite and set the port (set-mcp-port.mjs), with the port
+# guard side by side; launch; wait until the app's .mpr.lock is rewritten after the launch and names a
+# live studiopro process, clicking "Sign In Later" if Studio Pro's sign-in window shows (SPB-022); wait until the MCP port answers with the app open (mcp-ping.mjs);
+# side by side, prove the port is the new Studio Pro's own and the version's others kept theirs; release the lock.
 # Usage: powershell -File planning\tools\open-app.ps1 -App <any key in apps.json: throwaway, brookfield, starter, starter-rehearsal, proof, brookfield-proof, tt-proof, ameristar-proof> [-ExtraArgs '--flag1 --flag2'] [-WhatIf] [-Config <apps.json>]
 #   -WhatIf runs the read-only checks and prints where each setting came from and what it would do; it writes and starts nothing.
 #   -Config reads another apps.json (open-app.test.mjs uses one); the default is the one next to this script.
@@ -72,25 +76,29 @@ if ($a.workspace) {
 $tokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'mendix-agentic') "$tokenApp.model-token"
 "settings: model port $(if ($modelPort) { $modelPort } else { '(none)' }) from $($from.modelPort); args '$($appArgs -join ' ')' from $($from.args); token name $tokenApp from $($from.tokenApp)"
 
+# SPB-094: the open-app checks and the launch lock are the suite's own (launch-core.ps1), so this opener and the suite's
+# launchers agree: the app already open, a Studio Pro whose version can't be read, the app's model-service token served
+# by another open Studio Pro, and another Studio Pro of the version open, except on a version proven to run two side by
+# side (launch.mjs SIDE_BY_SIDE_VERSIONS: 11.17.0), where every launch holds the version's launch lock from the port
+# write until its MCP answers instead, with the port guard.
+$core = [IO.Path]::GetFullPath((Join-Path $here '..\..\plugins\mendix-agentic\skills\open-studio-pro\scripts'))
+. (Join-Path $core 'launch-core.ps1')
+$launchMjs = ([Uri](Join-Path $core 'launch.mjs')).AbsoluteUri
+$sbs = node --no-warnings --input-type=module -e "const m = await import(process.argv[1]); console.log(m.sideBySide(process.argv[2]) ? 'yes' : 'no')" $launchMjs $version
+if ($LASTEXITCODE -ne 0 -or @('yes', 'no') -notcontains "$sbs") { throw "Couldn't ask launch.mjs whether Studio Pro $version runs side by side: $sbs" }
+$sideBySide = "$sbs" -eq 'yes'
+$modelApp = if ($modelPort) { $tokenApp } else { '' }
+if ($sideBySide) { "side by side: Studio Pro $version is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard" }
+else { "not side by side: Studio Pro $version refuses while another Studio Pro $version is open (they share one MCP port setting)" }
+
 $refusals = @()
 # open-app.test.mjs sets SPB_OPEN_APP_SKIP_PROCESS_CHECK=1 so a Studio Pro open on the machine can't change its
 # results; it counts only in a -WhatIf run, so a real launch always checks
 $skipProcs = $dry -and $env:SPB_OPEN_APP_SKIP_PROCESS_CHECK -eq '1'
 if ($skipProcs) { "WhatIf: skipping the open Studio Pro checks (SPB_OPEN_APP_SKIP_PROCESS_CHECK=1)" }
-$all = if ($skipProcs) { @() } else { @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'") }
-# an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess
-$unknown = @($all | Where-Object { -not $_.ExecutablePath })
-if ($unknown) { $refusals += "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', '); elevated?). Close it first." }
-$open = @($all | Where-Object { $_.ExecutablePath -like "*\$version\*" })
-if ($open) { $refusals += "A Studio Pro $version is already open (pid $($open.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
+else { $refusals += @(Get-OpenProblems $version $a.mpr $App $sideBySide $modelApp) }
+if ($refusals.Count -and -not $dry) { throw ($refusals -join ' ') }
 $lock = "$($a.mpr).lock"
-function Get-LockHolder {
-  $id = try { (Get-Content -LiteralPath $lock -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
-  if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
-}
-$held = if ($skipProcs) { $null } else { Get-LockHolder }
-if ($held) { $refusals += "$App is already open (studiopro pid $($held.Id))" }
-if ($refusals.Count -and -not $dry) { throw $refusals[0] }
 
 # Windows PowerShell 5.1's Start-Process joins its arguments with spaces and quotes none, so an argument with
 # whitespace in it (a path in studioProArgs, say) is quoted here; one already in quotes is left as it is
@@ -109,9 +117,22 @@ if ($dry) {
   exit 0
 }
 
+# One launch of the version at a time, from the port write until the new Studio Pro answers on it: the same lock file the
+# suite's launchers take (launch-core.ps1 Enter-VersionLaunch, %LOCALAPPDATA%\Mendix\launch-<version>.lock). The checks
+# run again inside it, since a launch that held it may just have opened this app.
+$launch = Enter-VersionLaunch $version (Get-LaunchWaitSeconds)
+$guard = $null
+try {
+$again = @(Get-OpenProblems $version $a.mpr $App $sideBySide $modelApp)
+if ($again.Count) { throw ($again -join ' ') }
+$all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
+# the version's other Studio Pros and their MCP ports now (side by side), to show afterwards that none lost its port
+$others = Get-VersionMcpPorts $version
 $set = node --no-warnings (Join-Path $here 'set-mcp-port.mjs') $version $a.port
 if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 "port: $set"
+# side by side, another open Studio Pro of the version may write its row over the port before this one reads it
+$guard = if ($sideBySide) { Start-PortGuard $version $a.port }
 
 # An app with a model port gets Studio Pro's internal model service on 127.0.0.1 at that port, with a new token for
 # every launch, in a file only this Windows user can read. The token is also on Studio Pro's command line, which any
@@ -165,7 +186,7 @@ do {
   Start-Sleep -Seconds 3
   if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }
   $fresh = (Test-Path -LiteralPath $lock) -and ((Get-Item -LiteralPath $lock -Force).LastWriteTime -ge $launched.AddSeconds(-2))
-  if ($fresh) { $owner = Get-LockHolder }
+  if ($fresh) { $owner = Get-LockHolder $a.mpr }
 } until ($owner -or (Get-Date) -gt $deadline)
 if (-not $owner) { Remove-TokenFiles; throw "Timed out: $App's .mpr.lock wasn't rewritten by a running Studio Pro after the launch" }
 "lock: $App is held by studiopro pid $($owner.Id)"
@@ -173,4 +194,16 @@ if (-not $owner) { Remove-TokenFiles; throw "Timed out: $App's .mpr.lock wasn't 
 $deadline = (Get-Date).AddMinutes(4)
 do { Start-Sleep -Seconds 5; if (-not $signInDone -and (Get-Date) -lt $signInDeadline) { $signInDone = Skip-SignIn }; $ping = node (Join-Path $here 'mcp-ping.mjs') $a.port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)
 "mcp: $ping"
-if (-not $ok) { Remove-TokenFiles; throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open" }
+foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
+if (-not $ok) { Remove-TokenFiles; throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $version $a.port) -join ' ')" }
+# side by side, the port answers: prove it is this Studio Pro's own, and that every other one of the version still serves
+# where it did (as the suite's launchers do; the listener table can take ~25 s to read, so only where another can be open)
+if ($sideBySide) {
+  $mine = Test-PortServedBy $a.port $owner.Id
+  if ($mine -eq $false) { throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
+  if ($null -eq $mine) { throw "Windows' listener table couldn't be read, so whether port $($a.port) is served by the Studio Pro that opened $App (pid $($owner.Id)) isn't known; don't write through it" }
+}
+$after = Get-VersionMcpPorts $version $owner.Id
+if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
+foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
+} finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch }
