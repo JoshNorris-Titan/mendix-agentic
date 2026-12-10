@@ -10,13 +10,16 @@ _106 tickets, 28 open._
 | Status | Count |
 | --- | --- |
 | backlog | 24 |
-| ready | 4 |
+| ready | 3 |
+| in-progress | 1 |
 | done | 72 |
 | cancelled | 6 |
 
 ## Now
 
-_Nothing in progress._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | in-progress | P2 | M |
 
 ## Ready to pick up
 
@@ -25,7 +28,6 @@ _Nothing in progress._
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | ready | P3 | S |
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | ready | P3 | M |
 | [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | ready | P3 | S |
-| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | ready | P2 | M |
 
 ## By epic
 
@@ -150,7 +152,7 @@ _done · 8/8 done_
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | ready | P3 | S |
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | ready | P3 | M |
 | [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | ready | P3 | S |
-| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | ready | P2 | M |
+| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | in-progress | P2 | M |
 
 ## Closed
 

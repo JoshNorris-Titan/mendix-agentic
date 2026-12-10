@@ -2,7 +2,7 @@
 id: SPB-107
 title: Open Studio Pro when the session needs it, not at session start
 type: story
-status: ready
+status: in-progress
 priority: P2
 epic: 
 estimate: M
