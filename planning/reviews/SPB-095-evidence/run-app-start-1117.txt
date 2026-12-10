@@ -1,0 +1,3 @@
+﻿11:55:35 run-app.ps1 -Action start (worktree copy, 11.17 pid 3896)
+FAILED: Studio Pro opened 'Information' instead. It says: The app cannot be deployed at this time because it contains errors. Please solve the errors listed in the Errors window. | OK. Screenshot: C:\Users\josh52\AppData\Local\Temp\run-app-ameristar-1117-115629.png
+exit 1 after 55 s

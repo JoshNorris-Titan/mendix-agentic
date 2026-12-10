@@ -1,0 +1,8 @@
+11:42:09.159 lib C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a2c44cbad13e3111c\plugins\mendix-agentic\skills\autonomous\scripts\ui.ps1, Studio Pro 16792 C:\Program Files\Mendix\11.17.0\modeler\studiopro.exe
+-- scenario 1: suspended throughout, a raw FindAll (what the scripts did before) and then Find-Uia
+11:42:10.235 suspend 16792 -> 0
+11:43:24.813 raw FindAll threw after 74539 ms: System.Runtime.InteropServices.COMException HResult 0x80131505: Operation timed out. (Exception from HRESULT: 0x80131505)
+11:47:28.024 Find-TopMenu threw after 242948 ms: System.TimeoutException: Studio Pro didn't answer UI Automation while looking for the menus of Studio Pro's main window (3 tries, 0x80131505 each time). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again. | Test-UiaTimeout: True
+11:47:28.204 resume 16792 -> 0
+-- scenario 2: suspended, resumed after 30 s (after the first try timed out)
+11:47:33.403 suspend 16792 -> 0

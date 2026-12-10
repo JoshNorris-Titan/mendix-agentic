@@ -1,0 +1,3 @@
+﻿studio pro: 3896 C:\Program Files\Mendix\11.17.0\modeler\studiopro.exe
+dialog: 'Information'; message: The app cannot be deployed at this time because it contains errors. Please solve the errors listed in the Errors window.
+after OK, dialogs left: 

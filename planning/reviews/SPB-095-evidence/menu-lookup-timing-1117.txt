@@ -1,0 +1,14 @@
+﻿== ui.ps1
+studio pro: 3896 C:\Program Files\Mendix\11.17.0\modeler\studiopro.exe
+menu bar: none
+round 1: old whole-tree search 581 ms (found: True); Find-TopMenu 278 ms (found: True); same element: True
+round 2: old whole-tree search 268 ms (found: True); Find-TopMenu 28 ms (found: True); same element: True
+round 3: old whole-tree search 268 ms (found: True); Find-TopMenu 41 ms (found: True); same element: True
+whole tree under the main window: 280 elements, 442 ms
+== run-app-ui.ps1
+studio pro: 3896 C:\Program Files\Mendix\11.17.0\modeler\studiopro.exe
+menu bar: none
+round 1: old whole-tree search 359 ms (found: True); Find-TopMenu 132 ms (found: True); same element: True
+round 2: old whole-tree search 295 ms (found: True); Find-TopMenu 26 ms (found: True); same element: True
+round 3: old whole-tree search 273 ms (found: True); Find-TopMenu 27 ms (found: True); same element: True
+whole tree under the main window: 284 elements, 400 ms
