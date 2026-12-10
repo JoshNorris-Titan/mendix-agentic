@@ -3,13 +3,13 @@
 
 # Backlog
 
-_106 tickets, 28 open._
+_109 tickets, 31 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 24 |
+| backlog | 27 |
 | ready | 3 |
 | in-progress | 1 |
 | done | 72 |
@@ -153,6 +153,9 @@ _done · 8/8 done_
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | ready | P3 | M |
 | [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | ready | P3 | S |
 | [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | in-progress | P2 | M |
+| [SPB-108](SPB-108-gate-6-a-setting-that-hands-over-the-summary-to.md) | Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira | story | backlog | P2 | S |
+| [SPB-109](SPB-109-gate-4-a-review-fix-that-changes-logic-is-re-run.md) | Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed | story | backlog | P2 | S |
+| [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | backlog | P2 | S |
 
 ## Closed
 
