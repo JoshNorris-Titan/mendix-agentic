@@ -75,12 +75,16 @@ by `rules/logic-or-wording.md` (in the suite's folder): a microflow, nanoflow, e
 data source is logic; wording and styling aren't; when in doubt, it's logic. Such a fix is fixed
 only once the app has been saved, restarted on it (the ways `gate-5-prove` step 1 starts the app:
 `app-run.mjs --restart`, or `run-app.ps1 -Action stop` then `-Action start`) and the path the fix
-touches clicked through in the running app, as the role that uses it (the browser tools, a short
-`screen-demo` script, or `role-screens.mjs` in a hands-off run). Its verdict names **the path run
-and what was seen**: `fixed, re-run: <path, as which role> — <what the app did>`. Where Claude
-can't run the app (`allowRunApp` off, or no local run it can drive), the verdict is **fixed, not
-re-run**, with the clicks that would prove it; those clicks go to Josh's list at Gate 5 (its
-`NOT RE-RUN` line). A wording or styling fix counts once its error check is clean.
+touches clicked through in the running app, as the role that uses it (the browser tools, or a
+short `screen-demo` script). Its verdict names **the path run and what was seen**:
+`fixed, re-run: <path, as which role> — <what the app did>`. Where Claude can't run the app
+(`allowRunApp` off, or no local run it can drive), the verdict is **fixed, not re-run**, with the
+clicks that would prove it; those clicks go to Josh's list at Gate 5 (its `NOT RE-RUN` line).
+**In a hands-off run**, `role-screens.mjs` only signs in and reaches a screen: it never submits or
+saves. It re-runs a fix only when reaching the screen is the whole path. Where the path needs
+more (a submit, a save, a step through a flow) and no `screen-demo` script clicked it through,
+the verdict is **fixed, not re-run**, and the path goes on Gate 5's `NOT RE-RUN` line. A wording
+or styling fix counts once its error check is clean.
 
 The TEXT FILES, HYGIENE and ANONYMOUS ACCESS findings are judged the same way. The DEPLOY list
 is not a finding to fix: it goes unchanged into the summary (Gate 6), every item with its who and

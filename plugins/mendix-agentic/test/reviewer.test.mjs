@@ -194,6 +194,9 @@ test("Gate 4: a review fix that changes logic is re-run in the app before it cou
   assert.match(judge, /`fixed, re-run: <path, as which role> — <what the app did>`/);
   assert.match(judge, /\(`allowRunApp` off, or no local run it can drive\), the verdict is \*\*fixed, not\s+re-run\*\*/);
   assert.match(judge, /those clicks go to Josh's list at Gate 5/);
+  // a hands-off run's role-screens.mjs only reaches a screen: a path that needs a submit or save isn't re-run by it
+  assert.match(judge, /\*\*In a hands-off run\*\*, `role-screens\.mjs` only signs in and reaches a screen: it never submits or\s+saves/);
+  assert.match(judge, /Where the path needs\s+more \(a submit, a save, a step through a flow\) and no `screen-demo` script clicked it through,\s+the verdict is \*\*fixed, not re-run\*\*, and the path goes on Gate 5's `NOT RE-RUN` line/);
   const prove = read(PLUGIN, "skills", "gate-5-prove", "SKILL.md");
   assert.match(prove, /^NOT RE-RUN {3}<each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> \| none$/m);
   // the line between logic and wording is drawn once, and names both gates that use it
