@@ -1,19 +1,19 @@
 == start: connection reset: exit 2
-   output: START FAILED: http://127.0.0.1:51216/unittests/start did not answer (fetch failed). Nothing ran.
-   record: {"at":"2026-12-10T17:43:57.243Z","exit":2,"ran":false,"why":"START FAILED: http://127.0.0.1:51216/unittests/start did not answer (fetch failed). Nothing ran.","expectRed":false}
+   output: START FAILED: http://127.0.0.1:58476/unittests/start did not answer (fetch failed). Nothing ran.
+   record: {"at":"2026-12-10T17:52:05.012Z","exit":2,"ran":false,"why":"START FAILED: http://127.0.0.1:58476/unittests/start did not answer (fetch failed). Nothing ran.","expectRed":false}
 == poll: app dies mid-run: exit 2
-   output: STARTED   http://127.0.0.1:51222/unittests/start -> HTTP 204 | STOPPED ANSWERING: http://127.0.0.1:51222 failed mid-run (fetch failed). Which tests ran is unknown; start the app and run again.
-   record: {"at":"2026-12-10T17:44:05.334Z","exit":2,"ran":false,"why":"STOPPED ANSWERING: http://127.0.0.1:51222 failed mid-run (fetch failed). Which tests ran is unknown; start the app and run again.","expectRed":false}
+   output: STARTED   http://127.0.0.1:58485/unittests/start -> HTTP 204 | STOPPED ANSWERING: http://127.0.0.1:58485 failed mid-run (fetch failed). Which tests ran is unknown; start the app and run again.
+   record: {"at":"2026-12-10T17:52:09.446Z","exit":2,"ran":false,"why":"STOPPED ANSWERING: http://127.0.0.1:58485 failed mid-run (fetch failed). Which tests ran is unknown; start the app and run again.","expectRed":false}
 == no proof, completed, 0 failures: exit 3
    output: API       tests=3 failures=0  (the tests count can be stale; not used to prove discovery) | PROOF     NOT AVAILABLE (HTTP 404). Which tests ran is unproven; only the failures below are known.
-   record: {"at":"2026-12-10T17:44:09.867Z","exit":3,"ran":true,"expectRed":false}
+   record: {"at":"2026-12-10T17:52:13.595Z","exit":3,"ran":true,"expectRed":false}
 == never completes (--timeout 1): exit 1
-   output: STARTED   http://127.0.0.1:51246/unittests/start -> HTTP 204 | TIMEOUT: not completed after 1s. Last status: {"completed":false,"tests":3}
-   record: {"at":"2026-12-10T17:44:14.134Z","exit":1,"ran":false,"why":"TIMEOUT: not completed after 1s. Last status: {\"completed\":false,\"tests\":3}","expectRed":false}
+   output: STARTED   http://127.0.0.1:58541/unittests/start -> HTTP 204 | TIMEOUT: not completed after 1s. Last status: {"completed":false,"tests":3}
+   record: {"at":"2026-12-10T17:52:18.073Z","exit":1,"ran":false,"why":"TIMEOUT: not completed after 1s. Last status: {\"completed\":false,\"tests\":3}","expectRed":false}
 == password refused: exit 2
    output: REMOTE API REFUSED THE PASSWORD (HTTP 401).
-   record: {"at":"2026-12-10T17:44:15.263Z","exit":2,"ran":false,"why":"REMOTE API REFUSED THE PASSWORD (HTTP 401).","expectRed":false}
+   record: {"at":"2026-12-10T17:52:19.646Z","exit":2,"ran":false,"why":"REMOTE API REFUSED THE PASSWORD (HTTP 401).","expectRed":false}
 == --expect-red, no password: exit 2
-   record: {"at":"2026-12-10T17:44:15.812Z","exit":2,"ran":false,"why":"NO-PASSWORD: set MX_UNITTEST_PASSWORD or write .claude/state/unittest-password (scaffold-verification step 3).","expectRed":true}
+   record: {"at":"2026-12-10T17:52:20.342Z","exit":2,"ran":false,"why":"NO-PASSWORD: set MX_UNITTEST_PASSWORD or write .claude/state/unittest-password (scaffold-verification step 3).","expectRed":true}
 == non-localhost: exit 2
-   record: {"at":"2026-12-10T17:44:16.827Z","exit":2,"ran":false,"why":"REFUSED: http://example.com is not this machine. The unit-test runner only talks to localhost.","expectRed":false}
+   record: {"at":"2026-12-10T17:52:21.651Z","exit":2,"ran":false,"why":"REFUSED: http://example.com is not this machine. The unit-test runner only talks to localhost.","expectRed":false}

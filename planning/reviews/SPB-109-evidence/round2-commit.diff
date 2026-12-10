@@ -1,0 +1,54 @@
+commit 102c986b449364bb4418b588257245ef22b4f506
+Author: Joshua Norris <jnorris@titanconsulting.net>
+Date:   Thu Dec 10 11:40:10 2026 -0600
+
+    SPB-109 review: a hands-off run's role-screens.mjs doesn't re-run a fix that needs a submit
+    
+    gate-4-review: role-screens.mjs only signs in and reaches a screen. In a hands-off run
+    a logic fix whose path needs more (a submit, a save, a step through a flow) and that no
+    screen-demo script clicked through is "fixed, not re-run", and the path goes on Gate 5's
+    NOT RE-RUN line.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/plugins/mendix-agentic/skills/gate-4-review/SKILL.md b/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
+index 24f36c8..60ebf6b 100644
+--- a/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
++++ b/plugins/mendix-agentic/skills/gate-4-review/SKILL.md
+@@ -75,12 +75,16 @@ by `rules/logic-or-wording.md` (in the suite's folder): a microflow, nanoflow, e
+ data source is logic; wording and styling aren't; when in doubt, it's logic. Such a fix is fixed
+ only once the app has been saved, restarted on it (the ways `gate-5-prove` step 1 starts the app:
+ `app-run.mjs --restart`, or `run-app.ps1 -Action stop` then `-Action start`) and the path the fix
+-touches clicked through in the running app, as the role that uses it (the browser tools, a short
+-`screen-demo` script, or `role-screens.mjs` in a hands-off run). Its verdict names **the path run
+-and what was seen**: `fixed, re-run: <path, as which role> — <what the app did>`. Where Claude
+-can't run the app (`allowRunApp` off, or no local run it can drive), the verdict is **fixed, not
+-re-run**, with the clicks that would prove it; those clicks go to Josh's list at Gate 5 (its
+-`NOT RE-RUN` line). A wording or styling fix counts once its error check is clean.
++touches clicked through in the running app, as the role that uses it (the browser tools, or a
++short `screen-demo` script). Its verdict names **the path run and what was seen**:
++`fixed, re-run: <path, as which role> — <what the app did>`. Where Claude can't run the app
++(`allowRunApp` off, or no local run it can drive), the verdict is **fixed, not re-run**, with the
++clicks that would prove it; those clicks go to Josh's list at Gate 5 (its `NOT RE-RUN` line).
++**In a hands-off run**, `role-screens.mjs` only signs in and reaches a screen: it never submits or
++saves. It re-runs a fix only when reaching the screen is the whole path. Where the path needs
++more (a submit, a save, a step through a flow) and no `screen-demo` script clicked it through,
++the verdict is **fixed, not re-run**, and the path goes on Gate 5's `NOT RE-RUN` line. A wording
++or styling fix counts once its error check is clean.
+ 
+ The TEXT FILES, HYGIENE and ANONYMOUS ACCESS findings are judged the same way. The DEPLOY list
+ is not a finding to fix: it goes unchanged into the summary (Gate 6), every item with its who and
+diff --git a/plugins/mendix-agentic/test/reviewer.test.mjs b/plugins/mendix-agentic/test/reviewer.test.mjs
+index 62838af..f6278ef 100644
+--- a/plugins/mendix-agentic/test/reviewer.test.mjs
++++ b/plugins/mendix-agentic/test/reviewer.test.mjs
+@@ -194,6 +194,9 @@ test("Gate 4: a review fix that changes logic is re-run in the app before it cou
+   assert.match(judge, /`fixed, re-run: <path, as which role> — <what the app did>`/);
+   assert.match(judge, /\(`allowRunApp` off, or no local run it can drive\), the verdict is \*\*fixed, not\s+re-run\*\*/);
+   assert.match(judge, /those clicks go to Josh's list at Gate 5/);
++  // a hands-off run's role-screens.mjs only reaches a screen: a path that needs a submit or save isn't re-run by it
++  assert.match(judge, /\*\*In a hands-off run\*\*, `role-screens\.mjs` only signs in and reaches a screen: it never submits or\s+saves/);
++  assert.match(judge, /Where the path needs\s+more \(a submit, a save, a step through a flow\) and no `screen-demo` script clicked it through,\s+the verdict is \*\*fixed, not re-run\*\*, and the path goes on Gate 5's `NOT RE-RUN` line/);
+   const prove = read(PLUGIN, "skills", "gate-5-prove", "SKILL.md");
+   assert.match(prove, /^NOT RE-RUN {3}<each Gate 4 fix that changed logic but couldn't be re-run in the app: the clicks for Josh to try> \| none$/m);
+   // the line between logic and wording is drawn once, and names both gates that use it
