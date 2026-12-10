@@ -1,0 +1,31 @@
+$ node --test plugins/mendix-agentic/test/workspace-trust-write.test.mjs plugins/mendix-agentic/test/workspace-trust.test.mjs
+(exit 0)
+✔ the config file: CLAUDE_CONFIG_DIR's .claude.json when set, else ~/.claude.json (12.2336ms)
+✔ the key is the folder as claude writes it: forward slashes, upper-case drive, no trailing slash (12.7187ms)
+✔ trusts an untrusted workspace: only its entry changes, a backup is kept, and no temp file is left (87.7749ms)
+✔ an existing entry keeps its other fields; on Windows it is found whatever its case (196.256ms)
+✔ a workspace under a trusted folder is already trusted, and nothing is written (69.0784ms)
+✔ a missing or unreadable config is never written or created (133.362ms)
+✔ a config with a UTF-8 byte-order mark is read (64.1964ms)
+✔ the step: trusted by default (unset or null too); false, or a value that isn't true or false, opts out and writes nothing (555.5448ms)
+✔ the step: an opted-out workspace already trusted is reported, never untrusted (26.903ms)
+✔ the step: no settings file, or one that doesn't parse, trusts nothing (39.9584ms)
+✔ the command line: --config, --check, and a bad option; the real ~/.claude.json is never touched (1308.1774ms)
+✔ another writer between the read and the rename: its write is kept, ours is redone on top, the backup is the original (68.9209ms)
+✔ a file that keeps changing is given up on: an error, our entry never written, the backup still the original (131.6313ms)
+✔ claude's config lock: a held lock means no write; a stale one is cleared; ours is released (481.6988ms)
+✔ an existing entry that isn't an object is replaced and reported as trusted; keys that aren't absolute paths are ignored (18.2564ms)
+✔ settings: trustWorkspace that isn't true or false is read as false, and the problem says so; null is the default (1.3653ms)
+✔ the comment stripper and the trust-write pattern do what the checks below rely on (12.0353ms)
+✔ only lib/workspace-trust.mjs trusts a workspace; kickoff runs it and never touches ~/.claude.json itself (2167.371ms)
+✔ kickoff's --allowedTools is the run's only grant, and it is exactly this list (6.5274ms)
+✔ run.md tells the session its tools are the run's list, that the project's allow list may not apply, and what to do (9.2623ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4087.0375
+
