@@ -537,6 +537,46 @@ test("the approval hook: quoting the approval wording passes; a full approval li
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+test("the approval hook: plain and chained reads of an approved plan pass; a command that could write it is refused (SPB-083)", () => {
+  const ws = runWorkspace();
+  try {
+    const rec = inRun(ws, `const a = await import(${JSON.stringify(APPROVALS)}); a.record("T-1", "plan", a.planHash("T-1"), "browser: Mozilla");`);
+    assert.equal(rec.status, 0, rec.stderr);
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_AUTONOMOUS_RUN: "1" };
+    const hook = (tool, command) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify({ tool_name: tool, tool_input: { command } }), cwd: ws, encoding: "utf8", env });
+    const reads = [
+      // the two a hands-off run was refused (SPB-076, AOX-1176)
+      ["Bash", "sed -n '1,200p' work/plans/T-1.md"],
+      ["Bash", `cd /c/x; cat work/tickets/T-1.md; echo ----; cat .claude/mendix-project.json; echo ----; ls .claude/agent-memory/ 2>&1; echo ----; grep -n "^#" work/plans/T-1.md`],
+      ["Bash", "sed -n 10p work/plans/T-1.md"],
+      ["Bash", "head -40 work/plans/T-1.md && tail -5 work/plans/T-1.md"],
+      ["Bash", "cat work/plans/T-1.md | grep -n 'a|b;c' | wc -l"],
+      ["Bash", "cat work/plans/T-1.md 2>/dev/null || echo none"],
+      ["Bash", "git -C . log -3 -- work/plans/T-1.md"],
+      ["PowerShell", `Get-Content work\\plans\\T-1.md -TotalCount 40; Get-Content "work\\plans\\T-1.md" | Select-String 'Approvals'`],
+    ];
+    for (const [tool, cmd] of reads) { const r = hook(tool, cmd); assert.equal(r.status, 0, `${cmd}\n${r.stderr}`); }
+    const writes = [
+      "sed -i 's/Mozilla/M/' work/plans/T-1.md", "sed -n '1,5w /tmp/x' work/plans/T-1.md", "sed 's/a/b/e' work/plans/T-1.md",
+      "sed -n 's/a/b/p' work/plans/T-1.md",
+      "cat work/plans/T-1.md > /tmp/x", "echo more >> work/plans/T-1.md", "cat work/plans/T-1.md &> /tmp/x",
+      "cat work/plans/T-1.md | tee work/plans/T-1.md", "cat work/plans/T-1.md; rm work/plans/T-1.md", "cp work/plans/T-1.md /tmp/x",
+      "echo $(rm work/plans/T-1.md)", "cat `rm work/plans/T-1.md`", "cat <(rm x) work/plans/T-1.md", "(rm work/plans/T-1.md)",
+      "cat work/plans/T-1.md & rm x", "FOO=1 cat work/plans/T-1.md", "cat 'work/plans/T-1.md",
+      "find work/plans -name '*.md' -delete", "find work/plans -exec rm {} ;", "git diff --output=work/plans/T-1.md", "git -c a=b log work/plans",
+      "rg --pre=sh x work/plans", "less -o work/plans/T-1.md x",
+      // a backslash that could hide a separator from the split
+      "echo \\'; rm work/plans/T-1.md; echo \\'", `echo "a\\"" ; rm work/plans/T-1.md ; echo "\\""`, "cat work/plans/T-1.md\\;rm x",
+    ];
+    for (const cmd of writes) { const r = hook("Bash", cmd); assert.equal(r.status, 2, cmd); assert.match(r.stderr, /may only read a plan that has one/); }
+    for (const cmd of ["Get-Content (Remove-Item work\\plans\\T-1.md)", "Get-Content work\\plans\\T-1.md | Set-Content work\\plans\\T-2.md"]) {
+      assert.equal(hook("PowerShell", cmd).status, 2, cmd);
+    }
+    // a command that doesn't name work/plans isn't this guard's business
+    assert.equal(hook("Bash", "rm -rf /tmp/scratch").status, 0);
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
 test("style-reach: a changed @keyframes reaches the rules that animate with it; a working-tree rename gives both names", async () => {
   const { co } = fixture();
   try {
