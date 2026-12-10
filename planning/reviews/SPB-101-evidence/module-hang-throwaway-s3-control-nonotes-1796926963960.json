@@ -110,6 +110,46 @@
    "between": 10454,
    "delete": 1210,
    "delete2": 4084
+  },
+  {
+   "n": 11,
+   "round": 11,
+   "mode": "burst",
+   "at": "2026-12-10T18:28:17.765Z",
+   "create": 13087,
+   "between": 21518,
+   "delete": 15542,
+   "delete2": 6793
+  },
+  {
+   "n": 12,
+   "round": 12,
+   "mode": "burst",
+   "at": "2026-12-10T18:29:16.934Z",
+   "create": 23766,
+   "between": 14145,
+   "delete": 17853,
+   "delete2": 5256
+  },
+  {
+   "n": 13,
+   "round": 13,
+   "mode": "burst",
+   "at": "2026-12-10T18:30:20.132Z",
+   "create": 13992,
+   "between": 6139,
+   "delete": 2422,
+   "delete2": 2505
+  },
+  {
+   "n": 14,
+   "round": 14,
+   "mode": "burst",
+   "at": "2026-12-10T18:30:47.254Z",
+   "create": 4254,
+   "between": 8750,
+   "delete": 3070,
+   "delete2": 8025
   }
  ],
  "stall": null

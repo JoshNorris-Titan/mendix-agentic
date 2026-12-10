@@ -1,0 +1,50 @@
+{
+ "app": "ameristar-1115-proof",
+ "version": "11.15.0",
+ "at": "2026-12-10T18:26:19.363Z",
+ "cases": [
+  {
+   "name": "checked-clean",
+   "opts": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "replaceWith": "ZZ_RA.SUB_New"
+   },
+   "report": {
+    "action": "delete",
+    "target": "ZZ_RA.SUB_Old",
+    "deleted": [
+     "ZZ_RA.SUB_Old"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "ZZ_RB.ACT_Caller: ZZ_RA.SUB_Old -> ZZ_RA.SUB_New"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": [],
+   "exit": 0,
+   "changed": [
+    "ACT_Caller",
+    "SUB_Old"
+   ],
+   "extra": [],
+   "expect": {
+    "clean": true,
+    "repointed": true
+   },
+   "ok": true
+  }
+ ],
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
+}
