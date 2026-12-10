@@ -1,0 +1,85 @@
+﻿{
+    "studioPro":  "11.17.0\n+e7e2658778b453d145fda312a0213aaaa4776786",
+    "mpr":  "C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr",
+    "at":  "2026-12-09 20:45",
+    "steps":  [
+                  {
+                      "step":  "App Explorer scroll to top",
+                      "result":  "PASS",
+                      "cameToFront":  false,
+                      "detail":  "nothing to scroll"
+                  },
+                  {
+                      "step":  "File \u003e Save All listed",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "15 items; Save All*=off"
+                  },
+                  {
+                      "step":  "Run \u003e Run Locally / Stop listed",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "10 items; Run Locally*=on, Stop*=off"
+                  },
+                  {
+                      "step":  "Version Control \u003e Commit listed",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "13 items; Commit*=on"
+                  },
+                  {
+                      "step":  "App Explorer row patterns",
+                      "result":  "PASS",
+                      "cameToFront":  false,
+                      "detail":  "row \u0027Expand System System\u0027: GridItem,SelectionItem,TableItem,ScrollItem; app node: GridItem,SelectionItem,TableItem,ScrollItem"
+                  },
+                  {
+                      "step":  "App Explorer row select",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "selected \u0027Expand System System\u0027: False"
+                  },
+                  {
+                      "step":  "App node expand button",
+                      "result":  "PASS",
+                      "cameToFront":  false,
+                      "detail":  "row expand pattern: none; button: Invoke,ScrollItem"
+                  },
+                  {
+                      "step":  "App node expanded by its button",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "invoked; Settings row now on screen"
+                  },
+                  {
+                      "step":  "Settings row patterns",
+                      "result":  "PASS",
+                      "cameToFront":  false,
+                      "detail":  "GridItem,SelectionItem,TableItem,ScrollItem"
+                  },
+                  {
+                      "step":  "Settings row opens App Settings",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "select + posted Enter sent; App Settings didn\u0027t open"
+                  },
+                  {
+                      "step":  "Context menu by UIA3 ShowContextMenu",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "called; 0 menu items (); closed without a key: True"
+                  },
+                  {
+                      "step":  "Context menu by posted WM_CONTEXTMENU",
+                      "result":  "FAIL",
+                      "cameToFront":  false,
+                      "detail":  "0 menu items (); closed without a key: True"
+                  },
+                  {
+                      "step":  "File \u003e Save All invoked",
+                      "result":  "FAIL",
+                      "cameToFront":  true,
+                      "detail":  "error: File \u003e Save All* is disabled"
+                  }
+              ]
+}

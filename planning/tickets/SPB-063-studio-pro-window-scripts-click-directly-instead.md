@@ -2,7 +2,7 @@
 id: SPB-063
 title: Studio Pro window scripts click directly instead of pressing keys
 type: task
-status: ready
+status: in-progress
 priority: P2
 epic: 
 estimate: M
@@ -47,7 +47,7 @@ inside dialogs.
 
 ## Acceptance criteria
 
-- [ ] A probe script reports, per Studio Pro version tested, which of these work with Studio Pro behind another window: File › Save All, Run › Run Locally / Stop, App Explorer row select, the app node's Settings row, and UIA3 `ShowContextMenu` on an App Explorer row. Run on 11.12.6 (throwaway), 11.15 and 11.12.2 (proof copies); output saved in Notes.
+- [ ] A probe script reports, per Studio Pro version tested, which of these work with Studio Pro behind another window: File › Save All, Run › Run Locally / Stop, App Explorer row select, the app node's Settings row, and opening the App Explorer context menu without the mouse. Run on 11.17 (ameristar-1117 proof), 11.12.6 (throwaway), 11.12.2 (tt-proof) and 11.15 (a proof copy); output saved in `planning/reviews/spb-063-evidence/`.
 - [ ] `save-app.ps1` invokes File › Save All directly, without `Assert-Front` or Ctrl+S, where the probe showed it works; the old route stays only as a fallback, and the output says which route ran.
 - [ ] `run-app.ps1`, `convert-ui.ps1` and `private-value.ps1` drop each foreground, key press and real click the probe showed a direct pattern can replace; each one that stays has a comment naming the probe result that keeps it.
 - [ ] One `Assert-Front` and one set of click helpers, in `ui.ps1`; `run-app-ui.ps1` uses them.
@@ -69,6 +69,20 @@ inside dialogs.
   - The UIA3 context-menu step needs the Windows SDK's `Interop.UIAutomationClient.dll` (present on this machine). If that step works, shipping it needs a way that doesn't depend on the SDK; decide that after the probe.
   - Then change the scripts according to the probe results (criteria 2–4).
 - **Before starting (Josh, 2026-12-09):** wait for his go-ahead. Then first review every suite change made since this ticket was parked (git log on `plugins/mendix-agentic/` after 2026-12-04, plus the CHANGELOG) and update this plan and the probe to match, and only then begin.
+- **Plan updated 2026-12-09 after reviewing suite 2.22.0 and 2.23.0** (Josh's go-ahead the same day):
+  - Which window script still runs where, now: `save-app.ps1` only on 11.12.2 and unset versions (11.12.6, 11.15 and 11.17 save every write themselves); `run-app.ps1` on 11.12.x (11.15+ run through `app-run.mjs`); `convert-ui.ps1` and `private-value.ps1` on every version, 11.17 included; `sp-commit.ps1` / `sp-merge.ps1` commit and push on 11.12 and 11.15 only (11.17 uses the connection), and they already work without the front.
+  - So 11.17 joins the probe, and the order is by what each version still uses: 11.17 (convert, private value), 11.12.6 (run, convert, private value), 11.12.2 (save too), 11.15 last.
+  - The probe now reads 11.17's explorer row names ("Expand X X") and scrolls the explorer to the top first, as `private-value.ps1` does since 2.23.0.
+  - `test/input-lock.test.mjs` already lists `probe-background.ps1` (the REGISTRY gap below is closed).
+  - Where it runs: Josh's session is on studio-box (2026-12-09). Studio Pro there: 11.12.6 (Titan Time, open), 11.15.0 (Ameristar, open), 11.17.0 (nothing open; the `spb-072-proof` Ameristar copy). The throwaway, tt-proof and 11.12.2 are on the laptop, which this box can't reach over SSH. The probe never runs on a real project.
+- **11.17 probe, 2026-12-09, studio-box** (`planning/reviews/spb-063-evidence/probe-11.17.0.json`; ameristar-1117 proof opened with `open-app.ps1 -App ameristar-1117`, Notepad in front, `-Invoke -Behind <notepad pid>`). Result: **every action that changes something brings Studio Pro to the front; only reading and scrolling stay behind.**
+  - In the background (PASS): reading row patterns, scrolling the App Explorer, reading the app node's button.
+  - Came to the front (FAIL): expanding File, Run and Version Control (items listed: Save All off, Run Locally on, Commit on); SelectionItem.Select on an explorer row (and the row didn't report selected); Invoke on the app node's expand button (it did expand: Settings row appeared); select + posted Enter on Settings (App Settings didn't open); UIA3 `ShowContextMenu` on a row (also opened no menu).
+  - Posted WM_CONTEXTMENU stayed behind but opened no menu.
+  - Not Windows' idle loophole: `SPI_GETFOREGROUNDLOCKTIMEOUT` is 2147483647 ms on this box and the last input was 29 s before the run, so the foreground lock was on; Studio Pro came forward anyway.
+  - 11.17 explorer rows offer GridItem, SelectionItem, TableItem, ScrollItem only (no ExpandCollapse, no Invoke); the app node's expand button offers Invoke.
+  - Probe fixes made on the way: the UIA3 helper loads `Interop.UIAutomationClient.dll` before use; context-menu counting leaves out the main window's menu bar; an app-node-expand step; `-Behind <pid>` to carry on after a step that took the front; a separate explorer-scroll step.
+  - Not yet probed: 11.12.6, 11.12.2, 11.15 (on this box only real projects run those versions; the copies are on the laptop).
 - Out of scope: moving save/commit/run onto the MCP server, the screen-takeover VM, the "never commit" vs `version-control` rule clash.
 - 2026-12-09 (found closing SPB-073): `probe-background.ps1` is on `main` but not in `test/input-lock.test.mjs`'s REGISTRY, so that test fails on `main` ("these drive Studio Pro and aren't listed in REGISTRY ... probe-background.ps1"). Any release cut from `main` needs it listed first (or the script held back). 2.22.0 was cut from 2.21.0 to avoid it.
 

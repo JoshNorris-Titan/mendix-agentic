@@ -10,8 +10,8 @@ _75 tickets, 22 open._
 | Status | Count |
 | --- | --- |
 | backlog | 14 |
-| ready | 5 |
-| in-progress | 1 |
+| ready | 4 |
+| in-progress | 2 |
 | in-review | 2 |
 | done | 48 |
 | cancelled | 5 |
@@ -20,6 +20,7 @@ _75 tickets, 22 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
+| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | in-progress | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
 | [SPB-066](SPB-066-studio-pro-11-17-support-the-suite-works-on-11-1.md) | Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can | epic | in-progress | P1 |  |
@@ -32,7 +33,6 @@ _75 tickets, 22 open._
 | [SPB-058](SPB-058-error-gate-tracks-a-document-from-a-refused-ped.md) | Error gate tracks a document from a refused ped_create_document | bug | ready | P2 | S |
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
 | [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
-| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | ready | P2 | M |
 
 ## By epic
 
@@ -122,7 +122,7 @@ _in-progress · 6/8 done_
 | [SPB-059](SPB-059-require-approval-hook-blocks-any-write-that-quot.md) | require-approval hook blocks any write that quotes the approval wording | bug | ready | P3 | S |
 | [SPB-060](SPB-060-decide-whether-a-hand-session-s-model-writes-wai.md) | Decide whether a hand session's model writes wait for the plan's approval | spike | backlog | P3 | S |
 | [SPB-062](SPB-062-trap-row-a-popup-s-x-rolls-back-the-form-behind.md) | Trap row: a popup's x rolls back the form behind it | chore | ready | P3 |  |
-| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | ready | P2 | M |
+| [SPB-063](SPB-063-studio-pro-window-scripts-click-directly-instead.md) | Studio Pro window scripts click directly instead of pressing keys | task | in-progress | P2 | M |
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
 | [SPB-073](SPB-073-gate-5-the-local-build-replaces-the-whole-app-er.md) | Gate 5: the local build replaces the whole-app error sweep | task | done | P1 | S |

@@ -4,8 +4,10 @@
 # App Settings (then cancels it) and presses File > Save All.
 # Studio Pro must already be behind another window when it starts; it refuses otherwise rather than move anything.
 # Prints one line per step (PASS / FAIL / SKIP, whether Studio Pro came to the front, detail) and a JSON summary.
-# Usage: powershell -NoProfile -File probe-background.ps1 -Mpr <full path to the .mpr> [-Invoke] [-Json <out.json>]
-param([Parameter(Mandatory = $true)][string]$Mpr, [switch]$Invoke, [string]$Json)
+# -Behind <pid>: on a machine nobody is using, the window of that process is put back in front after any step that
+# brought Studio Pro forward, and the probe carries on; without it, the probe stops at the first such step.
+# Usage: powershell -NoProfile -File probe-background.ps1 -Mpr <full path to the .mpr> [-Invoke] [-Json <out.json>] [-Behind <pid>]
+param([Parameter(Mandatory = $true)][string]$Mpr, [switch]$Invoke, [string]$Json, [int]$Behind)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # ui.ps1 took the input lock as it loaded; the finally at the end releases it
@@ -30,7 +32,13 @@ function Step([string]$name, [scriptblock]$body) {
   $state = if ($detail -like 'skip:*') { 'SKIP' } elseif ($ok -and -not $front) { 'PASS' } else { 'FAIL' }
   [void]$results.Add([ordered]@{ step = $name; result = $state; cameToFront = $front; detail = $detail })
   '{0,-4} {1,-34} front={2,-5} {3}' -f $state, $name, $front, $detail
-  if ($front) { throw "Studio Pro came to the front during '$name'; stopping so nothing else moves. Click another window and run again to test the rest." }
+  if ($front -and -not $Behind) { throw "Studio Pro came to the front during '$name'; stopping so nothing else moves. Click another window and run again to test the rest." }
+  if ($front) {
+    $w = (Get-Process -Id $Behind).MainWindowHandle
+    [BoxInput]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [BoxInput]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+    [BoxInput]::SetForegroundWindow($w) | Out-Null; Start-Sleep -Milliseconds 800
+    if ((Get-FgPid) -ne $Behind) { throw "couldn't put pid $Behind back in front after '$name'; stopping" }
+  }
 }
 function Patterns($e) { ($e.GetSupportedPatterns() | ForEach-Object { $_.ProgrammaticName -replace 'PatternIdentifiers.Pattern', '' }) -join ',' }
 # a top menu's items, listed with the menu expanded in the background; collapses it again
@@ -46,7 +54,7 @@ function Probe-Menu([string]$menu, [string[]]$want) {
   } finally { try { $ec.Collapse() } catch {} }
 }
 # context-menu items Studio Pro shows anywhere (popups are their own top-level windows)
-function Get-ContextItems { @(@($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | ForEach-Object { $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)) }) | Where-Object { -not $_.Current.IsOffscreen }) }
+function Get-ContextItems { @(@($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | Where-Object { $_.Current.NativeWindowHandle -ne $p.MainWindowHandle } | ForEach-Object { $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)) }) | Where-Object { -not $_.Current.IsOffscreen }) }
 # closes an open context menu without a key: Esc posted to the popup's own window
 function Close-ContextMenu {
   foreach ($w in @($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $p.Id)) | Where-Object { $_.Current.NativeWindowHandle -ne $p.MainWindowHandle -and $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::MenuItem)).Count })) {
@@ -57,11 +65,21 @@ function Close-ContextMenu {
   (Get-ContextItems).Count -eq 0
 }
 $rows = { @($main.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::DataItem)) | Where-Object { -not $_.Current.IsOffscreen }) }
-$appRow = & $rows | Where-Object { $_.Current.Name -like "App '*" } | Select-Object -First 1
-# a document row to aim the context menu at: the first row after the app node's own rows that isn't the app node
-$target = & $rows | Where-Object { $_.Current.Name -and $_.Current.Name -notlike "App '*" -and $_.Current.Name -notlike '*ViewModel' } | Select-Object -First 1
-
+# 11.17 names a node row "Expand <label> <label>" / "Collapse <label> <label>"; earlier versions name it "<label>"
+function Label($r) { $n = $r.Current.Name; if ($n -match "^(?:Expand|Collapse) (.+?) \1") { $Matches[1] } else { $n } }
+# the explorer only exposes the rows on screen (11.17): scroll it to the top, where the app node is
 "Studio Pro $version, pid $($p.Id); $Mpr"
+Step 'App Explorer scroll to top' {
+  $first = & $rows | Where-Object { $_.Current.Name -match '^(?:Expand|Collapse) ' -or (Label $_) -like "App '*" -or (Label $_) -in 'Settings', 'System' } | Select-Object -First 1
+  if (-not $first) { return $false, 'no explorer node row on screen' }
+  for ($n = $first; $n; $n = [Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($n)) {
+    try { $c = $n.GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern); if ($c.Current.VerticallyScrollable) { $c.SetScrollPercent(-1, 0); Start-Sleep -Milliseconds 800; return $true, 'scrolled' } } catch {}
+  }
+  $true, 'nothing to scroll'
+}
+$appRow = & $rows | Where-Object { (Label $_) -like "App '*" } | Select-Object -First 1
+# a row to aim the context menu at: the first explorer row that isn't the app node or another pane's row
+$target = & $rows | Where-Object { $_.Current.Name -and (Label $_) -notlike "App '*" -and $_.Current.Name -notlike '*ViewModel' } | Select-Object -First 1
 Step 'File > Save All listed' { Probe-Menu 'File' @('Save All*') }
 Step 'Run > Run Locally / Stop listed' { Probe-Menu 'Run' @('Run Locally*', 'Stop*') }
 Step 'Version Control > Commit listed' { Probe-Menu 'Version Control' @('Commit*') }
@@ -80,7 +98,16 @@ Step 'App node expand button' {
   $ec = $null; try { $ec = $appRow.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
   $true, "row expand pattern: $(if ($ec) { $ec.Current.ExpandCollapseState } else { 'none' }); button: $(if ($b) { Patterns $b } else { 'none' })"
 }
-$settings = & $rows | Where-Object { $_.Current.Name -eq 'Settings' } | Select-Object -First 1
+$settings = & $rows | Where-Object { (Label $_) -eq 'Settings' } | Select-Object -First 1
+if (-not $settings -and $appRow) {
+  Step 'App node expanded by its button' {
+    $b = $appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))
+    if (-not $b) { return $false, 'no expand button on the app node' }
+    $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Seconds 2
+    $script:settings = & $rows | Where-Object { (Label $_) -eq 'Settings' } | Select-Object -First 1
+    [bool]$script:settings, "invoked; Settings row now $(if ($script:settings) { 'on screen' } else { 'still missing' })"
+  }
+}
 Step 'Settings row patterns' {
   if (-not $settings) { return $false, 'no Settings row on screen (app node collapsed?)' }
   $true, (Patterns $settings)
@@ -103,6 +130,8 @@ Step 'Context menu by UIA3 ShowContextMenu' {
   $dll = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\UIAVerify\Interop.UIAutomationClient.dll" -ErrorAction SilentlyContinue | Select-Object -Last 1
   if (-not $dll) { return $false, 'skip: no Interop.UIAutomationClient.dll (Windows SDK) on this machine' }
   if (-not ('ProbeUia3' -as [type])) {
+    # loaded first, so the compiled helper finds it at run time (Add-Type's reference alone only serves the compile)
+    [void][Reflection.Assembly]::LoadFrom($dll.FullName)
     Add-Type -ReferencedAssemblies $dll.FullName -TypeDefinition @'
 using System; using UIAutomationClient;
 public static class ProbeUia3 {
@@ -128,7 +157,7 @@ public static class ProbeUia3 {
 }
 Step 'Context menu by posted WM_CONTEXTMENU' {
   if (-not $target) { return $false, 'no App Explorer row on screen' }
-  $target.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep -Milliseconds 300
+  # no Select first: selecting a row brought Studio Pro forward on 11.17; this asks for the menu of whatever has focus
   $h = [IntPtr]$p.MainWindowHandle
   [void][ProbeMsg]::PostMessage($h, 0x7B, $h, [IntPtr](-1))   # -1: "from the keyboard", menu for the focused element
   Start-Sleep -Milliseconds 1200
