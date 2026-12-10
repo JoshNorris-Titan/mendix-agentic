@@ -54,7 +54,8 @@ $where = if ($ports.Count -eq 1) { "http://localhost:$($ports[0])/" } else { "an
 $expected = @('Run Project', 'Notification Stack', 'Progress')  # the run progress windows and toasts
 # Studio Pro's own windows, top-level and inside its main window (where 11.12.2 puts "The app cannot be deployed ...
 # contains errors"); unnamed ones are menus and popups, not dialogs
-$others = { @(@($AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $sp.Id))) + @($AE::FromHandle($sp.MainWindowHandle).FindAll($Kids, (Cond $AE::ControlTypeProperty $CT::Window))) | Where-Object {
+# (SPB-095: through Find-Uia, which retries a query Studio Pro doesn't answer in time and then throws a TimeoutException)
+$others = { @(@(Get-TopWindows $sp.Id) + @(Find-Uia $AE::FromHandle($sp.MainWindowHandle) $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window") | Where-Object {
       $_.Current.ControlType -eq $CT::Window -and $_.Current.NativeWindowHandle -ne $sp.MainWindowHandle -and $_.Current.Name -and $_.Current.Name -notin $expected }) }
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
 # The Run menu only lists its items while Studio Pro is in front (seen in testing: "Run > Stop not found" and "Run > Run Locally
@@ -63,12 +64,15 @@ function Front { try { Assert-Front $sp } catch { Fail "couldn't bring Studio Pr
 function Test-StopEnabled {
   Front
   $main = $AE::FromHandle($sp.MainWindowHandle)
-  $m = $main.FindAll($Desc, (Cond $AE::NameProperty 'Run')) | Where-Object { $_.Current.ControlType -eq $CT::MenuItem } | Select-Object -First 1
+  $m = try { Find-TopMenu $main 'Run' } catch { if (Test-UiaTimeout $_) { Fail $_.Exception.Message }; throw }
   if (-not $m) { Fail "Run menu not found" }
   $pat = $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); $pat.Expand()
   try {
     $until = (Get-Date).AddSeconds(5)
-    do { Start-Sleep -Milliseconds 400; $i = $m.FindAll($Desc, (Cond $AE::NameProperty 'Stop')) | Where-Object { $_.Current.ControlType -eq $CT::MenuItem } | Select-Object -First 1 } until ($i -or (Get-Date) -gt $until)
+    $isStop = Both (Cond $AE::NameProperty 'Stop') (Cond $AE::ControlTypeProperty $CT::MenuItem)
+    do { Start-Sleep -Milliseconds 400
+         $i = try { Find-Uia $m $Desc $isStop 'Run > Stop' -First } catch { if (Test-UiaTimeout $_) { Fail $_.Exception.Message }; throw }
+    } until ($i -or (Get-Date) -gt $until)
     if (-not $i) { Fail "Run > Stop not found" }
     $i.Current.IsEnabled
   } finally { $pat.Collapse() }
@@ -90,13 +94,16 @@ if ($Action -eq 'start') {
   try { Open-Menu $sp.Id 'Run' 'Stop' } catch { Fail "couldn't press Run > Stop: $($_.Exception.Message)" }
 }
 
-$t0 = Get-Date
+$t0 = Get-Date; $uiaMissed = 0
 while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
   Start-Sleep -Seconds 3
-  $w = & $others
+  # a dialog check Studio Pro doesn't answer even after Find-Uia's retries is skipped for this round, not fatal: the
+  # app answering (start) or Run > Stop greying out (stop) is the proof, and on 11.17 a start once failed here though
+  # the app had started (SPB-095). The end message says so if the app never gets there.
+  $w = try { & $others } catch { if (-not (Test-UiaTimeout $_)) { throw }; $uiaMissed++; $null }
   if ($w) {
     $shot = Join-Path $env:TEMP "run-app-$App-$(Get-Date -Format HHmmss).png"; Save-Shot $shot
-    $text = ($w | ForEach-Object { $_.FindAll($Desc, (Cond $AE::ControlTypeProperty $CT::Text)) } | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique) -join ' | '
+    $text = ($w | ForEach-Object { $dlg = $_; try { Find-Uia $dlg $Desc (Cond $AE::ControlTypeProperty $CT::Text) "the texts of a dialog" } catch { if (-not (Test-UiaTimeout $_)) { throw } } } | ForEach-Object { $_.Current.Name } | Where-Object { $_ } | Select-Object -Unique) -join ' | '
     Fail "Studio Pro opened '$(($w | ForEach-Object { $_.Current.Name }) -join "', '")' instead. It says: $text. Screenshot: $shot"
   }
   if ($Action -eq 'start') {
@@ -112,6 +119,7 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
     }
   } elseif (-not (& $listening) -and -not (Test-StopEnabled)) { Clear-AppUrl; "stopped: Run > Stop greyed out and this app no longer listening on $where after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
 }
-if ($Action -eq 'start') { Fail "the app didn't answer on $where within $TimeoutSec s (listening: $(& $listening)). It may still be starting: run -Action stop" }
-Fail "the app was still running after $TimeoutSec s (listening: $(& $listening))"
+$missed = if ($uiaMissed) { " Studio Pro didn't answer UI Automation for $uiaMissed of the checks for its dialogs (SPB-095); look for an open dialog." } else { '' }
+if ($Action -eq 'start') { Fail "the app didn't answer on $where within $TimeoutSec s (listening: $(& $listening)). It may still be starting: run -Action stop.$missed" }
+Fail "the app was still running after $TimeoutSec s (listening: $(& $listening)).$missed"
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

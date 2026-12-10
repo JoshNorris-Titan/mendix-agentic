@@ -19,8 +19,52 @@ $Any = [Windows.Automation.Condition]::TrueCondition
 $CT = [Windows.Automation.ControlType]
 function Line($e) { $c = $e.Current; "{0} | {1} | {2}" -f $c.ControlType.ProgrammaticName.Replace('ControlType.', ''), $c.Name, $c.AutomationId }
 function Cond($prop, $val) { New-Object Windows.Automation.PropertyCondition($prop, $val) }
+function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
+
+# SPB-095 (the same helpers as ui.ps1; keep the two alike, test/uia-find.test.mjs checks): every UI Automation query
+# here goes through Find-Uia. When Studio Pro doesn't answer a query in time (busy starting the app, or held by a dialog), the UI Automation client gives up with a TimeoutException (0x80131505); on
+# 11.17 a search of the main window's whole tree did that. That timeout is the bound on one try (75 s on 11.17 with
+# Studio Pro frozen); Find-Uia tries $UiaTries times in all (1 s apart), so a frozen Studio Pro costs about 2.5 minutes,
+# and then throws a TimeoutException that names what it was looking for, so a caller can tell a slow Studio Pro from a missing element. $where filters the results inside the same
+# try, because reading an element's properties asks Studio Pro too. Any other error is thrown at once.
+# Returns the matches (nothing when there are none); $First returns only the first.
+$UiaTries = 2; $UiaRetryMs = 1000
+function Test-UiaTimeout($err) {
+  $e = if ($err -is [Management.Automation.ErrorRecord]) { $err.Exception } else { $err }
+  for (; $e; $e = $e.InnerException) {   # PowerShell wraps it in a MethodInvocationException
+    if ($e -is [TimeoutException] -or $e.HResult -eq -2146233083) { return $true }
+  }
+  $false
+}
+function Find-Uia($el, $scope, $cond, [string]$what, [scriptblock]$where = $null, [switch]$First, [int]$tries = $UiaTries) {
+  for ($n = 1; ; $n++) {
+    try {
+      $found = @($el.FindAll($scope, $cond))
+      if ($where) { $found = @($found | Where-Object $where) }
+      if ($First) { return ($found | Select-Object -First 1) }
+      return $found
+    } catch {
+      if (-not (Test-UiaTimeout $_)) { throw }
+      if ($n -ge $tries) {
+        throw (New-Object TimeoutException("Studio Pro didn't answer UI Automation while looking for $what ($n tries, 0x80131505 each time). It may be busy or held by an open dialog (in it or in another Studio Pro): close any dialog, wait, and run this again."))
+      }
+      Start-Sleep -Milliseconds ($UiaRetryMs * $n)
+    }
+  }
+}
+# Studio Pro's top menu item by name, looked for in the menus that are children of the main window (on 11.17 the menu
+# bar is a Menu there, and the main window has two), so a lookup reads a handful of elements, not the whole tree. A
+# search of the whole tree, what the scripts did before SPB-095, is the fallback for a Studio Pro laid out otherwise.
+function Find-TopMenu($main, [string]$menu) {
+  $isMenu = Both (Cond $AE::NameProperty $menu) (Cond $AE::ControlTypeProperty $CT::MenuItem)
+  foreach ($bar in @(Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Menu) "the menus of Studio Pro's main window")) {
+    $m = Find-Uia $bar $Kids $isMenu "the $menu menu" -First
+    if ($m) { return $m }
+  }
+  Find-Uia $main $Desc $isMenu "the $menu menu" -First
+}
 # Top-level windows owned by the app's Studio Pro process (dialogs are separate top-level windows)
-function Get-TopWindows($procId) { $AE::RootElement.FindAll($Kids, (Cond $AE::ProcessIdProperty $procId)) }
+function Get-TopWindows($procId) { Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $procId) "Studio Pro's windows" }
 function Wait-Window($procId, [scriptblock]$match, $seconds = 15) {
   $until = (Get-Date).AddSeconds($seconds)
   do {
@@ -28,7 +72,7 @@ function Wait-Window($procId, [scriptblock]$match, $seconds = 15) {
     if ($w) { return $w }
     # some dialogs are children of the main window rather than top-level
     $main = $AE::FromHandle((Get-Process -Id $procId).MainWindowHandle)
-    $w = $main.FindAll($Kids, (Cond $AE::ControlTypeProperty $CT::Window)) | Where-Object $match | Select-Object -First 1
+    $w = Find-Uia $main $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" $match -First
     if ($w) { return $w }
     Start-Sleep -Milliseconds 500
   } until ((Get-Date) -gt $until)
@@ -37,12 +81,14 @@ function Wait-Window($procId, [scriptblock]$match, $seconds = 15) {
 function Invoke-El($e) { $e.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
 function Open-Menu($procId, [string]$menu, [string]$itemLike) {
   $main = $AE::FromHandle((Get-Process -Id $procId).MainWindowHandle)
-  $m = $main.FindAll($Desc, (Cond $AE::NameProperty $menu)) | Where-Object { $_.Current.ControlType -eq $CT::MenuItem } | Select-Object -First 1
+  $m = Find-TopMenu $main $menu
   if (-not $m) { throw "$menu menu not found" }
   $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
   # the items render a moment after the menu opens; the first View > Marketplace try missed them
   $until = (Get-Date).AddSeconds(5)
-  do { Start-Sleep -Milliseconds 500; $i = $m.FindAll($Desc, $Any) | Where-Object { $_.Current.Name -like $itemLike } | Select-Object -First 1 } until ($i -or (Get-Date) -gt $until)
+  try {
+    do { Start-Sleep -Milliseconds 500; $i = Find-Uia $m $Desc $Any "$menu > $itemLike" { $_.Current.Name -like $itemLike } -First } until ($i -or (Get-Date) -gt $until)
+  } catch { $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); throw }
   if (-not $i) { $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); throw "$menu > $itemLike not found" }
   if (-not $i.Current.IsEnabled) { $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse(); throw "$menu > $itemLike is disabled" }
   Invoke-El $i
