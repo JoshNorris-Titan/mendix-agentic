@@ -92,3 +92,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - Main after 044/084/078/058-085 merges: suite 651/657 pass 0 fail 6 skip; starter 8/8. (B merged after; full run again at release.)
 - L2 fixes 244bc58 (suite 641/0, starter 12/12). MERGED. Changelog fragments: L2 first report + 244bc58 report.
 - L1 fixes 45da331 (657/0; live recheck both copies PROVEN, no guard left). Focused re-review launched.
+- Review 2 of 049 (45da331): medium guard/run-config clobber, one-shot netsh UNPROVEN; low worst-case undercount, env leak, revive comment/port, WhatIf text. Sent final round.
