@@ -12,16 +12,17 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, "open-app.ps1");
 const modelMjs = path.join(here, "..", "..", "plugins", "mendix-agentic", "skills", "autonomous", "scripts", "model.mjs");
 
-function fixture() {
+const AUTO = { app: "real-app", modelPort: 8895, studioProArgs: ["--enable-automation-mode", "--from-project"] };
+// `auto` replaces the project's autonomous block; `projectText` replaces the whole file
+function fixture({ auto = AUTO, projectText } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "spb-044-"));
   const ws = path.join(root, "Real Project");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.mkdirSync(path.join(ws, "main"));
   const mpr = path.join(ws, "main", "App.mpr");
   fs.writeFileSync(mpr, "");
-  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({
-    checkout: "main", mpr: "App.mpr", mcpPort: 7795, studioProVersion: "99.0.0",
-    autonomous: { app: "real-app", modelPort: 8895, studioProArgs: ["--enable-automation-mode", "--from-project"] },
+  fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), projectText ?? JSON.stringify({
+    checkout: "main", mpr: "App.mpr", mcpPort: 7795, studioProVersion: "99.0.0", autonomous: auto,
   }));
   const noProject = path.join(root, "no-project");
   fs.mkdirSync(noProject);
@@ -44,7 +45,8 @@ function fixture() {
 
 function whatIf(f, app) {
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-App", app, "-Config", f.config, "-WhatIf"],
-    { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: f.local } });
+    // the switch keeps a Studio Pro open on this machine (an elevated one included) from changing the results
+    { encoding: "utf8", env: { ...process.env, LOCALAPPDATA: f.local, SPB_OPEN_APP_SKIP_PROCESS_CHECK: "1" } });
   return { status: r.status, out: r.stdout + r.stderr };
 }
 
@@ -102,4 +104,75 @@ test("an MCP port that differs between apps.json and the project file is flagged
     assert.match(out, /WARN .*has mcpPort 7795 but apps\.json opens drift on 7000/);
     assert.match(out, /model port 8895 from .*mendix-project\.json/, "a project's modelPort applies even when apps.json has none");
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+});
+
+// ---------- review fixes ----------
+function withFixture(opts, fn) {
+  const f = fixture(opts);
+  try { fn(f); } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
+}
+
+test("a project modelPort equal to the MCP port is refused with a warning, and apps.json's is used", () => {
+  withFixture({ auto: { ...AUTO, modelPort: 7795 } }, (f) => {
+    const { status, out } = whatIf(f, "real");
+    assert.equal(status, 0, out);
+    assert.match(out, /WARN .*autonomous\.modelPort 7795, the same as the MCP port; using apps\.json's model port/);
+    assert.match(out, /settings: model port 8795 from apps\.json/);
+    assert.match(out, /--web-server-port=8795 /);
+    assert.doesNotMatch(out, /--web-server-port=7795/);
+  });
+});
+
+test("a project modelPort that isn't a whole number above 0 is refused with a warning", () => {
+  for (const bad of ["88x", "8895", -1, 0, 88.5]) {
+    withFixture({ auto: { ...AUTO, modelPort: bad } }, (f) => {
+      const { status, out } = whatIf(f, "real");
+      assert.equal(status, 0, out);
+      assert.match(out, /WARN .*not a port number; using apps\.json's model port/, `modelPort ${JSON.stringify(bad)}: ${out}`);
+      assert.match(out, /--web-server-port=8795 /);
+      assert.doesNotMatch(out, /--web-server-port=(88x|8895|-1|0|88\.5) /);
+    });
+  }
+});
+
+test("a project modelPort with no autonomous.app is refused with a warning", () => {
+  withFixture({ auto: { modelPort: 8895 } }, (f) => {
+    const { status, out } = whatIf(f, "real");
+    assert.equal(status, 0, out);
+    assert.match(out, /WARN .*autonomous\.modelPort but no autonomous\.app; using apps\.json's model port/);
+    assert.match(out, /token name real from the apps\.json key/);
+  });
+});
+
+test("a project with no modelPort uses apps.json's, and still names the token after autonomous.app", () => {
+  withFixture({ auto: { app: "real-app" } }, (f) => {
+    const { status, out } = whatIf(f, "real");
+    assert.equal(status, 0, out);
+    assert.doesNotMatch(out, /WARN/);
+    assert.match(out, /settings: model port 8795 from apps\.json; .*token name real-app from .*mendix-project\.json/);
+    assert.ok(out.includes(path.join(f.local, "mendix-agentic", "real-app.model-token")), out);
+  });
+});
+
+test("a project file that isn't valid JSON stops the script and says how to fix it", () => {
+  withFixture({ projectText: "{ not json" }, (f) => {
+    const { status, out } = whatIf(f, "real");
+    assert.notEqual(status, 0, out);
+    assert.match(out.replace(/\s+/g, " "), /mendix-project\.json isn't valid JSON; fix it or remove 'workspace' from real in/);
+  });
+});
+
+test("a Studio Pro argument with whitespace in it is quoted, and one already quoted is left alone", () => {
+  withFixture({ auto: { ...AUTO, studioProArgs: ["--enable-automation-mode", "--log-dir=C:/a b/logs", "\"--x=C:/c d\""] } }, (f) => {
+    const { status, out } = whatIf(f, "real");
+    assert.equal(status, 0, out);
+    assert.ok(out.includes(' --enable-automation-mode "--log-dir=C:/a b/logs" "--x=C:/c d" --web-server-port=8895 '), out);
+  });
+});
+
+test("the process-check switch counts only in a -WhatIf run, and says it was used", () => {
+  withFixture({}, (f) => {
+    assert.match(whatIf(f, "real").out, /WhatIf: skipping the open Studio Pro checks/);
+    assert.match(fs.readFileSync(script, "utf8"), /\$skipProcs = \$dry -and \$env:SPB_OPEN_APP_SKIP_PROCESS_CHECK -eq '1'/);
+  });
 });

@@ -31,9 +31,19 @@ $from = @{ modelPort = 'apps.json'; args = 'apps.json'; tokenApp = 'the apps.jso
 if ($a.workspace) {
   $projectFile = Join-Path $a.workspace '.claude\mendix-project.json'
   if (Test-Path -LiteralPath $projectFile) {
-    $project = Get-Content -LiteralPath $projectFile -Raw | ConvertFrom-Json
+    $project = try { Get-Content -LiteralPath $projectFile -Raw | ConvertFrom-Json } catch { throw "$projectFile isn't valid JSON; fix it or remove 'workspace' from $App in $Config" }
     $auto = $project.autonomous
-    if ($auto -and $auto.modelPort) { $modelPort = $auto.modelPort; $from.modelPort = $projectFile }
+    # the project's modelPort counts only as the suite's launcher takes it (launch.mjs): with autonomous.app set, a
+    # whole number above 0, and not the MCP port. Anything else is warned about and apps.json's model port is used.
+    # A project with no modelPort at all uses apps.json's too, and its token is still named after autonomous.app.
+    if ($auto -and $null -ne $auto.modelPort) {
+      $mp = $auto.modelPort
+      $isPort = ($mp -is [int] -or $mp -is [long]) -and $mp -gt 0
+      if (-not $auto.app) { "WARN  $projectFile has autonomous.modelPort but no autonomous.app; using apps.json's model port" }
+      elseif (-not $isPort) { "WARN  $projectFile has autonomous.modelPort $(ConvertTo-Json $mp -Compress), not a port number; using apps.json's model port" }
+      elseif ($mp -eq $a.port) { "WARN  $projectFile has autonomous.modelPort $mp, the same as the MCP port; using apps.json's model port" }
+      else { $modelPort = $mp; $from.modelPort = $projectFile }
+    }
     if ($auto -and $null -ne $auto.studioProArgs) { $appArgs = @($auto.studioProArgs | Where-Object { $_ }); $from.args = $projectFile }
     if ($auto -and $auto.app) { $tokenApp = $auto.app; $from.tokenApp = $projectFile }
     if ($project.mcpPort -and $project.mcpPort -ne $a.port) { "WARN  $projectFile has mcpPort $($project.mcpPort) but apps.json opens $App on $($a.port); fix whichever is wrong" }
@@ -47,7 +57,11 @@ $planTokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'spb-box') "$App.model-t
 "settings: model port $(if ($modelPort) { $modelPort } else { '(none)' }) from $($from.modelPort); args '$($appArgs -join ' ')' from $($from.args); token name $tokenApp from $($from.tokenApp)"
 
 $refusals = @()
-$all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
+# open-app.test.mjs sets SPB_OPEN_APP_SKIP_PROCESS_CHECK=1 so a Studio Pro open on the machine can't change its
+# results; it counts only in a -WhatIf run, so a real launch always checks
+$skipProcs = $dry -and $env:SPB_OPEN_APP_SKIP_PROCESS_CHECK -eq '1'
+if ($skipProcs) { "WhatIf: skipping the open Studio Pro checks (SPB_OPEN_APP_SKIP_PROCESS_CHECK=1)" }
+$all = if ($skipProcs) { @() } else { @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'") }
 # an elevated Studio Pro hides its path from an unelevated script; its version can't be told, so don't guess
 $unknown = @($all | Where-Object { -not $_.ExecutablePath })
 if ($unknown) { $refusals += "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', '); elevated?). Close it first." }
@@ -58,10 +72,13 @@ function Get-LockHolder {
   $id = try { (Get-Content -LiteralPath $lock -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
   if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
 }
-$held = Get-LockHolder
+$held = if ($skipProcs) { $null } else { Get-LockHolder }
 if ($held) { $refusals += "$App is already open (studiopro pid $($held.Id))" }
 if ($refusals.Count -and -not $dry) { throw $refusals[0] }
 
+# Windows PowerShell 5.1's Start-Process joins its arguments with spaces and quotes none, so an argument with
+# whitespace in it (a path in studioProArgs, say) is quoted here; one already in quotes is left as it is
+function Format-Arg([string]$s) { if ($s -match '\s' -and $s -notmatch '^".*"$') { "`"$s`"" } else { $s } }
 $extra = @($ExtraArgs -split '\s+' | Where-Object { $_ })
 if ($dry) {
   foreach ($r in $refusals) { "REFUSE  $r" }
@@ -70,7 +87,7 @@ if ($dry) {
     "WhatIf: would write a new model service token to $tokenFile (and the same token to $planTokenFile)"
     $extra += @("--web-server-port=$modelPort", '--web-server-host=127.0.0.1', '--web-server-access-token=<token>')
   }
-  $cmd = (@("`"$studioPro`"") + @($appArgs) + $extra + @("`"$($a.mpr)`"")) -join ' '
+  $cmd = (@("`"$studioPro`"") + @(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + @("`"$($a.mpr)`"")) -join ' '
   "WhatIf: would start $cmd"
   if ($refusals.Count) { "WhatIf: would not launch ($($refusals.Count) reason(s) above)."; exit 1 }
   exit 0
@@ -85,12 +102,17 @@ if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 # process of this user can see, so it keeps out other users and the network, not this user's own programs.
 if ($modelPort) {
   $token = [guid]::NewGuid().ToString()
-  foreach ($f in @($tokenFile, $planTokenFile)) {
-    New-Item -ItemType Directory -Force (Split-Path -Parent $f) | Out-Null
-    Set-Content -LiteralPath $f -Value "$modelPort $token" -NoNewline -Encoding ascii
+  $tokenFiles = @($tokenFile, $planTokenFile)
+  # a failure on either file removes both, so no token is left for a Studio Pro that never starts
+  function Remove-TokenFiles { foreach ($t in $tokenFiles) { Remove-Item -LiteralPath $t -Force -ErrorAction SilentlyContinue } }
+  foreach ($f in $tokenFiles) {
+    try {
+      New-Item -ItemType Directory -Force (Split-Path -Parent $f) | Out-Null
+      Set-Content -LiteralPath $f -Value "$modelPort $token" -NoNewline -Encoding ascii
+    } catch { Remove-TokenFiles; throw "Couldn't write $f ($($_.Exception.Message)); not launching" }
     # a native command doesn't throw on failure, so check: an unprotected token file is a reason to stop
     icacls $f /inheritance:r /grant:r "$($env:USERNAME):F" | Out-Null
-    if ($LASTEXITCODE -ne 0) { Remove-Item -LiteralPath $f -Force; throw "Couldn't restrict $f to $($env:USERNAME) (icacls exit $LASTEXITCODE); not launching" }
+    if ($LASTEXITCODE -ne 0) { Remove-TokenFiles; throw "Couldn't restrict $f to $($env:USERNAME) (icacls exit $LASTEXITCODE); not launching" }
   }
   $extra += @("--web-server-port=$modelPort", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
   "model service: 127.0.0.1:$modelPort, token in $tokenFile (and $planTokenFile)"
@@ -116,7 +138,7 @@ function Skip-SignIn {
 }
 $launched = Get-Date
 $signInDeadline = $launched.AddMinutes(9); $signInDone = $false
-Start-Process $studioPro -ArgumentList (@($appArgs) + $extra + "`"$($a.mpr)`"") | Out-Null
+Start-Process $studioPro -ArgumentList (@(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + "`"$($a.mpr)`"") | Out-Null
 # the process that's started can hand over to another, so trust the lock file, not the PID Start-Process returned;
 # a lock left from an earlier session doesn't count, only one written after this launch
 $deadline = (Get-Date).AddMinutes(5); $owner = $null
