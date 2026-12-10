@@ -72,10 +72,40 @@ export function parseRequestQueues(text, port) {
   return null;
 }
 
-export function portOwner(port, run = execFileSync) {
+// Every process's MCP ports from the same listener table: { "<pid>": [port, ...] }, for each request queue with a
+// .../MCP/ URL (11.12/11.15 "HTTP://LOCALHOST:7796/MCP/", 11.17 "HTTP://127.0.0.1:7800:127.0.0.1/MCP/"). Lets a launch
+// check that the other Studio Pros of its version still serve on their own ports after it (SPB-049). null when the text
+// isn't the table at all (no "Request queue name:" line): an error message or nothing. Exported for tests.
+export function parseMcpPorts(text) {
+  if (!/^Request queue name:/m.test(String(text))) return null;
+  const out = {};
+  for (const block of String(text).split(/^Request queue name:/m)) {
+    const pid = Number((block.match(/^\s+ID:\s*(\d+),\s*image:/m) || [])[1]);
+    if (!pid) continue;
+    for (const m of block.matchAll(/^\s+HTTPS?:\/\/[^/\s]*?:(\d+)(?::[^/\s]*)?\/MCP\/\s*$/gim)) {
+      const port = Number(m[1]);
+      (out[pid] ??= []).includes(port) || out[pid].push(port);
+    }
+  }
+  return out;
+}
+
+// The listener table can take far longer than a moment to read: netsh took about 25 s on studio-box on 2026-12-09
+// (SPB-049), so a caller that isn't a hook (which-app.mjs, a launch) gives it NETSH_SLOW_MS.
+export const NETSH_SLOW_MS = 60000;
+// null on any failure (a non-zero exit, a timeout: what netsh printed by then is an error or part of the table, and
+// a partial table would read as "this process serves nothing"; review of SPB-049), else parseMcpPorts's result.
+export function mcpPorts(run = execFileSync, timeoutMs = NETSH_SLOW_MS) {
+  if (process.platform !== "win32") return null;
+  try { return parseMcpPorts(run("netsh", ["http", "show", "servicestate", "view=requestq", "verbose=no"], { encoding: "utf8", timeout: timeoutMs, stdio: ["ignore", "pipe", "pipe"] })); }
+  catch { return null; }
+}
+
+// timeoutMs: 8 s by default, for the hooks; which-app.mjs passes NETSH_SLOW_MS.
+export function portOwner(port, run = execFileSync, timeoutMs = 8000) {
   if (process.platform !== "win32") return null;
   try {
-    const pid = parseRequestQueues(run("netsh", ["http", "show", "servicestate", "view=requestq", "verbose=no"], { encoding: "utf8", timeout: 8000 }), port);
+    const pid = parseRequestQueues(run("netsh", ["http", "show", "servicestate", "view=requestq", "verbose=no"], { encoding: "utf8", timeout: timeoutMs, stdio: ["ignore", "pipe", "pipe"] }), port);
     if (pid) return pid;
   } catch {}
   try {

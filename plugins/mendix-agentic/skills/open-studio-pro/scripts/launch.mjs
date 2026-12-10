@@ -7,7 +7,7 @@
 // or starts anything.
 //
 //   node launch.mjs [--workspace <dir>] [--hands-off]
-// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, modelApp, modelPort, branch,
+// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, modelApp, modelPort, branch, sideBySide,
 // minFreeRamGB, savedBy, modelPortHolder, actualBranch, freeRamGB, portHolder, refuse: [...], warn: [...] }. Exit 0 with nothing to refuse,
 // 1 with something to refuse (the JSON says what), 2 when there is no workspace or the settings can't be read.
 // The workspace: --workspace, else MENDIX_WORKSPACE, else the nearest folder up from CLAUDE_PROJECT_DIR or here.
@@ -29,6 +29,13 @@ export function installDir(project) {
 // Josh's own launch: the branch the checkout should be on, and the free memory a launch needs. Fixed, not settings.
 export const LAUNCH_BRANCH = "main";
 export const MIN_FREE_RAM_GB = 1.5;
+// Studio Pro versions on which two Studio Pros run side by side, each on its own MCP port (SPB-049, proven on 11.17.0:
+// a running Studio Pro reads the port setting only as it starts, so a launch can write another app's port while one is
+// open). On these the launchers don't refuse because another Studio Pro of the version is open; every launch holds the
+// version's launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers instead. Every
+// other version keeps the refusal until it is proven the same way.
+export const SIDE_BY_SIDE_VERSIONS = ["11.17.0"];
+export const sideBySide = (version) => SIDE_BY_SIDE_VERSIONS.includes(String(version ?? ""));
 
 // The launch settings for one read project (readSettings's result). `handsOff` picks the hands-off run's arguments.
 // Returns { settings, problems }: problems are settings a launch can't go without.
@@ -50,6 +57,7 @@ export function launchSettings(project, { handsOff = false } = {}) {
       port: project.mcpPort, version: project.studioProVersion, studioPro: `${install}/modeler/studiopro.exe`,
       mx: `${install}/modeler/mx.exe`, args,
       modelApp: model ? auto.app : null, modelPort: model ? auto.modelPort : null, branch: LAUNCH_BRANCH, minFreeRamGB: MIN_FREE_RAM_GB,
+      sideBySide: sideBySide(project.studioProVersion),
     },
   };
 }
@@ -115,6 +123,42 @@ export function versionProblem(savedBy, want) {
     : `Opening it in ${want} would upgrade the model for everyone who pulls it. Upgrading is its own piece of work: change "studioProVersion" only as part of it.`}`;
 }
 
+// The apps Studio Pro <version> has opened on this machine: the keys of ProjectSpecificSettings in that version's row of
+// %LOCALAPPDATA%\Mendix\Settings.sqlite (each an .mpr path). Read-only; [] when it can't be read (no file, an old Node).
+export async function knownMprs(version, { file = path.join(process.env.LOCALAPPDATA ?? "", "Mendix", "Settings.sqlite"), importSqlite = () => import("node:sqlite") } = {}) {
+  try {
+    if (!fs.existsSync(file)) return [];
+    const { DatabaseSync } = await importSqlite();
+    const db = new DatabaseSync(file, { readOnly: true });
+    try {
+      db.exec("PRAGMA query_only = ON");
+      const row = db.prepare("select Settings from ModelerSettings where Version = ?").get(version);
+      return row ? Object.keys(JSON.parse(row.Settings).ProjectSpecificSettings ?? {}) : [];
+    } finally { db.close(); }
+  } catch { return []; }
+}
+
+// Side by side, two workspaces on one version must have different mcpPorts: the "port already listening" check covers
+// one that is open; this names a known one that isn't (SPB-049's dry-run note). Known: a workspace (a folder with
+// .claude/mendix-project.json, found up from the .mpr) of an app Studio Pro <version> has opened. A warning each.
+// `read` and `find` are seams for the tests.
+export function sharedPortWarnings(settings, mprs, { find = findWorkspace, read = readSettings } = {}) {
+  if (!settings.sideBySide) return [];
+  const norm = (p) => path.resolve(String(p)).toLowerCase().replace(/[\\/]+$/, "");
+  const seen = new Set([norm(settings.workspace)]);
+  const out = [];
+  for (const mpr of mprs) {
+    if (norm(mpr) === norm(settings.mpr)) continue;
+    const ws = find(path.dirname(String(mpr)));
+    if (!ws || seen.has(norm(ws))) continue;
+    seen.add(norm(ws));
+    const other = read(ws);
+    if (!other || other.error || other.studioProVersion !== settings.version || other.mcpPort !== settings.port) continue;
+    out.push(`${other.name || path.basename(ws)} (${ws}) is on Studio Pro ${settings.version} with the same mcpPort ${settings.port}; side by side, each needs its own: give one of them another "mcpPort" before both are open`);
+  }
+  return out;
+}
+
 // The checks on the machine before a launch: the port must be free (a Studio Pro started while its port is taken
 // serves nothing) and there must be free memory for one more Studio Pro. `portHolder` is the listening PID or null.
 export function machineProblems({ port, portHolder, freeRamGB, minFreeRamGB }) {
@@ -165,6 +209,7 @@ export async function plan(workspace, { handsOff = false, facts = {} } = {}) {
     out.modelPortHolder = facts.modelPortHolder !== undefined ? facts.modelPortHolder : portListener(settings.modelPort);
     if (out.modelPortHolder) warn.push(`the model service's port ${settings.modelPort} is already listening (pid ${out.modelPortHolder}); Studio Pro will open, but the scripts that write through that service won't reach it until what holds the port is closed`);
   }
+  if (settings.sideBySide) warn.push(...sharedPortWarnings(settings, facts.knownMprs !== undefined ? facts.knownMprs : await knownMprs(settings.version)));
   out.actualBranch = facts.actualBranch !== undefined ? facts.actualBranch : currentBranch(settings.checkout);
   const b = branchWarning(out.actualBranch, settings.branch);
   if (b) warn.push(b);

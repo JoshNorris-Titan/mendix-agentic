@@ -18,7 +18,14 @@ function Get-PathVersion([string]$ExePath) {
 # Why this app can't be launched now, as a list (empty when it can): the app already open (in this version, or in
 # another, which must close without saving), a Studio Pro of the same version open (they share one port setting), or
 # one whose version can't be read.
-function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name) {
+# -SideBySide (launch.mjs's sideBySide, a version in SIDE_BY_SIDE_VERSIONS): two Studio Pros of this version are proven
+# to run side by side, each on its own port (SPB-049, 11.17.0), so another one open is no reason to refuse; the launch
+# is serialised by Enter-VersionLaunch instead. Every other refusal stays.
+# -ModelApp (the launch's model-service app, when it starts that service): side by side, another checkout of the same
+# app can be open in another Studio Pro of the version, and both use %LOCALAPPDATA%\mendix-agentic\<app>.model-token:
+# this launch would overwrite the token the open one serves, and model.mjs would then write into whichever Studio Pro
+# the token file names (review of SPB-049). So it refuses while a running Studio Pro was started with that file's token.
+function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name, [bool]$SideBySide = $false, [string]$ModelApp = '') {
   $out = @()
   $all = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'")
   $held = Get-LockHolder $Mpr
@@ -33,8 +40,137 @@ function Get-OpenProblems([string]$Version, [string]$Mpr, [string]$Name) {
   $unknown = @($all | Where-Object { -not $_.ExecutablePath })
   if ($unknown) { $out += "A Studio Pro whose version can't be read is open (pid $($unknown.ProcessId -join ', '); elevated?). Close it first." }
   $same = @($all | Where-Object { $_.ExecutablePath -like "*\$Version\*" -and (-not $held -or $_.ProcessId -ne $held.Id) })
-  if ($same) { $out += "A Studio Pro $Version is already open (pid $($same.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
+  if ($same -and -not $SideBySide) { $out += "A Studio Pro $Version is already open (pid $($same.ProcessId -join ', ')). Close it first: they share one MCP port setting." }
+  if ($SideBySide -and $ModelApp) {
+    $tokenFile = Join-Path $env:LOCALAPPDATA "mendix-agentic\$ModelApp.model-token"
+    $token = try { @((Get-Content -LiteralPath $tokenFile -Raw -ErrorAction Stop).Trim() -split '\s+')[1] } catch { $null }
+    if ($token) {
+      $using = @($all | Where-Object { $_.CommandLine -and "$($_.CommandLine)".Contains("--web-server-access-token=$token") -and (-not $held -or $_.ProcessId -ne $held.Id) })
+      if ($using) { $out += "Studio Pro pid $($using.ProcessId -join ', ') serves $ModelApp's model service (another checkout of the app?). Both would use $tokenFile, so this launch would take that service's token and model.mjs would write into the wrong one. Close that Studio Pro first." }
+    }
+  }
   $out
+}
+
+# Windows' HTTP listener table as mcp-ports.mjs reads it: an object of <pid> = @(<port>, ...), or $null when it can't be
+# read or lists no MCP port at all (not "nothing serves": the caller always has a Studio Pro that answered, so an empty
+# table means a bad read; review of SPB-049).
+function Get-McpPortTable {
+  $json = node --no-warnings (Join-Path $PSScriptRoot 'mcp-ports.mjs')
+  $all = try { "$json" | ConvertFrom-Json } catch { $null }
+  if ($null -eq $all -or -not @($all.PSObject.Properties).Count) { return $null }
+  $all
+}
+
+# The other Studio Pros of a version and the MCP ports each serves now: @{ <pid> = @(<port>, ...) } (from the listener
+# table). A side-by-side launch reads it before and after, so one that moved is caught. $null when the table can't be
+# read (with another Studio Pro of the version open): then nothing can be compared, and the launcher says so.
+function Get-VersionMcpPorts([string]$Version, [int]$Except = 0) {
+  $pids = @(Get-CimInstance Win32_Process -Filter "Name='studiopro.exe'" | Where-Object { $_.ExecutablePath -like "*\$Version\*" -and $_.ProcessId -ne $Except } | ForEach-Object { $_.ProcessId })
+  $out = @{}
+  if (-not $pids.Count) { return $out }
+  $all = Get-McpPortTable
+  if ($null -eq $all) { return $null }
+  foreach ($id in $pids) { $out[[int]$id] = @(if ($all."$id") { $all."$id" }) }
+  $out
+}
+
+# What changed for the other Studio Pros of the version across a launch: one line per Studio Pro that served on a port
+# before and doesn't now (closed in the meantime is fine). Empty when every one still serves where it did.
+function Compare-VersionMcpPorts([hashtable]$Before, [hashtable]$After) {
+  if ($null -eq $Before -or $null -eq $After) { return }
+  foreach ($id in $Before.Keys) {
+    $was = @($Before[$id]); if (-not $was.Count) { continue }
+    if (-not (Get-Process -Id $id -ErrorAction SilentlyContinue)) { continue }
+    $now = @($After[$id])
+    $lost = @($was | Where-Object { $now -notcontains $_ })
+    if ($lost.Count) { "Studio Pro pid $id served MCP on port $($lost -join ', ') before this launch and doesn't now (serves: $(if ($now.Count) { $now -join ', ' } else { 'none' })). Its session's .mcp.json no longer reaches it: check that Studio Pro's Preferences > AI > MCP Server, or reopen it." }
+  }
+}
+
+# The launch lock's file for a version (the version made safe for a file name).
+function Get-VersionLaunchLockFile([string]$Version) {
+  Join-Path (Join-Path $env:LOCALAPPDATA 'Mendix') "launch-$($Version -replace '[^\w.-]', '_').lock"
+}
+
+# The per-version launch lock (SPB-049): every launch of one Studio Pro version holds it from the port write until its
+# new Studio Pro answers on that port, so two launches on one version run one after the other and never both write the
+# port at once. An open file with no sharing, in %LOCALAPPDATA%\Mendix\launch-<version>.lock: Windows releases it when
+# the holder exits, however it ends, so a crashed launch never leaves it stuck. A second launch waits (up to
+# $WaitSeconds, then refuses) rather than refusing at once. Returns the handle for Exit-VersionLaunch.
+function Enter-VersionLaunch([string]$Version, [int]$WaitSeconds = 600) {
+  $file = Get-VersionLaunchLockFile $Version
+  New-Item -ItemType Directory -Force (Split-Path -Parent $file) | Out-Null
+  $until = (Get-Date).AddSeconds($WaitSeconds); $said = $false
+  while ($true) {
+    try {
+      $fs = [IO.File]::Open($file, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+      $bytes = [Text.Encoding]::ASCII.GetBytes("{`"pid`":$PID,`"at`":`"$((Get-Date).ToUniversalTime().ToString('o'))`"}")
+      $fs.SetLength(0); $fs.Write($bytes, 0, $bytes.Length); $fs.Flush()
+      return $fs
+    } catch [IO.IOException] {
+      if ((Get-Date) -gt $until) { throw "Another launch of Studio Pro $Version held its launch lock ($file) for over $WaitSeconds s; not launching. Try again once it has finished." }
+      if (-not $said) { Write-Host "waiting: another launch of Studio Pro $Version is setting its port and starting ($file); this one starts after it"; $said = $true }
+      Start-Sleep -Seconds 2
+    }
+  }
+}
+
+function Exit-VersionLaunch($Handle) { if ($Handle) { try { $Handle.Dispose() } catch {} } }
+
+# How long a launch waits for the version's launch lock: 10 minutes for Josh's own launch, 2 minutes for one that holds
+# the machine-wide input lock (a hands-off run's open-app.ps1, or open-studio-pro.ps1 run by locked-launch.mjs, which
+# sets MENDIX_LAUNCH_UNDER_INPUT_LOCK), so it never keeps every other agent off the mouse and keyboard for long, and
+# revive's REOPEN_TIMEOUT_MS outlasts the whole launch (review of SPB-049).
+# The variable is read once, here, and removed, so the Studio Pro this launch starts (and its children) doesn't
+# inherit it (review of SPB-049).
+$script:LaunchWaitSeconds = 600
+$script:LockedLaunchWaitSeconds = 120
+$script:LaunchUnderInputLock = $env:MENDIX_LAUNCH_UNDER_INPUT_LOCK -eq '1'
+Remove-Item Env:MENDIX_LAUNCH_UNDER_INPUT_LOCK -ErrorAction SilentlyContinue
+function Get-LaunchWaitSeconds([switch]$UnderInputLock) {
+  if ($UnderInputLock -or $script:LaunchUnderInputLock) { $script:LockedLaunchWaitSeconds } else { $script:LaunchWaitSeconds }
+}
+
+# On a side-by-side version, the port guard (hold-mcp-port.mjs) runs in the background from the port write until the new
+# Studio Pro listens on its port, putting the port back whenever another open Studio Pro of the version writes its row
+# over it (SPB-049: one that had just started did, 22 s after the next launch's write, and the new one came up on the
+# wrong port). It stops by itself once the port listens, when this launcher's process is gone, or after the launch's own
+# window ($script:PortGuardSeconds: the 5 min for the app's lock and 4 min for MCP, plus the run configuration); the
+# launchers also stop it in their finally (Stop-PortGuard), so a launch that fails or throws never leaves it rewriting
+# the port over the next launch's. Returns @{ proc; out } for Stop-PortGuard.
+$script:PortGuardSeconds = 570
+function Start-PortGuard([string]$Version, [int]$Port) {
+  $out = Join-Path $env:TEMP "hold-mcp-port-$($Version -replace '[^\w.-]', '_')-$Port-$PID.txt"
+  $guard = Join-Path $PSScriptRoot 'hold-mcp-port.mjs'
+  $proc = Start-Process node -ArgumentList @('--no-warnings', "`"$guard`"", $Version, $Port, $script:PortGuardSeconds, $PID) -WindowStyle Hidden -PassThru -RedirectStandardOutput $out
+  @{ proc = $proc; out = $out }
+}
+
+# Waits up to $WaitMs for the guard to have stopped by itself, stops it if it hasn't, and returns what it printed (each
+# put-back is a line). Safe to call twice (the launchers call it after the MCP wait and again in their finally).
+function Stop-PortGuard($Guard, [int]$WaitMs = 10000) {
+  if (-not $Guard -or $Guard.done) { return }
+  $Guard.done = $true
+  try { if (-not $Guard.proc.WaitForExit($WaitMs)) { $Guard.proc.Kill(); $null = $Guard.proc.WaitForExit(5000) } } catch {}
+  @(Get-Content -LiteralPath $Guard.out -ErrorAction SilentlyContinue)
+  Remove-Item -LiteralPath $Guard.out -ErrorAction SilentlyContinue
+}
+
+# Whether the port's MCP server is the given Studio Pro's own (the listener table names the process), so a launch proves
+# its port serves this app and not another Studio Pro of the version. $null when the table can't be read (or lists no
+# MCP port at all, which after a port that answered is a bad read): the launchers refuse on that too, side by side.
+# One slow or failed read isn't enough to refuse a good launch: it reads up to $script:PortTableTries times,
+# $script:PortTableRetryPauseSeconds apart (each read up to 60 s, NETSH_SLOW_MS; about 3 minutes at most).
+$script:PortTableTries = 3
+$script:PortTableRetryPauseSeconds = 5
+function Test-PortServedBy([int]$Port, [int]$ProcessId) {
+  for ($i = 1; $i -le $script:PortTableTries; $i++) {
+    $all = Get-McpPortTable
+    if ($null -ne $all) { return (@($all."$ProcessId") -contains $Port) }
+    if ($i -lt $script:PortTableTries) { Start-Sleep -Seconds $script:PortTableRetryPauseSeconds }
+  }
+  $null
 }
 
 # Backs up %LOCALAPPDATA%\Mendix\Settings.sqlite and sets the version's MCP port (set-mcp-port.mjs). Returns its line.

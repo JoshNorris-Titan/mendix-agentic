@@ -33,6 +33,8 @@ import { execFile, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readEvent, projectDir, loadProject, stateDir } from "./lib.mjs";
 import { lockedLaunch, LOCK_HELD_EXIT, TEST_LOCK_NAME } from "../skills/open-studio-pro/scripts/locked-launch.mjs";
+import { sideBySide } from "../skills/open-studio-pro/scripts/launch.mjs";
+import crypto from "node:crypto";
 
 const SELF = fileURLToPath(import.meta.url);
 const HERE = path.dirname(SELF);
@@ -49,8 +51,9 @@ export function launcherFor(env = process.env) {
 }
 const LAUNCHER = launcherFor();
 export const PING = path.join(HERE, "..", "skills", "autonomous", "scripts", "mcp-ping.mjs");
-// The launcher waits up to 5 min for the app's lock and 4 min for MCP; nothing holds the lock past this.
-export const LOCK_MS = 15 * 60 * 1000;
+// The launcher waits up to 2 min for the version's launch lock (it holds the input lock), 5 min for the app's lock and
+// 4 min for MCP, plus the side-by-side checks (revive.mjs REOPEN_STEPS_S, without the close); nothing holds the lock past this.
+export const LOCK_MS = 30 * 60 * 1000;
 export const WAKE_WAIT_S = Number(process.env.OPEN_ON_START_WAKE_WAIT_S) || 90; // the override is for the tests only
 // OPEN_ON_START_INPUT_LOCK_NAME: a test mutex in place of Global\agentic-input, for the suite's tests only. Honoured
 // only under node's test runner (NODE_TEST_CONTEXT) and only for a test mutex name (Global\agentic-input-test-...),
@@ -62,11 +65,18 @@ export const inputLockName = (env = process.env) => {
 
 // The launch lock is per Studio Pro version, not per workspace: every Studio Pro of a version shares one MCP port
 // setting, so two workspaces on one version (Brookfield and the throwaway on 11.12.6) must not launch at once.
+// On a side-by-side version (launch.mjs SIDE_BY_SIDE_VERSIONS, 11.17.0: SPB-049) two apps may be open together, so the
+// lock is per version and workspace: a session for app B isn't told "another launch is already running" because of
+// app A's. Two sessions starting together still don't launch together: each launch holds the machine-wide input lock
+// (locked-launch.mjs, Assert-UiInputLock, now or a refusal, never a wait), so while A's launch runs, B's is refused
+// with "input lock held" and its session is told to open it with /open-studio-pro once A's has finished.
 // OPEN_ON_START_LOCK_DIR: another folder, for the suite's tests only.
-export function lockPath(version) {
+export function lockPath(version, workspace = null) {
   const dir = process.env.OPEN_ON_START_LOCK_DIR || path.join(process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || ".", "AppData", "Local"), "Mendix");
   fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, `open-on-start-${String(version || "unknown").replace(/[^\w.-]/g, "_")}.lock`);
+  const ws = workspace && sideBySide(version)
+    ? `-${crypto.createHash("sha256").update(path.resolve(String(workspace)).toLowerCase().replace(/[\\/]+$/, "")).digest("hex").slice(0, 12)}` : "";
+  return path.join(dir, `open-on-start-${String(version || "unknown").replace(/[^\w.-]/g, "_")}${ws}.lock`);
 }
 
 // Whether the port serves an open app (mcp-ping.mjs exits 0), within `ms`.
@@ -183,7 +193,7 @@ async function main(event) {
   try {
     if (await appAnswers(project.mcpPort)) return;
     const name = project.name || path.basename(dir);
-    if (liveLock(lockPath(project.studioProVersion))) { process.stdout.write(say.already(name, project.mcpPort)); return; }
+    if (liveLock(lockPath(project.studioProVersion, dir))) { process.stdout.write(say.already(name, project.mcpPort)); return; }
     const dry = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", LAUNCHER, "-Workspace", dir, "-WhatIf"], { encoding: "utf8", timeout: 60000, windowsHide: true });
     const out = `${dry.stdout || ""}${dry.stderr || ""}`;
     if (dry.status !== 0) {
@@ -222,10 +232,10 @@ async function launch(dir) {
   if (!project) { console.log(`Not a suite workspace: ${dir}`); return 2; }
   const name = project.name || path.basename(dir);
   const state = stateDir(dir);
-  const lockFile = lockPath(project.studioProVersion);
+  const lockFile = lockPath(project.studioProVersion, dir);
   const log = path.join(state, "open-on-start.log");
   const token = await takeLock(lockFile, process.pid);
-  if (!token) { console.log(`Another launch on Studio Pro ${project.studioProVersion} is already running (this app's or another on the same version, which shares its port setting); not starting a second one.`); return 1; }
+  if (!token) { console.log(sideBySide(project.studioProVersion) ? `Another launch of ${name} is already running; not starting a second one.` : `Another launch on Studio Pro ${project.studioProVersion} is already running (this app's or another on the same version, which shares its port setting); not starting a second one.`); return 1; }
   try {
     fs.writeFileSync(log, `# open-on-start ${new Date().toISOString()}\n`);
     const run = lockedLaunch(LAUNCHER, dir, { lockName: inputLockName() });

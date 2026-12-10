@@ -365,6 +365,29 @@ node workspace-doctor.mjs    exit 0 all clear, 1 a warning
   inside it;
   then `which-app`.
 
+## Launch helpers in open-studio-pro/scripts (SPB-049)
+
+Used by `open-studio-pro.ps1` and `autonomous/scripts/open-app.ps1` through `launch-core.ps1`; run
+by hand only to diagnose.
+
+```text
+node mcp-ports.mjs                                         { "<pid>": [port, ...] } | {} | null
+node hold-mcp-port.mjs <version> <port> <seconds> [<launcher pid>]
+```
+
+- `mcp-ports.mjs`: which process serves which MCP port, from Windows' HTTP listener table (read-only;
+  `netsh` can take ~25 s, so it is given 60 s). `null` when the table can't be read; the launchers
+  also treat `{}` as unknown, and read it up to 3 times before refusing a launch as `UNPROVEN`.
+- `hold-mcp-port.mjs`: the port guard of a side-by-side launch. Keeps the version's `McpServerPort`
+  at `<port>` in `%LOCALAPPDATA%\Mendix\Settings.sqlite` (only that text of that row, read and written in one
+  `BEGIN IMMEDIATE` transaction so no other writer is undone) until the
+  port listens (exit 0), the launcher's process is gone (3), `<seconds>` pass (1), or there is no
+  `Settings.sqlite` (2; it never creates one). Prints `guard: put back <port> (was <n>)` per rewrite.
+- The launch lock: `%LOCALAPPDATA%\Mendix\launch-<version>.lock`, an open file with no sharing held
+  by every launch of the version from its re-checks and port write until its MCP answers
+  (`Enter-VersionLaunch`). Windows frees it when the holder exits; the file itself stays and means
+  nothing on its own. A second launch waits 10 minutes (2 under the input lock), then refuses.
+
 ## page-guard.mjs, role-visibility.mjs: what a page write lost
 
 ```text
