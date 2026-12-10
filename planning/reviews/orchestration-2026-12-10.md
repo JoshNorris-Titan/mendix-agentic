@@ -74,3 +74,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 ## 2026-12-10 00:08 resume after reboot
 - Machine rebooted 2026-12-09 23:50 (cause unknown); all Studio Pros closed. Titan Time reopened at sign-in (pid 11924). Real Ameristar 11.15 now CLOSED (tell Josh). Its checkout has a stale lock + staged vendorlib jar renames from before; untouched.
 - State: A, B, C, F had uncommitted review fixes -> resumed. E fixes committed (417dc26) -> re-review launched. L1 no commits, 049 edits uncommitted, 086 evidence on main -> resumed. L2 054+053 committed, 042 in progress -> resumed (may close Titan Time again, must reopen).
+- Re-review E: no blocking bugs; last small batch sent (empty JSON, cleanup on failed start, known limits). Merge after, no 3rd review.
