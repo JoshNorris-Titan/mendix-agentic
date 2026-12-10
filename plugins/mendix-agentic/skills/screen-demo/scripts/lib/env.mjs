@@ -2,7 +2,7 @@
 // environment, from screenDemo.target), each target's URL and its checks, where recordings go, and where Playwright
 // and its Chromium are installed for the suite.
 import { createRequire } from "node:module";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { findWorkspace, readProject } from "../../../studio-pro-authoring/scripts/lib/workspace.mjs";
@@ -29,9 +29,19 @@ function localOnly(raw, what) {
   return base;
 }
 
-/** The app's URL: explicit, else MX_APP_URL, else localAppUrl, else :8080. Throws unless it is this machine. */
-export function resolveBase(explicit, project = {}, env = process.env) {
-  return localOnly(explicit || env.MX_APP_URL || project.localAppUrl || "http://localhost:8080", "the local app");
+/** The app's URL: explicit, else MX_APP_URL, else the address the last local run answered on (stateUrl, from
+ * <workspace>/.claude/state/app-url, as run-unit-tests.mjs reads it), else localAppUrl, else :8080. Throws unless it
+ * is this machine. Without the state file a run on another port (8082, SPB-076) was looked for on 8080. */
+export function resolveBase(explicit, project = {}, env = process.env, stateUrl = null) {
+  return localOnly(explicit || env.MX_APP_URL || stateUrl || project.localAppUrl || "http://localhost:8080", "the local app");
+}
+
+/** <workspace>/.claude/state/app-url (written by app-run.mjs and run-app.ps1 when the app answers), or null. */
+export function stateAppUrl(root) {
+  try {
+    const f = root ? join(root, ".claude", "state", "app-url") : null;
+    return f && existsSync(f) ? readFileSync(f, "utf8").trim() || null : null;
+  } catch { return null; }
 }
 
 /** The deployed environment's settings: screenDemo.deployed. */

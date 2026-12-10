@@ -64,9 +64,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
   environment after it is deployed, into one evidence file (off unless a project turns it on).
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but one approval on a review page (the plan);
-  anything with no route is parked and shown. Proven on Studio Pro 11.12.6 and 11.12.2;
-  other versions, 11.15 and 11.17 included, are refused until a project's onboarding proves them
-  (11.17: SPB-076). Interactive sessions work on 11.17.
+  anything with no route is parked and shown. Proven on Studio Pro 11.12.6, 11.12.2 and 11.17.0
+  (SPB-076, an Ameristar copy, committing through Studio Pro's connection); other versions, 11.15
+  included, are refused until a project's onboarding proves them.
   It binds only a run's own sessions, and a project's own rule files win over the gate skills
   (`reference/run.md`).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,

@@ -96,7 +96,13 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
     foreach ($appPort in Get-AppPorts) {
       $url = "http://localhost:$appPort/"
       $code = try { (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 3).StatusCode } catch { $null }
-      if ($code -eq 200) { "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
+      if ($code -eq 200) {
+        # where the app answered, for role-screens and the unit tests (<workspace>\.claude\state\app-url, as app-run.mjs
+        # writes it): a run configuration on another port than 8080 was otherwise looked for on 8080 (SPB-076)
+        try { $st = Join-Path $cfg.workspace '.claude\state'; New-Item -ItemType Directory -Force $st | Out-Null
+              [IO.File]::WriteAllText((Join-Path $st 'app-url'), "$url`n") } catch { "warn: couldn't write .claude\state\app-url: $($_.Exception.Message)" }
+        "started: $url answered 200 after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0
+      }
     }
   } elseif (-not (& $listening) -and -not (Test-StopEnabled)) { "stopped: Run > Stop greyed out and this app no longer listening on $where after $([int]((Get-Date) - $t0).TotalSeconds) s"; exit 0 }
 }

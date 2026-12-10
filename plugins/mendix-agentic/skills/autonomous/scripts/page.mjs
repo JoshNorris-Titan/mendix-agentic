@@ -21,8 +21,15 @@ if (!["plan", "summary", "parked"].includes(kind) || !manifestPath) {
   process.exit(1);
 }
 const mdir = path.dirname(path.resolve(manifestPath));
-const m = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-const abs = (p) => (path.isAbsolute(p) ? p : path.join(mdir, p));
+// a manifest written by Windows PowerShell 5.1 (Set-Content -Encoding utf8) starts with a BOM (SPB-076)
+const m = JSON.parse(fs.readFileSync(manifestPath, "utf8").replace(/^\uFEFF/, ""));
+// a relative path is the manifest's folder's; failing that the workspace's, as run.md names them
+// ("work/summaries/<TICKET>.md"), which an SPB-076 run wrote and page.mjs then couldn't find
+const abs = (p) => {
+  if (path.isAbsolute(p)) return p;
+  const near = path.join(mdir, p), ws = path.join(cfg.workspace, p);
+  return !fs.existsSync(near) && fs.existsSync(ws) ? ws : near;
+};
 if (!/^[A-Za-z0-9._-]+$/.test(m.ticket ?? "")) throw new Error(`ticket must be a plain id, got ${JSON.stringify(m.ticket)}`);
 const outDir = path.join(cfg.servedDir, m.ticket);
 fs.mkdirSync(outDir, { recursive: true });
