@@ -2,7 +2,7 @@
 id: SPB-110
 title: Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: S

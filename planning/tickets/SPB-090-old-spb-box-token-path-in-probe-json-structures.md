@@ -2,7 +2,7 @@
 id: SPB-090
 title: Old spb-box token path in probe-json-structures and the planning prove scripts
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

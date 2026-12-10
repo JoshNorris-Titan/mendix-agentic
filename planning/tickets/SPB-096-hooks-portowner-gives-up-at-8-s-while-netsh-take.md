@@ -2,7 +2,7 @@
 id: SPB-096
 title: "Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

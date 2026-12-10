@@ -2,7 +2,7 @@
 id: SPB-106
 title: "Park a hands-off run when unit tests can't run, unless the change has no logic"
 type: task
-status: ready
+status: in-progress
 priority: P3
 epic: 
 estimate: S

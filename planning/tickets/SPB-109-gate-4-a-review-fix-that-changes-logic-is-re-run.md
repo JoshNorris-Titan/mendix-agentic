@@ -2,7 +2,7 @@
 id: SPB-109
 title: Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: S

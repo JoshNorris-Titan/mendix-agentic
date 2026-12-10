@@ -2,7 +2,7 @@
 id: SPB-108
 title: Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: S

@@ -2,7 +2,7 @@
 id: SPB-105
 title: Trust project workspaces by default, with a per-project opt-out
 type: story
-status: ready
+status: in-progress
 priority: P3
 epic: 
 estimate: M

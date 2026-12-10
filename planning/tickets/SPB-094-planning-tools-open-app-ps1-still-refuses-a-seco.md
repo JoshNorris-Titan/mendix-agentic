@@ -2,7 +2,7 @@
 id: SPB-094
 title: planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

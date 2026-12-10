@@ -2,7 +2,7 @@
 id: SPB-104
 title: "Add WebSearch to kickoff's allowed tools for hands-off runs"
 type: task
-status: ready
+status: in-progress
 priority: P3
 epic: 
 estimate: S

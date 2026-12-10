@@ -2,7 +2,7 @@
 id: SPB-100
 title: "apps.json points the throwaway at the laptop path, not studio-box's"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
