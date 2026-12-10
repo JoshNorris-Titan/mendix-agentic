@@ -3,13 +3,13 @@
 
 # Backlog
 
-_83 tickets, 24 open._
+_85 tickets, 26 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 19 |
+| backlog | 21 |
 | ready | 5 |
 | done | 54 |
 | cancelled | 5 |
@@ -129,6 +129,8 @@ _done · 8/8 done_
 | [SPB-082](SPB-082-spb-072-proof-workspace-setup-unit-test-password.md) | spb-072-proof workspace setup: unit-test password and roleScreens off | chore | backlog | P3 | S |
 | [SPB-083](SPB-083-require-approval-hook-blocks-read-only-shell-rea.md) | require-approval hook blocks read-only shell reads of the plan in a hands-off run | bug | backlog | P3 | S |
 | [SPB-084](SPB-084-hands-off-sessions-on-a-proof-copy-ignore-its-pe.md) | Hands-off sessions on a proof copy ignore its permissions.allow (workspace not trusted) | spike | backlog | P3 | S |
+| [SPB-085](SPB-085-commit-mjs-via-studio-pro-carries-on-when-a-push.md) | commit.mjs --via studio-pro carries on when a push fails outright | bug | backlog | P3 | S |
+| [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | backlog | P3 | S |
 
 ## Closed
 

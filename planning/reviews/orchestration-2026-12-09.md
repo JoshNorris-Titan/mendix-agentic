@@ -21,3 +21,4 @@ Decisions (Josh, up front):
 - Reviewer launched (no context).
 - Filed follow-ups SPB-079..084 (079 11.15 retry, 080 record real box, 081 Gate5 NO-PASSWORD, 082 proof setup, 083 hook blocks plan reads, 084 untrusted workspace).
 - Merged, released 2.24.0 (95b9b92, release moved). Closed SPB-064/065/074/076 and epic SPB-066 with retro. Worktree removed. Pending: changelog reviewer.
+- Changelog review fixed on main (5f..); filed SPB-085 (push fails outright doesn't park), SPB-086 (git route on 11.17 unproven). DONE.
