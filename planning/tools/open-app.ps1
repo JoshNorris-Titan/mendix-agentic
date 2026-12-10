@@ -57,10 +57,10 @@ if ($a.workspace) {
   } else { "WARN  $App names workspace $($a.workspace), which has no .claude\mendix-project.json; using apps.json's values" }
 }
 # The suite's model.mjs reads %LOCALAPPDATA%\mendix-agentic\<autonomous.app>.model-token (tokenFileFor), where every
-# launcher writes it. The plan's own scripts (copy-client.mjs, prove-*.mjs, probe-json-mappings.mjs) still read
-# %LOCALAPPDATA%\spb-box\<apps.json key>.model-token, so that file gets the same token.
+# launcher writes it. The plan's own scripts (copy-client.mjs, prove-*.mjs, probe-*.mjs) read that same file through
+# apps.mjs planToken (SPB-090), so this no longer also writes %LOCALAPPDATA%\spb-box\<apps.json key>.model-token: nothing
+# reads it now, and a second copy of a token is one more that can outlive its launch (why model.mjs has no fallback).
 $tokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'mendix-agentic') "$tokenApp.model-token"
-$planTokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'spb-box') "$App.model-token"
 "settings: model port $(if ($modelPort) { $modelPort } else { '(none)' }) from $($from.modelPort); args '$($appArgs -join ' ')' from $($from.args); token name $tokenApp from $($from.tokenApp)"
 
 $refusals = @()
@@ -91,7 +91,7 @@ if ($dry) {
   foreach ($r in $refusals) { "REFUSE  $r" }
   "WhatIf: would back up Settings.sqlite and set Studio Pro $version's MCP port to $($a.port)"
   if ($modelPort) {
-    "WhatIf: would write a new model service token to $tokenFile (and the same token to $planTokenFile)"
+    "WhatIf: would write a new model service token to $tokenFile"
     $extra += @("--web-server-port=$modelPort", '--web-server-host=127.0.0.1', '--web-server-access-token=<token>')
   }
   $cmd = (@("`"$studioPro`"") + @(@($appArgs) + $extra | ForEach-Object { Format-Arg $_ }) + @("`"$($a.mpr)`"")) -join ' '
@@ -105,15 +105,15 @@ if ($LASTEXITCODE -ne 0) { throw "Setting the MCP port failed: $set" }
 "port: $set"
 
 # An app with a model port gets Studio Pro's internal model service on 127.0.0.1 at that port, with a new token for
-# every launch, in files only this Windows user can read. The token is also on Studio Pro's command line, which any
+# every launch, in a file only this Windows user can read. The token is also on Studio Pro's command line, which any
 # process of this user can see, so it keeps out other users and the network, not this user's own programs.
-# A failure from here on (writing either file, starting Studio Pro, the lock or MCP wait timing out) removes both
-# token files, so none is left behind for a launch that didn't work.
+# A failure from here on (writing the file, starting Studio Pro, the lock or MCP wait timing out) removes the
+# token file, so none is left behind for a launch that didn't work.
 $tokenFiles = @()
 function Remove-TokenFiles { foreach ($t in $tokenFiles) { Remove-Item -LiteralPath $t -Force -ErrorAction SilentlyContinue } }
 if ($modelPort) {
   $token = [guid]::NewGuid().ToString()
-  $tokenFiles = @($tokenFile, $planTokenFile)
+  $tokenFiles = @($tokenFile)
   foreach ($f in $tokenFiles) {
     try {
       New-Item -ItemType Directory -Force (Split-Path -Parent $f) | Out-Null
@@ -124,7 +124,7 @@ if ($modelPort) {
     if ($LASTEXITCODE -ne 0) { Remove-TokenFiles; throw "Couldn't restrict $f to $($env:USERNAME) (icacls exit $LASTEXITCODE); not launching" }
   }
   $extra += @("--web-server-port=$modelPort", '--web-server-host=127.0.0.1', "--web-server-access-token=$token")
-  "model service: 127.0.0.1:$modelPort, token in $tokenFile (and $planTokenFile)"
+  "model service: 127.0.0.1:$modelPort, token in $tokenFile"
 }
 $before = @($all.ProcessId)
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes

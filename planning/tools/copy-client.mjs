@@ -1,12 +1,11 @@
 // A model-service client for a throwaway or proof copy, from the token open-app.ps1 writes
-// (%LOCALAPPDATA%\spb-box\<app>.model-token; SPB_TOKEN_DIR=mendix-agentic for the suite's open-app.ps1, or an
-// absolute folder). For proofs only: it skips the suite's approval gate (model.mjs), which
+// (%LOCALAPPDATA%\mendix-agentic\<name>.model-token, read through the suite's tokenFileFor: apps.mjs planToken, SPB-090).
+// For proofs only: it skips the suite's approval gate (model.mjs), which
 // needs a real plan approval. Same calls as model.mjs: query, list, get, create(unit, module), ops(unitId, ops), remove.
-import fs from "node:fs";
-import path from "node:path";
 import crypto from "node:crypto";
+import { planToken } from "./apps.mjs";
 export function copyClient(app) {
-  const [port, token] = fs.readFileSync(path.resolve(process.env.LOCALAPPDATA, process.env.SPB_TOKEN_DIR ?? "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+  const [port, token] = planToken(app);
   async function req(method, p, body) {
     const r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
     const t = await r.text(); if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${t.slice(0, 600)}`);

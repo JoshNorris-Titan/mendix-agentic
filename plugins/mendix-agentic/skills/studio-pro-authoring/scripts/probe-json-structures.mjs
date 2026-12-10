@@ -3,8 +3,8 @@
 //   node probe-json-structures.mjs <port> --app <apps.json name> --dir <app folder> [--module ZZ_Json] [--out <file.json>] [--keep | --clean]
 // --keep leaves the documents in place (run mx check on a copy, then rerun with --clean, which only deletes them).
 //
-// --app names the model-service token (%LOCALAPPDATA%\spb-box\<app>.model-token, written by open-app.ps1 for an app
-// with a modelPort); --dir is the app folder, searched for the new unit on disk.
+// --app names the model-service token (%LOCALAPPDATA%\mendix-agentic\<app>.model-token, lib/model-token.mjs tokenFileFor,
+// written by the suite's launchers and the plan's open-app.ps1 for an app with a modelPort); --dir is the app folder, searched for the new unit on disk.
 //
 // MCP attempts, each recorded with the call, the reply, the MCP read-back, the model-service read-back of the tree,
 // ped_check_errors (11.15: by name prefix, so a later document named with that prefix is included too; 11.12.x:
@@ -23,6 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { connect, resultText } from "../../../lib/mcp-rpc.mjs";
+import { readModelToken } from "../../../lib/model-token.mjs";
 
 const argv = process.argv.slice(2);
 const port = argv[0];
@@ -55,7 +56,7 @@ const errorCheck = (name) => call("ped_check_errors", checkTakesFilters
   : { documents: [doc(name)] });
 
 // ---------- model service ----------
-const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+const { port: msPort, token } = readModelToken(app);
 async function ms(method, p, body) {
   const r = await fetch(`http://127.0.0.1:${msPort}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) });
   const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch {}

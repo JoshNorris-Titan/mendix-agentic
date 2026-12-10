@@ -15,6 +15,7 @@ import { makePlan, applyPlan, applyChecked, cliChecks, undoPlan } from "../../pl
 import { asWritten } from "../../plugins/mendix-agentic/skills/autonomous/scripts/restructure-core.mjs";
 import { freshIds } from "../../plugins/mendix-agentic/skills/autonomous/scripts/unit-json.mjs";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
+import { planToken } from "./apps.mjs";
 
 const argv = process.argv.slice(2);
 const evAt = argv.indexOf("--evidence");
@@ -27,7 +28,7 @@ const apps = JSON.parse(fs.readFileSync(path.join(here, "apps.json"), "utf8"));
 const A = apps.apps[app];
 const version = A.version ?? apps.version;
 const mprDir = path.dirname(A.mpr);
-const [port, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+const [port, token] = planToken(app);
 async function ms(method, p, body) {
   let r;
   // a stalled save names its call (SPB-042 looks for the cause)

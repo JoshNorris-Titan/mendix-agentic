@@ -69,7 +69,7 @@ test("a workspace's project file gives the model port, arguments and token name;
     assert.doesNotMatch(out, /--from-apps-json|8795/);
     const want = suiteTokenFile(f, "real-app");
     assert.equal(want, path.join(f.local, "mendix-agentic", "real-app.model-token"));
-    assert.ok(out.includes(`would write a new model service token to ${want} `), out);
+    assert.ok(out.split(/\r?\n/).includes(`WhatIf: would write a new model service token to ${want}`), out);
     // (PowerShell itself may make LOCALAPPDATA\Microsoft; nothing of ours)
     assert.ok(!fs.existsSync(path.join(f.local, "mendix-agentic")) && !fs.existsSync(path.join(f.local, "spb-box")), "a dry run writes no token");
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
@@ -82,7 +82,8 @@ test("an entry with no workspace (a proof copy) keeps apps.json's values, token 
     assert.equal(status, 0, out);
     assert.match(out, /settings: model port 8799 from apps\.json; args '--from-apps-json' from apps\.json; token name proof from the apps\.json key/);
     assert.ok(out.includes(path.join(f.local, "mendix-agentic", "proof.model-token")), out);
-    assert.ok(out.includes(path.join(f.local, "spb-box", "proof.model-token")), out);
+    // SPB-090: the plan's scripts read the suite's file (apps.mjs planToken), so the old spb-box copy isn't written
+    assert.ok(!out.includes("spb-box"), out);
   } finally { fs.rmSync(f.root, { recursive: true, force: true }); }
 });
 

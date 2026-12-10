@@ -18,10 +18,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, writeGate } from "./approvals.mjs";
+import { tokenFileFor } from "../../../lib/model-token.mjs";
 
-// Where every launcher writes an app's model-service token (launch-core.ps1 Get-ModelServiceArgs, and the plan's
-// planning/tools/open-app.ps1 since SPB-044): one file per app, named by the workspace's autonomous.app.
-export const tokenFileFor = (app, localAppData = process.env.LOCALAPPDATA ?? "") => path.join(localAppData, "mendix-agentic", `${app}.model-token`);
+// Where every launcher writes an app's model-service token: one file per app, named by the workspace's autonomous.app
+// (lib/model-token.mjs, which scripts outside a workspace import instead of this file; SPB-090).
+export { tokenFileFor };
 
 export function model(app = cfg.app) {
   const tokenFile = tokenFileFor(app);

@@ -11,6 +11,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { connect, resultText } from "../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
 import { createStructure, findStructure } from "../../plugins/mendix-agentic/skills/autonomous/scripts/json.mjs";
+import { planToken } from "./apps.mjs";
 
 const [app] = process.argv.slice(2);
 const opt = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -18,7 +19,7 @@ const apps = JSON.parse(fs.readFileSync(new URL("./apps.json", import.meta.url),
 const a = apps[app];
 if (!a) { console.error("usage: node probe-json-mappings.mjs <app> --out f.json [--keep|--clean]"); process.exit(2); }
 const dir = path.dirname(a.mpr);
-const [msPort, token] = fs.readFileSync(path.join(process.env.LOCALAPPDATA, "spb-box", `${app}.model-token`), "utf8").trim().split(" ");
+const [msPort, token] = planToken(app);
 async function req(method, p, body) {
   const r = await fetch(`http://127.0.0.1:${msPort}${p}`, { method, headers: { "content-type": "application/json", Authorization: `Bearer ${token}` }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
   const t = await r.text(); if (!r.ok) throw new Error(`${method} ${p} -> ${r.status} ${t.slice(0, 600)}`);
