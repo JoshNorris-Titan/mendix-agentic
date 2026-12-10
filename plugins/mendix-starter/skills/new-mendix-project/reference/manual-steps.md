@@ -42,13 +42,17 @@ from the templates.
 | # | In Studio Pro | Exact shape | Claude checks it by |
 |---|---|---|---|
 | B1 | Paste the two private values | App Settings → Configurations → Default → Constants: `UnitTesting.RemoteApiPassword` from `.claude/state/unittest-password`; `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` (Claude opens both files in VS Code) | the unit-test run authenticates; the seed flow signs in |
-| B2 | Scheduled event `ChangeLog_Prune` | Core → `997. Scheduled Events`; microflow `Core.SCE_ChangeLog_Prune_Guarded`; daily, 04:00, Server time; enabled | `read-unit.mjs` on the event (the connection cannot read scheduled events) |
 | B3 | Update security, only if the error check flags "entity access out of date" | Domain model of each listed module → *Update security* | whole-app `ped_check_errors` (by version, below) |
 | B4 | Update all widgets, only if flagged | App → *Update all widgets* | whole-app `ped_check_errors` (by version, below) |
 | B5 | Delete the Administration module | After the account pages exist (6b) | `list_modules` |
 | B6 | Every parked item | One row each, added during the run: the exact action and how Claude checks it | as written on the row |
 | B7 | Best Practice Recommender | Look at the pane; anything left goes into `docs/security.md` as an accepted exception or a fix | Josh's word (no tool reads it) |
 | B8 | Commit | From Studio Pro, when Josh is happy | `/version-control/status.json` |
+
+There is no B2 any more: Claude creates the scheduled event `ChangeLog_Prune` itself with the suite's
+`jobs.mjs` (`scaffold-core-module` step 6, `scaffold-core-module/reference/scheduled-jobs.md`). The other
+numbers stay as they were, so every mention of B1 or B5–B8 still holds. Only if `jobs.mjs` is refused (no model
+service, or no write approval) is the event parked as a B6 row.
 
 After Josh says Sitting B is done, Claude's final pass: whole-app `ped_check_errors` (below), app
 run (`app-run.mjs --restart`), unit tests (`run-unit-tests.mjs`), and a browser sign-in as the admin
@@ -71,7 +75,8 @@ this. The argument depends on the version; read `ped_check_errors`'s own input s
   - a page is listed on disk as `Forms$Page`; send it as `Pages$Page`;
   - leave out what the 11.12.6 connection can't read: module security, module settings,
     nanoflows, scheduled events, snippets and layouts (`tested-limits.md`). Say in the report
-    which types were left out.
+    which types were left out. (Scheduled events are still checked: `jobs.mjs` reads each one back
+    as it writes it, and `jobs.mjs show event <Module.Event>` reads it again.)
 
   Send the entries in batches (20 per call is a safe size) and read every answer: an answer of
   `Could not find '<name>'` or an unknown-type error is a failure for that entry, not a pass.

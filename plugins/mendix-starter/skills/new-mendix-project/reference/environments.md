@@ -64,9 +64,10 @@ Read-only over the Studio Pro connection:
   constants: `Secret` yes, model default blank, `set` in every environment. A non-blank default on
   a secret is a finding for Josh: it is committed with the app. A secret exposed to the client is
   a finding too.
-- **Scheduled events**: not addressable over the connection on 11.15.0
-  (`Unknown document type 'ScheduledEvents$ScheduledEvent'`, seen 2026-10-22). Read them from
-  disk with the suite's `studio-pro-authoring/scripts/read-unit.mjs`, cross-checked with Core's
+- **Scheduled events**: the connection has no tool for them, but the suite's `jobs.mjs` reads
+  them through the model service (`jobs.mjs show event <Module.Event>`; it also creates and changes
+  them, `scaffold-core-module/reference/scheduled-jobs.md`). Without the model service, read them
+  from disk with the suite's `studio-pro-authoring/scripts/read-unit.mjs`. Cross-check with Core's
   scheduled-events doc (`scaffold-core-module`) and, once deployed, `cloud-read.mjs settings
   <Env>`.
 - **Run configurations**: read `Settings$ProjectSettings` → configuration settings. Any real

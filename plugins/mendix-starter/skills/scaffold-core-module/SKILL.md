@@ -68,9 +68,12 @@ Detail: `reference/change-log.md`.
 
 ## 6. Guarded scheduled jobs (Core → 997 Scheduled Events)
 
-The `_Guarded` wrapper pattern, applied first to the change-log prune. The scheduled event itself
-is Sitting B2 (the connection cannot reach scheduled events). Detail:
-`reference/scheduled-jobs.md`.
+The `_Guarded` wrapper pattern, applied first to the change-log prune. Claude creates the scheduled
+event `Core.ChangeLog_Prune` itself with the suite's `jobs.mjs` (the connection has no tool for
+scheduled events; `jobs.mjs` writes through Studio Pro's model service): `event-new` on
+`Core.SCE_ChangeLog_Prune_Guarded`, daily 04:00 on the app's scheduled-event time zone (`Server`),
+disabled, then `restructure.mjs` moves it into `997. Scheduled Events`. The commands, what they need
+and what to do when they are refused: `reference/scheduled-jobs.md` → *Creating the event*.
 
 ## 7. Test utilities (Core → 996 Test Utilities)
 
@@ -101,10 +104,9 @@ From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself:
 | A4 | Java action `Core.JA_GetApplicationRootUrl` | `ped_read_document`: folder `998. Configuration`, no parameters, returns String |
 | A5 | Java action `Core.JA_GetObjectKey` | `ped_read_document`: folder `993. Change Log`, type parameter `RecordType`, parameter `Record`, returns String |
 | B1 | Paste `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` | the seed flow signs in a test account |
-| B2 | Scheduled event `ChangeLog_Prune` → `Core.SCE_ChangeLog_Prune_Guarded`, daily 04:00, Server time, enabled | `read-unit.mjs` on the event |
 
-Claude runs the app itself (the suite's `studio-pro-authoring/scripts/app-run.mjs`); nothing here waits for
-Josh to press F5.
+The scheduled event is not on this list: Claude creates it (step 6). Claude runs the app itself (the
+suite's `studio-pro-authoring/scripts/app-run.mjs`); nothing here waits for Josh to press F5.
 
 ## Checks
 
@@ -128,5 +130,8 @@ returned:
    after-startup flow returned true. The `Core.Startup` Info line in `/app-logs/app.log` is
    confirmed if the log is readable (it was empty over the connection on Ameristar Orion X).
 7. Every constant and scheduled event created here has a row in `docs/environment-register.md`.
+8. `jobs.mjs show event Core.ChangeLog_Prune` reads back: microflow `Core.SCE_ChangeLog_Prune_Guarded`,
+   a `DaySchedule` at 04:00, time zone `Server`, `enabled: false`, in folder `997. Scheduled Events`.
+   Parked if `jobs.mjs` was refused (`reference/scheduled-jobs.md`).
 
 Record each result in `work/setup.md` and carry on.
