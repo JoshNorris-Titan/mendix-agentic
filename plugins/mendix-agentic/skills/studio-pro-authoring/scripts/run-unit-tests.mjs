@@ -26,8 +26,10 @@
 // 1 a test failed, did not run, or (--expect-red) still passed; 2 refused or not set up;
 // 3 the run finished but which tests ran could not be proven (with --expect-red and no proof
 // endpoint: the named tests were shown red, but the --expect names are unproven).
+// Each run writes its outcome to <workspace>/.claude/state/unit-tests-last.json (exit code, whether the tests ran,
+// why not); a hands-off run's Gate 5 reads it (gate-result.mjs).
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { unitTestFolder } from "../../../lib/settings.mjs";
@@ -37,7 +39,26 @@ const { opts } = parseArgs(process.argv.slice(2), ["no-proof"]);
 const root = findWorkspace();
 const project = readProject(root);
 
-function stop(code, msg) { console.log(msg); process.exit(code); }
+// Every run leaves its outcome in <workspace>/.claude/state/unit-tests-last.json, which a hands-off run's
+// `gate-result.mjs 5 green` reads (SPB-106): tests that couldn't run (exit 2, or a run that never completed)
+// park a change with logic. ran: false with why; or ran: true with the exit code.
+let notRunWhy = null;
+process.on("exit", (code) => {
+  if (!root) return;
+  try {
+    const dir = join(root, ".claude", "state");
+    mkdirSync(dir, { recursive: true });
+    const ran = notRunWhy === null && code !== 2;
+    writeFileSync(join(dir, "unit-tests-last.json"), JSON.stringify({
+      at: new Date().toISOString(), exit: code, ran, ...(ran ? {} : { why: notRunWhy || `exit ${code}` }),
+      expectRed: Boolean(opts["expect-red"]),
+    }, null, 2) + "\n");
+  } catch { /* the record is a convenience for the gate; a run never fails over it */ }
+});
+function stop(code, msg) {
+  if (code === 2 || /^TIMEOUT/.test(msg)) notRunWhy = String(msg).split("\n")[0];
+  console.log(msg); process.exit(code);
+}
 
 // 1. Which app, and localhost only.
 function appUrlFromState() {

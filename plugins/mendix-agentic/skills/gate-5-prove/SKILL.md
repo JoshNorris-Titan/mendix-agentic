@@ -94,6 +94,18 @@ When present:
 3. A failure caused by this change is fixed now (each fix re-checked); a failure that was already
    there is reported, not hidden.
 
+**In a hands-off run, unit tests that can't run park a change with logic.** Can't run means no
+password (`NO-PASSWORD`), no Unit Testing module or remote API, the app not answering, or a run
+that fails to start or never completes: `run-unit-tests.mjs` exit 2, or its `TIMEOUT`. Whether
+the change has logic is decided by `rules/logic-or-wording.md` (in the suite's folder): anything
+beyond wording and styling has logic, and when in doubt it has. `gate-result.mjs 5 green` checks
+this itself, from the record each `run-unit-tests.mjs` run leaves: no clean run since Gate 4's
+result makes it red, and the run parks. A change with no logic passes with
+`gate-result.mjs 5 green --no-logic "<what it touched, and why none of it is logic>"`, refused
+unless the plan's review tier is cosmetic; the result notes "unit tests not run" and the reason,
+and the report's `UNIT TESTS` line says the same. A session Josh drives reports **NOT RUN: <why>**
+as before, and the report says whether the change has logic.
+
 ## 3. The changed screens, as each affected role, beside the approved design
 
 For every page in the plan's documents list, and every page that shows data the change affects:
@@ -221,7 +233,7 @@ never counts as passed.
 
 ```
 ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; on 11.12.x, the whole app was not checked: why>
-UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why> | none (this project has no unit tests)
+UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>; <the change has logic | no logic: why> | none (this project has no unit tests)
 CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
 WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written
 SCREENS      <page — role — what was done and seen — video path> | NOT RUN: <why>
