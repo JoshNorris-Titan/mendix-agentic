@@ -1,0 +1,26 @@
+hand old/new | run old/new | expect | call
+2/0          | 2/0         | pass   | Bash: {"command":"cd /c/Users/Josh/Mendix/spb-072-proof; cat work/tickets/AOX-1176.md; echo ----; cat .claude/mendix-project.json; echo ----; ls .claude/agent-memory/
+2/0          | 2/0         | pass   | Bash: {"command":"sed -n '1,200p' work/plans/AOX-1176.md"}
+2/0          | 2/0         | pass   | Bash: {"command":"sed -n '1,200p' work/plans/T-1.md"}
+2/0          | 2/0         | pass   | Bash: {"command":"cd .; cat work/tickets/T-1.md; echo ----; cat .claude/mendix-project.json; echo ----; ls .claude/agent-memory/ 2>&1; echo ----; grep -n \"^#\" work/
+2/0          | 2/0         | pass   | Bash: {"command":"head -40 work/plans/T-1.md && tail -5 work/plans/T-1.md"}
+2/0          | 2/0         | pass   | Bash: {"command":"cat work/plans/T-1.md | grep -n 'a|b;c' | wc -l"}
+2/0          | 2/0         | pass   | Bash: {"command":"cat work/plans/T-1.md 2>/dev/null || echo none"}
+2/0          | 2/0         | pass   | PowerShell: {"command":"Get-Content work\\plans\\T-1.md -TotalCount 40; Get-Content \"work\\plans\\T-1.md\" | Select-String 'Approvals'"}
+0/0          | 0/0         | pass   | Bash: {"command":"git -C . log -3 -- work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"sed -i 's/Mozilla/M/' work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"sed -n '1,5w /tmp/x' work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"sed 's/a/b/e' work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"cat work/plans/T-1.md > /tmp/x"}
+2/2          | 2/2         | block  | Bash: {"command":"echo more >> work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"cat work/plans/T-1.md | tee work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"cat work/plans/T-1.md; rm work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"echo $(rm work/plans/T-1.md)"}
+2/2          | 2/2         | block  | Bash: {"command":"cat `rm work/plans/T-1.md`"}
+2/2          | 2/2         | block  | Bash: {"command":"cat work/plans/T-1.md & rm x"}
+0/2          | 0/2         | block  | Bash: {"command":"find work/plans -name '*.md' -delete"}
+0/2          | 0/2         | block  | Bash: {"command":"git diff --output=work/plans/T-1.md"}
+2/2          | 2/2         | block  | Bash: {"command":"echo \\'; rm work/plans/T-1.md; echo \\'"}
+0/2          | 0/2         | block  | PowerShell: {"command":"Get-Content (Remove-Item work\\plans\\T-1.md)"}
+2/2          | 2/2         | block  | PowerShell: {"command":"Get-Content work\\plans\\T-1.md | Set-Content work\\plans\\T-2.md"}
+every call as expected with the new hook

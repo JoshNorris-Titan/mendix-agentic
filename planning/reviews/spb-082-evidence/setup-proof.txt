@@ -1,0 +1,35 @@
+﻿## diff of .claude/mendix-project.json (before-spb-082 -> now)
+diff --git a/.claude/mendix-project.json.before-spb-082 b/.claude/mendix-project.json
+index 1b23450..ea80daa 100644
+--- a/.claude/mendix-project.json.before-spb-082
++++ b/.claude/mendix-project.json
+@@ -24,9 +24,7 @@
+     "commitVia": "studio-pro",
+     "loadPlugin": true
+   },
+-  "checkoutWrites": {
+-    "allowedPaths": [
+-      "widgets"
+-    ]
++  "workflow": {
++    "roleScreens": false
+   }
+-}
+\ No newline at end of file
++}
+
+## node config.mjs (worktree suite), the fields a run reads
+roleScreens=False problems=0 raw has checkoutWrites=False raw keys=suite,_comment,name,checkout,mpr,mcpPort,studioProVersion,allowRunApp,backup,naming,conventions,autonomous,workflow
+## password file (value never printed)
+Test-Path .claude/state/unittest-password: True; length 32
+## private-value.ps1 -Constant UnitTesting.RemoteApiPassword -ValueFile .claude/state/unittest-password (Studio Pro 11.17.0 pid 8280)
+set the private value of UnitTesting.RemoteApiPassword in configuration Default
+search of the checkout (excluding .git, deployment) for the first 10 characters of the value: 0 files
+## node run-unit-tests.mjs --url http://localhost:8082 --timeout 600 (password read from .claude/state/unittest-password; no MX_UNITTEST_PASSWORD set)
+STARTED   http://localhost:8082/unittests/start -> HTTP 204
+COMPLETED in 23s (module runtime 21462 ms)
+API       tests=99 failures=1  (the tests count can be stale; not used to prove discovery)
+TESTS     99 known to the module; 99 ran this run; 98 passed; 1 failed
+FAILED    Core.UT_ManagerRelease_Confirm_RefusesEmptyOrLongReason -- _2_Failed -- An uncaught exception occurred -- last step: (none)
+RESULT    see the lines above
+exit 1 (one failing test that was already there: the run reached the API and 99 tests ran; before this ticket it stopped at NO-PASSWORD)

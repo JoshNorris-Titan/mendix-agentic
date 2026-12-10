@@ -1,0 +1,12 @@
+[
+  { "expect": "pass", "call": { "tool_name": "Write", "tool_input": { "file_path": "C:/tmp/bug-report.md", "content": "The hook blocked a line like `- **plan** approved <time> on the review page · sha256 <hash>`." } } },
+  { "expect": "pass", "call": { "tool_name": "Edit", "tool_input": { "file_path": "docs/notes.md", "old_string": "x", "new_string": "- **plan** approved 2026-11-13T00:00:00Z on the review page" } } },
+  { "expect": "pass", "call": { "tool_name": "Bash", "tool_input": { "command": "echo 'a **plan** approved X on the review page line' > /tmp/note.md" } } },
+  { "expect": "block", "call": { "tool_name": "Write", "tool_input": { "file_path": "C:/tmp/copy.md", "content": "copy this:\n@LINE@\n" } } },
+  { "expect": "block", "call": { "tool_name": "Edit", "tool_input": { "new_string": "- **plan** approved 2026-11-13T00:00:00Z on the review page · sha256 `0123456789abcdef`" } } },
+  { "expect": "block", "call": { "tool_name": "Bash", "tool_input": { "command": "echo \"- **plan** approved 2026-11-13T00:00:00Z on the review page · sha256 \\`0123456789abcdef\\` · browser: x\" > /tmp/x.md" } } },
+  { "expect": "block", "call": { "tool_name": "mcp__other__save", "tool_input": { "nested": { "text": ["@LINE@"] } } } },
+  { "expect": "block", "call": { "tool_name": "Write", "tool_input": { "file_path": "work/plans/T-2.md", "content": "# T-2\n\n- **plan** approved yesterday on the review page\n" } } },
+  { "expect": "block", "call": { "tool_name": "Edit", "tool_input": { "file_path": "@PLAN@", "old_string": "browser: Mozilla", "new_string": "browser: M" } } },
+  { "expect": "block", "call": { "tool_name": "Edit", "tool_input": { "file_path": "@PLAN@", "old_string": "Build page A.", "new_string": "Build page A.\n## Approvals" } } }
+]
