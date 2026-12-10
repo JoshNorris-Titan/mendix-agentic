@@ -14,7 +14,8 @@
 //   2. Finds the Studio Pro holding this app (sortOut: the .mpr.lock's pid, a Studio Pro of the project's version
 //      that names this .mpr or no .mpr on its command line), and before touching anything checks it could open the
 //      app again: launch.mjs's checks (the port only if something other than this Studio Pro or Windows' HTTP
-//      listener holds it; free memory counting the hung Studio Pro's own as free), no other Studio Pro of the version, and not the app open in another
+//      listener holds it; free memory counting the hung Studio Pro's own as free), no other Studio Pro of the version
+//      (except on a side-by-side version, launch.mjs SIDE_BY_SIDE_VERSIONS: SPB-049), and not the app open in another
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
 //   3. Asks the holder to close; after 20 s force-stops that process and its children. A hung Studio Pro doesn't
@@ -43,7 +44,7 @@ import os from "node:os";
 import { spawnSync, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings } from "../../../lib/settings.mjs";
-import { plan } from "./launch.mjs";
+import { plan, sideBySide } from "./launch.mjs";
 import { lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -86,6 +87,8 @@ export function studioPros(run = spawnSync) {
 // this .mpr or names no .mpr at all (Josh's own launch from the Start menu, which then opened or created the app).
 // One that names another .mpr is another app that reused a dead lock's pid: never stopped. A lock pid held by a
 // Studio Pro of another version is the app open in the wrong version: refused, Josh closes it (as the launcher does).
+// Another Studio Pro of the version open refuses, except on a side-by-side version (launch.mjs SIDE_BY_SIDE_VERSIONS,
+// SPB-049), where the reopen's launcher holds the version's launch lock and checks the others kept their ports.
 export function sortOut(procs, { pid, mpr, version }) {
   const problems = [];
   const atPid = procs.find((p) => p.pid === pid) || null;
@@ -100,7 +103,7 @@ export function sortOut(procs, { pid, mpr, version }) {
   const others = procs.filter((p) => p !== holder && !(problems.length && p === atPid));
   for (const p of others) {
     if (!p.exe) problems.push(`a Studio Pro whose version can't be read is open (pid ${p.pid}; run as administrator?)`);
-    else if (norm(p.exe).includes(`\\${version}\\`)) problems.push(`another Studio Pro ${version} is open (pid ${p.pid}); it shares the one MCP port setting, so the app couldn't be reopened`);
+    else if (norm(p.exe).includes(`\\${version}\\`) && !sideBySide(version)) problems.push(`another Studio Pro ${version} is open (pid ${p.pid}); it shares the one MCP port setting, so the app couldn't be reopened`);
   }
   return { holder, problems };
 }

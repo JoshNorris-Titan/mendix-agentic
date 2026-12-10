@@ -3,7 +3,8 @@
 # The steps are the ones Josh's own launch takes (open-studio-pro/scripts/launch-core.ps1), with a hands-off run's
 # arguments (autonomous.studioProArgs) instead of his (none): refuse on a model saved by another Studio Pro
 # version, a taken port, too little free memory, the app already open, or a Studio Pro of the version open (or one
-# whose version can't be read); back up Settings.sqlite and set the port (set-mcp-port.mjs) and, when the workspace
+# whose version can't be read; another one open is fine on a side-by-side version, launch.mjs SIDE_BY_SIDE_VERSIONS,
+# SPB-049); take the version's launch lock; back up Settings.sqlite and set the port (set-mcp-port.mjs) and, when the workspace
 # names one, the run configuration (set-run-config.mjs); launch; wait until the app's .mpr.lock is rewritten after the
 # launch and names a live studiopro process; wait until the MCP port answers with the app open (mcp-ping.mjs).
 # Usage: powershell -File open-app.ps1 [-App <app>] [-ExtraArgs '--flag1 --flag2']   (run from the workspace)
@@ -25,12 +26,23 @@ $checks = node --no-warnings (Join-Path $here '..\..\open-studio-pro\scripts\lau
 $p = try { "$checks" | ConvertFrom-Json } catch { throw "The launch checks couldn't be read: $checks" }
 if ($p.error) { throw $p.error }
 foreach ($w in @($p.warn)) { if ($w) { "warn: $w" } }
-$refuse = @(Get-OpenProblems $cfg.version $a.mpr $App) + @($p.refuse | Where-Object { $_ })
+$refuse = @(Get-OpenProblems $cfg.version $a.mpr $App ([bool]$p.sideBySide)) + @($p.refuse | Where-Object { $_ })
 if ($refuse.Count) { throw ($refuse -join ' ') }
 
+# one launch of the version at a time, from the port write until the new Studio Pro answers on it (SPB-049); the checks
+# run again inside it, since a launch that held it may just have opened this app
+$launch = Enter-VersionLaunch $cfg.version
+try {
+$again = @(Get-OpenProblems $cfg.version $a.mpr $App ([bool]$p.sideBySide))
+if ($again.Count) { throw ($again -join ' ') }
+$others = Get-VersionMcpPorts $cfg.version
 Set-VersionPort $cfg.version $a.port
+# side by side, another open Studio Pro of the version may write its row over the port before this one reads it
+$guard = if ($p.sideBySide) { Start-PortGuard $cfg.version $a.port }
 # a project with several run configurations names the one a run needs (autonomous.runConfiguration); Studio Pro's Run
-# uses whichever is active for the app, so make it the active one while no Studio Pro of the version is open
+# uses whichever is active for the app, so make it the active one before the launch, inside the launch lock (on a
+# side-by-side version another Studio Pro of it may be open: its whole-row write-back on close can undo this entry later,
+# which only matters to the next launch, and that sets it again; SPB-049)
 if ($cfg.runConfiguration) {
   $rc = node --no-warnings (Join-Path $here 'set-run-config.mjs') $cfg.version $a.mpr $cfg.runConfiguration
   # exit 3: Studio Pro has never opened this app, so there's nothing to set yet (it says so); go on
@@ -47,5 +59,11 @@ $owner = Start-AppInStudioPro $cfg.studioPro (@($a.args) + $extra) $a.mpr $App
 
 $mcp = Wait-AppMcp $a.port
 $mcp.line
+foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
 if (-not $mcp.ok) { throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $cfg.version $a.port) -join ' ')" }
+# side by side, the port answers: prove it is this Studio Pro's own, and that every other one of the version still serves
+# where it did (the listener table can take ~25 s to read, so only where another of the version can be open)
+if ($p.sideBySide -and (Test-PortServedBy $a.port $owner.Id) -eq $false) { throw "Port $($a.port) isn't served by the Studio Pro that opened $App (pid $($owner.Id)); don't write through it" }
+foreach ($m in @(Compare-VersionMcpPorts $others (Get-VersionMcpPorts $cfg.version $owner.Id))) { "MOVED: $m" }
+} finally { Exit-VersionLaunch $launch }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

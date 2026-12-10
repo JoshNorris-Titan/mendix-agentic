@@ -5,7 +5,7 @@
 // The same check runs by itself before a session's first model write (hooks/model-preflight.mjs).
 import path from "node:path";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
-import { proveApp } from "./lib/app-identity.mjs";
+import { proveApp, portOwner, NETSH_SLOW_MS } from "./lib/app-identity.mjs";
 import { connect } from "./lib/mcp.mjs";
 
 const root = findWorkspace();
@@ -19,7 +19,8 @@ const id = project.identity || {};
 if ((id.modules && id.modules.length) || (id.marker && id.marker.path)) {
   try { mcp = await connect(project.mcpPort); } catch (e) { console.log(`--    connection on port ${project.mcpPort} did not answer: ${e.message}`); }
 }
-const r = await proveApp(project, { mcp });
+// the listener table can be slow to read (about 25 s on studio-box): give it time here, where nothing waits on a hook
+const r = await proveApp(project, { mcp, owner: (port) => portOwner(port, undefined, NETSH_SLOW_MS) });
 console.log(`== ${project.name || root}: ${project.checkoutDir}`);
 for (const l of r.lines) console.log(`  ${l}`);
 console.log(r.status === "proven" ? "PROVEN" : r.status === "wrong" ? "WRONG APP: do not write" : "NOT PROVEN");

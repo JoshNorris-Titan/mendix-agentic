@@ -1,6 +1,6 @@
 ---
 name: open-studio-pro
-description: Open this workspace's checkout in Studio Pro on its own MCP port, from .claude/mendix-project.json, so its Studio Pro connection can serve a session. Checks first and refuses on a model saved by another Studio Pro version, a port already taken, too little free memory, the app already open, or another Studio Pro of the same version open; warns on the wrong branch; backs up Studio Pro's settings before setting the port; confirms the launch through the app's lock file and waits for the connection. Works without hands-off mode. Use when Josh says "/open-studio-pro", "open Studio Pro", "open the app", "launch Studio Pro", "start Studio Pro for this project", or when the mendix connection refuses because Studio Pro isn't running on it.
+description: Open this workspace's checkout in Studio Pro on its own MCP port, from .claude/mendix-project.json, so its Studio Pro connection can serve a session. Checks first and refuses on a model saved by another Studio Pro version, a port already taken, too little free memory, the app already open, or another Studio Pro of the same version open (except on 11.17.0, where two run side by side, one launch at a time); warns on the wrong branch; backs up Studio Pro's settings before setting the port; confirms the launch through the app's lock file and waits for the connection. Works without hands-off mode. Use when Josh says "/open-studio-pro", "open Studio Pro", "open the app", "launch Studio Pro", "start Studio Pro for this project", or when the mendix connection refuses because Studio Pro isn't running on it.
 ---
 
 # Open Studio Pro
@@ -35,7 +35,11 @@ won't launch. It writes and starts nothing. Give Josh its output.
 - **Another Studio Pro of the same version is open.** Every Studio Pro of one version shares a
   single MCP port setting, and a running one writes its settings back when it closes. Josh closes
   it first. (A Studio Pro whose version can't be read, usually one run as administrator, stops it
-  too.)
+  too.) **Not on 11.17.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049): a running 11.17
+  Studio Pro reads the port only as it starts and never follows a later write, so two apps open
+  side by side, each on its own `mcpPort`. Every other version keeps this refusal until it is proven
+  the same way. Two workspaces on one version need different `mcpPort`s; the listening-port check
+  below catches a clash while the other is open.
 - **The port is already listening.** A Studio Pro started on a taken port serves nothing and
   doesn't fall back. The holder is usually a Studio Pro of another version, or one left running.
 - **Less than 1.5 GB of free memory.** Josh closes browsers or another app. Don't
@@ -43,12 +47,28 @@ won't launch. It writes and starts nothing. Give Josh its output.
 
 A checkout on another branch than `branch` only warns; say so to Josh before the launch.
 
+**Side by side, the known cost.** A Studio Pro writes its whole settings row for the version back
+when it closes, and when Preferences is closed with OK, from its own copy taken at start-up. So a
+preference Josh changes in one 11.17 Studio Pro can be undone when the other one closes later, and
+the row's port (and each app's run-configuration entry) ends up as the last writer left it. That
+only matters to the next launch, and every launch sets the port again (a hands-off run sets its run
+configuration again too).
+
 ## 3. The launch
 
 When the dry run is clean, Josh runs the same command without `-WhatIf` (or asks for it to be
-run). It backs up `%LOCALAPPDATA%\Mendix\Settings.sqlite` to `settings-backups\` beside it, sets
-that version's MCP port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new
-Studio Pro, then waits for the MCP server to answer with the app open.
+run). It takes the version's launch lock (`%LOCALAPPDATA%\Mendix\launch-<version>.lock`, held
+open from the port write until the new Studio Pro answers, so two launches on one version run one
+after the other; a second one waits up to 10 minutes and says so), backs up
+`%LOCALAPPDATA%\Mendix\Settings.sqlite` to `settings-backups\` beside it, sets that version's MCP
+port, starts Studio Pro, waits for the app's `.mpr.lock` to name the new Studio Pro, then waits for
+the MCP server to answer with the app open. On a side-by-side version a port guard
+(`hold-mcp-port.mjs`) runs from the port write until the new Studio Pro listens, putting the port
+back whenever another open Studio Pro of the version writes its row over it (one that has just
+started saves its row within about a minute; without the guard the new one came up on the other's
+port and served nothing); each put-back is a `guard: put back` line. It then proves the port is the
+new Studio Pro's own (`WRONG:` if not) and that every other Studio Pro of the version still serves
+the port it served before (`MOVED` if not: that one's session has lost its connection).
 
 **The model service comes on too** for a project with `autonomous.app` and `autonomous.modelPort`
 (suite 2.21.0): a fresh token in `%LOCALAPPDATA%\mendix-agentic\<app>.model-token` and Studio Pro's
@@ -71,7 +91,9 @@ it: `%LOCALAPPDATA%\Mendix\log\<version>\log.txt`, a last `MCP server started` l
 `error accepting connection: Cannot access a disposed object`. The launcher prints the command
 that shows those lines. The fix: in that Studio Pro, Preferences > AI > MCP Server, switch it off
 and on again and watch for a fresh `MCP server started` line; or close Studio Pro and launch
-again. The log is one file per version, shared by every Studio Pro of it.
+again. The log is one file per version, shared by every Studio Pro of it, and its lines carry no
+process id: with two 11.17 Studio Pros open, only `MCP server started on port <n>` says which one a
+line is about (SPB-049).
 
 **A new session opens it by itself.** When a new session starts in a suite workspace and the app
 doesn't answer on `mcpPort`, `hooks/open-on-start.mjs` runs this launcher's dry run. A refusal is told to the
@@ -92,7 +114,7 @@ steps (`scripts/launch-core.ps1`, `scripts/launch.mjs`) with the run's own argum
 `scripts/revive.mjs` (`node revive.mjs [--workspace <dir>] [--dry-run]`) checks that this app's Studio Pro
 still answers on its port, and prints `answering` at once if it does. It tries 3 times, 20 s apart, so a busy
 or still-loading Studio Pro isn't taken for a hung one. If none of the tries answers, it first checks the app
-could be opened again (the launch checks; no other Studio Pro of the version; the app not open in another
+could be opened again (the launch checks; no other Studio Pro of the version, except on 11.17.0; the app not open in another
 version; the port held by nothing but this Studio Pro); any refusal stops it there with nothing closed. Then it
 asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's version, with this `.mpr` or no
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never

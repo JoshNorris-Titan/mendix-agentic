@@ -7,7 +7,7 @@
 // or starts anything.
 //
 //   node launch.mjs [--workspace <dir>] [--hands-off]
-// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, modelApp, modelPort, branch,
+// prints one JSON line: { workspace, name, checkout, mpr, port, version, studioPro, args, modelApp, modelPort, branch, sideBySide,
 // minFreeRamGB, savedBy, modelPortHolder, actualBranch, freeRamGB, portHolder, refuse: [...], warn: [...] }. Exit 0 with nothing to refuse,
 // 1 with something to refuse (the JSON says what), 2 when there is no workspace or the settings can't be read.
 // The workspace: --workspace, else MENDIX_WORKSPACE, else the nearest folder up from CLAUDE_PROJECT_DIR or here.
@@ -29,6 +29,13 @@ export function installDir(project) {
 // Josh's own launch: the branch the checkout should be on, and the free memory a launch needs. Fixed, not settings.
 export const LAUNCH_BRANCH = "main";
 export const MIN_FREE_RAM_GB = 1.5;
+// Studio Pro versions on which two Studio Pros run side by side, each on its own MCP port (SPB-049, proven on 11.17.0:
+// a running Studio Pro reads the port setting only as it starts, so a launch can write another app's port while one is
+// open). On these the launchers don't refuse because another Studio Pro of the version is open; every launch holds the
+// version's launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers instead. Every
+// other version keeps the refusal until it is proven the same way.
+export const SIDE_BY_SIDE_VERSIONS = ["11.17.0"];
+export const sideBySide = (version) => SIDE_BY_SIDE_VERSIONS.includes(String(version ?? ""));
 
 // The launch settings for one read project (readSettings's result). `handsOff` picks the hands-off run's arguments.
 // Returns { settings, problems }: problems are settings a launch can't go without.
@@ -50,6 +57,7 @@ export function launchSettings(project, { handsOff = false } = {}) {
       port: project.mcpPort, version: project.studioProVersion, studioPro: `${install}/modeler/studiopro.exe`,
       mx: `${install}/modeler/mx.exe`, args,
       modelApp: model ? auto.app : null, modelPort: model ? auto.modelPort : null, branch: LAUNCH_BRANCH, minFreeRamGB: MIN_FREE_RAM_GB,
+      sideBySide: sideBySide(project.studioProVersion),
     },
   };
 }
