@@ -1,0 +1,120 @@
+=== A open, before B 2026-12-10T05:18:16.5905304Z
+row: {"at":"2026-12-10T05:18:17.816Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ping 7801 : {"port":7801,"error":"ECONNREFUSED"}
+which-app (C:\Users\Josh\Mendix\spb-072-proof): exit 2
+  == Ameristar Orion X 11.17 proof (SPB-072): C:\Users\Josh\Mendix\spb-072-proof\ameristar
+    ok    ameristar is open in Studio Pro, pid 19584
+    --    nothing is listening on port 7800 (or it can't be read on this system)
+  NOT PROVEN
+which-app (C:\Users\Josh\Mendix\spb-049-proof-b): exit 2
+  == Ameristar 11.17 second copy (SPB-049): C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+    --    ameristar is not open in Studio Pro (no .mpr lock)
+    --    nothing is listening on port 7801 (or it can't be read on this system)
+  NOT PROVEN
+studiopro 11.17.0: 19584
+mcp listener: pid  -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid  -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid  -> HTTP://[::1]:7800:[::1]/MCP/ HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+=== both open, right after B 2026-12-10T05:30:15.8773821Z
+row: {"at":"2026-12-10T05:30:16.349Z","version":"11.17.0","McpServerPort":7801,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-049-proof-b\\ameristar\\App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ping 7801 : {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+lock (C:\Users\Josh\Mendix\spb-072-proof): studiopro pid 19584
+lock (C:\Users\Josh\Mendix\spb-049-proof-b): studiopro pid 272
+studiopro 11.17.0: 19584, 272
+mcp listener: pid 11332 -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid 15952 -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid 19584 -> HTTP://[::1]:7800:[::1]/MCP/ HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+mcp listener: pid 272 -> HTTP://[::1]:7801:[::1]/MCP/ HTTP://127.0.0.1:7801:127.0.0.1/MCP/
+## which-app.mjs in C:\Users\Josh\Mendix\spb-072-proof -> exit 0
+== Ameristar Orion X 11.17 proof (SPB-072): C:\Users\Josh\Mendix\spb-072-proof\ameristar
+  ok    ameristar is open in Studio Pro, pid 19584
+  ok    port 7800 is served by that same Studio Pro
+PROVEN
+## which-app.mjs in C:\Users\Josh\Mendix\spb-049-proof-b -> exit 0
+== Ameristar 11.17 second copy (SPB-049): C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+  ok    ameristar is open in Studio Pro, pid 272
+  ok    port 7801 is served by that same Studio Pro
+PROVEN
+## Preferences in A (pid 19584), Cancel
+studiopro pid 19584: opening Preferences
+via Edit menu
+dialog: Preferences
+pressed Cancel; dialogs left: 
+=== after A Preferences Cancel 2026-12-10T05:32:42.4890654Z
+row: {"at":"2026-12-10T05:32:42.797Z","version":"11.17.0","McpServerPort":7801,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-049-proof-b\\ameristar\\App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ping 7801 : {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+lock (C:\Users\Josh\Mendix\spb-072-proof): studiopro pid 19584
+lock (C:\Users\Josh\Mendix\spb-049-proof-b): studiopro pid 272
+studiopro 11.17.0: 19584, 272
+mcp listener: pid 11332 -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid 15952 -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid 19584 -> HTTP://[::1]:7800:[::1]/MCP/ HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+mcp listener: pid 272 -> HTTP://[::1]:7801:[::1]/MCP/ HTTP://127.0.0.1:7801:127.0.0.1/MCP/
+## Preferences in A (pid 19584), OK with nothing changed
+studiopro pid 19584: opening Preferences
+via Edit menu
+dialog: Preferences
+pressed OK; dialogs left: 
+=== after A Preferences OK 2026-12-10T05:33:36.9251605Z
+row: {"at":"2026-12-10T05:33:37.326Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ping 7801 : {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+lock (C:\Users\Josh\Mendix\spb-072-proof): studiopro pid 19584
+lock (C:\Users\Josh\Mendix\spb-049-proof-b): studiopro pid 272
+studiopro 11.17.0: 19584, 272
+mcp listener: pid 11332 -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid 15952 -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid 19584 -> HTTP://[::1]:7800:[::1]/MCP/ HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+mcp listener: pid 272 -> HTTP://[::1]:7801:[::1]/MCP/ HTTP://127.0.0.1:7801:127.0.0.1/MCP/
+=== held both open, check 1 2026-12-10T05:38:42.6656227Z
+row: {"at":"2026-12-10T05:38:44.087Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ping 7801 : {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+lock (C:\Users\Josh\Mendix\spb-072-proof): studiopro pid 19584
+lock (C:\Users\Josh\Mendix\spb-049-proof-b): studiopro pid 272
+studiopro 11.17.0: 19584, 272
+mcp listener: pid 11332 -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid 15952 -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid 19584 -> HTTP://[::1]:7800:[::1]/MCP/ HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+mcp listener: pid 272 -> HTTP://[::1]:7801:[::1]/MCP/ HTTP://127.0.0.1:7801:127.0.0.1/MCP/
+=== held both open, check 2 2026-12-10T05:43:25.4162756Z
+row: {"at":"2026-12-10T05:43:25.833Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ping 7801 : {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+lock (C:\Users\Josh\Mendix\spb-072-proof): studiopro pid 19584
+lock (C:\Users\Josh\Mendix\spb-049-proof-b): studiopro pid 272
+studiopro 11.17.0: 19584, 272
+mcp listener: pid 11332 -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid 15952 -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid 19584 -> HTTP://[::1]:7800:[::1]/MCP/ HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+mcp listener: pid 272 -> HTTP://[::1]:7801:[::1]/MCP/ HTTP://127.0.0.1:7801:127.0.0.1/MCP/
+=== held both open, check 3 2026-12-10T05:47:53.7710173Z
+row: {"at":"2026-12-10T05:47:54.329Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ping 7801 : {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+lock (C:\Users\Josh\Mendix\spb-072-proof): studiopro pid 19584
+lock (C:\Users\Josh\Mendix\spb-049-proof-b): studiopro pid 272
+studiopro 11.17.0: 19584, 272
+mcp listener: pid 11332 -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid 15952 -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid 19584 -> HTTP://[::1]:7800:[::1]/MCP/ HTTP://127.0.0.1:7800:127.0.0.1/MCP/
+mcp listener: pid 272 -> HTTP://[::1]:7801:[::1]/MCP/ HTTP://127.0.0.1:7801:127.0.0.1/MCP/
+## Q3: close A (close-app.ps1, ameristar-1117) at 2026-12-10T05:48:26.6836879Z
+closed: ameristar-1117 (studiopro pid 19584); lock present: False
+=== after closing A 2026-12-10T05:48:49.1786646Z
+row: {"at":"2026-12-10T05:48:49.442Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+ping 7800 : {"port":7800,"error":"ECONNREFUSED"}
+ping 7801 : {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+lock (C:\Users\Josh\Mendix\spb-072-proof): studiopro pid none
+lock (C:\Users\Josh\Mendix\spb-049-proof-b): studiopro pid 272
+studiopro 11.17.0: 272
+mcp listener: pid 11332 -> HTTP://LOCALHOST:7790/MCP/
+mcp listener: pid 15952 -> HTTP://LOCALHOST:7796/MCP/
+mcp listener: pid 272 -> HTTP://[::1]:7801:[::1]/MCP/ HTTP://127.0.0.1:7801:127.0.0.1/MCP/
+## close B (pid 272), the spike's manual launch
+closing studiopro pid 272
+closed: pid 272; lock present: False
+row: {"at":"2026-12-10T05:49:43.801Z","version":"11.17.0","McpServerPort":7801,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-049-proof-b\\ameristar\\App.mpr":""},"keys":120}

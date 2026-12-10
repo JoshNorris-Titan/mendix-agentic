@@ -1,0 +1,15 @@
+﻿2026-12-09 22:31:59.8342 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP server listening on: http://127.0.0.1:7800/mcp/, http://[::1]:7800/mcp/
+2026-12-09 22:31:59.8447 INFO lambda_method1220 MCP server started on port 7800
+2026-12-09 22:32:25.4905 INFO lambda_method1841 Playwright MCP server listening on http://localhost:49154 (pid 776), browser channel 'msedge'.
+2026-12-09 22:32:30.7179 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Disposed all connections, now syncing from settings...
+2026-12-09 22:46:56.9886 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP server listening on: http://127.0.0.1:7800/mcp/, http://[::1]:7800/mcp/
+2026-12-09 22:46:57.0050 INFO lambda_method1207 MCP server started on port 7800
+2026-12-09 22:51:05.4543 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Disposed all connections, now syncing from settings...
+2026-12-09 23:12:42.0127 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP server listening on: http://[::1]:7800/mcp/, http://127.0.0.1:7800/mcp/
+2026-12-09 23:12:42.2107 INFO lambda_method1210 MCP server started on port 7800
+2026-12-09 23:17:34.1144 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Disposed all connections, now syncing from settings...
+2026-12-09 23:25:25.1155 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP server listening on: http://127.0.0.1:7801/mcp/, http://[::1]:7801/mcp/
+2026-12-09 23:25:25.2997 INFO lambda_method1208 MCP server started on port 7801
+2026-12-09 23:27:45.1654 INFO lambda_method1158 No project user settings found at 'C:\Users\Josh\Mendix\spb-049-proof-b\ameristar\project-settings.user.json'. Creating new settings.
+2026-12-09 23:28:09.5590 INFO lambda_method1829 Playwright MCP server listening on http://localhost:56771 (pid 10980), browser channel 'msedge'.
+2026-12-09 23:28:24.5953 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Disposed all connections, now syncing from settings...

@@ -1,0 +1,8 @@
+before: {"at":"2026-12-10T05:24:50.127Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+port: {"version":"11.17.0","before":7800,"after":7801,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T05-24-51-404Z.bak"}
+after write: {"at":"2026-12-10T05:24:52.466Z","version":"11.17.0","McpServerPort":7801,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}
+lock: B is held by studiopro pid 272 at 2026-12-10T05:26:17.3550289Z
+mcp: {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+B answered: True at 2026-12-10T05:27:23.0598302Z
+A on 7800: {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+row now: {"at":"2026-12-10T05:27:26.258Z","version":"11.17.0","McpServerPort":7801,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}

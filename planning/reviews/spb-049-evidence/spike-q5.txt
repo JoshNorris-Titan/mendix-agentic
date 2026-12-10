@@ -1,0 +1,4 @@
+## Q5: set-run-config.mjs 11.17.0 <B mpr> Default, with A and B open
+ERROR: Studio Pro 11.17.0 has no settings under C:\Users\Josh\Mendix\spb-049-proof-b\ameristar\App.mpr, but has some for C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr, C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr; if that's this app under another path, open it by the path Studio Pro uses; nothing written
+exit 1
+row: {"at":"2026-12-10T05:41:18.484Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":""},"keys":120}

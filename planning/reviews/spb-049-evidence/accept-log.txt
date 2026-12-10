@@ -1,0 +1,15 @@
+## acceptance: open-studio-pro.ps1 -WhatIf for A (spb-072-proof) while B (pid 272, 11.17.0) is open, new code
+== Ameristar Orion X 11.17 proof (SPB-072)
+  checkout:   C:\Users\Josh\Mendix\spb-072-proof\ameristar (branch ticket/AOX-1186; the project's is main)
+  model:      C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
+  studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+  mcp port:   7800
+  arguments:  (none)
+  model svc:  127.0.0.1:8802 (a new token for ameristar-1117 at launch)
+  free RAM:   14.1 GB (needs 1.5 GB)
+WhatIf: would back up C:\Users\josh52\AppData\Local\Mendix\Settings.sqlite to C:\Users\josh52\AppData\Local\Mendix\settings-backups\ and set Studio Pro 11.17.0's MCP port to 7800
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token and add --web-server-port=8802 --web-server-host=127.0.0.1 --web-server-access-token=<token>
+WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" "C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr"
+WhatIf: would wait up to 5 min for Ameristar Orion X 11.17 proof (SPB-072)'s .mpr.lock to name the new studiopro, then up to 4 min for MCP on port 7800 with the app open
+WhatIf: then the session loads the mendix tools with ToolSearch (no /mcp needed)
+exit 0
