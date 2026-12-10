@@ -10,3 +10,10 @@ probe-present-stand-in.txt the probe against stand-in windows (a PowerShell proc
 node-test-full.txt         node --test test/ with SPB-074: 635 tests, 629 pass, 0 fail, 6 skipped.
 Absent case, real commit:  SPB-076's hands-off run (spb-076-evidence): commit.mjs on 11.17 looked (no warning printed),
                            then "Studio Pro's connection: Committed successfully. Push succeeded." -> f2b065d on ticket/AOX-1176.
+
+Script version note (review, 2026-12-09): probe-absent-11.17.txt was produced by the first version of
+sign-in-box.ps1 (in commit 39b18ae's working tree, before its window-list filter), which listed one unnamed
+window as "windows":[""]. The current script drops unnamed windows from the list (Where-Object { $_ }) and also
+checks the main window's title, so the same Studio Pro now answers "windows":[] (re-run at 21:18 the same evening,
+see the poll during the fresh-remote attempt). test/fixtures/sign-in-box/1117-proof-absent.json reflects the
+current filter. The answer that matters, signIn:false / absent, is the same in both.

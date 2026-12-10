@@ -8,3 +8,11 @@ Phase C's Gate 4 called the suite's model-review workflow; the unattended sessio
 Control, same prompt ("run a tiny dynamic workflow that returns hello-wf"), claude -p:
   --allowedTools 'Read'           -> "Review dynamic workflow before running"
   --allowedTools 'Workflow,Read'  -> the workflow ran and returned "hello-wf"
+
+Scoped rule (review fix, same day, claude 2.1.341). A probe plugin (--plugin-dir, workflow "wfprobe:hello" returning "hello-wf"):
+  --allowedTools 'Workflow(wfprobe:hello),Read'  + call wfprobe:hello            -> ran, returned "hello-wf"
+  --allowedTools 'Workflow(wfprobe:other),Read'  + call wfprobe:hello            -> "Review dynamic workflow before running"
+  --allowedTools 'Read'                          + call wfprobe:hello            -> "Review dynamic workflow before running"
+  --allowedTools 'Workflow(wfprobe:hello),Read'  + an inline (dynamic) script    -> "Review dynamic workflow before running"
+So Claude Code accepts a content-scoped Workflow(<plugin>:<name>) rule, and it lets only that workflow run.
+kickoff.ps1 now allows Workflow(mendix-agentic:model-review) only (the name the SPB-076 run's Gate 4 called).
