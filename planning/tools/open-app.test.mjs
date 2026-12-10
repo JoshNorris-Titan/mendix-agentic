@@ -278,6 +278,18 @@ test("on 11.17.0 another Studio Pro of the version open is no refusal, as in the
   });
 });
 
+// review of SPB-094: no Node.js on PATH is one plain line, not PowerShell's "The term 'node' is not recognized"
+test("node not on PATH stops with one line saying so", () => {
+  withFixture({}, (f) => {
+    const nodeDir = path.dirname(process.execPath).toLowerCase();
+    const noNode = (process.env.PATH ?? process.env.Path).split(";").filter((p) => p && !p.toLowerCase().startsWith(nodeDir) && !/nodejs/i.test(p)).join(";");
+    const { status, out } = whatIf(f, "proof", { PATH: noNode, Path: noNode });
+    assert.equal(status, 1, out);
+    assert.match(out, /^open-app: node isn't on PATH; open-app\.ps1 needs Node\.js/m);
+    assert.doesNotMatch(out, /is not recognized|CommandNotFoundException/);
+  });
+});
+
 test("the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check", () => {
   const s = fs.readFileSync(script, "utf8");
   assert.match(s, /\. \(Join-Path \$core 'launch-core\.ps1'\)/);

@@ -91,6 +91,10 @@ $tokenFile = Join-Path (Join-Path $env:LOCALAPPDATA 'mendix-agentic') "$tokenApp
 # by another open Studio Pro, and another Studio Pro of the version open, except on a version proven to run two side by
 # side (launch.mjs SIDE_BY_SIDE_VERSIONS: 11.17.0), where every launch holds the version's launch lock from the port
 # write until its MCP answers instead, with the port guard.
+# every step from here asks Node.js (launch.mjs, set-mcp-port.mjs, mcp-ping.mjs): say so in one line if it's missing
+if (-not (Get-Command node -CommandType Application -ErrorAction SilentlyContinue)) {
+  Stop-OpenApp "node isn't on PATH; open-app.ps1 needs Node.js for the suite's launch checks. Install it, or add its folder to PATH, and run this again"
+}
 $core = [IO.Path]::GetFullPath((Join-Path $here '..\..\plugins\mendix-agentic\skills\open-studio-pro\scripts'))
 . (Join-Path $core 'launch-core.ps1')
 $launchMjs = ([Uri](Join-Path $core 'launch.mjs')).AbsoluteUri
