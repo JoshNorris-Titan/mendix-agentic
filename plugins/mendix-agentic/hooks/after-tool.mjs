@@ -176,6 +176,50 @@ if (event.tool_use_id) {
 }
 if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
 const parts = [...scriptNotes];
+// A create Studio Pro refused made nothing (SPB-058): 11.12 answers it with a success-shaped reply,
+// "Creating documents failed (1 of 1):\nERROR: 'Module.Doc': Document type 'Queues$Queue' cannot be created.", and a
+// check of that name only ever answers "Could not find". Creates only: an update Studio Pro refuses can still have
+// changed the document ("remove, overwrite, or rename operations can have persisted side effects", tested-limits.md),
+// and pages and modules keep their check too. A document is cleared only when the reply is Studio Pro's create-failure
+// reply ("Creating documents failed (n of m)" or "... partially succeeded (n of m)") with an ERROR line naming it, and
+// this call asked for that name exactly once (twice, and one of them may have been made). A bare "ERROR: ..." reply
+// (a timeout, a backend 500) clears nothing: the create may still land. Such a document leaves the pending list and the
+// unsaved list, unless another write (an earlier call, or one with no id) also wrote it. Only on PostToolUse: a
+// failure may be a timeout, and a timed-out write can still land. On 11.15 a refused create may arrive as a failure,
+// so it stays tracked there (safe).
+if (eventName === "PostToolUse" && tool === "ped_create_document" && event.tool_use_id) {
+  const { responseText } = await import("../lib/lisp.mjs");
+  const { documentsWritten } = await import("./lib.mjs");
+  let resp = event.tool_response;
+  // a content list sent as a JSON string: read it as the list (left as it is when it doesn't parse)
+  if (typeof resp === "string" && /^\s*[[{]/.test(resp)) { try { resp = JSON.parse(resp); } catch {} }
+  const text = responseText(resp).trim();
+  const named = /^Creating documents (failed|partially succeeded) \(\d+ of \d+\)/.test(text)
+    ? new Set([...text.matchAll(/^ERROR:\s*'([^']+)'/gm)].map((m) => docKey(m[1])))
+    : new Set();
+  const asked = new Map();
+  for (const d of documentsWritten(event.tool_name, event.tool_input)) asked.set(docKey(d.name), (asked.get(docKey(d.name)) || 0) + 1);
+  const notMade = new Set([...asked].filter(([k, n]) => n === 1 && named.has(k)).map(([k]) => k));
+  if (notMade.size) {
+    const ledger = loadLedger(dir);
+    const id = event.tool_use_id;
+    const dropped = [];
+    const droppedKeys = new Set();
+    for (const k of notMade) {
+      const p = ledger.pending[k];
+      const mine = ledger.writes.filter((w) => docKey(w.name) === k && w.toolUseId === id);
+      // another write of this name (an earlier call, or one with no id) still owes its check
+      const others = ledger.writes.some((w) => docKey(w.name) === k && w.toolUseId !== id);
+      // and the entry must have started with this call (an older write trimmed from the log still shows in firstAt)
+      const startedHere = mine.length > 0 && p && p.firstAt === Math.min(...mine.map((w) => w.at));
+      if (p && startedHere && !others && Array.isArray(p.toolUseIds) && p.toolUseIds.every((t) => t === id)) { dropped.push(p.name); droppedKeys.add(k); delete ledger.pending[k]; }
+    }
+    // only what left the pending list leaves the write log: a name still pending still owes its save
+    ledger.writes = ledger.writes.filter((w) => !(w.toolUseId === id && droppedKeys.has(docKey(w.name))));
+    saveLedger(dir, ledger);
+    if (dropped.length) parts.push(`Studio Pro refused this create, so nothing was made: ${dropped.join(", ")} owe${dropped.length === 1 ? "s" : ""} no error check and no save.`);
+  }
+}
 if (eventName === "PostToolUseFailure") {
   parts.push("This write reported a failure, but a timed-out write can still land: re-read the document before retrying, never re-send blindly.");
 }

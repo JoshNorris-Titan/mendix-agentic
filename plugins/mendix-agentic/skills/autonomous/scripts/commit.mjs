@@ -15,7 +15,8 @@
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      Studio Pro commits and pushes, which adds Studio Pro's note: through its connection's own
 //                      vc_commit and vc_push from 11.17 (lib/vc-connection.mjs, no window; it refuses first while
-//                      Studio Pro shows its version-control sign-in box, SPB-074: park, only Josh answers it), else
+//                      Studio Pro shows its version-control sign-in box, SPB-074: park, only Josh answers it; any
+//                      push that fails or times out after its commit parks too, SPB-085), else
 //                      sp-commit.ps1 presses its Commit and Push (11.12, 11.15)
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
 // Once the app is pushed, the ticket's side repo (the project's own tests repo, side-repos.mjs) is
@@ -117,7 +118,9 @@ if (viaStudioPro) {
     if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
     const p = await conn.push();
     console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
-    if (!p.ok && (p.signIn || p.timedOut)) refuse(pushRefusal(p, git("rev-parse", "HEAD").slice(0, 10)));
+    // any push that didn't succeed parks: timed out (it may still land), the sign-in box, or an outright failure (SPB-085)
+    const stop = pushRefusal(p, git("rev-parse", "HEAD").slice(0, 10));
+    if (stop) refuse(stop);
   } else {
     console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
   }
