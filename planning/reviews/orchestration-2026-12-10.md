@@ -76,3 +76,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - State: A, B, C, F had uncommitted review fixes -> resumed. E fixes committed (417dc26) -> re-review launched. L1 no commits, 049 edits uncommitted, 086 evidence on main -> resumed. L2 054+053 committed, 042 in progress -> resumed (may close Titan Time again, must reopen).
 - Re-review E: no blocking bugs; last small batch sent (empty JSON, cleanup on failed start, known limits). Merge after, no 3rd review.
 - F fixes done: 0df87bc (evidence in repo, E8/E9 web probe observed, test pinned). Ready to merge. Criteria for SPB-084 in agent report (7 boxes). Follow-ups for Josh: WebSearch in kickoff $allowed? (WebFetch absent in -p); trust per workspace.
+- E final: da76910; open-app tests 12/12. Ready to merge (plugin tests run 2 in planning/reviews/spb-044-evidence/plugin-tests-review-fixes.txt; main full run at merge covers it).

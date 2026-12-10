@@ -1,0 +1,5 @@
+✔ left-running lines parse into the run record's shape (29.8872ms)
+✔ the runner moves on when the process exits, though a child it left still holds its output (1019.1271ms)
+✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (14954.8425ms)
+✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (4844.5958ms)
+✔ a review page server the session left running is kept, and named as kept (12210.7822ms)
