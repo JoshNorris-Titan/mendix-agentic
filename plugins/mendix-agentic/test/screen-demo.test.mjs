@@ -162,3 +162,26 @@ test("deployed: look only, except for the listed change accounts", () => {
   assert.ok(CHANGE_WORDS instanceof RegExp);
 });
 
+
+// SPB-110: a flow that ends by opening a page (or closing back to one) behaves differently depending on where it was
+// started, so the plan's Demo line lists every screen that can start it, the demo records it from each, and the
+// Gate 4 reviewer checks the list is complete.
+test("a flow ending on a page is demoed from every screen that can start it (SPB-110)", () => {
+  const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const read = (...p) => fs.readFileSync(path.join(PLUGIN, ...p), "utf8").replace(/\r\n/g, "\n");
+  const plan = read("skills", "gate-2-plan", "SKILL.md");
+  assert.match(plan, /\*\*A flow that opens a page or returns to one at its end\*\*/);
+  assert.match(plan, /the Demo line lists \*\*every\s+screen that can start it\*\*, found from the live model \(the flows that call it, up to a page;\s+the buttons and events on pages and snippets that run it; menu items; the home page\)/);
+  assert.match(plan, /Gate 4's reviewer checks the list is complete/);
+  assert.match(read("skills", "gate-2-plan", "templates", "plan.md"), /for a flow that opens or returns to a page at its end, \*\*start screens:\*\*\s+every screen that can start it, from the model \(callers, buttons, menu items\), each recorded\s+once/);
+  const demo = read("skills", "screen-demo", "SKILL.md");
+  assert.match(demo, /record the flow\s+once from \*\*each\*\* listed screen, and let the captions name the start screen/);
+  assert.match(demo, /A listed screen not recorded is\s+named under NOT SHOWN/);
+  assert.match(demo, /DEMO {3}<path> — <target> — <role> — <start screen, when the Demo line lists them> —/);
+  const reviewer = read("agents", "model-reviewer.md");
+  assert.match(reviewer, /and the \*\*Demo\*\* line under \*How we'll know it worked\*/);
+  assert.match(reviewer, /\*\*Every screen that can start a flow is in the demo\.\*\*/);
+  assert.match(reviewer, /A screen missing from the list, or no list for such a flow, is\s+a finding \(SHOULD FIX\)/);
+  assert.match(read("skills", "gate-4-review", "SKILL.md"), /Documents\*\* sections and the \*\*Demo\*\* line, and nothing else in it/);
+  assert.match(read("workflows", "model-review.js"), /Out of scope and Documents sections, and its Demo line\./);
+});

@@ -33,7 +33,8 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
   word for word first, from the ticket system or from Josh's message): the reviewer reads it
   itself and forms its own view of the intent;
 - the plan file's path: the reviewer reads the **Gate 1 wording, Requirements, Out of scope and
-  Documents** sections, and nothing else in it;
+  Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
+  line lists every screen that can start a flow ending on a page);
 - the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
   the reviewer can work out from history what this ticket changed;
 - the tier, the level and, at 4–5, its angle;

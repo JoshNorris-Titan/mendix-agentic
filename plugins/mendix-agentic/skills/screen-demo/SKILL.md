@@ -77,7 +77,11 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run 
 ## Steps
 
 1. **The path.** From the plan's **Demo** line (Gate 2): the roles, the path, the one edge case. No
-   Demo line: derive it from the requirements and say so in the report.
+   Demo line: derive it from the requirements and say so in the report. **Start screens:** when
+   the Demo line lists them (a flow that opens or returns to a page at its end), record the flow
+   once from **each** listed screen, and let the captions name the start screen in plain words
+   ("Closing it from the quote") and say where the person lands. A listed screen not recorded is
+   named under NOT SHOWN with why.
 2. **Target up.** `app`: `mendix_app` `status`; if it isn't running, `run` and poll, and pass its
    `appUrl` as `MX_APP_URL` unless `localAppUrl` already matches. `deployed`: the environment runs
    the build that carries the change (`cloud-dev-proof` step 1).
@@ -97,7 +101,7 @@ every script stops with `NO-PLAYWRIGHT` and the commands that install them; run 
 7. **Report**, in the quiet-mode shape, and keep it for the gate that asked (Gate 5's SCREENS line,
    or `cloud-dev-proof`'s EVIDENCE.md):
    ```
-   DEMO   <path> — <target> — <role> — <numbered list of what the video shows>
+   DEMO   <path> — <target> — <role> — <start screen, when the Demo line lists them> — <numbered list of what the video shows>
    NOT SHOWN  <what this target could not show, and why>
    ```
 

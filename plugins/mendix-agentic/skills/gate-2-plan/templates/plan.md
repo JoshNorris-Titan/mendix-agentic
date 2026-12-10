@@ -58,7 +58,9 @@ One entry per call that was genuinely open. A decision with no alternative is no
 - **Needs Josh:** …
 - **Demo** (recorded in the local app when Gate 4 closes, or in the deployed environment once
   deployed, as `screenDemo.target` says): the roles; the path through the feature; the one edge
-  case worth seeing | none: nothing a user sees changes
+  case worth seeing; for a flow that opens or returns to a page at its end, **start screens:**
+  every screen that can start it, from the model (callers, buttons, menu items), each recorded
+  once | none: nothing a user sees changes
 
 ## Review
 
