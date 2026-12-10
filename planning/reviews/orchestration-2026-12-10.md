@@ -80,3 +80,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - B fixes: d10b187; all reviewer forgeries blocked; new rule: hands-off run refuses non-read shell commands naming plans from start. Round-2 review launched (bypass + false blocks on suite steps).
 - C fixes done (11 files, uncommitted) -> asked to commit. Tests: starter 8/8; suite 635/644 with 3 timing flakes, pass alone.
 - C committed 5584790. Ready to merge. Changelog: use first-report fragments + reworded floor-rule text note.
+- A fixes: 692c681 (creates only; id-less guard; strict match); 645/0 fail. Round-2 review launched. Follow-up: capture live 11.12 create refusal replies (P3).

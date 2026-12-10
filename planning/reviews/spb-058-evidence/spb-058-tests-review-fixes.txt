@@ -1,0 +1,8 @@
+✔ SPB-058: a refused ped_create_document is not recorded as written and gets no save note (3400.4156ms)
+✔ SPB-058: a refused update, page patch or module create keeps its check (only creates are cleared) (5442.4315ms)
+✔ SPB-058: a refused create never clears a name another write made, with or without an id (6681.6788ms)
+✔ SPB-058: replies that don't say a create was refused clear nothing (4106.0548ms)
+✔ SPB-058: a create that succeeds is still tracked, and a refusal never clears what succeeded or an earlier write (6644.405ms)
+✔ pushRefusal: a push that timed out may still land, so it never says the push didn't go (0.2946ms)
+✔ pushRefusal: ok:false, timed out and the sign-in box all park; a successful push doesn't (0.2537ms)
+✔ a push the connection answers without success (no timeout, no box) comes back ok:false and parks (15.043ms)
