@@ -99,7 +99,8 @@ Step 'App node expand button' {
   $true, "row expand pattern: $(if ($ec) { $ec.Current.ExpandCollapseState } else { 'none' }); button: $(if ($b) { Patterns $b } else { 'none' })"
 }
 $settings = & $rows | Where-Object { (Label $_) -eq 'Settings' } | Select-Object -First 1
-if (-not $settings -and $appRow) {
+# the button toggles: only on a node 11.17 names as closed ("Expand ..."), so an open one is never collapsed
+if (-not $settings -and $appRow -and $appRow.Current.Name -like 'Expand *') {
   Step 'App node expanded by its button' {
     $b = $appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))
     if (-not $b) { return $false, 'no expand button on the app node' }

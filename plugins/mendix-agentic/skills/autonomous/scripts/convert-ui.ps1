@@ -74,7 +74,9 @@ if ($ec -and $ec.Current.ExpandCollapseState -ne 'Expanded') { $ec.Expand(); Sta
 if (-not $ec) {
   # 11.12.2's rows offer no expand pattern at all, and what follows a closed module's row varies (the next
   # module, the Marketplace group, nothing): select it and press Right, which opens a closed module and only moves the
-  # selection into an open one
+  # selection into an open one. Not the row's expand button through UI Automation (SPB-063): it toggles, and these rows
+  # don't say whether they're open, so it could close the module. The right-click below needs the real mouse too: no
+  # way tried opened the context menu without it (UIA3 ShowContextMenu, a posted WM_CONTEXTMENU; 11.17 probe).
   Click-At $p $mod; Start-Sleep -Milliseconds 500; [Windows.Forms.SendKeys]::SendWait('{RIGHT}'); Start-Sleep -Seconds 2
 }
 $doc = Find-Doc

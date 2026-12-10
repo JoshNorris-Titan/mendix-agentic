@@ -75,7 +75,12 @@ try {
   $settings = & $under
   if (-not $settings) {
     $ec = $null; try { $ec = $appRow.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern) } catch {}
-    if ($ec) { $ec.Expand() } else { Click-At $p ($appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))) }
+    # its expand button pressed through UI Automation (no mouse; proven on 11.17, SPB-063), else a real click on it
+    $btn = $appRow.FindFirst($Desc, (Cond $AE::ControlTypeProperty $CT::Button))
+    # the button toggles: press it only on a node that is closed. 11.17 says so in the name ("Collapse ..." = open);
+    # earlier versions don't, and there the old real click toggled the same way
+    if ($ec) { $ec.Expand() }
+    elseif ($appRow.Current.Name -notlike 'Collapse *') { $pressed = $false; try { Press $btn; $pressed = $true } catch {}; if (-not $pressed) { Click-At $p $btn } }
     Start-Sleep -Seconds 2; $settings = & $under
   }
   if (-not $settings) { throw "No Settings row under the app node" }

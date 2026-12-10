@@ -238,7 +238,7 @@ export function mprPath(project) {
   }
 }
 
-// The command that saves the checkout's Studio Pro (Ctrl+S, confirmed on disk), so nobody asks Josh to save.
+// The command that saves the checkout's Studio Pro (File > Save All, else Ctrl+S; confirmed on disk), so nobody asks Josh to save.
 export function saveCommand(project, dir) {
   const script = path.resolve(SCRIPTS, "..", "..", "autonomous", "scripts", "save-app.ps1");
   const mpr = mprPath(project);

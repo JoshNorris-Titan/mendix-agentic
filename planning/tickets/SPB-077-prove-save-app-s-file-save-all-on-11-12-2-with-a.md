@@ -22,15 +22,15 @@ and 11.17 save every write themselves), so it is where the script really runs (D
 The new route was only proven on 11.17, where Save All was greyed out ("nothing unsaved"). 11.12.2 and its copies are
 on the laptop; studio-box has no 11.12.2.
 
-If this isn't done, the first real 11.12.2 save by the new route happens on a project. If the menu route fails there,
-the fallback still presses Ctrl+S, so the risk is low.
+If this isn't done, the first real 11.12.2 save by the new route happens on a project. If the menu route fails there or
+Save All is greyed out, the script still falls back to Ctrl+S, so the risk is low.
 
 ## Acceptance criteria
 
 - [ ] On `tt-proof` (11.12.2; `planning\tools\open-app.ps1 -App tt-proof`, which needs no other 11.12.2 open), an
       `ped_update_document` on a microflow leaves the `.mpr` time unchanged; then `save-app.ps1 -Mpr <tt-proof .mpr>`
       prints `saved: ... by File > Save All`, the `.mpr` time moves, and `mx check` is clean. Output in Notes.
-- [ ] Run again with nothing unsaved: it prints `nothing unsaved` (Save All greyed out) and exits 0.
+- [ ] Before the save, record whether File › Save All was enabled with only the connection write unsaved. If it was, a greyed-out Save All can be trusted to mean nothing is unsaved on 11.12.2; note that so `save-app.ps1` may skip its Ctrl+S fallback there.
 
 ## Notes
 

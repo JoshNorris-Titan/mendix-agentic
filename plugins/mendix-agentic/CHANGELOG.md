@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.23.1 (2026-12-09)
+
+**Saving presses File › Save All instead of Ctrl+S (SPB-063).** `save-app.ps1` now opens File › Save All through UI
+Automation, with no key and no mouse. Ctrl+S saved only the document in front; Save All saves every open document.
+- If the menu route fails (menu or item not found, or Save All greyed out), it closes the File menu and falls back to
+  the old route (Studio Pro to the front, Ctrl+S), and says so. Its output names the route that saved. Exit codes are
+  unchanged: 0 saved, 2 not confirmed.
+- Studio Pro may still come to the front for a moment: opening a menu through UI Automation activates it (seen on 11.17).
+- **`private-value.ps1`** presses the app node's expand button through UI Automation where the row has no expand
+  pattern (11.17), only on a node 11.17 names as closed, and clicks it with the real mouse only if the press fails.
+- **`probe-background.ps1`** (shipped in 2.23.0 without a note; for testing a Studio Pro version, not used by any skill): reports which Studio Pro
+  steps work with Studio Pro behind other windows. On 11.17, only reading and scrolling did; every action brought
+  Studio Pro forward, and the App Explorer's context menu didn't open without the real right-click.
+- **What a project gets:** only 11.12.2 projects and projects without `studioProVersion` run `save-app.ps1`
+  (11.12.6, 11.15 and 11.17 save every write themselves). Nothing to do.
+
 ## 2.23.0 (2026-12-09)
 
 **Studio Pro 11.17 support (SPB-066).** 11.17's connection drops the `ped_*` document tools for one script tool,

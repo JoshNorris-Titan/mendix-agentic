@@ -2,7 +2,7 @@
 id: SPB-063
 title: Studio Pro window scripts click directly instead of pressing keys
 type: task
-status: in-progress
+status: in-review
 priority: P2
 epic: 
 estimate: M
@@ -11,7 +11,6 @@ labels: [suite, studio-pro]
 depends_on: []
 requested_by: 
 ---
-
 
 # SPB-063 — Studio Pro window scripts click directly instead of pressing keys
 
@@ -50,10 +49,10 @@ inside dialogs.
 Narrowed 2026-12-09 (Josh: "go with your recommendation"): the 11.17 probe showed direct UI Automation actions still bring Studio Pro to the front, and the projects now run on studio-box where nobody uses the screen, so the goal of working behind Josh's windows is dropped. What stays: Save All instead of Ctrl+S, direct presses where they replace a real click safely, and the probe for future versions.
 
 - [x] A probe script reports which Studio Pro steps work with Studio Pro behind another window (menus, explorer row select and scroll, the app node's expand button and Settings row, the context menu without the mouse), run on 11.17 with its output in `planning/reviews/spb-063-evidence/probe-11.17.0.json`.
-- [x] `save-app.ps1` presses File › Save All through UI Automation; Ctrl+S stays only as the fallback when the menu route fails; Save All greyed out reports "nothing unsaved" (exit 0); the output names the route.
+- [x] `save-app.ps1` presses File › Save All through UI Automation; Ctrl+S stays only as the fallback when the menu route fails or Save All is greyed out (the File menu is closed first); exit codes unchanged; the output names the route.
 - [x] `private-value.ps1` presses the app node's expand button through UI Automation where the row has no expand pattern, and clicks it with the real mouse only if that fails. `convert-ui.ps1` keeps its click + Right and its right-click, each with a comment saying why.
-- [x] Live run of the new `save-app.ps1` on the 11.17 proof: menu route, "nothing unsaved", `.mpr` time unchanged.
-- [ ] Fresh-context review of the diff; real findings fixed.
+- [x] Live run of the new `save-app.ps1` on the 11.17 proof: Save All found greyed out through the menu, File menu closed again, Ctrl+S fallback, "not confirmed" exit 2, `.mpr` time unchanged.
+- [x] Fresh-context review of the diff; real findings fixed.
 - [ ] Plugin release 2.23.1: version bump, CHANGELOG entry, plugin tests pass, `release` branch moved.
 
 ## Notes
@@ -85,6 +84,10 @@ Narrowed 2026-12-09 (Josh: "go with your recommendation"): the 11.17 probe showe
   - 11.17 explorer rows offer GridItem, SelectionItem, TableItem, ScrollItem only (no ExpandCollapse, no Invoke); the app node's expand button offers Invoke.
   - Probe fixes made on the way: the UIA3 helper loads `Interop.UIAutomationClient.dll` before use; context-menu counting leaves out the main window's menu bar; an app-node-expand step; `-Behind <pid>` to carry on after a step that took the front; a separate explorer-scroll step.
   - Not yet probed: 11.12.6, 11.12.2, 11.15 (on this box only real projects run those versions; the copies are on the laptop).
+- **Review and evidence, 2026-12-09.** Fresh-context reviewer on `git diff mendix-agentic--v2.23.0 -- plugins/mendix-agentic`: six findings, all fixed. (1) a greyed-out Save All was taken as "nothing unsaved" (exit 0), unproven on 11.12.2, and `convert-flow.mjs` treats exit 0 as its restore point, so it now falls back to Ctrl+S (exit codes as before); (2) a slow first save could later read as greyed out, gone with (1); (3) a File menu left open could take the Ctrl+S fallback, so it is collapsed first; (4) the app node's expand button toggles, so the probe and `private-value.ps1` press it only on a node 11.17 names as closed; (5) docs: `hooks/lib.mjs` comment, CHANGELOG; (6) a dead check in `private-value.ps1`.
+  - Plugin tests after the fixes: `node --test plugins/mendix-agentic/test/*.test.mjs` → tests 620, pass 612, fail 0, skipped 8.
+  - Live, 11.17 proof (`open-app.ps1 -App ameristar-1117`, closed after each run): first build printed "nothing unsaved: File > Save All is greyed out ..." exit 0; after the fixes "not confirmed: ... by Ctrl+S (fallback: File > Save All* is disabled) ..." exit 2, File menu state afterwards Collapsed, `.mpr` time unchanged at 19:59:48.
+  - The real save through Save All on 11.12.2 is SPB-077 (laptop only).
 - Out of scope: moving save/commit/run onto the MCP server, the screen-takeover VM, the "never commit" vs `version-control` rule clash.
 - 2026-12-09 (found closing SPB-073): `probe-background.ps1` is on `main` but not in `test/input-lock.test.mjs`'s REGISTRY, so that test fails on `main` ("these drive Studio Pro and aren't listed in REGISTRY ... probe-background.ps1"). Any release cut from `main` needs it listed first (or the script held back). 2.22.0 was cut from 2.21.0 to avoid it.
 

@@ -1,7 +1,12 @@
-# Saves the Studio Pro that has this .mpr open (Ctrl+S), so the suite never asks Josh to save. On a Studio Pro version
-# whose connection writes don't save themselves, the after-write note hands the agent this command after every write.
-# Finds Studio Pro by the .mpr.lock, never "the first studiopro". Refuses while a dialog is open (it would take the key)
-# and confirms the save by the .mpr's modified time moving; tries twice, then reports. Exit 0 saved, 2 not confirmed.
+# Saves the Studio Pro that has this .mpr open, so the suite never asks Josh to save. On a Studio Pro version whose
+# connection writes don't save themselves, the after-write note hands the agent this command after every write.
+# It presses File > Save All through UI Automation (no key, no mouse), which saves every open document; Ctrl+S saves
+# only the document in front. Where that menu route fails (the menu or item not found, or Save All greyed out), it
+# falls back to bringing Studio Pro to the front and pressing Ctrl+S, and says so (SPB-063). Studio Pro may still come to
+# the front either way: opening a menu through UI Automation activates it (seen on 11.17).
+# Finds Studio Pro by the .mpr.lock, never "the first studiopro". Refuses while a dialog is open (it would take the
+# menu or the key) and confirms the save by the .mpr's modified time moving; tries twice, then reports.
+# Exit 0 saved, 2 not confirmed (nothing was unsaved, or the save didn't go through).
 # -StateDir (the workspace's .claude/state): records the attempt in save-attempt.json, saved or not, so the after-write
 # note stops repeating for the writes it covered; an unconfirmed save is reported, never handed to Josh.
 # Usage: powershell -NoProfile -File save-app.ps1 -Mpr <full path to the .mpr> [-StateDir <workspace>/.claude/state]
@@ -13,17 +18,27 @@ Add-Type -AssemblyName System.Windows.Forms
 $p = Get-MprStudioPro $Mpr
 $before = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc
 $attempt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-$saved = $false
+$saved = $false; $menuFailed = $null; $route = $null
 foreach ($try in 1, 2) {
   $open = @(Get-Dialogs $p | ForEach-Object { $_.Current.Name })
   if ($open.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')); close it, then save again" }
-  Assert-Front $p
-  [Windows.Forms.SendKeys]::SendWait('^s')
+  if (-not $menuFailed) {
+    # a greyed-out Save All falls back too: whether it greys out while a connection write is unsaved isn't proven on
+    # 11.12.2 (SPB-077), and callers take exit 0 as a restore point
+    try { Invoke-Menu $p 'File' 'Save All*'; $route = 'File > Save All' } catch { $menuFailed = $_.Exception.Message }
+  }
+  if ($menuFailed) {
+    # close the File menu first if it was left open (Studio Pro may already be in front, so Assert-Front sends no Esc)
+    $fm = $AE::FromHandle($p.MainWindowHandle).FindAll($Desc, (Cond $AE::NameProperty 'File')) | Where-Object { $_.Current.ControlType -eq $CT::MenuItem } | Select-Object -First 1
+    try { $ec = $fm.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); if ($ec.Current.ExpandCollapseState -ne 'Collapsed') { $ec.Collapse(); Start-Sleep -Milliseconds 300 } } catch {}
+    Assert-Front $p
+    [Windows.Forms.SendKeys]::SendWait('^s'); $route = "Ctrl+S (fallback: $menuFailed)"
+  }
   $until = (Get-Date).AddSeconds(15)
   do { Start-Sleep -Milliseconds 500; $now = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc } until ($now -gt $before -or (Get-Date) -gt $until)
   if ($now -gt $before) { $saved = $true; break }
 }
 if ($StateDir) { try { @{ at = $attempt; saved = $saved } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $StateDir 'save-attempt.json') -Encoding utf8 } catch {} }
-if ($saved) { "saved: $Mpr (studiopro pid $($p.Id)) at $($now.ToLocalTime().ToString('HH:mm:ss'))" }
-else { "not confirmed: $Mpr didn't change after two Ctrl+S (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }   # exit runs the finally
+if ($saved) { "saved: $Mpr (studiopro pid $($p.Id)) at $($now.ToLocalTime().ToString('HH:mm:ss')) by $route" }
+else { "not confirmed: $Mpr didn't change after two saves by $route (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }   # exit runs the finally
 } finally { Exit-UiInputLock }   # release the input lock however the script ends
