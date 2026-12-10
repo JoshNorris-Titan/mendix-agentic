@@ -180,25 +180,31 @@ const parts = [...scriptNotes];
 // "Creating documents failed (1 of 1):\nERROR: 'Module.Doc': Document type 'Queues$Queue' cannot be created.", and a
 // check of that name only ever answers "Could not find". Creates only: an update Studio Pro refuses can still have
 // changed the document ("remove, overwrite, or rename operations can have persisted side effects", tested-limits.md),
-// and pages and modules keep their check too. Nothing was made when the reply is wholly an ERROR or every create failed
-// ("Creating documents failed (n of n)"); in a create that failed or partly succeeded, the documents an ERROR line
-// names. Such a document leaves the pending list and the unsaved list, unless another write (an earlier call, or one
-// with no id) also wrote it. Only on PostToolUse: a failure may be a timeout, and a timed-out write can still land.
+// and pages and modules keep their check too. A document is cleared only when the reply is Studio Pro's create-failure
+// reply ("Creating documents failed (n of m)" or "... partially succeeded (n of m)") with an ERROR line naming it, and
+// this call asked for that name exactly once (twice, and one of them may have been made). A bare "ERROR: ..." reply
+// (a timeout, a backend 500) clears nothing: the create may still land. Such a document leaves the pending list and the
+// unsaved list, unless another write (an earlier call, or one with no id) also wrote it. Only on PostToolUse: a
+// failure may be a timeout, and a timed-out write can still land. On 11.15 a refused create may arrive as a failure,
+// so it stays tracked there (safe).
 if (eventName === "PostToolUse" && tool === "ped_create_document" && event.tool_use_id) {
   const { responseText } = await import("../lib/lisp.mjs");
   const { documentsWritten } = await import("./lib.mjs");
-  const text = responseText(event.tool_response).trim();
-  const count = text.match(/^Creating documents failed \((\d+) of (\d+)\)/);
-  const allFailed = /^ERROR:/.test(text) || (count && Number(count[1]) > 0 && count[1] === count[2]);
-  const named = /^Creating documents (failed|partially succeeded)\b/.test(text)
-    ? new Set([...text.matchAll(/\bERROR:\s*'([^']+)'/g)].map((m) => docKey(m[1])))
+  let resp = event.tool_response;
+  // a content list sent as a JSON string: read it as the list (left as it is when it doesn't parse)
+  if (typeof resp === "string" && /^\s*[[{]/.test(resp)) { try { resp = JSON.parse(resp); } catch {} }
+  const text = responseText(resp).trim();
+  const named = /^Creating documents (failed|partially succeeded) \(\d+ of \d+\)/.test(text)
+    ? new Set([...text.matchAll(/^ERROR:\s*'([^']+)'/gm)].map((m) => docKey(m[1])))
     : new Set();
-  const docs = documentsWritten(event.tool_name, event.tool_input).map((d) => docKey(d.name));
-  const notMade = new Set(allFailed ? docs : docs.filter((k) => named.has(k)));
+  const asked = new Map();
+  for (const d of documentsWritten(event.tool_name, event.tool_input)) asked.set(docKey(d.name), (asked.get(docKey(d.name)) || 0) + 1);
+  const notMade = new Set([...asked].filter(([k, n]) => n === 1 && named.has(k)).map(([k]) => k));
   if (notMade.size) {
     const ledger = loadLedger(dir);
     const id = event.tool_use_id;
     const dropped = [];
+    const droppedKeys = new Set();
     for (const k of notMade) {
       const p = ledger.pending[k];
       const mine = ledger.writes.filter((w) => docKey(w.name) === k && w.toolUseId === id);
@@ -206,9 +212,10 @@ if (eventName === "PostToolUse" && tool === "ped_create_document" && event.tool_
       const others = ledger.writes.some((w) => docKey(w.name) === k && w.toolUseId !== id);
       // and the entry must have started with this call (an older write trimmed from the log still shows in firstAt)
       const startedHere = mine.length > 0 && p && p.firstAt === Math.min(...mine.map((w) => w.at));
-      if (p && startedHere && !others && Array.isArray(p.toolUseIds) && p.toolUseIds.every((t) => t === id)) { dropped.push(p.name); delete ledger.pending[k]; }
+      if (p && startedHere && !others && Array.isArray(p.toolUseIds) && p.toolUseIds.every((t) => t === id)) { dropped.push(p.name); droppedKeys.add(k); delete ledger.pending[k]; }
     }
-    ledger.writes = ledger.writes.filter((w) => !(w.toolUseId === id && notMade.has(docKey(w.name))));
+    // only what left the pending list leaves the write log: a name still pending still owes its save
+    ledger.writes = ledger.writes.filter((w) => !(w.toolUseId === id && droppedKeys.has(docKey(w.name))));
     saveLedger(dir, ledger);
     if (dropped.length) parts.push(`Studio Pro refused this create, so nothing was made: ${dropped.join(", ")} owe${dropped.length === 1 ? "s" : ""} no error check and no save.`);
   }
