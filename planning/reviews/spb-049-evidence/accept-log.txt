@@ -1,4 +1,4 @@
-## acceptance: open-studio-pro.ps1 -WhatIf for A (spb-072-proof) while B (pid 272, 11.17.0) is open, new code
+﻿## acceptance: open-studio-pro.ps1 -WhatIf for A (spb-072-proof) while B (pid 272, 11.17.0) is open, new code
 == Ameristar Orion X 11.17 proof (SPB-072)
   checkout:   C:\Users\Josh\Mendix\spb-072-proof\ameristar (branch ticket/AOX-1186; the project's is main)
   model:      C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
@@ -13,3 +13,124 @@ WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" "C:\
 WhatIf: would wait up to 5 min for Ameristar Orion X 11.17 proof (SPB-072)'s .mpr.lock to name the new studiopro, then up to 4 min for MCP on port 7800 with the app open
 WhatIf: then the session loads the mendix tools with ToolSearch (no /mcp needed)
 exit 0
+## both launched together through open-studio-pro.ps1 (conc2): state at 2026-12-10T06:28:58.1483311Z
+## which-app.mjs in C:\Users\Josh\Mendix\spb-072-proof -> exit 0
+== Ameristar Orion X 11.17 proof (SPB-072): C:\Users\Josh\Mendix\spb-072-proof\ameristar
+  ok    ameristar is open in Studio Pro, pid 13792
+  ok    port 7800 is served by that same Studio Pro
+PROVEN
+## which-app.mjs in C:\Users\Josh\Mendix\spb-049-proof-b -> exit 0
+== Ameristar 11.17 second copy (SPB-049): C:\Users\Josh\Mendix\spb-049-proof-b\ameristar
+  ok    ameristar is open in Studio Pro, pid 3912
+  ok    port 7801 is served by that same Studio Pro
+PROVEN
+mcp-ports: {"2644":[7796],"3912":[7801],"13792":[7800]}
+## same-app refusal still fires: open-studio-pro.ps1 -WhatIf for B while B (pid 3912) is open
+  REFUSE  Ameristar 11.17 second copy (SPB-049) is already open (studiopro pid 3912).
+  REFUSE  port 7801 is already listening (pid 4, Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running). Close what holds it first: a Studio Pro started on a taken port serves nothing.
+WhatIf: would not launch (2 reason(s) above).
+exit 1
+## close A (close-app.ps1) at 2026-12-10T06:29:56.1620213Z
+closed: ameristar-1117 (studiopro pid 13792); lock present: False
+ping 7801 after: {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+row: {"at":"2026-12-10T06:30:11.936Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-049-proof-b\\ameristar\\App.mpr":""},"keys":120}
+## conc1 (before the port guard): A and B launched together; B waited on the launch lock, wrote 7801 at 06:12:58, but A (just started) saved its row 22 s later (log 00:13:20 'MCP Settings: Saved 1 server(s)') and B came up trying 7800: 'MCP server failed to start: Could not listen ... port 7800'. Launcher: mcp ECONNREFUSED on 7801, exit 1. Lock and Wait-AppMcp caught it, didn't prevent it -> hold-mcp-port.mjs added.
+06:10:20 start C:\Users\Josh\Mendix\spb-072-proof
+06:10:26 == Ameristar Orion X 11.17 proof (SPB-072)
+06:10:26   checkout:   C:\Users\Josh\Mendix\spb-072-proof\ameristar (branch ticket/AOX-1186; the project's is main)
+06:10:26   model:      C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
+06:10:26   studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+06:10:26   mcp port:   7800
+06:10:26   arguments:  (none)
+06:10:26   model svc:  127.0.0.1:8802 (a new token for ameristar-1117 at launch)
+06:10:26   free RAM:   18.2 GB (needs 1.5 GB)
+06:10:29 port: {"version":"11.17.0","before":7801,"after":7800,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T06-10-29-730Z.bak"}
+06:10:31 model service: 127.0.0.1:8802, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token
+06:12:05 lock: Ameristar Orion X 11.17 proof (SPB-072) is held by studiopro pid 14640
+06:12:13 mcp: {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+06:12:33 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+06:12:33 exit 0
+06:10:20 start C:\Users\Josh\Mendix\spb-049-proof-b
+06:10:27 == Ameristar 11.17 second copy (SPB-049)
+06:10:27   checkout:   C:\Users\Josh\Mendix\spb-049-proof-b\ameristar (branch main; the project's is main)
+06:10:27   model:      C:\Users\Josh\Mendix\spb-049-proof-b\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
+06:10:27   studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+06:10:27   mcp port:   7801
+06:10:27   arguments:  (none)
+06:10:27   model svc:  (not set up: needs autonomous.app and autonomous.modelPort)
+06:10:27   free RAM:   18.2 GB (needs 1.5 GB)
+06:10:30 waiting: another launch of Studio Pro 11.17.0 is setting its port and starting (C:\Users\josh52\AppData\Local\Mendix\launch-11.17.0.lock); this one starts after it
+06:12:58 port: {"version":"11.17.0","before":7800,"after":7801,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T06-12-58-393Z.bak"}
+06:14:59 lock: Ameristar 11.17 second copy (SPB-049) is held by studiopro pid 4544
+06:19:02 mcp: {"port":7801,"error":"ECONNREFUSED"}
+06:19:02 Studio Pro is open but its MCP server on 7801 didn't answer with the app open.
+06:19:02 Look at Studio Pro's log, C:\Users\josh52\AppData\Local\Mendix\log\11.17.0\log.txt, for the last 'MCP server started' line and an 'error accepting connection ... disposed object' after it:
+06:19:02   Get-Content "C:\Users\josh52\AppData\Local\Mendix\log\11.17.0\log.txt" -Tail 80 | Select-String 'MCP|McpDedicated'
+06:19:02 If the server was disposed, or never started: in that Studio Pro, Preferences > AI > MCP Server, switch it off and on again (port 7801), and watch for a fresh 'MCP server started' line; or close Studio Pro and launch again.
+06:19:02 exit 1
+## conc2 (with the guard): both launched together
+06:24:31 start C:\Users\Josh\Mendix\spb-072-proof
+06:24:42 == Ameristar Orion X 11.17 proof (SPB-072)
+06:24:42   checkout:   C:\Users\Josh\Mendix\spb-072-proof\ameristar (branch ticket/AOX-1186; the project's is main)
+06:24:43   model:      C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
+06:24:43   studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+06:24:43   mcp port:   7800
+06:24:43   arguments:  (none)
+06:24:43   model svc:  127.0.0.1:8802 (a new token for ameristar-1117 at launch)
+06:24:43   free RAM:   17.1 GB (needs 1.5 GB)
+06:24:49 waiting: another launch of Studio Pro 11.17.0 is setting its port and starting (C:\Users\josh52\AppData\Local\Mendix\launch-11.17.0.lock); this one starts after it
+06:26:11 port: {"version":"11.17.0","before":7801,"after":7800,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T06-26-11-767Z.bak"}
+06:26:12 model service: 127.0.0.1:8802, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token
+06:27:39 lock: Ameristar Orion X 11.17 proof (SPB-072) is held by studiopro pid 13792
+06:27:53 mcp: {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+06:28:39 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+06:28:39 exit 0
+06:24:25 start C:\Users\Josh\Mendix\spb-049-proof-b
+06:24:29 == Ameristar 11.17 second copy (SPB-049)
+06:24:29   checkout:   C:\Users\Josh\Mendix\spb-049-proof-b\ameristar (branch main; the project's is main)
+06:24:29   model:      C:\Users\Josh\Mendix\spb-049-proof-b\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
+06:24:29   studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+06:24:29   mcp port:   7801
+06:24:29   arguments:  (none)
+06:24:29   model svc:  (not set up: needs autonomous.app and autonomous.modelPort)
+06:24:29   free RAM:   17.3 GB (needs 1.5 GB)
+06:24:31 port: {"version":"11.17.0","before":7800,"after":7801,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T06-24-31-279Z.bak"}
+06:25:17 lock: Ameristar 11.17 second copy (SPB-049) is held by studiopro pid 3912
+06:25:25 mcp: {"port":7801,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+06:25:45 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+06:25:45 exit 0
+## guard1: A launched while B's Preferences OK was pressed (06:31:08) - Preferences OK rewrote row to 7801 23 s after A's write; A still started on 7800 (log 00:30:56)
+06:30:24 start C:\Users\Josh\Mendix\spb-072-proof
+06:30:28 == Ameristar Orion X 11.17 proof (SPB-072)
+06:30:28   checkout:   C:\Users\Josh\Mendix\spb-072-proof\ameristar (branch ticket/AOX-1186; the project's is main)
+06:30:28   model:      C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
+06:30:28   studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+06:30:28   mcp port:   7800
+06:30:28   arguments:  (none)
+06:30:28   model svc:  127.0.0.1:8802 (a new token for ameristar-1117 at launch)
+06:30:28   free RAM:   16.9 GB (needs 1.5 GB)
+06:30:35 port: {"version":"11.17.0","before":7800,"after":7800,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T06-30-35-160Z.bak"}
+06:30:35 model service: 127.0.0.1:8802, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token
+06:31:23 lock: Ameristar Orion X 11.17 proof (SPB-072) is held by studiopro pid 3972
+06:32:57 mcp: {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+06:33:00 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+06:33:00 exit 0
+## guard3: A launched; stand-in whole-row overwrite to 7801 3 s after A's port write; guard put it back
+06:37:08.438 overwrite: {"version":"11.17.0","before":7800,"after":7801,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T06-37-08-630Z.bak"}
+06:37:10.778 row 2 s later: {"at":"2026-12-10T06:37:10.877Z","version":"11.17.0","McpServerPort":7800,"McpServerEnabled":true,"apps":{"C:\\Users\\josh52\\Mendix\\spb-throwaway\\SPB Throwaway.mpr":"","C:\\Users\\Josh\\Mendix\\spb-072-proof\\ameristar\\App.mpr":"b6fc893f-aa41-41b6-a507-4d736ab025c6","C:/Users/Josh/Mendix/spb-072-proof/ameristar/App.mpr":"","C:\\Users\\Josh\\Mendix\\spb-049-proof-b\\ameristar\\App.mpr":""},"keys":120}
+06:36:55 start C:\Users\Josh\Mendix\spb-072-proof
+06:36:58 == Ameristar Orion X 11.17 proof (SPB-072)
+06:36:58   checkout:   C:\Users\Josh\Mendix\spb-072-proof\ameristar (branch ticket/AOX-1186; the project's is main)
+06:36:59   model:      C:\Users\Josh\Mendix\spb-072-proof\ameristar\App.mpr (last saved by Studio Pro 11.17.0)
+06:36:59   studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+06:36:59   mcp port:   7800
+06:36:59   arguments:  (none)
+06:36:59   model svc:  127.0.0.1:8802 (a new token for ameristar-1117 at launch)
+06:36:59   free RAM:   16.6 GB (needs 1.5 GB)
+06:37:05 port: {"version":"11.17.0","before":7800,"after":7800,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-10T06-37-05-200Z.bak"}
+06:37:05 model service: 127.0.0.1:8802, token in C:\Users\josh52\AppData\Local\mendix-agentic\ameristar-1117.model-token
+06:37:50 lock: Ameristar Orion X 11.17 proof (SPB-072) is held by studiopro pid 2852
+06:38:33 mcp: {"port":7800,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+06:38:33   guard: put back 7800 (was 7801) at 2026-12-10T06:37:08.709Z
+06:38:42 Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+06:38:42 exit 0

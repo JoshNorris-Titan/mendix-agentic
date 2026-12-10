@@ -1,0 +1,48 @@
+﻿2026-12-10 00:10:35.7804 INFO Mendix.Modeler.MainWindow.ProgramInitializer Starting Mendix Studio Pro 11.17.0+sha.e7e26587.
+2026-12-10 00:10:36.1370 INFO Mendix.Modeler.MainWindow.ProgramInitializer Running on Microsoft Windows 10.0.26300 and .NET 10.0.15.
+2026-12-10 00:11:16.5392 INFO lambda_method311 Loading IDE extensions
+2026-12-10 00:11:18.0061 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP server listening on: http://[::1]:7800/mcp/, http://127.0.0.1:7800/mcp/
+2026-12-10 00:11:18.0061 INFO lambda_method1217 MCP server started on port 7800
+2026-12-10 00:11:52.7075 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Initializing MCP connections host...
+2026-12-10 00:11:52.7075 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionSettingsService Syncing MCP servers from backend...
+2026-12-10 00:11:53.8109 INFO Mendix.Modeler.UserManagement.ContextCreator Getting openid configuration succeeded.
+2026-12-10 00:12:03.2765 INFO Mendix.Modeler.MainWindow.ProgramInitializer Mendix Studio Pro 11.17.0+sha.e7e26587 with session ID 727ea75b-0d9b-4ec9-b57d-103e6efff659 has started.
+2026-12-10 00:12:06.6752 INFO lambda_method308 Loading add-on module extensions as a result of protected modules changed event (Synchronize mode ProjectOpen)
+2026-12-10 00:12:17.8576 INFO lambda_method27 The project database format is Version2
+2026-12-10 00:12:20.1861 INFO lambda_method1219 MCP Settings: Loaded 1 server(s)
+2026-12-10 00:12:25.2844 INFO lambda_method1838 Playwright MCP server listening on http://localhost:60505 (pid 4644), browser channel 'msedge'.
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Reloading MCP servers - disposing all connections first...
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionLifecycleService Disconnecting all MCP connections...
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionLifecycleService All MCP connections disconnected
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Disposed all connections, now syncing from settings...
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionSettingsService Syncing MCP servers from backend...
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionSettingsService Syncing: adding 1, updating 0, removing 0 server(s)
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.MendixMarketplace Creating connection: Mendix Marketplace
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Reload complete. Now have 1 connection(s)
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Creating connection: Playwright (Studio Pro) (ID: studio-pro-playwright, Transport: http)
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.StudioProPlaywright Creating connection: Playwright (Studio Pro)
+2026-12-10 00:12:34.2955 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.StudioProPlaywright Connecting to Playwright (Studio Pro) (http://localhost:60505/mcp)
+2026-12-10 00:12:35.4662 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.StudioProPlaywright Tool sync: 25 tool(s) registered
+2026-12-10 00:12:35.4662 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.StudioProPlaywright Connected to Playwright (Studio Pro)
+2026-12-10 00:12:35.4662 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionLifecycleService Connected: Playwright (Studio Pro) (studio-pro-playwright)
+2026-12-10 00:12:35.4662 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionLifecycleService Auto-connected: Playwright (Studio Pro)
+2026-12-10 00:12:35.4662 INFO Mendix.WebComponent.MaiaAgent/main.MCP Playwright connected with 16 tool(s) enabled
+2026-12-10 00:12:43.9847 INFO Mendix.WebComponent.MaiaAgent/main.MCP Reconciling 1 pre-enabled presets
+2026-12-10 00:13:00.4228 INFO Mendix.Modeler.MainWindow.ProgramInitializer Starting Mendix Studio Pro 11.17.0+sha.e7e26587.
+2026-12-10 00:13:00.4903 INFO Mendix.Modeler.MainWindow.ProgramInitializer Running on Microsoft Windows 10.0.26300 and .NET 10.0.15.
+2026-12-10 00:13:14.7190 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.MendixMarketplace Connecting to Mendix Marketplace (https://marketplace.mendix.com/mcp-server/mcp)
+2026-12-10 00:13:19.6407 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.MendixMarketplace Tool sync: 1 tool(s) registered
+2026-12-10 00:13:19.6407 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost.MCPConnection.MendixMarketplace Connected to Mendix Marketplace
+2026-12-10 00:13:19.6407 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionSettingsService Persisting state for mendix-marketplace: 1 tool(s) enabled, enabled=true
+2026-12-10 00:13:19.6407 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionLifecycleService Connected: Mendix Marketplace (mendix-marketplace)
+2026-12-10 00:13:19.6407 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionLifecycleService Auto-connected: Mendix Marketplace
+2026-12-10 00:13:20.0762 INFO lambda_method1219 MCP Settings: Saved 1 server(s)
+2026-12-10 00:13:20.0762 INFO lambda_method1845 Updated MCP server state: mendix-marketplace
+2026-12-10 00:13:47.1745 INFO lambda_method339 Loading IDE extensions
+2026-12-10 00:13:50.5156 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP: skipping http://127.0.0.1:7800/mcp/: Failed to listen on prefix 'http://127.0.0.1:7800/mcp/' because it conflicts with an existing registration on the machine.
+2026-12-10 00:13:50.5156 INFO Mendix.Modeler.WebToolWindows.MaiaAgent.McpDedicatedHttpServer MCP: skipping http://[::1]:7800/mcp/: Failed to listen on prefix 'http://[::1]:7800/mcp/' because it conflicts with an existing registration on the machine.
+2026-12-10 00:13:50.5959 ERROR lambda_method1210 MCP server failed to start: Could not listen on 127.0.0.1 or [::1] on port 7800.
+2026-12-10 00:14:25.2239 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionsHost Initializing MCP connections host...
+2026-12-10 00:14:25.2239 INFO Mendix.WebComponent.MaiaAgent/main.MCP.MCPConnectionSettingsService Syncing MCP servers from backend...
+2026-12-10 00:14:27.9987 INFO Mendix.Modeler.UserManagement.ContextCreator Getting openid configuration succeeded.
+2026-12-10 00:14:56.1499 INFO Mendix.Modeler.MainWindow.ProgramInitializer Mendix Studio Pro 11.17.0+sha.e7e26587 with session ID 0cb60de5-0b51-450e-bb4d-c7ef05b651b5 has started.

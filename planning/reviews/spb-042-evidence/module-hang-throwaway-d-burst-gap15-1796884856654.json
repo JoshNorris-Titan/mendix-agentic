@@ -1,0 +1,77 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "tag": "d-burst-gap15",
+ "gapSeconds": 15,
+ "at": "2026-12-10T06:40:56.632Z",
+ "host": "DESKTOP-L443UJU",
+ "stallSeconds": 90,
+ "modes": [
+  "burst"
+ ],
+ "rounds": 6,
+ "calls": [
+  {
+   "n": 1,
+   "round": 1,
+   "mode": "burst",
+   "at": "2026-12-10T06:40:56.703Z",
+   "create": 5964,
+   "between": 2619,
+   "delete": 635,
+   "delete2": 431
+  },
+  {
+   "n": 2,
+   "round": 2,
+   "mode": "burst",
+   "at": "2026-12-10T06:41:53.416Z",
+   "create": 1855,
+   "between": 1937,
+   "delete": 822,
+   "delete2": 833
+  },
+  {
+   "n": 3,
+   "round": 3,
+   "mode": "burst",
+   "at": "2026-12-10T06:42:45.958Z",
+   "create": 2799,
+   "between": 2647,
+   "delete": 933,
+   "delete2": 844
+  },
+  {
+   "n": 4,
+   "round": 4,
+   "mode": "burst",
+   "at": "2026-12-10T06:43:40.252Z",
+   "create": 2443,
+   "between": 2535,
+   "delete": 670,
+   "delete2": 706
+  },
+  {
+   "n": 5,
+   "round": 5,
+   "mode": "burst",
+   "at": "2026-12-10T06:44:33.683Z",
+   "create": 1790,
+   "between": 2865,
+   "delete": 1039,
+   "delete2": 1421
+  },
+  {
+   "n": 6,
+   "round": 6,
+   "mode": "burst",
+   "at": "2026-12-10T06:45:27.938Z",
+   "create": 2816,
+   "between": 2294,
+   "delete": 756,
+   "delete2": 616
+  }
+ ],
+ "stall": null,
+ "done": 6
+}

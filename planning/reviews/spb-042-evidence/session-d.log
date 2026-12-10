@@ -1,0 +1,7 @@
+  1 burst create 5964 ms, between 2619 ms, delete 635 ms, delete2 431 ms
+  2 burst create 1855 ms, between 1937 ms, delete 822 ms, delete2 833 ms
+  3 burst create 2799 ms, between 2647 ms, delete 933 ms, delete2 844 ms
+  4 burst create 2443 ms, between 2535 ms, delete 670 ms, delete2 706 ms
+  5 burst create 1790 ms, between 2865 ms, delete 1039 ms, delete2 1421 ms
+  6 burst create 2816 ms, between 2294 ms, delete 756 ms, delete2 616 ms
+NO STALL in 6 round(s); evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a8b1916abde17d2e6\planning\reviews\spb-042-evidence\module-hang-throwaway-d-burst-gap15-1796884856654.json

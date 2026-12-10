@@ -81,3 +81,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - C fixes done (11 files, uncommitted) -> asked to commit. Tests: starter 8/8; suite 635/644 with 3 timing flakes, pass alone.
 - C committed 5584790. Ready to merge. Changelog: use first-report fragments + reworded floor-rule text note.
 - A fixes: 692c681 (creates only; id-less guard; strict match); 645/0 fail. Round-2 review launched. Follow-up: capture live 11.12 create refusal replies (P3).
+- L2 done: 61efc28 054, a814716 053, 200b833 042. Titan Time reopened (pid 13448, MCP 7782 ok). Reviewer launched. Follow-ups: 053 11.15 half; starter setup gets model service + write approval; restructure waits after module create/delete + removes themesource folder; mf-build refuse queued value-returning MF (opt); throwaway remote notes push (opt); apps.json throwaway path differs on studio-box. Starter release needed; starter dep ^2.20.0.
