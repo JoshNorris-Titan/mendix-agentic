@@ -1,0 +1,429 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "at": "2026-12-10T04:57:10.369Z",
+ "baseline": "The app contains: 0 errors.",
+ "steps": [
+  {
+   "command": "jobs.mjs queue-new MyFirstModule.ZZ051_Q --parallel 2 --doc SPB-051 proof",
+   "output": [
+    "task queue MyFirstModule.ZZ051_Q created (6d26964f-2a30-4c10-a0b0-cfbc519722b6), parallelism 2, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "2",
+    "clusterWide": false,
+    "documentation": "SPB-051 proof",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set MyFirstModule.ZZ051_Q --parallel 4 --cluster-wide true --doc changed",
+   "output": [
+    "MyFirstModule.ZZ051_Q: parallelism 4, cluster-wide, included"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set MyFirstModule.ZZ051_Q --excluded true",
+   "output": [
+    "MyFirstModule.ZZ051_Q: parallelism 4, cluster-wide, excluded"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": true,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-set MyFirstModule.ZZ051_Q --excluded false",
+   "output": [
+    "MyFirstModule.ZZ051_Q: parallelism 4, cluster-wide, included"
+   ],
+   "exit": 0,
+   "state": {
+    "parallelism": "4",
+    "clusterWide": true,
+    "documentation": "changed",
+    "excluded": false,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q --retry fixed --retries 5 --interval 30",
+   "output": [
+    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, fixed retry, 5 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_Q",
+    "retry": {
+     "$Type": "Queues$QueueFixedRetry",
+     "retries": 5,
+     "interval": 30,
+     "intervalType": "Seconds"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q --retry exponential --retries 4 --initial 2 --max 60 --unit minutes",
+   "output": [
+    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, exponential retry, 4 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_Q",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Missing",
+   "output": [],
+   "refused": "no Queues$Queue named MyFirstModule.ZZ051_Missing",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs rename queue MyFirstModule.ZZ051_Q --to ZZ051_Q2",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_Q2",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-new MyFirstModule.ZZ051_Other",
+   "output": [
+    "task queue MyFirstModule.ZZ051_Other created (f3355ccc-550e-433a-ad39-7cd310020c0b), parallelism 1, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs delete queue MyFirstModule.ZZ051_Q2 --replace-with MyFirstModule.ZZ051_Other",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_Other",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 4,
+     "initialInterval": 2,
+     "maximumInterval": 60,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs delete queue MyFirstModule.ZZ051_Other",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "settings": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-new MyFirstModule.ZZ051_Q",
+   "output": [
+    "task queue MyFirstModule.ZZ051_Q created (06f94b17-153a-4173-a88e-5693986c16bb), parallelism 1, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q",
+   "output": [
+    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, no retry"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_Q",
+    "retry": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-off MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target",
+   "output": [
+    "MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target is off its queue; it runs the work right away"
+   ],
+   "exit": 0,
+   "state": {
+    "settings": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-off MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target",
+   "output": [],
+   "refused": "the call to MyFirstModule.ZZ051_Target isn't on a queue",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "fixture MyFirstModule.ZZ051_JaCaller calls FeedbackModule.XSS_Sanitizer (1 parameter(s), each '' or empty)",
+   "mx": "The app contains: 0 errors.",
+   "pass": true
+  },
+  {
+   "command": "jobs.mjs queue-new MyFirstModule.ZZ051_JQ",
+   "output": [
+    "task queue MyFirstModule.ZZ051_JQ created (2d16f676-b661-4704-8e43-0c54abceda7c), parallelism 1, per node"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer --queue MyFirstModule.ZZ051_JQ --retry fixed --retries 3 --interval 20",
+   "output": [
+    "MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer runs on MyFirstModule.ZZ051_JQ, fixed retry, 3 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_JQ",
+    "retry": {
+     "$Type": "Queues$QueueFixedRetry",
+     "retries": 3,
+     "interval": 20,
+     "intervalType": "Seconds"
+    },
+    "ok": true
+   },
+   "pass": false,
+   "mx": "The app contains: 1 errors.",
+   "mxErrors": [
+    "[error] [CE7038] \"A Java action used for background execution must have a return type of 'Nothing'.\" at Call Java action activity 'XSS_Sanitizer'"
+   ]
+  },
+  {
+   "command": "jobs.mjs queue-use MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer --queue MyFirstModule.ZZ051_JQ --retry exponential --retries 5 --initial 1 --max 30 --unit minutes",
+   "output": [
+    "MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer runs on MyFirstModule.ZZ051_JQ, exponential retry, 5 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_JQ",
+    "retry": {
+     "$Type": "Queues$QueueExponentialRetry",
+     "retries": 5,
+     "initialInterval": 1,
+     "maximumInterval": 30,
+     "intervalType": "Minutes"
+    },
+    "ok": true
+   },
+   "pass": false,
+   "mx": "The app contains: 1 errors.",
+   "mxErrors": [
+    "[error] [CE7038] \"A Java action used for background execution must have a return type of 'Nothing'.\" at Call Java action activity 'XSS_Sanitizer'"
+   ]
+  },
+  {
+   "command": "jobs.mjs queue-off MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer",
+   "output": [
+    "MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer is off its queue; it runs the work right away"
+   ],
+   "exit": 0,
+   "state": {
+    "settings": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-off MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer",
+   "output": [],
+   "refused": "the call to FeedbackModule.XSS_Sanitizer isn't on a queue",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs queue-use MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer --queue MyFirstModule.ZZ051_JQ --retry fixed",
+   "output": [
+    "MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer runs on MyFirstModule.ZZ051_JQ, fixed retry, 3 tries"
+   ],
+   "exit": 0,
+   "state": {
+    "queue": "MyFirstModule.ZZ051_JQ",
+    "retry": {
+     "$Type": "Queues$QueueFixedRetry",
+     "retries": 3,
+     "interval": 10,
+     "intervalType": "Seconds"
+    },
+    "ok": true
+   },
+   "pass": false,
+   "mx": "The app contains: 1 errors.",
+   "mxErrors": [
+    "[error] [CE7038] \"A Java action used for background execution must have a return type of 'Nothing'.\" at Call Java action activity 'XSS_Sanitizer'"
+   ]
+  },
+  {
+   "command": "jobs.mjs delete queue MyFirstModule.ZZ051_JQ",
+   "output": [],
+   "refused": "REFUSED: these already have errors before the change, so errors it made couldn't be told apart; nothing was changed. Fix them first:\n  Microflows$Microflow:MyFirstModule.ZZ051_JaCaller\nERRORS 1   Microflows$Microflow:MyFirstModule.ZZ051_JaCaller\n           - A Java action used for background execution must have a return type of 'Nothing'. (at locations: /objectCollection/objects/1)",
+   "pass": false,
+   "mx": "The app contains: 1 errors.",
+   "mxErrors": [
+    "[error] [CE7038] \"A Java action used for background execution must have a return type of 'Nothing'.\" at Call Java action activity 'XSS_Sanitizer'"
+   ]
+  }
+ ],
+ "restructurePlans": [
+  {
+   "action": "rename",
+   "target": "MyFirstModule.ZZ051_Q",
+   "to": "ZZ051_Q2",
+   "report": {
+    "action": "rename",
+    "target": "MyFirstModule.ZZ051_Q",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "MyFirstModule.ZZ051_Caller: MyFirstModule.ZZ051_Q -> MyFirstModule.ZZ051_Q2"
+    ],
+    "moved": [],
+    "renamed": [
+     "MyFirstModule.ZZ051_Q -> ZZ051_Q2"
+    ],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "MyFirstModule.ZZ051_Q2",
+   "replaceWith": "MyFirstModule.ZZ051_Other",
+   "report": {
+    "action": "delete",
+    "target": "MyFirstModule.ZZ051_Q2",
+    "deleted": [
+     "MyFirstModule.ZZ051_Q2"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "MyFirstModule.ZZ051_Caller: MyFirstModule.ZZ051_Q2 -> MyFirstModule.ZZ051_Other"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "MyFirstModule.ZZ051_Other",
+   "report": {
+    "action": "delete",
+    "target": "MyFirstModule.ZZ051_Other",
+    "deleted": [
+     "MyFirstModule.ZZ051_Other"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "take the call in MyFirstModule.ZZ051_Caller off the task queue MyFirstModule.ZZ051_Other (it runs the work right away now)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "delete",
+   "target": "MyFirstModule.ZZ051_JQ",
+   "report": {
+    "action": "delete",
+    "target": "MyFirstModule.ZZ051_JQ",
+    "deleted": [
+     "MyFirstModule.ZZ051_JQ"
+    ],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [
+     "take the call in MyFirstModule.ZZ051_JaCaller off the task queue MyFirstModule.ZZ051_JQ (it runs the work right away now)"
+    ],
+    "moved": [],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   }
+  }
+ ],
+ "cleanedUp": "The app contains: 0 errors.",
+ "ok": false
+}

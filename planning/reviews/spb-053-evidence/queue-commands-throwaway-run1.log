@@ -1,0 +1,70 @@
+throwaway (11.12.6) baseline: The app contains: 0 errors.
+PASS jobs.mjs queue-new MyFirstModule.ZZ051_Q --parallel 2 --doc SPB-051 proof
+     task queue MyFirstModule.ZZ051_Q created (6d26964f-2a30-4c10-a0b0-cfbc519722b6), parallelism 2, per node | The app contains: 0 errors.
+     {"parallelism":"2","clusterWide":false,"documentation":"SPB-051 proof","excluded":false,"ok":true}
+PASS jobs.mjs queue-set MyFirstModule.ZZ051_Q --parallel 4 --cluster-wide true --doc changed
+     MyFirstModule.ZZ051_Q: parallelism 4, cluster-wide, included | The app contains: 0 errors.
+     {"parallelism":"4","clusterWide":true,"documentation":"changed","excluded":false,"ok":true}
+PASS jobs.mjs queue-set MyFirstModule.ZZ051_Q --excluded true
+     MyFirstModule.ZZ051_Q: parallelism 4, cluster-wide, excluded | The app contains: 0 errors.
+     {"parallelism":"4","clusterWide":true,"documentation":"changed","excluded":true,"ok":true}
+PASS jobs.mjs queue-set MyFirstModule.ZZ051_Q --excluded false
+     MyFirstModule.ZZ051_Q: parallelism 4, cluster-wide, included | The app contains: 0 errors.
+     {"parallelism":"4","clusterWide":true,"documentation":"changed","excluded":false,"ok":true}
+PASS jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q --retry fixed --retries 5 --interval 30
+     MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, fixed retry, 5 tries | The app contains: 0 errors.
+     {"queue":"MyFirstModule.ZZ051_Q","retry":{"$Type":"Queues$QueueFixedRetry","retries":5,"interval":30,"intervalType":"Seconds"},"ok":true}
+PASS jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q --retry exponential --retries 4 --initial 2 --max 60 --unit minutes
+     MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, exponential retry, 4 tries | The app contains: 0 errors.
+     {"queue":"MyFirstModule.ZZ051_Q","retry":{"$Type":"Queues$QueueExponentialRetry","retries":4,"initialInterval":2,"maximumInterval":60,"intervalType":"Minutes"},"ok":true}
+PASS jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Missing
+     refused: no Queues$Queue named MyFirstModule.ZZ051_Missing | The app contains: 0 errors.
+PASS jobs.mjs rename queue MyFirstModule.ZZ051_Q --to ZZ051_Q2
+      | The app contains: 0 errors.
+     {"queue":"MyFirstModule.ZZ051_Q2","retry":{"$Type":"Queues$QueueExponentialRetry","retries":4,"initialInterval":2,"maximumInterval":60,"intervalType":"Minutes"},"ok":true}
+PASS jobs.mjs queue-new MyFirstModule.ZZ051_Other
+     task queue MyFirstModule.ZZ051_Other created (f3355ccc-550e-433a-ad39-7cd310020c0b), parallelism 1, per node | The app contains: 0 errors.
+     {"ok":true}
+PASS jobs.mjs delete queue MyFirstModule.ZZ051_Q2 --replace-with MyFirstModule.ZZ051_Other
+      | The app contains: 0 errors.
+     {"queue":"MyFirstModule.ZZ051_Other","retry":{"$Type":"Queues$QueueExponentialRetry","retries":4,"initialInterval":2,"maximumInterval":60,"intervalType":"Minutes"},"ok":true}
+PASS jobs.mjs delete queue MyFirstModule.ZZ051_Other
+      | The app contains: 0 errors.
+     {"settings":null,"ok":true}
+PASS jobs.mjs queue-new MyFirstModule.ZZ051_Q
+     task queue MyFirstModule.ZZ051_Q created (06f94b17-153a-4173-a88e-5693986c16bb), parallelism 1, per node | The app contains: 0 errors.
+     {"ok":true}
+PASS jobs.mjs queue-use MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target --queue MyFirstModule.ZZ051_Q
+     MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target runs on MyFirstModule.ZZ051_Q, no retry | The app contains: 0 errors.
+     {"queue":"MyFirstModule.ZZ051_Q","retry":null,"ok":true}
+PASS jobs.mjs queue-off MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target
+     MyFirstModule.ZZ051_Caller: the call to MyFirstModule.ZZ051_Target is off its queue; it runs the work right away | The app contains: 0 errors.
+     {"settings":null,"ok":true}
+PASS jobs.mjs queue-off MyFirstModule.ZZ051_Caller --call MyFirstModule.ZZ051_Target
+     refused: the call to MyFirstModule.ZZ051_Target isn't on a queue | The app contains: 0 errors.
+PASS fixture MyFirstModule.ZZ051_JaCaller -> FeedbackModule.XSS_Sanitizer | The app contains: 0 errors.
+PASS jobs.mjs queue-new MyFirstModule.ZZ051_JQ
+     task queue MyFirstModule.ZZ051_JQ created (2d16f676-b661-4704-8e43-0c54abceda7c), parallelism 1, per node | The app contains: 0 errors.
+     {"ok":true}
+FAIL jobs.mjs queue-use MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer --queue MyFirstModule.ZZ051_JQ --retry fixed --retries 3 --interval 20
+     MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer runs on MyFirstModule.ZZ051_JQ, fixed retry, 3 tries | The app contains: 1 errors.
+     {"queue":"MyFirstModule.ZZ051_JQ","retry":{"$Type":"Queues$QueueFixedRetry","retries":3,"interval":20,"intervalType":"Seconds"},"ok":true}
+     [error] [CE7038] "A Java action used for background execution must have a return type of 'Nothing'." at Call Java action activity 'XSS_Sanitizer'
+FAIL jobs.mjs queue-use MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer --queue MyFirstModule.ZZ051_JQ --retry exponential --retries 5 --initial 1 --max 30 --unit minutes
+     MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer runs on MyFirstModule.ZZ051_JQ, exponential retry, 5 tries | The app contains: 1 errors.
+     {"queue":"MyFirstModule.ZZ051_JQ","retry":{"$Type":"Queues$QueueExponentialRetry","retries":5,"initialInterval":1,"maximumInterval":30,"intervalType":"Minutes"},"ok":true}
+     [error] [CE7038] "A Java action used for background execution must have a return type of 'Nothing'." at Call Java action activity 'XSS_Sanitizer'
+PASS jobs.mjs queue-off MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer
+     MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer is off its queue; it runs the work right away | The app contains: 0 errors.
+     {"settings":null,"ok":true}
+PASS jobs.mjs queue-off MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer
+     refused: the call to FeedbackModule.XSS_Sanitizer isn't on a queue | The app contains: 0 errors.
+FAIL jobs.mjs queue-use MyFirstModule.ZZ051_JaCaller --call FeedbackModule.XSS_Sanitizer --queue MyFirstModule.ZZ051_JQ --retry fixed
+     MyFirstModule.ZZ051_JaCaller: the call to FeedbackModule.XSS_Sanitizer runs on MyFirstModule.ZZ051_JQ, fixed retry, 3 tries | The app contains: 1 errors.
+     {"queue":"MyFirstModule.ZZ051_JQ","retry":{"$Type":"Queues$QueueFixedRetry","retries":3,"interval":10,"intervalType":"Seconds"},"ok":true}
+     [error] [CE7038] "A Java action used for background execution must have a return type of 'Nothing'." at Call Java action activity 'XSS_Sanitizer'
+FAIL jobs.mjs delete queue MyFirstModule.ZZ051_JQ
+     refused: REFUSED: these already have errors before the change, so errors it made couldn't be told apart; nothing was changed. Fix them first: | The app contains: 1 errors.
+     [error] [CE7038] "A Java action used for background execution must have a return type of 'Nothing'." at Call Java action activity 'XSS_Sanitizer'
+cleaned up: The app contains: 0 errors.
+SOMETHING FAILED; evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a8b1916abde17d2e6\planning\reviews\spb-053-evidence\queue-commands-throwaway.json

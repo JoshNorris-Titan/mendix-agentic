@@ -69,3 +69,4 @@ by real Ameristar (pid 11332), and both stay untouched. 11.17.0 is free, and its
 - Review E: no blocking bugs; medium unchecked modelPort + 5 lows sent back (round 1). Follow-up ticket: suite probe-json-structures.mjs:58 reads old spb-box token path.
 - Review F: question answered; evidence not in repo, run.md log wording, one inferred claim, test too loose/literal. Sent back (round 1).
 - Review B: CRITICAL forged approval via escaped options (\-i, $IFS, $'..', \-exec) + HIGH regression (wording only checked atPlan; cd work). Sent back (round 1). Do NOT merge B until re-reviewed.
+- Review C: core.md/settings.mjs floor text contradicts new bullet; hands-off commit route missing in 4 docs; setup commit owner unclear; README/validate-project stale. Sent back (round 1).

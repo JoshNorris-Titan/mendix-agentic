@@ -1,0 +1,54 @@
+throwaway (11.12.6) baseline: The app contains: 0 errors.
+PASS restructure.mjs move Core.SCE_ChangeLog_Prune_Guarded --to "Core/997. Scheduled Events"
+      | The app contains: 0 errors.
+     {"folder":"997. Scheduled Events","ok":true}
+PASS restructure.mjs move Core.SCE_SendQueuedEmails_Guarded --to "Core/997. Scheduled Events"
+      | The app contains: 0 errors.
+     {"folder":"997. Scheduled Events","ok":true}
+PASS jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00 --doc Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.
+     scheduled event Core.ChangeLog_Prune created (eda716a4-e226-4645-a1d9-27c968a5d6b3): runs Core.SCE_ChangeLog_Prune_Guarded daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment) | The app contains: 0 errors.
+     {"microflow":"Core.SCE_ChangeLog_Prune_Guarded","timeZone":"Server","enabled":false,"onOverlap":"SkipNext","documentation":"Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.","schedule":{"$Type":"ScheduledEvents$DaySchedule","hourOfDay":4,"minuteOfHour":0},"folder":null,"ok":true}
+PASS restructure.mjs move Core.ChangeLog_Prune --to "Core/997. Scheduled Events"
+      | The app contains: 0 errors.
+     {"microflow":"Core.SCE_ChangeLog_Prune_Guarded","timeZone":"Server","enabled":false,"onOverlap":"SkipNext","documentation":"Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.","schedule":{"$Type":"ScheduledEvents$DaySchedule","hourOfDay":4,"minuteOfHour":0},"folder":"997. Scheduled Events","ok":true}
+PASS jobs.mjs event-new Core.SendQueuedEmails Core.SCE_SendQueuedEmails_Guarded --every-minutes 2 --doc Sends queued email (Email Connector).
+     scheduled event Core.SendQueuedEmails created (777b3705-22b2-4838-ac3a-85636b6e1c82): runs Core.SCE_SendQueuedEmails_Guarded every 2 minute(s), the app's scheduled-event time zone, disabled (the Portal switches it on per environment) | The app contains: 0 errors.
+     {"microflow":"Core.SCE_SendQueuedEmails_Guarded","timeZone":"Server","enabled":false,"onOverlap":"SkipNext","documentation":"Sends queued email (Email Connector).","schedule":{"$Type":"ScheduledEvents$MinuteSchedule","multiplier":2},"folder":null,"ok":true}
+PASS restructure.mjs move Core.SendQueuedEmails --to "Core/997. Scheduled Events"
+      | The app contains: 0 errors.
+     {"microflow":"Core.SCE_SendQueuedEmails_Guarded","timeZone":"Server","enabled":false,"onOverlap":"SkipNext","documentation":"Sends queued email (Email Connector).","schedule":{"$Type":"ScheduledEvents$MinuteSchedule","multiplier":2},"folder":"997. Scheduled Events","ok":true}
+PASS jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00
+     refused: Core.ChangeLog_Prune already exists; change it with event-set | The app contains: 0 errors.
+PASS jobs.mjs event-new Core.ZZ054_Enabled Core.SCE_ChangeLog_Prune_Guarded --daily 04:00 --enabled true
+     refused: a new event starts disabled (the Portal switches it on per environment); event-set --enabled true after if it must run locally | The app contains: 0 errors.
+PASS jobs.mjs show event Core.ChangeLog_Prune
+     {
+ "$ID": "0a86bc94-9e29-4b9f-b1ff-296aaf1e7319",
+ "$Type": "ScheduledEvents$ScheduledEvent",
+ "$ModuleName": "Core",
+ "$QualifiedName": "Core.ChangeLog_Prune",
+ "schedule": {
+  "$ID": "c7439b32-3fad-4de8-adab-926d17082167",
+  "$Type": "ScheduledEvents$DaySchedule",
+  "$UnitID": "0a86bc94-9e29-4b9f-b1ff-296aaf1e7319",
+  "$BaseTypes": [
+   "ScheduledEvents$Schedule"
+  ],
+  "hourOfDay": 4,
+  "minuteOfHour": 0
+ },
+ "name": "ChangeLog_Prune",
+ "documentation": "Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.",
+ "excluded": false,
+ "exportLevel": "Hidden",
+ "startDateTime": "2026-12-10T05:33:45.388Z",
+ "timeZone": "Server",
+ "onOverlap": "SkipNext",
+ "interval": 1,
+ "intervalType": "Day",
+ "microflow": "Core.SCE_ChangeLog_Prune_Guarded",
+ "enabled": false
+} | The app contains: 0 errors.
+     {"ok":true}
+cleaned up: The app contains: 0 errors.
+ALL PASS; evidence: C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a8b1916abde17d2e6\planning\reviews\spb-054-evidence\starter-events-throwaway.json

@@ -1,0 +1,232 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "module": "Core",
+ "folderWasThere": false,
+ "at": "2026-12-10T05:29:21.499Z",
+ "baseline": "The app contains: 0 errors.",
+ "steps": [
+  {
+   "command": "restructure.mjs move Core.SCE_ChangeLog_Prune_Guarded --to \"Core/997. Scheduled Events\"",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "folder": null,
+    "ok": false
+   },
+   "pass": false,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "restructure.mjs move Core.SCE_SendQueuedEmails_Guarded --to \"Core/997. Scheduled Events\"",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "folder": null,
+    "ok": false
+   },
+   "pass": false,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00 --doc Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.",
+   "output": [
+    "scheduled event Core.ChangeLog_Prune created (24abab6c-3cd6-4487-a29f-722f492d2c9c): runs Core.SCE_ChangeLog_Prune_Guarded daily at 04:00, the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "Core.SCE_ChangeLog_Prune_Guarded",
+    "timeZone": "Server",
+    "enabled": false,
+    "onOverlap": "SkipNext",
+    "documentation": "Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    },
+    "folder": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "restructure.mjs move Core.ChangeLog_Prune --to \"Core/997. Scheduled Events\"",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "microflow": "Core.SCE_ChangeLog_Prune_Guarded",
+    "timeZone": "Server",
+    "enabled": false,
+    "onOverlap": "SkipNext",
+    "documentation": "Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.",
+    "schedule": {
+     "$Type": "ScheduledEvents$DaySchedule",
+     "hourOfDay": 4,
+     "minuteOfHour": 0
+    },
+    "folder": null,
+    "ok": false
+   },
+   "pass": false,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new Core.SendQueuedEmails Core.SCE_SendQueuedEmails_Guarded --every-minutes 2 --doc Sends queued email (Email Connector).",
+   "output": [
+    "scheduled event Core.SendQueuedEmails created (98b83b8a-f48d-4179-afa5-04d4bf7a534c): runs Core.SCE_SendQueuedEmails_Guarded every 2 minute(s), the app's scheduled-event time zone, disabled (the Portal switches it on per environment)"
+   ],
+   "exit": 0,
+   "state": {
+    "microflow": "Core.SCE_SendQueuedEmails_Guarded",
+    "timeZone": "Server",
+    "enabled": false,
+    "onOverlap": "SkipNext",
+    "documentation": "Sends queued email (Email Connector).",
+    "schedule": {
+     "$Type": "ScheduledEvents$MinuteSchedule",
+     "multiplier": 2
+    },
+    "folder": null,
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "restructure.mjs move Core.SendQueuedEmails --to \"Core/997. Scheduled Events\"",
+   "output": [],
+   "exit": 0,
+   "state": {
+    "microflow": "Core.SCE_SendQueuedEmails_Guarded",
+    "timeZone": "Server",
+    "enabled": false,
+    "onOverlap": "SkipNext",
+    "documentation": "Sends queued email (Email Connector).",
+    "schedule": {
+     "$Type": "ScheduledEvents$MinuteSchedule",
+     "multiplier": 2
+    },
+    "folder": null,
+    "ok": false
+   },
+   "pass": false,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00",
+   "output": [],
+   "refused": "Core.ChangeLog_Prune already exists; change it with event-set",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs event-new Core.ZZ054_Enabled Core.SCE_ChangeLog_Prune_Guarded --daily 04:00 --enabled true",
+   "output": [],
+   "refused": "a new event starts disabled (the Portal switches it on per environment); event-set --enabled true after if it must run locally",
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  },
+  {
+   "command": "jobs.mjs show event Core.ChangeLog_Prune",
+   "output": [
+    "{\n \"$ID\": \"203cda17-8196-4971-89c5-712b5ab5343b\",\n \"$Type\": \"ScheduledEvents$ScheduledEvent\",\n \"$ModuleName\": \"Core\",\n \"$QualifiedName\": \"Core.ChangeLog_Prune\",\n \"schedule\": {\n  \"$ID\": \"7f01da4a-e051-41d1-b992-f4fa189ca6d1\",\n  \"$Type\": \"ScheduledEvents$DaySchedule\",\n  \"$UnitID\": \"203cda17-8196-4971-89c5-712b5ab5343b\",\n  \"$BaseTypes\": [\n   \"ScheduledEvents$Schedule\"\n  ],\n  \"hourOfDay\": 4,\n  \"minuteOfHour\": 0\n },\n \"name\": \"ChangeLog_Prune\",\n \"documentation\": \"Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays.\",\n \"excluded\": false,\n \"exportLevel\": \"Hidden\",\n \"startDateTime\": \"2026-12-10T05:23:46.429Z\",\n \"timeZone\": \"Server\",\n \"onOverlap\": \"SkipNext\",\n \"interval\": 1,\n \"intervalType\": \"Day\",\n \"microflow\": \"Core.SCE_ChangeLog_Prune_Guarded\",\n \"enabled\": false\n}"
+   ],
+   "exit": 0,
+   "state": {
+    "ok": true
+   },
+   "pass": true,
+   "mx": "The app contains: 0 errors."
+  }
+ ],
+ "restructurePlans": [
+  {
+   "action": "move",
+   "target": "Core.SCE_ChangeLog_Prune_Guarded",
+   "to": "Core/997. Scheduled Events",
+   "report": {
+    "action": "move",
+    "target": "Core.SCE_ChangeLog_Prune_Guarded",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [],
+    "moved": [
+     "Core.SCE_ChangeLog_Prune_Guarded -> Core/997. Scheduled Events/SCE_ChangeLog_Prune_Guarded"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "move",
+   "target": "Core.SCE_SendQueuedEmails_Guarded",
+   "to": "Core/997. Scheduled Events",
+   "report": {
+    "action": "move",
+    "target": "Core.SCE_SendQueuedEmails_Guarded",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [],
+    "moved": [
+     "Core.SCE_SendQueuedEmails_Guarded -> Core/997. Scheduled Events/SCE_SendQueuedEmails_Guarded"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "move",
+   "target": "Core.ChangeLog_Prune",
+   "to": "Core/997. Scheduled Events",
+   "report": {
+    "action": "move",
+    "target": "Core.ChangeLog_Prune",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [],
+    "moved": [
+     "Core.ChangeLog_Prune -> Core/997. Scheduled Events/ChangeLog_Prune"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  },
+  {
+   "action": "move",
+   "target": "Core.SendQueuedEmails",
+   "to": "Core/997. Scheduled Events",
+   "report": {
+    "action": "move",
+    "target": "Core.SendQueuedEmails",
+    "deleted": [],
+    "deletedAlong": [],
+    "deletedEvents": [],
+    "fixed": [],
+    "moved": [
+     "Core.SendQueuedEmails -> Core/997. Scheduled Events/SendQueuedEmails"
+    ],
+    "renamed": [],
+    "access": [],
+    "stops": []
+   },
+   "outcome": "clean",
+   "why": []
+  }
+ ],
+ "cleanedUp": "The app contains: 0 errors.",
+ "ok": false
+}

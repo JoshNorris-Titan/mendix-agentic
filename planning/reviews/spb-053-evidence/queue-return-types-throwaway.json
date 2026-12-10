@@ -1,0 +1,40 @@
+{
+ "app": "throwaway",
+ "version": "11.12.6",
+ "module": "MyFirstModule",
+ "at": "2026-12-10T05:00:45.294Z",
+ "steps": [
+  {
+   "what": "baseline",
+   "errors": [],
+   "summary": "The app contains: 0 errors."
+  },
+  {
+   "what": "create Java action ZZ053_JA_Void (returns Nothing) through the model service",
+   "mx": "The app contains: 0 errors.",
+   "errors": []
+  },
+  {
+   "what": "a queued call to the Nothing-returning Java action",
+   "mx": "The app contains: 0 errors.",
+   "errors": []
+  },
+  {
+   "what": "a microflow returning Boolean (not queued yet)",
+   "mx": "The app contains: 0 errors.",
+   "errors": []
+  },
+  {
+   "what": "a queued call to the Boolean-returning microflow",
+   "mx": "The app contains: 1 errors.",
+   "errors": [
+    "[error] [CE7033] \"A microflow used for background execution must have a Microflow return type of 'Nothing'.\" at Call microflow activity 'ZZ053_MfBool'"
+   ]
+  },
+  {
+   "what": "cleanup (ZZ053_JA_Void kept for prove-queue-commands.mjs)",
+   "mx": "The app contains: 0 errors.",
+   "errors": []
+  }
+ ]
+}
