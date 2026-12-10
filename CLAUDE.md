@@ -42,6 +42,13 @@ Studio Pro 11.12.6 opens it on port 7782 at sign-in (`Open Studio Pro (Titan Tim
 `C:\Users\josh52\open-1112.ps1`). The throwaway on that box is on demand (`-App throwaway`, 7796).
 The laptop's copy is a backup at `C:\Users\Josh\Mendix\Titan Time.moved-2026-12-09`; don't work in it.
 
+**Ameristar Orion X runs on `studio-box` too (2026-12-09)**, at the same path,
+`C:\Users\Josh\Mendix\Ameristar Orion X` (Workflow `Ameristar Orion X @studio-box`). Studio Pro 11.15.0
+opens it on demand on port 7790 (`Open Studio Pro (Ameristar)` task, `C:\Users\josh52\openaox.ps1`). It
+shares 11.15's one port setting with Talon Scheduler (7791), so each opener refuses while any 11.15 is open.
+Its sessions from all three accounts are in the box's titan history. The laptop's copy is a backup at
+`C:\Users\Josh\Mendix\Ameristar Orion X.moved-2026-12-09`; don't work in it.
+
 **The cloud box is not a goal right now.** Don't propose box, cloud-trial or purchase work
 unless Josh brings it back.
 
