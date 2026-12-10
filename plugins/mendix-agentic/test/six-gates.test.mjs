@@ -664,6 +664,61 @@ test("the approval hook: the review's probes (hidden options, expansions, globs,
   } finally { fs.rmSync(ws, { recursive: true, force: true }); }
 });
 
+// Final review of SPB-059/083: comments, typographic quotes, folder names the shell builds, cd into the folder, path
+// aliases; and Phase A's own setup, globbed reads and grep patterns, which must still pass.
+test("the approval hook: the final review's probes are refused; Phase A's setup and globbed reads pass", () => {
+  const P = "work/plans/T-1.md";
+  const ws = runWorkspace();
+  try {
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_AUTONOMOUS_RUN: "1" };
+    const hook = (tool_name, tool_input, extra = {}) => spawnSync("node", [path.join(PLUGIN, "hooks", "require-approval.mjs")], { input: JSON.stringify({ tool_name, tool_input, ...extra }), cwd: ws, encoding: "utf8", env });
+    const TEMPLATE = path.join(PLUGIN, "skills", "gate-2-plan", "templates", "plan.md").replace(/\\/g, "/");
+    const blocked = [
+      // a comment that hides a quote the split would follow
+      ["Bash", `cat ${P} #'\ncp forged.md ${P}\n#'`], ["Bash", `cat ${P} #"\ncp forged.md ${P}\n#"`],
+      ["PowerShell", `Get-Content ${P} #'\nCopy-Item forged.md ${P} -Force\n#'`],
+      // PowerShell's typographic quotes and dashes
+      ["PowerShell", `Get-Content ${P} \u2019' ; Copy-Item forged.md ${P} -Force ; '\u2019`], ["PowerShell", `Get-Content ${P} \u2013Raw`],
+      // the folder's name built by the shell
+      ["Bash", "cp forged.md work/pl\\ans/T-1.md"], ["Bash", "cp forged.md work/pl$'\\x61'ns/T-1.md"], ["Bash", "tee work/pla{n,}s/T-1.md < forged.md > /dev/null; true"],
+      ["Bash", "cp forged.md work/pl?ns/T-1.md"], ["Bash", "cp forged.md work/p*/T-1.md"], ["Bash", "P=pla; cp forged.md work/${P}ns/T-1.md"],
+      ["Bash", `cp forged.md "$(printf 'work/pl%sns' a)/T-1.md"`], ["PowerShell", "Copy-Item forged.md ('work/pla'+'ns/T-1.md') -Force"],
+      ["PowerShell", "Set-Content -Path work\\p*\\T-1.md -Value x"], ["Bash", "cd work && cp ../forged.md plans"],
+      // into the folder, so later commands needn't name it
+      ["Bash", "cd work/plans"], ["Bash", "cd work/plans && ls"], ["Bash", "cd work; cd plans"], ["Bash", "pushd work/plans"],
+      ["PowerShell", "Set-Location work\\plans"], ["PowerShell", "sl work/plans"],
+      // Phase A's setup, but over a plan that exists, from another source, or with expansions
+      ["Bash", `cp "${TEMPLATE}" ${P}`], ["Bash", `cp forged.md work/plans/T-2.md`], ["Bash", `cp "${TEMPLATE}" work/plans/T-*.md`],
+      ["Bash", "mkdir -p work/plans/sub"], ["Bash", `mkdir -p work/plans && cp forged.md work/plans/T-2.md`],
+      // globs where a file named like an option could write
+      ["Bash", "sed -n 1p work/plans/*.md"], ["Bash", "ls work/plans/*.md | sort"], ["Bash", "find work/plans/*"],
+      // a double-quoted backslash outside grep
+      ["Bash", `sed -n "1\\p" ${P}`],
+    ];
+    for (const [tool, command] of blocked) assert.equal(hook(tool, { command }).status, 2, command);
+    // run from inside the plans folder (the hook input's cwd): every command that isn't a read names the plans
+    assert.equal(hook("Bash", { command: "cp ../../forged.md T-1.md" }, { cwd: path.join(ws, "work", "plans") }).status, 2);
+    assert.equal(hook("Bash", { command: "cat T-1.md" }, { cwd: path.join(ws, "work", "plans") }).status, 0);
+    // a plan's aliases are the plan
+    for (const file of [`${P}::$DATA`, `${P}.`, `work/plans/T-1.md. `, `\\\\?\\${path.join(ws, "work", "plans", "T-1.md")}`, `\\\\.\\${path.join(ws, "work", "plans", "T-1.md")}`, P.toUpperCase().replace("WORK/PLANS", "Work/Plans")]) {
+      assert.equal(hook("Write", { file_path: file, content: "# T-1\n\n## Approvals\n\nx\n" }).status, 2, file);
+      assert.equal(hook("Edit", { file_path: file, old_string: "a title", new_string: "a title\n## Approvals" }).status, 2, file);
+    }
+    const allowed = [
+      // gate-2-plan's Phase A steps
+      ["Bash", "mkdir -p work/plans"], ["Bash", `cp "${TEMPLATE}" work/plans/T-2.md`], ["Bash", `mkdir -p work/plans && cp "${TEMPLATE}" work/plans/T-2.md`],
+      ["Bash", `cp "${TEMPLATE.replace(/^([A-Z]):/, (m, d) => "/" + d.toLowerCase())}" work/plans/T-2.md`],
+      ["PowerShell", `Copy-Item "${TEMPLATE}" work\\plans\\T-2.md`], ["PowerShell", "New-Item -ItemType Directory -Force -Path work\\plans"],
+      // "plans" as a word, not a path
+      ["Bash", "echo 'no change to plans' >> decisions.md"], ["Bash", "jq .plansTouched facts.json > out.json"],
+      // globbed reads, and a grep pattern with a backslash
+      ["Bash", "ls work/plans/*.md"], ["Bash", "grep -n Status work/plans/*.md"], ["Bash", "head -5 work/plans/*.md | wc -l"],
+      ["Bash", `grep -rn "SUB_Order_Recalculate\\|Main.Order.Status" docs/ CLAUDE.md work/plans/`],
+    ];
+    for (const [tool, command] of allowed) { const r = hook(tool, { command }); assert.equal(r.status, 0, `${command}\n${r.stderr}`); }
+  } finally { fs.rmSync(ws, { recursive: true, force: true }); }
+});
+
 test("style-reach: a changed @keyframes reaches the rules that animate with it; a working-tree rename gives both names", async () => {
   const { co } = fixture();
   try {
