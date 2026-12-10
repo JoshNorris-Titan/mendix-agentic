@@ -132,7 +132,9 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   in. On 11.17 a box that is already showing is caught before anything is sent ("answer Studio
   Pro's sign-in box first"); a box the commit itself raises (the first commit or fetch for this
   Windows user) can't be seen beforehand, so the commit times out and the refusal then names the
-  box: it may still land once answered, so never commit again.
+  box: it may still land once answered, so never commit again. On 11.17 any push that fails after
+  Studio Pro's commit (timed out, held by the box, or refused outright) refuses the same way:
+  "Never commit again; park".
 
 ## Phase A — Gates 1 and 2: the plan
 
