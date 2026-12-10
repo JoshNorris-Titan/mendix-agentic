@@ -124,8 +124,9 @@ function defaults(home) {
     "jira.server": { value: "atlassian", kind: "string" },
     "jira.cloudId": { value: null, kind: "string" },
     // false: Claude never comments on the board. Gate 6 hands over its approved summary to paste, and the
-    // outward-wording hook refuses addCommentToJiraIssue; reads (next-task, Gate 1) still work. SPB-108.
-    "jira.postComments": { value: true, kind: "boolean" },
+    // outward-wording hook refuses Jira comment writes; reads (next-task, Gate 1), worklogs and other writes still
+    // work. A value that isn't true or false counts as false (wrongIs); unset or null takes the default. SPB-108.
+    "jira.postComments": { value: true, kind: "boolean", wrongIs: false },
     // The project's own list of what to do next, read by next-task: a file in the workspace, filled by the
     // project's own rules ("Next-task list" in its rule files). from "jira": the list is the board's To Do
     // column, and next-task takes the top ticket by its Jira path. The list is always docs/next-tasks.md.

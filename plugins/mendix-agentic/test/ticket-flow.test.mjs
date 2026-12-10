@@ -125,6 +125,53 @@ test("jira.postComments false: reads (next-task, Gate 1) still pass; true, unset
   assert.equal(hook({ ...comment(), tool_input: { commentBody: "the draft" } }, { ...WQ, jira: { postComments: true } }).permissionDecision, "deny");
 });
 
+// SPB-108 review round 2
+test("jira.postComments: a value that isn't true or false is read as false and the problem says so; null is the default", async () => {
+  const S = await import("../lib/settings.mjs");
+  for (const v of ["false", "true", 0, "no", {}]) {
+    const s = S.normalize({ jira: { postComments: v } }, null);
+    assert.equal(s.jira.postComments, false, JSON.stringify(v));
+    assert.ok(s.problems.some((p) => p.includes(`jira.postComments in .claude/mendix-project.json must be true or false; ${JSON.stringify(v)} is treated as false`)), s.problems.join("\n"));
+    assert.equal(hook(comment(), { jira: { postComments: v } }).permissionDecision, "deny", JSON.stringify(v));
+  }
+  assert.equal(S.normalize({ jira: { postComments: null } }, null).jira.postComments, true);
+});
+
+test("jira.postComments false: any server's Jira comment tool is refused; a read-named one is not", () => {
+  for (const t of ["mcp__jira__jira_add_comment", "mcp__jira__add_comment", "mcp__claude_ai_Atlassian__addCommentToJiraIssue", "mcp__x__postJIRAComment", "mcp__x__comment_on_jira_issue"])
+    assert.equal(hook({ tool_name: t, tool_input: { issue: "JJ-1", body: "hi" } }, NO_POST)?.permissionDecision, "deny", t);
+  for (const t of ["mcp__atlassian__getJiraIssueComments", "mcp__jira__jira_get_comments", "mcp__jira__list_comments", "mcp__jira__search_issues"])
+    assert.equal(hook({ tool_name: t, tool_input: { issue: "JJ-1" } }, NO_POST), null, t);
+  // not an MCP tool: left alone
+  assert.equal(hook({ tool_name: "JiraComment", tool_input: {} }, NO_POST), null);
+});
+
+test("jira.postComments false: an edit or transition carrying a comment is refused; without one, and worklogs, pass", () => {
+  const w = (name, input) => hook({ tool_name: `mcp__atlassian__${name}`, tool_input: { issueIdOrKey: "JJ-1", ...input } }, NO_POST);
+  assert.equal(w("editJiraIssue", { fields: {}, update: { comment: [{ add: { body: "hi" } }] } }).permissionDecision, "deny");
+  assert.equal(w("transitionJiraIssue", { transition: { id: "1" }, update: { comment: [{ add: { body: "hi" } }] } }).permissionDecision, "deny");
+  assert.equal(w("transitionJiraIssue", { transition: { id: "1" }, fields: { comment: "hi" } }).permissionDecision, "deny");
+  assert.equal(w("editJiraIssue", { comment: "hi" }).permissionDecision, "deny");
+  assert.equal(w("editJiraIssue", { fields: { summary: "New title" } }), null);
+  assert.equal(w("transitionJiraIssue", { transition: { id: "1" }, update: { comment: [] } }), null);
+  assert.equal(w("addWorklogToJiraIssue", { timeSpent: "1h", comment: "work" }), null, "worklogs stay allowed");
+  assert.equal(w("createJiraIssue", { fields: { summary: "x" } }), null);
+});
+
+test("with jira.postComments true, another server's Jira comment tool still gets the wording check", () => {
+  const out = hook({ tool_name: "mcp__jira__jira_add_comment", tool_input: { body: "Ported from the draft" } }, { ...WQ, jira: { postComments: true } });
+  assert.equal(out.permissionDecision, "deny");
+  assert.match(out.permissionDecisionReason, /"draft", "ported"/);
+  assert.equal(hook({ tool_name: "mcp__jira__jira_add_comment", tool_input: { body: "fine" } }, { ...WQ, jira: { postComments: true } }), null);
+});
+
+test("hooks.json sends any server's Jira comment tools to outward-wording.mjs, and still not reads with no comment in the name", () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8"));
+  const re = new RegExp(cfg.hooks.PreToolUse.find((e) => e.hooks.some((h) => h.command.includes("outward-wording.mjs"))).matcher);
+  for (const t of ["mcp__jira__jira_add_comment", "mcp__jira__add_comment", "mcp__x__postJIRAComment", "mcp__x__comment_on_jira_issue"]) assert.ok(re.test(t), t);
+  for (const t of ["mcp__atlassian__getJiraIssue", "mcp__atlassian__searchJiraIssuesUsingJql", "Bash"]) assert.ok(!re.test(t), t);
+});
+
 test("gate-6-summary hands over the text to paste and makes no Jira write when jira.postComments is false", () => {
   const md = fs.readFileSync(path.join(ROOT, "skills", "gate-6-summary", "SKILL.md"), "utf8").replace(/\s+/g, " ");
   assert.match(md, /and `jira\.postComments` not `false`: add it as a comment/);

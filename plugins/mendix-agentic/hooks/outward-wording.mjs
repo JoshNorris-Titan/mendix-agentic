@@ -2,9 +2,12 @@
 // comment) whose text holds a word the project forbids in outward-facing text (outward.forbid in
 // .claude/mendix-project.json; hooks/outward.mjs). Reads go through untouched, and a workspace with no list
 // passes everything. Registered in hooks.json on Atlassian write tools, whatever the server is named.
-// It also refuses every Jira comment (addCommentToJiraIssue) in a project that sets jira.postComments to false
-// (SPB-108): Gate 6 then hands over its summary to paste. Any value there other than true counts as false, so a
-// mistyped "false" can't let a comment through. Other writes and every read are left to the checks above.
+// It also refuses every Jira comment write in a project that sets jira.postComments to false (SPB-108): Gate 6 then
+// hands over its summary to paste. A comment write is addCommentToJiraIssue; any tool whose name, server name
+// included, has both "jira" and "comment" in it (any case) and isn't a read (get, list, search, read, fetch, find,
+// lookup, query); and editJiraIssue or transitionJiraIssue whose input carries a comment (update.comment, fields.comment or comment).
+// settings.mjs reads a value that isn't true or false as false, so a mistyped "false" can't let a comment
+// through. Worklogs, other writes and every read are left to the wording check.
 import fs from "node:fs";
 import path from "node:path";
 import { readEvent, projectDir, loadProject } from "./lib.mjs";
@@ -17,15 +20,36 @@ const deny = (reason) => {
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }));
   process.exit(0);
 };
+// Any server's Jira comment tool, by name; a read is one whose name has a read verb and no write verb, as words
+// (camelCase or snake_case): getJiraIssueComments and jira_get_comments are reads, jira_add_comment is not.
+const JIRA_COMMENT = /jira.*comment|comment.*jira/i;
+const READS = new Set(["get", "list", "search", "read", "fetch", "find", "lookup", "query"]);
+const WRITE_VERBS = new Set(["add", "create", "post", "update", "edit", "delete", "remove", "set", "put", "reply"]);
+const words = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const isRead = (name) => { const w = words(name); return w.some((x) => READS.has(x)) && !w.some((x) => WRITE_VERBS.has(x)); };
+function isCommentWrite(tool, input) {
+  const name = String(tool || "").split("__").pop();
+  if (!String(tool || "").startsWith("mcp__")) return false;
+  if (name === "addCommentToJiraIssue") return true;
+  // the server's name counts too: a server called jira with an add_comment tool is a Jira comment tool
+  if (JIRA_COMMENT.test(String(tool).slice(5)) && !isRead(name)) return true;
+  if (name === "editJiraIssue" || name === "transitionJiraIssue") {
+    const i = input && typeof input === "object" ? input : {};
+    const has = (v) => v !== undefined && v !== null && !(Array.isArray(v) && !v.length) && v !== "";
+    return has(i.update?.comment) || has(i.fields?.comment) || has(i.comment);
+  }
+  return false;
+}
+
 const event = readEvent();
-if (!event || !WRITES.test(String(event.tool_name || ""))) process.exit(0);
+const tool = String(event?.tool_name || "");
+if (!event || !(WRITES.test(tool) || isCommentWrite(tool, event.tool_input))) process.exit(0);
 const dir = projectDir(event);
 const project = loadProject(dir);
 // a project file that is there but doesn't parse could hold limits: refuse rather than post unchecked
 if (!project && fs.existsSync(path.join(dir, ".claude", "mendix-project.json")))
   deny("BLOCKED: .claude/mendix-project.json doesn't parse, so this project's outward-wording limits can't be checked. Fix the file, then post.");
-const postComments = project ? project.raw?.jira?.postComments : undefined;
-if (/__addCommentToJiraIssue$/.test(String(event.tool_name)) && postComments !== undefined && postComments !== null && postComments !== true)
+if (project && project.jira?.postComments === false && isCommentWrite(tool, event.tool_input))
   deny("BLOCKED: this project doesn't let Claude comment on its Jira board (jira.postComments is false in .claude/mendix-project.json). " +
     "Give Josh the approved text in a fenced block to paste himself instead; don't post it another way.");
 const rules = outwardRules(project);
