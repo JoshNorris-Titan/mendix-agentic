@@ -52,7 +52,7 @@ Its sessions from all three accounts are in the box's titan history. The laptop'
 **Talon Scheduler runs on `studio-box` too (2026-12-09)**, at the same path,
 `C:\Users\Josh\Mendix\Talon Scheduler` (Workflow `Talon Scheduler @studio-box`). Studio Pro 11.15.0 opens
 it on demand on port 7791 with `--enable-automation-mode` (`Open Studio Pro (Talon)` task,
-`C:\Users\josh52\opentalon.ps1`, which refuses while any 11.15 is open). The laptop forwards its app,
+`C:\Users\josh52\opentalon.ps1`, which refuses while any 11.15 is open; `Close Studio Pro (Talon)` closes it). The laptop forwards its app,
 review pages and optimizer as `localhost:18081`, `18810` and `18000`. Its talon-px documents and POC moved to the
 same paths under `C:\Users\Josh\Documents\Titan`. The laptop's copy is a backup at
 `C:\Users\Josh\Mendix\Talon Scheduler.moved-2026-12-09`; don't work in it.
