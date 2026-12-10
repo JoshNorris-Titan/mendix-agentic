@@ -1,0 +1,16 @@
+hooks.json limit 90000 ms; HARD_MS 85000; PORT_AFTER_MS 16000; CHECKOUT_MIN_MS 20000; CHECKOUT_WORST_MS 60000
+E=-5000 netshLimit=54000 worst=85000 (margin 5000 ms)
+E=0 netshLimit=49000 worst=85000 (margin 5000 ms)
+E=10000 netshLimit=39000 worst=85000 (margin 5000 ms)
+E=20000 netshLimit=29000 worst=85000 (margin 5000 ms)
+E=30000 netshLimit=19000 worst=85000 (margin 5000 ms)
+E=31000 netshLimit=18000 worst=85000 (margin 5000 ms)
+E=38000 netshLimit=11000 worst=85000 (margin 5000 ms)
+E=40000 netshLimit=9000 worst=85000 (margin 5000 ms)
+E=46000 netshLimit=3000 worst=85000 (margin 5000 ms)
+E=48000 netshLimit=1000 worst=85000 (margin 5000 ms)
+E=49000 netshLimit=0 worst=85000 (margin 5000 ms)
+E=50000 netshLimit=0 worst=85000 (margin 5000 ms)
+E=60000 netshLimit=0 worst=85000 (margin 5000 ms)
+E=75000 netshLimit=0 worst=85000 (margin 5000 ms)
+max worst over E 0..75000 step 100: 85000 ms; margin 5000 ms

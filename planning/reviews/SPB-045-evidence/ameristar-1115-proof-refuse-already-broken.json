@@ -38,5 +38,10 @@
    "ok": true
   }
  ],
- "mxBaseline": []
+ "mxBaseline": [],
+ "refusals": {
+  "delete Atlas_Core": "refused",
+  "delete System": "refused",
+  "rename module ZZ_RA": "refused"
+ }
 }

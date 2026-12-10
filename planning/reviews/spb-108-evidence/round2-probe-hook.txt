@@ -1,0 +1,90 @@
+$ node C:/Users/josh52/AppData/Local/Temp/claude/s/040752957511/scratchpad/review-a/probe-hook.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/hooks/outward-wording.mjs
+(exit 0)
+postComments=true     mcp__atlassian__addCommentToJiraIssue                        -> exit 0 allow(no output)
+postComments=true     mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 allow(no output)
+postComments=true     mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 allow(no output)
+postComments=true     mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments=true     mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments=true     mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments=true     mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments=true     mcp__jira__jira_add_comment                                  -> exit 0 allow(no output)
+postComments=true     mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 allow(no output)
+postComments=false    mcp__atlassian__addCommentToJiraIssue                        -> exit 0 deny
+postComments=false    mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 deny
+postComments=false    mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 deny
+postComments=false    mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments=false    mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments=false    mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments=false    mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments=false    mcp__jira__jira_add_comment                                  -> exit 0 deny
+postComments=false    mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 deny
+postComments="false"  mcp__atlassian__addCommentToJiraIssue                        -> exit 0 deny
+postComments="false"  mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 deny
+postComments="false"  mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 deny
+postComments="false"  mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments="false"  mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments="false"  mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments="false"  mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments="false"  mcp__jira__jira_add_comment                                  -> exit 0 deny
+postComments="false"  mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 deny
+postComments=0        mcp__atlassian__addCommentToJiraIssue                        -> exit 0 deny
+postComments=0        mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 deny
+postComments=0        mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 deny
+postComments=0        mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments=0        mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments=0        mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments=0        mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments=0        mcp__jira__jira_add_comment                                  -> exit 0 deny
+postComments=0        mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 deny
+postComments=null     mcp__atlassian__addCommentToJiraIssue                        -> exit 0 allow(no output)
+postComments=null     mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 allow(no output)
+postComments=null     mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 allow(no output)
+postComments=null     mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments=null     mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments=null     mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments=null     mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments=null     mcp__jira__jira_add_comment                                  -> exit 0 allow(no output)
+postComments=null     mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 allow(no output)
+postComments=missing  mcp__atlassian__addCommentToJiraIssue                        -> exit 0 allow(no output)
+postComments=missing  mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 allow(no output)
+postComments=missing  mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 allow(no output)
+postComments=missing  mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments=missing  mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments=missing  mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments=missing  mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments=missing  mcp__jira__jira_add_comment                                  -> exit 0 allow(no output)
+postComments=missing  mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 allow(no output)
+postComments="no"     mcp__atlassian__addCommentToJiraIssue                        -> exit 0 deny
+postComments="no"     mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 deny
+postComments="no"     mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 deny
+postComments="no"     mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments="no"     mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments="no"     mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments="no"     mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments="no"     mcp__jira__jira_add_comment                                  -> exit 0 deny
+postComments="no"     mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 deny
+postComments={}       mcp__atlassian__addCommentToJiraIssue                        -> exit 0 deny
+postComments={}       mcp__claude_ai_Atlassian__addCommentToJiraIssue              -> exit 0 deny
+postComments={}       mcp__plugin_atlassian_atlassian__addCommentToJiraIssue       -> exit 0 deny
+postComments={}       mcp__atlassian__getJiraIssue                                 -> exit 0 allow(no output)
+postComments={}       mcp__atlassian__editJiraIssue                                -> exit 0 allow(no output)
+postComments={}       mcp__atlassian__transitionJiraIssue                          -> exit 0 allow(no output)
+postComments={}       mcp__atlassian__createConfluenceFooterComment                -> exit 0 allow(no output)
+postComments={}       mcp__jira__jira_add_comment                                  -> exit 0 deny
+postComments={}       mcp__atlassian__addCommentToJiraIssueX                       -> exit 0 deny
+no jira block, comment -> exit 0 allow(no output)
+jira: "x", comment -> exit 0 allow(no output)
+postComments false at top level (misplaced), comment -> exit 0 allow(no output)
+"jira.postComments": false (dotted key), comment -> exit 0 allow(no output)
+no settings file, comment -> exit 0 allow(no output)
+malformed settings, comment -> exit 0 deny
+malformed settings, read -> exit 0 allow(no output)
+BOM settings postComments false, comment -> exit 0 deny
+settings "null", comment -> exit 0 allow(no output)
+no CLAUDE_PROJECT_DIR, cwd=workspace -> exit 0 deny
+no CLAUDE_PROJECT_DIR, cwd=workspace/main -> exit 0 allow(no output)
+editJiraIssue with update.comment -> exit 0 deny
+transitionJiraIssue with update.comment -> exit 0 deny
+garbage stdin -> exit 0 out=(none)
+root C:\Users\josh52\AppData\Local\Temp\review-a-hook-q4ebq1
+

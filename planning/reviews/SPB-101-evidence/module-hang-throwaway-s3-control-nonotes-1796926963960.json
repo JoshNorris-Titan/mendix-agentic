@@ -50,6 +50,36 @@
    "between": 4363,
    "delete": 2303,
    "delete2": 3113
+  },
+  {
+   "n": 5,
+   "round": 5,
+   "mode": "burst",
+   "at": "2026-12-10T18:23:50.583Z",
+   "create": 5768,
+   "between": 13164,
+   "delete": 2240,
+   "delete2": 11941
+  },
+  {
+   "n": 6,
+   "round": 6,
+   "mode": "burst",
+   "at": "2026-12-10T18:24:25.793Z",
+   "create": 10680,
+   "between": 7325,
+   "delete": 5240,
+   "delete2": 3242
+  },
+  {
+   "n": 7,
+   "round": 7,
+   "mode": "burst",
+   "at": "2026-12-10T18:24:54.453Z",
+   "create": 17750,
+   "between": 5680,
+   "delete": 8749,
+   "delete2": 8614
   }
  ],
  "stall": null
