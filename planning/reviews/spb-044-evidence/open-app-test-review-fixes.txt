@@ -1,0 +1,19 @@
+✔ a workspace's project file gives the model port, arguments and token name; the token goes where model.mjs reads it (18908.6538ms)
+✔ an entry with no workspace (a proof copy) keeps apps.json's values, token named by its key (15423.7603ms)
+✔ a workspace with no project file falls back to apps.json and says so (10985.9445ms)
+✔ an MCP port that differs between apps.json and the project file is flagged (9318.3263ms)
+✔ a project modelPort equal to the MCP port is refused with a warning, and apps.json's is used (13504.0054ms)
+✔ a project modelPort that isn't a whole number above 0 is refused with a warning (40670.9543ms)
+✔ a project modelPort with no autonomous.app is refused with a warning (7657.663ms)
+✔ a project with no modelPort uses apps.json's, and still names the token after autonomous.app (9718.4183ms)
+✔ a project file that isn't valid JSON stops the script and says how to fix it (7800.6151ms)
+✔ a Studio Pro argument with whitespace in it is quoted, and one already quoted is left alone (9549.3417ms)
+✔ the process-check switch counts only in a -WhatIf run, and says it was used (9629.8822ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154701.8278
