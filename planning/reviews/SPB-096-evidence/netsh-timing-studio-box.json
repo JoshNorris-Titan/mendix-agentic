@@ -1,0 +1,103 @@
+{
+  "host": "DESKTOP-L443UJU",
+  "user": "josh52",
+  "at": "2026-12-10T17:13:55.586Z",
+  "studioPros": [
+    "13448 C:\\Program Files\\Mendix\\11.12.6\\modeler\\studiopro.exe",
+    "4136 C:\\Program Files\\Mendix\\11.15.0\\modeler\\studiopro.exe"
+  ],
+  "netshRuns": [
+    {
+      "ms": 11730,
+      "ok": true,
+      "mcpPorts": {
+        "4136": [
+          7790
+        ],
+        "13448": [
+          7782
+        ]
+      }
+    },
+    {
+      "ms": 9375,
+      "ok": true,
+      "mcpPorts": {
+        "4136": [
+          7790
+        ],
+        "13448": [
+          7782
+        ]
+      }
+    },
+    {
+      "ms": 9563,
+      "ok": true,
+      "mcpPorts": {
+        "4136": [
+          7790
+        ],
+        "13448": [
+          7782
+        ]
+      }
+    },
+    {
+      "ms": 10247,
+      "ok": true,
+      "mcpPorts": {
+        "4136": [
+          7790
+        ],
+        "13448": [
+          7782
+        ]
+      }
+    },
+    {
+      "ms": 11111,
+      "ok": true,
+      "mcpPorts": {
+        "4136": [
+          7790
+        ],
+        "13448": [
+          7782
+        ]
+      }
+    }
+  ],
+  "portOwner": [
+    {
+      "port": 7782,
+      "limit": "old hook default 8000 ms",
+      "pid": null,
+      "ms": 8233
+    },
+    {
+      "port": 7782,
+      "limit": "hook netshLimit(0) = 39000 ms",
+      "pid": 13448,
+      "ms": 9354
+    },
+    {
+      "port": 7790,
+      "limit": "old hook default 8000 ms",
+      "pid": null,
+      "ms": 8369
+    },
+    {
+      "port": 7790,
+      "limit": "hook netshLimit(0) = 39000 ms",
+      "pid": 4136,
+      "ms": 10494
+    }
+  ],
+  "summary": {
+    "netshMinMs": 9375,
+    "netshMaxMs": 11730,
+    "hookLimitMs": 39000,
+    "slowMs": 60000
+  }
+}
