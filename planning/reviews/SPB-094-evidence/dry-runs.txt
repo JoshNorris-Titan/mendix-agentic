@@ -1,0 +1,31 @@
+## 2026-12-10T11:21:57-06:00 on DESKTOP-L443UJU; Studio Pros open now:
+  pid 13448 C:\Program Files\Mendix\11.12.6\modeler\studiopro.exe
+  pid 4136 C:\Program Files\Mendix\11.15.0\modeler\studiopro.exe
+
+## powershell -File planning\tools\open-app.ps1 -App throwaway -WhatIf   (11.12.6: not side by side; real process checks)
+settings: model port 8797 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway from the apps.json key
+not side by side: Studio Pro 11.12.6 refuses while another Studio Pro 11.12.6 is open (they share one MCP port setting)
+REFUSE  A Studio Pro 11.12.6 is already open (pid 13448). Close it first: they share one MCP port setting.
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.12.6's MCP port to 7796
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\throwaway.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.12.6/modeler/studiopro.exe" --enable-automation-mode --web-server-port=8797 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr"
+WhatIf: would not launch (1 reason(s) above).
+exit 1
+
+## the same .mpr as an 11.17.0 entry (temporary apps.json): side by side; real process checks
+settings: model port 8797 from apps.json; args '--enable-automation-mode' from apps.json; token name throwaway-as-1117 from the apps.json key
+side by side: Studio Pro 11.17.0 is proven to run two at once (launch.mjs SIDE_BY_SIDE_VERSIONS), so another one open is no reason to refuse; the launch holds the version's launch lock and the port guard
+WhatIf: would back up Settings.sqlite and set Studio Pro 11.17.0's MCP port to 7796
+WhatIf: would write a new model service token to C:\Users\josh52\AppData\Local\mendix-agentic\throwaway-as-1117.model-token
+WhatIf: would start "C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe" --enable-automation-mode --web-server-port=8797 --web-server-host=127.0.0.1 --web-server-access-token=<token> "C:\Users\josh52\Mendix\spb-throwaway\SPB Throwaway.mpr"
+exit 0
+
+## the suite's own answer: launch.mjs SIDE_BY_SIDE_VERSIONS
+["11.17.0"]
+
+## node --test planning/tools/open-app.test.mjs (SPB-094 tests: stand-in process lists, and the launch-lock order)
+✔ on 11.17.0 another Studio Pro of the version open is no refusal, as in the suite's launchers; elsewhere it still is (32372.5753ms)
+✔ the side-by-side answer is launch.mjs's own, and a real launch holds the version's launch lock around the port write, the start and the MCP check (5.9872ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0

@@ -1,0 +1,52 @@
+$ node --test plugins/mendix-agentic/test/ticket-flow.test.mjs plugins/mendix-agentic/test/settings.test.mjs plugins/mendix-agentic/test/next-task.test.mjs
+(exit 0)
+✔ settings: the next-task list is docs/next-tasks.md, taken from unless nextTask.from is jira (7.4975ms)
+✔ the top item is the first as written: no re-sorting by id, priority or anything else (249.6938ms)
+✔ a parked or on-hold top item stops it: the second one is never taken (1208.13ms)
+✔ a missing or empty list says so in one line (482.6958ms)
+✔ a project whose list is its Jira board is taken by the Jira path (382.9775ms)
+✔ next-ticket and my-tickets are folded into next-task: folders gone, old names still trigger it (1.5835ms)
+✔ the fill rules come from the project's rule files, not the suite (432.6892ms)
+✔ the template parses: its Queue has one item, and its examples are not items (2.3208ms)
+✔ parked said in the note column or an indented detail line also stops it (695.0778ms)
+✔ fill rules: only a heading named Next-task list starts them, and fenced code is skipped (271.9443ms)
+✔ the skill starts at Gate 1 and never edits an outside board (1.9719ms)
+✔ settings: an empty file gets every approved default (8.7549ms)
+✔ six gates, every gate's skill exists, and only the plan stop can be left out (11.7349ms)
+✔ the steps command prints the six gates, the same in every project (1359.7586ms)
+✔ a key the reader doesn't know is ignored, never a failure (0.7335ms)
+✔ settings: an existing project's file with nothing new set keeps its values and gets the defaults (0.909ms)
+✔ settings: a value of the wrong kind is reported and falls back to its default (1.5123ms)
+✔ settings: a block given as something else is reported, not silently replaced (1333.5097ms)
+✔ naming: with no rule set named, a badly named write still gets its ledger entry and restore point (1561.656ms)
+✔ settings: the hooks and the hands-off runner agree the checkout is main by default (1305.2889ms)
+✔ settings: nothing else in the suite parses the settings file itself (78.5416ms)
+✔ backup: the workspace is pushed only when backup.autoPush is on (4515.3097ms)
+✔ workflow: a project that skips the plan stop is told so at session start, in the suite's gate numbers (1771.3963ms)
+✔ safety floor: no project setting turns a floor check off, except the named ones (5104.4107ms)
+✔ core: the rules order and the safety floor are in the suite's core instructions, under 5,000 characters (5.2872ms)
+warning: in the working copy of 'f2.txt', LF will be replaced by CRLF the next time Git touches it
+✔ outward rules: defaults, and an empty or missing list limits nothing (4.3913ms)
+✔ outward words: whole words with plurals and possessives; a trailing * opens the ending (0.8122ms)
+✔ outward words: whole-word start, any ending, any case; the label line is exempt (0.6181ms)
+✔ inputText gathers every string in a tool call's input (0.2563ms)
+✔ outward-wording hook: refuses a ticket comment with a forbidden word, on any server name (433.3286ms)
+✔ outward-wording hook: clean text, reads, other tools and workspaces with no list all pass (985.6724ms)
+✔ outward-wording hook: a project file that doesn't parse refuses the write (170.3663ms)
+✔ jira.postComments: read by the settings reader, default true, a non-boolean is a problem (7.1179ms)
+✔ jira.postComments false: a Jira comment is refused by the hook, on any server name, even with clean text (753.793ms)
+✔ jira.postComments false: reads (next-task, Gate 1) still pass; true, unset or null lets a clean comment through (1700.9492ms)
+✔ gate-6-summary hands over the text to paste and makes no Jira write when jira.postComments is false (0.5895ms)
+✔ hooks.json sends the Atlassian write tools to outward-wording.mjs (0.7238ms)
+✔ commit-keys: every commit on the ticket branch carries the key (2207.2011ms)
+✔ commit-keys: a commit missing the key is listed and exits 1; TT-6710 doesn't count as TT-671 (2608.03ms)
+✔ commit-keys: no commits yet passes; on the base branch or outside git it can't tell (3784.3347ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17317.9789
+
