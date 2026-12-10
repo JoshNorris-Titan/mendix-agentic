@@ -36,6 +36,12 @@ Two goals:
 **The projects**, in onboarding order: Titan Time, Brookfield, WebCoQuote, Ameristar Orion X, then DataConnect (2026-11-06; workspace `C:\Users\Josh\Mendix\DataConnect`), then Purchasing (2026-11-15; workspace `C:\Users\Josh\Mendix\Purchasing`).
 Paths are in each project's `mendix-project.json`.
 
+**Titan Time runs on `studio-box` (2026-12-09)**, the HP ProDesk reached over Tailscale (`ssh studio-box`,
+user `josh52`, Workflow host `@studio-box`), at the same path, `C:\Users\Josh\Mendix\Titan Time`.
+Studio Pro 11.12.6 opens it on port 7782 at sign-in (`Open Studio Pro (Titan Time)` task, which runs
+`C:\Users\josh52\open-1112.ps1`). The throwaway on that box is on demand (`-App throwaway`, 7796).
+The laptop's copy is a backup at `C:\Users\Josh\Mendix\Titan Time.moved-2026-12-09`; don't work in it.
+
 **The cloud box is not a goal right now.** Don't propose box, cloud-trial or purchase work
 unless Josh brings it back.
 
