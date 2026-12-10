@@ -3,15 +3,16 @@
 
 # Backlog
 
-_109 tickets, 29 open._
+_110 tickets, 29 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 18 |
-| in-progress | 11 |
-| done | 72 |
+| ready | 1 |
+| in-progress | 10 |
+| done | 73 |
 | cancelled | 8 |
 
 ## Now
@@ -25,14 +26,15 @@ _109 tickets, 29 open._
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | in-progress | P3 | S |
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | in-progress | P3 | M |
 | [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | in-progress | P3 | S |
-| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | in-progress | P2 | M |
 | [SPB-108](SPB-108-gate-6-a-setting-that-hands-over-the-summary-to.md) | Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira | story | in-progress | P2 | S |
 | [SPB-109](SPB-109-gate-4-a-review-fix-that-changes-logic-is-re-run.md) | Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed | story | in-progress | P2 | S |
 | [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | in-progress | P2 | S |
 
 ## Ready to pick up
 
-_Nothing marked ready._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | ready | P3 | S |
 
 ## By epic
 
@@ -157,10 +159,11 @@ _done · 8/8 done_
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | in-progress | P3 | S |
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | in-progress | P3 | M |
 | [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | in-progress | P3 | S |
-| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | in-progress | P2 | M |
+| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | done | P2 | M |
 | [SPB-108](SPB-108-gate-6-a-setting-that-hands-over-the-summary-to.md) | Gate 6 — a setting that hands over the summary to paste instead of posting it to Jira | story | in-progress | P2 | S |
 | [SPB-109](SPB-109-gate-4-a-review-fix-that-changes-logic-is-re-run.md) | Gate 4 — a review fix that changes logic is re-run in the app before it counts as fixed | story | in-progress | P2 | S |
 | [SPB-110](SPB-110-gate-4-demo-a-flow-that-ends-by-opening-a-page-i.md) | Gate 4 demo — a flow that ends by opening a page is started from every screen that reaches it | story | in-progress | P2 | S |
+| [SPB-111](SPB-111-watch-a-real-project-session-open-studio-pro-on.md) | Watch a real project session open Studio Pro on demand (2.26.0) | task | ready | P3 | S |
 
 ## Closed
 
@@ -246,3 +249,4 @@ _done · 8/8 done_
 | [SPB-088](SPB-088-a-hand-session-s-shell-can-write-a-plan-s-first.md) | A hand session's shell can write a plan's first approval | bug | cancelled | P2 | S |
 | [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | done | P3 | S |
 | [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | done | P3 | S |
+| [SPB-107](SPB-107-open-studio-pro-when-the-session-needs-it-not-at.md) | Open Studio Pro when the session needs it, not at session start | story | done | P2 | M |
