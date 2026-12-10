@@ -2,7 +2,7 @@
 id: SPB-076
 title: Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end
 type: story
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-066
 estimate: M

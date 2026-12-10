@@ -9,9 +9,9 @@ _77 tickets, 23 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 15 |
+| backlog | 13 |
 | ready | 5 |
-| in-progress | 1 |
+| in-progress | 3 |
 | in-review | 2 |
 | done | 49 |
 | cancelled | 5 |
@@ -23,6 +23,8 @@ _77 tickets, 23 open._
 | [SPB-064](SPB-064-version-control-reopen-studio-pro-after-a-commit.md) | version-control: reopen Studio Pro after a commit, merge or pull made outside it | task | in-review | P2 | S |
 | [SPB-065](SPB-065-xpath-chapter-a-string-in-a-query-is-case-sensit.md) | xpath chapter: a string '=' in a query is case-sensitive on PostgreSQL | task | in-review | P3 | S |
 | [SPB-066](SPB-066-studio-pro-11-17-support-the-suite-works-on-11-1.md) | Studio Pro 11.17 support — the suite works on 11.17, through the connection wherever it can | epic | in-progress | P1 |  |
+| [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15 | spike | in-progress | P3 | S |
+| [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | in-progress | P2 | M |
 
 ## Ready to pick up
 
@@ -60,8 +62,8 @@ _in-progress · 6/8 done_
 | [SPB-070](SPB-070-authoring-reference-and-the-microflow-builder-in.md) | Authoring reference and the microflow builder in 11.17's script form | story | done | P2 | L |
 | [SPB-071](SPB-071-use-the-connection-on-11-17-for-what-used-to-nee.md) | Use the connection on 11.17 for what used to need a workaround — layouts, snippets, Java actions, JSON mappings, security | story | done | P2 | L |
 | [SPB-072](SPB-072-release-11-17-support-and-prove-it-on-a-project.md) | Release 11.17 support and prove it on a project copy | task | done | P1 | M |
-| [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15 | spike | backlog | P3 | S |
-| [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | backlog | P2 | M |
+| [SPB-074](SPB-074-commit-and-push-through-the-connection-on-studio.md) | Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15 | spike | in-progress | P3 | S |
+| [SPB-076](SPB-076-hands-off-runs-on-studio-pro-11-17-prove-the-aut.md) | Hands-off runs on Studio Pro 11.17 — prove the autonomous loop end to end | story | in-progress | P2 | M |
 
 ### No epic
 

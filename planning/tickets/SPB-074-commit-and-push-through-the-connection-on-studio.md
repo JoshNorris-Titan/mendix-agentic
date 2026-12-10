@@ -2,7 +2,7 @@
 id: SPB-074
 title: "Studio Pro's version-control sign-in box — detect it before a connection commit, and the connection route on 11.15"
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: SPB-066
 estimate: S
