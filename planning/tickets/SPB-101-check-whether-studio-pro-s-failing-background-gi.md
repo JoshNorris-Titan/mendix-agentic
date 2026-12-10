@@ -2,7 +2,7 @@
 id: SPB-101
 title: "Check whether Studio Pro's failing background git fetch causes the module hang"
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

@@ -57,3 +57,10 @@ Releases: end of wave 1, end of wave 2.
   So 11.12.6 and 11.15 lanes blocked — asked Josh. Launched 11.17 lane: SPB-095 on spb-072-proof (7800).
 - Agent B (106/109/110) reported: commits 144f03c 4fa164e 577d5c8 on worktree-agent-a46efcfbf49ced920; reviewer running.
   Follow-ups to file: MENDIX_MX override for gate-result; --no-logic check against Gate 3 tier; run.md note on extra app start.
+- Josh: close both. Closed Titan Time (11.12.6) and real Ameristar (11.15) gracefully; no lock files left.
+  TODO after lanes: reopen Titan Time (task "Open Studio Pro (Titan Time)" / open-1112.ps1); Ameristar was on demand, leave closed.
+- Launched 11.12.6 lane (101 -> 098 -> 089, throwaway C:\Users\josh52\Mendix\spb-throwaway, 7796) and
+  11.15 lane (045 -> 092 -> 050, new proof copy C:\Users\Josh\Mendix\spb-1115-proof, 7790).
+- Agent A (104/105/108) reported: e517e50 a6a0c21 dfda6f8 on worktree-agent-a195bea50ace03f6f; cherry-pick onto main
+  (branch base 994fc05 conflicts only in ticket files). Reviewer running. Unproven live: SPB-104 #2, SPB-105 #3.
+  Follow-ups: live check of 104+105 on a proof copy; proof-run opt-out default; trust state in doctor; WQ side of 108.

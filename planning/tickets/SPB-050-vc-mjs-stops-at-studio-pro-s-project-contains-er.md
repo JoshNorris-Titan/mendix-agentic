@@ -2,7 +2,7 @@
 id: SPB-050
 title: "vc.mjs stops at Studio Pro's 'project contains errors' question before a commit"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

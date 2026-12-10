@@ -9,9 +9,9 @@ _110 tickets, 29 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 17 |
+| backlog | 11 |
 | ready | 1 |
-| in-progress | 11 |
+| in-progress | 17 |
 | done | 73 |
 | cancelled | 8 |
 
@@ -19,11 +19,17 @@ _110 tickets, 29 open._
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
+| [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | in-progress | P3 | S |
+| [SPB-050](SPB-050-vc-mjs-stops-at-studio-pro-s-project-contains-er.md) | vc.mjs stops at Studio Pro's 'project contains errors' question before a commit | bug | in-progress | P3 |  |
+| [SPB-089](SPB-089-capture-a-live-11-12-refused-create-reply.md) | Capture a live 11.12 refused-create reply | task | in-progress | P3 | S |
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | S |
+| [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | in-progress | P3 | S |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | in-progress | P3 | S |
 | [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | in-progress | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | in-progress | P3 | S |
+| [SPB-098](SPB-098-restructure-mjs-waits-after-a-module-create-or-d.md) | restructure.mjs waits after a module create or delete and removes the leftover themesource folder | story | in-progress | P3 | S |
 | [SPB-100](SPB-100-apps-json-points-the-throwaway-at-the-laptop-pat.md) | apps.json points the throwaway at the laptop path, not studio-box's | chore | in-progress | P3 | S |
+| [SPB-101](SPB-101-check-whether-studio-pro-s-failing-background-gi.md) | Check whether Studio Pro's failing background git fetch causes the module hang | spike | in-progress | P3 | S |
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | in-progress | P3 | S |
 | [SPB-105](SPB-105-trust-project-workspaces-by-default-with-a-per-p.md) | Trust project workspaces by default, with a per-project opt-out | story | in-progress | P3 | M |
 | [SPB-106](SPB-106-park-a-hands-off-run-when-unit-tests-can-t-run-u.md) | Park a hands-off run when unit tests can't run, unless the change has no logic | task | in-progress | P3 | S |
@@ -108,12 +114,12 @@ _done · 8/8 done_
 | [SPB-042](SPB-042-find-why-studio-pro-sometimes-hangs-on-a-model-s.md) | Find why Studio Pro sometimes hangs on a model-service module create or delete | spike | done | P3 | S |
 | [SPB-043](SPB-043-move-titan-time-brookfield-and-ameristar-onto-th.md) | Move Titan Time, Brookfield and Ameristar onto the latest suite | chore | cancelled | P2 |  |
 | [SPB-044](SPB-044-open-app-ps1-takes-the-model-port-from-apps-json.md) | open-app.ps1 takes the model port from apps.json, not the project file | chore | done | P3 | S |
-| [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | backlog | P3 | S |
+| [SPB-045](SPB-045-prove-restructure-s-self-undo-on-11-15-ameristar.md) | Prove restructure's self-undo on 11.15 (Ameristar proof copy) | task | in-progress | P3 | S |
 | [SPB-046](SPB-046-push-and-pull-run-without-an-ask-the-same-as-com.md) | Push and pull run without an ask, the same as commit | chore | done | P2 |  |
 | [SPB-047](SPB-047-a-pull-with-uncommitted-changes-commits-them-loc.md) | A pull with uncommitted changes commits them locally first, then pulls | story | done | P2 |  |
 | [SPB-048](SPB-048-two-suite-tests-fail-on-main-lint-register-no-ca.md) | Two suite tests fail on main — lint-register no-catalog run and open-on-start Bash quoting | bug | cancelled | P2 |  |
 | [SPB-049](SPB-049-open-two-apps-on-the-same-studio-pro-version-at.md) | Open two apps on the same Studio Pro version at once | story | done | P2 | M |
-| [SPB-050](SPB-050-vc-mjs-stops-at-studio-pro-s-project-contains-er.md) | vc.mjs stops at Studio Pro's 'project contains errors' question before a commit | bug | backlog | P3 |  |
+| [SPB-050](SPB-050-vc-mjs-stops-at-studio-pro-s-project-contains-er.md) | vc.mjs stops at Studio Pro's 'project contains errors' question before a commit | bug | in-progress | P3 |  |
 | [SPB-051](SPB-051-create-edit-and-delete-task-queues-with-no-perso.md) | Create, edit and delete task queues with no person | story | done | P2 | M |
 | [SPB-052](SPB-052-sessions-create-change-and-delete-scheduled-even.md) | Sessions create, change and delete scheduled events | story | done | P2 | L |
 | [SPB-053](SPB-053-prove-queue-use-on-a-call-java-action-step.md) | Prove queue-use on a Call Java Action step | task | done | P3 | S |
@@ -142,19 +148,19 @@ _done · 8/8 done_
 | [SPB-086](SPB-086-prove-the-default-git-commit-route-in-a-hands-of.md) | Prove the default git commit route in a hands-off run on 11.17.0 | task | done | P3 | S |
 | [SPB-087](SPB-087-sign-plan-approvals-with-a-key-only-the-review-s.md) | Sign plan approvals with a key only the review server holds | story | cancelled | P2 | M |
 | [SPB-088](SPB-088-a-hand-session-s-shell-can-write-a-plan-s-first.md) | A hand session's shell can write a plan's first approval | bug | cancelled | P2 | S |
-| [SPB-089](SPB-089-capture-a-live-11-12-refused-create-reply.md) | Capture a live 11.12 refused-create reply | task | backlog | P3 | S |
+| [SPB-089](SPB-089-capture-a-live-11-12-refused-create-reply.md) | Capture a live 11.12 refused-create reply | task | in-progress | P3 | S |
 | [SPB-090](SPB-090-old-spb-box-token-path-in-probe-json-structures.md) | Old spb-box token path in probe-json-structures and the planning prove scripts | bug | in-progress | P3 | S |
 | [SPB-091](SPB-091-brookfield-dry-run-on-the-laptop-after-the-token.md) | Brookfield dry run on the laptop after the token-path fix | task | backlog | P3 | S |
-| [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | backlog | P3 | S |
+| [SPB-092](SPB-092-prove-queue-use-on-a-call-java-action-step-on-11.md) | Prove queue-use on a Call Java Action step on 11.15.0 | task | in-progress | P3 | S |
 | [SPB-093](SPB-093-decide-whether-to-allow-side-by-side-studio-pros.md) | Decide whether to allow side-by-side Studio Pros on 11.12.6 and 11.15 | spike | backlog | P3 | M |
 | [SPB-094](SPB-094-planning-tools-open-app-ps1-still-refuses-a-seco.md) | planning/tools/open-app.ps1 still refuses a second Studio Pro of the version on 11.17 | chore | in-progress | P3 | S |
 | [SPB-095](SPB-095-run-app-ps1-and-ui-ps1-hit-ui-automation-findall.md) | run-app.ps1 and ui.ps1 hit UI Automation FindAll timeouts on 11.17 | bug | in-progress | P3 | S |
 | [SPB-096](SPB-096-hooks-portowner-gives-up-at-8-s-while-netsh-take.md) | Hooks' portOwner gives up at 8 s while netsh takes about 25 s on studio-box | bug | in-progress | P3 | S |
 | [SPB-097](SPB-097-starter-setup-runs-jobs-mjs-instead-of-parking-t.md) | Starter setup runs jobs.mjs instead of parking the scheduled events | story | backlog | P3 | M |
-| [SPB-098](SPB-098-restructure-mjs-waits-after-a-module-create-or-d.md) | restructure.mjs waits after a module create or delete and removes the leftover themesource folder | story | backlog | P3 | S |
+| [SPB-098](SPB-098-restructure-mjs-waits-after-a-module-create-or-d.md) | restructure.mjs waits after a module create or delete and removes the leftover themesource folder | story | in-progress | P3 | S |
 | [SPB-099](SPB-099-mf-build-refuses-a-queued-call-to-a-value-return.md) | mf-build refuses a queued call to a value-returning microflow | story | backlog | P3 | S |
 | [SPB-100](SPB-100-apps-json-points-the-throwaway-at-the-laptop-pat.md) | apps.json points the throwaway at the laptop path, not studio-box's | chore | in-progress | P3 | S |
-| [SPB-101](SPB-101-check-whether-studio-pro-s-failing-background-gi.md) | Check whether Studio Pro's failing background git fetch causes the module hang | spike | backlog | P3 | S |
+| [SPB-101](SPB-101-check-whether-studio-pro-s-failing-background-gi.md) | Check whether Studio Pro's failing background git fetch causes the module hang | spike | in-progress | P3 | S |
 | [SPB-102](SPB-102-decide-allow-websearch-in-kickoff-s-tool-list-fo.md) | Decide: allow WebSearch in kickoff's tool list for hands-off runs | spike | done | P3 | S |
 | [SPB-103](SPB-103-decide-trust-project-workspaces-in-claude-code-p.md) | Decide: trust project workspaces in Claude Code per workspace | spike | done | P3 | S |
 | [SPB-104](SPB-104-add-websearch-to-kickoff-s-allowed-tools-for-han.md) | Add WebSearch to kickoff's allowed tools for hands-off runs | task | in-progress | P3 | S |

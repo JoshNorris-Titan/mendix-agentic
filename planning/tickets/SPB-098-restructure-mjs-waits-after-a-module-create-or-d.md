@@ -2,7 +2,7 @@
 id: SPB-098
 title: restructure.mjs waits after a module create or delete and removes the leftover themesource folder
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

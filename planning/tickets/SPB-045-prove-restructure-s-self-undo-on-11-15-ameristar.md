@@ -2,7 +2,7 @@
 id: SPB-045
 title: "Prove restructure's self-undo on 11.15 (Ameristar proof copy)"
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S
