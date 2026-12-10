@@ -1,0 +1,50 @@
+$ node C:/Users/josh52/AppData/Local/Temp/claude/s/040752957511/scratchpad/review-a/probe-trust.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/lib/workspace-trust.mjs
+(exit 0)
+missing: {"status":"skipped","key":"C:/A/App","file":"C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c1\\.claude.json","message":"no Claude Code config at C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c1\\.claude.json, so C:/A/App wasn't trusted; it will be at the next kickoff after claude has run once"}
+invalid: error
+bom+crlf status: trusted
+bom kept: false
+crlf kept: false
+big int kept: false
+1.0 kept: false
+backup equals original bytes: true
+case/slash existing: {"status":"trusted","key":"c:\\a\\app\\","file":"C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c4\\.claude.json","backup":"C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c4\\.claude.json.mendix-agentic.bak","message":"c:\\a\\app\\ is now trusted in Claude Code (C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c4\\.claude.json; the file as it was is in C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c4\\.claude.json.mendix-agentic.bak)"}
+  after: {"c:\\a\\app\\":{"allowedTools":["x"],"hasTrustDialogAccepted":true}}
+trailing slash trusted: already
+parent trusted: already
+drive root trusted: already
+sibling App2 trusted, ws App: trusted
+App trusted, ws App2: trusted
+relative key 'A' trusted, cwd C:/, ws C:/A/App: trusted
+string 'true' trust: trusted
+race between read and write: status: trusted
+  other writer's C:/New kept: false
+  numStartups: 1
+  backup holds other writer's version: 1
+rewrite after rename once: status: trusted
+  numStartups after: 5
+  backup numStartups (original was 1): 1
+large config: {"status":"trusted","ms":3606,"mb":"11.4"}
+runStep trustWorkspace=true: {"code":0,"trusted":true,"line":"trust: C:/Users/josh52/AppData/Local/Temp/review-a-trust-IayaoD/ws-14-true is now trusted "}
+runStep trustWorkspace=false: {"code":0,"trusted":false,"line":"trust: C:/Users/josh52/AppData/Local/Temp/review-a-trust-IayaoD/ws-15-false opts out (trus"}
+runStep trustWorkspace='false': {"code":0,"trusted":false,"line":"trust: C:/Users/josh52/AppData/Local/Temp/review-a-trust-IayaoD/ws-16-false opts out (trus"}
+runStep trustWorkspace=0: {"code":0,"trusted":false,"line":"trust: C:/Users/josh52/AppData/Local/Temp/review-a-trust-IayaoD/ws-17-0 opts out (trustWor"}
+runStep trustWorkspace=null: {"code":0,"trusted":true,"line":"trust: C:/Users/josh52/AppData/Local/Temp/review-a-trust-IayaoD/ws-18-null is now trusted "}
+runStep trustWorkspace=missing: {"code":0,"trusted":true,"line":"trust: C:/Users/josh52/AppData/Local/Temp/review-a-trust-IayaoD/ws-19-missing is now trust"}
+runStep trustWorkspace='true': {"code":0,"trusted":false,"line":"trust: C:/Users/josh52/AppData/Local/Temp/review-a-trust-IayaoD/ws-20-true opts out (trust"}
+runStep BOM settings opt-out: 0 {"projects":{}}
+projects array: error
+config array: error
+entry non-object: trusted {
+  "projects": {
+    "C:/A/App": {
+      "hasTrustDialogAccepted": true
+    }
+  }
+}
+linux /home/u/app vs App: trusted
+dup case entries, one trusted: already
+read-only config: {"status":"error","key":"C:/A/App","file":"C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c28\\.claude.json","message":"couldn't write C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c28\\.claude.json (EPERM: operation not permitted, rename 'C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c28\\.claude.json.mendix-agentic.13280.tmp' -> 'C:\\Users\\josh52\\AppData\\Local\\Temp\\review-a-trust-IayaoD\\c28\\.claude.json'); nothing was changed, so C:/A/App isn't trusted"}
+read-only old backup: error
+root C:\Users\josh52\AppData\Local\Temp\review-a-trust-IayaoD
+

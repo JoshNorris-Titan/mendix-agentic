@@ -12,6 +12,11 @@
    "what": "create Microflows$Microflow ZZ098_Flow",
    "start": 1796926563153,
    "end": 1796926563604
+  },
+  {
+   "what": "remove d7219bb3-29de-4c12-9d12-66904dfbe480",
+   "start": 1796926590197,
+   "end": 1796926591052
   }
  ],
  "steps": {
@@ -84,7 +89,23 @@
     "web\\main.scss",
     "web\\zz098-own.scss"
    ]
-  }
+  },
+  "foldersAfterUndo": {
+   "themesource": true,
+   "javasource": false,
+   "javascriptsource": false
+  },
+  "themesourceAfterUndo": [
+   "native",
+   "native\\design-properties.json",
+   "native\\main.js",
+   "public",
+   "settings.json",
+   "web",
+   "web\\design-properties.json",
+   "web\\main.scss",
+   "web\\zz098-own.scss"
+  ]
  },
  "plan": {
   "steps": [
@@ -131,5 +152,7 @@
    }
   ],
   "held": []
- }
+ },
+ "cleanedUp": true,
+ "ok": true
 }

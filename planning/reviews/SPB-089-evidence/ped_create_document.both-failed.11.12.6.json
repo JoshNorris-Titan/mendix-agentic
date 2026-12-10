@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T18:13:52.597Z",
+ "at": "2026-12-10T18:18:15.655Z",
  "server": {
   "name": "mendix-studio-pro",
   "version": "1.0.0"
@@ -18,7 +18,7 @@
    {
     "documentType": "Enumerations$Enumeration",
     "moduleName": "MyFirstModule",
-    "documentName": "ZZ089_Enum",
+    "documentName": "ZZ089_EnumBad",
     "documentContent": {
      "$Type": "Enumerations$Enumeration",
      "values": [
@@ -27,13 +27,7 @@
        "name": "One",
        "caption": {
         "$Type": "Texts$Text",
-        "items": [
-         {
-          "$Type": "Texts$Translation",
-          "languageCode": "en_US",
-          "text": "One"
-         }
-        ]
+        "items": []
        }
       }
      ]
@@ -45,7 +39,7 @@
   "content": [
    {
     "type": "text",
-    "text": "Creating documents failed (2 of 2):\nERROR: 'MyFirstModule.ZZ089_Queue': Document type 'Queues$Queue' cannot be created. \nERROR: 'MyFirstModule.ZZ089_Enum': Validation errors in form {path: message}: {\"/values/0/caption\":\"Expected string, got object\"}\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
+    "text": "Creating documents failed (2 of 2):\nERROR: 'MyFirstModule.ZZ089_Queue': Document type 'Queues$Queue' cannot be created. \nERROR: 'MyFirstModule.ZZ089_EnumBad': Validation errors in form {path: message}: {\"/values/0/caption\":\"Expected string, got object\"}\n<system-reminder>CAREFULLY ANALYZE THE RESULTS BEFORE PLANNING THE NEXT STEPS.</system-reminder>"
    }
   ],
   "isError": false

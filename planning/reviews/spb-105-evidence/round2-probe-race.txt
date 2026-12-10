@@ -1,0 +1,17 @@
+$ node C:/Users/josh52/AppData/Local/Temp/claude/s/040752957511/scratchpad/probe-trust-race2.mjs C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a195bea50ace03f6f/plugins/mendix-agentic/lib/workspace-trust.mjs
+(exit 0)
+other writer once: status: trusted
+  other writer's C:/New kept: true
+  numStartups (other writer's last): 2
+  our entry: {"hasTrustDialogAccepted":true}
+  backup numStartups (original was 1): 1
+  files left: [".claude.json",".claude.json.mendix-agentic.bak"]
+other writer every try: status: error
+  other writer's C:/New kept: true
+  numStartups (other writer's last): 4
+  our entry: null
+  backup numStartups (original was 1): 1
+  files left: [".claude.json",".claude.json.mendix-agentic.bak"]
+lock held: status: error / C:\Users\josh52\AppData\Local\Temp\round2-race-isdu1h\locked\.claude.json.lock s
+  file: {"projects":{}}
+
