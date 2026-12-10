@@ -44,12 +44,42 @@ Every scheduled event points at a thin wrapper, never at the job:
 - Bulk jobs follow the batching rules: the body queues `SUB_<Thing>_Batch_Guarded` on
   `Core.BatchQueue`, one batch per transaction, 500–1,000 rows (`@Core.CONST_BatchSize`).
 
-Wrapper and body are ordinary microflows and can be authored over the connection. **The
-scheduled event itself cannot** (`ScheduledEvents$ScheduledEvent` is an unknown document type on
-11.15.0, as on 11.12.2): creating one, pointing it at the wrapper and setting its time are manual
-Studio Pro steps. In a setup run the first event is Sitting B2; a later event is a row in the
-plan's manual steps with the event name, folder, microflow, schedule and time zone. Claude checks
-it from disk with the suite's `studio-pro-authoring/scripts/read-unit.mjs` (the connection cannot read it).
+Wrapper and body are ordinary microflows and are authored over the connection. The connection
+has no tool for the scheduled event itself, so Claude creates it with the suite's `jobs.mjs`, which
+writes through Studio Pro's model service (*Creating the event*, below). No scheduled event is a
+Studio Pro step for Josh any more.
+
+## Creating the event
+
+From the workspace root, after the wrapper exists (it must take no parameters):
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mjs event-new Core.ChangeLog_Prune Core.SCE_ChangeLog_Prune_Guarded --daily 04:00 --doc "Prunes Core.ChangeLog past CONST_ChangeLogRetentionDays."
+node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/restructure.mjs plan move Core.ChangeLog_Prune --to "Core/997. Scheduled Events" --out work/move-changelog-prune.json
+node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/restructure.mjs apply --plan work/move-changelog-prune.json
+node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mjs show event Core.ChangeLog_Prune
+```
+
+- `event-new` writes the event at the module's root, **disabled**, on time zone `Server` (the app's
+  scheduled-event time zone, so 04:00 is business time), and reads it back; a mismatch fails.
+  The move puts it in `997. Scheduled Events`; `show event` prints its `"folder"` (from the `.mpr` on
+  disk). Every schedule kind and flag: the suite's
+  `autonomous/reference/tools.md` → *Scheduled events*.
+- **Find before create.** `event-new` refuses a name that is already there; on a resumed run,
+  `show event` first, and only create what is missing.
+- **What it needs.** Both scripts write through Studio Pro's model service: the app must have been
+  opened through the suite (`open-studio-pro`, with the workspace's `autonomous.app` and
+  `autonomous.modelPort` set) and model writes must be approved (the suite's
+  `autonomous/reference/tools.md`). When either is missing the script says so and writes nothing.
+  Then park the event as a row with its exact shape (name, folder, microflow, schedule, time zone
+  `Server`, disabled) under Sitting B6 in `work/handoff.md` in a setup run (under the plan's manual
+  steps when it is a ticket's), and say in the report that the model service was not available; the
+  final pass re-runs the commands above if it is by then.
+- Proven on Studio Pro 11.12.6 with `mx check` after every step (SPB-054,
+  `planning/tools/prove-starter-events.mjs` in the mendix-agentic repository); the commands
+  themselves on 11.12.2, 11.12.6 and 11.15.0 (SPB-052, SPB-055).
+
+A later event is created the same way, in the change that needs it, with its row in the register.
 
 ## The first job: change-log prune
 
@@ -59,9 +89,13 @@ Scheduled event `ChangeLog_Prune`, daily at 04:00 `Server` (business zone).
 ## Gotchas
 
 - **Enabled state lives in the Portal per environment, by event name.** The model's Enabled flag
-  only applies when running from Studio Pro. A new deploy does not switch an event on; Titan
-  Time's customer email job sat off in production for weeks. The register records the intended
-  state per environment.
+  only applies when running from Studio Pro. The starter's events stay **disabled in the model**,
+  so a local run never prunes or sends email on its own (decided for SPB-054: the old manual step
+  said "enabled", but nothing local needs the job running, and `SendQueuedEmails` enabled
+  locally would send real mail from a developer's machine). To try a job locally, switch it on
+  for that session with `jobs.mjs event-set <Module.Event> --enabled true`, and off again after.
+  A new deploy does not switch an event on; Titan Time's customer email job sat off in production
+  for weeks. The register records the intended state per environment.
 - **Renaming an event resets its enabled state** (tracked by name).
 - **Schedule changes take effect on redeploy**, not on save.
 - Every run writes a `System.ProcessedQueueTask` row; frequent events grow that table (Mendix

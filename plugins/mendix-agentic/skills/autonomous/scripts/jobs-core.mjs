@@ -131,6 +131,23 @@ export function pickCall(flow, called, activityId) {
   return hits[0];
 }
 
+/** Only something that returns nothing can run on a queue (SPB-053, 11.12.6, `mx check`): a queued call to a microflow
+ * that returns a value is CE7033, to a Java action that returns one CE7038. `called` is the microflow or Java action
+ * unit the call names, `kind` the call's $Type (from calls()). Throws with what it returns. */
+export function requireReturnsNothing(kind, called) {
+  const java = kind === "Microflows$JavaActionCallAction";
+  const what = java ? "Java action" : "microflow", code = java ? "CE7038" : "CE7033";
+  const name = called?.$QualifiedName ?? `the called ${what}`;
+  const t = java ? called?.actionReturnType?.$Type : called?.microflowReturnType?.$Type;
+  if (t === (java ? "CodeActions$VoidType" : "DataTypes$VoidType")) return;
+  const rule = `only a ${what} that returns Nothing can run on a task queue (Studio Pro: ${code})`;
+  // the unit as read has no return type at all: say so rather than guess, and still refuse
+  if (!t) throw new Error(`${name}'s return type couldn't be read, so it can't be shown to return Nothing; ${rule}. Check it with show, or read the ${what}`);
+  // the other family's Void (a microflow's DataTypes$VoidType on a Java action, or the other way round): not a value, but not a shape this knows either
+  if (/\$VoidType$/.test(t)) throw new Error(`${name}'s return type is ${t}, not the ${java ? "CodeActions$VoidType" : "DataTypes$VoidType"} a ${what} has for Nothing; refused rather than guessed. ${rule[0].toUpperCase()}${rule.slice(1)}`);
+  throw new Error(`${name} returns a ${t.replace(/^(CodeActions|DataTypes)\$|Type$/g, "")}; ${rule}. Make it return Nothing, or queue a microflow that calls it and returns Nothing`);
+}
+
 /** Put call `c` (in flow unit `flow`) on queue `queue`, with retry `r` (null for none). Replaces any queue setting it had. */
 export function queueUseOps(flow, c, queue, r) {
   const qs = { $ID: id(), $Type: "Queues$QueueSettings", queue, retry: r };

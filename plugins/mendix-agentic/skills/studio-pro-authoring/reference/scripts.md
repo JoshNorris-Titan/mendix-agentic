@@ -109,7 +109,9 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
   `{kind: "exponential", retries, initial, max, unit}`; whole numbers, 1 or more). With no `retry` the key is
   left out. Sending a queued call, with and without a retry, was proven on 11.12.2, 11.12.6 and 11.15.0 through
   `mx check` (SPB-051, SPB-055, `planning/tools/prove-mf-build-queue.mjs`). To put a step in an
-  existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools).
+  existing flow on a queue, use `jobs.mjs queue-use` (the `autonomous` skill's tools). The called microflow
+  or Java action must return Nothing: a queued call to one that returns a value is `CE7033` (microflow) or
+  `CE7038` (Java action) at `mx check` (SPB-053); `queue-use` refuses it, `mf-build.mjs` does not check it.
 
 A spec, for the shape (step kinds are listed in the script's header):
 
@@ -254,9 +256,23 @@ node <autonomous scripts>/restructure.mjs undo  --plan <file>
   written; a clean delete ended at exit 0. Not yet run on 11.15.
 - **Saving a module's `sortIndex` hangs Studio Pro** (11.12.6, every time): the save never returns,
   Studio Pro's main thread is stuck and MCP stops answering. Undo doesn't put it back, so a module
-  brought back sits at the end of the App Explorer. Other hangs were seen, not tied to a cause yet:
-  close Studio Pro, discard the checkout's changes and reopen. A second `undo` after a half-done one
-  carries on from where it stopped (the plan file records progress); that is untested against Studio Pro.
+  brought back sits at the end of the App Explorer. A second `undo` after a half-done one carries on
+  from where it stopped (the plan file records progress); that is untested against Studio Pro.
+- **Two module creates or deletes back to back can hang Studio Pro** (11.12.6, SPB-042, cause not
+  found): the second of two module calls of the same kind in a row (create then create, or delete then
+  delete) never answered in 2 of 8 such rounds. In 19 rounds without that (5 that created a module and
+  deleted it straight after, 14 with a document create, a `check-all.mjs` MCP client or `mx check`
+  between) it never stalled, nor in 6 such rounds with 15 s between the module calls. The change is made
+  (reads show it, the `.mpr` is written that second), but that call never returns, MCP stops answering,
+  model-service reads still answer and no dialog is open; it didn't clear in 10 minutes. So, as an
+  unproven precaution, **leave about 15 seconds after a module create or delete before the next module
+  call** (6 clean rounds would happen by chance about 18% of the time at the 2-in-8 rate, and they ran
+  with the machine less loaded), and treat a module call with no answer in 2 minutes as this hang.
+  Recover by force-stopping Studio Pro, discarding the checkout's changes and reopening: anything not yet
+  saved is lost. A lead not yet followed: both stalls came near Studio Pro's failing background
+  `git fetch` (one about 2 minutes after a fetch, when the next was due; one 16 s after a fetch). A
+  deleted module's `themesource/<module>` folder stays on disk (`restructure.mjs` leaves it too); delete
+  it by hand if the module is gone for good.
 
 ## Scheduled events: jobs.mjs
 
@@ -280,7 +296,9 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
 - **Checked before writing:** the microflow exists and takes no parameters, and every number is in range.
   `mx check` does not catch an out-of-range time (a 25:00 event passes it).
 - **A folder:** `event-new` creates the event at the module's root. Move it with
-  `restructure.mjs plan move <Module.Event> --to "<Module>/<Folder>"`, then apply.
+  `restructure.mjs plan move <Module.Event> --to "<Module>/<Folder>"`, then apply. `show` prints where it
+  sits as `"folder": "<Module>/<Folder>"`, read from the `.mpr` on disk (the model service has no folders;
+  Studio Pro writes the `.mpr` a few seconds after the move), or `null` if the `.mpr` can't be read.
 - **Proven on 11.12.2, 11.12.6 and 11.15.0** (SPB-052, SPB-055, `planning/tools/prove-events.mjs` and
   `prove-event-commands.mjs`): all eight schedule kinds, every setting, the refusals, rename and delete of an
   event and of the microflow it runs, and a move into a folder; `mx check` had no errors after any step.

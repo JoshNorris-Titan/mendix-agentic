@@ -80,8 +80,9 @@ itself. Logging never writes a token, a hash, a password or an email body.
   modules copy this flow's pattern with their own data entity; they never send inline.
   *(The Java action's exact parameters: read them with `ped_read_document` before wiring.)*
 - `Core.SCE_SendQueuedEmails_Guarded`: the guarded wrapper (L5 pattern) around Email Connector's
-  queued-send flow (`Email_Connector.SE_SendQueuedEmails` in 6.x; confirm the name). The scheduled
-  event itself is a manual step (below).
+  queued-send flow (`Email_Connector.SE_SendQueuedEmails` in 6.x; confirm the name). Claude creates
+  the scheduled event `SendQueuedEmails` (every 2 minutes, disabled in the model) with the suite's
+  `jobs.mjs` (the skill's step 8).
 
 **Core 903 Password**
 

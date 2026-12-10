@@ -2,7 +2,7 @@
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calls, newQueue, parallelism, pickCall, plain, queueFlags, queueOffOps, queueSetOps, queueUseOps, reader, requireWholeConstant, retry } from "../skills/autonomous/scripts/jobs-core.mjs";
+import { calls, newQueue, parallelism, pickCall, plain, queueFlags, queueOffOps, queueSetOps, queueUseOps, reader, requireReturnsNothing, requireWholeConstant, retry } from "../skills/autonomous/scripts/jobs-core.mjs";
 
 const opts = (...a) => reader(a);
 const mfCall = (i, c) => ({ $ID: `act${i}`, $Type: "Microflows$ActionActivity", action: { $ID: `ca${i}`, $Type: "Microflows$MicroflowCallAction", microflowCall: { $ID: `mc${i}`, $Type: "Microflows$MicroflowCall", microflow: c, queueSettings: null } } });
@@ -94,4 +94,46 @@ test("--parallel's constant must be an Integer or a Long", () => {
 
 test("plain: ids dropped and keys sorted, so a read-back in the model's order compares equal", () => {
   assert.equal(JSON.stringify(plain({ $ID: "x", retry: null, $Type: "Q", queue: "A.B" })), JSON.stringify(plain({ queue: "A.B", $Type: "Q", retry: null })));
+});
+
+// SPB-053: on 11.12.6, `mx check` refused a queued call to a Java action returning String (CE7038) and to a microflow
+// returning Boolean (CE7033); Nothing-returning ones passed
+test("only a microflow or Java action that returns Nothing can be queued (CE7033 / CE7038)", () => {
+  const JA = "Microflows$JavaActionCallAction", MF = "Microflows$MicroflowCallAction";
+  requireReturnsNothing(JA, { $QualifiedName: "A.JA_Send", actionReturnType: { $Type: "CodeActions$VoidType" } });
+  requireReturnsNothing(MF, { $QualifiedName: "A.SUB_Work", microflowReturnType: { $Type: "DataTypes$VoidType" } });
+  assert.throws(() => requireReturnsNothing(JA, { $QualifiedName: "A.JA_Clean", actionReturnType: { $Type: "CodeActions$StringType" } }), /A\.JA_Clean returns a String; only a Java action that returns Nothing.*CE7038/);
+  assert.throws(() => requireReturnsNothing(MF, { $QualifiedName: "A.SUB_Check", microflowReturnType: { $Type: "DataTypes$BooleanType" } }), /A\.SUB_Check returns a Boolean; only a microflow that returns Nothing.*CE7033/);
+  assert.throws(() => requireReturnsNothing(MF, { $QualifiedName: "A.SUB_X" }), /A\.SUB_X's return type couldn't be read.*CE7033/);
+  assert.throws(() => requireReturnsNothing(JA, { $QualifiedName: "A.JA_X", actionReturnType: { $Type: "DataTypes$VoidType" } }), /A\.JA_X's return type is DataTypes\$VoidType, not the CodeActions\$VoidType.*refused/);
+});
+
+test("queue-use refuses a call to something that returns a value, before writing anything", async () => {
+  const { runJobs } = await import("../skills/autonomous/scripts/jobs.mjs");
+  const flowUnit = flow("A.SUB_Work", "java:A.JA_Clean");
+  const units = { "Microflows$Microflow:A.SUB_Work": flowUnit, "Queues$Queue:A.Q": { $QualifiedName: "A.Q" },
+    "JavaActions$JavaAction:A.JA_Clean": { $QualifiedName: "A.JA_Clean", actionReturnType: { $Type: "CodeActions$StringType" } } };
+  let wrote = false;
+  const m = { byName: async (t, q) => { const u = units[`${t}:${q}`]; if (!u) throw new Error(`no ${t} named ${q}`); return u; }, ops: async () => { wrote = true; } };
+  await assert.rejects(runJobs(m, ["queue-use", "A.SUB_Work", "--call", "A.JA_Clean", "--queue", "A.Q"], { log: () => {} }), /returns a String.*CE7038/);
+  assert.equal(wrote, false);
+  units["JavaActions$JavaAction:A.JA_Clean"].actionReturnType.$Type = "CodeActions$VoidType";
+  m.ops = async (id, ops) => { wrote = true; const after = structuredClone(flowUnit); const qs = ops[0].element; after.objectCollection.objects.find((o) => o.action?.$ID === ops[1].targetId).action.queueSettings = qs; return after; };
+  assert.equal(await runJobs(m, ["queue-use", "A.SUB_Work", "--call", "A.JA_Clean", "--queue", "A.Q"], { log: () => {} }), 0);
+  assert.equal(wrote, true);
+});
+
+// show prints where the unit sits: the model service has no containers, so they come from the .mpr (containers())
+test("show event prints its folder path from the containers, and null when they can't be read", async () => {
+  const { runJobs } = await import("../skills/autonomous/scripts/jobs.mjs");
+  const ev = { $ID: "e1", $Type: "ScheduledEvents$ScheduledEvent", $QualifiedName: "Core.ChangeLog_Prune", $UnitID: "e1", $ContainerID: "x", name: "ChangeLog_Prune" };
+  const all = [{ $ID: "mod", $Type: "Projects$Module", name: "Core" }, { $ID: "f997", $Type: "Projects$Folder", name: "997. Scheduled Events" }, ev];
+  const m = { byName: async () => structuredClone(ev), all: async () => all };
+  const shown = async (containers) => { let out; await runJobs(m, ["show", "event", "Core.ChangeLog_Prune"], { log: (l) => { out = JSON.parse(l); }, containers }); return out; };
+  const inFolder = await shown(async () => new Map([["e1", "f997"], ["f997", "mod"], ["mod", null]]));
+  assert.equal(inFolder.folder, "Core/997. Scheduled Events");
+  assert.equal(inFolder.$ContainerID, undefined);
+  assert.equal((await shown(async () => new Map([["e1", "mod"], ["mod", null]]))).folder, "Core");
+  assert.equal((await shown(async () => new Map())).folder, null);
+  assert.equal((await shown(undefined)).folder, null);
 });

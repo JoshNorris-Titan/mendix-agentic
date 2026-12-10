@@ -68,7 +68,21 @@ Follow `reference/email-design.md` (option B as written; option A as adapted abo
    Administrator user role only.
 6. **Constants** in Core 998; the account-creation flow changed to send the welcome email.
 7. **Unit tests** in Core 995 (listed in the design reference).
-8. **Docs**: `docs/email-catalog.md` from `templates/email-catalog.md`; register rows for the four
+8. **Scheduled event**: Claude creates `Core.SendQueuedEmails` with the suite's `jobs.mjs`, every
+   2 minutes, disabled in the model (a local run sends no mail on its own), and moves it into
+   `997. Scheduled Events`, the same way as the change-log prune
+   (`../scaffold-core-module/reference/scheduled-jobs.md` → *Creating the event*):
+   ```
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mjs event-new Core.SendQueuedEmails Core.SCE_SendQueuedEmails_Guarded --every-minutes 2 --doc "Sends queued email (Email Connector)."
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/restructure.mjs plan move Core.SendQueuedEmails --to "Core/997. Scheduled Events" --out work/move-send-queued-emails.json
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/restructure.mjs apply --plan work/move-send-queued-emails.json
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/autonomous/scripts/jobs.mjs show event Core.SendQueuedEmails
+   ```
+   If `jobs.mjs` is refused (no model service, or no write approval), park the event as
+   `scheduled-jobs.md` says: a row with its exact shape (name, folder, microflow, every 2 minutes,
+   time zone `Server`, disabled) under Sitting B6 in `work/handoff.md` in a setup run, or under
+   *Manual steps for Josh* below when this skill runs as its own ticket.
+9. **Docs**: `docs/email-catalog.md` from `templates/email-catalog.md`; register rows for the four
    constants, the queue event (on wherever outbound email is allowed) and
    `Referrer-Policy: no-referrer`.
 
@@ -77,9 +91,6 @@ Follow `reference/email-design.md` (option B as written; option A as adapted abo
 Written for option B; with option A, drop the Mx Model Reflection, Email Connector mailbox and
 template-import steps and configure the Send Email activity's mail server per environment instead.
 
-- **Studio Pro:** create the scheduled event `SendQueuedEmails` in Core → 997 Scheduled Events,
-  pointing at `Core.SCE_SendQueuedEmails_Guarded`, interval 2 minutes, enabled (scheduled events
-  are not addressable over the connection on 11.15.0).
 - **Studio Pro:** set a dev-only `Encryption.EncryptionKey` (32 random characters) in the local run
   configuration if the app will not start without it. Never a real environment's key.
 - **Studio Pro, if the connection refused them:** the Marketplace installs; guest access and the
